@@ -29,6 +29,7 @@ class Part {
   set className(names) { this.classes = new Set(names.split(' ')); }
   get content() { return this; }   // a template's
   get childNodes() { return this.nodes; }
+  get firstChild() { return this.nodes[0] ?? null; }
   get children() { return this.nodes.filter((node) => node instanceof Part); }
   get firstElementChild() { return this.children[0] ?? null; }
   get ownerDocument() { return this.doc; }
@@ -43,6 +44,7 @@ class Part {
   get read() { return this.hidden ? '' : this.nodes.map((node) => (node instanceof Part ? ` ${node.read} ` : node)).join('').replace(/\s+/g, ' ').replace(/ (?=[.,:])/g, '').trim(); }
 
   append(...nodes) { for (const node of nodes) { if (node instanceof Part) { if (node.parent) node.parent.nodes = node.parent.nodes.filter((one) => one !== node); node.parent = this; } this.nodes.push(node); } }   // moved, where it was somewhere already
+  prepend(...nodes) { const after = this.nodes.filter((node) => !nodes.includes(node)); this.append(...nodes); this.nodes = [...nodes, ...after]; }
   replaceChildren(...nodes) { this.nodes = []; this.append(...nodes); }
   cloneNode() { return this.doc.importNode(this); }
   appendChild(node) { this.append(node); return node; }

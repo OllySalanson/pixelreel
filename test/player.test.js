@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { Player, sceneNews } from '../src/player.js';
 import { GAP_MS } from '../src/timing.js';
-import { HELD_MS, heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../src/touch.js';
+import { HELD_MS, heldKeys, HOLD_PX, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, SWIPE_MS, SWIPE_PX, swipeAsks } from '../src/touch.js';
 
 // A narrator that "speaks" each scene for a fixed time, using the mocked timers, and can
 // start part of the way in (or, with fromTop, only ever from the top, like the browser voice).
@@ -380,6 +380,37 @@ describe('a press or a finger on a reel\'s picture', () => {
   // with nothing there to say why, and a finger drawn across it did nothing, where the website's reel does both
   const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
+  it('the bar under the picture is held by a mouse at once, and by a finger only once it goes along it or lifts, so a finger can move the page from there', () => {
+    // every drag up or down that began on the bar moved the reel, and the page not at all (24 Dec 2026)
+    const bar = () => {
+      const on = {}, did = [], one = { focus() {}, setPointerCapture() {}, addEventListener: (kind, each) => { on[kind] = each; } };
+      let ready = true;
+      holdBar(one, { ready: () => ready, grab: (e) => did.push(`grab ${e.clientX}`), along: (e) => did.push(`along ${e.clientX}`), drop: () => did.push('drop') });
+      return { did, empty: () => { ready = false; }, does: (kind, x, y = 10, more = {}) => on[`pointer${kind}`]({ button: 0, pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, preventDefault() {}, ...more }) };
+    };
+    const mouse = { pointerType: 'mouse' };
+    for (const [says, steps, wanted] of [
+      ['a finger moving the page', [['down', 100, 10], ['move', 101, 14], ['move', 101, 22], ['cancel', 0, 0]], []],
+      ['one that wandered a little sideways on its way up', [['down', 100, 10], ['move', 100 + HOLD_PX + 2, 30], ['cancel', 0, 0], ['move', 180, 60], ['up', 180, 60]], []],
+      ['a tap', [['down', 100, 10], ['up', 101, 11]], ['grab 101', 'drop']],
+      ['a finger drawn along it', [['down', 100, 10], ['move', 103, 10], ['move', 110, 12], ['move', 150, 60], ['up', 150, 60]], ['grab 110', 'along 150', 'drop']],
+      ['one the browser takes back half way', [['down', 100, 10], ['move', 120, 10], ['cancel', 0, 0], ['move', 130, 10]], ['grab 120', 'drop']],
+      ['a second finger', [['down', 100, 10], ['down', 200, 10, { isPrimary: false }], ['move', 220, 10, { isPrimary: false }], ['up', 220, 10, { isPrimary: false }], ['up', 100, 10]], ['grab 100', 'drop']],
+      ['a mouse', [['down', 100, 10, mouse], ['move', 100, 40, mouse], ['up', 100, 40, mouse], ['move', 140, 40, mouse]], ['grab 100', 'along 100', 'drop']],
+      ['a mouse\'s other button', [['down', 100, 10, { ...mouse, button: 2 }], ['up', 100, 10, { ...mouse, button: 2 }]], []]
+    ]) {
+      const { did, does } = bar();
+      for (const step of steps) does(...step);
+      assert.deepEqual(did, wanted, says);
+    }
+    const early = bar(); early.empty(); early.does('down', 100); early.does('up', 100);
+    assert.deepEqual(early.did, [], 'and nothing before there is a reel');
+    const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+    assert.match(read('../site/css/site.css'), /\n\.reel-seek \{[^}]*touch-action: pan-y;/, 'or the browser never moves the page from there');
+    assert.match(read('../site/js/player.js'), /holdBar\(this\.seek, \{/);
+    assert.match(read('../src/main.js'), /holdBar\(seek, \{/);
+  });
+
   it('asks the same of every player: a scene on or back for a finger drawn across, a mark for a press that pauses or plays on', () => {
     assert.equal(swipeAsks({ dx: -SWIPE_PX, dy: 0, ms: 100 }), 'next');
     assert.equal(swipeAsks({ dx: 90, dy: 20, ms: SWIPE_MS }), 'back');
@@ -392,8 +423,8 @@ describe('a press or a finger on a reel\'s picture', () => {
     assert.deepEqual(Object.keys(PULSE_ICONS), ['pause', 'play']);
     assert.equal(PULSE_MS, 600);
     const site = read('../site/js/player.js'), page = read('../src/main.js');
-    assert.match(site, /\nimport \{ heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\.\/\.\.\/src\/touch\.js';\n/);
-    assert.match(page, /\nimport \{ heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\/touch\.js';\n/);
+    assert.match(site, /\nimport \{ heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\.\/\.\.\/src\/touch\.js';\n/);
+    assert.match(page, /\nimport \{ heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks \} from '\.\/touch\.js';\n/);
     assert.doesNotMatch(site, /function (swipeAsks|pulseFor)\(/, 'one rule, not two');
   });
 

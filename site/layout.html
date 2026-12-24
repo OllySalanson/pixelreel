@@ -31,6 +31,7 @@
 <link rel="preload" href="/site/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/orange-kid.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site/css/site.css">
+{{scripts}}
 <script src="/site/js/boot.js"></script>
 <script type="module" src="/site/js/main.js"></script>
 <script src="/bottle/bottle.js" defer></script>
@@ -203,8 +204,11 @@
       <button class="btn btn-paper btn-small theatre-close" type="button" data-close>Close</button>
     </div>
     {{player:empty}}
-    <!-- under Play again when a reel ends, on its picture: a full screen leaves out the foot under it (player.js) -->
-    <a class="btn btn-gold reel-then" href="{{ownhref}}" hidden>{{ownnow}}</a>
+    <!-- under its last picture when a reel ends, in the place of its keys (takeTurn, player.js): a full screen leaves out the foot -->
+    <div class="reel-turn" role="group" aria-label="What next" hidden>
+      <button type="button" data-again>Again</button>
+      <a class="btn btn-gold" href="{{ownhref}}">{{ownnow}}</a>
+    </div>
     <div class="theatre-foot">
       <p id="theatre-own">Want one of your own?</p>
       <button class="btn btn-paper" type="button" id="theatre-send" hidden>Copy link</button>

@@ -1,6 +1,7 @@
 // Ready-made pictures: a scene can say picture: { type: 'list', items: [...] } instead of
 // writing draw(t, px). Each one animates in time with the scene. Data only, so a script or
 // an AI agent can write a whole reel without a line of drawing code.
+import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, TOPS, LEGS, WEARS } from './library.js';
@@ -8,7 +9,7 @@ import { drawingOf, drawStage, stageProblems } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
-const INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
+const SLATE = '#3d4a66', INK = '#1a1a1a', NIGHT = '#0b1220', NAVY = '#13203a', CREAM = '#ebeac5', LIGHT = '#fdf6e3', GOLD = '#ffcc4d';
 const TEAL = '#55d6be', BLUE = '#24476b', GREY = '#9fb3c8', PINK = '#ff7eb6', MUTED = '#6f87a3';
 
 /** Shrinks `size` (in steps of 2) until `str` fits in `maxW`. */
@@ -147,6 +148,16 @@ const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|
 const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
 const NOT_DONE = new RegExp(`^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
+/**
+ * When each of picture `p`'s `n` items arrives, in seconds into the scene: at its own of `times`, as the narrator names it
+ * (service/pacing.mjs), or one `every` so often. And which of them is the newest at `t`, lit until the next, or for a second and a beat.
+ */
+function arrivals(p, n, t, usual) {
+  const every = p.every ?? usual, start = p.start ?? 0.6, at = p.times ?? Array.from({ length: n }, (_, i) => start + i * every);
+  const latest = at.findLastIndex((from) => t >= from);
+  return { at, lit: latest >= 0 && t < at[latest] + every + 1 ? latest : -1 };
+}
+
 function list(t, px, p) {
   const { W, H } = px;
   dotted(px);
@@ -155,23 +166,24 @@ function list(t, px, p) {
   const n = p.items.length, rowH = Math.min(30, Math.floor(room / n));
   const size = Math.max(10, Math.min(20, rowH - 8) & ~1);
   const first = top + Math.floor((room - rowH * n) / 2);   // the list sits in the middle of the space left
-  const every = p.every ?? 1.4, start = p.start ?? 0.6;
-  const latest = Math.floor((t - start) / every);
+  const { at: times, lit } = arrivals(p, n, t, 1.4);
   p.items.forEach((item, i) => {
-    const at = start + i * every;
+    const at = times[i];
     if (t < at) return;
     const x = 26 + Math.round(px.tween(t, at, 0.35, -70, 0, 'out'));
     const y = first + i * rowH + Math.floor((rowH - 13) / 2);
     if (p.numbered) {
       px.circle(GOLD, x + 6, y + 6, 7);
       px.text(String(i + 1), x + 6, y, 12, INK, 'center');
+    } else if (p.calm) {   // nothing to tick off in what is told quietly (calmPicture, grave.js)
+      px.circle(GOLD, x + 6, y + 6, 2);
     } else {
       px.window(x, y, 13, 13, LIGHT);
       if (t >= at + 0.3) { if (NOT_DONE.test(item)) px.rect(INK, x + 3, y + 6, 7, 2); else px.sprite(TICK, x + 2, y + 3); }
     }
     const s = fit(px, item, size, W - 56), lines = inLines(px, item, s, W - 56), most = Math.max(1, Math.floor(rowH / s));
     if (lines.length > most) lines.splice(most - 1, Infinity, lines.slice(most - 1).join(' '));   // never into the row under it
-    lines.forEach((line, n) => px.text(line, x + 20, y + 7 - Math.round(s * 0.55 + ((lines.length - 1) * s) / 2) + n * s, s, i === latest && t < at + every + 1 ? GOLD : CREAM, 'left', INK));
+    lines.forEach((line, n) => px.text(line, x + 20, y + 7 - Math.round(s * 0.55 + ((lines.length - 1) * s) / 2) + n * s, s, i === lit ? GOLD : CREAM, 'left', INK));
   });
 }
 
@@ -379,6 +391,7 @@ function hash(str) {
  * Null for an icon that is not one person.
  */
 export function personLook(item, i = 0) {
+  if (item.grey) return { t: FIGURE };   // a real person (greyItem, grave.js)
   if (!PERSON_ICONS.includes(item.icon)) return null;
   const h = hash((item.label ?? `${item.icon} ${i}`).trim().toLowerCase());
   const skin = item.skin ?? Object.keys(SKINS)[h % 3], hairs = HAIR_FOR[skin];
@@ -397,10 +410,9 @@ function iconRow(t, px, p, arrows) {
   const labelSize = memo(p, 'labelSize', () => Math.min(16, ...p.items.map((it) => (it.label ? fit(px, it.label, 16, slot - 10) : 16))));
   const labels = memo(p, 'labels', () => p.items.map((it) => (it.label ? inLines(px, it.label, labelSize, slot - 10) : [])));
   const y0 = top + Math.round((H - top - 6 - size - (labelled ? 8 + labelSize * Math.max(...labels.map((lines) => lines.length)) : 0)) / 2);
-  const every = p.every ?? 1.4, start = p.start ?? 0.6;
-  const latest = Math.floor((t - start) / every);
+  const { at: times, lit } = arrivals(p, p.items.length, t, 1.4);
   p.items.forEach((item, i) => {
-    const at = start + i * every, cx = Math.round(slot * (i + 0.5));
+    const at = times[i], cx = Math.round(slot * (i + 0.5));
     if (arrows && i > 0 && t >= at - 0.4) {
       const from = Math.round(cx - slot + size / 2 + 5), to = Math.round(cx - size / 2 - 5);
       const len = Math.round((to - from) * px.clamp((t - at + 0.4) / 0.3, 0, 1));
@@ -409,7 +421,7 @@ function iconRow(t, px, p, arrows) {
     if (t < at) return;
     const drop = Math.round(px.tween(t, at, 0.6, -size - y0, 0, 'bounce'));
     px.sprite(ICONS[item.icon], cx - size / 2, y0 + drop + (t > at + 0.6 ? px.bob(t + i, 2, 1) : 0), sc, false, personLook(item, i));
-    labels[i].forEach((line, n) => px.text(line, cx, y0 + size + 8 + n * labelSize, labelSize, i === latest && t < at + every + 1 ? GOLD : CREAM, 'center', INK));
+    labels[i].forEach((line, n) => px.text(line, cx, y0 + size + 8 + n * labelSize, labelSize, i === lit ? GOLD : CREAM, 'center', INK));
   });
 }
 
@@ -422,23 +434,31 @@ function compare(t, px, p) {
   dotted(px);
   const top = p.heading ? 34 : 12;
   if (p.heading) px.sign(p.heading, W / 2, 9, fit(px, p.heading, 16, W - 40), GOLD);
-  const w = 128, h = H - top - 10, every = p.every ?? 2, start = p.start ?? 0.6;
+  const w = 128, h = H - top - 10, { at: times } = arrivals(p, 2, t, 2);
   const labelSize = memo(p, 'labelSize', () => Math.min(fit(px, p.bad.label, 16, w - 12), fit(px, p.good.label, 16, w - 12)));
-  [[p.bad, 'cross', '#d63a3a', 0], [p.good, 'tick', '#3fa34d', 1]].forEach(([side, mark, colour, i]) => {
-    const at = start + i * every;
+  [[p.bad, 'cross', p.calm ? SLATE : '#d63a3a', 0], [p.good, 'tick', p.calm ? SLATE : '#3fa34d', 1]].forEach(([side, mark, colour, i]) => {
+    const at = times[i];
     if (t < at) return;
     const x = i ? W - 22 - w : 22, y = top + Math.round(px.tween(t, at, 0.5, H, 0, 'back'));
     px.rect('#0b1220', x + 3, y + 3, w, h);
     px.window(x, y, w, h, LIGHT);
     px.rect(colour, x + 1, y + 1, w - 2, 20);
     px.rect(INK, x + 1, y + 21, w - 2, 1);
-    px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
-    px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
+    if (!p.calm) {   // neither is the right one, where it is told quietly (calmPicture, grave.js)
+      px.window(x + w / 2 - 10, y + 2, 20, 18, LIGHT);
+      px.sprite(ICONS[mark], x + w / 2 - 8, y + 3, 1);
+    }
     const sc = 4, size = ICON_SIZE * sc, lines = inLines(px, side.label, labelSize, w - 12), room = h - 22 - (labelSize * lines.length + 10);
     const iy = y + 22 + Math.max(2, Math.round((room - size) / 2));
     px.sprite(ICONS[side.icon], x + w / 2 - size / 2, iy + (t > at + 0.5 ? px.bob(t + i * 2, 2, 1) : 0), sc, false, personLook(side, i));
     lines.forEach((line, n) => px.text(line, x + w / 2, y + h - labelSize * (lines.length - n) - 8, labelSize, INK, 'center'));
   });
+}
+
+/** What is wrong with the moments given to a picture's items: one for each. */
+function timesShape(p) {
+  const n = (p.items ?? p.rows ?? [p.bad, p.good]).length;
+  return p.times && p.times.length !== n ? [`picture.times has ${p.times.length} moments for ${n} things: give one for each`] : [];
 }
 
 /** The most rows and columns a table picture can have, the fewest columns, and the most letters in a cell and across a row. */
@@ -468,12 +488,12 @@ function table(t, px, p) {
   });
   const { rowH, size, colW, width } = lay, height = rowH * lines.length;
   const x0 = Math.round((W - width) / 2), y0 = top + Math.floor((room - height) / 2);
-  const every = p.every ?? 1.4, start = p.start ?? 0.6, latest = Math.floor((t - start) / every);
+  const { at: times, lit: newest } = arrivals(p, p.rows.length, t, 1.4);
   px.rect(NIGHT, x0 + 2, y0 + 2, width + 2, height + 2);
   px.window(x0 - 1, y0 - 1, width + 2, height + 2, LIGHT);
   lines.forEach((line, r) => {
-    const y = y0 + r * rowH, i = r - head, at = start + i * every;
-    const heading = r < head, here = heading || t >= at, lit = !heading && i === latest && t < at + every + 1;
+    const y = y0 + r * rowH, i = r - head, at = times[i];
+    const heading = r < head, here = heading || t >= at, lit = !heading && i === newest;
     px.rect(heading ? BLUE : lit ? GOLD : i % 2 ? '#f1e7cb' : LIGHT, x0, y, width, rowH);
     if (r) px.rect(heading || r === head ? INK : '#cfc3a0', x0, y, width, 1);
     if (!here) return;
@@ -492,6 +512,7 @@ function table(t, px, p) {
 
 /** What is wrong with a table's rows and columns, beyond their being lists of text. */
 function tableShape(p) {
+  if (timesShape(p).length) return timesShape(p);
   const cols = p.rows[0].length;
   if (p.rows.some((row) => row.length !== cols)) return ['picture.rows must all have the same number of cells'];
   if (p.columns && p.columns.length !== cols) return [`picture.columns has ${p.columns.length} headings for rows of ${cols} cells: give one for each column`];
@@ -576,8 +597,12 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * The person called You, in any scene, or known as `you`, is whoever is watching, in every scene, its words and whatever is under them there aside. Where they have said how they look, `you` draws them, dressed as a scene has them:
  * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
  * such people in the 93 reels kept ready, 115 were an outline with no face and 99 a woman nobody had asked for).
+ *
+ * A real person, by the name on them (`named`, namesOf in grave.js), is a plain grey figure all through, in whatever else they were to wear:
+ * nobody who has a face of their own is given one by chance. So is everybody with them, but whoever is watching. Only where both
+ * somebody's skin and their hair are told are they drawn so.
  */
-export function samePeople(pictures, says = [], you = null) {
+export function samePeople(pictures, says = [], you = null, named = () => false) {
   const byLabel = new Map(), byId = new Map();
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
@@ -593,6 +618,7 @@ export function samePeople(pictures, says = [], you = null) {
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
+      if (named(th.label)) who.real = true;
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
@@ -602,11 +628,24 @@ export function samePeople(pictures, says = [], you = null) {
       return who;
     });
   });
-  return pictures.map((p, i) => (!cast[i].some(Boolean) ? p : {
+  // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
+  const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
+  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too. */
+  const turned = (p, i) => (move) => {
+    if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
+    const at = p.things.findIndex((th) => th.id === move.who);
+    if (!grey(cast[i][at]) && !named(move.label)) return move;
+    return { ...move, what: 'person', wears: undefined, grey: true };
+  };
+  return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
     ...p,
+    ...(Array.isArray(p.moves) ? { moves: p.moves.map(turned(p, i)) } : {}),
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
+      if (grey(who)) {
+        return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
+      }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
@@ -626,6 +665,7 @@ export function samePeople(pictures, says = [], you = null) {
 export function stageLook(th) {
   const person = PEOPLE[th.is];
   if (!person) return null;
+  if (th.grey) return { C: FIGURE, F: FIGURE, T: FIGURE };
   if (th.known?.you) return th.known.you.colours;
   const h = hash(th.known?.as ?? ownName(th)), wears = outfitOn(th.is, th.wears);
   const top = wears?.C ?? TOPS[Math.floor(h / 7) % TOPS.length], accents = { ...(wears?.A ? { A: wears.A } : {}), ...(wears?.Z ? { Z: wears.Z } : {}) };
@@ -675,16 +715,16 @@ function stageCheck(p, drawn) {
  */
 export const PICTURES = {
   title: { fields: { text: 'text', sub: 'text?', scene: 'whole?' }, draw: title },
-  list: { fields: { items: 'list', heading: 'text?', numbered: 'flag?', every: 'number?', start: 'number?' }, draw: list },
+  list: { fields: { items: 'list', heading: 'text?', numbered: 'flag?', every: 'number?', start: 'number?', times: 'times?' }, draw: list, check: timesShape },
   terminal: { fields: { lines: 'list', title: 'text?' }, draw: terminal },
   code: { fields: { lines: 'list', title: 'text?' }, draw: code },
   chat: { fields: { messages: 'messages', title: 'text?', every: 'number?', start: 'number?' }, draw: chat },
   big: { fields: { text: 'text', sub: 'text?' }, draw: big },
   image: { fields: { name: 'image' }, draw: image },
-  icons: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?' }, draw: icons },
-  flow: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?' }, draw: flow },
-  compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?' }, draw: compare },
-  table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?' }, draw: table, check: tableShape },
+  icons: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: icons, check: timesShape },
+  flow: { fields: { items: 'items', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: flow, check: timesShape },
+  compare: { fields: { bad: 'item', good: 'item', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: compare, check: timesShape },
+  table: { fields: { rows: 'cells', columns: 'heads?', heading: 'text?', every: 'number?', start: 'number?', times: 'times?' }, draw: table, check: tableShape },
   ways: { fields: { ways: 'ways', heading: 'text?', count: 'flag?', between: 'text?', beat: 'text?', beats: 'whole?', every: 'number?', start: 'number?' }, draw: (t, px, p, drawn) => ways(t, px, p, drawn, dressedOf), check: waysShape },
   waves: { fields: { waves: 'waves?', taps: 'flag?', bars: 'flag?', level: 'flag?', loud: 'flag?', stretch: 'flag?', from: 'whole?', to: 'whole?', lit: 'wholes?', heading: 'text?', every: 'number?', start: 'number?' }, draw: waves, check: wavesShape },
   squeeze: { fields: { label: 'text?', hot: 'flag?', back: 'flag?', heading: 'text?', every: 'number?', start: 'number?' }, draw: squeeze },
@@ -724,6 +764,7 @@ const KINDS = {
   list: [(v) => Array.isArray(v) && v.length > 0 && v.every((s) => typeof s === 'string'), 'must be a list of text, for example ["One", "Two"]'],
   messages: [(v) => Array.isArray(v) && v.length > 0 && v.every((m) => m && isText(m.from) && isText(m.text)), 'must be a list of { from: "Name", text: "Hello" }'],
   number: [(v) => typeof v === 'number' && Number.isFinite(v) && v >= 0, 'must be a number of seconds'],
+  times: [(v) => Array.isArray(v) && v.length > 0 && v.every((s, i) => typeof s === 'number' && Number.isFinite(s) && s >= (v[i - 1] ?? 0)), 'must be a list of seconds, none before the one it follows, such as [0.6, 2.1]'],
   flag: [(v) => typeof v === 'boolean', 'must be true or false'],
   items: [(v) => Array.isArray(v) && v.length >= 1 && v.length <= 4 && v.every((it) => isIconItem(it, false)),
     `must be a list of 1 to 4 { icon, label }, such as [{ "icon": "house", "label": "Home" }], with ${iconHelp}`],

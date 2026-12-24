@@ -79,7 +79,7 @@ describe('a reel in another website\'s frame', () => {
     assert.match(html, /<button class="reel-play" type="button" disabled>/);
     assert.match(html, /<a href="https:\/\/pixelreel\.pro\/" target="_blank" rel="noopener">/);
     assert.match(html, /<script type="module" src="\/v\/[\w-]{12}\/site\/js\/embed\.js"><\/script>/);
-    assert.match(html, /<link rel="modulepreload" href="\/v\/[\w-]{12}\/site\/js\/player\.js">/);
+    assert.match(html, /<link rel="ahead" href="\/v\/[\w-]{12}\/site\/js\/player\.js">/);
     assert.doesNotMatch(html, /\{\{|main\.js|bottle|data-count|top-nav|mynotes/, 'nothing else of the site: no bar, no box, no counting');
   });
 });

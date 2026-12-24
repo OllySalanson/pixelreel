@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
 import { together } from '../site/js/together.js';
-import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, MINE, MOST, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -70,6 +70,23 @@ describe('your reels, kept on this device', () => {
     assert.equal(await deleteMine(storage, madeHere(storage, id(4)), { ask: async () => ({ status: 200 }) }), 'deleted');
     assert.equal(madeHere(storage, id(4)), null);
     assert.deepEqual(JSON.parse(storage.kept[AWAY]), []);
+  });
+
+  it('learns, while the page is open, the names of those made while Claude was down', async () => {
+    const storage = fakeStorage(), was = globalThis.fetch, asked = [];
+    rememberMine(storage, { id: id(1), title: 'Your reel', key: 'k1' });
+    rememberMine(storage, { id: id(2), title: 'Your reel', key: 'k2' });
+    // the service has Claude asked as it is asked itself, so the next answer has the name (judgeLate in service/reels.mjs)
+    const said = { [id(1)]: [{ state: 'ready', title: 'Trams', unsaid: true }, { state: 'ready', title: 'Trams', moment: 'ordinary' }], [id(2)]: [{ state: 'ready', title: 'Tea', moment: 'ordinary' }] };
+    globalThis.fetch = async (url) => { const one = url.split('/')[2]; asked.push(one); const all = said[one]; return { ok: true, status: 200, json: async () => (all.length > 1 ? all.shift() : all[0]) }; };
+    let draws = 0;
+    try {
+      const plays = new Map();
+      await learnNames(storage, plays, () => { draws++; }, [20, 20]);
+      assert.deepEqual([readMine(storage).map(calledMine).sort(), draws], [['Tea', 'Your reel'], 1]);
+      await new Promise((done) => { setTimeout(done, 120); });
+      assert.deepEqual([readMine(storage).map(calledMine).sort(), draws, asked.length], [['Tea', 'Trams'], 2, 3], 'and asks no more once each has its own');
+    } finally { globalThis.fetch = was; }
   });
 
   it('leaves no number of a deleted one on the device, where each is counted once', async () => {

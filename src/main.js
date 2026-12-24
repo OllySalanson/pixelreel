@@ -8,7 +8,7 @@ import { Player, sceneNews } from './player.js';
 import { INTRO } from './reel.js';
 import { saidNow, scenesOf, takeScenes } from './late.js';
 import { clockTime, narrationMs, typedLength } from './timing.js';
-import { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
+import { heldKeys, holdBar, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from './touch.js';
 import { filled, LANG_CODES, wordsFor } from './words.js';
 import { transitionMs } from './transitions.js';
 
@@ -129,6 +129,7 @@ async function start() {
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
     onSound: (ms) => { if (narrator.lastSource === 'clip') sounded = true; player.resync(ms); },   // a recording slow to come: the pictures wait for the words
+    onGoOn: () => player.play(),   // and gave it back (the call has ended)
     onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
@@ -371,25 +372,20 @@ async function start() {
     const r = seek.getBoundingClientRect();
     player.seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * total);
   }
-  seek.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    seek.focus();
-    seek.setPointerCapture(e.pointerId);
-    leaveIntro();
-    scrubbing = { resume: player.playing };
-    player.pause();   // scrub with the picture held, then carry on from wherever it lands
-    seekToPointer(e);
+  holdBar(seek, {   // a finger that means to move the page moves nothing here
+    grab: (e) => {
+      leaveIntro();
+      scrubbing = { resume: player.playing };
+      player.pause();   // scrub with the picture held, then carry on from wherever it lands
+      seekToPointer(e);
+    },
+    along: seekToPointer,
+    drop: () => {
+      const { resume } = scrubbing;
+      scrubbing = null;
+      if (resume) player.play();
+    }
   });
-  seek.addEventListener('pointermove', (e) => { if (scrubbing) seekToPointer(e); });
-  const stopScrubbing = () => {
-    if (!scrubbing) return;
-    const { resume } = scrubbing;
-    scrubbing = null;
-    if (resume) player.play();
-  };
-  seek.addEventListener('pointerup', stopScrubbing);
-  seek.addEventListener('pointercancel', stopScrubbing);
   seek.addEventListener('keydown', (e) => {
     const step = { ArrowLeft: -5000, ArrowDown: -5000, ArrowRight: 5000, ArrowUp: 5000, PageDown: -30000, PageUp: 30000 }[e.key];
     const to = step ? player.positionMs + step : e.key === 'Home' ? 0 : e.key === 'End' ? total : null;

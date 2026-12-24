@@ -101,6 +101,11 @@ export function hears(key, press, says = null) {
     waiting = true;
     return doing.finally(() => { waiting = false; rest(); });
   });
-  key.pixelreel = true;   // awake: boot.js keeps no more of them
+  wakes(key);
+}
+
+/** `key` is awake, and hears its own presses: boot.js keeps no more of them, and the one it kept is made now. */
+export function wakes(key) {
+  key.pixelreel = true;
   if (key.pixelreelPressed) queueMicrotask(() => { key.pixelreelPressed(); key.click(); });   // once the rest of the page's script is awake too
 }

@@ -35,7 +35,7 @@ body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; 
 @keyframes pulse { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
 
 /* the progress bar: click or drag to move through the reel; the ticks are scene starts */
-.seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: none; isolation: isolate; }
+.seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: pan-y; isolation: isolate; }
 .seek[hidden] { display: none; }
 .seek:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .seek-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
