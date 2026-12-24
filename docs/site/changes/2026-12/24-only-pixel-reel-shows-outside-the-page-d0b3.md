@@ -11,6 +11,8 @@ A child asks about their uncle on the family's tablet, and puts it down. Somebod
   else Pixel Reel's own. The words that go with it from Send it are "A pixel reel. Press Play." for one that showed who to ring.
 - **A reel that showed who to ring is on no list**: not on the front page, not in Your reels, not with the account it was made under, nor on another device. Under
   it, whoever made it is told so, with a key, Keep it. Its key to delete it stays on the device with its number and nothing else, so its own page still knows them.
+- **Until somebody has said what it is, it is listed as "Your reel"**, with no name and no picture, and takes its own by itself once it is known to be nobody's
+  trouble. Only a word that has been said takes a reel off a list: "How do I stop my bike from squeaking" stays, however late the answer comes, or if it never does.
 - **A child in America has a line of their own.** They were given 988, the line for suicide, and nobody else. Childhelp comes first now, read off its own page, and
   a test holds every country with a line for children to giving that one first.
 
