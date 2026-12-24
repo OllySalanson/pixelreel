@@ -7,7 +7,7 @@
 
 ## Walked
 
-- **Step**: 3. Make
+- **Step**: 6. Pay
 - **Who and where**: somebody who listens to a page, on a phone and a laptop, from the prices to Pay, to their name and logo, and to stopping the emails.
 - **Before**: no main heading on three of the steps, by the usual checker for such things.
 - **After**: one, and only one, on every step.
