@@ -102,7 +102,7 @@ describe('the page an account is deleted on', () => {
       await settle();
       assert.deepEqual(deleted.sort(), Array.from({ length: 6 }, (nothing, i) => ['DELETE', `/r/${id(i)}`, `key-${i}`]).sort());
       assert.deepEqual(kept(), [id('sent')], 'and the one they were sent is let be');
-      assert.equal($('leave-lead').textContent, 'Your email address and the list of your reels are deleted. So are your 6 reels. Their links no longer work. Our spare copy goes in 7 days.');
+      assert.equal($('leave-lead').textContent, 'Your email address and the list of your reels are deleted. Your 6 reels are deleted too. Their links no longer work. Our spare copy goes in 7 days.');
     });
   });
 
@@ -150,8 +150,20 @@ describe('the page an account is deleted on', () => {
         assert.deepEqual([$('leave-pay').textContent, $('leave-back').textContent], [said, until]);
         await $('leave-yes').press();
         await settle();
-        assert.equal($('leave-lead').textContent, `${ended} So is your reel. Its link no longer works. Our spare copy goes in 7 days.${until && ` ${until}`}`);
+        assert.equal($('leave-lead').textContent, `${ended} Your reel is deleted too. Its link no longer works. Our spare copy goes in 7 days.${until && ` ${until}`}`);
       });
     }
+  });
+
+  it('says their reel is deleted too in words that stand after any line: "So is your reel" came after where to have their money back (24 Dec 2026)', async () => {
+    const paid = 'Account closed. Nothing more will be taken, and your email address is deleted. Want your money back? Email help@reels.example by 7 January.';
+    await onPage(page(ON), { address: '/account/delete', stored: made(1), answer: () => Response.json({ signedIn: true, plans: [], pay: null }) }, async ({ $ }) => {
+      await woken(doorWith(JO, { out: true, closed: true, said: paid }), { ask: async () => Response.json({ deleted: true }) });
+      await $('leave-too').press();
+      await $('leave-go').press();
+      await $('leave-yes').press();
+      await settle();
+      assert.equal($('leave-lead').textContent, `${paid} Your reel is deleted too. Its link no longer works. Our spare copy goes in 7 days.`);
+    });
   });
 });
