@@ -1279,12 +1279,15 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
  */
 export function houseSays({ here = false, door = null, narrators = [], usual = 'peter', other = null, looks = false } = {}) {
   const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual);
-  const jobs = [
-    ['Anthropic', here ? 'runs the AI that writes it, and the one that checks it.' : 'runs Claude, which writes it.'],
+  // who a letter goes to, then who has a hand in the reel and never gets it: counted all together, a letter went to "Five companies." (24 Dec 2026)
+  const listed = (jobs) => `      <ul class="floor-list">\n${jobs.map(([name, does]) => `        <li><b>${name}</b> ${does}</li>`).join('\n')}\n      </ul>`;
+  const gets = [
+    ['Anthropic', here ? 'runs that AI, and the one that checks your reel.' : 'runs Claude.'],
     here && other && ['OpenRouter', 'passes some letters to another AI to write.'],
-    here && other && looks && ['Perplexity', 'looks things up, if you ask about today.'],
-    voiceSaid(narrators) && ['Speechify', 'reads out the words of the reel. It never gets the letter.'],
     ['Google Cloud', 'runs our computers, and keeps the reel.']
+  ].filter(Boolean), never = [
+    voiceSaid(narrators) && ['Speechify', 'gets the words of the reel, to read them out.'],
+    here && other && looks && ['Perplexity', 'gets a few words to look up, if you ask about today.']
   ].filter(Boolean);
   return {
     // the number that are free, wherever there is one and more can be paid for, as "Free to try" left people asking how many
@@ -1298,9 +1301,9 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     waits: here ? 'About half a minute.' : 'A minute or two.',
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
-    howmany: ['Two', 'Three', 'Four', 'Five'][jobs.length - 2],
+    sees: here ? 'The AI that reads it.' : 'Claude does.',
     nophotos: here ? 'A photo or a file of it is never kept. ' : '',
-    companies: `      <ul class="floor-list">\n${jobs.map(([name, does]) => `        <li><b>${name}</b> ${does}</li>`).join('\n')}\n      </ul>`,
+    companies: `${listed(gets)}${never.length ? `\n      <p class="floor-never">${never.length > 1 ? 'Two more help, and never get your letter:' : 'One more helps, and never gets your letter:'}</p>\n${listed(never)}` : ''}`,
     needclaude: `${here ? 'No. You can make one right here. Claude is an AI you can chat to, and if you use it, you can ask it for a reel too.' : 'Yes. Claude is an AI you can chat to, and it writes the scenes. Its free plan works.'} <a href="/claude">Show me how</a>`,
     keepreel: here ? 'Yes. Under your reel, press Save to Your reels, and it plays with no internet.' : 'Yes. Ask Claude for the video. You get a file you can save, or send on WhatsApp.',
     deletereel: here ? 'Delete it any time, under Your reels. A photo or a file of a letter is never kept at all.' : 'Ask Claude to delete it any time, in the chat where it was made.',
