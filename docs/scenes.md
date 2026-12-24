@@ -302,7 +302,7 @@ it, and up to six `moves` between them, each landing on the words the narrator s
   person or a thing from the library (`src/library.js`; `npm run library -- sheet` draws
   them all on one page), or an icon; `spot` is `far-left`, `left`, `middle`, `right` or `far-right`, one thing to a spot
   on the ground and one in the air (`"up": true`, for a cloud or a plane). Optional: `label`
-  (three words at most, under it), `size` (`medium`, or `big`, which needs the spots either
+  (three words at most, under it; a `calendar` with a date for one, `10 January`, shows that day), `size` (`medium`, or `big`, which needs the spots either
   side clear and cannot stand at either end), `flip`, and a person's `skin`, `hair` and
   `wears`, which says what they do: `everyday`, `doctor-coat`, `nurse`, `scrubs`, `hi-vis`,
   `builder`, `suit`, `chef`, `apron`, `overalls`, `police`, `firefighter`, `postie`,
