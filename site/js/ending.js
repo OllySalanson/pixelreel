@@ -117,15 +117,18 @@ export const NAMED_BY = { x: (W - SPRITES.reelie.rows[0].length * 2) / 2, foot: 
 
 /**
  * The video's end: Reelie and "Made with Pixel Reel" where the picture was, and the address where the
- * caption was, as big as it goes. It stands still, so it adds next to nothing to the file.
+ * caption was, as big as it goes. It stands still, so it adds next to nothing to the file. `still` leaves out Reelie, who
+ * smiles: for a reel about somebody's own trouble (docs/service.md). `reelie` false leaves only him out, as while he is drawn with the film
+ * wound on to him (scripts/video.mjs).
  */
-export function drawName(g, px, layout, scale, language, { reelie = true } = {}) {
+export function drawName(g, px, layout, scale, language, { still = false, reelie = !still } = {}) {
   night(g, px, layout, scale, (x) => x >= 52 && x <= 268);
   g.setTransform(scale, 0, 0, scale, 0, 0);
   const { rows, colours } = SPRITES.reelie, size = 2;
   if (reelie) px.sprite(rows, NAMED_BY.x, NAMED_BY.foot - rows.length * size, size, false, colours);
-  px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78, 32, COLOURS.star, 'center');
-  px.text('Pixel Reel', W / 2, 106, 64, COLOURS.title, 'center');
+  const down = still ? 30 : 0;   // in the middle, where nobody stands over them
+  px.text(MADE_WITH[language] ?? MADE_WITH.english, W / 2, 78 - down, 32, COLOURS.star, 'center');
+  px.text('Pixel Reel', W / 2, 106 - down, 64, COLOURS.title, 'center');
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.font = `${Math.round((264 * layout.width) / 1280)}px ${PICTURE_FONT}`;
   g.textAlign = 'center';

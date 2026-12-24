@@ -1757,7 +1757,7 @@ describe('the box beside a reel still being made', () => {
     assert.equal(saidFor(tab, storage, 'r6'), 'Check if you need tax return, on gov.uk', 'a link by its page, never its address');
     assert.equal(saidFor(null, null, 'r1'), '', 'a browser that keeps nothing');
     // and it is that which is written across its picture (paintMaking), in letters anybody near could read: so never a letter's words there either
-    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /paintMaking\(px, \{[^\n]*words: said \|\| heading\.textContent, things,/);
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /paintMaking\(px, \{[^\n]*words: said \|\| heading\.textContent, things: moment\.plays \? things : \[\],/);
   });
 
   it('puts the question in the panel beside a reel being made, which is called by it until the reel plays', async () => {

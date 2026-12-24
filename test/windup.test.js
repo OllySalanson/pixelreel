@@ -134,8 +134,8 @@ describe('at the end of its video', () => {
   after(() => rmSync(tmp, { recursive: true, force: true }));
   const reel = { format: 'pixelreel/1', title: 'Tea', scenes: [{ title: 'Tea', caption: 'Boil it.', say: 'Boil it.', picture: { type: 'big', text: 'TEA' } }] };
   /** What the video of a reel is told to end as, where the service says so (`playful`) or says nothing. */
-  async function told(name, playful) {
-    const how = [], reels = new Reels({ store: new DiskStore(join(tmp, name)), record: fakeRecord, picture: fakePicture, video: async (dir, out, _part, said) => { how.push(said); await fakeVideo(dir, out); }, ...(playful ? { playful } : {}) });
+  async function told(name, playful, options = {}) {
+    const how = [], reels = new Reels({ store: new DiskStore(join(tmp, name)), record: fakeRecord, picture: fakePicture, video: async (dir, out, _part, said) => { how.push(said); await fakeVideo(dir, out); }, ...(playful ? { playful } : {}), ...options });
     const { id } = await reels.create(reel);
     await reels.idle();
     return { id, how };
@@ -146,5 +146,9 @@ describe('at the end of its video', () => {
     const { id, how } = await told('ours', async (_reels, one, status) => { asked = [one, status.title]; return true; });
     assert.deepEqual([how.map(({ wound: is }) => is), asked], [[true], [id, 'Tea']]);
     assert.deepEqual((await told('theirs', async () => false)).how.map((said) => 'wound' in said), [false]);
+  });
+  it('is still, and never wound up, on one about somebody\'s own trouble, whatever else is said of it', async () => {
+    const { how } = await told('child', async () => true, { momentOf: async () => 'child' });
+    assert.deepEqual(how.map(({ still, wound: is }) => [still, is]), [[true, undefined]]);
   });
 });

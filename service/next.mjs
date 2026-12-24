@@ -162,22 +162,22 @@ function turned(list, turn) {
 }
 
 /**
- * Whether `asked` is one of the site's own questions, word for word: every word, as a reel of one is played with (isPlayful in server.mjs) and is let
+ * Whether `asked` is one of the site's own questions, word for word: every word, as a reel of one is played with (isPlayful) and is let
  * past the words of loss. It went by the words that say what a question is about, which leave out he, she, who and is, so "he walks in and
  * forgets who she is" was "Why do you walk in and forget why?" (24 Dec 2026).
  */
 export const isOurs = (asked) => asked.length <= LISTED_MOST && LISTED.has(asWritten(asked));
 
 /**
- * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, not as more about another reel, and
- * not a line of it has been changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have them answer back (watch.js), and
- * only then is its story wound back on to its reel, there and at the end of its video (windup.js). What
- * somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
- * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light.
- * Its page says so to anybody with the link, and tells them nothing else of what was typed.
+ * Whether reel `id` may be played with: it was asked for with one of the site's own questions, word for word, not as more about another reel,
+ * and not a line of it has been changed since. Only then does its page ask "Which one is you?", bring everybody back on for a bow, or have
+ * them answer back (watch.js), and only then is its story wound back on to its reel, there and at the end of its video (windup.js). What somebody types, pastes or photographs may be the worst thing that ever happened to them, and no list of sad words knows them all: a frightened
+ * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light,
+ * and Claude's word that it is ordinary is not enough (moment.mjs). Its page says so to anybody with the link, and tells them nothing else of what was typed.
  */
 export async function isPlayful(reels, id, status) {
-  return status.from?.what === 'question' && !status.changed && !status.follows && isOurs((await reels.notesOf(id)).join('\n'));
+  if (status.changed || reels.private.has(id)) return false;
+  return status.from?.what === 'question' && !status.follows && isOurs((await reels.notesOf(id)).join('\n'));
 }
 
 /**

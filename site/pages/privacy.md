@@ -45,8 +45,9 @@ privacy policy. If you give a link, Pixel Reel or Anthropic opens the page. That
 who you are.
 
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** runs Claude, the AI that writes and
-  checks reels. If you ask about something in the news, a few words may go to the search company
-  it uses.
+  checks reels. It also says whether a question sounds like somebody in trouble, so that who
+  to ring can come first. That is kept only with your reel. If you ask about something in the
+  news, a few words may go to the search company it uses.
 {{writers}}{{voice}}{{doorwho}}- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** runs the computers
   Pixel Reel is on, in Europe, and stores the reels.
 

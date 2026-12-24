@@ -20,6 +20,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { helpAsked, helpKept } from './official.mjs';
+import { isFine } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -35,6 +36,7 @@ import { countWords, narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX } from '../site/js/given.js';
+import { KINDS, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { frameLayout } from '../scripts/video.mjs';
 
 /** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
@@ -203,6 +205,12 @@ export class BusyError extends Error {
     this.name = 'BusyError';
   }
 }
+
+/** What of a reel's moment (Reels.judge) goes in its status. */
+const momentKept = ({ asked, made } = {}) => ({ ...(asked ? { momentAsked: asked } : {}), ...(made ? { momentMade: made } : {}) });
+
+/** The words of reel `raw`, for what kind of moment it is (moment.mjs): its name, and what is said in it. */
+export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((scene) => scene.say)].filter(Boolean).join('. ');
 
 /**
  * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
@@ -393,12 +401,13 @@ export async function picksOf(names, find) {
 /**
  * What draws the reel in folder `dir` into the MP4 `out`, as npm run video does, telling `progress` how much is drawn
  * (0 to 1). Each ends with "Made with Pixel Reel" and the address, in the reel's `language`, unless `named` is false, or with its
- * maker's own `end` (ending.mjs), where it has one; before ours, where it may be played with, its story is `wound` back on to its reel.
+ * maker's own `end` (ending.mjs), where it has one, and `still`, with no Reelie, on one about somebody's own trouble.
+ * Before ours, where it may be played with, its story is `wound` back on to its reel.
  * Drawn in a program of its own (video-worker.mjs), and one that gives way: drawn in the service itself, every frame held up
  * every page and every reel being written, and a voice had to share the processor with it evenly.
  */
 export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs', import.meta.url), patience = VIDEO_PATIENCE } = {}) =>
-  (dir, out, progress = () => {}, { language = null, end = null, wound = false } = {}) => new Promise((ok, fail) => {
+  (dir, out, progress = () => {}, { language = null, end = null, still = false, wound = false } = {}) => new Promise((ok, fail) => {
     // what it keeps while it draws goes in the job's own folder, which goes with the job, even where it is stopped part way
     const child = fork(worker, [], { stdio: ['ignore', 'inherit', 'inherit', 'ipc'], execArgv: [], env: { ...process.env, TMPDIR: dir } });
     let quiet;
@@ -421,7 +430,7 @@ export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs',
       else { wait(); progress(said.part); }
     });
     wait();
-    child.send({ dir, out, fps: 20, scale: VIDEO_SCALE, named, language, end, wound });
+    child.send({ dir, out, fps: 20, scale: VIDEO_SCALE, named, still, language, end, wound });
   });
 
 /**
@@ -527,12 +536,16 @@ export class Reels {
    *   story wound back on to its reel (isPlayful in next.mjs): none may, unless this says so
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), atOnce = {}, playful = () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
     this.wanted = wanted ?? wantedList(store, { now, log });
+    this.private = new Set();   // those about somebody's own trouble, of which nothing is said in any list: hushed(), noted()
+    this.judged = new Map();   // and those asked about as they were watched, each with its asking: judgeLate()
+    this.log = (line) => log(this.hushed(line));
+    this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
     this.queue = [];          // the jobs waiting, in the order they are to be done: enqueue()
     this.active = new Set();  // and those under way: start()
     this.stopped = false;     // the service is stopping, and starts no more of them: stop()
@@ -665,14 +678,16 @@ export class Reels {
     if (who) status.narrator = who;
     if (drawing) status.drawing = drawing;
     status.made = madeOf({ way: 'connector' });   // Claude is told no place, so the reel answers for none
+    if (reelTrouble(raw)) this.private.add(status.id);
     const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic });
-    await this.want(pictured);
+    if (!this.private.has(status.id)) await this.want(pictured);
     if (unplaced.length) this.log(`${status.id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     if (pictured.narrowed?.length) this.log(`${status.id}: the kind the reel means, not a general picture: ${pictured.narrowed.join(', ')}`);
     await this.save(status);
     if (laid.length) this.log(`${status.id}: laid out by the service: ${layoutInShort(laid)}`);
     const key = owned ? await this.keyFor(status.id) : null;
     await this.book(status.id, noted);
+    this.during('what kind of moment a reel is', this.judge(status.id, 'made', wordsOfReel(raw)));
     this.enqueue(this.voiceJob(status));
     // with nothing before it its recording has begun already, and whoever asked is told so
     const made = this.hand(status.id) ? { ...status, state: 'recording' } : status;
@@ -802,6 +817,8 @@ export class Reels {
     // a question about somebody's health, money, rights or safety: what about, for its maker's page to say who to ring (helpOf in official.mjs)
     const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
+    if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
+    if (KINDS.includes(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
@@ -1097,17 +1114,20 @@ export class Reels {
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
     if (this.checks.has(id)) written.facts = 'checking';
+    if (reelTrouble(raw)) this.private.add(id);
+    Object.assign(written, momentKept(this.moments.get(id)));
     this.website.set(id, { chosen, unread: Boolean(from?.unread) });
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
     // what it turned out to be about, by its own words: people type what they see, and its writer knows what that is
     if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
-    await this.want(pictured);
+    if (!this.private.has(id)) await this.want(pictured);
     await this.save(written);
     await this.book(id, noted);
     this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
     this.landing.delete(id);
+    this.during('what kind of moment a reel is', this.judge(id, 'made', wordsOfReel(raw)));
     this.enqueue(this.voiceJob(written));
     return written;
   }
@@ -1140,11 +1160,68 @@ export class Reels {
    * `status` too, for counting on its page (site/js/count.js).
    */
   noted(status, raw, { how, wishes = null, topic = null, searches = 0, kept = null, writer = null }) {
-    const entry = entryOf(raw, { how, wishes, topic, searches, kept, made: status.made ?? null, writer });
+    const whole = entryOf(raw, { how, wishes, topic, searches, kept, made: status.made ?? null, writer });
+    // somebody's own trouble goes in no list: that a reel was made, and nothing of what it is about
+    const entry = this.private.has(status.id) ? { ...whole, title: '', topic: 'other', things: [], own: [], wishes: [] } : whole;
     if (entry.topic !== 'unknown') status.topic = entry.topic;
     const gaps = gapsOf(entry);
     if (gaps.length) status.missing = gaps;
     return entry;
+  }
+
+  /** `line` as it may go in the log: of a reel about somebody's own trouble, that something happened to it, and none of what is in it, as a line may name a picture of it or quote its words. */
+  hushed(line) {
+    const at = /(?<![\w-])[\w-]{22}(?![\w-])/.exec(String(line));
+    return at && this.private.has(at[0]) ? `${line.slice(0, at.index + 22)} (about somebody's own trouble: no more is said here)` : line;
+  }
+
+  /**
+   * Has Claude say what kind of moment reel `id` is for whoever asked for it (`momentOf`, moment.mjs), from `words`: what was typed for it
+   * ('asked'), or what it says itself once it is written ('made'), for one made from a photo, a paper or in Claude, and for whoever is
+   * sent it, who is told nothing of what was typed. Kept in its status, once it is not being written. Never throws.
+   */
+  async judge(id, by, words, { free = false } = {}) {
+    try {
+      const said = this.momentOf ? await this.momentOf(words, { made: by === 'made', free }) : null;
+      if (said) await this.tellMoment(id, by, said);
+    } catch (err) {
+      this.log(`${id}: what kind of moment it is could not be noted: ${err.message}`);
+    }
+  }
+
+  /** Notes what judge() was told of reel `id`. While it is written it is kept to hand, and goes in its status with the rest (write()). */
+  async tellMoment(id, by, said) {
+    this.moments.set(id, { ...this.moments.get(id), [by]: said });
+    if (KINDS.includes(said)) this.private.add(id);
+    for (let n = 0; n < 100 && this.landing.has(id); n++) await this.wait(50);   // its scenes are being saved this moment
+    if ((await this.status(id))?.state !== 'writing') await this.update(id, momentKept(this.moments.get(id)));
+  }
+
+  /**
+   * As a reel nobody was asked about is watched, one from before Claude was, or that it could not be asked about: asks now, once while the
+   * service runs, by what was typed for it and by what it says itself. Its page hears of it while it plays (hearAgain in watch.js).
+   */
+  judgeLate(status) {
+    if (!this.momentOf || this.judged.has(status.id) || status.momentMade) return;
+    const look = async () => {
+      const [notes, reel] = await Promise.all([status.momentAsked ? [] : this.notesOf(status.id), this.written(status.id)]);
+      if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
+      if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true });
+    };
+    const looking = look().catch((err) => this.log(`${status.id}: what kind of moment it is could not be asked: ${err.message}`));
+    this.judged.set(status.id, looking);
+    this.during('what kind of moment a reel is', looking);
+  }
+
+  /** What is known of the moment reel `status` is: { asked, made }, each what judge() was told, or undefined. */
+  moment(status) {
+    return { asked: status.momentAsked, made: status.momentMade, ...this.moments.get(status.id) };
+  }
+
+  /** True for reel `status` where what was asked, or the cartoon it became, was said to be somebody's own trouble. */
+  troubled(status) {
+    const { asked, made } = this.moment(status);
+    return [asked, made].some((kind) => kind && !isFine(kind));
   }
 
   /** Notes reel `id` in the day book (daybook.mjs), as noted() gave it. Never throws. */
@@ -1387,6 +1464,7 @@ export class Reels {
     if (!bytes) return null;
     const status = JSON.parse(bytes);
     delete status.expires;
+    if (KINDS.includes(status.momentAsked) || KINDS.includes(status.momentMade)) this.private.add(id);
     return status;
   }
 
@@ -2370,7 +2448,9 @@ export class Reels {
         try {
           const out = join(dir, 'video.mp4');
           try {
-            await this.video(dir, out, onPart, { language: status.language ?? null, ...(await this.playful(this, id, status) ? { wound: true } : {}), ...(status.end ? { end: status.end } : {}) });
+            // about somebody's own trouble, nothing plays at its end, whatever else is so of it
+            const how = this.troubled(status) ? { still: true } : await this.playful(this, id, status) ? { wound: true } : {};
+            await this.video(dir, out, onPart, { language: status.language ?? null, ...(status.end ? { end: status.end } : {}), ...how });
           } finally {
             await progress;
           }
