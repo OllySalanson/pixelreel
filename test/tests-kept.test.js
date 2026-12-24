@@ -18,6 +18,13 @@ describe('a file of tests', () => {
     assert.deepEqual(lostTests(before, { 'test/b.test.js': file('new') }), []);
   });
 
+  it('may say that its tests took the place of others, and each time it is so says it afresh', () => {
+    const said = '// Took the place of the tests of the old chat, which has gone (24 Dec 2026)\n', before = file('one', 'two', 'three');
+    assert.deepEqual(lostTests({ 'test/a.test.js': before }, { 'test/a.test.js': said + file('new') }), []);
+    assert.deepEqual(lostTests({ 'test/a.test.js': said + before }, { 'test/a.test.js': said + file('new') }).map(({ gone }) => gone.length), [3], 'a line that was there already says nothing of these');
+    assert.match(readFileSync(new URL('../scripts/tests-kept.mjs', import.meta.url), 'utf8'), /say so in a line of its own in that file: \/\/ Took the place of the tests of/, 'and whoever is stopped is told how');
+  });
+
   it('is read however its tests are written', () => {
     assert.deepEqual(testsIn("test('it\\'s one', () => {});\n  it(`two ${n}`, async () => {});\n    for (const n of [1]) it(\"three\", () => {});\n  // it('four')\n"), ["it\\'s one", 'two ${n}', 'three']);
   });
