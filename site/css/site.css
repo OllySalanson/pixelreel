@@ -2409,11 +2409,11 @@ html:has(> .page-embed) { scroll-behavior: auto; }
    never make a frame this shape */
 @media (min-aspect-ratio: 6/5) {
   .embed-in { position: relative; display: block; }
-  .embed-in > .reel:not(.is-full) { display: grid; grid-template: minmax(5rem, 1fr) auto auto auto / minmax(0, 1fr); min-height: 100svh; }
+  .embed-in > .reel:not(.is-full) { display: grid; grid-template: minmax(min(5rem, 22svh), 1fr) auto auto auto / minmax(0, 1fr); min-height: 100svh; }
   .embed-in > .reel:not(.is-full) > .reel-screen { display: grid; place-items: center; min-height: 0; container-type: size; }
   .embed-in > .reel:not(.is-full) > .reel-screen > canvas { width: min(100cqw, 100cqh * 16 / 9); }
   .embed-in > .reel:not(.is-full) > .reel-screen > .reel-full { top: auto; bottom: calc(var(--u) * 2); right: calc(var(--u) * 2); }
-  .embed-in > .reel:not(.is-full) > .reel-seek { height: 1.125rem; margin-right: 0; }
+  html[data-scripts] .embed-in > .reel:not(.is-full):has(> .reel-screen > .reel-full) > .reel-seek { height: 1.125rem; margin-right: 0; }   /* the key to fill the screen is over the night beside the picture, not in the bar */
   .embed-in > .reel:not(.is-full) > .reel-cap { padding: 0.4rem 1rem 0; }
   .embed-in > .reel:not(.is-full) > .reel-cap > :is(.reel-title, .reel-time) { display: none; }
   .embed-in > .reel:not(.is-full) > .reel-cap > .reel-words { margin-top: 0; font-size: 1.0625rem; line-height: 1.35; }
@@ -2426,7 +2426,7 @@ html:has(> .page-embed) { scroll-behavior: auto; }
   .embed-from svg { width: 1.75rem; }
 }
 @media (min-aspect-ratio: 6/5) and (min-width: 35rem) {
-  .embed-in > .reel:not(.is-full) { grid-template: minmax(5rem, 1fr) auto auto / minmax(30%, 1fr) auto; }
+  .embed-in > .reel:not(.is-full) { grid-template: minmax(min(5rem, 22svh), 1fr) auto auto / minmax(30%, 1fr) auto; }
   .embed-in > .reel:not(.is-full) > :is(.reel-screen, .reel-seek) { grid-column: 1 / -1; }
   .embed-in > .reel:not(.is-full) > .reel-cap { padding: 0.4rem 1rem; align-content: center; }
   .embed-in > .reel:not(.is-full) > .reel-keys { flex-wrap: wrap; align-items: center; }

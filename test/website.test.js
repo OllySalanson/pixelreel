@@ -35,6 +35,16 @@ describe('the lines for another website', () => {
     assert.doesNotMatch(code, /<script/, 'no script, which many websites will not take');
   });
 
+  it('are never the shape of a video, in which the picture has all that a line of words and one row of keys leave', () => {
+    // a website that gives the frame a video's shape gets the other layout (site.css): the lines' own frame, at any width, must not
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), [, wide, tall] = /@media \(min-aspect-ratio: (\d+)\/(\d+)\) \{\n {2}\.embed-in \{/.exec(css);
+    for (let w = 220; w <= EMBED_WIDTH; w += 10) {
+      const high = Math.max(...EMBED_HEIGHT.slice(4, -1).split(', ').map((sum) => { const [, a, x, does, b, y] = /^([\d.]+)(cqw|px) ([+-]) ([\d.]+)(cqw|px)$/.exec(sum), of = (n, unit) => (unit === 'cqw' ? (n * w) / 100 : Number(n)); return of(a, x) + (does === '+' ? 1 : -1) * of(b, y); }));
+      assert.ok(w / high < wide / tall, `${w} wide it is ${Math.round(high)} tall`);
+    }
+    for (const [w, h] of [[480, 270], [560, 315], [640, 360], [800, 450], [360, 300], [400, 300]]) assert.ok(w / h >= wide / tall, `${w} x ${h} is a video's shape`);
+  });
+
   it('keep a name that could break them inside its quotes', () => {
     const code = embedCode('https://pixelreel.pro', 'abcdefghijklmnopqrstuv', 'Fish & "chips" <b>');
     assert.match(code, / title="Fish &amp; &quot;chips&quot; &lt;b&gt;, a pixel reel" /);
