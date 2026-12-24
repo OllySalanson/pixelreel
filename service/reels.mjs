@@ -1290,7 +1290,7 @@ export class Reels {
 
   /** Notes what judge() was told of reel `id`. While it is written it is kept to hand, and goes in its status with the rest (write()). */
   async tellMoment(id, by, said) {
-    const heard = by === asked && !KINDS.includes(said) ? this.papers.get(id) : null;   // hearPaper
+    const heard = by === 'asked' && !KINDS.includes(said) ? this.papers.get(id) : null;   // hearPaper
     const told = heard && (said !== DANGER || goesAway(heard, true)) ? heard : said;   // a danger Claude heard gives way only to somebody being hurt, as in kindOf()
     this.moments.set(id, { ...this.moments.get(id), [by]: told });
     if (tellsOfThem(told)) this.private.add(id);
