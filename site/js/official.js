@@ -41,3 +41,6 @@ export function helpLines(help) {
   const who = [...(first ? [{ text: first }] : []), ...rings, ...(then ? [{ text: then }] : []), ...(!help.says && help.page ? [{ page: help.page }] : [])];
   return [...(who.length ? [{ name: 'watch-ring', parts: who }] : []), { name: 'watch-unchecked', parts: [{ text: UNCHECKED_SAYS }] }];
 }
+
+/** The same, said aloud: a stop after each number and its reason, which have a key and a gap round them on the page. */
+export const helpSaid = (help) => helpLines(help).flatMap(({ parts }) => parts.map(({ text, ring, why, page }) => (ring ? `${ring} ${why}`.trim() + '.' : text ?? `${OFFICIAL_SAYS} ${officialName(page)}.`))).join(' ');

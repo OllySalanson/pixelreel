@@ -7,7 +7,7 @@ import { everyAddress, helpAsked, helpFor, helpOf, helpWritten, LIST } from '../
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { callsNow, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { callsNow, helpSaid, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
 import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
@@ -133,6 +133,7 @@ describe('who to ring', () => {
     const help = says('my toddler has a fever');
     assert.equal(helpHtml(help), `<p class="watch-ring"><span>Ask the NHS.</span> <span class="ring-key"><a href="tel:111">111</a> for advice</span> <span class="ring-key"><a href="tel:999">999</a> in danger</span></p><p class="watch-unchecked"><span>${UNCHECKED_SAYS}</span></p>`);
     assert.deepEqual(ringParts('Ask National Debtline, free. {0808 808 4000} Shut now. Opens 9am today.'), { first: 'Ask National Debtline, free.', rings: [{ ring: '0808 808 4000', why: '' }], then: 'Shut now. Opens 9am today.' });
+    assert.equal(helpSaid(help), `Ask the NHS. 111 for advice. 999 in danger. ${UNCHECKED_SAYS}`, 'and said aloud with a stop after each');
     assert.deepEqual(ringParts('Ring your midwife or maternity unit now.'), { first: 'Ring your midwife or maternity unit now.', rings: [], then: '' });
     assert.equal(ringHref('0800 111 999'), 'tel:0800111999');
     assert.equal(officialName(help.page), `${help.page.name}, NHS`);

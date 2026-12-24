@@ -5,7 +5,7 @@
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
-import { callsNow, helpLines, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
+import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime } from './count.js';
 import { deleteMine, forgetMine, mineStorage, openedMine, readMine, rememberMine, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
@@ -314,11 +314,10 @@ export function startWatching() {
       parts.forEach((one, i) => line.append(...(i ? [' '] : []), part(one)));
       return line;
     });
-    const said = lines.map((line) => line.textContent);
-    if (!helpBox.hidden && helpBox.textContent === said.join('')) return;   // as the page was drawn
+    if (!helpBox.hidden && helpBox.textContent === lines.map((line) => line.textContent).join('')) return;   // as the page was drawn
     helpBox.replaceChildren(...lines);
     helpBox.hidden = false;
-    document.getElementById('watch-help-says').textContent = said.join(' ');   // come while the page was open, so said aloud
+    document.getElementById('watch-help-says').textContent = helpSaid(help);   // come while the page was open, so said aloud
     document.getElementById('watch-what').hidden = true;
   };
   // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
