@@ -171,10 +171,12 @@ const NAMED = /^[a-z][a-z /'&.-]{1,28}:|^(?:our|your) ref|^ref\b|^date\b|^(?:acc
 const plain = (word) => word.replace(/['’]s\b/, '').toLowerCase().replace(/[^a-z]/g, '');
 /** Whether two words are one, but for a letter read wrong in a longer one. */
 const same = (a, b) => (a.length > 1 && a === b) || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
-const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[a-z]|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
+const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[ctiv]|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
+/** Where people are asked to, which is nobody's home: only as the last word, as many a home is in Church Lane. */
+const PLACE = /\b(?:church|chapel|cathedral|hall|hotel|club|theatre|museum|library|inn|cafe|restaurant|station)$/i;
 const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
 /** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
-const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: [A-Z&][\w'.-]*){1,3}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
+const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&][\w'.-]*){1,4}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
 
 /**
  * What to black out on a page of `lines` (linesIn), each with its `text`, and `at`, where each of its letters is: the bars, { left, right, top, bottom } in the straight page,
@@ -189,10 +191,11 @@ export function whoseOf(lines) {
     for (const one of titled.length ? titled.map((all) => all.split(' ').at(-1)) : each) for (const word of one.match(/[A-Z][\w'-]+/g) ?? []) called.add(plain(word));
   }
   /** The line straight over `line`, as tall as it, that begins where it does. */
-  const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && Math.abs(one.left - line.left) < line.em * 0.9 && one.em / line.em > 0.72 && one.em / line.em < 1.4; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
+  const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && Math.abs(one.left - line.left) < line.em * 0.9 && one.em / line.em > 0.66 && one.em / line.em < 1.5; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
   const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word)))));
   const taken = new Set(dear.map(({ line }) => line)), address = [];
   const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); address.push(line); } };
+  const maybe = [], foot = Math.max(0, ...read.map(({ bottom }) => bottom));
   for (const end of read) {
     if (!endsInCode(end.text) || OFFICE.test(end.text)) continue;
     const block = [end];
@@ -204,14 +207,15 @@ export function whoseOf(lines) {
       block.unshift(up);
     }
     // it begins with the name: what stands over that is a reference, or "Private and confidential"
-    const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && isName(text));
+    const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && !/\d/.test(text));
     const own = first >= 0 ? block.slice(first) : block;
     if (own.length < 2) continue;
-    if (name >= 0 || (first >= 0 && !own.some(({ text }) => OFFICE.test(text)))) take(own);
+    if (name >= 0) take(own);
+    else if (first >= 0 && own[0].bottom < foot / 2 && isName(own[0].text) && !own.some(({ text }) => OFFICE.test(text) || PLACE.test(text))) maybe.push(own);
   }
   // no postcode, or one that could not be read: a name with its title, and the short lines under it
   if (!address.length) for (const top of read) {
-    if (!TITLE.test(top.text) || top.right - top.left > top.em * 20) continue;
+    if (!(TITLE.test(top.text) || (isName(top.text) && theirs([top]))) || greets(top.text) || top.right - top.left > top.em * 20) continue;
     const block = [top];
     for (let on = top; block.length < 8;) {
       const next = read.find((one) => over(one) === on && !greets(one.text) && !NAMED.test(one.text) && one.right - one.left < one.em * 20);
@@ -220,6 +224,8 @@ export function whoseOf(lines) {
     }
     if (block.length >= 3 && (theirs([top]) || dears.length)) { take(block); break; }
   }
+  // and only where nothing says whose any of it is, somebody's name over a postcode, high on the page: a piano teacher's own stood over their bill to somebody else (24 Dec 2026)
+  if (!address.length) for (const own of maybe) take(own);
   if (!address.length && !dear.length) return null;
   // and the same name again wherever else a short line has it: on a slip to send back, over a table
   for (const { text } of address) if (TITLE.test(text)) called.add(plain(text.split(' ').at(-1)));
