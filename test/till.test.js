@@ -630,7 +630,7 @@ describe('the till, as a visitor pays at it', () => {
     it(`names one day for the next payment, and one to change their mind by, on every page and in every email: ${zone}, ${at}`, async () => {
       now = Date.parse(at);
       const jo = await person('GB', undefined, zone), quiet = (words) => words.replaceAll('\u00a0', ' '), last = () => quiet(mails.at(-1).text);
-      const { days, lines } = payingSays({ name: 'Small', reels: 3, price: '£1' }, null, { now, zone }), before = lines.join(' ');
+      const { days, lines } = payingSays({ name: 'Small', reels: 3, price: '£1' }, null, { now, zone }), before = quiet(lines.join(' '));
       assert.deepEqual(days.map((day) => day.on), ['Today', next], 'before they pay');
       const sub = await stripe.pay(sessionOf((await jo.small()).go));
       now += 90_000;   // Stripe's message, the email and the page each come a little after
@@ -1145,7 +1145,7 @@ describe('the till\'s words', () => {
     const { title, days, lines, by } = payingSays(plan, null, when);
     assert.equal(title, '3 new reels a month');
     assert.deepEqual(days, [{ on: 'Today', price: '£1', gets: '3 new reels' }, { on: '28 February', price: '£1', gets: '3 more' }], 'a leaf off the calendar for each of the first two');
-    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Changed your mind\? Email us by 14 February and you get your £1 back\.$/, 'said after, with the day "Stop any time, in one press." (plansHtml)');
+    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Changed your mind\? Email us by 14\u00a0February and you get your £1 back\.$/, 'said after, with the day "Stop any time, in one press." (plansHtml)');
     assert.equal(by, 'You pay on the next page, with Stripe. We never see your whole card number.');
     // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
     const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'on' }, when);
@@ -1153,8 +1153,8 @@ describe('the till\'s words', () => {
     assert.deepEqual(moving.days, [{ on: 'Today', price: '£2', gets: 'less what is left of your £1' }, { on: '28 February', price: '£2', gets: '20 more', was: '£1' }], 'the old price is crossed out: it is not taken as well');
     assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'ends' }, when).days[1].was, undefined, 'one they have stopped was not going to be');
     assert.equal(moving.by, '', 'paid there and then: its tick says from which card');
-    assert.equal(moving.lines.at(-1), 'Changed your mind? Email us by 14 February and you get what you pay today back.');
-    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), 'Changed your mind? Email us by 14 February and you get your £1.65 back.', 'from this payment, however long they have paid');
+    assert.equal(moving.lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get what you pay today back.');
+    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get your £1.65 back.', 'from this payment, however long they have paid');
     assert.deepEqual(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.40' }).days[0], { on: 'Today', price: '£1.40', gets: '£2, less what is left of your £1' }, 'the sum itself, once it is known');
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
     for (const [from, to] of [['2027-01-31T01:30:05.250Z', '2027-02-28T01:30:05.250Z'], ['2028-01-31T23:59:59.000Z', '2028-02-29T23:59:59.000Z'], ['2026-12-31T00:00:00.000Z', '2027-01-31T00:00:00.000Z']]) assert.equal(new Date(monthOn(Date.parse(from))).toISOString(), to, 'the very moment Stripe takes it');
