@@ -4,11 +4,14 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { levelled, LOUD, loudnessOf } from '../scripts/loudness.mjs';
 import { clipFile, main as record } from '../scripts/voices.mjs';
+import { staticFile } from '../service/static.mjs';
 
 const ffmpeg = spawnSync('ffmpeg', ['-version']).status === 0 ? 'ffmpeg' : null;
+const REELS = join(dirname(fileURLToPath(import.meta.url)), '..', 'reels');
 
 describe('how loud a recording is', { skip: !ffmpeg && 'needs ffmpeg' }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'pixelreel-loudness-'));
@@ -51,5 +54,30 @@ describe('how loud a recording is', { skip: !ffmpeg && 'needs ffmpeg' }, () => {
     assert.deepEqual(manifest().map((c) => [c.text, c.seconds]), [['One.', 2], ['Two.', 1]]);
     assert.deepEqual(readdirSync(audio).filter((f) => f.endsWith('.mp3')).sort(), manifest().map((c) => c.file).sort(), 'and the quiet one is cleared away');
     for (const { file } of manifest()) assert.ok(Math.abs((await loudnessOf(ffmpeg, join(audio, file))) - LOUD) < 1.5, file);
+  });
+  it('is within three decibels of the rest in every reel of the site, and every narrator to choose from', async () => {
+    const files = readdirSync(REELS).filter((name) => existsSync(join(REELS, name, 'audio'))).map((name) => join(REELS, name, 'audio')).flatMap((audio) => readdirSync(audio).filter((f) => f.endsWith('.mp3')).slice(0, 1).map((f) => join(audio, f)));
+    assert.ok(files.length > 20);
+    const off = [];
+    for (let i = 0; i < files.length; i += 8) {
+      await Promise.all(files.slice(i, i + 8).map(async (file) => { const loud = await loudnessOf(ffmpeg, file); if (!(Math.abs(loud - LOUD) <= 3)) off.push(`${file.slice(REELS.length + 1)}: ${loud}`); }));
+    }
+    assert.deepEqual(off, []);
+  });
+});
+
+describe('a page that was open as the louder recordings went live', () => {
+  it('is given the same line as it is now, by the name it had before', () => {
+    const REEL = 'pension-letter', at = (name) => staticFile(`/reels/${REEL}/audio/${name}`);
+    const { clips, ...by } = JSON.parse(readFileSync(join(REELS, REEL, 'audio', 'manifest.json'), 'utf8'));
+    for (const { text, file } of clips) {
+      const before = clipFile(text, by, null);
+      assert.notEqual(before, file);
+      assert.equal(at(before)?.tag, at(file).tag, text);
+      assert.equal(at(before).type, 'audio/mpeg');
+    }
+    assert.equal(at('0123456789abcdef.mp3'), null, 'any other name is still not there');
+    assert.equal(staticFile(`/reels/offside-rule/audio/${clipFile(clips[0].text, by, null)}`), null, 'nor is one of another film');
+    assert.equal(staticFile('/reels/no-such-film/audio/0123456789abcdef.mp3'), null);
   });
 });

@@ -6,3 +6,5 @@
   same already.
 - **What was recorded before is levelled, not read again**, the next time a line of its reel is changed. Until then a reel somebody has made keeps the loudness it had. The
   ones Imogen reads were right as they were.
+- **The site's own reels, and the hello of every voice, are levelled already**: 255 recordings, the quietest now at -19.0 and the loudest at -15.4, where they ran from about
+  -34 to -14. No word was read again and no reel is longer or shorter. Together they weigh a third more, 14.7 MB for 11.1, as a quiet sound packs smaller.

@@ -197,8 +197,11 @@ describe('the black pen', () => {
         photo.fire('pointerdown', { isPrimary: true });
         photo.fire('pointercancel');
         assert.equal(undo.disabled, false, 'and the browser taking the finger takes back only that one');
+        const says = box.pen().find((one) => one.className === 'pen-says'), on = [];
+        for (const one of [says, box.key('Done')]) one.focus = () => { on.push(one); };
         box.key('Undo').fire('click');
         assert.equal(undo.disabled, true);
+        assert.deepEqual([on.map((one) => one === says), says.tabIndex], [[true], -1], 'and the keyboard is on the words, never on Done: another Enter sent it with nothing rubbed out (24 Dec 2026)');
       });
     });
 
