@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FIRST_MS, partSays, partsOf, rubbed, STROKE_MS, strokes, TURNED_MS } from '../site/js/pen.js';
 import { BLACKED_SAYS, blackedOut, penFirst, penned, sentFile, startNotes, UNBLACKED_SAYS } from '../site/js/notes.js';
+import { NUMBERS } from '../site/js/reader.js';
 import { fakeContext } from './fake-canvas.js';
 import { LETTER, photographed } from './letter-photo.js';
 import { settle } from './small-page.js';
@@ -94,6 +95,7 @@ describe('the black pen', () => {
         document: { getElementById: (id) => parts[id] ?? null, querySelector: () => null, querySelectorAll: () => [], createElement: (tag) => part(tag), addEventListener() {}, dispatchEvent: () => true, documentElement: { dataset: {} }, readyState: 'complete', body: part('body'), activeElement: null },
         createImageBitmap: async (file) => ({ of: await file.text(), width: 960, height: 1280, close() {} }), getComputedStyle: () => ({ visibility: 'visible' }), addEventListener() {}, MutationObserver: class { observe() {} },
         requestAnimationFrame: (fn) => setTimeout(fn, 5), matchMedia: () => ({ matches: still, addEventListener() {} }), location: { hash: '', pathname: '/', search: '' }, navigator: { onLine: true, languages: ['en-GB'] }, localStorage: undefined, sessionStorage: undefined,
+        fetch: async (at) => { if (at !== NUMBERS) throw new TypeError('nothing else is asked for'); return new Response(readFileSync(new URL('../site/art/reader.bin', import.meta.url))); },
         XMLHttpRequest: class { upload = {}; open() {} setRequestHeader() {} send(body) { sent.push(Buffer.from(JSON.parse(body).file.data, 'base64').toString()); this.onerror?.(); } addEventListener(type, fn) { if (type === 'error') this.onerror = fn; } abort() {} }
       };
       for (const [name, value] of Object.entries(given)) { kept[name] = Object.getOwnPropertyDescriptor(globalThis, name); Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }); }
@@ -278,6 +280,6 @@ describe('the black pen', () => {
     const code = read('site/js/pen.js');
     assert.match(code, /on\.drawImage\(photo, 0, 0\);\s*on\.fillStyle = BLACK;\s*for \(const \{ bars = \[\] \} of own\) for \(const bar of bars\) barOn\(on, bar, 1\);/);
     assert.match(code, /if \(!own\.length\) return file;/);
-    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js|whose\.js|calm\.js)/, 'it sends nothing, and knows nothing of the box');
+    assert.doesNotMatch(code, /fetch\(|from '\.\/(?!maker\.js|whose\.js|reader\.js|calm\.js)/, 'it sends nothing, and knows nothing of the box');
   });
 });

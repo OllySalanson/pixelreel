@@ -265,8 +265,8 @@ export function turnedBy(quarter, { grey, width, height, marks }) {
 
 /** How much of a picture is lines of print, by the marks in its long ones: far more the way it was printed than across it. */
 const printed = ({ lines }) => lines.reduce((sum, { n }) => sum + (n >= 9 ? n : 0), 0);
-/** How sure the reader is of each letter (its `sure`) on a page the right way up: upside down it is a guess. */
-const SURE = 3;
+/** How sure the reader is of its letters (`sure`, middling over a page) where it has the page the right way up: 10 or more, and 4 upside down, where all of it is guessed at. */
+const SURE = 6;
 
 /**
  * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
