@@ -574,6 +574,8 @@ describe('the page of plans', () => {
       await settle();
       assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me up: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
       assert.equal($('till-by').textContent, '', 'their card is not given again');
+      // 24 Dec 2026: the key said the month's price, and took today's
+      assert.equal($('till-go').textContent, 'Pay £3.13 today');
       assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of this month's £1/, 'what is taken today, on its own leaf');
       await $('till-go').press();
       assert.deepEqual([$('till-says').textContent, document.activeElement.id, starts()], ['Tick the box first.', 'till-sure', []]);
