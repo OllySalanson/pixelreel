@@ -1,0 +1,264 @@
+{
+ "format": "pixelreel/1",
+ "title": "When someone dies at home",
+ "topic": "family",
+ "general": false,
+ "taught": "Call a doctor first, then breathe.",
+ "transition": "fade",
+ "scenes": [
+  {
+   "title": "First call",
+   "caption": "Call 999 if it was a surprise. If expected, ring his GP.",
+   "say": "Call 999 if his death was a surprise. If it was expected, ring his GP or the out-of-hours number.",
+   "picture": {
+    "type": "title",
+    "text": "FIRST STEPS",
+    "sub": "After a death at home"
+   }
+  },
+  {
+   "title": "No rush",
+   "caption": "Nothing else is urgent. Take your time.",
+   "say": "I'm so sorry about your dad. After that call, nothing else is urgent, so sit with him and ring family.",
+   "picture": {
+    "type": "stage",
+    "place": "bedroom",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "dad",
+      "is": "bed",
+      "spot": "middle",
+      "label": "Dad"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "heart",
+      "cue": "sit with him"
+     },
+     {
+      "do": "wave",
+      "from": "you",
+      "to": "reelie",
+      "cue": "ring family"
+     }
+    ]
+   }
+  },
+  {
+   "title": "A doctor",
+   "caption": "A doctor must confirm the death.",
+   "say": "A doctor has to confirm that he has died. Only then can you call a funeral director.",
+   "picture": {
+    "type": "stage",
+    "place": "bedroom",
+    "things": [
+     {
+      "id": "doc",
+      "is": "woman",
+      "wears": "doctor-coat",
+      "spot": "left",
+      "label": "Doctor"
+     },
+     {
+      "id": "dad",
+      "is": "bed",
+      "spot": "middle",
+      "label": "Dad"
+     }
+    ],
+    "moves": [
+     {
+      "do": "arrive",
+      "who": "doc",
+      "cue": "A doctor"
+     },
+     {
+      "do": "mark",
+      "on": "doc",
+      "with": "tick",
+      "cue": "confirm"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Funeral director",
+   "caption": "They collect him and look after him.",
+   "say": "The funeral director will collect him and look after him until the funeral. Do ask about costs before you choose.",
+   "picture": {
+    "type": "stage",
+    "place": "street",
+    "things": [
+     {
+      "id": "home",
+      "is": "house",
+      "spot": "left",
+      "label": "Home"
+     },
+     {
+      "id": "van",
+      "is": "van",
+      "spot": "middle",
+      "label": "Funeral director"
+     }
+    ],
+    "moves": [
+     {
+      "do": "arrive",
+      "who": "van",
+      "cue": "will collect him"
+     },
+     {
+      "do": "pile",
+      "on": "van",
+      "count": 4,
+      "cue": "ask about costs"
+     }
+    ]
+   }
+  },
+  {
+   "title": "The certificate",
+   "caption": "Take the doctor's certificate to the registrar.",
+   "say": "The doctor gives you a medical certificate of death. You take it to the registrar, who registers the death.",
+   "picture": {
+    "type": "stage",
+    "place": "registry-office",
+    "things": [
+     {
+      "id": "doc",
+      "is": "woman",
+      "wears": "doctor-coat",
+      "spot": "left",
+      "label": "Doctor"
+     },
+     {
+      "id": "reg",
+      "is": "man",
+      "wears": "suit",
+      "spot": "right",
+      "label": "Registrar"
+     }
+    ],
+    "moves": [
+     {
+      "do": "send",
+      "what": "document",
+      "from": "doc",
+      "to": "reg",
+      "cue": "medical certificate"
+     },
+     {
+      "do": "mark",
+      "on": "reg",
+      "with": "tick",
+      "cue": "registers the death"
+     }
+    ]
+   }
+  },
+  {
+   "title": "How long",
+   "caption": "Register within five days, or eight in Scotland.",
+   "say": "In England, Wales and Northern Ireland you have five days to register, and in Scotland eight. Offices may close over Christmas, so ring first.",
+   "picture": {
+    "type": "table",
+    "heading": "Days to register",
+    "columns": [
+     "Where",
+     "Days"
+    ],
+    "rows": [
+     [
+      "England and Wales",
+      "5"
+     ],
+     [
+      "Northern Ireland",
+      "5"
+     ],
+     [
+      "Scotland",
+      "8"
+     ]
+    ]
+   }
+  },
+  {
+   "title": "Tell people",
+   "caption": "Later, tell his bank, pension and council.",
+   "say": "Later, tell his bank, pension and council. Most registrars in Britain offer Tell Us Once, which does it in one go.",
+   "picture": {
+    "type": "icons",
+    "items": [
+     {
+      "icon": "bank",
+      "label": "Bank"
+     },
+     {
+      "icon": "money",
+      "label": "Pension"
+     },
+     {
+      "icon": "house",
+      "label": "Council"
+     }
+    ]
+   }
+  },
+  {
+   "title": "Not alone",
+   "caption": "Cruse helps, free: 0808 808 1677.",
+   "say": "You don't have to manage all this alone. Cruse, the bereavement charity, is free to ring, on 0808 808 1677.",
+   "picture": {
+    "type": "stage",
+    "place": "home",
+    "things": [
+     {
+      "id": "you",
+      "is": "person",
+      "spot": "left",
+      "label": "You"
+     },
+     {
+      "id": "phone",
+      "is": "phone",
+      "spot": "middle"
+     },
+     {
+      "id": "reelie",
+      "is": "reelie",
+      "spot": "far-right"
+     }
+    ],
+    "moves": [
+     {
+      "do": "pulse",
+      "on": "phone",
+      "cue": "free to ring"
+     },
+     {
+      "do": "mark",
+      "on": "you",
+      "with": "heart",
+      "cue": "alone"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+--- a/site/js/player.js
++++ b/site/js/player.js
+@@ -56,6 +56,17 @@
+ /** Whether the screen itself is on its side, which it says as it is turned, before the page is laid out again; an iPhone before iOS 16.4 has only the window's word for it. */
+ const sideways = () => (globalThis.screen?.orientation?.type ? screen.orientation.type.startsWith('landscape') : Math.abs(globalThis.orientation ?? 0) === 90);
+ 
++/**
++ * Marks the page while two fingers have made it bigger (`view`, the visual viewport): then a finger drawn across a reel's picture
++ * moves about in it (site.css), and asks for no other scene.
++ */
++export function markNear(root, view) {
++  const look = () => root.toggleAttribute('data-near', view.scale > 1.05);
++  view.addEventListener('resize', look);
++  look();
++}
++if (globalThis.visualViewport && globalThis.document) markNear(document.documentElement, globalThis.visualViewport);
++
+ /** Quietens everything on the page that is talking, except `keep`. */
+ export function hush(keep = null) {
+   for (const talker of talkers) if (talker !== keep) talker.pause();
+--- a/site/css/site.css
++++ b/site/css/site.css
+@@ -723,8 +723,11 @@
+ .reel-stop:disabled { opacity: 0.6; cursor: default; }
+ .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
+ html[data-scripts][data-made] #watch[data-state="writing"] .reel:not(.is-full) .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
+-/* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page */
+-.reel canvas { touch-action: pan-y; }
++/* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page, and two
++   fingers make it bigger, as they do every other part of the page and every photo: on the picture they did nothing (24 Dec 2026).
++   Made bigger, a finger moves about in it, every way (player.js marks the page) */
++.reel canvas { touch-action: pan-y pinch-zoom; }
++:root[data-near] .reel canvas { touch-action: auto; }
+ /* A press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (player.js,
+    pulse): a square of night with the mark in cream, as the key that fills the screen is drawn, there and gone in
+    steps. It takes no press, so a second press reaches the picture under it; held still (Easier reading, or the device)
+@@ -847,7 +850,7 @@
+ .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
+ .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
+ .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
+-.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: pan-y; overflow: hidden; isolation: isolate; }
++.reel-seek { position: relative; height: 1.125rem; background: #22344f; border-block: var(--u) solid var(--frame); box-sizing: content-box; cursor: pointer; touch-action: pan-y pinch-zoom; overflow: hidden; isolation: isolate; }
+ .reel-seek:focus-visible { clip-path: inset(calc(var(--u) * -2) 0); }   /* the keyboard's ring 4 pixels clear over and under it, as round every key; cut where it ends, so the frame closes it */
+ .reel-seek-fill, .reel-seek-made { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
+ .reel-seek-fill::after, .reel-seek-made::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; right: calc(var(--u) * -1); width: calc(var(--u) * 2); background: #fff; }   /* over the marks where scenes start: Back and Next leave it on one, and the mark cut the white in two (round 129, Maureen) */
+--- a/test/site.test.js
++++ b/test/site.test.js
+@@ -16,7 +16,7 @@
+ import { askFor } from '../site/js/maker.js';
+ import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
+ import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
+-import { addTalker, fitEnd, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
++import { markNear, addTalker, fitEnd, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+ import { Player } from '../src/player.js';
+ import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
+ import { canRecord } from '../site/js/hearing.js';
+@@ -6705,7 +6705,17 @@
+   });
+ 
+   it('leaves up and down to the browser, which moves the page', () => {
+-    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel canvas \{ touch-action: pan-y; \}/);
++    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel canvas \{ touch-action: pan-y pinch-zoom; \}\n:root\[data-near\] \.reel canvas \{ touch-action: auto; \}/, 'and two fingers make it bigger, then one moves about in it');
++    let heard = null;
++    const marks = new Set(), page = { toggleAttribute: (name, on) => (on ? marks.add(name) : marks.delete(name)) }, view = { scale: 1, addEventListener: (_, fn) => { heard = fn; } };
++    markNear(page, view);
++    assert.equal(marks.has('data-near'), false);
++    view.scale = 2.4;
++    heard();
++    assert.equal(marks.has('data-near'), true);
++    view.scale = 1;
++    heard();
++    assert.equal(marks.has('data-near'), false, 'and as it was, once it is');
+     // overnight round 11: two quick presses on Next made an iPhone zoom the page; pinching and moving the page are left alone
+     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nbutton, \.btn, summary, label, input, select, textarea \{ touch-action: manipulation; \}/);
+     assert.doesNotMatch(readFileSync(root('site/css/site.css'), 'utf8'), /user-scalable|maximum-scale/, 'the page can always be made bigger with two fingers');
+--- a/test/player.test.js
++++ b/test/player.test.js
+@@ -406,7 +406,7 @@
+     const early = bar(); early.empty(); early.does('down', 100); early.does('up', 100);
+     assert.deepEqual(early.did, [], 'and nothing before there is a reel');
+     const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+-    assert.match(read('../site/css/site.css'), /\n\.reel-seek \{[^}]*touch-action: pan-y;/, 'or the browser never moves the page from there');
++    assert.match(read('../site/css/site.css'), /\n\.reel-seek \{[^}]*touch-action: pan-y pinch-zoom;/, 'or the browser never moves the page from there');
+     assert.match(read('../site/js/player.js'), /holdBar\(this\.seek, \{/);
+     assert.match(read('../src/main.js'), /holdBar\(seek, \{/);
+   });
