@@ -1,9 +1,9 @@
 // Whether a picture somebody gives is fit to show at the end of their reels (ending.mjs): Claude Haiku, who looks at every
 // reel's pictures too (critic.mjs), looks once, as it is added. Anybody may watch a reel, children among them, so one that is
 // not fit is refused, and so is one that could not be looked at: nothing nobody has looked at is ever shown.
-import Anthropic from '@anthropic-ai/sdk';
 import { tokensIn } from './cached.mjs';
 import { askWhole, centsOf } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { EachDay } from './limits.mjs';
 import { replyJson } from './try.mjs';
 import { COLOURS, ENDING_SAYS, EndingError } from '../site/js/ending.js';
@@ -33,7 +33,7 @@ Reply with only this JSON: {"fit": true} or {"fit": false}`;
  * many looks a day each account (`whose`) may have, counted in `counter` (tally.mjs), and past it an EndingError says so; `spend` is told what each cost, in US cents. The log says that
  * one was looked at and what came of it, never whose it was or what was in it.
  */
-export function createFitLook({ client = new Anthropic({ timeout: LOOK_MS, maxRetries: 1 }), model = 'claude-haiku-5-5', perDay = 20, counter = null, spend = () => {}, now = () => Date.now(), log = () => {} } = {}) {
+export function createFitLook({ client = claudeClient({ timeout: LOOK_MS, maxRetries: 1 }), model = 'claude-haiku-5-5', perDay = 20, counter = null, spend = () => {}, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new EachDay({ perDay, counter, now });
   return async ({ logo, light = false }, whose) => {
     if (!cap.take(whose)) throw new EndingError(ENDING_SAYS.today);

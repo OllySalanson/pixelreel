@@ -20,7 +20,6 @@
 //
 // Nothing else is changed: never a word, a label, a place, a person or a move already there. What
 // would not play is dropped, and whatever goes wrong, the reel goes on as it was.
-import Anthropic from '@anthropic-ai/sdk';
 import { reelFromData } from '../src/format.js';
 import { W } from '../src/kit.js';
 import { PEOPLE } from '../src/library.js';
@@ -30,6 +29,7 @@ import { plainCards, saysName } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, centsOf } from './costs.mjs';
 import { laidOut } from './layout.mjs';
+import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
 import { replyJson } from './try.mjs';
 
@@ -277,7 +277,7 @@ export async function swapped(raw, swaps, filled, front = () => null) {
  * the other pictures its name may mean, `front(name)` which way it faces, if it has a front (bank.mjs), and `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
  * is told what each cost. Never throws.
  */
-export function createSwapper({ client = new Anthropic({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], meanings = () => undefined, front = () => null, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
+export function createSwapper({ client = claudeClient({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], meanings = () => undefined, front = () => null, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function swap(raw, { id = '' } = {}) {
     try {
