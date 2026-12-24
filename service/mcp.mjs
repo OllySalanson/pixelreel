@@ -456,8 +456,12 @@ export const EXAMPLE_STAGE_REEL = {
   ]
 };
 
-/** The guide reel_format returns: built from the pictures themselves, so it never drifts. `languages` are the ones besides English that Peter can read here. */
-export function formatGuide(languages = [], narrators = [], { pictures: mode = 'stage', usual = 'peter', draws = true } = {}) {
+/**
+ * The guide reel_format returns: built from the pictures themselves, so it never drifts. `languages` are the ones besides English that Peter can read here.
+ * `draws` says that a picture the bank lacks is drawn while the reel is recorded, as only PIXELREEL_DRAW=1 has it be: a writer told so where nothing is drawn names
+ * things nobody has drawn, and gets plain cards (the website's was, from 16 to 24 Dec 2026).
+ */
+export function formatGuide(languages = [], narrators = [], { pictures: mode = 'stage', usual = 'peter', draws = false } = {}) {
   const UNTOLD = untold(mode), staged = mode !== 'cards';
   const pictures = Object.entries(PICTURES).filter(([type]) => !UNTOLD.includes(type) && type !== 'stage').map(([type, { fields }]) => {
     const then = staged ? null : AS_CARDS[type];
