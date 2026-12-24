@@ -78,15 +78,15 @@ export function factsOf(plan, pay = null, { now = Date.now(), zone = pay?.zone }
 
 /**
  * What the tick on the step to a dearer `plan` says yes to: [the words, the card]. `today` is what is taken now, where that is not a whole
- * month's price, and `card` the last four numbers of the card it is taken from: either may not be known (Till.sum).
+ * month's price, and `card` the last four numbers of the card it is taken from, which may not be known (Till.sum).
  */
 export const sureSays = (plan, { today = null, card = null } = {}) => [
   today && today !== plan.price ? `Yes, move me to ${plan.name}: ${today} today, then ${plan.price} a month` : `Yes, move me to ${plan.name}, ${plan.price} a month`,
   card ? `From your card ending ${card}` : 'From the card you pay with now'
 ];
 
-/** How long the step to a dearer plan waits to hear what today takes, before it is said without. */
-const SUM_MS = 6000;
+/** How long the step to a dearer plan waits to hear what today takes, and what it says when it does not come. */
+const SUM_MS = 10_000, UNSUMMED = 'Today\'s sum did not come. Press Pay to ask for it again.';
 
 /** How many presses on nothing are too many, and how long with no press at all before they are forgotten. */
 const LOST = 3, QUIET_MS = 10_000;
@@ -278,7 +278,7 @@ export function startPlans(door) {
 
   /**
    * On the step to a dearer plan, asks for the tick Pay waits for, with what is taken today and from which card once the service has
-   * asked (Till.sum): nothing can be ticked before it says what it says yes to. The first plan has none, as Stripe's page comes between.
+   * asked (Till.sum): nothing can be ticked before that is there, and with no sum there is no paying. The first plan has none, as Stripe's page comes between.
    */
   const askSure = async (plan) => {
     sum = {};
@@ -293,6 +293,7 @@ export function startPlans(door) {
       .then((res) => (res.ok ? res.json() : {}), () => ({}));
     if (chosen !== plan) return;
     sum = said;
+    if (!sum.today) { $('till-sure-card').textContent = UNSUMMED; return; }
     [$('till-sure-says').textContent, $('till-sure-card').textContent] = sureSays(plan, sum);
     sure.disabled = false;
   };
@@ -356,11 +357,12 @@ export function startPlans(door) {
   });
   go.addEventListener('click', () => {
     if (!move.hidden && !sure.checked) {
+      if ($('till-sure-card').textContent === UNSUMMED) { askSure(chosen); return; }
       $('till-says').textContent = 'Tick the box first.';
       sure.focus();
       return;
     }
-    press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, ...(sum.at ? { at: sum.at } : {}) }) }, (answer) => {
+    press('start', { plan: chosen.id, amount: chosen.amount, currency: chosen.currency, ...(move.hidden ? {} : { sure: true, at: sum.at }) }, (answer) => {
       if (answer.go) mention('shop', { step: 'stripe' });
       location.assign(answer.go ?? '/#paid=yes');
     });

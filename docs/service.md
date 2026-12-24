@@ -2658,9 +2658,11 @@ their reels are there, and then what a free account gets (`then`, `Door.allowanc
 until when they may have it all back while they still may (`refund`: 14 days from when they first paid). *Start
 paying again* takes that back. A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me to Big:
-£6.13 today, then £8 a month", with the last four numbers of the card it is taken from. The sum and the card are asked of Stripe as the step
-opens (`POST /account/plan/sum`, `Till.sum`), the four numbers are kept nowhere, and what was shown is what is taken (`proration_date`), for
-half an hour; where Stripe does not say one of them the step says it in words. `start` refuses a move up without the tick (`sure`). A hand pressing all over the
+£6.13 today, then £8 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
+opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is
+left of the old month is worked out once (`leftOf`, to the second, as Stripe does it) and taken off as a line of its own, as Stripe will not hold
+its own sum still where a new month begins. With no sum there is no tick, and Pay asks for it again; where Stripe does not say the card, the step says
+"the card you pay with now". `start` refuses a move up without the tick (`sure`). A hand pressing all over the
 page cannot tick it for long (`restless`, `site/js/till.js`). *Card and receipts* is Stripe's page. When a card does not pay, the page, the plans and an email say so, with
 the reels they still have only where there are any, and *Change card* leads to
 Stripe's page for a new one; Stripe sends them back as it is in (`after_completion`: left to itself it stops there, on "added

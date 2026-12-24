@@ -21,11 +21,8 @@ const TAKES = {
   'GET subscriptions/:id': ['expand*'],
   'POST subscriptions/:id': [
     'cancel_at_period_end', 'proration_behavior', 'payment_behavior', 'billing_cycle_anchor[type]', 'metadata*', 'items[0][id]', 'items[0][quantity]',
-    ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]', 'proration_date'
-  ],
-  'POST invoices/create_preview': [
-    'subscription', ...['cancel_at_period_end', 'proration_behavior', 'proration_date', 'billing_cycle_anchor][type', 'items][0][id', 'items][0][quantity',
-      ...['currency', 'unit_amount', 'tax_behavior', 'product', 'recurring][interval'].map((name) => `items][0][price_data][${name}`)].map((name) => `subscription_details[${name}]`)
+    ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `items[0][price_data][${name}]`), 'items[0][price_data][recurring][interval]',
+    'add_invoice_items[0][quantity]', ...['currency', 'unit_amount', 'tax_behavior', 'product'].map((name) => `add_invoice_items[0][price_data][${name}]`)
   ],
   'DELETE subscriptions/:id': [],
   'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
@@ -87,12 +84,6 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (all.includes('default_payment_method')) said.default_payment_method = cardOf(sub.customer);
     return said;
   };
-  /** What moving `sub` to `price` at `at` takes: what is left of the month paid for is taken off the new one, which begins now. */
-  const dueFor = (sub, price, at) => {
-    const item = sub.items.data[0], left = Math.max(0, item.current_period_end - at) / (item.current_period_end - item.current_period_start);
-    return price.unit_amount - Math.round(item.price.unit_amount * left);
-  };
-
   /** What a request does, once its fields are known to be right: { status, body }. */
   function answer(what, about, given) {
     if (what === 'POST products') {
@@ -113,12 +104,6 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (what.startsWith('POST billing_portal')) {
       if (!it.customers.has(given.customer)) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such customer');
       return { status: 200, body: { id: id('bps'), object: 'billing_portal.session', url: `${it.host}/portal/${given.customer}?back=${encodeURIComponent(given.return_url)}`, return_url: given.return_url, flow: given.flow_data ?? null } };
-    }
-    if (what === 'POST invoices/create_preview') {
-      const sub = it.subs.get(given.subscription), { items, proration_date: at = seconds() } = given.subscription_details;
-      if (!sub || items[0].id !== sub.items.data[0].id) return refusal(404, 'invalid_request_error', 'resource_missing', `No such subscription: '${given.subscription}'`);
-      const amount = dueFor(sub, priceOf(items[0].price_data), Number(at));
-      return { status: 200, body: { object: 'invoice', status: 'draft', amount_due: amount, currency: sub.currency, customer: sub.customer, livemode: false, parent: { type: 'subscription_details', subscription_details: { subscription: sub.id, subscription_proration_date: Number(at) } } } };
     }
     const found = { checkout: it.sessions, subscriptions: it.subs, invoices: it.invoices }[what.split(/[ /]/)[1]].get(about);
     if (!found) return refusal(404, 'invalid_request_error', 'resource_missing', `No such ${what.split(/[ /]/)[1]}: '${about}'`);
@@ -152,8 +137,9 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       const item = found.items.data[0], price = priceOf(given.items[0].price_data);
       if (given.items[0].id !== item.id) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such subscription item');
       if (price.currency !== found.currency) return refusal(400, 'invalid_request_error', null, 'The price\'s currency does not match the subscription\'s.');
-      if (Number(given.proration_date) < item.current_period_start) return refusal(400, 'invalid_request_error', null, 'The proration date is before the start of the current period.');
-      const due = dueFor(found, price, Number(given.proration_date ?? seconds()));
+      // a new month from now at the new price, and the lines asked for beside it: what is left of the old one is ours to take off
+      if (given.proration_behavior !== 'none' || given.billing_cycle_anchor?.type !== 'now') return refusal(400, 'invalid_request_error', null, 'The stand-in moves a price only from now, with nothing worked out for it.');
+      const due = price.unit_amount + Object.values(given.add_invoice_items ?? {}).reduce((sum, line) => sum + Number(line.price_data.unit_amount) * Number(line.quantity), 0);
       if (!charge(found.customer, due, found.currency, 'subscription_update')) return refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
       Object.assign(item, { price, current_period_start: seconds(), current_period_end: monthOn(seconds()) });
       const invoice = invoiceOf(found, due, 'paid', 'subscription_update');

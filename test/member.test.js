@@ -274,6 +274,23 @@ describe('the page of plans', () => {
       } finally { Date.now = now; }
       assert.deepEqual([starts(), went], [[['/account/plan/start', { plan: 'big', amount: 400, currency: 'gbp', sure: true, at: 1766 }]], ['/#paid=yes']]);
     });
+    // no sum came: there is nothing to tick, and Pay asks for it again
+    let came = null;
+    await onPage(page('plans'), { address: '/plans', answer: (path) => {
+      if (path === '/account/plans') return Response.json({ ...paying('on'), plans: [big] });
+      return path.endsWith('/sum') ? (came ? Response.json(came) : Response.json({ error: TILL_SAYS.lost }, { status: 503 })) : Response.json({ paid: true });
+    } }, async ({ $, document, asked }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      await choose(document, 'big').press();
+      await settle();
+      assert.deepEqual([$('till-sure').disabled, $('till-sure-card').textContent], [true, 'Today\'s sum did not come. Press Pay to ask for it again.']);
+      came = { today: '£3.13', at: 1766, card: null };
+      await $('till-go').press();
+      await settle();
+      assert.deepEqual([$('till-sure').disabled, $('till-sure-says').textContent, $('till-sure-card').textContent], [false, 'Yes, move me to Big: £3.13 today, then £4 a month', 'From the card you pay with now']);
+      assert.deepEqual(asked.filter(([path]) => path.endsWith('/start')), [], 'and nothing is paid by it');
+    });
     // a first plan has no tick, as Stripe's own page comes between: nothing is asked, and Pay pays at once
     await onPage(page('plans'), { address: '/plans', answer: (path) => Response.json(path === '/account/plans' ? { signedIn: true, plans: [small, big], seller: SELLER } : { go: 'https://stripe.example/pay' }) }, async ({ $, document, asked }) => {
       startPlans(doorWith(JO));

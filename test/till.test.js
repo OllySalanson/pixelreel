@@ -167,7 +167,7 @@ describe('the till, as a visitor pays at it', () => {
       plans: () => get('/account/plans').then((res) => res.json()),
       back: (query) => get(`/account/plan/back?${query}`).then((res) => { assert.equal(res.status, 303); return res.headers.get('location'); }),
       small: () => post('start', { plan: 'small', amount: place === 'US' ? 200 : 100, currency: place === 'US' ? 'usd' : 'gbp' }),
-      big: (more = { sure: true }) => post('start', { plan: 'big', amount: 400, currency: 'gbp', ...more }),
+      big: (more = { sure: true, at: now / 1000 }) => post('start', { plan: 'big', amount: 400, currency: 'gbp', ...more }),
       sum: (plan = 'big') => post('sum', { plan }),
       left: () => get('/account').then((res) => res.json()).then((one) => one.left),
       make: () => fetch(`${local}/try`, { method: 'POST', headers: { ...headers, 'x-reel-check': `good:make:${Math.random()}` }, body: JSON.stringify({ about: 'tea' }) }).then(async (res) => ({ status: res.status, ...(await res.json()) })),
@@ -649,10 +649,11 @@ describe('the till, as a visitor pays at it', () => {
     assert.deepEqual([status, today, card], [200, '£3.50', '4242']);
     assert.ok(!JSON.stringify((await db.get(`accounts/${jo.id}`)).data).includes('4242'), 'and the card\'s numbers are kept nowhere');
     for (const not of [{}, { sure: 'yes' }, { at }]) assert.deepEqual(await jo.big(not), { status: 409, error: TILL_SAYS.sure });
+    assert.equal((await jo.big({ sure: true })).error, TILL_SAYS.old, 'nor for a sum nobody was shown');
     assert.equal(stripe.charges.length, 1, 'nothing taken before the tick');
     now += 20 * 60_000;   // read for twenty minutes: what was shown is still what is taken
     assert.deepEqual(await jo.big({ sure: true, at }), { status: 200, paid: true });
-    assert.deepEqual([stripe.charges.at(-1).amount, stripe.asked.findLast(({ given }) => given.proration_date).given.proration_date, sub.metadata.plan], [350, String(at), 'big']);
+    assert.deepEqual([stripe.charges.at(-1).amount, stripe.asked.findLast(({ given }) => given.add_invoice_items).given.add_invoice_items[0].price_data.unit_amount, sub.metadata.plan], [350, '-50', 'big']);
     // nothing dearer now, and nobody who pays for nothing: nothing to say, and nothing asked of Stripe
     await settled();
     const asked = stripe.asked.length;
@@ -660,22 +661,33 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(stripe.asked.length, asked);
   });
 
-  it('shows the sum afresh where it is out of date, and moves up all the same where Stripe will not say it, or takes no moment for it', async () => {
+  it('takes one payment from two tabs, each with a sum of its own, and no more than either said', async () => {
+    const { jo, sub } = await member(), first = await jo.sum();
+    now += 5 * 60_000;
+    const second = await jo.sum();
+    assert.ok(second.at > first.at);
+    const both = await Promise.all([first, second].map(({ at }) => jo.big({ sure: true, at })));
+    assert.ok(both.every(({ status, paid, error }) => (status === 200 && paid) || (status === 409 && error)), JSON.stringify(both));
+    await settled();
+    assert.deepEqual([stripe.charges.length, sub.metadata.plan, (await jo.account()).pay.plan], [2, 'big', 'big']);
+  });
+
+  it('shows the sum afresh where it is out of date, says it where the card may not be looked at, and takes nothing where Stripe does not answer', async () => {
     const { jo } = await member(), { at } = await jo.sum();
     now += 31 * 60_000;
     assert.deepEqual(await jo.big({ sure: true, at }), { status: 409, error: TILL_SAYS.old, changed: true });
     for (const bad of [at - DAY, at + DAY, '1', 1.5]) assert.equal((await jo.big({ sure: true, at: bad })).error, TILL_SAYS.old);
     assert.equal(stripe.charges.length, 1);
-    // a key that may not look at cards, and a bill that cannot be worked out
+    // a key that may not look at cards still has the sum
     const no = { status: 403, body: { error: { type: 'invalid_request_error', message: 'The provided key does not have the required permissions' } } };
     stripe.fail = ({ given }) => (Object.values(given.expand ?? {}).includes('default_payment_method') ? no : null);
     const half = await jo.sum();
     assert.deepEqual([half.today, half.card], ['£3', null]);
-    stripe.fail = ({ what }) => (what.includes('create_preview') ? no : null);
-    assert.deepEqual(await jo.sum(), { status: 200, today: null, at: null, card: '4242' });
-    stripe.fail = ({ given }) => (given.proration_date ? { status: 400, body: { error: { type: 'invalid_request_error', message: 'proration_date' } } } : null);
+    stripe.fail = () => 'down';
+    assert.equal((await jo.sum()).status, 503);
+    stripe.fail = () => null;
     assert.deepEqual(await jo.big({ sure: true, at: half.at }), { status: 200, paid: true });
-    assert.equal(stripe.charges.length, 2, 'once');
+    assert.deepEqual([stripe.charges.length, stripe.charges.at(-1).amount], [2, 300], 'once, and what it said');
   });
 
   it('keeps for whoever pays a plan taken off sale, at the reels they bought or more', async () => {
