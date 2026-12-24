@@ -2,10 +2,11 @@
 // A still each two seconds while it plays, then six of its end, and what the page complained of.
 /* global document */
 import { chromium } from 'playwright';
+import { keeps } from './once.mjs';
 
 const [addresses, out] = process.argv.slice(2), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const LOOKS = { phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, laptop: { viewport: { width: 1280, height: 800 } } };
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = keeps(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }));
 
 async function watch(address, size) {
   const name = `${address.split('/').pop().replace(/[^\w-]/g, '').slice(0, 14)}-${size}`, context = await browser.newContext({ ...LOOKS[size], locale: 'en-GB', timezoneId: 'Europe/London' });

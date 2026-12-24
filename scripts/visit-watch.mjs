@@ -2,9 +2,10 @@
 // how long Play took, and what the page complained of.
 /* global document */
 import { chromium } from 'playwright';
+import { keeps } from './once.mjs';
 
 const [address, out] = process.argv.slice(2), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = keeps(await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }));
 const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
 await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
 const page = await context.newPage();
