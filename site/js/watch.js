@@ -748,7 +748,7 @@ export function startWatching() {
   // sad, nor under who to ring about it (sayHelp): "Can my landlord keep my deposit?" had thirty-six small faces beside Citizens Advice's number
   let met = false;
   const askWho = () => {
-    if (met || !waiting || !maker || urgent || moment.urgent || helped || helpBox?.hidden === false || !moment.asksWho) return;
+    if (met || !waiting || !maker || urgent || helped || helpBox?.hidden === false || !moment.asksWho) return;
     met = true;
     startWhich(document.querySelector('.which'), meet);
     meet(readYou(deviceStorage()));
@@ -945,7 +945,7 @@ export function startWatching() {
     // that is not known to be an ordinary question the end is plain too: nobody takes a bow, and nobody answers back.
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
-    talks = !theirs && maker && taught && holdsCast && !urgent && !moment.urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
+    talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
       ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
