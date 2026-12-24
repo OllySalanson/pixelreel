@@ -4,8 +4,8 @@ A new key beside Count Dracula's letter. Until now the one joke on the front pag
 
 - **Press Feed me yours and choose a photo or a PDF.** Reelie holds your letter up, big enough to see whether your thumb is over your name. He asks "Name covered?",
   and says who reads it and that it is not kept. Nothing is sent until you press Feed me this.
-- **He eats it, and the half minute of waiting is him chewing.** Each scene comes out of his head on the film as it is written, so there is something to read after
-  a few seconds. As soon as the reel can be played he says what the letter wants in one line, beside the picture it is about. Watch it opens the whole reel.
+- **He eats it, and the half minute of waiting is him chewing.** The scenes come out of his head on the film, each a picture and its line,
+  before there is any voice to play. As soon as the reel can be played he says what the letter wants in one line, beside the picture it is about. Watch it opens the whole reel.
 - **He never jokes over trouble.** Where there is somebody to ring, where the letter is somebody's own trouble, or where no reel came of it, the reel's own page opens and
   says so. Nothing out of a letter is shown until it is known to be nobody's trouble.
 - **It leaves nothing behind.** Leave the page and press Back, and the letter is gone from it. The X puts it down. A letter the box turns away is given back, and the box says why.

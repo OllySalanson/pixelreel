@@ -1,7 +1,7 @@
 // Somebody's own letter, fed to Reelie on the home page (24 Dec 2026). They press "Feed me yours" and choose a photo or a PDF (letter.js);
 // he holds it up, big enough to see whether a thumb is over the name, and nothing is sent until they press again. Then he eats it as fast
-// as it is sent, and chews while its reel is made. Half a minute of chewing was a long time to be shown nothing, so each scene comes out of the
-// top of his head on the film as soon as it is written: a picture out of their own reel, and what the letter says there. The moment it can be
+// as it is sent, and chews while its reel is made. Half a minute of chewing was a long time to be shown nothing, so the scenes come out of the
+// top of his head on the film before there is any voice to play: a picture out of their own reel, and what the letter says there. The moment it can be
 // played, the film says it in one line, and leads to the reel's page, which has everything else. The box makes the reel (makeFrom in notes.js, whose rules and
 // refusals are the same whoever asks) and only tells the page how it goes: boxfile, boxsending, boxbegun, boxunmade.
 //
