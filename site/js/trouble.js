@@ -644,6 +644,12 @@ export function emergencyIn(given) {
   return kind !== 'sign' && harm ? 'harm' : kind;
 }
 
+// Who is telling of a child being hurt: "a child in my class told me her uncle touches her" is a teacher's, and Childline is for whoever is under 19 (24 Dec 2026)
+const A_GROWN_UPS = has('(?:my|our) (?:[a-z]+ )?(?:son|daughter|kids?|children|toddler|baby|little (?:boy|girl)(?! (?:cousin|friend|mate|bestie|sister|brother|sis|bro))|grandson|grandaughter|granddaughter|grandchild|grandchildren|grandkids|grandbaby|niece|nephew|stepson|stepdaughter|pupils?|student|students|godson|goddaughter|foster (?:child|son|daughter))|(?:a|one of my|one of our|the) (?:pupils?|students?|brownies|cubs|scouts)|a child|(?:the|a) (?:kids?|children|child|boy|girl|lad|twins) (?:next door|upstairs|downstairs|across the road|over the road|i (?:teach|babysit|look after|mind|foster|coach|work with))|neighbours (?:kids?|child|children|son|daughter|boy|girl|toddler)|i (?:teach|babysit|foster|childmind|coach|am a (?:teacher|teaching assistant|dinner lady|childminder|nurse|carer|neighbour|scout leader|coach))|im a (?:teacher|teaching assistant|dinner lady|childminder|nurse|carer|neighbour|scout leader|coach)|a parent|at my club|the school gate');
+const A_CHILDS = has('me and|and me|my (?:[a-z]+ )?(?:mum|mam|mummy|dad|daddy|stepdad|stepmum|parents|uncle|teacher|teachers|coach|school|homework|brother|sister|mate|mates|friend|bestie|cousin)|im (?:[5-9]|1[0-8])|i am (?:[5-9]|1[0-8])|(?:hits?|hitting|hurts?|touch(?:es|ed)?|touching|slaps?|kicks?|beats?|punch(?:es)?|smacks?|locks?|makes?|told|tells?|asks?|asked|scares?) me(?! (?:that|her|his|their|someone|somebody|he|she|they|about|a|my|to get help))');
+/** Whether `words` that tell of a child being hurt are a grown-up's, worried about one. Not sure, and it is no: a child's own line then comes first, as ever. */
+export const grownUpTells = (words) => { if (typeof words !== 'string') return false; const said = mended(words); return A_GROWN_UPS.test(said) && !A_CHILDS.test(said); };
+
 /** Words that may mean whoever typed them, or somebody at home: where nobody is sure, one calm line says who to ring (sayMaybe in trouble-lines.js). */
 const ABOUT_SOMEBODY = has(`i|im|ive|id|me|my|we|our|us|he|hes|him|his|she|shes|her|they|theyre|them|their|${PARENT}|${PARTNER}|uncle|aunt|brother|sister|cousin|friend|kids|children|baby|son|daughter`);
 export const personal = (words) => typeof words === 'string' && ABOUT_SOMEBODY.test(mended(words));
