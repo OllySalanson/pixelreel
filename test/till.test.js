@@ -1133,7 +1133,7 @@ describe('the pages, with the till off and on', () => {
     assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
     const html = page('plans', on), seats = html.split('<li class="seat').slice(1).map((seat) => seat.split('</li>')[0]), cards = seats.filter((seat) => seat.includes(' data-plan="'));
     assert.deepEqual(cards.map((card) => [/data-plan="([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
-    assert.deepEqual(cards.map((card) => [card.includes('Your name and logo. Made first.'), card.includes('Stop any time.')]), [[false, true], [true, false]], 'what the big one gives, on it alone, and one short line on each');
+    assert.deepEqual(cards.map((card) => [card.includes('With your logo. First in the queue.'), card.includes('Stop any time.')]), [[false, true], [true, false]], 'what the big one gives, on it alone, and one short line on each');
     // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
     assert.match(seats[0], /^ for-out" data-seat="cat"><p class="seat-many"><b>2<\/b> reels<\/p><p class="seat-price"><strong>Free<\/strong> every month<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><p class="seat-more">No card\.<\/p>$/, 'the free ones first, for somebody signed out');
     assert.deepEqual(seats.map((seat) => /data-seat="(\w+)"/.exec(seat)?.[1]), ['cat', 'cat', 'adult', 'child', undefined], 'each price is somebody\'s seat on the sofa');

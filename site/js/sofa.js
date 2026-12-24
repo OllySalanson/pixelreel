@@ -84,10 +84,10 @@ function front(g, W, { seat, floor, ends, parts, lip, seams }) {
   }
 }
 
-/** Reelie's light, from his lens at (`x`, `y`) to the screen (`to`, in cells): across the room to its near side, or, where it is over him, up to its foot. */
-function beam(g, x, y, to, dim) {
+/** Reelie's light, as strong as `lit`, from his lens at (`x`, `y`) to the screen (`to`, in cells): across the room to its near side, or, where it is over him, up to its foot. */
+function beam(g, x, y, to, lit) {
   const over = y > to.b, from = Math.round(over ? y : x), end = Math.round(over ? to.b : to.r);
-  g.fillStyle = `rgba(255,248,205,${(over ? 0.2 : 0) + (dim ? 0.44 : 0.5)})`;
+  g.fillStyle = `rgba(255,248,205,${lit})`;
   for (let at = from; at >= end; at--) {
     const f = (from - at) / Math.max(1, from - end), a = Math.round((over ? x - 4 : y - 3) * (1 - f) + (over ? to.x : to.y) * f), b = Math.round((over ? x + 4 : y + 3) * (1 - f) + (over ? to.r : to.b) * f);
     if (over) g.fillRect(a, at, b - a, 1); else g.fillRect(at, a, 1, b - a);
@@ -214,15 +214,16 @@ export async function startSofa(room) {
       const pose = speaks(name) ? (name === 'child' ? 'jump' : Math.floor(t / 110) % 2 && !still ? 'rest' : 'ask') : busy && asking === 'cat' && name === 'cat' && t > ALL + 700 ? 'sleep' : busy && asking === 'child' && name === 'adult' && t > 300 ? 'shut' : busy && asking === 'child' && name === 'child' ? 'ask' : asks && (still || now - on.began < 1500 && Math.floor(now / 160) % 3) ? 'ask' : shut && o.poses.blink !== undefined ? 'blink' : 'rest';
       return [name, x, seat + (name === 'adult' ? 4 : 3) - lift - (speaks(name) && name === 'child' && !still ? Math.floor(t / 130) % 2 * 3 : 0), pose, eyes, pose === 'jump' ? 0 : breath];
     });
-    const eyes = eyesOf(reelie.x, reelie.feet - 18), mouth = busy && asking === 'child' && t > 900 ? 'oh' : 'rest', zs = still ? 1 : Math.floor(now / 700) % 3, light = L.screen && on.film ? (still ? 1 : 1 + Math.floor(now / 330) % 2) : 0;
+    const eyes = eyesOf(reelie.x, reelie.feet - 18), mouth = busy && asking === 'child' && t > 900 ? 'oh' : 'rest', zs = still ? 1 : Math.floor(now / 700) % 3, light = L.screen && on.film ? (turning ? 0.2 : still || Math.floor(now / 330) % 2 ? 0.74 : 0.68) : 0;   // it dips once as the picture changes
     // whoever asked for what is on the screen says so, in a word
-    const [x, y, size, off, lean, long] = (thin ? { child: [mid.child - 4, -97, 10, 6, 1], adult: [mid.adult - 34, -57, 7, 6, 1, 2], cat: [mid.cat + 28, -50, 7, -9, -1, 2] } : { child: [mid.child + 49, -66, 6, -7, -1], adult: [mid.adult - 44, -44, 6, 7, 1], cat: [mid.cat + 40, -34, 6, -8, -1] })[turn];
-    said = busy || !L.screen || !up[turn] ? [] : [[TURN[turn][1], Math.min(x, W - 13), seat + y, size, [Math.min(x, W - 13) + off, lean, long]], ...(thin && turn === 'child' ? [['Hello!', reelie.x + 29, reelie.feet - 12, 7, [reelie.x + 18, -1]]] : [])];
+    const [x, y, size, off, lean, long] = (thin ? { child: [mid.child - 4, -97, 10, 6, 1], adult: [mid.adult - 34, -57, 7, 6, 1, 2], cat: [mid.cat + 28, -50, 7, -9, -1, 2] } : { child: [mid.child - 5, -93, 6, 5, 1], adult: [mid.adult - 44, -44, 6, 7, 1], cat: [mid.cat + 40, -34, 6, -8, -1] })[turn];
+    const says = Math.min(turn === 'child' && L.screen ? Math.max(x, L.screen.r + Math.round(size * 2.2) + 2) : x, W - 13);   // the four-year-old's beside the screen, never behind it
+    said = busy || !L.screen || !up[turn] ? [] : [[TURN[turn][1], says, Math.max(size * 2 + 3, seat + y), size, [says + off, lean, long]], ...(thin && turn === 'child' ? [['Hello!', reelie.x + 29, reelie.feet - 12, 7, [reelie.x + 18, -1]]] : [])];
     const now_ = JSON.stringify([people, reelie, eyes, mouth, zs, light]);
     if (now_ === drawn) return;
     drawn = now_;
     g.clearRect(0, 0, W, L.H); g.drawImage(back, 0, 0);
-    if (light) beam(g, reelie.x - (thin ? 0 : 9), reelie.feet - (thin ? 27 : 17), L.screen, light > 1);
+    if (light) beam(g, reelie.x - (thin ? 0 : 9), reelie.feet - (thin ? 27 : 17), L.screen, light);
     if (!there.includes('reelie')) { who('reelie', reelie.x, reelie.feet, mouth, eyes); g.drawImage(back, 0, top + 2, W, 40, 0, top + 2, W, 40); }
     if (L.says) tail(g, reelie.x, L.says.b, reelie.feet - 30);
     for (const one of people) { who(...one); if (one[3] === 'sleep' && !up[one[0]]) for (let i = 0; i <= zs; i++) zed(g, one[1] + (one[0] === 'cat' ? 8 : 20) + i * 7, one[2] - (one[0] === 'adult' ? 74 : one[0] === 'cat' ? 34 : 48) - i * 9, i > 1 ? 2 : 1); }
