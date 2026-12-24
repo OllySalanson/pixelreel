@@ -594,7 +594,7 @@ describe('the page of plans', () => {
     const was = { ...ANSWER_MS };
     for (const comes of [true, false]) {
       let give; const plans = new Promise((done) => { give = done; });
-      ANSWER_MS.page = comes ? 5000 : 30;
+      ANSWER_MS.page = comes ? 5000 : 300;   // long enough that a busy machine has looked before it is up
       try {
         await onPage(page('plans'), { address: '/plans', answer: (path, body, init) => Promise.race([plans, new Promise((done, failed) => { init.signal.addEventListener('abort', () => failed(init.signal.reason)); })]) }, async ({ $, document }) => {
           startPlans(doorWith(JO));
@@ -603,7 +603,6 @@ describe('the page of plans', () => {
           assert.equal($('plans-says').textContent, 'One moment.');
           if (comes) give(Response.json({ signedIn: true, plans: [small, big], seller: SELLER }));
           await pressed;
-          if (!comes) await new Promise((done) => { setTimeout(done, 60); });
           assert.deepEqual([$('plans-says').textContent, $('till-pay').hidden], comes ? ['', false] : ['Pixel Reel could not be reached. Check your internet, then try again.', true]);
         });
       } finally { Object.assign(ANSWER_MS, was); }

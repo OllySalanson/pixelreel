@@ -55,10 +55,14 @@ export function waits(key, says = null) {
  * before this script had come, on a slow line, is pressed now: boot.js kept it.
  */
 export function hears(key, press, says = null) {
+  let waiting = false;
   key.addEventListener('click', (e) => {
-    if (key.classList.contains('is-pressed')) return null;
-    const doing = press(e), rest = typeof doing?.then === 'function' ? waits(key, says) : null;
-    return rest && doing.finally(rest);
+    if (waiting) return null;
+    const doing = press(e);
+    if (typeof doing?.then !== 'function') return null;
+    const rest = waits(key, says);
+    waiting = true;
+    return doing.finally(() => { waiting = false; rest(); });
   });
   key.pixelreel = true;   // awake: boot.js keeps no more of them
   if (key.pixelreelPressed) queueMicrotask(() => { key.pixelreelPressed(); key.click(); });   // once the rest of the page's script is awake too
