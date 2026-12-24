@@ -136,6 +136,9 @@ class ByConnection {
 
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
+/** Whether `req` is somebody opening an address, and not a page's script asking for it: a browser says so, and an older one asks for a page. */
+const opened = (req) => (req.headers['sec-fetch-mode'] ? req.headers['sec-fetch-mode'] === 'navigate' : /text\/html/.test(req.headers.accept ?? ''));
+
 /** The reels listed in a device's cookie, for the period `now`: the ids, or none if they are for another day or month. */
 export function madeOn(value, now) {
   const [period, ...ids] = String(value ?? '').split('.');
@@ -544,7 +547,7 @@ export class Door {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
       this.post.welcome(account);   // and nobody waits for it
-    }
+    } else if (account.proved) this.post.welcome(account);   // counted as they came, and not written to until now
     return { account, cookies: [this.sessions.cookie(account.id, account.outs ?? 0), this.pending.done()] };
   }
 
@@ -569,6 +572,8 @@ export class Door {
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
+      // typed by hand, and not asked by a page's script: their account's own page, and not a line of code (24 Dec 2026)
+      if (opened(req)) { res.writeHead(303, { location: '/you', 'cache-control': 'no-store' }).end(); return; }
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       const { place } = whereOf(req.headers), more = allowance && this.till?.offer(account, allowance.most, place);   // what they could buy, and for how much where they are
       const nomore = allowance && this.till?.nothingMore(account, allowance.most, place);   // and whether there is nothing to lead them to the plans for

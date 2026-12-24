@@ -6,6 +6,9 @@
 - **Somebody with an account is not turned away for what others on the same connection watched.** Once 600 ready reels had been watched in an hour at a school, a paying member there with ten
   reels left was told "No more reels just now". That hour is of ready reels alone, and is counted for an account where there is one; a question with none ready is written.
 - **Add to your phone says "free to try"**, as every other page does, where it still said "free".
+- **An address nobody has checked is not written to.** The account page of somebody who came by Facebook said "We only email an address we have checked", as the welcome email went to
+  it; it may be a stranger's. They have it once they have proved the address is theirs.
+- **/account, typed by hand, goes to Your account**, and is not a line of code.
 
 ## Walked
 

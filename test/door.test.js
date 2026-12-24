@@ -2608,6 +2608,12 @@ describe('a new reel through the front door', () => {
 
   it('asks search engines to keep nothing an account address answers', async () => {
     assert.equal((await fetch(`${local}/account`)).headers.get('x-robots-tag'), 'noindex, nofollow');
+    // typed by hand it was a line of code; a browser says that it is opening a page, and an older one asks for one (24 Dec 2026)
+    for (const headers of [{ 'sec-fetch-mode': 'navigate' }, { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' }]) {
+      const said = await new Promise((ok, no) => { request(`${local}/account`, { headers }, (res) => { res.resume(); ok(res); }).on('error', no).end(); });   // as fetch says it is a script, whatever it is told to say
+      assert.deepEqual([said.statusCode, said.headers.location, said.headers['cache-control']], [303, '/you', 'no-store']);
+    }
+    assert.equal((await fetch(`${local}/account`, { headers: { 'sec-fetch-mode': 'cors', accept: 'text/html, */*' } }).then((res) => res.json())).signedIn, false, 'and a page\'s script still has its answer');
   });
 
   it('has the page that says how to delete an account among its own addresses, for whoever asks', async () => {

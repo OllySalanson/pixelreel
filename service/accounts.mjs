@@ -244,7 +244,7 @@ export class Accounts {
       if (!own) return account;
       await this.lists?.forget(id);
       await this.#change(account.id, (now) => ({ ...now, made: madeBy(now.made, own.made, true), joined: own.joined < now.joined ? own.joined : now.joined, ...(own.news && !now.news ? { news: own.news } : {}), ...(now.from || now.link ? {} : Object.fromEntries(['from', 'sent', 'link'].filter((name) => own[name]).map((name) => [name, own[name]]))) }));
-      return this.find(account.id);
+      return { ...(await this.find(account.id)), ...(account.new && !account.again ? { proved: true } : {}) };
     }
     throw new Error('the account kept changing while an address was proved');
   }
