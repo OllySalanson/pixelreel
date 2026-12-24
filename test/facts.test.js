@@ -8,6 +8,7 @@ import { createFactCheck, mendsOf, shownOn, sourceParts, SOURCE_MOST, wholeLine,
 import { FACTS_WAIT, factsStand, Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { warningsIn, warningsLost } from '../service/warnings.mjs';
+import { reelFromData } from '../src/format.js';
 import { ReelError } from '../src/reel.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-facts-'));
@@ -293,6 +294,21 @@ describe('the fact check', () => {
     const mended = withWords(raw, words);
     assert.deepEqual([mended.scenes[0].caption, mended.scenes[0].picture.text, mended.scenes[2].say, mended.scenes[1]], ['Rocks.', 'ROCKS', 'The sun warms the sea - slowly.', raw.scenes[1]]);
     assert.deepEqual(shownOn({ type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], title: 'Drinks' }), ['Tea', 'Drinks']);
+  });
+
+  // the mender was never told of a number the picture counts up to, so it could not put it right: a line said £90 over a picture counting to £70 (24 Dec 2026)
+  it('puts right a number the picture counts up to, and has its moves come at the words of the line as it is now', () => {
+    const say = 'It is dearer from Monday, as the fine goes up to £70.', now = 'It is dearer from Friday, as the fine goes up to £90.', things = [{ id: 'fine', is: 'letter', spot: 'middle', label: 'The fine' }];
+    const reel = (moves) => ({ format: 'pixelreel/1', title: 'The fine', scenes: [{ title: 'The fine', caption: say, say, picture: { type: 'stage', place: 'street', things, moves } }] });
+    const count = { do: 'count', on: 'fine', to: 70, before: '£', cue: '£70' }, grows = { do: 'grow', who: 'fine', cue: 'Monday' }, raw = reel([grows, count]);
+    assert.deepEqual(shownOn(raw.scenes[0].picture), ['The fine', '£70'], 'it is told of it');
+    const { words } = mendsOf(raw, [{ scene: 1, wrong: true, say: now, caption: now, shows: { '£70': '£90' } }]);
+    const [mended] = withWords(raw, words).scenes;
+    assert.deepEqual(mended.picture.moves, [{ ...grows, cue: 'Friday' }, { ...count, to: 90, cue: '£90' }]);
+    const without = (moves) => withWords(reel(moves), [{ scene: 1, shows: { '£70': '' } }]).scenes[0].picture.moves;
+    assert.deepEqual(without([grows, count]), [grows], 'and left out where it says so');
+    assert.deepEqual(without([count]), [count], 'but never the only thing that happens there, as a picture with none will not play');
+    for (const each of [reel([grows, count]), withWords(raw, words)]) reelFromData(each);
   });
 
   it('gives a check what the writer was given, cut short past so much', () => {
