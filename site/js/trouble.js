@@ -648,6 +648,16 @@ export function emergencyIn(given) {
 const ABOUT_SOMEBODY = has(`i|im|ive|id|me|my|we|our|us|he|hes|him|his|she|shes|her|they|theyre|them|their|${PARENT}|${PARTNER}|uncle|aunt|brother|sister|cousin|friend|kids|children|baby|son|daughter`);
 export const personal = (words) => typeof words === 'string' && ABOUT_SOMEBODY.test(mended(words));
 
+/** Somebody whoever typed them knows, by what they are called, or by no more than he or she: a question about one is never thought light (aboutTheirs). */
+const KNOWN = has(`${PARENT}|uncle|aunt|auntie|aunty|cousin|brother|stepbrother|sister|stepsister|son|daughter|niece|nephew|family|${PARTNER}|coach|teacher|babysitter|childminder|carer|neighbour|lodger|boss|manager|colleague|landlord|flatmate|housemate|friend|friends|mate|mates|he|hes|him|she|shes|her`);
+/**
+ * And something they want to do, make, get or go to. Somebody in trouble asks for one small thing and leaves out why: "can i cancel a pram thats
+ * already been dispatched" was taken for an ordinary question, as it may be. What anybody might wonder is asked with why, or of the world.
+ */
+const TO_DO = has('how (?:do|can|could|should|shall|would|might|did) (?:i|you|we)|how to|how (?:long|much|many|often|far|early|late|soon|big) (?:[a-z]+ ){0,3}(?:do|can|could|should|shall|would) (?:i|you|we)|(?:can|could|should|shall|may) (?:i|we)|(?:what|where|when|which|who) (?:[a-z]+ ){0,3}(?:do|can|could|should|shall|would) (?:i|you|we)|anywhere|somewhere|i need|i want|help me');
+/** Whether `words` are about somebody's own day, by who is in them or what they ask for: anything of theirs may be the worst of it, so none of it is thought light. */
+export const aboutTheirs = (words) => typeof words !== 'string' || [ABOUT_SOMEBODY, KNOWN, TO_DO].some((one) => one.test(mended(words)));
+
 /** What a reel says that is made for somebody in trouble, whatever it is called: a helpline's name, or that it is not their fault. */
 const TOLD_TO = has('childline|samaritans|0800 1111|116 ?123|isnt your fault|not your fault|never your fault|sorry for your loss|so sorry (?:for|about|that|this|you)|sorry (?:this|that) (?:is|has|happened)|you isnt alone|youre not alone|you deserve to|(?:tell|talk to) (?:a|an|another|some|any|one)? ?(?:[a-z]+ )?(?:somebody|someone|anybody|adult|grown up|person|teacher)? ?(?:that )?you trust|if you are in danger|if youre in danger');
 /** Whether reel `raw` is, by its own words, made for somebody's own trouble: for one made before anybody was asked (moment.mjs), and for its record. So is one that tells of a danger now (filmDanger), as a photographed letter's may. How the Titanic sank says none of these. */

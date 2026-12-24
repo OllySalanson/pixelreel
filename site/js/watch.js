@@ -941,7 +941,9 @@ export function startWatching() {
     endAs(now);
   };
   // what the end of `show` shows: { end, after }, as the player takes them
+  let bowed = false;   // whether everybody came back on at the end last made
   function endFor(play, show, label = null) {
+    bowed = moment.bows;
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
     const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
@@ -950,10 +952,10 @@ export function startWatching() {
     const sky = holding && taught && label && label !== end.label ? `${label} ${taught}` : taught;   // "Not the oil. Water inside turns to steam and bursts it."
     if (end && label) end.label = label;
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any
-    // that is not known to be an ordinary question the end is plain too: nobody takes a bow, and nobody answers back.
-    const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
+    // that is not known to be an ordinary question the end is plain too: nobody takes a bow. Only on one of the site's own does anybody answer back.
+    const theirs = !moment.bows || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
-    talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
+    talks = !theirs && moment.plays && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
       ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
@@ -1053,7 +1055,7 @@ export function startWatching() {
       if (!('away' in holder.dataset)) openedMine(mine, { id, title: play.unsaid ? '' : play.title });   // to the top of Your reels, made here or not
       if (started) {
         player.takeReel(play.reel, local(play.clips), false);   // the last of Peter's lines, for a reel already playing, and what has been put right in it
-        if ((play.taught ?? null) !== (opened?.taught ?? null)) endAs(play);
+        if ((play.taught ?? null) !== (opened?.taught ?? null) || moment.bows !== bowed) endAs(play);   // or it was found light while it played
       } else begin(play, false);
       for (const send of sends) send.hidden = false;
       // what kept its room under the reel while it was made comes now, as far as it is shown below (Save once kept.js has

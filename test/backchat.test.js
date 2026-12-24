@@ -108,7 +108,7 @@ describe('the cast answer back at the end of a reel (site/js/cast.js)', () => {
 
   it('is never there but on one of the site\'s own questions, unchanged, whatever it is called', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8'), server = readFileSync(root('service/server.mjs'), 'utf8');
-    assert.match(watch, /const theirs = !moment\.plays \|\| play\.changed \|\| [^\n]*\n[^\n]*\n {4}talks = !theirs && maker && /, 'nobody to press');
+    assert.match(watch, /const theirs = !moment\.bows \|\| play\.changed \|\| [^\n]*\n[^\n]*\n {4}talks = !theirs && moment\.plays && maker && /, 'nobody to press, nor on a typed one that only has its bow');
     assert.match(server, /if \(rest === 'cast\.json'\) \{[^}]*?\|\| !await isPlayful\(reels, id, status\) \? null/, 'and nothing for them to say, should a page of an older kind ask (test/saved.test.js asks it)');
   });
 
@@ -117,7 +117,7 @@ describe('the cast answer back at the end of a reel (site/js/cast.js)', () => {
     assert.match(page, /<div class="cast" id="cast" role="group" aria-label="The cast" hidden><\/div>/);
     assert.match(page, /data-cast-watch hidden><span class="on">Watch it now<\/span><span>Starting<\/span>/);
     assert.match(page, /<p class="sr-only" id="cast-says" role="status"><\/p>/);
-    assert.match(watch, /\n {4}talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox\?\.hidden !== false && !sad\(/);
+    assert.match(watch, /\n {4}talks = !theirs && moment\.plays && maker && taught && holdsCast && !urgent && !helped && helpBox\?\.hidden !== false && !sad\(/);
     assert.match(watch, /helped = now;\n {4}talks\?\.hush\(\);/, 'nor once it does, on a page that is told so later');
     assert.match(readFileSync(root('site/js/cast.js'), 'utf8'), /dataset\.sound === 'off'/, 'sound off, they say it without a sound');
   });

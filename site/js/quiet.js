@@ -20,7 +20,7 @@ export const MAYBE_MS = 2500;
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false });
+    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false, light: false });
   }
 
   /** Takes what the service says of it. True where that changed anything. */
@@ -28,6 +28,7 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.playful === true) this.playful = true;
+    if (play) this.light = play.bows === true;   // the newest word of it: a line changed since may have made it otherwise
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // a danger now that the rules did not hear, by what was typed: 999 first, as where they do, but never in place of somebody's own trouble, whose lines say 999 too
     if (this.heard === 'danger' && !this.urgent && this.said && this.given === '') {
@@ -60,6 +61,8 @@ export class Moment {
   get quietly() { return Boolean(this.trouble) && !this.urgent && (this.promised || (Boolean(this.given) && !goesAway(this.trouble, true))); }
   /** Whether it is a moment to play: not once the page has said who to ring (`rung`), to somebody who typed their own trouble beside one of the site's own reels. */
   get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
+  /** Whether everybody in it comes back on for a bow at its end: one of the site's own, or a typed one that every rule there is found light (mayBow, service/next.mjs). Nothing else of a typed one plays. */
+  get bows() { return this.plays || (this.light && !this.trouble && !this.urgent && !this.danger && !this.unsure && !this.rung && (!this.heard || FINE.includes(this.heard))); }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
   get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
   /**
@@ -90,7 +93,7 @@ export class Moment {
    */
   get named() { return this.playful ? !this.trouble && !this.urgent : this.given === '' && FINE.includes(this.heard) && !this.trouble && !this.urgent; }
 
-  mark() { return [this.trouble, this.danger, this.also, this.playful, this.heard, this.given].join(); }
+  mark() { return [this.trouble, this.danger, this.also, this.playful, this.light, this.heard, this.given].join(); }
 }
 
 /** The picture over a reel about somebody's own trouble while it is made: the night sky, held still, and nobody in it. */

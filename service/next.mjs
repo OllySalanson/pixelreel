@@ -9,7 +9,11 @@
 // captions, and what its writer filed it under. Only questions whose reels are ready are given (Saved.offered), and only
 // those the home page offers, as those are the ones whose pictures show the answer (TRY_MORE in site.mjs), so a tap plays at
 // once and costs nothing.
+import { sad } from '../site/js/gentle.js';
+import { aboutTheirs, emergencyIn, troubleIn } from '../site/js/trouble.js';
+import { moods, namesOf } from '../src/grave.js';
 import { stem, wordsOf } from './alike.mjs';
+import { ORDINARY } from './moment.mjs';
 import { TRY_KEPT, TRY_MORE, TRY_ONE } from './site.mjs';
 
 /**
@@ -193,6 +197,48 @@ export async function isOurOwn(reels, id, status) {
  */
 export function lightFor({ asked = '', title = '', captions = '', topic = null, careful = false } = {}) {
   return isOurs(asked) || !(careful || GRAVE.has(topic) || wordsOf(`${asked} ${title}`).some((word) => HEAVY.has(word)) || wordsOf(captions).filter((word) => HEAVY.has(word)).length > 1);
+}
+
+/** What a question anybody might wonder is filed under. Never the topics somebody has a trouble of their own in, nor what a writer had no topic for. */
+const WONDERS = new Set(['cooking', 'school', 'science', 'nature', 'weather', 'history', 'sport', 'hobbies', 'tech help', 'travel']);
+/** What somebody may be asking of the world for a reason of their own: how high, how deep, how long anybody lasts, what is poisonous, what nobody can find. */
+const DARK = new Set(`bridge cliff height fall fell jump drown survive survival lethal fatal toxic poison poisonous venom venomous bleach ammonia antifreeze exhaust
+  monoxide gas fume rope knot noose knife knives blade razor gun bullet blood bleed vein bone choke suffocate strangle starve starvation faint unconscious
+  calorie fast fasting laxative thin weight hide hidden invisible disappear vanish escape secret lie liar lying trace track spy lock hit punch scream cry tear
+  alone lonely afraid fear nightmare ghost heaven hell soul afterlife prison jail police burn fire extinct last end`.split(/\s+/).map(stem));
+const WONDERS_MOST = 120;
+
+/**
+ * Whether everybody in reel `id` comes back on for a bow at its end though it was typed, not one of the site's own questions: that and nothing more
+ * (no faces to choose from, no jokes, no story wound back on to its reel). A child who asked about their uncle was shown him bowing (24 Dec 2026), so
+ * nobody's word is enough by itself. It must be short, typed alone, and of the world, not of anybody they know or anything they want to do (aboutTheirs);
+ * filed under what people wonder about (WONDERS), with no word that is ever asked in the dark (DARK); Claude must have said that what was asked and what
+ * the reel says are both ordinary; and no rule there is may hear anything in it: trouble, danger, sadness, a death, a real person. Any one of them says
+ * no, and it ends plainly, as every typed one did, which loses nobody anything.
+ */
+export async function mayBow(reels, id, status) {
+  const { asked: heard, made } = reels.moment(status);
+  if (status.state !== 'ready' || heard !== ORDINARY || made !== ORDINARY || status.changed || status.follows || status.careful || status.help || status.cannot || status.checked || reels.private.has(id)) return false;
+  if (status.from?.what !== 'question' || (status.language && status.language !== 'english') || !WONDERS.has(status.topic)) return false;
+  if (!LIGHT.has(id)) {
+    const asked = (await reels.notesOf(id)).join('\n');
+    if (LIGHT.size >= LIGHT_MOST) LIGHT.delete(LIGHT.keys().next().value);
+    LIGHT.set(id, isWonder(asked) && isLight(await reels.written(id), { asked, topic: status.topic }));
+  }
+  return LIGHT.get(id);
+}
+/** What was found of each, which takes a few thousandths of a second to work out: its words are what they are once it is ready, or it is `changed`. */
+const LIGHT = new Map(), LIGHT_MOST = 1000;
+
+/** Whether `asked` is a thing anybody might wonder, as far as plain rules can tell. */
+export const isWonder = (asked) => asked.length <= WONDERS_MOST && !/\n/.test(asked) && !aboutTheirs(asked) && !troubleIn(asked) && !emergencyIn(asked) && !sad(asked) && !wordsOf(asked).some((word) => DARK.has(word) || HEAVY.has(word));
+
+/** And whether every word of the `reel` made for it is as light, with nobody real in it. */
+export function isLight(reel, { asked = '', topic = null } = {}) {
+  const scenes = reel?.scenes ?? [], said = [reel?.title, ...scenes.flatMap((scene) => [scene.say, scene.caption])].filter(Boolean).map(String), named = namesOf(reel);
+  if (!scenes.length || reel.real?.length || (reel.tone && reel.tone !== 'plain') || moods(reel).some(Boolean) || said.some((line) => troubleIn(line) || emergencyIn(line))) return false;
+  if (sad(reel.title ?? '') || scenes.some((scene) => (scene.picture?.things ?? []).some((th) => th?.label && named(th.label)))) return false;
+  return lightFor({ asked, title: reel.title, captions: said.join('\n'), topic }) && !wordsOf(said.join('\n')).some((word) => HEAVY.has(word));
 }
 
 /**
