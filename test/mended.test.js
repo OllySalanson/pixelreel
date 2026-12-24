@@ -112,3 +112,49 @@ describe('a reel with a recording missing', () => {
     });
   });
 });
+
+describe('a reel\'s own page', () => {
+  it('pauses for Space, and hears M and F, once the bar under the picture has been pressed, which keeps the keys that move along it', () =>
+    watching({ id, answer: () => play('ready', FIRST, says(FIRST)), state: 'ready' }, async ({ page, pass }) => {
+      page.start();
+      await pass(1000);
+      const did = [];
+      Object.assign(page, { toggleSound: () => did.push('sound'), toggleFull: () => did.push('full'), pulse: (mark) => did.push(mark), fullKey: {} });
+      // a key pressed with the keyboard on the bar: the bar hears it, then the player round it. True where the page is not to move for it
+      const typed = (key) => { const e = { type: 'keydown', key, repeat: false, target: page.seek, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } }; page.seek.dispatchEvent(e); return e.defaultPrevented; };
+      assert.deepEqual([page.player.playing, typed(' '), page.player.playing], [true, true, false], 'the page stays where it is, and the reel stops');
+      assert.deepEqual([typed('k'), page.player.playing], [true, true]);
+      typed('m'); typed('f');
+      assert.deepEqual([did[0], ...did.slice(-2)], ['pause', 'sound', 'full']);
+      const { index, positionMs } = page.player;
+      assert.equal(typed('ArrowRight'), true);
+      assert.deepEqual([index, page.player.index, Math.round((page.player.positionMs - positionMs) / 1000)], [0, 1, 5], 'five seconds on, not a scene and five seconds');
+      assert.equal(typed('Tab'), false, 'and Tab leaves the bar');
+    }));
+
+  it('is sent on by its own name when it is named just as it was asked for', () => {
+    let now = { state: 'writing', title: 'Your reel' };
+    const asked = 'How a volcano works', tab = { [`pixelreel-asked:${id}`]: JSON.stringify({ words: [asked], at: 1_000_000 }) };
+    return watching({ id, answer: () => now, state: 'writing', titled: 'Your reel', tab }, async ({ page, pass }) => {
+      const said = () => [...page.root.ownerDocument.querySelectorAll('button[data-send], button[data-website]')].map((button) => button.dataset.send ?? button.dataset.website);
+      assert.equal(page.root.ownerDocument.querySelector('h1').textContent, asked, 'what was asked for stands there meanwhile');
+      assert.ok(said().length > 1 && said().every((name) => name === 'Your reel'), 'until it has a name');
+      now = { ...play('ready', FIRST, says(FIRST)), title: asked };
+      await pass(20_000);
+      assert.deepEqual([...new Set(said())], [asked]);
+    });
+  });
+
+  it('says a reel deleted while a friend watched it has gone, where the words of its scenes were', () => {
+    let now = play('recording', FIRST, says(FIRST).slice(0, 2));
+    return watching({ id, answer: () => now }, async ({ page, pass }) => {
+      page.start();
+      await pass(1000);
+      now = { state: 'gone' };
+      await pass(20_000);
+      const shown = page.words.children.filter((line) => line.classList.contains('on')).map((line) => line.textContent);
+      assert.deepEqual(shown, ['This reel has gone: whoever made it has deleted it.']);
+      assert.equal(page.player.playing, false);
+    });
+  });
+});

@@ -2,8 +2,9 @@
 // where there is a till), which emails they are sent, their newest reels, and signing out or closing the account. What it says of
 // the numbers is on it before it is first drawn (leftHere in door.js, boot.js); who is signed in is asked for as it opens, and
 // kept nowhere on the device. door.js brings this in, and gives it `door` (startDoor).
-import { COMPANIES, DOOR_LOST_SAYS } from './door.js';
+import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
+import { reach } from './older.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
 function addressBits(email) {
@@ -18,6 +19,9 @@ export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANI
 
 /** What Close account says before it is pressed again: what goes, and what does not. */
 export const CLOSE_SAYS = 'Your email address goes, and the list of your reels.\nThe reels on this device stay on it.';
+
+/** How long the lines under the first wait for how what they pay stands, before they are shown without it. */
+const SETTLES_MS = 3000;
 
 /** How many of their newest reels it names: a phone shows only the first (site.css). */
 export const NEWEST = 3;
@@ -64,17 +68,37 @@ export function startYou(door) {
     for (const [what, tick] of Object.entries(ticks)) tick.checked = Boolean(now.emails?.[what]);
     if (now.owner && !$('you-owner')) out.before(Object.assign(document.createElement('a'), { id: 'you-owner', className: 'btn btn-gold btn-small', href: '/owner', textContent: 'Your numbers' }));   // the way to the page of whoever owns the site
     reels();
-    plan?.then((one) => one.show());
+    // Every key on it answers from here on, and none moves again. Shown before that, a press on one as it came was lost: nothing heard it, or the
+    // words over it came meanwhile, and it was let go of on the key above (17 of 20, 24 Dec 2026).
+    const settled = () => { cards.dataset.settled = ''; }, late = setTimeout(settled, SETTLES_MS);
+    Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); });
   };
   const look = (fresh) => door.now({ fresh }).then(paint);
+
+  // the page is the way in again now: `said` of it is there, and the keyboard goes to it. From the page's top: brought
+  // to the key, a small phone had the words of a closed account that paid begin above the screen
+  const wayIn = (said) => {
+    $('you-out-says').textContent = said;
+    page.previousElementSibling.querySelector('[data-open="account"]').focus({ preventScroll: true });
+    $('you-title').scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
+  // Signed out on another device as this page stood open, nothing on it can be done any more: it said "Try again in a minute" at each tick, for
+  // ever (24 Dec 2026). Asked afresh who is signed in, and where nobody is, the page is the way in: whether it is.
+  const gone = async () => {
+    const now = await door.now({ fresh: true });
+    if (now?.signedIn !== false) return false;
+    wayIn(now.elsewhere ? ELSEWHERE_SAYS.out : 'You are signed out.');
+    return true;
+  };
 
   // each tick is kept as it is pressed, and put back where that could not be done
   for (const [what, tick] of Object.entries(ticks)) tick.addEventListener('change', async () => {
     tick.disabled = true;
     mailSays.textContent = '';
-    const done = await fetch('/account/emails', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ [what]: tick.checked }) }).catch(() => null);
+    const done = await reach('/account/emails', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ [what]: tick.checked }) }).catch(() => null);
     tick.disabled = false;
     if (!done?.ok) tick.checked = !tick.checked;
+    if (done?.status === 401 && await gone()) return;
     mailSays.textContent = done?.ok ? 'Saved.' : done ? DOOR_LOST_SAYS : unreached(navigator.onLine);
     tick.focus();
   });
@@ -82,7 +106,10 @@ export function startYou(door) {
     const key = e.currentTarget;
     key.disabled = true;
     mailSays.textContent = '';
-    try { mailSays.textContent = await door.prove({ from: key }); } finally { key.disabled = false; }
+    try {
+      const said = await door.prove({ from: key });
+      if (!said || !(await gone())) mailSays.textContent = said;
+    } finally { key.disabled = false; }
   });
 
   const leave = async (closing) => {
@@ -92,11 +119,7 @@ export function startYou(door) {
     for (const key of [out, close, keep]) key.disabled = false;
     sure(false);
     if (!gone) { says.textContent = said; return; }
-    // the page is the way in again now: what was done is said there, and the keyboard goes to it. From the page's top: brought
-    // to the key, a small phone had the words of a closed account that paid begin above the screen
-    $('you-out-says').textContent = said;
-    page.previousElementSibling.querySelector('[data-open="account"]').focus({ preventScroll: true });
-    $('you-title').scrollIntoView({ block: 'start', behavior: 'instant' });
+    wayIn(said);
   };
   out.addEventListener('click', () => leave(false));
   close.addEventListener('click', () => { if (close.dataset.sure) leave(true); else sure(true); });

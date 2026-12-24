@@ -10,7 +10,7 @@ import { after, before, describe, it } from 'node:test';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
-import { FirestoreDb, fromFields, MemoryDb, toFields } from '../service/db.mjs';
+import { FirestoreDb, fromFields, MemoryDb, Records, toFields } from '../service/db.mjs';
 import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { Handover } from '../service/handover.mjs';
@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -162,6 +162,17 @@ describe('an email address for an account', () => {
   });
 });
 
+/** `db`, answering after a few milliseconds, there and back, as one over a network does, and counting what is written (`writes`). */
+function slowly(db) {
+  const on = () => new Promise((done) => { setTimeout(done, 1 + Math.random() * 2); });
+  db.writes = 0;
+  for (const name of ['get', 'create', 'put']) {
+    const does = db[name].bind(db);
+    db[name] = async (...given) => { await on(); const said = await does(...given); await on(); if (name !== 'get') db.writes++; return said; };
+  }
+  return db;
+}
+
 describe('accounts', () => {
   it('are one small record, with a plan, made the first time somebody signs in', async () => {
     const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY });
@@ -189,6 +200,18 @@ describe('accounts', () => {
     assert.equal(await accounts.take(id, day), true, 'a new day');
     assert.equal(accounts.made(await accounts.find(id), day), 1);
     assert.equal(await accounts.take('x'.repeat(32), day), null, 'no such account');
+  });
+
+  it('gives a reel back once, whoever says so, and remembers only the last few', async () => {
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => DAY }), month = { most: 30, period: 'month' }, { id } = await accounts.signIn(emailOf('once@example.org'), 'email');
+    const made = async () => accounts.made(await accounts.find(id), month);
+    for (let i = 0; i < 20; i++) await accounts.take(id, month);
+    assert.deepEqual([await accounts.giveBack(id, month, 'one'), await accounts.giveBack(id, month, 'one'), await accounts.stopped(id, month, 'one'), await made()], [true, false, 'back', 19]);
+    assert.equal((await accounts.find(id)).stops, undefined, 'and it is no stop of theirs');
+    assert.deepEqual([await accounts.stopped(id, month, 'two'), await accounts.giveBack(id, month, 'two'), await accounts.quietly(id, { reel: 'two', taken: month }), await made()], ['back', false, false, 18]);
+    assert.deepEqual(await Promise.all([1, 2, 3].map(() => accounts.giveBack(id, month, 'three'))), [true, false, false], 'all at one moment');
+    for (let i = 0; i < 14; i++) await accounts.giveBack(id, month, `more ${i}`);
+    assert.deepEqual([(await accounts.find(id)).given.length, await made()], [12, 3]);
   });
 
   it('gives a reel back to the month it was counted in, and to no other', async () => {
@@ -223,6 +246,39 @@ describe('accounts', () => {
     const { id } = await accounts.signIn(emailOf('jo@example.org'), 'email');
     const said = await Promise.all(Array.from({ length: 6 }, () => accounts.take(id, { most: 4, period: 'month' })));
     assert.equal(said.filter(Boolean).length, 4);
+  });
+
+  // 24 Dec 2026: a class on their teacher's account pressed Make it together, with 35 left, and 20 of the 30 were told to sign in, who were: each
+  // read the account, added one, and began again if anybody had written between, eight times over
+  it('count every reel of a class of thirty that press Make it at one moment, over a database that takes its time, in one copy of the service and in two', async () => {
+    for (const copies of [1, 2]) {
+      const db = slowly(new MemoryDb()), all = Array.from({ length: copies }, () => new Accounts({ db, now: () => DAY })), month = { most: 35, period: 'month' };
+      const { id } = await all[0].signIn(emailOf('teacher@example.org'), 'email'), each = (n, ask) => Promise.all(Array.from({ length: n }, (_, i) => ask(all[i % copies])));
+      const made = async () => all[0].made(await all[0].find(id), month), writes = db.writes;
+      assert.deepEqual(await each(30, (accounts) => accounts.take(id, month)), Array(30).fill(true));
+      assert.equal(await made(), 30);
+      assert.ok(db.writes - writes <= 16, `${db.writes - writes} writes of the one record, which the database slows down for where there are many`);
+      // the rest of the class, one more tablet signing in by another way, and three whose reels failed, all together
+      const [taken, given, came] = await Promise.all([each(8, (accounts) => accounts.take(id, month)), each(3, (accounts) => accounts.giveBack(id, month)), all.at(-1).signIn(emailOf('teacher@example.org'), 'google')]);
+      assert.deepEqual([came.id, came.new, given], [id, undefined, [true, true, true]]);
+      assert.equal(await made(), 30 + taken.filter(Boolean).length - 3);
+      assert.ok(await made() <= 35);
+      const closed = await each(4, (accounts) => accounts.close(id));
+      assert.deepEqual([closed, await all[0].find(id)], [[null, null, null, null], null]);
+      assert.ok(all.every(({ records }) => records.changing.size === 0), 'and nothing is remembered of it once it is done');
+    }
+  });
+
+  it('has what goes wrong with one change be its own, and writes nothing where nothing changes', async () => {
+    const db = slowly(new MemoryDb()), records = new Records({ db, collection: 'accounts' }), add = (kept) => ({ n: (kept?.n ?? 0) + 1 });
+    const [one, wrong, two, none] = await Promise.allSettled([records.change('a', add), records.change('a', () => { throw new Error('mine alone'); }), records.change('a', add), records.change('a', () => null)]);
+    assert.deepEqual([one.value, wrong.reason.message, two.value, none.value], [{ data: { n: 1 }, changed: true }, 'mine alone', { data: { n: 2 }, changed: true }, { data: { n: 2 }, changed: false }]);
+    assert.equal(db.writes, 1, 'all of it in one');
+    assert.deepEqual([await records.change('a', () => null), await records.change('b', () => null), db.writes], [{ data: { n: 2 }, changed: false }, { data: null, changed: false }, 1]);
+    db.fail = new Error('the database is away');
+    await assert.rejects(records.change('a', add), /is away/);
+    db.fail = null;
+    assert.equal((await records.change('a', add)).data.n, 3, 'and it is asked again the next time');
   });
 
   it('close at once, keeping only the count, so closing makes no new room', async () => {
@@ -948,6 +1004,10 @@ describe('Firestore, by its web address', () => {
     assert.equal(await db.put('accounts/abc', { plan: 'free' }, { version: '2026-12-18T12:00:00.000001Z' }), false);
     assert.equal(calls.at(-1).url, `${root}/accounts/abc?currentDocument.updateTime=2026-12-18T12%3A00%3A00.000001Z`);
     assert.equal(calls.at(-1).method, 'PATCH');
+    // too many writing one record at once: Firestore writes nothing, and it is to be read and tried again, as one that changed meanwhile is
+    answers.push(new Response('{"error":{"status":"ABORTED"}}', { status: 409 }), new Response('{"error":{"status":"ABORTED"}}', { status: 409 }));
+    assert.equal(await db.put('accounts/abc', { plan: 'free' }, { version: '2026-12-18T12:00:00.000001Z' }), false);
+    await assert.rejects(db.put('accounts/abc', { plan: 'free' }), /ABORTED/, 'but one written whatever was there is said not to have been');
   });
 
   it('finds every record that has something, and reads no more of each than it is asked for', async () => {
@@ -1019,8 +1079,8 @@ describe('Continue with Google', () => {
 describe('the website with the front door off', () => {
   it('is as it was, to the letter: no robot check, no account, no word of either', () => {
     for (const [path, name] of Object.entries(SITE_PAGES)) {
-      const page = sitePage(name, 'https://reels.example', { values: { here: 'on' } }).replace(/<div class="hero-peek munch" id="munch">[\s\S]*?<\/a>\n {4}<\/div>/, '');   // the letter's Now do mine is a way to begin too, for anybody
-      if (name === 'home') assert.doesNotMatch(page, /id="munch"|munch-mine/, 'the letter, whole');
+      const page = sitePage(name, 'https://reels.example', { values: { here: 'on' } }).replace(/<div class="hero-peek munch" id="munch">[\s\S]*?\n {4}<\/div>/, '');   // the letter's Feed me yours is a way to begin too, for anybody
+      if (name === 'home') assert.doesNotMatch(page, /id="munch"|munch-yours/, 'the letter, whole');
       assert.doesNotMatch(page, /data-door|id="account"|Free account|mynotes-check|challenges\.cloudflare|\{\{door/, path);
       assert.doesNotMatch(page, /for-in|for-used|left-tag|starter|next-reel|used-now|mynotes-ask|\{\{hero|\{\{just/, `${path}: nothing of the front page for somebody signed in`);
     }
@@ -1035,7 +1095,7 @@ describe('the website with the front door off', () => {
   it('keeps its privacy page\'s words exactly where they were', () => {
     const md = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8');
     const off = privacyDoor(null);
-    const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies)\}\}/g, (all, key) => off[key]);
+    const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies|keyscookie)\}\}/g, (all, key) => off[key]);
     assert.ok(filled.includes(`- **Nothing that says who you are:** there are no accounts, so no names or email addresses.
 - **A count, to stop misuse:** your internet address is counted for up to a day. It is never
   written down.
@@ -1126,9 +1186,10 @@ describe('the website with the front door on', () => {
     for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'A code', 'does not say which reels they were', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
+    assert.match(privacy, /One more cookie keeps the keys to the reels you made without an account, so that you can still\s+delete them if your browser forgets your list/);
     assert.match(privacy, /on the device it\s+was made on or any you sign in on, or ask Claude/);
-    assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p>No reels yet\.<\/p>\s*<p class="for-out"><span data-out-says="Have an account\?">Have an account\?<\/span> <button class="plain-btn" type="button" data-open="account"/);
-    assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /Have an account|\{\{doorreels/);
+    assert.match(sitePage('yours', 'https://reels.example', { door, values: { here: 'on' } }), /<p data-quiet>No reels here yet\.<\/p>[\s\S]{1,300}<p class="for-out" data-quiet><span data-out-says="Made some on another device\?">Made some on another device\?<\/span> <button class="plain-btn" type="button" data-open="account"/);
+    assert.doesNotMatch(sitePage('yours', 'https://reels.example'), /another device|\{\{doorreels/);
   });
 
   it('never says, on any page or in any reel a page plays, that there are no accounts, nothing to sign up for, or no cookies', () => {
@@ -1411,6 +1472,15 @@ describe('the website with the front door on', () => {
     }
   });
 
+  it('gives the way to more after "all made" only where there is more to be had', () => {
+    const said = (dataset, root = {}) => {
+      const put = [], doc = { documentElement: { dataset: root }, getElementById: (id) => (id === 'account' ? { dataset } : null), createElement: () => ({}) };
+      sayPlans({ append: (...what) => put.push(...what) }, doc);
+      return put.map((one) => one.href ?? one);
+    };
+    assert.deepEqual([said({ till: '' }), said({}), said({ till: '' }, { nomore: 'yes' })], [[' ', '/plans'], [], []]);
+  });
+
   it('says how many reels are left beside Make it, and with none when more come', () => {
     const now = Date.parse('2026-12-20T10:00:00Z'), back = Date.parse('2027-01-01T00:00:00Z'), at = { now, zone: 'Europe/London' };
     assert.deepEqual(leftHere({ left: 2, most: 3, period: 'month', back }, at), { none: false, paid: false, more: false, until: back, says: {
@@ -1427,6 +1497,7 @@ describe('the website with the front door on', () => {
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
     assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 a month for £1.', true], ['1 free reel left this month', 'Get 20 a month for £1.', true], ['No free reels left this month', 'Get 20 a month for £1.', true]], 'and what more costs, where there is more to buy');
     assert.equal(leftHere({ left: 0, most: 3, period: 'month', back }, at).none, true);
+    assert.deepEqual([leftHere({ left: 0, most: 20, period: 'paid', back, nomore: true }, at).nomore, leftHere({ left: 0, most: 20, period: 'paid', back }, at).nomore], [true, undefined], 'where there is nothing more to buy');
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back: Date.parse('2026-12-21T00:00:00Z') }, at).says.refilled, '4 more from midnight');
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back }, at).says.used, 'You made all 4 today.');
     const late = leftHere({ left: 0, most: 9, period: 'paid' }, at);   // a month past its end, waiting on its card
@@ -1565,14 +1636,14 @@ describe('the website with the front door on', () => {
 
     // and a phone let go of everything as its owner signed out of a library's computer, a film saved for a flight with it, and said nothing
     it('is told so, here and where they come to look for their reels, until they are in again', async () => {
-      const elsewhere = () => Response.json({ signedIn: false, elsewhere: true }), said = [{ dataset: { outSays: 'Have an account?' }, textContent: 'Have an account?' }];
+      const elsewhere = () => Response.json({ signedIn: false, elsewhere: true }), said = [{ dataset: { outSays: 'Have an account?' }, textContent: 'Have an account?' }, { dataset: { outSays: 'Sign in on both', outElsewhere: 'Sign in' }, textContent: 'Sign in on both' }];
       let kept;
       const look = () => { const { querySelectorAll } = globalThis.document; globalThis.document.querySelectorAll = (selector) => (selector === '[data-out-says]' ? said : querySelectorAll(selector)); };
       const on = async (answer, given = {}) => { const page = accountPage(answer, given); look(); try { for (const [key, value] of kept ?? []) page.stored.set(key, value); startDoor(); await soon(); kept = [...page.stored].filter(([key]) => [OUT_ELSEWHERE, KEPT_BEFORE].includes(key)); return page.fired.filter(Boolean); } finally { page.put(); } };
       assert.deepEqual((await after(elsewhere)).fired, [{ signedIn: false, here: false, elsewhere: true }], 'the box says it, where their words were');
       kept = [['pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [], gone: [], at: Date.now() })]];
       await on(elsewhere, { seen: 'in' });
-      assert.equal(said[0].textContent, ELSEWHERE_SAYS.out);
+      assert.deepEqual(said.map((el) => el.textContent), [ELSEWHERE_SAYS.out, 'Sign in'], 'and words that have others for it say those');
       said[0].textContent = 'Have an account?';   // the next page
       await on(out, { seen: 'out' });
       assert.equal(said[0].textContent, ELSEWHERE_SAYS.out);
@@ -2464,6 +2535,86 @@ describe('a new reel through the front door', () => {
     }
   });
 
+  it('gives back a reel stopped by two presses at once, whichever of them deletes it', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('twice@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.203', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    let fails = null, gone = null, calls = 0;
+    const deleted = new Promise((ok) => { gone = ok; }), remove = reels.remove;
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    // the first press is slow to delete it, and the second gets there before it
+    reels.remove = async (which) => {
+      if (++calls === 1) { await deleted; return remove.call(reels, which); }
+      try { return await remove.call(reels, which); } finally { gone(); }
+    };
+    const said = await Promise.all([stop(reel, from), stop(reel, from)]);
+    fails(new TryError('That link did not open.', { unread: true }));
+    await written();
+    assert.deepEqual(said.map((each) => each.stopped).filter(Boolean), [{ back: true, left: 3 }], 'said once');
+    assert.equal(door.accounts.made(await door.accounts.find(id), { period: 'day' }), 0, 'and given back once');
+  });
+
+  it('gives a reel back once, and says so, where it fails by itself while the press deletes it', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('meets@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.204', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    await ask({ ...from, 'x-reel-check': token() });   // one of theirs, which a second giving back would take
+    await written();
+    let fails = null;
+    const remove = reels.remove;
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    reels.remove = async (which) => {
+      fails(new TryError('That link did not open.', { unread: true }));
+      await server.written();
+      return remove.call(reels, which);
+    };
+    assert.deepEqual((await stop(reel, from)).stopped, { back: true, left: 2 });
+    assert.equal(door.accounts.made(await door.accounts.find(id), { period: 'day' }), 1);
+  });
+
+  it('gives a reel back once where another copy of the service has deleted it first, as a release may', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('copies@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.205', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    await ask({ ...from, 'x-reel-check': token() });
+    await written();
+    let fails = null;
+    const remove = reels.remove, made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' });
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    assert.equal(await made(), 2);
+    // the other copy, which has none of this one's writing in hand, deletes it and gives it back
+    reels.remove = async (which) => {
+      const { counted } = await reels.status(which);
+      await new Reels({ store: reels.store, record: fakeRecord, now: () => now }).remove(which);
+      await door.accounts.stopped(counted.account, counted.taken, which);
+      return remove.call(reels, which);
+    };
+    assert.equal((await stop(reel, from)).stopped, undefined, 'the other copy has said it');
+    fails(new TryError('That link did not open.', { unread: true }));
+    await written();
+    assert.equal(await made(), 1);
+  });
+
+  it('gives a reel back once where two copies of the service both find it there to delete', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('both@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.206', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    await ask({ ...from, 'x-reel-check': token() });
+    await written();
+    let fails = null;
+    const remove = reels.remove;
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    // the other copy found it there as this one did, so both delete it, and it is the first of them to give it back
+    reels.remove = async (which) => {
+      const { counted } = await reels.status(which), gone = await remove.call(reels, which);
+      assert.equal(await door.accounts.stopped(counted.account, counted.taken, which), 'back');
+      return gone;
+    };
+    assert.deepEqual((await stop(reel, from)).stopped, { back: true, left: 2 }, 'and this one says so too');
+    const now = await door.accounts.find(id);
+    assert.deepEqual([door.accounts.made(now, { period: 'day' }), now.stops.count], [1, 1]);
+  });
+
   it('gives an account back a reel stopped before it was written, three a day, and says how many are left', async (t) => {
     const { id } = await door.accounts.signIn(emailOf('stops@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.202', cookie: door.sessions.cookie(id, 0).split(';')[0] };
     const made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' }), said = [];
@@ -2628,6 +2779,12 @@ describe('a new reel through the front door', () => {
 
   it('asks search engines to keep nothing an account address answers', async () => {
     assert.equal((await fetch(`${local}/account`)).headers.get('x-robots-tag'), 'noindex, nofollow');
+    // typed by hand it was a line of code; a browser says that it is opening a page, and an older one asks for one (24 Dec 2026)
+    for (const headers of [{ 'sec-fetch-mode': 'navigate' }, { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' }]) {
+      const said = await new Promise((ok, no) => { request(`${local}/account`, { headers }, (res) => { res.resume(); ok(res); }).on('error', no).end(); });   // as fetch says it is a script, whatever it is told to say
+      assert.deepEqual([said.statusCode, said.headers.location, said.headers['cache-control']], [303, '/you', 'no-store']);
+    }
+    assert.equal((await fetch(`${local}/account`, { headers: { 'sec-fetch-mode': 'cors', accept: 'text/html, */*' } }).then((res) => res.json())).signedIn, false, 'and a page\'s script still has its answer');
   });
 
   it('has the page that says how to delete an account among its own addresses, for whoever asks', async () => {
@@ -2774,7 +2931,8 @@ describe('a new reel through the front door', () => {
     const now = cookieOf(proved, 'pixelreel_account');
     assert.deepEqual([(await whoIs(now)).unchecked, (await whoIs(now)).emails], [undefined, { used: true, news: false }]);
     assert.equal((await post('/account/prove', {}, { ...at, cookie: now })).status, 409, 'and there is nothing left to prove');
-    assert.equal((await post('/account/prove', {}, at)).status, 409, 'nor for somebody not signed in');
+    const out = await post('/account/prove', {}, at);
+    assert.deepEqual([out.status, (await out.json()).signedIn], [401, false], 'nor for somebody not signed in, whose page is told so');
   });
 
   it('keeps which emails an account wants, each by itself, for whoever is signed in to it', async () => {
@@ -2850,6 +3008,19 @@ describe('a new reel through the front door', () => {
     assert.equal(await me(again), false, 'a cookie from before it was closed stays ended once it is opened again');
   });
 
+  it('keeps the keys to what a device made without an account in a cookie of its own, for the website only, and hands them back', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.197' }, reel = { id: 'abcdefghijklmnopqrstuv', key: 'k'.repeat(32), made: 1790000000000 }, me = async (cookie) => (await fetch(`${local}/account`, { headers: cookie ? { cookie } : {} })).json();
+    assert.equal('made' in await me(), false, 'nothing is said to somebody who has made nothing');
+    const told = await post('/account/keys', { reels: [reel], first: true }, at), cookie = cookieOf(told, 'pixelreel_keys');
+    assert.deepEqual([told.status, (await told.json()).made], [200, [reel]]);
+    assert.deepEqual([(await me(cookie)).signedIn, (await me(cookie)).made], [false, [reel]]);
+    const elsewhere = await fetch(`${local}/account/keys`, { method: 'POST', headers: { cookie, origin: 'https://elsewhere.example', 'content-type': 'application/json' }, body: JSON.stringify({ reels: [] }) });
+    assert.deepEqual([elsewhere.status, elsewhere.headers.get('set-cookie')], [403, null], 'another website cannot have them forgotten');
+    for (const wrong of ['x'.repeat(20_000), {}, { reels: 'x' }]) { const res = await post('/account/keys', wrong, { ...at, cookie }); assert.deepEqual([res.status, res.headers.get('set-cookie')], [400, null], 'nor a message that cannot be read'); }
+    assert.match((await post('/account/keys', { reels: [] }, { ...at, cookie })).headers.get('set-cookie'), /^pixelreel_keys=; Path=\/account; Max-Age=0;/);
+    assert.ok(![...db.docs.values()].some(({ data }) => JSON.stringify(data).includes(reel.key)), 'the service keeps none of it');
+  });
+
   it('keeps an account\'s reels with it, for whoever is signed in to it alone, from the website only, and forgets them as it closes', async () => {
     mails.length = 0;
     const at = { 'x-forwarded-for': '192.0.2.196' }, reel = { id: 'abcdefghijklmnopqrstuv', title: 'Why the sky is blue', name: '', key: 'its-key', made: 1790000000000, seen: 0 };
@@ -2879,7 +3050,8 @@ describe('a new reel through the front door', () => {
     const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
     const list = async () => (await fetch(`${local}/account/reels`, { headers: { cookie } })).json(), has = async () => (await list()).reels.map(({ id }) => id);
     const hears = {}, hear = (kind) => { reels.momentOf = async (words, { made = false } = {}) => { if (made) await hears.until; return made ? kind : 'ordinary'; }; };
-    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 20); }); };
+    // a reel whose scenes are being saved as Claude answers is looked at again 50 ms on (tellMoment in reels.mjs), so longer than that
+    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 150); }); };
     try {
       // "what does this mean", beside a photo of a page of a diary: it is on the list as it is written, named by nobody, and off it once it has been read
       let known;

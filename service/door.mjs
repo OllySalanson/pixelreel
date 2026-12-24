@@ -12,11 +12,12 @@
 //   4. The money (money.mjs): the free pot that reels for people without an account come out of (past it, they too are
 //      asked to make an account), and the day's safety stop in pounds that nothing passes, whoever pays (till.mjs).
 // docs/service.md, "The front door", says what each setting does, and docs/deploy.md how to switch it on.
-import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, noMoreToday, periodOf, Sessions, SignIns, STOPS_A_DAY } from './accounts.mjs';
+import { AccountError, accountIdOf, Accounts, cookieLine, cookiesOf, didYouMean, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, noMoreToday, periodOf, QUIET_A_DAY, Sessions, SignIns, STOPS_A_DAY } from './accounts.mjs';
 import { readBody } from './body.mjs';
 import { endFor, ENDING_BYTES, Endings } from './ending.mjs';
 import { createGoogle, GOOGLE_UNCHECKED } from './google.mjs';
 import { asItIs } from './keep-awake.mjs';
+import { keepKeys, KEYS_BYTES, keysOf } from './keys.mjs';
 import { createLetters, Post, stopsWho } from './letters.mjs';
 import { connectionOf } from './limits.mjs';
 import { AccountReels, REELS_BYTES, whoseMark } from './mine.mjs';
@@ -136,6 +137,9 @@ class ByConnection {
 
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
+/** Whether `req` is somebody opening an address, and not a page's script asking for it: a browser says so, and an older one asks for a page. */
+const opened = (req) => (req.headers['sec-fetch-mode'] ? req.headers['sec-fetch-mode'] === 'navigate' : /text\/html/.test(req.headers.accept ?? ''));
+
 /** The reels listed in a device's cookie, for the period `now`: the ids, or none if they are for another day or month. */
 export function madeOn(value, now) {
   const [period, ...ids] = String(value ?? '').split('.');
@@ -175,6 +179,7 @@ export class Door {
     this.ways = new Map(Object.entries({ google: made(google, settings.google, createGoogle), facebook: made(facebook, settings.facebook, createFacebook), microsoft: made(microsoft, settings.microsoft, createMicrosoft) }).filter(([, way]) => way));
     this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
+    this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
@@ -223,13 +228,13 @@ export class Door {
     return cookie ? { 'set-cookie': cookie, 'cache-control': 'private, no-cache' } : {};
   }
 
-  /** How a device's own reels made without an account stand: { ids, counted }, `counted` leaving out those failed through no doing of theirs. */
+  /** How a device's own reels made without an account stand: { ids, counted }, `counted` leaving out those failed through no doing of theirs, and those that showed who to ring (unlisted). */
   async #device(req, period) {
     const ids = madeOn(cookiesOf(req)[MADE_COOKIE], periodOf(this.now(), period));
     let counted = 0;
     for (const id of ids) {
       const status = await this.reels.status(id).catch(() => null);
-      if (!(status?.state === 'failed' && status.givenBack)) counted++;   // one deleted still counts, or deleting would make room
+      if (!(status?.state === 'failed' && status.givenBack) && !this.reels.isUncounted(status)) counted++;   // one deleted still counts, or deleting would make room
     }
     return { ids, counted, period };
   }
@@ -238,9 +243,11 @@ export class Door {
    * Whether a new reel may be begun for request `req` from `caller` (its address), and counts it if so: { admitted }, to
    * give begun() once it is begun or release() if it is not (`member` true for a paying member, whom the hour's limit does
    * not hold); or { refused: { status, body } } to answer with. `button`:
-   * asked by the browser button, which cannot run the robot check nor hold a cookie. `hold` is the most it may cost, in pence.
+   * asked by the browser button, which cannot run the robot check nor hold a cookie. `hold` is the most it may cost, in pence. `quiet` is the id
+   * it is to have where what was typed plainly is somebody's own trouble (putsAway, moment.mjs): it is not counted, nor turned away for want of
+   * one left, QUIET_A_DAY times a day (`admitted.quiet`).
    */
-  async admit(req, { caller, button = false, hold = HOLD.question }) {
+  async admit(req, { caller, button = false, hold = HOLD.question, quiet = null }) {
     const refuse = (status, body) => ({ refused: { status, body } });
     if (!button) {
       // A page that has the robot check always says so (throughDoor in site/js/door.js), with an empty one for a thing to try. One
@@ -250,7 +257,7 @@ export class Door {
       const checked = await this.robot(req.headers['x-reel-check'], { address: caller, action: 'make' });
       if (!checked.ok) return refuse(403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true });
     }
-    const admitted = { account: null, member: false, taken: null, device: null, connection: null, ticket: null, caller, counted: caller };
+    const admitted = { account: null, member: false, taken: null, period: null, quiet: null, device: null, connection: null, ticket: null, caller, counted: caller };
     try {
       // an account that cannot be read just now (the database out of reach) is counted as a visitor without one: fail
       // safe, as their device, their connection and the free pot then bound it, but nobody turned away for it
@@ -259,16 +266,20 @@ export class Door {
       const allowance = account ? this.allowanceOf(account) : null;
       if (account && allowance) {
         const counting = { ...allowance, at: this.now() };   // when, so that it is given back to the month it was counted in
-        const taken = await this.accounts.take(account.id, counting).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
+        if (quiet && await this.accounts.quietly(account.id, { reel: quiet }).catch(() => false)) admitted.quiet = quiet;
+        const taken = admitted.quiet ? null : await this.accounts.take(account.id, counting).catch((err) => { this.log(`door: an account's reels could not be counted, so its visitor is counted as one without: ${err.message}`); return null; });
         if (taken === false) {
           return refuse(429, { error: ACCOUNT_FULL_SAYS[allowance.period], full: true, account: true, back: this.#refilled(allowance) });
         }
-        if (taken) admitted.taken = counting; else account = null;
+        if (taken) admitted.taken = counting; else if (!admitted.quiet) account = null;
       }
       if (account) {
         admitted.account = account.id;
         admitted.member = this.#member(account);
+        admitted.period = allowance?.period ?? null;
         admitted.counted = `account ${account.id}`;   // the hour's limit counts the account, not its connection (limits.mjs)
+      } else if (this.settings.without && quiet && this.#mayBeQuiet(caller)) {
+        Object.assign(admitted, { quiet, quietBy: this.quietBy.add(caller) });
       } else if (this.settings.without) {
         const { most, period } = this.settings.without;
         if (!button) {
@@ -332,7 +343,7 @@ export class Door {
    * account was lost with that answer. Nothing is counted: it was, as the reel was begun.
    */
   async again(req, id) {
-    if (!this.settings.without || await this.who(req).catch(() => null)) return { headers: {}, told: {} };
+    if (!this.settings.without || await this.who(req).catch(() => null) || this.reels.isUncounted(await this.reels.status(id))) return { headers: {}, told: {} };
     const { ids, counted, period } = await this.#device(req, this.settings.without.period), listed = ids.includes(id);   // it had come, and only the rest was cut off
     const admitted = { device: { ids: ids.filter((one) => one !== id), counted: counted - (listed ? 1 : 0), period } };
     return { headers: this.begun(admitted, id), told: this.told(admitted) };
@@ -347,28 +358,51 @@ export class Door {
     try { await this.lists.add(admitted.account, { reels: [{ id, title, key, made: this.now() }] }); } catch (err) { this.log(`door: a reel could not be put on its account's list: ${err.message}`); }
   }
 
-  /** Takes reel `id` off the list of the account it was counted against, and so off every device's, as it is about somebody's own trouble: unless whoever made it has asked to keep it (keepAway, site/js/mine.js). */
-  async unlisted(admitted, id) {
-    if (!admitted?.account) return;
-    try { await this.lists.takeOff(admitted.account, id, this.now()); } catch (err) { this.log(`door: a reel could not be taken off its account's list: ${err.message}`); }
+  /**
+   * Reel `id` is about somebody's own trouble: it goes off the list of the account it was counted against, and so off every device's, and off the
+   * count, `counted` being what that was (admit, or countedOf): unless whoever made it has asked to keep it (keepAway, site/js/mine.js). Once,
+   * and QUIET_A_DAY times a day (Accounts.quietly); without an account, for each connection (`caller`, known only to the copy that let it in).
+   */
+  async unlisted(counted, id) {
+    if (!counted) return;
+    const { account, taken, connection, caller } = counted;
+    try {
+      if (account && !(await this.lists.takeOff(account, id, this.now()))) return;
+    } catch (err) { this.log(`door: a reel could not be taken off its account's list: ${err.message}`); }
+    try {
+      if (account ? !taken || !(await this.accounts.quietly(account, { reel: id, taken })) : !connection || !caller || !this.#mayBeQuiet(caller)) return;
+      Object.assign(counted, { taken: null, connection: null, quiet: id });   // nothing is left to give back
+      if (!account) {
+        this.quietBy.add(caller);
+        this.connections.remove(connection);
+      }
+      await this.reels.uncount(id);
+    } catch (err) { this.log(`door: a reel could not be taken off its account's count: ${err.message}`); }
+  }
+
+  /** Whether one more reel that showed who to ring, made without an account from `caller` today, may go uncounted. */
+  #mayBeQuiet(caller) {
+    return this.quietBy.count(caller) < QUIET_A_DAY;
   }
 
   /** Lets go of everything `admitted` counted: its reel was never begun. */
   release(admitted) {
     if (!admitted) return;
     this.giveBack(admitted);
+    if (admitted.quietBy) this.quietBy.remove(admitted.quietBy);
+    if (admitted.quiet && admitted.account) this.accounts.notQuiet(admitted.account, admitted.quiet).catch((err) => this.log(`door: a reel never begun could not be forgotten: ${err.message}`));
     if (admitted.ticket) this.money.end(admitted.ticket);
   }
 
-  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). Resolves to whether it could be. */
-  async giveBack(admitted) {
+  /** Gives back what `admitted` counted against the visitor: its reel was begun, but failed through no doing of theirs. A device's cookie leaves it out by itself (givenBack, Reels.fail). Resolves to whether it could be. `id` is the reel's, once it has one. */
+  async giveBack(admitted, id = null) {
     if (!admitted) return true;
     const { account, taken, connection } = admitted;
     Object.assign(admitted, { taken: null, connection: null, back: true });
     if (connection) this.connections.remove(connection);
     if (!taken) return true;
     try {
-      await this.accounts.giveBack(account, taken);
+      await this.accounts.giveBack(account, taken, id);
       return true;
     } catch (err) {
       this.log(`door: a reel could not be given back to its account: ${err.message}`);
@@ -390,15 +424,20 @@ export class Door {
    * (countedOf), as "Stop and change my question" left nobody a reel to ask the changed question with, and said nothing of it (four of four
    * testers, 24 Dec 2026). { headers, told } to answer with: `told.stopped` is { back } if it was given back, else { back: false, most } where
    * they have stopped `most` today, each with how many are `left` where that can be said, and `last` as told() says it. Without an account it
-   * stays counted against the connection, which so says how often it can be done; an account's stops are counted (Accounts.stopped).
+   * stays counted against the connection, which so says how often it can be done; an account's stops are counted (Accounts.stopped). One that was
+   * not to be counted (`notCounted`, unlisted) goes from the device's cookie, whenever it is deleted, as one that is gone would count again.
    */
-  async stopped(req, id, counted) {
+  async stopped(req, id, counted, { notCounted = false } = {}) {
     const nothing = { headers: {}, told: {} };
-    if (!counted) return nothing;
     try {
+      if (notCounted && this.settings.without) {
+        const { ids, period } = await this.#device(req, this.settings.without.period);
+        if (ids.includes(id)) return { headers: this.#lists(ids.filter((one) => one !== id), period), told: {} };
+      }
+      if (!counted) return nothing;
       const account = counted.account ? null : await this.who(req);
       if (counted.account) {
-        const how = await this.accounts.stopped(counted.account, counted.taken);
+        const how = await this.accounts.stopped(counted.account, counted.taken, id);
         if (!how) return nothing;
         const now = await this.who(req), allowance = now?.id === counted.account ? this.allowanceOf(now) : null;
         const left = allowance ? { left: Math.max(0, allowance.most - this.accounts.made(now, allowance)) } : {};
@@ -436,13 +475,15 @@ export class Door {
   /**
    * The reel `admitted` was let in for, `id`, is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by
    * email (Post.used), once none of theirs is still being made (over): sent as one was written, "All 2 made" went to somebody whose
-   * other one then failed, and so had one left (24 Dec 2026). The owner's numbers count it, unless whoever asked is not to be `counted`.
+   * other one then failed, and so had one left (24 Dec 2026). And not until it is `known` whether it is to count at all (unlisted): an email cannot
+   * be called back. The owner's numbers count it, unless whoever asked is not to be `counted`.
    */
-  written(admitted, { id = null, place = null, zone = null, counted = true } = {}) {
-    if (!admitted?.taken || !admitted.account) return;
-    const { account, taken } = admitted, making = this.making.get(account), say = () => this.post.used(account, taken, place, zone);
+  written(admitted, { id = null, place = null, zone = null, counted = true, known = null } = {}) {
+    if (!admitted?.account || !(admitted.taken || admitted.quiet)) return;
+    this.owner?.reeled(this.accounts, admitted.account, { paid: (admitted.period ?? admitted.taken?.period) === 'paid', counted });
+    if (!admitted.taken) return;
+    const { account, taken } = admitted, making = this.making.get(account), say = () => Promise.resolve(known).then(() => this.post.used(account, taken, place, zone));
     if (making?.ids.has(id)) making.due = say; else say();
-    this.owner?.reeled(this.accounts, admitted.account, { paid: admitted.taken.period === 'paid', counted });
   }
 
   /**
@@ -503,7 +544,12 @@ export class Door {
     if (req.method === 'GET') { json(res, 200, await this.lists.of(account.id)); return; }
     const given = await this.body(req, REELS_BYTES);
     if (!given || typeof given !== 'object') { json(res, 400, { error: DOOR_LOST_SAYS }); return; }
-    json(res, 200, await this.lists.add(account.id, given));
+    const list = await this.lists.add(account.id, given);
+    // one that showed who to ring, and so was not counted, is once whoever made it presses Keep it
+    for (const reel of Array.isArray(given.reels) ? given.reels : []) {
+      if (reel?.kept && account.quietly?.some((one) => one.reel === reel.id && one.as === 'quiet')) await this.accounts.kept(account.id, reel.id, this.allowanceOf(account));
+    }
+    json(res, 200, list);
   }
 
   /** A POST from the website's own page, as /try takes one: true if it is. */
@@ -550,7 +596,7 @@ export class Door {
       this.joinedBy.add(caller);
       this.log(`door: a new free account, by ${via}`);
       this.post.welcome(account);   // and nobody waits for it
-    }
+    } else if (account.proved) this.post.welcome(account);   // counted as they came, and not written to until now
     return { account, cookies: [this.sessions.cookie(account.id, account.outs ?? 0), this.pending.done()] };
   }
 
@@ -574,19 +620,30 @@ export class Door {
     if (this.till && (await this.till.handle(req, res, path, { door: this, ...whereOf(req.headers), json }))) return;
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
+    if (path === '/account/keys' && req.method === 'POST') {
+      if (!this.own(req)) { req.resume(); json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+      const said = await this.body(req, KEYS_BYTES);
+      if (!Array.isArray(said?.reels)) { json(res, 400, { error: 'That could not be read.' }); return; }   // and what was kept stays
+      const { reels, cookie } = keepKeys(req, said, { secure: this.secure });
+      json(res, 200, { made: reels }, { 'set-cookie': cookie });
+      return;
+    }
     if (path === '/account' && req.method === 'GET') {
-      const account = await this.who(req), allowance = account && this.allowanceOf(account);
-      const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
+      // typed by hand, and not asked by a page's script: their account's own page, and not a line of code (24 Dec 2026)
+      if (opened(req)) { res.writeHead(303, { location: '/you', 'cache-control': 'no-store' }).end(); return; }
+      const account = await this.who(req), allowance = account && this.allowanceOf(account), made = keysOf(req);   // `made`: for a browser that has forgotten its list (keys.mjs)
+      const { place } = whereOf(req.headers), more = allowance && this.till?.offer(account, allowance.most, place);   // what they could buy, and for how much where they are
+      const nomore = allowance && this.till?.nothingMore(account, allowance.most, place);   // and whether there is nothing to lead them to the plans for
       json(res, 200, account
-        ? { signedIn: true, email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
-        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()] });
+        ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}) }
+        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
       return;
     }
     const [, company, isBack] = /^\/account\/([a-z]+)(\/back)?$/.exec(path) ?? [], way = req.method === 'GET' && this.ways.get(company);
     if (way) {
       const query = new URL(req.url, this.baseUrl).searchParams;
       if (isBack) { await this.#back(req, res, company, query, caller); return; }
-      const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1' });
+      const { location, cookie } = way.start(query.get('back'), { news: query.get('news') === '1', req });
       // whoever came from a company before them in this browser is forgotten
       res.writeHead(302, { location, 'set-cookie': [cookie, this.pending.done()], 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' }).end();
       return;
@@ -643,7 +700,7 @@ export class Door {
    */
   async #back(req, res, company, query, caller) {
     const page = (back, how, more = {}) => `${back.split('#')[0]}#${new URLSearchParams({ signed: how, by: company, ...more })}`;
-    const cookies = [this.ways.get(company).done()];
+    const cookies = [this.ways.get(company).done(req, query)];
     let to = page('/', 'no');
     try {
       const who = await this.ways.get(company).finish(req, query), back = who.back;
@@ -683,7 +740,8 @@ export class Door {
    */
   async #prove(req, res) {
     const account = await this.who(req);
-    if (!account?.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
+    if (!account) { json(res, 401, { error: DOOR_LOST_SAYS, signedIn: false }); return; }
+    if (!account.unchecked) { json(res, 409, { error: DOOR_LOST_SAYS }); return; }
     json(res, 200, { company: account.via, to: account.email }, { 'set-cookie': this.pending.cookie({ company: account.via, id: account.id }) });
   }
 

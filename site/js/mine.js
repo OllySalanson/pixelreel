@@ -193,10 +193,10 @@ export function forgetMine(storage, id, now = Date.now()) {
  * kept, so whoever made it may still delete it on its own page, or have it on their list (keepAway).
  */
 export const AWAY = 'pixelreel-mine-away';
-const readAway = (storage) => {
+export const readAway = (storage) => {
   try { return JSON.parse(storage.getItem(AWAY) ?? '[]').filter((reel) => isId(reel?.id) && typeof reel.key === 'string' && reel.key).map(({ id, key, made }) => tidyMine({ id, key, made })); } catch { return []; }
 };
-const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
+export const writeAway = (storage, reels) => { try { storage.setItem(AWAY, JSON.stringify(reels.map(({ id, key, made }) => ({ id, key, made })))); } catch { /* nowhere to keep it: it is on no list either */ } };
 
 /** Reel `id` as it was made here, with its key, on a list or on none (AWAY), or null for one somebody was sent. */
 export const madeHere = (storage, id) => readMine(storage).find((reel) => reel.id === id && reel.key) ?? readAway(storage).find((reel) => reel.id === id) ?? null;
@@ -285,6 +285,9 @@ export function keyHeaders(id, storage = mineStorage()) {
   return key ? { 'x-reel-key': key } : {};
 }
 
+/** What is said of a reel its maker has just deleted, as it is so: its link leads nowhere from then on, and the store lets go of its files after 7 days (docs/deploy.md, "When something goes wrong"). */
+export const DELETED_SAYS = 'Its link no longer works. Our spare copy goes in 7 days.';
+
 /** What a reel is called in the list: the name its maker gave it, or else its own title. */
 export const calledMine = (reel) => reel.name || reel.title;
 
@@ -346,7 +349,7 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
     keep.disabled = remove.disabled = true;
     const how = await deleteMine(storage, reel, { ask });
     if (how === 'deleted' || how === 'gone') {
-      says.textContent = 'It is gone for good.';
+      says.textContent = DELETED_SAYS;
       keep.hidden = remove.hidden = true;
       gone();
       await forgetReel(reel.id).catch(() => { /* no copy is saved here to watch with no internet */ });
@@ -632,7 +635,7 @@ export function startMine() {
           yes.disabled = no.disabled = true;
           const how = await deleteMine(storage, reel, { told: (said) => { import('./door.js').then(({ keepLast }) => keepLast(said)).catch(() => {}); } });
           if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
-          if (how === 'deleted' || how === 'gone') { goneFrom(`Deleted: ${calledMine(reel)}. It is gone for good.`); return; }
+          if (how === 'deleted' || how === 'gone') { goneFrom(`Deleted: ${calledMine(reel)}. ${DELETED_SAYS}`); return; }
           tell(reel, how === 'failed' ? 'That did not work. It is still there. Try again in a minute.' : `It is still there. ${unreached(navigator.onLine)}`);
           keep();
         });
