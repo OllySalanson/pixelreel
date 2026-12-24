@@ -191,7 +191,7 @@ describe('timing pictures to the voice', () => {
         continue;   // a reel.js reel
       }
       for (const scene of reel.scenes) {
-        const { start, every, ...bare } = scene.picture ?? {};
+        const { start, every, times: set, ...bare } = scene.picture ?? {};
         if (!usual[bare.type]) continue;
         const say = scene.say ?? scene.caption, clip = manifest.clips.find((c) => c.text === say);
         const paced = pacePicture(bare, say, clip.seconds);
@@ -199,7 +199,7 @@ describe('timing pictures to the voice', () => {
         for (let i = 0; i < count; i++) {
           const at = times(paced, count)[i];
           assert.ok(at <= Math.max(0.3, clip.seconds - 0.9) + 0.1, `${name}, ${scene.title}: item ${i + 1} arrives at ${at} of ${clip.seconds}`);
-          off += Math.abs(at - ((start ?? 0.6) + i * (every ?? usual[bare.type])));
+          off += Math.abs(at - (set?.[i] ?? (start ?? 0.6) + i * (every ?? usual[bare.type])));
           items++;
         }
       }

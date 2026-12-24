@@ -174,14 +174,14 @@
             "who": "s",
             "to": "right",
             "cue": "they hardly move along",
-            "at": 3.6
+            "at": 4
           },
           {
             "do": "mark",
             "on": "e",
             "with": "cross",
             "cue": "never even reach",
-            "at": 5.8
+            "at": 6.4
           }
         ]
       }
@@ -211,7 +211,7 @@
             "from": "g",
             "to": "b",
             "cue": "Push one in",
-            "at": 4
+            "at": 4.6
           }
         ]
       }
@@ -273,20 +273,20 @@
             "from": "sw",
             "to": "l",
             "cue": "the push",
-            "at": 3.2
+            "at": 3.6
           },
           {
             "do": "change",
             "who": "l",
             "what": "lightbulb",
             "cue": "the lamp",
-            "at": 3.9
+            "at": 4.3
           },
           {
             "do": "glow",
             "on": "l",
             "cue": "less than",
-            "at": 4.2
+            "at": 4.7
           }
         ]
       }

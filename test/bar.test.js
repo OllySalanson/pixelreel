@@ -42,7 +42,7 @@ describe('the bar across the top', () => {
     ]) assert.ok(css.includes(`\n${rule}\n`), rule);
     // one gold thing in it: Make is white beside Get more reels, where a reel has gone and the page's own key is gold, and over a reel, where gold it was the brightest thing on the screen
     // while one was made ("Did it not work? Do I press that?", the usability test of 12 Dec 2026, Kayla)
-    const quiet = '.top .top-make:is(:root[data-account="in"][data-more] *, :is(.page-reel, .page-watch, .page-reel-gone) *, .page-plans:has(#till-pay:not([hidden])) *)';
+    const quiet = 'body:is(:root[data-account="in"][data-more] > *, .page-reel, .page-watch, .page-reel-gone, .page-plans:has(#till-pay:not([hidden]))) .top .top-make';
     assert.ok(css.includes(`\n${quiet} { --bg: #ffffff; --fg: var(--ink); --lip: var(--edge); }\n`));
     assert.ok(css.includes(`\nhtml[data-paper="night"] ${quiet} { --bg: var(--navy); --fg: var(--gold); }\n`), 'and navy, framed in gold, on Dark paper');
     // by its name, each page over which a sky is drawn: a rule that looked for one in the page made every changed word on the front page cost twelve times what it does (24 Dec 2026)
