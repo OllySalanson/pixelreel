@@ -467,8 +467,16 @@ const lineIn = (scene) => tidyLine(scene.say ?? scene.caption);
 
 /** What a visitor may ask of a reel that none can do yet, as its writer names it ("undone"), for its page to say to whoever made it (cannotSays in watch.js). */
 export const UNDONE = ['photo', 'music', 'ownvoice', 'long'];
-/** Which of them a writer named, or null where it named none of them. */
-export const undoneOf = (undone) => (UNDONE.includes(undone) ? undone : null);
+/**
+ * Which of them a writer named, or null where it named none of them. It may name a language the reel was asked for in, too ("in Welsh"): that is
+ * 'language', or its own name where it is one of the `languages` read here, as they can have it so (cannotSays).
+ */
+export function undoneOf(undone, languages = []) {
+  if (UNDONE.includes(undone)) return undone;
+  const named = typeof undone === 'string' ? /^in ([a-z][a-z -]{2,30})$/.exec(undone.trim().toLowerCase())?.[1].split(/[ -]+/) : null;
+  if (!named || named.includes('english')) return null;
+  return languages.find((language) => named.includes(language)) ?? 'language';
+}
 
 /** The most letters the line a reel's end says it taught may have: one short sentence (the website writer is asked for six short words). */
 export const TAUGHT_MOST = 80;
@@ -1133,6 +1141,7 @@ export class Reels {
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw: laid, steps } = laidOut(pictured.raw);
     if (unplaced.length) this.log(`${id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     if (pictured.narrowed?.length) this.log(`${id}: the kind the reel means, not a general picture: ${pictured.narrowed.join(', ')}`);
+    const unmet = undoneOf(undone, this.languages);
     const raw = checked ? withChecked(laid, checked, this.languages.includes(language) ? language : 'english') : laid;
     if (steps.length) this.log(`${id}: laid out by the service: ${layoutInShort(steps)}`);
     const reel = this.check(raw);
@@ -1155,12 +1164,12 @@ export class Reels {
     // a few words that were somebody's own (writeChecked in writer.mjs), not a question: from their writing, as its end says, and kept for nobody else
     if (from?.own) written.from = { what: 'writing' };
     else {
-      if (general === true && !undoneOf(undone)) written.general = true;   // one kept for others could not say what was not done
+      if (general === true && !unmet) written.general = true;   // one kept for others could not say what was not done
       if (REACHES.includes(reach)) written.reach = reach;
     }
     if (checked) written.checked = checked;
     if (taughtOf(taught)) written.taught = taughtOf(taught);
-    if (undoneOf(undone)) written.cannot ??= undone;
+    if (unmet) written.cannot ??= unmet;
     if (this.checks.has(id)) written.facts = 'checking';
     if (reelTrouble(raw)) this.private.add(id);
     Object.assign(written, momentKept(this.moments.get(id)));
