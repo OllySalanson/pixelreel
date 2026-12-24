@@ -93,10 +93,23 @@ function exampleReel(name) {
   return JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
 }
 
+/**
+ * `raw`, a reel sent to be made, with the pictures it names that only the website's own examples have: one begun from an example
+ * (get_reel gives its scenes) names them all, and what the bank has the bank hands over (Reels.pictured). Without this the rest
+ * were plain cards with a name on them: a volcano cut open, two twins and their ships (24 Dec 2026).
+ */
+async function withExamples(raw, bank) {
+  const named = new Set(JSON.stringify(Array.isArray(raw?.scenes) ? raw.scenes : []).match(/(?<="(?:is|what|on|place)":")[a-z0-9-]+(?=")/g)), lacked = {};
+  for (const [name, drawn] of Object.entries(Object.assign({}, ...WATCH.map((example) => exampleReel(example).drawings)))) {
+    if (named.has(name) && !(await bank?.find(name)) && !bank?.findPlace(name)) lacked[name] = drawn;
+  }
+  return Object.keys(lacked).length ? { ...raw, drawings: { ...lacked, ...raw.drawings } } : raw;
+}
+
 /** A kept reel as make_reel takes it: without the timings the service gave its pictures, or the pictures it handed it. */
 function asWritten(given) {
   const raw = { ...given };
-  delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured)
+  delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured, withExamples)
   return {
     ...raw,
     scenes: raw.scenes.map((scene) => {
@@ -379,7 +392,7 @@ const TOPIC_INPUT = {
 /** How to tell of real people and of deaths: what the reel says of itself (`real`, `tone`), and what the player then shows (src/grave.js). */
 const GRAVE_ADVICE = [
   'Real people, and deaths:',
-  '- Where somebody in the reel really lives or lived and the world knows them (Rosa Parks, a king, a singer), add "real" to the reel: the labels in it that are their names, such as ["Rosa Parks", "King"]. They are plain grey figures with their name, as nobody real is given a face by guesswork. Only if you are sure of all three, give them their own "skin" and "hair", and in "wears" what they are known in or what was worn in their time (Marie Curie in a "period-dress", Malala in a "hijab"), and they are drawn so. Never put in "real" anybody from somebody\'s own letter, family or work, or anybody made up.',
+  '- Where somebody in the reel really lives or lived and the world knows them (Rosa Parks, a king, a singer), add "real" to the reel: the labels in it that are their names, such as ["Rosa Parks", "King"]. They are plain grey figures with their name, as nobody real is given a face by guesswork. Only if you are sure of both, give them their own "skin" and "hair", and they are drawn so; then give them "wears" only where one is what they are known in or was worn in their time (Marie Curie in a "period-dress", Malala in a "hijab"), never one that only comes near (a "winter-coat" is a modern parka). Never put in "real" anybody from somebody\'s own letter, family or work, or anybody made up.',
   `- Where the reel is about a genocide, slavery, a massacre, a famine, terror, a disaster, or a death that people living now remember or may be grieving, add "tone": "grave" to it. Then it has still, quiet pictures on one dark backdrop: people as grey figures, and ${[...QUIET].join(', ')}, or a map by its name. Put one to three of those in a scene, each with a label that says something: any other thing is shown as its label alone, and no move is shown, so one pulse a stage is enough. No Reelie, no joke, and a list only of plain names or facts.`,
   '- Where it tells of older deaths and wrongs that are taught in school (Henry VIII\'s wives, the Black Death, the Titanic), of somebody\'s life that is remembered for what they did, whatever was done to them (Harriet Tubman, Malala), or of what to do when somebody has died, add "tone": "calm" to it. It keeps its own pictures, with no tick, cross, cheer, confetti, burst or Reelie in them: use none.',
   '- Any other reel has no "tone".'
@@ -692,7 +705,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           if (pictures !== 'cards') { delete reel.wishes; delete reel.topic; }
           const word = (value) => (typeof value === 'string' ? value : null);
           const from = word(improves) && reelId(improves), who = word(narrator)?.trim().toLowerCase();
-          const made = await reels.create(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel,
+          const made = await reels.create(await withExamples(reel.format === undefined ? { format: REEL_FORMAT, ...reel } : reel, reels.bank),
             { improves: from, language: typeof language === 'string' ? languageNamed(language) : null, narrator: who, wishes, topic: word(topic), owned: true });
           if (held) money.bind(held.ticket, made.id);
           // whatever was asked and is not so, said as it is made: nobody looks for what they were never told is missing

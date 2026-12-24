@@ -303,6 +303,19 @@ describe('the things to try, kept ready', () => {
     assert.equal(asked.length, 9, 'the writer was never asked');
     assert.equal(reels.queue.length, 0);
     assert.ok(await store.get(`saved/${keyOf(TRY_ONE[1])}/${entry.at}/reel.json`), 'the kept one is still there after theirs were deleted');
+    // on a phone it is the same reel, and its film one for a phone held upright: drawn for the first who presses it there, and there at once for the next
+    const phone = { 'user-agent': 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36' };
+    const onPhone = async () => { const { id } = await (await tryWith(local, { notes: [TRY_ONE[1]] }, phone)).json(); return { id, play: await (await fetch(`${local}/r/${id}/play.json`)).json() }; };
+    const before = await onPhone();
+    assert.equal(before.play.state, 'ready');
+    assert.equal(before.play.upright, undefined);
+    await reels.idle();
+    assert.equal((await reels.status(before.id)).upright, 'ready');
+    while (!(await store.get(`saved/${keyOf(TRY_ONE[1])}/${entry.at}/upright.mp4`))) await new Promise((ok) => setTimeout(ok, 5));
+    const next = await onPhone();
+    assert.equal(next.play.upright, `https://reels.example/r/${next.id}/upright.mp4`);
+    assert.equal(reels.queue.length, 0, 'and nothing is drawn for it');
+    assert.equal((await fetch(`${local}/r/${next.id}/upright.mp4`)).status, 200);
     // an effort an old page still sends (Drawing: Low, Medium, High, gone since 16 Dec 2026) makes no difference
     assert.equal((await (await fetch(`${local}/r/${(await (await tryWith(local, { notes: [TRY_MORE[0]], effort: 'low' })).json()).id}/play.json`)).json()).state, 'ready');
     assert.equal(asked.length, 9);
