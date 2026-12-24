@@ -716,10 +716,14 @@ const GO_LEAST = 1000;
  */
 export const piecesAreFinal = (agent = '') => /\bAndroid\b/.test(agent) && Number(/\bChrome\/(\d+)/.exec(agent)?.[1] ?? 0) < 157;
 
-/** The words of a browser's results: one that begins with the whole of the one before takes its place, as such a phone asked for the computer's page does not say it is one. */
+/**
+ * The words of a browser's results. Such a phone, asked for the computer's page, does not say it is one, so its half-heard pieces are known by
+ * what they are: marked final with no confidence at all, where a final word has some. The next takes the place of each, whatever it says, as it changes its mind
+ * ("how do I tell my door", then "how do I tell my daughter"); and so does one that begins with the whole of the one before.
+ */
 export function heardWords(results) {
-  const pieces = [...results].map((result) => result[0].transcript), plain = (piece) => ` ${piece} `.toLowerCase().replace(/\s+/g, ' ');
-  return pieces.filter((piece, i) => i === pieces.length - 1 || !plain(pieces[i + 1]).startsWith(plain(piece))).join('').replace(/\s+/g, ' ');
+  const pieces = [...results].map((result) => result[0].transcript), halves = [...results].map((result) => result.isFinal === true && result[0].confidence === 0), plain = (piece) => ` ${piece} `.toLowerCase().replace(/\s+/g, ' ');
+  return pieces.filter((piece, i) => i === pieces.length - 1 || !(halves[i] || plain(pieces[i + 1]).startsWith(plain(piece)))).join('').replace(/\s+/g, ' ');
 }
 
 /** What an empty line says while the microphone listens: the words said are written there. */

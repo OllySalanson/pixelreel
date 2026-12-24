@@ -2069,6 +2069,11 @@ describe('putting right a word the microphone heard wrong', () => {
     assert.equal(heardWords(results('my', 'my uncle', 'my uncle keeps', 'My uncle keeps coming', 'my uncle keeps coming into my room', 'my uncle keeps coming into my room')), 'my uncle keeps coming into my room');
     assert.equal(heardWords(results('why is the sky blue', ' and why is grass green')), 'why is the sky blue and why is grass green', 'as a computer hands them over');
     assert.equal(heardWords(results('I am a', ' ambulance driver')), 'I am a ambulance driver', 'a word that only begins with another is not that word');
+    // and as it changes its mind: no confidence of their own, though each is marked final
+    const phone = (...pieces) => pieces.map(([transcript, confidence]) => Object.assign([{ transcript, confidence }], { isFinal: true }));
+    assert.equal(heardWords(phone(['how do I tell', 0], ['how do I tell my door', 0], ['how do I tell my daughter', 0], ['How do I tell my daughter', 0.92])), 'How do I tell my daughter');
+    assert.equal(heardWords(phone(['how do I tell my door', 0], ['how do I tell my daughter', 0])), 'how do I tell my daughter', 'while it listens still');
+    assert.equal(heardWords(phone(['why is the sky blue', 0.9], [' and why is grass green', 0.8])), 'why is the sky blue and why is grass green');
     assert.equal(heardWords([]), '');
     const chrome = (version, on = 'Linux; Android 10; K') => `Mozilla/5.0 (${on}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version}.0.0.0 Mobile Safari/537.36`;
     assert.deepEqual([124, 156, 157, 160].map((version) => piecesAreFinal(chrome(version))), [true, true, false, false]);
