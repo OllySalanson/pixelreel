@@ -14,5 +14,6 @@
   const safari = Number(/Version\/(\d+)/.exec(userAgent)?.[1] ?? 0);
   // one on somebody else's app's own page (a link pressed in Facebook) says no Safari at all, and cannot be added from there
   root.dataset.way = android ? 'more' : !apple ? 'lines' : /CriOS|EdgiOS|FxiOS/.test(userAgent) || (safari && safari < 26) ? 'square' : safari === 26 ? 'dots' : 'lines';
-  if (apple && !/Safari\//.test(userAgent)) root.dataset.inside = 'yes';
+  // and on Android it names itself, or the plain view an app shows a page in ("; wv)"): there is no Install behind its dots, and no offer comes
+  if (apple ? !/Safari\//.test(userAgent) : android && /; wv\)|FB_IAB|FBAN|Instagram/.test(userAgent)) root.dataset.inside = 'yes';
 }
