@@ -12,7 +12,7 @@ const SPOKEN = ['english', 'french', 'german', 'spanish', 'italian', 'portuguese
 const re = (...parts) => new RegExp(String.raw(...parts), 'i');
 const NAMES = [...SPOKEN, ...OTHERS].join('|'), LANGUAGE = `(${NAMES})`, IN = String.raw`in(?:to)?\s+${LANGUAGE}\b`, IN_ONE = String.raw`in(?:to)?\s+(?:${NAMES})\b`;   // the first keeps which
 /** What sets words apart from the question before them. */
-const SEP = String.raw`(?:[,;:(]|\s[-–—])\s*(?:and\s+|but\s+)?`;
+const SEP = String.raw`(?:[,;:(]|\s[-–\u2014])\s*(?:and\s+|but\s+)?`;
 /** Where a wish ends: at the end, or thanks, or a reader's name after it. "In French, please help" is not one. */
 const END = String.raw`(?=[\s,.!?)]*(?:$|:|thanks?\b|thank you\b|ta\b|(?:and\s+)?read by\b))`;
 
@@ -57,7 +57,7 @@ const TELLS = /^\W*(?:i|we|my|our|he|she|his|her|they|their|it|there)\b(?!\W*(?:
 
 const VOICE = String.raw`(?:read|narrated|spoken|voiced)\s+(?:out\s+|aloud\s+)?(?:to me\s+)?by`;
 /** Set apart too: "a poem read by a president", "my story was read by Emma, my teacher" and "read by George at a funeral" are what the reel is about. */
-const READ_BY = String.raw`(?:^|[,;:(]|\s[-–—]|\band|\b${IN_ONE})\s*(?:please\s+)?${VOICE}\s+`, NAMED = String.raw`(?=\s*(?:please\b|${IN_ONE}|[,.!?):]|$))`;
+const READ_BY = String.raw`(?:^|[,;:(]|\s[-–\u2014]|\band|\b${IN_ONE})\s*(?:please\s+)?${VOICE}\s+`, NAMED = String.raw`(?=\s*(?:please\b|${IN_ONE}|[,.!?):]|$))`;
 /** A kind of voice, or somebody who does not read here: the box can choose neither from words. */
 const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|guy|bloke|child|kid|person|american|australian|irishman|scot|voice|narrator|robot|celebrity)\b|(?!an?\b|the\b|my\b|our\b|your\b)[a-z]+${NAMED})|\b(?:in|use|using)\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent)(?=\s*(?:please\b|[,.!?)]|$))|\bwith\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent),?\s+please\b`;
 const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b`;
