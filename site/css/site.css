@@ -998,6 +998,18 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 @container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
 @media (hover: hover) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
 
+/* and one of the site's own questions, sent on, is asked first (guess.js): three in a line-up, each a key as tall as it stands, its name a
+   cream one at its feet. Play is still the one gold thing to press */
+.guess { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 1.6%; padding: 15% 1.2% 2.2%; }
+.guess-key { display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; padding: 0; border: 0; background: none; cursor: pointer; }
+.guess-key > span { display: grid; place-items: center; min-height: 2.25rem; padding: 0.15rem 0.3rem; color: #141b2d; background: #fffdf2; box-shadow: 0 var(--u) 0 0 #c9b98e; font-size: clamp(1rem, 3.6cqi, 1.25rem); font-weight: 700; line-height: 1.1; }
+@media (hover: hover) { .guess-key:hover > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); } }
+.guess-key.is-it > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
+.guess.no-room, .is-guessed .guess-key:not(.is-it) { visibility: hidden; }
+:is(.is-guessing, .is-guessed) .reel-full { visibility: hidden; }   /* the third name's place */
+/* on a phone on its side, where Play would stand in the picture, over the second of them, they are what there is to press */
+.reel.play-low.is-guessing { & .reel-big { display: none; } & .guess-key > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); } }
+
 .reel-off { padding: 0 1.25rem 1rem; }
 
 /* ---------------------------------------------------------------- sections */
@@ -2713,3 +2725,4 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .bank-tile { border: 2px solid CanvasText; }   /* and each picture of the bank's, its pale card gone */
   .faq summary::after { border: 2px solid ButtonText; }
 }
+

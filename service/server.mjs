@@ -32,6 +32,7 @@ import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
 import { sendBytes, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
+import { guessFor } from './guess.mjs';
 import { isPlayful, nextQuestions } from './next.mjs';
 import { untilTold } from './notes-told.mjs';
 import { againTitle, called, cannotDo, CHAIN_MAX, languageOf, MAX_JSON_BODY, narratorOf, oneQuestion, OWN_NAMES, PDF_MAX, sourceOf, TryError, whereOf } from './try.mjs';
@@ -251,6 +252,9 @@ async function handleReel(req, res, id, rest, context) {
       // or how its MP4 is getting on, for the page waiting to share it (Send it): 'none' (not asked for), 'queued', 'making', with how much is drawn, or 'failed'
       else Object.assign(play, { videoState: status.video ?? 'none' }, status.video === 'making' ? { videoPart: status.videoPart ?? 0 } : {});
     }
+    // and for whoever was sent one of the site's own questions, three that might have done it, to guess before it plays (guess.mjs)
+    const guess = play.playful && play.reel && !status.language ? guessFor((await reels.notesOf(id)).join('\n'), play.reel) : null;
+    if (guess) play.guess = guess;
     const cast = play.reel ? await reels.cast(id) : null;   // who is in it, where its pictures are drawn answers and do not say
     if (cast) play.cast = cast;
     sendSqueezed(req, res, 200, squeezedNow(req, JSON.stringify(play)), { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });

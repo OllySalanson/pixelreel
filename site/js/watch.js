@@ -20,6 +20,7 @@ import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
 import { windUpThen } from './windup.js';
+import { askFirst } from './guess.js';
 import { startCast } from './cast.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
@@ -655,6 +656,7 @@ export function startWatching() {
     moment.rung = true;
     talks?.hush();
     player.dropAfter();
+    player.show?.hush?.();   // nor is anybody asked to guess (guess.js)
     document.querySelector('.which')?.replaceChildren();
     if (waiting) requestAnimationFrame(draw);
   };
@@ -764,6 +766,10 @@ export function startWatching() {
     made.done();
     const clips = local(play.clips), show = showOf(id, play.reel, { clips }, '', moment.plays);
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
+    // whoever was sent one of the site's own questions is asked it, and hears its answer last (guess.js), unless Play has been pressed for it already
+    if (play.guess && moment.plays && play.taught && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
+      Object.assign(show, askFirst({ player, id, source: play.reel, clips, show, guess: play.guess }));
+    }
     Object.assign(show, endFor(play, show));
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
