@@ -14,7 +14,7 @@ const one = async (which, port, browser, [name, width, height, kept]) => {
   await context.route('**/turnstile/v0/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: `let o; window.turnstile = { render: (at, how) => { o = how; return 'one'; }, reset() {}, remove() {}, execute: () => setTimeout(() => o.callback('XXXX.DUMMY.TOKEN.XXXX'), 50) };` }));
   try {
     await page.goto(`http://localhost:${port}/plans`); await wait(500); await page.click('[data-plan=small] [data-choose]');
-    await page.fill('#account-address', `margaret.${name}.${which}@gmail.com`.replace('-', '')); await page.click('#account-email button[type=submit]'); await page.waitForSelector('#account-digits:visible'); await wait(500);
+    await page.fill('#account-address', `margaret.jones${name === '390' ? '' : name.replace('-', '')}@gmail.com`); await page.click('#account-email button[type=submit]'); await page.waitForSelector('#account-digits:visible'); await wait(500);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${dir}/page.png` });
     writeFileSync(`${dir}/page.json`, JSON.stringify({ ...(await page.evaluate(find)), scale: width < 700 ? 2 : 1, from: `${which}-${name}` }, null, 1));
