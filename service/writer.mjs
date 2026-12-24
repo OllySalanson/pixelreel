@@ -495,10 +495,16 @@ async function inWords(source, { readPdf, signal }) {
 }
 
 /** What Claude is told of a picture, which could be of anything. */
-const MAY_BE = 'it may be a photo of a letter or a bill, a screenshot, or a diagram';
+const MAY_BE = 'it may be a photo of a letter or a bill, or of several of its pages one under the other, a screenshot, or a diagram';
+
+/**
+ * What Claude is told of a picture that shows only part of something: somebody who photographs one side of a letter cannot know
+ * what the reel never saw. Of three such pages, no reel said that there was more to read (24 Dec 2026).
+ */
+const ONLY_PART = `If the picture shows only part of something longer (it says "overleaf", "page 1 of 4" or "see section C" and that is not there, a sentence is cut off at the foot, or a letter has no end), say so plainly in the last scene: this is only the part in the photo, there is more on the pages that are not in it, and they should read those too, or add photos of them and make it again. Say what the page says is there, if it does. Never tell them there is nothing to do, or nothing else in it, from part of a letter. Where nothing shows that there is more, say nothing of it.`;
 
 /** Words for Claude, with the file that was clipped to the notes (if one was) put before them. */
-const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text }] : text);
+const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : text }] : text);
 
 /** What to say to Claude for what the visitor gave (see sourceOf in service/try.mjs): the first message's content. */
 function ask(source, read = [], pages = []) {
@@ -507,7 +513,7 @@ function ask(source, read = [], pages = []) {
     case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}`;
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
-    case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.` }];
+    case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}` }];
     case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
     case 'next': return withFile(source, nextAsk(source));
     case 'notes': return withFile(source, firstAsk(source, read, pages));

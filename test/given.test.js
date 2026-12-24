@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Parser } from 'htmlparser2';
-import { ABOUT_MAX, backSays, backWhen, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PICTURE_MAX, reelLinkIn, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, backSays, backWhen, base64Of, canTake, dayEnds, DOCX_TYPE, EMPTY_FILE_SAYS, FULL_SAYS, fileGiven, fileKind, GivenError, givenFrom, givenFromClipboard, isLink, isVideoLink, joinedSize, languageFor, linkSays, linksSay, linkWithTitle, monthEnds, nameOf, periodEnds, PDF_MAX, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, requestFor, SHRINK_OVER, shrunkSize, TEXT_MAX } from '../site/js/given.js';
 import { docx, para } from './word.js';
 
 const PDF = Buffer.from('%PDF-1.7\n1 0 obj\n');
@@ -114,9 +114,12 @@ describe('what someone gives the page', () => {
     const sheet = transfer({ 'text/plain': 'Gas\t£41' }, [file('image.png', 'image/png', PNG)]);
     assert.deepEqual(givenFrom(sheet, { words: true }), { words: 'Gas\t£41' }, 'pasted words win over a picture of the same words');
     assert.deepEqual(givenFrom(transfer({}, [letter]), { words: true }), { file: letter });
-    // a letter's two pages dropped together: the first is given, and the second named as left out (odd-data hunt F4)
-    const second = file('letter page 2.jpg', 'image/jpeg', PNG);
-    assert.deepEqual(givenFrom(transfer({}, [letter, second])), { file: letter, left: ['letter page 2.jpg'] });
+    // photos given together are the pages of one letter, up to four; a document goes in alone, and the rest are named as left out (odd-data hunt F4)
+    const page = (n) => file(`page ${n}.jpg`, 'image/jpeg', PNG), pages = [1, 2, 3, 4, 5, 6].map(page);
+    assert.deepEqual(givenFrom(transfer({}, pages.slice(0, 2))), { file: pages[0], more: [pages[1]] });
+    assert.deepEqual(givenFrom(transfer({}, pages)), { file: pages[0], more: pages.slice(1, PHOTOS_MOST), left: ['page 5.jpg', 'page 6.jpg'] });
+    assert.deepEqual(givenFrom(transfer({}, [letter, pages[0]])), { file: letter, left: ['page 1.jpg'] });
+    assert.deepEqual(givenFrom(transfer({}, [pages[0], letter])), { file: pages[0], left: ['letter.pdf'] });
   });
 
   it('knows what can be dropped on it', () => {
@@ -232,6 +235,11 @@ describe('a file, as it will be sent', () => {
     assert.deepEqual(shrunkSize(4032, 3024), { width: 2000, height: 1500 });
     assert.deepEqual(shrunkSize(3024, 4032), { width: 1500, height: 2000 });
     assert.deepEqual(shrunkSize(800, 600), { width: 800, height: 600 }, 'never bigger than it was');
+    // the pages of a letter, laid one under the other: as wide as each other, and as a long picture is kept
+    assert.deepEqual(joinedSize([{ width: 1500, height: 2000 }, { width: 2000, height: 1500 }]), { width: 1400, height: 2916, pages: [{ at: 0, height: 1866 }, { at: 1866, height: 1050 }] });
+    assert.deepEqual(joinedSize([{ width: 600, height: 800 }, { width: 500, height: 900 }]), { width: 600, height: 1880, pages: [{ at: 0, height: 800 }, { at: 800, height: 1080 }] }, 'the narrower as wide as the wider');
+    const four = joinedSize(Array.from({ length: PHOTOS_MOST }, () => ({ width: 1125, height: 2000 })));
+    assert.ok(four.width * four.height <= 12_000_000 && four.width === 1125, 'four of a tall phone\'s photos are still wide enough to read');
   });
 
   it('is written as base64 to go inside JSON, however big it is', async () => {

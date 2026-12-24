@@ -8,8 +8,9 @@ import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
 import { calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
-import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
-import { shrinkPicture } from './maker.js';
+import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linkSays, linkWithTitle, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
+import { isBlurred } from './blur.js';
+import { joinPictures, shrinkPicture } from './maker.js';
 import { COMPANIES, FOUND, keepLast, sayJoined, sayPlans, SIGN_IN_KEEP_MS, SIGN_UP_SAYS, startDoor, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -400,20 +401,40 @@ export function noteRequest(id, notes, { first = false, storage = null, data = n
  */
 export const FILE_SAYS = ['An AI reads it to write your reel.', 'Pixel Reel does not keep it.'];
 
+/** The same of several photos, each line short enough to stay one on a phone 390 wide. */
+export const FILES_SAY = ['An AI reads them for your reel.', 'Pixel Reel does not keep them.'];
+
 /** What the box says when a reel it was told nothing about was made all the same, and the way to it. */
 export const FOUND_SAYS = { made: 'Your reel was made after all.', watch: 'Watch it' };
 
 /** What the box says of a link to a reel that is there already (reelLinkIn), before the way to it (FOUND_SAYS.watch). Make it opens it too, and nothing is made. */
 export const MADE_SAYS = 'That is a reel already.';
 
-/** What the box says as a photo, PDF or Word document goes in: a photo as its chip names it, the others by their file's `name`. */
-export const addedSays = (kind, name = '') => `${kind === 'picture' ? 'Photo' : name || { pdf: 'PDF', docx: 'Document' }[kind] || 'Document'} added.`;
+/** How many photos are in, as the box says it: "Photo", or "2 photos". */
+const photosSay = (photos) => (photos > 1 ? `${photos} photos` : 'Photo');
 
-/** What the page says when a second photo or document takes the place of the first: a reel is made from one. */
-export const ONE_FILE_SAYS = 'One photo or document for a reel. This one took the place of the first.';
+/**
+ * What the box says as a photo, PDF or Word document goes in: a photo as its chip names it, the others by their file's `name`.
+ * After the first photo it says that another may go with it: a letter has two sides, and nothing else told anybody (24 Dec 2026).
+ */
+export const addedSays = (kind, name = '', photos = 1) => (kind === 'picture'
+  ? photos > 1 ? `${photosSay(photos)} added, read together as pages 1 ${photos > 2 ? 'to' : 'and'} ${photos}.` : 'Photo added. More pages? Add them too.'
+  : `${name || { pdf: 'PDF', docx: 'Document' }[kind] || 'Document'} added.`);
 
-/** What the page says when several were dropped or pasted at once and only the first went in: those `left` out, by name (givenFrom). */
-export const leftOutSays = (left) => `One photo or document for a reel. ${left.length > 1 ? `The other ${left.length} were not added.` : left[0] ? `"${left[0]}" was not added.` : 'The other was not added.'}`;
+/**
+ * What the box says in its place where some of the `photos` in it are too blurred to be sure of (isBlurred in blur.js): `which`, by
+ * number, from 1. It is said before a reel is spent on them, and a clearer one goes in beside them.
+ */
+export const blurredSays = (photos, which) => {
+  const pages = which.length > 1 ? `pages ${which.slice(0, -1).join(', ')} and ${which.at(-1)} are` : `page ${which[0]} is`;
+  return `${photosSay(photos)} added, but ${photos > 1 ? pages : 'it is'} blurred. A date or an amount may be read wrongly. Add a clearer one if you can.`;
+};
+
+/** What the page says when a second document, or a photo after a document, takes the place of the first: a reel is made from one, or from a few photos. */
+export const ONE_FILE_SAYS = 'One document for a reel, or up to 4 photos. This one took the place of the first.';
+
+/** What the page says when more were given than a reel takes: those `left` out, by name (givenFrom). */
+export const leftOutSays = (left) => `One document for a reel, or up to 4 photos. ${left.length > 1 ? `The other ${left.length} were not added.` : left[0] ? `"${left[0]}" was not added.` : 'The other was not added.'}`;
 
 /**
  * Where this tab keeps what kind of file is in reel `id`'s box ('pdf', 'docx' or 'picture'), never the file: a file cannot be
@@ -445,13 +466,13 @@ export function keepFileKind(tab, id, kind) {
  */
 const awayKey = (id) => `${TAB_WORDS_AT.file}-away:${id}`;
 
-/** Keeps what is clipped on in reel `id`'s box, { file, type, name }, in this tab until fileBack takes it out. False where it cannot be: a tab holds about 5 MB, which a photo fits and a long PDF does not. */
-export async function keepFileAway(tab, id, { file, type, name = '' }) {
+/** Keeps what is clipped on in reel `id`'s box, { file, type, name, photos }, in this tab until fileBack takes it out. False where it cannot be: a tab holds about 5 MB, which a photo fits and a long PDF does not. */
+export async function keepFileAway(tab, id, { file, type, name = '', photos }) {
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
     let letters = '';
     for (let i = 0; i < bytes.length; i += 0x8000) letters += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-    tab.setItem(awayKey(id), JSON.stringify({ type, name, data: btoa(letters) }));
+    tab.setItem(awayKey(id), JSON.stringify({ type, name, photos, data: btoa(letters) }));
     return true;
   } catch { return false; }   // no room, or nowhere to keep it: the page says it was not kept, as it opens again
 }
@@ -462,7 +483,7 @@ export function fileBack(tab, id) {
     const kept = JSON.parse(tab.getItem(awayKey(id)));
     tab.removeItem(awayKey(id));
     if (!kept) return null;
-    return { file: new File([Uint8Array.from(atob(kept.data), (letter) => letter.charCodeAt(0))], kept.name, { type: kept.type }), type: kept.type, name: kept.name };
+    return { file: new File([Uint8Array.from(atob(kept.data), (letter) => letter.charCodeAt(0))], kept.name, { type: kept.type }), type: kept.type, name: kept.name, ...(kept.photos ? { photos: kept.photos } : {}) };
   } catch { return null; }
 }
 
@@ -545,7 +566,8 @@ export const changedSays = (kind) => `Your ${calledFile(kind)} has changed or mo
  * since it was chosen, and only that one was kept: whoever saw a slip in their letter, put it right in Word and pressed Make it was told
  * "The requested file could not be read, typically due to permission problems", at every press, with no reel (24 Dec 2026). That is said
  * once, in words (changedSays; Safari gives the same reason for one changed as for one gone), as a reel of the letter with its slip is not
- * what they asked for, and the next press sends the copy. Firefox reads it as it is now, so that is what goes, or is said of a photo.
+ * what they asked for, and the next press sends the copy. Firefox reads it as it is now, so that is what goes, or is said of a photo. Several
+ * photos have no `from`, being one picture by then (joinPictures), and go as they were added.
  */
 export async function sentFile(clip) {
   if (!clip.from || clip.old) return clip.file;
@@ -555,6 +577,9 @@ export async function sentFile(clip) {
   clip.old = true;
   throw new GivenError(changedSays(fileKindOf(clip.type)));
 }
+
+/** The page's own copy of a file given to it, `{ file, type }`, which can be read whatever happens to the one on the device (sentFile). */
+const ownCopy = async ({ file, type }, name = '') => new File([await file.arrayBuffer()], name, { type });
 
 /** What kind of file is clipped on, from the type it is sent as (fileGiven in given.js): 'pdf', 'docx' or 'picture', as it is counted too. */
 export const fileKindOf = (type) => (type === 'application/pdf' ? 'pdf' : type === DOCX_TYPE ? 'docx' : 'picture');
@@ -883,11 +908,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
 
   /** The photo, PDF or Word document, and what happens to it. */
   function clipItem() {
-    const kind = fileKindOf(clipped.type), what = { pdf: 'PDF', docx: 'Document', picture: 'Photo' }[kind];
+    const kind = fileKindOf(clipped.type), what = { pdf: 'PDF', docx: 'Document', picture: photosSay(clipped.photos) }[kind];
     const item = el('li', 'mynotes-note is-file'), words = el('p', null, kind === 'picture' ? what : clipped.name || what);
     const told = el('p', 'mynotes-file-says');
-    told.append(el('span', 'whole', FILE_SAYS[0]), ' ', el('span', 'whole', FILE_SAYS[1]));
-    const remove = cross(`Remove this ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
+    const [reads, keeps] = clipped.photos > 1 ? FILES_SAY : FILE_SAYS;
+    told.append(el('span', 'whole', reads), ' ', el('span', 'whole', keeps));
+    const remove = cross(`Remove ${clipped.photos > 1 ? 'these' : 'this'} ${kind === 'pdf' ? 'PDF' : what.toLowerCase()}`);
     item.append(clipped.thumb ?? paper.content.firstElementChild.cloneNode(true), words, told, remove);   // read in that order: what it is, what happens to it, its X
     remove.addEventListener('click', () => {
       sending?.abort();   // taken out while it is being sent, it is not sent, and no reel is made of it
@@ -1345,48 +1371,66 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   });
 
   // A photo or a PDF, chosen with the paperclip (or taken, on a phone), dropped on the page
-  // or pasted into the line: it waits in the box until the reel is made. One at a time:
-  // another takes its place. A file of plain writing is its words, so it goes in the line.
-  async function clip(file, { andMake = false, left = [] } = {}) {
+  // or pasted into the line: it waits in the box until the reel is made. One document at a time:
+  // another takes its place. Photos go together, up to PHOTOS_MOST of them, the pages of one letter, and are read as one
+  // (joinPictures). A file of plain writing is its words, so it goes in the line.
+  async function clip(file, { andMake = false, more = [], left = [] } = {}) {
     says.textContent = '';
-    let held;
+    let held, whole, pages = [], photos = 0, blurred = [];
     try {
       held = await fileGiven(file, { shrink: shrinkPicture });
-      if (held.file) held = { ...held, whole: held.file === file, file: new File([await held.file.arrayBuffer()], file.name ?? '', { type: held.type }) };   // the page's own copy (sentFile)
+      whole = held.file === file;
+      if (held.file) held = { ...held, file: await ownCopy(held, file.name) };
+      if (held.file && fileKindOf(held.type) === 'picture') {
+        // those there already: from before a sign-in they are one picture, put together then
+        const there = clipped && !andMake && fileKindOf(clipped.type) === 'picture' ? clipped : null, room = PHOTOS_MOST - (there?.photos ?? (there ? 1 : 0));
+        left = [...[file, ...more].slice(room).map((one) => one.name ?? ''), ...left];
+        pages = [...(there ? there.pages ?? [there.file] : []), ...(room > 0 ? [held.file] : [])];
+        for (const one of more.slice(0, Math.max(0, room - 1))) pages.push(await ownCopy(await fileGiven(one, { shrink: shrinkPicture }), one.name));
+        photos = Math.min(PHOTOS_MOST, PHOTOS_MOST - room + 1 + more.length);
+        const added = pages.slice(there ? (there.pages ?? [there.file]).length : 0), soft = await Promise.all(added.map((one) => isBlurred(one)));
+        blurred = soft.flatMap((one, i) => (one ? [photos - added.length + i + 1] : []));
+        if (pages.length > 1) {
+          const joined = await joinPictures(pages).catch(() => null);
+          if (!joined || joined.size > PICTURE_MAX) throw new GivenError('Those photos could not be put together. Give them as one PDF.');
+          held = { type: 'image/jpeg', file: joined };
+        } else if (room < 1) held = there;   // full, and no more goes in
+      }
     } catch (err) {
       tell(err instanceof GivenError ? err.message : 'That could not be read. Try another.');
       return;
     }
     if (held.file) {
-      const second = Boolean(clipped);
-      clipped = { file: held.file, from: file, whole: held.whole, type: held.type, name: file.name ?? '', thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(held.file) : null };
+      const second = Boolean(clipped) && photos < 2;
+      clipped = { file: held.file, type: held.type, name: file.name ?? '', ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
       stepOnce('file_added', { file: fileKindOf(held.type) });
       draw();
-      // A second one took the first one's place without a word: a letter's second page, photographed after its first,
-      // left the box saying Photo as before, and the reel was made from the second page alone (overnight round 5,
-      // someone who makes a reel of every letter and bill). The page says so, as it says a photo is removed.
-      // Several dropped or pasted together: the first went in, and the rest are named as not added, never dropped without
-      // a word (odd-data hunt F4, 18 Dec 2026: a letter's second page)
-      if (left.length) says.textContent = leftOutSays(left);
+      // A second document takes the first one's place, and the page says so, as it says a photo is removed; so did a
+      // second photo until 24 Dec 2026, and a letter's second page left a reel made from that page alone (overnight round
+      // 5, someone who makes a reel of every letter and bill). Any there is no room for are named as not added, never
+      // dropped without a word (odd-data hunt F4, 18 Dec 2026)
+      if (blurred.length) says.textContent = [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ');
+      else if (left.length) says.textContent = leftOutSays(left);
       else if (second) says.textContent = ONE_FILE_SAYS;
       // and the first is said as it comes, as its X says it went: shown only as a chip, a screen reader heard nothing, and
       // somebody who cannot see it could not tell whether their letter went in (access hunt F5, 18 Dec 2026)
-      else says.textContent = addedSays(fileKindOf(held.type), clipped.name);
+      else says.textContent = addedSays(fileKindOf(held.type), clipped.name, photos);
       list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
-      // something shared from a phone is a reel of its own: anything already in the box is not mixed into it
-      if (andMake) makeFrom([], clipped, 'shared');
+      // something shared from a phone is a reel of its own: anything already in the box is not mixed into it. A blurred photo waits there
+      // instead, with what is said of it, so that no reel is spent on it unasked
+      if (andMake && !blurred.length) makeFrom([], clipped, 'shared');
     } else {
       add(held.words, { andMake });
       if (left.length) says.textContent = leftOutSays(left);
     }
   }
   /** Clips `file` on, and has the button that makes the reel wait until it is. */
-  const clipOn = (file, more) => { clipping = clip(file, more); return clipping; };
+  const clipOn = (file, more) => { clipping = clipping.then(() => clip(file, more)); return clipping; };   // one after another: a second page waits for the first
   filer.addEventListener('click', () => files.click());
   files.addEventListener('change', () => {
-    const [file] = files.files;
+    const chosen = givenFrom({ files: [...files.files], getData: () => '' });
     files.value = '';   // so the same file can be chosen again
-    if (file) clipOn(file);
+    if (chosen) clipOn(chosen.file, chosen);
   });
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
   const page = panel.closest('section');
@@ -1395,13 +1439,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const dropped = givenFrom(e.dataTransfer);
     if (!dropped) return;
     e.preventDefault();
-    if (dropped.file) clipOn(dropped.file, { left: dropped.left });
+    if (dropped.file) clipOn(dropped.file, dropped);
     else put(dropped.words);
   });
   // pasted into the line: a picture (a screenshot, say) is clipped on, a link alone is shown as one, other words are pasted as words
   box.addEventListener('paste', (e) => {
     const pasted = givenFrom(e.clipboardData, { words: true });
-    if (pasted?.file) { e.preventDefault(); clipOn(pasted.file, { left: pasted.left }); return; }
+    if (pasted?.file) { e.preventDefault(); clipOn(pasted.file, pasted); return; }
     if (pasted?.words && loneLink(pasted.words) && !link && !box.value.trim()) { e.preventDefault(); put(pasted.words); return; }
     // the line keeps as much as it holds and drops the rest without a word: so the page says so
     const room = most - box.value.length + (box.selectionEnd - box.selectionStart);
@@ -1432,7 +1476,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const pasted = givenFrom(e.clipboardData, { words: true });
     if (!pasted) return;
     e.preventDefault();
-    if (pasted.file) { clipOn(pasted.file, { left: pasted.left }); return; }
+    if (pasted.file) { clipOn(pasted.file, pasted); return; }
     box.focus();
     put(pasted.words);
   });
@@ -1571,7 +1615,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   // or with it, back from Google: said as one just added is, for somebody who cannot see it there
   if (cameWith) {
-    says.textContent = addedSays(fileKindOf(cameWith.type), cameWith.name);
+    says.textContent = addedSays(fileKindOf(cameWith.type), cameWith.name, cameWith.photos);
     if (fileKindOf(cameWith.type) === 'picture') thumbOf(cameWith.file).then((thumb) => { if (clipped?.file === cameWith.file) { clipped.thumb = thumb; draw(); } });
   }
   // signing in with a company leaves the page: what is clipped on waits in this tab until it is back (awayKey)
