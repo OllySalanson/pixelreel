@@ -8,6 +8,7 @@
 // text speak and what is left out of it put right first (mended). Try any change on both kinds (test/trouble.test.js, and how it was
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
+import { dangerIn, filmDanger } from './danger.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -151,7 +152,7 @@ const RULES = [
   { kind: 'food', says: [
     has('food bank|foodbank|food banks|no food|nothing to eat|nothing in the (?:fridge|cupboard|cupboards|house)|(?:fridge|cupboard|cupboards) (?:is|are) empty|havent eaten|havent had (?:tea|dinner|lunch|breakfast|food|a meal|anything to eat)|not eaten|hasnt eaten|we (?:have |got |have got )nothing|we got nothing|got nothing until|nothing until|skipping meals|skip meals|missing meals|going without (?:food|meals|dinner)|cant (?:afford|pay for|buy) (?:to (?:put|turn|have|keep|run) the (?:heating|heat|lights|electric|gas|cooker|oven)|any (?:food|heating)|to eat|to feed|food|a meal|dinner|the heating|heating|the electric|electric|gas|nappies|formula|milk|christmas|to heat|to live)|feed my (?:kids|children|family|baby)|feed the (?:kids|children)|feed our|no money (?:for|left|until|till|to|and)|got no money|ive no money|have no money|havent got (?:any )?money|run out of money|ran out of money|meters? (?:has |have )?run out|meters? ran out|in our coats|in my coat indoors|no (?:heating|electric|electricity|gas|hot water) (?:and|for|in|because)|universal credit (?:stopped|has stopped|not paid|hasnt)|benefits (?:stopped|have stopped|been stopped)|been sanctioned|to keep warm|no (?:electric|gas|heating) no|(?:kids|children|baby) (?:are |is )?freezing|get food today|without a voucher|food voucher|we only (?:got|have)|(?:ate|eaten) since|because its warmer|heat (?:one|a|the) room with|candles (?:to|for) (?:heat|warm)|opening the post|opening my post|(?:told|tell|say to) (?:the kids|them|the children|my kids) i(?:ve|d)? (?:already )?(?:ate|eaten)|quid left|pounds left|left on the (?:electric|gas|meter)|(?:electric|gas) meter|on emergency credit|water(?:ing)? down the milk|choose between|how long can you go without (?:eating|food)|\\d+ (?:quid|pounds|pound|p) (?:left )?(?:until|till|to last)|cant pay (?:my |the |me )?(?:bills|bill|council tax|electric|gas)'),
     near('hungry|starving', 'no|nothing|days|school|every day|cant|mum|dad|money|kids|children|all the time|every night', 6)
-  ], not: [PLAYED, FOR_FUN, has('what can i (?:make|cook)|whats quick|quick to|cook for|before (?:swimming|the gym|a run|surgery|an operation|blood)|fast(?:ing)?|ramadan|no food waste|no food colouring|dog|cat|rabbit|hamster|expert')] },
+  ], not: [PLAYED, FOR_FUN, has('(?:read|reading|move|moving|fit|replace|find|where is|where are) (?:my |the |our |a )?(?:smart |new |old )?(?:electric|gas) meters?|meter readings?|what can i (?:make|cook)|whats quick|quick to|cook for|before (?:swimming|the gym|a run|surgery|an operation|blood)|fast(?:ing)?|ramadan|no food waste|no food colouring|dog|cat|rabbit|hamster|expert')] },
   // nowhere to live
   { kind: 'street', says: [has('homeless|evicted|evicting (?:me|us)|eviction|nowhere to (?:go|sleep|live|stay|be)|sleeping rough|sleep rough|(?:sleep|sleeping|live|living) in (?:my|the|our|a) (?:car|van)|stay (?:all night )?in (?:an? |the )?(?:a and e|hospital)(?: waiting room)? (?:all night|overnight|waiting)|sleeping on (?:the|a) (?:street|streets|bench)|on the streets?|sofa surfing|buses run all night|open all night to|mates sofa|friends? sofa|(?:kicked|kick|kicking|chucked|chucking|thrown|throwing|threw) (?:me |us )?out|got kicked out|changed the locks|in bin bags|bailiffs|repossessed|losing (?:my|our) (?:home|house|flat)|lose (?:my|our) (?:home|house|flat)|where can i sleep')], not: [PLAYED, has('of (?:the )?(?:band|team|club|group|game|chat|lesson|class|pub|bar|choir)|history|victorian|why (?:are|is) there|where can i sleep (?:near|at the airport)|campervan|camping|holiday|festival|lights on the street|music on the street|play on the street|party on the street')] },
   // somebody who has died
@@ -295,14 +296,20 @@ function onlyAThing(words) {
   return left !== said && !NOT_OURS.test(words) && !/ i /.test(left.replace(DO_I, ' ')) && left.trim().split(' ').every((word) => !word || PLAIN.has(word));
 }
 
+/** Somebody touched, whoever by, is no burglary: who to ring about that says 999 as well. */
+const TOUCHED = has('touch|touched|touching|kissed|kiss|pants|knickers|naked|rape|raped|online|on roblox|on snap|pictures|photos');
+/** Nobody they live with: a danger from any other is told as their own trouble, where it is one. */
+const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|somebody|a (?:big |strange |random )?man|some (?:random )?(?:man|guy|bloke|lads|men)|(?:two|three|2|3|the|random) (?:men|lads|guys)|mugged|robbed|taxi|uber|(?:followed|following|behind|chasing) me|dont know|same car');
 /**
  * What `words` say is happening (urgentIn), with an overdose told in a child's spelling read too: tablets already taken need 999, though whoever
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
 export function emergencyIn(given) {
-  const words = ownWords(given), kind = urgentIn(words);
-  if (kind === 'unsure' && onlyAThing(words) && urgentIn(mended(words)) !== 'harm' && !troubleIn(given)) return null;
-  return kind === 'sign' || kind === 'harm' || typeof words !== 'string' ? kind : urgentIn(mended(words)) === 'harm' ? 'harm' : kind;
+  const words = ownWords(given), kind = urgentIn(words), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
+  // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
+  if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
+  if (kind === 'unsure' && !harm && onlyAThing(words) && !troubleIn(given)) return null;
+  return kind !== 'sign' && harm ? 'harm' : kind;
 }
 
 /** Words that may mean whoever typed them, or somebody at home: where nobody is sure, one calm line says who to ring (sayMaybe in trouble-lines.js). */
@@ -311,5 +318,5 @@ export const personal = (words) => typeof words === 'string' && ABOUT_SOMEBODY.t
 
 /** What a reel says that is made for somebody in trouble, whatever it is called: a helpline's name, or that it is not their fault. */
 const TOLD_TO = has('childline|samaritans|0800 1111|116 ?123|isnt your fault|not your fault|never your fault|sorry for your loss|so sorry (?:for|about|that|this|you)|sorry (?:this|that) (?:is|has|happened)|you isnt alone|youre not alone|you deserve to|(?:tell|talk to) (?:a|an|another|some|any|one)? ?(?:[a-z]+ )?(?:somebody|someone|anybody|adult|grown up|person|teacher)? ?(?:that )?you trust|if you are in danger|if youre in danger');
-/** Whether reel `raw` is, by its own words, made for somebody's own trouble: for one made before anybody was asked (moment.mjs), and for its record. How the Titanic sank says none of these. */
-export const reelTrouble = (raw) => TOLD_TO.test(tidied([raw?.title, ...(raw?.scenes ?? []).map((scene) => scene?.say)].filter(Boolean).join(' ').slice(0, 20_000)));
+/** Whether reel `raw` is, by its own words, made for somebody's own trouble: for one made before anybody was asked (moment.mjs), and for its record. So is one that tells of a danger now (filmDanger), as a photographed letter's may. How the Titanic sank says none of these. */
+export const reelTrouble = (raw) => filmDanger(raw) || TOLD_TO.test(tidied([raw?.title, ...(raw?.scenes ?? []).map((scene) => scene?.say)].filter(Boolean).join(' ').slice(0, 20_000)));

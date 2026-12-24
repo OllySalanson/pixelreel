@@ -299,6 +299,11 @@ the next begun five seconds in, and the last one ends a second after the work do
 - **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
   is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
   finished all the same (`Till.fresh`).
+- **Its own heavy work leaves one processor free** (`service/one-free.mjs`): the videos it draws, the voice that reads here and the ears
+  are started with `taskset` on all but the last. Paid by the request, the host goes by how busy the processors are while one is open,
+  which with work in hand is always, and over 90 per cent it lets fewer visitors in each second. On a throwaway copy on 24 December 2026,
+  with two processors and a video begun every ten seconds, it turned away 18 of 100 visitors, and none of 200 with this. With the
+  setting off, and nothing held back, it turned away none. A video takes over twice as long to draw so (12 seconds became about 30), one after another as before.
 - **An email that goes by a clock is waited for**: word of new notes, ten quiet minutes after the last (`service/notes-told.mjs`),
   which keeps the service up for about 11 minutes for each lot of notes. The evening summary goes as a copy starts too, once a day.
 - Nothing that has to be right waits until after an answer: the number to sign in with has gone before the page says so, and a reel
@@ -575,7 +580,8 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
    ```
 
    Sign in, and pay with Stripe's practice cards: 4242 4242 4242 4242 pays, 4000 0000 0000 0002 is refused, and 4000 0000 0000 0341
-   is taken as a new card but never pays, as a card that fails next month. Then stop, start again, take the dearer plan, and close
+   is taken as a new card but never pays, as a card that fails next month. 4000 0025 0000 3155 has a bank that asks first: on
+   Stripe's page as it is bought, and again on the way to a dearer plan. Then stop, start again, take the dearer plan, and close
    the account. Stripe's messages cannot reach your own computer, so what is seen there is seen without them.
 5. **The live key**: a restricted one (`rk_live_`: Create secret key, then permissions of your own), which may write Checkout Sessions, Customer portal, Subscriptions, Products,
    Prices and Invoices, and nothing else. Keep it in a file, and from there in Secret Manager as `pixelreel-stripe-key`, never

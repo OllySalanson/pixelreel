@@ -53,8 +53,28 @@ describe('what an ending may be', () => {
   it('a web address is shown bare, and only one that looks like one', () => {
     assert.equal(webOf(' https://Shop.example/ '), 'Shop.example');
     assert.equal(webOf('shop.example.org/our-bikes'), 'shop.example.org/our-bikes');
+    // as Instagram's, TikTok's, Etsy's and Facebook's own Share give them: refused, all of them, until 24 Dec 2026
+    for (const [shared, shown] of [
+      ['https://www.instagram.com/yourshop?igsh=MWx3ZmR5&utm_source=qr', 'www.instagram.com/yourshop'],
+      ['https://www.ebay.co.uk/str/yourshop?mkcid=16&mkevt=1&mkrid=711-127632-2357-0&ssspo=abc&sssrc=3418065&ssuid=abc&widget_ver=artemis&media=COPY', 'www.ebay.co.uk/str/yourshop'],
+      ['https://www.ebay.co.uk/sch/i.html?_nkw=teapot', 'www.ebay.co.uk/sch/i.html?_nkw=teapot'],
+      ['https://maps.app.goo.gl/AbCdEf123?g_st=ic', 'maps.app.goo.gl/AbCdEf123'],
+      ['https://linktr.ee/yourshop?ltsid=0a1b', 'linktr.ee/yourshop'],
+      ['https://www.depop.com/yourshop/?moduleOrigin=meet_the_seller', 'www.depop.com/yourshop'],
+      ['https://www.facebook.com/profile.php?id=100064&eav=AfZ1&paipv=0', 'www.facebook.com/profile.php?id=100064'],
+      ['yourshop.co.uk.', 'yourshop.co.uk'],
+      ['https://www.instagram.com/yourshop/?hl=en', 'www.instagram.com/yourshop'],
+      ['https://www.tiktok.com/@yourshop?_t=ZN-8&_r=1', 'www.tiktok.com/@yourshop'],
+      ['https://youtube.com/@yourshop?si=Ab_C-d', 'youtube.com/@yourshop'],
+      ['https://www.etsy.com/uk/shop/YourShop?ref=shop-header-name&listing_id=1', 'www.etsy.com/uk/shop/YourShop'],
+      ['https://www.facebook.com/profile.php?id=100012345678901&mibextid=ZbWKwL', 'www.facebook.com/profile.php?id=100012345678901'],
+      ['yourshop.example/?utm_source=ig&utm_medium=social', 'yourshop.example'],
+      ['yourshop.example/bikes#new', 'yourshop.example/bikes'],
+      ['yourshop.example/?p=12&fbclid=Iw', 'yourshop.example/?p=12']
+    ]) assert.deepEqual([webOf(shared), webOf(shown)], [shown, shown], 'and read once more, as it is kept, it is the same');
     assert.equal(webOf(''), null);
-    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', `${'a'.repeat(60)}.example`, '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    for (const odd of ['shop', 'javascript:alert(1)', 'a b.example', 'shop.example/<b>', 'shop.example/?a=<b>', 'shop.example/#/a', '?igsh=1', '-a.example']) assert.throws(() => webOf(odd), { message: ENDING_SAYS.web }, odd);
+    assert.throws(() => webOf(`${'a'.repeat(60)}.example`), { message: ENDING_SAYS.longWeb }, 'and one that is only too long is told so');
   });
 
   it('a logo is a small PNG, drawn afresh, so nothing hidden in it is kept, and known if it was made for the dark', async () => {
@@ -102,7 +122,9 @@ describe('what an ending may be', () => {
       await assert.rejects(look({ logo: LOGO }, 'a'));
     }
     reply = '{"fit": true}';
-    await assert.rejects(look({ logo: LOGO }, 'a'), /4 logos looked at today for one account already/);
+    await assert.rejects(look({ logo: LOGO }, 'a'), { message: ENDING_SAYS.today });
+    // and that is what they are told, not to try again in a minute, till midnight (24 Dec 2026)
+    await assert.rejects(new Endings({ db: new MemoryDb(), fit: look }).set('a', { name: 'Mill Lane', logo: LOGO }), { message: ENDING_SAYS.today });
     assert.equal(await look({ logo: LOGO }, 'b'), true, 'and one account uses up nobody else\'s');
     assert.equal(spent.length, 5);
     assert.equal(said[1], 'logo: looked at, not fit to show, so not taken; 1000 tokens in, 10 out (claude-haiku-5-5)');

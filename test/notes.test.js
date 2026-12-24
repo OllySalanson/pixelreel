@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { keepWords, SIGN_IN_KEEP_MS, WANTED } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
+import { peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { printed } from './printed.js';
@@ -203,7 +203,7 @@ describe('the box', () => {
     assert.match(instead, /textContent: INSTEAD_LINK \}\), words\);/);
     assert.match(instead, /className: 'retry-name', textContent: question/);
     assert.equal(INSTEAD_LINK, 'Watch this one instead', 'another than the one asked for, named under it');
-    assert.match(given, /asked = JSON\.stringify\(\{ notes: \[question\] \}\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
+    assert.match(given, /asked = JSON\.stringify\(readyRequest\(question, deviceStorage\(\)\)\)[\s\S]{0,250}?body: asked \}\)[^\n]*, kept: true, asked, wanted: /);
     assert.match(given, /askToPlay\(sessionStorage, answer\.id\)[^\n]*\n\s+return answer;/);
     assert.match(instead, /location\.assign\(\(await givenReady\(question\)\)\.watch\);/);
     assert.match(instead, /\} catch \{\n\s+location\.assign\(PAUSED_HREF\);/);
@@ -259,7 +259,7 @@ describe('the box', () => {
     // they needed ('nearest') stopped the page anywhere, a line of words cut in two
     // (and the line that says why before either: 24 Dec 2026, under a photo on a small phone it was left past the foot of the screen)
     // so is what it says of a photo as it goes in: on a phone 320 wide none of it was on the screen, nor on one 390 wide that it was blurred
-    assert.match(notes, /\n {6}list\.querySelector\('\.is-file'\)\?\.scrollIntoView\(\{ block: 'nearest' \}\);\n {6}sightOf\(\);/);
+    assert.match(notes, /\n {8}list\.querySelector\('\.is-file'\)\?\.scrollIntoView\(\{ block: 'nearest' \}\);\n {8}sightOf\(\);/);
     assert.match(offer, /if \(trying\.hidden\) sightOf\(\);[^\n]*\n\s+else if \(long\) sightOf\('start'\);\n\s+else if \(trying\.getBoundingClientRect\(\)\.bottom > innerHeight\) panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);/);
     assert.doesNotMatch(offer, /trying\.scrollIntoView/);
     assert.match(css, /\n\.mynotes, \.mynotes-says \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
@@ -392,7 +392,7 @@ describe('the box', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const \[reads, keeps\] = clipped\.photos > 1 \? FILES_SAY : FILE_SAYS;\n {4}told\.append\(el\('span', 'whole', reads\), ' ', el\('span', 'whole', keeps\)\);/);
     assert.deepEqual(FILES_SAY, ['An AI reads them for your reel.', 'Pixel Reel does not keep them.'], 'of several photos');
-    assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, remove\);/);
+    assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, \.\.\.\(kind === 'picture' \? \[penKey\(rubOut\)\] : \[\]\), remove\);/, 'and on a photo, the black pen');
     // where the things to try were, which give way to it, so nothing over it moves; the whole width of its box, under its name
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 2; grid-column: 1 \/ -1;[^}]*white-space: normal;[^}]*text-wrap: balance; color: var\(--box-soft\); \}/);   // mist at night, the ink's soft one on the morning
@@ -404,9 +404,9 @@ describe('the box', () => {
     // first, left the list saying Photo as before, and the reel was made from the second page alone, without a word
     assert.equal(ONE_FILE_SAYS, 'One document for a reel, or up to 4 photos. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
-    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)+ {6}if \(blurred\.length\) [^\n]*\n {6}else if \(left\.length\) says\.textContent = leftOutSays\(left\);\n {6}else if \(second\) says\.textContent = ONE_FILE_SAYS;\n/, 'said once the new one is in the list');
-    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\] \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
+    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
+    assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)* {6}if \(!taken\) \{\n {8}says\.textContent = told \|\| addedSays\(/, 'said once the new one is in the list');
+    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '' \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
   it('can make a reel from a link, from a photo or a PDF alone, or from words in the line', () => {
@@ -423,7 +423,7 @@ describe('the box', () => {
     assert.equal(hint(sitePage('home', 'https://reels.example')), 'A question, a letter, a link');
     assert.equal(hint(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' }, title: 'Tea - Pixel Reel', path: '/r/abcdefghijklmnopqrstuv' })), ABOUT_HINT);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /let hint = box\.placeholder;[^\n]*\n(?: {2}\/\/[^\n]*\n)* {2}const hintNow = \(\) => \(listening && !finishing \? LISTENING_HINT : link \|\| clipped \? ABOUT_HINT : hint\);\n {2}function draw\(\) \{\n[^\n]*\n {4}box\.placeholder = hintNow\(\);/);
+    assert.match(notes, /let hint = box\.placeholder;[^\n]*\n(?: {2}\/\/[^\n]*\n)* {2}const hintNow = \(\) => \(listening && !finishing \? LISTENING_HINT : link \|\| clipped \? ABOUT_HINT : hint\);\n(?: {2}let [^\n]*\n)? {2}function draw\(\) \{\n(?:[^\n]*\n){1,2} {4}box\.placeholder = hintNow\(\);/);
   });
 
   it('sends the notes for the next reel after this one, or for a first, with the photo or PDF clipped to them', () => {
@@ -606,6 +606,29 @@ describe('the button that makes the reel, above a phone\'s keyboard', () => {
     const put = notes.slice(notes.indexOf('  function put('), notes.indexOf('  // A phone\'s keyboard lies over'));
     assert.ok(put.indexOf('grow();') < put.indexOf('grown();'), 'put in by the page, the line is measured, then the button kept in sight');
   });
+  it('stands who to ring on the keyboard\'s edge while a danger is typed, as far as its number', () => {
+    // two phones with their own keyboards, 24 Dec 2026: "my kitchen is on fire" was told nothing that showed on the smaller, as the button ended at 293 and the card began at 340 with 257 to see
+    const small = { top: 340, foot: 257, line: 72 }, big = { top: 370, foot: 471, line: 72 };
+    assert.equal(peekOf([102.4], 185), 111, 'three lines that end in "call 999", and a little air');
+    assert.equal(riseOf({ ...small, peek: 111 }), 194, 'its number is whole above the keyboard');
+    assert.equal(340 - 194 + 111, 257);
+    assert.equal(riseOf({ ...big, peek: 111 }), 10, 'only as far as it must on a bigger one');
+    assert.equal(riseOf({ ...big, top: 340, peek: 111 }), 0, 'and not at all where it shows already');
+    assert.equal(peekOf([44, 96], 185), 104, 'Childline too, under "In danger now? Call 999"');
+    assert.equal(peekOf([49, 120], 185), 128, 'on the smaller phone too');
+    assert.equal(peekOf([44, 140], 185), 52, 'but not so that nothing is left of what they are writing');
+    assert.equal(riseOf({ top: 300, foot: 130, peek: 80, line: 72 }), 250, 'on its side, with room for little else, the number still shows');
+    assert.equal(riseOf({ top: 900, foot: 257, peek: 111, line: 700 }), 0, 'never over anything but the box it answers: a box further down the page keeps it');
+    assert.equal(riseOf({ ...small, peek: peekOf([], 185) }), 0, 'nobody to ring');
+    assert.equal(riseOf(), 0);
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(notes, /if \(told !== before\) \{ raise\(\); if \(told\) makeInSight\(\{ grew: true \}\); \}/, 'as soon as it is said, and not again with each letter');
+    assert.match(notes, /if \(!urgent \|\| Date\.now\(\) < heldUntil\) return;/, 'a press on it holds it still');
+    // the keyboard put away first, 999 has gone home and the gold button is under the finger: their reel was made (24 Dec 2026, a real phone)
+    assert.equal(standsOver({ top: 146, bottom: 400 }, { top: 208, bottom: 256 }), true);
+    assert.equal(standsOver({ top: 342, bottom: 777 }, { top: 271, bottom: 326 }), false, 'on a bigger phone it stands under the button, which goes on working');
+    assert.match(notes, /if \(e\.detail && Date\.now\(\) - leftKey < JUST_LEFT_MS\)/, 'a finger\'s press, never Enter\'s');
+  });
   it('keeps the button in sight on a computer when a pasted paragraph grows the line past the foot of the screen', () => {
     // flow round of 16 Dec 2026, Aisha: a shop's paragraph pasted in at 1366 by 650 left Make it at 643 to 687
     const laptop = { viewTop: 0, viewHeight: 650, head: 72 };
@@ -754,13 +777,13 @@ describe('the big words, which are the line itself', () => {
     assert.match(block, /& #hero-title \{ position: absolute; width: 1px; height: 1px;[^}]*clip-path: inset\(50%\);/, 'still there for a screen reader');
     assert.match(css, /\n\.mynotes-hint, \.mynotes-get, \.mynotes-voice\.in-row \{ display: none; \}/, 'and out of sight everywhere else');
     assert.match(block, /& \.mynotes-box:not\(:placeholder-shown\) \+ \.mynotes-hint, & > \.mynotes\.is-listening \.mynotes-hint \{ visibility: hidden; \}/, 'gone as soon as there is a word in it');
-    assert.match(block, /& \.mynotes-list:not\(:empty\) ~ \.mynotes-hint \{ display: none; \}/, 'and with a photo in the box, which left an empty white space under it that said nothing');
+    assert.match(block, /&:not\(\[data-feeding\]\) \.mynotes-list:not\(:empty\) ~ \.mynotes-hint \{ display: none; \}/, 'and with a photo in the box, which left an empty white space under it that said nothing');
     assert.match(block, /& \.mynotes-hint \{[^}]*align-self: start;[^}]*pointer-events: none;/, 'as tall as its own words, or a long question left a gap under it, and a press on it is a press on the line');
   });
 
   it('are what the line is called, for a screen reader and for somebody who says what to press, with what may go in it', () => {
     const home = sitePage('home', 'https://reels.example');
-    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or add a photo of a letter \(never kept\)\.<\/span><\/p>/);
+    assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type it, paste a link, or attach a photo or file\.<\/span><\/p>/);
   });
 
   it('has what it costs straight under the box, before the things to try, where the wary look for it', () => {
@@ -777,6 +800,13 @@ describe('the big words, which are the line itself', () => {
   it('lets "a short cartoon" take two lines where it is wider than a phone in one', () => {
     const whole = css.indexOf(':is(.hero-lead, .mynotes-get) > mark {'), split = css.indexOf('@container hero not (min-width: 19.5rem) { .mynotes-get > mark { white-space: normal; } }');
     assert.ok(whole > 0 && split > whole, 'after the rule that keeps it in one, which wins otherwise: its end was off the side of the page in OpenDyslexic at its biggest');
+  });
+
+  it('keeps the space before the yellow words where Chrome translates the page', () => {
+    // Chrome's Translate drops the space before the yellow words, so "en" lay against them. The space is after the word before: on the yellow it
+    // pushed the comma behind it on to a line of its own on a phone (24 Dec 2026)
+    assert.match(css, /\nhtml:is\(\.translated-ltr, \.translated-rtl\) :is\(\.hero-lead, \.mynotes-get\) > font:has\(\+ mark\) \{ margin-inline-end: 0\.25em; \}/);
+    assert.doesNotMatch(css, /translated-[^{]*> mark \{/);
   });
 
   it('leaves the words under the box on plain sky, as the card they were in has gone', () => {
@@ -906,7 +936,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
@@ -918,7 +948,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     set('localStorage', storage());
     set('sessionStorage', globalThis.sessionStorage ?? storage());
     set('document', {
-      getElementById: (id) => parts[id] ?? (id.startsWith('account') ? (parts[id] = part(id)) : null), querySelectorAll: () => [], createElement: (tag) => part(tag),
+      getElementById: (id) => parts[id] ?? (id.startsWith('account') ? (parts[id] = part(id)) : null), querySelector: () => null, querySelectorAll: () => [], createElement: (tag) => part(tag),
       documentElement: { dataset: { door: '1x00000000000000000000AA' } }, addEventListener() {}, readyState: loaded ? 'complete' : 'interactive', body: parts.mynotes, activeElement: null,
       head: { append: () => setTimeout(() => { for (const fn of heard['script:error'] ?? []) fn(); }, 1) }   // Cloudflare's script, refused
     });
@@ -1375,6 +1405,34 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.deepEqual(sent, shared.map(([, all]) => all));
     } finally {
       Object.defineProperty(globalThis, 'fetch', had);
+      page.put();
+    }
+  });
+
+  // what was written with a photo shared from a phone was thrown away, and a reel made of the photo alone (24 Dec 2026)
+  it('sends the words a phone shared with a photo beside it, and has them in the box with one that waits there', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), words = 'What does the second page mean? Is it for my mum?', pdf = () => new File([new TextEncoder().encode('%PDF-1.4\n a letter')], 'letter.pdf', { type: 'application/pdf' });
+    const page = doorHome(), had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), sent = [], box = page.parts['mynotes-box'];
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; } open() { /* nowhere */ } setRequestHeader() { /* none needed */ } send(body) { sent.push(JSON.parse(body)); setTimeout(() => this.onerror?.(new Error('no signal')), 0); } abort() { this.onabort?.(); } } });
+    const share = async (given) => {
+      const before = sent.length;
+      await notes.file(pdf(), { ...given, andMake: true });
+      for (let i = 0; i < 40 && sent.length === before; i += 1) await new Promise((done) => { setTimeout(done, 5); });
+      await new Promise((done) => { setTimeout(done, 10); });
+      return sent.at(-1);
+    };
+    const notes = startNotes('make', { first: true });
+    try {
+      notes.ready();
+      const one = await share({ words });
+      assert.deepEqual([one.notes, Boolean(one.file?.data)], [[words], true]);
+      assert.equal(box.value, words, 'and they are in the box when it could not be sent, with the letter');
+      box.value = 'My own question';
+      assert.deepEqual((await share({ words })).notes, [words], 'a reel of its own still, with nothing of what was in the box');
+      assert.equal(box.value, 'My own question');
+      assert.deepEqual((await share({})).notes ?? [], [], 'and none where none came');
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
       page.put();
     }
   });
@@ -2011,6 +2069,40 @@ describe('putting right a word the microphone heard wrong', () => {
     } finally {
       if (had) Object.defineProperty(globalThis, 'fetch', had);
     }
+  }));
+
+  it('quiets a reel that is talking as Speak is pressed, before the microphone hears any of it', () => withPage(async ({ fire, speech }) => {
+    // a question asked beside a reel that is still playing: the reel's own words were written into the box with it, or instead of it
+    const { addTalker } = await import('../site/js/player.js'), quieted = [];
+    addTalker({ pause: () => quieted.push(speech.length) });
+    fire('mynotes-mic', 'click');
+    assert.equal(speech[0]?.on, true);
+    assert.deepEqual(quieted, [0], 'quieted once, and with no microphone open yet');
+  }));
+
+  it('stops listening as something on the page starts to talk, and keeps what was said', () => withPage(async ({ parts, fire, speech }) => {
+    const { hush } = await import('../site/js/player.js');
+    fire('mynotes-mic', 'click');
+    const [heard] = speech;
+    heard.hears('why do cats purr');
+    hush();   // Play pressed on the reel beside the box, or Read this page to me
+    assert.equal(heard.on, false, 'the microphone does not hear the reel');
+    await new Promise((done) => setImmediate(done));
+    assert.equal(parts['mynotes-mic'].getAttribute('aria-pressed'), 'false');
+    assert.equal(parts['mynotes-box'].value, 'why do cats purr');
+  }));
+
+  it('says so and stops when more is said than the box holds, instead of listening on and writing none of it', () => withPage(({ parts, fire, speech }) => {
+    fire('mynotes-mic', 'click');
+    const [heard] = speech, long = 'and another thing '.repeat(40).trim();
+    heard.hears(long.slice(0, NOTE_MAX));
+    assert.equal(heard.on, true, 'the last letter there is room for is still heard');
+    assert.equal(parts['mynotes-says'].textContent, '');
+    heard.hears(long);
+    assert.equal(parts['mynotes-box'].value, long.slice(0, NOTE_MAX));
+    assert.equal(heard.on, false, 'nothing is listened to that cannot be written down');
+    assert.equal(parts['mynotes-mic'].getAttribute('aria-pressed'), 'false');
+    assert.match(parts['mynotes-says'].textContent, /^The box is full, at 600 letters\./);
   }));
 
   it('goes on listening when only Tab or Shift is pressed in the box', () => withPage(({ fire, speech }) => {

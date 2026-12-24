@@ -4,13 +4,16 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer, request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { setTimeout as wait } from 'node:timers/promises';
+import { HELLO_PATH } from '../service/hello.mjs';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
+import { oneFree } from '../service/one-free.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -429,16 +432,39 @@ describe('the service itself, started as it is', () => {
     assert.ok(await copy.heard('after the copy before stopped', 6000), copy.said.join(''));
     assert.ok(await until(() => copy.stopped, 5000));
   });
+
+  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: !oneFree().length }, async () => {
+    const voice = join(tmp, 'quick-voice.sh');
+    writeFileSync(voice, `#!/bin/sh\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
+    // says what it starts, which begins as it would
+    const tells = `data:text/javascript,${encodeURIComponent(`
+      import child from 'node:child_process';
+      import { syncBuiltinESMExports } from 'node:module';
+      const { spawn, fork } = child;
+      child.spawn = (program, args, ...rest) => { console.log('starts: ' + [program, ...args].join(' ')); return spawn(program, args, ...rest); };
+      child.fork = (file, ...rest) => { console.log('starts: ' + file); return fork(file, ...rest); };
+      syncBuiltinESMExports();`)}`;
+    const started = async (keep) => {
+      const front = await host(), copy = await front.start('service/main.mjs', { PIXELREEL_DATA: front.store, PIXELREEL_PYTHON: voice, FAKE_VOICE: 'silence', ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}) }, { answers: '; answering ', args: ['--import', tells], always: true });
+      await front.give();
+      assert.ok(await until(() => /starts: .*video-worker/.test(copy.said.join(''))), copy.said.join(''));
+      const all = copy.said.join('').split('\n').filter((line) => line.startsWith('starts: '));
+      copy.kill();
+      return ['--serve', 'video-worker'].map((what) => all.find((line) => line.includes(what)).startsWith(`starts: ${oneFree().join(' ')} `));
+    };
+    assert.deepEqual(await Promise.all([started(true), started(false)]), [[true, true], [false, false]]);
+  });
 });
 
-/** What the service asks of others, kept here: Stripe (the pretend one), which takes `slow` ms to answer, and Resend, which takes 600. Its database, in memory, takes 100 a call. */
+/** What the service asks of others, kept here: Stripe (the pretend one), which takes `slow` ms to answer, and Resend, which takes 600, and keeps what is `received` there, by id. Its database, in memory, takes 100 a call. */
 async function outside(slow) {
-  const mails = [], stripe = pretendStripe(), it = { mails, stripe, slow };
+  const mails = [], received = new Map(), stripe = pretendStripe(), it = { mails, received, stripe, slow };
   const server = createServer(async (req, res) => {
     const [, to, rest] = /^\/(stripe|resend)(\/.*)$/.exec(req.url), body = await new Response(Readable.toWeb(req)).text();
     await wait(to === 'stripe' ? it.slow : 600);
-    if (to === 'resend') mails.push(JSON.parse(body));
-    const answer = to === 'resend' ? Response.json({ id: 'm' }) : await stripe.fetch(`https://api.stripe.com${rest}`, { method: req.method, headers: req.headers, body });
+    const [, asked] = /^\/emails\/receiving\/([\w-]+)/.exec(rest ?? '') ?? [];
+    if (to === 'resend' && !asked) mails.push(JSON.parse(body));
+    const answer = to === 'resend' ? Response.json(asked ? received.get(asked) : { id: 'm' }) : await stripe.fetch(`https://api.stripe.com${rest}`, { method: req.method, headers: req.headers, body });
     res.writeHead(answer.status, { 'content-type': 'application/json' }).end(await answer.text());
   });
   await new Promise((ok) => { server.listen(0, '127.0.0.1', ok); });
@@ -469,14 +495,14 @@ async function outside(slow) {
 
 describe('what the service does once it has answered, with sign-in and payments on', { concurrency: true }, () => {
   /** The service itself (main.mjs) behind the host, and Jo, not signed in yet. */
-  async function shop({ keep = true, slow = 80 } = {}) {
+  async function shop({ keep = true, slow = 80, more = {} } = {}) {
     const front = await host(), others = await outside(slow), jo = { address: 'jo@example.org' };
     const copy = await front.start('service/main.mjs', {
       PIXELREEL_DATA: front.store, PIXELREEL_WARM_VOICE: '0', PIXELREEL_TRY: '1', ANTHROPIC_API_KEY: 'none', ANTHROPIC_BASE_URL: 'http://127.0.0.1:9', ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}),
       PIXELREEL_RESEND_KEY: 're_pretend', PIXELREEL_SIGN_IN_FROM: 'Pixel Reel <in@example.org>', PIXELREEL_BOTTLE_MAIL_FROM: 'Pixel Reel <notes@example.org>', PIXELREEL_BOTTLE_REPLY_TO: 'owner@example.org',
       PIXELREEL_DOOR: '1', PIXELREEL_DOOR_DB: 'memory', PIXELREEL_DOOR_SECRET: 's'.repeat(40), PIXELREEL_TURNSTILE_SITEKEY: TURNSTILE_TEST.passes, PIXELREEL_TURNSTILE_SECRET: 'the site\'s own',
       PIXELREEL_REELS_WITHOUT_ACCOUNT: '1/day', PIXELREEL_REELS_PLAN_FREE: '2/month', PIXELREEL_STOP: '50',
-      PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller', PIXELREEL_SELLER_EMAIL: 'seller@example.org'
+      PIXELREEL_TILL: '1', PIXELREEL_STRIPE_KEY: 'sk_test_pretend', PIXELREEL_STRIPE_HOOK: 'whsec_pretend', PIXELREEL_PLANS: 'small: Small, 3, £1, $2; big: Big, 9, £4, $6', PIXELREEL_SELLER: 'A Seller', PIXELREEL_SELLER_EMAIL: 'seller@example.org', ...more
     }, { answers: '; answering ', args: ['--import', others.preload] });
     const ask = (path, { body = null, headers = {} } = {}) => fetch(`${front.url}${path}`, {
       method: body === null ? 'GET' : 'POST', redirect: 'manual', ...(body === null ? {} : { body: typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body) }),
@@ -546,7 +572,30 @@ describe('what the service does once it has answered, with sign-in and payments 
     await stripe.tell('customer.subscription.created', stray);
     assert.ok(await owner(/may want its money back/), copy.said.join(''));
     assert.ok(await asleep());
+    // whoever answers one of them is heard: each says a reply goes to the address it gives for questions, and not to the one it is from
+    const theirs = mails.filter((mail) => mail.to[0] === 'jo@example.org');
+    assert.ok(theirs.length >= 4 && theirs.every(({ reply_to: reply }) => String(reply) === 'seller@example.org'), JSON.stringify(theirs.map(({ subject, from, reply_to: reply }) => [subject, from, reply])));
     assert.equal((await (await ask('/account')).json()).signedIn, true);
+  });
+
+  it('has somebody who answers the email that says they paid be heard: it is in the inbox that is read, and an answer to it goes to them', async () => {
+    const hook = `whsec_${Buffer.from('a secret made up for these tests').toString('base64')}`;
+    const { signIn, pay, email, mails, received, ask, copy } = await shop({ more: { PIXELREEL_HELLO_KEY: 're_reads', PIXELREEL_HELLO_HOOK: hook, PIXELREEL_HELLO_TO: 'keeper@inbox.example', PIXELREEL_SELLER_EMAIL: 'hello@127.0.0.1' } });
+    await signIn();
+    await pay();
+    const theirs = await email(/You paid/);
+    assert.deepEqual([theirs.from, theirs.reply_to], ['Pixel Reel <in@example.org>', ['hello@127.0.0.1']], copy.said.join(''));
+    // as mail programs send it, to where it says a reply goes, or as one did that was sent before it said so, to whom it is from
+    for (const to of [...theirs.reply_to, theirs.from]) {
+      const id = `reply-${received.size}`, text = `I changed my mind. May I have it back? (${id})`, subject = `Re: ${theirs.subject}`, at = String(Math.floor(Date.now() / 1000));
+      received.set(id, { id, from: 'jo@example.org', to: [to], subject, text, html: null, headers: { from: 'Jo <jo@example.org>', 'in-reply-to': '<theirs@example.org>' }, attachments: [] });
+      const body = JSON.stringify({ type: 'email.received', data: { email_id: id, from: 'jo@example.org', to: [to], subject } });
+      const signed = createHmac('sha256', Buffer.from(hook.slice(6), 'base64')).update(`${id}.${at}.${body}`).digest('base64');
+      assert.equal((await ask(HELLO_PATH, { body, headers: { 'svix-id': id, 'svix-timestamp': at, 'svix-signature': `v1,${signed}` } })).status, 200);
+      const read = await until(() => mails.find((mail) => mail.to[0] === 'keeper@inbox.example' && mail.text.includes(id)));
+      assert.ok(read, `what was written to ${to} was read by nobody: ${copy.said.join('')}`);
+      assert.deepEqual([read.subject, read.text, read.reply_to], [subject, text, ['jo@example.org']]);
+    }
   });
 
   it('finishes asking Stripe what somebody paid though their page was answered first, as Stripe was slow', async () => {

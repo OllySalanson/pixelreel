@@ -2,6 +2,7 @@
 // nobody has checked the reel yet, and the official page. The service picks them from its own short list
 // (service/official.mjs) and says them as { says, page: { name, site, url }, unchecked }: `says` has each number in braces (ringParts).
 // Plain functions only, so the service (service/site.mjs) and the page (watch.js) draw the same words.
+import { DANGERS } from './danger-words.js';
 
 /** Said over the player until the reel's facts are known to stand. */
 export const UNCHECKED_SAYS = 'Nobody has checked this reel yet.';
@@ -13,10 +14,10 @@ export const OFFICIAL_SAYS = 'The official page:';
 export const officialName = (page) => `${page.name}, ${page.site}`;
 
 /**
- * Whether the red line over the reel (`urgent`, as urgentIn in urgent.js gives it) already says to call 999 now, so that who to ring is left out
+ * Whether the red line over the reel (`urgent`, as emergencyIn in trouble.js gives it) already says to call 999 now, so that who to ring is left out
  * under it: "Ask a pharmacist, ring 111" beside it would tell somebody there was time. Not where it is only 'unsure', which 111 is right for.
  */
-export const callsNow = (urgent) => urgent === 'sign' || urgent === 'harm';
+export const callsNow = (urgent) => urgent === 'sign' || urgent === 'harm' || DANGERS.includes(urgent);
 
 /** A number as a phone rings it: "tel:08001111". */
 export const ringHref = (number) => `tel:${number.replace(/\D/g, '')}`;

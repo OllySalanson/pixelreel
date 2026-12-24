@@ -499,6 +499,9 @@ describe('the writer', () => {
     await write({ kind: 'notes', notes: ['https://a.example/1', 'https://b.example/2', 'https://c.example/3', 'and https://d.example/4'] });
     assert.deepEqual(client.asked[3].tools, reader(PAGES_MOST), 'never more than three');
     assert.match(client.asked[3].messages[0].content, /The visitor gave 4 web addresses\. Read only the first 3 of them with web_fetch/);
+    // whoever gave the fourth thought it was in the reel: the other writer was told to say so, and Claude was not
+    assert.match(client.asked[3].messages[0].content, /which one could not be read\. Say plainly, early on, that only the first 3 were read\.\n\n\(Today is /);
+    for (const i of [0, 1, 2]) assert.doesNotMatch(client.asked[i].messages[0].content, /only the first/, 'nothing is said where all of them are read');
     await write({ kind: 'notes', notes: ['www.example.com/a', 'what does https://www.example.com/a say?'] });
     assert.deepEqual(client.asked[4].tools, reader(1), 'the same page named twice is read once');
     assert.doesNotMatch(client.asked[4].messages[0].content, /web addresses/, 'one page is read as ever');
@@ -585,7 +588,10 @@ describe('the writer', () => {
     for (const source of [{ kind: 'notes', notes: [letter] }, { kind: 'text', text: letter }, { kind: 'pdf', data: 'JVBERi0=' }]) {
       const told = await asked(source);
       assert.match(told, /Decide first whose words it is, .*It was sent to them where somebody else wrote it to them, .*It is their own where they, or their firm, club or school, tell it to others: .*Where it is neither, or you cannot tell, it is told as their own is\. Add "sent" to the reel, right after "general"/, source.kind);
-      assert.match(told, /what it is \(.*\), who it is from and why it came to them, with the day and the place it is about where it gives them; whether they have to do anything, and what; by when; how much; and what happens if they do not, the worst of it said as plainly as the rest/);
+      assert.match(told, /what it is \(.*\), who it is from and why it came to them, with the day and the place it is about where it gives them; whether they have to do anything, and what, and which of it is only asked; by when; how much; and what happens if they do not, the worst of it said as plainly as the rest/);
+      // a school's voluntary £14 came out as "return the form and pay by 1 June" (24 Dec 2026)
+      assert.match(told, /A bill, a fine, rent, tax or a fee for something they have taken is owed: say so, and by when to pay it\./);
+      assert.match(told, /What it only asks for, suggests, invites them to or offers \(.*\) is theirs to choose.*in the same sentence as the amount.*in every caption that shows it.*and in the last scene/);
       for (const kept of [/every day, or number of days, they have to act by/, /every amount they may have to pay/, /who can ignore it or answer another way \(somebody who has paid already, who has sold the car, whom it is not for\)/, /every right to say no, to question it, challenge it, appeal or be heard/, /every help it offers: .*what to do to get it, and how soon to ask/, /To name one of these is not to tell it/, /"May", "can", "could" and "up to" stay as they are/]) assert.match(told, kept);
       assert.match(told, /The narrator never reads out a phone number, a web address, an email, a postal address or a reference number\. .*that scene's caption gives it exactly as it is there/);
       assert.match(told, /\nWhere it is their own, or you cannot tell: .*its rules are never small print\./, 'and somebody\'s own rules are all kept, as they were');
@@ -917,12 +923,34 @@ describe('the writer', () => {
     assert.equal(client.asked.length, 0, 'Claude was never asked, so it cost nothing');
   });
 
+  it('has the reel say so where more repositories are given than one reel reads', async () => {
+    const client = fakeClient(...Array(2).fill(0).map(() => reply(JSON.stringify(tea))));
+    const get = async (url) => new Response(url.endsWith('/readme') ? '# A game' : JSON.stringify({ name: url.split('/').at(-1), owner: { login: 'octo-example' }, html_url: url.replace('api.github.com/repos', 'github.com') }), { status: 200 });
+    const write = createWriter({ client, get }), link = (name) => `https://github.com/octo-example/${name}`;
+    await write({ kind: 'notes', notes: ['one', 'two', 'three'].map(link) });
+    const told = client.asked[0].messages[0].content;
+    assert.equal(told.match(/is a GitHub repository\./g).length, 2, 'two at most, each as much as a page');
+    assert.match(told, /\n\nThe visitor gave 3 GitHub repositories, and only the first 2 were read: say so plainly, early on\.\n\n\(Today is /);
+    await write({ kind: 'notes', notes: ['one', 'two'].map(link) });
+    assert.doesNotMatch(client.asked[1].messages[0].content, /only the first/);
+  });
+
+  it('has the reel say that a page was not read, where its address came with a photo or a document', async () => {
+    const client = fakeClient(...Array(2).fill(0).map(() => reply(JSON.stringify(tea)))), write = createWriter({ client }), file = { kind: 'picture', type: 'image/png', data: 'iVBORw0=' };
+    await write({ kind: 'notes', notes: ['does this match https://a.example/1 ?'], file });
+    assert.match(client.asked[0].messages[0].content[1].text, /No page can be read this time, so take a web address only as a few words about what they want, and say plainly, early on, that the page at the one they gave was not read\./);
+    await write({ kind: 'notes', notes: ['what is this?'], file });
+    assert.match(client.asked[1].messages[0].content[1].text, /a few words about what they want\. A piece of writing/, 'and nothing of a page to somebody who gave none');
+  });
+
   it('gives Claude no more of a README than a page', async () => {
     const client = fakeClient(reply(JSON.stringify(tea)));
     const long = `# Long\n\n${'word '.repeat(20_000)}`;
     await createWriter({ client, get: fakeGitHub({ [PALLET]: { ...palletDetails, description: null, topics: [], language: null }, [`${PALLET}/readme`]: long }) })({ kind: 'notes', notes: ['https://github.com/octo-example/heist-game'] });
     const readme = /README:\n([^]*)\n-{10}\n\n\(Today is /.exec(client.asked[0].messages[0].content)[1];
-    assert.equal(readme.length, README_MOST);
+    const goesOn = '\n(The README goes on. This is its first part.)';
+    assert.ok(readme.endsWith(goesOn), 'and it is told so, as it is of a page, or it takes the first part for all there is');
+    assert.equal(readme.length, README_MOST + goesOn.length);
     assert.match(client.asked[0].messages[0].content, /Repository: octo-example\/heist-game\nREADME:/, 'what it lacks is left out');
   });
 
@@ -1798,6 +1826,27 @@ describe('make it right here, over HTTP', () => {
     assert.equal(calls.at(-1)[0].language, null, 'English, for a reader who puts English before the French they also read');
     await outcome(await give('application/json', JSON.stringify({ notes: ['tea'], language: 'spanish' }), { 'accept-language': 'fr' }));
     assert.equal(calls.at(-1)[0].language, 'spanish', 'one chosen on this device comes first');
+  });
+
+  it('makes a reel in the language that was typed for it, read by whoever was, and says on its page what cannot be had', async () => {
+    const box = async (note, headers = {}, more = {}) => {
+      const res = await give('application/json', JSON.stringify({ notes: [note], ...more }), headers), { id, key } = await res.clone().json(), status = await outcome(res);
+      const { language, narrator } = calls.at(-1)[0];
+      return { language, narrator, spoken: status.language ?? null, cannot: (await playOf(id, '', key)).cannot };
+    };
+    assert.deepEqual(await box('Explain mortgages in French please'), { language: 'french', narrator: null, spoken: 'french', cannot: undefined });
+    assert.deepEqual(await box('Explain mortgages in English please', { 'accept-language': 'fr' }), { language: null, narrator: null, spoken: null, cannot: undefined }, 'on a phone set to French');
+    assert.deepEqual(await box('Explain mortgages, read by Stuart', {}, { narrator: 'anna' }), { language: null, narrator: 'stuart', spoken: null, cannot: undefined }, 'before the one kept on this device');
+    assert.deepEqual(await box('Explain mortgages in Welsh'), { language: null, narrator: null, spoken: null, cannot: 'language' });
+    assert.deepEqual(await box('Explain mortgages, read by a man'), { language: null, narrator: null, spoken: null, cannot: 'voice' });
+    assert.deepEqual(await box('How do I say hello in French?'), { language: null, narrator: null, spoken: null, cannot: undefined }, 'about French, in English');
+    assert.deepEqual(await box('Explain this letter in French'), { language: null, narrator: null, spoken: null, cannot: 'french' }, 'a letter in French, or a reel in French: its page says how to have the other');
+    assert.equal((await box('Explain this letter in French', { 'accept-language': 'fr' })).cannot, undefined, 'it is in French already');
+    // and so does the reel that follows one
+    const { id } = await outcome(await give('application/json', JSON.stringify({ notes: ['Explain mortgages'] })));
+    const next = await give('application/json', JSON.stringify({ next: id, notes: ['Now in Spanish please'] }));
+    assert.equal(next.status, 200);
+    assert.equal((await outcome(next)).language, 'spanish');
   });
 
   it('makes the next reel from the notes left on one, told the whole chain, and each leads back to the one before', async () => {
