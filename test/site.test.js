@@ -3455,19 +3455,19 @@ describe('before the page is drawn', () => {
     const coming = () => { const letters = { asked: [], timers: [] }; letters.here = new Promise((resolve) => { letters.come = resolve; }); return letters; };
     const dyslexic = coming(), { page } = boot({ saved: JSON.stringify({ font: 'opendyslexic' }), letters: dyslexic });
     assert.equal(page.html.dataset.letters, 'coming', 'not shown before they are here');
-    assert.deepEqual(dyslexic.asked, ['400 1em OpenDyslexic', '700 1em OpenDyslexic'], 'and asked for at once, both weights the page draws in');
+    assert.deepEqual([...new Set(dyslexic.asked)], ['400 1em OpenDyslexic', '700 1em OpenDyslexic'], 'and asked for at once, both weights the page draws in');
     dyslexic.come();
     await new Promise((resolve) => setImmediate(resolve));
     assert.equal(page.html.dataset.letters, undefined, 'shown once they are here');
     const slow = coming(), late = boot({ saved: JSON.stringify({ font: 'atkinson' }), letters: slow });
-    assert.deepEqual(slow.asked, ['400 1em "Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"']);
+    assert.deepEqual([...new Set(slow.asked)], ['400 1em "Atkinson Hyperlegible Next"', '700 1em "Atkinson Hyperlegible Next"']);
     assert.deepEqual(slow.timers.map(([, ms]) => ms), [20_000, 1000]);
     slow.timers[1][0]();
     assert.equal(late.page.html.dataset.letters, undefined, 'shown after a second without them, in what there is');
     for (const saved of [null, JSON.stringify({ font: 'lexend' }), JSON.stringify({ font: 'constructor' })]) {
       const usual = coming(), { page: shown } = boot({ saved, letters: usual });
       assert.equal(shown.html.dataset.letters, undefined, `shown at once with ${saved}: the head asks for Lexend first`);
-      assert.deepEqual(usual.asked, []);
+      assert.deepEqual(usual.asked, ['700 1em Lexend'], 'and only to fit the bar in it');
     }
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml\[data-letters="coming"\] body \{ opacity: 0; \}/);
   });
@@ -3734,6 +3734,25 @@ describe('before the page is drawn', () => {
     // and every release looks at it in Safari's engine as it was in iOS 17.4 and 18.0 (scripts/visit-older-iphones.mjs)
     assert.match(readFileSync(root('scripts/visit-older-iphones.sh'), 'utf8'), /for box in 1\.22\.2-focal 1\.40\.1-focal 1\.48\.2-jammy; do/);
     assert.match(readFileSync(root('scripts/visit-older-iphones.mjs'), 'utf8'), /name\.right <= next\.getBoundingClientRect\(\)\.left/);
+  });
+
+  it('shares no lines out evenly in Safari 17.5 to 18.6, which adds up the space between words wrongly as it does', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.match(css, /\n@supports \(text-wrap-style: balance\) and \(not \(text-wrap-style: pretty\)\) and \(-webkit-nbsp-mode: space\) \{ \* \{ text-wrap-style: auto !important; \} \}\n/, 'how lines are shared out, never whether words may break: text-wrap is both, and would undo every nowrap');
+    assert.match(readFileSync(root('scripts/visit-older-iphones.mjs'), 'utf8'), /look\('Watch the answer keeps to one line', '\/'/, 'and every release looks');
+  });
+
+  it('fits the bar again once our letters are here, which Safari never says', async () => {
+    const letters = { asked: [], timers: [], here: Promise.resolve([]) }, { bar, page } = boot({ fitsFrom: 2, letters }), come = () => new Promise((done) => { setImmediate(done); });
+    bar.dataset.tight = '5';   // as measured in the letters that stood in for them
+    await come();
+    assert.deepEqual([letters.asked.splice(0), bar.dataset.tight], [['700 1em Lexend'], '2']);
+    // and again where others are chosen in Easier reading
+    page.html.dataset.font = 'opendyslexic';
+    page.watchers[1].run();
+    bar.dataset.tight = '5';
+    await come();
+    assert.deepEqual([letters.asked, bar.dataset.tight], [['400 1em OpenDyslexic', '700 1em OpenDyslexic'], '2']);
   });
 
   it('shows somebody signed in here last so from the first moment, where the front door is on', () => {
