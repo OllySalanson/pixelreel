@@ -535,7 +535,7 @@ export class SignIns {
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0 }];
     const data = { live, spent: this.#live(found, 'spent'), sent: [...sent, at] };
-    if (!(await this.db.put(doc, data, found ? { version: found.version } : {}))) throw enough(EMAIL_SAYS.often, true);
+    if (!(await (found ? this.db.put(doc, data, { version: found.version }) : this.db.create(doc, data)))) throw enough(EMAIL_SAYS.often, true);
     return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
   }
 

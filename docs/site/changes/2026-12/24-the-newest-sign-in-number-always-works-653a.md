@@ -9,6 +9,7 @@
   try again in 57 minutes." The button in the email never had tries to run out of, and nothing said so.
 - **The day's limit says when it ends too:** "We sent 6 emails. Try again in 21 hours." It said only that there had been too many today.
 - **An earlier email's number, right but used up, is not called wrong:** "Use the number in the newest email."
+- **Somebody's very first sign-in, pressed twice at once, sends one email.** Two went, and only the second one's number worked.
 
 ## Walked
 

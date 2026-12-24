@@ -405,7 +405,8 @@ describe('sign-in links', () => {
     let now = DAY;
     const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => now });
     const email = emailOf('jo@example.org');
-    await signIns.ask(email);
+    const first = await Promise.allSettled(Array.from({ length: 10 }, () => signIns.ask(email)));
+    assert.equal(first.filter((one) => one.status === 'fulfilled').length, 1, 'one of ten presses at the same moment, to an address never sent one before');
     await assert.rejects(signIns.ask(email), { message: EMAIL_SAYS.often, sent: true }, 'not twice in 30 seconds');
     for (let i = 0; i < 2; i++) { now += 60_000; await signIns.ask(email); }
     const no = async (message, sent) => assert.rejects(signIns.ask(email), (err) => { assert.ok(err instanceof AccountError); assert.deepEqual([err.message, err.sent], [message, sent]); return true; });
