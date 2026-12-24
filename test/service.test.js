@@ -698,12 +698,13 @@ describe('the reels service', () => {
   });
 
   it('says plainly when recording fails, and logs why', async () => {
-    const said = [];
-    const reels = new Reels({ store: freshStore(), record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: (l) => said.push(l) });
+    const said = [], failed = [];
+    const reels = new Reels({ store: freshStore(), record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: (l) => said.push(l), failed: (why, { title }) => failed.push([why, title]) });
     const { id } = await reels.create(tea);
     await reels.idle();
     const status = await reels.status(id);
     assert.equal(status.state, 'failed');
+    assert.deepEqual(failed, [['voice', tea.title]], 'and the site\'s owner has it counted, once (numbers.mjs)');
     assert.equal(status.error, 'The voice could not be recorded. Try again in a while.');
     assert.ok(said.some((l) => l.includes('model missing')), 'the reason goes to the log, not the person');
   });

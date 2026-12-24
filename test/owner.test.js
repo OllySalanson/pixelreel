@@ -212,21 +212,49 @@ describe('the owner\'s page', () => {
     assert.equal(mine.status, 200);
     assert.match(mine.headers.get('cache-control'), /no-store/, 'kept on no device');
     const html = await mine.text();
-    assert.match(html, /<h1 id="owner-title">Your alerts<\/h1>/);
+    assert.match(html, /<h1 id="owner-title">Your numbers<\/h1>[^]*Your alerts/);
     assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
-    assert.doesNotMatch(html, /\{\{|data-count=/);
+    assert.doesNotMatch(html, /\{\{|data-count=|data-came/);
     for (const who of [null, 'jo@example.com']) {
       const nothing = await ask('/nothing-here', who), theirs = await ask('/owner', who), same = async (res) => [res.status, res.headers.get('cache-control'), res.headers.get('etag'), await res.text()];
       assert.deepEqual(await same(theirs), await same(nothing));
       assert.equal(theirs.status, 404);
-      for (const path of ['/owner/now', '/owner/alerts', '/owner/device']) assert.equal((await ask(path, who, { method: path.endsWith('now') ? 'GET' : 'POST', headers: { origin: BASE } })).status, 404);
+      for (const path of ['/owner/now', '/owner/numbers', '/owner/alerts', '/owner/device']) assert.equal((await ask(path, who, { method: /now|numbers/.test(path) ? 'GET' : 'POST', headers: { origin: BASE } })).status, 404);
     }
     assert.equal((await ask('/Owner', 'jo@example.com')).status, 404, 'nor does an address nearly right lead to it');
     assert.ok(!Object.values(pagesAt(door.page)).includes('owner') && !sitemapXml(BASE, door.page).includes('owner'), 'and it is in no list');
   });
 
+  it('shows who came, as the site\'s own pages tell it', async () => {
+    assert.match(await (await ask('/')).text(), /<html[^>]* data-came/);
+    const came = (origin, given = { step: 'came', gap: 30, from: 'google' }) => ask('/came', null, { method: 'POST', headers: { 'content-type': 'application/json', ...(origin ? { origin } : {}) }, body: JSON.stringify(given) });
+    assert.deepEqual([(await came(BASE)).status, (await came(BASE, 'rubbish')).status, (await came('https://elsewhere.example')).status, (await came(null)).status], [204, 204, 403, 403]);
+    await settle();
+    const { ranges } = await (await ask('/owner/numbers', 'the.owner@example.org')).json();
+    assert.deepEqual([ranges[1].came, ranges[1].from], [1, [{ name: 'Google', many: 1 }]]);
+  });
+
+  it('counts what kept somebody from a reel, and never the owner\'s own, nor an allowance used up', async () => {
+    const wanted = (who = null) => ask('/try', who, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-check': 'token', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about: 'tea' }) });
+    door.robot = async () => ({ ok: false, why: 'failed' });
+    assert.equal((await wanted()).status, 403);
+    door.robot = async () => ({ ok: true });
+    door.money = { hold: async () => ({ refused: 'busy' }), spend() {} };
+    try {
+      assert.equal((await wanted('jo@example.com')).status, 503);
+      assert.equal((await wanted('the.owner@example.org')).status, 503);
+    } finally { door.money = null; }
+    owner.lost('voice', { title: 'Tea', made: { way: 'website', ours: true } });
+    owner.lost('writing', { title: 'Tea', made: { way: 'website' } });
+    owner.lost(null);
+    await settle();
+    assert.deepEqual((await owner.numbers.show()).ranges[1].failed.map(({ name, many }) => [name, many]).sort(), [['The reel could not be written', 1], ['The robot check said no', 1], ['Too many at once', 1]]);
+  });
+
   it('is not there without the front door, or with nobody named', async () => {
     assert.equal((await ask('/owner', 'the.owner@example.org', { server: servers[1] })).status, 404);
+    assert.equal((await ask('/came', null, { server: servers[1], method: 'POST', headers: { origin: BASE }, body: '{}' })).status, 404);
+    assert.doesNotMatch(await (await ask('/', null, { server: servers[1] })).text(), /data-came/);
   });
 
   it('keeps what they choose, from the site itself only', async () => {

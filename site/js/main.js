@@ -29,6 +29,7 @@ import { startWatching } from './watch.js';
 
 startOnePress();   // before anything hears a click: the second of a double-click on a button is let go
 startCounting();   // first, so that it hears every reel played
+if (document.documentElement.dataset.came !== undefined) import('./came.js').then(({ startCame }) => startCame(), () => { /* this page is not counted */ });   // the owner's own count, where they have a page
 startComfort();
 startPlace();
 startMakeKey();

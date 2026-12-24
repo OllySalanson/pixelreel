@@ -1,0 +1,91 @@
+// The numbers at the top of the owner's page (/owner; service/numbers.mjs, numbersHtml in service/owner-page.mjs): who came, what they
+// made, what it earned and cost, and where they stopped on the way, for today, 7 days or 30, as the service gives them (/owner/numbers).
+import { placeName } from './place.js';
+
+/** Pence as money: "£1.50", "-40p" as "-£0.40", and no pence from a thousand pounds. */
+export function moneySays(pence) {
+  const most = Math.abs(pence) >= 100_000, pounds = (Math.abs(pence) / 100).toLocaleString('en-GB', { minimumFractionDigits: most ? 0 : 2, maximumFractionDigits: most ? 0 : 2 });
+  return `${pence < 0 ? '-' : ''}£${pounds}`;
+}
+
+const manySays = (n) => n.toLocaleString('en-GB');
+const daySays = (day) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.parse(day));
+
+/** How many of those before got this far, in words: "1 in 3", "all of them", "9 in 10". */
+export function shareSays(n, of) {
+  if (!of || n > of) return '';
+  if (n === of) return 'all of them';
+  if (!n) return 'none of them';
+  const share = n / of;
+  if (share > 0.5) { const tenths = Math.min(9, Math.round(share * 10)); return tenths === 5 ? 'half of them' : `${tenths} in 10`; }
+  const one = Math.round(1 / share);
+  return one === 2 ? 'half of them' : `1 in ${manySays(one)}`;
+}
+
+/** The steps to paying, and which of them the most people stop before: { name, many, share, stop }. Said only once there are ten people to go by. */
+export function wayOf(range) {
+  const steps = [['Came', range.came], ['Pressed Make it', range.pressed], ['Watched their reel', range.watched], ['Made an account', range.joined], ['Paid', range.buyers]].map(([name, many], i, all) => ({ name, many, share: i ? shareSays(many, all[i - 1][1]) : '', kept: i && all[i - 1][1] >= 10 ? many / all[i - 1][1] : 1 }));
+  const least = steps.reduce((worst, step) => (step.kept < worst.kept ? step : worst));
+  return steps.map(({ kept, ...step }) => ({ ...step, stop: kept < 1 && step.name === least.name }));
+}
+
+export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-store' }) } = {}) {
+  const $ = (id) => document.getElementById(id), all = $('numbers'), lost = $('numbers-lost');
+  const make = (tag, given = {}, ...parts) => { const one = Object.assign(document.createElement(tag), given); one.append(...parts); return one; };
+  let got = null, asked = 0;
+
+  /** A line of the last 30 days, a bar each, those being looked at in ink. */
+  const line = (id, values, many, says = manySays) => {
+    const most = Math.max(1, ...values);
+    $(`line-${id}`)?.replaceChildren(...values.map((value, i) => {
+      const bar = make('i', { title: `${daySays(got.days[i])}: ${says(value)}`, className: i >= values.length - many ? 'on' : '' });
+      bar.style.setProperty('--tall', String(value > 0 ? Math.max(0.08, value / most) : 0));
+      return bar;
+    }));
+  };
+  const most = (id, list, none) => $(`most-${id}`).replaceChildren(...(list.length ? list.map(({ name, many }) => make('li', {}, make('span', { textContent: name[0].toUpperCase() + name.slice(1) }), make('b', { textContent: manySays(many) }))) : [make('li', { className: 'owner-none', textContent: none })]));
+
+  const paint = () => {
+    const many = Number([...document.querySelectorAll('input[name="range"]')].find((one) => one.checked).value), range = got.ranges[many], { lines } = got;
+    const put = (id, words, small = '') => { $(`n-${id}`).textContent = words; $(`small-${id}`).textContent = small; };
+    put('came', manySays(range.came), range.robots ? `${manySays(range.robots)} ${range.robots === 1 ? 'robot' : 'robots'} left out` : '');
+    put('reels', manySays(range.reels), range.places.map(({ name, many: n }) => `${name === 'GB' ? 'UK' : name === 'US' ? 'US' : placeName(name)} ${manySays(n)}`).slice(0, 3).join(', '));
+    put('joined', manySays(range.joined), `${manySays(got.accounts)} in all`);
+    put('paying', manySays(got.paying), got.accounts ? `of ${manySays(got.accounts)} ${got.accounts === 1 ? 'account' : 'accounts'}` : '');
+    put('taken', moneySays(range.taken), range.payments ? `${manySays(range.payments)} ${range.payments === 1 ? 'payment' : 'payments'}` : '');
+    put('spent', moneySays(range.spent), range.reels && range.spent ? `${Math.round(range.spent / range.reels)}p a reel` : '');
+    put('left', moneySays(range.left), 'before the server and Stripe\'s fees');
+    $('n-left').toggleAttribute('data-short', range.left < 0);
+    for (const [id, says] of [['came'], ['reels'], ['joined'], ['taken', moneySays], ['spent', moneySays]]) line(id, lines[id], many, says);
+    const way = wayOf(range), widest = Math.max(1, ...way.map((step) => step.many));
+    $('owner-way').replaceChildren(...way.map((step) => {
+      const bar = make('i', { ariaHidden: 'true' }), row = make('li', {}, make('span', { textContent: step.name }), bar, make('b', { textContent: manySays(step.many) }), make('small', { textContent: step.stop ? `${step.share}: most stop here` : step.share }));
+      bar.style.setProperty('--wide', String(step.many ? Math.max(0.005, step.many / widest) : 0));
+      row.toggleAttribute('data-stop', step.stop);
+      return row;
+    }));
+    most('from', range.from, 'Nobody new yet.');
+    most('topics', range.topics, 'No reels yet.');
+    most('failed', range.failed, 'Nothing.');
+    const from = got.since && got.days.slice(-many)[0] < got.since ? ` People and payments are counted from ${daySays(got.since)}.` : '';
+    $('numbers-small').textContent = `Your own visits, reels and account are left out, and our checks. What reels cost has them in. People in Europe outside the UK are not counted as they come: the law there says to ask first.${from}${got.unread ? ` The reels of ${got.unread === 1 ? 'one day' : `${got.unread} days`} could not be read just now, and are missing.` : ''}`;
+  };
+
+  const look = async () => {
+    asked = Date.now();
+    try {
+      const res = await ask();
+      if (!res.ok) throw new Error(String(res.status));
+      got = await res.json();
+    } catch {
+      if (!got) lost.textContent = 'Your numbers did not come. Open this page again.';
+      return;
+    }
+    lost.textContent = '';
+    all.hidden = false;
+    paint();
+  };
+  for (const one of document.querySelectorAll('input[name="range"]')) one.addEventListener('change', () => { if (got) paint(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - asked > 60_000) look(); });
+  return look();
+}

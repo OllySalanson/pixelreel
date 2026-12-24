@@ -1,8 +1,9 @@
-// The owner's page (/owner, service/owner.mjs): this phone or computer joined to what is told, or let go; what they are told of, and
+// The owner's page (/owner, service/owner.mjs): their numbers (numbers.js), this phone or computer joined to what is told, or let go; what they are told of, and
 // how; and their quiet hours. Each is kept as it is pressed. An alert is shown by the service worker (sw.js), so one comes
 // with the page shut. On an iPhone they come only where Pixel Reel is on the home screen, so the page says how first.
 import { deviceName, deviceOf } from './app.js';
 import { unreached } from './mine.js';
+import { startNumbers } from './numbers.js';
 
 /** What the page says of the device in hand, called `it`. */
 export const HERE_SAYS = {
@@ -142,4 +143,7 @@ export function startOwner({ worker = navigator.serviceWorker, notes = globalThi
   return look();
 }
 
-if (globalThis.document?.getElementById('owner-all')) startOwner();
+if (globalThis.document?.getElementById('owner-all')) {
+  startNumbers();
+  startOwner();
+}

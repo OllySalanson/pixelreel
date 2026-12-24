@@ -1,7 +1,8 @@
-// The owner's page as it is sent (/owner, owner.mjs; site/pages/owner.html): what they are told of, and how. Its script
-// (site/js/owner.js) puts in what they chose, and joins this phone or computer. `picture(name, scale)` is spriteSvg of an everyday
+// The owner's page as it is sent (/owner, owner.mjs; site/pages/owner.html): their numbers, which site/js/numbers.js puts in, then what they
+// are told of, and how. Its script (site/js/owner.js) puts in what they chose, and joins this phone or computer. `picture(name, scale)` is spriteSvg of an everyday
 // icon, as member.mjs is given it.
 import { EVENING, KINDS } from './owner.mjs';
+import { GAP_MOST } from './numbers.mjs';
 
 const WHEN = { each: 'Each time', day: 'Once a day', off: 'Off' };
 
@@ -21,7 +22,33 @@ const kindHtml = (kind, { name }) => `
 
 const hoursHtml = (id, words) => `<label class="owner-hour" for="${id}">${words} <select class="account-field" id="${id}">${Array.from({ length: 24 }, (nothing, hour) => `<option value="${hour}">${hourSays(hour)}</option>`).join('')}</select></label>`;
 
-/** All of it but its heading. */
+/** One number: what it is, how many, a line of the last 30 days under it, and a few small words. */
+const numberHtml = (id, name, { line = true } = {}) => `
+      <li class="owner-number"><h2>${name}</h2><strong id="n-${id}">-</strong>${line ? `<span class="owner-line" id="line-${id}" aria-hidden="true"></span>` : ''}<span class="you-small" id="small-${id}"></span></li>`;
+
+const RANGES = { 1: 'Today', 7: '7 days', [GAP_MOST]: `${GAP_MOST} days` };
+
+/** How many days the numbers are for. */
+export const rangeHtml = () => `<fieldset class="pick owner-range"><legend class="sr-only">How long</legend>${Object.entries(RANGES).map(([days, words]) => `<label><input type="radio" name="range" value="${days}"${days === '7' ? ' checked' : ''}><span>${words}</span></label>`).join('')}</fieldset>`;
+
+/** Who came, what they made, what it earned and cost, where they stopped on the way, and what was behind it: for today, 7 days or 30. */
+export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role="status"></p>
+    <div class="owner-numbers" id="numbers" hidden>
+    <ul class="owner-row owner-four">${numberHtml('came', 'People who came')}${numberHtml('reels', 'Reels made')}${numberHtml('joined', 'New accounts')}${numberHtml('paying', 'Paying now', { line: false })}
+    </ul>
+    <ul class="owner-row owner-money">${numberHtml('taken', 'Money in')}${numberHtml('spent', 'What reels cost')}${numberHtml('left', 'What is left', { line: false })}
+    </ul>
+    <section class="you-card owner-way" aria-labelledby="owner-way-title">
+      <h2 id="owner-way-title">How far they got</h2>
+      <ol id="owner-way"></ol>
+    </section>
+    <div class="owner-row owner-three">
+      ${[['from', 'How new people found us'], ['topics', 'What reels were about'], ['failed', 'What went wrong']].map(([id, name]) => `<section class="you-card owner-most" aria-labelledby="most-${id}-title"><h2 id="most-${id}-title">${name}</h2><ol id="most-${id}"></ol></section>`).join('\n      ')}
+    </div>
+    <p class="you-small" id="numbers-small"></p>
+    </div>`;
+
+/** What they are told of, and how. */
 export const ownerHtml = () => `<p class="account-says" id="owner-lost" role="status"></p>
     <div class="owner-all" id="owner-all">
     <section class="you-card owner-here" aria-labelledby="owner-here-title">
