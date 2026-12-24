@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
-import { createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
+import { BEHIND, createLetters, EMAIL_PICTURES, Post, stopsOf, stopsWho } from '../service/letters.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
@@ -21,6 +21,8 @@ import { onPage, settle } from './small-page.js';
 
 const BASE = 'https://reels.example', SECRET = 'a secret of the tests\' own, longer than thirty-two letters';
 const SELLER = { name: 'A Seller', email: 'help@example.org' }, FREE = { most: 2, period: 'month' };
+/** What is in an email for Outlook on Windows alone. */
+const FOR_WORD = /<!--\[if mso\]>(.*?)<!\[endif\]-->/g;
 const JAN = Date.parse('2027-01-20T10:00:00Z'), WHO = 'a'.repeat(32);
 
 describe('what each email says', () => {
@@ -44,11 +46,31 @@ describe('what each email says', () => {
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
       assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
-      assert.doesNotMatch(html, /<script|<style|<link/);
+      assert.doesNotMatch(html.replace(FOR_WORD, ''), /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
     assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', 'money', 'money', 'money', 'money']);
     assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
+  });
+
+  it('can be read in a mailbox that darkens emails by itself, which turns dark words white, and what is behind them dark only where it is light enough', () => {
+    const light = (colour) => { const [r, g, b] = colour.match(/[0-9a-f]{2}/g).map((two) => Number.parseInt(two, 16)); return (r * 299 + g * 587 + b * 114) / 1000; };
+    for (const [name, { html }] of Object.entries(all)) {
+      const behind = new Set([...html.matchAll(/background:(#[0-9a-f]{6})/g)].map(([, colour]) => colour));
+      behind.delete('#141b2d');   // behind its picture, whose words are light
+      assert.deepEqual([...behind].sort(), Object.values(BEHIND).filter((colour) => colour !== BEHIND.gold || /border-bottom-width|<span/.test(html)).sort(), name);
+    }
+    for (const [what, colour] of Object.entries(BEHIND)) assert.ok(light(colour) > 206, `${what}: ${light(colour)} of 255`);
+  });
+
+  it('is as wide in Outlook on Windows as anywhere, with room round its button\'s words, and nobody else reads what is for that', () => {
+    for (const [name, { html, text }] of Object.entries(all)) {
+      const forWord = [...html.matchAll(FOR_WORD)].map(([, words]) => words).join(''), tags = (words, tag) => words.split(`<${tag}`).length - words.split(`</${tag}>`).length;
+      assert.match(forWord, /<table role="presentation" align="center" width="520"/, name);
+      assert.deepEqual(['table', 'tr', 'td'].map((tag) => tags(forWord, tag)), [0, 0, 0], `${name}: what it opens it shuts`);
+      assert.match(html, /border-bottom-width:8px;mso-padding-alt:13px 24px;"><a [^>]*padding:13px 24px;/, name);
+      assert.doesNotMatch(text, /mso|<!--/);
+    }
   });
 
   it('has a picture of its own at its top, drawn and there to fetch, with words for whoever does not see it', () => {

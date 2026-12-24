@@ -13,6 +13,14 @@ const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
 const kept = (day) => String(day).replace(/ /g, '\u00a0');   // a date never breaks over two lines
 const reels = (n) => `${n} new reel${n === 1 ? '' : 's'}`;
+/**
+ * What is behind the words. A mailbox that darkens emails by itself turns dark words white, and what is behind them dark only where that is light
+ * enough: 205 of 255, by the rule in Chromium, which a mail program on Android may show emails with. The site's own gold and sky are just under it,
+ * so "Change card" was white on yellow, and "Stop these emails" white on pale blue (24 Dec 2026). These are a shade lighter than the site's.
+ */
+export const BEHIND = { sky: '#a8dcf8', card: '#fffcf2', gold: '#ffd057' };
+/** Words for Outlook on Windows alone, which lays an email out as Word does: it knows no greatest width, nor a link's own room round its words, and takes another font for one it has not. */
+const forWord = (html) => `<!--[if mso]>${html}<![endif]-->`;
 
 /**
  * The picture at the top of an email, by its name (scripts/email-art.mjs draws them), and what it says to whoever does not see it. The same one
@@ -35,20 +43,20 @@ function letter(baseUrl, { subject, before, picture = '', title, mark = '', numb
   const stop = stops && `${baseUrl}/stop#${stops}`, from = who && `${baseUrl}${WHO_AT}`;
   const p = (words, more = '') => `<p style="margin:0 0 14px;${FONT}font-size:18px;line-height:1.5;color:#141b2d;${more}">${words}</p>`;
   const html = `<!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${escape(subject)}</title></head>
-<body style="margin:0;padding:0;background:#8bcff5;">
-<div style="display:none;max-height:0;overflow:hidden;">${escape(before)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#8bcff5;"><tr><td align="center" style="padding:28px 14px 36px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${escape(subject)}</title>${forWord('<style>*{font-family:Verdana,sans-serif !important}</style>')}</head>
+<body style="margin:0;padding:0;background:${BEHIND.sky};">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">${escape(before)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BEHIND.sky};"><tr><td align="center" style="padding:28px 14px 36px;">
+${forWord('<table role="presentation" align="center" width="520" cellpadding="0" cellspacing="0"><tr><td>')}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;">
 <tr><td style="padding:0 4px 16px;"><a href="${baseUrl}/" style="${FONT}font-size:22px;font-weight:800;color:#141b2d;text-decoration:none;"><img src="${baseUrl}/site/art/icon-128.png" width="44" height="44" alt="" style="vertical-align:middle;border:0;margin-right:10px;">Pixel Reel</a></td></tr>
 ${picture ? `<tr><td style="background:#141b2d;border:4px solid #141b2d;border-bottom:0;font-size:0;line-height:0;"><img src="${baseUrl}/site/art/email-${picture}.png" width="512" alt="${EMAIL_PICTURES[picture]}" style="display:block;width:100%;height:auto;border:0;${FONT}font-size:16px;line-height:2.5;text-align:center;color:#fffcf2;"></td></tr>
-` : ''}<tr><td style="background:#fffcf2;border:4px solid #141b2d;padding:${picture ? 22 : 26}px 24px 14px;">
-<h1 style="margin:0 0 18px;${FONT}font-size:27px;line-height:1.25;font-weight:800;color:#141b2d;">${escape(title)}${mark ? ` <span style="display:inline-block;background:#ffcc4d;padding:0 8px;">${escape(mark)}</span>` : ''}</h1>
+` : ''}<tr><td style="background:${BEHIND.card};border:4px solid #141b2d;padding:${picture ? 22 : 26}px 24px 14px;">
+<h1 style="margin:0 0 18px;${FONT}font-size:27px;line-height:1.25;font-weight:800;color:#141b2d;">${escape(title)}${mark ? ` <span style="display:inline-block;background:${BEHIND.gold};padding:0 8px;">${escape(mark)}</span>` : ''}</h1>
 ${number ? `<p style="margin:0 0 16px;${FONT}font-size:40px;line-height:1.2;font-weight:800;letter-spacing:8px;color:#141b2d;">${escape(number)}</p>\n` : ''}${lines.map((line, i) => p(escape(line), lead && !i ? 'font-weight:700;' : '')).join('\n')}
-${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;"><tr><td style="background:#ffcc4d;border:4px solid #141b2d;border-bottom-width:8px;"><a href="${escape(button.to)}" style="display:inline-block;padding:13px 24px;${FONT}font-size:19px;font-weight:700;color:#141b2d;text-decoration:none;">${escape(button.words)}</a></td></tr></table>` : ''}
+${button ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 22px;"><tr><td style="background:${BEHIND.gold};border:4px solid #141b2d;border-bottom-width:8px;mso-padding-alt:13px 24px;"><a href="${escape(button.to)}" style="display:inline-block;padding:13px 24px;${FONT}font-size:19px;font-weight:700;color:#141b2d;text-decoration:none;">${escape(button.words)}</a></td></tr></table>` : ''}
 ${after.map((line) => p(escape(line), 'font-size:16px;color:#454f68;')).join('\n')}</td></tr>
 <tr><td style="padding:18px 4px 0;"><p style="margin:0;${FONT}font-size:15px;line-height:1.6;color:#141b2d;">${escape(why)}${from ? ` <a href="${escape(from)}" style="color:#141b2d;">${WHO_SAYS}</a>.` : ''}${stop ? ` <a href="${escape(stop)}" style="color:#141b2d;">Stop these emails</a>.` : ''}</p></td></tr>
-</table></td></tr></table></body></html>
+</table>${forWord('</td></tr></table>')}</td></tr></table></body></html>
 `;
   const text = [`${title}${mark ? ` ${mark}` : ''}`, number, ...lines, button ? `${button.words}:\n${button.to}` : '', ...after, `${why}${from ? `\n${WHO_SAYS}: ${from}` : ''}${stop ? `\nStop these emails: ${stop}` : ''}`, `Pixel Reel\n${baseUrl}`].filter(Boolean).join('\n\n');
   // a mail program's own Unsubscribe presses the same, by the standard it goes by (RFC 8058)
