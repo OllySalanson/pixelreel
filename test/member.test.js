@@ -9,11 +9,11 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ASKS_SAYS, CLOSING_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
-import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
+import { CLOSE_SAYS, RESTS_MS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
 
 const SELLER = { name: 'A Seller', email: 'help@example.org' };
@@ -130,12 +130,21 @@ describe('an account\'s own page', () => {
       startYou(door);
       await settle();
       if (closing) {
+        const said = () => [$('you-in-line').hidden, $('you-closing').hidden, $('you-goes').querySelectorAll('p').map((one) => one.textContent), document.activeElement.id];
         await $('you-close').press();
-        assert.deepEqual([$('you-says').textContent, $('you-out').hidden, $('you-keep').hidden, $('you-close').textContent], [CLOSE_SAYS, true, false, 'Yes, close it']);
+        await settle();
+        assert.deepEqual(said(), [true, false, CLOSE_SAYS, 'you-closing-title'], 'the question, in the place of its line');
+        // pressed twice, as many hands do, the second press answered the question, and the account was gone (24 Dec 2026)
+        await $('you-yes').press();
+        assert.equal(door.asked.length, 1, 'nothing is closed by the second press of a double tap');
         await $('you-keep').press();
-        assert.deepEqual([$('you-says').textContent, $('you-keep').hidden, $('you-close').textContent, door.asked.length], ['', true, 'Close account', 1], 'thought better of it');
+        await settle();
+        assert.deepEqual([said().slice(0, 2), said()[3], door.asked.length], [[false, true], 'you-close', 1], 'thought better of it');
         await $('you-close').press();
-        await $('you-close').press();
+        await settle();
+        await new Promise((done) => { setTimeout(done, RESTS_MS + 20); });
+        await $('you-yes').press();
+        await settle();
       } else await $('you-out').press();
       assert.deepEqual(door.asked.at(-1), ['leave', { closing }]);
       assert.equal($('you-out-says').textContent, 'Signed out.');
@@ -166,19 +175,20 @@ describe('an account\'s own page', () => {
       assert.equal(document.documentElement.dataset.paying, undefined, 'their plan is shown now that it is known');
       assert.deepEqual([$('you-when').hidden, $('you-offer').hidden], [true, false], 'when more come is said with what they cost');
       const shown = () => ['till-plans', 'own-end-key', 'till-card', 'till-stop', 'till-keep'].filter((id) => !$(id).hidden);
-      assert.equal($('you-plan').textContent, 'Small: 10 more on 23 January, for £1.');
+      assert.equal($('you-plan').textContent, 'Small, £1 a month. 10 more on 23 January.');
       assert.deepEqual(shown(), ['own-end-key', 'till-card', 'till-stop'], 'nothing dearer to buy, so no way to the plans');
       await $('till-stop').press();
       assert.deepEqual([asked.at(-1)[0], shown(), document.activeElement.id], ['/account/plan/stop', ['till-card', 'till-keep'], 'till-keep']);
-      assert.deepEqual([$('till-stop-title').textContent, $('you-plan').hidden, $('till-says').closest('li').id], ['You have stopped', true, 'till-stop-line'], 'said where they stopped');
-      assert.match($('till-stop-says').textContent, /^No more will be taken\. .*until 23 January\.$/);
+      assert.deepEqual([$('you-plan').querySelector('strong')?.textContent, $('you-plan').hidden, $('till-says').closest('li').className], ['You have stopped.', false, 'you-top'], 'said over the key they pressed');
       // somebody who could not see it heard "One moment." and "Start paying again", and never that they had stopped (24 Dec 2026)
       const heard = () => document.activeElement.getAttribute('aria-describedby').split(' ').map((id) => $(id).textContent).join('. ');
-      assert.match(heard(), /^You have stopped\. No more will be taken\. .*until 23 January\.$/, 'and read out with the key that has the keyboard');
+      assert.match(heard(), /^You have stopped\. No more will be taken\./, 'and read out with the key that has the keyboard');
       await $('till-keep').press();
       assert.deepEqual([shown(), document.activeElement.id, told], [['till-card', 'till-stop'], 'till-stop', 2], 'and the page asks again how many are left, which said a month more would come until it was reloaded');
       assert.match(heard(), /^Small, £1 a month\. /, 'and so is what they pay again');
-      assert.match(plan.closing(), /^This stops what you pay/);
+      assert.equal(plan.closing()[0], CLOSING_SAYS.on);
+      await $('till-stop').press();
+      assert.equal(plan.closing()[0], CLOSING_SAYS.ends, 'and somebody who has stopped is not told that it stops what they pay');
     });
   });
 
@@ -252,7 +262,7 @@ describe('an account\'s own page', () => {
     await stopping({}, async ({ $ }) => { await $('till-stop').press(); assert.deepEqual([$('till-why'), $('till-keep').hidden], [null, false], 'nor where nothing is counted'); }, page('you'));
   });
 
-  // pressed as it came, 17 of 20 were lost: the keys were there before anything heard them, and the words over them came after (24 Dec 2026)
+  // pressed as it came, 18 of 20 were lost: the keys were there before anything heard them, and the words over them came after (24 Dec 2026)
   it('keeps the lines under the first out of sight until every key answers and none moves again', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const turns = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
@@ -281,6 +291,7 @@ describe('an account\'s own page', () => {
       await startPlan().show();
       await settle();
       assert.deepEqual([$('till-card').textContent, $('till-card').classList.contains('btn-gold'), $('till-plans').hidden], ['Change card', true, true]);
+      assert.equal($('till-card').nextElementSibling, $('till-keep'), 'before stopping');
       assert.deepEqual([$('you-late').hidden, $('you-late').textContent, $('you-late').previousElementSibling.hidden], [false, LATE_SAYS, true], 'the big words are of the card, not the reels left');
       await $('till-card').press();
       assert.deepEqual([went, $('till-card').disabled], [['https://stripe.example/card'], true], 'a second press has nothing to press');
@@ -294,6 +305,7 @@ describe('an account\'s own page', () => {
       await startPlan().show();
       await settle();
       assert.deepEqual([$('till-says').textContent, $('till-card').textContent], [TILL_SAYS.bank, 'Go to the check']);
+      assert.equal($('you-late').textContent, ASKS_SAYS, 'never that their card did not pay');
       assert.match($('you-plan').textContent, /^We could not take this month's £1\. Say yes to your bank, or you go back to free\./);
       await $('till-card').press();
       assert.deepEqual(went, ['https://stripe.example/bill/1']);
@@ -306,7 +318,7 @@ describe('an account\'s own page', () => {
     await onPage(page('plans'), { address: '/plans', answer }, async ({ $, tell }) => {
       startPlans(doorWith(JO));
       await settle();
-      assert.equal($('plans-card').textContent, 'Go to the check');
+      assert.deepEqual([$('plans-title').textContent, $('plans-card').textContent], [ASKS_SAYS, 'Go to the check']);
       now = paying('on');
       tell('pageshow', undefined, { persisted: true });
       await settle();
@@ -331,7 +343,7 @@ describe('an account\'s own page', () => {
       const plan = startPlan();
       await plan.show();
       await settle();
-      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, '']);
+      assert.deepEqual([$('you-plan').hidden, $('you-when').hidden, $('till-plans').hidden, $('till-card').hidden, plan.closing()], [true, false, true, true, []]);
       assert.equal($('you-offer').href, '/plans', 'the one way to them');
     });
   });
@@ -562,6 +574,8 @@ describe('the page of plans', () => {
       await settle();
       assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me up: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
       assert.equal($('till-by').textContent, '', 'their card is not given again');
+      // 24 Dec 2026: the key said the month's price, and took today's
+      assert.equal($('till-go').textContent, 'Pay £3.13 today');
       assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of this month's £1/, 'what is taken today, on its own leaf');
       await $('till-go').press();
       assert.deepEqual([$('till-says').textContent, document.activeElement.id, starts()], ['Tick the box first.', 'till-sure', []]);
@@ -902,16 +916,16 @@ describe('the home page straight after paying', () => {
     await back(() => Response.json(paying('on', { left: 10, taken: '£1' })), '/#paid=yes', async ({ $, paying: mark }) => {
       // and 24 Dec 2026, on a phone: said in a sentence, none of eight could say when they pay again; on the two leaves, six could
       const days = [...$('just-paid-has').querySelectorAll('li')].map((day) => [...day.children].map((part) => part.textContent));
-      assert.deepEqual(days, [['Today', '10 reels', '£1 paid'], ['23\u00a0January', '£1 again', '10 fresh ones']]);
+      assert.deepEqual(days, [['Today', '10 reels', '£1 paid'], ['23\u00a0January', '£1 again', 'unless you stop']]);
       assert.equal($('just-paid').hasAttribute('data-leaves'), true);
-      assert.equal($('just-paid-next').textContent, 'It is £1 a month. Your 10 last until 23\u00a0January.');
+      assert.equal($('just-paid-next').textContent, 'It is £1 a month for 10 fresh reels. Your 10 last until 23\u00a0January.');
       assert.equal($('mynotes-says').textContent, '', 'and not again under the box');
       assert.equal(mark, 'yes');
       assert.equal(globalThis.location.hash, '', 'said once: opened again, the page asks what to make');
     });
     const home = page('home');
     assert.match(home, /<h1 id="hero-title">.*<span class="for-paid" hidden data-styled>Paid\. Thank you\.<\/span><\/h1>/);
-    assert.match(home, /<div class="just-paid" id="just-paid" data-leaves hidden data-styled>[\s\S]*?<a href="\/you">your account<\/a>\. Your receipt is on its way by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
+    assert.match(home, /<div class="just-paid" id="just-paid" data-leaves hidden data-styled>[\s\S]*?<a href="\/you">your&nbsp;account<\/a>\. Your receipt comes by email\.<\/p>\s*<\/div>\s*<aside class="mynotes"/, 'over the box');
     assert.doesNotMatch(home, /just-paid[^>]*>[^<]*£/, 'and no price in the page itself');
     assert.doesNotMatch(page('home', OFF), /for-paid|just-paid/, 'nothing of it with nothing to buy');
   });
@@ -938,8 +952,8 @@ describe('the home page straight after paying', () => {
   it('says what was taken of a plan changed part way, and nothing of the next month to somebody who has stopped', () => {
     const { pay } = paying('on', { reels: 20, left: 17, price: '£4', taken: '£3.10' });
     const day = '23\u00a0January';
-    assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', big: '17 reels', small: '£3.10 paid' }, { on: day, big: '£4', small: '20 fresh ones' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month. Your 17 last until ${day}.` });
-    assert.equal(thanksSays({ ...pay, left: 1 }).next, `It is £4 a month. Your 1 lasts until ${day}.`);
+    assert.deepEqual(thanksSays(pay), { days: [{ on: 'Today', big: '17 reels', small: '£3.10 paid' }, { on: day, big: '£4', small: 'unless you stop' }], has: `You paid £3.10. You have 17 new reels, to use any time until ${day}.`, next: `It is £4 a month for 20 fresh reels. Your 17 last until ${day}.` });
+    assert.equal(thanksSays({ ...pay, left: 1 }).next, `It is £4 a month for 20 fresh reels. Your 1 lasts until ${day}.`);
     assert.deepEqual(thanksSays({ ...pay, taken: undefined, left: 1, state: 'ends' }), { days: [], has: `You have 1 new reel, to use any time until ${day}.`, next: '' });
     assert.deepEqual(thanksSays({ ...pay, until: null }), { days: [], has: 'You paid £3.10. You have 17 new reels.', next: '' });
   });

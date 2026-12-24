@@ -125,6 +125,16 @@ describe('who to ring', () => {
     assert.equal(helpOf({ topic: 'health' }), null, 'nor one made by somebody\'s own Claude, whose question never came here');
   });
 
+  it('puts no page about debt under a thing to try that is about nobody\'s money', () => {
+    const own = (more = {}) => helpOf({ from: { what: 'question' }, made: { place: 'GB' }, topic: 'money', facts: 'passed', example: true, ...more });
+    assert.equal(own(), null);
+    assert.equal(own({ help: { wonders: true } }), null);
+    assert.equal(own({ help: { about: 'debt' } }).page.site, 'GOV.UK', 'one the list knows has its page');
+    assert.equal(own({ topic: 'health' }).page.site, 'NHS');
+    assert.deepEqual([own({ changed: 1 }).unchecked, own({ changed: 1 }).page], [true, null], 'and nobody has checked a line changed since');
+    assert.equal(own({ example: undefined }).page.site, 'Citizens Advice', 'the same asked by somebody has it as ever');
+  });
+
   it('has the things to try say nothing over their player', () => {
     for (const question of [...TRY_ONE, ...TRY_MORE]) assert.equal(helpHtml(says(question, 'GB', { example: true })), '', question);
   });

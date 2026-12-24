@@ -21,7 +21,7 @@ export const frontTitleHtml = (out, { till = false } = {}) => `<span class="for-
  */
 export const justPaidHtml = () => `<div class="just-paid" id="just-paid" data-leaves hidden data-styled>
       <div class="just-paid-what" id="just-paid-has" data-quiet role="status"></div>
-      <p data-quiet><span id="just-paid-next"></span> Stop any time in <a href="/you">your account</a>. Your receipt is on its way by email.</p>
+      <p data-quiet><span id="just-paid-next"></span> Stop any time in <a href="/you">your&nbsp;account</a>. Your receipt comes by email.</p>
     </div>`;
 
 /**
