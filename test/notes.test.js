@@ -1298,13 +1298,17 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null) });
         globalThis.document.querySelector = () => null;
         page.parts['mynotes-make'].click = () => page.press();
-        keepWords(globalThis.sessionStorage, WALL_ASKED, [words]);
+        keepWords(globalThis.sessionStorage, WALL_ASKED, [words, 'why-does-popcorn-pop']);
+        const root = globalThis.document.documentElement;
+        root.dataset.way = 'wall';   // as boot.js has it
         startMaking();
         assert.equal(page.parts['mynotes-box'].value, words, 'it is in the box at once');
         assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and gone from the tab, so the page opened again plays nothing');
         for (let n = 0; ready && !asked.length && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });
         if (!ready) await new Promise((done) => { setTimeout(done, 40); });
         assert.deepEqual(asked.map((body) => body.notes), ready ? [[words]] : [], ready ? 'played' : 'one that would be made anew waits for a press');
+        for (let n = 0; root.dataset.way && n < 100; n++) await new Promise((done) => { setTimeout(done, 10); });
+        assert.equal(root.dataset.way, undefined, 'and the page is in sight again where the reel does not come');
       } finally {
         page.put();
       }

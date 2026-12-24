@@ -41,6 +41,26 @@ describe('the scripts of a page', () => {
   });
 });
 
+describe('a question pressed on the examples wall', () => {
+  const kept = (words, ago = 0) => ({ [`${TAB_WORDS_AT.asked}wall`]: JSON.stringify({ at: Date.now() - ago, words }) });
+
+  it('is in sight, big, from the first moment of the home page to its reel, and never for long, nor on another page, nor for one pressed a while ago', async () => {
+    for (const [tab, path, shown] of [[kept(["Why can't you tickle yourself?", 'why-cant-you-tickle-yourself']), '/', true], [kept(['Why?', 'why'], 20_000), '/', false], [kept(['Why?', 'why']), '/how', false], [kept(['Why?', 'x");']), '/', false], [kept(['Why?']), '/', false], [{}, '/', false]]) {
+      await onPage(home, { address: path }, async ({ document }) => {
+        const root = document.documentElement, said = {};
+        root.style = { setProperty: (name, value) => { said[name] = value; } };
+        const { timers } = boots(document, { tab, path });
+        assert.equal(root.dataset.way, shown ? 'wall' : undefined, JSON.stringify([tab, path]));
+        assert.deepEqual(said['--way-film'], shown ? 'url("/site/art/film-why-cant-you-tickle-yourself.png")' : undefined);
+        if (!shown) return;
+        assert.equal(said['--way-words'], `"Why can't you tickle yourself?"`);
+        timers.find(({ ms }) => ms === 8000).run();
+        assert.equal(root.dataset.way, undefined, 'and the page is there, whatever became of its scripts');
+      });
+    }
+  });
+});
+
 describe('a key of the front page, pressed before its script has come', () => {
   const KEYS = ['.mynotes-comfort', '.mynotes-voice', '#mynotes-turn', '.foot-key', '.mynotes-try-one'];
 

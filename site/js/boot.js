@@ -171,6 +171,20 @@
   } catch {
     // nothing asked
   }
+  // On the home page, whether it is only on the way to a reel: one of the site's own questions was pressed on the examples' wall a moment ago (WALL_ASKED,
+  // examples.js). What was pressed stays in sight, big, in the dark (site.css), rather than this page for a second and gone. notes.js takes the mark off
+  // where its reel cannot be played at once; so does this, in case that script never comes.
+  try {
+    const asked = globalThis.location?.pathname === '/' && JSON.parse(sessionStorage.getItem('pixelreel-asked:wall') || 'null');
+    if (asked && Date.now() - asked.at < 15000 && /^[a-z0-9-]+$/.test(asked.words[1])) {
+      root.dataset.way = 'wall';
+      root.style.setProperty('--way-film', `url("/site/art/film-${asked.words[1]}.png")`);
+      root.style.setProperty('--way-words', JSON.stringify(asked.words[0]));
+      setTimeout(() => { delete root.dataset.way; }, 8000);
+    }
+  } catch {
+    // nothing asked
+  }
   // And whether this device was signed in last, where the front door is on (ACCOUNT_SEEN, door.js, which asks the service as it
   // wakes): the bar says Sign in, or shows a person with a tick, from the first moment, and the bar is fitted to it.
   if (root.dataset.door) {

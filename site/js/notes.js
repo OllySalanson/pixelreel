@@ -759,6 +759,9 @@ export function speechHere(scope = globalThis) {
 }
 
 /** Tells the rest of the page how it goes with what is in the box, for Reelie to act out (feed.js). True where he has taken it on himself. */
+/** The dark a question pressed on the examples' wall is shown in, on its way to its reel (boot.js), is over: something here is to be read or done first. */
+const offWay = () => { const root = document.documentElement; if (root?.dataset.way) delete root.dataset.way; };
+
 const tellPage = (type, detail = null) => document.dispatchEvent?.(new CustomEvent(type, { detail, cancelable: true })) === false;
 
 /** A small square picture of a photo, to show it in the box, or null if this browser cannot draw it. */
@@ -1591,7 +1594,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const owned = asked.next ? keyHeaders(asked.next) : {};   // the reel it follows is theirs, so its writer may be told what they typed for it
       const send = (init, moved) => (clip ? sendWatched('/try', { ...init, onSent: (share) => sent(share, moved) }) : fetch('/try', init));
       const body = JSON.stringify(asked);
-      const wanted = (on) => { says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
+      const wanted = (on) => { if (on) offWay(); says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
@@ -1630,6 +1633,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       addEventListener('pagehide', () => over(left), { once: true });
       location[offWall ? 'replace' : 'assign'](answer.watch);
     } catch (err) {
+      offWay();
       tellPage('boxunmade', err);
       if (err?.name === 'AbortError') {   // its X was pressed, which says so
         busy = false;
@@ -1934,7 +1938,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     grow();
     keep();
     const ready = await readyNow();
-    if (busy || box.value.trim() !== words || !ready.includes(words)) return;
+    if (busy || box.value.trim() !== words || !ready.includes(words)) { offWay(); return; }
     pressedBy = 'tried'; offWall = true;
     make.click();
     pressedBy = 'button';
@@ -2141,7 +2145,11 @@ export function startMaking() {
   const sentHere = location.hash, page = handedOver(sentHere);
   // Sent to the box from another page (Make a reel in the bar, Ask your own on the examples' wall), whoever has a mouse has the keyboard in it too, as
   // when the same link is pressed on this page. On a phone the keyboard would cover half the page, so it waits for a press of the box
-  if (sentHere === '#make' && !pressed && matchMedia('(hover: hover)').matches) notes.focus();
+  // (once the page has loaded, as its own jump to the box, /#make, takes the keyboard back to the page)
+  if (sentHere === '#make' && !pressed && matchMedia('(hover: hover)').matches) {
+    const take = () => { if ([null, undefined, document.body].includes(document.activeElement)) notes.focus(); };
+    if (document.readyState === 'complete') take(); else addEventListener('load', () => setTimeout(take), { once: true });
+  }
   if (page) {
     try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* the same page is put in the box again if this is opened again */ }
     notes.hand(page);

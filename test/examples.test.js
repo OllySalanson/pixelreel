@@ -34,7 +34,7 @@ describe('the wall of questions', () => {
     assert.deepEqual(asked.filter((words) => ![...TRY_ONE, ...TRY_MORE].includes(words)), [], 'each is kept ready, so a press plays it');
     for (const words of asked) {
       const { name, scene } = filmOf(words), one = frames.find((frame) => frame.includes(`data-asked="${words}"`));
-      assert.ok(one.includes(`src="/site/art/film-${name}.png"`) && one.includes(`<span>${words}</span>`), words);
+      assert.ok(one.includes(`src="/site/art/film-${name}.png"`) && one.includes(`data-still="${name}"`) && one.includes(`<span>${words}</span>`), words);
       const png = Buffer.from(staticFile(`/site/art/film-${name}.png`).bytes);
       assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [107, 61], `${words}: npm run films`);
       // pointed at, the still starts to move: the film over it is of the same scene, or the picture would jump to another
@@ -106,7 +106,7 @@ describe('a question on the wall', () => {
   /** A wall with one question on it, and what is heard and kept. */
   function stand(run, { still = false, saveData = false } = {}) {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
-    const one = { dataset: { asked: 'Why does popcorn pop?', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
+    const one = { dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
     const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
@@ -130,7 +130,7 @@ describe('a question on the wall', () => {
   it('is kept for the box as it is pressed, which plays its reel', () => {
     stand(({ heard, one }) => {
       heard.click({ target: one });
-      assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), ['Why does popcorn pop?']);
+      assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), ['Why does popcorn pop?', 'why-does-popcorn-pop'], 'and the name of its still, which is big in the dark until the reel comes (boot.js)');
     });
   });
 

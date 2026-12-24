@@ -40,7 +40,7 @@ export function startWall(wall) {
   wall.addEventListener('pointerleave', stop);
   wall.addEventListener('focusin', (e) => { const one = oneOf(e); if (one?.matches(':focus-visible')) play(one); });
   wall.addEventListener('focusout', stop);
-  wall.addEventListener('click', (e) => { const one = oneOf(e); if (one) keepWords(tabStorage(), WALL_ASKED, [one.dataset.asked]); });
+  wall.addEventListener('click', (e) => { const one = oneOf(e); if (one) keepWords(tabStorage(), WALL_ASKED, [one.dataset.asked, one.dataset.still]); });
 
   // Nobody can point on a phone, and nobody knows to on a laptop. So each big one plays by itself, once, as it first comes to the middle of the screen: one
   // at a time, the popcorn as the page opens. Never where movement or data is to be kept down
