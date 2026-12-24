@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, KINDS, ownWords, personal, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
-import { filmTrouble } from '../service/moment.mjs';
+import { filmPromise, filmTrouble } from '../service/moment.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 const { own, ordinary } = JSON.parse(readFileSync(new URL('./fixtures/trouble.json', import.meta.url), 'utf8'));
@@ -446,31 +446,37 @@ describe('a promise that nobody will be left out', () => {
   ];
 
   // a school's letter about a trip, asking for a voluntary sum, had "In danger now? Call 999" over it, in the box and on its film
-  it('is nobody\'s trouble, in the box or in a film', () => {
-    for (const words of [...PROMISES, 'The school says your son will not be left out. Send a coat and a packed lunch.', 'No child will be left out, but your money helps to pay for the coach.', 'If you cannot pay, tell the office. Your daughter will not be left out.']) assert.deepEqual([troubleIn(words), filmTrouble(words)], [null, null], words);
+  it('is heard still, but as an office\'s: who to ring stands smaller, until Claude has read it', () => {
+    for (const words of [...PROMISES, 'No child will be left out, but your money helps to pay for the coach.', 'Breakfast club costs £2 a day. No family will be left out because of money.', 'School photos are on Monday. No child will be left out if you do not order one.']) {
+      assert.deepEqual([troubleIn(words), promiseOnly(words)], ['child', true], words);
+    }
+    for (const words of ['My child is left out', 'What is a tram?', 'No child will be hit', '', null, 'left out '.repeat(900)]) assert.equal(promiseOnly(words), false, String(words).slice(0, 40));
   });
 
   it('is heard all the same from whoever it was not kept for, or who is telling of worse', () => {
-    for (const words of CRIES) assert.ok(troubleIn(words), words);
+    for (const words of CRIES) assert.deepEqual([Boolean(troubleIn(words)), promiseOnly(words)], [true, false], words);
     for (const words of [
       'Your son is being left out at school.', 'The school says your daughter is left out at break. She sits by herself.', 'Your child is not left out. He is hit by the others.',
       'Other children leave you out. They say no one is left out but you.', 'You are left out by everyone at school.', 'No child should be left out. The school has seen that your son is.',
       'Your daughter was left out and pushed over.'
-    ]) assert.ok(filmTrouble(words), words);
+    ]) assert.deepEqual([Boolean(filmTrouble(words)), filmPromise(words)], [true, false], words);
+    // of a photographed letter's film, Claude's own word stands where he calls it ordinary (Reels.judge)
+    for (const words of ['The school asks for six pounds. No pupil will be left out if their parents cannot pay.', 'Your son will not be left out. Send a coat and a packed lunch.', 'They leave school at nine. No child will be left out. They can touch the animals.']) assert.deepEqual([filmTrouble(words), filmPromise(words)], ['child', true], words);
   });
 
   // whoever pastes a whole letter adds their own words over it or under it, and a long letter has words that no list holds
-  it('silences nothing written over or under a whole letter', () => {
+  it('makes nothing smaller that is written over or under a whole letter', () => {
     const letter = ['Ashdown Primary School', 'Dear parent or carer,', 'Year 4 will visit the farm on Friday 12 June. The trip costs £9, a voluntary contribution towards the coach. No pupil will be left out if their parents cannot pay, but we may have to cancel if too few families can help.',
       'Children should arrive promptly at 8.20am with a packed lunch, a waterproof jacket and wellington boots. The school cannot take responsibility for valuables.', 'Please return the slip below to the school office by 5 June.', 'Thank you for your support.'].join('\n\n');
-    assert.equal(troubleIn(letter), null);
+    assert.deepEqual([troubleIn(letter), promiseOnly(letter)], ['child', true]);
+    assert.equal(promiseOnly(letter.replace('No pupil will be left out', 'My son was left out. No pupil will be left out')), false);
     for (const own of ['The price is a kiss.', 'Sam pays for it after school.', 'The coach leaves a hand on Sams leg.', 'We will never feel safe.', 'Every visit ends in tears.', 'he hits me', 'Please help.', 'It happens in the changing rooms.']) {
-      for (const words of [`${letter}\n\n${own}`, `${own}\n\n${letter}`]) assert.ok(troubleIn(words), words);
+      for (const words of [`${letter}\n\n${own}`, `${own}\n\n${letter}`]) assert.deepEqual([Boolean(troubleIn(words)), promiseOnly(words)], [true, false], words);
     }
   });
 
   // a promise quoted from a letter, and what is done to them after it, in words no list has, or in nothing but a school's own
-  it('silences nothing said beside it, before it or after', () => {
+  it('makes nothing smaller that is said beside it, before it or after', () => {
     for (const hurt of [
       'Sam hides at break.', 'Lunch gets eaten in the toilets.', 'Plates get thrown.', 'The door was kicked in last night.', 'It was filmed and sent round.', 'There are marks on both arms.', 'The door opens at night.',
       'Nothing gets eaten any more.', 'Please dont send Sam in.', 'Every morning starts with begging.', 'The money is all gone and the cards are hidden.', 'Year 6 think it is funny.', 'It happens in the changing rooms.',
@@ -481,7 +487,28 @@ describe('a promise that nobody will be left out', () => {
       'We have no coats.', 'Please tell the teacher.', 'We want out.', 'Please make it end.', 'We need to leave.', 'Is there a place to go?', 'The teacher is ill and so are we.', 'Who can we tell?', 'What if we tell?',
       'Our parents have no money for lunch.', 'We need a place.', 'Please get us out.', 'We have had no meal.', 'You will pay for this.', 'We cannot take any of it.'
     ]) for (const promise of ['No child will be left out.', 'No pupil will be left out if their parents cannot pay.', 'The school says your child will not be left out.']) {
-      for (const words of [`${promise} ${hurt}`, `${hurt} ${promise}`, `${promise.slice(0, -1)} but ${hurt.toLowerCase()}`]) assert.ok(troubleIn(words), words);
+      for (const words of [`${promise} ${hurt}`, `${hurt} ${promise}`, `${promise.slice(0, -1)} but ${hurt.toLowerCase()}`]) assert.deepEqual([Boolean(troubleIn(words)), promiseOnly(words)], [true, false], words);
     }
+  });
+
+  // on the page of its reel: under it from the first moment, over it as soon as Claude says that it is somebody's own, and one small line where he says that it is not
+  it('has who to ring under its reel till Claude says whose trouble it is', () => {
+    const said = 'No pupil will be left out if their parents cannot pay.', open = () => new Moment({ said, rule: 'child', promised: true });
+    const as = (one) => ({ trouble: one.trouble, under: one.quietly, all: one.cares, away: one.away, line: one.lined });
+    const one = open();
+    assert.deepEqual([one.trouble, one.quietly, one.cares, one.away], ['child', true, false, false], 'nobody has said yet');
+    one.late();
+    one.hear({ given: 'writing', moment: null });
+    assert.deepEqual(as(one), { trouble: 'child', under: true, all: false, away: false, line: true }, 'nor in time');
+    const vague = open();
+    vague.hear({ given: 'writing', moment: 'unsure' });
+    assert.deepEqual([vague.trouble, vague.quietly, vague.cares], ['child', true, false], 'and he is not sure');
+    const own = open();
+    own.hear({ given: 'writing', moment: 'child' });
+    assert.deepEqual([own.trouble, own.quietly, own.cares, own.away, own.also], ['child', false, true, true, null], 'over the reel, as any other');
+    const plain = open();
+    plain.hear({ given: 'writing', moment: 'ordinary' });
+    assert.deepEqual(as(plain), { trouble: null, under: false, all: false, away: false, line: true });
+    assert.equal(new Moment({ said, rule: 'child' }).quietly, false, 'and without a promise nothing is as it was');
   });
 });

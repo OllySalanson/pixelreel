@@ -272,6 +272,9 @@ const SCHOOL_MARKS = [...LETTER_MARKS, /(?:^|\n|\. )[ \t]*(?:dear|to (?:the|all)
   /(?:^|\n|\. )[ \t]*(?:many thanks|with thanks|thank you for your (?:support|help|cooperation|understanding))\b/i, /\b(?:head ?teacher|headmaster|headmistress|class teacher|form tutor|trip leader|school office)\b/i, /\b(?:slip|consent form|permission form|voluntary (?:contribution|donation))\b/i];
 /** A line of a film with "left out" gone from it, where all it is there for is an office's promise. */
 export const withoutPromise = (line) => { const said = mended(line), rest = unpromised(said); return rest !== said && !rest.includes(' left out ') ? line.replace(/\bleft out\b/gi, '') : line; };
+const YOUR_CHILD_IS = has('your (?:child|son|daughter) (?:is|was|has been)|no (?:food|home|heating|clothes)|police|locked|pay the teacher');
+/** Whether a film speaks of nobody but whoever may come and what they need: not of him, her, the others, or of anything done to anybody. */
+export const ofNobody = (words) => { const rest = mended(words).replace(COURTESY, ' ').replace(PROMISED, ' ').replace(/ (?:they|theyre|them|their|parents?)(?= )/g, ' ').replace(/ +/g, ' '); return ![SOMEBODY_IN_IT, IN_NEED, YOUR_CHILD_IS].some((one) => one.test(rest)); };
 /** Whether anybody in `words` speaks for themselves, or of one person: then it is no office's letter alone. An office is "I" where it writes, hopes or thanks. */
 const SPEAKS = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?d|me|my|mine|myself|he|him|his|she|her|hers)\b/i, OFFICES_I = /\bi (?:am (?:writing|pleased|delighted)|hope|trust|look forward|would (?:like|be grateful)|enclose|attach)\b/gi;
 /** A name, a place or a heading, on a line of its own: every word with a capital, and no end to it. */

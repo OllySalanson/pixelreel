@@ -11,7 +11,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, promiseOnly, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, promiseOnly, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -115,7 +115,7 @@ export const filmTrouble = (words) => {
 };
 
 /** Whether all that filmTrouble hears in a film is an office's promise that nobody will be left out: Claude's word for it then stands, where he calls it ordinary (Reels.judge). */
-export const filmPromise = (words) => filmTrouble(words) === 'child' && !filmTrouble(String(words).split(/(?<=[.!?])\s+/).map(withoutPromise).join(' '));
+export const filmPromise = (words) => filmTrouble(words) === 'child' && ofNobody(words) && !filmTrouble(String(words).split(/(?<=[.!?])\s+/).map(withoutPromise).join(' '));
 
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */
 export const wasGiven = (status) => Boolean(status?.from) && status.from.what !== 'question';
