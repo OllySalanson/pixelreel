@@ -151,7 +151,7 @@ describe('who to ring, beside the red line that says to call 999 now (urgent.js)
     assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
     const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(page, /const own999 = callsNow\(urgent\);|own999 = callsNow\(urgent\)/);
-    assert.match(page, /const ringsAbove = \(\) => own999 \|\| Boolean\(moment\.trouble\);\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
+    assert.match(page, /const ringsAbove = \(\) => own999 \|\| Boolean\(moment\.trouble && !moment\.quietly\);\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
     assert.match(page, /if \(ringsAbove\(\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
   });
 

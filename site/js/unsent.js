@@ -10,8 +10,8 @@ export const WORDS_KEEP_MS = 24 * 3600_000;
 /** Every place that has somebody's own words in it: in a reel's box (its id after it, `make` for the home page's), asked of a reel still being made (its id), come back unmade, and waiting for its asker to sign in. */
 export const WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', unmade: 'pixelreel-unmade', wanted: 'pixelreel-wanted' };
 
-/** And in this tab alone: what its reel was asked, the file that was in a box, and who to ring about what was asked. */
-export const TAB_WORDS_AT = { said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help' };
+/** And in this tab alone: what its reel was asked, the file that was in a box, who to ring about what was asked, and a line of a reel half changed (its id after it). */
+export const TAB_WORDS_AT = { said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:' };
 
 /** Where this device keeps when it last let go of them, and whether only of somebody else's (`theirs`), for its other tabs to hear, and a page come back to by the Back button. */
 export const FORGOTTEN = 'pixelreel-forgotten';

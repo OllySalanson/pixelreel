@@ -708,7 +708,9 @@ export class ReelPlayer {
   /** Gives every scene but those `held` what it is by now (takeReel); the words under the picture are written again where they are others. True if any are. */
   catchUp(but) {
     const other = takeScenes(this.show.reel.scenes, this.now, but);
-    if (other) this.allWords = null;
+    if (!other) return other;
+    this.allWords = null;
+    this.root.dispatchEvent(new CustomEvent('reelwords', { bubbles: true }));   // for the scenes under the reel, which are printed (sheet.js)
     return other;
   }
 

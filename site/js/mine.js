@@ -9,6 +9,7 @@ import { reelie } from './landscape.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
 import { deviceStorage } from './stored.js';
+import { goesAway } from './trouble.js';
 import { createKit, H, W } from '../../src/kit.js';
 
 export { unreached };
@@ -218,6 +219,16 @@ export function awayMine(storage, reel, now = Date.now()) {
   if (added?.key) writeAway(storage, [added, ...readAway(storage).filter((one) => one.id !== added.id)]);
 }
 
+/** The most of the reels on no list that are asked about as a list is drawn (freshTitles). */
+const MOST_BACK = 20;
+/** Puts `reel`, taken off the list and since found to be ordinary, back on it, when it was made still known. Says whether it is there. */
+function putBack(storage, reel, now) {
+  const back = tidyMine({ ...reel, seen: now });
+  if (!writeMine(storage, [back, ...readMine(storage).filter((one) => one.id !== reel.id)])) return false;
+  writeAway(storage, readAway(storage).filter((one) => one.id !== reel.id));
+  return true;
+}
+
 /** Puts reel `id`, on no list till now, on the list called `title`, as whoever made it asked. Says whether it is there. */
 export function keepAway(storage, { id, title }, now = Date.now()) {
   const reel = readAway(storage).find((one) => one.id === id);
@@ -239,17 +250,27 @@ export const MINE_LEARNT = 'pixelreel-mine-learnt';
  * title, and the page hears MINE_LEARNT. `get` is fetch, or a stand-in. Resolves to whether any changed.
  */
 export async function freshTitles(storage, { get = fetch, now = Date.now() } = {}) {
+  const off = readAway(storage).slice(0, MOST_BACK);
   let changed = false;
   for (const reel of readMine(storage, now).filter((each) => each.title === WRITING_TITLE && !each.name)) {
     try {
       const res = await get(`/r/${reel.id}/play.json`, { headers: reel.key ? { 'x-reel-key': reel.key } : {} });
       if (!res.ok) continue;
-      const { title, moment, unsaid } = await res.json();
+      const { title, moment, unsaid, given } = await res.json();
       // its page was closed before Claude had said that it is somebody's own trouble: it is on no list, and never named here
-      if (moment && !FINE.includes(moment) && putAway(storage, reel.id, now)) { changed = true; continue; }
+      if (goesAway(moment, Boolean(given)) && putAway(storage, reel.id, now)) { changed = true; continue; }
       if (unsaid) continue;   // nor is it known yet: it is asked again, and stays Your reel
       if (typeof title === 'string' && title.trim() && title !== WRITING_TITLE) { updateMine(storage, reel.id, { title }, now); changed = true; }
     } catch { /* not online, or the service is busy: it is asked again next time */ }
+  }
+  // and one taken off that turns out to be ordinary is put back, by its own name: the reels of a gas bill and a scan's appointment were off every list
+  // for the word `worry` alone (24 Dec 2026). Only what the service says goes on a list (`listed`), never what it cannot say
+  for (const reel of off) {
+    try {
+      const res = await get(`/r/${reel.id}/play.json`, { headers: { 'x-reel-key': reel.key } });
+      const play = res.ok ? await res.json() : null;
+      if (play?.listed === true && putBack(storage, { ...reel, title: play.title }, now)) changed = true;
+    } catch { /* the same */ }
   }
   if (changed) globalThis.document?.dispatchEvent(new Event(MINE_LEARNT));
   return changed;
@@ -286,16 +307,20 @@ export const mineStorage = () => deviceStorage() ?? NOWHERE;
  * Deletes a reel for good: asks the service, with the key its maker was given, then takes it
  * off the list. Resolves to 'deleted', 'gone' (it had gone already: off the list it comes),
  * 'failed' (it is still there, and still listed) or 'unreached' (so is it: the service could
- * not be reached at all).
+ * not be reached at all). One stopped before it was written does not count as one of theirs: `told` is given what the service said
+ * of that ({ stopped, last }, Door.stopped).
  */
-export async function deleteMine(storage, reel, { ask = fetch } = {}) {
-  let status;
+export async function deleteMine(storage, reel, { ask = fetch, told = () => {} } = {}) {
+  let status, answer = null;
   try {
-    status = (await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } })).status;
+    const res = await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } });
+    status = res.status;
+    if (status === 200) answer = await res.json?.().catch(() => null);
   } catch {
     return 'unreached';
   }
   if (status !== 200 && status !== 404) return 'failed';
+  if (answer) told(answer);
   forgetMine(storage, reel.id);
   writeAway(storage, readAway(storage).filter((one) => one.id !== reel.id));
   return status === 200 ? 'deleted' : 'gone';
@@ -454,10 +479,8 @@ export function startMine() {
   // the button that was pressed has the keyboard back, in its row drawn afresh, and the page stays where it is: the
   // reel's poster had it, and the browser scrolled the page up to the poster's top to show it, 150 pixels at the
   // biggest letters, so the reel jumped down under her (round 138, Maureen)
-  // (a key's own words, not the reel's name the screen reader is told after them, which a rename changes)
-  const seen = (key) => key.firstChild.textContent;
-  const backTo = (reel, pressed) => [...list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelectorAll('.mine-keys button') ?? []]
-    .find((key) => seen(key) === pressed)?.focus({ preventScroll: true });
+  // (known by what it does, never by its words, which a browser that translates the page changes)
+  const backTo = (reel, does) => list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelector(`[data-does="${does}"]`)?.focus({ preventScroll: true });
 
   // With many reels, one is found by its name: each letter written leaves in the list only the reels whose names have
   // every word of it, and the rest are out of sight, not gone (overnight round 2: fourteen reels were 3,000 pixels of
@@ -471,7 +494,8 @@ export function startMine() {
     else { delete document.documentElement.dataset.many; findBox.value = ''; }
     let shown = 0;
     for (const item of reels) {
-      item.hidden = !findsReel(item.called, findBox.value);
+      // by its name on the page too, which a browser that translates the page changes
+      item.hidden = ![item.called, item.querySelector('.poster-title')?.textContent].some((name) => findsReel(name, findBox.value));
       if (!item.hidden) shown++;
     }
     found.hidden = shown > 0 || reels.length === 0;
@@ -500,6 +524,8 @@ export function startMine() {
       if (looked.has(reel.id)) picture(poster, reel.id);
       else near.observe(poster);
       const keys = el('span', 'mine-keys'), rename = button('Rename'), remove = button(reel.key ? 'Delete' : 'Take off my list');
+      rename.dataset.does = 'rename';
+      remove.dataset.does = 'remove';
       // which reel each is for, to a screen reader, as the narrators' Choose is: "Rename" alone, in a list of buttons, said
       // nothing of which reel (round 139, Lee, with a screen reader)
       for (const key of [rename, remove]) key.append(el('span', 'sr-only', ` ${calledMine(reel)}`));
@@ -524,7 +550,7 @@ export function startMine() {
         const done = (words) => {
           tell(reel, words);
           draw();
-          backTo(reel, seen(rename));
+          backTo(reel, 'rename');
         };
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -540,7 +566,7 @@ export function startMine() {
       // delete it for good: asked twice, since it cannot be put back
       remove.addEventListener('click', () => {
         tell(reel, '');
-        const keep = () => { draw(); backTo(reel, seen(remove)); };
+        const keep = () => { draw(); backTo(reel, 'remove'); };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
           tell(reel, words, at);
@@ -567,7 +593,7 @@ export function startMine() {
         no.addEventListener('click', keep);
         yes.addEventListener('click', async () => {
           yes.disabled = no.disabled = true;
-          const how = await deleteMine(storage, reel);
+          const how = await deleteMine(storage, reel, { told: (said) => { import('./door.js').then(({ keepLast }) => keepLast(said)).catch(() => {}); } });
           if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
           if (how === 'deleted' || how === 'gone') { goneFrom(`Deleted: ${calledMine(reel)}. It is gone for good.`); return; }
           tell(reel, how === 'failed' ? 'That did not work. It is still there. Try again in a minute.' : `It is still there. ${unreached(navigator.onLine)}`);
@@ -602,7 +628,7 @@ export function startMine() {
     draw();
     const item = href ? list.querySelector(`a[href="${href}"]`)?.closest('li') : null;
     if (!item) return;
-    const again = was.matches('a') ? item.querySelector('a') : [...item.querySelectorAll('.mine-keys button')].find((key) => seen(key) === seen(was));
+    const again = was.matches('a') ? item.querySelector('a') : item.querySelector(`[data-does="${was.dataset.does}"]`);
     again?.focus({ preventScroll: true });
   }
 }

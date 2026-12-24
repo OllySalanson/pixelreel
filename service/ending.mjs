@@ -35,6 +35,9 @@ export async function logoOf(given) {
   }
 }
 
+/** Whether there is anything in `ending` (Endings.of). */
+const someOf = ({ name, web, logo }) => Boolean(name || web || logo);
+
 /** The endings members gave, in the front door's database (db.mjs). */
 export class Endings {
   /** `fit` looks at a logo as it is added, and says whether it is fit to show (createFitLook); with none, no logo is taken. */
@@ -46,6 +49,11 @@ export class Endings {
   async of(id) {
     const { name = null, web = null, logo = null, light = false } = (await this.db.get(`endings/${id}`))?.data ?? {};
     return { name, web, logo, light };
+  }
+
+  /** Whether anything of account `id`'s is kept: its plan may have ended since, and it is still theirs to see and to take off (Door.#ending). */
+  async kept(id) {
+    return someOf(await this.of(id));
   }
 
   /**
@@ -77,7 +85,7 @@ export class Endings {
     return fresh;
   }
 
-  /** Forgets account `id`'s ending, as it closes. */
+  /** Forgets account `id`'s ending, as it closes, or as they take it off with no plan for it any longer. */
   forget(id) {
     return this.db.remove(`endings/${id}`);
   }
@@ -89,8 +97,7 @@ export class Endings {
  * just ends. Not alone, "Made with Pixel Reel" is small under it, and one with nothing in it is null: ours, as every reel's is.
  */
 export function endFor({ name, web, logo, light }, { alone = true } = {}) {
-  const some = Boolean(name || web || logo);
-  if (!some && !alone) return null;
+  if (!someOf({ name, web, logo }) && !alone) return null;
   return { ...(name ? { name } : {}), ...(web ? { web } : {}), ...(logo ? { logo: Buffer.from(logo, 'base64'), ...(light ? { light: true } : {}) } : {}), ...(alone ? {} : { ours: true }) };
 }
 
