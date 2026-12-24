@@ -1,4 +1,4 @@
-# Five more answers are drawn, and five lines in them put right
+# Five more answers are drawn, and four lines in them put right
 
 - **Five more of the questions kept ready answer with the sound off.** Which way up a phone is, how to stop a door squeaking, why feet get pins and needles, why ice cream
   gives you brain freeze and why eggs go hard: the voice had always told it, and the pictures were small signs beside it. Each scene is now one big picture that shows its
