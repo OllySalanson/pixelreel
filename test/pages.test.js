@@ -200,7 +200,9 @@ describe('the words of a page', () => {
 
   it('are read from a page written badly, and one made to be slow to read is given up at once', () => {
     assert.match(wordsOfPage('<p>One<p>Two<li>Three<b>four').text, /One\nTwo\n- Threefour/);
-    const started = Date.now();
+    // by the processor's time, not the clock's: these take it 2 to 4 seconds, 3 on the clock was too few on a busy computer (24 Dec 2026), and reading
+    // that goes over a page again for each of its marks takes many times that
+    const from = process.cpuUsage();
     assert.throws(() => wordsOfPage('<div>'.repeat(200_000)), PageError);
     wordsOfPage('<b x><p>'.repeat(450) + '</i>'.repeat(200_000));
     wordsOfPage(`<table><tr>${'<td> '.repeat(400_000)}`);
@@ -209,7 +211,8 @@ describe('the words of a page', () => {
     wordsOfPage(`<p><math>${'<mfrac>'.repeat(900)}${'<mn>1</mn>'.repeat(200_000)}`);
     wordsOfPage(`<p>${'<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math>'.repeat(60_000)}`);
     wordsOfPage(`<p>${'<s>'.repeat(900)}${'<p>x'.repeat(200_000)}`);
-    assert.ok(Date.now() - started < 3000);
+    const { user, system } = process.cpuUsage(from);
+    assert.ok(user + system < 15_000_000, `${Math.round((user + system) / 1000)} ms`);
   });
 
   it('are given as the page\'s, no more than PAGE_MOST of them, and too few are not a page', async () => {

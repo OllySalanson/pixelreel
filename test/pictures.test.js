@@ -62,11 +62,30 @@ describe('ready-made pictures', () => {
     for (const item of ['Tests not run', 'Real services not tried', 'Report not sent.', 'Has not been checked', 'Nothing merged', 'Not live yet', 'Letter not yet answered']) assert.equal(ticks(item), 0, item);
   });
 
+  it('brings each thing in at its own moment where it is given one, and lights the newest', () => {
+    const words = ['Ant', 'Bee', 'Cow'], times = [0.5, 1, 6], icons = words.map((label) => ({ icon: 'tick', label }));
+    const seen = (p, t) => { const g = fakeContext(); createKit(g, {}).picture(p, t); return words.filter((word) => g.texts.some((x) => x.str === word)); };
+    const three = [{ type: 'list', items: words }, { type: 'icons', items: icons }, { type: 'flow', items: icons }, { type: 'table', rows: words.map((word) => [word, '1']) }];
+    for (const p of three) {
+      const timed = { ...p, times };
+      assert.deepEqual(pictureProblems(timed), [], p.type);
+      assert.deepEqual([0.4, 0.9, 5.9, 6.1].map((t) => seen(timed, t).length), [0, 1, 2, 3], p.type);
+      assert.deepEqual(pictureProblems({ ...p, times: [1, 2] }), ['picture.times has 2 moments for 3 things: give one for each'], p.type);
+      assert.match(pictureProblems({ ...p, times: [1, 3, 2] })[0], /^picture\.times must be a list of seconds, none before the one it follows/);
+    }
+    const two = { type: 'compare', bad: icons[0], good: icons[1], times: [0.5, 6] };
+    assert.deepEqual([pictureProblems(two), seen(two, 5.9), seen(two, 6.1)], [[], ['Ant'], ['Ant', 'Bee']]);
+    assert.equal(pictureProblems({ ...two, times }).length, 1);
+    // gold while it is the newest, then no longer
+    const gold = (t) => { const g = fakeContext(); createKit(g, {}).picture({ ...three[0], times }, t); return g.texts.filter((x) => x.c === PALETTE.y).map((x) => x.str); };
+    assert.deepEqual([gold(0.7), gold(1.2), gold(6.2), gold(20)], [['Ant'], ['Bee'], ['Cow'], []]);
+  });
+
   it('says exactly what is wrong with a picture', () => {
     assert.deepEqual(pictureProblems(null), ["picture must be an object such as { type: 'title', text: 'Hello' }"]);
     assert.match(pictureProblems({ type: 'movie' })[0], /^picture.type must be one of: title, list, terminal, code, chat, big, image, icons, flow, compare, table, ways, waves, squeeze, tosses, sprite, stage, drawn$/);
     assert.deepEqual(pictureProblems({ type: 'list', itmes: ['a'] }), [
-      'picture: a list picture takes items, heading, numbered, every, start, not itmes',
+      'picture: a list picture takes items, heading, numbered, every, start, times, not itmes',
       'picture.items is needed for a list picture'
     ]);
     assert.deepEqual(pictureProblems({ type: 'list', items: [], numbered: 'yes', every: -1 }), [

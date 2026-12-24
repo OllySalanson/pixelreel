@@ -16,7 +16,7 @@ import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, 
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
 import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
-import { addTalker, fitEnd, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+import { addTalker, fitEnd, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -103,10 +103,12 @@ describe('putting a page together', () => {
     assert.match(html.press, /<link rel="canonical" href="https:\/\/reels\.example\/press">/);
   });
 
-  it('asks for every script at once, and the first reel with them', () => {
+  it('names every script for boot.js to ask for at once, before it and after the styles, and asks for the first reel', () => {
     const modules = siteModules();
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
-    for (const path of modules) assert.ok(html.home.includes(`<link rel="modulepreload" href="/v/${codeVersion()}${path}">`), path);
+    for (const path of modules) assert.ok(html.home.includes(`<link rel="ahead" href="/v/${codeVersion()}${path}">`), path);
+    assert.doesNotMatch(html.home, /modulepreload/, 'none is asked for beside the styles: the page took 3 seconds longer to show on a slow phone');
+    assert.match(html.home, /site\.css">\n(?:<link rel="ahead" href="[^"]+">\n)+<script src="[^"]+\/site\/js\/boot\.js">/);
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
@@ -3321,7 +3323,7 @@ describe('before the page is drawn', () => {
       watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
-      addEventListener: (name, run) => { page.heard[name] = run; },
+      addEventListener: (name, run) => { page.heard[name] = run; if (name === 'click') page.clicks.push(run); }, clicks: [],
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator },
       matchMedia: (query) => (query === '(prefers-color-scheme: dark)' && dark ? dark : { matches: coarse && query === '(pointer: coarse)' }),
@@ -3351,7 +3353,7 @@ describe('before the page is drawn', () => {
       location: { reload: () => { page.loads++; }, search: '', hash: '' }, navigator: { onLine: online }, fetch: (path, how) => { page.asked = [path, how.cache]; return reach(); }, setTimeout: (run, ms) => timers.push([run, ms]),
       localStorage: { getItem: () => null }, MutationObserver: class { observe() {} disconnect() {} }, matchMedia: () => ({ matches: false }), addEventListener: (name, run) => { const before = heard[name]; heard[name] = (event) => { before?.(event); run(event); }; }, TypeError,
       sessionStorage: { getItem: (key) => kept[key] ?? null, setItem: (key, value) => { if (forgets) throw new Error('nowhere to keep it'); kept[key] = value; }, removeItem() {} },
-      document: { documentElement: page.html, querySelector: () => null, getElementById: () => null, addEventListener() {} }
+      document: { documentElement: page.html, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {} }
     });
     if (gone) page.pixelreelGone = true;
     runInNewContext(readFileSync(root('site/js/boot.js'), 'utf8'), page);
@@ -3453,6 +3455,21 @@ describe('before the page is drawn', () => {
     assert.equal(boot({ sound: 'on' }).page.html.dataset.sound, undefined, 'only off is kept');
     assert.equal(boot({ sound: 'off', saved: '{"font":"atkinson"}' }).page.html.dataset.font, 'atkinson', 'beside what Easier reading keeps');
     assert.equal(SOUND_KEPT, 'pixelreel-sound', 'the name boot.js reads it by');
+  });
+
+  it('takes a press of the Sound key before the player has come: it says so at once, and the reel opens so', () => {
+    for (const refuses of [false, true]) {
+      const { page } = boot(), kept = {}, reel = {}, key = { disabled: false, closest: (what) => ({ '.reel-sound': key, '.reel': reel })[what] ?? null };
+      const no = () => { throw new Error('nothing may be kept'); };
+      Object.assign(page.localStorage, refuses ? { setItem: no, removeItem: no } : { setItem: (name, value) => { kept[name] = value; }, removeItem: (name) => { delete kept[name]; } });
+      const press = () => { for (const run of page.clicks) run({ target: key, preventDefault() {} }); return [page.html.dataset.sound, kept[SOUND_KEPT]]; };
+      assert.deepEqual(press(), ['off', refuses ? undefined : 'off']);
+      assert.deepEqual(press(), [undefined, undefined], 'and on again');
+      key.disabled = true;
+      assert.deepEqual(press(), [undefined, undefined], 'not under a reel still being made');
+      Object.assign(key, { disabled: false }); reel.pixelreel = {};
+      assert.deepEqual(press(), [undefined, undefined], 'and left to a player that is awake');
+    }
   });
 
   it('has the front page of somebody signed in from the first moment: that they have reels, and how many new ones are left', () => {
@@ -4748,7 +4765,7 @@ describe('the bar under a reel\'s picture', () => {
     assert.match(css, /\n\.reel-seek \{[^}]*overflow: hidden; isolation: isolate; \}/, 'over them only, not over what is round the bar');
     assert.match(css, /\n\.reel-seek-fill::after, \.reel-seek-made::after \{ content: ''; position: absolute; z-index: 1;/);
     assert.match(css, /\n\.reel-seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/, 'the marks themselves on no layer of their own');
-    assert.match(one, /\n\.seek \{[^}]*touch-action: none; isolation: isolate; \}/);
+    assert.match(one, /\n\.seek \{[^}]*touch-action: pan-y; isolation: isolate; \}/);
     assert.match(one, /\n\.seek-fill::after \{ content: ''; position: absolute; z-index: 1;/);
     assert.match(one, /\n\.seek \.tick \{ position: absolute;(?![^}]*z-index)[^}]*\}/);
   });
@@ -4945,7 +4962,7 @@ describe('the box', () => {
         ['mic', 'Speak', 'button', 'aria-pressed="false"']   // there from the start where the microphone can hear (site.css, boot.js)
       ], name);
       assert.equal((box.match(/<button/g) ?? []).length, 3, `${name}: two small keys and one button with words`);
-      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" aria-keyshortcuts="Enter Control\+Enter Meta\+Enter" disabled>(?:Make it|Watch the answer)<\/button>\s*<\/div>/, name);
+      assert.match(form, /<\/svg><\/button>\s*<button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>(?:Make it|Watch the answer)<\/button>\s*<\/div>/, name);
       // beside a reel no words of instruction: its name, and the one button (what the line is for is its placeholder, which goes as it is written in).
       // On the home page the big words are the line itself, with what may go in it under them (24 Dec 2026)
       // (and on the home page Ask more about, out of sight but for a few minutes after a reel made there)
@@ -6471,7 +6488,18 @@ describe('the sound switched off, kept for the next reel', () => {
       assert.equal(shows(coming), 'Turn sound off');
       assert.deepEqual(come.player.set, [true, false], 'told once each time, not again by its own news');
       coming.toggleSound();
-      assert.deepEqual(storage.kept, {}, 'a reel that has not come has no sound to switch');
+      assert.deepEqual([storage.kept, come.player.muted, shows(coming), globalThis.document.documentElement.dataset.sound], [{ 'pixelreel-sound': 'off' }, true, 'Turn sound on', 'off'], 'pressed before its reel has come, on a slow line, it is kept for it');
+      coming.toggleSound();
+      assert.deepEqual([storage.kept, come.player.muted, shows(coming)], [{}, false, 'Turn sound off']);
+      coming.soundKey.disabled = true;
+      coming.toggleSound();
+      assert.deepEqual(storage.kept, {}, 'a reel still being made has no sound to switch');
+      Object.defineProperty(globalThis, 'localStorage', { value: null, configurable: true, writable: true });
+      coming.soundKey.disabled = false;
+      coming.toggleSound();
+      assert.deepEqual([isQuiet(), come.player.muted], [true, true], 'where the browser keeps nothing, it lasts as long as the page');
+      coming.toggleSound();
+      assert.deepEqual([isQuiet(), come.player.muted], [false, false]);
     } finally {
       globalThis.document = was[0];
       Object.defineProperty(globalThis, 'localStorage', { value: was[1], configurable: true, writable: true });
@@ -6479,12 +6507,12 @@ describe('the sound switched off, kept for the next reel', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /this\.soundKey\.onclick = \(\) => this\.toggleSound\(\);/);
     assert.match(player, /else if \(asks === 'sound'\) this\.toggleSound\(\);/, 'M too');
-    assert.match(player, /this\.player\.muted = soundKeptOff\(deviceStorage\(\)\);/, 'a reel opens as the sound was left');
-    assert.match(player, /if \(soundKeptOff\(deviceStorage\(\)\)\) this\.showSound\(true\);/, 'and its key says so before it has come');
+    assert.match(player, /this\.player\.muted = isQuiet\(\);/, 'a reel opens as the sound was left');
+    assert.match(player, /if \(isQuiet\(\)\) this\.showSound\(true\);/, 'and its key says so before it has come');
   });
 
   it('is said on the privacy page, with the other choices kept on the device', () => {
-    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- What you type in the box stays in the tab you typed it in\. It goes when you send it, close\s+the tab or sign out, or in a day\. If the page says who to ring, it goes as you leave the page\./);
+    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- What you type in the box stays in the tab you typed it in\. It goes when you send it, close\s+the tab or sign out, or in a day\. Your browser can bring back a tab you closed, with your words in it\.\s+If the page says who to ring, your words go as you leave the page, and no tab brings them back\./);
   });
 });
 
