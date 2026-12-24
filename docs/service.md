@@ -2097,6 +2097,23 @@ plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/
   once; with sound off, it is said without its little noises.
 - **A reel with drawn answers** has nobody in its pictures, so `play.json` says who was in it before (`cast`, `Reels.cast`), and they bow as they did.
 
+**Whoever is sent one is asked it first.** A friend who opens a sent reel of one of the site's own questions meets a line-up in its picture before it plays:
+three that might have done it, a lamp over each, and the question over them. Play is under them as on any reel, and a press on one of the three
+plays it too. Either way it keeps its answer to the end: its first line, which says it, is said last, over the line-up, as the lamp finds who did it and
+the other two leave ("Not the oil. It was the water." to whoever pressed the oil, "It was the water." to whoever only pressed Play). It is `site/js/guess.js`.
+
+- **The line-ups are written by hand**, in `GUESSES` (`service/guess.mjs`): three pictures, each the player's own or the bank's, their labels, and how the verdict
+  says each. Nothing is asked of Claude, and no line is recorded for it: the same recordings are played in another order.
+- **Only where the reel bears it out** (`guessFor`): its first line must have the word that proves the answer, as a reel made again may say it another way, and its
+  second must not lean on the first ("That gas is squeezed..."), as it is heard first. Else the reel is as it was. A question new to `TRY_MORE` may have none.
+- **A wrong one has to be wrong**, and never true in part: two strangers read all 64 against their reels, and took out padding that does block noise, a lid that
+  does keep honey, and a knife that does start an onion off. A joke that is plainly false is fine.
+- **Never for whoever made it**, nor what anybody typed, pasted or photographed: `play.json` has a `guess` only for a reel that is played with (`isPlayful`), and the
+  page shows it only to somebody without its key, before Play is pressed, and never where it says who to ring.
+- **Where the three names do not fit side by side**, or would stand over whoever they name (the biggest letters on a phone), the reel is as it was.
+- **Play is the one gold key, and nobody has to guess.** With a gold key under each of the three, and Just play it under them, three of eight fresh readers took it
+  for a quiz from a stranger. With the names on dark boards all eight chose it, but thought them labels: they are cream keys, and the line under says what they are for.
+
 **Making them: `npm run ready`.** Only when a maintainer asks for it by name, never as a part of a deploy (23 Dec 2026): the kept
 ones play as they are however old. `/version` counts only those made by the reel maker as it is, so "0 of 117" there is no fault, and
 `GET /try?ready` lists what visitors are offered. It is run on a developer machine, from a checkout of the commit live
@@ -2544,8 +2561,8 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
 The account record (Firestore, in Pixel Reel's own database `pixelreel`, europe-west1, `accounts/<id>`) is the email address, the plan
 (`free`), the day it joined, the day it was last signed in, and how many reels it made in the period. The day's money and
 emails are `days/<YYYY-MM-DD>`. Every email goes through Resend and counts against its free 100 a day (`MailBudget`), what
-matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those about money
-at 95, and the last are to sign in with. A connection may make 200 accounts a day, and ask for 40
+matters most going on longest: news, notes and Message in a Bottle's stop once 60 have gone, welcomes at 80, those to sign in
+with at 95, and the last are about money, which wait for tomorrow once those have gone too (below). A connection may make 200 accounts a day, and ask for 40
 sign-in emails, those past its first 20 only while fewer than 60 of the day's hundred have gone (`EMAILS_ALWAYS` in `service/door.mjs`), so that a class can sign in and no one
 address can use up everybody's day; one email address is sent three an hour and six a day. Each sign-in
 email is given up on after ten seconds and carries an Idempotency-Key (`signInSender`): one Resend refused (any answer but
@@ -2613,14 +2630,22 @@ It opens for anybody, and is kept out of search and the sitemap like the account
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
 (`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
 word is read: with the words covered, five of them were told apart 12 times in 20 while they all looked alike, and 20 in 20 so (24 Dec 2026).
-A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again.
+A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
+
+**An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
+`service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
+those have gone too, or Resend would not take one, it is kept (`waiting/<id>` in the database: whose it is and what it says, never an address), tried
+again every ten minutes as somebody visits, and sent once it can be, by whichever copy of the service marks it first (`Post.look`). By then it may be so
+no longer, and is let go: nobody is told to change a card that has paid since (`STILL`). The owner is told that some wait, once a day, and what they are told
+that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or had a card refused after about 95 emails was told nothing, then or later.
 
 | Email | When | To |
 | --- | --- | --- |
 | The number to sign in with, and a link that does the same | They ask for it | Them, at once |
 | Welcome | They join | Everybody, once: not one closed and opened again |
-| That a month's reels are all made | The last is written, so one that failed is not it (`Door.written`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month; never for an allowance by the day |
+| That a month's reels are all made | The last is written, so one that failed is not it (`Door.written`) | Whoever has *When my reels run out* ticked and an address that is checked, once a calendar month, or once in each month paid for; never for an allowance by the day, nor of one they have no longer, as they paid for more while the last was made |
 | Paid; the card did not pay; stopped; ended as the card never paid | `Till.apply` writes it, so once for each | Whoever pays |
+| Closed, with until when the money can be had back | They close an account that pays (`Post.closed`), as its address goes, so this one is not kept to go later; the page says all of it too (`closedSays`, `site/js/till.js`) | Whoever paid |
 | Something new | A maintainer sends it: `npm run news` | Whoever has *New things* ticked and an address that is checked, once each |
 
 Every one but those to sign in and about money has *Stop these emails*, which opens a page, `/stop`, with one key that
@@ -2665,10 +2690,18 @@ gives and the ways in to press there and then (`askHtml`, `service/joining.mjs`)
 keeps of the reels somebody made or opened is kept with their account too (the database's `reels/<account>`), each made one with
 the key that deletes it. As a page opens, and a moment after one is made, named or taken off, the device asks `GET /account/reels`,
 puts the two lists together, and posts only what the account has not got; the service puts them together by the same rule, so it
-comes out the same whichever is first. One taken off anywhere is taken off everywhere, unless it is opened again after. Signing out
+comes out the same whichever is first. One taken off anywhere is taken off everywhere, with any copy kept to
+play with no internet, unless it is opened again after. Signing out
 takes the reels the account has off that device, with any copy kept there to play with no internet, and as it signs out every other
 device too, each of those lets go of them the same way as its next page finds that out (`asked`, `site/js/door.js`); an account
-signed in on a device where another was never signed out begins without that one's. Closing an account forgets its list and leaves the
+signed in on a device where another was never signed out begins without that one's, or their copies (`goes`, `site/js/together.js`).
+On a phone or a tablet, and where Pixel Reel is an app, what is saved to play with no internet stays, on the list too but without the key that
+deletes it, until another account signs in there (`STAYED`): a film saved for a flight was gone once its owner had signed out of a library's
+computer. On a computer, which may be the one left signed in, it goes, and is saved again once the same account is back (`keepAgain`,
+`site/js/kept.js`): all that is left meanwhile is a mark for each (`KEPT_BEFORE`), a hash of the account's mark and the reel's id, as the id
+itself is the way to open it. A device signed out that way is told so (`elsewhere` in what `GET /account` says), and says "You signed out on
+another device." once in the box and on Your reels until somebody is in again (`ELSEWHERE_SAYS`, `site/js/door.js`), as signing out says it
+was everywhere. Closing an account forgets its list and leaves the
 reels on the device it was closed on. With no account, the list never leaves the device, and the script that does all this is never fetched.
 
 **Straight back to what they were doing.** Somebody asked to sign in had already pressed Make it, so once they are in, their
@@ -2714,7 +2747,7 @@ email, and attacks it (1 a day without an account, 3 a day with one, 40 a connec
 | Throwaway email addresses: 100 sign-ups, every check solved | 100 | 0 | 0 | 0p | no email sent, no account |
 | Sign-up emails without a robot check: 100 | 100 | 0 | 0 | 0p | no email sent |
 | A burst of sign-ups from one connection: 200 addresses, every check solved | 200 | 0 | 40 | 0p | 40 emails (a connection's day), nothing spent: Resend's free plan |
-| A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 100 | 0p | 100 emails (Resend's free day), nothing spent; other email waits |
+| A burst of sign-ups from 500 connections, every check solved | 500 | 0 | 95 | 0p | 95 emails (of Resend's free day), nothing spent; the last five are for emails about money |
 | Accounts made with working inboxes, each making all it may: 100 accounts | 1000 | 264 | 100 | £2.64 | the safety stop: £10.00 (alarm at £7.50) |
 | Google accounts, as many as can be had, each making all it may: 600 accounts on 600 connections | 1800 | 960 | 80 | £9.60 | the safety stop: £10.00, and what reels under way held then |
 
@@ -2778,9 +2811,12 @@ small picture for each reel, all in one drawing (`site/art/plan-wall.png`, from 
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
 found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
-itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Paid, they land on the home
+itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
+now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
-it (`broughtOn`, `site/js/notes.js`).
+it (`broughtOn`, `site/js/notes.js`). What is sold is asked for again as another country is chosen (the page's `place` event, `site/js/place.js`),
+on the step before Pay too. A press whose answer never came may have been paid all the same: the next one is told so, thanks them, and names
+the plan they have now.
 
 **On the account's own page**, `/you`, on the band its reels are counted on (`bandHtml` in `service/member.mjs`). Somebody who pays
 for nothing has what more costs, "Get 10 a month for £1." with plans set so, and *Get more reels*, which leads to the plans: the cheapest plan that
@@ -3584,6 +3620,16 @@ Words are endless and rules are not. On questions written to be hard and never l
 100 are shown the 999 line. `test/urgent.test.js` holds them to that. To add words, take a sign only from `CALL_999`, and tune on `known`, never
 on `held`.
 
+*An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
+reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
+rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
+
+*How somebody young says it.* "i wanna die lol" had nothing beside it, as the rules took "lol" for a joke; nor did "Dad... died this morning", or a Return in
+the middle, or words learnt so that no filter stops them ("k1ll", "r*ped", "graped", "delete myself"). They are read as they are meant (`tidied`):
+a pause is a space, and a sign, a number or a star inside a word is a letter, but only where that makes one of the words in `CODED`, so nothing else is
+touched. Only "died laughing" and its like are a joke (`LAUGHED`), but for harm to somebody else, where "lol" still is. "sh", "beans", "ana" and
+"pdf file" mean ordinary things too, and are left to Claude, who knew 28 of 40 such.
+
 **An emergency.** What somebody types may be the emergency itself, so the first scene of its reel sends
 them to 999 or A&E and nothing after softens it. The signs are the NHS's own, from its "Call 999 or go to A&E" lists, never left to
 memory: `CALL_999` in `service/emergency.mjs`, each with the page it came from. A sign goes in only from an NHS page, and one the NHS sends to 111
@@ -3664,7 +3710,8 @@ writes the line (`Reels.hushed`). What Claude said is kept in the reel's own sta
 
 **The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
 for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens; days unlike the others are its
-`days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`). NSPCC's hours are on its own page, which lets no script in: read it by hand. An overdose in a child's spelling
+`days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`). NSPCC's hours are on its own page, which lets no script in: read it by hand. It says nothing
+of holidays, so on one the page says its week and "It may be shut on holidays" (`perhaps`, `mayBeShut`), never that it is shut or when it opens. An overdose in a child's spelling
 has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).

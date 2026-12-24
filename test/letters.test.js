@@ -166,7 +166,7 @@ describe('who is sent which', () => {
     assert.deepEqual(sent, []);
   });
 
-  it('is lost, and only that, where it cannot be sent: nobody waits, and one refused does not use up the day', async () => {
+  it('is lost, and only that, where a welcome cannot be sent: nobody waits, and one refused does not use up the day', async () => {
     const jo = await enter(), today = async () => (await db.get('days/2027-01-20'))?.data.mails ?? 0;
     fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
     assert.equal(await post.welcome(jo), false);
@@ -177,9 +177,72 @@ describe('who is sent which', () => {
     fail = null;
     while (await budget.take('money'));
     assert.equal(await post.money(jo, 'failed', { plan: 'Small', price: '£1' }), false);
-    assert.deepEqual(logged, ['post: a welcome could not be sent: Resend would not send it: 500', 'post: that a plan was not paid for could not be sent: Resend did not answer in 10 s', 'post: that a plan was not paid for was not sent: there is no room for it in today\'s emails']);
+    assert.deepEqual(logged.filter((line) => !/ waits, and goes /.test(line)), ['post: a welcome could not be sent: Resend would not send it: 500', 'post: that a plan was not paid for could not be sent: Resend did not answer in 10 s', 'post: that a plan was not paid for was not sent: there is no room for it in today\'s emails']);
     db.fail = new Error('out of reach');
     assert.equal(await post.used(jo.id, FREE), false, 'nor does a database out of reach break anything');
+    assert.equal(await post.money(jo, 'paid', { plan: 'Small', taken: '£1', price: '£1', count: 10, next: now }), false, 'nor for one that would wait');
+  });
+
+  // 24 Dec 2026: on a day of about 95 emails, whoever paid, stopped or had a card refused was sent nothing, then or later
+  it('about money waits where it cannot go, and goes once it can, once, from whichever copy of the service looks first', async () => {
+    const jo = await enter(), sam = await enter('sam@example.org'), owed = [], paid = { plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN + 30 * 86_400_000 };
+    post.tells = { to: 'owner@example.org', paid() {}, mailed() {}, trouble: (title) => owed.push(title) };
+    while (await budget.take('money'));
+    assert.deepEqual([await post.money(jo, 'paid', paid), await post.money(sam, 'paid', paid), await post.owner('owner@example.org', { title: 'A plan was ended', lines: ['Look in Stripe.'] }, { now: true })], [false, false, false]);
+    assert.deepEqual(owed, ['Emails about money wait'], 'and the owner is told, once a day');
+    const kept = await db.having('waiting', 'at', null);
+    assert.equal(kept.length, 3);
+    assert.doesNotMatch(JSON.stringify(kept), /@/, 'with nobody\'s address, which may be gone by then');
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent, post.look()], [[], undefined], 'not that day, and not asked again at once');
+    now += 86_400_000;
+    const other = new Post({ letters: post.letters, accounts, budget: new MailBudget({ db, now: () => now }), secret: SECRET, mail: post.mail, now: () => now });
+    other.tells = post.tells;
+    await Promise.all([post.look(), other.look()]);
+    assert.deepEqual(sent.map(({ to, subject }) => `${to} ${subject}`).sort(), ['jo@example.org Thank you. You paid £1', 'owner@example.org A plan was ended', 'sam@example.org Thank you. You paid £1']);
+    assert.deepEqual(await db.having('waiting', 'at'), []);
+  });
+
+  it('about money that Resend would not take is tried again in ten minutes, and never says what is so no longer', async () => {
+    const jo = await enter(), stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
+    fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
+    await stands('late');
+    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10 });
+    now += 5 * 60_000;
+    await post.look();
+    fail = null;
+    now += 10 * 60_000;
+    await post.look();
+    assert.deepEqual(sent.map(({ subject }) => subject), ['Your card did not pay']);
+    fail = new Error('Resend did not answer in 10 s');
+    await post.money(jo, 'failed', { plan: 'Small', price: '£1', left: 2, count: 10 });
+    await post.money(jo, 'stopped', { until: now });
+    await stands('on');   // a card that has paid since, or somebody who started again
+    fail = null;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent.length, await db.having('waiting', 'at')], [1, []]);
+    fail = new Error('Resend did not answer in 10 s');
+    await post.money(jo, 'ended', { plan: 'Small', price: '£1' });
+    await accounts.close(jo.id);
+    fail = null;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([sent.length, await db.having('waiting', 'at')], [1, []], 'nor to an account that has closed');
+  });
+
+  it('says a month\'s reels are made only of what they have now, and once in each month paid for', async () => {
+    const { id } = await enter(), month = { most: 2, period: 'paid', from: JAN, until: JAN + 30 * 86_400_000 };
+    await make(id, 2);
+    const pays = async (pay) => db.put(`accounts/${id}`, { ...(await db.get(`accounts/${id}`)).data, pay: { state: 'on', until: month.until, from: JAN, count: 0, ...pay } });
+    await pays({});
+    assert.equal(await post.used(id, FREE), false, 'four seconds after "Thank you. £1 paid."');
+    await pays({ count: 2 });
+    assert.deepEqual([await post.used(id, month), await post.used(id, month)], [true, false]);
+    await pays({ count: 2, from: JAN + 5 });
+    assert.deepEqual([await post.used(id, month), await post.used(id, { ...month, from: JAN + 5 })], [false, true], 'a dearer plan is a new month, in the same one of the calendar');
+    assert.equal(sent.length, 2);
   });
 });
 

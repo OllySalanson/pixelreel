@@ -1983,16 +1983,17 @@ describe('what a reel offers at its end, taller than its picture', () => {
 
   it('is a plain card where its buttons are too tall for the room under everybody\'s feet, and measures that in the picture, not in the dark round it', () => {
     const box = (left, top, width, height) => ({ getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height }) });
-    const taking = (tall, wide = 320, high = 180, button = box(100, 240, 120, tall)) => {
+    const taking = (tall, wide = 320, high = 180, button = box(100, 240, 120, tall), next = null) => {
       const r = reel(high - 40);
       Object.assign(r.end.parentElement, { offsetHeight: high, offsetWidth: wide });
-      r.end.querySelector = () => ({ offsetHeight: tall, children: [button] });
+      r.end.querySelector = (part) => (part === '.reel-end-do' ? { offsetHeight: tall, children: [button] } : next);
       return mark(Object.assign(r, { fullKey: box(268, 228, 44, 44), show: { after: { room: 0.28 } } })).root.classes.has('end-plain');
     };
     assert.ok(!taking(44));
     assert.ok(taking(57), 'as with the biggest letters on a phone');
     assert.ok(taking(57, 320, 400), 'a screen taller than its picture has no more room under their feet');
     assert.ok(taking(44, 320, 180, box(150, 232, 116, 44)), 'nor may a button reach the full screen key');
+    assert.ok(taking(44, 320, 180, undefined, {}), 'and where it asks what to watch next, over the picture, as a friend\'s end does on a laptop, or what the reel taught was under that');
     assert.ok(!mark(reel(140)).root.classes.has('end-plain'), 'nor is it anything where the reel has no picture of its own for its end');
   });
 });
@@ -5663,7 +5664,7 @@ describe('Find a reel, on Your reels', () => {
   const page = readFileSync(root('site/pages/yours.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
 
   it('is one line to write in, over the list, named for a screen reader', () => {
-    assert.match(page, /<div class="mine" id="mine" hidden>\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
+    assert.match(page, /<div class="mine" id="mine" hidden>\{\{doorstayed\}\}\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
     assert.equal(page.match(/<p class="mine-found" id="mine-found" hidden>([^<]+)</)[1], foundWords(0), 'the page and the screen reader are told the same');
   });
 

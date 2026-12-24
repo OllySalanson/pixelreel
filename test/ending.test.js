@@ -20,7 +20,7 @@ import { privacyDoor, sitePage, tillWords } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { payOf, plansOf, Till, tillSettings } from '../service/till.mjs';
 import { ENDING_SAYS, lightOf, nameOf, webOf } from '../site/js/ending.js';
-import { OWN_FACTS, payingSays } from '../site/js/till.js';
+import { OWN_FACTS, payingSays, TILL_SAYS } from '../site/js/till.js';
 
 const BASE = 'https://reels.example';
 const DOOR = {
@@ -249,8 +249,9 @@ describe('a member\'s reels, on the website', () => {
   const MINE = { name: 'Mill Lane Bikes', web: 'https://mill.example/', logo: LOGO };
 
   it('are given only to whoever pays for them', async () => {
-    for (const [who, no] of [[await person({ signedIn: false }), 401], [await person(), 403]]) {
-      assert.deepEqual([(await who.end()).status, (await who.end(MINE)).status], [no, no]);
+    // signed out on another device, somebody who pays for it was told "Your plan does not have this." (24 Dec 2026)
+    for (const [who, status, error] of [[await person({ signedIn: false }), 401, TILL_SAYS.out], [await person(), 403, ENDING_SAYS.plan]]) {
+      for (const answer of [await who.end(), await who.end(MINE)]) assert.deepEqual([answer.status, answer.error], [status, error]);
       const { id } = await who.make('How do kettles work?');
       const { end, first } = await reels.status(id);
       assert.deepEqual([end, first], [undefined, undefined]);

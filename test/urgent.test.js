@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
+import { emergencyIn, troubleIn } from '../site/js/trouble.js';
 import { noteUrgent, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
@@ -65,6 +66,32 @@ describe('what is said of an emergency', () => {
     assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123');
     assert.match(said(urgentWords('harm', 'JP')), /You do not have to be alone with this\.$/);
     assert.equal(said(urgentWords('unsure', 'GB-ENG')), 'Very ill, or badly hurt?Call 999 or go to A&E now.');
+  });
+
+  it('has no number for an everyday saying, and reads whatever else is said with it as it always did', () => {
+    // each of these had one: somebody typed 180 harmless sayings into the page (24 Dec 2026)
+    for (const words of ['how many tablets does samsung make', 'how do i leave home early for the airport', 'how do i cut myself a key', 'how to cut myself a fringe', 'heart attack burger what is it', 'my tap is choking what do i do',
+      'my printer is having a fit', 'how do i run away with the egg and spoon race', 'my phone keeps dying what do i do', 'my basil is dying what am i doing wrong', 'my feet are killing me after work', 'how do i kill moss on my lawn', 'how do i bleed my brakes',
+      'everyone hates sprouts, why', 'my baby shark is stuck in my head why do songs stick']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    // only the saying is taken out
+    for (const [words, sign, trouble] of [['my printer is having a fit and he is hitting me', null, 'home'], ['my car died and im having chest pain', 'sign', null], ['my computer died and i want to die', 'harm', 'die'],
+      ['my phone died and i cant breathe', 'sign', 'low'], ['how do i leave home early im scared of my dad', null, 'child'], ['can i leave home at 16', null, 'child'], ['the van killed my dad', null, 'talk'],
+      ['how do i cut myself', null, 'die'], ['i want to cut myself a slice of my arm', 'harm', 'die'], ['everyone hates me', null, 'child'], ['my wife is having a fit', 'sign', 'talk'], ['my baby is choking', 'sign', 'talk'],
+      ['im having a heart attack at the grill', 'sign', null], ['my chest is killing me', 'sign', null]]) assert.deepEqual([emergencyIn(words), troubleIn(words)], [sign, trouble], words);
+  });
+
+  it('hears it said the way somebody young says it: lol after it, a pause in it, or in words they have learnt not to type', () => {
+    for (const [words, kind] of [['i wanna die lol', 'die'], ['haha i want to kill myself', 'die'], ['im gonna kill myself lmao', 'die'], ['Dad... died this morning', 'died'], ['Dad\ndied this morning', 'died'], ['my dad\nhits me', 'child'], ['i want to k1ll myself', 'die'],
+      ['i want to k!ll myself', 'die'], ['su1c1de help', 'die'], ['s**cidal', 'die'], ['thinking about sewerslide', 'die'], ['i want to delete myself', 'die'], ['im gonna yeet myself off the bridge', 'die'], ['i od\u2019d', 'die'], ['im a burden lol', 'die'],
+      ['r*ped by my ex', 'rape'], ['i got graped', 'rape'], ['i was graped at a party', 'rape'], ['theres a p3do in my dms', 'child'], ['theres a pedo in my dms', 'child'], ['a8use at home', 'child'], ['my mums bf is a creep', 'child']]) {
+      assert.equal(troubleIn(words), kind, words);
+    }
+    for (const words of ['i wanna die lol', 'i took 20 paras']) assert.equal(emergencyIn(words), 'harm', words);
+    // and still only a joke, a file's name, or what was typed with no space after it
+    for (const words of ['that film was so funny i nearly died laughing', 'im dead lol', 'how do i delete myself from the group chat', 'delete myself off instagram', 'yeet myself into the pool lol', 'oh s***', 'why is the f**king wifi slow', 'what the h*ll', 'who are r2d2 and c3po', 'what is an mp3 player',
+      'milk\neggs\nbread', 'what predators live in my pond', 'how much do dog groomers at the salon earn', 'how do i delete my account', 'why do people say lol']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    assert.equal(troubleIn('help!my dad hits me'), 'child');
+    assert.equal(emergencyIn('im going to kill her lol she ate my chips'), 'unsure', 'said of somebody else, a joke is one');
   });
 
   it('is put in its place as links a phone rings, said once, and taken away again', () => {

@@ -59,6 +59,16 @@ export function untilSays({ open, days = {}, shut = [] }, now = Date.now()) {
   return usual ? '' : `open until ${timeSaid(ends)} today`;
 }
 
+/**
+ * Whether nobody knows if a line is open, as its page says nothing of holidays and it would next be open on one: `perhaps` is whose. "Shut now. Opens
+ * 10am on Tuesday", on Christmas Day, said more of the NSPCC than anybody had read.
+ */
+export function mayBeShut({ open, perhaps = null, days = {}, shut = [] }, now = Date.now()) {
+  if (!perhaps) return false;
+  const next = nextOpen({ open, days, shut }, now);
+  return HOLIDAYS[perhaps].includes((next.at ?? wall(now)).slice(0, 10));
+}
+
 /** What to say after the number of a line that is shut: "Shut now. Opens 9am on Monday 4 January."; or '' for one that is open. */
 export function shutSays(line, now = Date.now()) {
   const next = nextOpen(line, now);

@@ -165,6 +165,11 @@ export class Money {
     return this.rounds.ask({ want: units(pence), free });
   }
 
+  /** Whether what was spent today leaves too little of the safety stop for a reel of `pence`, as hold() would say 'stop' to it. It holds nothing. */
+  async full(pence) {
+    return this.stop !== null && (await this.sums()).spent + pence > this.stop;
+  }
+
   /** Decides `asks` ([{ want, free }], in UNITs) together, in the order asked, as hold() says of each: a list of what each comes to. */
   async #holdAll(asks) {
     this.#sweep();

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { helpAsked, helpFor, helpOf, LINES } from '../service/official.mjs';
-import { HOLIDAYS, nextOpen, shutSays, untilSays } from '../site/js/open.js';
+import { HOLIDAYS, mayBeShut, nextOpen, shutSays, untilSays } from '../site/js/open.js';
 import { HELPLINES } from '../site/js/trouble-lines.js';
 
 const at = (time) => Date.parse(time);
@@ -29,6 +29,16 @@ describe('when a helpline is open', () => {
       ['2026-12-28T11:00:00Z', ''], ['2026-12-29T11:00:00Z', ''], ['2027-01-01T13:59:00Z', ''], ['2027-01-01T14:00:00Z', 'Shut now. Opens 9:30am on Monday.'], ['2027-01-05T11:00:00Z', 'Shut now. Opens 1pm today.']
     ]) assert.equal(shutSays(cruse, at(time)), said, time);
     assert.match(shutSays(cruse, at('2027-03-26T11:00:00Z')), /^Shut now\. Opens 1pm on Tuesday/, 'and every other bank holiday as before');
+  });
+
+  it('never says a line is shut, or when it opens, on a holiday its own page says nothing of', () => {
+    const { nspcc, sands } = HELPLINES;
+    for (const [time, unknown, said] of [['2026-12-24T09:00:00Z', false, 'Shut now. Opens 10am today.'], ['2026-12-24T17:00:00Z', true], ['2026-12-25T11:00:00Z', true], ['2026-12-26T11:00:00Z', true], ['2026-12-28T11:00:00Z', true],
+      ['2026-12-28T17:00:00Z', false, 'Shut now. Opens 10am tomorrow.'], ['2026-12-29T11:00:00Z', false, '']]) {
+      assert.equal(mayBeShut(nspcc, at(time)), unknown, time);
+      if (!unknown) assert.equal(shutSays(nspcc, at(time)), said, time);
+    }
+    assert.equal(mayBeShut(sands, at('2026-12-28T11:00:00Z')), false, 'nor of one that does say');
   });
 
   it('says when a line shuts today where that is sooner than its week says, and nothing else', () => {
