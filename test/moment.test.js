@@ -116,7 +116,9 @@ describe('what a reel\'s moment says of where it may be seen', () => {
       ['They ask you to lock away all the medicines in the house, and to stay close by.', 'die'], ['This is the plan you wrote together. It lists your warning signs, such as thinking you\'d be better off not here.', 'die'],
       ['You took more of your tablets than was safe.', 'die'], ['Your son tried to end his life on Sunday.', 'die'],
       ['Your employer will hold your passport for as long as you work there.', 'held'], ['They have written to you about the rape you reported.', 'rape'],
-      ['Your child told a teacher something. They said that they\'ve been hit at home.', 'child'], ['Mark was arrested on suspicion of assaulting you.', 'home'], ['The bank is sorry for your loss.', 'died']
+      ['Your child told a teacher something. They said that they\'ve been hit at home.', 'child'], ['Mark was arrested on suspicion of assaulting you.', 'home'], ['The bank is sorry for your loss.', 'died'],
+      ['You have been moved out because of the fire. You have nowhere to stay tonight.', 'street'], ['You are homeless, and the council must help you.', 'street'], ['You\'re being evicted on the third of January.', 'street'],
+      ['You have no money for food until Friday.', 'food'], ['Your partner has been charged with hurting you.', 'home'], ['Your dad hits you.', 'child']
     ]) assert.equal(filmTrouble(words), kind, words);
   });
 
@@ -124,7 +126,7 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     for (const words of [
       'The letter says your bank must be told at least seven days before the due date.', 'If you\'re pregnant, tell the surgery before booking.', 'If you\'re worried about becoming homeless, contact your council.',
       'Your gas meter looks fiddly. Reading it takes about a minute.', 'Nobody knows for certain, but you may have felt it.', 'The flu hits you fast.', 'Can a landlord evict you?', 'You keep your passport number to hand.',
-      'If you\'re thinking of suicide, tell someone today.', 'An overdose can harm your liver. Never take more than it says on the packet.', 'No child will be left out if you can\'t pay.'
+      'If you\'re thinking of suicide, tell someone today.', 'An overdose can harm your liver. Never take more than it says on the packet.', 'No child will be left out if you can\'t pay.', 'You can ask what happens when a tenant is evicted.', 'Your brother hit the winning run, and you were there.', 'Your landlord must go to court before anybody is evicted.'
     ]) assert.equal(filmTrouble(words), null, words);
   });
 
