@@ -52,7 +52,7 @@ const NOT_A_PAGE = /\.[a-z0-9]+$|^\/(?:mcp|try|health|version|\.well-known)(?:\/
 /**
  * Where a page asked for under the site's other names is: at `baseUrl`, the same page with all that came after its `?`, or null for
  * one asked for where it should be. Those names are its own with `www.` before it, as many people type every address, and with
- * a full stop after it. Shown there, a page looked right and nothing on it worked: a press of Make it was refused with "Ask from the Pixel Reel
+ * a full stop after it (which Google takes off before the service hears it, so the page looks too: boot.js). Shown there, a page looked right and nothing on it worked: a press of Make it was refused with "Ask from the Pixel Reel
  * website.", and so was signing in, as only the site's own address may ask (24 Dec 2026). Any other name the service answers to, as
  * its host's own for it, is left alone, and so is all that is not somebody opening a page: a POST, a file, and what a page already open asks for.
  */

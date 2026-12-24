@@ -1,12 +1,13 @@
 // The site has one address. Somebody who typed www. before it was shown the front page, and nothing on it worked: every press of Make it, and every
 // sign-in, was refused with "Ask from the Pixel Reel website." (24 Dec 2026). Here a real service is asked under each name it answers to.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { request } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { MemoryDb } from '../service/db.mjs';
 import { Door, doorSettings } from '../service/door.mjs';
 import { Reels } from '../service/reels.mjs';
@@ -101,6 +102,18 @@ describe('the site asked for under another name', () => {
       const { status } = await ask(www, path, { headers: mode ? { 'sec-fetch-mode': mode } : {} });
       assert.equal(status, 200, path);
     }
+  });
+
+  it('is left by the page itself where its name has a full stop, which the host takes off before the service hears it', () => {
+    const went = (address) => {
+      const { protocol, hostname, port, pathname, search, hash } = new URL(address), gone = [];
+      const page = { document: { documentElement: { dataset: { code: 'v' } } }, location: { protocol, hostname, port, pathname, search, hash, replace: (to) => gone.push(to), reload() {} } };
+      try { runInNewContext(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), page); } catch { /* the rest of it wants more of a page than this */ }
+      return gone;
+    };
+    assert.deepEqual(went('https://reels.example./plans?from=paper#till'), ['https://reels.example/plans?from=paper#till']);
+    assert.deepEqual(went('http://localhost.:8790/'), ['http://localhost:8790/']);
+    for (const right of ['https://reels.example/plans?from=paper', 'https://reels-1234.europe-west1.run.app/', 'http://localhost:8790/']) assert.deepEqual(went(right), [], right);
   });
 
   it('is measured from whatever address the service is given', () => {
