@@ -19,6 +19,7 @@ import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { BOW_LASTS, castOf, paintBow } from './bow.js';
+import { startCast } from './cast.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
 import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
@@ -199,7 +200,7 @@ export function startWatching() {
   // own (round 57: sent a reel, Jo was offered only to send it on, as the gold button under it did too)
   const maker = readMine(mine).some((reel) => reel.id === id && reel.key);
   if (maker) document.getElementById('own')?.setAttribute('hidden', '');
-  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another])')) offer.remove();
+  for (const offer of holder.querySelectorAll(maker ? '.reel-end [data-own]' : '.reel-end :is([data-send], [data-another], [data-cast-watch], #cast)')) offer.remove();
   // what was asked in this tab sounds like an emergency (urgent.js): 999 over the reel, while it is made and after. What the rules
   // were not sure of is said only once there will be no reel, as its writer judges that better (sayAbove)
   let urgent = null;
@@ -293,12 +294,13 @@ export function startWatching() {
     link.rel = 'noopener noreferrer';
     return [`${OFFICIAL_SAYS} `, link, '.'];
   };
-  let helped = '';
+  let helped = '', talks = null;   // and whoever talks at the end of the reel (cast.js), once it can be played
   const sayHelp = (help) => {
     if (!help || !helpBox) return;
     const now = JSON.stringify(help);
     if (now === helped) return;
     helped = now;
+    talks?.hush();   // nobody jokes over who to ring
     if (help.page) {
       official.replaceChildren(...officialParts(help.page));
       official.hidden = false;
@@ -472,6 +474,31 @@ export function startWatching() {
   // round, 16 Dec 2026, Tia). Now it names the reel kept ready nearest to what was asked (`instead`, from the service), and
   // a press gives the visitor a reel of their own from it, as a thing to try does, which plays as it comes. Kept ready, it
   // costs nothing and is given while no reel can be made; if it cannot be had after all, the press goes where it went before.
+  // Plays the reel kept ready for what somebody in the cast asked (cast.js), and has them say why, should it not be had after all
+  let castGoing = false;
+  const playCast = async (key, question, tell) => {
+    if (castGoing || !question) return;
+    castGoing = true;
+    const starting = (on) => { for (const [i, words] of [...key.children].entries()) words.classList.toggle('on', i === (on ? 1 : 0)); };
+    starting(true);
+    count('make_step', { step: 'next_pressed', how: 'cast' });
+    try {
+      const answer = await givenReady(question);
+      rememberTried(mine, [question], [...triedHere(mine), question]);
+      location.assign(answer.watch);
+    } catch (err) {
+      starting(false);
+      if (err.answer?.full) { location.assign(readyHref(err.answer)); return; }
+      tell(err instanceof TypeError ? unreached(navigator.onLine) : err.message);
+      if (err.answer?.signup) startDoor()?.signUp(err.message, { from: key });
+    } finally { castGoing = false; }
+  };
+  const askCast = async () => {
+    const res = await fetch(`/r/${id}/cast.json`, { cache: 'no-store', headers: placeHeaders() });
+    if (!res.ok) throw new Error(`the cast had nothing to say: ${res.status}`);
+    return (await res.json()).says;
+  };
+
   const playInstead = (retry, question) => {
     const words = Object.assign(document.createElement('span'), { className: 'retry-name', textContent: question });
     retry.replaceChildren(Object.assign(document.createElement('span'), { textContent: INSTEAD_LINK }), words);
@@ -684,12 +711,16 @@ export function startWatching() {
     const clips = local(play.clips), show = showOf(id, play.reel, { clips });
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
-    const end = endOf(play, maker), cast = castOf(play.reel, youIn(play.reel)), taught = end?.taught ?? '';
+    const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
     root.dataset.after = taught ? 'answer' : 'cast';
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video.
-    const theirs = root.querySelector('.reel-end .reel-by'), after = theirs ? undefined : { lasts: BOW_LASTS, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still }) };
+    const theirs = root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
+    // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
+    talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
+      ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
+    const after = theirs ? undefined : { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, draw: (t, px, still) => paintBow(px, { t, cast, words: taught, still, talk: talks?.at() ?? null }) };
     if (taught && !theirs) end.over = maker ? 'That is your reel.' : 'The end.';
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited, end, after }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)

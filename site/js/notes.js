@@ -634,6 +634,12 @@ export const canMake = ({ link = false, clipped = false, words = false } = {}) =
 /** The longest, in ms, the microphone may take to write down the last words said once pressed to stop. */
 export const FINISH_MOST = 8000;
 
+/** The longest, in ms, the microphone stays on with no new words said: left on by somebody called away, it would write down the whole room. */
+export const QUIET_MOST = 30_000;
+
+/** What the box says when the microphone has had to stop with words in the line already: that the rest was not heard. */
+export const LOST_SAYS = 'Pixel Reel stopped hearing you. Type the rest.';
+
 /** What an empty line says while the microphone listens: the words said are written there. */
 export const LISTENING_HINT = 'Listening…';
 
@@ -641,10 +647,12 @@ export const LISTENING_HINT = 'Listening…';
  * How the microphone hears what is said, in this browser: the browser's own speech recognition,
  * or null where it has none that works, and the service must hear it instead. Brave has the
  * name but no service behind it: every go ends in a network error, so it is treated as
- * having none.
+ * having none. So is Firefox: since version 160 (10 Nov 2026) it has one on a computer, which must
+ * be downloaded first, and until it is, started, it says nothing at all: no start, no error, no end
+ * (162, 24 Dec 2026). The box said "Listening" and heard nobody. As boot.js has it.
  */
 export function speechHere(scope = globalThis) {
-  if (scope.navigator?.brave) return null;
+  if (scope.navigator?.brave || /\bFirefox\//.test(scope.navigator?.userAgent)) return null;
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;
 }
 
@@ -1007,15 +1015,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const empty = !box.value, room = big?.offsetHeight || 0;   // 0 where they are over the box instead, and with a photo or a link, when it is an ordinary line
     box.classList.toggle('is-long', !room);
     if (room) {
-      const at = getComputedStyle(box), edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
+      box.classList.add('is-long');
+      const at = getComputedStyle(box), own = parseFloat(at.fontSize);   // an ordinary line's letters, as large as this reader has them: never any smaller (a question of nine lines came at 16 pixels to somebody who chose the biggest, and a longer one at 23)
+      box.classList.remove('is-long');
+      const edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
       box.style.height = '0';
       if (empty) box.style.removeProperty('--fit');
-      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return box.scrollHeight + edges; })) { box.style.height = `${room}px`; return; }
+      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; })) { box.style.height = `${room}px`; return; }
       box.classList.add('is-long');
     }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
-    box.style.height = `${Math.max(room, grownTo(box.scrollHeight, getComputedStyle(box)))}px`;
+    const tall = grownTo(box.scrollHeight, getComputedStyle(box));
+    box.style.height = `${box.scrollHeight > tall ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
@@ -1067,14 +1079,23 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /** What the microphone does when pressed, for a screen reader and for a mouse held over it: it has no word on it. Its
    * title alone, which names it too: as its aria-label as well, a screen reader could say it twice (notesHtml). */
   const nameMic = (does) => { mic.title = does; };
+  const NO_MIC = 'The microphone is switched off for this page. Type it instead.', NOT_HEARD = 'That could not be heard. Type it instead.';
+  let quiet = null;
+  const wentQuiet = () => {
+    clearTimeout(quiet);
+    quiet = setTimeout(() => {
+      if (listening && !box.value.trim()) tell(NOT_HEARD);   // not a word in all that time: said, rather than the line going plain again
+      stopListening();
+    }, QUIET_MOST);
+  };
   const show = (said) => {
+    if (!finishing) wentQuiet();
     box.value = `${before} ${said}`.trim().slice(0, most);
     grow();
     box.scrollTop = box.scrollHeight;
     settle();   // with words heard, there is something to make a reel from
     keep();
   };
-  const NO_MIC = 'The microphone is switched off for this page. Type it instead.', NOT_HEARD = 'That could not be heard. Type it instead.';
   function stopListening({ thenMake = false } = {}) {
     makeAfter = makeAfter || thenMake;
     if (!listening) return;
@@ -1082,7 +1103,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // never left finishing: a browser that does not say it has stopped, or words that do not come back, are given up on,
     // keeping what is in the line
     clearTimeout(givingUp);
-    givingUp = setTimeout(() => { if (listening === was) { listening = null; was.abort(); stopped(); } }, FINISH_MOST);
+    givingUp = setTimeout(() => { if (listening === was) { listening = null; if (!box.value.trim()) { makeAfter = false; tell(NOT_HEARD); } was.abort(); stopped(); } }, FINISH_MOST);
     winding();
     was.stop();
   }
@@ -1124,6 +1145,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     listening = null;
     finishing = false;
     clearTimeout(givingUp);
+    clearTimeout(quiet);
     looks();
     if (makeAfter) { makeAfter = false; make.click(); }
   }
@@ -1149,8 +1171,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       else if (event.error !== 'aborted' && event.error !== 'no-speech') says.textContent = NOT_HEARD;
     };
     heard.onend = () => { if (listening === heard) stopped(); };
+    heard.onstart = () => { if (listening === heard) wentQuiet(); };   // once the browser has been allowed to
     try { heard.start(); } catch { return; }
     on(heard);
+    wentQuiet();   // and from the press, for a browser that never says it has begun, nor why not
   }
 
   // Listening from the press itself, as the browser's own recognition does: it used to wait for the microphone to open
@@ -1167,7 +1191,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
           const said = await recording.stop();
           if (listening === held) show(said);
         } catch {
-          if (listening === held) says.textContent = NOT_HEARD;
+          // pressed Make it, the rest of what they asked never heard: half a question makes the wrong reel, so it waits for the rest
+          if (listening === held) { makeAfter = false; tell(box.value.trim() ? LOST_SAYS : NOT_HEARD); }
         }
         if (listening === held) stopped();
       },
@@ -1178,9 +1203,17 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
     };
     on(held);
-    recordForService({ onText: (said) => { if (listening === held) show(said); } }).then((opened) => {
+    const onText = (said) => { if (listening === held) show(said); };
+    const onLost = () => {
+      if (listening !== held || held.stopping) return;
+      held.abort();
+      stopped();
+      tell(box.value.trim() ? LOST_SAYS : NOT_HEARD);
+    };
+    recordForService({ onText, onLost }).then((opened) => {
       recording = opened;
       if (held.stopping) recording.stop().catch(() => {});   // stopped, or typed in, before it opened: nothing was said
+      else wentQuiet();
     }, (err) => {
       if (listening !== held) return;
       says.textContent = err?.name === 'NotAllowedError' || err?.name === 'SecurityError' ? NO_MIC : NOT_HEARD;
@@ -1189,6 +1222,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   // where the service will hear, it makes ready to as the page opens: loading it took longer than the words said
   if (useService && serviceHears) wakeHearing();
+
+  // turned to another tab, or the phone put away: nobody is talking to this page now, and it went on listening to the room
+  // (24 Dec 2026, Firefox and Brave). What was said until then is written in the line
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopListening(); });
 
   box.addEventListener('pointerdown', handOver);   // a mouse, a finger or a pen
   box.addEventListener('keydown', (e) => { if (!LEAVES_IT_LISTENING.has(e.key)) handOver(); });   // where it had the keyboard already

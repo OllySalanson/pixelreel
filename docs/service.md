@@ -1874,7 +1874,10 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
 right here on, and faster-whisper in the service's Python).**
 
 Why the service, and not another company: Brave and Firefox give a page no speech
-recognition that works, so the words have to be written down somewhere else. A small Whisper
+recognition that works, so the words have to be written down somewhere else. (Firefox has had one
+on a computer since version 160, 10 November 2026, but it must be downloaded first, and until it is,
+a page that starts it is told nothing at all: the box said "Listening" and heard nobody. So
+`speechHere` in `site/js/notes.js`, and `site/js/boot.js`, pass it over.) A small Whisper
 model (faster-whisper's `base.en`, about 150 MB, built into the image) does it on the
 service's own machine. No new company sees what anyone says, nothing is paid for a word of
 it, and nothing said is kept.
@@ -2069,6 +2072,24 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
   visitor's own from the kept one, at once, for nothing, on a day when no new one can be made
   too. No longer kept by then, it is made from their own free ones; those used up, the page goes to
   the home page's **Ready to watch**, which says why.
+
+**The cast answer back, at the end of a reel somebody made.** Everything that took the bow stays on with a
+mark over it, and each one pressed says a line for itself, in the sky where what the reel taught was
+("Nobody ever thanks the pan. Ask me how non-stick sticks."). Where that leaves a question, **Watch it now**
+plays its reel at once, from the ones kept ready, so it costs nothing (`site/js/cast.js`, `site/js/bow.js`).
+
+- **`/r/<id>/cast.json` says who says what**: `{ "says": { "saucepan": { "says": "...", "asks": "..." } } }`, by what each
+  thing is drawn as, never by its label. Nothing is asked of Claude, then or before: every line is written by hand in
+  `BACKCHAT` (`service/backchat.mjs`), beside the question it leaves and the things that might say it, and has to
+  be true of every one of them. A question new to `TRY_MORE` needs a line there (`test/backchat.test.js`).
+- **A thing with no question of its own**, or none ready where the visitor is, grumbles about the show instead (`GRUMBLES`),
+  from the reel itself: how long it was on, and who was on more. Its mark is "!", not "?". Reelie always has a question, and another when pressed again.
+- **Never a person, and never after a reel about loss, illness, money trouble or the law** (`lightFor` in `service/next.mjs`),
+  nor where the page says who to ring, nor one that `sad` knows (`site/js/gentle.js`). One in another language has none either.
+- **It is there while the reel is still being recorded**, as most are when whoever made them first watches; a length nobody knows yet is not said.
+- **Nothing changes until somebody presses.** The marks come on with whoever they are over. Held still, a line is there whole at
+  once; with sound off, it is said without its little noises.
+- **A reel with drawn answers** has nobody in its pictures, so `play.json` says who was in it before (`cast`, `Reels.cast`), and they bow as they did.
 
 **Making them: `npm run ready`.** Only when a maintainer asks for it by name, never as a part of a deploy (23 Dec 2026): the kept
 ones play as they are however old. `/version` counts only those made by the reel maker as it is, so "0 of 117" there is no fault, and
@@ -3137,7 +3158,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `cartoon_changed`, `cartoon_sent` | In the picture bank, a line of the cartoon turned over, or the cartoon was sent | `part` (`who`, `does`, `what`, `where` or `all`), or `method` (`share` or `copy`) |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
 | `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel somebody was sent: `how`, same, on the subject of that reel, or other) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel: `how`, same, on the subject of the reel somebody was sent, or other, or cast, the one that somebody in their own reel left them with), `cast_pressed` (somebody in it pressed at the end of a reel, to hear what they say) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
 
 - **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
   its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).

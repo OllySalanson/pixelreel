@@ -166,6 +166,8 @@ describe('a kept reel with a drawn answer', () => {
     const watched = await now.reel(mine.id);
     assert.deepEqual([kinds(watched), watched.scenes[0].picture.seconds], ['drawn big', 6]);
     assert.equal(kinds(await now.written(mine.id)), 'big big');
+    assert.equal(kinds(await now.cast(mine.id)), 'big big', 'who was in it before it was drawn again, for the bow at its end');
+    assert.equal(await before.cast(mine.id), null, 'one with no drawn answer says so itself');
     assert.equal(String(await now.card(mine.id)), 'drawn big');
     await now.idle();
     assert.equal(String(await now.file(mine.id, 'video.mp4')), 'drawn big');
