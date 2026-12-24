@@ -89,6 +89,13 @@ describe('the examples page', () => {
     }
   });
 
+  it('has a picture of the wall itself for a link to it', () => {
+    assert.match(page('on'), /<meta property="og:image" content="https:\/\/reels\.example\/site\/art\/share-examples\.png">/);
+    const png = Buffer.from(staticFile('/site/art/share-examples.png').bytes);
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+    assert.ok(png.length < 60_000, `${png.length}`);
+  });
+
   it('weighs little: every still together is less than one photo', () => {
     const all = [...page('on').matchAll(/\/site\/art\/(film-[a-z0-9-]+\.png)/g)].reduce((sum, [, name]) => sum + readFileSync(new URL(`../site/art/${name}`, import.meta.url)).length, 0);
     assert.ok(all < 90_000, `${all}`);

@@ -44,6 +44,30 @@ export const pictureFor = ({ name, scene }) => JSON.parse(readFileSync(new URL(`
 export const fileOf = ({ name }) => new URL(`site/art/film-${name}.png`, ROOT);
 export const isDrawn = (words) => existsSync(new URL(`answers/${filmName(words)}.json`, ROOT));
 
+/** The films round the empty frame in the picture for a link to the examples, from the top left: chosen so that nobody's head is off the edge of it. */
+const LINK_FILMS = ['Why do traffic jams come from nowhere?', 'Why do eggs go hard when you boil them?', 'Why does popcorn pop?', 'What does a candle flame actually burn?', 'Why do songs get stuck in your head?',
+  'Why does toothpaste ruin orange juice?', 'Why does chilli feel hot?', 'How do you open a stuck jar?', 'Why does shaken cola explode?', 'Why do flamingos stand on one leg?', 'Why does your tummy rumble?', 'Why does honey never go off?'];
+
+/** The picture shown where a link to the examples is sent: some of the wall, side to side, with its empty frame in the middle, where a chat's small square shows it. */
+export async function linkPicture() {
+  const { createCanvas, GlobalFonts } = await import('@napi-rs/canvas');
+  GlobalFonts.registerFromPath(fileURLToPath(new URL('fonts/orange-kid.woff2', ROOT)), 'Orange Kid');
+  const W = 1200, H = 630, SCALE = 3, GAP = 6, across = wide * SCALE + GAP, down = high * SCALE + GAP, left = (W + GAP - across * 4) / 2, top = -24;
+  const canvas = createCanvas(W, H), g = canvas.getContext('2d');
+  g.fillStyle = '#0b1322'; g.fillRect(0, 0, W, H);
+  const places = [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [3, 1], [0, 2], [3, 2], [0, 3], [1, 3], [2, 3], [3, 3]];
+  for (const [i, words] of LINK_FILMS.entries()) {
+    const { cells, colours } = stillOf(pictureFor(filmOf(words))), [x, y] = places[i];
+    cells.forEach((c, n) => { g.fillStyle = colours[c]; g.fillRect(left + x * across + (n % wide) * SCALE, top + y * down + Math.floor(n / wide) * SCALE, SCALE, SCALE); });
+  }
+  g.strokeStyle = '#ffcc4d'; g.lineWidth = 9; g.strokeRect(left + across + 4.5, top + down + 4.5, across * 2 - GAP - 9, down * 2 - GAP - 9);
+  g.font = "90px 'Orange Kid'"; g.textBaseline = 'middle';
+  const said = 'What about you?', long = g.measureText(said).width, from = (W - long - 54) / 2, middle = top + down * 2 - GAP / 2;
+  g.fillStyle = '#f8f7dd'; g.fillText(said, from, middle);
+  g.fillStyle = '#ffcc4d'; g.fillRect(from + long + 18, middle - 33, 36, 60);
+  return canvas.toBuffer('image/png');
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { TRY_ONE, TRY_MORE } = await import('../service/site.mjs');
   let all = 0, n = 0;
@@ -54,5 +78,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(fileOf(film), png);
     all += png.length; n += 1;
   }
+  writeFileSync(new URL('site/art/share-examples.png', ROOT), await linkPicture());
   console.log(`${n} pictures, ${Math.round(all / 1024)} KB in all, ${(all / n / 1024).toFixed(1)} KB each`);
 }
