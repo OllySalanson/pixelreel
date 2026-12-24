@@ -10,7 +10,13 @@ const begin = async (look) => {
   const dress = () => page.evaluate(([big, dark]) => { if (big) document.documentElement.dataset.size = big; if (dark) document.documentElement.dataset.paper = dark; }, [size, paper]);
   await page.goto(`${site}/account/google/back?${new URLSearchParams({ email: `month-${look}@example.org`, checked: 'on', back: '/plans' })}`); await page.waitForFunction(() => document.documentElement.dataset.account === 'in');
   await page.locator('[data-plan=small] [data-choose]').click(); await page.locator('#till-go').click(); await page.locator('#pays').click(); await page.waitForURL(/localhost:\d+\/(#.*)?$/);
-  await page.goto(`${site}/you`); await page.locator('#till-card').click(); await page.locator('#always').click(); await page.waitForURL(/\/you/);
+  const asked = []; page.on('response', (r) => { if (/\/account\//.test(r.url())) asked.push(`${r.request().method()} ${new URL(r.url()).pathname} ${r.status()}`); });
+  await page.goto(`${site}/you`); await page.locator('#till-card').click();
+  try { await page.locator('#always').waitFor({ timeout: 8000 }); } catch {
+    console.log(`WHY ${look}: at ${page.url()} | key ${await page.locator('#till-card').evaluate((key) => `"${key.innerText}" ${key.disabled ? 'off' : 'on'} ${key.hidden ? 'hidden' : 'shown'}`).catch(() => 'none')} | says "${await page.locator('#till-says').innerText().catch(() => '')}" | plan "${await page.locator('#you-plan').innerText().catch(() => '')}" | asked: ${asked.join(', ')} | page: ${(await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 200)}`);
+    await page.screenshot({ path: `${out}/why-${look}.png` }); await page.goto(`${site}/you`); await wait(1500); await page.locator('#till-card').click();
+  }
+  await page.locator('#always').click(); await page.waitForURL(/\/you/);
   all.push({ look, page, dress, context });
 };
 const go = async ({ look, page, dress, context }) => {
