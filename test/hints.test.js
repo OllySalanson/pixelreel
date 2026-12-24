@@ -3,8 +3,9 @@ import { describe, it } from 'node:test';
 import { createBank, readTwoMeanings } from '../service/bank.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
 import { centsOf } from '../service/costs.mjs';
-import { CHOOSE, CHOOSE_WAIT_MS, CHOOSE_WITHIN_MS, chooseAsk, CHOOSER_WORDS, chooserNames, createChooser, createHints, createLookUp, hintLine, HINTS_MOST, STUCK, WORDS_MOST, wordsGiven } from '../service/hints.mjs';
+import { CHOOSE, CHOOSE_WAIT_MS, CHOOSE_WITHIN_MS, chooseAsk, CHOOSER_WORDS, chooserNames, createChooser, createHints, createLookUp, hintLine, HINTS_MOST, WORDS_MOST, wordsGiven } from '../service/hints.mjs';
 import { readShelf } from '../service/shelf.mjs';
+import { STUCK } from '../service/stuck.mjs';
 import { THINGS } from '../src/library.js';
 
 const ROWS = ['kk', 'kk'];
