@@ -1,0 +1,80 @@
+--- a/site/js/boot.js
++++ b/site/js/boot.js
+@@ -319,6 +319,26 @@
+   fitInOurs();
+   new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+ 
++  // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
++  // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
++  // line at the bar's edge is; and it is put back there when the page is laid out to another width. A window made narrower keeps its place too.
++  let spot = null;
++  const edge = () => (document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) + 8;
++  const stops = () => {
++    const line = edge(), under = (one) => { const box = one.getBoundingClientRect(); return box.height > 0 && box.bottom > line; };
++    let one = scrollY > 0 && !document.fullscreenElement ? document.elementFromPoint(innerWidth / 2, line) : null;
++    while (one?.getBoundingClientRect().height > innerHeight / 2) { const next = [...one.children].find(under); if (!next) break; one = next; }
++    const box = one?.getBoundingClientRect();
++    spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
++  };
++  addEventListener('scrollend', stops);
++  addEventListener('resize', () => {
++    if (!spot || spot.wide === innerWidth || document.fullscreenElement || !spot.one.isConnected) return;
++    spot.wide = innerWidth;
++    const box = spot.one.getBoundingClientRect();
++    if (box.height) scrollBy({ top: box.top + spot.part * box.height - spot.gap - edge(), behavior: 'instant' });
++  });
++
+   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
+   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
+   // its own, so it is given as soon as the add-on says it has darkened this one, unless a paper has been chosen, and the add-on is
+--- a/test/early-press.test.js
++++ b/test/early-press.test.js
+@@ -15,15 +15,15 @@
+ const settle = () => new Promise((done) => { setImmediate(done); });
+ 
+ /** Runs boot.js on `document` as a page is read, and gives a press of one of its keys before anything else has come. */
+-function boots(document, { tab = {}, device = {}, path = '/' } = {}) {
++function boots(document, { tab = {}, device = {}, path = '/', page = {} } = {}) {
+   const clicks = [], heard = {}, all = {}, timers = [], watchers = [], still = () => ({ matches: false, addEventListener() {} });
+   const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } });
+   const listens = (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; (all[type] ??= []).push(run); };
+-  runInNewContext(read('site/js/boot.js'), {
++  runInNewContext(read('site/js/boot.js'), Object.assign(page, {
+     document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError,
+     location: { pathname: path, host: 'reels.example', search: '', hash: '', reload() {} }, navigator: { onLine: true }, localStorage: store(device), sessionStorage: store(tab), matchMedia: still,
+     setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
+-  });
++  }));
+   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
+     heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
+   });
+@@ -213,3 +213,29 @@
+     assert.match(read('site/js/notes.js'), /const dropped = cameWith \|\| files\.files\?\.length \? null : droppedFile\(tab, id\);/, 'and not where it is there still');
+   });
+ });
++
++describe('a phone turned on its side', () => {
++  it('has what was being read back under the bar, and one made taller or shorter alone is left as it is', async () => {
++    await onPage(home, { address: '/' }, async ({ document }) => {
++      const page = { innerWidth: 412, innerHeight: 783, scrollY: 0 }, moved = [];
++      const words = { isConnected: true, children: [], at: { top: 40, height: 200 }, getBoundingClientRect() { return { ...this.at, bottom: this.at.top + this.at.height }; } };
++      const whole = { isConnected: true, children: [{ children: [], getBoundingClientRect: () => ({ top: -900, height: 400, bottom: -500 }) }, words], getBoundingClientRect: () => ({ top: -900, height: 5000, bottom: 4100 }) };
++      const bar = document.querySelector('.top'), asks = [];
++      bar.getBoundingClientRect = () => ({ top: 0, height: 72, bottom: 72 });
++      document.elementFromPoint = (x, y) => { asks.push([x, y]); return whole; };
++      const { hears: tells } = boots(document, { page: Object.assign(page, { scrollBy: (to) => moved.push(to) }) });
++      tells('scrollend'); page.innerWidth = 863; tells('resize');
++      assert.deepEqual([asks, moved], [[], []], 'at the top of the page there is no place to keep');
++      page.innerWidth = 412; page.scrollY = 3000; tells('scrollend');
++      page.innerHeight = 420; tells('resize');
++      assert.deepEqual([asks, moved], [[[206, 80]], []], 'the keyboard up, or the address bar gone, is no turn');
++      Object.assign(page, { innerWidth: 863, innerHeight: 364, scrollY: 0 }); words.at = { top: 2000, height: 100 }; tells('resize');
++      assert.deepEqual(moved.map(({ top, behavior }) => [Math.round(top), behavior]), [[1940, 'instant']], 'a fifth of the way down the words that were there, not the whole they are in');
++      tells('resize');
++      assert.equal(moved.length, 1, 'once for each turn');
++      document.fullscreenElement = {}; page.innerWidth = 412; tells('resize');
++      assert.equal(moved.length, 1, 'and a film that fills the screen is no page to be read');
++      delete document.fullscreenElement;
++    });
++  });
++});
