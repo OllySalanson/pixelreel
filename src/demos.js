@@ -15,7 +15,7 @@ function fit(px, str, size, maxW, min = 10) {
 }
 
 /** How many times `every` one of these pictures goes on for, so that whoever times it to a voice (service/pacing.mjs) can have it done as the line is. */
-export const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
+export const stepsOf = (p) => (p.type === 'ways' ? (leaves(p.ways[0].go) ? 3 : turnsOf(p)) : p.type === 'waves' ? (p.bars ? 3 : p.level ? Math.min(LEVEL_MAX, p.waves.length) * 0.7 + 1 : p.loud ? 4 : addedAt(p.waves.length - 1, p.waves.length) + 1) : 3);
 
 /** How many straight trips up and down a picture of ways has time for: a zigzag's trip is as long as two of them. */
 const turnsOf = ({ ways }) => (ways.length === 2 ? 4 : ways[0].go === 'zigzag' ? 2 : 1);
@@ -41,7 +41,7 @@ export function alongWay(go, far, gap) {
 /**
  * One or two ways that something goes at the same speed, each leaving its track behind it, so that a longer way is seen to take
  * longer: up and down on the spot (`bounce`), or while going along too (`zigzag`), carried by whatever it is `on`. With `count`,
- * how many times each has been up and down; with `beat`, a thing such as a heart that beats each time (`beats` times, if not once).
+ * how many times each has been up and down; with `between`, a thing such as an atom in place of the mirrors it goes up and down between; with `beat`, a thing such as a heart that beats each time (`beats` times, if not once).
  * Or off and away from something (`away`), and from something that is going after it too (`chase`): both leave at the one speed. `every` is how many seconds one trip straight up and down takes.
  */
 export function ways(t, px, p, drawn, drawingOf) {
@@ -68,7 +68,8 @@ export function ways(t, px, p, drawn, drawingOf) {
       if (carrier) px.sprite(carrier.rows, Math.round(bx - (Math.max(...carrier.rows.map((r) => r.length)) * sc) / 2), Math.round(foot - 7 - gap / 2 - (carrier.rows.length * sc) / 2), sc, false, carrier.colours ?? null);
       // its track, a dot every few pixels: all of a long way, and of up and down on the spot the trip it is on
       for (let d = zigzag ? 0 : far - (far % (2 * gap)); d < far; d += 5) { const was = alongWay(way.go, d, gap); px.rect(GOLD, Math.round(x0 + was.x) - 1, Math.round(foot - 7 - was.y) - 1, 2, 2); }
-      for (const y of [foot, foot - gap - 18]) { px.rect(INK, bx - plate / 2 - 1, y - 1, plate + 2, 6); px.rect(PLATE, bx - plate / 2, y, plate, 4); px.rect(LIGHT, bx - plate / 2, y, plate, 1); }
+      const end = p.between ? drawingOf(p.between, drawn) : null;
+      if (end) { const of = Math.max(end.rows.length, ...end.rows.map((row) => row.length)), s = Math.max(1, Math.floor((two ? 16 : 30) / of)); for (const y of [foot + 2, foot - gap - 16]) px.sprite(end.rows, Math.round(bx - (Math.max(...end.rows.map((row) => row.length)) * s) / 2), Math.round(y - (end.rows.length * s) / 2), s, false, end.colours ?? null); } else for (const y of [foot, foot - gap - 18]) { px.rect(INK, bx - plate / 2 - 1, y - 1, plate + 2, 6); px.rect(PLATE, bx - plate / 2, y, plate, 4); px.rect(LIGHT, bx - plate / 2, y, plate, 1); }
       px.circle(GOLD, bx, by, 5); px.circle(LIGHT, bx, by, 3);
     }
     if (side) {
@@ -132,12 +133,29 @@ function tops(t, px, p, start, every) {
   if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
 }
 
+/** The bars of a stereo: one for each of the first few waves, the wave itself under it, jumping about as they do to music; or with `level` they settle, all at one height, and with `loud` one of those grows until it is over all the rest. */
+const BARS_MAX = 8, SEGMENTS = 12;
+function bars(t, px, p, start, every) {
+  const { W, H } = px, n = Math.min(BARS_MAX, p.waves.length), top = p.heading ? 34 : 12, foot = H - 40, each = Math.floor((W - 16) / n), x0 = Math.round((W - each * n) / 2), step = Math.floor((foot - top) / SEGMENTS), even = 7;
+  const ease = (from, take) => (px.still ? 1 : clamp01((t - start - from * every) / (take * every))), flat = p.loud ? 1 : p.level ? ease(1, 0.5) : 0, up = p.loud ? ease(1, 1.5) : 0, which = Math.round((n - 1) / 3), now = px.still ? 2.3 : t;
+  for (let i = 0; i < n; i++) {
+    const jump = 2 + 9 * Math.abs(Math.sin(now * (1.7 + i * 0.31) + i * 1.9) * Math.cos(now * 0.9 + i * 2.3)), settled = p.loud && i === which ? even + (SEGMENTS - even) * up : p.loud ? even - 3 * up : even;
+    const high = Math.round(jump * (1 - flat) + settled * flat), x = x0 + i * each + 4, w = each - 8, over = p.loud && i === which && up > 0.1;
+    px.rect(BAND, x - 1, top, w + 2, foot - top);
+    for (let k = 0; k < SEGMENTS; k++) px.rect(k >= high ? DARK : over ? RED : flat === 1 ? GOLD : k > 8 ? RED : k > 5 ? GOLD : TEAL, x, foot - (k + 1) * step + 2, w, step - 2);
+    // the wave the bar is for, each quicker than the last, joined up where it is steep
+    for (let j = 0, was = null; j < w; j++) { const y = Math.round(foot + 19 - Math.sin((j / w) * (1 + i * 0.6) * 2 * Math.PI) * 8), from = was === null ? y : Math.min(was, y); px.rect(LIGHT, x + j, from, 1, Math.max(2, Math.abs(y - (was ?? y)))); was = y; }
+  }
+  if (flat === 1 && !p.loud) for (let x = 0; x < W; x += 6) px.rect(LIGHT, x, foot - even * step - 1, 3, 2);
+  if (p.heading) px.sign(p.heading, W / 2, 6, fit(px, p.heading, 16, W - 30), GOLD);
+}
+
 /**
  * Waves added to one another, one on top of the last: the newest by itself above, and under it all of them together, in which a
  * pattern stands up that is in none of them alone (or, where one is another upside down, nothing is left). With `from` and `to`,
  * a row of numbered windows under them, each lit while the waves together stand high over it (or the ones named in `lit`, all along: what the waves are set against, and one wave by itself is then drawn over them from left to right). With `loud`, all of them are there
  * already, a dot on the top of each in a row above, and one grows taller than the row until it drowns out the rest. `level` is only
- * their tops: the first few side by side, and a dot landing on each, all of them on one straight line.
+ * their tops: the first few side by side, and a dot landing on each, all of them on one straight line. `bars` shows how tall each is as a stereo does.
  */
 export function waves(t, px, p) {
   const { W, H } = px, { every = 0.8, start = 0.6 } = p, n = p.waves.length, alone = n === 1, numbered = p.from !== undefined;
@@ -150,6 +168,7 @@ export function waves(t, px, p) {
   const span = numbered ? p : { ...p, from: 0, to: 1 }, edge = numbered ? 0.5 : 0, left = 10, wide = W - 20;
   const xAt = (i) => span.from - edge + (i / wide) * (span.to - span.from + 2 * edge), all = { ...p, from: span.from, to: span.to };
   px.rect(NIGHT, 0, 0, W, H);
+  if (p.bars) { bars(t, px, p, start, every); return; }
   if (p.level) { tops(t, px, p, start, every); return; }
   // one wave as a line two dots thick, joined up where it is steep
   const line = (f, y0, high, colour, until = wide) => { let was = null; for (let i = 0; i < until; i++) { const y = Math.round(y0 - f(xAt(i)) * high), d = was === null ? 0 : y - was; px.rect(colour, left + i, d > 0 ? was + 1 : y, 1, Math.max(2, Math.abs(d) + 1)); was = y; } };
@@ -165,7 +184,7 @@ export function waves(t, px, p) {
       const x = Math.round(15 + which * apart); px.rect(risen > 3 ? RED : '#2f7f78', x - 1, level - risen, 3, split - 4 - level + risen);
       dot(x, level - risen, risen > 3 ? RED : GOLD);
     } else {
-      if (here) line((x) => (0.4 + 0.6 * share(here - 1)) * heightAt(p.waves[here - 1], x, all), (top + split - 4) / 2, (split - top - 4) / 2 - 5, TEAL, wide - w - 2);
+      if (here) line((x) => heightAt(p.waves[here - 1], x, all), (top + split - 4) / 2, (split - top - 4) / 2 - 5, TEAL, wide - w - 2);
       px.window(W - w - 6, top + 3, w, 20, GOLD); px.text(said, W - w / 2 - 6, top + 4, 16, INK, 'center');
     }
   }

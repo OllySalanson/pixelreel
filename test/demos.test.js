@@ -95,6 +95,18 @@ describe('waves added to one another', () => {
     }
   });
 
+  it('shows how strong each wave is as a stereo does: jumping to music, or all at one height, or one of them over the rest', () => {
+    const picture = { type: 'waves', waves: RIEMANN.slice(0, 8), bars: true }, tall = (p, t, still) => {
+      const by = {}; for (const r of painted(p, t, still).rects) if ([GOLD, RED, '#55d6be'].includes(r.c) && r.w > 20) by[r.x] = (by[r.x] ?? 0) + 1; return Object.values(by);
+    };
+    assert.deepEqual(pictureProblems({ ...picture, level: true, heading: 'THE PRIMES' }), []);
+    assert.ok(new Set(tall(picture, 3)).size > 3 && String(tall(picture, 3)) !== String(tall(picture, 3.6)), 'they jump, each by itself');
+    for (const [t, still] of [[30], [0, true]]) { assert.equal(new Set(tall({ ...picture, level: true }, t, still)).size, 1); assert.equal(tall({ ...picture, level: true }, t, still).length, 8); }
+    const loud = tall({ ...picture, loud: true }, 30), most = Math.max(...loud);
+    assert.ok(loud.filter((n) => n === most).length === 1 && loud.filter((n) => n < most / 2).length === 7, String(loud));
+    for (const p of [picture, { ...picture, loud: true, heading: 'MUSIC' }]) for (const t of [0, 1, 5]) assert.ok(painted(p, t).rects.every((r) => r.x >= 0 && r.x + r.w <= 320 && r.y >= 0 && r.y + r.h <= 180));
+  });
+
   it('keeps the windows it is told to lit, whatever the waves do, to set a wave against them', () => {
     const one = { type: 'waves', waves: RIEMANN.slice(0, 1), stretch: true, from: 5, to: 20, lit: [5, 7, 11, 13, 17, 19] };
     const gold = (p, t) => painted(p, t).texts.filter((x) => /^\d+$/.test(x.str) && x.c === '#1a1a1a').map((x) => +x.str);
@@ -247,6 +259,14 @@ describe('timing them to the voice', () => {
     }
     const paced = pacePicture({ type: 'squeeze', hot: true }, 'One.', 7);
     assert.deepEqual(unpacedPicture(paced), { type: 'squeeze', hot: true }, 'and it can be timed again to another voice');
+  });
+
+  it('puts a thing in place of the mirrors, and refuses one nothing has a drawing for', () => {
+    const picture = { type: 'ways', ways: [{ go: 'bounce' }, { go: 'zigzag' }], between: 'heart' };
+    assert.deepEqual(pictureProblems(picture), []);
+    assert.match(pictureProblems({ ...picture, between: 'a-thing-nobody-drew' })[0], /picture.between/);
+    const plates = (p) => painted(p, 1).rects.filter((r) => r.c === '#9fb3c8').length;
+    assert.ok(plates({ ...picture, between: undefined }) === 4 && plates(picture) === 0);
   });
 
   it('gives what carries something along its picture from the bank, by its plain name', () => {

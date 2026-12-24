@@ -205,6 +205,8 @@ away from what is standing still, and from what is going after it: both leave at
 picture: { type: 'ways', ways: [{ go: 'bounce', label: 'Standing still' }, { go: 'zigzag', label: 'On the bus', on: 'bus' }], count: true, beat: 'heart' }
 ```
 
+`between` puts a thing, such as an atom, in place of the two mirrors.
+
 **waves**: waves added to one another, the newest above and all of them together below.
 `waves` is one to forty numbers: how many times each goes up and down across the picture, and
 a minus number is upside down, so `[6, -6]` is silence. `from` and `to` put numbered windows
@@ -212,6 +214,8 @@ underneath, each lit where the waves together stand high, or name the ones that 
 along with `lit`, to set a wave against them; `level` stands the first few
 side by side with a dot on the top of each, all on one line; `loud` keeps that row of dots above
 and has one wave grow taller than the rest and drown them out. With `stretch` they are the waves behind the prime numbers.
+`bars` shows how tall each wave is as a stereo's bars do, jumping about to music; with `level` they
+settle, all at one height, and with `loud` one of them grows until it is over the rest.
 
 ```js
 picture: { type: 'waves', waves: [14, 16], heading: 'TWO NOTES TOGETHER' }

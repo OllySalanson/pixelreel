@@ -960,7 +960,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
   // what carries something along in a picture of ways is a thing as any other
   for (const picture of Array.isArray(raw?.scenes) ? raw.scenes.map((scene) => scene?.picture) : []) if (picture?.type === 'ways' && Array.isArray(picture.ways)) {
     for (const way of picture.ways) if (typeof way?.on === 'string') way.on = named(way.on);
-    if (typeof picture.beat === 'string') picture.beat = named(picture.beat);
+    for (const key of ['beat', 'between']) if (typeof picture[key] === 'string') picture[key] = named(picture[key]);
   }
   const pale = paleUnderStains(raw, drawings);
   if (found.length || missing.length || coloured || pale) raw.drawings = drawings;
