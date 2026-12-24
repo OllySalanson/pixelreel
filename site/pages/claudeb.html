@@ -1,0 +1,58 @@
+<!--
+title: Add Pixel Reel to Claude
+description: How to add Pixel Reel to Claude. It takes about a minute and works on every Claude plan. On a Team or Enterprise plan, whoever runs Claude for your firm adds it for everyone.
+module: /site/js/plugin.js
+-->
+<link rel="stylesheet" href="/site/css/claude.css">
+<section class="section socket" aria-labelledby="claude-title">
+  <div class="wrap">
+    <h1 id="claude-title">Claude has a socket.</h1>
+    <p class="lead">Plug in Pixel Reel. Then when you ask Claude something, you can watch the answer: a short cartoon, read out loud.</p>
+    <div class="socket-do"><a class="btn btn-gold btn-big" href="{{add}}" target="_blank" rel="noopener" data-plug-in>Plug it in</a><p class="add-small">Claude opens, to say yes. Free, on every Claude plan.</p></div>
+    <div class="add-phone" data-on-phone hidden><p><strong>On a phone?</strong> It is easiest to add it on a computer. After that, it works in the Claude app on your phone too.</p><button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button><p class="said" id="claude-sent" role="status"></p></div>
+  </div>
+  <div class="room" data-room>
+    <canvas class="room-in" width="640" height="200" aria-hidden="true"></canvas>
+    <div class="telly"><canvas class="shot" data-reel="gas-meter" data-scene="3" width="960" height="540" aria-hidden="true"></canvas></div>
+    <button class="plug" type="button" data-plug aria-pressed="false"><span class="sr-only">Put the plug in the socket</span></button>
+    <p class="room-says" role="status" data-room-says></p>
+  </div>
+</section>
+
+<section class="section section-tint plugin" aria-labelledby="presses-title">
+  <div class="wrap">
+    <h2 id="presses-title">Three presses. Then it is yours.</h2>
+    <ol class="cue">
+      <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Open Claude</a><p>Pixel Reel is already filled in. Claude may ask you to sign in to Claude first.</p></li>
+      <li><span class="cue-key" aria-hidden="true">Continue</span><p>Press <strong>Continue</strong> in Claude.</p></li>
+      <li><span class="cue-key" aria-hidden="true">Add</span><p>Press <strong>Add</strong>. That is it, for good. Pixel Reel wants no password.</p></li>
+    </ol>
+    <div class="cue-say">
+      <div class="ask">
+        <p class="ask-label">Now say this to Claude</p>
+        <p class="ask-words" id="first-ask">Make me a pixel reel about how to read my gas meter.</p>
+      </div>
+      <div class="cue-copy"><button class="btn btn-paper" type="button" data-copy="#first-ask" data-says="#first-said" data-copied="Copied. Now paste it into Claude.">Copy the words</button><p>Or your own words, or a letter. Say <strong>pixel reel</strong>, so Claude knows.</p><p class="said" id="first-said" role="status"></p></div>
+    </div>
+    <p class="cue-none"><strong>Never used Claude?</strong> You do not need it. <a href="/#make">Make a reel right here</a>.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="stuck-title">
+  <div class="wrap">
+    <h2 id="stuck-title">Stuck?</h2>
+    <div class="faq">
+      <details><summary>The gold key did nothing</summary>
+        <p>In Claude, open <strong>Customize</strong>, then <strong>Connectors</strong>. Press <strong>Add</strong>, then <strong>Add custom connector</strong>. Name it <strong>Pixel Reel</strong>, and paste in this address:</p>
+        <p><span class="address-row"><code class="address" id="address">{{mcp}}</code> <button class="btn btn-paper btn-small" type="button" data-copy="#address" data-says="#address-said" data-copied="Copied.">Copy the address</button></span><span class="said" id="address-said" role="status"></span></p>
+        <p>Press <strong>Continue</strong>, then <strong>Add</strong>.</p></details>
+      <details><summary>I use Claude at work</summary><p>On a Team or Enterprise plan, only whoever runs Claude for your firm can add it. Send them this page. Once they have added it, press <strong>Connect</strong> beside it in Claude's connectors.</p></details>
+      <details><summary>I have the free Claude plan</summary><p>You can have one custom connector at a time. Make it this one.</p></details>
+      <details id="claude-code"><summary>I use Claude Code</summary><p>Type this in your terminal, not in Claude:</p><p><span class="address-row"><code class="address" id="code-line">claude mcp add --transport http --scope user pixelreel {{mcp}}</code> <button class="btn btn-paper btn-small" type="button" data-copy="#code-line" data-says="#code-said" data-copied="Copied. Now paste it into your terminal.">Copy the line</button></span><span class="said" id="code-said" role="status"></span></p></details>
+      <details><summary>Claude did not make a reel</summary><p>Say "pixel reel" when you ask. And check that Pixel Reel is switched on in Claude. If it says "No more reels for now", try again in an hour.</p></details>
+      <details><summary>The reel does not play in the chat</summary><p>Open its link instead. It plays there too, within seconds. If the link says the reel has gone, whoever made it has deleted it.</p></details>
+      <details><summary>What else can I ask it for?</summary><p>A change to a reel: give Claude its link, and say what you want. A video of it, to send on WhatsApp. Or to delete it, in the chat where it was made.</p></details>
+    </div>
+  </div>
+</section>
+<script type="module" src="/site/js/plugin.js"></script>
