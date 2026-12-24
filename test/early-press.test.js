@@ -157,29 +157,30 @@ describe('a page whose scripts do not come', () => {
     });
   });
 
-  it('gives back what was typed as it is loaded again, from this tab alone, and keeps it no longer', async () => {
+  it('gives back what was typed as it is loaded again, from this tab alone, till the box is awake', async () => {
     const tab = {}, device = {}, typed = 'Can a letter from the council\nbe wrong?', at = 'pixelreel-early:make';
+    assert.ok(at.startsWith(TAB_WORDS_AT.early), 'let go of with the rest (unsent.js)');
     await onPage(home, { address: '/' }, async ({ $, document }) => {
       const page = boots(document, { tab, device });
       $('mynotes-box').value = typed;
-      assert.deepEqual(tab, {}, 'on the page, it is kept nowhere else');
-      page.hears('pagehide');
+      page.hears('input');   // and not as it is left: Safari says nothing then, where the page is still coming
       assert.deepEqual([JSON.parse(tab[at]).words, Object.keys(tab), device], [[typed], [at], {}]);
-      assert.ok(at.startsWith(TAB_WORDS_AT.early), 'let go of with the rest (unsent.js)');
-      assert.deepEqual(wordsAt({ getItem: (key) => tab[key] ?? null }, at), [typed], 'and kept as they are');
+      assert.deepEqual(wordsAt({ getItem: (key) => tab[key] ?? null }, at), [typed], 'as the others are kept');
     });
     await onPage(home, { address: '/' }, async ({ $, document }) => {
       const page = boots(document, { tab, device });
       page.isRead();
-      assert.deepEqual([$('mynotes-box').value, tab], [typed, {}]);
-      page.hears('pagehide');
-      assert.ok(tab[at], 'the scripts lost again, it is kept again');
-      page.hears('pageshow', { persisted: true });
-      assert.deepEqual(tab, {}, 'come back to with it still there');
+      assert.equal($('mynotes-box').value, typed);
+      assert.ok(tab[at], 'its scripts may be lost again');
+      $('mynotes-box').value = '';
+      page.hears('input');
+      assert.deepEqual(tab, {}, 'rubbed out, it is gone');
       $('mynotes-make').pixelreel = true;
-      page.hears('pagehide');
-      assert.deepEqual(tab, {}, 'awake, the box keeps its own (notes.js), and none once a reel is made');
+      $('mynotes-box').value = typed;
+      page.hears('input');
+      assert.deepEqual(tab, {}, 'awake, the box keeps its own');
     });
+    assert.match(read('site/js/notes.js'), /\n {2}keepWords\(tab, `\$\{TAB_WORDS_AT\.early\}\$\{id\}`, \[\]\);/, 'and lets go of these as it wakes, so none is there once a reel is made');
   });
 
   it('gives back nothing that was let go of, is a day old, or is under what is there', async () => {
@@ -202,10 +203,9 @@ describe('a page whose scripts do not come', () => {
     await onPage(home, { address: '/' }, async ({ $, document }) => {
       const tab = {}, page = boots(document, { tab });
       $('mynotes-files').files = [{ type: 'image/jpeg' }];
-      page.hears('pagehide');
+      page.hears('change');
       assert.deepEqual([Object.keys(tab), droppedFile({ getItem: (key) => tab[key] ?? null }, 'make')], [['pixelreel-file:make'], 'picture']);
-      page.hears('pageshow', { persisted: true });
-      assert.deepEqual(tab, {});
     });
+    assert.match(read('site/js/notes.js'), /const dropped = cameWith \|\| files\.files\?\.length \? null : droppedFile\(tab, id\);/, 'and not where it is there still');
   });
 });

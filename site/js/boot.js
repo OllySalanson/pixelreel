@@ -407,48 +407,36 @@
     comes.observe(root, { childList: true, subtree: true });
     addEventListener('DOMContentLoaded', () => comes.disconnect());
   }
-  // What is typed before the box is awake is on the page and nowhere else, so the page loaded again, by Load it again, by the browser or by itself (loadAnew),
-  // came back with an empty box, twelve times in twelve (24 Dec 2026). It is kept in this tab alone as the page is left, or as the phone goes to another app
-  // and may shut it, and put back as the box is read, which lets go of it here. An awake box keeps its own (notes.js), and what is kept here is let go of
-  // with that (TAB_WORDS_AT, unsent.js): as somebody signs out, or a day old. A photo is too big to keep: the box says so as it wakes (droppedFile).
+  // What is typed before the box is awake was on the page and nowhere else, so the page loaded again, by Load it again, by the browser or by itself (loadAnew),
+  // came back with an empty box, twelve times in twelve (24 Dec 2026). It is kept in this tab alone as it is typed, for Safari says nothing as a page still
+  // coming is left, and put back as the box is read. The box lets go of it as it wakes, and keeps its own from then on (notes.js); before that it goes with
+  // the rest of what was typed here (TAB_WORDS_AT, unsent.js), as somebody signs out, or a day old. A photo is too big to keep: the box says so (droppedFile).
   const DAY_MS = 24 * 3600_000;
   const earlyBox = () => {
     const box = document.getElementById('mynotes-box'), id = root.dataset.made ? globalThis.location.pathname.slice('/r/'.length) : 'make';   // whose box it is, as startNotes has it
-    return box && { box, words: `pixelreel-early:${id}`, file: `pixelreel-file:${id}`, files: document.getElementById('mynotes-files')?.files, asleep: !document.getElementById('mynotes-make')?.pixelreel };
+    return box && !document.getElementById('mynotes-make')?.pixelreel ? { box, words: `pixelreel-early:${id}`, file: `pixelreel-file:${id}`, type: document.getElementById('mynotes-files')?.files?.[0]?.type } : null;
   };
-  const putBack = () => {
-    const early = earlyBox();
+  const putBack = ({ box, words }) => {
     try {
-      const kept = early && JSON.parse(sessionStorage.getItem(early.words) ?? 'null');
-      if (!kept) return;
-      sessionStorage.removeItem(early.words);
+      const was = JSON.parse(sessionStorage.getItem(words) ?? 'null');
       const letGo = Number.parseInt(localStorage.getItem('pixelreel-forgotten'), 10) || 0;   // when this device last let go of what was typed on it (FORGOTTEN, unsent.js)
-      if (!early.box.value && kept.at > letGo && Date.now() - kept.at < DAY_MS) early.box.value = kept.words[0];
+      if (was && !box.value && was.at > letGo && Date.now() - was.at < DAY_MS) box.value = was.words[0];
     } catch {
       // nothing kept
     }
   };
   const keepEarly = () => {
     const early = earlyBox();
-    if (!early?.asleep) return;
-    const type = early.files?.[0]?.type;
+    if (!early) return;
     try {
-      if (early.box.value.trim()) sessionStorage.setItem(early.words, JSON.stringify({ at: Date.now(), words: [early.box.value] }));
-      if (type) sessionStorage.setItem(early.file, /^image\//.test(type) ? 'picture' : /pdf$/.test(type) ? 'pdf' : 'docx');
+      if (early.box.value.trim()) sessionStorage.setItem(early.words, JSON.stringify({ at: Date.now(), words: [early.box.value] })); else sessionStorage.removeItem(early.words);
+      if (early.type) sessionStorage.setItem(early.file, /^image\//.test(early.type) ? 'picture' : /pdf$/.test(early.type) ? 'pdf' : 'docx');
     } catch {
       // nowhere to keep it
     }
   };
-  // here still, or come back to by the Back button: they are on the page
-  const hereStill = () => {
-    const early = earlyBox();
-    if (!early) return;
-    try { sessionStorage.removeItem(early.words); if (early.asleep && early.files?.length) sessionStorage.removeItem(early.file); } catch { /* nothing kept */ }
-  };
-  addEventListener('pagehide', keepEarly);
-  addEventListener('pageshow', (e) => { if (e.persisted) hereStill(); });
-  document.addEventListener?.('visibilitychange', () => { if (document.hidden) keepEarly(); else hereStill(); });
-  const boxRead = new MutationObserver(() => { if (document.getElementById('mynotes-box')) { boxRead.disconnect(); putBack(); } });
+  for (const typed of ['input', 'change']) addEventListener(typed, keepEarly);
+  const boxRead = new MutationObserver(() => { const early = earlyBox(); if (early) { boxRead.disconnect(); putBack(early); } });
   boxRead.observe(root, { childList: true, subtree: true });
   addEventListener('DOMContentLoaded', () => boxRead.disconnect());
   addEventListener('submit', (e) => { if (e.target?.id === 'mynotes-add') e.preventDefault(); });   // which would load the page again
