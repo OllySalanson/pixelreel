@@ -33,7 +33,7 @@ import { NOTE_MAX } from '../site/js/given.js';
 import { frameLayout } from '../scripts/video.mjs';
 
 /** The pictures there were not yet when the cards were all there was (PIXELREEL_PICTURES=cards): the stage, and those that came after it. */
-export const SINCE_THE_CARDS = ['stage', 'ways', 'waves', 'squeeze'];
+export const SINCE_THE_CARDS = ['stage', 'ways', 'waves', 'squeeze', 'tosses'];
 
 /**
  * How long a reel waits for the critic once Peter has finished it, in seconds. The critic

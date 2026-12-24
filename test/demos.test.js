@@ -199,6 +199,57 @@ describe('waves added to one another', () => {
   });
 });
 
+describe('one thing or the other, tossed over and over', () => {
+  const pieces = (n) => { let c = 0; for (let d = 2; n > 1; d++) while (n % d === 0) { n /= d; c++; } return c; };
+  const numbers = Array.from({ length: 24 }, (_, i) => (pieces(i + 2) % 2 ? 'd' : 'u')).join('');
+  const BLUE = '#5aa9e6';
+
+  it('lands a few as tiles, one after the next, up for one and down for the other, each with its number', () => {
+    const picture = { type: 'tosses', tosses: [numbers], from: 2, heading: 'ODD OR EVEN' };
+    const said = (t, still) => painted(picture, t, still).texts.map((x) => +x.str).filter(Number.isInteger);
+    assert.deepEqual(pictureProblems(picture), []);
+    assert.deepEqual(said(0), []);
+    assert.deepEqual(said(30), Array.from({ length: 24 }, (_, i) => i + 2));
+    assert.deepEqual(said(0, true), said(30));
+    const some = said(2.5); assert.ok(some.length > 3 && some.length < 24 && some.every((n, i) => n === i + 2), String(some));
+    // as many of each as were tossed, and never one on top of another
+    const { rects } = painted(picture, 30), tiles = (c) => rects.filter((r) => r.c === c && r.h > 10);
+    assert.equal(tiles(BLUE).length, [...numbers].filter((way) => way === 'u').length);
+    assert.equal(tiles(RED).length, [...numbers].filter((way) => way === 'd').length);
+    const all = [...tiles(BLUE), ...tiles(RED)];
+    assert.ok(all.every((a) => all.every((b) => a === b || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y)));
+  });
+
+  it('draws many as a line that ends as far up or down as one has got ahead of the other, two of them to one scale', () => {
+    const line = (tosses, t = 30, still = false) => painted({ type: 'tosses', tosses }, t, still).rects.filter((r) => (r.c === BLUE || r.c === RED) && r.w === 3);
+    const up = line(['u'.repeat(40)]), down = line(['d'.repeat(40)]), even = line(['ud'.repeat(200)]);
+    assert.ok(up.every((r) => r.c === BLUE) && down.every((r) => r.c === RED));
+    assert.ok(Math.min(...up.map((r) => r.y)) < 20 && Math.max(...down.map((r) => r.y)) > 150);
+    assert.ok(Math.max(...even.map((r) => r.y)) - Math.min(...even.map((r) => r.y)) < 30);
+    // no gaps: each part of it touches the one before
+    const wander = line([numbers.repeat(16)]), at = (x) => wander.filter((r) => r.x === x).map((r) => r.y);
+    for (let x = 10; x < 300; x++) assert.ok(at(x).some((y) => at(x - 1).some((z) => Math.abs(y - z) <= 3)), `a gap at ${x}`);
+    // half as far, in half the time, and finished when held still
+    assert.ok(line(['ud'.repeat(200)], 2.7).length < even.length * 0.7);
+    assert.equal(line(['ud'.repeat(200)], 0, true).length, even.length);
+    // the one that wandered twice as far is drawn twice as tall beside the other
+    const both = line(['u'.repeat(40), 'u'.repeat(20)]), tall = (from, to) => { const ys = both.filter((r) => r.y >= from && r.y < to).map((r) => r.y); return Math.max(...ys) - Math.min(...ys); };
+    assert.ok(Math.abs(tall(0, 90) / tall(93, 180) - 2) < 0.35, `${tall(0, 90)} ${tall(93, 180)}`);
+  });
+
+  it('stays inside the picture, and says what is wrong with one', () => {
+    const line = { type: 'tosses', tosses: ['uddu'.repeat(100), 'u'.repeat(400)], labels: ['A', 'B'], heading: 'WHICH IS THE COIN?' };
+    for (const picture of [line, { type: 'tosses', tosses: ['u'], from: 1 }, { type: 'tosses', tosses: ['uuuuuuuuuuuuddddddddddd'], from: 975 }]) {
+      assert.deepEqual(pictureProblems(picture), []);
+      for (const t of [0, 0.7, 2, 9]) assert.ok(painted(picture, t).rects.every((r) => r.x >= 0 && r.x + r.w <= 320 && r.y >= 0 && r.y + r.h <= 180));
+    }
+    assert.match(pictureProblems({ type: 'tosses', tosses: ['heads'] })[0], /runs of u \(up, blue\) and d/);
+    assert.match(pictureProblems({ type: 'tosses', tosses: ['u'.repeat(601)] })[0], /600 letters/);
+    assert.match(pictureProblems({ type: 'tosses', tosses: ['ud', 'du'], from: 1 })[0], /a single run of 24/);
+    assert.match(pictureProblems({ ...line, labels: ['A'] })[0], /a name for each run/);
+  });
+});
+
 describe('a crowd pushed through a tight place', () => {
   const crowd = (picture, t) => { const at = [], px = Object.assign(createKit(fakeContext(), {}), { still: false, circle: (c, x, y, r) => { if (r === 5) at.push({ c, x: Math.round(x), y: Math.round(y) }); } }); squeeze(t, px, picture); return at; };
   const picture = { type: 'squeeze', label: 'A thin wire', hot: true };
