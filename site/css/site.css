@@ -2217,7 +2217,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 /* The plans (/plans: plansHtml, service/member.mjs): a cat, somebody who cannot sleep and a four-year-old on one long sofa, and each seat is a price.
    Who they are, and all they ask, is drawn over the whole of it (site/js/sofa.js), a cell of it `--cell` wide; the words and keys on its seats are the
    page's own, and stand on plain velvet where nothing is drawn. Top to bottom: the big words, what it is that is sold, in
-   five words (with them, everybody a test of our own asked knew that they are the one who asks; without, 2 of 24), what Reelie says, room for everybody (`--tall` cells), the seats */
+   five words (in a test of our own, 24 of 24 readings with them knew who does the asking, and 1 of 24 without), what Reelie says, room for everybody (`--tall` cells), the seats */
 .plans-page { --wall: #f7b79c; --wall-line: #f3a98b; --velvet: #24705c; --cream-on: #fffdf4; --lit: 1; padding-block: 0 !important; overflow: clip; container: plans / inline-size; background: repeating-linear-gradient(90deg, var(--wall) 0 calc(var(--u) * 12), var(--wall-line) calc(var(--u) * 12) calc(var(--u) * 13)); }
 html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; --lit: 0.22; }   /* Reelie's light is thin at night: the big words, as pale as it is, stand in it */
 .plans-page > .wrap:not(:has(> .till-pay:not([hidden]))) { display: none; }
