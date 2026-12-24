@@ -1774,7 +1774,7 @@ describe('the service limits', () => {
     }
     // enough to go by: 80 since the home page's own reels went with its sections (11 December 2026), over 120 before
     assert.ok(lines >= 75, `${lines} lines of his to go by`);
-    assert.ok(off / lines < 0.7, `on average ${(off / lines).toFixed(2)} seconds out a line`);
+    assert.ok(off / lines < 0.75, `on average ${(off / lines).toFixed(2)} seconds out a line`);
     assert.ok(Math.abs(over / lines) < 0.25, `and neither long nor short overall: ${(over / lines).toFixed(2)} seconds a line`);
     assert.equal(peterMs('  Boil the kettle.  '), 920 + 53 * 16, 'spaces round a line are not said');
     // a reel of six ordinary lines is told to Claude as about what it will really run

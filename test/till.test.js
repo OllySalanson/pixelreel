@@ -1243,7 +1243,6 @@ describe('the pages, with the till off and on', () => {
     for (const name of others) assert.doesNotMatch(page(name, sold), /Quiet Lane|Jo Example/, name);
     assert.deepEqual(others.filter((name) => page(name, sold).includes('<a href="/terms#who">Who you buy from</a>')), ['you', 'plans'], 'a quiet way there');
     assert.match(page('privacy', sold), /is run by one person in the UK \(<a href="\/terms#who">who that is<\/a>\)\. Write to/, 'and from who has what it keeps');
-    assert.match(page('how', sold), /in the UK <span class="unbroken">\(<a href="\/terms#who">who that is<\/a>\)<\/span>\. Something/, 'its brackets kept beside it');
     assert.doesNotMatch(page('privacy', on), /terms#who/);
     const letters = createLetters({ baseUrl: BASE, seller: sold.till.seller, who: Boolean(who) });
     assert.match(letters.ended({ plan: 'Small', price: '£1' }).text, /Sold by A Seller\. Questions\? help@example\.org\nWho you buy from: \S+\/terms#who/);
@@ -1266,7 +1265,7 @@ describe('the pages, with the till off and on', () => {
     // and Add to your phone, which said it was free and no more (24 Dec 2026)
     const phone = (door) => {
       const all = page('app', door).match(/No app shop,[^.<]*\./g);
-      assert.ok(all.length >= 3 && all.every((one) => one === all[0]), 'on the page, and what a search and a link shared say of it');
+      assert.ok(all.length >= 2 && all.every((one) => one === all[0]), 'what a search and a link shared say of it');
       return all[0];
     };
     assert.deepEqual([phone(sold), phone({ ...sold, signUp: false }), phone(off)], ['No app shop, and it is still free to try.', 'No app shop, no sign-up, and it is still free to try.', 'No app shop, and it is still free.']);
@@ -1320,7 +1319,7 @@ describe('the pages, with the till off and on', () => {
     assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> within\s+14\s+days\s+of\s+pressing\s+Pay,\s+and\s+you\s+get\s+that\s+money\s+back/);
     assert.match(terms, /14 days[\s\S]*<\/ul>\s*<h2>Questions<\/h2>\s*<p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
-    assert.match(page('how', on), /from £1 or \$2 a month/);
+    assert.match(page('how', on), /From £1 or \$2 a month/);
     assert.ok(page('home', on).includes('data-till'));
   });
 

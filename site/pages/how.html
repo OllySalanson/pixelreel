@@ -11,10 +11,7 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
   <div class="house-in house-roof">
     <div class="house-asks">
       <h1 id="how-title"><span class="whole">In goes a letter.</span> <span class="whole">Out comes a cartoon.</span></h1>
-      <p class="house-lead">Or a question, or a link. It comes out short, plain, and read to you.</p>
-      <p class="house-lead">Follow this letter down: three pages about a pension. We made it up. Or <a href="#play">go straight to the cartoon</a>.</p>
-      <!-- the page itself, read by Peter in the theatre over it (theatre.js) -->
-      <button class="btn btn-reel" type="button" data-reel="site-house" data-kicker="This page, as a reel">Explain this page as a pixel reel</button>
+      <p class="house-lead">Or a question, or a link. <a href="#play">Go straight to the cartoon</a></p>
       <div class="house-post" aria-hidden="true">
         <img class="house-px house-pigeon" src="/site/art/house-pigeon.png" width="30" height="16" alt="">
         <div class="house-sheet">
@@ -26,13 +23,11 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
     <nav class="house-board" id="questions" aria-label="Straight answers">
       <ol>
         <li><a href="#cost"><b aria-hidden="true">1</b><span class="board-q">What does it cost?</span> <strong>{{costs}}</strong></a></li>
-        <li><a href="#write"><b aria-hidden="true">2</b><span class="board-q">Who writes it?</span> <strong>{{writes}}</strong></a></li>
-        <li><a href="#check"><b aria-hidden="true">3</b><span class="board-q">Can it get things wrong?</span> <strong class="board-yes">Yes.</strong></a></li>
-        <li><a href="#peter"><b aria-hidden="true">4</b><span class="board-q">Who reads it out?</span> <strong>{{reader}}</strong></a></li>
-        <li><a href="#play"><b aria-hidden="true">5</b><span class="board-q">How long is the wait?</span> <strong>{{waits}}</strong></a></li>
-        <li><a href="#who"><b aria-hidden="true">6</b><span class="board-q">Who can watch it?</span> <strong>Only people with its link.</strong></a></li>
-        <li><a href="#sees"><b aria-hidden="true">7</b><span class="board-q">Who sees my letter?</span> <strong>{{sees}}</strong></a></li>
-        <li><a href="#keep"><b aria-hidden="true">8</b><span class="board-q">How long is my reel kept?</span> <strong>Until you delete it.</strong></a></li>
+        <li><a href="#check"><b aria-hidden="true">2</b><span class="board-q">Can it get things wrong?</span> <strong class="board-yes">Yes.</strong></a></li>
+        <li><a href="#peter"><b aria-hidden="true">3</b><span class="board-q">Who reads it out?</span> <strong>{{reader}}</strong></a></li>
+        <li><a href="#play"><b aria-hidden="true">4</b><span class="board-q">How long is the wait?</span> <strong>{{waits}}</strong></a></li>
+        <li><a href="#who"><b aria-hidden="true">5</b><span class="board-q">Who can watch it?</span> <strong>Only people with its link.</strong></a></li>
+        <li><a href="#sees"><b aria-hidden="true">6</b><span class="board-q">Who sees my letter?</span> <strong>{{sees}}</strong></a></li>
       </ol>
     </nav>
   </div>
@@ -48,33 +43,17 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
       <p>{{costsmore}}</p>
     </div>
   </section>
-  <section class="floor floor-write" id="write" aria-labelledby="write-title">
-    <div class="floor-words">
-      <p class="floor-n"><b>2</b> Writing</p>
-      <h2 id="write-title">Who writes it?</h2>
-      <p class="floor-answer">{{writes}}</p>
-      <p>It reads all three pages of the letter, and keeps the bits that matter to you.</p>
-    </div>
-  </section>
   <section class="floor floor-check" id="check" aria-labelledby="check-title">
     <div class="floor-words">
-      <p class="floor-n"><b>3</b> Checking</p>
+      <p class="floor-n"><b>2</b> Checking</p>
       <h2 id="check-title">Can it get things wrong?</h2>
       <p class="floor-answer">Yes.</p>
       <p>{{checks}} For money, health or the law, check with whoever sent you the original.</p>
     </div>
   </section>
-  <!-- half a floor, as nobody asks this one -->
-  <section class="floor floor-props" id="pictures" aria-labelledby="pictures-title">
-    <div class="floor-words">
-      <p class="floor-n"><b>3&#189;</b> The cupboard</p>
-      <h2 id="pictures-title">{{bankdrawn}} little pictures.</h2>
-      <p>Drawn already, so nobody waits for one. This letter needed a piggy bank. <a href="/bank">Have a look round</a></p>
-    </div>
-  </section>
   <section class="floor floor-voice" id="peter" aria-labelledby="peter-title">
     <div class="floor-words">
-      <p class="floor-n"><b>4</b> Recording</p>
+      <p class="floor-n"><b>3</b> Recording</p>
       <h2 id="peter-title">Who reads it out?</h2>
       <p class="floor-answer">{{reader}}</p>
       <p>{{whoreads}}</p>
@@ -83,55 +62,33 @@ fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
   </section>
   <section class="floor floor-play" id="play" aria-labelledby="play-title">
     <div class="floor-words">
-      <p class="floor-n"><b>5</b> The cinema</p>
+      <p class="floor-n"><b>4</b> The cinema</p>
       <h2 id="play-title">How long is the wait?</h2>
       <p class="floor-answer">{{waits}}</p>
-      <p>Then press Play. Three pages of letter, in 41 seconds.</p>
     </div>
     <div class="floor-screen">{{player:pension-letter}}</div>
   </section>
   <section class="floor floor-send" id="who" aria-labelledby="who-title">
     <div class="floor-words">
-      <p class="floor-n"><b>6</b> The front door</p>
+      <p class="floor-n"><b>5</b> The front door</p>
       <h2 id="who-title">Who can watch it?</h2>
       <p class="floor-answer">Only people with its link.</p>
-      <p>You choose who to send it to. They can send it on.{{sharing}}</p>
+      <p>{{deletereel}}{{sharing}}</p>
     </div>
   </section>
   <section class="floor floor-vault" id="sees" aria-labelledby="sees-title">
     <div class="house-ground" aria-hidden="true"></div>
     <div class="floor-words">
-      <p class="floor-n"><b>7</b> The safe</p>
+      <p class="floor-n"><b>6</b> The safe</p>
       <h2 id="sees-title">Who sees my letter?</h2>
       <p class="floor-answer">{{sees}}</p>
-{{companies}}
-      <p>{{nophotos}}Black out your name, address and account number first. {{pen}}The reel does not need them. <a href="/privacy">All of it, in plain words</a></p>
+      <p>{{nophotos}}Black out your name, address and account number first.{{pen}} <a href="/privacy">All that we keep</a></p>
     </div>
-  </section>
-  <section class="floor floor-keep" id="keep" aria-labelledby="keep-title">
-    <div class="floor-words">
-      <p class="floor-n"><b>8</b> The cellar</p>
-      <h2 id="keep-title">How long is my reel kept?</h2>
-      <p class="floor-answer">Until you delete it.</p>
-      <p>{{deletereel}}</p>
-    </div>
-  </section>
-  <section class="floor floor-more" id="more" aria-labelledby="more-title">
-    <h2 id="more-title">Other things people ask</h2>
-    <dl class="finds">
-      <div><dt>Do I need Claude?</dt><dd>{{needclaude}}</dd></div>
-      <div><dt>How long is a reel?</dt><dd>Most are a minute or two. None is over four. Short is the whole point.</dd></div>
-      <div><dt>Can I keep my reel?</dt><dd>{{keepreel}}</dd></div>
-      <div><dt>Is there an app?</dt><dd>Yes, of a kind. Add Pixel Reel to your phone's home screen, and it opens like one. <a href="/app">Show me how</a></dd></div>
-      <div><dt>Are there adverts?</dt><dd>{{quietly}}</dd></div>
-      <div><dt>Is the code open?</dt><dd>Yes. The player and the tools are free to read, and to use for yourself, but not to run as a rival. Each version becomes MIT, an open licence, two years after it is released. <a href="https://github.com/OllySalanson/pixelreel">The code is on GitHub</a></dd></div>
-      <div id="ask"><dt>Who runs it?</dt><dd>One person, in the UK{{whorunsit}}. Something else to ask? Write to <a href="mailto:hello@pixelreel.pro">hello@<wbr>pixelreel.pro</a></dd></div>
-    </dl>
   </section>
 </div>
 <div class="house-in house-last">
-  <h2><span class="whole">We made that letter up.</span> <span class="whole">You know the sort.</span></h2>
+  <h2>We made that letter up.</h2>
   <a class="btn btn-gold btn-big" href="/#make">Now put yours in</a>
-  <p>Or just ask it a question.</p>
+  <p id="ask">Something else to ask? Write to <a href="mailto:hello@pixelreel.pro">hello@<wbr>pixelreel.pro</a></p>
 </div>
 </div>

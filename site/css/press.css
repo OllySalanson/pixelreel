@@ -52,7 +52,6 @@
 .daily-ads p { margin-top: 0.35rem; font-size: 1.125rem; }
 .daily-logo p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; margin-top: 0.75rem; }
 .daily-reelie .daily-save { display: inline-block; }
-.daily-code { grid-column: 1 / -1; }
 .daily-reelie { display: flex; flex-wrap: wrap; gap: 0.75rem 1.1rem; align-items: center; }
 .daily-reelie > img { flex: none; }
 .daily-reelie > div { flex: 1 1 9rem; min-width: 0; }
@@ -76,6 +75,7 @@
   .daily-items article:nth-child(odd) { padding-left: 0; }
   .daily-items article:nth-child(even) { padding-right: 0; border-left: calc(var(--u) / 2) solid var(--line); }
   .daily-photos li:is(:first-child, :last-child) { grid-area: auto / 1 / auto / span 2; }
+  .daily-reelie, .daily-items article:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* the odd one out has the row to itself, so no box is missing its corner */
 }
 @media (max-width: 40rem) {
   .daily-top { grid-template-columns: minmax(0, 1fr); }
