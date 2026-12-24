@@ -3601,12 +3601,15 @@ describe('before the page is drawn', () => {
   it('says how the box\'s microphone can hear, as notes.js will find, so it is in the line from the first moment', () => {
     // round 108: it came a moment after the page, once the scripts had run, into the room kept for it at the end of the line
     class Speech {}
+    const FIREFOX = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0';
     const record = { navigator: { mediaDevices: { getUserMedia() {} } }, AudioWorkletNode: class {}, AudioContext: class {} };
     const browsers = [
       [{ webkitSpeechRecognition: Speech, navigator: {} }, 'speech'],   // Chrome, Edge, Safari
       [{ SpeechRecognition: Speech, ...record }, 'speech'],
       [{ webkitSpeechRecognition: Speech, ...record, navigator: { ...record.navigator, brave: {} } }, 'record'],   // Brave, whose own does not work
-      [record, 'record'],   // Firefox
+      [record, 'record'],   // Firefox to 159
+      [{ SpeechRecognition: Speech, webkitSpeechRecognition: Speech, ...record, navigator: { ...record.navigator, userAgent: FIREFOX } }, 'record'],   // and since, whose own must be downloaded first, and says nothing till it is
+      [{ SpeechRecognition: Speech, navigator: { userAgent: FIREFOX } }, undefined],
       [{ navigator: {} }, undefined],
       [{ webkitSpeechRecognition: Speech, navigator: { brave: {} } }, undefined]
     ];
