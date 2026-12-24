@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { playerHtml, sitePage } from '../service/site.mjs';
+import { playerHtml, SITE_PAGES, sitePage } from '../service/site.mjs';
 import { createAloud } from '../site/js/aloud.js';
 import { startBank } from '../site/js/bank.js';
 import { SIGN_UP_SAYS } from '../site/js/door.js';
@@ -169,6 +169,15 @@ describe('a page the browser has translated', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.doesNotMatch(notes, /\b(?:one|li)\.textContent/);
     for (const button of pageOf(sitePage('home', BASE, { values: { here: 'on' } })).querySelectorAll('[data-try-note]')) assert.equal(button.dataset.tryNote, button.textContent);
+  });
+
+  it('has the Aa of Easier reading left as it is, a picture of two letters and no word', () => {
+    // in Spanish it became the Automobile Association, on every page, and in Arabic a sigh (24 Dec 2026)
+    for (const [name, page] of [...Object.values(SITE_PAGES).map((one) => [one, sitePage(one, BASE)]), ['home, its box awake', sitePage('home', BASE, { values: { here: 'on' } })]]) {
+      const all = [...page.matchAll(/<[^>]*>Aa(?=<)/g)].map(([tag]) => tag);
+      assert.ok(all.length, name);
+      for (const tag of all) assert.match(tag, / translate="no"/, name);
+    }
   });
 
   it('shows Play, Pause and Again by their places in the key', () => {

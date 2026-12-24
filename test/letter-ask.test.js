@@ -12,29 +12,33 @@ async function onThePage({ calm = false } = {}) {
   const did = [], frames = [], heard = new Map(), marks = new Set();
   const node = (name) => ({
     name, style: { setProperty() {} }, hidden: true, complete: true, naturalWidth: 704, naturalHeight: 985, dataset: {}, setAttribute() {}, append() {},
-    addEventListener: (type, fn) => { heard.set(`${name} ${type}`, fn); }, focus: () => { did.push(`${name} has the keyboard`); }, getBoundingClientRect: () => ({ width: 343, height: 112 }), getContext: () => fakeContext()
+    addEventListener: (type, fn, how) => { heard.set(`${name} ${type}`, fn); how?.signal?.addEventListener('abort', () => heard.delete(`${name} ${type}`)); }, focus: () => { did.push(`${name} has the keyboard`); }, getBoundingClientRect: () => ({ width: 343, height: 112 }), getContext: () => fakeContext()
   });
-  const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer', '.munch-mine', '.munch-photo'].map((part) => [part, node(part)]));
+  const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer'].map((part) => [part, node(part)]));
   parts['.munch-page'].dataset.answer = '/site/art/letter-answer.png';
   const holder = Object.assign(node('letter'), {
+    parentElement: node('hero'),
     querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => false, scrollIntoView: (how) => { did.push(`scrolled ${how.block} ${how.behavior}`); },
     hasAttribute: (mark) => marks.has(mark), toggleAttribute: (mark, on) => { marks[on ? 'add' : 'delete'](mark); }
   });
   const ask = Object.assign(node('ask'), { replaceWith: (other) => { did.push(`${other.name} in the place of ask`); } });
-  const box = { 'mynotes-file': Object.assign(node('camera'), { click: () => { did.push('camera pressed'); } }), 'mynotes-files': node('photos'), 'munch-ask': ask };
+  const yours = node('yours');
+  const box = { 'mynotes-files': Object.assign(node('photos'), { click: () => { did.push('photos asked for'); } }), 'munch-ask': ask, 'mynotes-box': node('box') };
   const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
   const set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
   set('Image', function Image() { return node('answer'); });
   set('ResizeObserver', class { observe() {} });
   set('requestAnimationFrame', (fn) => frames.push(fn)); set('cancelAnimationFrame', () => {});
   set('getComputedStyle', () => ({ position: 'absolute' })); set('devicePixelRatio', 1);
-  set('matchMedia', () => ({ matches: calm, addEventListener() {} }));
+  set('matchMedia', (asks) => ({ matches: /hover: hover/.test(asks) || calm, addEventListener() {} }));
   set('document', undefined);
   const { startLetter } = await import('../site/js/letter.js');
-  set('document', { getElementById: (id) => box[id] ?? null, createElement: (tag) => node(tag), documentElement: { dataset: calm ? { motion: 'off' } : {} } });
+  const doc = Object.assign(new EventTarget(), { querySelectorAll: () => [yours], querySelector: () => null, getElementById: (id) => box[id] ?? null, createElement: (tag) => node(tag), documentElement: { dataset: calm ? { motion: 'off' } : {} } });
+  set('document', doc);
   startLetter(holder);
   await new Promise(setImmediate);
-  return { did, holder, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
+  const gives = (clip) => { const e = new CustomEvent('boxfile', { detail: clip, cancelable: true }); doc.dispatchEvent(e); return e; };
+  return { did, holder, gives, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
 }
 
 describe('the letter among the things to try, on a phone', () => {
@@ -63,18 +67,28 @@ describe('the letter among the things to try, on a phone', () => {
     } finally { page.back(); }
   });
 
-  it('then asks for a photo of their own, with a thumb over the name, by the box\'s own camera', async () => {
-    // on a phone there was nothing after the letter but popcorn: Now do mine was on a computer alone (24 Dec 2026)
-    const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
-    assert.match(home, /<button class="btn btn-gold munch-photo" type="button" data-fed-only hidden><svg class="ico[^>]*aria-hidden="true"[\s\S]*?<\/svg><span>Now do mine <small>Put your thumb over your name\.<\/small><\/span><\/button>/);
-    assert.match(css, /\n\.munch-photo \{ display: none; \}\n\.mynotes-try > \.munch > \.munch-photo \{ display: flex;/, 'where a computer has its own, in the film');
-    assert.match(css, /\n\.mynotes-try > \.munch > \.munch-photo\[hidden\] \{ display: flex !important; visibility: hidden; \}/, 'its room kept from the first, so nothing under it moves');
+  it('then has his key for their own under it, in a place kept for it from the first', async () => {
+    // on a phone there was nothing after the letter but popcorn (24 Dec 2026). It asks nothing before that: "Feed me yours", with no letter in sight, had readers asking whose
+    assert.match(css, /\.munch\[data-going\] > \.munch-yours, \.mynotes-try > \.munch:not\(\[data-fed\]\) > \.munch-yours \{ visibility: hidden; \}/, 'nothing under it moves');
+    assert.match(css, /\n\.mynotes-try > \.munch > \.munch-yours \{ position: static; display: block;/);
     const page = await onThePage();
     try {
-      page.press('.munch-photo');
-      assert.deepEqual(page.did.splice(0), ['camera pressed'], 'and makes nothing by itself');
-      page.press('photos', 'change');
-      assert.deepEqual(page.did, ['camera has the keyboard'], 'as the key they pressed goes with the letter');
+      page.press('yours');
+      assert.deepEqual(page.did.splice(0), ['photos asked for'], 'as by the box\'s own key for one, and nothing is made by itself');
+      const given = page.gives({ type: 'image/jpeg' });
+      assert.equal(given.defaultPrevented, true, 'he has it, and the box says nothing of it');
+      page.press('yours');
+      page.press('photos', 'cancel');
+      assert.deepEqual([page.gives({ type: 'image/jpeg' }).defaultPrevented, page.did.at(-1)], [false, 'box has the keyboard'], 'nothing chosen: he waits for nothing, and whoever is at a computer can paste it in the box');
+    } finally { page.back(); }
+  });
+
+  it('is his where a letter is dropped on him', async () => {
+    const page = await onThePage();
+    try {
+      page.press('letter', 'drop');
+      assert.equal(page.gives({ type: 'image/jpeg' }).defaultPrevented, true);
+      assert.equal((await onThePage()).gives({ type: 'image/jpeg' }).defaultPrevented, false, 'and not where it is put in the box');
     } finally { page.back(); }
   });
 

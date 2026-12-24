@@ -17,15 +17,16 @@ export const PICTURE_AT = 2;
  * naming a thing the player has no picture of, is its plain card, with its name. `you` draws whoever is watching (reelFromData).
  */
 export function drawersOf(pictures, you = null) {
-  const drawings = pictures?.drawings ?? {};
-  return (pictures?.scenes ?? []).map((scene) => {
-    try {
-      return reelFromData({ format: REEL_FORMAT, title: 'A pixel reel', scenes: [scene], drawings }, { you }).scenes[0].draw;
-    } catch {
-      const title = typeof scene?.title === 'string' ? scene.title : '';
-      return (t, px) => defaultDraw(t, px, { title });
-    }
-  });
+  return (pictures?.scenes ?? []).map((scene) => drawerOf(scene, pictures.drawings, you) ?? ((t, px) => defaultDraw(t, px, { title: typeof scene?.title === 'string' ? scene.title : '' })));
+}
+
+/** One of them, or null where it cannot be drawn. */
+export function drawerOf(scene, drawings, you = null) {
+  try {
+    return reelFromData({ format: REEL_FORMAT, title: 'A pixel reel', scenes: [scene], drawings: drawings ?? {} }, { you }).scenes[0].draw;
+  } catch {
+    return null;
+  }
 }
 
 /**

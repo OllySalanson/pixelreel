@@ -881,7 +881,12 @@ four newest under the box, so that they can find them again, call them what they
 delete them (on `/yours`). The list is kept
 in the visitor's own browser, and where there are accounts as [The front door](#the-front-door) says. When a reel is begun, `/try`
 gives back a `key` with its id, which the service keeps only the hash of; `DELETE /r/<id>`
-with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. Having
+with that key (`x-reel-key`) deletes the reel, its recordings and its video at once. During a
+release two copies of the service run, and the one that is asked does not tell the other, which may
+be drawing that very video: what a job puts in a reel that has gone is taken away as the job ends
+(`Reels.afterDeleted`), and the new copy deletes again whatever was deleted through it before the
+old one had gone (`Reels.wake`). Until 24 Dec 2026 such a video stayed in the store for good, though no
+page could show it. Having
 a reel's link is enough to watch it, never to delete it. The connector keeps the same rule:
 `make_reel` gives Claude the reel's key (once, in its result), and `delete_reel` takes it. Another chat
 has no key, and a real Claude there never calls the tool, so the tool's own description says where the reel can be
@@ -2684,7 +2689,9 @@ It opens for anybody, and is kept out of search and the sitemap like the account
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
 (`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
 word is read: with the words covered, five of them were told apart 12 times in 20 while they all looked alike, and 20 in 20 so (24 Dec 2026).
-A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
+A new email wants one too. Its pictures are the same for everybody, so nothing says whether one was opened. Its gold and its
+sky are a shade lighter than the site's (`BEHIND`): a mailbox that darkens emails by itself turned the words on them white and left the site's own as they were, so "Change card" could not be
+read. Outlook on Windows knows neither a greatest width nor a link's own room, and has words of its own for both (`forWord`). None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
 
 **An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
 `service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
@@ -2764,7 +2771,8 @@ and with it went the only key to a reel of their own letter. It leaves a cookie 
 `pixelreel_keys`: for that and nothing else, sent only to `/account`, read by no script, and in no database. The page says what its
 list holds as that changes (`POST /account/keys`), leaving out what an account has, and a browser that has forgotten is told it back in
 `GET /account` (`made`), as it asks who is signed in. What is brought back is each reel and its key: its title is asked for
-again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was. Sixty go in it, the newest;
+again, and a name given here is not kept. One that showed who to ring comes back to no list, as it was, or, where its
+maker had pressed Keep it, to the list as kept (`.k` in the cookie), or its page would take it off again. Sixty go in it, the newest;
 Your reels says that signing in keeps them all for good. Where the first page opened is the reel's
 own, it was begun as if somebody had been sent it, so it opens once more as its maker's as soon as it is told (`MINE_TOGETHER`,
 `site/js/watch.js`), or, where somebody has touched it already, only Keep it comes. To try it, have a page clear `localStorage` and leave the cookies.
@@ -2915,7 +2923,7 @@ long as anything is kept (`ending` in `GET /account/plans`), to see it and take 
 **A logo is looked at once, as it is added** (`service/fit.mjs`): Claude Haiku, who looks at every reel's pictures too, says
 whether it is fit to show to anybody, children too. One that is not (nudity, blood, a hate group's sign, a swear word, a
 threat, drugs) is refused in plain words, and so is any that could not be looked at, with nothing changed. An account has
-20 looks a day. The log says that one was looked at and what came of it, never whose it was or what was in it.
+20 looks a day, and past them the page says to try tomorrow. The log says that one was looked at and what came of it, never whose it was or what was in it.
 
 A member who asks for their logo in a reel and has not chosen one yet is told where to choose it (`cannotOf`), as everybody
 else is told that logos cannot go in.
@@ -3062,7 +3070,10 @@ fetches the email, and sends it on whole:
   replies, and stays in their thread.
 - **Its files go with it**, pictures in their places, up to 25 MB. One too big is named at the top, and is still at Resend.
 - **One that may not be from who it says** (Resend's own check of the sender's domain failed) says so at the top.
-- **Only hello@.** Anything else written to the domain is not even fetched.
+- **Only hello@, and replies to our own emails.** Each email says that a reply goes to the address it gives for questions (`PIXELREEL_SELLER_EMAIL`, or hello@ with no
+  till; `signInSender`), as it is sent from another, `PIXELREEL_SIGN_IN_FROM`. What comes to that one all the same is passed on too. Until 24 Dec 2026 a reply to
+  "Changed your mind? Email us and you get it all back" went there, was dropped, and nobody was told. Anything else written to the domain is not even fetched.
+- **Not an answer a mail program sent by itself**, as for somebody away (`isAutomatic`): each would use two of the day's emails.
 - **It cannot go round.** One already passed on, or that says it is from this site, goes no further.
 - **It cannot flood**: 5 a day from one address, and 20 a day in all, then one email saying there are more; the last of the 5 says so too. Resend counts what
   arrives in its free 100 a day as well as what is sent, so each one passed on counts twice, and signing in needs those.
@@ -3686,6 +3697,22 @@ Words are endless and rules are not. On questions written to be hard and never l
 100 are shown the 999 line. `test/urgent.test.js` holds them to that. To add words, take a sign only from `CALL_999`, and tune on `known`, never
 on `held`.
 
+*A danger now that is no illness* (24 Dec 2026). "My kitchen is on fire" and "I can smell gas" had no line at all, as every sign came from the NHS. `dangerIn`
+in `site/js/danger.js` hears a fire, gas, carbon monoxide, a power line down, somebody in the water, a crash, a break-in and somebody trapped, and `emergencyIn`
+asks it first, as it says what to do as well as who to ring. What is said is in `site/js/danger-words.js`, each kind apart by what to do about it: water is never
+thrown on a pan, somebody whose clothes are alight should not run, somebody in a car that a wire is lying on must not get out, and "don't go in after them" is nothing to
+whoever is in the water. The wrong kind can do harm, so where the words do not say which it is (smoke on the stairs, a wire on a car), what is said is right for
+both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Every number and every
+word of it is from the official page named beside it, read on the day given there, and `npm run official` opens each again: add nothing that is not on one. Gas has its own number in Great
+Britain, in Northern Ireland and in Ireland, and a visitor whose nation is not known is told of both; a power line has 105, and others there. A country whose own gas or power line was never read is given its emergency
+number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`callsNow`): its reel is on no list, is not counted, and is made with none left.
+
+A rule there says what is so, and never only names a thing, or a gas bill and how fire engines work would ring for them. On lines written by somebody else and
+counted but never read (`held` in `test/fixtures/danger.json`) it hears about four dangers in five, and stops one ordinary question in 260. `test/danger.test.js`
+holds it to that: tune on `known`, never on `held`. A break-in by somebody they know stays their own trouble (`STRANGER` in `site/js/trouble.js`).
+A photographed letter has no typed words, so where its film tells whoever has it to leave now, `filmDanger` keeps the reel on no list; "if you smell gas,
+ring this number", which every letter about gas says, does not.
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
@@ -3797,6 +3824,8 @@ somebody who must sign in first (`WANTED`), for half an hour, as the link in the
 **Nothing plays beside it.** While a page with a box says who to ring, or 999, it is marked `data-ring` (`lookNow` in `site/js/notes.js`), and nothing
 on it jokes: the letter on the front page and Reelie go (`letter.css`, `scenery.js`), and beside a reel the faces, the bow and whoever talks at its end
 (`rung` in `site/js/watch.js`). Anything new that plays on a page with a box goes by `data-ring` too.
+Fed somebody's own letter there (`site/js/feed.js`), Reelie shows nothing out of it until `play.json` no longer says `unsaid`, and where there is somebody to ring,
+or it is their own trouble, he shows nothing at all: the reel's own page opens, which says so (`ownPageFirst`).
 
 **What a reel about it is like.** Who to ring first; the night sky, still, with nobody in it, while it is made; and at its end, over
 the last picture, the first number again with a kind word, and Play again (`quieten` in `site/js/watch.js`). No bow, no cast, no more questions to

@@ -553,6 +553,21 @@ describe('the things to try, kept ready', () => {
     assert.equal(asks, 15, 'each asked about once, by what was typed and by what the reel says');
   });
 
+  it('is asked about once, though its page was being opened as the answer came', async () => {
+    let asks = 0, known;
+    const answer = new Promise((done) => { known = done; }), { reels, server } = service('opened', { general: () => false, momentOf: async (_words, { made } = {}) => { asks++; if (made) await answer; return 'ordinary'; } }), local = await listening(server);
+    const { id } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
+    await server.written();
+    for (let n = 0; n < 200 && (await reels.status(id)).state !== 'ready'; n++) await new Promise((done) => { setTimeout(done, 10); });
+    const opening = await reels.status(id), asking = reels.judging.get(id);   // what its page has read of it, a moment before
+    known();
+    await asking;
+    reels.judgeLate(opening);
+    await reels.idle();
+    await reels.judged.get(id);
+    assert.equal(asks, 2, 'by what was typed, and by what it says itself');
+  });
+
   it('that somebody was sent, and nothing was typed for, goes by what it says itself; and one from before Claude was asked is asked about once', async () => {
     let asked = 0;
     const { reels, server } = service('older', { general: () => false }), local = await listening(server);

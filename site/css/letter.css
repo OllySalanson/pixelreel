@@ -34,7 +34,8 @@
   .munch-answer > .munch-says { margin-top: 0.7rem; font-size: 1.5rem; line-height: 1.2; }
   .munch-answer > .munch-after { margin-top: 0.4rem; font-size: 1.25rem; }
   .munch-answer > .munch-from { margin-top: 0.5rem; font-size: 1rem; }
-  .munch-mine { position: absolute; right: 1.75rem; bottom: 4.25rem; }
+  .munch > .munch-yours { right: 0.75rem; bottom: 6.15rem; max-width: calc(100% - var(--by, 97px) - 1rem); white-space: normal; }
+  .munch[data-fed] > .munch-yours { right: 1.75rem; bottom: 4.25rem; }
   .munch[data-fed] .munch-key { right: 1.75rem; bottom: 1rem; padding-block: 0.4rem; font-size: 1rem; }
 }
 @container hero not (min-width: 72rem) {
@@ -48,7 +49,14 @@
   .munch-answer > .munch-kicker { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* the words themselves have the room */
   .munch-answer > .munch-says { font-size: 1.0625rem; line-height: 1.2; }
   .munch-answer > .munch-after { margin-top: 0.25rem; font-size: 1rem; line-height: 1.25; }
-  .munch-from, .munch-mine { display: none !important; }
+  .munch-from { display: none !important; }
+  /* beside the strip, where there is room for it, or under it */
+  .hero-in > .munch > .munch-yours { left: calc(100% + 1.25rem); top: calc(50% - 1.35rem); }
+}
+@container hero not (min-width: 44rem) {
+  :root[data-scripts] #make[data-here="on"] > .mynotes:not([data-closed]) ~ .munch { margin-bottom: 4.5rem; }
+  html[data-space] .hero-in > .munch .munch-after { display: none; }   /* wider set, it ran off the film */
+  .hero-in > .munch > .munch-yours { left: 0; top: calc(100% + 1rem); }
 }
 @container hero (min-width: 34rem) { .munch-short { display: none; } }
 @container hero not (min-width: 34rem) { .munch-after, .munch-long { display: none; } }   /* no room for them on a phone's strip */
@@ -58,12 +66,13 @@
 .mynotes-try > .munch { display: block; height: auto; padding-top: 7rem; margin-bottom: var(--u); scroll-margin-bottom: 3rem; }
 .mynotes-try > .munch > canvas, .mynotes-try > .munch > .munch-press { bottom: auto; height: 7rem; }
 .mynotes-try > .munch .munch-answer { bottom: auto; height: 7rem; }
-/* their own, under it, its room kept from the first so that nothing under it moves as it comes */
-.munch-photo { display: none; }
-.mynotes-try > .munch > .munch-photo { display: flex; gap: 0.75rem; width: calc(100% - 2 * var(--u)); min-height: 0; margin: calc(var(--u) * 4) var(--u) calc(var(--u) * 3); padding: 0.5rem 0.75rem; text-align: left; font-size: 1.25rem; }
-.mynotes-try > .munch > .munch-photo[hidden] { display: flex !important; visibility: hidden; }
-.munch-photo > .ico { flex: none; width: 2.25rem; height: 2.25rem; fill: currentColor; }
-.munch-photo small { display: block; font-size: 1rem; font-weight: 500; line-height: 1.3; }
+/* his key for somebody's own letter: beside him on a computer, over the one for Dracula's; on a phone under the film once that is eaten, as "Feed me yours"
+   on its first screen, with no letter to be seen there, had seven of eight asking whose (24 Dec 2026). Its room is kept from the first, so nothing under it moves as it comes */
+.munch-yours { position: absolute; margin: 0; min-height: 0; padding: 0.55rem 0.9rem; font-size: 1.1875rem; line-height: 1.25; white-space: nowrap; }
+.munch:not([data-on]) > .munch-yours, .munch[data-going] > .munch-yours, .mynotes-try > .munch:not([data-fed]) > .munch-yours { visibility: hidden; }
+.mynotes-try > .munch > .munch-yours { position: static; display: block; width: min(100% - 2 * var(--u), 24rem); margin: calc(var(--u) * 4) var(--u) calc(var(--u) * 3); }
+/* and with no reel to be had of one, none is asked for */
+#make:not([data-here="on"]) .munch-yours, .mynotes[data-closed] ~ .munch > .munch-yours { display: none; }
 /* a narrow phone, or bigger letters: what it said goes under the film, its room kept from the first, and the picture has all of the film */
 @container hero not (min-width: 21rem) {
   .mynotes-try > .munch .munch-answer { position: static; height: auto; padding: 0.35rem 0.7rem 0.5rem; background: #141a2e; }   /* the ink the film is drawn in (letter.js) */
@@ -81,6 +90,31 @@
   .munch-ask > .px { margin-inline: calc((60px - 2rem) / 2); }
   html[data-paper='night'] .mynotes-try-one.munch-ask { padding-inline-start: calc(var(--u) / 2); }
 }
+/* Somebody's own letter in his hands (feed.js): the same tall stage on every screen, on a phone nearly all of it. What is beside the box waits, and so does all of the letter that was Dracula's */
+.munch[data-own] { display: block !important; visibility: visible !important; aspect-ratio: auto !important; width: min(100%, 22rem); height: clamp(27rem, 100vh - 6rem, 33.75rem) !important; height: clamp(27rem, 100svh - 6rem, 33.75rem) !important; height: max(clamp(27rem, 100svh - 6rem, 33.75rem), var(--needs, 0px)) !important; margin: 0 auto calc(var(--u) * 4) !important; padding: 0 !important; scroll-margin: 0; }
+.munch[data-own] > :not(canvas, .munch-own, .munch-own-answer, .munch-not) { display: none !important; }
+.munch[data-own] > canvas { height: 100% !important; }
+#make[data-feeding]:not([data-feeding="out"]) .mynotes-try > :not(.munch) { visibility: hidden; }
+#make[data-feeding] #mynotes-list { display: none; }
+.munch[data-film] > .munch-own { right: 1.75rem; }
+#make[data-feeding] .mynotes-make:disabled { --bg: var(--gold); --lip: var(--gold-lip); --fg: #141b2d; --edge: #141b2d; opacity: 1; }
+.munch[data-own="chewing"]:not([data-film]) { filter: none; }   /* what goes up over him as he reads had a shadow each, and was read as two */
+.munch-own { position: absolute; right: 0.75rem; bottom: 1.25rem; left: calc(var(--by, 9rem) + 0.75rem); display: grid; justify-items: end; gap: calc(var(--u) * 3); outline: 0; }
+.munch-own > [hidden], .munch-not[hidden], .munch-own-answer[hidden] { display: none !important; }
+.munch-own > .btn { width: 100%; min-height: 0; margin: 0; padding: 0.6rem 0.5rem; font-size: 1.1875rem; line-height: 1.2; }
+.munch-own > .munch-more { padding-block: 0.45rem; font-size: 1rem; }
+@media (max-width: 23rem) { .munch-own > .munch-go { padding-inline: 0.2rem; font-size: 1.0625rem; } }   /* on one line */
+.munch-bubble { position: relative; max-width: none; margin: 0 auto 0 0; padding: 0.45rem 0.7rem; font-size: 1rem; font-weight: 700; line-height: 1.25; text-wrap: balance; color: var(--deep); background: #fffdf2; box-shadow: 0 0 0 var(--u) var(--deep); }
+.munch-bubble > small { display: block; margin-top: 0.2rem; font-size: 0.875rem; font-weight: 400; }
+.munch-bubble > [hidden] { display: none; }
+.munch-bubble::before { content: ''; position: absolute; right: 100%; bottom: 0.5rem; width: calc(var(--u) * 4); height: calc(var(--u) * 5); background: var(--deep); clip-path: polygon(100% 0, 100% 100%, 50% 100%, 50% 80%, 0 80%, 0 60%, 50% 60%, 50% 0); }
+.munch-bubble::after { content: ''; position: absolute; right: calc(100% - var(--u)); bottom: calc(0.5rem + var(--u) * 2); width: calc(var(--u) * 2); height: calc(var(--u) * 2); background: #fffdf2; }
+.munch-not > .ico { width: 1.1rem; height: 1.1rem; fill: currentColor; }
+.munch-not { position: absolute; top: var(--u); right: var(--u); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; color: #fffdf2; background: var(--deep); cursor: pointer; }
+.munch-not:focus-visible { outline: var(--u) solid var(--gold); }
+.munch-own-answer { position: absolute !important; left: 1.75rem !important; right: 1.75rem !important; height: auto !important; display: block; }
+.munch-own-answer > .munch-kicker { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; overflow: visible; line-height: 1.1; }
+.munch-own-answer > .munch-says { margin-top: 0.5rem; font-size: 1.375rem !important; }
 /* with no scripts, where nobody can feed him: the top of the letter, and what it said under it, on the film's night */
 html:not([data-scripts]) .hero-in > .munch { height: auto; aspect-ratio: auto; }
 html:not([data-scripts]) .munch > .munch-page { height: 6rem; object-fit: cover; object-position: top; }

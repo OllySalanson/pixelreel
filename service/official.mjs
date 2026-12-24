@@ -9,6 +9,7 @@
 import { countryOf } from '../site/js/place.js';
 import { CAREFUL } from './daybook.mjs';
 import { shutSays } from '../site/js/open.js';
+import { dangerPages } from '../site/js/danger-words.js';
 import { helplinePages } from '../site/js/trouble-lines.js';
 
 /** The day every number and address here was last read off its own page. */
@@ -328,7 +329,7 @@ export function everyAddress() {
   for (const [number, url] of Object.entries(EMERGENCY_SEEN)) add(url, [number]);
   for (const line of Object.values(LINES)) add(line.seen, ringsOf(line));
   for (const by of [...LIST.map((one) => one.page), ...Object.values(GENERAL)]) for (const page of Object.values(by ?? {})) if (page) add(page.url);
-  for (const { url, numbers } of helplinePages()) add(url, numbers);
+  for (const { url, numbers } of [...helplinePages(), ...dangerPages()]) add(url, numbers);
   const hours = (url) => [...helplinePages().filter((page) => page.url === url).flatMap((page) => page.hours), ...Object.values(LINES).filter((line) => line.seen === url && line.hours).map((line) => line.hours)];
   return [...all].map(([url, numbers]) => ({ url, numbers, hours: hours(url) }));
 }
