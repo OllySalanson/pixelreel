@@ -614,10 +614,11 @@ describe('the things to try, kept ready', () => {
     for (const how of ['word', 'pdf']) {
       kind = 'everyday';
       for (const line of papers) assert.equal(await sends(round(line), how), 'everyday', `${how}: ${line}`);
+      for (const mine of ['Can I stay the night? What should my child bring?', 'I have read and understood this.', 'I agree to the terms above.']) assert.equal(await sends(round(`${food}\n${mine}`), how), 'everyday', `${how}: ${mine}`);
       assert.equal(await sends(round(`${food}\nmy dad hits me`), how), 'child', 'whoever says I, me or my in it is believed, whatever Claude says');
       for (kind of ['worry', 'unsure', null]) assert.equal(await sends(round(food), how), 'food', `${how}: and where Claude says ${kind} the rule stands`);
       kind = 'child';
-      assert.equal(await sends(round('Dad hits mum every night.'), how), 'child', 'and so it does where Claude hears it too');
+      for (const cry of ['Dad hits mum every night.', 'Why does my dad hit me?']) assert.equal(await sends(round(cry), how), 'child', 'and so it does where Claude hears it too');
     }
   });
 
