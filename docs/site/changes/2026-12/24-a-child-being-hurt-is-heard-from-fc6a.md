@@ -7,7 +7,9 @@
 | --- | --- | --- |
 | A tester's 30 cries, written without seeing the rules: silent | 18 | 1 |
 | 30 of ours: silent | 11 | 0 |
+| 30 more of the tester's, written after they were put right: heard | 21 | 24 |
 | 75 ordinary lines of ours ("my bike is kept in the shed", "Dave is tied up at work"): who to ring | 24 | 24 |
+| 42 of the tester's in the same shape | 10 | 10 |
 | The tester's ten whole school letters: Childline over them at full size | 3 | 1 |
 
 The one letter left tells of a game in which somebody "is chased and left out", and Claude is left to say whose trouble that is. The one line left is "Mr Hall takes the small ones to his house on Fridays", as a childminder does that too.
