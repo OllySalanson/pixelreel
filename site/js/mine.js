@@ -238,17 +238,21 @@ export const mineStorage = () => deviceStorage() ?? NOWHERE;
  * Deletes a reel for good: asks the service, with the key its maker was given, then takes it
  * off the list. Resolves to 'deleted', 'gone' (it had gone already: off the list it comes),
  * 'failed' (it is still there, and still listed) or 'unreached' (so is it: the service could
- * not be reached at all).
+ * not be reached at all). One stopped before it was written does not count as one of theirs: `told` is given what the service said
+ * of that ({ stopped, last }, Door.stopped).
  */
-export async function deleteMine(storage, reel, { ask = fetch } = {}) {
-  let status;
+export async function deleteMine(storage, reel, { ask = fetch, told = () => {} } = {}) {
+  let status, answer = null;
   try {
-    status = (await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } })).status;
+    const res = await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } });
+    status = res.status;
+    if (status === 200) answer = await res.json?.().catch(() => null);
   } catch {
     return 'unreached';
   }
   if (status !== 200 && status !== 404) return 'failed';
   forgetMine(storage, reel.id);
+  if (answer) told(answer);
   return status === 200 ? 'deleted' : 'gone';
 }
 
@@ -576,7 +580,7 @@ export function startMine() {
         no.addEventListener('click', keep);
         yes.addEventListener('click', async () => {
           yes.disabled = no.disabled = true;
-          const how = await deleteMine(storage, reel);
+          const how = await deleteMine(storage, reel, { told: (said) => { import('./door.js').then(({ keepLast }) => keepLast(said)).catch(() => {}); } });
           if (how === 'deleted' || how === 'gone') await forgetReel(reel.id).catch(() => {});   // and any copy kept here to play with no internet
           if (how === 'deleted' || how === 'gone') { goneFrom(`Deleted: ${calledMine(reel)}. It is gone for good.`); return; }
           tell(reel, how === 'failed' ? 'That did not work. It is still there. Try again in a minute.' : `It is still there. ${unreached(navigator.onLine)}`);

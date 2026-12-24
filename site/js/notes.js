@@ -253,11 +253,26 @@ export const askedHere = (storage, id) => wordsAt(storage, askedKey(id)).length 
 /**
  * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the home page's box,
  * as settleAsked puts back one that could not be made, but with nothing said of it there: Stop was pressed to get back to
- * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen).
+ * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen). Only whether it counted is said,
+ * once (stoppedSays): `stopped`, what the service said of that, is kept in this tab until then.
  */
-export function stopAsked(storage, id) {
+export function stopAsked(storage, id, stopped = null, tab = tabStorage()) {
   settleAsked(storage, id, false);
   cameBack(storage);
+  if (stopped) try { tab?.setItem(STOPPED, JSON.stringify(stopped)); } catch { /* the box says nothing of it */ }
+}
+
+/** Where a tab keeps what stopAsked was told, for the box it goes to. */
+const STOPPED = 'pixelreel-stopped';
+
+/** What the box says once a reel was stopped before it was written, once, or '' for nothing: `back` if it did not count, or that it did, past the `most` a day that do not, and how many reels are `left`. */
+export function stoppedSays(tab) {
+  let said = null;
+  try { said = JSON.parse(tab?.getItem(STOPPED) ?? 'null'); tab?.removeItem(STOPPED); } catch { /* nothing kept */ }
+  if (!said) return '';
+  const { back, left, most } = said, reels = Number.isInteger(left) ? `${left || 'no'} reel${left === 1 ? '' : 's'} left` : '';
+  if (back) return `Stopped. ${reels ? `You still have ${reels}.` : GIVEN_BACK_SAYS}`;
+  return `Stopped. That one counted, as you have stopped ${most} already today.${reels ? ` You have ${reels}.` : ''}`;
 }
 
 /** What came back to the home page's box from a reel that could not be made (settleAsked), once: it is forgotten as it is read. An empty list for nothing. */
@@ -1710,6 +1725,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
     offerReady(LINK_SAYS, { open: true });
   }
+  const wasStopped = trying ? stoppedSays(tab) : '';
+  if (wasStopped) says.textContent = wasStopped;
   /** Shows the tick-box to ask more about the reel just watched (moreAbout), named, or takes it away, keeping it ticked while it is the same reel. */
   function offerMore() {
     if (!moreSet) return;

@@ -411,9 +411,10 @@ export function startWatching() {
   stop?.addEventListener('click', async () => {
     stop.disabled = true;
     stopSays = '';
-    const done = await deleteMine(mine, own);
+    let stopped = null;   // whether it counted, and how many are left, for the box to say
+    const done = await deleteMine(mine, own, { told: (said) => { stopped = said.stopped; keepLast(said); } });
     if (done === 'deleted' || done === 'gone') {
-      stopAsked(mine, id);
+      stopAsked(mine, id, stopped);
       await count('make_step', { step: 'make_stopped' });
       location.assign('/#make');
       return;
