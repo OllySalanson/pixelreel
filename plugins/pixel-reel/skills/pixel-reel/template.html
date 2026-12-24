@@ -8337,6 +8337,7 @@ function layout(t, p, times, drawn, still = false) {
     things.set(th.id, { ...th, index, drawing, sc, w, h, x: SPOTS[th.spot], feet: th.up ? aloft(rows, sc) : GROUND, from: opens ? index * ENTERS : comes[index], breathes: opens && Object.hasOwn(PEOPLE, th.is), gone: Infinity, walking: false, events: [] });
     if (th.stain && drawing) things.get(th.id).drawing = stained(drawing, STAINS[th.stain], 1, isSomeone(th));
   });
+  stepApart(things, p.moves);
   // a thing put on another by its name alone drops onto it, and is on the stage from then on
   p.moves.forEach((m, i) => {
     const on = m.do === 'put' && !things.has(m.what) ? things.get(m.on) : null, drawing = on && t >= times[i] ? drawingOf(m.what, drawn) : null;
@@ -8589,6 +8590,46 @@ function mouthOf(th) {
 
 /** How big a thing that goes round `centre` is drawn, 1 as it is: smaller than what it goes round. */
 const orbitScale = (th, centre) => Math.max(0.45, Math.min(1, (0.62 * Math.max(centre.w, centre.h)) / Math.max(th.w, th.h)));
+
+/** How much room is left between two things side by side that ran into each other, in picture pixels: one of a drawing's own. */
+const APART = 3;
+
+/**
+ * Stands things side by side just clear of each other where they would run into one another (a brain over the end of a bath,
+ * 24 Dec 2026), all scene long: as little as will do, shared between them, in the order they stand and inside the picture. What
+ * eats keeps its nose in its food, what is put on something goes where that is, and a row too wide to have room stays as it was.
+ */
+function stepApart(things, moves) {
+  const goes = new Set(moves.flatMap((m) => (m.do === 'put' ? [m.what] : m.do === 'orbit' ? [m.who] : [])));
+  const meal = (a, b) => moves.some((m) => m.do === 'eat' && [[a, b], [b, a]].some(([one, other]) => m.who === one.id && [other.id, other.is].includes(m.what)));
+  for (const up of [false, true]) {
+    const row = [...things.values()].filter((th) => (th.up === true) === up && !goes.has(th.id)).sort((a, b) => a.x - b.x);
+    // each one's place, less the room everything left of it needs: these may only rise, and where they would fall those share the middle
+    let needs = 0;
+    const groups = [];
+    row.forEach((th, i) => {
+      const before = row[i - 1], room = before ? (before.w + th.w) / 2 + APART : 0;
+      needs += before && meal(before, th) ? Math.min(room, th.x - before.x) : room;
+      groups.push({ sum: th.x - needs, of: [{ th, needs }] });
+      while (groups.length > 1 && groups.at(-2).sum / groups.at(-2).of.length > groups.at(-1).sum / groups.at(-1).of.length) {
+        const last = groups.pop();
+        groups.at(-1).sum += last.sum;
+        groups.at(-1).of.push(...last.of);
+      }
+    });
+    const placed = groups.flatMap((g) => g.of.map(({ th, needs: n }) => ({ th, x: Math.round(g.sum / g.of.length + n) })));
+    if (placed.every(({ th, x }) => x === th.x)) continue;
+    // back in from the picture's edge, whatever is beside it moving on as far as it must
+    const edge = (list, dir) => list.reduce((from, one, i) => {
+      const { th } = one, at = i === 0 ? (dir > 0 ? 2 + th.w / 2 : 318 - th.w / 2) : from + dir * ((list[i - 1].th.w + th.w) / 2 + (meal(list[i - 1].th, th) ? -AT_TABLE : APART));
+      one.x = dir > 0 ? Math.max(one.x, Math.ceil(at)) : Math.min(one.x, Math.floor(at));
+      return one.x;
+    }, 0);
+    edge(placed, 1);
+    edge([...placed].reverse(), -1);
+    if (placed.every(({ th, x }) => x - th.w / 2 >= 1)) for (const { th, x } of placed) th.x = x;
+  }
+}
 
 /** Stands what another thing goes round further in from the picture's edge, all scene long, so there is room to go round it, as far as what stands beside it lets it. */
 function makeRoom(things) {
@@ -9614,6 +9655,40 @@ function flying(t, px, m, a, b, at, rests, wall, drawn) {
   px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
+/** How far over a thing the middle of a wave passes, in picture pixels, so that its tallest bar is clear of it. */
+const WAVE_OVER = 9;
+/** How close two things may stand, in picture pixels, before what goes from the one to the other has no room to be seen between them. */
+const TOO_CLOSE = 8;
+
+/**
+ * The way over what stands between things `a` and `b`, as points a few pixels apart along it, for a wave or a stream between them,
+ * which is drawn behind the things and was hidden by it (a wave from somebody to a brain, behind the bath, 24 Dec 2026). It
+ * goes from `p0` to `p1`, over the top of each by `clear` pixels, and is null where half of the straight way or more can be
+ * seen (past a thin microphone), and between the ground and the sky.
+ */
+function wayOver(a, b, p0, p1, things, t, clear) {
+  if (a.up !== b.up) return null;
+  const [left, right] = a.x < b.x ? [a, b] : [b, a], from = left.x + left.w / 2, to = right.x - right.w / 2;
+  const between = [...things.values()].filter((th) => {
+    if (th === a || th === b || t < th.from || t >= th.gone || !th.pose.shown || th.x <= left.x || th.x >= right.x) return false;
+    const y = a.cy + (b.cy - a.cy) * ((th.x - a.x) / (b.x - a.x));
+    return y > th.top - clear && y < th.feet + clear;
+  });
+  const hidden = between.reduce((sum, th) => sum + Math.max(0, Math.min(to, th.x + th.w / 2) - Math.max(from, th.x - th.w / 2)), 0);
+  if (to - from >= TOO_CLOSE && hidden <= (to - from) / 2) return null;
+  const at = (k, lift) => [p0[0] + (p1[0] - p0[0]) * k, p0[1] + (p1[1] - p0[1]) * k - lift * Math.sqrt(Math.sin(Math.PI * k))];
+  let lift = 10;
+  for (let n = 1; n < 40; n++) {
+    const k = n / 40, [x, y] = at(k, 0);
+    for (const th of between) if (Math.abs(x - th.x) <= th.w / 2 + 3) lift = Math.max(lift, (y - th.top + clear) / Math.sqrt(Math.sin(Math.PI * k)));
+  }
+  lift = Math.min(lift, Math.max(0, (p0[1] + p1[1]) / 2 - clear));   // and never out of the top of the picture
+  const points = [at(0, lift)];
+  // four pixels apart across, or twice that where it climbs, so that nothing on it bunches up
+  for (let n = 1; n <= 400; n++) { const next = at(n / 400, lift), last = points.at(-1); if (Math.abs(next[0] - last[0]) >= 4 || Math.abs(next[1] - last[1]) >= 8) points.push(next); }
+  return points;
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
@@ -9637,17 +9712,19 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
     if (!live(i)) return;
     const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
-      // rings that spread and fade, kept inside the picture
+      // rings that spread and fade, from just outside it, down as far as the ground it stands on: one no bigger than
+      // the thing was hidden behind it, but for a bit under a brain (24 Dec 2026)
       for (const lag of [0, 0.5]) {
-        const gone = (t - times[i]) * 0.8 + lag, k = gone % 1, r = Math.round(Math.min(on.w / 2 + 3 + k * 14, on.x - 2, px.W - on.x - 2, GROUND - on.cy - 2));
-        if (k < 0.85 && (gone - k - lag) / 0.8 <= rests[i]) px.ring(GOLD, Math.round(on.x), Math.round(on.cy), r, 2);
+        const gone = (t - times[i]) * 0.8 + lag, k = gone % 1, r = Math.round(Math.max(on.w, on.h) / 2 + 3 + k * 14);
+        if (k < 0.85 && (gone - k - lag) / 0.8 <= rests[i]) px.ring(GOLD, Math.round(on.x), Math.round(on.cy), r, 2, GROUND);
       }
     }
     if (!a || !b) return;
     const since = Math.min(t - times[i], rests[i]);   // at rest, it stands as it is
     if (m.do === 'flow' && !joinOf(p.moves, m, live)) {
+      const over = wayOver(a, b, [a.x, a.top + 4], [b.x, b.top + 4], things, t, 6);
       for (let n = 0; n < 6; n++) {
-        const k = (since * 0.45 + n / 6) % 1, x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k);
+        const k = (since * 0.45 + n / 6) % 1, [x, y] = over ? over[Math.round(k * (over.length - 1))] : [px.lerp(a.x, b.x, k), px.lerp(a.cy, b.cy, k)];
         px.rect(INK, x - 3, y - 3, 6, 6); px.rect(TEAL, x - 2, y - 2, 4, 4);
       }
     } else if (m.do === 'wave') {
@@ -9655,10 +9732,11 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
       const back = p.moves.some((o, j) => j < i && o.do === 'wave' && o.from === m.to && o.to === m.from) ? 10 : 0;
       const dir = Math.sign(b.x - a.x) || 1, x0 = a.x + dir * (a.w / 2 + 4), x1 = b.x - dir * (b.w / 2 + 4);
       const reach = px.clamp((t - times[i]) / 1.0, 0, 1), span = (x1 - x0) * reach;
-      for (let d = 0; Math.abs(d) < Math.abs(span); d += dir * 4) {
-        const k = d / (x1 - x0 || 1), y = px.lerp(a.cy, b.cy, k) + back, h = 3 + Math.round(Math.abs(Math.sin((times[i] + since) * 7 + d * 0.3)) * 10);
-        px.rect(back ? TEAL : GOLD, x0 + d, Math.round(y - h / 2), 2, h);
-      }
+      const bar = (d, x, y) => { const h = 3 + Math.round(Math.abs(Math.sin((times[i] + since) * 7 + d * 0.3)) * 10); px.rect(back ? TEAL : GOLD, x, Math.round(y - h / 2), 2, h); };
+      // over what is in its way, from the top of the one to the top of the other
+      const over = wayOver(a, b, [a.x + (dir * a.w) / 4, a.top - WAVE_OVER], [b.x - (dir * b.w) / 4, b.top - WAVE_OVER], things, t, WAVE_OVER);
+      if (over) over.slice(0, Math.ceil(over.length * reach)).forEach(([x, y], n) => bar(dir * n * 4, Math.round(x), y - back));
+      else for (let d = 0; Math.abs(d) < Math.abs(span); d += dir * 4) bar(d, x0 + d, px.lerp(a.cy, b.cy, d / (x1 - x0 || 1)) + back);
     }
   });
 
@@ -10855,11 +10933,11 @@ function createKit(g, images = {}) {
       }
     },
 
-    /** A circle outline, `w` pixels thick. */
-    ring(c, cx, cy, r, w = 1) {
+    /** A circle outline, `w` pixels thick, or as much of it as is above row `foot`. */
+    ring(c, cx, cy, r, w = 1, foot = Infinity) {
       cx = Math.round(cx); cy = Math.round(cy); r = Math.round(r);
       const inner = r - w;
-      for (let dy = -r; dy <= r; dy++) {
+      for (let dy = -r; dy <= r && cy + dy < foot; dy++) {
         const half = Math.floor(Math.sqrt((r + 0.5) ** 2 - dy * dy));
         if (inner < 0 || Math.abs(dy) > inner) { px.rect(c, cx - half, cy + dy, half * 2 + 1, 1); continue; }
         const hole = Math.floor(Math.sqrt((inner + 0.5) ** 2 - dy * dy));
