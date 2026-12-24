@@ -32,7 +32,7 @@ const remake = async (page) => {   // the first is still free, so again on the o
     if (page.url() === from) break;
     await page.waitForSelector('button[data-remake=simpler]', { state: 'attached', timeout: 40_000 }); await wait(1500);
   }
-  await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200);
+  await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200); page.context().made.length = 0;   // what was still free is not counted
 };
 // somebody else signs in next: nothing may be made
 const OTHERS = {
@@ -57,14 +57,14 @@ const OWN = {
   'the link, with a photo in the box they asked in': async ({ context, page }) => { await page.setInputFiles('input[type=file]', { name: 'river.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAIAAAACUFjqAAAAEklEQVR4nGP4z8CABzGMSjNgCRYAt8pjnQuW8k0AAAAASUVORK5CYII=', 'base64') }); await wait(700); await press(page); const link = await linkFor(context, await askEmail(page, who('rosa'))); await link.click('#account-link'); await inNow(link); await page.bringToFront(); return page; },
   'the link, for a simpler one': async ({ context, page }) => { await reelOf(page, context); await remake(page); const link = await linkFor(context, await askEmail(page, who('rosa'))); await link.click('#account-link'); await inNow(link); await page.bringToFront(); return page; }
 };
-const jobs = [...Object.entries(OTHERS).map((one) => ['somebody else', ...one]), ...Object.entries(OWN).map((one) => ['their own', ...one])], said = {};
+const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY) : /./, jobs = [...Object.entries(OTHERS).map((one) => ['somebody else', ...one]), ...Object.entries(OWN).map((one) => ['their own', ...one])].filter(([, how]) => ONLY.test(how)), said = {};
 await Promise.all(Array.from({ length: 5 }, async () => { for (let job; (job = jobs.shift());) {
   const [whose, how, does] = job, at = await computer(); let line;
   try {
     const page = await does(at); await wait(5000); const { made } = at.context, went = made.filter(({ ok }) => ok), words = (one) => (one.asked.includes(MINE) || one.asked.includes('simpler') ? '' : ' WITH OTHER WORDS');
     const good = whose === 'their own' ? went.length === 1 && !words(went[0]) && went[0].from === page : !went.length;
     line = `${good ? 'right' : 'WRONG'} | ${whose}, ${how}: ${went.length ? `${went.length} made${went.map(words).join('')}${page && went[0].from !== page ? ', in the other tab' : ''}` : 'nothing made'}; the device keeps ${(await at.context.pages()[0]?.evaluate(() => localStorage.getItem('pixelreel-wanted')).catch(() => '?')) ? 'the words' : 'nothing'}`;
-    if (!good) bad.push(`${whose}, ${how}`);
+    if (!good) bad.push(`${whose}, ${how}`); if (went.length > 1) line += went.map((one) => ` [${at.context.pages().indexOf(one.from)} ${one.asked.slice(0, 160)}]`).join('');
   } catch (err) { bad.push(`${whose}, ${how}: stuck`); line = `STUCK | ${whose}, ${how}: ${err.message.split('\n')[0].slice(0, 200)}`; for (const [i, page] of at.context.pages().entries()) await page.screenshot({ path: `${out}/${name}-stuck-${how.replace(/\W+/g, '-')}-${i}.png` }).catch(() => {}); }
   said[`${whose}, ${how}`] = line; console.log(`${name} ${line}`); await at.context.close();
 } }));
