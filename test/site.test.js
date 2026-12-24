@@ -32,7 +32,7 @@ import { askAgainIn, beforeKeys, unreached, ASKED_MS, ASKED_TO_PLAY, askedToPlay
 import { edgeBetween, rulerBand, rulerTop } from '../site/js/ruler.js';
 import { sayInRow, sendReel, sendWords, sentWords } from '../site/js/send.js';
 import { plainWordsOf, sheetOf } from '../site/js/sheet.js';
-import { leadIn, sceneAt, wholeClock } from '../site/js/shots.js';
+import { leadIn, movedOn, sceneAt, turns, wholeClock } from '../site/js/shots.js';
 import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
@@ -4258,24 +4258,45 @@ describe('a picture on a page', () => {
     return d;
   };
 
-  it('knows how long its scene shows its place alone before the first thing in it appears', () => {
-    assert.equal(leadIn(frames([[2100, 315, 200]]), 5000), 2100, 'an icon, more than one pixel in 200');
-    assert.equal(leadIn(frames([[500, 60, 90], [1500, 400, 200]]), 5000), 1500, 'past a star or two twinkling, fewer than one in 200');
+  it('knows how long its scene shows its place alone before the first thing in it appears', async () => {
+    assert.equal(await leadIn(frames([[2100, 315, 200]]), 5000), 2100, 'an icon, more than one pixel in 200');
+    assert.equal(await leadIn(frames([[500, 60, 90], [1500, 400, 200]]), 5000), 1500, 'past a star or two twinkling, fewer than one in 200');
   });
 
-  it('starts at once where something is there from the start, or the place moves, or nothing comes', () => {
-    assert.equal(leadIn(frames([[100, 2000, 200]]), 5000), 0, 'from its first tenth of a second');
-    assert.equal(leadIn((ms) => new Uint8ClampedArray(320 * 180 * 4).fill(ms % 200 ? 50 : 200), 5000), 0, 'the sea, moving all the time');
-    assert.equal(leadIn(frames([]), 5000), 0, 'a picture that stays as it is');
-    assert.equal(leadIn(frames([[4000, 400, 200]]), 5000), 0, 'and it looks only so far into a scene');
-    assert.equal(leadIn(frames([[2100, 400, 200]]), 1500), 0, 'or into one shorter than that');
+  it('starts at once where something is there from the start, or the place moves, or nothing comes', async () => {
+    assert.equal(await leadIn(frames([[100, 2000, 200]]), 5000), 0, 'from its first tenth of a second');
+    assert.equal(await leadIn((ms) => new Uint8ClampedArray(320 * 180 * 4).fill(ms % 200 ? 50 : 200), 5000), 0, 'the sea, moving all the time');
+    assert.equal(await leadIn(frames([]), 5000), 0, 'a picture that stays as it is');
+    assert.equal(await leadIn(frames([[4000, 400, 200]]), 5000), 0, 'and it looks only so far into a scene');
+    assert.equal(await leadIn(frames([[2100, 400, 200]]), 1500), 0, 'or into one shorter than that');
+  });
+
+  // 24 Dec 2026, a thumb sliding down How it works on a slow phone: the page stood still for 0.24 s as each picture came near
+  it('gives the page its turn while it looks, so that a page being slid never stands still for it', async () => {
+    let clock = 0, looked = 0, longest = 0, given = 0;
+    const slow = (ms) => { clock += 8; looked += 8; longest = Math.max(longest, looked); return frames([[2900, 400, 200]])(ms); };
+    const turn = turns(5, () => clock, async () => { given += 1; looked = 0; });
+    assert.equal(await leadIn(slow, 5000, turn), 2900, 'it finds the same');
+    assert.equal(longest, 8, 'one picture at a time, where one takes longer than a turn');
+    assert.equal(given, 29);
+    const quick = turns(5, () => clock, async () => { given += 1; });
+    given = 0;
+    await leadIn((ms) => { clock += 1; return frames([])(ms); }, 5000, quick);
+    assert.equal(given, 5, 'and five at a time where it takes a fifth of one');
+  });
+
+  it('starts at once, and is moved on to its first thing when that is found, never back', () => {
+    assert.equal(movedOn(1000, 1700, 1300), 1300, 'found after 0.3 s: from there it is 1.7 s in');
+    assert.equal(movedOn(1000, 200, 1300), 1200, 'it had got 0.3 s in, past the 0.2 s to pass over, and stays at 0.3 s');
+    assert.equal(movedOn(1000, 0, 1300), 1000, 'nothing to pass over');
+    assert.equal(movedOn(null, 1700, 1300), null, 'one waiting for the pointer has not begun');
   });
 
   it('passes over all but a beat of it, each time round, and keeps to the end where it was', () => {
     const shots = readFileSync(root('site/js/shots.js'), 'utf8');
     assert.match(shots, /\nconst BEAT_MS = 400;/);
-    assert.match(shots, /return Math\.max\(0, leadIn\(look, shot\.span\) - BEAT_MS\);/);
-    assert.match(shots, /shot\.span = durations\[i\];\n\s*if \(shot\.whole\) \{[\s\S]*?\} else \{\n\s*shot\.lead = leadOf\(shot\);/);
+    assert.match(shots, /return Math\.max\(0, await leadIn\(look, shot\.span, turns\(TURN_MS\)\) - BEAT_MS\);/);
+    assert.match(shots, /shot\.span = durations\[i\];\n\s*if \(shot\.whole\) \{[\s\S]*?\} else \{[\s\S]*?leadOf\(shot\)\.then\(\(lead\) => \{ shot\.from = movedOn\(shot\.from, lead, performance\.now\(\)\); shot\.lead = lead; \}\);/);
     assert.match(shots, /if \(shot\.loop\) return Math\.min\(shot\.span, lead \+ at % \(shot\.span - lead \+ HOLD_MS\)\);/);
     assert.match(shots, /if \(shot\.hover\) return shot\.over \? lead \+ at % \(shot\.span - lead \+ HOLD_MS\) : null;/);
     assert.match(shots, /return lead \+ at < shot\.span \? lead \+ at : null;/);
