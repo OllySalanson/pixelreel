@@ -2,6 +2,83 @@
   "format": "pixelreel/1",
   "title": "The offside rule, at last",
   "transition": "wipe",
+  "drawings": {
+    "football-ground": {
+      "rows": [
+        "aaaavvvvvvvaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaavvvvvvvaaaa",
+        "aaaavwwwwwvaamaaaaaaaaaamaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaamaaaaaaaaaamaaaaavwwwwwvaaaa",
+        "aaaavywywyvaaaamaaaaaaaaaamaaaaaaaaaaaaaaaaavvvvvvvvvvvvvvvvvvaaaaaaaaaaaaaaaaaaamaaaaaaaaaamaaavywywyvaaaa",
+        "aaaavwwwwwvaaaaaamaaaaaaaaaamaaaaaaaaaaaaaaavmmmmmmmmmmmmmmmmvaaaaaaaaaaaaaaaaaaaaamaaaaaaaaaamavwwwwwvaaaa",
+        "aaaavvvvvvvaaaaaaaamaaaaaaaaaaaaaaaaaaaaaaaavmxxxxxxmmiiiiiimvaaaaaaaaaaaaaaaaaaaaaaamaaaaaaaaaavvvvvvvaaaa",
+        "aaaaaavvaaaaaaaaaaaaamaaaaaaaaaaaaaaaaaaaaaavmxxxxxxmmiiiiiimvaaaaaaaaaaaaaamaaaaaaaaaamaaaaaaaaaavvaaaaaaa",
+        "aaaaaavvaaaamaaaaaaaaaamaaaaaaaaaaaaaaaaaaaavmxxxxxxmmiiiiiimvaaaaaaaaaaaaaaaamaaaaaaaaaamaaaaaaaavvaaaaaaa",
+        "aaaaaavvaaaaaamaaaaaaaaaamaaaaaaaaaaaaaaaaaavmxxxxxxmmiiiiiimvaaaaaaaaaaaaaaaaaamaaaaaaaaaamaaaaaavvaaaaaaa",
+        "aaaaaavvaaaaaaaamaaaaaaaaaamaaaaaaaaaaaaaaaavmmmmmmmmmmmmmmmmvaaaaaaaaaaaaaaaaaaaamaaaaaaaaaamaaaavvaaaaaaa",
+        "aaaaaavvaaaaaaaaaamaaaaaaaaaamaaaaaaaaaaaaaavvvvvvvvvvvvvvvvvvaaaaaaaaaaaaaaaaaaaaaamaaaaaaaaaaaaavvaaaaaaa",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+        "xmkmmmxmxmymmmxmxmkmxmymimimxmimxmimmmxmxmnmymimxmxmxmmmxmmmimxmmmymxmimxmxmkmimymmmmmimymxmimkmmmxmmmnmxmx",
+        "xymkmixxmxmmxxmimxxxmmmxxxmxmixkmmmkximymxximxmyximimxmyixmxmyimmxmximmimxixmxmxixmmmkikmymiimmimmiimnmximm",
+        "kmkmxmmmxmimmmmmxmimymxmimymkmxmxmimxmmmimxmkmkmymxmkmymimxmxmymimxmimymkmimymymimxmkmnmkmnmnmxmimxmimxmxmm",
+        "mymxmymxmxmimxmnmxmmmxmxmimxmmmimmmxmxmmmxmnmmmimimymnmnmmmxmnmxmxmkmmmimnmmmkmmmxmnmxmxmxmxmxmimimimxmmmxm",
+        "imnmimimimymymkmimmmmmymxmxmxmmmimxmkmnmxmimxmimxmimimymmmimymnmxmxmxmkmmmimmmxmmmkmnmmmxmkmmmkmymxmimimmmx",
+        "mimimimkmxmimnmmmkmxmmmymmmnmkmnmkmxmimimxmmmnmimimxmxmxmnmxmmmxmimxmmmmmxmxmxmmmimkmmmimmmimymxmkmnmimkmxm",
+        "kmymkmnmkmkmmmxmmmmmymimkmymymymimxmmmymxmmmimmmimxmxmimkmkmxmmmimkmxmmmimmmmmxmimxmymkmimxmymymkmmmimxmimm",
+        "mimxmymxmxmmmmmxmimimxmimkmxmnmimimmmkmkmnmimnmxmimimxmymmmxmimimmmmmxmymkmkmimnmxmimymnmkmmmxmimxmmmxmxmnm",
+        "nmxmxmmmxmnmymymimimxmimimimkmxmnmymxmymimnmmmxmmmimxmymxmnmxmmmxmkmmmmmkmmmimymxmnmimkmxmymxmimimxmnmmmimx",
+        "mnmxmimxmimnmxmmmimkmxmxmymxmmmimmmnmxmkmymymymkmxmnmkmimxmxmimimkmxmmmnmnmkmnmkmymxmxmimimxmimmmymxmymxmim",
+        "xmxmimimymmmxmkmkmxmmmmmimxmimxmymnmmmxmxmkmkmxmymkmxmkmmmkmxmymxmymymnmxmimxmimxmxmxmmmxmyxmymxmymymnmxmim",
+        "mxmymimimkmxmymimnmmmxmnmxmkmxmnmxmxmimymkmxmnmxmxmymxmxmimkmkmkmxmnmnmxmimxmmmnmimnmnmymnmmkmkmxmnmnmxmimx",
+        "mmnmxmimmmkmmmxmmmxmnmimymymymimxmnmimimxmimimymmmxmxmxmkmxmimymimimmmymimnmxmnmxmkmymnmxmiimymimimmmymimnm",
+        "mkmimimnmimxmkmimmmimkmimxmmmimxmxmymmmimkmymxmimxmxmmmimxmxmimymxmmmnmimimimymymmmmmxmymymmimymxmmmnmimimi",
+        "xxxxxxxxxxxxxxiiiiiiiiiiiiiiyyyyyyyyyyyyyywwwwwwwwwwwwwwxxxxxxxxxxxxxxiiiiiiiiiiiiiiyyyyyyyyyyyyyywwwwwwwww",
+        "xxxxxxxxxxxxxxiiiiiiiiiiiiiiyyyyyyyyyyyyyywwwwwwwwwwwwwwxxxxxxxxxxxxxxiiiiiiiiiiiiiiyyyyyyyyyyyyyywwwwwwwww",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhwwwwwwwwwffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffwwwhhhhwffffwwwhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffwwwfhhhhhwffffffwwwhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfwwfffhhhhhwffffffhhwwhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfwwfffhhhhhwffffffhhwwhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfwffffhhhhhwffffffhhhwhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfwwfffhhhhhwffffffhhwwhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfwwfffhhhhhwffffffhhwwhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffwwwfhhhhhwffffffwwwhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffwwwhhhhwffffwwwhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhwwwwwwwwwffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhwhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff",
+        "hhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhwffffffhhhhhhffffffhhhhhhffffffhhhhhhffffffhhhhhhfffff"
+      ],
+      "colours": {
+        "a": "#141c34",
+        "m": "#22304e",
+        "f": "#4fa83e",
+        "h": "#3e9030",
+        "u": "#d8dce4",
+        "v": "#8a929c",
+        "x": "#c83a3a",
+        "i": "#2a5ad0"
+      }
+    }
+  },
   "scenes": [
     {
       "title": "Offside",
@@ -18,9 +95,17 @@
       "caption": "It is all about the moment the ball is passed to you.",
       "say": "It is all about one moment. The moment a team mate passes the ball forward to you.",
       "picture": {
-        "type": "big",
-        "text": "ONE MOMENT",
-        "sub": "when the ball is passed"
+        "type": "stage",
+        "place": "football-ground",
+        "things": [
+          {"id": "mate", "is": "woman", "spot": "left", "label": "Team mate", "skin": "deep", "hair": "black", "wears": "sports-kit"},
+          {"id": "you", "is": "man", "spot": "right", "label": "You", "skin": "light", "hair": "brown", "wears": "sports-kit"}
+        ],
+        "moves": [
+          {"do": "say", "who": "mate", "text": "When it's passed", "cue": "one moment", "at": 0.8},
+          {"do": "glow", "on": "mate", "cue": "The moment", "at": 1.7},
+          {"do": "send", "what": "football", "from": "mate", "to": "you", "cue": "passes the ball", "at": 2.6}
+        ]
       }
     },
     {
@@ -118,16 +203,53 @@
       "caption": "Not in your own half. Not from a throw-in, a corner or a goal kick.",
       "say": "A little small print. You cannot be offside in your own half. Or straight from a throw in, a corner, or a goal kick.",
       "picture": {
-        "type": "list",
-        "heading": "NEVER OFFSIDE",
-        "items": [
-          "In your own half",
-          "From a throw-in",
-          "From a corner",
-          "From a goal kick"
-        ],
-        "start": 2.8,
-        "every": 1.2
+        "type": "sprite",
+        "label": "NEVER OFFSIDE",
+        "colours": {
+          "B": "#161a22",
+          "H": "#56606e",
+          "G": "#54d06a"
+        },
+        "rows": [
+          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "kHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBByyyByBBByByBByBBBByByBByBByBBByyyBBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBByByByBBByByyByBBBByByByByByBBByBBBBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBByByByByByByByyBBBByyyByyyByBBByyBBBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBByByByByByByBByBBBByByByByByBBByBBBBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBByyyBByByBByBByBBBByByByByByyyByBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBByyyByByByyBByyyByBBByBBBBByyyByBByBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBBByBByByByByByByByBBByBBBBBByBByyByBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBBByBByyyByyBByByByByByByyyBByBByByyBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBBByBByByByByByByByByByBBBBBByBByBByBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBBByBByByByByByyyBByByBBBBBByyyByBByBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBBByyByyyByyBByBByByyyByyBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBByBBByByByByByyByByBBByByBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBByBBByByByyBByByyByyBByyBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBByBBByByByByByBByByBBByByBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBBByyByyyByByByBByByyyByByBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBGBBBBByyByyyBByBByBBBBBByByByyyBByyByByBBBBBBBBBBBHk",
+          "kHBBBBBBBGGBBBByBBByByByByByBBBBBByByBByBByBBByByBBBBBBBBBBBHk",
+          "kHBBBGBBGGBBBBByByByByByyyByBBBBBByyBBByBByBBByyBBBBBBBBBBBBHk",
+          "kHBBBGBGGBBBBBByByByByByByByBBBBBByByBByBByBBByByBBBBBBBBBBBHk",
+          "kHBBBBGGBBBBBBBByyByyyByByByyyBBBByByByyyBByyByByBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBHk",
+          "kHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHk",
+          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+          "..........kHHk..................................kHHk..........",
+          "..........kHHk..................................kHHk..........",
+          "..........kHHk..................................kHHk..........",
+          "..........kHHk..................................kHHk.........."
+        ]
       }
     },
     {
@@ -135,19 +257,18 @@
       "caption": "It is where you are when the ball is played. Not when you get it.",
       "say": "And that is it. It is where you are when the ball is played. Not where you are when you get it. Now you can explain it to everybody else.",
       "picture": {
-        "type": "icons",
-        "items": [
-          {
-            "icon": "tick",
-            "label": "When it is played"
-          },
-          {
-            "icon": "cross",
-            "label": "Not when you get it"
-          }
+        "type": "stage",
+        "place": "football-ground",
+        "things": [
+          {"id": "you", "is": "man", "spot": "left", "label": "When it's passed", "skin": "light", "hair": "brown", "wears": "sports-kit"},
+          {"id": "late", "is": "man", "spot": "right", "label": "When it lands", "skin": "light", "hair": "brown", "wears": "sports-kit"}
         ],
-        "start": 1.5,
-        "every": 2
+        "moves": [
+          {"do": "mark", "on": "you", "with": "tick", "cue": "when the ball is played", "at": 2.1},
+          {"do": "arrive", "who": "late", "cue": "Not where you are", "at": 3.2},
+          {"do": "mark", "on": "late", "with": "cross", "cue": "when you get it", "at": 4.2},
+          {"do": "cheer", "who": "you", "cue": "explain it", "at": 5.3}
+        ]
       }
     }
   ]

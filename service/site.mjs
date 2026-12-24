@@ -32,6 +32,7 @@ import { lostHtml } from './lost.mjs';
 import { letterHtml, letterKeyHtml } from './letter.mjs';
 import { tryPlace } from './tries.mjs';
 import { crowdHtml } from './crowd.mjs';
+import { leaveSays } from './leave.mjs';
 import { APPS, FIRST, homeScreen } from './pocket.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
@@ -703,13 +704,13 @@ export function costSays(door) {
  */
 export function accountPanelHtml(door) {
   const offer = offerSays(door.free);
-  return `<dialog class="comfort account" id="account" aria-labelledby="account-title" aria-describedby="account-says"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}${door.till ? ' data-till' : ''}>
+  return `<dialog class="comfort account" id="account" aria-labelledby="account-title" aria-describedby="account-top"${offer ? ` data-offer="${escapeHtml(offer)}"` : ''}${door.till ? ' data-till' : ''}>
   <div class="comfort-in">
     <div class="comfort-head">
       <h2><span id="account-title" tabindex="-1">${PANEL_SAYS.out}</span></h2>
       <button class="btn btn-paper btn-small" type="button" id="account-close">Close</button>
     </div>
-    <p class="account-says" id="account-says" role="status"></p>
+    <div class="account-top" id="account-top"><p class="account-says" id="account-says" role="status"></p></div>
     <div class="account-ways" id="account-ways">${companiesHtml(door.ways)}
       <form class="account-form" id="account-email">
         <label for="account-address">Your email address</label>
@@ -813,7 +814,7 @@ export function privacyDoor(door) {
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Close it any\n  time](/account/delete), under Your account at the top of the page: the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or close your account. A reel you\n  made keeps its own until you delete it." : ''}`,
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
     doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. Pixel Reel never sees your\n  whole card number. If you change plan we show you its last four numbers, and do not keep them.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : '')
@@ -892,7 +893,7 @@ export function tillWords(till) {
   if (!till?.from) {
     return {
       freepromise: 'Free', freefact: "It's free", freemore: 'No card needed.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', closepay: till ? CLOSE_PAY : '', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;
@@ -900,7 +901,7 @@ export function tillWords(till) {
     freepromise: 'Free to try', freefact: 'Free to try', freemore: `You only pay if you want more new reels: ${from}.`,
     freelead: 'It is free to try.',
     freepress: `Nothing to try it. More new reels are ${from}.`, freeabout: 'Pixel Reel is free to try.', freehome: 'Free to try, and made for', freeterms: 'Pixel Reel is free to try, and offered as it is.',
-    freefair: 'so it\n  works for everyone.', closepay: CLOSE_PAY, payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
+    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
   };
 }
 
@@ -909,9 +910,6 @@ const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel
 
 /** The privacy page's way to who runs Pixel Reel, which is whoever sells it, where the terms say (whoSells). */
 const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
-
-/** What becomes of a plan as its account is closed, on the page that says what goes and what stays: it said nothing of it (24 Dec 2026). */
-const CLOSE_PAY = '- **Do you pay for Pixel Reel?** That stops, and the month you paid for ends too. Stripe, who takes the\n  payments, keeps its own record of them.\n';
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, who is paid, and whose name a plan's reels may end with. One rule, the sixth, as their reel counts them aloud (site-terms-till). */
 const payTerms = (till) => `
@@ -1291,7 +1289,9 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
 const BANKED = {
   photo: 'school-art', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home',
   // the apps on the drawn phone (service/pocket.mjs)
-  'storm-cloud': 'weather-earth', 'bank-book': 'money-work', dumbbell: 'sport-play', 'alarm-clock': 'home', salad: 'food-made', shoe: 'clothes', croissant: 'food-made', torch: 'travel-outdoors', 'film-camera': 'music-stage', compass: 'science'
+  'storm-cloud': 'weather-earth', 'bank-book': 'money-work', dumbbell: 'sport-play', 'alarm-clock': 'home', salad: 'food-made', shoe: 'clothes', croissant: 'food-made', torch: 'travel-outdoors', 'film-camera': 'music-stage', compass: 'science',
+  // what goes and what stays as an account is deleted (service/leave.mjs)
+  list: 'school-art', abacus: 'school-art', 'bin-lorry': 'vehicles'
 };
 const bankedRead = new Map();
 const banked = (name) => {
@@ -1409,6 +1409,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // an email address has no spaces either: it breaks after its @, never mid-word (the terms' was cut in two on a phone at the biggest letters, 24 Dec 2026)
   const inWords = (words) => markdownHtml(fill(words, { url: baseUrl, mcp: `${baseUrl}/mcp`, website: quiet.website, writers: writersSaid(links.here === 'on' ? other : null, { looks }), voice: voiceSaid(narrators), ...privacyDoor(doorOn), ...costs }));
   if (name === 'privacy' && !markdown) Object.assign(links, shredSays({ door: doorOn, other }), { docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/privacy.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
+  if (name === 'delete') Object.assign(links, leaveSays({ door: doorOn, spriteSvg }));
   if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   const main = (markdown
     ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`

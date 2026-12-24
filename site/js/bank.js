@@ -105,6 +105,9 @@ const el = (tag, className, text) => {
   return node;
 };
 
+/** How long after somebody last moved the page it notes where they are. Safari takes 100 such notes in half a minute, and no more. */
+const RESTS_MS = 400;
+
 /** How many pictures a shelf, or what a search found, is given at a time. */
 const LOT = 24;
 
@@ -171,7 +174,7 @@ export function startBank() {
 
   // a shelf's pictures are asked for when it is a screen or so away, so they are there as it comes into sight
   const near = new IntersectionObserver((entries) => {
-    for (const { isIntersecting, target } of entries) if (isIntersecting) { near.unobserve(target); more(target); fillUp(target); }
+    for (const { isIntersecting, target } of entries) if (isIntersecting) { near.unobserve(target); if (!rows.get(target).given) more(target); fillUp(target); }
   }, { rootMargin: '100% 0px' });
   let filling = 0;
   addEventListener('scroll', () => { cancelAnimationFrame(filling); filling = requestAnimationFrame(() => { for (const row of document.querySelectorAll('.bank-row.is-open')) if (rows.get(row)?.given) fillUp(row); }); }, { passive: true });
@@ -262,11 +265,15 @@ export function startBank() {
         key.addEventListener('click', () => row.scrollBy({ left: (way === 'after' ? 0.8 : -0.8) * row.clientWidth, behavior: calm() ? 'auto' : 'smooth' }));
         return key;
       };
-      all.addEventListener('click', () => {
+      rows.get(row).open = () => {
         const open = row.classList.toggle('is-open');
         all.setAttribute('aria-expanded', String(open));
         all.textContent = open ? 'Close this shelf' : `See all ${number(names.length)}`;
         all.setAttribute('aria-label', open ? `Close the ${title} shelf` : `See all ${number(names.length)} in ${title}`);
+        return open;
+      };
+      all.addEventListener('click', () => {
+        const open = rows.get(row).open();
         if (!open) { row.scrollLeft = 0; if (section.getBoundingClientRect().top < 0) section.scrollIntoView({ block: 'start', behavior: 'instant' }); }
         fillUp(row);
       });
@@ -323,9 +330,56 @@ export function startBank() {
     fillUp(results);
   };
 
+  /**
+   * Where somebody is on the page, kept with this visit in the tab's history: how far down, the shelves they opened or slid along, and
+   * what they looked for. A phone lets go of a page to save memory, and the browser put them back while the page was still a fifth of its
+   * height, as its shelves had not come: at its foot, or 3,000 pixels from what they were looking at (24 Dec 2026).
+   */
+  const was = history.state?.bank ?? null;
+  let built = false, back = !was, moved = false;   // built: the names are here, and the search can begin; back: they are where they were; moved: by their own hand, since it opened
+  const keepPlace = () => {
+    if (!built || !back) return;   // half put back, it would keep half
+    const shelves = [...album.querySelectorAll('.bank-row')].map((row) => [row.closest('.bank-group').id, row.classList.contains('is-open'), rows.get(row).given, Math.round(row.scrollLeft)]).filter(([, open, , left]) => open || left > 8);
+    history.replaceState({ ...history.state, bank: { y: Math.round(scrollY), tall: album.offsetHeight, shelves, sought: $('bank-q').value.trim(), given: rows.get(results).given } }, '');
+  };
+  addEventListener('pagehide', keepPlace);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) keepPlace(); });
+  // and as they rest on the way: loading the page again, Chrome and Firefox have read this before the page is told it is leaving
+  let resting = 0;
+  const keepSoon = () => { clearTimeout(resting); resting = setTimeout(keepPlace, RESTS_MS); };
+  for (const by of ['scroll', 'click', 'input']) addEventListener(by, keepSoon, { passive: true, capture: true });   // a shelf slid along is a scroll of its own
+  const giveTo = (row, given) => { while (rows.get(row).given < Math.min(given, rows.get(row).names.length)) more(row); };
+  const toPlace = () => { if (!moved) scrollTo({ top: was.y, behavior: 'instant' }); };
+  if (was && !was.sought) {
+    album.style.minHeight = `${was.tall}px`;   // as tall as it was, until its shelves are here
+    toPlace();
+  }
+  if (was) for (const by of ['wheel', 'touchstart', 'keydown', 'pointerdown']) addEventListener(by, () => { moved = true; }, { once: true, passive: true });
+  const putBack = async () => {
+    for (const [id, open, given, left] of was.shelves) {
+      const row = document.getElementById(id)?.querySelector('.bank-row');
+      if (!row) continue;
+      if (open) rows.get(row).open();
+      giveTo(row, given);
+      row.scrollLeft = left;
+    }
+    album.style.minHeight = '';
+    const q = $('bank-q');
+    if (was.sought && !q.value) q.value = was.sought;   // on the way Back the browser has often put it there itself, and searched for nothing
+    if (q.value.trim()) {
+      const again = () => { if (q.value.trim() !== was.sought) return; giveTo(results, was.given); toPlace(); };
+      filter();   // by the names alone, at once
+      again();
+      await wordsOf();   // which looks again, now by every word
+      again();
+      return;
+    }
+    toPlace();
+  };
+
   $('bank-find').addEventListener('submit', (event) => { event.preventDefault(); $('bank-q').blur(); });
   const box = $('bank-q');
-  let typing = 0, built = false;   // built: the names are here, and the search can begin
+  let typing = 0;
   box.addEventListener('focus', () => { if (built) wordsOf(); });
   box.addEventListener('input', () => {
     if (!built) return;
@@ -342,6 +396,7 @@ export function startBank() {
   }).then((index) => {
     build(index);
     built = true;
+    if (was) { putBack().finally(() => { back = true; }); return; }
     if (location.hash.startsWith('#group-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
     if (box.value || document.activeElement === box) wordsOf();
     if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came

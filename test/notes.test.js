@@ -362,7 +362,7 @@ describe('the box', () => {
     assert.equal(linkCameIn('', 'https://youtu.be/abc'), null, 'a video stays in the line');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /addEventListener\('beforeinput', \(\) => \{ wasIn = box\.value; \}\)/, 'what the line held is taken before each change, where the browser says');
-    assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(lone\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}grow\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
+    assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(lone\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
   });
 
   it('keeps a link first and the words after it, and puts them back where they were', () => {
@@ -749,8 +749,8 @@ describe('the line to write in, as it fills', () => {
       'as much room over its words and under them as it had, 0.55rem');
     assert.match(css, /\n {2}\.mynotes-box \{ border-color: Canvas; \}/);
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const tall = grownTo\(box\.scrollHeight, getComputedStyle\(box\)\);\n {4}box\.style\.height = `\$\{box\.scrollHeight > tall \? tall : Math\.max\(room, tall\)\}px`;/, 'words that scroll are in whole lines, never in a room that is not');
-    assert.match(js, /box\.addEventListener\('input', \(\) => \{\n {4}grow\(\);\n {4}if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight;/);
+    assert.match(js, /const tall = grownTo\(box\.scrollHeight, getComputedStyle\(box\)\);\n {4}scrolls = box\.scrollHeight > tall;\n {4}box\.style\.height = `\$\{scrolls \? tall : Math\.max\(room, tall\)\}px`;/, 'words that scroll are in whole lines, never in a room that is not');
+    assert.match(js, /box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);\n {4}if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight;/);
   });
 });
 
@@ -964,6 +964,26 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const press = async () => { for (const fn of heard['mynotes-add:submit']) await fn({ preventDefault() {} }); };
     return { parts, heard, put, press, executed: () => executed };
   }
+
+  // beside 10,000 letters a key took 266 milliseconds on a fast computer, and 430 on a slow phone, all of it the line measuring itself again (24 Dec 2026)
+  it('is not measured at every key beside something long, once it shows no more of it, and is again as it gets short', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome({ words: 'Dear Mr Shah, your tenancy ends in March. '.repeat(250) }), box = page.parts['mynotes-box'];
+    let looks = 0;
+    Object.defineProperty(box, 'scrollHeight', { get() { looks += 1; return Math.ceil(this.value.length / 100) * 24; } });
+    globalThis.getComputedStyle = () => ({ visibility: 'visible', fontSize: '20px', lineHeight: '24px', paddingTop: '0', paddingBottom: '0', borderTopWidth: '0', borderBottomWidth: '0' });
+    const type = (words) => { box.value = words; box.selectionEnd = 0; looks = 0; for (const fn of page.heard['mynotes-box:input']) fn({}); return looks; };
+    try {
+      startNotes('make', { first: true }).ready();
+      const long = box.value;
+      assert.equal(box.style.height, `${8 * 24}px`);
+      assert.equal(type(`${long}m`), 0);
+      assert.equal(type(`${long}my dad hits me`), 0);
+      assert.ok(type('a short line') > 0, 'most of it taken out again: it is as tall as what is left');
+      assert.equal(box.style.height, '24px');
+      assert.ok(type(long) > 0, 'and pasted in again, it is measured once');
+      assert.equal(box.style.height, `${8 * 24}px`);
+    } finally { page.put(); }
+  });
 
   // real life test, 24 Dec 2026: Cloudflare wanted a tick, under the foot of a small phone's screen, and the box said only "One moment."
   it('says to tick the box while the robot check wants a tick, and brings it into sight, then goes on as before', async () => {
@@ -1292,7 +1312,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         assert.deepEqual(asked, [], 'nothing is made until Make it is pressed');
         assert.deepEqual(addresses, sent[0] === tea ? ['/#make'] : [], 'opened again, it is not put back');
         await page.press();
-        await new Promise((done) => { setTimeout(done, 20); });
+        for (let n = 0; !asked.length && n < 300; n++) await new Promise((done) => { setTimeout(done, 10); });   // until it is asked for: 20 ms was not always enough on a busy machine
         assert.deepEqual(asked.map((body) => body.notes), [sent], `${hash} over ${kept}`);
       } finally {
         delete globalThis.history;
