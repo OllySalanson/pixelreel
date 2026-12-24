@@ -112,7 +112,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
     // somebody moving to another plan has a new month from today too (Till.start), and what is left of the old one taken off
     days: [
       { on: 'Today', price: today ?? plan.price, gets: pay ? `${today ? `${plan.price}, ` : ''}less what is left of your ${pay.price}` : reelsSay(plan.reels) },
-      { on: `Until ${daySays(now + MIND_MS, zone)}`, price: today || !pay ? today ?? plan.price : 'Money', gets: `if you email ${seller}`, back: true },
+      { on: `Until ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')}`, price: today || !pay ? today ?? plan.price : 'Money', gets: `if you email ${seller}`, back: true },
       { on: daySays(monthOn(now), zone), price: plan.price, gets: `${plan.reels} more`, ...(pay && pay.state !== 'ends' ? { was: pay.price } : {}) }
     ],
     lines: [
@@ -172,6 +172,7 @@ export function paidNow() {
 const leaves = (days) => days.map(({ on, big, small, was, back }) => {
   const day = document.createElement('li'), a = (tag, textContent, more = {}) => Object.assign(document.createElement(tag), { textContent }, more);
   day.append(a('span', on), a('strong', big), a('p', small));
+  if (small?.includes('@')) day.children[2].replaceChildren(small.split('@')[0], '@', a('wbr', ''), small.split('@')[1]);   // an address too long for its leaf goes on after its @
   if (back) day.children[1].append(' ', a('b', 'back'));
   if (was) {
     const old = a('s', was);

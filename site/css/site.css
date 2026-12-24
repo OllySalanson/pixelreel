@@ -2300,10 +2300,12 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .till-pay .till-days li:nth-child(2) span { background: var(--gold); color: #141b2d; }
 @container step (width < 38rem) {
   .till-pay .till-days { grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); }
-  .till-pay .till-days li { display: grid; grid-template: auto auto / 7.25rem minmax(0, 1fr); column-gap: 0.75rem; padding: 0 0.75rem 0 0; text-align: left; }
-  .till-pay .till-days span { grid-row: 1 / 3; display: grid; place-content: center; padding: 0.35rem 0.3rem; font-size: 1.5rem; text-align: center; }
-  .till-pay .till-days strong { margin-top: 0.45rem; font-size: 1.75rem; }
-  .till-pay .till-days p { padding: 0 0 0.5rem; font-size: 1.0625rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .till-pay .till-days li { position: relative; min-height: 3rem; padding: 0.4rem 0.75rem 0.45rem 8rem; line-height: 1.4; text-align: left; }
+  .till-pay .till-days span { position: absolute; inset: 0 auto 0 0; display: grid; place-content: center; width: 7.25rem; padding: 0.3rem; font-size: 1.5rem; text-align: center; }
+  .till-pay .till-days :is(strong, p) { display: inline; line-height: inherit; }   /* the words go on beside the sum, and under it where they are long */
+  .till-pay .till-days strong { font-size: 1.75rem; }
+  .till-pay .till-days p { margin-left: 0.3rem; padding: 0; font-size: 1.0625rem; overflow-wrap: anywhere; }
+  .till-pay .till-days li:has(b:not(.sr-only)) { min-height: 4.4rem; }   /* its day is two lines */
 }
 .till-head { display: grid; gap: 0.6rem; }
 .till-any { max-width: none; font-size: 1.5rem; line-height: 1.25; font-weight: 800; text-wrap: balance; }
