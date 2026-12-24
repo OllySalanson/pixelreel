@@ -180,13 +180,19 @@ const ONLY_ASKED = `So is any line, title or caption that has them pay, give, bu
 const WHOSE_MUST = `So is any line, title or caption that says as a plain fact, in the reel's own voice, what a private sender only demands, claims or threatens: a parking firm, a landlord or an agent, a debt collector, a solicitor writing for somebody, an employer, a shop, a club, a school or a company. "You must tell them who was driving" and "you have to be out by Friday" are its words, not the law's. To mend it, put in the fewest words that say whose they are ("They say you must tell them who was driving", "Your landlord wants you out by Friday"), and nothing of whether the money is owed. A sentence that says of such a threat that the law does not let the sender do it by itself ("a private debt collector can't make you let them in", "most renters can only be made to leave by a court"), or that sends them to Citizens Advice or Shelter, is not in the source and is right to be there: where it is so in law, it is not wrong, and is never taken out. What a court, the police, a council, HMRC, the DVLA or the benefits office requires, and a bill for something they have had, stay exactly as firm as they are.`;
 
 /**
+ * And who is speaking. The writer is told never to say "we" for whoever sent a letter (SENT_THEM in writer.mjs), and still a gym's letter became "we'll take one more payment", and a
+ * bank's "if you want to leave us" (24 Dec 2026). Somebody who has not read it takes "we" for the narrator, or for Pixel Reel.
+ */
+const NEVER_WE = `So is any line, title or caption that speaks as whoever sent it: "we", "us" or "our" for the sender ("we'll take one more payment", "our standard rate", "thank you for telling us"). The narrator is no part of the firm, the office or the school, and is telling a friend what its letter says. To mend it, say "they", "them" or "their", or the sender's name where nobody has said it yet, and change nothing else. Leave "we" for people in general, and words that a sign or a speech bubble in the picture says.`;
+
+/**
  * And of a reel of a letter somebody was sent (`sent` in what it was given: writeChecked in writer.mjs), which is short, and acted on in place of the letter. A
  * shorter one lost "if you have paid in the last few days, ignore this", and said a charge "goes up to" what it "may" go up to (24 Dec 2026), and
  * neither look says a word of what is left out of any other reel.
  */
 const SENT_THERE = `
 
-The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. ${ONLY_ASKED} ${WHOSE_MUST} The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
+The source is a letter, a notice or a form that somebody was sent, and whoever watches will act on the reel in place of reading it. So in this reel two things more are wrong. One is a line that is surer than the source ("goes up" or "will" where it says "may", "can" or "could", "must" where it says "should"), or that has lost the "if", "unless", "only" or "up to" it hangs on. ${ONLY_ASKED} ${WHOSE_MUST} ${NEVER_WE} The other is something left out: something in the source that the reel says nowhere, in no line and no caption, and that they would be hurt by not knowing:
 - a day or a number of days they have to act by, what it is counted from, or that it has to have arrived by then, and how long the bank or the post takes;
 - an amount they may have to pay, with what is added to it, a lower one and when it ends, a higher one and when it comes;
 - who can ignore it, need not pay or do it, or answers it another way;
