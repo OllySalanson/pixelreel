@@ -513,6 +513,7 @@ const sealKey = (secret) => createHash('sha256').update(`sign-in links:${secret}
  * the address's, begun again only by another email: with an hour's three sent and five slips made, the box said to use the
  * newest, and refused it (24 Dec 2026). So whoever guesses has at most NUMBER_TRIES for every email sent, as before: 15 in an
  * hour, and 30 in a day.
+ * The record's own `tries`, written as 0, is for the service as it was before that, which counts from it, if it is ever put back (rollback.mjs).
  */
 export class SignIns {
   constructor({ db, secret, now = () => Date.now() }) {
@@ -534,7 +535,7 @@ export class SignIns {
     if (wait) throw enough(EMAIL_SAYS.many(most, wait, still));
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0 }];
-    const data = { live, spent: this.#live(found, 'spent'), sent: [...sent, at] };
+    const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at] };
     if (!(await (found ? this.db.put(doc, data, { version: found.version }) : this.db.create(doc, data)))) throw enough(EMAIL_SAYS.often, true);
     return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
   }
@@ -542,7 +543,7 @@ export class SignIns {
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
   async unask(email) {
     const doc = `signins/${accountIdOf(email.key)}`, found = await this.db.get(doc);
-    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent') }, { version: found.version });
+    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: 0, live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent') }, { version: found.version });
   }
 
   /**
@@ -624,7 +625,7 @@ export class SignIns {
   /** Uses up every link of account `id` (codes and numbers), keeping them as spent: true if this did, false if another got there first. */
   #use(id, found) {
     const spent = [...this.#live(found, 'spent'), ...this.#live(found)];
-    return this.db.put(`signins/${id}`, { sent: found.data.sent ?? [], live: [], spent }, { version: found.version });
+    return this.db.put(`signins/${id}`, { sent: found.data.sent ?? [], tries: 0, live: [], spent }, { version: found.version });
   }
 }
 
