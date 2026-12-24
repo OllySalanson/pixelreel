@@ -2,7 +2,7 @@
 import { chromium, devices, webkit } from 'playwright';
 import { spawn } from 'node:child_process';
 // its own stand, with the front door and the till on, against a pretend Stripe that takes no money
-const out = process.argv[3], port = 8890, site = `http://localhost:${port}`, stand = spawn(process.execPath, ['scripts/flow-stand.mjs', String(port)], { env: { ...process.env, PIXELREEL_FLOW_DOOR: '1', PIXELREEL_FLOW_TILL: '1', PIXELREEL_REELS_PLAN_FREE: '3/month', ...(process.env.BOX_PLANS ? { PIXELREEL_PLANS: process.env.BOX_PLANS } : {}) }, stdio: ['ignore', 'pipe', 'inherit'] });
+const out = process.argv[3], port = 8890, site = `http://localhost:${port}`, stand = spawn(process.execPath, ['scripts/flow-stand.mjs', String(port)], { env: { ...process.env, PIXELREEL_FLOW_DOOR: '1', PIXELREEL_FLOW_TILL: '1', PIXELREEL_REELS_PLAN_FREE: '3/month', PIXELREEL_PLANS: 'small: Small, 40, £3, $4; big: Big, 100, £8, $10, own' }, stdio: ['ignore', 'pipe', 'inherit'] });
 stand.stdout.on('data', () => {});
 for (let k = 0; k < 120; k++) { if (await fetch(`${site}/plans`).then((r) => r.ok, () => false)) break; await new Promise((ok) => { setTimeout(ok, 500); }); }
 const LOOKS = [['laptop', chromium, { viewport: { width: 1280, height: 800 } }], ['phone', chromium, { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }], ['iphone', webkit, { ...devices['iPhone 13'] }], ['wide', chromium, { viewport: { width: 1920, height: 1080 } }]];
