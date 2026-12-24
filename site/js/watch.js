@@ -32,12 +32,11 @@ import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
 import { troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayMaybe, sayTrouble } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
-import { askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
+import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
 
-const AGAIN_MS = 2000;   // how often to ask how far the reel has got
 
 const HEARS_MS = [2500, 9000, 20_000, 30_000, 45_000, 60_000, 90_000];   // and, while a film plays that nobody has said yet what it is about, when to ask again
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
@@ -990,6 +989,7 @@ export function startWatching() {
   });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
 
+  let news = { state: '', since: 0 };   // what the service last said of it, and since when
   async function look() {
     let play;
     try {
@@ -1095,7 +1095,8 @@ export function startWatching() {
       else say(wait.words, wait.plain);
     }
     // twice as often until there is something of theirs to show: the pictures picked for it come within a second or two
-    setTimeout(look, play.state === 'unreachable' ? AGAIN_MS * 2 : play.state === 'writing' && !things.length && !draws.length ? AGAIN_MS / 2 : AGAIN_MS);
+    if (play.state !== news.state) news = { state: play.state, since: performance.now() };
+    setTimeout(look, askAgainIn(play.state, performance.now() - news.since, !things.length && !draws.length));
   }
   look();
 }
