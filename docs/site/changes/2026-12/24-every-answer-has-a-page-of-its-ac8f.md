@@ -3,9 +3,12 @@
 - **Each of the 62 questions on the examples' wall has a page that lasts**, such as `/watch/why-does-popcorn-pop`: its cartoon first, one Play, and "Ask
   your own" where it ends. A press on the wall opens it and it plays. It was made into a reel of the visitor's own each time, so there was nothing to
   send but their own copy, a link opened in a new tab lost the question, and nobody could come upon one by searching for it.
+- **The answer is in writing before anybody presses Play**: its first line is in the player's panel, where every other reel says its sound will start.
 - **"Or read it."** Under the cartoon is every word of it, as a page of a comic: each line under the picture it is said over. The last frame is empty:
-  "What about you?"
-- **Printed, it is one sheet**, with the question over it, a line in the last frame to write another question on, and a square to scan for the cartoon.
+  "What have you always wondered?"
+- **"See for yourself"** under the last frame: two or three pages by somebody else that say the same, for whoever wants to look it up.
+- **Printed, it is one sheet for a class**, with the question over it, a line for a name, and in the last frame "In your own words" and "What would you
+  ask next?", with lines to write on and a square to scan for the cartoon.
 - **A link to one shows its own still**, whole, with Play beside it and the question under both.
 - **Every word on them was read again** by two readers who had neither written nor drawn them, and looked up where it is about health, money or the
   law. A line changed later has no page until it is read again: a test holds each page to the words that were read.
