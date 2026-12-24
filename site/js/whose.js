@@ -168,9 +168,9 @@ const TO_SOMEBODY = /^(?:the |to the |to |fao |c\/o |care of )?(?:occupiers?|res
 const OFFICE = /\b(?:council|office|offices|department|dept|centre|trust|hospital|bank|ltd|limited|plc|llp|services?|team|agency|authority|surgery|school|academy|college|university|association|society|group|insurance|solicitors|pensions?|energy|water|revenue|registry|court service|county court|magistrates|ministry|directorate|unit|clinic|practice|lettings|estates|parking|enforcement|recovery|collections|company|partnership|foundation|charity|church hall|village hall|town hall|civic|committee|pub|inn|restaurant|box \d+|freepost|tel|telephone|phone|fax|email|open|www)\b|www\.|@|\.(?:co|gov|org|com)\b/i;
 /** A line that says what something is: "Our ref: 41/22", "Date". */
 const NAMED = /^[a-z][a-z /'&.-]{1,28}:|^(?:our|your) ref|^ref\b|^date\b|^(?:account|customer|policy|reference|invoice|order|nhs|case) (?:no|number|ref)|^private\b|^confidential|^by (?:post|hand|email)/i;
-const plain = (text) => text.toLowerCase().replace(/[^a-z]+/g, ' ').trim().split(' ').filter((one) => one.length > 2);
+const plain = (word) => word.replace(/['’]s\b/, '').toLowerCase().replace(/[^a-z]/g, '');
 /** Whether two words are one, but for a letter read wrong in a longer one. */
-const same = (a, b) => a === b || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
+const same = (a, b) => (a.length > 1 && a === b) || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
 const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[a-z]|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
 const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
 /** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
@@ -186,11 +186,11 @@ export function whoseOf(lines) {
   // the last word of a name with a title, and every word of one without: "Dear Mrs Pemberton", "Dear Dilys"
   for (const { who } of dear) {
     const each = who.replace(/[.,!:]+$/, '').split(/ (?:&|and) /), titled = each.filter((one) => TITLE.test(one));
-    for (const one of titled.length ? titled.map((all) => all.split(' ').at(-1)) : each) for (const word of one.match(/[A-Z][\w'-]{2,}/g) ?? []) called.add(plain(word).join(''));
+    for (const one of titled.length ? titled.map((all) => all.split(' ').at(-1)) : each) for (const word of one.match(/[A-Z][\w'-]+/g) ?? []) called.add(plain(word));
   }
   /** The line straight over `line`, as tall as it, that begins where it does. */
   const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && Math.abs(one.left - line.left) < line.em * 0.9 && one.em / line.em > 0.72 && one.em / line.em < 1.4; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
-  const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word).join('')))));
+  const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word)))));
   const taken = new Set(dear.map(({ line }) => line)), address = [];
   const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); address.push(line); } };
   for (const end of read) {
@@ -222,9 +222,9 @@ export function whoseOf(lines) {
   }
   if (!address.length && !dear.length) return null;
   // and the same name again wherever else a short line has it: on a slip to send back, over a table
-  for (const { text } of address) if (TITLE.test(text)) called.add(plain(text.split(' ').at(-1)).join(''));
+  for (const { text } of address) if (TITLE.test(text)) called.add(plain(text.split(' ').at(-1)));
   const again = read.filter((line) => !taken.has(line)).flatMap((line) => {
-    const words = line.text.split(' '), last = words.findLastIndex((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word.replace(/['’]s\b/, '')).join(''))));
+    const words = line.text.split(' '), last = words.findLastIndex((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word))));
     if (last < 0) return [];
     let first = last;
     while (first > 0 && last - first < 4 && /^[A-Z][\w.'-]*$|^(?:&|and)$/.test(words[first - 1])) first--;
