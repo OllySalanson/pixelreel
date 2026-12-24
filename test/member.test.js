@@ -9,6 +9,7 @@ import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { LATE_SAYS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ANSWER_MS } from '../site/js/older.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
 import { CLOSE_SAYS, startYou, waySays } from '../site/js/you.js';
 import { onPage, pageOf, settle } from './small-page.js';
@@ -497,6 +498,31 @@ describe('the page of plans', () => {
       assert.deepEqual([$('plans-card').hidden, $('plans-now').hidden], [true, false]);
       assert.equal($('plans-now').dataset.styled, undefined, 'left on it, hidden would hide nothing');
     });
+  });
+
+  it('gives the keys back, and says why, where the line dies as somebody pays, or as they stop', async () => {
+    const was = { ...ANSWER_MS }, dies = (body, init) => new Promise((done, failed) => { init.signal.addEventListener('abort', () => failed(init.signal.reason)); });
+    const later = () => new Promise((done) => { setTimeout(done, 60); });
+    ANSWER_MS.money = 30;
+    try {
+      await onPage(page('plans'), { address: '/plans', answer: (path, body, init) => (path === '/account/plans' ? Response.json({ signedIn: true, plans: [big], seller: SELLER }) : dies(body, init)) }, async ({ $, document, went }) => {
+        startPlans(doorWith(JO));
+        await settle();
+        await choose(document, 'big').press();
+        $('till-go').press();
+        await settle();
+        assert.deepEqual([$('till-says').textContent, $('till-go').disabled], ['One moment.', true]);
+        await later();
+        assert.deepEqual([$('till-says').textContent, $('till-go').disabled, $('till-go').textContent, went], ['Pixel Reel could not be reached. Check your internet, then try again.', false, 'Pay £4 a month', []]);
+      });
+      await onPage(page('you'), { address: '/you', answer: (path, body, init) => (path === '/account/plan/stop' ? dies(body, init) : Response.json(paying('on'))) }, async ({ $ }) => {
+        await startPlan().show();
+        await settle();
+        $('till-stop').press();
+        await later();
+        assert.deepEqual([$('till-says').textContent, $('till-stop').disabled, $('till-stop').hidden], ['Pixel Reel could not be reached. Check your internet, then try again.', false, false]);
+      });
+    } finally { Object.assign(ANSWER_MS, was); }
   });
 
   it('says what changed where the price did between the two presses, and takes nothing', async () => {
