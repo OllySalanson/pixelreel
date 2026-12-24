@@ -288,10 +288,10 @@ describe('the page of plans', () => {
       await settle();
       const starts = () => asked.filter(([path]) => path.endsWith('/start')), words = () => [$('till-sure-says').textContent, $('till-sure-card').textContent];
       await choose(document, 'big').press();
-      assert.deepEqual([$('till-move').hidden, ...words(), $('till-sure').disabled], [false, 'Yes, move me to Big, £4 a month', 'One moment.', true], 'nothing to say yes to yet');
+      assert.deepEqual([$('till-move').hidden, ...words(), $('till-sure').disabled], [false, 'Yes, move me up, £4 a month', 'One moment.', true], 'nothing to say yes to yet');
       say({ today: '£3.13', at: 1766, card: '4242' });
       await settle();
-      assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me to Big: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
+      assert.deepEqual([...words(), $('till-sure').disabled, $('till-go').getAttribute('aria-disabled')], ['Yes, move me up: £3.13 today, then £4 a month', 'From your card ending 4242', false, 'true']);
       assert.equal($('till-by').textContent, '', 'their card is not given again');
       assert.match($('till-days').textContent, /^Today£3\.13£4, less what is left of this month's £1/, 'what is taken today, on its own leaf');
       await $('till-go').press();
@@ -330,7 +330,7 @@ describe('the page of plans', () => {
       came = { today: '£3.13', at: 1766, card: null };
       await $('till-go').press();
       await settle();
-      assert.deepEqual([$('till-sure').disabled, $('till-sure-says').textContent, $('till-sure-card').textContent], [false, 'Yes, move me to Big: £3.13 today, then £4 a month', 'From the card you pay with now']);
+      assert.deepEqual([$('till-sure').disabled, $('till-sure-says').textContent, $('till-sure-card').textContent], [false, 'Yes, move me up: £3.13 today, then £4 a month', 'From the card you pay with now']);
       assert.deepEqual(asked.filter(([path]) => path.endsWith('/start')), [], 'and nothing is paid by it');
     });
     // a first plan has no tick, as Stripe's own page comes between: nothing is asked, and Pay pays at once
@@ -345,8 +345,8 @@ describe('the page of plans', () => {
   });
 
   it('says yes to a whole month where that is what today takes, and to the card they pay with where its numbers are not known', () => {
-    assert.deepEqual(sureSays(big), ['Yes, move me to Big, £4 a month', 'From the card you pay with now']);
-    assert.deepEqual(sureSays(big, { today: '£4', card: '4242' }), ['Yes, move me to Big, £4 a month', 'From your card ending 4242']);
+    assert.deepEqual(sureSays(big), ['Yes, move me up, £4 a month', 'From the card you pay with now']);
+    assert.deepEqual(sureSays(big, { today: '£4', card: '4242' }), ['Yes, move me up, £4 a month', 'From your card ending 4242']);
   });
 
   it('rests for a hand that presses all over the page, and never for somebody who does not', () => {

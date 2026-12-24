@@ -95,7 +95,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
  * month's price, and `card` the last four numbers of the card it is taken from, which may not be known (Till.sum).
  */
 export const sureSays = (plan, { today = null, card = null } = {}) => [
-  today && today !== plan.price ? `Yes, move me to ${plan.name}: ${today} today, then ${plan.price} a month` : `Yes, move me to ${plan.name}, ${plan.price} a month`,
+  today && today !== plan.price ? `Yes, move me up: ${today} today, then ${plan.price} a month` : `Yes, move me up, ${plan.price} a month`,
   card ? `From your card ending ${card}` : 'From the card you pay with now'
 ];
 
