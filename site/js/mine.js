@@ -563,6 +563,7 @@ export function startMine() {
           no.addEventListener('click', keep);
           yes.addEventListener('click', () => {
             forgetMine(storage, reel.id);
+            forgetReel(reel.id).catch(() => {});   // and the copy Save to Your reels kept here, which whoever lost the internet on this device was shown (24 Dec 2026)
             goneFrom(`Removed: ${calledMine(reel)}.`);
           });
           return;

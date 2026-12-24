@@ -69,6 +69,9 @@ export function placesOn(cast, W = 320) {
   return places;
 }
 
+/** Where Reelie stands for the bow of `cast`, with `words` over it or none: his left side and his feet, for whoever brings him there (windup.js). */
+export const reelieHome = (cast, words = '') => ({ x: Math.round((320 - rowOf(cast, words ? undefined : LOW_ROOM).wide) / 2), foot: (words ? STAGE : LOW_STAGE) + 2 });
+
 /** A mark over somebody who has something to say: a question for whoever is watching, or a word about the show. */
 const MARKS = { asks: ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..'], says: ['..#..', '..#..', '..#..', '..#..', '..#..', '.....', '..#..'] };
 /** The highest a mark goes: under the words in the sky. */
@@ -84,8 +87,9 @@ function paintMark(px, { x, w, h }, kind) {
  * Draws the end, `t` seconds after the last scene, onto pixel kit `px`: `cast` (castOf), and `words`, what it taught, where it says.
  * `talk`, once the cast may be pressed (cast.js): `kinds`, what each of them has, by name ('asks' or 'says'), those `heard` already, and who
  * is saying what, if anybody is ({ is, line, since }, `since` seconds ago): their line is in the sky then, in place of what it taught.
+ * `here`, where Reelie is on already (windup.js), and only the others come; `empty`, while nobody is yet.
  */
-export function paintBow(px, { t = 0, cast = [], words = '', still = false, talk = null }) {
+export function paintBow(px, { t = 0, cast = [], words = '', still = false, talk = null, here = false, empty = false }) {
   const stage = words ? STAGE : LOW_STAGE;
   const { W, H, EASE, clamp } = px, at = still ? BOW_LASTS : t;
   px.sky('#0b1220', '#24476b');
@@ -102,9 +106,10 @@ export function paintBow(px, { t = 0, cast = [], words = '', still = false, talk
       else if (shown) px.text(shown, Math.round(x0 + w / 2 - px.textW(line, size) / 2), top + j * (size - 1), size, '#fdf6e3', 'left', '#141b2d');
     });
   }
+  if (empty) { px.rect('#ffcc4d', 0, stage, W, 2); return; }
   const { row, wide } = rowOf(cast, words ? undefined : LOW_ROOM), begin = 0.3, all = begin + (row.length + 1) * EVERY_S + ON_S;
   // they come on from the right one behind the other, and then all bow at once
-  const come = (i) => EASE.out(clamp((at - begin - i * EVERY_S) / ON_S, 0, 1));
+  const come = (i) => (here && !i ? 1 : EASE.out(clamp((at - begin - i * EVERY_S) / ON_S, 0, 1)));
   const bow = clamp((at - all) / BOW_S, 0, 1), dip = Math.round(5 * Math.sin(bow * Math.PI));
   // whoever is speaking hops to it
   const spoken = (is) => (talk?.now?.is === is && !still && talk.now.since < saidFor(talk.now.line) ? Math.round(3 * Math.abs(Math.sin(talk.now.since * 9))) : 0);
