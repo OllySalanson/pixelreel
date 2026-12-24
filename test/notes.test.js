@@ -412,9 +412,9 @@ describe('the box', () => {
     }
     // under its name, each sentence whole, and read before its X
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const \[reads, keeps\] = clipped\.photos > 1 \? FILES_SAY : FILE_SAYS;\n {4}told\.append\(el\('span', 'whole', reads\), ' ', el\('span', 'whole', keeps\)\);/);
+    assert.match(notes, /const \[reads, keeps\] = clipped\.photos > 1 && kind === 'picture' \? FILES_SAY : FILE_SAYS;\n {4}told\.append\(el\('span', 'whole', reads\), ' ', el\('span', 'whole', keeps\)\);/);
     assert.deepEqual(FILES_SAY, ['An AI reads them for your reel.', 'Pixel Reel does not keep them.'], 'of several photos');
-    assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, \.\.\.\(kind === 'picture' \? \[penKey\(rubOut\)\] : \[\]\), remove\);/, 'and on a photo, the black pen');
+    assert.match(notes, /item\.append\(clipped\.thumb \?\? paper\.content\.firstElementChild\.cloneNode\(true\), words, told, \.\.\.\(fileKindOf\(clipped\.type\) === 'picture' \? \[penKey\(rubOut, clipped\.black\)\] : \[\]\), remove\);/, 'and on a photo, or a PDF drawn as one, the black pen');
     // where the things to try were, which give way to it, so nothing over it moves; the whole width of its box, under its name
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes-note\.is-file > \.mynotes-file-says \{ grid-row: 2; grid-column: 1 \/ -1;[^}]*white-space: normal;[^}]*text-wrap: balance; color: var\(--box-soft\); \}/);   // mist at night, the ink's soft one on the morning
@@ -426,7 +426,7 @@ describe('the box', () => {
     // first, left the list saying Photo as before, and the reel was made from the second page alone, without a word
     assert.equal(ONE_FILE_SAYS, 'One document for a reel, or up to 4 photos. This one took the place of the first.');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const shut = [^\n]*\n {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}clipped = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
+    assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const shut = [^\n]*\n {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}const given = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
     assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)* {6}if \(!taken\) \{\n {8}const now = \[told \|\| addedSays\(/, 'said once the new one is in the list');
     assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '' \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });

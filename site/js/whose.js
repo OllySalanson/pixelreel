@@ -1,0 +1,303 @@
+// Whose letter it is, found on the photo itself, on the visitor's own device: where the name and address of whoever it was sent to stand, and the name after "Dear", so that the
+// black pen (pen.js) can go over them before anybody has to ask who sees them. The lines of print are found by their shapes (linesIn), each short one is read (reader.js), and
+// whose it is, is told from the words and where they stand (whoseOf): an address ends in a postcode, a name begins with Mrs, and the two on a letter say the same. Nothing here touches the page.
+
+/** How big a photo is made to be looked at: its longest side, in pixels. A line of print is then 12 or more of them tall. */
+export const LOOKED_AT = 2000;
+
+/** How light the paper is round each tile of this many pixels, and how much darker than it ink is, as a share of it. */
+const TILE = 24, INK = 0.76;
+
+const middle = (list, at = 0.5) => (list.length ? [...list].sort((a, b) => a - b)[Math.min(list.length - 1, Math.floor(list.length * at))] : 0);
+
+/** How light each pixel of a picture ({ data, width, height }) is, 0 to 255. */
+export function greyOf({ data, width, height }) {
+  const grey = new Uint8Array(width * height);
+  for (let i = 0; i < grey.length; i++) grey[i] = 0.3 * data[i * 4] + 0.59 * data[i * 4 + 1] + 0.11 * data[i * 4 + 2];
+  return grey;
+}
+
+/** Each pixel of a picture, `grey` (greyOf), that is ink, as 1: darker than the paper round it, however the light falls on it. */
+export function inkOf(grey, width, height) {
+  const across = Math.ceil(width / TILE), down = Math.ceil(height / TILE), paper = new Float32Array(across * down);
+  const counts = new Uint16Array(256);
+  for (let ty = 0; ty < down; ty++) for (let tx = 0; tx < across; tx++) {
+    counts.fill(0);
+    let n = 0;
+    for (let y = Math.max(0, ty * TILE - TILE / 2); y < Math.min(height, (ty + 1.5) * TILE); y += 2) for (let x = Math.max(0, tx * TILE - TILE / 2); x < Math.min(width, (tx + 1.5) * TILE); x += 2) { counts[grey[Math.floor(y) * width + Math.floor(x)]]++; n++; }
+    let light = 255, left = n * 0.15;
+    while (light > 0 && (left -= counts[light]) > 0) light--;
+    paper[ty * across + tx] = light;
+  }
+  // the table it lies on is no paper: far darker than the page, and its grain would be taken for print
+  const page = middle(paper, 0.7) * 0.6, ink = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const fy = Math.max(0, Math.min(down - 1, y / TILE - 0.5)), y0 = Math.floor(fy), y1 = Math.min(down - 1, y0 + 1), dy = fy - y0;
+    for (let x = 0; x < width; x++) {
+      const fx = Math.max(0, Math.min(across - 1, x / TILE - 0.5)), x0 = Math.floor(fx), x1 = Math.min(across - 1, x0 + 1), dx = fx - x0;
+      const light = (paper[y0 * across + x0] * (1 - dx) + paper[y0 * across + x1] * dx) * (1 - dy) + (paper[y1 * across + x0] * (1 - dx) + paper[y1 * across + x1] * dx) * dy;
+      if (light > page && grey[y * width + x] < light * INK) ink[y * width + x] = 1;
+    }
+  }
+  return ink;
+}
+
+/** The marks in the ink: each lot of pixels that touch, by the box round it: { x0, y0, x1, y1, n }. A picture, a rule or the edge of a table is one too, and too big to be a letter. */
+export function marksIn(ink, width, height) {
+  const of = new Int32Array(width * height), boxes = [], up = [];
+  const root = (i) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = y * width + x;
+    if (!ink[i]) continue;
+    let mine = 0;
+    for (const near of [x > 0 ? of[i - 1] : 0, y > 0 && x > 0 ? of[i - width - 1] : 0, y > 0 ? of[i - width] : 0, y > 0 && x < width - 1 ? of[i - width + 1] : 0]) {
+      if (!near) continue;
+      const its = root(near);
+      if (!mine) mine = its;
+      else if (its !== mine) { const [keep, go] = its < mine ? [its, mine] : [mine, its]; up[go] = keep; mine = keep; }
+    }
+    if (!mine) { mine = up.length || 1; if (!up.length) { up.push(0); boxes.push(null); } up[mine] = mine; boxes[mine] = { x0: x, y0: y, x1: x, y1: y, n: 0 }; }
+    of[i] = mine;
+    const box = boxes[mine];
+    if (x < box.x0) box.x0 = x;
+    if (x > box.x1) box.x1 = x;
+    if (y > box.y1) box.y1 = y;
+    box.n++;
+  }
+  for (let i = boxes.length - 1; i > 0; i--) {
+    const its = root(i);
+    if (its === i) continue;
+    const [a, b] = [boxes[its], boxes[i]];
+    a.x0 = Math.min(a.x0, b.x0); a.y0 = Math.min(a.y0, b.y0); a.x1 = Math.max(a.x1, b.x1); a.y1 = Math.max(a.y1, b.y1); a.n += b.n;
+    boxes[i] = null;
+  }
+  return boxes.filter((box) => box && box.n >= 4);
+}
+
+/**
+ * The lines of print in those marks, each { left, right, top, bottom, em, words }, in a page put straight: `turned` is how far round it was, in radians. `em` is
+ * the size of its letters, and its words are { left, right, letters: [{ left, right, top, bottom }] }.
+ */
+export function linesIn(marks) {
+  const letters = marks.map(({ x0, y0, x1, y1, n }) => ({ x0, y0, x1: x1 + 1, y1: y1 + 1, w: x1 - x0 + 1, h: y1 - y0 + 1, n })).filter(({ w, h }) => h >= 5 && h <= 75 && w >= 1 && w <= 110 && w / h < 7).sort((a, b) => a.x0 - b.x0);
+  const up = letters.map((_, i) => i), root = (i) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+  // each is joined to the next on its right that stands level with it, no further off than a wide space
+  const ROW = 40, rows = new Map();
+  letters.forEach((one, i) => { for (let r = Math.floor(one.y0 / ROW); r <= Math.floor(one.y1 / ROW); r++) { if (!rows.has(r)) rows.set(r, []); rows.get(r).push(i); } });
+  const next = letters.map(() => null);
+  letters.forEach((one, i) => {
+    let best = null;
+    for (let r = Math.floor(one.y0 / ROW); r <= Math.floor(one.y1 / ROW); r++) for (const j of rows.get(r)) {
+      const two = letters[j];
+      if (j === i || two.x0 < one.x0 || (two.x0 === one.x0 && j < i)) continue;
+      const gap = two.x0 - one.x1, tall = Math.max(one.h, two.h), level = Math.min(one.y1, two.y1) - Math.max(one.y0, two.y0);
+      if (gap > 1.25 * tall || level < 0.4 * Math.min(one.h, two.h) || tall > 3.2 * Math.min(one.h, two.h)) continue;
+      if (!best || gap < best.gap) best = { j, gap };
+    }
+    if (best) { next[i] = best.j; up[root(best.j)] = root(i); }
+  });
+  const groups = new Map();
+  letters.forEach((one, i) => { const its = root(i); if (!groups.has(its)) groups.set(its, []); groups.get(its).push(one); });
+  // how far round the page is: the middle of how far each long line is
+  const slopes = [];
+  for (const group of groups.values()) {
+    if (group.length < 9) continue;
+    const xs = group.map(({ x0, x1 }) => (x0 + x1) / 2), ys = group.map(({ y0, y1 }) => (y0 + y1) / 2), mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+    slopes.push(xs.reduce((sum, x, i) => sum + (x - mx) * (ys[i] - my), 0) / xs.reduce((sum, x) => sum + (x - mx) ** 2, 1e-9));
+  }
+  const turned = Math.atan(middle(slopes)), cos = Math.cos(turned), sin = Math.sin(turned);
+  const lines = [...groups.values()].map((group) => {
+    const own = group.map((one) => { const cx = (one.x0 + one.x1) / 2, cy = (one.y0 + one.y1) / 2, u = cx * cos + cy * sin, v = -cx * sin + cy * cos; return { ...one, left: u - one.w / 2, right: u + one.w / 2, top: v - one.h / 2, bottom: v + one.h / 2 }; }).sort((a, b) => a.left - b.left);
+    const cap = middle(own.map(({ h }) => h), 0.85), em = cap / 0.74, full = own.filter(({ h }) => h > cap * 0.45);
+    if (full.length < 2) return null;
+    const words = [];
+    for (const one of own) {
+      const last = words.at(-1);
+      if (last && one.left - last.right < em * 0.18) { last.right = Math.max(last.right, one.right); last.letters.push(one); } else words.push({ left: one.left, right: one.right, letters: [one] });
+    }
+    return { left: own[0].left, right: Math.max(...own.map(({ right }) => right)), top: middle(full.map(({ top }) => top), 0.1), bottom: middle(full.map(({ bottom }) => bottom), 0.8), em, words, n: full.length };
+  }).filter(Boolean).sort((a, b) => a.top - b.top);
+  return { lines, turned };
+}
+
+/** How many rows a line is made to be read, and how much of them is over and under a capital that stands on its line: 1.25 capitals from the line up, 0.45 down. */
+export const ROWS = 24;
+const UP = 1.25, DOWN = 0.45;
+
+/**
+ * A line of print (linesIn, on a page `turned` so far) cut out of the photo's `grey` and put straight, ROWS tall: { width, cells }, each cell how dark it is, 0 to 255, a column at a time
+ * as wide as a row is tall, the first of them `from` in the straight page and each `step` further on. Straight along its own letters, as a page seen from one side has no two lines quite level.
+ */
+export function stripOf(line, grey, width, height, turned) {
+  const all = line.words.flatMap(({ letters }) => letters), cap = line.em * 0.74, feet = all.filter(({ h }) => h > cap * 0.45).map(({ left, right, bottom }) => [(left + right) / 2, bottom]), leans = [];
+  for (let i = 0; i < feet.length; i++) for (let j = i + 1; j < feet.length; j++) if (feet[j][0] - feet[i][0] > line.em * 2) leans.push((feet[j][1] - feet[i][1]) / (feet[j][0] - feet[i][0]));
+  const lean = Math.max(-0.05, Math.min(0.05, middle(leans))), foot = middle(feet.map(([u, v]) => v - lean * u)), step = ((UP + DOWN) * cap) / ROWS, from = line.left - cap * 0.4;
+  const across = Math.max(8, Math.min(900, Math.round((line.right - line.left + cap * 0.8) / step))), cells = new Uint8Array(across * ROWS), seen = new Float32Array(across * ROWS), cos = Math.cos(turned), sin = Math.sin(turned), much = Math.max(1, Math.min(4, Math.round(step)));
+  for (let c = 0; c < across; c++) for (let r = 0; r < ROWS; r++) {
+    let sum = 0;
+    for (let a = 0; a < much; a++) for (let b = 0; b < much; b++) {
+      const u = from + (c + (a + 0.5) / much) * step, v = foot + lean * u + ((r + (b + 0.5) / much) / ROWS) * (UP + DOWN) * cap - UP * cap;
+      const x = Math.max(0, Math.min(width - 1.01, u * cos - v * sin - 0.5)), y = Math.max(0, Math.min(height - 1.01, u * sin + v * cos - 0.5)), i = Math.floor(x), j = Math.floor(y), dx = x - i, dy = y - j, at = j * width + i;
+      sum += (grey[at] * (1 - dx) + grey[at + 1] * dx) * (1 - dy) + (grey[at + width] * (1 - dx) + grey[at + width + 1] * dx) * dy;
+    }
+    seen[c * ROWS + r] = sum / (much * much);
+  }
+  const sorted = Float32Array.from(seen).sort(), paper = sorted[Math.floor(sorted.length * 0.85)], ink = sorted[Math.floor(sorted.length * 0.02)];
+  for (let i = 0; i < cells.length; i++) cells[i] = Math.max(0, Math.min(255, Math.round((255 * (paper - seen[i])) / Math.max(20, paper - ink))));
+  return { width: across, cells, from, step };
+}
+
+/** What a letter or a figure is often read as, on a poor photo. */
+const FIGURE = { O: '0', o: '0', Q: '0', D: '0', I: '1', l: '1', i: '1', Z: '2', z: '2', S: '5', s: '5', G: '6', B: '8', '|': '1' }, LETTER = { 0: 'O', 1: 'I', 2: 'Z', 5: 'S', 6: 'G', 8: 'B' };
+const figure = (one = '') => /\d/.test(one) || one in FIGURE, capital = (one = '') => /[A-Z]/.test(one) || one in LETTER;
+
+/** Whether `text` ends in a postcode, as it is read: "Harrowdene HD3 9LP", and HD3 9LP by itself. */
+export function endsInCode(text) {
+  const end = text.replace(/[.,;:]+$/, '').split(' ').filter(Boolean), last = end.at(-1) ?? '', whole = last.length >= 5 && last.length <= 7 ? last : last.length === 3 ? `${end.at(-2) ?? ''}${last}` : '';
+  if (whole.length < 5 || whole.length > 7 || (whole.match(/[a-z]/g) ?? []).length > 1) return false;
+  const [one, two, three] = whole.slice(-3), out = whole.slice(0, -3);
+  if (!figure(one) || !capital(two) || !capital(three) || !(/[A-Z]/.test(two) || /[A-Z]/.test(three)) || !/[A-Z]/.test(out[0])) return false;
+  return [1, 2].some((n) => out.length > n && figure(out[n]) && (n === 1 || capital(out[1])) && out.length <= n + 2 && (out.length === n + 1 || figure(out[n + 1]) || capital(out[n + 1]))) && /\d/.test(whole);
+}
+
+const TITLE = /^(?:m[rs]|mrs|mlss|miss|mx|messrs|dr|rev|revd|prof|professor|sir|dame|lady|lord|master|cllr)\b[.,]?(?:\s*(?:&|and)\s*(?:m[rs]|mrs|miss|dr)\b\.?)?\s+[a-z]/i;
+/** Somebody who is not named: nothing to black out after "Dear", though the address under it is still theirs. */
+const NOBODY = /^(?:sirs?|madam|sir ?(?:or|\/) ?madam|customers?|residents?|tenants?|(?:owners? ?(?:or|and|&|\/) ?)?occupiers?|home ?owners?|owners?|householders?|parents?|carers?|guardians?|colleagues?|members?|friends?|neighbours?|all|student|patient|account holder|bill payer|voter|elector|(?:registered |vehicle |pet )?(?:keeper|owner)|(?:valued|policy|card).?(?:customer|holder)|there|everyone)\b/i;
+const TO_SOMEBODY = /^(?:the |to the |to |fao |c\/o |care of )?(?:(?:owners? ?(?:or|and|&|\/) ?)?occupiers?|home ?owners?|residents?|householders?|parents?|guardians?|carers?|legal|personal representative|executors?|estate|tenants?|bill payer)\b/i;
+/** Words of an office, a shop or a place, and not of somebody's home. */
+const OFFICE = /\b(?:council|office|offices|department|dept|centre|trust|hospital|bank|ltd|limited|plc|llp|services?|team|agency|authority|surgery|school|academy|college|university|association|society|group|insurance|solicitors|pensions?|energy|water|revenue|registry|court service|county court|magistrates|ministry|directorate|unit|clinic|practice|lettings|estates|parking|enforcement|recovery|collections|company|partnership|foundation|charity|church hall|village hall|town hall|civic|committee|pub|inn|restaurant|box \d+|freepost|tel|telephone|phone|fax|email|open|www)\b|www\.|@|\.(?:co|gov|org|com)\b/i;
+/** A line that says what something is: "Our ref: 41/22", "Date". */
+const NAMED = /^[a-z][a-z /'&.-]{1,28}:|^(?:our|your) ref|^ref\b|^date\b|^(?:account|customer|policy|reference|invoice|order|nhs|case) (?:no|number|ref)|^private\b|^confidential|^by (?:post|hand|email)/i;
+const plain = (word) => word.replace(/['’]s\b/, '').toLowerCase().replace(/[^a-z]/g, '');
+/** Whether two words are one, but for a letter read wrong in a longer one. */
+const same = (a, b) => (a.length > 1 && a === b) || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
+const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[ctiv]|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
+/** Where people are asked to, which is nobody's home: only as the last word, as many a home is in Church Lane. */
+const PLACE = /\b(?:church|chapel|cathedral|hall|hotel|club|theatre|museum|library|inn|cafe|restaurant|station)$/i;
+const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
+/** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
+const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&][\w'.-]*){1,4}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
+
+/**
+ * What to black out on a page of `lines` (linesIn), each with its `text`, and `at`, where each of its letters is: the bars, { left, right, top, bottom } in the straight page,
+ * as { address, dear }, or null where it is no letter to somebody.
+ */
+export function whoseOf(lines) {
+  const read = lines.filter(({ text }) => text), dears = read.filter(({ text }) => greets(text)), called = new Set();
+  const dear = dears.map((line) => { const who = line.text.replace(/^\S+\s+/, ''), of = NOBODY.test(who) ? / of (?=\S)/.exec(who) : null; return { line, who: of ? who.slice(of.index + 4) : who }; }).filter(({ who }) => !NOBODY.test(who));
+  // the last word of a name with a title, and every word of one without: "Dear Mrs Pemberton", "Dear Dilys"
+  for (const { who } of dear) {
+    const each = who.replace(/[.,!:]+$/, '').split(/ (?:&|and) /), titled = each.filter((one) => TITLE.test(one));
+    for (const one of titled.length ? titled.map((all) => all.split(' ').at(-1)) : each) for (const word of one.match(/[A-Z][\w'-]+/g) ?? []) called.add(plain(word));
+  }
+  /** The line straight over `line`, as tall as it, that begins where it does. */
+  const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && Math.abs(one.left - line.left) < line.em * 0.9 && one.em / line.em > 0.66 && one.em / line.em < 1.5; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
+  const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word)))));
+  const taken = new Set(dear.map(({ line }) => line)), address = [];
+  const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); address.push(line); } };
+  const maybe = [], foot = Math.max(0, ...read.map(({ bottom }) => bottom));
+  for (const end of read) {
+    if (!endsInCode(end.text) || OFFICE.test(end.text)) continue;
+    const block = [end];
+    let step = 0;
+    for (let up = over(end); up && block.length < 9; up = over(up)) {
+      const by = block[0].bottom - up.bottom;
+      if ((step && by > step * 1.4) || greets(up.text) || endsInCode(up.text) || up.right - up.left > up.em * 24) break;
+      step ||= by;
+      block.unshift(up);
+    }
+    // it begins with the name: what stands over that is a reference, or "Private and confidential"
+    const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && !/\d/.test(text));
+    const own = first >= 0 ? block.slice(first) : block;
+    if (own.length < 2) continue;
+    if (name >= 0) take(own);
+    else if (first >= 0 && own[0].bottom < foot / 2 && isName(own[0].text) && !own.some(({ text }) => OFFICE.test(text) || PLACE.test(text))) maybe.push(own);
+  }
+  // no postcode, or one that could not be read: a name with its title, and the short lines under it
+  if (!address.length) for (const top of read) {
+    if (!(TITLE.test(top.text) || (isName(top.text) && theirs([top]))) || greets(top.text) || top.right - top.left > top.em * 20) continue;
+    const block = [top];
+    for (let on = top; block.length < 8;) {
+      const next = read.find((one) => over(one) === on && !greets(one.text) && !NAMED.test(one.text) && one.right - one.left < one.em * 20);
+      if (!next || (block.length > 1 && next.bottom - on.bottom > (on.bottom - block[0].bottom) / (block.length - 1) * 1.4)) break;
+      block.push(on = next);
+    }
+    if (block.length >= 3 && (theirs([top]) || dears.length)) { take(block); break; }
+  }
+  // and only where nothing says whose any of it is, somebody's name over a postcode, high on the page: a piano teacher's own stood over their bill to somebody else (24 Dec 2026)
+  if (!address.length) for (const own of maybe) take(own);
+  if (!address.length && !dear.length) return null;
+  // and the same name again wherever else a short line has it: on a slip to send back, over a table
+  for (const { text } of address) if (TITLE.test(text)) called.add(plain(text.split(' ').at(-1)));
+  const again = read.filter((line) => !taken.has(line)).flatMap((line) => {
+    const words = line.text.split(' '), last = words.findLastIndex((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word))));
+    if (last < 0) return [];
+    let first = last;
+    while (first > 0 && last - first < 4 && /^[A-Z][\w.'-]*$|^(?:&|and)$/.test(words[first - 1])) first--;
+    const count = (n) => words.slice(0, n).join('').length, { at = [] } = line;
+    return [{ ...line, left: first ? at[count(first)] ?? line.left : line.left, right: last < words.length - 1 ? at[count(last + 1)] - line.em * 0.4 || line.right : line.right }];
+  });
+  const bar = ({ left, right, top, bottom, em }) => ({ left: left - em * 0.25, right: right + em * 0.25, top: Math.min(top, bottom - em * 0.8) - em * 0.12, bottom: bottom + em * 0.3 });
+  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, who }) => bar({ ...line, left: line.at?.[line.at.length - who.replace(/ /g, '').length] ?? line.left + (line.right - line.left) * (1 - who.length / line.text.length) })) };
+}
+
+/** How wide a line may be, in letters' sizes, and still be read: a name or an address is short. */
+const SHORT = 26;
+
+/** Lets the page go on for a moment, where it has been held up for longer than anybody notices. */
+const rests = () => { let from = performance.now(); return async () => { if (performance.now() - from > 30) { await new Promise((on) => { setTimeout(on, 0); }); from = performance.now(); } }; };
+
+/**
+ * A letter is often photographed lying on its side, and now and then upside down. `quarter` is how many quarter turns to the right a picture `width` by `height` is given to be read:
+ * its size then, its marks (marksIn), its greys, and where a point of it was before.
+ */
+const TURNS = [
+  { size: (w, h) => [w, h], mark: (one) => one, from: () => (x, y) => [x, y] },
+  { size: (w, h) => [h, w], mark: ({ x0, y0, x1, y1, n }, w, h) => ({ x0: h - 1 - y1, y0: x0, x1: h - 1 - y0, y1: x1, n }), from: (w, h) => (x, y) => [y, h - x] },
+  { size: (w, h) => [w, h], mark: ({ x0, y0, x1, y1, n }, w, h) => ({ x0: w - 1 - x1, y0: h - 1 - y1, x1: w - 1 - x0, y1: h - 1 - y0, n }), from: (w, h) => (x, y) => [w - x, h - y] },
+  { size: (w, h) => [h, w], mark: ({ x0, y0, x1, y1, n }, w) => ({ x0: y0, y0: w - 1 - x1, x1: y1, y1: w - 1 - x0, n }), from: (w) => (x, y) => [w - y, x] }
+];
+export function turnedBy(quarter, { grey, width, height, marks }) {
+  const { size, mark, from } = TURNS[quarter], [w, h] = size(width, height), back = from(width, height), turned = quarter ? new Uint8Array(grey.length) : grey;
+  if (quarter) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const [a, b] = back(x + 0.5, y + 0.5); turned[y * w + x] = grey[Math.floor(b) * width + Math.floor(a)]; }
+  return { grey: turned, width: w, height: h, marks: marks.map((one) => mark(one, width, height)), back };
+}
+
+/** How much of a picture is lines of print, by the marks in its long ones: far more the way it was printed than across it. */
+const printed = ({ lines }) => lines.reduce((sum, { n }) => sum + (n >= 9 ? n : 0), 0);
+/** How sure the reader is of its letters (`sure`, middling over a page) where it has the page the right way up: 10 or more, and 4 upside down, where all of it is guessed at. */
+const SURE = 6;
+/** And how many lines of it say that it has it the wrong way round, where they are middling under this: the rest is then left until the other way has been tried. */
+const ENOUGH = 10, UNSURE = 4.5;
+
+/**
+ * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
+ * in its own pixels; or null where it is no letter to somebody.
+ */
+export async function whoseLetter(photo, read) {
+  const { width, height } = photo, grey = greyOf(photo), marks = marksIn(inkOf(grey, width, height), width, height), as = { grey, width, height, marks }, rest = rests();
+  const along = linesIn(marks), across = linesIn(marks.map((one) => TURNS[1].mark(one, width, height)));
+  const [one, other] = printed(across) > printed(along) * 1.5 ? [1, 3] : [0, 2];
+  let left = false;   // the first way, not read to its end
+  for (const [quarter, last] of [[one, false], [other, true], [one, true]]) {
+    if (quarter === one && last && !left) return null;
+    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), cos = Math.cos(turned), sin = Math.sin(turned), said = [], sure = [];
+    if (lines.length < 4) return null;
+    for (const line of lines) {
+      if (line.right - line.left > line.em * SHORT) { said.push(line); continue; }
+      await rest();
+      const strip = stripOf(line, page.grey, page.width, page.height, turned), got = read(strip);
+      if (got.sure !== undefined && got.text.length > 2) sure.push(got.sure);
+      if (!last && (left = sure.length === ENOUGH && middle(sure) < UNSURE)) break;
+      said.push({ ...line, text: got.text.replace(/\s+/g, ' ').trim(), at: got.at.filter((_, i) => got.text[i] !== ' ').map((column) => strip.from + column * strip.step) });
+    }
+    if (left && !last) continue;
+    const whose = whoseOf(said);
+    if (whose) {
+      const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => page.back(u * cos - v * sin, u * sin + v * cos));
+      return { address: whose.address.map(corners), dear: whose.dear.map(corners) };
+    }
+    if (!sure.length || middle(sure) > SURE) return null;   // it was read, and is no letter to anybody
+  }
+  return null;
+}
