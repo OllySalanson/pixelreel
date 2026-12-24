@@ -13,22 +13,55 @@
   // service that has not got them yet. As it was, the new page ran an old script, and its Sign in button did nothing when pressed
   // (23 Dec 2026). Once for each version, and never where that cannot be remembered, so none goes round and round.
   const loadAnew = () => {
-    if (navigator.onLine === false) return;   // there is no newer one to be had
     try {
       const code = root.dataset.code ?? 'none';
-      if (sessionStorage.getItem('pixelreel-anew') === code) return;
+      if (sessionStorage.getItem('pixelreel-anew') === code) return false;
       sessionStorage.setItem('pixelreel-anew', code);
       location.reload();
+      return true;
     } catch {
-      // nowhere to remember it
+      return false;   // nowhere to remember it
     }
   };
-  if (!root.dataset.code || globalThis.pixelreelGone) loadAnew();
+  if ((!root.dataset.code || globalThis.pixelreelGone) && navigator.onLine !== false) loadAnew();   // with no internet there is no newer one to be had
+  // One lost on the way, as a phone goes from the wifi to the street and has no signal for a second: the page was left dead for good,
+  // Play saying Starting for ever (24 Dec 2026). It is loaded anew once Pixel Reel can be reached, and meanwhile, or where once
+  // was not enough, says so, with a link that does the same (.reload, site.css). So does a page that is not awake by SLOW_MS.
+  const SLOW_MS = 20_000, ASK_MS = 1500, REACH_MS = 4000;
+  let lost = false;
+  const saySo = () => { root.dataset.lost = 'yes'; };
+  // a copy of the page at somebody else's address, as Google's "Translate this page" makes, asks for the scripts from there and is
+  // rightly refused, so nothing on it works, and loading it anew would only bring the copy again: it says so, and leads here
+  const real = () => {
+    const own = document.querySelector('link[rel="canonical"]')?.href;
+    return own && new URL(own).host !== location.host ? own : '';
+  };
+  const sayCopy = () => {
+    const line = document.querySelector('.reload');
+    if (!line) return void addEventListener('DOMContentLoaded', sayCopy, { once: true });   // the page is still being read
+    const link = Object.assign(document.createElement('a'), { className: 'whole', href: real(), textContent: 'Open Pixel Reel' });
+    line.replaceChildren('This is a copy: its buttons do not work. ', link);
+    saySo();
+  };
+  const reach = async () => {
+    try {
+      // asked for in the moment the signal comes back, it can hang, neither answered nor refused
+      await Promise.race([fetch('/health', { cache: 'no-store' }), new Promise((_, no) => { setTimeout(no, REACH_MS); })]);
+      if (!loadAnew()) saySo();
+    } catch {
+      saySo();
+      if (navigator.onLine === false) addEventListener('online', reach, { once: true }); else setTimeout(reach, ASK_MS);
+    }
+  };
+  const didNotCome = () => { if (!lost) { lost = true; if (real()) sayCopy(); else reach(); } };
+  setTimeout(() => { if (!root.dataset.ready) saySo(); }, SLOW_MS);
+  // its link by itself leaves out the end of the address, where the sign-in link in an email carries its key
+  addEventListener('click', (e) => { if (!real() && e.target.closest?.('.reload a')) { e.preventDefault(); location.reload(); } });
   // a script that did not come, or one it imports, says so here and nowhere else; so does one the page fetches as it opens
   addEventListener('error', ({ target }) => {
-    if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) loadAnew();
+    if ((target?.localName === 'script' && target.src.includes('/v/')) || (target?.rel === 'stylesheet' && target.href.includes('/v/'))) didNotCome();
   }, true);
-  addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) loadAnew(); });
+  addEventListener('unhandledrejection', ({ reason }) => { if (reason instanceof TypeError && /module/i.test(reason.message)) didNotCome(); });
   let left = null;   // how many new reels the account signed in here had left, as last seen (below)
   try {
     const saved = JSON.parse(localStorage.getItem('pixelreel-comfort') || '{}');
