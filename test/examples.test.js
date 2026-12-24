@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { bigOnes, fullWall, wallHtml } from '../service/examples.mjs';
+import { bigOnes, cutHtml, fullWall, ON_FRONT, onWall, wallHtml } from '../service/examples.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
@@ -48,15 +48,15 @@ describe('the wall of questions', () => {
   });
 
   it('says of each that it plays, and for how long, where its reel is ready to be played', () => {
-    const lasts = new Map([['Why does popcorn pop?', 41], ['Why do flamingos stand on one leg?', 64]]), said = wallHtml({ lasts }).match(/<li[\s\S]*?<\/li>/g);
+    const lasts = new Map([[asked[0], 41], [asked[1], 64]]), said = wallHtml({ lasts }).match(/<li[\s\S]*?<\/li>/g);
     assert.match(said[0], /alt=""><time class="asked-lasts" datetime="PT41S">0:41<\/time><span>Why does popcorn pop\?<\/span>/);
     assert.match(said[1], /datetime="PT64S">1:04<\/time>/);
     assert.equal(said.filter((one) => one.includes('asked-lasts')).length, 2, 'and nothing of one that a press would only put in the box');
   });
 
   it('has something useful near the top, among the odd ones', () => {
-    for (const words of ['How do you open a stuck jar?', 'How do you stop a door squeaking?']) assert.ok(asked.indexOf(words) < 6, words);
-    assert.deepEqual(asked.slice(0, 3), WALL.slice(0, 3).map(({ words }) => words), 'after the three whose films come first (films.js)');
+    for (const words of ['How do you make a strong password?', 'How do you keep cut flowers alive longer?']) assert.ok(asked.indexOf(words) < 6, words);
+    assert.equal(asked[0], WALL[0].words, 'after the popcorn, whose film comes first (films.js)');
   });
 
   it('says that asking needs no sign-up, in the box\'s own words, and leaves the gold to its own key', () => {
@@ -80,6 +80,54 @@ describe('the wall of questions', () => {
 
   it('draws the shortest big, as their words are as big as a poster', () => {
     assert.deepEqual(bigOnes(['Why does rain smell so good?', 'Why is it?', 'How do ants all find your picnic?', 'Who?'], 2), ['Why is it?', 'Who?']);
+  });
+});
+
+describe('the cut of the wall on the front page', () => {
+  const home = (here, lasts = null) => sitePage('home', 'https://reels.example', { values: { here, lasts } }), html = cutHtml(), frames = html.match(/<li[\s\S]*?<\/li>/g), wall = wallHtml();
+
+  it('is there where reels are made here, and the posters of the site\'s own reels are where none are', () => {
+    assert.match(home('on'), /<section class="asked asked-cut" id="examples" aria-labelledby="examples-title">/);
+    assert.doesNotMatch(home('on'), /class="posters"/);
+    assert.match(home('off'), /<section class="section night cinema" id="examples"[\s\S]*?<ul class="posters">\s*<li/);
+    assert.doesNotMatch(home('off'), /asked-(cut|wall)/);
+    for (const here of ['on', 'off']) { assert.doesNotMatch(home(here), /\{\{|\$\{/, here); assert.match(home(here), /<a href="\/how">How it works and questions/, here); }
+  });
+
+  it('fills its rows on a phone, a tablet and a laptop, and its last frame, which leads to the rest, ends the last of them', () => {
+    const bigs = frames.map((one) => one.includes('asked-big'));
+    assert.equal(bigs.length, ON_FRONT.length + 1);
+    for (const across of [4, 6]) assert.equal(gaps(bigs, across), 0, `${across} across`);
+    assert.equal(bigs.slice(0, -1).filter((big) => !big).length % 2, 0, 'on a phone a big one is a row, and the rest are in twos');
+    assert.match(frames.at(-1), new RegExp(`<a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more\\.</span><strong class="btn btn-gold">See them all</strong></a>`));
+    for (const width of ['36rem', '100rem']) assert.match(readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8'), new RegExp(`@container asked \\(min-width: ${width}\\) \\{[^\\n]*repeat\\(${width === '36rem' ? 4 : 6},`), 'never eight, which leaves a hole');
+  });
+
+  it('is of other questions than the box has over it, and the wall itself opens on others again', () => {
+    assert.deepEqual(ON_FRONT.filter((words) => TRY_ONE.includes(words)), []);
+    const asked = [...wall.matchAll(/data-asked="([^"]+)"/g)].map(([, words]) => words.replace(/&#39;/g, "'"));
+    assert.deepEqual(ON_FRONT.filter((words) => !asked.includes(words)), [], '"And 51 more" is of the same wall');
+    assert.deepEqual(asked.slice(0, 24).filter((words) => ON_FRONT.includes(words)), [], 'met again at the top, six readers in eight wondered if they had left the front page');
+    assert.equal(asked.length, onWall());
+    const page = sitePage('examples', 'https://reels.example', { values: { here: 'on' } }), title = /<h2 id="examples-title">([^<]+)</.exec(html)[1];
+    assert.match(page, new RegExp(`<h1 id="asked-title">${onWall()} things somebody had to ask\\.</h1>`));
+    assert.doesNotMatch(page, new RegExp(`<h1[^>]*>${title}`), 'and says that it is the lot');
+  });
+
+  it('plays the one pressed by opening this page again on its way, so that Back is here', () => {
+    // a link to #make alone goes nowhere on the page it is on: the question was written down, and nothing asked it
+    for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/\?film=[a-z0-9-]+#make" data-asked="[^"]+" data-still="[a-z0-9-]+"/);
+    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /location\?\.pathname === '\/' && JSON\.parse\(sessionStorage\.getItem\('pixelreel-asked:wall'\)/, 'boot.js looks at the path alone');
+  });
+
+  it('says how long each is, as the wall does', () => {
+    assert.match(home('on', new Map([[ON_FRONT[0], 42]])), /datetime="PT42S">0:42<\/time><span>Why do flamingos stand on one leg\?<\/span>/);
+  });
+
+  it('has its small words in the letters the reader chose, and only the big ones in the pixel font', () => {
+    const css = readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.asked-one span \{[^}]*font: 500 1\.0625rem\/1\.25 var\(--font\);/);
+    assert.match(css, /\n\.asked-big \.asked-one span \{[^}]*font: min\(2\.875rem, 11\.5cqi\)\/0\.95 var\(--pixel\);/);
   });
 });
 
