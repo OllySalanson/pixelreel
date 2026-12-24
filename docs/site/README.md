@@ -9060,6 +9060,18 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | --- |
 | ![Six pairs of pictures. Before: small shelves, a person and a milk bottle in a row; a tiny flamingo in a glow; a stomach, a gut and a yellow figure side by side; a person, a coil of cable and a table; a small Earth in a glow; a yellow figure and a shell. Now: a child reaching past a full trolley for milk at the far end of the shop; a flamingo cut away, one leg warm in its feathers and one cold in the water; a shirt lifted over a tummy with the food and air inside it; one red cable tied in a knot in a drawer; the Earth cut open with its glowing core and the lines of its pull; and somebody listening to a shell while a clock ticks and a cat sleeps](log/v438-six-drawn-answers.jpg) |
 
+- **Ten more are drawn**: twinkling stars, turning it off and on again, the holes in Swiss cheese, a stuck jar, a strong password, how bees make honey, the
+  hiccup, the touchscreen, what a candle flame burns, and why honey never goes off. The same test of our own, not a survey of visitors, gave every reading
+  of every pair to the drawn one, eight for each, both for telling the answer and for watching.
+- What those readings called weakest, or a check of the facts called wrong, was mended before they went in. The bacteria in the cheese have no mouths and nibble
+  nothing, since a child would think the holes were bitten out; what leaves drying honey is drops of water, where it had looked like steam from cooking; the hot road under the stars has lost a car that
+  had nothing to do with stars; the muscle behind a hiccup jerks a long way down, where it had hardly moved; and the piles under the locks say they are guesses;
+  and the grains that come in a jar of old honey are called sugar, where they had looked like something going bad.
+
+| One scene of each of the ten: before, then now |
+| --- |
+| ![Ten pairs of pictures. Before, in each: a few small things standing side by side, such as a gold figure, a hand and a phone. Now: a face looking up at a star whose light is bent by warm and cold air; somebody with a hand to their head behind a desk buried in paper, a key in the middle; two pink bacteria filling a bubble with gas; a spoon tapping a jar's bent lid while air slips in under it; a gloved hand holding a stolen 1234 that opens lock after lock; a bee cut away, nectar running from the flower to a stomach of its own; somebody cut away, the muscle under the lungs pulled down as the hic comes out; a finger on a screen that is cut open, the charge under it gathered up; one candle smoking and the other lit again by a match; and three germs pulling faces at sour honey](log/v438-ten-drawn-answers.jpg) |
+
 ### Version 439
 
 - **Nine more of the questions kept ready have drawn answers**: toothpaste and orange juice, noise-cancelling, printing money, shaken cola, tickling

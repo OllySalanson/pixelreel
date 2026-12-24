@@ -197,7 +197,7 @@ function lookingUp(scene, t, px) {
       ex: 53, sy: 24, ey: 49, s: 1.1, W: 23, lam: 26, p: 4 * t,
       top: 31, bot: 40, hill: true
     });
-    px.label("moving air", 89, 48);
+    px.label("moving air", 89, 45);
     return;
   }
 

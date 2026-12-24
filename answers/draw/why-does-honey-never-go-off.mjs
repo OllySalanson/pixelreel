@@ -536,6 +536,7 @@ export function draw(scene, t, px) {
     }
     jarLabel(79, 40);
     lid(56, 12, 46, 0);
+    if (k > 0.5) px.label('sugar', 79, 53);
     px.label('damp air', 18, 5);
     // the damp drifts over, meets the lid and bounces off
     [{ h: [51, 17], b: [43, 11], c: 2 }, { h: [67, 8], b: [74, 6], c: 5 },
