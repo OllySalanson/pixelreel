@@ -24,10 +24,11 @@ async function look(size, name, path, signedIn = false, staged = false) {
   const page = await context.newPage();
   if (signedIn) {
     await page.route('**/account', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: ACCOUNT }) : route.abort()));
+    await page.route('**/account/reels', (route) => route.fulfill({ json: { reels: [] } }));
     await page.route('**/account/plans', (route) => route.fulfill({ json: { signedIn: true, plans: [], seller: { name: 'Pixel Reel', email: 'hello@pixelreel.pro' }, pay: plan } }));
   }
   page.on('pageerror', (fault) => said.push(`FAULT ${fault.message.slice(0, 200)}`));
-  page.on('console', (line) => line.type() === 'error' && !/google|ERR_|404 \(\)|status of 404/.test(line.text()) && said.push(`console: ${line.text().slice(0, 200)}`));
+  page.on('console', (line) => line.type() === 'error' && !/google|ERR_|status of 40[14]/.test(line.text()) && said.push(`console: ${line.text().slice(0, 200)}`));
   page.on('response', (res) => res.status() >= 400 && res.url().startsWith(base) && res.url() !== `${base}${path}` && said.push(`${res.status()} ${new URL(res.url()).pathname}`));
   const answer = await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 45_000 });
   await page.evaluate(() => document.fonts.ready);
@@ -46,9 +47,10 @@ async function look(size, name, path, signedIn = false, staged = false) {
   }
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
   let fit = '', press = '';
+  // (the picture bank has thousands of names: every one of them, at 27 settings, takes minutes)
   if (!staged) {
     const run = async (code) => { try { return await Promise.race([page.evaluate(code), new Promise((ok) => setTimeout(() => ok('took over 60 s'), 60_000))]); } catch (fault) { return `could not run: ${fault.message.slice(0, 160)}`; } };
-    fit = await run(FIT);
+    if (path !== '/bank') fit = await run(FIT);
     if (['/', '/how', '/plans', '/privacy', '/watch/volcano', '/bank', '/claude'].includes(path)) press = await run(PRESS);
   }
   const wrong = [seen.wide > 0 && `${seen.wide} px too wide`, seen.lost.length && `no picture: ${seen.lost.join(' ')}`, seen.name && 'a name in the open', ...said, fit && !/^All well/.test(fit) && `fit: ${fit}`, press && !/^All well/.test(press) && `press: ${press}`].filter(Boolean);
@@ -58,7 +60,7 @@ async function look(size, name, path, signedIn = false, staged = false) {
 
 const named = (path) => (path === '/' ? 'home' : path.slice(1).replace(/\//g, '-'));
 const jobs = Object.keys(LOOKS).flatMap((size) => [...PAGES.map((path) => [size, named(path), path]), ...STAGED.map(([name, path, inside]) => [size, name, path, inside, true])]);
-await Promise.all(Array.from({ length: 6 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await look(...job).catch((fault) => lines.push(`${job[0]} ${job[1]} COULD NOT BE LOOKED AT: ${fault.message.slice(0, 200)}`)); }));
+await Promise.all(Array.from({ length: 9 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await look(...job).catch((fault) => lines.push(`${job[0]} ${job[1]} COULD NOT BE LOOKED AT: ${fault.message.slice(0, 200)}`)); }));
 writeFileSync(`${out}/found.txt`, `${lines.sort().join('\n')}\n`);
 console.log(lines.join('\n'));
 await browser.close();

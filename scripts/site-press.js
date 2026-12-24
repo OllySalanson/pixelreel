@@ -80,7 +80,7 @@
       await wait(60);
       check('choosing to hear words did not say so aloud', said.splice(0).join(' ') === 'On. Press any words to hear them.');
       comfort.close();
-      const words = [...document.querySelectorAll('main p')].find((p) => p.offsetWidth > 0 && p.textContent.trim().length > 20 && !p.closest('.reel, .poster, .mynotes'));
+      const words = [...document.querySelectorAll('main p')].find((p) => p.offsetWidth > 0 && p.textContent.trim().length > 20 && !p.querySelector('button') && !p.closest('.reel, .poster, .mynotes'));
       if (words) {
         did.push('words read aloud');
         words.click();
