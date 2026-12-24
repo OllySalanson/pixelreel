@@ -76,8 +76,8 @@ describe('what a reel opens on', () => {
     const boy = 222 + 25 + people;
     assert.ok(boy < 320, `the boy on the right is still in the picture (${boy})`);
     for (let t = 1; t < 10; t += 1) assert.ok(moved(t).at(-1) - moved(t - 1).at(-1) <= 5, 'slowly, with no jump');
-    const scene2 = fakeContext(); normalizeReel(raw).scenes[1].draw(9.9, createKit(scene2, {}));
-    assert.ok(!scene2.transforms.some(([what]) => what === 'translate'), 'and only in the picture it opens on');
+    const second = (t) => { const g = fakeContext(); normalizeReel(raw).scenes[1].draw(t, createKit(g, {})); return g.transforms; };
+    assert.deepEqual(second(9.9), second(4), 'and only in the picture it opens on');
   });
 
   it('leaves every other title as it was, and cannot be asked for by a reel', () => {

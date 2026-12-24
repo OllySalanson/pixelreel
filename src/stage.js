@@ -3,7 +3,7 @@
 // narrator says: a letter flies from the bank to the house, a barrier rises, coins pile up.
 // Plain data, like every other picture, so it is checked before it is played and nothing in
 // it ever runs. Pure: no DOM. pictures.js draws it and checks it; pacing.mjs times its moves.
-import { framed, gliding as towards, GLIDES, WHOLE } from './camera.js';
+import { between as towards, framed, GLIDES, WHOLE } from './camera.js';
 import { between, boxesOf, calmed } from './calm.js';
 import { ICONS } from './icons.js';
 import { LEGS, PEOPLE, personRows, THINGS, WEARS } from './library.js';
@@ -1843,13 +1843,13 @@ function paleBehind(px, kind, where, sky) {
 /** How well a label's letters must stand out from what is behind them, and how much of that may be worse. */
 const READS = { [INK]: 7, light: 3.5, share: 0.12 };
 /**
- * Whether letters of `colour` in box { x, y, w, h } on a stage are lost in part of place `kind`, as the camera (`shot`) has it behind
- * them: half on a pavement and half on the road under it, or on grass, which neither dark letters nor light ones stand out from well.
+ * Whether letters of `colour` in box { x, y, w, h } on a stage are lost in part of place `kind`, as it is behind them where the stage is
+ * drawn closer (`shot`): half on a pavement and half on the road under it, or on grass, which neither dark letters nor light ones stand out from well.
  */
-function lostOn(px, kind, sky, { cast, place: far }, colour, { x, y, w, h }) {
+function lostOn(px, kind, sky, shot, colour, { x, y, w, h }) {
   const place = drawnPlace(px, kind, sky), { w: cols, h: rows, cells, colours } = place.calm, lights = (place.lights ??= colours.map(lightness)), mine = lightness(colour), least = READS[colour] ?? READS.light;
-  const cell = (v, by, back, from, most) => Math.max(0, Math.min(most - 1, Math.floor(((v * cast.k + by - back) / far.k - from) / place.scale)));
-  const x0 = cell(x, cast.x, far.x, place.x, cols), x1 = cell(x + w, cast.x, far.x, place.x, cols), y0 = cell(y, cast.y, far.y, place.y, rows), y1 = cell(y + h, cast.y, far.y, place.y, rows);
+  const cell = (v, by, from, most) => Math.max(0, Math.min(most - 1, Math.floor((v * shot.k + by - from) / place.scale)));
+  const x0 = cell(x, shot.x, place.x, cols), x1 = cell(x + w, shot.x, place.x, cols), y0 = cell(y, shot.y + shot.lift, place.y, rows), y1 = cell(y + h, shot.y + shot.lift, place.y, rows);
   let lost = 0;
   for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) if (apart(lights[cells[j * cols + i]], mine) < least) lost++;
   return lost > (x1 - x0 + 1) * (y1 - y0 + 1) * READS.share;
@@ -1947,7 +1947,7 @@ function falling(t, px, m, i, since, from, drawn) {
 /** The least that steam, or whatever rises from a thing, may rise and still be seen to. */
 const LEAST = 24;
 /** How far up something that would go `far` over row `from` may go, `big` itself: all the way in the whole picture, and drawn closer no further than is seen. */
-const roomOver = (px, from, far, big) => (px.measuring && !px.checking ? LEAST : px.top > 0 ? Math.max(LEAST, Math.min(far, from - px.top - big)) : far);
+const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Math.max(LEAST, Math.min(far, from - px.top - big)) : far);
 
 /**
  * Draws what happens to thing `th` behind it (`behind`, true) or over it: the moves `on` it
@@ -2482,18 +2482,18 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
   // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
   const calm = still ? 1 : settled(t, p, things);
-  px.view(shot.place, () => {
-    if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
-    else drawPlace(px, p.place, calm, { ...sky, under: Math.max(0, -shot.place.y) });
-  });
+  const lift = Math.round(shot.lift);
+  if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
+  else if (lift) px.view({ k: 1, x: 0, y: -lift }, () => drawPlace(px, p.place, calm, { ...sky, under: lift }));
+  else drawPlace(px, p.place, calm, sky);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
-  px.view(shot.cast, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
 }
 
 /** How often a scene is looked at to tell how much of the picture it takes, in seconds. */
 const LOOKS = 0.2;
 const shots = new WeakMap();
-/** Where the camera stands for all of stage `stage` (framed, camera.js): worked out once, from everything that happens in the `lasts` seconds it is seen for, moving and held still. One that is not told how long it is seen has all the picture. */
+/** How close all of stage `stage` is seen (framed, camera.js): worked out once, from everything that happens in the `lasts` seconds it is seen for, moving and held still. One that is not told how long it is seen has all the picture. */
 export function shotOf(px, stage, look, drawn) {
   if (!stage.lasts || stage.shade) return WHOLE;
   const wide = px.textW('Mm', 12), kept = shots.get(stage);   // how wide its words are is only known once the font has come
@@ -2503,14 +2503,16 @@ export function shotOf(px, stage, look, drawn) {
     Object.assign(own, { measuring: true, confetti() {} });
     for (own.still of [true, false]) for (let t = own.still ? stage.lasts : 0; t <= stage.lasts; t += flung.some((at) => t >= at && t < at + 2) ? LOOKS / 3 : LOOKS) drawActed(t, own, stage, staged(t, own, stage, drawn), look, drawn);
   });
-  const shot = near ? framed({ near, all, grounded: stage.things.some((th) => !th.up) }, stage.after && stage.stands?.length ? shotOf(px, stage.after, look, drawn) : null) : WHOLE;
+  const shot = near ? framed({ near, all, ground: stage.things.some((th) => !th.up) ? GROUND : null }, stage.after ? shotOf(px, stage.after, look, drawn) : null) : WHOLE;
   shots.set(stage, { wide, shot });
   return shot;
 }
-/** Where it stands at time t: held still, or once it is there, in one place all scene long. Where somebody is there still from the scene before (`after`), it goes from where that had it. */
+/** And at time t. Where the scene before is cut to this one in the same place (`glides`), it goes from how that was to how this is, with whoever is there still; what is new comes on as it will be. */
 function shotAt(t, px, stage, look, drawn, still) {
   const shot = shotOf(px, stage, look, drawn);
-  return still || t >= GLIDES || !stage.glides ? shot : towards(shotOf(px, stage.after, look, drawn), shot, t);
+  if (still || t >= GLIDES || !stage.glides) return shot;
+  const was = shotOf(px, stage.after, look, drawn);
+  return towards(stage.stands?.length ? was : { ...shot, y: shot.y + shot.lift - was.lift, lift: was.lift }, shot, t);
 }
 
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
@@ -2629,5 +2631,3 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
     }
   });
 }
-/** TRIAL */
-export const reachAt = (px, t, stage, look, drawn) => px.reach((own) => { Object.assign(own, { confetti() {}, checking: true, measuring: true }); const { cast } = shotOf(px, stage, look, drawn); own.top = -cast.y / cast.k; drawActed(t, own, stage, staged(t, own, stage, drawn), look, drawn); });
