@@ -94,6 +94,28 @@ export const MENDS = [
   { was: "That hurry matters, because fast-moving air presses less than slow air below it. It's like your hand out of a car window tilting up in the wind.",
     say: 'That hurry matters, because fast air on top presses less than the slower air below. The tilt pushes air downwards too, and lifts like a kite.' },
 
+  // why do cut apples go brown: an apple's skin is no sealed coat, as it breathes a little through it; it stays pale as its cells are shut, and the skin lets little air in
+  { was: 'Inside the whole apple, the skin acts like a sealed coat. It keeps the air out, so the flesh stays pale and crisp.',
+    say: 'Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.',
+    caption: 'Shut cells and skin keep it pale.' },
+
+  // why do onions make you cry: the knife lets the juices mix, and the enzymes then turn them into the gas
+  { was: 'Once broken, enzymes mix the juices and make a strong gas. It drifts up into the air.',
+    say: 'Once broken, the juices mix, and enzymes turn them into a strong gas. It drifts up into the air.' },
+
+  // why don't satellites fall down: calls across an ocean go by cables on its bed, nearly all of them; it is ships and far-off places that need a satellite
+  { was: "That's how weather cameras watch the same clouds, and phones talk across oceans. They're falling forever, and missing forever.",
+    say: "That's how weather cameras watch the same clouds, and ships far out at sea can phone home. They are always falling, and always missing." },
+
+  // why is the sea salty: the crust in a pan is salt only where the water was salty; most salt that leaves the sea does so in beds left where shallow seas dried up, and shells are built of other minerals; and rain does not taste sweet
+  { was: "Warmth lifts clean water from the surface as vapour, leaving dissolved salt behind. It's like white crust left in a pan when boiled water vanishes.",
+    say: "Warmth lifts clean water from the surface as vapour, leaving dissolved salt behind. It's like the white crust left in a pan when salty water boils away." },
+  { was: 'Some salt does leave, settling into seabed mud and the shells of sea creatures. Sea spray also carries tiny amounts onto the land.',
+    say: 'Some salt does leave, in thick beds where shallow seas dry up. Shells use up other minerals, and sea spray carries tiny amounts onto the land.',
+    caption: 'Some salt dries into beds, and some blows ashore.' },
+  { was: 'That evaporated water falls back as fresh rain, ready to dissolve more rock. So the sea stays salty, and the rain stays sweet.',
+    say: 'That evaporated water falls back as fresh rain, ready to dissolve more rock. So the sea stays salty, and the rain stays fresh.' },
+
   // how does your phone know which way is up: it is the phone that feels the pull, not gravity that feels the phone
   { was: 'Hold it upright and gravity pulls along the screen, toward its bottom edge. Lay it flat and the pull points through the screen.',
     caption: 'Upright or flat, the phone feels a different pull.' },
