@@ -3007,7 +3007,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .pen-mark { forced-color-adjust: none; color: ButtonText; }   /* and the black pen's, on Black out more, drawn the same way */
   /* words over a picture stand on a plate here, as tall as their letters, and the next line's stood over the last one's tails: "In goes a letter." lost
      the tail of its g. In a heading of two lines, whose lines are close, there is room for both (24 Dec 2026) */
-  :root:root :is(h1, h2, #hero-title, #plans-title, .floor-answer, .drop-over-title) { line-height: 1.25; }
+  :root:root :is(h1, h2, #hero-title, #plans-title, .floor-answer, .drop-over-title, .asked-one span, .asked-line, .strip-yours span) { line-height: 1.25; }
   /* what Send will say, kept unseen for its room under a reel: the screen's black behind it stood out on the night's
      drawn sky as an empty strip */
   .watch-sent[data-room]:empty, .foot-says[data-room]::before { forced-color-adjust: none; }
