@@ -177,11 +177,11 @@ export class Door {
     return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
   }
 
-  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`). */
+  /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`), and the time zone its days are said in (`zone`). */
   allowanceOf(account) {
     if (this.till && this.accounts.paid(account)) {
-      const { until, from, state } = account.pay, free = this.settings.plans.free?.most;
-      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
+      const { until, from, state, zone } = account.pay, free = this.settings.plans.free?.most;
+      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(zone ? { zone } : {}), ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
     }
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
@@ -325,9 +325,9 @@ export class Door {
     admitted.connection = null;
   }
 
-  /** The reel `admitted` was let in for is written, asked for from `place`: the last of a month's is said by email (Post.used). */
-  written(admitted, place = null) {
-    if (admitted?.taken && admitted.account) this.post.used(admitted.account, admitted.taken, place);
+  /** The reel `admitted` was let in for is written, asked for from `place`, in time zone `zone` (whereOf): the last of a month's is said by email (Post.used). */
+  written(admitted, { place = null, zone = null } = {}) {
+    if (admitted?.taken && admitted.account) this.post.used(admitted.account, admitted.taken, place, zone);
   }
 
   /**
@@ -446,14 +446,14 @@ export class Door {
   }
 
   async #route(req, res, path, caller) {
-    if (this.till && (await this.till.handle(req, res, path, { door: this, place: whereOf(req.headers).place, json }))) return;
+    if (this.till && (await this.till.handle(req, res, path, { door: this, ...whereOf(req.headers), json }))) return;
     if (this.till?.page.own && path === '/account/end' && ['GET', 'POST'].includes(req.method)) { await this.#ending(req, res); return; }
     if (path === '/account/reels' && ['GET', 'POST'].includes(req.method)) { await this.#reels(req, res); return; }
     if (path === '/account' && req.method === 'GET') {
       const account = await this.who(req), allowance = account && this.allowanceOf(account);
       const more = allowance && this.till?.offer(account, allowance.most, whereOf(req.headers).place);   // what they could buy, and for how much where they are
       json(res, 200, account
-        ? { signedIn: true, email: account.email, ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
+        ? { signedIn: true, email: account.email, ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}) }
         : { signedIn: false, ways: [...this.ways.keys()] });
       return;
     }

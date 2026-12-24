@@ -28,7 +28,7 @@ describe('what each email says', () => {
     signIn: letters.signIn({ number: '123456', link: `${BASE}/#signin=abc&by=facebook` }),
     welcome: letters.welcome({ stops }),
     used: letters.used({ most: 2, back: Date.parse('2027-02-01T00:00:00Z'), plan: { reels: 10, price: '£1' }, stops }),
-    paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), first: true, now: JAN }),
+    paid: letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z'), refund: Date.parse('2027-02-03T10:00:00Z') }),
     failed: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10 }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
@@ -60,7 +60,7 @@ describe('what each email says', () => {
   it('says what was paid, when next, how to stop and how to have it back, and who to ask', () => {
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
     assert.match(all.paid.text, /Changed your mind\? Email us by 3\u00a0February and you get it all back\./);
-    assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN, now: JAN }).text, /Changed your mind/, 'the first time only');
+    assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
     for (const name of ['paid', 'failed', 'stopped', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
     assert.match(all.failed.text, /You can still make 1 new reel, for a few days\./);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
