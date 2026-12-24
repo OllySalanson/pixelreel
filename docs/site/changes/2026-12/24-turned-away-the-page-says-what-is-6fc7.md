@@ -14,7 +14,7 @@
 
 | The home page for somebody on the biggest plan who has made all their month's reels: before, then now |
 | --- |
-| ![The top of the home page on a laptop, twice, saying when more reels come and that all twenty are made this month. Before, a big gold button under it says Get more now. Now there is no button.](../../log/2026-12-24-turned-away-the-page-says-what-is-6fc7.jpg) |
+| ![The home page on a phone, twice, saying when twenty more reels come and that all twenty are made this month. Before, a big gold button under it says Get more now. Now there is no button, and the ready reels come straight after.](../../log/2026-12-24-turned-away-the-page-says-what-is-6fc7.jpg) |
 
 ## Walked
 
