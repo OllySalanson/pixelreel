@@ -175,7 +175,7 @@ async function handleReel(req, res, id, rest, context) {
     const help = helpSent(status, reels.draftOf(id));   // its maker's page asks with their key (play.json), and has said it by then from what /try answered
     // Outside its page a reel somebody typed is only "Pixel Reel": its tab, and the browser's history (isOurOwn). A link to it that somebody sends
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
-    const ours = await isOurOwn(reels, id, status), named = ours || mayName(reels.moment(status), { typed: Boolean(status.from) && !['picture', 'document'].includes(status.from.what) });
+    const ours = await isOurOwn(reels, id, status), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
     const page = sitePage('reel', baseUrl, {
       values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
@@ -199,7 +199,7 @@ async function handleReel(req, res, id, rest, context) {
     // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
     // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
     const before = status.follows ?? status.again ?? null;
-    const mine = (before || status.cannot || status.help || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
+    const mine = (before || status.cannot || status.help || reels.momentOf || reels.moment(status).asked || ['writing', 'failed'].includes(status.state)) && await reels.owns(id, req.headers['x-reel-key']);
     // `paused`: no reel could be made for anyone just then (Pause, limits.mjs), so its page offers the reels that are ready
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
@@ -223,6 +223,8 @@ async function handleReel(req, res, id, rest, context) {
     if (await isPlayful(reels, id, status)) play.playful = true;
     if (mine && moment.asked) play.moment = moment.asked;
     else if (moment.made && !isFine(moment.made)) play.moment = moment.made;
+    // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js)
+    else if (mine && reels.momentOf && !play.playful && !(wasTyped(status) ? moment.asked : moment.made)) play.unsaid = true;
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
@@ -416,6 +418,9 @@ const PRESS_WORD = /^[0-9a-f]{48}$/;
 const pressIn = ({ headers }) => (PRESS_WORD.test(headers['x-reel-press'] ?? '') ? headers['x-reel-press'] : null);
 
 /** For the answer to whoever has just asked for the reel of `status`: who to ring about it, if anybody, for its page to say from its first moment. */
+/** Whether reel `status` was made from what somebody typed or said, and not from a photo or a paper alone, of whom only the reel itself can say what kind of moment it is. */
+const wasTyped = (status) => Boolean(status.from) && !['picture', 'document'].includes(status.from.what);
+
 const helpTold = (status) => { const help = helpOf(status); return help ? { help } : {}; };
 
 /** The answer for a reel begun before, by the press it came from (Reels.pressed): { answer, headers }, or null where none was. */
@@ -696,7 +701,7 @@ function askedMoment({ reels, during, log }, source, { free = false } = {}) {
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
   const note = (id) => during('what kind of moment a reel is', said.then((moment) => (moment ? reels.tellMoment(id, 'asked', moment) : null)).catch((err) => log(`${id}: what kind of moment it is could not be noted: ${err.message}`)));
   // and whether it shows who to ring: one made again as the reel it was made from does
-  const shows = async (id) => showsWho(wordsGiven(source), await said.catch(() => null) ?? reels.moment(await reels.status(id) ?? { id }).asked, { asked: Boolean(reels.momentOf) });
+  const shows = async (id) => showsWho(wordsGiven(source), await said.catch(() => null) ?? reels.moment(await reels.status(id) ?? { id }).asked);
   return Object.assign(note, { shows });
 }
 
