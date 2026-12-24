@@ -14,7 +14,7 @@ const NAMES = [...SPOKEN, ...OTHERS].join('|'), LANGUAGE = `(${NAMES})`, IN = St
 /** What sets words apart from the question before them. */
 const SEP = String.raw`(?:[,;:(]|\s[-–—])\s*(?:and\s+|but\s+)?`;
 /** Where a wish ends: at the end, or thanks, or a reader's name after it. "In French, please help" is not one. */
-const END = String.raw`(?=[\s,.!?)]*(?:$|thanks?\b|thank you\b|ta\b|(?:and\s+)?read by\b))`;
+const END = String.raw`(?=[\s,.!?)]*(?:$|:|thanks?\b|thank you\b|ta\b|(?:and\s+)?read by\b))`;
 
 /** Set apart from the question, it can only be about the reel: after a comma, a dash or a bracket, with "please", or before a colon. */
 const APART = [
@@ -32,11 +32,13 @@ const OWN = Object.entries({ french: 'en\\s+fran[cç]ais', german: 'auf\\s+deuts
 /** Said straight on, it is where somebody asks for a thing to be done, and not about the language: "explain mortgages in French", never "explain the subjunctive in Spanish". */
 const STRAIGHT = re`\b${IN}${END}`;
 const ASKS = /^\W*(?:(?:please|can|could|would|will|you|i|want|need|like|d|to|have|us|we)\W+)*(?:explain|tell|make|give|show|describe|create|the same|a\s+(?:[\w-]+\s+){0,2}(?:reel|video|film|cartoon|story))\b/i;
-const OF_IT = /\b(?:words?|phrases?|counting|count|pronouns?|swear\w*|order|ask for|greet\w*|introduce|write|writing|written|sing|sung|songs?|names?|alphabet|letters?|verbs?|nouns?|adjectives?|adverbs?|articles?|prepositions?|tenses?|subjunctive|conditional|imperfect|perfect|conjugat\w*|plurals?|genders?|masculine|feminine|cases?|dative|accusative|genitive|nominative|grammar|vocabulary|accents?|negati\w+|sentences?|idioms?|proverbs?|slang|numbers?|days of the week|months|difference between|hello|goodbye|thank you)\b/i;
+const OF_IT = /\b(?:words?|phrases?|order|ask for|greet\w*|introduce|write|writing|written|sing|sung|songs?|names?|letters?|articles?|cases?|accents?|perfect|sentences?|months|difference between|thank you)\b/i;
+/** Grammar, and what is learnt first, is about the language even with a comma before it: "the perfect tense in French please". */
+const GRAMMAR = /\b(?:verbs?|(?:pro)?nouns?|adjectiv\w*|adverbs?|prepositions?|tenses?|subjunctive|conditional|imperfect|conjugat\w*|plurals?|genders?|masculine|feminine|dative|accusative|genitive|nominative|grammar|vocabulary|negati(?:on|ves?)|idioms?|proverbs?|slang|swear\w*|alphabet|counting|count|numbers? (?:to|from|up to|one)|days of the week|hello|goodbye)\b/i;
 /** "Say it in French", "can you do this one in German for my nan", "I need it in French": it is the reel. */
-const IT = re`^\W*(?:(?:please|can|could|would|will|you|i|we)\W+)*(?:have|get|need|want|say|do|make|put|tell|explain|turn|repeat|redo)\s+(?:me\s+)?(?:it|this|that)(?:\s+(?:all|one|reel|video|again))*\s+${IN}(?=\s+(?:for|please)\b|${END.slice(3)}`;
+const IT = re`^\W*(?:(?:please|can|could|would|will|you|i|we)\W+)*(?:have|get|need|want|say|do|make|put|tell|explain|turn|repeat|redo)\s+(?:me\s+)?(?:it|this|that)(?:\s+(?:all|one|reel|video|again))*\s+${IN}(?=\s+(?:for|please|pls|plz)\b|${END.slice(3)}`;
 
-/** Even set apart, asking how a thing is said is about the language: "how do you say hello in French please", "what is butterfly in Spanish". */
+/** Asking how a thing is said is about the language too, even set apart: "how do you say hello in French please", "what is butterfly in Spanish". */
 const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spell\w*|pronounc\w*|words? for|count to|speak\w*)\b|\bwhat(?:['’]s| is| are)(?:\s+(?!in\b)[\w'’-]+){1,3}\s+in\b|\bwhat\b.*\b(?:is|are)\s+in\b/i;
 /**
  * Help with a language, wherever in the note it is said: a film wholly in French is no help to whoever got a poor mark in it, who would be
@@ -45,9 +47,11 @@ const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spel
 const SCHOOL = /\b(?:marks?|grades?|gcses?|a-?levels?|nat(?:ional)?\s?5s?|highers?|revis\w*|homework|exams?|tests?|mocks?|lessons?|teachers?|tutor\w*|class|classes|pupils?|essays?|vocab\w*|coursework|oral|year\s?\d+|topics?|study\w*|studies|learn\w*|help(?:\s+[\w'’]+){0,4}\s+(?:in|with)|please\s+help|rubbish|useless|stuck|struggl\w*|fail\w*|pass|passed|passing|better|worse|good at|bad at|\d+\s+out\s+of)\b/i;
 /**
  * What they were sent is in that language, and they may not know it: "my letter is in French, please explain it", "explain this letter in
- * German". Explained in that very language, or told that it could not be, is worse than not being asked for one, so it is left alone.
+ * German". Explained in that very language is worse than in none that was asked for, so the first is left alone, and the second, which may
+ * mean either, is made as it would have been, and its page says how to have the other (`perhaps`).
  */
-const SENT = re`\b(?:is|are|was|were|be|written|comes?|came)\s+(?:all\s+)?${IN}|\b(?:letter|e-?mail|text|message|form|bill|contract|lease|page|website|article|document|paper|leaflet|booklet|report|notice|sign|label|menu|note|instruction|manual|book|poem|song|film|lesson|class)(?:s|es)?(?:\s+[\w'’-]+){0,4}\s+${IN}`;
+const IS_IN = re`\b(?:is|are|was|were|be|written|comes?|came)\s+(?:all\s+)?${IN}`;
+const SENT = re`\b(?:letter|e-?mail|text|message|form|bill|contract|lease|page|website|article|document|paper|leaflet|booklet|report|notice|sign|label|menu|note|instruction|manual|book|poem|song|film|lesson|class)(?:s|es)?(?:\s+[\w'’-]+){0,4}\s+${IN}`;
 /** Nothing is asked for in it, only told: "I was sent a contract, in French". */
 const TELLS = /^\W*(?:i|we|my|our|he|she|his|her|they|their|it|there)\b(?!\W*(?:want|need|would|d|wish)\b)/i;
 
@@ -59,12 +63,14 @@ const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|
 const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b`;
 const QUESTION = /^\W*(?:why|how|what|who|when|where|which|is|are|was|were|does|do|did|should)\b/i;
 
-/** The language that `words`, a sentence of a note, ask for the reel to be in, or null. */
+/** The language that `words`, a sentence of a note, ask for the reel to be in, or null; `{ perhaps }` where that may be the language of what they were sent. */
 function languageIn(words) {
-  if (TELLS.test(words) || SENT.test(words)) return null;
+  if (TELLS.test(words) || IS_IN.test(words)) return null;
+  const sent = SENT.exec(words);
+  if (sent) return ASKS.test(words) ? { perhaps: sent[1].toLowerCase() } : null;
   const it = IT.exec(words);
   if (it) return it[1].toLowerCase();
-  if (SAYING.test(words)) return null;
+  if (SAYING.test(words) || GRAMMAR.test(words)) return null;
   const apart = APART.map((one) => one.exec(words)).find(Boolean);
   if (apart) return apart[1].toLowerCase();
   const own = OWN.find(([, said]) => said.test(words));
@@ -73,17 +79,17 @@ function languageIn(words) {
 }
 
 /**
- * What the notes of `source` ask of the reel itself: { language, narrator, cannot }, each only where there is one. `languages` and
+ * What the notes of `source` ask of the reel itself: { language, perhaps, narrator, cannot }, each only where there is one. `languages` and
  * `narrators` are those read here. `cannot` is 'language' for one nobody here speaks, or 'voice' for a kind of voice, or a name that is
- * nobody's here: who reads is chosen in the box. Only what is typed in a few words is looked at, never a letter, a file or a link.
+ * nobody's here: who reads is chosen in the box. `perhaps` is a language that may have been asked for, or may be that of their letter. Only what is typed in a few words is looked at, never a letter, a file or a link.
  */
 export function wishIn(source, { languages = [], narrators = [] } = {}) {
   const wish = {};
   for (const note of (source.notes ?? []).filter((one) => fewWords(one) && !isLink(one))) {
     const school = SCHOOL.test(note);
     for (const words of note.split(/(?<=[.?!])\s+/).map((one) => one.trim()).filter(Boolean)) {
-      const language = school ? null : languageIn(words);
-      if (language === 'english' || languages.includes(language)) wish.language = language;
+      const asked = school ? null : languageIn(words), language = asked?.perhaps ?? asked;
+      if (language === 'english' || languages.includes(language)) { if (!asked.perhaps) wish.language = language; else if (language !== 'english') wish.perhaps = language; }
       else if (language) wish.cannot = 'language';
 
       // "how is the shipping forecast read by the BBC" is a question; "why is the sky blue, read by Hugh" is one with a wish after it

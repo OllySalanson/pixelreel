@@ -27,7 +27,7 @@ describe('a wish typed in the box', () => {
   });
 
   it('that is about a language, and not for one, is left alone', () => {
-    for (const note of ['How do you say hello in French please', 'how do I say thank you, in Italian?', 'In French, how do you say hello?', 'What is butterfly in Spanish please', 'Tell me what butterfly is in French', 'What is the French for butterfly', 'How do I say hello in French?', 'What does merci mean in French', 'Teach me to count to ten in Spanish', 'Tell me how to order a coffee in Italian', 'Explain the subjunctive in Spanish', 'Explain reflexive verbs in German',
+    for (const note of ['How do you say hello in French please', 'adjective endings in German please', 'What are reflexive verbs, in French please', 'the perfect tense in French please', 'numbers to twenty in Spanish please', 'how do I say thank you, in Italian?', 'In French, how do you say hello?', 'What is butterfly in Spanish please', 'Tell me what butterfly is in French', 'What is the French for butterfly', 'How do I say hello in French?', 'What does merci mean in French', 'Teach me to count to ten in Spanish', 'Tell me how to order a coffee in Italian', 'Explain the subjunctive in Spanish', 'Explain reflexive verbs in German',
       'Why is 99 so long in French?', 'Why do they roll their Rs in Spanish', 'What are the days of the week in Dutch', 'Explain the gender of nouns in French', 'Why did William the Conqueror write laws in French', 'French onion soup, how to make it', 'Japanese', 'french', 'German, how hard is it to learn?', 'Tell me about the French revolution',
       'Explain the difference between tu and vous in French', 'Why are songs sung in Italian?', 'Do they teach maths in French', 'I am moving to a flat in German Street', `The contract is in French. ${'It says a great deal about the roof. '.repeat(20)}`])
       assert.deepEqual(wish(note), {}, note);
@@ -56,7 +56,7 @@ describe('a wish typed in the box', () => {
   });
 
   it('is heard in the other ways people say it, their own language among them', () => {
-    for (const note of ['can I have it in French', 'How do boilers work? I need it in French.', 'How do boilers work? I want this in French', 'can you do this one in French for my nan', 'How do boilers work, French version please', 'How do boilers work? French please', 'How do boilers work in French please, thank you', 'How do boilers work, in French, please',
+    for (const note of ['can I have it in French', 'do it in French pls: how do boilers work', 'french version please: how do boilers work', 'explain in French: how boilers work', 'How do boilers work? I need it in French.', 'How do boilers work? I want this in French', 'can you do this one in French for my nan', 'How do boilers work, French version please', 'How do boilers work? French please', 'How do boilers work in French please, thank you', 'How do boilers work, in French, please',
       'comment marche une chaudière en français', 'How do boilers work, en francais', 'En français : les marées']) assert.deepEqual(wish(note), { language: 'french' }, note);
     assert.deepEqual(wish('Wie funktioniert eine Heizung, auf Deutsch bitte'), { language: 'german' });
     assert.deepEqual(wish('mortgages en español por favor'), { language: 'spanish' });

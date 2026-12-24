@@ -480,6 +480,7 @@ async function letIn(req, res, context, { source, button, press }) {
       source.language = languageOf(languageFor(preferred, reels.languages), reels.languages);
       if (source.language) source.guessed = true;
     }
+    if (wish.perhaps && source.language !== wish.perhaps) wish.cannot = wish.perhaps;   // its page says how to have it in that
   } catch (err) {
     if (!(err instanceof TryError)) throw err;
     context.owner?.lost('given');
