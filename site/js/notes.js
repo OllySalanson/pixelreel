@@ -1941,9 +1941,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       });
     });
   }
-  /** One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. With `back`, on this page's own part of the wall: what brings the box into sight if the reel does not come. */
-  async function play(words, back = null) {
-    if (busy) return;
+  /**
+   * One of the site's own questions, pressed on the wall of them (examples.js): in the box, and played as one pressed here is, where it is kept ready. With `back`, on this page's own part of the wall: what brings the box into sight if the reel does not come,
+   * and the name of its `still`, for the dark it is in on its way (onWay). Where a photo is still being sent there is no dark, and the box, which says how that goes, comes into sight: put on before this
+   * looked, it covered the page with nothing to lift it, and once the photo was there it stayed (24 Dec 2026).
+   */
+  async function play(words, back = null, still = null) {
+    if (busy) { if (!document.documentElement?.dataset.curtain) back?.(); return; }
+    if (still) onWay(words, still);
     offWall = !back && Boolean(document.documentElement?.dataset.curtain);
     toBox = back;
     if (back) setTimeout(() => { if (toBox === back) backToPage(); }, 8000);
@@ -2186,8 +2191,7 @@ export function startMaking() {
     if (link.dataset?.asked) {   // one on this page's own part of the wall: played from here, and Back is here
       e.preventDefault();
       keepWords(tab, WALL_ASKED, []);
-      onWay(link.dataset.asked, link.dataset.still);
-      notes.play(link.dataset.asked, () => notes.focus());
+      notes.play(link.dataset.asked, () => notes.focus(), link.dataset.still);
       return;
     }
     const to = new URL(link.href, location.href);

@@ -1345,6 +1345,43 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  it('is never in the dark for one pressed there while something else is being sent, and has the box, which says how that goes, in sight', async () => {
+    // the dark came before the box was asked if it was free: with a photo on its way it covered the page, no key in reach, and stayed once the photo was there (24 Dec 2026)
+    const { startMaking } = await import('../site/js/notes.js');
+    const link = { href: 'https://reels.example/#make', dataset: { asked: 'How do you open a stuck jar?', still: 'how-do-you-open-a-stuck-jar' }, closest: (what) => (what === 'a[href]' ? link : null) };
+    let turnAway = null;
+    const page = doorHome({ words: 'Why do cats purr?', fetch: async (url, init) => {
+      if (url === '/try?ready') return Response.json({ ready: [link.dataset.asked] });
+      if (init?.method !== 'POST') throw new TypeError('Failed to fetch');
+      await new Promise((go) => { turnAway = go; });
+      return Response.json({ error: 'Not now.' }, { status: 429 });
+    } });
+    try {
+      let click = null, focused = 0;
+      Object.assign(page.parts.mynotes, { hasAttribute: (name) => name === 'data-first', closest: (what) => (what === '[data-here]' ? { dataset: { here: 'on' } } : null), scrollIntoView() {} });
+      page.parts['mynotes-box'].focus = () => { focused += 1; };
+      globalThis.document.addEventListener = (type, fn) => { if (type === 'click') click = fn; };
+      globalThis.innerHeight = 800;
+      const root = globalThis.document.documentElement;
+      delete root.dataset.door;   // no robot check to wait for
+      startMaking();
+      const press = () => click({ target: link, button: 0, preventDefault() {} });
+      page.press();
+      for (let n = 0; !turnAway && n < 100; n++) await new Promise((done) => { setTimeout(done, 5); });   // and it is on its way, for as long as it takes
+      press();
+      assert.deepEqual([root.dataset.curtain, focused, page.parts['mynotes-box'].value], [undefined, 1, 'Why do cats purr?']);
+      root.dataset.curtain = 'wall';   // the same question pressed twice from the keyboard: the first is on its way
+      press();
+      assert.deepEqual([root.dataset.curtain, focused], ['wall', 1], 'and stays so');
+      turnAway();
+      for (let n = 0; page.parts['mynotes-says'].textContent !== 'Not now.' && n < 100; n++) await new Promise((done) => { setTimeout(done, 5); });
+      assert.equal(root.dataset.curtain, undefined, 'till it cannot be had');
+    } finally {
+      page.put();
+      delete globalThis.innerHeight;
+    }
+  });
+
   it('has the keyboard as somebody with a mouse is sent to it from another page, and not on a phone or as the page is only opened', async () => {
     const { startMaking } = await import('../site/js/notes.js');
     for (const [hash, hover, takes] of [['#make', true, 1], ['#make', false, 0], ['', true, 0], ['#ready', true, 0]]) {
