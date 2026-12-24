@@ -305,12 +305,12 @@ const ICONS = {
     '................'
   ],
   cup: [
+    '.....w..w..w....',
     '....w..w..w.....',
     '.....w..w..w....',
     '....w..w..w.....',
-    '................',
     '.kkkkkkkkkkkk...',
-    '.kwwwwwwwwwwkkk.',
+    '.knnnnnnnnnnkkk.',
     '.kwnnnnnnnnwk.k.',
     '.kwwwwwwwwwwk.k.',
     '.kwwwwwwwwwwk.k.',
@@ -504,20 +504,20 @@ const ICONS = {
   ],
   world: [
     '.....kkkkkk.....',
+    '...kkbbggggkk...',
+    '..kbbbggbggggk..',
+    '.kbbbgbgggggggk.',
+    '.kbbbbgggggbggk.',
+    'kbbbggggbbgggggk',
+    'kbbggggggggggbbk',
+    'kbbgggggggbbggbk',
+    'kbbgggggggggbbbk',
+    'kbbbggggggggbbbk',
+    'kbbbbbggggggbbbk',
+    '.kbbbbgggggbbbk.',
+    '.kbbbbggggbgbbk.',
+    '..kbbbbgggbgbk..',
     '...kkbbggbbkk...',
-    '..kbbgggggbbbk..',
-    '.kbbggggggbbbbk.',
-    '.kbbbggggbbbgbk.',
-    'kbbbbbggbbbggggk',
-    'kbbbbbbbbbbgggbk',
-    'kbgbbbbbbbbbgbbk',
-    'kggggbbbbbbbbbbk',
-    'kgggggbbbbbbbbbk',
-    'kbggggbbbbbggbbk',
-    '.kbgggbbbbgggbk.',
-    '.kbbggbbbbggbbk.',
-    '..kbbgbbbbbbbk..',
-    '...kkbbbbbbkk...',
     '.....kkkkkk.....'
   ],
   book: [
@@ -666,10 +666,10 @@ const ICONS = {
   ],
   basket: [
     '................',
-    '................',
-    '.....eeeeee.....',
-    '....ee....ee....',
-    '...ee......ee...',
+    '.....kkkkkk.....',
+    '....keeeeeek....',
+    '...kekkkkkkek...',
+    '...kek....kek...',
     'kkkkkkkkkkkkkkkk',
     'krrrrrrrrrrrrrrk',
     'kkkkkkkkkkkkkkkk',
@@ -849,10 +849,10 @@ const ICONS = {
     '.......knk.kkk..',
     '.......knkkggk..',
     '.......knkggk...',
-    '.kkrrrrkkrrrrkk.',
+    '..kkkkkknkkkkk..',
+    '.krrrrrkkrrrrrk.',
     'krrwrrrrrrrrrrrk',
     'krwrrrrrrrrrrrrk',
-    'krrrrrrrrrrrrrrk',
     'krrrrrrrrrrrrrRk',
     'krrrrrrrrrrrrrRk',
     'krrrrrrrrrrrrRRk',
@@ -864,20 +864,20 @@ const ICONS = {
   ],
   ball: [
     '.....kkkkkk.....',
-    '...kkwwwwwwkk...',
-    '..kwwwwkkwwwwk..',
-    '.kwwwwkkkkwwwwk.',
-    '.kkwwwkkkkwwwkk.',
-    'kkkwwwwkkwwwwkkk',
-    'kkwwwwwwwwwwwwkk',
-    'kwwwwwwwwwwwwwwk',
-    'kwwwkkwwwwkkwwwk',
-    'kwwkkkkwwkkkkwwk',
-    'kwwkkkkwwkkkkwwk',
-    '.kwwkkwwwwkkwwk.',
-    '.kwwwwwwwwwwwwk.',
-    '..kwwwwkkwwwwk..',
     '...kkwwkkwwkk...',
+    '..kwwwwkkwwwwk..',
+    '.kwwwwweewwwwwk.',
+    '.kwwwwwkkwwwwwk.',
+    'kkwwwkkkkkkwwwkk',
+    'kkkekkkkkkkkekkk',
+    'kkkwwkkkkkkwwkkk',
+    'kkwwwkkkkkkwwwkk',
+    'kwwwwwkkkkwwwwwk',
+    'kwwwwewwwwewwwwk',
+    '.kwwkkwwwwkkwwk.',
+    '.kwkkkwwwwkkkwk.',
+    '..kwkkwwwwkkwk..',
+    '...kkwwwwwwkk...',
     '.....kkkkkk.....'
   ],
   music: [
@@ -890,12 +890,12 @@ const ICONS = {
     '.....kpk....kpk.',
     '.....kpk....kpk.',
     '.....kpk....kpk.',
-    '.....kpk....kpk.',
     '..kkkkpk.kkkkpk.',
-    '.kpppppk.kppppk.',
-    '.kpppppk.kppppk.',
-    '.kppppk..kpppk..',
-    '..kkkk....kkk...',
+    '.kpppppkkpppppk.',
+    '.kpppppkkpppppk.',
+    '.kppppk.kppppk..',
+    '..kkkk...kkkk...',
+    '................',
     '................'
   ],
   wifi: [
@@ -1062,20 +1062,20 @@ const ICONS = {
   ],
   dog: [
     '................',
-    '.kkk........kkk.',
-    'kNNNkkkkkkkkNNNk',
-    'kNNknnnnnnnnkNNk',
-    'kNNknnnnnnnnkNNk',
-    'kNNknknnnnknkNNk',
-    'kNNknnnnnnnnkNNk',
-    '.kkknnsssssnkkk.',
-    '...knsskkssnk...',
-    '...knsskkssnk...',
-    '...knssrrssnk...',
-    '....knssssnk....',
-    '.....kkkkkk.....',
-    '................',
-    '................',
+    '....kkkkkkkk....',
+    '..kkknnnnnnkkk..',
+    '.kNNknnnnnnkNNk.',
+    'kNNNknnnnnnkNNNk',
+    'kNNNknknnknkNNNk',
+    'kNNNknnnnnnkNNNk',
+    'kNNkknssssnkkNNk',
+    'kNNkksskksskkNNk',
+    '.kk.ksskksskkkk.',
+    '....ksssssssk...',
+    '....kskkkkssk...',
+    '.....ksrrssk....',
+    '......krrkk.....',
+    '.......kk.......',
     '................'
   ],
   cat: [
@@ -1205,58 +1205,58 @@ const ICONS = {
     '................'
   ],
   moon: [
-    '....kkkkkk......',
-    '..kkyyyykk......',
-    '.kyyyykk........',
-    '.kyyyk..........',
-    'kyyyyk..........',
-    'kyyyk...........',
-    'kyyyk...........',
-    'kyyyk...........',
-    'kyyyyk..........',
-    'kyyyyk........kk',
-    '.kyyyykk....kkyk',
-    '.kyyyyykkkkkyyyk',
-    '..kkyyyyyyyyykk.',
-    '....kkyyyykk....',
-    '......kkkk......',
-    '................'
+    '.......kkkkkk...',
+    '.....kkyyyyk....',
+    '....kyyyyyk.....',
+    '...kyyyyyk......',
+    '...kyyyyk.......',
+    '..kyyyyyk.......',
+    '..kyyyyk........',
+    '..kyyyyk........',
+    '..kyyyyk........',
+    '..kyyyyk........',
+    '..kyyyyyk.......',
+    '...kyyyyk.......',
+    '...kyyyyyk......',
+    '....kyyyyyk.....',
+    '.....kkyyyyk....',
+    '.......kkkkkk...'
   ],
   plug: [
-    '................',
-    '................',
-    '................',
-    '....kkkkkkk.....',
-    '...kwwwwwwwk....',
-    '...kwwwwwwwkkkkk',
-    '...kwwwwwwwkeeek',
-    'nnnkwwwwwwwkkkkk',
-    'nnnkwwwwwwwkkkkk',
-    '...kwwwwwwwkeeek',
-    '...kwwwwwwwkkkkk',
-    '...kwwwwwwek....',
-    '....kkkkkkk.....',
-    '................',
-    '................',
-    '................'
+    '...kkk....kkk...',
+    '...kek....kek...',
+    '...kek....kek...',
+    '...kek....kek...',
+    '.kkkkkkkkkkkkkk.',
+    '.kwwwwwwyywwwwk.',
+    '.kwwwwwyywwwwwk.',
+    '.kwwwwyyyyywwwk.',
+    '.kwwwwwwyywwwek.',
+    '..kwwwwyywwwek..',
+    '...kwwwwwwwek...',
+    '....kkkkkkkk....',
+    '......kNNk......',
+    '......kNNk......',
+    '......kNNk......',
+    '......kNNk......'
   ],
   tap: [
     '....kkkkkk......',
     '....keeeek......',
     '....kkeekk......',
-    '......kek.......',
-    '.kkkkkkekkkkkk..',
+    '.....keek.......',
+    '.kkkkkeekkkkk...',
+    'keeeeeeeeeeeek..',
     'keeeeeeeeeeeeek.',
-    'keeeeeeeeeeeeeek',
-    'kkkkkkkkkkkeeeek',
-    '..........keeeek',
-    '..........kkkkkk',
+    'kkkkkkkkkkkeeek.',
+    '..........keeek.',
+    '..........kkkkk.',
     '................',
-    '............tt..',
-    '...........tttt.',
-    '...........tttt.',
-    '............tt..',
-    '................'
+    '............b...',
+    '...........bbb..',
+    '..........bwbbb.',
+    '..........bbbbb.',
+    '...........bbb..'
   ],
   bowl: [
     '................',
@@ -1359,9 +1359,9 @@ const ICONS = {
     '...nnssssssnn...',
     '...nnnssssnnn...',
     '...nnppppppnn...',
-    '...pppppppppp...',
-    '..spppppppppps..',
-    '....pppppppp....',
+    '..pppppppppppp..',
+    '..pp.pppppp.pp..',
+    '..ss.pppppp.ss..',
     '...pppppppppp...',
     '..pppppppppppp..',
     '.....kk..kk.....'
@@ -1378,8 +1378,8 @@ const ICONS = {
     '......ssss......',
     '...tttttttttt...',
     '..tttttttttttt..',
-    '..tttttttttttt..',
-    '..s.tttttttt.s..',
+    '..tt.tttttt.tt..',
+    '..ss.tttttt.ss..',
     '....bbbbbbbb....',
     '....bbb..bbb....',
     '....kkk..kkk....'
@@ -1394,8 +1394,8 @@ const ICONS = {
     '..n.sssrrsss.n..',
     '..n..ssssss..n..',
     '.....oooooo.....',
-    '....oooooooo....',
-    '...soooooooos...',
+    '...oooooooooo...',
+    '...s.oooooo.s...',
     '....oooooooo....',
     '...oooooooooo...',
     '.....s....s.....',
@@ -1412,8 +1412,8 @@ const ICONS = {
     '....sssrrsss....',
     '.....ssssss.....',
     '.....gggggg.....',
-    '....gggggggg....',
-    '...sggggggggs...',
+    '...gggggggggg...',
+    '...s.gggggg.s...',
     '....gggggggg....',
     '....bbbbbbbb....',
     '....bbb..bbb....',
@@ -1421,6 +1421,7 @@ const ICONS = {
     '....kk....kk....'
   ],
   children: [
+    '................',
     '................',
     '................',
     '..kkkk....yyyy..',
@@ -1435,8 +1436,7 @@ const ICONS = {
     'oooooooo.bbbbbb.',
     '..S..S...bb..bb.',
     '..S..S....s..s..',
-    '..k..k....s..s..',
-    '..........k..k..'
+    '..k..k....k..k..'
   ]
 };
 
@@ -5262,9 +5262,9 @@ const THINGS = {
     rows: [
       'kkkkkkkkk...',
       'kwwwwwwwkk..',
-      'kwbbbbwwkwk.',
+      'kwbbbbwwkek.',
+      'kwwwwwwwkeek',
       'kwwwwwwwkkkk',
-      'kwwwwwwwwwwk',
       'kweeeeeeeewk',
       'kwwwwwwwwwwk',
       'kweeeeeeewwk',
@@ -5273,7 +5273,8 @@ const THINGS = {
       'kwwwwwwwwwwk',
       'kweeeeewwwwk',
       'kwwwwwwwwwwk',
-      'kwwwwwwkbkwk',
+      'kwwwwwwbbbwk',
+      'kwwwwwwwwwwk',
       'kkkkkkkkkkkk'
     ]
   },
@@ -5284,14 +5285,15 @@ const THINGS = {
       'kwwwwwwwwwwk',
       'kwrrrrrwwwwk',
       'kwwwwwwwwwwk',
-      'kweeeewwweek',
-      'kweeewwwweek',
-      'kweeeewwweek',
+      'kweeeewweewk',
       'kwwwwwwwwwwk',
+      'kweeewwweewk',
+      'kwwwwwwwwwwk',
+      'kweeeewweewk',
       'kwkkkkkkkkwk',
       'kwwwwwwwwwwk',
-      'kwwwwwwrrrwk',
-      'kwwwwwwrrrwk',
+      'kwwwwwrrrrwk',
+      'kwwwwwrrrrwk',
       'kwwwwwwwwwwk',
       'kkkkkkkkkkkk'
     ]
@@ -5299,17 +5301,16 @@ const THINGS = {
   parcel: {
     group: 'Post and paperwork', says: 'a parcel',
     rows: [
-      '..kkkkkkkkkkkk',
-      '.knnnnnyynnnnk',
-      'knnnnnnyynnnkk',
-      'kkkkkkkkkkkknk',
-      'knnnnnyynnnknk',
-      'knnnnnyynnnknk',
-      'knwwwnyynnnknk',
-      'knwwwnyynnnknk',
-      'knnnnnyynnnknk',
-      'knnnnnyynnnkk.',
-      'kkkkkkkkkkkkk.'
+      '...kkkkkkkkkkkk',
+      '..knnnnyynnnnnk',
+      '.knnnnyynnnnnkk',
+      'kkkkkkkkkkkkknk',
+      'knnnnyynnnnnknk',
+      'knnnnyynnnnnknk',
+      'knnnnyynwwwnknk',
+      'knnnnyynwwwnknk',
+      'knnnnyynnnnnkk.',
+      'kkkkkkkkkkkkk..'
     ],
     colours: { n: '#c8925a' }
   },
@@ -5376,14 +5377,14 @@ const THINGS = {
   banknote: {
     group: 'Money', says: 'a banknote: cash',
     rows: [
-      'kkkkkkkkkkkkkkkk',
-      'kGggggggggggggGk',
-      'kgggGGggggyyyygk',
-      'kggGggGgggyyyygk',
-      'kggGggGgggyyyygk',
-      'kgggGGggggggggGk',
-      'kGggggggggggggGk',
-      'kkkkkkkkkkkkkkkk'
+      'kkkkkkkkkkkkkkkkkk',
+      'kGggggggggggggggGk',
+      'kggyyggGGGGggggggk',
+      'kggyygGgyygGgggggk',
+      'kgggggGyyyyGggyygk',
+      'kgggggGgyygGggyygk',
+      'kGgggggGGGGgggggGk',
+      'kkkkkkkkkkkkkkkkkk'
     ]
   },
   wallet: {
@@ -5406,15 +5407,17 @@ const THINGS = {
   card: {
     group: 'Money', says: 'a bank card',
     rows: [
-      'kkkkkkkkkkkkkk',
-      'kbbbbbbbbbbbbk',
-      'kkkkkkkkkkkkkk',
-      'kbbbbbbbbbbbbk',
-      'kbyybbbbbbbbbk',
-      'kbyybbbbbbbbbk',
-      'kbbbbbbbbbbbbk',
-      'kbwwbwwbwwbbbk',
-      'kkkkkkkkkkkkkk'
+      'kkkkkkkkkkkkkkkk',
+      'kbbbbbbbbbbbbbbk',
+      'kkkkkkkkkkkkkkkk',
+      'kkkkkkkkkkkkkkkk',
+      'kbbbbbbbbbbbbbbk',
+      'kbyyybbbbbbbbbbk',
+      'kbyyybbbbbbbbbbk',
+      'kbbbbbbbbbbbbbbk',
+      'kbwwbwwbwwbwwbbk',
+      'kbbbbbbbbbbbbbbk',
+      'kkkkkkkkkkkkkkkk'
     ]
   },
   'piggy-bank': {
@@ -5423,17 +5426,17 @@ const THINGS = {
       '......kkk.......',
       '....kkkkkkk.....',
       '..kkpppkkpppk...',
-      '.kpppppppppppk..',
-      'kpppkppppppppkk.',
-      'kpppppppppppppkk',
-      'kppppppppppppkpk',
-      'kppppppppppppkpk',
+      '.kppppqqpppppk..',
+      'kpppkpqqpppppkk.',
+      'kqqqppppppppppkk',
+      'kqkqpppppppppkpk',
+      'kqqqpppppppppkpk',
       '.kppppppppppppk.',
       '..kpkkkkkkkkpk..',
       '..kpk......kpk..',
       '..kkk......kkk..'
     ],
-    colours: { p: '#ff9fc4' }
+    colours: { p: '#ff9fc4', q: '#e8709f' }
   },
   cashpoint: {
     group: 'Money', says: 'a cash machine in a wall',
@@ -5441,14 +5444,14 @@ const THINGS = {
       'kkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeek',
       'kekkkkkkkkkkkkek',
-      'kektttttttttttek',
-      'kektkkkktkkkttek',
-      'kektttttttttttek',
+      'kekttttttttttkek',
+      'kektkkkttkkktkek',
+      'kekttttttttttkek',
       'kekkkkkkkkkkkkek',
       'keeeeeeeeeeeeeek',
-      'keekwkwkwkeeeeek',
-      'keekwkwkwkeeeeek',
-      'keekwkwkwkeeeeek',
+      'keewewewekkkkkek',
+      'keeeeeeeeeeeeeek',
+      'keeweweweeeeeeek',
       'keeeeeeeeeeeeeek',
       'keeekkkkkkkkeeek',
       'keeekGGGGGGkeeek',
@@ -5468,14 +5471,14 @@ const THINGS = {
       'kwwwwwwwwk',
       'kweeeweewk',
       'kwwwwwwwwk',
-      'kweeewweek',
+      'kweeeweewk',
       'kwwwwwwwwk',
       'kweeeweewk',
       'kwwwwwwwwk',
       'kwkkkwkkwk',
       'kwwwwwwwwk',
-      'kwkwkwkwkk',
-      'k.k.k.k.k.'
+      'kwkwkkwkwk',
+      '.k.k..k.k.'
     ]
   },
   // ----- energy and the home
@@ -5506,14 +5509,14 @@ const THINGS = {
       'kkkkkkkkkkkk',
       'keeeeeeeeeek',
       'kekkkkkkkkek',
-      'kekwkwkwkkek',
-      'kekwkwkwkkek',
+      'kekkwkwkwkek',
+      'kekkwkwkwkek',
       'kekkkkkkkkek',
-      'keeeeeeeeeek',
-      'keeeyyyeeeek',
       'keeeeyyeeeek',
       'keeeyyeeeeek',
-      'keeeeeeeeeek',
+      'keeyyyyyeeek',
+      'keeeeyyeeeek',
+      'keeeyyeeeeek',
       'kkkkkkkkkkkk'
     ]
   },
@@ -5526,13 +5529,14 @@ const THINGS = {
       'kwkttttkwgwrwk',
       'kwkkkkkkwwwwwk',
       'kwwwwwwwwwwwwk',
+      'kkkkkkkkkkkkkk',
+      'kwwwkkkkkkwwwk',
+      'kwwkkkkokkkwwk',
+      'kwwkkkookkkwwk',
+      'kwwkkkoyokkwwk',
+      'kwwkkoyyokkwwk',
+      'kwwwkkkkkkwwwk',
       'kwwwwwwwwwwwwk',
-      'kwwwwwwwwwwwwk',
-      'kwwwwwwwwwwwwk',
-      'kwwwwkkkkwwwwk',
-      'kwwwwkookwwwwk',
-      'kwwwwkoykwwwwk',
-      'kwwwwkkkkwwwwk',
       'kkkkkkkkkkkkkk',
       '...kek..kek...',
       '...kek..kek...'
@@ -5571,25 +5575,27 @@ const THINGS = {
   house: {
     group: 'At home', says: 'a house: home',
     rows: [
-      '.......kkkkkkkkkkkk..kkk...',
-      '......krrrrrrrrrrrrk.kek...',
-      '.....krrrrrrrrrrrrrrkkek...',
-      '....krrrrrrrrrrrrrrrrkek...',
-      '...krrrrrrrrrrrrrrrrrrkk...',
-      '..krrrrrrrrrrrrrrrrrrrrk...',
-      '.kRRRRRRRRRRRRRRRRRRRRRRk..',
-      'kkkkkkkkkkkkkkkkkkkkkkkkkk.',
+      '.................kkkkkk....',
+      '..................keek.....',
+      '.......kkkkkkkkkkkkeek.....',
+      '......krrrrrrrrrrrkeek.....',
+      '.....krrrrrrrrrrrrkeek.....',
+      '....krrrrrrrrrrrrrkkkkk....',
+      '...krrrrrrrrrrrrrrrrrrrk...',
+      '..krrrrrrrrrrrrrrrrrrrrrk..',
+      '.kRRRRRRRRRRRRRRRRRRRRRRRk.',
+      'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
       '.kccccccccccccccccccccccck.',
-      '.kckkkkkkcccccccckkkkkkkck.',
-      '.kckbbwbkcccccccckbbwbkckk.',
-      '.kckbwbbkcccccccckbwbbkcck.',
-      '.kckkkkkkcccccccckkkkkkcck.',
-      '.kcccccccckkkkkcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
-      '.kcccccccckrrykcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
-      '.kcccccccckrrrkcccccccccck.',
+      '.kckkkkkkccccccccckkkkkkck.',
+      '.kckbbwbkccccccccckbbwbkck.',
+      '.kckbwbbkccccccccckbwbbkck.',
+      '.kckkkkkkccccccccckkkkkkck.',
+      '.kccccccccckkkkkccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
+      '.kccccccccckrrykccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
+      '.kccccccccckrrrkccccccccck.',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk'
     ]
   },
@@ -5598,24 +5604,23 @@ const THINGS = {
     rows: [
       'kkkkkkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekbkekbkekbkeek',
-      'kekkkekkkekkkekkkeek',
+      'kekkkekkkeekkkekkkek',
+      'kekbkekbkeekbkekbkek',
+      'kekkkekkkeekkkekkkek',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekykekbkekbkeek',
-      'kekkkekkkekkkekkkeek',
+      'kekkkekkkeekkkekkkek',
+      'kekbkekykeekbkekbkek',
+      'kekkkekkkeekkkekkkek',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekbkekbkekykeek',
-      'kekkkekkkekkkekkkeek',
+      'kekkkekkkeekkkekkkek',
+      'kekbkekbkeekbkekykek',
+      'kekkkekkkeekkkekkkek',
       'keeeeeeeeeeeeeeeeeek',
-      'kekkkekkkekkkekkkeek',
-      'kekbkekbkekbkekbkeek',
-      'kekkkekkkekkkekkkeek',
-      'keeeeeeekkkkeeeeeeek',
-      'keeeeeeekbbkeeeeeeek',
-      'keeeeeeekbbkeeeeeeek',
+      'kekkkeeeeeeeeeekkkek',
+      'kekbkeekkkkkkeekbkek',
+      'kekkkeekbbbbkeekkkek',
+      'keeeeeekbbbbkeeeeeek',
+      'keeeeeekbbbbkeeeeeek',
       'kkkkkkkkkkkkkkkkkkkk'
     ],
     colours: { e: '#b8a890' }
@@ -5630,10 +5635,10 @@ const THINGS = {
       'kbkbbbbbbkbk',
       'kbkkkkkkkkbk',
       'kbbbbbbbbbbk',
-      'kbbbkkkkbbbk',
+      'kbbkkkkbbbbk',
+      'kbbbbbbbyybk',
+      'kbbbbbbbyybk',
       'kbbbbbbbbbbk',
-      'kbbbbbbbbyyk',
-      'kbbbbbbbbyyk',
       'kbkkkkkkkkbk',
       'kbkbbbbbbkbk',
       'kbkbbbbbbkbk',
@@ -5652,9 +5657,9 @@ const THINGS = {
       '..kppppppppppppppppk..',
       'kkkppppppppppppppppkkk',
       'kppkkkkkkkkkkkkkkkkppk',
-      'kppkppppppppkpppppkppk',
-      'kppkppppppppkpppppkppk',
-      'kpppppppppppppppppppPk',
+      'kppkppppppkkppppppkppk',
+      'kppkppppppkkppppppkppk',
+      'kppkkkkkkkkkkkkkkkkppk',
       'kPPPPPPPPPPPPPPPPPPPPk',
       'kkkkkkkkkkkkkkkkkkkkkk',
       '.kk................kk.'
@@ -5664,17 +5669,17 @@ const THINGS = {
   kettle: {
     group: 'At home', says: 'a kettle: a cup of tea',
     rows: [
-      '.e...e............',
-      'e...e.............',
-      '.e...e............',
-      '........kkk.......',
-      '......kkkkkkk.....',
+      '..e..e............',
+      '.e..e.............',
+      '..e..e............',
+      '.e..e...kkk.......',
+      '..e...kkkkkkk.....',
       '.....krrrrrrrkkkk.',
-      'k...krrrrrrrrrk..k',
-      'kk..krrrrwrrrrk..k',
-      'krk.krrrwwrrrrk..k',
-      '.krkkrrrrrrrrrk..k',
-      '..krrrrrrrrrrrkkkk',
+      'kkk.krrrrrrrrrk..k',
+      'krrkkrrrrwrrrrk..k',
+      '.krrkrrrwwrrrrk..k',
+      '..krrrrrrrrrrrk..k',
+      '...krrrrrrrrrrkkkk',
       '...krrrrrrrrrrk...',
       '...kRRRRRRRRRRk...',
       '...kkkkkkkkkkkk...'
@@ -5686,9 +5691,9 @@ const THINGS = {
       'kkkkkkkkkkkkkkkkkk',
       'kbbbbbbbbbbbbbbbbk',
       'kbBBBBBBBBBBBBBBbk',
-      'kbBBtBBBBBBBBBBBbk',
+      'kbBtttBBBBBBBBBBbk',
       'kbBttBBBBBBBBBBBbk',
-      'kbBBBBBBBBBBBBBBbk',
+      'kbBtBBBBBBBBBBBBbk',
       'kbBBBBBBBBBBBBBBbk',
       'kbBBBBBBBBBBBBBBbk',
       'kbBBBBBBBBBBBBBBbk',
@@ -5831,14 +5836,15 @@ const THINGS = {
     group: 'Computers and phones', says: 'a padlock: locked, kept safe, a password',
     rows: [
       '...kkkkkk...',
-      '..kkeeeekk..',
+      '..keeeeeek..',
+      '..kekkkkek..',
       '..kek..kek..',
       '..kek..kek..',
       'kkkkkkkkkkkk',
       'kyyyyyyyyyyk',
       'kyyyykkyyyyk',
       'kyyyykkyyyyk',
-      'kyyyyykyyyyk',
+      'kyyyykkyyyyk',
       'kyyyyyyyyyyk',
       'kOOOOOOOOOOk',
       'kkkkkkkkkkkk'
@@ -5848,24 +5854,27 @@ const THINGS = {
   mast: {
     group: 'Computers and phones', says: 'a phone mast: the mobile signal',
     rows: [
-      '.....kk.....',
-      '....kwwk....',
-      '.....kk.....',
-      '.....kk.....',
-      '...kkkkkk...',
-      '....kkkk....',
-      '....k..k....',
-      '...kk..kk...',
-      '...k.kk.k...',
-      '...k.kk.k...',
-      '..kk....kk..',
-      '..k.kkkk.k..',
-      '..k.k..k.k..',
-      '.kk......kk.',
-      '.k.kkkkkk.k.',
-      '.k.k....k.k.',
-      'kk........kk',
-      'k..........k'
+      '..b....rr....b..',
+      '.b..b..kk..b..b.',
+      '.b..b..kk..b..b.',
+      '..b...kkkk...b..',
+      '......k..k......',
+      '......kkkk......',
+      '.....kk..kk.....',
+      '.....k.ee.k.....',
+      '.....k.ee.k.....',
+      '....kke..ekk....',
+      '....kkkkkkkk....',
+      '....ke....ek....',
+      '...kk.e..e.kk...',
+      '...k...ee...k...',
+      '...k..e..e..k...',
+      '..kk.e....e.kk..',
+      '..kkkkkkkkkkkk..',
+      '..k..........k..',
+      '.kk..........kk.',
+      '.kk..........kk.',
+      '.kkk........kkk.'
     ]
   },
   // ----- health
@@ -5915,13 +5924,13 @@ const THINGS = {
       '..........kwrrwk..........',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
-      'kwkbkwkbkwkbkwkbkwkbkwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
+      'kwwkbkwwkbkwwwwkbkwwkbkwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
-      'kwkbkwkbkwkbkwkbkwkbkwwwwk',
-      'kwkkkwkkkwkkkwkkkwkkkwwwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
+      'kwwkbkwwkbkwwwwkbkwwkbkwwk',
+      'kwwkkkwwkkkwwwwkkkwwkkkwwk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
       'kwwwwwwwwwkkkkkkwwwwwwwwwk',
       'kwwwwwwwwwkttttkwwwwwwwwwk',
@@ -5981,7 +5990,7 @@ const THINGS = {
       'krwrwrwrwrwrwrwrwrwrwrwrwk',
       '.krwrwrwrwrwrwrwrwrwrwrwk.',
       'kcccccccccccccccccccccccck',
-      'kckkkkkkkkkkcckkkkkkkkkcck',
+      'kckkkkkkkkkkcckkkkkkkkccck',
       'kck88888888kcckttttttkccck',
       'kck8yy8rr88kcckttttttkccck',
       'kck8yy8rr88kcckttttttkccck',
@@ -6020,18 +6029,20 @@ const THINGS = {
   'town-hall': {
     group: 'Out and about', says: 'the council: a town hall',
     rows: [
-      '............kk............',
-      '...........kwwk...........',
-      '..........kwkwwk..........',
-      '..........kwwkwk..........',
-      '...........kwwk...........',
+      '...........kkkk...........',
+      '..........kwwwwk..........',
+      '.........kwwkwwwk.........',
+      '.........kwwkwwwk.........',
+      '.........kwwkkkwk.........',
+      '.........kwwwwwwk.........',
+      '..........kwwwwk..........',
       '.........kkkkkkkk.........',
-      '.........keeeeeeek........',
+      '.........keeeeeek.........',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeeeeeeeeeeeek',
       'kekkkekkkekkkkkkekkkekkkek',
-      'kek8kek8keeeeeeek8kek8keek',
-      'kek8kek8keeeeeeek8kek8keek',
+      'kek8kek8kekeeeekek8kek8kek',
+      'kek8kek8kekeeeekek8kek8kek',
       'kekkkekkkekkkkkkekkkekkkek',
       'keeeeeeeeeknnnnkeeeeeeeeek',
       'kekkkekkkeknnnnkekkkekkkek',
@@ -6082,17 +6093,17 @@ const THINGS = {
   calendar: {
     group: 'Time', says: 'a calendar: a date',
     rows: [
-      '..kk.....kk...',
+      '..kk......kk..',
       'kkkkkkkkkkkkkk',
       'krrrrrrrrrrrrk',
       'krrrrrrrrrrrrk',
       'kkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwk',
-      'kwekwekwekwekk',
+      'kweewweewweewk',
       'kwwwwwwwwwwwwk',
-      'kwekwekwrkwekk',
+      'kweewweewwrrwk',
       'kwwwwwwwwwwwwk',
-      'kwekwekwekwwwk',
+      'kweewweewwwwwk',
       'kwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkk'
     ]
@@ -6109,9 +6120,9 @@ const THINGS = {
       'kbbbbbbbbbbbkbbbbbbbbbbbbk',
       'kRbbbbbbbbbbkbbbbbbbbbbbyk',
       'kRbbbbbbbbbbkbbbbbbbbbbbbk',
-      'kbbbbbbbbbbbbbbbbbbbbbbbbk',
-      'kkbkkkkkbbbbbbbbbbbkkkkkkk',
-      '..kkeeekk.........kkeeekk.',
+      'kbbkkkkkbbbbbbbbbbbkkkkkbk',
+      'kbkkeeekkbbbbbbbbbkkeeekkk',
+      '.kkkeeekkkkkkkkkkkkkeeekk.',
       '..kkeeekk.........kkeeekk.',
       '...kkkkk...........kkkkk..'
     ],
@@ -6130,12 +6141,12 @@ const THINGS = {
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
       'krrrrrrrrrrrrrrrrrk88krrrrrrrk',
       'kwwwwwwwwwwwwwwwwwk88kwwwwwwwk',
-      'krrrrrrrrrrrrrrrrrk88krrrrrryk',
-      'kRRRRRRRRRRRRRRRRRk88kRRRRRRRk',
-      'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      '...kkeeekk..........kkeeekk...',
-      '...kkeeekk..........kkeeekk...',
-      '....kkkkk............kkkkk....'
+      'krrrrkkkkkrrrrrrrrk88kkkkkkryk',
+      'kRRRkkkkkkkRRRRRRRk88kkkkkkkRk',
+      'kkkkkkeeekkkkkkkkkkkkkkeeekkkk',
+      '....kkeeekk..........kkeeekk..',
+      '....kkeeekk..........kkeeekk..',
+      '.....kkkkk............kkkkk...'
     ],
     colours: { '8': '#8fd3ff' }
   },
@@ -6143,47 +6154,49 @@ const THINGS = {
     group: 'Music and festivals', says: 'a guitar',
     rows: [
       '....kkkk....',
+      '...kkNNkk...',
       '....kNNk....',
-      '....kNNk....',
+      '...kkNNkk...',
       '....kkkk....',
-      '.....kk.....',
-      '.....kk.....',
-      '.....kk.....',
-      '.....kk.....',
-      '.....kk.....',
-      '...kkkkkk...',
-      '..koookook..',
-      '..kookkook..',
-      '..kookkook..',
-      '...koookk...',
-      '..koooooook.',
-      '.kooookooooo',
-      '.kooookkoook',
-      '.koooooooooo',
-      '.koookkkoook',
-      '..kooooooook',
-      '...kkkkkkkk.'
+      '....kNNk....',
+      '....kNNk....',
+      '....kNNk....',
+      '..kkkNNkkk..',
+      '.koooNNoook.',
+      '.koooNNoook.',
+      '.kookkkkook.',
+      '..kokkkkok..',
+      '.kookkkkook.',
+      'kooooooooook',
+      'kooooooooook',
+      'koookkkkoook',
+      'kooooooooook',
+      'kooooooooook',
+      '.kooooooook.',
+      '..kkkkkkkk..'
     ],
     colours: { o: '#d98a3a' }
   },
   drums: {
     group: 'Music and festivals', says: 'a drum kit',
     rows: [
-      '....kkkk..........kkkk...',
-      '...kyyyyk........kyyyyk..',
-      '....kkkk..........kkkk...',
-      '.....kk............kk....',
-      '.....kk..kkkkkkk...kk....',
-      '..kkkkkkkwwwwwwwkkkkkkk..',
-      '..kwwwwwkwwwwwwwkwwwwwk..',
-      '..krrrrrkwwwwwwwkrrrrrk..',
-      '..krrrrrkrrrrrrrkrrrrrk..',
-      '..kkkkkkkrrwwwrrkkkkkkk..',
-      '...k...krrwwwwwrrk...k...',
-      '...k...krrwwwwwrrk...k...',
-      '...k...krrrwwwrrrk...k...',
-      '..kkk..kkrrrrrrrkk..kkk..',
-      '.........kkkkkkk.........'
+      '..kkkkkkk........kkkkkkk..',
+      '..kyyyyyk........kyyyyyk..',
+      '..kkkkkkk........kkkkkkk..',
+      '.....e..............e.....',
+      '.....e...kkkkkkkk...e.....',
+      '.....e...krwwwwrk...e.....',
+      '.....e...krrrrrrk...e.....',
+      '.kkkkkkk.kkkkkkkk.kkkkkkk.',
+      '.kwwwwwkkkwwwwwwkkkwwwwwk.',
+      '.krrrrrkkwwwwwwwwkkrrrrrk.',
+      '.krrrrrkwwwwwwwwwwkrrrrrk.',
+      '.krrrrrkwwwwkkwwwwkrrrrrk.',
+      '.kkkkkkkwwwwkkwwwwkkkkkkk.',
+      '..k...kkwwwwwwwwwwkk...k..',
+      '..k...krkwwwwwwwwkrk...k..',
+      '.kk...krrkwwwwwwkrrk...kk.',
+      '......kkkkkkkkkkkkkk......'
     ]
   },
   keyboard: {
@@ -6191,42 +6204,45 @@ const THINGS = {
     rows: [
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kBBBBBBBBBBBBBBBBBBBBBBBBBk',
-      'kBgBrByBBBBBBBBBBBBBBkkkkBk',
+      'kBgBrByBBBBBBBBBBBBkkkkkkBk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'kwkwkkwkwkwkkwkwkkwkwkwkkwk',
-      'kwkwkkwkwkwkkwkwkkwkwkwkkwk',
-      'kwwwwwwwwwwwwwwwwwwwwwwwwwk',
-      'kwkwkwkwkwkwkwkwkwkwkwkwkwk',
+      'kwwkwkwewkwkwkwewkwkwewkwkk',
+      'kwwkwkwewkwkwkwewkwkwewkwkk',
+      'kwwkwkwewkwkwkwewkwkwewkwkk',
+      'kwwewewewewewewewewewewewek',
+      'kwwewewewewewewewewewewewek',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      '..k....................k...',
-      '..k....................k...',
-      '.kkk..................kkk..'
+      '...kk.................kk...',
+      '...kk.................kk...',
+      '..kkkk...............kkkk..'
     ],
     colours: { B: '#2b2b33' }
   },
   microphone: {
     group: 'Music and festivals', says: 'a microphone on a stand: singing, speaking',
     rows: [
+      '..kkkkkk..',
+      '.kehehehk.',
+      'kehehehehk',
+      'khehehehek',
+      'kehehehehk',
+      '.khehehek.',
+      '..kkkkkk..',
+      '..khhhhk..',
+      '...khhk...',
+      '...khhk...',
+      '...khhk...',
       '...kkkk...',
-      '..keeeek..',
-      '..kekeek..',
-      '..keekek..',
-      '..keeeek..',
-      '...kkkk...',
-      '....kk....',
-      '....kk....',
-      '....kk....',
-      '....kk....',
-      '....kk....',
       '....kk....',
       '....kk....',
       '....kk....',
       '....kk....',
       '....kk....',
       '...kkkk...',
-      '.kkk..kkk.',
-      'kk......kk'
-    ]
+      '.kkkkkkkk.',
+      'kkk....kkk'
+    ],
+    colours: { h: '#5f6b7a' }
   },
   speaker: {
     group: 'Music and festivals', says: 'a loudspeaker: music, loud sound',
@@ -6290,48 +6306,47 @@ const THINGS = {
     group: 'Music and festivals', says: 'a festival stage, with its lights',
     rows: [
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'kBBBBBBBBBBBBBBBBBBBBBBBBBBk',
-      'kBkyykkkkkrrkkkkkkttkkkkyykB',
-      'kBk..y....r........t...y..Bk',
-      'kBk...y...r.......t...y...Bk',
-      'kBk....y..r......t...y....Bk',
-      'kBk.....y.r.....t...y.....Bk',
-      'kBk......yr....t...y......Bk',
-      'kBk.......................Bk',
-      'kBk.......................Bk',
-      'kBk.......................Bk',
-      'kBk.......................Bk',
+      'kekekekekekekekekekekekekekk',
+      'kBBrrBBkkkkBBrrBBkkkkBBrrBBk',
+      'kBBBBBBkyykBBBBBBkttkBBBBBBk',
+      'kBBBBBBBYYBBBBBBBBTTBBBBBBBk',
+      'kBBBBBBBYYBBBBBBBBTTBBBBBBBk',
+      'kkkkkBBYYYYBBBBBBTTTTBBkkkkk',
+      'kkeekBBYYYYBBwwBBTTTTBBkeekk',
+      'kkeekBYYYYYYBwwBTTTTTTBkeekk',
+      'kkkkkBYYYYYYBeBBTTTTTTBkkkkk',
+      'kkeekYYYYYYYYeBTTTTTTTTkeekk',
+      'kkeekYYYYYYYYeBTTTTTTTTkeekk',
+      'kkeekYYYYYYYeeeTTTTTTTTkeekk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kNNNNNNNNNNNNNNNNNNNNNNNNNNk',
       'kNNNNNNNNNNNNNNNNNNNNNNNNNNk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk'
     ],
-    colours: { B: '#2b2b33', N: '#5a3418' }
+    colours: { B: '#2b2b33', N: '#5a3418', Y: '#fff0b8', P: '#f29a9a', T: '#a9ecde' }
   },
   wristband: {
     group: 'Music and festivals', says: 'a festival wristband: a ticket you wear',
     rows: [
-      '...kkkkkkkk...',
-      '..kppppppppk..',
-      '.kpk......kpk.',
-      'kpk........kpk',
-      'kpk........kkk',
-      'kpk........kwy',
-      'kpk........kkk',
-      '.kpk......kpk.',
-      '..kppppppppk..',
-      '...kkkkkkkk...'
+      '....kkkkkkkk....',
+      '..kkppppppppkk..',
+      '.kppkkkkkkkkppk.',
+      'kppk........kppk',
+      'kppk........kppk',
+      'kppkkkkkkkkkkppk',
+      '.kpppppyypppppk.',
+      '.kkppppyyppppkk.',
+      '...kkkkkkkkkk...'
     ]
   },
   bunting: {
     group: 'Music and festivals', says: 'bunting: flags for a party or a festival',
     rows: [
-      'kk......................kk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
-      'k.krrk.kyyk.kbbk.kggk.kppk',
-      '..krrk.kyyk.kbbk.kggk.kppk',
-      '...kk...kk...kk...kk...kk.',
-      '...k....k....k....k....k..'
+      'krrrrkyyyykbbbbkggggkppppk',
+      '.krrk.kyyk.kbbk.kggk.kppk.',
+      '.krrk.kyyk.kbbk.kggk.kppk.',
+      '..kk...kk...kk...kk...kk..'
     ]
   },
   ticket: {
@@ -6395,13 +6410,13 @@ const THINGS = {
     rows: [
       '...kkkkkkkk...',
       '.kkooooooookk.',
-      'koowoooowooooo',
+      'koowoooowooook',
       'kkkkkkkkkkkkkk',
       'kggggggggggggk',
       'kyyyyyyyyyyyyk',
       'kNNNNNNNNNNNNk',
       'kkkkkkkkkkkkkk',
-      'kooooooooooooo',
+      'kooooooooooook',
       '.kkkkkkkkkkkk.'
     ],
     colours: { o: '#d99a4a', N: '#6a3a1a' }
@@ -6411,14 +6426,14 @@ const THINGS = {
     rows: [
       '...y...y...y...',
       '...r...r...r...',
-      '...k...k...k...',
+      '...r...r...r...',
       '.kkkkkkkkkkkkk.',
       'kwwwwwwwwwwwwwk',
       'kwpwwpwwwpwwpwk',
-      'kpppppppppppppp',
-      'kppppppppppppkk',
+      'kpppppppppppppk',
+      'kpppppppppppppk',
       'kwwwwwwwwwwwwwk',
-      'kppppppppppppkk',
+      'kpppppppppppppk',
       'kkkkkkkkkkkkkkk',
       'eeeeeeeeeeeeeee'
     ],
@@ -6466,16 +6481,19 @@ const THINGS = {
   cooker: {
     group: 'In the kitchen', says: 'a cooker: an oven and hob',
     rows: [
-      '.kk..kk..kk..kk.',
+      'kkkk.kkkkkk.kkkk',
       'kkkkkkkkkkkkkkkk',
       'keeeeeeeeeeeeeek',
-      'kekkekkekkekkeek',
+      'kekkekkeekkekkek',
+      'keeeeeeeeeeeeeek',
       'kkkkkkkkkkkkkkkk',
+      'kwwwwwwwwwwwwwwk',
+      'kwwkkkkkkkkkkwwk',
       'kwwwwwwwwwwwwwwk',
       'kwkkkkkkkkkkkkwk',
       'kwkBBBBBBBBBBkwk',
-      'kwkBBooBBBBBBkwk',
-      'kwkBBBBBBBBBBkwk',
+      'kwkBeeeeeeeeBkwk',
+      'kwkBBooooooBBkwk',
       'kwkkkkkkkkkkkkwk',
       'kwwwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkkkk'
@@ -6486,15 +6504,17 @@ const THINGS = {
     group: 'In the kitchen', says: 'a washing machine',
     rows: [
       'kkkkkkkkkkkkkk',
-      'kwwwwwwwwwkgwk',
-      'kwekeeewwwwwwk',
+      'kwwwwwwwwwwwwk',
+      'kwekeeewwgwrwk',
+      'kwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkk',
       'kwwwwkkkkwwwwk',
-      'kwwwkbbbbkwwwk',
-      'kwwkbtbbbbkwwk',
-      'kwwkbbtbbbkwwk',
-      'kwwkbbbbbbkwwk',
-      'kwwwkbbbbkwwwk',
+      'kwwwkeeeekwwwk',
+      'kwwkebtbbekwwk',
+      'kwwkettbbekwwk',
+      'kwwkebbbbekwwk',
+      'kwwkebbbbekwwk',
+      'kwwwkeeeekwwwk',
       'kwwwwkkkkwwwwk',
       'kwwwwwwwwwwwwk',
       'kkkkkkkkkkkkkk'
@@ -6596,35 +6616,39 @@ const THINGS = {
   bike: {
     group: 'Travel', says: 'a bike',
     rows: [
-      '..........kkkk.......',
-      '.....kkk....k........',
-      '......k.....k........',
-      '.....kkkkkkkk........',
-      '....kkk.....kk.......',
-      '..kkkkkkk..kkkkkk....',
-      '.k..k..k.kk.k.k..k...',
-      'k...k...kk.k...k...k.',
-      'k..kkk..k..k..kkk..k.',
-      'k...k...k..k...k...k.',
-      '.k..k..k....k..k..k..',
-      '..kkkkk......kkkkk...'
+      '.....kkkk.....kkkk....',
+      '......kk......k..k....',
+      '......rk......r.......',
+      '.......rrrrrrrrr......',
+      '......rr....rr.r......',
+      '...kkkkkr..rrkkkkkk...',
+      '..kk.rrkkr.rkk..r.kk..',
+      '.kk.rr..kkrrk...r..kk.',
+      '.k..r....krrk...r...k.',
+      '.k..rrrrrrkkk...k...k.',
+      '.k.......kkrk.......k.',
+      '.kk.....kk.kkk.....kk.',
+      '..kk...kk....kk...kk..',
+      '...kkkkk......kkkkk...'
     ]
   },
   train: {
     group: 'Travel', says: 'a train',
     rows: [
-      '..kkkkkkkkkkkkkkkkkkkkkkkk..',
-      '.kggggggggggggggggggggggkk..',
-      'kggk88kk88kk88kk88kk88gg8k..',
-      'kggk88kk88kk88kk88kk88gg88k.',
-      'kggkkkkkkkkkkkkkkkkkkkkgg8k.',
+      '..kkkkkkkkkkkkkkkkkkkkkkk...',
+      '.kgggggggggggggggggggggggk..',
+      'kgk88kk88kk88kk88kk88kkkkkk.',
+      'kgk88kk88kk88kk88kk88kk888k.',
+      'kgkkkkkkkkkkkkkkkkkkkkk8888k',
+      'kgggggggggggggggggggggkkkkkk',
       'kyyyyyyyyyyyyyyyyyyyyyyyyyyk',
-      'kggggggggggggggggggggggggggk',
-      'kggggggggggggggggggggggggggk',
+      'kggggggggggggggggggggggggwwk',
+      'kGGGGGGGGGGGGGGGGGGGGGGGGGGk',
       'kkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-      '..kkkk..kkkk......kkkk..kkkk',
-      '..keek..keek......keek..keek',
-      '...kk....kk........kk....kk.'
+      '..kkkkkkkk........kkkkkkkk..',
+      '..keekkeek........keekkeek..',
+      '..keekkeek........keekkeek..',
+      '...kk..kk..........kk..kk...'
     ],
     colours: { '8': '#8fd3ff' }
   },
@@ -6639,9 +6663,9 @@ const THINGS = {
       '.kkkkkkkkkkkkkkkkkkkkkkkk.',
       'kBBBBBBBBBBBkBBBBBBBBBBBBk',
       'kRBBBBBBBBBBkBBBBBBBBBBByk',
-      'kBBBBBBBBBBBBBBBBBBBBBBBBk',
-      'kkBkkkkkBBBBBBBBBBBkkkkkkk',
-      '..kkeeekk.........kkeeekk.',
+      'kBBkkkkkBBBBBBBBBBBkkkkkBk',
+      'kBkkeeekkBBBBBBBBBkkeeekkk',
+      '.kkkeeekkkkkkkkkkkkkeeekk.',
       '...kkkkk...........kkkkk..'
     ],
     colours: { '8': '#8fd3ff', B: '#2b2b33' }
@@ -6667,17 +6691,19 @@ const THINGS = {
   football: {
     group: 'Sport and play', says: 'a football',
     rows: [
-      '...kkkkkk...',
-      '..kwwkkwwk..',
-      '.kwwkkkkwwk.',
-      'kwwwwkkwwwwk',
-      'kkwwwwwwwwkk',
-      'kkkwwwwwwkkk',
-      'kkwwwwwwwwkk',
-      'kwwwwkkwwwwk',
-      '.kwwkkkkwwk.',
-      '..kwwkkwwk..',
-      '...kkkkkk...'
+      '....kkkkk....',
+      '..kkwkkkwkk..',
+      '.kwwwwkwwwwk.',
+      '.kwwwwewwwwk.',
+      'kkwwwkkkwwwkk',
+      'kkkekkkkkekkk',
+      'kkwwkkkkkwwkk',
+      'kwwwwkkkwwwwk',
+      'kwwwewwwewwwk',
+      '.kwewwwwwewk.',
+      '.kkkwwwwwkkk.',
+      '..kkwwwwwkk..',
+      '....kkkkk....'
     ]
   },
   'games-controller': {
@@ -6685,9 +6711,9 @@ const THINGS = {
     rows: [
       '..kkkkkkkkkkkkk..',
       '.kBBBBBBBBBBBBBk.',
-      'kBBkBBBBBBBBrBBBk',
+      'kBBkBBBBBBBByBBBk',
       'kBkkkBBBBBBgBbBBk',
-      'kBBkBBBkBkBBBrBBk',
+      'kBBkBBkBkBBBrBBBk',
       'kBBBBBBBBBBBBBBBk',
       'kBBBBkkkkkkkBBBBk',
       '.kBBk.......kBBk.',
@@ -6700,14 +6726,14 @@ const THINGS = {
     rows: [
       'kkkkkkkkkkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwwwwwwwwwk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
-      'kwekekekekekekekekekwk',
-      'kwkekekekekekekekekewk',
+      'kwke...e...e...e...kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
+      'kwk..e...e...e...e.kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
+      'kwke...e...e...e...kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
+      'kwk..e...e...e...e.kwk',
+      'kwk.e.e.e.e.e.e.e.ekwk',
       'kwk................kwk',
       'kkk................kkk'
     ]
@@ -6738,14 +6764,16 @@ const THINGS = {
     rows: [
       '..kk.....kk.....kk..',
       '.kyyk...krrk...kppk.',
-      'kyooyk.krrrrk.kpyypk',
+      'kyooyk.kryyrk.kpyypk',
       '.kyyk...krrk...kppk.',
       '..kk.....kk.....kk..',
-      '..kg.....kg.....kg..',
-      '.kgg....kgg.....kgk.',
-      '..kg..kk.kg.kk..kg..',
-      '..kgkkgk.kgkgk..kg..',
-      '..kggg...kgg....kg..'
+      '..GG.....GG.....GG..',
+      '..GG.....GG.....GG..',
+      'g.GG.g.g.GG.g.g.GG.g',
+      'ggGGgg.ggGGgg.ggGGgg',
+      '.gGGg...gGGg...gGGg.',
+      '..GG.....GG.....GG..',
+      '..GG.....GG.....GG..'
     ]
   },
   'plant-pot': {
@@ -6769,18 +6797,25 @@ const THINGS = {
   umbrella: {
     group: 'Nature and the garden', says: 'an umbrella: rain',
     rows: [
-      '.......kk.......',
-      '....kkkkkkkk....',
-      '..kkrrrrwwwwkk..',
-      '.krrrrrwwwwwrrk.',
-      'krrrrrwwwwwrrrrk',
-      'kkkkkkkkkkkkkkkk',
-      '.......kk.......',
-      '.......kk.......',
-      '.......kk.......',
-      '.......kk.......',
-      '....kk.kk.......',
-      '.....kkk........'
+      '.........kk.........',
+      '......kkkkkkkk......',
+      '....kkrrkwwkrrkk....',
+      '...krrrrkwwkrrrrk...',
+      '..krrrrkwwwwkrrrrk..',
+      '.krrrrrkwwwwkrrrrrk.',
+      '.krrrrkwwwwwwkrrrrk.',
+      'krrrrrkwwwwwwkrrrrrk',
+      'krrkkrkwwkkwwkrkkrrk',
+      'kkk..kkkkkkkkkk..kkk',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk.........',
+      '.........kk..k......',
+      '.........kk.kk......',
+      '..........kkk.......'
     ]
   },
   backpack: {
@@ -6803,34 +6838,86 @@ const THINGS = {
   books: {
     group: 'School', says: 'a pile of books: reading, learning',
     rows: [
-      '..kkkkkkkkkkkkk.',
-      '..kbbbbbbbbbbbwk',
       '..kkkkkkkkkkkkkk',
-      'kkkkkkkkkkkkkk..',
-      'krrrrrrrrrrrrwk.',
-      'kkkkkkkkkkkkkkk.',
-      '.kkkkkkkkkkkkkkk',
+      '..kbbbbbbbbbbbbk',
+      '..kbbwwwwwwwwwwk',
+      '..kbbbbbbbbbbbbk',
+      'kkkkkkkkkkkkkkkk',
+      'krrrrrrrrrrrrk..',
+      'krrwwwwwwwwwwk..',
+      'krrrrrrrrrrrrk..',
+      'kkkkkkkkkkkkkkkk',
       '.kgggggggggggggk',
-      '.kggggggggggggwk',
+      '.kggwwwwwwwwwwwk',
+      '.kgggggggggggggk',
       '.kkkkkkkkkkkkkkk'
     ]
   },
   balloons: {
     group: 'Celebrations', says: 'balloons: a party',
     rows: [
-      '..kkk.....kkk...kkk.',
-      '.krrrk...kyyyk.kbbbk',
-      'krrwrrk.kyywyk.kbwbk',
-      'krrrrrk.kyyyyk.kbbbk',
-      'krrrrrk.kyyyyk..kbk.',
-      '.krrrk...kyyyk...k..',
-      '..kkk.....kkk....k..',
-      '...k.......k....k...',
-      '....k......k...k....',
-      '.....k.....k..k.....',
-      '......k....k.k......',
-      '.......kk..kk.......',
-      '.........kk.........'
+      '..........kkk..........',
+      '.........kyyyk.........',
+      '..kkk...kywyyyk...kkk..',
+      '.krrrk..kyyyyyk..kbbbk.',
+      'krwrrrk.kyyyyyk.kbwbbbk',
+      'krrrrrk..kyyyk..kbbbbbk',
+      'krrrrrk...kkk...kbbbbbk',
+      '.krrrk.....k.....kbbbk.',
+      '..kkk......k......kkk..',
+      '...k.......k.......k...',
+      '....k......k......k....',
+      '.....k.....k.....k.....',
+      '......k....k....k......',
+      '.......k...k...k.......',
+      '........k..k..k........',
+      '.........k.k.k.........',
+      '..........kkk..........',
+      '...........k...........'
+    ]
+  },
+  // ----- pets: whole, facing right as the player's vehicles do; the icons of the same names are only the face
+  cat: {
+    group: 'Pets', says: 'a cat',
+    colours: { O: '#d9701c', P: '#f29ac0' },
+    rows: [
+      '.........k......k.',
+      '........kok....kok',
+      '........kookkkkook',
+      '........koooOOoook',
+      '.kk.....kokooookok',
+      'koOk....koowPPwook',
+      'kook.....kowwwwok.',
+      'kook...kkooooook..',
+      'kOok..kooooowwok..',
+      '.kookkooOooowwok..',
+      '.kOookoOoooowwok..',
+      '..koooooOooowwok..',
+      '..kkoooooookowok..',
+      '...koooooookowok..',
+      '...koooooookwwkwk.',
+      '...kkkkkkkkkkkkkk.'
+    ]
+  },
+  dog: {
+    group: 'Pets', says: 'a dog',
+    colours: { n: '#a8662f', N: '#7a4a24' },
+    rows: [
+      '..........kkkkkk...',
+      '.........kNNnnnnk..',
+      '.kk.....kNNNnnnnnk.',
+      'knnk....kNNNnnknnk.',
+      '.knk....kNNNnnnnnkk',
+      '.knkkkkkkkNknnnnnnk',
+      '.knnnnnnnnnnnnkkrk.',
+      '.knnnNNNnnnnnnk.k..',
+      '.knnnNNnnnnnnnk....',
+      '.knnnnnnnnnnnnk....',
+      '.knnkNkkkkNknnk....',
+      '.knnkNk..kNknnk....',
+      '.knnkNk..kNknnk....',
+      '.ksssksk.ksksssk...',
+      '.kkkkkkk.kkkkkkk...'
     ]
   }
 };
@@ -7157,8 +7244,11 @@ const OVERLAP = 6;
 /** And how far whatever eats may, with what it eats: its nose is in the grass, or on the mouse. */
 const AT_TABLE = 20;
 
-/** How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. */
-const SIZES = { medium: 3, big: 4 };
+/**
+ * How big a thing is drawn: picture pixels to one of its drawing's. One size of pixel throughout, and a big thing a little bigger. What fits
+ * in a hand is small beside a person, where the service brings it on (service/swap.mjs); no writer is told of it (format.js).
+ */
+const SIZES = { small: 2, medium: 3, big: 4 };
 
 /** The cast who come back in every reel: Reelie, the film reel who presents. The people are in the library (woman, man, ...). */
 const CAST = ['reelie'];
@@ -7959,8 +8049,9 @@ function whereItIs(th) {
 /** Whether thing `th` is drawn the other way round: turned to its food, or as its stage has it, or its walk. */
 const isFlipped = (th) => th.turned ?? th.flip === true;
 
-/** The player's own things that go somewhere front first: each is drawn facing right. */
-const GOES = new Set(['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike']);
+/** The player's own vehicles, and everything of its own that goes somewhere front first, its cat and its dog too: each is drawn facing right. */
+const DRIVEN = ['car', 'van', 'bus', 'taxi', 'ambulance', 'train', 'plane', 'bike'];
+const GOES = new Set([...DRIVEN, 'cat', 'dog']);
 
 /** Whether the reel brings the picture of thing `th` itself, which then faces left, as every animal and vehicle in the bank does. */
 const isBrought = (th, drawn) => th.rows !== undefined || Object.hasOwn(drawn ?? {}, th.is);
@@ -7982,7 +8073,7 @@ function sameBothSides(rows) {
 /** What goes up on its own fire and smoke, by the words of its name; anything else that lifts off has neither (a cat that jumped had a rocket's flames under it, and so did two ducks, 23 Dec 2026). */
 const ON_FIRE = ['rocket', 'rockets', 'missile', 'shuttle', 'spaceship', 'spacecraft', 'starship', 'soyuz', 'capsule', 'lander', 'booster', 'jet', 'firework', 'fireworks'];
 /** And what leaves a little smoke behind it as it goes: whatever has an engine, and no bird. */
-const HAS_ENGINE = [...ON_FIRE, ...GOES, 'aeroplane', 'airplane', 'airliner', 'aircraft', 'biplane', 'seaplane', 'bomber', 'concorde', 'coach', 'lorry', 'truck', 'submarine'];
+const HAS_ENGINE = [...ON_FIRE, ...DRIVEN, 'aeroplane', 'airplane', 'airliner', 'aircraft', 'biplane', 'seaplane', 'bomber', 'concorde', 'coach', 'lorry', 'truck', 'submarine'];
 /**
  * How thing `th` lifts off: a wide one forward and then up, as a plane does; a tall one straight up on
  * its fire, or springing up and away the way it faces. `dir` is that way: 1 right, -1 left, 0 neither.
@@ -8329,24 +8420,25 @@ function blow(th, other, since, lasts, things) {
  * Where a thing's mouth is and which side of it its food is held, as { x, y, side, face }: a
  * person's is where their face has one (`face`), a creature that faces us (the same on both
  * sides) has it in the middle, and any other is drawn from the side, as the bank's are, facing left unless it
- * is turned round: its mouth is what is furthest forward of the top of it.
+ * is turned round, or right as the player's own cat is: its mouth is what is furthest forward of the top of it.
  */
 function mouthOf(th) {
-  const flip = isFlipped(th), toMiddle = th.x > 200 ? -1 : 1;
+  const own = GOES.has(th.is) && th.drawing?.rows === THINGS[th.is]?.rows, flip = isFlipped(th), toMiddle = th.x > 200 ? -1 : 1;
   if (!th.drawing) return { x: th.x, y: th.feet - th.w / 2 + 3, side: toMiddle, face: false };
   const { sc } = th, { rows } = th.drawing, cols = Math.max(...rows.map((r) => r.length)), left = th.x - th.w / 2;
   const at = (i, j) => ({ x: left + (flip ? cols - 1 - i + 0.5 : i + 0.5) * sc, y: th.top + (j + 0.5) * sc });
   if (Object.hasOwn(PEOPLE, th.is)) {
     // as far up from the feet as it is on the person under what they wear, which may add rows over the head
-    const own = PEOPLE[th.is].rows, lips = own.findIndex((r) => r.includes('R')), under = own.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - own.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
+    const bare = PEOPLE[th.is].rows, lips = bare.findIndex((r) => r.includes('R')), under = bare.findIndex((r) => /SH+S/.test(r)), j = Math.max(0, rows.length - bare.length + (lips >= 0 ? lips : under >= 0 ? under + 1 : 5)), row = rows[j];   // under a moustache
     const open = row.indexOf('SRS'), skin = [...row].flatMap((ch, i) => (ch === 'S' ? [i] : [])), i = open >= 0 ? open + 1 : skin.length ? (skin[0] + skin.at(-1)) / 2 : (cols - 1) / 2;
     return { ...at(i, j), side: toMiddle, face: open >= 0 || (under >= 0 && row.includes('SSS')) };
   }
   const filled = (i, j) => rows[j]?.[i] !== undefined && rows[j][i] !== '.' && rows[j][i] !== ' ';
   if (sameBothSides(rows)) return { ...at((cols - 1) / 2, Math.round(rows.length * 0.55)), side: toMiddle, face: false };
-  const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [[...r].findIndex((_, i) => filled(i, j)), j]).filter(([i]) => i >= 0);
+  const inward = (i) => (own ? cols - 1 - i : i);   // how far it is from the end the thing faces
+  const forward = rows.slice(0, Math.max(1, Math.ceil(rows.length * 0.7))).map((r, j) => [Array.from({ length: cols }, (_, i) => i).findIndex((i) => filled(inward(i), j)), j]).filter(([i]) => i >= 0);
   const first = Math.min(...forward.map(([i]) => i)), level = forward.filter(([i]) => i <= first + 1).map(([, j]) => j);
-  return { ...at(first, Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip ? 1 : -1, face: false };
+  return { ...at(inward(first), Math.round(level.reduce((a, b) => a + b, 0) / level.length)), side: flip === own ? -1 : 1, face: false };
 }
 
 /** How big a thing that goes round `centre` is drawn, 1 as it is: smaller than what it goes round. */
@@ -9905,7 +9997,7 @@ __m['pictures.js'] = (() => {
 // an AI agent can write a whole reel without a line of drawing code.
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { outfitOn, PEOPLE, TOPS, LEGS } = __m['library.js'];
+const { outfitOn, PEOPLE, TOPS, LEGS, WEARS } = __m['library.js'];
 const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
 const { GOES, leaves, squeeze, waves, WAVES_MAX, ways } = __m['demos.js'];
 
@@ -10403,6 +10495,8 @@ const ownName = (th) => String(th.label ?? th.id ?? th.is).trim().toLowerCase();
 const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/gu, '');
 /** Grown-ups, who are as big as the faceless outline: nothing on a stage moves when it is one of them instead. */
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
+/** The words a line calls a woman and a man by. */
+const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
 /** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
 const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
 const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
@@ -10428,10 +10522,14 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * another face and another shirt when he was "Feels better" (23 December 2026). "Your daughter" and "Daughter",
  * as a crowded scene shortens it, are one too, but not "Your mum" and "His mum". Clothes a scene
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
+ *
+ * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
+ * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
+ * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
  */
-function samePeople(pictures) {
+function samePeople(pictures, says = []) {
   const byLabel = new Map(), byId = new Map();
-  const cast = pictures.map((p) => {
+  const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
     const here = new Set(labels.map((label) => byLabel.get(label)));   // whoever is here by their label is them, before anybody is by their id
@@ -10441,12 +10539,14 @@ function samePeople(pictures) {
       const short = bare(label), whose = short === label ? [...byLabel.keys()].filter((one) => one !== label && bare(one) === label) : [short];
       const same = whose.length === 1 ? byLabel.get(whose[0]) : undefined;
       let who = byLabel.get(label) ?? (same && !here.has(same) ? same : undefined) ?? (first && !here.has(first.who) && !namesake(th.id, first.label, th.label) ? first.who : undefined);
-      who ??= { as: ownName(th), kinds: new Set(), named: Boolean(label) || tellsWho(th.id) };
+      who ??= { as: ownName(th), kinds: new Set(), called: new Set(), named: Boolean(label) || tellsWho(th.id) };
       here.add(who);
       if (label && !byLabel.has(label)) byLabel.set(label, who);
       if (!byId.has(th.id)) byId.set(th.id, { who, label: th.label });
       who.skin ??= th.skin;
       who.hair ??= th.hair;
+      if (th.wears && WEARS[th.wears]) who.dressed = true;
+      for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
       return who;
     });
@@ -10456,7 +10556,9 @@ function samePeople(pictures) {
     things: p.things.map((th, j) => {
       const who = cast[i][j];
       if (!who) return th;
-      const [kind] = who.kinds, seen = PEOPLE[th.is].outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : th.is;
+      const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
+      const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
+      const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair } };
     })
   }));
@@ -11313,7 +11415,7 @@ function normalizeReel(raw, { base = '' } = {}) {
   if (problems.length) throw new ReelError(problems);
   const opening = openingOf(raw);
   // the place the title is drawn over is a scene like any other to the one after it: whoever is in bed in it is in bed still
-  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture));
+  const [first, ...rest] = samePeople(raw.scenes.map((s) => s.picture), raw.scenes.map((s) => s.say ?? s.caption));
   const told = arrivals([first, ...stillSo([opening?.over ?? first, ...rest]).slice(1)], opening?.over).map((p, i) => withNames(p, scenes[i].say));
   shown.push(...carriedOn(told, told.map((p, i) => seenFor(p, scenes[i].say)), drawn));
   if (opening?.over) scenes[0].draw = (t, px) => drawPicture(opening, t, px, drawn);
@@ -11591,7 +11693,7 @@ const STAGE_SCHEMAS = {
         is: { anyOf: [{ enum: [...new Set([...CAST, ...Object.keys(PEOPLE), ...Object.keys(THINGS), ...ICON_NAMES])] }, DRAWN], description: `What it is: ${CAST.join(', ')} (the cast), a person, a thing in the library, an icon, or one of the reel's own drawings.` },
         spot: { enum: Object.keys(SPOTS), description: 'Where it stands, left to right.' },
         up: { type: 'boolean', description: 'True to have it in the air (a cloud, the sun, a plane), not on the ground.' },
-        size: { enum: Object.keys(SIZES), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
+        size: { enum: Object.keys(SIZES).filter((size) => size !== 'small'), description: 'medium unless said; a big thing needs the spots either side of it clear.' },
         label: { ...TEXT, description: `${STAGE_MAX.label} words at most.` },
         flip: { type: 'boolean', description: 'True to face it the other way.' },
         stain: { enum: Object.keys(STAINS), description: 'What it is stained with, from the start: a patch of it is drawn on the thing.' },

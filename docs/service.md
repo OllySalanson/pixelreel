@@ -2447,6 +2447,7 @@ newest reels, and Sign out and Close account. The two ticks are kept by `POST /a
 gets neither: the page asks for it to be checked first (`POST /account/prove`, then the number, as in the panel). With the door
 off the page is not there, nor is it ever in the sitemap. How to close an account is said in plain words at `/account/delete`
 (`site/pages/delete.md`), also only with the door on: the companies people sign in with ask for the address of such a page.
+It opens for anybody, and is kept out of search and the sitemap like the account's other pages.
 
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
 drawn in the site's own look with the same said in plain text. Its picture is the site's icon, the same for everybody, so nothing
@@ -2515,8 +2516,11 @@ tick on the person in the bar.
 
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
-their newest reel beside it, with Send it, or four ways to begin where none was made on this device (small moving pictures, the
-reel `starters`; a press only puts the keyboard in the box, asking for that). The bar's own Make is left out there, as Make it is
+their newest reel beside it, one card with Watch and Send in it, or four ways to begin where none was made on this device (small
+moving pictures, the reel `starters`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
+beside it are one height. **Straight after paying** (`#paid=yes`, `startThanks` in `site/js/till.js`) its big words are "Paid. Thank
+you.", once, and under them what was taken, what they have and until when, what a month costs from then, how to stop, and that a receipt is coming; opened
+again, it asks what to make. The bar's own Make is left out there, as Make it is
 right under it. With none left it says when more come, with four examples to watch, and a way to more where the till is on. All of
 it is in the page of everybody the door is on for, shown by three marks on `<html>`: `data-account`, `data-newest` and `data-left`,
 which `boot.js` sets before the page is drawn from what this device last saw (`REELS_LEFT`, `site/js/door.js`, which holds the
@@ -2568,7 +2572,7 @@ our page is the price paid and no switch in Stripe's settings can undo either.
 | `PIXELREEL_TILL_PLACES` | Where plans are sold, and in what: `GB £, US $` unless set. Anybody elsewhere is told so. Each country has tax rules of its own for what is sold online, so add one only once those are seen to. |
 | `PIXELREEL_OWN_END_ALONE` | On unless `0`: a reel with an ending of its maker's own has Pixel Reel's name nowhere on it. `0` puts "Made with Pixel Reel" small under theirs. |
 | `PIXELREEL_SELLER`, `PIXELREEL_SELLER_EMAIL` | The name plans are sold under, and where to write to: in the terms and the emails about paying. The name alone: one with a comma or a number in it is taken for an address, and nothing is sold. |
-| `PIXELREEL_SELLER_WHO` | Whose name and address that is, on one line, as the law asks. It is said in one place, the very end of the terms (Who you buy from), and in no other page, email or answer: the plans page, the step before Pay, the account page and the emails about paying have a small link there. From the moment the till is on, the terms page says `noindex`, leaves the sitemap and marks the line `data-nosnippet`. Without it, none of this is there, and the step before Pay says who sells by `PIXELREEL_SELLER`. Never write it in the repository. |
+| `PIXELREEL_SELLER_WHO` | Whose name and address that is, on one line, as the law asks. It is said in one place, the very end of the terms (Who you buy from), and in no other page, email or answer: the plans page, the step before Pay, the account page, the privacy page's first line and the emails about paying have a small link there. From the moment the till is on, the terms page says `noindex`, leaves the sitemap and marks the line `data-nosnippet`. Without it, none of this is there, and the step before Pay says who sells by `PIXELREEL_SELLER`. Never write it in the repository. |
 | `PIXELREEL_STRIPE_KEY`, `PIXELREEL_STRIPE_HOOK` | Stripe's key and its webhook's signing secret. Live, a practice key (`sk_test_`) is refused, as its cards pay nothing; anywhere else the live key is, as it takes real money. |
 
 It needs the day's safety stop (`PIXELREEL_STOP`) and a free account's allowance (`PIXELREEL_REELS_PLAN_FREE`) to be set.
@@ -2641,6 +2645,37 @@ handed out in their place by `tillFile`), as the privacy page does. Stripe is as
 `scripts/stripe-stand-in.mjs` is a pretend Stripe that answers as Stripe's documentation says, and refuses a field Stripe does not
 take: the tests use it, and so does `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_STOP=5 node scripts/flow-stand.mjs`,
 to walk it in a browser at no cost. [Opening the till](deploy.md#opening-the-till) is what to do by hand.
+
+## The owner's page
+
+Whoever owns the site has a page of their own, `/owner` (`service/owner.mjs`, `service/owner-page.mjs`, `site/js/owner.js`;
+`test/owner.test.js`), and is told there and then what happens on it. It is off unless `PIXELREEL_OWNER` is the address of
+their account, behind the front door. Only that account, signed in, opens it: everybody else is given the page any address
+that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
+
+**What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
+something that needs them (the day's money nearly spent, a plan to put right by hand). Each is told each time, once a day at seven in the evening,
+or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
+begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
+
+- **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
+  alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
+- **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
+  a title or anything anybody typed.
+- **Their own is left out** (`isOurs`): reels they make signed in, the check a release makes, the reels the service makes for itself.
+  One made while signed out counts as a visitor's, as nothing says whose it is.
+- **They come from the site itself** (`service/push.mjs`): web push, which each browser's maker carries for nothing (Google's for
+  Chrome on Android and a computer, Apple's for an iPhone, Mozilla's for Firefox), with no account anywhere. Each is sealed so that only that device can read it, and
+  signed with keys the service makes once and keeps in the front door's database, with the devices (ten at most). The service worker (`site/js/sw.js`) shows it, with
+  no page open. **An iPhone shows them only once Pixel Reel is on its home screen**, and opened from there: the page says so first.
+- **A device that has gone** is forgotten, and where it was the last, one email says that the alerts have stopped.
+- **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
+  ([library.md](library.md#every-day-the-day-book)): never two.
+- **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
+  end, for the evening, for the hour to be up) goes on time while anybody is on the site, and with the first visit after it otherwise.
+
+To see it: `PIXELREEL_FLOW_DOOR=1 PIXELREEL_FLOW_TILL=1 PIXELREEL_FLOW_OWNER=<an address> node scripts/flow-stand.mjs`, signing in with that
+address. [Switching it on](deploy.md#the-owners-page) is one setting.
 
 ## Email to hello@
 
@@ -3146,9 +3181,14 @@ whether the scene shows it, and if not, which picture does. It then drops in as 
 - One to a scene at most, only on a stage, never a person or a place, and only where the words copied
   are really in the line and name the picture (`saidOf`): asked not to, Claude still names now and then
   what a line only hints at.
-- Nothing there is moved, and it goes where nobody stands or walks to, with room on both sides
-  (`standsClear`). Where there is none, or the scene has all the things or moves it may have, it is left
-  out. What belongs in the sky goes up in it.
+- A word with more than one meaning is brought on as the one the reel means (`bank/senses.jsonl`): the "tiny
+  needle" of a jab is a syringe, not a sewing needle with red thread.
+- Nothing moves as it comes. It goes where nobody stands or walks to, with room on both sides
+  (`standsClear`), and so that all of them together are in the middle of the stage: the others stand a spot
+  or two over from the start of the scene, with its place left free (`waysToBring`). Not where one of them is
+  in the same spot in the scene before or after, or they would jump at the change. Where there is no room, or
+  the scene has all the things or moves it may have, it is left out. What belongs in the sky goes up in it.
+- What fits in a hand is drawn small beside a person: a plaster was wider than the nurse who put it on.
 - It has a label where the others in the scene have one.
 
 Tried on those ten and on 23 reels made for a test, 207 scenes, twice over: seven things one time and

@@ -705,6 +705,7 @@ describe('what happens on a stage: the events', () => {
     };
     for (const is of ['number-two', 'letter-e', 'money', 'question']) for (const [spot, to] of [['far-right', 'middle'], ['left', 'right']]) assert.equal(facing(is, spot, to), 'as drawn', `${is} to the ${to}`);
     assert.deepEqual([facing('car', 'far-right', 'middle'), facing('car', 'left', 'right')], ['turned', 'as drawn'], 'the player\'s own car faces right');
+    for (const is of ['cat', 'dog']) assert.deepEqual([facing(is, 'far-right', 'middle'), facing(is, 'left', 'right')], ['turned', 'as drawn'], `and so does its own ${is}, which is no longer only a face`);
     assert.deepEqual([facing('sheep', 'far-right', 'middle'), facing('sheep', 'left', 'right', { flip: true })], ['as drawn', 'turned'], 'and the bank\'s sheep left, turned round by whoever hands it over to walk right (service/bank.mjs)');
     assert.equal(facing('sheep', 'far-right', 'middle', { flip: true }), 'as drawn', 'even one that had come from the left');
   });

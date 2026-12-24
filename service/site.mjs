@@ -17,9 +17,10 @@ import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
-import { frontSideHtml, frontTitleHtml, justJoinedHtml } from './front.mjs';
+import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
 import { plansHtml, youHtml } from './member.mjs';
-import { WHO_SAYS } from '../site/js/till.js';
+import { ownerHtml } from './owner-page.mjs';
+import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
@@ -27,8 +28,11 @@ import { codeVersion, ofVersion } from './static.mjs';
 /** Each address the site answers, and the page in site/pages/ it shows. */
 export const SITE_PAGES = { '/': 'home', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
-/** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js). */
-const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop']);
+/** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
+const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete', '/owner']);
+
+/** The pages that say there is nothing at an address, whatever the address: sent with a 404, and never to be listed. */
+const NOTHING_THERE = new Set(['not-found', 'reel-gone']);
 
 /** Whether search engines are kept from the page at `path`: those, and the terms from the moment they give the seller's address (payTerms), which is for whoever buys. */
 const isUnlisted = (path, door) => UNLISTED_PAGES.has(path) || (path === '/terms' && Boolean(door?.till));
@@ -854,7 +858,7 @@ export function tillWords(till) {
   if (!till?.from) {
     return {
       freepromise: 'Free', freegood: 'Free, private, and yours to delete.', freefact: "It's free", freemore: 'No card needed.', freecosts: 'No. It is free.', freelead: 'It is free.',
-      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till)
+      freepress: 'Nothing. It is free.', freeabout: 'Pixel Reel is free.', freehome: 'Free, and made for', freeterms: 'Pixel Reel is free, and offered as it is.', freefair: 'so it\n  works for everyone.', payterms: till ? payTerms(till) : '', whosells: whoSells(till), whoruns: whoRuns(till)
     };
   }
   const from = `from ${till.from.join(' or ')} a month`;
@@ -862,12 +866,15 @@ export function tillWords(till) {
     freepromise: 'Free to try', freegood: 'Free to try, private, and yours to delete.', freefact: 'Free to try', freemore: `You only pay if you want more new reels: ${from}.`,
     freecosts: `Not to try it. You only pay if you want more new reels: ${from}. Stop any time, in one press. <a href="/plans">See the prices</a>`, freelead: 'It is free to try.',
     freepress: `Nothing to try it. More new reels are ${from}.`, freeabout: 'Pixel Reel is free to try.', freehome: 'Free to try, and made for', freeterms: 'Pixel Reel is free to try, and offered as it is.',
-    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till)
+    freefair: 'so it\n  works for everyone.', payterms: payTerms(till), whosells: whoSells(till), whoruns: whoRuns(till)
   };
 }
 
 /** The terms' last words, where there is a till that is told: whose name and address a buyer buys from (Till.page's `who`), which no other page, email or answer may say. */
 const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel Reel from [[${till.who}]].` : '');
+
+/** The privacy page's way to who runs Pixel Reel, which is whoever sells it, where the terms say (whoSells). */
+const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, and who is paid. */
 const payTerms = (till) => `
@@ -1223,19 +1230,20 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorOn = door && values.here === 'on' ? door : null;
   const { quietly, ...quiet } = quietOf(counting, doorOn);
   const pages = pagesAt(doorOn);
-  path ??= Object.keys(pages).find((p) => pages[p] === name) ?? '/';
+  path ??= name === 'owner' ? '/owner' : Object.keys(pages).find((p) => pages[p] === name) ?? '/';   // the owner's page is in no list of them (owner.mjs)
   const markdown = !existsSync(siteFile(`pages/${name}.html`));
   const { facts, body } = pageFacts(readFileSync(siteFile(`pages/${name}.${markdown ? 'md' : 'html'}`), 'utf8'));
   // the connector's address is long and has no spaces: <wbr> lets a narrow screen break it before "/mcp", not mid-word
   const doorValues = doorOn
-    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE), herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
-    : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
+    ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
+    : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
   const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
   Object.assign(links, links.here === 'on' ? { ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
+  if (name === 'owner') links.ownerall = ownerHtml();
   // what the pages say of accounts and signing up, as the front door is (doorWords), as the privacy page's own words are
   const said = doorWords(doorOn), costs = tillWords(doorOn?.till ?? null);
   Object.assign(links, said, costs);
@@ -1283,7 +1291,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
     canonical: escapeHtml(`${baseUrl}${path}`),
-    robots: listed && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
+    robots: listed && !NOTHING_THERE.has(name) && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
     main
   }), code);
 }
@@ -1352,10 +1360,17 @@ const markHere = (layout, path) => layout.replace(/<a ([^>]*?)href="([^"]*)"([^>
  */
 const PREVIEW_ROBOTS = ['Twitterbot', 'LinkedInBot', 'facebookexternalhit', 'Slackbot-LinkExpanding', 'Discordbot', 'TelegramBot', 'WhatsApp'];
 
-/** What the site tells robots: search engines keep out, until it is listed, and never look at people's reels; a link's picture may always be drawn where it is posted. */
+/**
+ * The search engines that leave out a page that says `noindex`, as every reel does, but only one they may read: kept from it by
+ * robots.txt, they never see that, and may list a reel's bare address where somebody has posted it (Google's and Bing's guides).
+ */
+const SEARCH_ROBOTS = ['Googlebot', 'Bingbot', 'DuckDuckBot', 'Applebot'];
+
+/** What the site tells robots: search engines keep out, until it is listed, and then read reels only to learn not to list them, and no other robot looks at one; a link's picture may always be drawn where it is posted. */
 export function robotsTxt(baseUrl, listed = false) {
   const previews = PREVIEW_ROBOTS.map((name) => `User-agent: ${name}\nDisallow:\n\n`).join('');
-  return `${previews}${listed ? `User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'}`;
+  const search = `${SEARCH_ROBOTS.map((name) => `User-agent: ${name}\n`).join('')}Disallow: /mcp\n\n`;
+  return `${previews}${listed ? `${search}User-agent: *\nDisallow: /r/\nDisallow: /mcp\n\nSitemap: ${baseUrl}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n'}`;
 }
 
 /** The pages a search engine may list, once the site is listed. */

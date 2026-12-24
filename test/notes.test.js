@@ -1322,7 +1322,7 @@ describe('Make it, with nothing in the box yet', () => {
     }
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes-make\.is-empty:not\(:disabled\) \{ --bg: #fffcf2; --lip: #c9c4a3; --fg: #141b2d; --edge: #141b2d; \}/, 'a cream key framed in ink, not the box\'s grey');
-    assert.match(css, /\n\.mynotes\[data-first\]:not\(\.is-listening\) \.mynotes-add:has\(\.mynotes-make\.is-empty:not\(:disabled\)\):not\(:focus-within\) \{[^}]*var\(--gold\)/, 'and the home page\'s line lit in gold until it is pressed into: then the keyboard\'s blue alone, never two frames');
+    assert.match(css, /\n\.mynotes\[data-first\]:not\(\.is-listening\) \.mynotes-add:has\(\.mynotes-make\.is-empty:not\(:disabled\)\):not\(:focus-within\):not\(:root\[data-account="in"\] \*\) \{[^}]*var\(--gold\)/, 'and the home page\'s line lit in gold until it is pressed into: then the keyboard\'s blue alone, never two frames');
     assert.match(css, /\n\.mynotes\[data-first\] \.mynotes-add \{ margin: var\(--u\) calc\(var\(--u\) \* 3\) calc\(var\(--u\) \* 2\); \}/, 'with room for its gold kept, lit or not, so nothing moves, and the gold\'s edge the column\'s');
   });
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { createBank, fill, STAND_IN } from '../service/bank.mjs';
+import { createBank, fill, meanings, STAND_IN } from '../service/bank.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
 import { addsIn, askOf, broughtOn, createSwapper, SWAP, swapped, swapsIn } from '../service/swap.mjs';
 
@@ -89,6 +89,9 @@ describe('the look that puts a wrong picture right', () => {
     for (const [scene, picture, use] of [[1, 1, 'computer'], [1, 2, 'computer'], [2, 1, 'router'], [2, 2, 'text-message']]) assert.deepEqual(of(scene, picture, use), [], `${scene}, ${picture}: ${use}`);
     assert.deepEqual(of(3, 1, 'cricket-bat'), ['bat to cricket-bat'], 'but for a more exact one of its own name');
     assert.deepEqual(of(4, 1, 'title-belt'), ['folder to title-belt'], 'and one nobody names is put right as before');
+    // 24 Dec 2026: "she also won Olympic gold in the skeleton" turned a trophy labelled "Glitterball" into a sledge
+    const gold = { format: 'pixelreel/1', title: 'Gold', scenes: [stage('It has been quite a year.', [{ id: 'cup', is: 'glitterball-trophy', spot: 'left', label: 'Glitterball' }, { id: 'home', is: 'house', spot: 'right', label: 'Church' }])] };
+    assert.deepEqual(swapsIn({ swaps: [{ scene: 1, picture: 1, use: 'sledge' }, { scene: 1, picture: 2, use: 'church' }] }, gold, new Set(['sledge', 'church'])).map(({ to }) => to), ['church'], 'nor one its own label names');
     for (const words of ['One thing often stands for another', 'whatever its label says']) assert.ok(SWAP.includes(words), words);
   });
 
@@ -180,6 +183,11 @@ describe('the look that puts a wrong picture right', () => {
     assert.deepEqual(asked(yeast, dough(undefined, [{ id: 'bowl', is: 'title-belt', spot: 'left', label: 'Yeast and flour' }])), [], 'a label has it');
     assert.deepEqual(asked({ scene: 3, says: 'that', use: 'yeast' }, boxer()), [], 'a card of words');
     for (const nonsense of [null, 'yes', [null, 4, {}]]) assert.deepEqual(addsIn({ lines: nonsense }, dough(), KNOWN), []);
+    // 24 Dec 2026: the "tiny needle" of a child's jab was a sewing needle, with red thread
+    const bank = createBank(), known = new Set(['needle-and-thread', 'syringe', 'pine-needles']);
+    const needle = (say, use) => { const reel = dough(say); return addsIn({ lines: [{ scene: 1, shown: false, says: 'tiny needle', use, label: 'Tiny needle' }] }, reel, known, meanings(reel, bank)).map(({ name }) => name); };
+    for (const use of ['needle-and-thread', 'syringe']) assert.deepEqual(needle('The nurse has a tiny needle, and it is over in a second.', use), ['syringe'], use);
+    assert.deepEqual(needle('Push the tiny needle up through the button.', 'needle-and-thread'), ['needle-and-thread'], 'and one to sew with is one still');
   });
 
   it('brings a thing on only where there is room, and what belongs in the sky up in it', async () => {
@@ -193,6 +201,27 @@ describe('the look that puts a wrong picture right', () => {
     assert.ok((await brought(walks)).raw.scenes[0].picture.things.slice(2).every((thing) => thing.spot !== 'middle'), 'never where somebody walks to');
     const cloud = await brought(dough('Clouds bring the rain.'), { scene: 0, name: 'power-station', says: 'Clouds', label: 'Clouds', up: true });
     assert.equal(cloud.raw.scenes[0].picture.things.at(-1).up, true);
+  });
+
+  it('stands them all in the middle from the start of the scene, and never has anybody jump as the scene changes', async () => {
+    // 24 Dec 2026: with the yeast brought on they stood hard against the left edge, and half the stage was empty
+    const spots = async (reel, add) => (await broughtOn(await filled(reel), [{ scene: 0, name: 'power-station', says: 'Yeast', label: 'Yeast', up: false, ...add }], filled)).raw.scenes[0].picture.things.map((thing) => thing.spot);
+    const two = [{ id: 'you', is: 'woman', spot: 'far-left', label: 'You' }, { id: 'loaf', is: 'title-belt', spot: 'left', label: 'Loaf' }], alone = (reel) => ({ ...reel, scenes: [reel.scenes[0], { ...reel.scenes[1], picture: { ...reel.scenes[1].picture, place: 'home' } }] });
+    const three = await spots(alone(dough(undefined, two)));
+    assert.deepEqual([...three].sort(), ['left', 'middle', 'right'], 'in the middle, all three');
+    assert.ok(['left', 'middle'].includes(three[0]) && ['middle', 'right'].includes(three[1]), 'and in the order they stood in');
+    const walks = await broughtOn(await filled(alone(dough(undefined, two, [{ do: 'walk', who: 'loaf', to: 'middle', cue: 'alive' }]))), [{ scene: 0, name: 'power-station', says: 'Yeast', label: null, up: false }], filled), p = walks.raw.scenes[0].picture;
+    assert.ok(!p.things.some((thing) => thing.spot === p.moves.find((move) => move.do === 'walk').to), 'whoever walks still walks to a free spot');
+    const on = dough(undefined, two);
+    on.scenes[1].picture.things = [{ id: 'you', is: 'woman', spot: 'far-left', label: 'You' }];
+    on.scenes[1].picture.moves = [{ do: 'cheer', who: 'you', cue: 'Leave' }];
+    assert.deepEqual((await spots(on)).slice(0, 2), ['far-left', 'left'], 'but who stands there in the next scene too stays where they were');
+  });
+
+  it('draws what fits in a hand small beside a person, and never without one', async () => {
+    const size = async (things) => (await broughtOn(await filled(dough(undefined, things)), [{ scene: 0, name: 'power-station', says: 'Yeast', label: null, up: false, small: true }], filled)).raw.scenes[0].picture.things.at(-1).size;
+    assert.equal(await size([{ id: 'you', is: 'woman', spot: 'left' }]), 'small');
+    assert.equal(await size([{ id: 'loaf', is: 'title-belt', spot: 'left' }]), undefined);
   });
 
   it('leaves the reel as it was when Claude finds nothing, fails or says nothing that can be read, and never throws', async () => {

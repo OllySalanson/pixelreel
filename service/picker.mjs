@@ -59,7 +59,7 @@ export function picturesThere(things) {
   const add = (name, says) => { if (!all.has(name)) all.set(name, { name, says: says ?? name.replace(/-/g, ' ') }); };
   for (const thing of things) add(thing.name, thing.says);
   for (const [name, thing] of Object.entries(THINGS)) add(name, thing.says);
-  for (const name of Object.keys(ICONS)) add(name, `an icon of ${name.replace(/-/g, ' ')}`);
+  for (const name of Object.keys(ICONS)) add(name, name === 'bag' ? 'a briefcase' : `an icon of ${name.replace(/-/g, ' ')}`);   // the one icon whose name does not say what it shows
   add('person', 'a person, who could be anyone');
   add('people', 'a group of people');
   return [...all.values()].sort((a, b) => (a.name < b.name ? -1 : 1));

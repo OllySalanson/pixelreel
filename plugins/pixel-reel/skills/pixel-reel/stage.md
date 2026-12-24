@@ -54,6 +54,7 @@ The library, by what things are about:
 - **Nature and the garden:** `tree`, `flowers`, `plant-pot`, `umbrella`
 - **School:** `backpack`, `books`
 - **Celebrations:** `balloons`
+- **Pets:** `cat`, `dog`
 
 A thing with a note is only that: a computer keyboard, the letter A or a ship's mast is not in the library. If nothing there is the thing, draw your own: `rows` (and `colours`) instead of `is`, as a sprite's, at most 24 across and 24 down, outlined in `k`.
 

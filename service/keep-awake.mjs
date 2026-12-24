@@ -17,11 +17,17 @@ import { randomUUID } from 'node:crypto';
 /** Where the service holds a request open to itself (POST). */
 export const AWAKE_PATH = '/keep-awake';
 
-/** The longest any one request is held, in ms, and how long after one is begun the next is, so that there is always one. */
-// Short, as a release sends the next one to the copy that takes over: this one then knows it has been replaced, and lets go, so
-// that it is told to stop, and has its ten seconds, well before the other picks up what it left (HANDOVER_MS in reels.mjs).
-const LONGEST_MS = 8_000;
+/**
+ * How long a copy that has been replaced has, in ms, to hand on what it has in hand and go: what the host gives one it tells to
+ * stop. It does not wait to be told: on 24 December 2026 two of four were told within ten seconds, and two after five minutes. With no
+ * request open they had no processor till then, while the copy that takes over fails a reel half written after 30 seconds (HANDOVER_MS in reels.mjs).
+ */
+export const REPLACED_MS = 10_000;
+
+/** How long after one request is begun the next is, in ms: a release sends it to the copy that takes over, which is how this one knows. */
 const RENEW_MS = 5_000;
+/** The longest any one request is held, in ms: so long that one of those before is open still for as long as going takes, or while one lost on the way is asked again. */
+const LONGEST_MS = RENEW_MS + REPLACED_MS + 2_000;
 
 /** The longest a piece of work is held for, and the longest anything is after the last request from outside, in ms. */
 export const MOST_MS = 20 * 60_000;
@@ -39,17 +45,22 @@ const ANSWER_MS = 1_000;
 export const asItIs = (_what, work) => work;
 
 export class KeepAwake {
-  /** @param {{ url: string, on?: boolean, fetch?: typeof fetch, log?: (line: string) => void, now?: () => number, most?: number, longest?: number, renew?: number, linger?: number, again?: number }} options   `url` is the site's own address */
-  constructor({ url, on = true, fetch = (...asked) => globalThis.fetch(...asked), log = () => {}, now = () => Date.now(), most = MOST_MS, longest = LONGEST_MS, renew = RENEW_MS, linger = LINGER_MS, again = AGAIN_MS }) {
-    Object.assign(this, { url: `${url.replace(/\/$/, '')}${AWAKE_PATH}`, on, fetch, log, now, most, longest, renew, linger, again });
+  /** @param {{ url: string, on?: boolean, fetch?: typeof fetch, log?: (line: string) => void, now?: () => number, most?: number, longest?: number, renew?: number, linger?: number, again?: number, revision?: string }} options   `url` is the site's own address, and `revision` which release this copy is of (Cloud Run says) */
+  constructor({ url, on = true, fetch = (...asked) => globalThis.fetch(...asked), log = () => {}, now = () => Date.now(), most = MOST_MS, longest = LONGEST_MS, renew = RENEW_MS, linger = LINGER_MS, again = AGAIN_MS, revision = process.env.K_REVISION ?? '' }) {
+    Object.assign(this, { url: `${url.replace(/\/$/, '')}${AWAKE_PATH}`, on, fetch, log, now, most, longest, renew, linger, again, revision });
     this.id = randomUUID();        // this copy's: a request that reaches another copy, or that anybody else sends, holds nothing
     this.work = new Map();         // each piece of work going on: { what, at }
     this.answers = new Set();      // the visitors' requests not yet answered: while there is one, nothing need be held
+    this.visits = new Set();       // and those whose answer is not all sent yet
     this.open = new Set();         // our own requests, open here now
     this.taken = 0;                // and how many have come in
     this.asked = now();            // when anybody outside last asked for anything
     this.holding = null;           // resolves once it has let go, while it holds
     this.wakes = new Set();        // what waits for something to change: see #until
+    this.began = now();
+    this.replaced = null;          // what hands on the work in hand, and goes, once a newer release has this copy's place: main.mjs says
+    this.hurry = false;            // whether to ask again at once, where the last request did not reach it
+    this.going = null;             // resolves once it has handed on the reels being written, from when it does
     this.stopped = false;
     this.started = false;
     this.during = this.during.bind(this);
@@ -90,6 +101,7 @@ export class KeepAwake {
     if (new URL(req.url, 'http://localhost').pathname === AWAKE_PATH) return this.#take(req, res);
     this.asked = this.now();
     this.answers.add(res);
+    this.visits.add(res);
     const end = res.end;
     res.end = (...given) => {
       res.end = end;
@@ -101,6 +113,8 @@ export class KeepAwake {
     const answered = Promise.resolve(answer(req, res));
     res.once('close', () => {
       this.answers.delete(res);
+      this.visits.delete(res);
+      this.#changed();
       // whoever asked has gone: what they asked for is finished all the same
       if (!res.writableEnded) this.during('an answer nobody waited for', answered).catch(() => {});
       this.#look();
@@ -138,11 +152,20 @@ export class KeepAwake {
     this.#hold();
   }
 
-  /** Resolves once one of our own requests is open here, or after ANSWER_MS. */
+  /** Resolves once every visitor has all of their answer, or after `most` ms. */
+  async answered(most) {
+    const by = Date.now() + most;
+    while (this.visits.size && Date.now() < by) await this.#until(by - Date.now());
+  }
+
+  /** Resolves once one of our own requests is open here, or after ANSWER_MS; or, where this copy finds only now that it is replaced and none ever will be, once it has handed on what it was writing. */
   async #opened() {
     this.#hold();
+    this.hurry = true;   // somebody has just reached this copy, so its own request will too
+    this.#changed();
     const by = Date.now() + ANSWER_MS;
-    while (!this.open.size && this.holding && Date.now() < by) await this.#until(by - Date.now());
+    while (!this.open.size && this.holding && !this.going && Date.now() < by) await this.#until(by - Date.now());
+    if (!this.open.size) await this.going;
   }
 
   /** Holds a request open, one after another, until the work is done. */
@@ -159,16 +182,23 @@ export class KeepAwake {
           if (!this.#left().length) break;
           continue;
         }
-        const how = {}, asked = this.#ask().then((reached) => { how.reached = reached; this.#changed(); });
+        const how = {}, asked = this.#ask().then((answered) => { Object.assign(how, answered); this.#changed(); });
         const next = Date.now() + this.renew;
         while (!('reached' in how) && !this.stopped && this.#left().length && Date.now() < next) await this.#until(next - Date.now());
         if (how.reached !== false) continue;
         await asked;
-        // another copy answers at the site's address, or nothing does. Replaced, it lets go of what it has open, to be told to stop
-        this.#letGo();
+        if (how.newer && this.replaced) {
+          // it has the processor while one of those before is open still: so none is let go of, and no more are asked for
+          this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand, and goes');
+          this.going = this.replaced();
+          this.#changed();
+          return;
+        }
+        // lost on the way, or something else answers at the site's address. What is open is kept, as it is all that keeps the processor going
         if (!missed) this.log('keep awake: its request did not reach it, so it tries again until it does');
         missed = true;
         await this.#until(this.again, true);
+        this.hurry = false;
       }
       this.#letGo();
       this.holding = null;
@@ -178,15 +208,15 @@ export class KeepAwake {
     })();
   }
 
-  /** Asks the site for one request to be held: true once it has been, false where it did not reach this copy. */
+  /** Asks the site for one request to be held: { reached } once it has been, or could not, and whether a `newer` copy answered in this one's place. */
   async #ask() {
     const before = this.taken;
     try {
-      const res = await this.fetch(this.url, { method: 'POST', headers: { 'x-reel-awake': this.id }, redirect: 'error', signal: AbortSignal.timeout(this.longest * 3) });
+      const res = await this.fetch(this.url, { method: 'POST', headers: { 'x-reel-awake': this.id, 'x-reel-awake-copy': `${this.began} ${this.revision}` }, redirect: 'error', signal: AbortSignal.timeout(this.longest * 3) });
       await res.arrayBuffer();
-      return res.ok && this.taken > before;   // and not something else that answers at the address
+      return { reached: res.ok && this.taken > before, newer: res.headers.get('x-reel-awake') === 'newer' };   // and not something else that answers at the address
     } catch {
-      return false;
+      return { reached: false };
     }
   }
 
@@ -194,7 +224,7 @@ export class KeepAwake {
   #take(req, res) {
     req.resume();
     const mine = req.headers['x-reel-awake'] === this.id;
-    if (!mine || this.stopped) { res.writeHead(mine ? 503 : 404, { 'cache-control': 'no-store' }).end(); return; }
+    if (!mine || this.stopped) { res.writeHead(mine ? 503 : 404, { 'cache-control': 'no-store', ...(!mine && this.#replaces(req.headers['x-reel-awake-copy']) ? { 'x-reel-awake': 'newer' } : {}) }).end(); return; }
     const end = () => { if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); };
     const timer = setTimeout(end, this.longest);
     const one = { end };
@@ -202,6 +232,12 @@ export class KeepAwake {
     this.taken++;
     res.once('close', () => { clearTimeout(timer); this.open.delete(one); });
     this.#changed();
+  }
+
+  /** Whether this copy is of another release than the `copy` that asks, and began after it. A copy of the same one is a helper beside it, and one about to take over is asked too. */
+  #replaces(copy) {
+    const [began, revision] = String(copy ?? '').split(' ');
+    return Boolean(this.revision && revision) && revision !== this.revision && Number(began) < this.began;
   }
 
   /** Ends every request of ours that is open here. */
@@ -215,11 +251,12 @@ export class KeepAwake {
     for (const wake of [...this.wakes]) wake();
   }
 
-  /** Resolves after `ms`, or as soon as anything changes (with `whole`, only as it stops). */
+  /** Resolves after `ms`, or as soon as anything changes (with `whole`, only as it stops, or is in a hurry). */
   async #until(ms, whole = false) {
+    if (whole && this.hurry) return;
     let timer, wake;
     await new Promise((ok) => {
-      wake = () => { if (!whole || this.stopped) ok(); };
+      wake = () => { if (!whole || this.stopped || this.hurry) ok(); };
       timer = setTimeout(ok, Math.max(0, ms));
       this.wakes.add(wake);
     });

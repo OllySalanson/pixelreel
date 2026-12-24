@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CHECK_TITLE } from '../service/daybook.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const SITE = 'https://pixelreel.pro';
@@ -24,7 +25,7 @@ const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** The reel the check makes: short, so it records in seconds, and deleted at once. */
 export const CHECK_REEL = {
-  title: 'Live check',
+  title: CHECK_TITLE,
   topic: 'pixel reel',
   scenes: [
     { title: 'Check', caption: 'A quick check.', say: 'This is a quick check that Pixel Reel is working.', picture: { type: 'title', text: 'CHECK', sub: 'Pixel Reel is working' } }

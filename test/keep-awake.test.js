@@ -25,9 +25,10 @@ const freePort = () => new Promise((ok) => { const spare = createServer(); spare
 async function host({ idle = 40 } = {}) {
   const front = { copies: [], now: null, passed: [] };
   const server = createServer((req, res) => {
-    const copy = front.now;
-    copy.open++;
+    const copy = front.late?.(req) ?? front.now;   // a release does not move every door at once: one may still send somebody to the copy before
     front.passed.push({ path: req.url, copy, at: Date.now() });
+    if (front.lost?.(req)) { res.writeHead(503).end(); return; }   // it never reaches a copy
+    copy.open++;
     clearTimeout(copy.stopping);
     copy.goOn();
     let over = false;
@@ -44,7 +45,7 @@ async function host({ idle = 40 } = {}) {
   /** Starts a copy, `file` with `env`, that has a processor until it `answers`, and has the traffic from then on. */
   front.start = async (file, env, { answers = 'answering', args = [] } = {}) => {
     const port = await freePort(), kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
-    const child = spawn(process.execPath, [...args, file], { cwd: new URL('..', import.meta.url), detached: true, env: { ...kept, ...env, COPY_PORT: String(port), PORT: String(port), COPY_URL: front.url, PIXELREEL_URL: front.url } });
+    const child = spawn(process.execPath, [...args, file], { cwd: new URL('..', import.meta.url), detached: true, env: { ...kept, ...env, COPY_PORT: String(port), PORT: String(port), COPY_URL: front.url, PIXELREEL_URL: front.url, K_REVISION: `copy-${front.copies.length}` } });
     const signal = (name) => { try { process.kill(-child.pid, name); } catch { /* gone */ } };   // its own children too, such as the voice
     const copy = {
       port, open: 0, stopped: false, over: false, said: [], stops: 0,
@@ -179,11 +180,79 @@ describe('a service whose processor stops between requests', { concurrency: true
     const gone = old.replaced(), began = Date.now();
     await gone;
     assert.ok(old.told - began < 2500, `the old one let go ${old.told - began} ms after it was replaced, so that it could be told to stop`);
-    assert.ok(old.said.join('').includes('keep awake: its request did not reach it'), 'as its next request went to the other');
+    assert.ok(old.said.join('').includes('keep awake: a newer copy has taken over'), 'as its next request went to the other');
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), 'and the reel is made, though nobody is watching');
     assert.equal(next.said.join('').split('reads').length - 1, 1, 'read aloud once');
     assert.ok(await next.heard('left: {"queued":0,"failed":0}'), 'with nothing cut short');
     assert.ok(await until(() => next.stopped, 4000));
+  });
+
+  it('hands over by itself at a release where the host is minutes in telling it to stop, and then goes', async () => {
+    // 24 Dec 2026, on a throwaway copy at the host: of four busy copies replaced, two were told to stop within ten seconds and two after five
+    // minutes. They had no processor meanwhile, so a reel being written would have been failed by the copy that took over
+    const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' });
+    const id = await front.ask();
+    await old.heard('writes');
+    const next = await front.copy({ WAKES: '4000' });
+    assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
+    assert.ok(await until(() => old.over, 3000), 'gone, though nobody told it to');
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.equal(next.said.join('').split('reads').length - 1, 1, 'read aloud once');
+    assert.ok(await next.heard('left: {"queued":0,"failed":0}'), 'with nothing cut short');
+  });
+
+  it('leaves what it is reading aloud to the copy that takes over, where that is not done in time', async () => {
+    const front = await host(), old = await front.copy({ WRITES: '10', READS: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300', STOP: '1500' });
+    const id = await front.ask();
+    await old.heard('reads');
+    const next = await front.copy({ WAKES: '4000' });
+    assert.ok(await until(() => old.over, 4000), 'gone before the other picks up what it left');
+    assert.ok(await next.heard('left: {"queued":1,"failed":0}'), next.said.join(''));
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), 'and the reel is made');
+  });
+
+  it('answers whoever it is still answering before it goes', async () => {
+    const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' });
+    await front.ask();
+    await old.heard('writes');
+    // somebody on a slow line, half of whose question is here as the release comes
+    let send;
+    const slow = new Promise((ok, no) => {
+      const words = JSON.stringify({ about: 'How do I make toast?' });
+      const req = request(`${front.url}/try`, { method: 'POST', headers: { 'content-type': 'application/json', 'content-length': words.length, origin: front.url, 'x-reel-place': 'anywhere', connection: 'close' } }, (res) => { res.resume(); res.on('end', () => ok(res.statusCode)); });
+      req.on('error', no);
+      req.write(words.slice(0, 9));
+      send = () => req.end(words.slice(9));
+    });
+    slow.catch(() => {});
+    await until(() => front.passed.filter(({ path }) => path === '/try').length === 2);
+    await front.copy({ WAKES: '4000' });
+    assert.ok(await old.heard('stopping', 3000), old.said.join(''));
+    await wait(1200);
+    assert.equal(old.over, false, 'its own work is handed on, and it waits for them');
+    send();
+    assert.ok(await slow >= 200, 'they have an answer');
+    assert.ok(await until(() => old.over, 1000), 'and then it goes');
+  });
+
+  it('hands over a reel begun just as the release came, before whoever asked for it is answered', async () => {
+    const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '1500', STOP: '4000' });
+    await until(() => old.stopped);
+    await front.copy({ WAKES: '6000' });
+    front.late = (req) => (req.url === '/try' ? old : null);   // nothing of its own is open there, and nothing of its own will reach it
+    const id = await front.ask();
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(() => old.over, 2000), old.said.join(''));
+  });
+
+  it('goes on though one of its requests is lost on the way, as one was at the host on 24 December 2026 with no release near', async () => {
+    const front = await host(), copy = await front.copy({ WRITES: '2500', RENEW: '500', LONGEST: '1700' }), slept = copy.stops;
+    let lost = 0;
+    front.lost = (req) => req.url === AWAKE_PATH && front.held() === 3 && ++lost === 1;
+    const id = await front.ask();
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.equal(lost, 1);
+    assert.ok(copy.stops <= slept + 1, 'and its processor never stopped before it was');
   });
 
   it('lets go of work that hangs, and says so', async () => {
@@ -202,15 +271,15 @@ describe('a service whose processor stops between requests', { concurrency: true
 describe('the service itself, started as it is', () => {
   it('loads its voice, and picks up what the copy before left, with nobody there, and then sleeps', async () => {
     const front = await host(), voice = join(tmp, 'voice.sh');
-    writeFileSync(voice, `#!/bin/sh\nsleep 1\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
+    writeFileSync(voice, `#!/bin/sh\nsleep 3\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
     // the half minute it leaves the copy before is made a second, so that the test is not half a minute long
     const hurry = 'const real = globalThis.setTimeout; globalThis.setTimeout = Object.assign((run, ms, ...rest) => real(run, ms === 30000 ? 1000 : ms, ...rest), real);';
     const start = (keep) => front.start('service/main.mjs', { PIXELREEL_DATA: front.store, PIXELREEL_PYTHON: voice, ...(keep ? { PIXELREEL_KEEP_AWAKE: '1' } : {}) }, { answers: '; answering ', args: ['--import', `data:text/javascript,${encodeURIComponent(hurry)}`] });
-    const without = await start(false);
-    assert.equal(await without.heard('is loaded and ready', 2500), null);
+    const without = await start(false);   // the voice takes three seconds, so that on a busy computer it is not loaded before the processor stops
+    assert.equal(await without.heard('is loaded and ready', 4500), null);
     assert.equal(front.held(), 0);
     const copy = await start(true);
-    assert.ok(await copy.heard('is loaded and ready', 6000), copy.said.join(''));
+    assert.ok(await copy.heard('is loaded and ready', 9000), copy.said.join(''));
     assert.ok(await copy.heard('after the copy before stopped', 6000), copy.said.join(''));
     assert.ok(await until(() => copy.stopped, 5000));
   });
@@ -395,6 +464,22 @@ describe('KeepAwake', () => {
     assert.equal(await (await fetch(url)).text(), 'begun');
     assert.equal(open, 1);
     assert.ok(await until(() => !awake.holding && !awake.open.size));
+  });
+
+  it('asks again at once as somebody is answered, where its last request went to the copy before it', async () => {
+    // a new copy's first request may come before the traffic does. Were it to wait its second out, whoever came meanwhile would be answered and gone, and its processor stopped
+    let asked = 0, open = null;
+    const { awake, url } = await site({ again: 5000, fetch: (to, how) => (++asked === 1 ? Promise.resolve(new Response('', { status: 404 })) : fetch(to, how)) });
+    const work = awake.during('the voice loading', wait(1500));
+    await until(() => asked === 1);
+    await wait(50);
+    const end = awake.answers.delete.bind(awake.answers);
+    awake.answers.delete = (res) => { open ??= awake.open.size; return end(res); };
+    const began = Date.now();
+    assert.equal(await (await fetch(url)).text(), 'hello');
+    assert.equal(open, 1, 'its own request is open before they have their answer');
+    assert.ok(Date.now() - began < 700, 'which they hardly wait for');
+    await work;
   });
 
   it('and does not keep whoever asked waiting where it cannot be', async () => {

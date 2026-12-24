@@ -771,7 +771,7 @@ export function senseIn(senses, text, least = 1) {
  * says the word itself of it: a bank labelled "The council" is no bank of a river, whatever is said there, and a
  * picture the reel brought itself (`own`) is its own business.
  */
-function meanings(raw, bank, own) {
+export function meanings(raw, bank, own = {}) {
   const title = typeof raw?.title === 'string' ? raw.title : '', whole = reelTexts(raw).join('. ');
   return (value, label, said) => {
     const senses = typeof value === 'string' && !Object.hasOwn(own, value) ? bank.senses?.(value) ?? [] : [];

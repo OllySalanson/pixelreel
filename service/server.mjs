@@ -379,7 +379,7 @@ async function handleTry(req, res, context) {
   const chosen = Boolean(source.narrator);
   source.narrator ??= nearerHome(source.where.place, reels.narrators);
   // and where it is made from, kept with it and in the day book (madeOf in daybook.mjs): the way it was asked for, and that place
-  const made = { way: button ? 'browser button' : 'website', place: source.where.place };
+  const made = { way: button ? 'browser button' : 'website', place: source.where.place, ours: context.owner?.asks(req, context.door) };
   const caller = callerOf(req, trustProxy);
   // One of the things to try, or a question somebody typed before that is nobody's own, in English:
   // a reel of it is kept (saved.mjs), and the visitor is given one of their own from it here and now. Nothing is
@@ -942,9 +942,9 @@ function sendSitePage(req, res, status, name, { baseUrl, listed, fresh, pages, w
     page.tag = tagOf(page.bytes);
     if (!fresh) pages.set(name, page);
   }
-  const keep = status !== 200 ? 'no-store' : 'no-cache';
+  const keep = status !== 200 ? 'no-store' : 'no-cache', only = name === 'owner' ? { 'cache-control': 'private, no-store' } : {};   // the owner's own, kept on no device
   // a signed-in visitor's cookie is renewed by the visit (Door.renewal), kept by nobody but their browser
-  const headers = { ...SAFE, ...extra, 'content-type': 'text/html; charset=utf-8', 'cache-control': keep, 'content-security-policy': sitePolicy(counting, door?.page ?? null), etag: page.tag, ...(door?.renewal(req) ?? {}) };
+  const headers = { ...SAFE, ...extra, 'content-type': 'text/html; charset=utf-8', 'cache-control': keep, 'content-security-policy': sitePolicy(counting, door?.page ?? null), etag: page.tag, ...(door?.renewal(req) ?? {}), ...only };
   if (status === 200 && req.headers['if-none-match'] === page.tag) { res.writeHead(304, headers).end(); return; }
   sendSqueezed(req, res, status, page, headers);
 }
@@ -1028,7 +1028,8 @@ const DEPLOYED = (() => {
  * `pause` (a Pause, limits.mjs) is held while the Claude API turns the service itself away, for a test to set its clock.
  * `door` (a Door, door.mjs) is the front door, where it is switched on: the robot check, accounts and allowances in front
  * of every new reel the website pays for; `money` (a Money, money.mjs) counts what is spent against the day's safety stop,
- * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was.
+ * the connector's reels too. Neither is there unless PIXELREEL_DOOR=1 (main.mjs), and then the site is as it was. A door
+ * with an `owner` (owner.mjs) has a page of theirs that nobody else can open, and tells them what happens.
  * `hello` (createHello, hello.mjs) passes on what is written to hello@, where it is switched on.
  * `keepAwake` (keep-awake.mjs) keeps the service awake while it has work nobody waits for, where its processor stops between requests.
  * `refresh` (createRefresh, refresh.mjs) may have what Claude is told read again as anything at all is asked for; nobody waits for it.
@@ -1038,6 +1039,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   const context = {
     reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, pages: new Map(), cards: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
+    owner: (writer && door?.owner) || null,
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
   // The things to try in the box on the home page, each kept ready so that a press plays at once (saved.mjs), under the
@@ -1046,11 +1048,12 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   // A weak typed one from before has a better one made behind it, one of the day's as a visitor's is (makeBetter).
   context.saved = writer ? keptReady({ reels, writer, log, again: (question, how) => makeBetter(context, question, how), money, during, ...kept, make: false }) : null;
   // Message in a Bottle: kept with the reels, under bottles/, which no page or listing of the reels ever reaches
+  const keeper = { id: 'olly', name: 'Olly' };
   const bottles = createBottle({
-    home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: { id: 'olly', name: 'Olly' }, review: '/review', from: 'Olly',
+    home: { id: 'pixelreel', name: 'Pixel Reel' }, owner: keeper, review: '/review', from: 'Olly',
     // Speak where the browser cannot hear (Brave, Firefox): the button sends it to /hear, as the box does
     ...(hearing ? { hear: '/hear' } : {}),
-    ...bottle, store: untilTold(reels.store, during, { ...bottle, log }), origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
+    ...bottle, store: untilTold(context.owner?.watching(reels.store, keeper.id) ?? reels.store, during, { ...bottle, log }), origins: [context.baseUrl], caller: (req) => connectionOf(callerOf(req, context.trustProxy)), log
   });
   // pages of other sites that may use /hear (each an origin, such as https://agency.example)
   const others = new Set(hearFor.map((address) => new URL(address).origin));
@@ -1060,12 +1063,14 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (secure) res.setHeader('strict-transport-security', HSTS);
       const path = new URL(req.url, 'http://localhost').pathname;
       if (!context.stopping) during('what Claude is told being read again', refresh?.look());
+      if (!context.stopping) context.owner?.look();
       if (path === '/mcp') { await handleMcp(req, res, context); return; }
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
       if (await bottles.handle(req, res)) return;
       // an answer here leaves a reel to be written, so it waits, where the processor stops between requests, for one to be held open (keep-awake.mjs)
       if (path === '/try') { await (req.method === 'POST' ? during('a reel asked for', handleTry(req, res, context)) : handleTry(req, res, context)); return; }
       if (context.door && (await context.door.handle(req, res, path, { caller: callerOf(req, context.trustProxy) }))) return;
+      if (context.owner && (await context.owner.handle(req, res, path, { door: context.door, json: sendJson, page: () => sendSitePage(req, res, 200, 'owner', { ...context, counting: null }) }))) return;
       if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await during('a reel handed over', takeOver(req, res, context)); return; }
       if (path === '/hear') { await handleHear(req, res, context, async (origin) => others.has(origin) || bottles.sites.allowed(origin)); return; }
       if (hello && path === hello.path && req.method === 'POST') { await hello.handle(req, res); return; }

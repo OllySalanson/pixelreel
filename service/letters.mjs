@@ -1,5 +1,6 @@
 // The emails an account is sent, and when. The words are createLetters: the number to sign in with, a welcome, a month's reels
-// all made, something new for whoever asked (scripts/news.mjs), and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended. Each is
+// all made, something new for whoever asked (scripts/news.mjs), and, for whoever pays, that they paid, that their card did not, and that their plan stopped or ended;
+// and what the site's owner asked to be told by email (owner.mjs). Each is
 // { subject, text, html, headers }: a few words, one button, the site's own look, and the same said in plain text. Nothing in them says whether they
 // were opened. Every one but those to sign in and about money has a way to stop them all in one press. Post sends them: what
 // is sent holds up nobody, and one that cannot go is a line in the log.
@@ -93,6 +94,8 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
       after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who
     }),
+    /** What the site's owner asked to be told (owner.mjs): `title`, and a few `lines`. */
+    owner: ({ title, lines }) => letter(baseUrl, { subject: title, before: lines[0] ?? '', title, lines, button: { words: 'Your alerts', to: `${baseUrl}/owner` }, why: 'You are told this because Pixel Reel is yours. Choose what you are told on that page.' }),
     /** Ended, as the card never paid. */
     ended: ({ plan, price }) => letter(baseUrl, {
       subject: 'Your plan has ended', before: 'Nothing more will be taken.', title: 'Your plan has ended.',
@@ -113,11 +116,12 @@ export function stopsWho(secret, words) {
 
 /**
  * Sends them, by `mail(message)`, each held to `budget` (MailBudget) by how much it matters. `accounts` says who wants which,
- * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). Each of its own calls is over when the email has gone, or cannot, and none ever throws.
+ * `letters` what they say, and `plan(account, most, place)` the cheapest plan with more than `most` reels (Till.more). `owner` (Owner, owner.mjs), where there is one,
+ * is told of a new account and of what became of a payment, as these are where each is known. Each of its own calls is over when the email has gone, or cannot, and none ever throws.
  */
 export class Post {
-  constructor({ letters, accounts, mail, budget, secret, plan = () => null, during = asItIs, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { letters, accounts, mail, budget, secret, plan, during, now, log });
+  constructor({ letters, accounts, mail, budget, secret, plan = () => null, owner = null, during = asItIs, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { letters, accounts, mail, budget, secret, plan, tells: owner, during, now, log });
   }
 
   /** Sends `message` to `to` as `kind` of the day's (MailBudget), named `what` in the log: whether it went. Nobody waits for it, so the service stays awake until it has (`during`, keep-awake.mjs). */
@@ -142,6 +146,7 @@ export class Post {
   /** Somebody new, `account`: told once what they have. One opened again after it was closed (`again`) is not. */
   async welcome(account) {
     if (!account.new || account.again) return false;
+    this.tells?.joined(account);
     return this.#send(account.email, this.letters.welcome({ stops: stopsOf(this.secret, account.id) }), 'welcome', 'a welcome');
   }
 
@@ -186,8 +191,14 @@ export class Post {
     return this.#send(to, this.letters.news({ ...given, stops: 'nobody' }), 'other', 'a trial of something new');
   }
 
+  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). */
+  owner(to, given) {
+    return this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
+  }
+
   /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. */
   money(account, which, given) {
+    this.tells?.paid(account, which, given);
     return this.#send(account.email, this.letters[which]({ now: this.now(), ...given }), 'money', `that a plan was ${which === 'failed' ? 'not paid for' : which}`);
   }
 }

@@ -76,7 +76,8 @@ class Part {
 
   get all() { return this.children.flatMap((child) => [child, ...(child.tag === 'template' ? [] : child.all)]); }
   is(selector) {
-    const [, tag, rest] = /^([a-z0-9]*)(.*)$/.exec(selector);
+    const nots = [...selector.matchAll(/:not\(([^()]*)\)/g)].map(([, one]) => one), [, tag, rest] = /^([a-z0-9]*)(.*)$/.exec(selector.replace(/:not\([^()]*\)/g, ''));
+    if (nots.some((one) => this.is(one))) return false;
     if (tag && this.tag !== tag) return false;
     return [...rest.matchAll(/#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:="([^"]*)")?\]/g)].every(([, id, name, attribute, value]) => (id ? this.id === id : name ? this.classes.has(name) : value === undefined ? attribute in this.attributes : this.attributes[attribute] === value));
   }
