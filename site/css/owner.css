@@ -77,4 +77,7 @@
   .owner-way li { grid-template-columns: 13rem minmax(0, 1fr) 4rem 14rem; }
   .owner-way i { grid-column: auto; grid-row: auto; }
   .owner-way small { grid-column: auto; grid-row: auto; }
+  /* both tables' figures one under another, near the names they are of */
+  .owner-table { max-width: 42rem; table-layout: fixed; }
+  .owner-table thead th:not(:first-child) { width: 7rem; }
 }
