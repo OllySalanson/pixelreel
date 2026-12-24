@@ -2096,6 +2096,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-list p:empty { display: none; }
 .you-list p a { color: var(--ink); }
 .you-list .account-says { color: var(--ink); white-space: pre-line; }
+#you-plan strong { display: block; font-size: 1.25em; line-height: 1.35; color: var(--ink); text-wrap: balance; }
 .you-list > .you-top h2 { font-size: clamp(1.7rem, 2.5vw + 0.75rem, 2.75rem); line-height: 1.1; }
 .you-ends { display: grid; gap: 0.25rem; }
 .you-ends .btn { min-width: 9.75rem; justify-content: center; text-align: center; }
@@ -2111,6 +2112,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 4) 0 0 rgba(20, 27, 45, 0.2); }
   .you-top > :not(svg) { padding-block: 1.1rem; }
   .you-top > div > :is(p, .account-says) { max-width: 34rem; color: inherit; }
+  #you-plan strong { color: inherit; }
   .you-top svg { display: block; justify-self: end; align-self: end; width: min(22.5rem, 100%, max(0px, (100% - 8rem) * 999)); height: auto; }   /* none at all where they would be too small to be anything */
 }
 .you-whys { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0 var(--u); }
