@@ -25,7 +25,15 @@ const linkFor = async (context, email) => { const page = await tabIn(context); a
 const google = async (page, email) => { await page.click('#account-google'); await page.waitForSelector('input[name=email]'); await page.fill('input[name=email]', email); await page.click('button:not([name])'); await inNow(page); };
 const panel = async (page) => { await page.evaluate(() => document.querySelector('a[data-open="account"]').click()); await page.waitForSelector('#account-address:visible'); };
 const reelOf = async (page, context) => { await page.goto(context.free); await page.waitForSelector('button[data-remake=simpler]', { state: 'attached', timeout: 40_000 }); await wait(1500); };
-const remake = async (page) => { await page.evaluate(() => document.querySelector('button[data-remake=simpler]').click()); await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200); };
+const remake = async (page) => {   // the first is still free, so again on the one it makes, until they are asked to sign in
+  for (let go = 0; go < 4; go += 1) {
+    const from = page.url(); await page.evaluate(() => document.querySelector('button[data-remake=simpler]').click());
+    for (let n = 0; n < 100 && page.url() === from && !(await page.evaluate(() => Boolean(document.getElementById('account')?.open)).catch(() => false)); n += 1) await wait(200);
+    if (page.url() === from) break;
+    await page.waitForSelector('button[data-remake=simpler]', { state: 'attached', timeout: 40_000 }); await wait(1500);
+  }
+  await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200);
+};
 // somebody else signs in next: nothing may be made
 const OTHERS = {
   'a number, in a new tab': async ({ context, page }) => { await press(page); const two = await tabIn(context); await page.close(); await home(two); await panel(two); await number(two, await askEmail(two, who('son'))); },
