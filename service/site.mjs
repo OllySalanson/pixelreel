@@ -62,7 +62,9 @@ export const EXAMPLES = [
 /** And those that are examples on the other reels' own pages, and not on the home page: hard questions, each with the one picture that answers it. */
 const HARD = [
   { name: 'electric-wire', scene: 3, kind: 'A hard question' },
-  { name: 'time-slows-down', scene: 4, kind: 'A hard question' }
+  { name: 'time-slows-down', scene: 4, kind: 'A hard question' },
+  { name: 'the-big-bang', scene: 4, kind: 'A hard question' },
+  { name: 'how-chatgpt-talks', scene: 3, kind: 'A hard question' }
 ];
 
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
@@ -1171,10 +1173,13 @@ export const FIRST_EXAMPLE = 'pension-letter';
  * Reels as posters, each named by its reel. On the home page they are the examples, and a
  * poster plays its reel over the page; the one someone new is to watch first is marked, and is
  * not among the rest for them (site.css). With `links` each is a link to its reel's own page,
- * the reel that explains Pixel Reel and the hard questions are among them, and `except` (the page they are on) is not: eight of them, two rows of four.
+ * eight of them, two rows of four: the reel that explains Pixel Reel, and then those that come after `except` (the page they are on), round
+ * and round, so that every reel is on the pages of some others however many there are.
  */
 export function postersHtml({ links = false, except = null } = {}) {
-  return (links ? [EXPLAINER, ...EXAMPLES, ...HARD] : EXAMPLES).filter(({ name }) => name !== except).slice(0, 8).map(({ name, scene, kind }) => {
+  const ring = [...EXAMPLES, ...HARD], at = ring.findIndex(({ name }) => name === except);
+  const others = [EXPLAINER, ...ring.slice(at + 1), ...ring.slice(0, Math.max(at, 0))].filter(({ name }) => name !== except);
+  return (links ? others.slice(0, 8) : EXAMPLES).map(({ name, scene, kind }) => {
     const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
     return `      <li${!links && name === FIRST_EXAMPLE ? ' class="poster-first"' : ''}>
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
