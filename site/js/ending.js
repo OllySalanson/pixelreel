@@ -110,8 +110,8 @@ function night(g, px, { width, height, picture, band }, scale, clear, whole = fa
   g.fillRect(0, 0, width, height);
   g.setTransform(scale, 0, 0, scale, 0, 0);
   g.imageSmoothingEnabled = false;
-  const down = whole ? height / scale : H;
-  for (let i = 0; i < (whole ? 90 : 60); i++) {
+  const down = (whole ? height : picture) / scale, many = Math.round((60 * down) / H);
+  for (let i = 0; i < many; i++) {
     const x = Math.floor(rand(i * 1.37 + 3) * W), y = Math.floor(rand(i * 2.71 + 8) * down);
     if (!clear(x, y)) px.rect(i % 4 ? COLOURS.star : COLOURS.faint, x, y, 1, 1);
   }
@@ -123,6 +123,9 @@ function night(g, px, { width, height, picture, band }, scale, clear, whole = fa
   g.fillStyle = COLOURS.band;
   g.fillRect(0, picture + edge, width, band);
 }
+
+/** How far down the end is drawn, so that it is in the middle of a picture's place that is taller than a picture, as on a phone held upright (scripts/upright.mjs). */
+export const downOf = ({ picture }, scale) => Math.round((picture - H * scale) / 2);
 
 /** The line between the picture and the band under it, and the middle of that band, down from the top. */
 const edgeOf = (width) => Math.max(2, Math.round((6 * width) / 1280));
@@ -139,7 +142,7 @@ export const NAMED_BY = { x: (W - SPRITES.reelie.rows[0].length * 2) / 2, foot: 
  */
 export function drawName(g, px, layout, scale, language, { still = false, reelie = !still } = {}) {
   night(g, px, layout, scale, (x) => x >= 52 && x <= 268);
-  g.setTransform(scale, 0, 0, scale, 0, 0);
+  g.setTransform(scale, 0, 0, scale, 0, downOf(layout, scale));
   const { rows, colours } = SPRITES.reelie, size = 2;
   if (reelie) px.sprite(rows, NAMED_BY.x, NAMED_BY.foot - rows.length * size, size, false, colours);
   const down = still ? 30 : 0;   // in the middle, where nobody stands over them
@@ -163,11 +166,11 @@ export function drawName(g, px, layout, scale, language, { still = false, reelie
 export function drawEnding(g, px, layout, scale, end, logo = null) {
   const { width, height, picture } = layout, k = width / 1280, x = width / 2, room = width - 96 * k;
   const below = end.web ?? (logo ? end.name : null) ?? null, named = Boolean(end.name) && end.name !== below, whole = !below && !end.ours;
-  const middle = (whole ? height : picture) / 2, name = logo ? 560 * k : middle, most = (logo ? 160 : 264) * k;
+  const middle = (whole ? height : picture) / 2, down = downOf(layout, scale), name = logo ? 560 * k + down : middle, most = (logo ? 160 : 264) * k;
   night(g, px, layout, scale, (_x, y) => named && Math.abs(y * scale - name) < most / 2, whole);
   if (logo) {
     const size = Math.min((640 * k) / logo.width, ((named ? 320 : 400) * k) / logo.height);
-    const w = logo.width * size, h = logo.height * size, y = named ? 250 * k : middle, rim = 28 * k;
+    const w = logo.width * size, h = logo.height * size, y = named ? 250 * k + down : middle, rim = 28 * k;
     if (!end.light) { g.fillStyle = '#ffffff'; g.fillRect(x - w / 2 - rim, y - h / 2 - rim, w + 2 * rim, h + 2 * rim); }
     g.imageSmoothingEnabled = true;
     g.imageSmoothingQuality = 'high';
