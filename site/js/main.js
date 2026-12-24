@@ -23,6 +23,7 @@ import { startSheet } from './sheet.js';
 import { startShots } from './shots.js';
 import { startSignal } from './signal.js';
 import { startHearing, startTheatre } from './theatre.js';
+import { dropOldWords } from './unsent.js';
 import { startVoice } from './voice.js';
 import { startWatching } from './watch.js';
 
@@ -48,6 +49,7 @@ wake(startTheatre);
 wake(startHearing);
 wake(startVoice);   // before the box, so that its first words say who was chosen
 wake(startDoor);   // before the box too: where the front door is on, the box asks it for a robot check (door.js)
+wake(dropOldWords);   // before the box, which shows what is left
 wake(startShared, wake(startMaking));   // The box on the home page, then what a phone shared to it
 wake(startMine);
 wake(startMineHere);
