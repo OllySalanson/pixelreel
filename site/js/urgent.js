@@ -148,8 +148,9 @@ export function urgentWords(kind, place = ANYWHERE) {
   const go = number ? [{ ring: number, says: `Call ${number}` }, ` or go to ${hospital} now.`] : [`Call your emergency number now, or go to ${hospital}.`];
   if (kind === 'unsure') return { first: ['Very ill, or badly hurt?'], then: go };
   if (kind === 'harm') {
+    // (no full stop after a number: on a phone it stood on a line of its own)
     const talk = TALK[country];
-    return { first: go, then: talk ? ['To talk to somebody, day or night, ', { ring: talk[2], says: `call ${talk[0]} free on ${talk[1]}` }, '.'] : ['Please tell somebody near you now. You do not have to be alone with this.'] };
+    return { first: go, then: talk ? ['To talk to somebody, day or night, ', { ring: talk[2], says: `call ${talk[0]} free on ${talk[1]}` }] : ['Please tell somebody near you now. You do not have to be alone with this.'] };
   }
   return { first: go, then: ['This could be an emergency. Please don\u2019t wait for a reel.'] };
 }

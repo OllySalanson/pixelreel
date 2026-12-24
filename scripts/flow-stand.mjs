@@ -32,6 +32,8 @@
 // page that will not load, to walk a link that did not work. A question about now ("today",
 // "latest", "scores", "news") comes back as one that looked it up on the web, saying the day
 // and the pages it was checked on, as the real writer's does (site/js/checked.js).
+// A question about somebody's health, money or rights is filed as the real writer files it, by a word of it (FILED), so that its
+// page says who to ring and that nobody has checked it yet (service/official.mjs); nothing here checks facts.
 // PIXELREEL_FLOW_AWAY=1 turns away every reel to be written once the stand is open, as the Claude
 // API does a service whose account has no credit left (live on 15 Dec 2026): the things to try
 // still play, and the rest is said at once for ten minutes after each (Pause, service/limits.mjs).
@@ -142,8 +144,13 @@ async function writer(source, { onProgress = () => {}, onPicked = () => {} } = {
       { site: 'BBC Sport', url: 'https://www.bbc.co.uk/sport/football/scores-fixtures' }
     ] } };
   }
-  return { ...reel, taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
+  const topic = filed(askedIn(source));
+  return { ...reel, ...(topic ? { topic } : {}), taught: TAUGHT[name], general: true };   // as Claude says of a reel that is nobody's own: the rules in saved.mjs say it too, or it is not kept
 }
+
+/** What the stand-in writer files a question under, by a word of it: a topic of somebody's health, money or rights (CAREFUL in service/daybook.mjs), or none. */
+const FILED = [['health', /\b(doctor|hurts?|pain|pills?|tablets?|calpol|rash|sick|breath\w*|chest)\b/i], ['law', /\b(landlord|court|evict\w*|sacked|rights)\b/i], ['money', /\b(debts?|benefits?|tax|owe|refund)\b/i]];
+const filed = (words) => FILED.find(([, about]) => about.test(words))?.[0];
 
 /** Stands in for Claude Haiku saying which kept question asks the same: one with the very same key words, at no cost. */
 async function sameWords(question, before) {
