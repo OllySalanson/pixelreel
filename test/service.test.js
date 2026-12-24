@@ -15,7 +15,7 @@ import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, language
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
-import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY } from '../service/site.mjs';
+import { markdownHtml, robotsTxt, SITE_PAGES, SITE_POLICY, WATCH } from '../service/site.mjs';
 import { bareCss, bareJs, codeVersion, staticFile } from '../service/static.mjs';
 import { checkKey, DiskStore, S3Store, signRequest } from '../service/store.mjs';
 import { fakeS3 } from './fake-s3.js';
@@ -2305,8 +2305,6 @@ describe('the service over HTTP', async () => {
     assert.match(words(got), /^"How a volcano works" is one of Pixel Reel's own examples, at https:\/\/reels\.example\/watch\/volcano\. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes \(without "improves"\):\n\{/);
     assert.equal(got.structuredContent.example, 'volcano', 'by which the player in the chat finds it');
     assert.equal(got.structuredContent.reel.scenes.length, JSON.parse(readFileSync(new URL('../reels/volcano/reel.json', import.meta.url), 'utf8')).scenes.length);
-    const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
-    assert.equal(made.isError, undefined, 'and they make a reel as they are');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: '(https://reels.example/watch/volcano).' } })).structuredContent.example, 'volcano', 'as it stands in a sentence');
     assert.equal((await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/nothing-here' } })).isError, true, 'a page that is not an example is no reel');
     const video = await client.callTool({ name: 'get_reel_video', arguments: { id: 'https://reels.example/watch/volcano' } });
@@ -2325,6 +2323,32 @@ describe('the service over HTTP', async () => {
     assert.equal((await fetch(`${local}/watch/nothing-here/play.json`)).status, 404);
     await reels.idle();
     await client.close();
+  });
+
+  it('makes a reel of every example as it gives it to Claude, with every picture in it: six of them were plain cards, as only an example had them (24 Dec 2026)', async () => {
+    const store = freshStore(), bank = createBank(), mine = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, bank: keptBank(store, bank), maxQueue: 100 });
+    const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    const client = new Client({ name: 'test', version: '1' });
+    try {
+      await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${other.address().port}/mcp`)));
+      for (const name of WATCH) {
+        const got = await client.callTool({ name: 'get_reel', arguments: { id: `https://reels.example/watch/${name}` } });
+        assert.equal(got.structuredContent.reel.drawings, undefined, 'the pictures it carries are not what Claude writes');
+        if (JSON.stringify(got.structuredContent.reel).length > MAX_BODY * 0.9) continue;   // each scene drawn whole, as the hard ones are: more than anybody can send
+        const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
+        assert.equal(made.isError, undefined, `${name}: ${words(made)}`);
+        const { drawings = {} } = await mine.written(made.structuredContent.id), own = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).drawings ?? {};
+        for (const [drawn, { rows }] of Object.entries(drawings)) assert.notDeepEqual(rows, STAND_IN.rows, `${name}: ${drawn} has a picture, not a plain card`);
+        const said = JSON.stringify(got.structuredContent.reel.scenes);
+        for (const drawn of Object.keys(own).filter((one) => said.includes(`:"${one}"`) && !bank.find(one) && !bank.findPlace(one))) assert.deepEqual(drawings[drawn]?.rows, own[drawn].rows, `${name}: ${drawn} is the example's own`);
+      }
+      await mine.idle();
+    } finally {
+      await client.close();
+      other.close();
+      other.closeAllConnections();
+    }
   });
 
   it('makes no more for one caller than its limit, however they are asked for: thirty at one moment were all made (24 Dec 2026)', async () => {

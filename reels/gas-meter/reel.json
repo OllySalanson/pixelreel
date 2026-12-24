@@ -2,15 +2,80 @@
   "format": "pixelreel/1",
   "title": "How to read your gas meter",
   "transition": "wipe",
+  "drawings": {
+    "landline-phone": {
+      "rows": [
+        "..kkkkkkkkkkkkkkkkkkk..",
+        ".krrrrrrrrrrrrrrrrrrrk.",
+        ".krwwrrrrrrrrrrrrrrRRk.",
+        ".krrrrkkkkkkkkkkkrrrRk.",
+        ".krrrrkkkkkkkkkkkrrrRk.",
+        "..kkrrrrrrrrrrrrrrrkk..",
+        "...krrrrrrrrrrrrrrrk...",
+        "...krrrRRRRRRRRRrrrk...",
+        "..kkrrrRRwRwRwRRrrrk...",
+        ".k.krrrRRRRRRRRRrrrk...",
+        "..kkrrrRRwRwRwRRrrrk...",
+        "...krrrRRRRRRRRRrrrk...",
+        "..kkrrrRRwRwRwRRrrrk...",
+        ".k.krrrRRRRRRRRRrrrk...",
+        ".kkkRRRRRRRRRRRRRRRkkk.",
+        "knnnnnnnnnnnnnnnnnnnnnk",
+        "kdddddddddddddddddddddk",
+        ".knnkkkkkkkkkkkkkkknnk.",
+        ".knnk.............knnk.",
+        ".kddk.............kddk.",
+        "..kk...............kk.."
+      ]
+    },
+    "crystal-ball": {
+      "rows": [
+        "...................y..",
+        ".y.....kkkkkkkkk......",
+        "yyy...kwLLLLLLLLk.....",
+        ".y...kwLLLLLLLLLLk....",
+        "....kwLLLLLpppLLLLk.y.",
+        "....kwLLLLppMMppLLLyyy",
+        "....kwLLLpMLLLLppLLky.",
+        "....kLLLLpLLLLLLpLLk..",
+        "....kLLLLpLLpLLLMpLk..",
+        "....kLLLLpLLpLLLMpLk..",
+        "....kLLLLppppLLLMpLk..",
+        "y...kLLLLLLLLLLLppLk..",
+        "....kLLLLLLLLLLLpLLky.",
+        ".....kLLLLLLLLMppLk...",
+        "......kLLLLLLMppLk....",
+        ".......kLLLLLLLLk.....",
+        ".......kyyyyyyyAk.....",
+        "........kyyyyyyAk.....",
+        ".....kkkyyyyyyyAkkk...",
+        "....kyyyyyyyyyyyyyAk..",
+        "...kyyyyyyyyAAAAAAAAk.",
+        "....kkkkkkkkkkkkkkkk.."
+      ],
+      "colours": {
+        "L": "#e6dcfb",
+        "M": "#b99af0",
+        "A": "#b8861f"
+      }
+    }
+  },
   "scenes": [
     {
       "title": "Your gas meter",
       "caption": "Reading it takes about a minute.",
       "say": "Your gas meter looks fiddly. It isn't. Reading it takes about a minute.",
       "picture": {
-        "type": "title",
-        "text": "GAS METER",
-        "sub": "Read it in a minute"
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {"id": "you", "is": "man", "spot": "left", "label": "You", "skin": "deep", "hair": "black", "wears": "everyday"},
+          {"id": "meter", "is": "gas-meter", "spot": "right", "label": "Your gas meter", "size": "big"}
+        ],
+        "moves": [
+          {"do": "mark", "on": "meter", "with": "question", "cue": "looks fiddly", "at": 0.6},
+          {"do": "mark", "on": "meter", "with": "clock", "cue": "a minute", "at": 3.5}
+        ]
       }
     },
     {
@@ -18,20 +83,52 @@
       "caption": "Often outside, in the hall, or under the stairs.",
       "say": "First, find it. Gas meters often live in a box outside, in the hall, or under the stairs.",
       "picture": {
-        "type": "icons",
-        "items": [
-          {
-            "icon": "house",
-            "label": "Outside"
-          },
-          {
-            "icon": "question",
-            "label": "Under the stairs"
-          }
-        ],
-        "every": 1.7,
-        "heading": "WHERE IS IT?",
-        "start": 3.3
+        "type": "sprite",
+        "label": "LOOK HERE",
+        "colours": {
+          "W": "#f3e3bf",
+          "C": "#d8e3ee"
+        },
+        "rows": [
+          ".............................kRRRk............................",
+          "............................kRRRRRk...........................",
+          "..........................kRRRRRRRRRk.........................",
+          ".........................kRRRRRRRRRRRk........................",
+          ".......................kRRRRRRRRRRRRRRRk......................",
+          "......................kRRRRRRRRRRRRRRRRRk.....................",
+          "....................kRRRRRRRRRRRRRRRRRRRRRk...................",
+          "..................kRRRRRRRRRRRRRRRRRRRRRRRRRk.................",
+          ".................kRRRRRRRRRRRRRRRRRRRRRRRRRRRk................",
+          "...............kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk..............",
+          "..............kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk.............",
+          "............kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk...........",
+          "...........kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk..........",
+          ".........kRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRk........",
+          "............kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk...........",
+          "............kWWWWWWWWWWWWWWWWWWkCCCCCCCCCCCCCCCCCCk...........",
+          "............kWWWWWWWWWWWWWWWWWWkCCCCCCCCCCCCCCCCCCk...........",
+          "............kWyyyyyyyyyWWWWWWWWkCCCCCCCCCCCCCCCCCCk...........",
+          "............kWykkkkkkkyWWWWWWWWkCnnnCCCCCCCCCCCCCCk...........",
+          "............kWykeeeeekyWWWWWWWWkCSSSCCCCCCCCCCCCCCk...........",
+          "............kWykewwwrkyWWWWWWWWkCSSSCCCCCCCCCCCCCCk...........",
+          "............kWykeeeeekyWWWWWWWWkCSSSnnnCCCCCCCCCCCk...........",
+          "............kWykeekeekyWkkkkkkWkCSSSSSSCCCCCCCCCCCk...........",
+          "............kWykeeeeekyWkggggkWkCSSSSSSCCCCCCCCCCCk...........",
+          "............kWykkkkkkkyWkggggkWkCSSSSSSnnnCCCCCCCCk...........",
+          "............kWyyyyyyyyyWkggggkWkCSSSSSSSSSCCCCCCCCk...........",
+          "..yyyyyyyyy.kWWWWWWWWWWWkggggkWkCSyyyyyyyyyCCCCCCCk...........",
+          "..ykkkkkkky.kWWWWWWWWWWWkggggkWkCSykkkkkkkynnCCCCCk...........",
+          "..ykeeeeeky.kWWWWWWWWWWWkgggykWkCSykeeeeekySSCCCCCk...........",
+          "..ykewwwrky.kWWWWWWWWWWWkggggkWkCSykewwwrkySSCCCCCk...........",
+          "..ykeeeeeky.kWWWWWWWWWWWkggggkWkCSykeeeeekySSnnnCCk...........",
+          "..ykeekeeky.kWWWWWWWWWWWkggggkWkCSykeekeekySSSSSCCk...........",
+          "..ykeeeeeky.kWWWWWWWWWWWkggggkWkCSykeeeeekySSSSSCCk...........",
+          "..ykkkkkkky.kWWWWWWWWWWWkggggkWkCSykkkkkkkySSSSSnnn...........",
+          "..yyyyyyyyy.knnnnnnnnnnnnnnnnnnnnnyyyyyyyyynnnnnnnk...........",
+          "............knnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnk...........",
+          "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg",
+          "GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG"
+        ]
       }
     },
     {
@@ -80,9 +177,42 @@
       "caption": "Ignore red numbers, and anything after a dot.",
       "say": "Stop when you reach a red number, or a decimal point. Anything after that, you can ignore.",
       "picture": {
-        "type": "big",
-        "text": "04721",
-        "sub": "the red numbers do not count"
+        "type": "sprite",
+        "label": "STOP AT THE RED",
+        "rows": [
+          ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
+          "kewwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwek",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          "keeekkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkeeek",
+          "keeeyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyykkkkkkkkkkkkkeeek",
+          "keeeykDDDDDkDDDDDkDDDDDkDDDDDkDDDDykQQQQQkQQQQQkeeek",
+          "keeeykDDDDDkDDDDDkDDDDDkDDDDDkDDDDykQQQQQkQQQQQkeeek",
+          "keeeykDwwwDkDwDwDkDwwwDkDwwwDkDDwDykVQQQVkVQQQVkeeek",
+          "keeeykDwDwDkDwDwDkDDDwDkDDDwDkDwwDykQVQVQkQVQVQkeeek",
+          "keeeykDwDwDkDwwwDkDDDwDkDwwwDkDDwDykQQVQQkQQVQQkeeek",
+          "keeeykDwDwDkDDDwDkDDwDDkDwDDDkDDwDykQVQVQkQVQVQkeeek",
+          "keeeykDwwwDkDDDwDkDDwDDkDwwwDkDwwwykVQQQVkVQQQVkeeek",
+          "keeeykDDDDDkDDDDDkDDDDDkDDDDDkDDDDykQQQQQkQQQQQkeeek",
+          "keeeykDDDDDkDDDDDkDDDDDkDDDDDkDDDDykQQQQQkQQQQQkeeek",
+          "keeeyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyykkkkkkkkkkkkkeeek",
+          "keeekkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkeeek",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          "keeeeyyyyyyyyyyyyeeeeeeeeeeeeeeeeeeeeeeekkeekkeeeeek",
+          "keeeeyyyyyyyyyyyyeeeeeeeeeeeeeeeeeeeeeeekkeekkeeeeek",
+          "keeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeek",
+          "kMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMk",
+          "kMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMk",
+          "kMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMk",
+          ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk."
+        ],
+        "colours": {
+          "M": "#7f93a8",
+          "D": "#26262b",
+          "Q": "#5a1f27",
+          "V": "#ffb3a8"
+        }
       }
     },
     {
@@ -90,23 +220,21 @@
       "caption": "Give the number to your energy supplier.",
       "say": "That's your reading. Give it to your energy supplier. On their app, their website, or over the phone.",
       "picture": {
-        "type": "flow",
-        "items": [
-          {
-            "icon": "document",
-            "label": "Your reading"
-          },
-          {
-            "icon": "phone",
-            "label": "App or phone"
-          },
-          {
-            "icon": "tick",
-            "label": "Done"
-          }
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {"id": "you", "is": "man", "spot": "far-left", "label": "You", "skin": "deep", "hair": "black", "wears": "everyday"},
+          {"id": "app", "is": "phone", "spot": "left", "label": "App"},
+          {"id": "site", "is": "laptop", "spot": "middle", "label": "Website"},
+          {"id": "ring", "is": "landline-phone", "spot": "right", "label": "Phone"},
+          {"id": "them", "is": "woman", "spot": "far-right", "label": "Your supplier", "skin": "medium", "hair": "brown", "wears": "suit"}
         ],
-        "every": 2.4,
-        "start": 0.5
+        "moves": [
+          {"do": "say", "who": "you", "text": "04721", "cue": "your reading", "at": 0.4},
+          {"do": "pulse", "on": "app", "cue": "their app", "at": 3.3},
+          {"do": "pulse", "on": "site", "cue": "their website", "at": 3.9},
+          {"do": "pulse", "on": "ring", "cue": "over the phone", "at": 4.5}
+        ]
       }
     },
     {
@@ -114,17 +242,18 @@
       "caption": "So your bill is right, not a guess.",
       "say": "Why bother? Because then your bill is based on what you really used. Not on a guess.",
       "picture": {
-        "type": "compare",
-        "bad": {
-          "icon": "question",
-          "label": "A guess"
-        },
-        "good": {
-          "icon": "money",
-          "label": "The right bill"
-        },
-        "start": 0.8,
-        "every": 1.4
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {"id": "you", "is": "man", "spot": "far-left", "label": "You", "skin": "deep", "hair": "black", "wears": "everyday"},
+          {"id": "bill", "is": "bill", "spot": "left", "label": "Your bill"},
+          {"id": "guess", "is": "crystal-ball", "spot": "right", "label": "A guess"}
+        ],
+        "moves": [
+          {"do": "mark", "on": "you", "with": "question", "cue": "Why bother", "at": 0.3},
+          {"do": "mark", "on": "bill", "with": "tick", "cue": "really used", "at": 3.1},
+          {"do": "mark", "on": "guess", "with": "cross", "cue": "Not on a guess", "at": 4.5}
+        ]
       }
     }
   ]

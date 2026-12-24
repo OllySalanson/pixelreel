@@ -176,6 +176,18 @@
    "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."
   ]
  },
+ "how-does-autocorrect-guess-your-word": {
+  "from": "a5c42e7aaa3d8647",
+  "says": [
+   "Autocorrect guesses your word from the letters you just typed, and checks which word you most likely meant.",
+   "It compares your typing with known words, looking for one that's only a letter or two away.",
+   "It also notices near misses on the keyboard, because your finger often lands on the key next door instead.",
+   "The words before it matter too, so it prefers a word that fits the sentence already written.",
+   "It adds those clues together, a bit like hearing a friend across a noisy cafe and filling the gaps.",
+   "The closest, commonest word wins, and swaps in when you finish the word, especially if you tapped the wrong key.",
+   "That's why rare names get changed strangely, and why it pays to check and undo the swap."
+  ]
+ },
  "how-does-noise-cancelling-work": {
   "from": "81788941bcbf64b9",
   "says": [
@@ -257,6 +269,18 @@
    "The gas burns round the edges, where it meets the air. Down near the wick, that's the faint blue bit.",
    "The yellow glow mostly comes from tiny specks of soot, so hot that they shine. Snuff out the flame, and the last vapour drifts off as smoke.",
    "Blowing sweeps the hot vapour away, so the flame dies and the wick smoulders. Relight it, and the heat gets the wax flowing again."
+  ]
+ },
+ "what-if-you-fell-into-a-black-hole": {
+  "from": "72f53808d12cb1a5",
+  "says": [
+   "You'd be stretched long and thin by gravity, and once past its edge you could never get out or tell anyone.",
+   "A black hole packs a star's mass into a tiny space, so its pull becomes fierce very close by.",
+   "Your feet are nearer, so gravity pulls them harder than your head. You stretch longer and thinner as you fall.",
+   "Cross the event horizon, that edge, and not even light can escape. Nothing inside can return or send a message out.",
+   "Gravity slows time there, so your clock runs slower than distant clocks. Watchers would see you freeze, seeming to stop, at the edge.",
+   "At the centre, everything is crushed to a point where physics breaks down. Nobody knows exactly what happens there, because our rules stop working.",
+   "So bigger black holes might let you cross more calmly, but no message returns. That's it: stretched, trapped, and silenced at the edge."
   ]
  },
  "why-can-you-hear-the-sea-in-a-shell": {
@@ -447,6 +471,30 @@
    "So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice."
   ]
  },
+ "why-do-zebras-have-stripes": {
+  "from": "50e7c0a6fbf67ab4",
+  "says": [
+   "Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly.",
+   "Biting flies are a real trouble in warm grasslands. They bite for blood, and can spread sickness between animals.",
+   "Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled.",
+   "Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.",
+   "When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.",
+   "So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.",
+   "That may be why stripes are boldest where biting flies are worst. Their coats aren't decoration. They're quiet, daily protection."
+  ]
+ },
+ "why-does-chilli-feel-hot": {
+  "from": "59958ef22dfff54a",
+  "says": [
+   "Chilli feels hot because capsaicin fools your tongue's heat alarm, making burning pain when there is no burn at all.",
+   "Your tongue has heat sensors that normally fire only when hot food or a real burn touches them dangerously.",
+   "Capsaicin fits those sensors and turns them on, like a key in a lock. The signal says heat.",
+   "Your brain trusts it and reads it as burning pain. So you sweat, your mouth waters, you reach for water.",
+   "Most capsaicin sits in the pale ribs holding the seeds, not in the pepper's flesh. It builds up as the chilli grows.",
+   "Water spreads capsaicin around, but milk helps wash it away because its fat and casein can carry it off.",
+   "Eating chillies often makes those alarms tire, which is why keen eaters cope better. Chilli heat is pain, not real heat."
+  ]
+ },
  "why-does-cling-film-cling": {
   "from": "6f867e506e87c2de",
   "says": [
@@ -539,6 +587,18 @@
    "It keeps going between meals, too. Those waves sweep leftovers along, so your gut doesn't stay grubby.",
    "Odd rumbles are normal. But diarrhoea, trapped wind or a stomach bug can speed things up and make them louder.",
    "So a rumble usually just means things are moving. If pain, vomiting or diarrhoea won't settle, get checked promptly."
+  ]
+ },
+ "why-dont-microwaves-heat-the-plate": {
+  "from": "f957ac80d5044721",
+  "says": [
+   "Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself.",
+   "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work.",
+   "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.",
+   "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through.",
+   "So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves.",
+   "But not every plate stays cool. Metal rims can spark, and damp clay or some glazes absorb waves, so those plates can heat up themselves.",
+   "And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows."
   ]
  },
  "why-dont-satellites-fall-down": {
