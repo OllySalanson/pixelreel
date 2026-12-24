@@ -721,9 +721,11 @@ export function accountPanelHtml(door) {
         <label for="account-digits">Number from the email</label>
         <input class="account-field account-digits" id="account-digits" name="number" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" aria-describedby="account-digits-says" required>
         <p class="account-says" id="account-digits-says" role="status"></p>
+        <button class="btn btn-teal" type="submit">Sign in</button>
+        <p class="number-help">Not there? Look in your spam too.</p>
         <div class="account-buttons">
-          <button class="btn btn-teal" type="submit">Sign in</button>
-          <button class="btn btn-paper" type="button" id="account-other">Another email</button>
+          <button class="btn btn-paper btn-small" type="button" id="account-again">Send it again</button>
+          <button class="btn btn-paper btn-small" type="button" id="account-other">Change address</button>
         </div>
       </form>
       <button class="btn btn-gold" type="button" id="account-link" hidden>Sign in</button>${joiningHtml()}

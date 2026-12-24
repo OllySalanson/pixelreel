@@ -154,6 +154,17 @@ describe('who to ring', () => {
     assert.equal(helpWritten(helpAsked('i ate a mushroom from the woods and feel sick'), { title: 'Mushrooms', topic: 'nature', scenes })?.about, helpAsked('i ate a mushroom from the woods and feel sick')?.about, 'and never a sign to ring 999 for');
   });
 
+  it('puts no page about debt under a thing to try that is about nobody\'s money', () => {
+    const own = (more = {}) => helpOf({ from: { what: 'question' }, made: { place: 'GB' }, topic: 'money', facts: 'passed', example: true, ...more });
+    assert.equal(own(), null);
+    assert.equal(own({ help: { wonders: true } }), null);
+    assert.equal(own({ help: { about: 'debt' } }).page.site, 'GOV.UK', 'one the list knows has its page');
+    assert.equal(own({ topic: 'health' }).page.site, 'NHS');
+    assert.deepEqual([own({ changed: 1 }).unchecked, own({ changed: 1 }).page], [true, null], 'and nobody has checked a line changed since');
+    assert.equal(own({ example: undefined }), null, 'nor under the same asked by somebody');
+    assert.equal(own({ example: undefined, from: { what: 'picture' } }).page.site, 'Citizens Advice', 'a letter about money has it as ever');
+  });
+
   it('has the things to try say nothing over their player', () => {
     for (const question of [...TRY_ONE, ...TRY_MORE]) assert.equal(helpHtml(says(question, 'GB', { example: true })), '', question);
   });

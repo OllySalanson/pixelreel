@@ -27,6 +27,7 @@ const TAKES = {
   'DELETE subscriptions/:id': [],
   'POST billing_portal/sessions': ['customer', 'return_url', 'flow_data[type]', 'flow_data[after_completion][type]', 'flow_data[after_completion][redirect][return_url]'],
   'GET invoices': ['subscription', 'status'],
+  'GET invoices/:id': ['expand*'],
   'POST invoices/:id/pay': [],
   'POST invoices/:id/void': []
 };
@@ -125,6 +126,11 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     if (what.endsWith('/expire')) {
       if (found.status !== 'open') return refusal(400, 'invalid_request_error', null, `Only Checkout Sessions with a status in ["open"] can be expired. This Checkout Session has a status of ${found.status}.`);
       return { status: 200, body: Object.assign(found, { status: 'expired', url: null }) };
+    }
+    if (what === 'GET invoices/:id') {
+      // why it was not paid, as its payment has it: a bank that asks first, or a card refused
+      const asks = ['asks', 'always'].includes(it.customers.get(found.customer).card), payment = { id: 'pi_of_it', object: 'payment_intent', ...(found.status === 'paid' ? { status: 'succeeded' } : asks ? { status: 'requires_action' } : { status: 'requires_payment_method', last_payment_error: { code: 'card_declined' } }) };
+      return { status: 200, body: { ...found, payments: { object: 'list', data: [{ status: found.status, payment: { type: 'payment_intent', payment_intent: payment } }] } } };
     }
     if (what.startsWith('GET subscriptions')) return { status: 200, body: shown(found, given.expand) };
     if (what.startsWith('DELETE')) {

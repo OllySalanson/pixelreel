@@ -319,8 +319,10 @@ export function helpOf(status, draft = null, at = Date.now()) {
   const place = status.made?.place && status.made.place !== 'unknown' ? status.made.place : null;
   const own = entry?.page && Object.hasOwn(entry.page, place) ? entry.page[place] : ofPlace(entry?.page, place);
   // and a question that is about nothing on the list has a whole subject's page only where that can be about it: "Why do prices end in 99?" is filed
-  // under money, and had Citizens Advice's page about debt (24 Dec 2026). A letter filed there is somebody's own bill
-  const subject = entry ? (entry.care || entry.now ? 'health' : entry.of ?? topic) : asked && (help?.wonders || ['money', 'bills'].includes(topic)) ? null : topic;
+  // under money, and had Citizens Advice's page about debt (24 Dec 2026). A letter filed there is the bill
+  // of whoever sent it. Nor under any of the site's own things to try, which nobody asked, but for one about a body, where it does no harm
+  const idle = !entry && status.example === true && topic !== 'health';
+  const subject = entry ? (entry.care || entry.now ? 'health' : entry.of ?? topic) : idle || (asked && (help?.wonders || ['money', 'bills'].includes(topic))) ? null : topic;
   const page = own ?? ofPlace(GENERAL[subject], place);
   // a copy from before copies said whether their facts stood was only ever kept where they did. Once whoever made it has changed
   // a line of it none of this holds: nobody has checked their words (Reels.change)
