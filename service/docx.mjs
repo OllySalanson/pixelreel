@@ -13,6 +13,7 @@
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
 import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter } from '../site/js/pagewords.js';
+import { firstPart } from './first-part.mjs';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -353,7 +354,8 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
         if (!(err instanceof DocxError)) throw err;
       }
     }
-    return said.size ? [`(${called}: ${[...said].join(' | ').slice(0, BESIDE_MOST)})`] : [];
+    const all = [...said].join(' | ');
+    return all ? [`(${called}: ${firstPart(all, BESIDE_MOST)}${all.length > BESIDE_MOST ? ' ...' : ''})`] : [];
   };
   return [...beside(/^header\d*\.xml$/, 'At the top of its pages'), words, ...beside(/^footer\d*\.xml$/, 'At the foot of its pages'), ...beside(/^(?:footnotes|endnotes)\.xml$/, 'Its notes')].join('\n');
 }
