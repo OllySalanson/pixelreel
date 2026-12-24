@@ -11,6 +11,8 @@ const page = await context.newPage();
 page.on('pageerror', (fault) => console.log(`FAULT ${fault.message.slice(0, 200)}`));
 await page.goto(address, { waitUntil: 'load', timeout: 45_000 });
 await page.screenshot({ path: `${out}/0-before.png` });
+await wait(3500);
+await page.screenshot({ path: `${out}/0-settled.png` });   // what somebody deciding whether to press Play sees
 const pressed = Date.now();
 await page.locator('.reel-play:not([disabled])').first().click({ timeout: 30_000 });
 let last = '', scene = 0, still = 0;
