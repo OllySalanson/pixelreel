@@ -3150,7 +3150,10 @@ whether the scene shows it, and if not, which picture does. It then drops in as 
   out. What belongs in the sky goes up in it.
 - It has a label where the others in the scene have one.
 
-[THE JUDGES]
+Tried on those ten and on 23 reels made for a test, 207 scenes, twice over: seven things one time and
+six the next, the same ones, all in the ten, and none in a scene that wanted nothing. Two fresh Claudes
+then saw each scene with and without what came on, not told which was which. Both preferred six of the
+seven with it, and they split on the seventh, a needle whose drawing is odd (23 Dec 2026).
 
 ## The fact check
 
