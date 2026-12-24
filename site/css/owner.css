@@ -54,9 +54,11 @@
 .owner-numbers .you-card h3 { font-size: 1.125rem; margin: 0.75rem 0 0; }
 .owner-table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.35; }
 .owner-table[hidden] { display: none; }
+#links-says strong { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .owner-table th, .owner-table td { padding: 0.3rem 0 0.3rem 0.75rem; text-align: end; vertical-align: top; font-variant-numeric: tabular-nums; }
 .owner-table td { font-weight: 700; }
-.owner-table th:first-child { padding-inline-start: 0; text-align: start; font-weight: inherit; overflow-wrap: anywhere; }
+.owner-table th:first-child { padding-inline-start: 0; text-align: start; overflow-wrap: anywhere; }
+.owner-table tbody th { font-weight: inherit; }
 .owner-table thead th { font-size: 0.9375rem; font-weight: 700; color: var(--ink-soft); border-bottom: 2px solid var(--line); }
 .owner-most li { display: flex; justify-content: space-between; gap: 1rem; }
 .owner-most span { min-width: 0; overflow-wrap: anywhere; }
