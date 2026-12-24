@@ -1,0 +1,17 @@
+// A saved film with no internet, asked for the two ways a person does: pressed in the kept list, and by its own link. Six phones, and every error said.
+import { AS_LIVE, ask, chromium, finish, IPHONE, PHONE, signIn, sleep, stand, story, together } from './kit.mjs';
+const out = process.argv[3], here = await stand(8800, { ...AS_LIVE, PIXELREEL_REELS_PER_CONNECTION: '500', PIXELREEL_TRIES_PER_HOUR: '500' });
+const saw = (p) => p.evaluate(() => `${location.pathname.slice(0, 7)}${location.search} "${document.title.slice(0, 40)}" ${document.querySelector('#watch .reel') ? 'FILM' : 'NO FILM'} ${document.querySelector('.reel-time')?.innerText ?? ''} [${document.documentElement.dataset.account ?? '?'}]`).catch((e) => `cannot look: ${e.message.split('\n')[0]}`);
+const cupboard = (p, path) => p.evaluate(async (to) => { const c = await caches.open((await caches.keys()).find((k) => /reels/.test(k))); const keys = (await c.keys()).map((r) => new URL(r.url).pathname.replace(to, '<film>')); const page = await c.match(to); return `${keys.join(' ')} | its page: ${page ? `${page.status} vary ${page.headers.get('vary')}` : 'NOT MATCHED'} | loosely: ${Boolean(await c.match(to, { ignoreVary: true, ignoreSearch: true }))} | helper ${navigator.serviceWorker.controller ? 'here' : 'NOT HERE'}`; }, path).catch((e) => `cannot look: ${e.message.split('\n')[0]}`);
+const tale = (name, device, browser) => () => story(name, { who: 'a flight', out, url: here.url, device, browser, film: false }, async (s) => {
+  const p = s.page; let link = '', fails = 0; const go = async (to) => { let said = 'went'; await p.goto(to, { timeout: 9000 }).catch((e) => { said = `ERROR ${e.message.split('\n')[0].slice(0, 110)}`; }); await sleep(3000); return said; };
+  await s.step('Signs in, asks, watches', async () => { await p.goto(here.url); await signIn(s, `${name}@example.org`); await sleep(1000); await ask(p, 'My first morning at the cafe'); await p.waitForURL(/\/r\//, { timeout: 20000 }); await sleep(15000); link = p.url(); return link.replace(here.url, '').replace(/[\w-]{22}/, '<id>'); }, { shot: false });
+  await s.step('Saves it', async () => { await p.locator('button:visible').filter({ hasText: /^Save/ }).first().click(); await p.waitForFunction(() => /Saved\./.test(document.body.innerText), null, { timeout: 15000, polling: 200 }); await sleep(2000); return cupboard(p, new URL(link).pathname); }, { shot: false });
+  await p.goto(here.url); await sleep(1500); await s.context.setOffline(true);
+  await s.step('No internet: opens Your reels', async () => `${await go(`${here.url}/yours`)} | ${await saw(p)}`);
+  await s.step('Presses the film in the kept list', async () => { const k = p.locator('main a[href*="/r/"]:visible').first(); if (!(await k.count())) return 'no film in a list'; await k.click(); await sleep(4000); const w = await saw(p); if (/NO FILM/.test(w)) fails++; return `${w} | ${await cupboard(p, new URL(link).pathname)}`; });
+  for (const n of [1, 2]) await s.step(`Its own link, ${n}`, async () => { const said = await go(link.split('#')[0]), w = await saw(p); if (/NO FILM/.test(w)) fails++; return `${said} | ${w}`; });
+  s.end(fails ? 'lost' : 'fine', `${fails} of 3 did not open`);
+});
+await together(...[1, 2, 3].map((n) => tale(`android-${n}`, PHONE, 'chromium')), ...[1, 2].map((n) => tale(`iphone-${n}`, IPHONE, 'webkit')), tale('firefox-1', { viewport: PHONE.viewport }, 'firefox'));
+await finish(out); await here.stop(); process.exit(0);

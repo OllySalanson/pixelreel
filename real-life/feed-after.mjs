@@ -1,0 +1,10 @@
+// She reads what her letter wants off the film, never presses Watch it, and shuts the tab. In Your reels tomorrow: is it there, by its name? And Watch it, from the front page, plays at once?
+import { end, feeds, gives, here, opens, PHONE, PLAIN, sleep, tale, together, watching } from './feed-kit.mjs';
+const yours = async (p) => { await p.goto(`${here.url}/yours`); await sleep(3500); return p.evaluate(() => [...document.querySelectorAll('main a[href*="/r/"]')].map((a) => (a.getAttribute('aria-label') ?? a.innerText).replace(/\s+/g, ' ').trim().slice(0, 70)).filter(Boolean).join(' / ') || 'none'); };
+const start = async (s) => { await opens(s); await s.step('Her letter, fed', async () => { await gives(s.page, PLAIN); await feeds(s.page); return watching(s.page, 60, (w) => / out |^\/r\//.test(w)); }); };
+await together(
+  tale('read-and-shut', 'Reads the line, shuts the tab', async (s) => { await start(s); const q = await s.context.newPage(); await s.page.close(); s.page = q; const y = await s.step('Your reels', () => yours(q)); s.end(/volcano/i.test(y) ? 'fine' : 'annoying', y); }, { device: PHONE }),
+  tale('watch-it', 'Presses Watch it', async (s) => { await start(s); await s.step('Watch it', async () => { await s.page.locator('.munch-see').click(); await s.page.waitForURL(/\/r\//, { timeout: 9000 }); await sleep(3500); return s.page.evaluate(() => { const r = document.querySelector('main .reel'); return `${r?.className}; playing ${Boolean(r?.pixelreel?.player?.playing ?? r?.matches('.is-playing'))}; ${document.querySelector('.reel-time')?.innerText ?? ''}`; }); }); const y = await yours(s.page); s.end(/volcano/i.test(y) ? 'fine' : 'annoying', y); }),
+  tale('another-one', 'And straight away another letter', async (s) => { await start(s); await s.step('What can she press now?', () => s.page.evaluate(() => [...document.querySelectorAll('.munch button, .munch a, .munch-yours')].filter((e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden').map((e) => e.innerText.replace(/\s+/g, ' ').trim()).join(' / '))); s.end('fine', 'read it'); })
+);
+await end();
