@@ -678,7 +678,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
       root.dispatchEvent = () => true;
       startLines({ player, id: ID, key: 'the key', raw, were, onSay, local: (clips) => clips, onChange: (now) => told.push(now) });
       const box = () => document.querySelector('.line-box'), type = async (words) => { box().value = words; await box().tell('input'); };
-      await work({ ...page, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
+      await work({ ...page, player, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
         form: () => document.querySelector('.line-form'), wrong: () => document.querySelector('.line-says').textContent });
     });
   const answers = (reel, more = {}) => new Response(JSON.stringify({ reel, clips: [], changed: 1, scene: 2, taught: null, checked: null, ...more }));
@@ -729,6 +729,27 @@ describe('the page a line is changed on, as somebody uses it', () => {
       assert.equal(status.getAttribute('aria-hidden'), 'true', 'said once');
       await into.press(); await type(TUESDAY); await form().tell('submit');
       assert.deepEqual([status.textContent, heard.textContent], [DONE_SAYS, DONE_SAYS]);
+    });
+  });
+
+  it('opens the line just changed, and not the one before it, for a press as it plays, however long its new words took to come', async () => {
+    // it opened scene 2's words after scene 3 was changed: typed over, it would have been the wrong line (24 Dec 2026)
+    await open({ answer: () => answers(says(TUESDAY)) }, async ({ into, type, box, form, state, player, document }) => {
+      const real = performance.now, late = (by) => { performance.now = () => real.call(performance) + by; };
+      try {
+        await into.press(); await type(TUESDAY);
+        late(4000);   // read afresh, it came four seconds after the press
+        await form().tell('submit');
+        state.playing = true; player.player.elapsedMs = 300;
+        late(9000);
+        await into.press();
+        assert.equal(box().value, TUESDAY);
+        await document.querySelector('.line-leave').press();
+        // and once the reel has gone on, the one just gone is meant, as ever
+        state.index = 2; player.onLine();
+        await into.press();
+        assert.equal(box().value, TUESDAY);
+      } finally { performance.now = real; }
     });
   });
 

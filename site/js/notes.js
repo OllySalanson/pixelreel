@@ -115,6 +115,23 @@ export function sentFirst(tab, id, sent, left = []) {
   writeNotes(tab, 'make', left);
 }
 
+/** Where a tab keeps which reel `id` was asked for beside: under its own words' key, so that it goes whenever they do. */
+const besideKey = (id) => `${askedKey(id)}:beside`;
+
+/**
+ * The same for a reel asked for in the box beside reel `beside`: what it was made from waits to one side, to go back in that box and not the home page's, as
+ * it is about that reel. Thrown away as it was asked for, a question of 600 letters whose reel could not be made had to be written again from memory, and
+ * there was no Stop under its wait (24 Dec 2026).
+ */
+export function sentBeside(tab, id, sent, beside, left = []) {
+  keepWords(tab, askedKey(id), sent);
+  keepWords(tab, besideKey(id), [beside]);
+  writeNotes(tab, beside, left);
+}
+
+/** The reel whose box reel `id` was asked for in (sentBeside), or null for the home page's, or for one not asked for in this tab. */
+export const askedBeside = (tab, id) => wordsAt(tab, besideKey(id))[0] ?? null;
+
 /** The longest name that what was asked for is shown by, while its reel is written. */
 export const ASKED_MAX = 60;
 
@@ -226,19 +243,21 @@ const UNMADE = TAB_WORDS_AT.unmade;
 /**
  * Reel `id`'s page says how it went: made, and what it was asked with is done with; or not,
  * and it goes back in the home page's box (before anything written since), for "Try something
- * else" to start from, and that box says so once (cameBack). Nothing happens for a reel that
- * was not asked for on the home page. Not made because no reel could be made for anyone just
+ * else" to start from, and that box says so once (cameBack); or in the box beside the reel it was asked
+ * beside (sentBeside), which says nothing of it, as this page has said why. Nothing happens for a reel that
+ * was not asked for in this tab. Not made because no reel could be made for anyone just
  * then (`paused`: no credit left), it goes back as it was, a link too, and the box says nothing
  * of it: the link was not at fault, and said to have not worked it left the box (flow round of
  * 16 Dec 2026, a shop's link lost). What went back: a list, empty for nothing.
  */
 export function settleAsked(tab, id, made, { paused = false } = {}) {
-  const back = wordsAt(tab, askedKey(id));
+  const back = wordsAt(tab, askedKey(id)), beside = askedBeside(tab, id), box = beside ?? 'make';
   keepWords(tab, askedKey(id), []);
+  keepWords(tab, besideKey(id), []);
   if (made || !back.length) return [];
-  const now = readNotes(tab, 'make');
-  writeNotes(tab, 'make', [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
-  if (!paused) try { tab.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
+  const now = readNotes(tab, box);
+  writeNotes(tab, box, [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
+  if (!paused && !beside) try { tab.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
   return back;
 }
 
@@ -249,11 +268,11 @@ export function forgetAsked(tab, id) {
   try { if (JSON.parse(tab.getItem(SAID))?.id === id) tab.removeItem(SAID); } catch { /* nothing is kept here */ }
 }
 
-/** Whether reel `id` was asked for in this tab, from a box that keeps what it was asked with (sentFirst), and has not been settled: Stop can put that back. */
+/** Whether reel `id` was asked for in this tab, from a box that keeps what it was asked with (sentFirst, sentBeside), and has not been settled: Stop can put that back. */
 export const askedHere = (tab, id) => wordsAt(tab, askedKey(id)).length > 0;
 
 /**
- * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the home page's box,
+ * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the box it was asked in,
  * as settleAsked puts back one that could not be made, but with nothing said of it there: Stop was pressed to get back to
  * writing it, so the words are simply where they were (usability test N1, 12 Dec 2026, Maureen). Only whether it counted is said,
  * once (stoppedSays): `stopped`, what the service said of that, is kept in this tab until then. So is which of who to ring stood
@@ -954,7 +973,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
   // What the rules are not sure of is said gently, and only once no reel can be made (`unmade`), as a reel's writer judges it better
   const urgent = document.getElementById('mynotes-urgent');
-  let stoodOver = first ? stoppedRing(tab) : null;
+  let stoodOver = stoppedRing(tab);
   let promised = false;   // whether all it hears is that promise: the reel's page is told, as it is told of any trouble
   let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
   function lookNow() {
@@ -1622,7 +1641,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       aside = null;
       writeNotes(tab, under, []);
       if (first) sentFirst(tab, answer.id, notes, left);
-      else writeNotes(tab, id, left);
+      else sentBeside(tab, answer.id, notes, id, left);
       // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
       // question had been lost, straight after signing in to ask it (fresh eyes 10, 23 Dec 2026)
       box.readOnly = true;
@@ -2069,7 +2088,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       .then((now) => { if (now?.paused && !busy) offerReady(now.error || PAUSED_SAYS, { paused: true, still: true, ready: now.ready }); })
       .catch(() => { /* not reached: Make it says why, if it is pressed */ });
   }
-  const wasStopped = trying ? stoppedSays(tab) : '';
+  const wasStopped = trying || !first ? stoppedSays(tab) : '';
   if (wasStopped) says.textContent = wasStopped;
   sayAside();   // the page let go while something shared was in the box over it
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
