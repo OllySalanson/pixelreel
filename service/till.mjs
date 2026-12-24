@@ -593,7 +593,9 @@ export class Till {
       if (press) account = await this[press](account);
       // one bought before its zone was kept: the first page that asks says it, and their emails say the same day from then on
       if (zone && account?.pay && !account.pay.zone && this.#paying(account)) account = { id: account.id, ...await this.#write(account.id, (now) => (now.pay && !now.pay.zone ? { ...now, pay: { ...now.pay, zone } } : null)) ?? account };
-      json(res, 200, this.shown(account, place));
+      // what they gave to end their reels with outlives the plan it was for: the page has the way to it still, to take it off (`ending`; Door.#ending)
+      const ending = Boolean(account?.pay) && !this.ownOf(account) && await door.endings.kept(account.id);
+      json(res, 200, { ...this.shown(account, place), ...(ending ? { ending } : {}) });
     } catch (err) {
       if (!(err instanceof Refused || err instanceof StripeError)) throw err;
       if (err instanceof StripeError) this.log(`till: ${press ?? 'plans'}: ${err.message}`);
