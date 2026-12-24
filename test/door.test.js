@@ -418,9 +418,53 @@ describe('sign-in links', () => {
     now += 30_000;
     // and the next as soon as it said
     for (let i = 0; i < 3; i++) { await signIns.ask(email); now += 60_000; }
-    await no('Too many emails to that address today. Use the newest.', true);
+    await no('We sent 6 emails. Use the newest, or try again in 23 hours.', true);
     now += 2 * 60 * 60_000;
-    await no('Too many emails to that address today.', undefined);
+    await no('We sent 6 emails. Try again in 21 hours.', undefined);
+    now += 21 * 60 * 60_000 - 3 * 60_000;
+    assert.ok(await signIns.ask(email), 'and by then it may');
+  });
+
+  // Maureen (24 Dec 2026): three emails and five slips, and "Use the newest" led to "Too many tries. Send another.", which led back, for an hour
+  it('give each number tries of its own, so the newest, typed rightly, always works', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now }), email = emailOf('maureen@example.org'), sent = [];
+    const ask = async () => { sent.push(await signIns.ask(email)); now += 60_000; };
+    const wrong = () => { let n = 0; while (sent.some(({ number }) => Number(number) === n)) n++; return String(n).padStart(6, '0'); };
+    const slip = async (times) => { for (let i = 0; i < times; i++) assert.equal(await signIns.byNumber(email, wrong()), null); };
+    for (let i = 0; i < 3; i++) await ask();
+    await slip(5);
+    await assert.rejects(signIns.ask(email), { message: 'We sent 3 emails. Use the newest, or try again in 57 minutes.', sent: true });
+    assert.equal(await signIns.byNumber(email, ` ${sent[2].number} `), 'maureen@example.org', 'what it says to use, works');
+
+    now += 60 * 60_000;
+    sent.length = 0;
+    for (let i = 0; i < 3; i++) await ask();
+    await slip(5);
+    await assert.rejects(signIns.byNumber(email, sent[0].number), { message: 'Too many tries. Use the number in the newest email.' }, 'the first email\'s, its own tries gone: right, so not called wrong');
+    await slip(8);
+    for (const typed of ['', '12345', 'my number']) assert.equal(await signIns.byNumber(email, typed), null);   // nothing like a number is no try at one
+    const third = JSON.stringify([...db.docs]);
+    assert.equal(await signIns.byNumber(email, sent[2].number), 'maureen@example.org', 'the newest, after fourteen');
+
+    // fifteen, and all three are gone: the button in the same email works still, and it says so, and when another can be sent
+    for (const [doc, one] of JSON.parse(third)) db.docs.set(doc, one);
+    await slip(1);
+    const said = 'Press the button in the newest email, or try again in 23 hours.';
+    for (const { number } of sent) await assert.rejects(signIns.byNumber(email, number), { message: `Too many tries. ${said}` });
+    await assert.rejects(signIns.ask(email), (err) => err.message === `We sent 6 emails. ${said.replace(' email,', ',')}` && !err.sent, 'and never the number');
+    assert.equal(await signIns.byLink(sent[2].code), 'maureen@example.org');
+  });
+
+  it('answer no more guesses than five for each email sent, however many come at once', async () => {
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => DAY }), email = emailOf('jo@example.org');
+    const { number } = await signIns.ask(email), all = Array.from({ length: 200 }, (_, i) => String((Number(number) + 1 + i) % 1_000_000).padStart(6, '0'));
+    const told = await Promise.all(all.map((one) => signIns.byNumber(email, one).then(() => 'wrong', (err) => err.message)));
+    assert.equal(told.filter((one) => one === 'wrong').length, 5);
+    await assert.rejects(signIns.byNumber(email, number), { message: EMAIL_SAYS.tries });
+    // a record from before each had its own, its five used
+    await db.put(`signins/${accountIdOf(email.key)}`, { ...(await db.get(`signins/${accountIdOf(email.key)}`)).data, live: [{ link: 'a', number: 'b', until: DAY + 60_000 }], tries: 5 });
+    await assert.rejects(signIns.byNumber(email, '123456'), { message: EMAIL_SAYS.tries });
   });
 });
 
