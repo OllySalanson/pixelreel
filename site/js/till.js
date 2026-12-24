@@ -114,7 +114,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
     lines: [
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       ...(plan.own ? OWN_FACTS : []),
-      `Changed your mind? Email us by ${daySays(now + MIND_MS, zone)} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
+      `Changed your mind? Email us by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
     ],
     by: pay ? '' : 'You pay on the next page, with Stripe. We never see your whole card number.'   // moving up is paid there and then: its tick says from which card (sureSays)
   };
