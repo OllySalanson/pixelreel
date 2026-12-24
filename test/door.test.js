@@ -30,7 +30,7 @@ import { STARTERS } from '../service/front.mjs';
 import { answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
-import { FORGOTTEN, TAB_WORDS_AT, WORDS_FORGOTTEN } from '../site/js/unsent.js';
+import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 import { freePort } from './free-port.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-door-'));
@@ -2157,6 +2157,56 @@ describe('the website with the front door on', () => {
     }
   });
 
+  // 24 Dec 2026: Rosa typed something of her own, pressed Make it, was asked to sign in and shut the tab. Her son signed in in a new one, and it was made in his account, and opened in front of him
+  describe('with what somebody pressed Make it for, and left, on the same computer', () => {
+    const LEFT = 'why did he leave me', theirs = () => { const tab = new Map(); return { getItem: (key) => tab.get(key) ?? null, setItem: (key, value) => { tab.set(key, value); } }; };
+    /** Opens a page there, does what somebody does to sign in (`ways`), and says what was kept for whom as this browser was first told that somebody is in, and what was left of it. */
+    const signsIn = async (ways, { by, hash = '', session = new Map() }) => {
+      const page = accountPage((path) => (path === '/account' && !hash.startsWith('#in') && !page.is ? Response.json({ signedIn: false }) : path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : signedInAnswer(path)), { session, hash });
+      const kept = () => page.stored.get(WANTED) ?? '', set = page.stored.set.bind(page.stored);
+      let heard = null;
+      page.stored.set = (key, value) => { if (key === ACCOUNT_SEEN && value === 'in') heard ??= kept(); return set(key, value); };
+      set(WANTED, JSON.stringify({ id: 'make', at: Date.now(), file: false, notes: [LEFT], tab: by }));
+      try {
+        startDoor();
+        await tick();
+        await ways(page);
+        page.is = true;
+        await new Promise((done) => { setTimeout(done, 20); });
+        assert.notEqual(heard, null, 'somebody is in');
+        assert.equal(heard, kept(), 'settled before any other tab hears of it');
+        return { waits: kept() ? JSON.parse(kept()) : null, page };
+      } finally { page.put(); }
+    };
+    const byNumber = async (page) => {
+      startDoor().signUp(SIGN_UP_SAYS.more);
+      page.elements.get('account-address').value = 'jo@example.org';
+      await page.press('account-email', 'submit');
+      page.elements.get('account-digits').value = '123456';
+      await page.press('account-number', 'submit');
+    }, byItsLink = (page) => page.press('account-link'), back = async () => {};
+
+    it('throws it away as anybody else signs in, by a number, with a company, or by a link of their own', async () => {
+      for (const [ways, hash] of [[byNumber, ''], [back, '#in=google'], [byItsLink, '#signin=the.code.here'], [byItsLink, '#signin=the.code.here&asker=another']]) {
+        const { waits } = await signsIn(ways, { by: tabWord(theirs()), hash });
+        assert.equal(waits, null, `${ways.name} ${hash}`);
+      }
+    });
+
+    it('has it for whoever pressed it, in that tab or by the link of the email they asked for there, whose page may be loaded again', async () => {
+      for (const [ways, hash] of [[byNumber, ''], [back, '#in=google']]) {
+        const session = new Map([[WANTED, 'herword']]);   // a tab's own goes with it to a company and back
+        const { waits, page } = await signsIn(ways, { by: 'herword', hash, session });
+        assert.deepEqual([waits.in, waits.notes], [true, [LEFT]], ways.name);
+        if (!hash) assert.equal(page.bodies.find(([path]) => path === '/account/email')[1].asker, 'herword', 'which the email\'s link then has');
+      }
+      const session = new Map(), hash = '#signin=the.code.here&asker=herword', first = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path)), { session, hash });
+      try { startDoor(); await tick(); } finally { first.put(); }
+      assert.equal((await signsIn(byItsLink, { by: 'herword', session })).waits.in, true, 'loaded again');
+      assert.equal((await signsIn(byItsLink, { by: 'herword', hash })).waits.in, true);
+    });
+  });
+
   it('opens on the email\'s link again after a reload, as its code left the address at once', async () => {
     const session = new Map();
     const first = accountPage(signedInAnswer, { session, hash: '#signin=the.code.here' });
@@ -3113,6 +3163,10 @@ describe('a new reel through the front door', () => {
     assert.deepEqual([asked.to, asked.account], ['/r/abc#signed=ask&by=facebook&to=gus%40example.org', null]);
     await post('/account/email', { email: 'gus@example.org', check: token('email'), way: 'facebook', news: true }, at);
     assert.match(mails[0].text, /#signin=[\w.-]+&by=facebook&news=1\s/, 'the link says who is asking, and the box ticked');
+    for (const [who, asker, said] of [['hal', 'k3x9word', /#signin=[\w.-]+&asker=k3x9word\s/], ['ivy', 'a word" of theirs', /#signin=[\w.-]+\s/], ['ida', ['x'.repeat(41)], /#signin=[\w.-]+\s/]]) {
+      await post('/account/email', { email: `${who}@example.org`, check: token('email'), asker }, at);
+      assert.match(mails.at(-1).text, said, 'and in which tab it was asked for, or nothing that is no such word');
+    }
     const number = /\b(\d{6})\b/.exec(mails[0].text)[1];
     const proved = await post('/account/in', { email: 'gus@example.org', number, way: 'facebook' }, { ...at, cookie: asked.pending });
     assert.deepEqual(await proved.json(), { signedIn: true, email: 'gus@example.org' });
