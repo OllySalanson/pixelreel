@@ -326,7 +326,7 @@
         "things": [
           {"id": "post", "is": "man", "wears": "postie", "skin": "light", "hair": "ginger", "spot": "far-left", "label": "The post"},
           {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "right", "label": "You"},
-          {"id": "long", "is": "long-letter", "spot": "middle"}
+          {"id": "long", "is": "long-letter", "spot": "middle", "label": "Once a year"}
         ],
         "moves": [
           {"do": "send", "what": "letter", "from": "post", "to": "you", "cue": "sends you a letter", "at": 1.1},
@@ -344,7 +344,7 @@
         "place": "home",
         "things": [
           {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
-          {"id": "pot", "is": "piggy-bank", "spot": "right", "size": "big", "label": "Your pot"}
+          {"id": "pot", "is": "piggy-bank", "spot": "right", "size": "big", "label": "Your pot today"}
         ],
         "moves": [
           {"do": "pile", "on": "pot", "count": 8, "cue": "your pot today", "at": 1.6},
@@ -379,15 +379,15 @@
         "type": "stage",
         "place": "tropical-beach",
         "things": [
-          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
-          {"id": "chair", "is": "sun-lounger", "spot": "middle"},
-          {"id": "guess", "is": "crystal-ball", "spot": "far-right", "label": "A guess"}
+          {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "far-left", "label": "You"},
+          {"id": "chair", "is": "sun-lounger", "spot": "left"},
+          {"id": "guess", "is": "crystal-ball", "spot": "right", "label": "A guess"}
         ],
         "moves": [
           {"do": "mark", "on": "guess", "with": "question", "cue": "a guess", "at": 0.4},
           {"do": "change", "who": "you", "what": "older-woman", "wears": "sun-hat", "label": "You, retired", "cue": "each year", "at": 1.6},
           {"do": "put", "what": "you", "on": "chair", "cue": "retire", "at": 2.6},
-          {"do": "glow", "on": "guess", "cue": "an estimate", "at": 3.6}
+          {"do": "change", "who": "guess", "what": "crystal-ball", "label": "Not a promise", "cue": "an estimate", "at": 3.6}
         ]
       }
     },
@@ -402,8 +402,8 @@
           {"id": "cat", "is": "cat", "spot": "far-left"},
           {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
           {"id": "chair", "is": "armchair", "spot": "middle"},
-          {"id": "long", "is": "letter", "spot": "right", "label": "Your letter"},
-          {"id": "files", "is": "filing-cabinet", "spot": "far-right"}
+          {"id": "long", "is": "letter", "spot": "right", "label": "Check it"},
+          {"id": "files", "is": "filing-cabinet", "spot": "far-right", "label": "Keep it safe"}
         ],
         "moves": [
           {"do": "put", "what": "you", "on": "chair", "cue": "nothing at all", "at": 1.8},
@@ -422,7 +422,7 @@
         "things": [
           {"id": "long", "is": "long-letter", "spot": "far-left", "label": "The number"},
           {"id": "you", "is": "woman", "skin": "medium", "hair": "black", "wears": "everyday", "spot": "left", "label": "You"},
-          {"id": "phone", "is": "phone", "spot": "middle"},
+          {"id": "phone", "is": "phone", "spot": "middle", "label": "Ring them"},
           {"id": "help", "is": "man", "wears": "suit", "skin": "deep", "hair": "black", "spot": "far-right", "label": "Your pension"}
         ],
         "moves": [

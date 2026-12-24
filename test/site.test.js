@@ -705,6 +705,21 @@ describe('a page for each example reel', () => {
     }
   });
 
+  it('tells the example watched first as a story: somewhere, with somebody in it, and something that happens as it is said', () => {
+    // it was made before there was a stage: a word at a time on a dark screen, with a scene of empty cards, and eight made-up
+    // readers of eight would rather have watched the story (24 Dec 2026)
+    const { scenes } = JSON.parse(readFileSync(root(`reels/${FIRST_EXAMPLE}/reel.json`), 'utf8'));
+    const { clips } = JSON.parse(readFileSync(root(`reels/${FIRST_EXAMPLE}/audio/manifest.json`), 'utf8'));
+    for (const { title: scene, say, picture } of scenes) {
+      assert.equal(picture.type, 'stage', scene);
+      assert.ok(picture.things.some((thing) => thing.label === 'You' || thing.label === 'You, retired'), `${scene}: whose letter it is, is in it`);
+      assert.ok(picture.moves.length >= 2, `${scene}: things happen`);
+      const { seconds } = clips.find((clip) => clip.text === say);
+      for (const move of picture.moves) assert.ok(say.includes(move.cue) && move.at >= 0 && move.at < seconds, `${scene}: "${move.cue}" is said, at ${move.at} of ${seconds}`);
+    }
+    assert.ok(new Set(scenes.map(({ picture }) => picture.place)).size >= 4, 'and it goes places');
+  });
+
   it('gives the reel that explains Pixel Reel, and every example, a page of its own', () => {
     const hard = ['electric-wire', 'time-slows-down', 'the-big-bang', 'how-chatgpt-talks', 'dark-matter', 'butterfly-tornado', 'bigger-infinities', 'what-bitcoin-is'];
     assert.deepEqual(WATCH, ['pixel-reel', ...EXAMPLES.map((example) => example.name), ...hard, 'dracula-letter'], 'and the letter beside the box, which is no poster');
