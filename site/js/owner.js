@@ -10,6 +10,8 @@ export const HERE_SAYS = {
   off: (it) => `No alerts come to this ${it} yet.`,
   blocked: (it) => `Alerts from Pixel Reel are blocked on this ${it}. Allow them in its settings, then open this page again.`,
   home: () => 'Put Pixel Reel on your home screen first. Open it from there, and come back to this page.',
+  // Brave has them off for every site until its own setting is turned on, and says only that asking for them failed
+  brave: () => 'Brave blocks alerts from every website at first. Open its Settings, then Privacy and security. Turn on Use Google services for push messaging, close Brave, open it again, and come back here.',
   cannot: () => 'This browser cannot show alerts. Chrome can.'
 };
 export const OUT_SAYS = 'You are signed out. Sign in, then open this page again.';
@@ -19,7 +21,7 @@ const LOST_SAYS = 'That did not work. Try again.';
 /** The site's key as a browser takes it: its bytes. */
 const bytesOf = (key) => Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0));
 
-export function startOwner({ worker = navigator.serviceWorker, notes = globalThis.Notification, canPush = 'PushManager' in globalThis } = {}) {
+export function startOwner({ worker = navigator.serviceWorker, notes = globalThis.Notification, canPush = 'PushManager' in globalThis, brave = 'brave' in navigator } = {}) {
   const $ = (id) => document.getElementById(id), it = deviceName(navigator);
   const says = $('owner-says'), keys = { on: $('owner-on'), off: $('owner-off'), try: $('owner-try'), app: $('owner-app') };
   let now = null, here = null;   // what the service says, and this browser's own address for alerts (a PushSubscription)
@@ -101,7 +103,11 @@ export function startOwner({ worker = navigator.serviceWorker, notes = globalThi
     if ((await notes.requestPermission()) !== 'granted') return notes.permission === 'denied' ? '' : 'Press Allow when it asks.';
     const { pushManager } = await worker.ready;
     await (await pushManager.getSubscription())?.unsubscribe();   // one the service has let go of is dead
-    here = await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesOf(now.key) });
+    try {
+      here = await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytesOf(now.key) });
+    } catch (err) {
+      return brave ? HERE_SAYS.brave() : `${LOST_SAYS} (${err.name})`;
+    }
     return (await tell('device', here)) ?? 'Done. Press Try it to see one.';
   }));
   keys.off.addEventListener('click', () => press(keys.off, async () => {

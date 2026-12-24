@@ -234,11 +234,11 @@ describe('the owner\'s page on a phone', () => {
   const html = sitePage('owner', BASE, { door: { sitekey: 'k', ways: [], signUp: true, free: null }, values: { here: 'on' } });
   const kinds = Object.entries(KINDS).map(([id, { name }]) => ({ id, name, when: 'each', email: id === 'trouble' }));
   /** A service that keeps what it is told, and a browser that may be sent alerts (`allows`). */
-  function world({ allows = true, permission = 'default' } = {}) {
+  function world({ allows = true, permission = 'default', fails = false } = {}) {
     const now = { key: 'AAAA', email: OWNER, evening: 19, quiet: { on: true, from: 22, to: 8 }, kinds, devices: [] }, mine = { endpoint: 'https://fcm.googleapis.com/send/me', toJSON: () => ({ endpoint: mine.endpoint }), unsubscribe: async () => { had = null; } };
     let had = null;
     const notes = { permission, requestPermission: async () => { notes.permission = allows ? 'granted' : 'denied'; return notes.permission; } };
-    const pushManager = { getSubscription: async () => had, subscribe: async (how) => { assert.ok(how.userVisibleOnly && how.applicationServerKey.length === 3); had = mine; return mine; } };
+    const pushManager = { getSubscription: async () => had, subscribe: async (how) => { if (fails) throw new DOMException('Registration failed - push service error', 'AbortError'); assert.ok(how.userVisibleOnly && how.applicationServerKey.length === 3); had = mine; return mine; } };
     const answer = async (path, body) => {
       if (path === '/owner/device') now.devices = body.off ? [] : [body.device.endpoint];
       for (const [id, how] of Object.entries(body?.kinds ?? {})) now.kinds = now.kinds.map((one) => (one.id === id ? { ...one, ...how } : one));
@@ -278,6 +278,14 @@ describe('the owner\'s page on a phone', () => {
       assert.equal($('owner-here').textContent, HERE_SAYS.home());
       assert.equal($('owner-app').hidden, false);
     });
+    const lost = world({ fails: true });   // as Brave does until its own setting lets alerts in (24 Dec 2026)
+    for (const [brave, said] of [[true, HERE_SAYS.brave()], [false, 'That did not work. Try again. (AbortError)']]) {
+      await onPage(html, { address: '/owner', answer: lost.answer }, async ({ $ }) => {
+        await startOwner({ ...lost.browser, brave });
+        await $('owner-on').press();
+        assert.deepEqual([$('owner-says').textContent, $('owner-on').hidden, $('owner-on').disabled], [said, false, false]);
+      });
+    }
     await onPage(html, { address: '/owner', answer: async () => new Response('nothing', { status: 404 }) }, async ({ $ }) => {
       await startOwner(no.browser);
       assert.deepEqual([$('owner-lost').textContent, $('owner-all').hidden], [OUT_SAYS, true]);
