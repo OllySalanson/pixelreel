@@ -4802,7 +4802,7 @@ describe('the box', () => {
     assert.ok(tries, 'the home page has them');
     assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<button class="mynotes-try-one munch-ask"[\s\S]*?<\/button>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
-    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note="[^"]+">([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
+    const ones = [...tries.matchAll(/<li><button class="mynotes-try-one" type="button" data-try-note="[^"]+" data-x="\d" data-y="\d">([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual(ones, [...TRY_ONE, ...TRY_MORE], 'each is a button of its own, the words it puts in');
     assert.ok(ones.length >= 90, `ninety or more, so the arrow round keeps bringing up others: ${ones.length}`);
     assert.equal(new Set(ones.map((words) => keyOf(words))).size, ones.length, 'no two the same question');
