@@ -4278,7 +4278,7 @@ describe('no choice of how much is drawn', () => {
     assert.doesNotMatch(css, /mynotes-draw|data-draw\]|data-draw=|--box-on|--box-set/);
     assert.doesNotMatch(readFileSync(root('service/server.mjs'), 'utf8'), /draws: |effortOf/);
     // a reel made again from its page asks for nothing but how
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked \}\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /asked = JSON\.stringify\(\{ again: id, how: button\.dataset\.remake \}\);\n[^\n]*body: asked \}\), \{ check, asked, wanted: /);
   });
 });
 
