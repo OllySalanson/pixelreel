@@ -11,6 +11,7 @@ import { readPictures } from '../service/bank.mjs';
 import { appManifest, spriteSvg } from '../service/site.mjs';
 import { TRY_PICTURES, TRY_SHEET, tryPixels } from '../service/tries.mjs';
 import { SCENES } from '../site/js/landscape.js';
+import { drawKey } from '../service/card.mjs';
 import { SPRITES } from '../site/js/sprites.js';
 import { reelFromData } from '../src/format.js';
 import { createKit, H, W } from '../src/kit.js';
@@ -165,20 +166,17 @@ async function main() {
   for (const [colour, x, y] of tryPixels()) { on.fillStyle = colour; on.fillRect(x, y, 1, 1); }
   save('tries.png', tries.toBuffer('image/png'));
 
-  // the picture for a link to someone's reel, sent in a message: it says what it is, and nothing of what is in it
-  const card = board(1200, 630, 4);
-  SCENES.hero(card.px, 300, 158, 6.5, { paper: PAPER, still: true, quiet: [[0, 0, 262, 106]] });
+  // the picture for a link to somebody's own reel, sent in a message: what it is and what to press, and nothing of what is in it. It may be about
+  // a letter nobody wants to open, so it is the night with a window lit, and no face (eight made-up readers of eight chose this over Reelie, 24 Dec 2026)
+  const card = board(1200, 630, 5);
+  SCENES.hero(card.px, 240, 126, 6.5, { paper: PAPER, still: true, nobody: true, quiet: [[0, 0, 240, 74]] });
   const c = card.g;
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.textBaseline = 'alphabetic';
-  c.font = '800 124px Lexend';
+  c.font = '800 104px Lexend';
   c.fillStyle = CREAM;
-  c.fillText('A pixel reel', 76, 196);
-  c.fillStyle = GOLD;
-  c.fillText('for you.', 76, 328);
-  c.font = '500 40px Lexend';
-  c.fillStyle = CREAM;
-  c.fillText('Press Play, and Peter will read it to you.', 80, 398);
+  ['A short', 'cartoon,', 'read aloud.'].forEach((line, i) => c.fillText(line, 64, 146 + i * 110));
+  drawKey(c, 752, 82, 360);
   save('reel-card.png', card.canvas.toBuffer('image/png'));
 }
 

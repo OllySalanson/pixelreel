@@ -253,7 +253,9 @@ describe('a line of a reel changed by whoever made it', () => {
 
   it('has its video and its picture for a link made again, with the new line', async (t) => {
     const shown = async (id) => (await (await fetch(`${local}/r/${id}`)).text()).match(/<meta property="og:image" content="([^"]+)"/)[1];
-    assert.equal(await shown((await made()).id), 'https://reels.example/site/art/reel-card.png', 'one nobody has judged is shown before it is opened as Pixel Reel\'s own (mayName, moment.mjs)');
+    const unnamed = (await made()).id;
+    assert.equal(await shown(unnamed), 'https://reels.example/site/art/reel-card.png', 'one nobody has judged is shown before it is opened as Pixel Reel\'s own (mayName, moment.mjs)');
+    assert.match(await (await fetch(`${local}/r/${unnamed}`)).text(), /<meta property="og:description" content="Press to watch: under a minute\. Free, and no need to sign in\.">/, 'with how long it takes, as its picture cannot say');
     reels.momentOf = async () => 'ordinary';   // nobody's trouble
     t.after(() => { reels.momentOf = null; });
     const { id, key } = await made();
