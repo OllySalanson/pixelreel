@@ -5,8 +5,9 @@ const out = process.argv[3], port = 8891, site = `http://localhost:${port}`, sta
 stand.stdout.on('data', () => {});
 for (let k = 0; k < 120; k++) { if (await fetch(`${site}/plans`).then((r) => r.ok, () => false)) break; await new Promise((ok) => { setTimeout(ok, 500); }); if (k === 119) console.log('the stand never opened'); }
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true }, size = (width, height, more = {}) => ({ viewport: { width, height }, ...more }), big = { 'pixelreel-comfort': JSON.stringify({ size: '3', space: '3', font: 'opendyslexic' }) };
-const LOOKS = [['laptop', chromium, size(1280, 800)], ['phone', chromium, size(390, 844, phone)], ['iphone', webkit, { ...devices['iPhone 13'] }], ['small', chromium, size(320, 568, phone)], ['twice', chromium, size(195, 422, { ...phone, deviceScaleFactor: 4 })], ['tablet', chromium, size(820, 1180)], ['big', chromium, size(390, 844, phone), big], ['calm', chromium, size(390, 844, { ...phone, reducedMotion: 'reduce' })], ['firefox', chromium, size(1024, 768, { colorScheme: 'dark', forcedColors: 'active' })]];
-await Promise.all(LOOKS.flatMap(([name, engine, how, kept]) => ['', '-in'].map(async (signed) => {
+const LOOKS = [['laptop', chromium, size(1280, 800)], ['phone', chromium, size(390, 844, phone)], ['iphone', webkit, { ...devices['iPhone 13'] }], ['small', chromium, size(320, 568, phone)], ['twice', chromium, size(195, 422, { ...phone, deviceScaleFactor: 4 })], ['tablet', chromium, size(820, 1180)], ['big', chromium, size(390, 844, phone), big], ['calm', chromium, size(390, 844, { ...phone, reducedMotion: 'reduce' })], ['night', chromium, size(1280, 800), { 'pixelreel-comfort': JSON.stringify({ paper: 'night' }) }]];
+const all = LOOKS.flatMap((look) => ['', '-in'].map((signed) => [...look.concat(look.length < 4 ? [undefined] : []), signed]));
+const one = async ([name, engine, how, kept, signed]) => {
   const browser = await engine.launch(), me = name + signed;
   try {
     const c = await browser.newContext({ ...how, locale: 'en-GB', timezoneId: 'Europe/London', baseURL: site }); await c.addInitScript((all) => { localStorage.setItem('pixelreel-count', 'off'); for (const [k, v] of Object.entries(all)) localStorage.setItem(k, v); }, kept ?? {});
@@ -24,5 +25,6 @@ await Promise.all(LOOKS.flatMap(([name, engine, how, kept]) => ['', '-in'].map(a
     console.log(me, JSON.stringify(await page.evaluate(() => { const t = document.querySelector('.ticket'), r = t.getBoundingClientRect(); return { ticket: [r.left, r.top, r.width, r.height].map(Math.round), seen: getComputedStyle(t).visibility, left: document.querySelectorAll('.ticket').length, wide: document.documentElement.scrollWidth - innerWidth, focus: document.activeElement.id, words: [...t.querySelectorAll('p')].map((p) => [p.textContent, p.scrollWidth > p.clientWidth]) }; })));
     if (signed && ['laptop', 'phone'].includes(name)) { await page.locator('#till-back').click(); await page.waitForTimeout(300); console.log(me, 'back to', await page.evaluate(() => document.activeElement.textContent)); await page.screenshot({ path: `${out}/${me}-back.png` }); }
   } catch (e) { console.log(me, 'FAILED', e.message.slice(0, 300)); } finally { await browser.close(); }
-})));
+};
+await Promise.all([0, 1, 2, 3].map(async () => { while (all.length) await one(all.shift()); }));   // four at a time
 stand.kill(); process.exit(0);

@@ -459,7 +459,8 @@ export function startPlans(door) {
     paintStep(plan);
     if ($('till-seller')) $('till-seller').textContent = `Sold by ${shown.seller.name}. ${shown.seller.email}`;   // else the way to who that is, in the terms
     askSure(plan);
-    $('till-title').focus();   // for a screen reader to begin at, and the keyboard to go on from
+    $('till-title').focus({ preventScroll: true });   // for a screen reader to begin at, and the keyboard to go on from
+    globalThis.scrollTo?.({ top: 0, behavior: 'instant' });   // its key was low on a small phone, and the step opened with its head behind the bar
     if (at) tearOff(at, $('till-ticket').firstElementChild, seatOf(plan));
   };
   // signed in, or their address checked, since: on with the plan they chose

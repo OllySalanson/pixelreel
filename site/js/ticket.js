@@ -16,18 +16,20 @@ const FLIES = 380;
 
 /** The paper itself, `w` cells by `h`: its left edge torn off a roll, and a gold end `end` wide with a row of holes before it. */
 export function paper(px, w, h, end, top = 0) {
-  const holes = w - end, tooth = (y) => [2, 1, 0, 1][y % 4], near = (x, y, cx, cy, r) => (x - cx) ** 2 + (y - cy) ** 2 < r * r;
-  const on = (x, y) => y >= 1 && y < h - 1 && x >= 1 + tooth(y) && x < w - 1 && ![[w - 1, 0], [w - 1, h - 1]].some(([cx, cy]) => near(x, y, cx, cy, 4)) && ![0, h - 1].some((cy) => near(x, y, holes, cy, 4));
+  const holes = w - end, bites = [[w - 1, 0], [w - 1, h - 1], [holes, 0], [holes, h - 1]], there = new Uint8Array((w + 2) * (h + 4));   // a cell of nothing all round, and two under
+  for (let y = 1; y < h - 1; y++) for (let x = 1 + [2, 1, 0, 1][y % 4]; x < w - 1; x++) there[(y + 1) * (w + 2) + x + 1] = 1;
+  for (const [cx, cy] of bites) for (let y = Math.max(0, cy - 3); y <= Math.min(h - 1, cy + 3); y++) for (let x = cx - 3; x <= Math.min(w - 1, cx + 3); x++) if ((x - cx) ** 2 + (y - cy) ** 2 < 16) there[(y + 1) * (w + 2) + x + 1] = 0;
+  const on = (x, y) => there[(y + 1) * (w + 2) + x + 1] === 1;
   const middle = [holes + end / 2, h * 0.55];
   const inkOf = (x, y) => {
-    if (!on(x, y)) return [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => on(x + a, y + b)) ? INK : null;
+    if (!on(x, y)) return on(x + 1, y) || on(x - 1, y) || on(x, y + 1) || on(x, y - 1) ? INK : null;
     if (x === holes) return y % 3 ? GOLD.base : INK;
     if (x > holes) return !on(x, y - 1) ? GOLD.lit : !on(x, y + 1) || !on(x, y + 2) ? GOLD.lip : Math.floor((Math.atan2(y - middle[1], x - middle[0]) / Math.PI) * 8 + 16) % 2 ? GOLD.ray : GOLD.base;
     if (!on(x - 1, y)) return GREEN.torn;
     if (!on(x, y - 1)) return GREEN.high;
     if (!on(x, y + 1) || !on(x, y + 2)) return GREEN.low;
     // a line all round it, with its corners off, as a ticket has
-    const [l, r, t, b] = [6, holes - 5, 4, h - 6], across = x >= l && x <= r, down = y >= t && y <= b, corner = (x === l || x === r) && (y === t || y === b);
+    const [l, r, t, b] = [5, holes - 4, 3, h - 5], across = x >= l && x <= r, down = y >= t && y <= b, corner = (x === l || x === r) && (y === t || y === b);
     return !corner && ((across && (y === t || y === b)) || (down && (x === l || x === r))) ? GREEN.mid : GREEN.base;
   };
   for (let y = 0; y < h; y++) for (let x = 0, from = 0, was = null; x <= w; x++) {
@@ -74,7 +76,7 @@ export function ticketOf(seat) {
     ticket.dataset.drawn = '';
   };
   const tick = () => {
-    if (ticking || calm()) return;
+    if (ticking || !seen || calm()) return;
     ticking = true; let last = 0;
     const frame = (now) => {
       if (!seen || calm() || !ticket.isConnected) { ticking = false; return; }

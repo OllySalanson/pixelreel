@@ -44,6 +44,6 @@ describe('the ticket for what they are buying', () => {
 
   it('is said by the step\'s own heading too, which the ticket is drawn in place of', () => {
     const till = readFileSync(new URL('../site/js/till.js', import.meta.url), 'utf8');
-    assert.ok(till.indexOf("$('till-title').focus()") < till.indexOf('if (at) tearOff('), 'the step is there, and has the keyboard, before anything flies');
+    assert.ok(till.indexOf("$('till-title').focus(") < till.indexOf('if (at) tearOff('), 'the step is there, and has the keyboard, before anything flies');
   });
 });
