@@ -967,8 +967,10 @@ export class ReelPlayer {
     if (clip && state.started && !this.warmed.has(clip.url)) { this.warmed.add(clip.url); new Audio().src = clip.url; }
     if (state.started && state.playing) this.intro = false;
     if (state.playing && !this.played) { this.played = true; this.tell('reelplay'); }
-    const label = (key, text) => { for (const span of key.children) span.classList.toggle('on', span.textContent === text); };
-    label(this.playKey, state.playing ? 'Pause' : state.ended ? 'Again' : 'Play');
+    // Play, Pause and Again, by their places in the key (playerHtml, service/site.mjs), never by what they say: a browser that
+    // translates the page changes that, and the key went blank as the reel played (24 Dec 2026)
+    const word = state.playing ? 1 : state.ended ? 2 : 0;
+    [...this.playKey.children].forEach((span, i) => span.classList.toggle('on', i === word));
     this.showSound(state.muted);
     // at the end Next rests, as it does nothing there; still where the keyboard is, it says so rather than going
     if (this.nextRests(state)) this.nextKey.setAttribute('aria-disabled', 'true');

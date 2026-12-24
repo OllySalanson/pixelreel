@@ -491,7 +491,7 @@ describe('the things to try on the home page that a reel has been made of', () =
 
   it('are noted once a reel is begun from them, on the home page', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note\]'\)\]\.map\(\(one\) => one\.textContent\)\);/);
+    assert.match(notes, /rememberMine\(mineStorage\(\), answer\);\n\s+if \(trying\) rememberTried\(storage, notes, \[\.\.\.trying\.querySelectorAll\('button\[data-try-note]'\)\]\.map\(asks\)\);/);
   });
 });
 
@@ -1346,7 +1346,7 @@ describe('Ready to watch', () => {
     const items = words.map((text) => ({ text, there: true }));
     const shown = () => items.filter((li) => li.there).slice(0, 4);
     const buttons = items.map((li) => ({
-      ...part('try'), textContent: li.text, get isConnected() { return li.there; },
+      ...part('try'), dataset: { tryNote: li.text }, textContent: `${li.text} en`, get isConnected() { return li.there; },
       closest: (what) => (what === 'li' ? { remove() { li.there = false; } } : null),
       getClientRects: () => (li.there ? [{}] : []), seen: () => shown().includes(li)
     }));

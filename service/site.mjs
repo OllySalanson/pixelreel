@@ -963,7 +963,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true">Aa</span><span>Easier reading</span></button>
     </div>
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
-      ${[...TRY_ONE, ...TRY_MORE].map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note>${escapeHtml(words)}</button></li>`).join('\n      ')}
+      ${[...TRY_ONE, ...TRY_MORE].map((words) => `<li><button class="mynotes-try-one" type="button" data-try-note="${escapeHtml(words)}">${escapeHtml(words)}</button></li>`).join('\n      ')}
     </ul>
     <p class="sr-only" id="mynotes-try-says" role="status"></p>
   </div>` : ''}
