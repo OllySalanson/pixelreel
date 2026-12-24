@@ -893,7 +893,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
         reels.unnote?.(id);   // what its page showed of the first writer's scenes is gone: the next starts again
       }
     });
-    if (written) door?.written(admitted, source.where?.place);
+    if (written) door?.written(admitted, source.where);
     // one typed question that is nobody's own, by the rule and by Claude's word: its reel is kept for the next to ask it (saved.mjs)
     if (written && oneQuestion(source)) saved?.later(source.notes[0], id, { general: written.general === true && !dated, reach: written.reach ?? null, place: source.where?.place ?? null });
     else saved?.unlead?.(id);   // deleted while it was written: anybody who asks it now has it written for them (Saved.lead)

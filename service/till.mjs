@@ -135,7 +135,9 @@ export function payOf(sub, was = null) {
     customer: idOf(sub.customer), sub: sub.id, plan: sub.metadata.plan ?? null, name: sub.metadata.name ?? null, reels: Number(sub.metadata.reels) || 0, ...(sub.metadata.own ? { own: true } : {}),
     amount: item.price.unit_amount, ...(taken > 0 ? { taken } : {}), currency: sub.currency, began: kept?.began ?? from, from, until, count: kept && kept.from === from ? kept.count : 0, state, tries: kept?.tries ?? 0,
     // when its owner went to Stripe's page to see to their card (Till.card): a message about that same card may come before they are back
-    ...(kept?.fixing ? { fixing: kept.fixing } : {})
+    ...(kept?.fixing ? { fixing: kept.fixing } : {}),
+    // the time zone it was bought in, which every day about it is said in
+    ...(kept?.zone ? { zone: kept.zone } : {})
   };
 }
 
@@ -221,7 +223,7 @@ export class Till {
       plans: plans.map(offer), seller: this.settings.seller,
       // nothing for sale where they are: said, never left out without a word
       ...(!plans.length && !this.#paying(account) && this.settings.plans.some((plan) => plan.sale) ? { sold: Object.keys(this.settings.places).map((country) => placeName(country)) } : {}),
-      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), amount: pay.amount, currency: pay.currency, ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, until: pay.until, reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
+      ...(paid || this.#paying(account) ? { pay: { name: pay.name, price: priceSays(pay.amount, pay.currency), amount: pay.amount, currency: pay.currency, ...(pay.taken ? { taken: priceSays(pay.taken, pay.currency) } : {}), state: pay.state, until: pay.until, ...(pay.zone ? { zone: pay.zone } : {}), reels: this.reelsOf(account), left: paid ? this.#left(account) : 0, ...this.#refund(pay), ...(this.ownOf(account) ? { own: true } : {}) } } : {})
     };
   }
 
@@ -273,7 +275,7 @@ export class Till {
         }
         if (!isLive(sub)) return found && !found.data.closed ? found.data : null;   // an old one's last word
       }
-      const pay = payOf(sub, was), next = { ...found.data, pay, ...(isLive(sub) ? { buy: null } : {}) };
+      const zone = was?.sub === sub.id && was.zone ? was.zone : found.data.buy?.zone ?? was?.zone, pay = { ...payOf(sub, was), ...(zone ? { zone } : {}) }, next = { ...found.data, pay, ...(isLive(sub) ? { buy: null } : {}) };
       if (!(await this.db.put(`accounts/${id}`, next, { version: found.version }))) continue;
       const before = was?.sub === pay.sub ? was.state : null;
       if (pay.state !== before) this.log(`till: ${pay.plan} is ${pay.state}${before ? `, and was ${before}` : ''}`);
@@ -322,7 +324,7 @@ export class Till {
     const before = was?.sub === pay.sub ? was : null, price = priceSays(pay.amount, pay.currency), invoice = sub.latest_invoice;
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
-      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before });
+      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before, ...(before ? {} : this.#refund(pay)) });
     } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.#left(account), count: pay.reels });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });
@@ -361,11 +363,11 @@ export class Till {
   }
 
   /**
-   * A press of Pay by account `id`, for the plan it was shown (`asked`: { plan, amount, currency }) from `place`: { go }, the
+   * A press of Pay by account `id`, for the plan it was shown (`asked`: { plan, amount, currency }) from `place`, in time zone `zone`: { go }, the
    * page of Stripe's to pay on, or { paid: true } where it is paid for, as one who pays already and takes a dearer plan pays
    * with the card Stripe has. Throws a Refused for the page. However often it is pressed, one thing is paid for at most once.
    */
-  async start(id, asked, { place }) {
+  async start(id, asked, { place, zone = null }) {
     for (let tries = 0; tries < 6; tries++) {
       const found = await this.db.get(`accounts/${id}`);
       if (!found || found.data.closed) throw new Refused(401, TILL_SAYS.out);
@@ -397,7 +399,7 @@ export class Till {
         }
       }
       // one asked for whose answer never came is asked for again, by the same key, whichever plan it is for: were it left, it could still be paid
-      const mine = buy && !buy.session ? buy : { ...offer, once: randomUUID(), customer: account.pay?.customer ?? null, email: account.email };
+      const mine = buy && !buy.session ? buy : { ...offer, once: randomUUID(), customer: account.pay?.customer ?? null, email: account.email, ...(zone ? { zone } : {}) };
       if (mine !== buy && !(await this.db.put(`accounts/${id}`, { ...account, buy: mine }, { version: found.version }))) continue;
       const of = (now) => now.buy?.once === mine.once;
       let page;
@@ -510,7 +512,7 @@ export class Till {
    * The till's own addresses, for `door` (Door.handle), which says who is asking: GET /account/plans (what may be paid for, and is),
    * POST /account/plan/start, /stop, /keep and /card, GET /account/plan/back, and POST /account/stripe, where Stripe's messages come.
    */
-  async handle(req, res, path, { door, place, json }) {
+  async handle(req, res, path, { door, place, zone = null, json }) {
     if (path === '/account/stripe' && req.method === 'POST') {
       const chunks = [];
       let size = 0;
@@ -541,9 +543,11 @@ export class Till {
     try {
       let account = await door.who(req, { buying: press === 'start' });
       if (!account && press) throw new Refused(401, TILL_SAYS.out);
-      if (press === 'start') { json(res, 200, await this.start(account.id, asked, { place })); return true; }
+      if (press === 'start') { json(res, 200, await this.start(account.id, asked, { place, zone })); return true; }
       if (press === 'card') { json(res, 200, await this.card(account, asked)); return true; }
       if (press) account = await this[press](account);
+      // one bought before its zone was kept: the first page that asks says it, and their emails say the same day from then on
+      if (zone && account?.pay && !account.pay.zone && this.#paying(account)) account = { id: account.id, ...await this.#write(account.id, (now) => (now.pay && !now.pay.zone ? { ...now, pay: { ...now.pay, zone } } : null)) ?? account };
       json(res, 200, this.shown(account, place));
     } catch (err) {
       if (!(err instanceof Refused || err instanceof StripeError)) throw err;

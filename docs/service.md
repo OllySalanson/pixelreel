@@ -2600,6 +2600,15 @@ as they look again (once in 20 seconds, until it is paid or out of time). Stripe
 month about an hour before it asks the card, so a new month's reels begin only once its invoice is paid; until then what was
 left still works, for a week at most (`LATE_MS`). A plan whose settings now give more reels gives them to those who have it.
 
+**A day about money has one name everywhere.** Stripe takes each month at one moment: the same day a month on in Greenwich, or that
+month's last, at the same time of day (`monthOn` in `site/js/till.js` says that moment before they pay). Which day that is depends on
+where you stand, so each is said in the time zone the plan was bought in, kept with it (`pay.zone`, from `x-reel-zone`): before Pay,
+on the thank you, on their account and in every email (`daySays`), whatever device they look on. Until 24 Dec 2026 the page said it on
+the visitor's clock and the email on Greenwich's, a day apart for anybody in Los Angeles who paid after four in the afternoon. The
+last day to ask for the money back is counted once, by the till (`#refund`), from when they paid. Somebody who paid before the zone was
+kept has it kept from the first page of theirs that says it, and their emails say the UK's day until then. The dates on Stripe's own
+page of cards and receipts are Stripe's: it does not say in which zone it writes them. The privacy page says the zone is kept.
+
 **Nobody pays twice for one press.** An account has at most one page of Stripe's open to pay on (`buy`), written before Stripe
 is asked for it and asked for with a key that gives the same page each time. Pressing Pay again, in another tab too, leads to
 that page; another plan's page is closed first; and an account that pays is told so. If two were ever paid all the same, the

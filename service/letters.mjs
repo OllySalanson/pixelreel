@@ -7,7 +7,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { periodEnds } from '../site/js/given.js';
 import { asItIs } from './keep-awake.mjs';
-import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { daySays, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
@@ -43,8 +43,8 @@ ${after.map((line) => p(escape(line), 'font-size:16px;color:#454f68;')).join('\n
   return { subject, text: `${text}\n`, html, ...(headers ? { headers } : {}) };
 }
 
-const DAY = 86_400_000;
-const dayOf = (at) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(at);
+/** A day as the pages say it, in the time zone kept with what they pay, or, with none, the UK's. */
+const dayOf = (at, zone) => daySays(at, zone ?? 'Europe/London');
 const every = (allowance) => `every ${allowance.period === 'day' ? 'day' : 'month'}`;
 
 /** What whoever changed their mind has to ask for their money back in, from the day they first paid. */
@@ -68,19 +68,19 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       lines: ['Ask a question, or give it a letter you do not want to read.', ...(free ? [`You get ${free.most} more ${every(free)}, free.`] : [])], button: { words: 'Make a reel', to: make },
       after: ['Everything you make is kept in Your reels, on every device you sign in on.'], why: joined, stops
     }),
-    /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). */
-    used: ({ most, more = most, back, paying = false, plan = null, stops }) => letter(baseUrl, {
-      subject: `You have made your ${most} for this month`, before: `${more} more come on ${dayOf(back)}.`, title: `All ${most} made.`,
-      lines: [`${more} more come on ${kept(dayOf(back))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
+    /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). Each day here and below is said in `zone`. */
+    used: ({ most, more = most, back, zone = null, paying = false, plan = null, stops }) => letter(baseUrl, {
+      subject: `You have made your ${most} for this month`, before: `${more} more come on ${dayOf(back, zone)}.`, title: `All ${most} made.`,
+      lines: [`${more} more come on ${kept(dayOf(back, zone))}${paying ? '' : ', free'}.`, ...(plan ? [`Want more now? ${plan.reels} a month is\u00a0${plan.price}.`] : [])],
       button: plan ? { words: 'See the plans', to: `${baseUrl}/plans` } : { words: 'See your reels', to: `${baseUrl}/yours` }, why: joined, stops
     }),
     /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */
     news: ({ title, lines, button, stops }) => letter(baseUrl, { subject: title, before: lines[0], title, lines, button, why: 'You asked for emails about new things.', stops }),
-    /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. The `first` time, with how to have it back. */
-    paid: ({ plan, taken, price, count, next, first = false, now }) => letter(baseUrl, {
+    /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. The first time, with until when they may have it all back (`refund`). */
+    paid: ({ plan, taken, price, count, next, refund = null, zone = null }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, title: 'Thank you.', mark: `${taken} paid.`,
-      lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next))}.`] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Stop any time, in one press, in your account.', ...(first ? [`Changed your mind? Email us by ${kept(dayOf(now + MIND_DAYS * DAY))} and you get it all back.`] : [])], why: pays, who
+      lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
+      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Email us by ${kept(dayOf(refund, zone))} and you get it all back.`] : [])], why: pays, who
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make, and `count` once it pays. */
     failed: ({ plan, price, left, count }) => letter(baseUrl, {
@@ -89,10 +89,10 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
       after: ['If you do nothing, your plan ends and you go back to free.'], why: pays, who
     }),
     /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have it all back (`refund`), if they still may. */
-    stopped: ({ until, refund = null }) => letter(baseUrl, {
+    stopped: ({ until, refund = null, zone = null }) => letter(baseUrl, {
       subject: 'You have stopped paying', before: 'Nothing more will be taken.', title: 'You have stopped.',
-      lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
-      after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who
+      lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until, zone))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
+      after: [...(refund ? [`Want your money back? Email us by ${kept(dayOf(refund, zone))} and you get it all.`] : []), 'Changed your mind? Start again there, any time.'], why: pays, who
     }),
     /** What the site's owner asked to be told (owner.mjs): `title`, and a few `lines`. */
     owner: ({ title, lines }) => letter(baseUrl, { subject: title, before: lines[0] ?? '', title, lines, button: { words: 'Your alerts', to: `${baseUrl}/owner#alerts` }, why: 'You are told this because Pixel Reel is yours. Choose what you are told on that page.' }),
@@ -150,18 +150,18 @@ export class Post {
     return this.#send(account.email, this.letters.welcome({ stops: stopsOf(this.secret, account.id) }), 'welcome', 'a welcome');
   }
 
-  /** A reel of account `id`'s is made, asked for from `place`: where it was the last its `allowance` had (Door.allowanceOf), they are told when more come, once a month at most, and never where they said no. */
-  used(id, allowance, place = null) {
-    return this.during('an email being sent', this.#used(id, allowance, place));
+  /** A reel of account `id`'s is made, asked for from `place`, in time zone `zone`: where it was the last its `allowance` had (Door.allowanceOf), they are told when more come, once a month at most, and never where they said no. */
+  used(id, allowance, place = null, zone = null) {
+    return this.during('an email being sent', this.#used(id, allowance, place, zone));
   }
 
-  async #used(id, allowance, place) {
+  async #used(id, allowance, place, zone) {
     try {
       // where the next month's payment is late or on its way, nobody can say when more come, and an email about the card has gone
       if (!allowance?.most || allowance.period === 'day' || (allowance.period === 'paid' && allowance.until <= this.now()) || !(await this.accounts.usedUp(id, allowance))) return false;
       const account = await this.accounts.find(id), paying = allowance.period === 'paid';
       const back = paying ? allowance.until : periodEnds(allowance.period, this.now());
-      return this.#send(account.email, this.letters.used({ most: allowance.most, more: allowance.then, back, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');
+      return this.#send(account.email, this.letters.used({ most: allowance.most, more: allowance.then, back, zone: allowance.zone ?? zone, paying, plan: this.plan(account, allowance.most, place), stops: stopsOf(this.secret, id) }), 'other', 'that a month\'s reels are all made');
     } catch (err) {
       this.log(`post: whether a month's reels are all made could not be told: ${err.message}`);
       return false;
@@ -199,6 +199,6 @@ export class Post {
   /** About money, to whoever pays: `which` is paid, failed, stopped or ended, and `given` what it says. */
   money(account, which, given) {
     this.tells?.paid(account, which, given);
-    return this.#send(account.email, this.letters[which]({ now: this.now(), ...given }), 'money', `that a plan was ${which === 'failed' ? 'not paid for' : which}`);
+    return this.#send(account.email, this.letters[which]({ zone: account.pay?.zone, ...given }), 'money', `that a plan was ${which === 'failed' ? 'not paid for' : which}`);
   }
 }

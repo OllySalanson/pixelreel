@@ -6,7 +6,7 @@
 // The words here are the service's too.
 
 import { countJoined } from './count.js';
-import { backWhen } from './given.js';
+import { backWhen, zoneHere } from './given.js';
 import { forgetReel } from './kept.js';
 import { startPerson } from './menu.js';
 import { deviceStorage, unreached } from './mine.js';
@@ -57,8 +57,8 @@ export function panelSays(why = '', offer = '') {
  */
 export function leftHere(now, at = {}) {
   if (!Number.isInteger(now?.left)) return null;
-  const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, at), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
-  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
+  const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, { ...at, kept: now.zone }), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
+  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(now.zone) ?? at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
   return {
     none: left === 0, paid: period === 'paid', more: Boolean(more),
     until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
