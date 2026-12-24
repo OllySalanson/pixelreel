@@ -7,7 +7,7 @@ import { createKit, H, W } from '../../src/kit.js';
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
-import { asker } from './older.js';
+import { asker, whileItComes } from './older.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
 import { linkFor, nameFor, paintShow } from './present.js';
 import { askForVideo, filmHere, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
@@ -99,7 +99,7 @@ export function startSendIt(holder, { leaveFull = () => {}, cast = () => [], pla
         const play = await inquire(`/r/${id}/play.json`, { cache: 'no-store' });
         const own = play[kind], state = play[`${kind}State`], film = own ?? (now && !file ? play.video : null);
         if (film) {
-          const res = await fetch(onThisPage(film));
+          const res = await whileItComes()(onThisPage(film));   // one that never came was the last asked for, and the link went alone
           if (res.ok && as === line) {
             file = new File([await res.blob()], fileName(), { type: 'video/mp4' });
             whole = film === own;

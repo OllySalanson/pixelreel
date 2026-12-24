@@ -23,7 +23,26 @@ export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch
       const res = await get(path, { ...options, signal });
       return { ok: res.ok, status: res.status, answer: await res.json().catch((err) => { if (signal.aborted) throw err; return null; }) };
     });
-  } catch (err) { throw err?.name === 'AbortError' ? new TypeError('No answer came') : err; }
+  } catch (err) { throw err?.name === 'AbortError' ? Object.assign(new TypeError('No answer came'), { late: true }) : err; }
+}
+
+/**
+ * For what is long, or much that comes at once, a film or a reel to be saved: get(path, options) gives the answer once all of it has come, and gives up only once nothing of
+ * anything it was asked for has come for `ms`, so that a line only slow is waited for. Once it has given up it asks for nothing more.
+ */
+export function whileItComes(ask = fetch, ms = ANSWER_MS.page) {
+  const stop = new AbortController();
+  let late = null, under = 0;
+  const comes = () => { clearTimeout(late); if (under) late = setTimeout(() => stop.abort(), ms); };
+  return async (path, options = {}) => {
+    under++;
+    comes();
+    try {
+      const res = await ask(path, { ...options, signal: stop.signal }), parts = res.clone().body?.getReader();   // what is given is `res` itself, whose own half has come with this one
+      do comes(); while (parts && !(await parts.read()).done);
+      return res;
+    } finally { under--; comes(); }
+  };
 }
 
 /**

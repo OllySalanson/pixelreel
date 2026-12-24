@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
 import { together } from '../site/js/together.js';
-import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -255,7 +255,8 @@ describe('your reels, kept on this device', () => {
     assert.equal(await deleteMine(storage, reel, { ask: async () => { throw new TypeError('offline'); } }), 'unreached');
     assert.equal(readMine(storage).length, 1, 'it is still there, so it is still listed');
     assert.equal(await deleteMine(storage, reel, { ask: answering(200) }), 'deleted');
-    assert.deepEqual(asked.at(-1), [`/r/${id(1)}`, { method: 'DELETE', headers: { 'x-reel-key': 'key-one' } }]);
+    const [at, { signal, ...how }] = asked.at(-1);
+    assert.deepEqual([at, how, signal.aborted], [`/r/${id(1)}`, { method: 'DELETE', headers: { 'x-reel-key': 'key-one' } }, false], 'and only so long (ANSWER_MS)');
     assert.deepEqual(readMine(storage), []);
     rememberMine(storage, { id: id(2), title: 'Gone', key: 'k' }, Date.now());
     assert.equal(await deleteMine(storage, readMine(storage)[0], { ask: answering(404) }), 'gone');
@@ -362,7 +363,7 @@ describe('Your reels', () => {
   it('asks the service only of the reels near the screen, and of the rest as they are come to', async () => {
     // with every reel listed, a page of hundreds would ask of them all and draw each one's picture before one was looked at
     const asked = [];
-    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], {
+    const page = minePage(['mine', 'mine-list', 'mine-tins', 'mine-said', 'mine-none'], {
       answer: (path) => {
         const reel = path.split('/')[2];
         asked.push(reel);
@@ -373,17 +374,18 @@ describe('Your reels', () => {
     try {
       for (let n = 1; n <= 40; n++) rememberMine(page.stored, { id: id(n), title: `Reel ${n}`, key: `k${n}` }, NOW + n);
       const list = page.elements.get('mine-list');
-      page.near = (poster) => list.querySelectorAll('a').indexOf(poster) < 6;
+      page.near = (poster) => list.querySelectorAll('a').slice(0, 6).includes(poster);
       startMine();
       await settle();
-      assert.equal(page.shown(list).length, 40, 'every one is listed');
+      const tins = page.elements.get('mine-tins');
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [SHELF, 40 - SHELF], 'every one is listed, the newest out and the rest put by');
       assert.deepEqual(asked, [40, 39, 38, 37, 36, 35].map(id), 'and the first few asked about');
       page.near = () => true;
       page.scrolled();
       await settle();
       assert.deepEqual([asked.length, new Set(asked).size], [40, 40], 'each once, as it is come to');
-      assert.equal(page.shown(list).length, 39);
-      assert.ok(!page.shown(list).includes('Reel 20'), 'and one the service says has gone comes off the list then');
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [SHELF, 39 - SHELF]);
+      assert.ok(!page.shown(tins).includes('Reel 20'), 'and one the service says has gone comes off the list then');
     } finally {
       page.put();
     }
@@ -436,7 +438,10 @@ function minePage(ids, { answer = null } = {}) {
       get firstChild() { return this.childNodes[0] ?? null; },
       get textContent() { return this.childNodes.map((one) => one.textContent).join(''); },
       set textContent(words) { this.childNodes = words ? [text(words)] : []; },
-      get classList() { return { contains: (cls) => node.className.split(/\s+/).includes(cls) }; },
+      get classList() {
+        const all = () => node.className.split(/\s+/).filter(Boolean);
+        return { contains: (cls) => all().includes(cls), toggle: (cls, on = !all().includes(cls)) => { node.className = [...all().filter((one) => one !== cls), ...(on ? [cls] : [])].join(' '); return on; } };
+      },
       append(...nodes) { for (const one of nodes) { const child = typeof one === 'string' ? text(one) : one; child.parent?.childNodes.splice(child.parent.childNodes.indexOf(child), 1); child.parent = this; this.childNodes.push(child); } },
       replaceChildren(...nodes) { for (const one of this.childNodes) one.parent = null; this.childNodes = []; this.append(...nodes); },
       replaceWith(other) { const at = this.parent.childNodes.indexOf(this); other.parent?.childNodes.splice(other.parent.childNodes.indexOf(other), 1); this.parent.childNodes[at] = other; other.parent = this.parent; this.parent = null; },
@@ -460,6 +465,8 @@ function minePage(ids, { answer = null } = {}) {
   const watching = new Map();   // what is watched for coming near the screen: each element, and who asked
   const kept = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'fetch', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
   const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  const wide = { matches: false, heard: null, addEventListener: (_, run) => { wide.heard = run; } };
+  set('matchMedia', () => wide);
   set('document', { documentElement: { dataset: {} }, getElementById: (id) => elements.get(id) ?? null, createElement: element, body, activeElement: body, dispatchEvent: () => true });
   set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key) });
   set('addEventListener', (type, handler) => { handlers.set(type, [...(handlers.get(type) ?? []), handler]); });
@@ -488,9 +495,58 @@ function minePage(ids, { answer = null } = {}) {
   // the names of the reels shown, as their posters say them
   const shown = (list) => list.querySelectorAll('.poster-title').map((title) => title.textContent);
   const press = (within, words) => within.querySelectorAll('button').find((one) => one.firstChild?.textContent === words).click();
-  const page = { elements, stored: globalThis.localStorage, elsewhere, tell, shown, press, put, near: () => true, scrolled: look };
+  const page = { wide, elements, stored: globalThis.localStorage, elsewhere, tell, shown, press, put, near: () => true, scrolled: look };
   return page;
 }
+
+describe('a shelf of many reels', () => {
+  const at = (...when) => new Date(...when).getTime(), now = at(2026, 11, 24, 9);
+
+  it('says when each came as anybody would say it, and its year only where that is another', () => {
+    assert.deepEqual([at(2026, 11, 24, 0, 5), at(2026, 11, 23, 23, 55), at(2026, 11, 18, 12), at(2026, 11, 17, 12), at(2025, 11, 30, 12), 0].map((when) => whenWords(when, now)),
+      ['Today', 'Yesterday', 'Friday', '17 December', '30 December 2025', '']);
+    assert.equal(whenWords(now + 60_000, now), 'Today', 'by a clock a little ahead of this one');
+  });
+
+  const daily = (n) => Array.from({ length: n }, (_, i) => ({ id: id(i + 1), title: `Reel ${i}`, key: 'k', made: now - i * 86_400_000, seen: now }));
+
+  it('has every reel out until there are many, and then the newest, with a month of the rest to a line', () => {
+    assert.deepEqual(tinsOf(daily(SHELF_ALL), SHELF, now), []);
+    const tins = tinsOf(daily(60), SHELF, now);
+    assert.deepEqual(tins.map(({ says, reels }) => [says, reels.length]), [['Earlier in December', 24 - SHELF], ['November', 30], ['October', 6]]);
+    assert.equal(tins.reduce((sum, { reels }) => sum + reels.length, SHELF), 60, 'and none is left out');
+    assert.equal(tinsOf(daily(30).map((reel, i) => ({ ...reel, made: i < SHELF ? now : at(2025, 5, 1) })), SHELF, now)[0].says, 'June 2025', 'a whole month is not "earlier in" it');
+  });
+
+  it('has whole rows of five on a laptop, and says where there are few enough for larger ones', () => {
+    const page = minePage(['mine', 'mine-list', 'mine-tins', 'mine-said', 'mine-none'], { answer: () => ({ ok: true, status: 200, json: async () => ({ state: 'failed' }) }) });
+    try {
+      const list = page.elements.get('mine-list'), tins = page.elements.get('mine-tins'), few = () => page.elements.get('mine').dataset.few;
+      rememberMine(page.stored, { id: id(1), title: 'Reel 1', key: 'k1' }, NOW + 1);
+      startMine();
+      assert.equal(few(), 'one');
+      for (const [n, says] of [[2, ''], [4, ''], [5, undefined], [30, undefined]]) {
+        while (page.shown(list).length + page.shown(tins).length < n) {
+          const next = page.shown(list).length + page.shown(tins).length + 1;
+          rememberMine(page.stored, { id: id(next), title: `Reel ${next}`, key: `k${next}` }, NOW + next);
+          page.wide.heard();
+        }
+        assert.equal(few(), says, `${n} reels`);
+      }
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [SHELF, 30 - SHELF]);
+      page.wide.matches = true;
+      page.wide.heard();
+      assert.deepEqual([page.shown(list).length, page.shown(tins).length], [SHELF_WIDE, 30 - SHELF_WIDE], 'a window made wider has them afresh');
+    } finally {
+      page.put();
+    }
+  });
+
+  it('puts what was asked for before what only has those letters in it', () => {
+    assert.deepEqual(['Why cats purr', 'My cat', 'What a category is', 'Why is yawning catching?', 'How vacations work'].map((name) => findRank(name, 'cat')), [0, 0, 1, 1, 2]);
+    assert.equal(findRank('The gas bill, for Mum', 'mum gas'), 0, 'in any order');
+  });
+});
 
 describe('Your reels, open in two tabs', () => {
   // people hunt F3, 18 Dec 2026: Your reels, opened before a reel was made in the next tab, said "No reels yet." beside it until reloaded
@@ -670,7 +726,7 @@ describe('when the service cannot be reached', () => {
 describe('how long a reel is kept', () => {
   it('names no day on Your reels: a reel is kept until whoever made it deletes it', () => {
     const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
-    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), whoseMine\(reel\), ''\)/);
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \|\| reel\.made \? '' : whoseMine\(reel\), whenWords\(cameOf\(reel\)\)\)/, 'only when it came, and whose it is');
     assert.doesNotMatch(mine, /Kept until|expires/);
   });
 });
