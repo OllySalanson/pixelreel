@@ -737,7 +737,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           const status = await reels.status(id);
           await reels.remove(id);
           const earlier = await earlierOf(status);
-          return text(`Deleted. The reel, its recordings and its video are gone, and its links no longer work.${earlier ? `\n${stillUp(earlier, baseUrl)}` : ''}`);
+          return text(`Deleted. Its links no longer work. Pixel Reel's last spare copy of it, its recordings and its video goes 7 days later.${earlier ? `\n${stillUp(earlier, baseUrl)}` : ''}`);
         }
         const status = await reels.status(id);
         if (!status) return failure(`There is no reel with the id "${id}".`);
