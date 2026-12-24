@@ -9,7 +9,7 @@ const home = async (page, at = '/') => { await page.goto(`${site}${at}`); await 
 const computer = async () => {
   const context = await browser.newContext({ bypassCSP: true, viewport: { width: 1280, height: 800 }, locale: 'en-GB', timezoneId: 'Europe/London' }), made = []; context.made = made;
   await context.route(/google-analytics|googletagmanager/, (route) => route.abort()); await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off'));
-  await context.route('**/turnstile/v0/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: "let o; window.turnstile = { render: (at, how) => { o = how; return 'one'; }, reset() {}, remove() {}, execute: () => setTimeout(() => o.callback('XXXX.DUMMY.TOKEN.XXXX'), 50) };" }));
+  await context.route('**/turnstile/v0/api.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: "const all = new Map(); let n = 0; window.turnstile = { render: (at, how) => { all.set(String(n += 1), how); return String(n); }, reset() {}, remove() {}, execute: (id) => setTimeout(() => (all.get(String(id)) ?? [...all.values()].at(-1)).callback('XXXX.DUMMY.TOKEN.XXXX'), 50) };" }));
   context.on('response', async (res) => { if (res.url() === `${site}/try` && res.request().method() === 'POST') made.push({ ok: res.ok(), asked: (res.request().postData() ?? '').slice(0, 4000), from: res.request().frame().page() }); });
   const page = await tabIn(context); await home(page);
 await page.fill('#mynotes-box', 'how do volcanoes work'); await page.click('#mynotes-make'); await page.waitForFunction(() => location.pathname.startsWith('/r/'), null, { timeout: 40_000 }); context.free = page.url().split('#')[0]; await wait(500); await home(page); made.length = 0;   // their free one
@@ -24,8 +24,8 @@ const number = async (page, email) => { await page.type('#account-digits', await
 const linkFor = async (context, email) => { const page = await tabIn(context); await page.goto(await mailTo(email, /http\S+signin=[^\s"<]+/)); await page.waitForSelector('#account-link:visible'); await wait(200); return page; };
 const google = async (page, email) => { await page.click('#account-google'); await page.waitForSelector('input[name=email]'); await page.fill('input[name=email]', email); await page.click('button:not([name])'); await inNow(page); };
 const panel = async (page) => { await page.evaluate(() => document.querySelector('a[data-open="account"]').click()); await page.waitForSelector('#account-address:visible'); };
-const reelOf = async (page, context) => { await page.goto(context.free); await page.waitForSelector('button[data-remake=simpler]', { timeout: 40_000 }); await wait(500); };
-const remake = async (page) => { await page.locator('button[data-remake=simpler]').click(); await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200); };
+const reelOf = async (page, context) => { await page.goto(context.free); await page.waitForSelector('button[data-remake=simpler]', { state: 'attached', timeout: 40_000 }); await wait(1500); };
+const remake = async (page) => { await page.evaluate(() => document.querySelector('button[data-remake=simpler]').click()); await page.waitForFunction(() => document.getElementById('account')?.open); await wait(200); };
 // somebody else signs in next: nothing may be made
 const OTHERS = {
   'a number, in a new tab': async ({ context, page }) => { await press(page); const two = await tabIn(context); await page.close(); await home(two); await panel(two); await number(two, await askEmail(two, who('son'))); },
