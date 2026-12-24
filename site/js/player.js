@@ -1106,6 +1106,7 @@ export class ReelPlayer {
       this.endLine?.setAttribute('data-end', '');
       this.unreachedLine = this.lines[own.length + ending.length + this.held.length];
       for (const p of this.lines.slice(own.length + ending.length, own.length + ending.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
+      for (const p of this.lines.slice(own.length + ending.length)) p.setAttribute('data-aside', '');   // the player's own words, not the reel's, which are bigger on a phone
       this.holdCaption();
     }
     this.showWords(state);

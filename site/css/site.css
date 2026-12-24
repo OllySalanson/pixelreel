@@ -2883,8 +2883,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel.all-words .reel-words { font-size: 1.0625rem; }
   /* a reel's own words are as big as on a computer, where a phone is wide enough: small ones stood over a patch of empty night as tall
      as they were (24 Dec 2026). The wait's stay as they are, as they are longer and have Stop under them */
-  :is(.watch, .theatre) .reel:not(.is-waiting, .is-full) .reel-words > p:not([data-wait]) { font-size: clamp(1em, 5.65vw, 1.375rem); }
-  :is(.watch, .theatre) .reel.all-words:not(.is-waiting, .is-full) .reel-words > p:not([data-wait]) { font-size: clamp(1em, 4.9vw, 1.1875rem); }
+  :is(.watch, .theatre) .reel:not(.is-waiting, .is-full) .reel-words > p:not([data-wait], [data-aside]) { font-size: clamp(1em, 5.65vw, 1.375rem); }
+  :is(.watch, .theatre) .reel.all-words:not(.is-waiting, .is-full) .reel-words > p:not([data-wait], [data-aside]) { font-size: clamp(1em, 4.9vw, 1.1875rem); }
   .reel { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 var(--cast); }
   /* on a reel's page, alone or with the box, room at its right and foot for a shadow of 3 pixels, as the home page's

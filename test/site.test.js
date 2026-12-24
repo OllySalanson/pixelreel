@@ -1539,6 +1539,12 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(after({ waited: true }), '31px', 'nor on a phone since turned on its side');
   });
 
+  it('has a reel\'s own words as big on a phone as on a computer, and the wait\'s and the player\'s own as they were', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = css.slice(css.indexOf('@media (max-width: 40rem) {')), usual = /\n\.reel-words \{[^}]*font-size: ([\d.]+rem)/.exec(css)[1], all = /\n\.reel\.all-words \.reel-words \{ font-size: ([\d.]+rem)/.exec(css)[1];
+    const own = [...phone.matchAll(/\n {2}:is\(\.watch, \.theatre\) \.reel(\.all-words)?:not\(\.is-waiting, \.is-full\) \.reel-words > p:not\(\[data-wait\], \[data-aside\]\) \{ font-size: clamp\(1em, [\d.]+vw, ([\d.]+rem)\); \}/g)].map(([, each, most]) => [Boolean(each), most]);
+    assert.deepEqual(own, [[false, usual], [true, all]]);
+  });
+
   it('gives a name that would take three lines beside its time the whole width, the time under it, where that takes less room', () => {
     // round P11 on a phone, Maureen: with the biggest letters at 360, "3. Read / left / to right" beside "0:19 / 0:39"
     // a pretend player: a name's lines hold 10 characters beside its time and 30 with the time under it, which takes a line of its own
