@@ -1445,7 +1445,8 @@ export class Reels {
     const held = this.private.has(id) ? null : this.letters.get(id);
     if (!held) return null;
     const as = JSON.stringify(scenes.map(({ title, caption, say }) => [title, caption, say]));
-    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(isLetter(held.words) ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
+    const letter = held.scenes !== as && isLetter(held.words);
+    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(letter ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
     return held.slips;   // none by now is said too, so that a page takes away what it had
   }
 

@@ -98,7 +98,8 @@ export function sentencesOf(paper) {
 }
 
 /** True for a letter, by how it begins or ends: a message, a notice or a contract is not "your letter". */
-export const isLetter = (paper) => /^\s*(?:dear|to whom it may concern)\b|\b(?:yours|sincerely|faithfully|kind regards|best wishes)\s*,?\s*$|\byours (?:sincerely|faithfully|truly)\b|\bour ref(?:erence)?\b/im.test(String(paper ?? ''));
+export const isLetter = (paper) => String(paper ?? '').split('\n').map((line) => line.trim())   // a line at a time: a pattern that may cross a gap of any length was tried from each place in it
+  .some((line) => /^(?:dear|to whom it may concern)\b|\byours (?:sincerely|faithfully|truly)\b|\bour ref(?:erence)?\b/i.test(line) || /\b(?:yours|sincerely|faithfully|kind regards|best wishes) ?,?$/i.test(line.slice(-16)));
 
 /** The most words of the paper that stand beside a scene: enough for a sentence, few enough to read as a scene goes by. */
 export const WORDS_MOST = 20;

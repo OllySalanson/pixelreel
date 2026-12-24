@@ -67,6 +67,7 @@ describe('the letter beside its scenes', () => {
 
   it('calls a letter a letter, and a message or a notice what it is', () => {
     for (const one of [LETTER, 'Dear parent,\nTrip on Friday.', 'Please pay.\n\nYours faithfully,\nThe council', 'Our ref: 12/9\nYou owe £3']) assert.equal(isLetter(one), true, one);
+    assert.equal(isLetter('Please pay.\n  Kind regards , \nAnn'), true);
     for (const one of ['hi its dave from the flat, rent is £400 and its due friday, dont be late', 'POOL RULES\nNo running. £5 fine.', '1. The Tenant shall pay £900 a month.', '']) assert.equal(isLetter(one), false, one);
   });
 
@@ -118,9 +119,10 @@ describe('a line of the letter that is cut', () => {
 
   it('is found in a paper of any kind without holding up everybody else', () => {
     const most = 60_000, fill = (words) => words.repeat(Math.ceil(most / words.length)).slice(0, most);
-    for (const paper of ['£45 ', '£45 not a ', 'Mr. A ', 'to\n', 'not:\n- £45\n', 'a. A'].map(fill)) {
+    for (const paper of [...['£45 ', '£45 not a ', 'Mr. A ', 'to\n', 'not:\n- £45\n', 'a. A', '\n', '\n\t'].map(fill), `yours${fill(' ')}.`]) {
       const from = performance.now();
       quotesFor([scene('Pay £45')], paper);
+      isLetter(paper);
       assert.ok(performance.now() - from < 2500, JSON.stringify(paper.slice(0, 12)));   // a fifteenth of a second here; ten, for a bank's list of payments
     }
   });
