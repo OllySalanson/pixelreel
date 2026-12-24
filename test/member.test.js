@@ -421,6 +421,7 @@ describe('the page of plans', () => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([$('plans-card').hidden, $('plans-now').hidden], [true, false]);
+      assert.equal($('plans-now').dataset.styled, undefined, 'left on it, hidden would hide nothing');
     });
   });
 
