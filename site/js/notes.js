@@ -1015,15 +1015,19 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const empty = !box.value, room = big?.offsetHeight || 0;   // 0 where they are over the box instead, and with a photo or a link, when it is an ordinary line
     box.classList.toggle('is-long', !room);
     if (room) {
-      const at = getComputedStyle(box), edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
+      box.classList.add('is-long');
+      const at = getComputedStyle(box), own = parseFloat(at.fontSize);   // an ordinary line's letters, as large as this reader has them: never any smaller (a question of nine lines came at 16 pixels to somebody who chose the biggest, and a longer one at 23)
+      box.classList.remove('is-long');
+      const edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
       box.style.height = '0';
       if (empty) box.style.removeProperty('--fit');
-      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return box.scrollHeight + edges; })) { box.style.height = `${room}px`; return; }
+      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; })) { box.style.height = `${room}px`; return; }
       box.classList.add('is-long');
     }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
-    box.style.height = `${Math.max(room, grownTo(box.scrollHeight, getComputedStyle(box)))}px`;
+    const tall = grownTo(box.scrollHeight, getComputedStyle(box));
+    box.style.height = `${box.scrollHeight > tall ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than

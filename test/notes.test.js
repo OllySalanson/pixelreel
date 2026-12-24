@@ -712,7 +712,7 @@ describe('the line to write in, as it fills', () => {
       'as much room over its words and under them as it had, 0.55rem');
     assert.match(css, /\n {2}\.mynotes-box \{ border-color: Canvas; \}/);
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /box\.style\.height = `\$\{Math\.max\(room, grownTo\(box\.scrollHeight, getComputedStyle\(box\)\)\)\}px`;/);
+    assert.match(js, /const tall = grownTo\(box\.scrollHeight, getComputedStyle\(box\)\);\n {4}box\.style\.height = `\$\{box\.scrollHeight > tall \? tall : Math\.max\(room, tall\)\}px`;/, 'words that scroll are in whole lines, never in a room that is not');
     assert.match(js, /box\.addEventListener\('input', \(\) => \{\n {4}grow\(\);\n {4}if \(box\.selectionEnd === box\.value\.length\) box\.scrollTop = box\.scrollHeight;/);
   });
 });
@@ -729,6 +729,11 @@ describe('the big words, which are the line itself', () => {
     const asked = [];
     fitIn(100, (fit) => { asked.push(fit); return 50; });
     assert.deepEqual(asked, [1], 'and it is not measured again once it fits');
+    // never under the letters an ordinary line has, which are as large as the reader chose: a question came at 16 pixels to somebody with the biggest, whose own are 23
+    const own = 23.4, big = 32;
+    assert.equal(fitIn(286, (fit) => (big * fit < own ? Infinity : words(200)(fit))), null, 'it goes in an ordinary line instead');
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /return parseFloat\(at\.fontSize\) < own \? Infinity : box\.scrollHeight \+ edges;/);
   });
 
   it('are not over the line as well, but where they cannot be in it: no scripts, no reels made here, or somebody signed in', () => {
@@ -743,6 +748,11 @@ describe('the big words, which are the line itself', () => {
   it('are what the line is called, for a screen reader and for somebody who says what to press, with what may go in it', () => {
     const home = sitePage('home', 'https://reels.example');
     assert.match(home, /<textarea class="mynotes-box"[^>]* aria-labelledby="mynotes-say"[^>]* aria-describedby="mynotes-hint"><\/textarea>\s*<p class="mynotes-hint" id="mynotes-big"><span class="mynotes-big" id="mynotes-say" aria-hidden="true">Ask anything\.<\/span><span id="mynotes-hint">Type a question, paste a link, or add a photo of a letter\.<\/span><\/p>/);
+  });
+
+  it('lets "a short cartoon" take two lines where it is wider than a phone in one', () => {
+    const whole = css.indexOf(':is(.hero-lead, .mynotes-get) > mark {'), split = css.indexOf('@container hero not (min-width: 19.5rem) { .mynotes-get > mark { white-space: normal; } }');
+    assert.ok(whole > 0 && split > whole, 'after the rule that keeps it in one, which wins otherwise: its end was off the side of the page in OpenDyslexic at its biggest');
   });
 
   it('leaves the words under the box on plain sky, as the card they were in has gone', () => {

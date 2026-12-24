@@ -9010,10 +9010,16 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
   the heads five times, the crowd twice and the old one once. The two who had not chosen the heads for want of somebody like them, a wheelchair you can see
   and a woman with no hair, were asked again once both were there, and both chose it: seven of eight, and changing a question no harder to do than before.
 - Wide of words on purpose: "None of them" became "Draw me plain", as somebody who has had a year of being none of them should not have to press it.
+- **All the way through** (mended the same day). They were You only where the word is under them. In 50 more places of the 265, in 15 of the kept reels, the scene
+  names nobody, or says what You are at ("Washing up"), and a peg stood there again. Now whoever a reel calls You anywhere is You everywhere (`samePeople`).
 
 | Waiting for a reel, then a scene of it, on a laptop, and the wait on a phone: before, then now |
 | --- |
 | ![Two rows of three pictures. Before: beside the reel being made, three lines that say it plays here when it is ready, send it to anybody, and it stays in Your reels; then the reel, where You is a gold outline beside a tub of popcorn. Now: Which one is you? Or just wait. Only this device knows, over six rows of six small faces of all kinds, two of them in wheelchairs; then the reel, where You is an older man with glasses and a stick beside the popcorn; and a phone, where somebody has just been chosen and stands at the end of the row beside Reelie.](log/v437-which-one-is-you.jpg) |
+
+| Four scenes that name nobody: before, then now, for somebody who chose the man in the turban |
+| --- |
+| ![Two rows of four scenes: a market stall and a loaf, a planet and a star, a lock and a key, a compass and a map. Before: in each a gold peg of a person with no face. Now: in each the same man, with a dark turban, a white beard and an open grey shirt](log/v437-you-all-through.jpg) |
 
 ### Version 438
 
@@ -9032,6 +9038,17 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 | One scene of each of the four: before, then now |
 | --- |
 | ![Four pairs of pictures. Before: a saucepan beside a dial, a blue figure under a floating brain, a firefly between a flask and two red balls, and one blue car with a question mark. Now: a kernel of corn cut open and packed with steam over a flame, somebody walking a worn path with a tune going round in their head, two blue balls joined to a ring of orange ones in a bright glow, and a queue of braking cars while the yellow one that started it goes over the hill.](log/v438-drawn-answers.jpg) |
+
+- **The kernel was drawn again** the same day. Cut in half, it was a wedge with a brown edge and something yellow in it: a slice of pizza. It is a plump
+  golden grain now, broad at the top and narrowing to a pale tip, with its front cut away and the round of its shell left to see. A whole one lies beside
+  it in the pan and a cob of corn stands behind, and hot starch is a pale jelly, where it was the yellow of cheese.
+- Being the better of two had not shown that anybody could say what it was. So it was tried on readers who were told nothing, a test of our own and not a
+  survey of visitors: twelve looks at four moments, with no words on them. None of the twelve said a kernel: a slice of bread, a pie, a chicken drumstick.
+  Of the one that is here now, ten of twelve do.
+
+| The kernel as the answer opens, with its parts named, and full of steam: before, then now |
+| --- |
+| ![Three pictures in two columns. Before: a wedge with a brown edge like a crust, blue drops or pale bubbles on it. Now: a golden grain of corn cut open, the same drops or bubbles inside it, a small whole grain on its left and a cob of corn in green leaves on its right](log/v438-a-grain-of-corn.jpg) |
 
 ### Version 439
 
@@ -9136,6 +9153,26 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 ### Version 445
 
+- **The cast answer back.** A reel used to stop dead: what it taught in the sky, everybody back on for a bow, and nothing to do about them. Now each has
+  a mark over it, and whichever is pressed says something for itself, in the sky, in the voice of something its size. "Nobody ever thanks the pan. Ask me
+  how non-stick sticks." Then Watch it now plays that answer, a third of a second later, for nothing, as its reel is one kept ready. One with no question
+  grumbles about the show: "Four scenes, and not one cup of tea." Reelie always knows another (`site/js/cast.js`, `service/backchat.mjs`).
+- **Chosen six to two** over the reel read again in your own voice, and to none for the end as it was, by eight fresh readers. That one was built whole, from
+  the microphone to a film on a phone: to most, reading seven lines aloud was homework. What they asked for is in: bigger marks, nobody goes dark once
+  pressed, and Make another stays (but for the biggest letters on a phone, where there is room for one key).
+- **Every line is written by hand**, 120 of them for 104 questions, and has to be true of everything that might say it. Two strangers read them all
+  first, and on their own found the same mistakes: an anchor that said it floats, a golf ball with no dents.
+- **Nothing changes until it is pressed.** The marks walk on with whoever they are over. A keyboard goes from one to the next, a screen reader hears each line,
+  kept still a line is there whole, and with sound off nobody makes a noise. Where three keys do not fit, the keys give way, not the cast.
+- **It keeps quiet** after a reel about loss, illness, money trouble or the law, where the page says who to ring, and for whoever was only sent it.
+- **Back for their bow.** In a reel whose pictures are big drawn answers only Reelie came on at the end, as nobody else was in its pictures any more. Everybody does again.
+
+| The end of a reel you made, on a laptop and a phone: before, then as it ends, then once the pan is pressed |
+| --- |
+| ![Three rows of a laptop beside a phone. Before: Water inside turns to steam and bursts it, across a night sky, and Reelie alone on the stage over Make another. Now: with Reelie are a popcorn kernel, a heap of powder, a drop of water, a cooker, a saucepan and a gauge, each with a small white question mark or exclamation mark over it. Then: the sky says Nobody ever thanks the pan. Ask me how non-stick sticks., a gold arrow is over the saucepan, and beside Make another is a new key, Watch it now](log/v445-the-cast-answer-back.jpg) |
+
+### Version 446
+
 - **The microphone hears in Firefox again.** Since its version 160 (10 November 2026) Firefox on a computer says it has speech recognition of its own. It must be
   downloaded first, and until it is, a page that starts it is told nothing, not even that it failed. So the box said "Listening" for as long as anybody
   talked, and wrote nothing down. It is passed over now, as Brave's is, and the page sends what is said to Pixel Reel to be written down, as it did before.
@@ -9148,4 +9185,4 @@ and `scripts/site-press.js`, all well, on the page of a reel that cannot play an
 
 | A question asked out loud in Firefox: before, then now |
 | --- |
-| ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v445-heard-in-firefox.jpg) |
+| ![Two pictures of the front page on a laptop. Before: the box has a red edge and says Listening, with nothing written in it. Now: Why is my tomato plant yellow stands in the box in large letters](log/v446-heard-in-firefox.jpg) |
