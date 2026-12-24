@@ -736,6 +736,9 @@ asked, such as `?shared`):
   a reel at once, since sharing it was the asking. A page comes as its link, with or without
   its title, and goes as the link alone; anything more is somebody's words, and all of them
   go, the link among them too (`sharedWords`): a letter with an address at its foot is a letter.
+  Shared words go in the box, so they are there to press Make it on where their reel cannot be begun, and they are what is
+  listened to for who to ring. Whatever was in the box waits to one side meanwhile (`putAside` in `site/js/notes.js`), in its
+  tab as well, and is back in it once that reel is begun: the two are never made into one.
 - **Typing anywhere** on the home page starts the words in the box, and pasting anywhere
   puts them there; a link to the box from the page itself ("Make your own" as the reel to
   watch first ends, "Make your own now" as a reel over the page does) closes what is over
