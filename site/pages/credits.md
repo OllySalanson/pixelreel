@@ -57,6 +57,18 @@ The first three are released under the
 The licences in full are in the picture bank's
 [notices](https://github.com/OllySalanson/pixelreel/blob/main/bank/notices.md).
 
+## The letter {#letter}
+
+The letter on the [home page](/), and in its cartoon, is the government's own sample of a
+[Dart Charge penalty charge notice](https://www.gov.uk/government/publications/dart-charge-penalty-charge-notice),
+as it was in 2022. We made it out to Count Dracula, gave it dates to match, and stuck a note over its
+heading, so that nobody could take it for theirs. We took out its badges, its photographs, the car's number plate
+and how to pay, and drew the cartoon ourselves. What a crossing costs has changed since. The
+government has nothing to do with Pixel Reel.
+
+Contains public sector information licensed under the
+[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
 ## The code
 
 - **[pixelreel](https://github.com/OllySalanson/pixelreel)** is the player and

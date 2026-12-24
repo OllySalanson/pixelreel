@@ -26,6 +26,7 @@ import { WHO_AT, WHO_SAYS } from '../site/js/till.js';
 import { daftHtml } from './daft.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
+import { letterHtml } from './letter.mjs';
 import { readShelf } from './shelf.mjs';
 import { codeVersion, ofVersion } from './static.mjs';
 
@@ -66,8 +67,11 @@ const HARD = [
 /** The reel that explains Pixel Reel, on How it works, and as a poster among the examples on a reel's own page. */
 const EXPLAINER = { name: 'pixel-reel', scene: 3, kind: 'Start here' };
 
-/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples and the hard questions. */
-export const WATCH = [EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name);
+/** The letter beside the box on the home page, as a reel (letter.mjs): a page of its own to be sent, and no poster. */
+const LETTER = 'dracula-letter';
+
+/** Every reel with a page of its own to send to someone (/watch/<name>): the one that explains Pixel Reel, the examples, the hard questions and the letter. */
+export const WATCH = [...[EXPLAINER, ...EXAMPLES, ...HARD].map((reel) => reel.name), LETTER];
 
 /**
  * The addresses people guess, and the page that has what they are after: a stranger with a question types /faq or /help before they
@@ -1033,7 +1037,6 @@ function art(kind, name, scale, values = {}) {
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
-  if (kind === 'peek') return peekHtml(name);
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
   return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
@@ -1041,9 +1044,9 @@ function art(kind, name, scale, values = {}) {
 
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
- * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, the box where it
- * says {{mynotes:next}} ({{mynotes:first}} on the home page), and an example playing beside it
- * where it says {{peek:reel-name}}. A name with no value is left as it is, to be noticed.
+ * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, and the box where it
+ * says {{mynotes:next}} ({{mynotes:first}} on the home page). A name with no value is left as it
+ * is, to be noticed.
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
   (name ? art(key, name, scale, values) : key in values ? values[key] : all));
@@ -1188,10 +1191,10 @@ export const FIRST_EXAMPLE = 'pension-letter';
  * Reels as posters, each named by its reel. On the home page they are the examples, and a
  * poster plays its reel over the page; the one someone new is to watch first is marked, and is
  * not among the rest for them (site.css). With `links` each is a link to its reel's own page,
- * the reel that explains Pixel Reel and the hard questions are among them, and `except` (the page they are on) is not.
+ * the reel that explains Pixel Reel and the hard questions are among them, and `except` (the page they are on) is not: eight of them, two rows of four.
  */
 export function postersHtml({ links = false, except = null } = {}) {
-  return (links ? [EXPLAINER, ...EXAMPLES, ...HARD] : EXAMPLES).filter(({ name }) => name !== except).map(({ name, scene, kind }) => {
+  return (links ? [EXPLAINER, ...EXAMPLES, ...HARD] : EXAMPLES).filter(({ name }) => name !== except).slice(0, 8).map(({ name, scene, kind }) => {
     const called = ` aria-label="${escapeHtml(posterName(reelTitle(name), kind, 'About a minute'))}"`;   // shots.js says how long once it knows
     return `      <li${!links && name === FIRST_EXAMPLE ? ' class="poster-first"' : ''}>
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
@@ -1201,27 +1204,6 @@ export function postersHtml({ links = false, except = null } = {}) {
         ${links ? '</a>' : '</button>'}
       </li>`;
   }).join('\n');
-}
-
-/**
- * {{peek:name}}: on a computer, beside the box at the top of the home page, example `name` as a poster whose picture plays
- * the whole reel through once, with no sound, so that the first screen shows what comes back (all three markers of the
- * flow round marked the first screen down for showing no reel, 15 Dec 2026). Pressed, it plays over the page with its
- * sound, as any poster does (theatre.js). It is a reel made already, so playing it costs nothing, and the reel to watch
- * first, which the page asks for anyway. Where the box is alone in its column (a phone), it is over the box, smaller, as
- * chosen (16 Dec 2026), but for a phone 320 wide or bigger letters on one, which keep the box alone and never draw it (site.css).
- */
-export function peekHtml(name) {
-  // it says it is an example where a poster says what kind of reel it is: a fresh marker took "Your pension letter" for
-  // their own, and its kind, A letter, in the kind's teal, for a link (16 Dec 2026)
-  const { scene } = EXAMPLES.find((reel) => reel.name === name), title = reelTitle(name), kind = 'An example';
-  return `<div class="hero-peek">
-      <button class="poster" type="button" data-reel="${name}" aria-label="${escapeHtml(posterName(title, kind, 'About a minute'))}">
-        <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-whole data-hover width="960" height="540" aria-hidden="true"></canvas>
-        <span class="poster-title">${escapeHtml(title)}</span>
-        <span class="poster-meta"><span class="poster-kind">${kind}</span><span data-length="${name}">About a minute</span></span>
-      </button>
-    </div>`;
 }
 
 /**
@@ -1312,7 +1294,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const doorValues = doorOn
     ? { door: ` data-door="${escapeHtml(door.sitekey)}"`, doorsignup: door.signUp ? 'on' : 'off', doorpanel: `${accountPanelHtml(door)}\n`, doorbar: personHtml(path), herotitle: frontTitleHtml(HERO_TITLE, { till: Boolean(door.till) }), heropaid: door.till ? `\n    ${justPaidHtml()}` : '', herosignedin: `\n    ${frontSideHtml(WATCH_WHILE.map((name) => ({ ...EXAMPLES.find((reel) => reel.name === name), title: escapeHtml(reelTitle(name)) })), { till: Boolean(door.till), picture })}`, justjoined: `\n    ${justJoinedHtml({ picture })}`, doorask: door.signUp ? askHtml(door, { picture }) : '', doorreels: REELS_WITH_ACCOUNT, ...(name === 'you' ? { youcards: youHtml(door, { picture: iconSvg, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}), ...(name === 'plans' ? { plans: plansHtml(door, { picture: iconSvg, escape: escapeHtml, reelie: spriteSvg(SPRITES.reelie.rows, { colours: SPRITES.reelie.colours, scale: 1 }) }) } : {}) }
     : { door: '', doorsignup: 'off', doorpanel: '', doorbar: '', herotitle: HERO_TITLE, heropaid: '', herosignedin: '', justjoined: '', doorask: '', doorreels: '' };
-  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, quietly: quietly(), ...values };
+  const links = { ...doorValues, url: escapeHtml(baseUrl), mcp: `${escapeHtml(baseUrl)}<wbr>/mcp`, add: escapeHtml(addToClaudeLink(baseUrl)), here: 'off', mic: 'off', languages: '', reellang: '', reelstate: '', reelchecked: '', reelhelp: '', reelofficial: '', reelby: reelBy(end, values.reelid), posters: postersHtml(), letter: name === 'home' ? letterHtml() : '', voices: narratorsHtml(narrators, usual), voicekey: voiceKeyHtml(narrators, usual), voicepanel: values.here === 'on' ? voicePanelHtml(narrators, usual) : '', who: whoChoices(narrators), whoreads: whoReads(narrators, usual), pressvoice: pressVoice(narrators, usual), pressframe: escapeHtml(embedCode(baseUrl, 'pixel-reel', 'What is Pixel Reel?', '/watch/pixel-reel')), peterreads: peterReads(narrators, usual), scan: scanCode(body, 'scan', `${baseUrl}/app`, 'A QR code. It opens Pixel Reel on a phone.'), scanthis: scanCode(body, 'scanthis', `${baseUrl}${path}`, 'A QR code. It opens this page on a phone.'), ...bankValues(body, values.cartoon ?? undefined), ...lostValues(body), ...quiet, quietly: quietly(), ...values };
   // "Want one of your own?" (under a reel, and in the theatre) leads to the form where the service makes reels itself,
   // which needs no Claude and no account. Where it does not, it leads to adding Pixel Reel to Claude, the only way to make one.
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
