@@ -438,7 +438,7 @@ describe('a line of a reel changed by whoever made it', () => {
 
   it('brings who to ring where the line is somebody\'s own trouble, for its maker and for whoever has its link', async () => {
     const asks = [];
-    reels.momentOf = async (words, { made: told }) => { asks.push([words, told]); return /secret/.test(words) ? 'child' : 'ordinary'; };
+    reels.momentOf = async (words, { made: told }) => { asks.push([words, told]); return /upstairs/.test(words) ? 'child' : 'ordinary'; };   // a line no rule hears
     try {
       const { id, key } = await made();
       await reels.judgedOnce(id);
@@ -450,8 +450,8 @@ describe('a line of a reel changed by whoever made it', () => {
       assert.deepEqual([next.moment, asks], ['child', []], 'and it stays, whatever another line is changed to');
       const back = await (await change(id, key, { scene: 2, say: MONDAY, was: 'My dad hits me.' })).json();
       assert.deepEqual([back.moment, (await play(id)).moment], [undefined, undefined], 'and it goes as the line does');
-      const hinted = await (await change(id, key, { scene: 2, say: 'He says it is our secret.', was: MONDAY })).json();
-      assert.deepEqual([hinted.moment, asks.at(-1)[1], /secret/.test(asks.at(-1)[0])], ['child', true, true], 'or by Claude, of all that it now says');
+      const hinted = await (await change(id, key, { scene: 2, say: 'Then he goes upstairs again.', was: MONDAY })).json();
+      assert.deepEqual([hinted.moment, asks.at(-1)[1], /upstairs/.test(asks.at(-1)[0])], ['child', true, true], 'or by Claude, of all that it now says');
     } finally { reels.momentOf = null; }
   });
 
