@@ -14,11 +14,14 @@ const WORDS = JSON.parse(readFileSync(new URL('./lasting.json', import.meta.url)
 /** The questions with a page of their own, by the name in its address. */
 export const LASTING = Object.keys(WORDS);
 
-/** Page `name`'s question, its scenes, each { title, caption, say }, and the pages its words were held to, each { name, url }; or null where there is no such page. */
+/**
+ * Page `name`'s question, its scenes, each { title, caption, say }, and the pages its words were held to, each { name, url }; or null where there is no
+ * such page. `search` is the question as people type it, for the page's title, where its own is in words of ours ("How does a key know its own lock?").
+ */
 export function lastingOf(name) {
   if (!Object.hasOwn(WORDS, name)) return null;
-  const { question, scenes, from = [] } = WORDS[name];
-  return { question, from: from.map(([name, url]) => ({ name, url })), scenes: scenes.map(([title, caption, say]) => ({ title, caption, say })) };
+  const { question, search = question, scenes, from = [] } = WORDS[name];
+  return { question, search, from: from.map(([name, url]) => ({ name, url })), scenes: scenes.map(([title, caption, say]) => ({ title, caption, say })) };
 }
 
 const byQuestion = new Map(LASTING.map((name) => [WORDS[name].question, name]));

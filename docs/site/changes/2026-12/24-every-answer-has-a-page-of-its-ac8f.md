@@ -9,6 +9,8 @@
 - **"See for yourself"** under the last frame: two or three pages by somebody else that say the same, for whoever wants to look it up.
 - **Printed, it is one sheet for a class**, with the question over it, a line for a name, and in the last frame "In your own words" and "What would you
   ask next?", with lines to write on and a square to scan for the cartoon.
+- **A search shows it in the words people use**: the page of "How does a key know its own lock?" is titled "How does a lock and key work?", and the page itself keeps
+  the question it was asked by on the wall.
 - **A link to one shows its own still**, whole, with Play beside it and the question under both.
 - **Every word on them was read again** by two readers who had neither written nor drawn them, and looked up where it is about health, money or the
   law. A line changed later has no page until it is read again: a test holds each page to the words that were read.

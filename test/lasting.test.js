@@ -79,6 +79,16 @@ describe('a lasting page', () => {
     assert.match(lastingPage(NAME, BASE), /A short cartoon, read aloud\./, 'and no length it does not know');
   });
 
+  it('has a title in the words people search with, where its question is in words of our own', () => {
+    const key = lastingPage('how-does-a-key-know-its-own-lock', BASE, { listed: true });
+    assert.match(key, /<title>How does a lock and key work\? A short cartoon - Pixel Reel<\/title>/);
+    assert.match(key, /<h1 [^>]*>How does a key know its own lock\?<\/h1>/, 'and on the page, and in a chat, the question it answers');
+    assert.match(key, /property="og:title" content="How does a key know its own lock\?"/);
+    const searched = LASTING.map((name) => lastingOf(name).search);
+    assert.equal(new Set(searched).size, searched.length, 'no two pages are for the same search');
+    for (const words of searched) assert.ok(/^[A-Z].*\?$/.test(words) && words.length < 56, `${words} (a search shows about sixty letters)`);
+  });
+
   it('has every word of it written out under its own picture, and an empty picture last, for whoever is reading', () => {
     const strip = html.match(/<ol class="strip">[\s\S]*?<\/ol>/)[0], frames = strip.match(/<li[\s\S]*?<\/li>/g);
     assert.equal(frames.length, scenes.length + 1);
