@@ -4,6 +4,7 @@
 // the page is first drawn, from what this device saw last (leftHere in site/js/door.js, boot.js), so nothing jumps.
 // `escape` is escapeHtml (site.mjs), which this may not ask for itself, as site.mjs asks for this.
 import { LATE_SAYS, WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { ZONES } from '../site/js/zones.js';
 import { WHY } from './numbers.mjs';
 
 const tick = (id, words) => `<label class="mynotes-more"><input type="checkbox" id="${id}"><span class="mynotes-more-box" aria-hidden="true"></span><span>${words}</span></label>`;
@@ -140,18 +141,19 @@ function wallHtml(plans) {
 
 /**
  * The plans page's own part (`door`, Door.page): one list of what they have now and the plans on sale, each line its own key, how many reels that is
- * beside it, and the step before paying. Each plan is drawn at its first price (Till.page) for the script to put right where its visitor
- * pays another, or may not buy it.
+ * beside it, and the step before paying. Each plan is drawn at its first price (Till.page), with its price in every country it is sold in
+ * (`data-prices`) and the time zones of each (`data-zones`), so that boot.js puts it right before the page is first drawn: in Ohio £1 became $2
+ * as it was looked at (24 Dec 2026). till.js has the last word, once it has asked.
  */
 export function plansHtml({ free, till }, { escape }) {
   const line = ({ reels, called = CALLED, period, price, more = '', end = '' }) => `<b>${reels}</b><p>new ${called} a ${period} <strong>${price}</strong>${more && ` <small>${more}</small>`}</p>${end}`;
-  const offer = ({ id, reels, price, own }) => `
-        <li class="plan" data-plan="${escape(id)}">${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
+  const offer = ({ id, reels, price, prices, own }) => `
+        <li class="plan" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}>${line({ reels, period: 'month', price: `<span data-price>${escape(price)}</span> a month`, more: own ? 'Your name and logo at the end. Made first when it is busy.' : '', end: `<button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>` })}</li>`;
   return `<div id="plans-pick">
       <p class="account-says" id="plans-says" role="status"></p>
       <p class="plans-what for-out"><span class="whole">You ask a question.</span> <span class="whole">A short film answers it.</span></p>
       <div>
-      <ul class="plans" id="plans-list" role="list">
+      <ul class="plans" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
         <li class="plan for-out">${line({ reels: free.most, called: 'films', period: free.period, price: 'Free', end: '<a class="btn btn-paper" href="/#make">Start free</a>' })}</li>
         <li class="plan for-in" id="plans-now" hidden data-styled>${line({ reels: `<span data-plan-most>${free.most}</span>`, called: 'reels', period: `<span data-plan-period>${free.period}</span>`, more: 'You have this now.', price: '<span data-plan-name>Free</span>' })}</li>${till.plans.map(offer).join('')}
       </ul>

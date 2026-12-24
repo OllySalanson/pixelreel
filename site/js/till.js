@@ -315,6 +315,7 @@ export function startPlans(door) {
       one.hidden = !plan;
       if (plan) one.querySelector('[data-price]').textContent = plan.price;
     }
+    delete document.documentElement.dataset.priced;   // known now (boot.js)
     title.replaceChildren(...(late ? [LATE_SAYS] : asks));
     if (wall) wall.hidden = cards.every((one) => one.hidden);
     account.hidden = !pay;
