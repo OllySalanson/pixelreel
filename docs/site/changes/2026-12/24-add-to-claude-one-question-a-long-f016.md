@@ -6,8 +6,9 @@
   cartoon, 41 seconds, has already ended. It comes to its end at the foot of the page, and says what the cartoon said: usually, nothing at all.
 - **Both times are real.** The cartoon's is its own, the long answer's is its words at the pace grown-ups read, and a test holds the page to both.
 - **On a phone, whoever asked cuts it off.** Shorter. Make it a pixel reel.
-- **A phone is told at the top that it is added on a computer**, with the key that sends the page to one. The gold key there opened Claude on the phone,
-  where it cannot be added, and the page only said so three screens down: four made-up readers of four on a phone met it.
+- **A phone is told at the top that it is added on a computer**, with the key that sends the page to one, and a way to make a reel with no computer at all.
+  The gold key there opened Claude on the phone, where it cannot be added, and the page only said so three screens down: four made-up readers of four
+  on a phone met it. The computer's presses are on the computer's page alone, so on a phone it is about three screens long. It was six.
 - **Somebody who listens hears only how the long answer opens.** The rest is hidden from a screen reader, and from Read this page to me.
 - The chat with its four questions has gone, and so has the script that asked them.
 
