@@ -12,6 +12,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
+import { tidySaid } from '../src/grave.js';
 import { drawingOf } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
@@ -707,7 +708,7 @@ export class Reels {
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
-    const pictured = await this.pictured(plainDashes(given));
+    const pictured = await this.pictured(tidySaid(plainDashes(given)));
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
@@ -1152,7 +1153,7 @@ export class Reels {
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
     // the website's reels are all one format, the service's to name: one named wrongly ("pixelreel") is not written again for that
-    const named = plainDashes(takes ? rest : given), formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
+    const named = tidySaid(plainDashes(takes ? rest : given)), formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
     // a scene that says what another said goes back to its writer before its pictures are found or a line of it read
     const repeated = repeats(formatted);
     if (repeated.length) throw new ReelError(repeated);

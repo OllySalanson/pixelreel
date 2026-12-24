@@ -11,6 +11,7 @@ import { ICON_GROUPS } from '../src/icons.js';
 import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
 import { ONLY, PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
 import { CAST, LINES, LIQUIDS, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX, STAINS } from '../src/stage.js';
+import { QUIET } from '../src/grave.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';

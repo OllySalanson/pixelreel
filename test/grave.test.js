@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
-import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf } from '../src/grave.js';
+import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf, tidySaid } from '../src/grave.js';
 import { createKit } from '../src/kit.js';
 import { SKINS } from '../src/pictures.js';
 import { fakeContext } from './fake-canvas.js';
@@ -63,7 +63,7 @@ describe('a grave subject', () => {
 
   it('is only the scene that tells of a death, where the rest of the reel is of something else', () => {
     const one = (say) => moods(reel('Why do ships float?', scene('One', 'A ship pushes water aside.'), scene('Two', 'Steel is heavy.'), scene('Three', say), scene('Four', 'So it floats.')));
-    for (const say of ['He was shot dead in 1968.', 'She died in 1997, in Paris.', 'He took his own life.', 'It was a massacre.', 'Terrorists attacked the city.', 'Slaves were packed below.']) assert.deepEqual(one(say), [null, null, 'grave', null], say);
+    for (const say of ['He was shot dead in 1968.', 'She died in 1997, in Paris.', 'He took his own life.', 'It was a massacre.', 'Terrorists attacked the city.', 'Slaves were packed below.']) assert.deepEqual(one(say), ['calm', 'calm', 'grave', 'calm'], say);
     for (const say of ['Thousands of sailors died in storms.', 'Isaac Newton died in 1727.', 'Some were wrongly deported.']) assert.deepEqual(one(say), [null, null, 'calm', null], `${say}: calm`);
     for (const say of ['Millions were killed in the genocide.', 'Many were sent to a concentration camp.']) assert.deepEqual(one(say), ['grave', 'grave', 'grave', 'grave'], say);
   });
@@ -72,7 +72,7 @@ describe('a grave subject', () => {
     const life = reel('Alan Turing', scene('One', 'Alan Turing helped to shape the modern computer.', stage([{ id: 't', is: 'man', spot: 'left', label: 'Alan Turing' }, { id: 'c', is: 'computer', spot: 'right' }])),
       scene('Remember him', 'He was prosecuted for being gay, and died in 1954.', stage([{ id: 'f', is: 'flowers', spot: 'left' }, { id: 't', is: 'man', spot: 'right' }])));
     const seen = drawn(life, 1);
-    assert.deepEqual(moods(life), [null, 'grave']);
+    assert.deepEqual(moods(life), ['calm', 'grave']);
     assert.deepEqual(seen.words, ['Alan Turing'], 'his name, though that scene had none');
     assert.ok(seen.colours.has(FIGURE) && [...seen.colours].some((c) => c === '#a9762f'), 'a grey figure and a candle');
   });
@@ -81,6 +81,39 @@ describe('a grave subject', () => {
     for (const say of ['The phone died in the cold.', 'Cut off the air and the flame dies.', 'Your battery is dead by noon.', 'Soap kills most germs on your hands.', 'A dead end on the map.', 'A group of them is a murder of crows.', 'The Dead Sea is very salty.', 'It runs, or executes a program.', 'Dead skin cells fall off.', 'Killer whales are dolphins.', 'It killed the engine.', 'The noise is drowned out.', 'It costs about 100 pounds.', 'He was 168 centimetres, as measured when he died.']) {
       assert.deepEqual(graveScenes(reel('How does it work?', scene('One', say), scene('Two', say))), [false, false], say);
     }
+  });
+});
+
+describe('what its writer says of it', () => {
+  const road = (tone) => moods({ ...reel('Why are there speed limits?', scene('One', 'Hundreds of people are killed on roads each year.'), scene('Two', 'At 40 more people die than at 30.')), ...(tone ? { tone } : {}) });
+
+  it('makes a reel grave or calm that no word in it would', () => {
+    const wave = (tone) => moods({ ...reel('The Stolen Generations', scene('One', 'Children were taken from their families.'), scene('Two', 'In 2008 the prime minister said sorry.')), ...(tone ? { tone } : {}) });
+    assert.deepEqual(wave(), [null, null]);
+    assert.deepEqual(wave('grave'), ['grave', 'grave']);
+    assert.deepEqual(wave('calm'), ['calm', 'calm']);
+  });
+
+  it('keeps one from going dark for what it only mentions, but never an atrocity', () => {
+    assert.deepEqual(road(), ['grave', 'grave']);
+    assert.deepEqual(road('plain'), ['calm', 'calm']);
+    assert.deepEqual(moods({ ...HOLOCAUST, tone: 'plain' }), HOLOCAUST.scenes.map(() => 'grave'));
+  });
+
+  it('names who is real, and so who is not', () => {
+    const say = 'Sam Carter and Ada worked on it.', named = (real) => namesOf({ ...reel('Work', scene('One', say)), ...(real ? { real } : {}) });
+    assert.deepEqual(['Sam Carter', 'Ada'].map(named()), [true, false]);
+    assert.deepEqual(['Sam Carter', 'Ada'].map(named([])), [false, false]);
+    assert.deepEqual(['Sam Carter', 'Ada', 'Young Ada'].map(named(['Ada'])), [false, true, true]);
+    assert.equal(named(['Dr King'])('Dr Khan'), false);
+  });
+
+  it('is checked in a reel.json, and a slip in it is left out rather than sent back', () => {
+    const film = { ...reel('A', scene('One', 'It is.', { type: 'title', text: 'A' })) };
+    for (const [key, wrong] of [['tone', 'sad'], ['real', 'Ada'], ['real', [1]]]) assert.throws(() => reelFromData({ ...film, [key]: wrong }), new RegExp(key));
+    assert.ok(reelFromData({ ...film, tone: 'calm', real: ['Ada'] }));
+    assert.deepEqual(tidySaid({ ...film, tone: 'sad', real: ['Ada', 1, ''] }), { ...film, real: ['Ada'] });
+    assert.deepEqual(tidySaid({ ...film, tone: 'plain' }), film);
   });
 });
 
@@ -116,6 +149,12 @@ describe('older history', () => {
     assert.deepEqual([bursts('volcano'), bursts('house')], [1, 0]);
   });
 
+  it('goes quiet for the dead of our own time, and says how many', () => {
+    const raw = reel('Why Mandela was in prison', scene('Unfair', 'Nelson Mandela fought apartheid.'), scene('Protest crushed', 'In 1960 police shot dead sixty-nine of them.', stage([{ id: 'a', is: 'people', spot: 'left', label: 'Protesters' }, { id: 'b', is: 'man', spot: 'right', label: 'Police' }], [{ do: 'count', on: 'a', to: 69 }])), scene('Free', 'He was let out in 1990.'));
+    assert.deepEqual(moods(raw), ['calm', 'grave', 'calm']);
+    assert.deepEqual(drawn(raw, 1).words, ['69', 'Protesters', 'Police']);
+  });
+
   it('is told by when it was, and by the names of what is taught in school', () => {
     const told = (title, ...says) => new Set(moods(reel(title, ...says.map((say, i) => scene(`Part ${i + 1}`, say)))));
     for (const [title, ...says] of [
@@ -124,7 +163,7 @@ describe('older history', () => {
       ['Why Mandela was in prison', 'Nelson Mandela went to prison for fighting apartheid.', 'He was let out in 1990.'],
       ['Why was Guy Fawkes caught?', 'In 1605 he hid under Parliament.', 'He was tortured, and died in 1606.', 'The others were executed.'],
       ['Who built the pyramids?', 'Paid workers did, not slaves.', 'Many workers died young, and were buried beside the pyramids of Egypt.'],
-      ['What was the Blitz like?', 'German planes bombed British cities in the Blitz.', 'More than 40,000 civilians were killed.']
+      ['What was the Blitz like?', 'German planes bombed British cities in the Blitz.', 'People slept in Underground stations.']
     ]) assert.deepEqual([...told(title, ...says)], ['calm'], title);
     for (const [title, ...says] of [
       ['What happened at Aberfan?', 'In 1966 a coal tip slid onto a school, and 116 children died.', 'It was found to be the Coal Board\'s fault.'],
