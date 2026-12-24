@@ -10,7 +10,7 @@
   reels left, four of the site's own to watch.
 - **Somebody who was only sent a reel is offered the letter like anybody new**, on a phone too, as they were before.
 
-| What the picture shows: before, then now |
+| The front page on a phone, for whoever opens it next: before, then now |
 | --- |
 | ![Four phone pictures of the home page on a device with three reels. Before: over the box, Your newest reel: What is this rash on my arm?, and under it, Ask more about "What is this rash on my arm?". Now: the box is at the top, with Ask more about your last reel under it, and no name anywhere. Before, signed in: under the box, a big card with the reel's picture and name, Watch and Send. Now, signed in: four pictures to start from there, A letter I got, Homework, Something for work and Something I've always wondered](../../log/2026-12-24-the-front-page-names-nobodys-reels-7273.jpg) |
 
