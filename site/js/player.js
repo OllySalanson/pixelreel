@@ -14,7 +14,7 @@ import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
 import { clockTime, narrationMs } from '../../src/timing.js';
-import { PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
+import { heldKeys, PULSE_ICONS, PULSE_MS, pulseFor, swipeAsks } from '../../src/touch.js';
 import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
@@ -247,6 +247,7 @@ export class ReelPlayer {
     this.onEnd = onEnd;
     this.onPast = onPast;
     this.hasPast = hasPast;
+    this.heldDown = heldKeys();   // a key held down presses once
     this.canvas = root.querySelector('canvas');
     this.g = this.canvas.getContext('2d');
     this.px = createKit(this.g);
@@ -406,7 +407,10 @@ export class ReelPlayer {
       this.root.addEventListener('pointermove', () => this.stir());
       this.root.addEventListener('fullscreenchange', () => this.filled(document.fullscreenElement === this.root));
     }
-    this.root.addEventListener('keydown', (e) => this.keyed(e));
+    this.root.addEventListener('keydown', (e) => {
+      if (e.repeat && e.key === 'Enter' && e.target.closest('button')) e.preventDefault();   // held, it presses the button once
+      else this.keyed(e);
+    });
 
     const toPointer = (e) => {
       const box = this.seek.getBoundingClientRect();
@@ -437,6 +441,7 @@ export class ReelPlayer {
       const to = step ? this.player.positionMs + step : e.key === 'Home' ? 0 : e.key === 'End' ? this.show.line.total : null;
       if (to === null) return;
       e.preventDefault();
+      if (this.heldDown(e, true)) return;
       this.intro = false;
       asking(this, () => this.player.seek(to));
     });
@@ -452,6 +457,7 @@ export class ReelPlayer {
     if (!this.player) { if (asks === 'toggle' && this.keepPress()) e.preventDefault(); return; }
     if (!asks) return;
     if (asks !== 'sound' && asks !== 'full') e.preventDefault();   // Space moves the page no further
+    if (this.heldDown(e, asks === 'next' || asks === 'back')) return;
     if (asks === 'toggle') this.toggleShown();
     else if (asks === 'next') this.onward();
     else if (asks === 'back') this.backward();
@@ -674,12 +680,14 @@ export class ReelPlayer {
 
   /**
    * Hears that scene `index` has no recording to play (the narrator's onMissing), and tells the page ('reelmissing'), which asks for the
-   * reel again where it can (watch.js). Where its line goes `unsaid`, every word of it is put under the picture.
+   * reel again where it can (watch.js). Where its line goes `unsaid`, or `silent` as the device has nothing to play it on, every
+   * word of it is put under the picture.
    */
   unheard(index, how) {
-    this.root.dispatchEvent(new CustomEvent('reelmissing', { bubbles: true, detail: { scene: index + 1, how } }));
-    if (how === 'asked' || this.unsaid.has(index) === (how === 'unsaid')) return;
-    if (how === 'unsaid') this.unsaid.add(index); else this.unsaid.delete(index);
+    if (how !== 'silent' && how !== 'heard') this.root.dispatchEvent(new CustomEvent('reelmissing', { bubbles: true, detail: { scene: index + 1, how } }));
+    const wordless = how === 'unsaid' || how === 'silent';
+    if (how === 'asked' || this.unsaid.has(index) === wordless) return;
+    if (wordless) this.unsaid.add(index); else this.unsaid.delete(index);
     this.allWords = null;
     this.changed(this.player.state);
   }
