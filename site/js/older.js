@@ -27,6 +27,25 @@ export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch
 }
 
 /**
+ * For what is long, or much that comes at once, a film or a reel to be saved: get(path, options) gives the answer once all of it has come, and gives up only once nothing of
+ * anything it was asked for has come for `ms`, so that a line only slow is waited for. Once it has given up it asks for nothing more.
+ */
+export function whileItComes(ask = fetch, ms = ANSWER_MS.page) {
+  const stop = new AbortController();
+  let late = null, under = 0;
+  const comes = () => { clearTimeout(late); if (under) late = setTimeout(() => stop.abort(), ms); };
+  return async (path, options = {}) => {
+    under++;
+    comes();
+    try {
+      const res = await ask(path, { ...options, signal: stop.signal }), parts = res.clone().body?.getReader();   // what is given is `res` itself, whose own half has come with this one
+      do comes(); while (parts && !(await parts.read()).done);
+      return res;
+    } finally { under--; comes(); }
+  };
+}
+
+/**
  * For a page that asks the same thing over and over while it waits: ask(path, options) gives what the service answers, or throws as reach() does, and where the
  * answer is not one. One ask that never came back was the last: a reel was ready and its page said "Making your reel" until it was opened again (24 Dec 2026).
  * Each is given `first` ms, and twice as long after one that took too long, up to `most`, so that a line only slow has its answer in the end.
