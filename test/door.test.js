@@ -2464,6 +2464,25 @@ describe('a new reel through the front door', () => {
     }
   });
 
+  it('gives back a reel stopped by two presses at once, whichever of them deletes it', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('twice@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.203', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    let fails = null, gone = null, calls = 0;
+    const deleted = new Promise((ok) => { gone = ok; }), remove = reels.remove;
+    t.after(() => { reels.remove = remove; fails?.(new TryError('Over.')); });
+    answers = [new Promise((ok, no) => { fails = no; })];
+    const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+    // the first press is slow to delete it, and the second gets there before it
+    reels.remove = async (which) => {
+      if (++calls === 1) { await deleted; return remove.call(reels, which); }
+      try { return await remove.call(reels, which); } finally { gone(); }
+    };
+    const said = await Promise.all([stop(reel, from), stop(reel, from)]);
+    fails(new TryError('That link did not open.', { unread: true }));
+    await written();
+    assert.deepEqual(said.map((each) => each.stopped).filter(Boolean), [{ back: true, left: 3 }], 'said once');
+    assert.equal(door.accounts.made(await door.accounts.find(id), { period: 'day' }), 0, 'and given back once');
+  });
+
   it('gives an account back a reel stopped before it was written, three a day, and says how many are left', async (t) => {
     const { id } = await door.accounts.signIn(emailOf('stops@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.202', cookie: door.sessions.cookie(id, 0).split(';')[0] };
     const made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' }), said = [];

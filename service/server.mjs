@@ -831,11 +831,11 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   if (!(await reels.status(id))) { sendJson(res, 404, { error: 'That reel has gone already.' }); return; }
   if (!(await reels.owns(id, req.headers['x-reel-key']))) { sendJson(res, 403, { error: 'Only whoever made a reel can delete it.' }); return; }
-  // stopped before it was written (Stop, on its page): it is given back (Door.stopped), once, whatever its writer still says of it
+  // stopped before it was written (Stop, on its page): it is given back (Door.stopped), once, whatever its writer still says of it. By the
+  // press that deletes it, and no other: of two at once the first said it was giving it back, the second deleted it, and nobody did (24 Dec 2026)
   const status = await reels.status(id), admitted = [...writing.values()].find((one) => one.id === id)?.admitted;
-  let counted = status?.state === 'writing' && !admitted?.back ? status.counted : null;
+  const counted = (await reels.remove(id)) && status?.state === 'writing' && !admitted?.back ? status.counted : null;
   if (counted && admitted) Object.assign(admitted, { taken: null, connection: null, back: true });
-  if (!(await reels.remove(id))) counted = null;   // another press has it
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
   const { headers = {}, told = {} } = (await door?.stopped(req, id, counted)) ?? {};
   door?.over(id);
