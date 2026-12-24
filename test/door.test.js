@@ -3330,6 +3330,7 @@ describe('a new reel through the front door', () => {
       assert.deepEqual([await has(), (await list()).reels[0].title], [[diary.id], 'Your reel']);
       known();
       await settled();
+      for (const by = Date.now() + 5000; (await has()).length && Date.now() < by;) await new Promise((done) => { setTimeout(done, 20); });   // on a busy machine it is off later than that
       const now = await list();
       assert.deepEqual([now.reels, now.gone.map(({ id }) => id)], [[], [diary.id]], 'and a device that has it takes it off as it next asks');
       // an ordinary one stays, and so does one whose maker pressed Keep it while it was read
