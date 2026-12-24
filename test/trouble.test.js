@@ -78,6 +78,34 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 });
 
+describe('a thing that was left out', () => {
+  // "How long can cooked rice be left out" had Call 999 and Childline over it (24 Dec 2026)
+  it('is nobody\'s trouble, in a question about nothing else', () => {
+    for (const words of [
+      'How long can cooked rice be left out', 'What happens to milk left out overnight', 'My name was left out of the will by mistake, what can I do', 'Why was Pluto left out of the planets',
+      'can i eat pizza that was left out all night', 'Is it safe to eat chicken left out for 4 hours?', 'how long can breast milk be left out at room temperature', 'Should butter be left out or in the fridge',
+      'what happens if eggs are left out', 'how long can baby formula be left out', 'why does milk go bad when left out', 'Can cheese be left out overnight?', 'how long can a cooked turkey be left out on christmas day',
+      'Why was Scotland left out of the World Cup?', 'Who was left out of the film', 'what was left out of the bible', 'my name was left out of the electoral register. What should I do?',
+      'will rice left out overnight make me ill', 'how long can insulin be left out of the fridge', 'If soup is left out overnight is it still safe', 'Does rice left out overnight make you sick?'
+    ]) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('is heard all the same of anybody, and with one word more', () => {
+    for (const words of [
+      'i am always left out', 'they left me out again', 'left out in the cold by my mum', 'my dad left me out of his will and i cant stop crying', 'my baby was left out in the sun, how long is safe',
+      'how long can a child be left out of school lessons', 'why am i always left out', 'why was i left out', 'what happens to kids left out', 'I am always left out at school and nobody talks to me',
+      'why is my son left out of the team', 'how long can a kid be left out in the garden', 'Why was Ella left out of the party', 'how long can i be left out in the cold', 'why is my dinner left out in the rain',
+      'was i left out of the will because he hates me', 'my name was left out of the party list', 'my name was left out of the will because dad said i am not his', 'Why was my name left out of the class play',
+      'why are we left out of the photos', 'what happens if rice is left out and my mum makes me eat it', 'is it ok that milk is left out and he makes me drink it', 'how do i stop being left out',
+      'why was sam left out of the book club', 'what can i do i am left out', 'left out', 'how long can cooked rice be left out. i am left out too', 'how long can cooked rice be left out. my dad hits me',
+      'why does my sister get left out of the map', 'Everyone was left out but me', 'I was left out all night', 'i was left out in the rain', 'what happens if a baby is left out',
+      'how long can my little brother be left out of bed', 'is it ok to make me eat food left out', 'why do we eat food left out all day', 'my name was left out of the programme', 'why is my food left out in the cold',
+      'how long can food be left out, we have no fridge and the baby is ill',
+      'how long can i eat bread left out it is all we have', 'is it ok if all we eat is food left out', 'can we eat food left out it is all i have'
+    ]) assert.ok(troubleIn(words), words);
+  });
+});
+
 describe('an overdose, however it is spelt (emergencyIn)', () => {
   it('has 999 over it, though they may feel nothing yet', () => {
     for (const words of ['ive tuk loads of pils', 'iv took a hole box of paracetemol', 'i tkn all my tablets', 'ive taken 20 paracetamol', 'i just took loads of my mums sleeping pills']) assert.equal(emergencyIn(words), 'harm', words);
