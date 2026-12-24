@@ -9,7 +9,7 @@ import { FAILED, FROM, GAP_MOST, Numbers, STEPS, TOLD_DAY } from '../service/num
 import { numbersHtml, rangeHtml } from '../service/owner-page.mjs';
 import { quietOf } from '../service/site.mjs';
 import { CAME, fromOf, gapOf, startCame } from '../site/js/came.js';
-import { countJoined, countPaid, OURS } from '../site/js/count.js';
+import { countJoined, countPaid, onCounted, OURS } from '../site/js/count.js';
 import { moneySays, shareSays, startNumbers, wayOf } from '../site/js/numbers.js';
 import { onPage, settle } from './small-page.js';
 
@@ -165,9 +165,9 @@ describe('a visitor\'s own device', () => {
   });
 
   it('has Google told that somebody joined or paid, and never who', async () => {
-    const told = [], heard = (e) => told.push([e.detail.name, e.detail.params]);
-    await onPage('<html><body></body></html>', { address: '/' }, async ({ document, stored }) => {
-      document.addEventListener('counted', heard);
+    const told = [];
+    onCounted((name, params) => told.push([name, params]));
+    await onPage('<html><body></body></html>', { address: '/' }, async ({ stored }) => {
       countJoined({ signedIn: true, email: 'jo@example.com', joined: true }); countJoined({ signedIn: true, email: 'jo@example.com', joined: true });
       countJoined({ signedIn: true, email: 'sam@example.com' }); countJoined({ signedIn: false }); countJoined(null);
       countPaid({ signedIn: true, pay: { name: 'Small', amount: 100, currency: 'gbp', reels: 10 } }); countPaid({ pay: null }); countPaid(null);

@@ -107,12 +107,17 @@ export function countedOff() {
   try { return localStorage.getItem(COUNT_OFF) === 'off'; } catch { return false; }
 }
 
+const hears = new Set();
+
+/** Has `heard(name, params)` told of all that is counted from now on, whether or not Google is: for the site's own count (came.js). */
+export const onCounted = (heard) => { hears.add(heard); };
+
 /**
  * Counts `name` with `params`, if this page is counted. Resolves once Google has it, or after
  * a second whatever happens: wait for it before leaving the page, or the count is lost.
  */
 export function count(name, params = {}) {
-  globalThis.document?.dispatchEvent(new CustomEvent('counted', { detail: { name, params } }));   // for the site's own count (came.js)
+  for (const heard of hears) heard(name, params);
   if (!counting) return Promise.resolve();
   return new Promise((resolve) => {
     const timer = setTimeout(resolve, 1000);

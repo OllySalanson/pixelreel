@@ -8,7 +8,7 @@
 //
 // Where the law wants somebody asked before a device keeps a thing only for counting (ASK_FIRST, count.js), nothing is kept, so nobody
 // is counted.
-import { ASK_FIRST, countedOff, mayCount, OURS } from './count.js';
+import { ASK_FIRST, countedOff, mayCount, onCounted, OURS } from './count.js';
 import { mineStorage, readMine } from './mine.js';
 import { currentPlace } from './place.js';
 
@@ -97,7 +97,7 @@ export function startCame({ storage = mineStorage(), now = () => Date.now(), tel
   did('opened');
 
   // what they press and watch, as the rest of the page says it (count, count.js) and the player does
-  document.addEventListener('counted', ({ detail: { name, params } }) => {
+  onCounted((name, params) => {
     if (name === 'make_step' && params.step === 'make_pressed') { did('came'); did('pressed'); }
   });
   document.addEventListener('reelend', ({ detail }) => { if (readMine(mineStorage()).some((reel) => reel.id === detail.name && reel.key)) { did('came'); did('watched'); } });
