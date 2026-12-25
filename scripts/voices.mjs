@@ -221,6 +221,30 @@ export class SpeechifyError extends Error {
   }
 }
 
+/** A line read in less than this many seconds a letter was cut short: the fastest whole one of Speechify's took 0.059. A line of a word or two is too short to tell by. */
+const CUT_SHORT = 0.03, TELLS = 20;
+
+/**
+ * What is wrong with the `sound` (a WAV) that came back for `text`, or null where there is a voice in it: no sound at all, silence from end to end, or a line that stops at its beginning.
+ * Any of them was kept as good, and a reel had a line with nobody reading it, or could not be made at all (25 Dec 2026). A WAV of a kind this cannot read is taken as it is.
+ */
+export function noVoiceIn(sound, text) {
+  if (sound.length < 12 || sound.toString('latin1', 0, 4) !== 'RIFF' || sound.toString('latin1', 8, 12) !== 'WAVE') return 'what is no sound';
+  let each = null, bits = 0, format = 0;
+  for (let at = 12; at + 8 <= sound.length;) {
+    const name = sound.toString('latin1', at, at + 4), size = sound.readUInt32LE(at + 4), from = at + 8;
+    if (name === 'fmt ' && from + 16 <= sound.length) { format = sound.readUInt16LE(from); each = sound.readUInt32LE(from + 8); bits = sound.readUInt16LE(from + 14); }
+    if (name === 'data') {
+      const samples = sound.subarray(from, Math.min(sound.length, from + size));   // one sent as it is made says it is as long as can be
+      if (!each) return null;
+      if (!samples.length || (format === 1 && bits === 16 && samples.every((byte) => byte === 0))) return 'silence';
+      return text.length >= TELLS && samples.length / each < CUT_SHORT * text.length ? 'a line cut short' : null;
+    }
+    at = from + size + (size % 2);
+  }
+  return 'silence';
+}
+
 /** Where Speechify's API reads a line aloud (docs.speechify.ai, "Create speech"). */
 export const SPEECHIFY_SPEECH = 'https://api.sws.speechify.com/v1/audio/speech';
 
@@ -383,7 +407,9 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       }
     }
     if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');
-    writeFileSync(wav, Buffer.from(answer.audio_data, 'base64'));
+    const sound = Buffer.from(answer.audio_data, 'base64'), wrong = noVoiceIn(sound, text);
+    if (wrong) throw new SpeechifyError(`Speechify sent ${wrong}`);
+    writeFileSync(wav, sound);
     await onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length, marks: answer.speech_marks?.chunks });
     read++;
   }

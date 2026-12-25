@@ -9,7 +9,7 @@ import { after, describe, it } from 'node:test';
 import { checkReel } from '../scripts/check-reel.mjs';
 import { parseScript, plainWords, reelSource } from '../scripts/from-script.mjs';
 import { createReel, readScript, titleFromName } from '../scripts/new-reel.mjs';
-import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, planClips, POCKET_LANGUAGES, reelDir, speak, SPEECHIFY_LANGUAGE, SPEECHIFY_SPEECH, SpeechifyError, SpeechifyTurns, speakSpeechify, SPEECHIFY_LINE_MS, SPEECHIFY_REEL_MS } from '../scripts/voices.mjs';
+import { clipFile, ENGINES, findFfmpeg, main as recordVoices, narrator, noVoiceIn, planClips, POCKET_LANGUAGES, reelDir, speak, SPEECHIFY_LANGUAGE, SPEECHIFY_SPEECH, SpeechifyError, SpeechifyTurns, speakSpeechify, SPEECHIFY_LINE_MS, SPEECHIFY_REEL_MS } from '../scripts/voices.mjs';
 import { NARRATORS, recordWith } from '../service/reels.mjs';
 import { normalizeReel } from '../src/reel.js';
 
@@ -675,6 +675,21 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     const m = manifest(reel);
     assert.deepEqual([m.engine, m.voice, m.clips.length], ['pocket', 'peter_yearsley', 2]);
     assert.equal(readdirSync(join(reel, 'audio')).filter((f) => f.endsWith('.mp3')).length, 2, 'Imogen\'s one line is cleared away');
+  });
+
+  // each was kept as good: a reel with nobody reading a line of it, or one that could not be made at all (25 Dec 2026)
+  it('has Peter read a reel where what Speechify sends has no voice in it', async () => {
+    const text = 'A line that is long enough to tell by, as it has a good many letters in it.', whole = toneWav(text.length * 0.05), still = Buffer.from(whole);
+    still.fill(0, 44);
+    const streamed = Buffer.from(whole);
+    streamed.writeUInt32LE(0xffffffff, 40);
+    for (const [sound, wrong] of [[Buffer.from('{"error":"no"}'), 'what is no sound'], [Buffer.alloc(0), 'what is no sound'], [whole.subarray(0, 44), 'silence'], [whole.subarray(0, 36), 'silence'], [still, 'silence'],
+      [toneWav(text.length * 0.02), 'a line cut short'], [toneWav(text.length * 0.059), null], [whole, null], [streamed, null]]) assert.equal(noVoiceIn(sound, text), wrong, `${sound.length} bytes`);
+    assert.equal(noVoiceIn(toneWav(0.2), 'Hello there.'), null, 'a line of a word or two is too short to tell by');
+    const wav = join(dir, 'still.wav');
+    await assert.rejects(speakSpeechify([{ text, wav }], ENGINES.speechify, () => assert.fail('taken as good'), { key: 'k3y', fetch: async () => Response.json({ audio_data: still.toString('base64') }) }),
+      (err) => err instanceof SpeechifyError && err.message === 'Speechify sent silence');
+    assert.throws(() => readFileSync(wav), { code: 'ENOENT' });
   });
 
   it('has Peter read a reel Speechify answers with no audio, and a kept reel read afresh given as it was', async () => {

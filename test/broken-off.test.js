@@ -196,11 +196,11 @@ describe('a reel whose voice breaks off', () => {
     const dir = mkdtempSync(join(tmp, 'reel-'));
     writeFileSync(join(dir, 'reel.json'), JSON.stringify(three));
     let calls = 0;
-    const silence = Buffer.concat([Buffer.from('RIFF'), Buffer.from([0x24 + 0, 0x7d, 0, 0]), Buffer.from('WAVEfmt '), Buffer.from([16, 0, 0, 0, 1, 0, 1, 0, 0x80, 0x3e, 0, 0, 0, 0x7d, 0, 0, 2, 0, 16, 0]), Buffer.from('data'), Buffer.from([0, 0x7d, 0, 0]), Buffer.alloc(32_000)]);
-    const speechify = async () => (++calls === 1 ? Response.json({ audio_data: silence.toString('base64'), billable_characters_count: 42 }) : Response.json({ error: { code: 'insufficient_credits' } }, { status: 402 }));
+    const hum = Buffer.concat([Buffer.from('RIFF'), Buffer.from([0x24 + 0, 0x7d, 0, 0]), Buffer.from('WAVEfmt '), Buffer.from([16, 0, 0, 0, 1, 0, 1, 0, 0x80, 0x3e, 0, 0, 0, 0x7d, 0, 0, 2, 0, 16, 0]), Buffer.from('data'), Buffer.from([0, 0x7d, 0, 0]), Buffer.alloc(32_000, 1)]);
+    const speechify = async () => (++calls === 1 ? Response.json({ audio_data: hum.toString('base64'), billable_characters_count: 42 }) : Response.json({ error: { code: 'insufficient_credits' } }, { status: 402 }));
     const speaker = async (lines, settings, _threads, onDone) => {
       if (settings.engine === 'speechify') return speakSpeechify(lines, settings, onDone, { key: 'none', fetch: speechify });
-      for (const { wav } of lines) { writeFileSync(wav, silence); await onDone(wav, 1); }
+      for (const { wav } of lines) { writeFileSync(wav, hum); await onDone(wav, 1); }
     };
     const told = [];
     try {
