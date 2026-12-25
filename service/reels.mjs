@@ -45,6 +45,7 @@ import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX, noteFits } from '../site/js/given.js';
 import { filmDanger } from '../site/js/danger.js';
+import { sad } from '../site/js/gentle.js';
 import { goesAway, KINDS, readPromise, readTrouble, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { callsFirst } from '../site/js/trouble-lines.js';
 import { frameLayout } from '../scripts/video.mjs';
@@ -1729,7 +1730,9 @@ export class Reels {
         }
       } else if (facts === 'passed') facts = 'mended';
     }
-    await this.update(id, { facts, ...(mended && taughtOf(found.taught) ? { taught: taughtOf(found.taught) } : {}) });
+    // and what its end says it taught, where that was put right, or is not so; and whether it was judged by itself and may stand alone in big letters (`stands`: endJudged, letterend.js)
+    const judged = typeof found?.stands === 'boolean', line = taughtOf(found?.taught), stands = found?.stands === true && ['passed', 'mended'].includes(facts) && !(mended && (filmDanger(mended) || [filmTrouble, weighsHeavy, sad].some((hears) => hears(wordsOfReel(mended)))));   // the worst of a letter may be what the check put in it, after Claude said what kind it is
+    await this.update(id, { facts, ...((mended || judged) && line ? { taught: line } : judged && typeof found.taught === 'string' ? { taught: undefined } : {}), ...(stands ? { stands } : {}) });
     await this.bookMore(id, 'the fact check', (entry) => { entry.facts = { found: facts, questioned: found?.questioned ?? 0, mended: took?.length ?? 0, cents: found?.cents ?? 0 }; });
     return mended ? { raw: mended, words: took } : null;
   }

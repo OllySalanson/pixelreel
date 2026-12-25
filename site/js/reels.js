@@ -413,7 +413,7 @@ const FROM_WORDS = {
   question: ['From your question.', 'From a question.'],
   document: ['From your document.', 'From a document.'],
   picture: ['From your picture.', 'From a picture.'],
-  writing: ['From your writing.', 'From some writing.']
+  writing: ['From the words you gave it.', 'From some writing.']   // never "your writing": a letter pasted in is somebody else's (25 Dec 2026)
 };
 
 /** Names in a row as English lists them: "A", "A and B", "A, B and C". */
