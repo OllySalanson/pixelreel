@@ -56,7 +56,8 @@ export function asRead(say) {
   if (!/[\p{N}]/u.test(say)) return say;
   return say
     // phone numbers, and the short ones: 999 and 111 wherever they are not so many of something
-    .replace(/(?<![\d.,£$€])(?:\+44 ?(?:\(0\) ?)?|0)\d(?:[ -]?\d){6,10}(?![\d%])/g, (number) => (number.startsWith('+44') ? `plus four four, ${rung(number.replace(/^\+44 ?(?:\(0\) ?)?/, ''))}` : rung(number)))
+    // what comes after one is no part of it, and has a breath before it: Childline's "0800 1111 24 hours a day" was read with "two four" on its end (25 Dec 2026)
+    .replace(/(?<![\d.,£$€])(0800 ?1111(?!\d)|(?:\+44 ?(?:\(0\) ?)?|0)\d(?:[ -]?\d){6,9}(?![\d%]|[.:]\d| ?[ap]\.?m\b))( (?=\d))?/g, (_, number, more) => `${number.startsWith('+44') ? `plus four four, ${rung(number.replace(/^\+44 ?(?:\(0\) ?)?/, ''))}` : rung(number)}${more ? ', ' : ''}`)
     .replace(RUNG, (_, before, number) => `${before}${rung(number)}`)
     .replace(new RegExp(`(?<![\\d.,£$€-])\\b(999|111|911|112)\\b(?![\\d%]|[.,-]\\d)(?:${ENDS})`, 'g'), rung)
     // money

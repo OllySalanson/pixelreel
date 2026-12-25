@@ -43,6 +43,11 @@ describe('a line as the voice is given it', () => {
     ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],
     ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
   ]));
+  it('has a helpline as its own number, whatever number comes after it', () => reads([
+    ['Childline is 0800 1111 24 hours a day.', 'Childline is oh eight hundred, one one one one, 24 hours a day.'], ['Ring 0800 1111 9am to 3am.', 'Ring oh eight hundred, one one one one, 9am to 3am.'],
+    ['Ring 0800 111 999 24 hours a day.', 'Ring oh eight hundred, one one one, nine nine nine, 24 hours a day.'], ['Ring 0300 123 6600 8am to 8pm.', 'Ring oh three hundred, one two three, six six oh oh, 8am to 8pm.'],
+    ['Ring +44 20 7946 0958 now.', 'Ring plus four four, two oh, seven nine four six, oh nine five eight now.']
+  ]));
   it('has a time as a time, and nothing else as one', () => reads([
     ['The coach leaves at 8.45 sharp.', 'The coach leaves at eight forty-five sharp.'],
     ['The bin lorry comes at 7.00.', "The bin lorry comes at seven o'clock."],
