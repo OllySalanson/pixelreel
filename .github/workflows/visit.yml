@@ -77,11 +77,19 @@ jobs:
           path: ~/.cache/packages
           key: ${{ steps.month.outputs.key }}
       # Every visit leaves the seller's line out (scripts/left-out.mjs). It is taken as it is where this file is, whatever
-      # commit is visited, and put beside the browsers, where it finds them.
+      # commit is visited, and put beside the browsers, where it finds them. A visit of the stand has no need of the live
+      # site, and there is no way to it for one that brings a browser of its own and not this.
       - name: Leave the seller's line out
+        env:
+          SCRIPT: ${{ inputs.script }}
+          STAND: ${{ inputs.stand }}
         run: |
           curl -fsS --retry 3 -o ../left-out.mjs "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/scripts/left-out.mjs"
           node -e "import(process.cwd() + '/../left-out.mjs').then(({ RECEIPTS }) => console.log(RECEIPTS.map((name) => '0.0.0.0 ' + name).join('\\n')))" | sudo tee -a /etc/hosts
+          if [ "$STAND" = true ] || { grep -qiE 'docker|geckodriver|chromedriver|appium' "$SCRIPT" && ! grep -q 'left-out' "$SCRIPT"; } || ! node ../left-out.mjs from https://pixelreel.pro/terms; then
+            printf '0.0.0.0 %s\n' pixelreel.pro www.pixelreel.pro | sudo tee -a /etc/hosts
+            echo 'This visit cannot reach pixelreel.pro.'
+          fi
       # The site's visitor numbers are for real people. A visit cannot reach Google's counter, whoever wrote it.
       - name: Keep out of the visitor numbers
         run: printf '0.0.0.0 %s\n' www.googletagmanager.com www.google-analytics.com region1.google-analytics.com | sudo tee -a /etc/hosts
@@ -115,7 +123,7 @@ jobs:
       - name: Go over what it saved
         id: over
         if: ${{ !cancelled() }}
-        run: test ! -d "$RUNNER_TEMP/visit" || node ../left-out.mjs "$RUNNER_TEMP/visit"
+        run: test ! -d "$RUNNER_TEMP/visit" || node ../left-out.mjs over "$RUNNER_TEMP/visit"
       # A visit that failed half way still shows how far it got. What has not been gone over is not handed back.
       - name: Hand back the films and pictures
         if: ${{ !cancelled() && steps.over.conclusion == 'success' }}
@@ -133,7 +141,7 @@ jobs:
         continue-on-error: true
         run: node scripts/visit-sheet.mjs "$RUNNER_TEMP/visit" "$RUNNER_TEMP/visit-small"
       - name: Hand back the small ones
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.over.conclusion == 'success' }}
         uses: actions/upload-artifact@v4
         with:
           name: visit-small

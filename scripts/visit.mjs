@@ -29,7 +29,9 @@
 // to open one page, and visits have been most of what it answered in a day. A visit that opens
 // several there takes `const browser = keeps(await chromium.launch());` from scripts/once.mjs, and
 // asks for each once. --page= is any other address, or a page on the branch by its path, such as a
-// draft. For stills of a page at a phone's width and a laptop's there is one written already:
+// draft. A visit of the stand has no way to the live site, nor has one that brings a browser of its
+// own: every visit leaves the seller's line out of what it hands back (scripts/left-out.mjs, which says
+// how such a visit may have it too). For stills of a page at a phone's width and a laptop's there is one written already:
 // node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
 //
 // --on=main runs a visit that is on main already, as it is there, whatever is checked out here, and --at= as
@@ -39,8 +41,6 @@
 // pictures, its words, and a list of every file (scripts/visit-sheet.mjs). --all brings everything, as does the line it
 // prints, for the three days GitHub keeps them. It asks GitHub how it is going once a minute: an account may ask
 // so many times an hour, and ten visits asking every ten seconds had it turned away (24 Dec 2026).
-//
-// Every visit leaves the seller's line out of its stills, films and words by itself (scripts/left-out.mjs).
 //
 // It needs nothing but Node and the GitHub command line, signed in. The repository is public:
 // put no key, no real person's name or address and nothing private in a visit, its log or its pictures.
