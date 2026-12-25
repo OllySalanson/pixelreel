@@ -18,19 +18,25 @@ export function inOurLetters(name) {
   return OURS.test(kept) && /[\p{L}\p{N}]/u.test(kept) ? kept : 'A pixel reel';
 }
 
-/** Words in an alphabet there are no letters for, with the gaps and marks between them. */
-const STRANGE = /(?:[^\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Armenian}\p{Script=Georgian}\p{Script=Common}\p{Script=Inherited}][\p{M}\u3000-\u303f\uff00-\uffef ]*)+/gu;
+/** The little pictures DejaVu Sans does have: faces, weather, the zodiac, cards and dominoes. */
+const DRAWN = '\\u25fd\\u25fe\\u2614\\u2615\\u2648-\\u2653\\u267f\\u2693\\u26a1\\u26aa\\u26ab\\u{1f030}-\\u{1f093}\\u{1f0a0}-\\u{1f0df}\\u{1f311}-\\u{1f318}\\u{1f42d}\\u{1f42e}\\u{1f431}\\u{1f435}\\u{1f600}-\\u{1f623}\\u{1f625}-\\u{1f62b}\\u{1f62d}-\\u{1f640}\\u{1f643}';
+/** Those it has not, half of one as it is typed out too, with the gap before them, or after where they come first. */
+const PICTURE = `(?:(?![${DRAWN}])[\\p{Emoji_Presentation}\\p{Emoji_Modifier}\\u{1F000}-\\u{1FAFF}\\u{E0000}-\\u{E007F}\\p{Cs}]\\u200d?)+`, UNDRAWN = new RegExp(`^${PICTURE} ?| ?${PICTURE}`, 'gu');
+/** Words in an alphabet it has no letters for, with the gaps and marks between them. */
+const STRANGE = /(?:[^\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Armenian}\p{Script=Georgian}\p{Script=Braille}\p{Script=Lao}\p{Script=Ogham}\p{Script=Tifinagh}\p{Script=Nko}\p{Script=Canadian_Aboriginal}\p{Script=Lisu}\p{Script=Common}\p{Script=Inherited}\p{Cs}\p{Cn}\p{Co}][\p{M}\u0964\u0965\u30fc\u3000-\u303f\uff00-\uffef ]*)+/gu;
+
+/** `text` as it is written on a picture: with no empty box in it, and with "..." for words that cannot be written, as a sentence that lost its first words unseen would say something else. */
+export const written = (text) => String(text ?? '').replace(/\u20e3|\ufe0f/g, '').replace(UNDRAWN, '').replace(STRANGE, (words) => (words.endsWith(' ') ? '... ' : '...'));
 
 /**
  * `createCanvas` for canvases that write only what there are letters for, wherever in a picture it is said: "Nan \u{1F382}" under a house was an empty box in the film
- * though her page had it whole (25 Dec 2026). A little picture is left out; words in an alphabet there are no letters for are "...", as a sentence that lost its first
- * words unseen would say something else. It is measured as it is written, so all stays in the middle.
+ * though her page had it whole (25 Dec 2026). What is measured is what is written, so all stays in the middle.
  */
 export const lettered = (createCanvas) => (...size) => {
   const canvas = createCanvas(...size), g = canvas.getContext('2d');
   for (const name of ['fillText', 'strokeText', 'measureText']) {
     const was = g[name].bind(g);
-    g[name] = (text, ...where) => was(noPictures(text).replace(STRANGE, (words) => (words.endsWith(' ') ? '... ' : '...')), ...where);
+    g[name] = (text, ...where) => was(written(text), ...where);
   }
   return canvas;
 };

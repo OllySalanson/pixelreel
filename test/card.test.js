@@ -114,7 +114,9 @@ describe('the letters there are to draw a name in', () => {
 
   it('are written on any picture without a box, and what cannot be is seen to be missing', () => {
     const wrote = [], g = Object.fromEntries(['fillText', 'strokeText', 'measureText'].map((name) => [name, (...said) => { wrote.push([name, ...said]); return { width: 1 }; }])), put = lettered(() => ({ getContext: () => g }))(1, 1).getContext('2d');
-    for (const [said, seen] of [['Nan \u{1F382}', 'Nan'], ['\u0926\u093e\u0926\u0940 \u0915\u093e \u0918\u0930 is hers.', '... is hers.'], ['Take 2 \u85e5\uff0c\u6bcf\u5929', 'Take 2 ...'], ['Caf\u00e9 \u00a32.50, \u017c\u00f3\u0142w', 'Caf\u00e9 \u00a32.50, \u017c\u00f3\u0142w'], ['The counci ', 'The counci '], ['', '']]) {
+    for (const [said, seen] of [['Nan \u{1F382}', 'Nan'], ['\u0926\u093e\u0926\u0940 \u0915\u093e \u0918\u0930 is hers.', '... is hers.'], ['Take 2 \u85e5\uff0c\u6bcf\u5929', 'Take 2 ...'], ['Caf\u00e9 \u00a32.50, \u017c\u00f3\u0142w', 'Caf\u00e9 \u00a32.50, \u017c\u00f3\u0142w'], ['The counci ', 'The counci '], ['', ''],
+      ['\u2803 is B', '\u2803 is B'], ['\u{1F600} \u26a1 240V', '\u{1F600} \u26a1 240V'], ['  \u26a0\ufe0f 1 warning', '  \u26a0 1 warning'], ['NAME      SIZE  \u{1F382}  DAY', 'NAME      SIZE   DAY'], ['\u{1F382} Nan', 'Nan'], ['Nan \ud83c', 'Nan'],
+      ['\u0918\u0930 \u0939\u0948\u0964', '...'], ['\u30b3\u30fc\u30d2\u30fc now', '... now'], ['\u{1F468}\u200d\u{1F469}\u200d\u{1F467} us', 'us'], ['\u0647\u200d.\u0642', '\u0647\u200d.\u0642'], ['1\ufe0f\u20e3 of 3', '1 of 3'], ['\u00bd \u2192 \u2713 \u20ac5 \u2264 7\u00b0', '\u00bd \u2192 \u2713 \u20ac5 \u2264 7\u00b0']]) {
       put.fillText(said, 5, 6);
       assert.deepEqual(wrote.pop(), ['fillText', seen, 5, 6]);
       assert.equal(put.measureText(said).width, 1);
