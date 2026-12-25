@@ -115,6 +115,17 @@ const FIRE = [
 ];
 const CANT_LEAVE = has('(?:cant|cannot|cant even) (?:leave|walk out|go out)|trapped|cant get out|cannot get out|cant escape|cant leave|no way out|blocking (?:the|my|our) (?:door|stairs|way|exit)|stuck (?:upstairs|inside|in (?:the|my|our) (?:room|bedroom|flat|bathroom|loft))|wont open and (?:theres|there is) (?:a )?(?:fire|smoke)');
 
+/** Somebody else, or a pet, who cannot get out, typed by whoever may be out already: they were told to shut themselves in a room of it (25 Dec 2026). */
+const NOT_ME = `(?:(?:${PERSON}|tenant|lodger|grandparent|parent)s?|family|babies|twins|pets?|dogs?|pupp(?:y|ies)|cats?|kittens?|rabbits?|bunny|hamsters?|guinea pigs?|horses?|parrot|bird|tortoise)`;
+const SHUT_IN = new RegExp(` (${NOT_ME})(?: (?:is|are|has|have|been|got|still|both|all|just|also|now|asleep|disabled|upstairs|downstairs|inside|there|in|the|a|his|her|their|room|bedroom|kitchen|bathroom|flat|bed|next|door|opposite|and|he|she|hes|shes|they|theyre))* (?:trapped|stuck(?: (?:upstairs|inside|in))?|(?:cant|cannot)(?: even)? (?:get out|escape|leave|walk out|go out))(?= )`, 'g');
+const IS_OUT = / (?:i|we|ive|weve)(?: (?:have|just|all|both|already|only))* (?:got|ran|run|escaped|came|climbed|made it) out(?:side)?(?= )| (?:im|i am|were|we are)(?: (?:all|now|safe|safely|stood|standing|already|both))* out(?:side)?(?= )| help me(?! and )(?= )| i think(?= )/g;
+const ME = has('i|im|ive|me|we|were|weve|us'), WITH_ME = has('me and|me my|and (?:me|i|us)|with (?:me|us)|so (?:am i|are we)');
+/** Whether whoever types it cannot get out, by all that is left once those who are not them are taken out. */
+const cannotLeave = (said) => {
+  const out = said.replace(IS_OUT, ''), four = (words) => words.trim().split(' ').slice(0, 4);
+  return CANT_LEAVE.test(said) && (WITH_ME.test(out) || CANT_LEAVE.test(out.replace(SHUT_IN, (all, who, at) => (ME.test(` ${[...out.slice(0, at).trim().split(' ').slice(-4), ...four(out.slice(at + all.length))].join(' ')} `) ? all : ` ${who}`))));
+};
+
 /** Fire or smoke where the way out is, or somebody who cannot take it: what is said must be right whether they can leave or not. */
 const WAY_OUT = has(`${WAY}|under (?:the|my|our|his|her) (?:[a-z]+ )?door|coming under|door ?handle|door is (?:really |very )?hot|(?:cant|cannot) (?:go|get) (?:down|up|past|through)|(?:in|on|from|of) (?:the |my )?(?:\\d+(?:st|nd|rd|th)?|top|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth) floor|floor \\d+|wheelchair|(?:cant|cannot) walk|disabled|bedridden|bed bound|stay put|stay in|tower block|block of flats|high rise|flat (?:below|above|under|underneath|upstairs|downstairs|next door)|in here with (?:me|us)|smoke (?:is )?coming in|(?:cant|cannot|wont) open|(?:doors?|windows?)(?: is| are)? (?:locked|stuck|jammed|hot)|door its hot|door and its hot|balcony|attic|stuck|crutches|walking frame|zimmer|between (?:me|us) and the|outside my (?:room|door|flat)|my flats`);
 /** On something with wheels, not in a building: off it, and well away. */
@@ -334,7 +345,7 @@ function heard(words) {
   const general = isGeneral(said) && !OURS.test(said) && !WHAT_NOW.test(said);
   const gas = !NO_GAS.test(said) && found(GAS, said, general), fumes = found(FUMES, said, general);
   if (SHOUTED.test(words) || found(FIRE, said, general) || (!general && caughtOn(said))) {
-    if (CANT_LEAVE.test(said)) return 'shutin';
+    if (cannotLeave(said)) return 'shutin';
     if (alight(said) || found(AFLAME_NOW, said, false) || new RegExp(` (?:${PERSON}|im|i am)(?: is| are| just| caught| has)* on fire(?= )| (?:up|on|over) (?:my|his|her|their) (?:legs?|arms?|clothes|hair)(?= )`).test(said)) return 'clothes';
     if (near(`${PAN}|hob|frying`, `${BURNS}|fire`, 5).test(said)) return 'pan';
     if (WAY_OUT.test(said) && !ABOARD.test(said)) return 'wayout';
