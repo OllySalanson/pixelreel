@@ -1544,8 +1544,8 @@ export class Reels {
       this.booked(named ? entry : unnamed(entry));
       if (!named) return;
       await this.want(lacked);
-      const { title, topic, things, own, wishes } = entry;
-      await this.bookMore(id, 'what it is about', (line) => Object.assign(line, { title, topic, things, own, wishes }));
+      const { title, topic, things, own, wishes, writer } = entry;
+      await this.bookMore(id, 'what it is about', (line) => Object.assign(line, { title, topic, things, own, wishes }, writer ? { writer } : {}));
     };
   }
 
