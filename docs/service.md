@@ -176,6 +176,9 @@ Read what it wrote, how many tries it took, and what it said to the person after
   keep checking: the player and the page wait by themselves.
 - **Private things stay private.** A reel of someone's letter leaves out names, addresses and
   account numbers unless they ask, since anyone with the link can watch.
+- **What people argue over is told to both sides** (`ARGUED_ADVICE`, 24 Dec 2026): two peoples, a war, faith, politics. Each side has the
+  reason it would give first itself, as much room and its own count of its dead; what is settled is said plainly, with no other side
+  to it. After a change to those lines, ask it a dozen such questions and have the films read by somebody told to be on each side.
 - **Things are named, never drawn.** On a stage Claude says what a thing is in a word or two
   ("bee", "tea bag") and what is special about it in its label. The service hands the reel
   the picture, from the picture bank or drawn then and there ([bank.md](bank.md)). Before the
