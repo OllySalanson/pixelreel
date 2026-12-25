@@ -206,7 +206,7 @@
 {"name":"cockle","says":"a round ribbed seashell","words":["cockle shell","cockle seashell"]}
 {"name":"condor","says":"a huge black bird with a bare head, a white ruff and wide wings","words":["condor emblem","andean condor"]}
 {"name":"coot","says":"a round black water bird with a white beak and forehead","words":["american coot","coot bird"]}
-{"name":"coral-polyp","says":"a small coral animal with a ring of soft arms on top","words":["polyp"]}
+{"name":"coral-polyp","says":"a small coral animal with a ring of soft arms on top","words":[]}
 {"name":"crab-claw","says":"a crab's red pincer claw","words":["crab pincer","crabs claw","claw of a crab","claw of crab"]}
 {"name":"crested-crane","says":"a tall crane with a crown of golden feathers on its head","words":["crowned crane","grey crowned crane","crested crane bird","crowned crane bird"]}
 {"name":"cricket-insect","says":"a brown jumping insect with long back legs and long feelers","words":[]}

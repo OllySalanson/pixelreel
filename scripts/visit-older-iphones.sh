@@ -6,7 +6,7 @@
 table=@mdn/browser-compat-data@8.1.14
 tried=0
 for box in 1.22.2-focal 1.40.1-focal 1.48.2-jammy; do
-  mkdir -p "/tmp/iphone-$box" "$VISIT_OUT/$box"; cp scripts/visit-older-iphones.mjs "/tmp/iphone-$box/visit.mjs"; cp scripts/iphone-lacks.mjs scripts/once.mjs "/tmp/iphone-$box/"; chmod -R 777 "/tmp/iphone-$box" "$VISIT_OUT/$box"
+  mkdir -p "/tmp/iphone-$box" "$VISIT_OUT/$box"; cp scripts/visit-older-iphones.mjs "/tmp/iphone-$box/visit.mjs"; cp scripts/iphone-lacks.mjs scripts/once.mjs scripts/left-out.mjs "/tmp/iphone-$box/"; chmod -R 777 "/tmp/iphone-$box" "$VISIT_OUT/$box"
   docker pull --quiet "mcr.microsoft.com/playwright:v$box" > /dev/null
   docker run --rm --ipc=host --network host -v "/tmp/iphone-$box:/work" -v "$VISIT_OUT/$box:/out" -w /work "mcr.microsoft.com/playwright:v$box" \
     sh -c "npm init -y > /dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i --no-audit --no-fund playwright@${box%-*} $table > /dev/null 2>&1; node visit.mjs $VISIT_URL /out" || tried=1

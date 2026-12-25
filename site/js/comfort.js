@@ -6,6 +6,7 @@
 // pace.js and player.js; or ruler.js). Choices are kept on this device only (boot.js puts them back before the page
 // is drawn, and gives a phone set to dark Dark paper while no paper is chosen), and nothing is ever sent anywhere.
 import { asksStill } from './calm.js';
+import { startEasier } from './easier.js';
 import { hears } from './onepress.js';
 
 const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion: 'on', pace: 'usual', words: 'few', ruler: 'off', aloud: 'off' };
@@ -77,20 +78,35 @@ export function startComfort() {
       if (input) input.checked = true;
     }
   };
+  // whoever has moved on in the panel since, by a finger, a wheel or a key, is not taken back up it as the letters come (a reader of the code, 25 Dec 2026)
+  let moves = 0;
+  for (const kind of ['pointerdown', 'touchmove', 'wheel', 'keydown']) dialog.addEventListener(kind, () => { moves += 1; }, { passive: true });
+  /**
+   * Puts `choices` in force and keeps them, with what was pressed (`held`) staying where it was on the screen as the panel's words grow
+   * or change shape above it, and again once letters chosen have come: Biggest went 240 pixels down the panel from under the finger
+   * that pressed it, on the first thing someone who finds reading hard does here (round P7 on a phone, Maureen). A paper of null is none chosen.
+   */
+  const put = (held, choices) => {
+    const was = held.getBoundingClientRect().top, hold = () => { if (!held.hidden) dialog.scrollTop += held.getBoundingClientRect().top - was; };
+    for (const [key, value] of Object.entries(choices)) {
+      if (value === null) { delete root().dataset.paper; delete root().dataset.paperFrom; } else choose(key, value);
+    }
+    hold();
+    for (const key of Object.keys(choices)) keep(key);
+    const then = moves += 1;
+    document.fonts?.ready.then(() => { if (moves === then) hold(); });
+  };
   dialog.addEventListener('change', (e) => {
     const { name, value } = e.target;
     if (!KEYS.includes(name)) return;
-    // the choice pressed stays where it was on the screen as the panel's words grow or change shape above it, and again once
-    // letters chosen have come: Biggest went 240 pixels down the panel from under the finger that pressed it, on the first
-    // thing someone who finds reading hard does here (round P7 on a phone, Maureen)
-    const held = e.target.closest('label') ?? e.target, was = held.getBoundingClientRect().top;
-    const hold = () => { dialog.scrollTop += held.getBoundingClientRect().top - was; };
-    choose(name, value);
-    hold();
-    keep(name);
-    const { scrollTop } = dialog;
-    document.fonts?.ready.then(() => { if (dialog.scrollTop === scrollTop) hold(); });   // gone on down the panel meanwhile, they are not taken back
+    put(e.target.closest('label') ?? e.target, { [name]: value });
   });
+  startEasier(dialog.querySelector('[data-easier]'), (card, look) => {
+    // Cream where it is cream already is not chosen: a phone that turns dark in the evening is followed as it was
+    const { paper, ...rest } = look;
+    put(card, paper === DEFAULTS.paper && chosen().paper === paper ? rest : look);
+    tick();
+  }, () => ({ ...chosen(), ...(root().dataset.paperFrom === 'phone' ? { paper: null } : {}) }));
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
     for (const key of [...KEYS, 'paperFrom']) delete root().dataset[key];
     keep();   // and with nothing kept, a phone set to dark has Dark paper again (boot.js)

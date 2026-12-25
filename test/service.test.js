@@ -9,6 +9,7 @@ import { Linter } from 'eslint';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
+import { lastingOf } from '../service/lasting.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
@@ -782,6 +783,19 @@ describe('the reels service', () => {
     assert.equal((await reels.requestVideo(id)).video, 'none', 'not until the voice is recorded');
   });
 
+  it('is ready where its mark in the store will not go just then', async () => {
+    // written ready, and then said to have failed (25 Dec 2026)
+    const store = freshStore(), remove = store.remove.bind(store), said = [];
+    let fails = 1;
+    store.remove = async (key) => { if (fails && key.startsWith('making/')) { fails -= 1; throw new Error('503'); } return remove(key); };
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: (l) => said.push(l) });
+    const { id } = await reels.create(tea);
+    await reels.idle();
+    const { state, video } = await reels.status(id);
+    assert.deepEqual([state, video, fails], ['ready', 'ready', 0]);
+    assert.ok(said.some((l) => l.includes('its mark could not be taken away')));
+  });
+
   it('says plainly when recording fails, and logs why', async () => {
     const said = [], failed = [];
     const reels = new Reels({ store: freshStore(), record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: (l) => said.push(l), failed: (why, { title }) => failed.push([why, title]) });
@@ -792,6 +806,57 @@ describe('the reels service', () => {
     assert.deepEqual(failed, [['voice', tea.title]], 'and the site\'s owner has it counted, once (numbers.mjs)');
     assert.equal(status.error, 'The voice could not be recorded. Try again in a while.');
     assert.ok(said.some((l) => l.includes('model missing')), 'the reason goes to the log, not the person');
+  });
+
+  // the page of a reel that failed lets go of its key, and nothing goes by time: the first of what was pasted was kept for good, with nobody left who could delete it (25 Dec 2026)
+  it('keeps nothing of what a reel that could not be made was asked with, nor the scenes written of it', async () => {
+    const behind = [], letter = 'Dear Ms Okafor, your tenancy ends on 3 May.', store = freshStore(), kept = async (id) => (await store.list(`reels/${id}`)).map((key) => key.split('/').slice(2).join('/')).sort();
+    const reels = new Reels({ store, record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: () => {}, during: (_, work) => { behind.push(work); } }), done = async () => { await reels.idle(); await Promise.all(behind); };
+    const one = await reels.begin('Your reel', { notes: [letter], owned: true });
+    assert.deepEqual(await kept(one.id), ['notes.json', 'owner.txt', 'status.json'], 'as it is written, they are there');
+    await reels.fail(one.id, 'That did not work. Try again in a minute.');
+    await done();
+    assert.deepEqual([await kept(one.id), await reels.notesOf(one.id)], [['owner.txt', 'status.json'], []], 'what its page says, and what deletes it');
+    // written, and never heard: its scenes say the letter again
+    const two = await reels.begin('Your reel', { notes: [letter], owned: true });
+    await reels.write(two.id, tea);
+    await done();
+    assert.equal((await reels.status(two.id)).state, 'failed');
+    assert.deepEqual(await kept(two.id), ['owner.txt', 'status.json']);
+    // none could be made for anybody: its page still offers the one kept ready that is nearest, though the store has nothing
+    const three = await reels.begin('Your reel', { notes: [letter], owned: true });
+    await reels.fail(three.id, 'No more reels just now.', { paused: true });
+    await done();
+    assert.deepEqual([await kept(three.id), await reels.notesOf(three.id)], [['owner.txt', 'status.json'], [letter]]);
+    // a paper by itself, with nothing typed beside it: no notes, and its scenes say what it said
+    const paper = await reels.begin('Your reel', { from: { what: 'document' }, owned: true });
+    await reels.write(paper.id, tea);
+    await done();
+    assert.deepEqual([(await reels.status(paper.id)).state, await kept(paper.id)], ['failed', ['owner.txt', 'status.json']]);
+    // one Claude sent is as it was: whoever asked for it there has its key still, and its words to send again
+    const four = await reels.create(tea, { owned: true });
+    await done();
+    assert.ok((await kept(four.id)).includes('reel.json'));
+  });
+
+  it('takes away what a reel that failed was asked with once the store can, where it cannot just then', async () => {
+    const store = freshStore(), remove = store.remove.bind(store), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} });
+    const { id } = await reels.begin('Your reel', { notes: ['my own letter'] });
+    let times = 0;
+    store.remove = async (key) => { if (key.endsWith('notes.json') && times++ < 2) throw new Error('503'); return remove(key); };
+    reels.againMs = 5;
+    await reels.fail(id, 'That did not work. Try again in a minute.');
+    for (let i = 0; i < 400 && await store.get(`reels/${id}/notes.json`); i++) await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.deepEqual([await store.get(`reels/${id}/notes.json`), times], [null, 3]);
+    // stopped half way, and not able to say whether there are notes at all: the scenes go too
+    const two = await reels.begin('Your reel', { notes: ['my own letter'] }), get = store.get.bind(store);
+    await store.put(`reels/${two.id}/reel.json`, JSON.stringify(tea));
+    let gone = 0, asks = 0;
+    store.remove = async (key) => { if (key.endsWith('/reel.json') && gone++ < 1) throw new Error('503'); return remove(key); };
+    store.get = async (key) => { if (key.endsWith(`${two.id}/notes.json`) && asks++ < 1) throw new Error('503'); return get(key); };
+    await reels.fail(two.id, 'That did not work. Try again in a minute.');
+    for (let i = 0; i < 400 && (await store.list(`reels/${two.id}`)).length > 1; i++) await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.deepEqual((await store.list(`reels/${two.id}`)).map((key) => key.split('/').at(-1)), ['status.json']);
   });
 
   it('says the reel failed when the store fails as its job begins, rather than leaving it waiting for ever', async () => {
@@ -1633,6 +1698,37 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(await shows({ swapper: into(1, 'house'), critic: into(0, 'kettle') }), ['candle', 'house'], 'a house stands there as quietly, so that one stays');
   });
 
+  it('leaves room for a dark reel\'s own drawings, given back, by letting go what no scene shows any more', async () => {
+    const say = 'Thousands of people were murdered there, one after another.', of = (things, moves) => ({ title: 'It', caption: 'It was so.', say, picture: { type: 'stage', place: 'plain', things, moves } });
+    const names = Array.from({ length: 24 }, (_, i) => `own-${i}`), rows = ['kkk', 'kwk', 'kkk'], home = [{ id: 'a', is: 'house', spot: 'left', label: 'Home' }, { id: 'b', is: 'person', spot: 'right', label: 'Refugee' }];
+    const scenes = [of(home, [{ do: 'send', what: names[0], from: 'a', to: 'b', at: 1 }])];
+    for (let i = 1; i < 24; i += 3) scenes.push(of(names.slice(i, i + 3).map((is, n) => ({ id: `t${n}`, is, spot: ['far-left', 'middle', 'far-right'][n] })), [{ do: 'pulse', on: 't0', at: 1 }]));
+    const swapper = async (raw) => { const next = structuredClone(raw); next.scenes[0].picture = of([{ ...home[0], is: 'new-bus' }, home[1]], [{ do: 'pulse', on: 'a', at: 1 }]).picture; next.drawings = { ...next.drawings, 'new-bus': { rows } }; delete next.drawings[names[0]]; return { raw: next, swaps: [] }; };
+    const { reels } = service({}, { swapper }), { id } = await reels.create({ format: 'pixelreel/1', title: 'The massacre', drawings: Object.fromEntries(names.map((name) => [name, { rows }])), scenes });
+    await reels.idle();
+    assert.deepEqual([(await reels.status(id)).state, Object.keys((await reels.reel(id)).drawings).length], ['ready', 24]);
+  });
+
+  // the looks take six seconds and the fact check twelve, so what is put right is often for words that are going (25 Dec 2026)
+  it('shows with the words the fact check put right what went with them as it read them, whenever each comes back', async () => {
+    const say = 'Pour the kettle on it straight away.', right = 'Hold it under cool water.', of = (what, label) => ({ type: 'stage', place: 'plain', things: [{ id: 'a', is: what, spot: 'middle', label }], moves: [{ do: 'pulse', on: 'a', cue: 'it' }] });
+    const burn = { format: 'pixelreel/1', title: 'A burn', scenes: [{ title: 'It', caption: 'A burn.', say, picture: of('letter', 'Within 28 days') }, { title: 'Then', caption: 'Rest.', say: 'Then rest, and look at it later.', picture: of('bee', 'Rest') }, { title: 'It mends', caption: 'Nine days.', say: 'It takes nine days.', picture: of('letter', 'Better') }] };
+    const into = async (raw) => { const next = structuredClone(raw); const [thing] = next.scenes[0].picture.things; Object.assign(thing, { is: 'kettle', label: thing.label.replace('Within ', '') }); next.scenes[1].picture.things[0].is = next.scenes[2].picture.things[0].is = 'clock'; return { raw: next, swaps: [], faults: [], wishes: [] }; };
+    for (const first of ['the looks', 'the fact check']) {
+      const waits = {}, back = { looks: new Promise((ok) => { waits.looks = ok; }), facts: new Promise((ok) => { waits.facts = ok; }) }, seen = [];
+      const swapper = async (raw) => { seen.push(raw.scenes[0].say); if (first !== 'the looks') await back.looks; const got = await into(raw); setTimeout(waits.facts, 50); return got; };
+      const facts = async () => { if (first === 'the looks') await back.facts; setTimeout(waits.looks, 50); return { words: [{ scene: 1, say: right, shows: { 'Within 28 days': 'Within 14 days' } }, { scene: 3, say: 'It takes eight days.', caption: 'Eight days.' }], refused: 0, taught: null, questioned: 1, cents: 1 }; };
+      const { reels } = service({}, { swapper, facts });
+      const { id } = await reels.begin('A burn');
+      await reels.write(id, structuredClone(burn), { asked: 'a burnt hand' });
+      await reels.idle();
+      const { scenes } = await reels.reel(id), [thing] = scenes[0].picture.things;
+      assert.deepEqual([scenes[0].say, thing.label, (await reels.status(id)).facts], [right, seen[0] === say ? 'Within 14 days' : '14 days', 'mended'], first);
+      assert.equal(thing.is, seen[0] === say ? 'letter' : 'kettle', `${first}: what was put right for the words that went goes with them`);
+      assert.deepEqual([scenes[1].picture.things[0].is, scenes[2].say, scenes[2].picture.things[0].is], ['clock', 'It takes eight days.', 'clock'], 'and the rest is put right, where the words that went said nothing of it');
+    }
+  });
+
   it('notes in the day book only what the critic itself mended', async () => {
     const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
     for (const mends of [false, true]) {
@@ -1892,6 +1988,16 @@ describe('the service limits', () => {
     assert.equal(limit.hit('a'), null, 'a new day, a new hour');
   });
 
+  it('says how long it really is where more than the hour\'s number were made from one place', () => {
+    // those whom the hour does not hold are counted in it too: told 40 minutes, somebody came back and was turned away again (25 Dec 2026)
+    let clock = 0;
+    const limit = new RateLimit({ perHour: 2, perDay: 100, now: () => clock });
+    for (const minute of [0, 10, 20]) { clock = minute * 60_000; limit.count('a'); }
+    assert.equal(limit.check('a'), 'That is 2 in the last hour from here. Try again in 50 minutes.');
+    clock += 50 * 60_000;
+    assert.equal(limit.check('a'), null);
+  });
+
   it('reads a limit set to 0 as none, and gives nobody any, by the hour or by the day', () => {
     // launch day F4, 23 Dec 2026: read as not set, a 0 was the usual number
     const said = [], of = (value) => limitSet({ LIMIT: value }, 'LIMIT', 30, (line) => said.push(line));
@@ -2077,6 +2183,22 @@ describe('the service limits', () => {
     await reels.create(tea);   // waits
     await assert.rejects(reels.create(tea), BusyError);
   });
+
+  it('refuses one that holds many times more than a reel can as it stands, and says what is wrong with any less', async () => {
+    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo }), many = (n, one) => Array.from({ length: n }, () => one);
+    const says = async (raw) => { let problems = null; await assert.rejects(reels.create(raw), (err) => { problems = err.problems; return err instanceof ReelError; }); return problems[0]; };
+    const staged = (picture) => ({ ...tea, scenes: [{ ...scene(), picture: { type: 'stage', place: 'street', ...picture } }] });
+    const thing = (i) => ({ id: `t${i}`, is: 'cat' });
+    for (const [what, raw] of [
+      ['scenes', { ...tea, scenes: many(25, scene()) }],
+      ['things', staged({ things: Array.from({ length: 13 }, (_, i) => thing(i)) })],
+      ['moves', staged({ things: [thing(1)], moves: many(13, { do: 'arrives', who: 't1' }) })],
+      ['rows', { ...tea, scenes: [{ ...scene(), picture: { type: 'list', items: many(201, 'tea') } }] }],
+      ['letters', { ...tea, scenes: [{ ...scene(), say: 'tea '.repeat(5_001) }] }],
+      ['one name', staged({ things: [{ id: 'cat', is: 'c'.repeat(2_001) }] })]
+    ]) assert.match(await says(raw), /^This holds far more than a reel can: /, what);
+    for (const [what, raw] of [['scenes', { ...tea, scenes: many(24, scene()) }], ['things', staged({ things: Array.from({ length: 12 }, (_, i) => thing(i)) })]]) assert.doesNotMatch(await says(raw), /far more/, what);
+  });
 });
 
 describe('the site pages', () => {
@@ -2098,6 +2220,7 @@ describe('the service over HTTP', async () => {
   const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, picture: fakePicture });
   const limits = { reels: new RateLimit({ perHour: 1000, perDay: 1000 }), videos: new RateLimit({ perHour: 1000, perDay: 1000 }) };
   const server = createService({ reels, baseUrl: 'https://reels.example/', limits, trustProxy: true });
+  server.keepAliveTimeout = 60_000;   // a busy machine pausing the tests must not close a connection the next one reuses
   let local;
   before(async () => {
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
@@ -2287,7 +2410,7 @@ describe('the service over HTTP', async () => {
     assert.equal(page.headers.get('content-security-policy'), SITE_POLICY, "a reel's page loads only the service's own files");
     assert.equal(page.headers.get('cache-control'), 'no-store');
     assert.match(html, /<title>Pixel Reel<\/title>/);
-    assert.match(html, new RegExp(`<div class="wrap watch-in" id="watch" data-watch="${id}" data-state="ready" data-here="off" data-mic="off">`), 'the player on the page asks the service for this reel, and the page says it is made, so it keeps no room for the words of one still being made');
+    assert.match(html, new RegExp(`<div class="wrap watch-in" id="watch" data-watch="${id}" data-state="ready" data-named data-here="off" data-mic="off">`), 'the player on the page asks the service for this reel, and the page says it is made, so it keeps no room for the words of one still being made');
     assert.match(waitingHtml, /id="watch" data-watch="[A-Za-z0-9_-]{22}" data-state="(writing|queued|recording)"/, 'which one still being made does');
     assert.match(html, new RegExp(`<meta property="og:image" content="https://reels\\.example/r/${id}/card\\.png">`), 'a link sent in a message shows the reel\'s own picture');
     assert.match(html, /<meta property="og:image:alt" content="Tea: a pixel reel\. Press Play\.">/);
@@ -2439,6 +2562,54 @@ describe('the service over HTTP', async () => {
     await client.close();
   });
 
+  it('gives Claude the words of a lasting page to start from, where its link "may have been deleted"', async () => {
+    const client = await connect(), name = 'why-does-popcorn-pop', { question, scenes } = lastingOf(name);
+    const got = await client.callTool({ name: 'get_reel', arguments: { id: `https://reels.example/watch/${name}` } });
+    assert.equal(got.isError, undefined, words(got));
+    assert.ok(words(got).startsWith(`"${question}" is one of Pixel Reel's own examples, at https://reels.example/watch/${name}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves"), and with a picture you choose for each scene that has none here, as its own was drawn for it alone:`), words(got).slice(0, 400));
+    assert.deepEqual([got.structuredContent.example, got.structuredContent.reel.title, got.structuredContent.reel.scenes], [name, question, scenes]);
+    const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
+    assert.equal(made.isError, undefined, words(made));
+    for (const tool of ['get_reel_video', 'delete_reel']) assert.match(words(await client.callTool({ name: tool, arguments: { id: `https://reels.example/watch/${name}`, ...(tool === 'delete_reel' ? { key: 'anything' } : {}) } })), /^"Why does popcorn pop\?" is one of Pixel Reel's own examples/);
+    await reels.idle();
+    await client.close();
+  });
+
+  it('gives Claude the words Pixel Reel\'s own page plays, where there is a till: not that it is free', async () => {
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const said = async (till) => {
+      const server = createMcpServer({ reels, baseUrl: 'https://reels.example', till }), client = new Client({ name: 'test', version: '1' }), [ours, theirs] = InMemoryTransport.createLinkedPair();
+      await Promise.all([server.connect(ours), client.connect(theirs)]);
+      const got = await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/pixel-reel' } });
+      await client.close();
+      return got.structuredContent.reel.scenes.map(({ say }) => say).join(' ');
+    };
+    const own = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).scenes.map(({ say }) => say).join(' ');
+    assert.deepEqual([await said(false), await said(true)], [own('pixel-reel'), own('pixel-reel-till')]);
+  });
+
+  it('is over with an answer once its tool is, though whoever asked has hung up: it was held for, and paid for, for twenty minutes', async () => {
+    const work = [], slow = Object.create(reels, { status: { value: async (id) => { await new Promise((done) => { setTimeout(done, 300); }); return reels.status(id); } } });
+    const awake = { on: true, during: (what, job) => job, client: (one) => one, answer: (req, res, answer) => { const one = { over: false }; work.push(one); return Promise.resolve(answer(req, res)).finally(() => { one.over = true; }); }, start() {}, stop() {} };
+    const other = createService({ reels: slow, baseUrl: 'https://reels.example', limits, keepAwake: awake });
+    await new Promise((ok) => { other.listen(0, '127.0.0.1', ok); });
+    try {
+      const ask = (signal) => fetch(`http://127.0.0.1:${other.address().port}/mcp`, { method: 'POST', signal, headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_reel', arguments: { id: 'AAAAAAAAAAAAAAAAAAAAAA' } } }) });
+      assert.match(await (await ask()).text(), /There is no reel with the id/, 'whoever waits has it');
+      await assert.rejects(ask(AbortSignal.timeout(100)), { name: 'TimeoutError' });
+      for (let i = 0; i < 100 && !work.every(({ over }) => over); i++) await new Promise((done) => { setTimeout(done, 50); });
+      assert.deepEqual(work, [{ over: true }, { over: true }]);
+      // and one sent in a list, whatever comes beside it
+      const list = [{ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 2 } }];
+      const res = await fetch(`http://127.0.0.1:${other.address().port}/mcp`, { method: 'POST', signal: AbortSignal.timeout(5000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(list) });
+      assert.match(await res.text(), /"name":"get_reel"/);
+      assert.ok(work.every(({ over }) => over));
+    } finally {
+      other.close();
+      other.closeAllConnections();
+    }
+  });
+
   it('makes a reel of every example as it gives it to Claude, with every picture in it: six of them were plain cards, as only an example had them (24 Dec 2026)', async () => {
     const store = freshStore(), bank = createBank(), mine = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, bank: keptBank(store, bank), maxQueue: 100 });
     const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits });
@@ -2449,7 +2620,7 @@ describe('the service over HTTP', async () => {
       for (const name of WATCH) {
         const got = await client.callTool({ name: 'get_reel', arguments: { id: `https://reels.example/watch/${name}` } });
         assert.equal(got.structuredContent.reel.drawings, undefined, 'the pictures it carries are not what Claude writes');
-        if (JSON.stringify(got.structuredContent.reel).length > MAX_BODY * 0.9) continue;   // each scene drawn whole, as the hard ones are: more than anybody can send
+        assert.ok(JSON.stringify(got.structuredContent.reel).length < 30_000, `${name}: no more than anybody would write, though each scene is drawn whole, as the hard ones are`);
         const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
         assert.equal(made.isError, undefined, `${name}: ${words(made)}`);
         const { drawings = {} } = await mine.written(made.structuredContent.id), own = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).drawings ?? {};
@@ -2463,6 +2634,16 @@ describe('the service over HTTP', async () => {
       other.close();
       other.closeAllConnections();
     }
+  });
+
+  it('answers five requests sent as one list, each of them, and no more than five', async () => {
+    const ask = (n) => fetch(`${local}/mcp`, {
+      method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify(Array.from({ length: n }, (_, id) => ({ jsonrpc: '2.0', id, method: 'tools/list', params: {} })))
+    });
+    const five = await ask(5), six = await ask(6);
+    assert.deepEqual([five.status, (await five.json()).map(({ id }) => id).sort()], [200, [0, 1, 2, 3, 4]]);
+    assert.deepEqual([six.status, (await six.json()).error.message], [400, 'Send at most 5 requests at once.']);
   });
 
   it('makes no more for one caller than its limit, however they are asked for: thirty at one moment were all made (24 Dec 2026)', async () => {

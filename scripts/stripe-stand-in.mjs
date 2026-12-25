@@ -29,6 +29,7 @@ const TAKES = {
   'GET invoices': ['subscription', 'status'],
   'GET invoices/:id': ['expand*'],
   'POST invoices/:id/pay': [],
+  'POST invoices/:id/finalize': ['auto_advance'],
   'POST invoices/:id/void': []
 };
 
@@ -140,6 +141,12 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
     }
+    if (what.endsWith('/finalize')) {
+      if (found.status !== 'draft') return refusal(400, 'invalid_request_error', 'invoice_not_editable', 'This invoice is already finalized, you can\'t re-finalize a non-draft invoice.');
+      if (given.auto_advance !== 'false') return refusal(400, 'invalid_request_error', null, 'The stand-in finalizes a bill only where it is not to be paid.');
+      found.status = 'open';
+      return { status: 200, body: found };
+    }
     if (what.endsWith('/void')) {
       if (found.status !== 'open') return refusal(400, 'invalid_request_error', null, 'You can only pass in open invoices. This invoice isn\'t open.');
       found.status = 'void';
@@ -157,7 +164,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
           : refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
       }
       Object.assign(found, { status: 'paid', amount_paid: found.amount_due });
-      sub.status = 'active';
+      if (sub.status !== 'canceled') sub.status = 'active';   // one that has ended is not begun again by it
       later(() => tell('invoice.paid', found));
       return { status: 200, body: found };
     }
@@ -282,9 +289,10 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     return tell('customer.subscription.updated', shown(sub));
   };
 
-  /** The hour is up: the month's invoice is asked of the card, which pays it or is refused. */
+  /** The hour is up: the month's invoice is asked of the card, which pays it or is refused. One still a draft is asked for whatever became of its plan since; one let go of is not. */
   it.monthPaid = async (sub) => {
     const invoice = it.invoices.get(sub.latest_invoice);
+    if (invoice.status === 'void') return null;
     if (charge(sub.customer, invoice.amount_due, invoice.currency, 'subscription_cycle')) {
       Object.assign(invoice, { status: 'paid', amount_paid: invoice.amount_due });
       return tell('invoice.paid', invoice);

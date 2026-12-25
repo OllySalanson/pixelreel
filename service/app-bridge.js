@@ -100,10 +100,13 @@
    * Asks the service how the reel is getting on until it is ready, or has failed. The reel
    * starts as soon as the service says a player would stay behind the recorder (`playable`),
    * which is long before the last line is recorded; the lines recorded after that are handed
-   * to the player as they come.
+   * to the player as they come. One of the site's own pages plays at once, its last lines
+   * still to be read: once it has stood still for one for HELD_MS it goes on without, as on
+   * the page itself (LINES in site/js/answer.js), and once none has come for GONE_MS no more is asked for.
    */
   async function follow(id) {
-    let started = false;
+    const HELD_MS = 12000, GONE_MS = 90000;
+    let started = false, had = -1, quiet = 0, still = 0;   // how many recordings it has, how long none has come, and how long it has stood still for one
     for (let wait = 2000; shown === id; wait = started ? 1500 : Math.min(wait * 1.2, 4000)) {
       let state;
       try {
@@ -122,7 +125,14 @@
       if (state.state === 'failed') { say(state.title, [t('failed'), state.error]); return; }
       if (state.state === 'gone') { say(t('gone'), [t('goneWords')]); return; }
       if (started) {
-        if (state.clips) hand(state.clips, true, state.guesses, state.reel);
+        if (state.clips) {
+          const none = id.startsWith('watch/') && state.clips.length === had;
+          quiet = none ? quiet + wait : 0;
+          still = none && (still >= HELD_MS || window.pixelreel?.source === 'waiting') ? still + wait : 0;
+          had = state.clips.length;
+          hand(state.clips, still < HELD_MS && quiet < GONE_MS, state.guesses, state.reel);
+          if (quiet >= GONE_MS) return;
+        }
       } else if (state.playable && state.reel && state.clips) {
         started = true;
         play(state, true);
