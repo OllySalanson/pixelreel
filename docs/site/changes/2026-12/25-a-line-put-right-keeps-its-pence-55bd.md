@@ -9,4 +9,4 @@ Before a reel is ready its words are checked, and what is not so is mended. Foun
 - **Changing a line by hand changed days one after another.** Swimming on Tuesday, art on Wednesday and football on Thursday, moved on a day, became Friday, Friday, Friday in the caption. All are changed in one go now.
 - **And a number inside another**: 14 days made 21 turned "£14.50" into "£21.50", and 10 made 9 turned "10.30" into "9.30". A number is never changed inside a longer one now.
 
-11,515 lines of the site's own reels were put through the old way and the new: no other changed.
+11,515 texts, of the site's own reels and of the mends the tests keep, went through the old way and the new: every one came out the same.
