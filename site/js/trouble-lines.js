@@ -67,6 +67,8 @@ export const HELPLINES = {
   adviceScotland: { who: 'Citizens Advice Scotland', ring: '0800 028 1456', when: MAY_BE_SHUT, seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
   adviceWales: { who: 'Citizens Advice', ring: '0800 702 2020', when: 'free, 8am to 7pm on weekdays', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], unsaid: 1, off: EW },
   adviceNi: { who: 'Advice NI', ring: '0800 915 4604', when: MAY_BE_SHUT, seen: 'https://www.adviceni.net/' },
+  // money owed; the line that official.mjs names for a question about it, and its hours
+  debtline: { who: 'National Debtline', for: 'about a bill or a debt', ring: '0808 808 4000', when: 'free, 9am to 8pm on weekdays', seen: 'https://nationaldebtline.org/', open: [[1, 5, '09:00', '20:00'], [6, 6, '09:30', '13:00']], unsaid: 1, off: EW, hours: 'Monday to Friday: 9am-8pm Saturday: 9:30am-1pm', shut: [['2026-12-24T12:30', '2027-01-04T09:00']] },
   // nowhere to sleep, or about to have none
   shelter: { who: 'Shelter', for: 'about your home or your rent', ring: '0808 800 4444', when: 'free, 8am to 5pm on weekdays', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   housingNi: { who: 'Housing Rights', for: 'about your home or your rent', ring: '028 9024 5640', when: '9:30am to 4:30pm on weekdays', seen: 'https://www.housingrights.org.uk/housing-advice', open: WEEKDAYS('09:30', '16:30'), off: 'northern-ireland', hours: 'from 9:30am to 4:30pm Monday to Friday. We are closed on public holidays' },
@@ -113,7 +115,8 @@ const RING = {
   marry: [{ GB: ['fmu'], 'GB-SCT': ['homeScotland', 'fmu'], else: ['fmuAway', 'anywhere'] }, HOME, CHILD, ANYBODY],
   cut: [CHILD, { GB: ['fgm', 'fgmClinics'], 'GB-SCT': ['fgm'], 'GB-WLS': ['fgm'], 'GB-NIR': ['fgm'] }, ANYBODY],
   low: [ANYBODY, YOUNG],
-  talk: [YOUNG, ANYBODY, HOME]
+  talk: [YOUNG, ANYBODY, HOME],
+  debt: [{ GB: ['debtline'], 'GB-NIR': ['adviceNi'] }]   // never by itself: under whichever is heard (goesUnder in trouble.js)
 };
 
 /** What is said over the numbers, and under them. Short, and true of everybody it may be said to. */
@@ -166,7 +169,7 @@ function othersOf(kind, place, now) {
 export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = null) {
   const helps = !['food', 'street'].includes(kind) || nearest(RING[kind][0], place), says = (helps && SAYS[kind]) || SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
   const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
-  const others = othersOf(kind, place, now), names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))];
+  const others = othersOf(kind, place, now), names = [...new Set((also === 'debt' && LAST.includes(kind) ? RING[kind].flatMap((by) => (by === YOUNG ? [by, ...RING.debt] : [by])) : [...RING[kind] ?? RING.talk, ...RING[also] ?? []]).flatMap((by) => nearest(by, place) ?? []))];
   const lines = linesOf(names.length ? names : ['anywhere'], now, others);
   const bleeding = kind === 'baby' && countryOf(place) === 'GB' ? ['Pregnant, and bleeding a lot or in bad pain? ', call, '.'] : null;
   return {
