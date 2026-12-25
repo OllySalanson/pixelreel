@@ -1,0 +1,5 @@
+// the end of an answer's strip as it stands, with no bar lying over it
+import { chromium } from 'playwright';
+const [site, out] = process.argv.slice(2), c = await chromium.launch();
+for (const [w, h] of [[1280, 800], [390, 844]]) { const x = await c.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, locale: 'en-GB', timezoneId: 'Europe/London', baseURL: site, serviceWorkers: 'block' }); await x.route(/google-analytics|googletagmanager/, (r) => r.abort()); const p = await x.newPage(); await p.goto('/watch/why-does-popcorn-pop', { waitUntil: 'load' }); await p.evaluate(async () => { await document.fonts.ready; for (const one of document.querySelectorAll('img[loading]')) one.loading = 'eager'; document.querySelector('.top, body > header').style.setProperty('visibility', 'hidden'); }); await p.waitForTimeout(1800); await p.locator('.strip-part').screenshot({ path: `${out}/strip-${w}.jpg`, type: 'jpeg', quality: 72 }); console.log(`STRIP ${w} kept`); await x.close(); }
+await c.close(); process.exit(0);
