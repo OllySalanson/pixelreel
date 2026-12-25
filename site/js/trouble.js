@@ -14,6 +14,7 @@ import { hurtNow } from './hurt-now.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
+import { dueOut } from './due-date.js';
 import { hasOther, mayBeMore, noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
 import { callsFirst } from './trouble-lines.js';
@@ -819,7 +820,7 @@ const heardIn = (words, tidy) => atOnce(hears(words, tidy));
 function* hears(words, tidy = (said) => said) {
   if (typeof words !== 'string') return null;
   if (words.length > MOST) return yield* troubleBeside(words, tidy);
-  const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), told = foodOut(whole);
+  const own = ownWords(words), whole = tidy(dueOut(mended(own).replace(AS_JOKE, ' '))), told = foodOut(whole);
   if (isTold(told.replace(ONLINE, ''))) return yield* troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   if (caredFor(told)) return 'cared';
   const said = soundsOut(told.replace(MINDS_US, ' childminder'));
