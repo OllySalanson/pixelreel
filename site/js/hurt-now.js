@@ -85,8 +85,10 @@ const BETWEEN = set('is are just still now actually literally really currently a
 function doneBy(all, at) {
   let i = at - 1;
   while (i > 0 && BETWEEN.has(all[i]) && !(all[i] === 'back' && FOLK.has(all[i - 1]))) i -= 1;   // "hes back and", and never "my dads back is"
+  if (all[i] === 'other') return false;
   if (isWho(all[i]) || (GRAVELY.has(all[at]) && all.slice(i + 1, at).includes('and') && all.slice(Math.max(0, at - 12), i).some((one) => isWho(one) && !DONE_FOR.has(one)))) return true;   // "three men got out and are laying into my dad"
-  for (let j = i - 1; j >= Math.max(0, i - 6); j -= 1) if (isWho(all[j]) && !DONE_FOR.has(all[j]) && PLACED.has(all[j + 1])) return true;
+  if (['is', 'has'].includes(all[i + 1]) && !['hurting', 'burning', 'killing', 'biting'].includes(all[at]) && set('ex bf boyfriend husband partner stepdad uncle brother cousin neighbour girlfriend').has(all[i - 1])) return true;
+  for (let j = i - 1; j >= Math.max(0, i - 6); j -= 1) if (isWho(all[j]) && !DONE_FOR.has(all[j]) && PLACED.has(all[j + 1]) && !all.slice(j + 2, i + 1).some((one, k, rest) => ['it', 'its', 'says', 'said'].includes(one) || (['the', 'a', 'her', 'his', 'my'].includes(one) && !PLACED.has(k ? rest[k - 1] : all[j + 1])))) return true;
   return false;
 }
 /** Whose head it is: "she is hitting her head on the cot" is her own. */
@@ -114,7 +116,7 @@ function beingHurt(all, word, at) {
   if (word === 'laying' && (all[at + 1] !== 'into' || all.includes('about'))) return false;
   if (word === 'beating' && end && ((all[end + 1] === 'down' && ['on', 'to'].includes(all[end + 2])) || all[end + 1] === 'at' || (['in', 'on', 'to'].includes(all[end + 1]) && ['a', 'every', 'everything', 'my', 'quizzes', 'races', 'points', 'time'].includes(all[end + 2])))) return false;   // at bingo
   if (DRAGS.has(word) && ['my', 'his', 'her', 'their'].includes(all[at + 1]) && ['feet', 'foot', 'leg', 'legs', 'heels', 'toes', 'blanket', 'teddy'].includes(all[at + 2])) return false;
-  if (word === 'hurting' && (theirs || all.includes('feelings') || says(all, ['by', 'not']) || !(all.some((one) => HURT_BADLY.has(one)) || (['is', 'dads'].includes(before) && GROWN_MEN.has(all[who - 1]))))) return false;   // his own back, or a word that says no blow
+  if (word === 'hurting' && (theirs || all.includes('feelings') || says(all, ['by', 'not']) || !(all.some((one) => HURT_BADLY.has(one)) || (['is', 'dads'].includes(before) && GROWN_MEN.has(all[who - 1])) || (all.length < 7 && ['he', 'hes', 'she', 'theyre'].includes(all[who - 1]))))) return false;   // his own back, or a word that says no blow
   if ((HITS.has(word) || DRAGS.has(word)) && theirs && (DRAGS.has(word) || itsOwn(all[at + 1] === 'on' ? all[at + 2] : all[at + 1], all[who - 1]))) return false;   // his feet, her own head
   if (GRAVELY.has(word) || (theirs && HITS.has(word) && who && !YOUNG.has(all[who - 1]))) return Boolean((end || theirs) && !notNow && (who || at === 0));
   if (HITS.has(word)) {
@@ -126,7 +128,7 @@ function beingHurt(all, word, at) {
   if (['kicked', 'punched', 'beaten', 'attacked'].includes(word) && all.includes('school') && !all.some((one) => BADLY.has(one) || one === 'now')) return false;
   if (DONE_TO.has(word) && ['getting', 'being'].includes(before)) return !['off', 'out', 'to', 'all'].includes(all[at + 1]) && !says(all, ['at', 'everything']) && (all[at + 1] !== 'by' || person(all, at + 2) > 0) && !all.some((one) => SMALL.has(one) || one === 'unborn') && (isWho(all[at - 2]) || FOLK.has(all[at - 3]) || all[at - 2] === 'im' || (all[at - 2] === 'is' && isWho(all[at - 3])));
   // hands round a neck, and what is put over a face
-  if (word === 'neck' || word === 'throat') return !all.some((one) => ON_SKIN.has(one)) && Boolean((lately(all, at, set('hands hand arm belt'), 5) && lately(all, at, set('round around on across'), 4) && (who || lately(all, at, set('his their'), 6))) || (lately(all, at, set('squeezing'), 3) && who) || (all[at - 1] === 'the' && all[at - 2] === 'by' && who && !notNow));
+  if (word === 'neck' || word === 'throat') return !all.some((one) => ON_SKIN.has(one)) && Boolean((lately(all, at, set('hands hand arm belt'), 5) && lately(all, at, set('round around on across'), 4) && (who || lately(all, at, set('his their'), 6))) || (lately(all, at, set('squeezing'), 3) && who && (all[all.lastIndexOf('squeezing', at) - 1] !== 'is' || doneBy(all, all.lastIndexOf('squeezing', at)))) || (all[at - 1] === 'the' && all[at - 2] === 'by' && who && !notNow));
   if (word === 'banging' && ['his', 'her', 'my'].includes(all[at + 1]) && all[at + 2] === 'head') return Boolean(who && (all[at + 1] === 'my' || !YOUNG.has(all[who - 1])) && !SMALL.has(all[who - 1]) && !all.includes('brick') && soon(all, at, set('floor wall ground door concrete'), 6));
   if (word === 'grabbing') return Boolean(end && !notNow && soon(all, at - 3 < 0 ? 0 : at - 4, set('man stranger bloke someone somebody men'), 3) && FOLK.has(all[end]));
   if (word === 'chasing') return Boolean(['me', 'us'].includes(all[at + 1]) && !notNow && isWho(['is', 'are'].includes(before) ? all[at - 2] : before) && !all.some((one) => ['owe', 'owed', 'pay', 'debt', 'interested', 'like', 'back', 'says'].includes(one)) && !['up', 'for', 'about', 'round'].includes(all[at + 2]));
@@ -163,7 +165,7 @@ const CHILDREN = set('kid kids child children toddler baby');
 const hunted = (all, at) => { const from = soon(all, at, set('from'), 2); return Boolean((from && person(all, from + 1) && !CHILDREN.has(all[person(all, from + 1)])) || (soon(all, at, set('he hes she shes they theyre husband partner boyfriend ex dad stepdad son man'), 6) && all.slice(at).some((one) => ['outside', 'looking', 'breaking', 'break', 'kicking', 'smashing', 'coming', 'hitting', 'banging'].includes(one)) && !all.some((one) => ['key', 'keys', 'screwdriver', 'handle'].includes(one)))); };
 /** Whoever is not let in: never the wind, the children, or a locksmith. */
 function atTheDoor(all, word, at, who) {
-  if (!who || NOT_NOW.has(all[at - 1]) || all.some((one) => ['locksmith', 'builder', 'builders', 'wind', 'postman', 'delivery', 'shed', 'toddler', 'keys', 'key', 'fixing', 'replace', 'frame', 'screwdriver', 'loo'].includes(one))) return false;
+  if (!who || NOT_NOW.has(all[at - 1]) || (['is', 'are'].includes(all[at - 1]) && !doneBy(all, at)) || all.some((one) => ['locksmith', 'builder', 'builders', 'wind', 'postman', 'delivery', 'shed', 'toddler', 'keys', 'key', 'fixing', 'replace', 'frame', 'screwdriver', 'loo'].includes(one))) return false;
   const mine = YOUNG.has(all[who - 1]);
   if (all[at + 1] === 'it') return !mine && ['kicking', 'breaking', 'smashing'].includes(word) && lately(all, at, set('door lock'), 20) > 0;
   if (word === 'trying') {

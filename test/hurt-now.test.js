@@ -113,6 +113,10 @@ test('Nothing is said to be an emergency in a game, a film, a joke or a quarrel 
     my husbands boss is beating him down on pay
     she is hitting her head on the cot bars when she sleeps
     hubby snores like hes being strangled any cheap fixes
+    my mum in hospital says her leg is hurting her now
+    my neighbours tree is breaking my window now
+    the other is killing her
+    the seatbelt is squeezing her neck
     drink is killing my mum
     a boy is attacking my son every day at school
     hes battering me at darts
