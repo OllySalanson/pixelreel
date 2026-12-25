@@ -455,6 +455,10 @@ export function startWatching() {
     return [`${OFFICIAL_SAYS} `, link, '.'];
   };
   let helped = '', helpNow = null, talks = null;   // and whoever talks at the end of the reel (cast.js), once it can be played
+  // Said aloud once, as it comes while the page is open: left in its line, out of sight, "Nobody has checked this reel yet" was still found there by a screen reader once it had been
+  const helpAloud = document.getElementById('watch-help-says');
+  const nowChecked = () => { helpBox?.querySelector('.watch-unchecked')?.classList.add('is-done'); helpAloud?.replaceChildren(); };
+  root.addEventListener('reelplay', () => helpAloud?.replaceChildren());
   const sayHelp = (help) => {
     if (!help || !helpBox) return;
     const now = JSON.stringify(help);
@@ -468,8 +472,7 @@ export function startWatching() {
       official.hidden = false;
     }
     if (ringsAbove() || !besideCard(help)) return;
-    const unchecked = helpBox.querySelector('.watch-unchecked');
-    if (!help.unchecked) { unchecked?.classList.add('is-done'); return; }
+    if (!help.unchecked) { nowChecked(); return; }
     const part = ({ text, ring, why, page }) => {
       const words = Object.assign(document.createElement('span'), ring ? { className: 'ring-key' } : {});
       words.append(...(ring ? [linkTo(ringHref(ring), ring), why ? ` ${why}` : ''] : page ? officialParts(page) : [text]));
@@ -483,12 +486,18 @@ export function startWatching() {
     if (!helpBox.hidden && helpBox.textContent === lines.map((line) => line.textContent).join('')) return;   // as the page was drawn
     helpBox.replaceChildren(...lines);
     helpBox.hidden = false;
-    document.getElementById('watch-help-says').textContent = helpSaid(help);   // come while the page was open, so said aloud
+    if (helpAloud) helpAloud.textContent = helpSaid(help);   // come while the page was open, so said aloud
     document.getElementById('watch-what').hidden = true;
   };
   // on paper: a reel about a medicine, printed for a fridge or for somebody else, said neither who to ring, where the official page is nor that nobody had checked it. It is
   // what a friend's page is told (play.paper), and never what this page says over its player, which goes by what was typed too (25 Dec 2026)
-  const sayPaper = ({ paper, reel }) => document.getElementById('sheet-official')?.replaceChildren(...paperLines(paper, reel, currentPlace(), moment.playful).map(({ words, name }) => Object.assign(document.createElement('span'), { className: name, textContent: words })));
+  let printed = null;   // what it was last told of
+  const sayPaper = ({ paper, reel }) => {
+    printed = { paper, reel };
+    // (a number is never broken over two lines)
+    document.getElementById('sheet-official')?.replaceChildren(...paperLines(paper, reel, currentPlace(), moment.playful).map(({ words, name }) => Object.assign(document.createElement('span'), { className: name, textContent: words.replace(/(\d) (?=\d)/g, '$1\u00a0') })));
+  };
+  addEventListener('place', () => { if (printed) sayPaper(printed); });   // another country was chosen in the bar: the card over the player changed, and the sheet kept the first one's number
   // asked for in this tab: said from the page's first moment, as the service answered the press
   try { sayHelp(helpHere(sessionStorage, id)); } catch { /* a browser that keeps nothing: said in a moment (play.help) */ }
   // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
@@ -1131,6 +1140,7 @@ export function startWatching() {
     // words it was asked with went from the tab (25 Dec 2026)
     if (play.state !== 'unreachable') { heed(play); sayPaper(play); }
     sayHelp(play.help);
+    if (play.state === 'ready' && !play.help) nowChecked();   // a question about money with no official page of its own is told nothing more once it is checked: "Nobody has checked this reel yet" stayed until the page was opened again
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');
       line.textContent = cannotSays(play.cannot) ?? line.textContent;

@@ -148,6 +148,12 @@ const linesOf = (names, now, others = null) => names.map((name) => {
   return { who: line.who, about, shut: Boolean(shut || unknown), ...(line.ring ? { ring: line.ring } : { find: line.find }), ...(others?.of === name ? { others: { asks: others.asks, lines: others.lines } } : {}) };
 }).sort((a, b) => a.shut - b.shut);
 
+/** When a line is open as a rule, where nothing knows what time it is, as on paper: '' for one that always is, and nothing of what it costs. */
+const usualOf = ({ when = '' }) => when.replace(/^free, (?:but )?/, '').replace(/^day and night(?:, but )?/, '').replace(/\. Whoever answers.*$/, '');
+
+/** Which of HELPLINES answer somebody in `place` about `kind`, and about `also`. */
+const namesOf = (kind, place, also = null) => { const names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))]; return names.length ? names : ['anywhere']; };
+
 /**
  * The other nations' own lines about `kind`, where only the UK is known, as a browser's clock says no more (guessPlace, place.js): "my husband hits me" from Glasgow had England's number, and no word that
  * it was (25 Dec 2026). { of, asks, lines }: the line of England's they go under, and each nation's { who, ring, about }, `about` only where it is shut now. Null where one line answers all of them.
@@ -155,7 +161,7 @@ const linesOf = (names, now, others = null) => names.map((name) => {
 function othersOf(kind, place, now) {
   if (place !== 'GB' || !['home', 'rape', 'food', 'street'].includes(kind)) return null;
   const by = RING[kind][0], own = Object.entries(NATIONS).flatMap(([nation, who]) => { const name = by[nation]?.find((one) => !by.GB.includes(one) && HELPLINES[one].ring); return name ? [{ who, line: HELPLINES[name] }] : []; });
-  return { of: by.GB.at(-1), asks: by['GB-WLS'] ? 'Not in England?' : 'Not in England or Wales?', lines: own.map(({ who, line }) => { const shut = shutSays(line, now); return { who, ring: line.ring, ...(shut ? { about: `${shut.charAt(0).toUpperCase()}${shut.slice(1).replace(/\.$/, '')}.` } : {}) }; }) };
+  return { of: by.GB.at(-1), asks: by['GB-WLS'] ? 'Not in England?' : 'Not in England or Wales?', lines: own.map(({ who, line }) => { if (now === null) return { who, ring: line.ring, when: usualOf(line) }; const shut = shutSays(line, now); return { who, ring: line.ring, ...(shut ? { about: `${shut.charAt(0).toUpperCase()}${shut.slice(1).replace(/\.$/, '')}.` } : {}) }; }) };
 }
 
 /**
@@ -166,14 +172,25 @@ function othersOf(kind, place, now) {
 export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = null) {
   const helps = !['food', 'street'].includes(kind) || nearest(RING[kind][0], place), says = (helps && SAYS[kind]) || SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
   const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
-  const others = othersOf(kind, place, now), names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))];
-  const lines = linesOf(names.length ? names : ['anywhere'], now, others);
+  const lines = linesOf(namesOf(kind, place, also), now, othersOf(kind, place, now));
   const bleeding = kind === 'baby' && countryOf(place) === 'GB' ? ['Pregnant, and bleeding a lot or in bad pain? ', call, '.'] : null;
   return {
     first: NOW.includes(kind) ? danger : says.first ? [says.first] : null,
     lines,
     then: bleeding ?? (LAST.includes(kind) || (callsFirst(also) && !callsFirst(kind)) ? danger : says.then ? [says.then] : NOW.includes(kind) && says.first ? [says.first] : null)
   };
+}
+
+/**
+ * The same lines to be read off paper, at whatever hour somebody finds it: { who, ring, when } or { who, find }, `who` with who it is for and `when` it is open as a rule, `night` the other number of one
+ * that has two, and `others` as above. The number for nights was printed by itself on a sheet made in the evening, and rung by day (25 Dec 2026).
+ */
+export function troubleOnPaper(kind, place = ANYWHERE) {
+  const others = othersOf(kind, place, null);
+  return namesOf(kind, place).map((name) => {
+    const { who, ring, find, shutToo, ...line } = HELPLINES[name], night = HELPLINES[shutToo];
+    return { who: line.for ? `${who}, ${line.for}` : who, ...(ring ? { ring, when: usualOf(line) } : { find }), ...(night ? { night: { ring: night.ring, when: usualOf(night) } } : {}), ...(others?.of === name ? { others: { asks: others.asks, lines: others.lines } } : {}) };
+  });
 }
 
 const digits = (number) => number.replace(/[^\d+]/g, '');

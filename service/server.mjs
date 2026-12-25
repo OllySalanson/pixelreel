@@ -941,17 +941,18 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
 /** The most a line sent to be changed may weigh, with the line it was: far more than a scene has room to say, in any alphabet. */
 const LINE_MAX_BYTES = 16 * 1024;
 
+/** What reel `id`'s printed sheet says of its facts and who to ring (paperOf), or null, also for one deleted on another device as a line of it was changed: never by what was typed, even for whoever typed it. */
+function onPaper(reels, id, status) {
+  if (!status) return null;
+  const made = reelsMoment(reels.moment(status).made);
+  return paperOf(status, reels.draftOf(id), { made, quietly: Boolean(made) && wasGiven(status) && KINDS.includes(made) && !goesAway(made, true) });
+}
+
 /**
  * One line of a reel changed by whoever made it (Reels.change): `{ scene, say, was }`, scenes from 1, with the reel's key. Answers with the
  * reel and its recordings as play.json gives them, or { error } in words for the page. Its words are read for harm and it is read aloud
  * again, both paid for, so what it may cost is held against the day's safety stop where there is one (money.mjs).
  */
-/** What reel `id`'s printed sheet says of its facts and who to ring (paperOf), or null: never by what was typed, even for whoever typed it. */
-function onPaper(reels, id, status) {
-  const made = reelsMoment(reels.moment(status).made);
-  return paperOf(status, reels.draftOf(id), { made, quietly: Boolean(made) && wasGiven(status) && KINDS.includes(made) && !goesAway(made, true) });
-}
-
 async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustProxy, log }) {
   if (req.headers.origin !== new URL(baseUrl).origin) { req.resume(); sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   const text = await readBody(req, LINE_MAX_BYTES);
