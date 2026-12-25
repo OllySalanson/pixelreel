@@ -10,7 +10,7 @@
 // 3. starts building the site on the voices already made (scripts/image.mjs) and, while that builds,
 //    backs up every note, with the sites and people (scripts/bottles-safe.mjs), and stops if a
 //    note in the last backup is no longer kept;
-// 4. deploys the image, with deployed.json in it (the commit, served at /version), keeping every
+// 4. stops if live has moved on to a commit this one has not got in it, or deploys the image, with deployed.json in it (the commit, served at /version), keeping every
 //    other setting; where the site was not built so, or with --whole, it is all built from the
 //    checkout instead (`gcloud run deploy --source .`);
 // 5. checks the new version lists every note it listed before, and says LOST, with how to put
@@ -19,8 +19,8 @@
 //    runs the live check (scripts/live-check.mjs): the site, the commit served, a reel made end
 //    to end, and the log;
 // 7. visits the live site in the Safari of older iPhones, on GitHub's machine (scripts/visit-older-iphones.sh,
-//    about 3 minutes): Play plays, and the keys that matter can be pressed. Where any of it needs a look, it names the
-//    revision that served before, for npm run rollback (scripts/rollback.mjs), which refuses one too old
+//    about 3 minutes): Play plays, and the keys that matter can be pressed. Where any of it needs a look, or a check could
+//    not be made at all, its last line names the revision that served before, for npm run rollback (scripts/rollback.mjs), which refuses one too old
 //    for the store.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -121,6 +121,24 @@ function building(commit) {
   return { image, stop: () => { child.kill(); clear(); } };
 }
 
+/** The commit live serves now, or null where it does not say: a release that mends a site that is down has to go out. */
+export async function servedCommit({ fetch = globalThis.fetch, service = SERVICE } = {}) {
+  try { return (await (await fetch(`${service}/version`, { signal: AbortSignal.timeout(30_000) })).json()).commit ?? null; } catch { return null; }
+}
+
+/**
+ * Why `commit` may not go over what live `serves`, or null where it may. Two releases on their way at once can land the wrong way round, the
+ * older over the newer. `holds(one, other)` is whether the second commit has the first in it.
+ */
+export const notOver = (serves, commit, holds) => (!serves || serves === commit || holds(serves, commit) ? null
+  : `live serves ${serves}, which ${commit} has not got in it: somebody else has released since this one began. Start again from main.`);
+
+/** The last line of a release that needs a look: how to go back to the revision that served `before` it, where another serves `now`. */
+export const wayBack = (before, now) => (before && before !== now ? `To put back the revision that served before: npm run rollback -- ${before}` : null);
+
+/** How long the new version has to answer for itself, in ms, before a release says that it does not. */
+const ANSWER_MS = 5 * 60_000;
+
 const described = () => JSON.parse(gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=json'));
 const describe = () => settingsOf(described());
 
@@ -155,19 +173,22 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // 3. the site's image, started, as nothing is served from it until 4; and the notes
   const build = whole ? null : building(commit), store = cloud();
   let made;
-  try { made = await backup({ store, out }); } catch (err) { build?.stop(); throw err; }
+  try { made = await backup({ store, out }); } catch (err) { build?.stop(); stop(`the notes could not be backed up first (${err.message}). If the site is down, go back to an earlier revision first: npm run rollback`); }
   if (made.lost.length) { build?.stop(); stop('put the lost notes back first.'); }
-  const before = await liveIds({ reader: store.reader() });
+  const reader = store.reader(), before = await liveIds({ reader });
+
+  // 4. deploy the image; or from the checkout itself, as --source uploads the folder it names; deployed.json is git-ignored, so the checkout stays clean
+  const image = await build?.image;
+  if (image) out(`Built ${image}.`);
+  // what serves, and how it is set, as it is once the image is made and not as it was minutes before: somebody may have gone back to an older one meanwhile, or released
+  const no = notOver(await servedCommit(), commit, (one, other) => spawnSync('git', ['merge-base', '--is-ancestor', one, other], { cwd: ROOT, stdio: 'ignore' }).status !== 1);
+  if (no) stop(no);
   const live = described(), settings = settingsOf(live);
   // the revision serving now, to roll back to if this one goes wrong; traffic sent to one by hand (a rollback) stays there
   const [serving] = live.status?.traffic ?? [];
   if (serving && !serving.latestRevision) out(`Live traffic is held on ${serving.revisionName} (rolled back): the new revision gets none until npm run rollback -- --latest.`);
   const since = new Date().toISOString();
   out(`The service lists ${before.length} notes. Deploying ${commit}...`);
-
-  // 4. deploy the image; or from the checkout itself, as --source uploads the folder it names; deployed.json is git-ignored, so the checkout stays clean
-  const image = await build?.image;
-  if (image) out(`Built ${image}.`);
   writeFileSync(join(ROOT, 'deployed.json'), `${JSON.stringify({ commit })}\n`);
   let deployed;
   try {
@@ -175,37 +196,48 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   } finally { rmSync(join(ROOT, 'deployed.json'), { force: true }); }
   if (deployed.status !== 0) out('gcloud did not say the deploy went. The build may still finish without a new revision: docs/deploy.md, "Deploying main", says what to do. Checking the notes anyway.');
 
-  // 5. the notes again: the new version may take a moment to answer for itself
-  let after = null;
-  for (let i = 0; i < 30 && !after; i++) {
-    try { after = await liveIds({ reader: store.reader() }); } catch { await pause(10_000); }
-  }
-  if (!after) { out(`LOST?: ${SERVICE} would not list its notes after the deploy. Check it now: npm run bottles-safe -- check`); process.exit(1); }
-  const lost = missing(before, after);
-  if (lost.length) {
-    out(`LOST: the new version does not list ${lost.length} of the notes it listed before: ${lost.join(', ')}`);
-    out(`To put them back (nothing kept now is replaced): npm run bottles-safe -- restore ${made.stamp}`);
-    process.exit(1);
-  }
-  out(`Every note is still kept: ${after.length} now, ${before.length} before.`);
-  await check({ store, out });
+  // whatever happens from here, the last line says how to go back: a connection that died once ended a release with no word of it (25 Dec 2026)
+  let revision = null;
+  const end = (ok) => { const back = ok ? null : wayBack(serving?.revisionName, revision); if (back) out(back); process.exit(ok ? 0 : 1); };
+  try {
+    // 5. the notes again: the new version may take a moment to answer for itself
+    let after = null, why = '';
+    for (const until = Date.now() + ANSWER_MS; !after;) {
+      try { after = await liveIds({ reader }); } catch (err) {
+        if (Date.now() > until) break;
+        if (err.message !== why) out(`${why = err.message}. Asking again...`);
+        await pause(10_000);
+      }
+    }
+    if (!after) { out(`LOST?: ${SERVICE} would not list its notes after the deploy, in ${ANSWER_MS / 60_000} minutes of asking. Look at the site itself, then: npm run bottles-safe -- check`); end(false); }
+    const lost = missing(before, after);
+    if (lost.length) {
+      out(`LOST: the new version does not list ${lost.length} of the notes it listed before: ${lost.join(', ')}`);
+      out(`To put them back (nothing kept now is replaced): npm run bottles-safe -- restore ${made.stamp}`);
+      end(false);
+    }
+    out(`Every note is still kept: ${after.length} now, ${before.length} before.`);
+    await check({ store, out });
 
-  // 6. every setting as it was, and the live check
-  const differ = changedSettings(settings, describe());
-  let ok = deployed.status === 0;
-  if (differ.length && !more.length) { ok = false; out(`SETTINGS CHANGED, though none were given: ${differ.join(', ')}`); }
-  else if (differ.length) out(`Settings changed, as asked: ${differ.join(', ')}`);
-  else out('Every setting, secret and env var is as it was.');
-  const revision = gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=value(status.traffic[0].revisionName)');
-  out(`Live revision: ${revision}`);
-  if (!(await liveCheck({ commit, since, out }))) ok = false;
+    // 6. every setting as it was, and the live check
+    const differ = changedSettings(settings, describe());
+    let ok = deployed.status === 0;
+    if (differ.length && !more.length) { ok = false; out(`SETTINGS CHANGED, though none were given: ${differ.join(', ')}`); }
+    else if (differ.length) out(`Settings changed, as asked: ${differ.join(', ')}`);
+    else out('Every setting, secret and env var is as it was.');
+    revision = gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=value(status.traffic[0].revisionName)');
+    out(`Live revision: ${revision}`);
+    if (!(await liveCheck({ commit, since, out }))) ok = false;
 
-  // 7. the live site on older iPhones, which no test here can be: the visit as it is in the commit released, not as main
-  // has it by now, or a look merged while a release was on its way is put to a site that has not got what it looks for (24 Dec 2026)
-  const seen = mkdtempSync(join(tmpdir(), 'pixelreel-older-iphones-'));
-  if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main', `--at=${commit}`], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
-  else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main --at=${commit}`); }
-  out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
-  if (!ok && serving?.revisionName && serving.revisionName !== revision) out(`To put back the revision that served before: npm run rollback -- ${serving.revisionName}`);
-  process.exit(ok ? 0 : 1);
+    // 7. the live site on older iPhones, which no test here can be: the visit as it is in the commit released, not as main
+    // has it by now, or a look merged while a release was on its way is put to a site that has not got what it looks for (24 Dec 2026)
+    const seen = mkdtempSync(join(tmpdir(), 'pixelreel-older-iphones-'));
+    if (spawnSync('node', ['scripts/visit.mjs', 'scripts/visit-older-iphones.sh', seen, '--on=main', `--at=${commit}`], { cwd: ROOT, stdio: 'inherit' }).status === 0) out('It plays, and can be used, on older iPhones.');
+    else { ok = false; out(`WRONG  older iPhones: the visit above failed, or could not be made. Its pictures are in ${seen}. To visit again: node scripts/visit.mjs scripts/visit-older-iphones.sh <an empty folder> --on=main --at=${commit}`); }
+    out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
+    end(ok);
+  } catch (err) {
+    out(`DEPLOY OF ${commit} NEEDS A LOOK: a check could not be made (${err.cause?.message ?? err.message}). It may be live and well: npm run live-check -- --commit ${commit}`);
+    end(false);
+  }
 }
