@@ -143,6 +143,14 @@ describe('whose letter it is', () => {
     assert.deepEqual(blacked([70, 100, 'Account number 7004418236'], [70, 140, 'Winter fuel'], [70, 180, 'Read this first'], [70, 220, 'It is on page 2']), [], 'on a page that is to nobody, nothing');
   });
 
+  it('leaves the sort code and the account a firm is to be paid at, and goes over their own', () => {
+    const to = under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW');
+    for (const pay of [['How to pay', 'Bank: sort code 20-44-81', 'Account 63019427', 'Quote 7004418236'], ['Please pay by bank transfer to Ogden Water,', 'sort code 20-44-81, account number 63019427.', 'Give 7004418236 as the reference'], ['By cheque or bank transfer.', 'Sort code 20-44-81, account 63019427.', 'Quote 7004418236.']]) {
+      assert.deepEqual(blacked(...to, [70, 300, 'Customer number 7004418236'], ...under(70, 400, ...pay)).slice(3).map((one) => one.replace(/\D/g, '')), ['7004418236', '7004418236'], pay[1]);
+    }
+    assert.deepEqual(blacked(...to, [70, 300, 'Your statement'], [70, 340, 'Sort code 20-44-81'], [70, 366, 'Account number 63019427']).slice(3), ['20-44-81', '63019427']);
+  });
+
   it('never goes over what the letter is about: a number to ring, a day, a sum or an hour, however it is written and whatever stands before it', () => {
     const about = ['0300 200 3300', '03002003300', '(01632) 960118', '020 7946 0018', '0800 1111', '08001111', '+44 (0)1632 960118', '0044 1632 960118', '0300 200 3300 0300 200 3310', '18001 0345 300 3949', '07700 900123', '105', '1-800-555-0123',
       '14 January 2027', '14th Jan 27', '14/01/2027', '14.1.27', '14 01 2027', '2027-01-14', '14JAN2027', '1st April', '28 days', '2026/27', '2026 to 2027', '£1,051.86', '1051.86', 'E96.14', '96.14DR', '12,570', '3 x £35.00', '24.9%',
