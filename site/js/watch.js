@@ -905,7 +905,7 @@ export function startWatching() {
         (moment.away || 'away' in holder.dataset ? awayMine : rememberMine)(mine, answer);   // it shows who to ring too: on no list from the first, as the box has it (notes.js)
         keepLast(answer);
         try { keepHelp(sessionStorage, answer.id, answer.help); } catch { /* a browser that keeps nothing */ }
-        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null), { grown, also: also ?? moment.also }); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
+        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null), { grown, also: also === 'debt' ? moment.also : also ?? moment.also }); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         if (leftMeanwhile(answer)) return;
         if (joining) sayJoined(answer.id);

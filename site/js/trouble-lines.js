@@ -169,7 +169,7 @@ function othersOf(kind, place, now) {
 export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = null) {
   const helps = !['food', 'street'].includes(kind) || nearest(RING[kind][0], place), says = (helps && SAYS[kind]) || SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
   const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
-  const others = othersOf(kind, place, now), names = [...new Set((also === 'debt' && LAST.includes(kind) ? [...RING.debt, ...RING[kind]] : [...RING[kind] ?? RING.talk, ...RING[also] ?? []]).flatMap((by) => nearest(by, place) ?? []))];
+  const others = othersOf(kind, place, now), names = [...new Set((also === 'debt' && LAST.includes(kind) ? [RING[kind][0], ...RING.debt, ...RING[kind].slice(1)] : [...RING[kind] ?? RING.talk, ...RING[also] ?? []]).flatMap((by) => nearest(by, place) ?? []))];
   const lines = linesOf(names.length ? names : ['anywhere'], now, others);
   const bleeding = kind === 'baby' && countryOf(place) === 'GB' ? ['Pregnant, and bleeding a lot or in bad pain? ', call, '.'] : null;
   return {

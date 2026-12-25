@@ -2,7 +2,7 @@
 
 - **"I cant pay this im scared", over a bailiff's letter, had Childline, Samaritans and the domestic abuse line, and nobody who helps with a debt.** Of 41 made-up letters with "im scared" typed over them, 16 say that money is owed, and none had it.
 - **National Debtline is there now**, free, with its hours, and when it opens where it is shut: Advice NI in Northern Ireland. It goes with whoever was shown already, for a fright, a home or food, where the words or the letter say that money is owed. Nobody loses a line for it.
-- It never stands beside a danger, or in front of who to ring for a wish to die or for being hurt; and a child whose parents owe the money has Childline first, as before.
+- It never stands before who to ring for a danger, a wish to die or being hurt, nor before Childline: "im 13 and i owe my dealer and im scared" is a child's. One whose parents owe the money has no line for it.
 - The rule is `owes` in `site/js/debts.js`; its lines are in `test/debts.test.js`, which holds its number and hours to the ones beside a question about debt.
 
 | Over the reel of a letter about council tax owed, on Christmas Day: before, then now |
