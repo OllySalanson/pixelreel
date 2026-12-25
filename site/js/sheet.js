@@ -21,7 +21,7 @@ export const plainWordsOf = (show) => `${[show.reel.title, ...sheetOf(show, true
 export function startSheet() {
   const part = document.getElementById('sheet'), holder = document.querySelector('main .reel');
   if (!part || !holder) return;
-  const list = document.getElementById('sheet-list'), title = document.getElementById('sheet-title');
+  const list = document.getElementById('sheet-list'), title = document.getElementById('sheet-name');
   let shown = null, every = false;
   const fill = () => {
     const show = holder.pixelreel?.show;
