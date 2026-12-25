@@ -561,6 +561,36 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(await jo.back('card=1'), '/you#paid=seen', 'and a page kept open does nothing more');
   });
 
+  /** A member whose card did not pay for the month, just back from giving Stripe one that `pays`. */
+  async function backWithACard() {
+    const one = await member(), customer = stripe.customers.get(one.sub.customer);
+    customer.card = 'refused';
+    now = Date.parse('2027-01-18T13:00:30Z');
+    await stripe.monthEnds(one.sub); await stripe.monthPaid(one.sub);
+    await one.jo.post('card');
+    customer.card = 'pays';
+    return one;
+  }
+
+  // Stripe gave up on the month and ended the plan as they typed the new card: it was charged for that month, with no plan to go with it (25 Dec 2026)
+  it('never charges a new card for a plan that has ended, though no message has come of that', async () => {
+    const { jo, sub } = await backWithACard();
+    stripe.hook = null;
+    Object.assign(sub, { status: 'canceled', ended_at: now / 1000 });
+    assert.equal(await jo.back('card=1'), '/you#paid=seen');
+    assert.deepEqual([stripe.charges.length, stripe.invoices.get(sub.latest_invoice).status], [1, 'void']);
+  });
+
+  it('says that a payment is on its way only of a page that was paid on', async () => {
+    const { jo } = await backWithACard();
+    stripe.fail = ({ what }) => (what === 'POST invoices/:id/pay' ? 'down' : null);
+    assert.equal(await jo.back('card=1'), '/you#paid=lost', 'no answer came about the card: nothing is known to have been paid');
+    assert.equal(stripe.charges.length, 1);
+    stripe.fail = () => null;
+    const out = (query) => fetch(`${local}/account/plan/back?${query}`, { redirect: 'manual' }).then((res) => res.headers.get('location'));
+    assert.deepEqual([await out('no=1'), await out('card=1'), await out('session=cs_1')], ['/plans#paid=no', '/you#paid=seen', '/you#paid=wait'], 'signed out meanwhile');
+  });
+
   it('comes to an end a week after a card that never paid, with what a free account has', async () => {
     const { jo, sub } = await member();
     stripe.customers.get(sub.customer).card = 'refused';

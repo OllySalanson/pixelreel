@@ -157,7 +157,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
           : refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
       }
       Object.assign(found, { status: 'paid', amount_paid: found.amount_due });
-      sub.status = 'active';
+      if (sub.status !== 'canceled') sub.status = 'active';   // one that has ended is not begun again by it
       later(() => tell('invoice.paid', found));
       return { status: 200, body: found };
     }

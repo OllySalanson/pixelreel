@@ -9,7 +9,7 @@ import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
 import { DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS, UNSHOWN_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
@@ -257,6 +257,74 @@ describe('an account\'s own page', () => {
         await settle();
         assert.deepEqual([$('till-says').textContent, door.asked.some(([what]) => what === 'signUp')], [TILL_SAYS.out, false]);
       });
+    });
+  });
+
+  // Signed out on another device, then in again on this page: what they pay had been asked for while nobody was in, and there was no plan on it, no price and no Stop paying (25 Dec 2026)
+  describe('where what they pay did not come at first', () => {
+    const sam = { ...JO, of: 'sams-mark' }, was = (document) => document.documentElement.dataset;
+    /** The page as its own device remembers it, signed in and paying, with `is.now` signed in and `is.plans()` answering for the plan. */
+    const opened = (is, work, stored = {}, address = '/you') => onPage(page('you'), { address, stored, answer: (path) => {
+      if (path === '/account/plan/stop') { is.stops = (is.stops ?? 0) + 1; is.plans = () => Response.json(paying('ends')); }
+      if (path === '/account/plan/keep') is.plans = () => Response.json(paying('on'));
+      return is.plans();
+    } }, async (at) => {
+      Object.assign(was(at.document), { account: 'in', paid: '1' });
+      startYou(doorWith(null, { now: async () => is.now }));
+      await settle();
+      await work(at);
+    });
+    const down = () => Response.json({}, { status: 503 }), nobody = () => Response.json({ signedIn: false, plans: [small, big], seller: SELLER });
+
+    it('has their plan and Stop paying on it as they sign in again, with no need to load it again', async () => {
+      const is = { now: { signedIn: false, elsewhere: true }, plans: nobody };
+      await opened(is, async ({ $, tell }) => {
+        Object.assign(is, { now: sam, plans: () => Response.json(paying('on')) });
+        tell('pixelreel-account', { signedIn: true, here: true });
+        await settle();
+        assert.equal($('till-stop').hidden, false);
+        assert.match($('you-plan').textContent, /£1 a month/);
+      });
+    });
+
+    it('says that it did not load, to whoever pays and to nobody else, and shows it as the signal comes back', async () => {
+      const is = { now: sam, plans: down };
+      await opened(is, async ({ $, tell }) => {
+        assert.deepEqual([$('till-says').textContent, $('till-stop').hidden], [UNSHOWN_SAYS, true]);
+        is.plans = () => Response.json(paying('on'));
+        tell('online');
+        await settle();
+        assert.deepEqual([$('till-says').textContent, $('till-stop').hidden], ['', false]);
+      });
+      await onPage(page('you'), { address: '/you', answer: down }, async ({ $ }) => { startYou(doorWith(sam)); await settle(); assert.equal($('till-says').textContent, ''); });
+    });
+
+    it('keeps their wish to stop until it is done, says so, and never stops what they have started again', async () => {
+      const stored = { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) }, is = { now: sam, plans: down };
+      await opened(is, async ({ $ }) => { assert.deepEqual([is.stops, $('you-lost').textContent], [undefined, TO_STOP_SAYS.still]); }, stored);
+      assert.ok(stored['pixelreel-to-stop'], 'kept for the next page');
+      is.plans = () => Response.json(paying('on'));
+      await opened(is, async ({ $ }) => { assert.deepEqual([is.stops, $('you-stands').textContent], [1, 'You have stopped.']); }, stored);
+      assert.equal(stored['pixelreel-to-stop'], undefined);
+      Object.assign(is, { stops: 0, plans: down });
+      Object.assign(stored, { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) });
+      await opened(is, async ({ $, tell }) => {
+        is.plans = () => Response.json(paying('ends'));
+        tell('online');
+        await settle();
+        await $('till-keep').press();
+        await settle();
+      }, stored);
+      is.plans = () => Response.json(paying('on'));
+      await opened(is, async () => { assert.equal(is.stops, 0, 'stopped by hand, and started again'); }, stored);
+    });
+
+    it('says that a payment is through once the plan is there, and has them sign in to see one where nobody is', async () => {
+      const is = { now: sam, plans: () => Response.json(paying('on')) };
+      await opened(is, async ({ $ }) => { assert.equal($('till-says').textContent, PAID_SAYS.yes); }, {}, '/you#paid=wait');
+      Object.assign(is, { plans: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) });
+      await opened(is, async ({ $ }) => { assert.equal($('till-says').textContent, PAID_SAYS.wait); }, {}, '/you#paid=wait');
+      for (const [address, said] of [['/you#paid=wait', 'Your payment is on its way. Sign in to see it.'], ['/you', '']]) await opened({ now: { signedIn: false }, plans: nobody }, async ({ $ }) => { assert.match($('you-out-says').textContent, said ? new RegExp(`^${said}$`) : /^(?!.*payment)/); }, {}, address);
     });
   });
 

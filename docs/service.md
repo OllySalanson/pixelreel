@@ -3131,6 +3131,10 @@ can ask. Until they say yes nothing is taken and the plan is as it was; back on 
 A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#unpaid`, which also gives the last four numbers of the very card that was tried, for the email and kept nowhere), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
 month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
 
+*Your account* asks for what they pay as it opens, before it knows who is in: heard as nobody, it is asked again once they are. Where it does not come, whoever pays is told so (`UNSHOWN_SAYS`), and it is asked again as the
+signal comes back. A wish to stop made while signed out (`toStop`) is let go of only by a stop that is done, or by another press of theirs. The way back from Stripe says that a payment is on its way (`wait`) only
+of a page that was paid on; a card seen to with no answer is `lost`, and the bill of a plan that has ended is never paid.
+
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
 page (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and shows the last picture of the video, with a sample in it until
 something is typed, drawn with the very code that draws the video's (`site/js/ending.js`). Their videos then end with it in place of "Made with
