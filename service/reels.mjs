@@ -2928,7 +2928,20 @@ export class Reels {
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // a reel with its pictures put right is kept with the words as they are: the fact check may have mended those since it was looked at
-        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(asPictured(raw, looksAt, facts.words, this.bank), facts.words) : raw));
+        const keepPictures = (raw) => {
+          let now = raw;
+          // its words as they were put right may not go on a picture put right since (a sum nobody knows, on a number that counts up to it): then the pictures give way, as no reel may be lost to them
+          if (facts) {
+            now = withWords(asPictured(raw, looksAt, facts.words, this.bank), facts.words);
+            if (status.checked) now = withChecked(now, status.checked, status.language ?? 'english');
+            try { this.check(now); } catch (err) {
+              if (!(err instanceof ReelError)) throw err;
+              this.log(`${id}: its words as they were put right do not go on its new pictures, so those stay out: ${err.problems.join('; ')}`);
+              now = facts.raw;
+            }
+          }
+          return this.put(id, 'reel.json', JSON.stringify(now));
+        };
         // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
         // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
         // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
@@ -2944,7 +2957,9 @@ export class Reels {
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
             if (!this.critic) return righted;
             const looked = await this.critic(raw, { id });
-            return { written, looked: { ...looked, raw: keptStill(raw, looked.raw) } };
+            const seenAs = keptStill(raw, looked.raw);   // and so are these, though the fact check may still be out
+            if (seenAs !== raw) inTurn(() => (dropped ? null : keepPictures(seenAs)), 'put its pictures right');
+            return { written, looked: { ...looked, raw: seenAs } };
           }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;
@@ -3040,18 +3055,11 @@ export class Reels {
           const checked = taken ? null : Promise.race([check.answer, this.wait(FACTS_WAIT * 1000)]);
           // the critic has had the whole recording to look; a slow answer is not waited for long, and is dropped when it comes
           const late = {};
-          const answer = looking && (await Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]));
-          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
-          dropped = answer === late;
-          if (dropped) this.during('a check that came too late', looking);   // what it cost is counted all the same
-          await progress;
-          const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
-          if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
-          if (looked && looked.raw !== written) await keepPictures(looked.raw);
-          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
+          const seen = looking && Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]);
           // what the fact check found wrong once every line was read is put right now, and only those lines are read again,
           // before the reel is ready: so before it is kept for anybody, or made a video of. Whoever watched it as it was
-          // recorded heard them as they were written.
+          // recorded heard them as they were written. And before the pictures are waited for: a reel played while it is made said a sum
+          // that had been known to be wrong for 12 seconds (25 Dec 2026). Pictures that come after are given the words as they are by then (keepPictures).
           if (checked) {
             await checked;
             if (!check.back) this.during('a check that came too late', check.answer);
@@ -3068,10 +3076,22 @@ export class Reels {
                 }, 'note a line read again');
               });
               if (!(await this.status(id))) return;   // deleted meanwhile
-              await this.put(id, 'reel.json', JSON.stringify(facts.raw));
+              // in its turn, and with the pictures put right meanwhile: a right one went back to the wrong one until the critic had answered (25 Dec 2026)
+              let lost = null;
+              await inTurn(() => (righted && righted.looked.raw !== righted.written ? keepPictures(righted.looked.raw) : this.put(id, 'reel.json', JSON.stringify(facts.raw))).catch((err) => { lost = err; }), 'put its facts right');
+              if (lost) throw lost;
               await keepVoice();
             }
           }
+          const answer = seen && (await seen);
+          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
+          dropped = answer === late;
+          if (dropped) this.during('a check that came too late', looking);   // what it cost is counted all the same
+          await progress;
+          const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
+          if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
+          if (looked && looked.raw !== written) await keepPictures(looked.raw);
+          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
           // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
           // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
           const manifest = await this.manifest(id), raw = paceReel(this.fitted(id, await this.written(id), drawn.pictures), manifest);
