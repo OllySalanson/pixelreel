@@ -122,8 +122,11 @@ function building(commit) {
 }
 
 /** The commit live serves now, or null where it does not say: a release that mends a site that is down has to go out. */
-export async function servedCommit({ fetch = globalThis.fetch, service = SERVICE } = {}) {
-  try { return (await (await fetch(`${service}/version`, { signal: AbortSignal.timeout(30_000) })).json()).commit ?? null; } catch { return null; }
+export async function servedCommit({ fetch = globalThis.fetch, service = SERVICE, wait = pause, tries = 3 } = {}) {
+  for (let go = 1; ; go++) {
+    try { return (await (await fetch(`${service}/version`, { signal: AbortSignal.timeout(30_000) })).json()).commit ?? null; } catch { if (go >= tries) return null; }
+    await wait(3_000);   // one connection that died is no site that is down
+  }
 }
 
 /**
@@ -133,8 +136,9 @@ export async function servedCommit({ fetch = globalThis.fetch, service = SERVICE
 export const notOver = (serves, commit, holds) => (!serves || serves === commit || holds(serves, commit) ? null
   : `live serves ${serves}, which ${commit} has not got in it: somebody else has released since this one began. Start again from main.`);
 
-/** The last line of a release that needs a look: how to go back to the revision that served `before` it, where another serves `now`. */
-export const wayBack = (before, now) => (before && before !== now ? `To put back the revision that served before: npm run rollback -- ${before}` : null);
+/** The last line of a release that needs a look: how to go back to the revision that served `before` it, or, where that one serves `now`, that there is nothing to put back: going back to it would hold the next release off live. */
+export const wayBack = (before, now) => (!before ? 'To put an earlier revision back: npm run rollback' : before === now ? `${before} serves still, as before this release: there is nothing to put back.`
+  : `To put back the revision that served before: npm run rollback -- ${before}`);
 
 /** How long the new version has to answer for itself, in ms, before a release says that it does not. */
 const ANSWER_MS = 5 * 60_000;
@@ -181,7 +185,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const image = await build?.image;
   if (image) out(`Built ${image}.`);
   // what serves, and how it is set, as it is once the image is made and not as it was minutes before: somebody may have gone back to an older one meanwhile, or released
-  const no = notOver(await servedCommit(), commit, (one, other) => spawnSync('git', ['merge-base', '--is-ancestor', one, other], { cwd: ROOT, stdio: 'ignore' }).status !== 1);
+  // main is fetched again first, or a commit released from another clone is one this has never heard of, and nothing is known of it
+  const serves = await servedCommit();
+  if (!serves) out('Live does not say which commit it serves, so nothing says that this one is newer. Going on, as it may be what mends it.');
+  spawnSync('git', ['fetch', '--quiet', 'origin', 'main'], { cwd: ROOT, stdio: 'ignore' });
+  const no = notOver(serves, commit, (one, other) => spawnSync('git', ['merge-base', '--is-ancestor', one, other], { cwd: ROOT, stdio: 'ignore' }).status === 0);
   if (no) stop(no);
   const live = described(), settings = settingsOf(live);
   // the revision serving now, to roll back to if this one goes wrong; traffic sent to one by hand (a rollback) stays there
@@ -198,7 +206,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 
   // whatever happens from here, the last line says how to go back: a connection that died once ended a release with no word of it (25 Dec 2026)
   let revision = null;
-  const end = (ok) => { const back = ok ? null : wayBack(serving?.revisionName, revision); if (back) out(back); process.exit(ok ? 0 : 1); };
+  const servesNow = () => gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=value(status.traffic[0].revisionName)');
+  const end = (ok) => {
+    if (ok) process.exit(0);
+    try { revision ??= servesNow(); } catch { /* then it is said as if another serves */ }
+    out(wayBack(serving?.revisionName, revision));
+    process.exit(1);
+  };
   try {
     // 5. the notes again: the new version may take a moment to answer for itself
     let after = null, why = '';
@@ -217,15 +231,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       end(false);
     }
     out(`Every note is still kept: ${after.length} now, ${before.length} before.`);
-    await check({ store, out });
+    const kept = await check({ store, out });
 
     // 6. every setting as it was, and the live check
     const differ = changedSettings(settings, describe());
-    let ok = deployed.status === 0;
+    let ok = deployed.status === 0 && !kept.lost.length;
     if (differ.length && !more.length) { ok = false; out(`SETTINGS CHANGED, though none were given: ${differ.join(', ')}`); }
     else if (differ.length) out(`Settings changed, as asked: ${differ.join(', ')}`);
     else out('Every setting, secret and env var is as it was.');
-    revision = gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=value(status.traffic[0].revisionName)');
+    revision = servesNow();
     out(`Live revision: ${revision}`);
     if (!(await liveCheck({ commit, since, out }))) ok = false;
 
@@ -237,7 +251,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     out(ok ? `DEPLOYED ${commit} (${revision})` : `DEPLOY OF ${commit} NEEDS A LOOK: see above.`);
     end(ok);
   } catch (err) {
-    out(`DEPLOY OF ${commit} NEEDS A LOOK: a check could not be made (${err.cause?.message ?? err.message}). It may be live and well: npm run live-check -- --commit ${commit}`);
+    out(`DEPLOY OF ${commit} NEEDS A LOOK: a check could not be made (${err.message}${err.cause ? `: ${err.cause.message}` : ''}). It may be live and well: npm run live-check -- --commit ${commit} --since ${since}`);
     end(false);
   }
 }

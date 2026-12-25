@@ -198,8 +198,11 @@ describe('a release beside another, and one that goes wrong', () => {
   });
 
   it('goes out where live says nothing: it may be what puts the site right', async () => {
-    const says = (answer) => servedCommit({ service: 'https://x', fetch: async (url) => { assert.equal(url, 'https://x/version'); return answer(); } });
+    const waits = [], says = (answer) => servedCommit({ service: 'https://x', wait: async (ms) => { waits.push(ms); }, fetch: async (url) => { assert.equal(url, 'https://x/version'); return answer(); } });
     assert.equal(await says(() => Response.json({ commit: 'old' })), 'old');
+    let died = 0;
+    assert.equal(await says(() => { if (++died < 3) throw new Error('other side closed'); return Response.json({ commit: 'newer' }); }), 'newer', 'one connection that died is asked again, or the guard is passed by');
+    assert.equal(waits.length, 2);
     for (const answer of [() => { throw new Error('other side closed'); }, () => new Response('Service Unavailable', { status: 503 }), () => Response.json({})]) {
       const serves = await says(answer);
       assert.deepEqual([serves, notOver(serves, 'mine', holds)], [null, null]);
@@ -209,7 +212,9 @@ describe('a release beside another, and one that goes wrong', () => {
   it('says how to go back to the revision before, known or not which serves now, and nothing where that one still serves', () => {
     assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00010-def'), 'To put back the revision that served before: npm run rollback -- pixelreel-00009-abc');
     assert.match(wayBack('pixelreel-00009-abc', null), /rollback -- pixelreel-00009-abc$/);
-    assert.deepEqual([wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc'), wayBack(undefined, 'pixelreel-00010-def')], [null, null]);
+    // it said to go back to the one that served still, which would have held the next release off live (25 Dec 2026)
+    assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc'), 'pixelreel-00009-abc serves still, as before this release: there is nothing to put back.');
+    assert.equal(wayBack(undefined, 'pixelreel-00010-def'), 'To put an earlier revision back: npm run rollback');
   });
 });
 
