@@ -1,7 +1,7 @@
-# A class with one PDF is read as quickly as it can be
+# A class with one PDF is read by the second writer too
 
-- **Thirty people with a PDF at once are each read here.** All thirty were opened together and shared one small computer so thinly that every one ran out of time: none of thirty was read here, and nine of fifteen. The rest were not lost: each was handed on to the second writer, which takes longer. They are opened two at a time now, the rest in the order they came, and each has its five seconds from when it is opened. Thirty of thirty are read, the last after about 12 seconds, and one alone as quickly as before.
+- **Where the first writer cannot write, thirty people with a PDF at once are each read.** The first writer reads a PDF for itself; the second has its words, read here. All thirty were opened together and shared one small computer so thinly that every one ran out of time: none of thirty was read, and nine of fifteen. They are opened two at a time now, the rest in the order they came, and each has its five seconds from when it is opened. Thirty of thirty are read, the last after about 12 seconds, and one alone as quickly as before.
 - They hold a seventh of the memory they did.
-- A long picture that must be cut into pieces waits its turn in the same line.
+- A long picture that must be cut into pieces waits its turn in the same line, whoever writes.
 
 Nothing looks different.
