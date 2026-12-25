@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { DocxError, isZip, LIST_MAX, PICTURE_HERE, READ_MS, UNPACKED_MAX, wordsOfDocx, wordsOfXml } from '../service/docx.mjs';
 import { doc, docx, para, RELS, TYPES, zipOf } from './word.js';
+import { workOf } from './work-of.js';
 
 // A letter saved by Word: python-docx's template (made in Word, with its styles, theme and
 // thumbnail) with a document.xml written as Word writes one: runs split mid-sentence, a
@@ -125,9 +126,8 @@ describe('a Word document', () => {
     // a package's lists are a few kilobytes: more than LIST_MAX is not read at all
     assert.throws(() => wordsOfDocx(docx(para('Hello'), { '_rels/.rels': ' '.repeat(LIST_MAX + 1) })), (err) => err instanceof DocxError && err.why === 'big');
     // and a document that is all tags, as much as may be unpacked, is turned away once it has taken READ_MS
-    const start = performance.now();
-    assert.throws(() => wordsOfDocx(docx('<w:p>'.repeat(UNPACKED_MAX / 5 - 100))), (err) => err instanceof DocxError && err.why === 'big');
-    const took = performance.now() - start;
+    const big = docx('<w:p>'.repeat(UNPACKED_MAX / 5 - 100));
+    const took = workOf(() => assert.throws(() => wordsOfDocx(big), (err) => err instanceof DocxError && err.why === 'big'));
     assert.ok(took < READ_MS * 3, `turned away in ${took.toFixed(0)} ms`);
   });
 

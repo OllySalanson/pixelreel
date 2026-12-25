@@ -10,6 +10,7 @@ import { callsNow } from '../site/js/official.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { emergencyIn, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { noteUrgent, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { workOf } from './work-of.js';
 
 // All made up for this: nobody typed any of it. `held` was counted and never read while the rules were made, so it is the fair measure
 const { known, held } = JSON.parse(readFileSync(new URL('./fixtures/danger.json', import.meta.url), 'utf8'));
@@ -119,9 +120,8 @@ describe('a danger now', () => {
 
   it('is quick on anything pasted in, however long or odd', () => {
     for (const words of ['the fire is '.repeat(99), `${'a '.repeat(550)}fire`, 'gas '.repeat(290), 'my car the car a car '.repeat(55), 'x'.repeat(5000)]) {
-      const from = performance.now();
-      dangerIn(words);
-      assert.ok(performance.now() - from < 400, `${words.slice(0, 20)}: ${Math.round(performance.now() - from)} ms`);
+      const took = workOf(() => dangerIn(words));
+      assert.ok(took < 400, `${words.slice(0, 20)}: ${Math.round(took)} ms`);
     }
     for (const nothing of [null, undefined, '', 7]) assert.equal(dangerIn(nothing), null);
   });
