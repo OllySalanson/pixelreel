@@ -73,7 +73,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   // to be there at the end; where it is not there by then, the wide one goes until it is.
   if (share && sharesFiles()) {
     const kind = filmHere(), inquire = asker();
-    let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0, line = 0, whole = false, wanted = false;   // whole: the film it has is the one for this device; line: how many times whoever made it has changed a line of it here
+    let watching = false, asking = false, tries = 0, asked = -Infinity, again = 0, line = 0, whole = false, wanted = false, had = null;   // whole: the film it has is the one for this device; line: how many times whoever made it has changed a line of it here
     const fetchVideo = async (now = false) => {
       if (!watching || !ready || whole || asking || tries >= TRIES || (!now && Date.now() - asked < AGAIN_MS)) return;
       clearTimeout(again);
@@ -89,6 +89,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
           if (res.ok && as === line) {
             file = new File([await res.blob()], fileName(), { type: 'video/mp4' });
             whole = film === own;
+            had = { film, kind: whole ? kind : 'video' };
           }
         }
         waits = state === 'queued' ? kind : null;
@@ -109,8 +110,14 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     holder.addEventListener('reelready', () => { ready = true; fetchVideo(); });
     holder.addEventListener('reelend', () => { watching = true; fetchVideo(true); });
     // a line of it changed (line.js): the video had says the old one, so it is dropped, and the new one asked for as it is made
-    holder.addEventListener('reelline', () => { line += 1; file = null; whole = wanted = false; tries = 0; clearTimeout(again); again = setTimeout(() => fetchVideo(true), AGAIN_MS); });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) fetchVideo(); });   // asked for again when back
+    const drop = () => { line += 1; file = had = null; whole = wanted = false; tries = 0; clearTimeout(again); again = setTimeout(() => fetchVideo(true), AGAIN_MS); };
+    holder.addEventListener('reelline', drop);
+    // and one changed on their other device, while this page was out of sight: its film has another address since, and the one had here went on being sent, wrong time and all (25 Dec 2026)
+    const stillIt = async () => {
+      const { film, kind: which } = had, play = await inquire(`/r/${id}/play.json`, { cache: 'no-store' }).catch(() => null);
+      if (play?.state === 'ready' && had?.film === film && play[which] !== film) drop();
+    };
+    document.addEventListener('visibilitychange', async () => { if (document.hidden) return; if (had) await stillIt(); fetchVideo(); });   // asked for again when back
   } else {
     holder.addEventListener('reelready', () => { ready = true; });
   }

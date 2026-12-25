@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
-import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, startLines, wordAt, wordsOf } from '../site/js/line.js';
+import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, staleSays, startLines, wordAt, wordsOf } from '../site/js/line.js';
 import { TAB_WORDS_AT } from '../site/js/unsent.js';
 import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
@@ -770,6 +770,48 @@ describe('the page a line is changed on, as somebody uses it', () => {
     await open({ onSay: (say) => sent.push(say), answer: () => new Response(JSON.stringify({ error: TURNED_AWAY.unkind }), { status: 422 }) }, async ({ into, type, form, wrong }) => {
       await into.press(); await type('My dad hits me.'); await form().tell('submit');
       assert.deepEqual([sent, wrong()], [['My dad hits me.'], TURNED_AWAY.unkind]);
+    });
+  });
+
+  // two readers of the code, 25 Dec 2026: a page already open went on sending the line it had been opened with, was refused each time, and showed the old words when it said "Look at it again"
+  it('shows a line changed on their other device as it is now, with theirs still in the box, and changes that', async () => {
+    const WEEKLY = 'Fridge two gets cleaned every week, before the milk comes.', asked = [], drawn = [];
+    let now = WEEKLY, reached = true;
+    const answer = (path, body) => {
+      if (!/line$/.test(path)) { if (!reached) throw new TypeError('no signal'); return answers(says(now), { were: { 2: MONDAY } }); }
+      const { say, was } = body;
+      asked.push([say, was]);
+      if (was !== now) return new Response(JSON.stringify({ error: 'This line has been changed since. Look at it again.' }), { status: 409 });
+      now = say;
+      return answers(says(say));
+    };
+    await open({ answer }, async ({ into, type, form, wrong, box, document, player, undo, told, says: status }) => {
+      player.takeScenes = (scenes) => drawn.push(scenes[1].say);
+      await into.press(); await type(TUESDAY);
+      reached = false;
+      await form().tell('submit');
+      assert.equal(wrong(), 'This line has been changed since. Look at it again.', 'with nobody to ask what it says now');
+      reached = true;
+      await form().tell('submit');
+      assert.deepEqual([wrong(), box().value, drawn], [staleSays(WEEKLY), TUESDAY, [WEEKLY]]);
+      await form().tell('submit');
+      assert.deepEqual([asked.at(-1), status.textContent, document.querySelector('.line-box'), told.length], [[TUESDAY, WEEKLY], DONE_SAYS, null, 2]);
+      // and Undo puts back what it said before either
+      now = WEEKLY;
+      assert.equal(undo.hidden, false);
+      await undo.press();
+      assert.deepEqual([asked.at(-1), status.textContent, drawn.at(-1)], [[MONDAY, TUESDAY], 'This line has been changed since. Look at it again.', WEEKLY], 'one refused shows it too');
+      await undo.press();
+      assert.deepEqual([asked.at(-1), status.textContent, undo.hidden], [[MONDAY, WEEKLY], BACK_SAYS, true]);
+    });
+    // left, it is as everybody has it, not as this page had it
+    now = WEEKLY;
+    await open({ answer }, async ({ into, type, form, document, player }) => {
+      await into.press(); await type(TUESDAY);
+      await form().tell('submit');
+      player.tryScene = (at, scene) => drawn.push(scene.say);
+      await document.querySelector('.line-leave').press();
+      assert.deepEqual([drawn.at(-1), now], [WEEKLY, WEEKLY]);
     });
   });
 

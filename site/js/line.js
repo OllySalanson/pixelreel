@@ -59,7 +59,7 @@ export function wordAt(text, at) {
   return { from: from < 0 ? at : from, to: at + more };
 }
 
-/** Sends the new line: { reel, clips, scene, taught, checked } as the reel now is, or an Error with words for the page, `lost` where the answer was and it may have been changed all the same. */
+/** Sends the new line: { reel, clips, scene, taught, checked } as the reel now is, or an Error with words for the page, `lost` where the answer was and it may have been changed all the same, `stale` where another page of theirs had changed it first. */
 export async function sendLine({ id, key }, { scene, say, was }, { ask = fetch, online = () => navigator.onLine } = {}) {
   let res, answer;
   try {
@@ -71,7 +71,7 @@ export async function sendLine({ id, key }, { scene, say, was }, { ask = fetch, 
   } catch {
     throw Object.assign(new Error(unreached(online())), { lost: true });
   }
-  if (!res.ok || !answer.reel) throw new Error(answer.error || 'That did not work. Try again.');
+  if (!res.ok || !answer.reel) throw Object.assign(new Error(answer.error || 'That did not work. Try again.'), { stale: res.status === 409 });
   return answer;
 }
 
@@ -112,6 +112,8 @@ export const DONE_SAYS = 'Done. Your link has it. Nothing to send again.';
 export const BACK_SAYS = 'Back as it was, on your link too.';
 /** And where they leave a line whose answer never came, though the change had gone through. */
 export const LOST_SAYS = 'Your link has the new words. Undo puts the old ones back.';
+/** And where the line was changed on another device since this page was opened, so that it says `line` now: theirs is still in the box. */
+export const staleSays = (line) => `You changed this line somewhere else. It says this now: "${line}" Press Change it to use yours.`;
 
 /**
  * Lets whoever made reel `id` (`key`) change its lines on its page, where `player` plays it: they press the words, under the picture or on a
@@ -154,7 +156,10 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
     const before = lineOf(reel.scenes[at]);
     player.unlock();   // in the press itself, or a phone would not let the new line be heard when it comes
     onSay(say);   // what it may say of whoever wrote it, though it be turned away, or never get there (watch.js)
-    const now = await sendLine({ id, key }, { scene: at + 1, say, was: before });
+    const now = await sendLine({ id, key }, { scene: at + 1, say, was: before }).catch(async (err) => {
+      if (err.stale) await asItIsNow(at);
+      throw err;
+    });
     take(at, before, now, words);
     player.hearScene(at);
     went = at;
@@ -171,6 +176,23 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
     player.takeScenes(readReel(reel, player.show.plays).scenes, local(now.clips));
     // for the scenes under the reel (sheet.js), its copy kept here (kept.js) and its video to send (sendit.js), each of which says every line
     root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: now.changed } }));
+  }
+
+  /**
+   * Their other device has changed line `at` since this page was opened: the reel here is as it is now. The page went on sending the line it had been opened with, so whatever they
+   * did it was refused, and "Look at it again" showed them the old words (25 Dec 2026).
+   */
+  async function asItIsNow(at) {
+    try {
+      const { answer: now } = await reach(`/r/${id}/play.json`, { cache: 'no-store', headers: { 'x-reel-key': key, ...FRESH } });
+      if (!now.reel) return;
+      reel = now.reel;
+      was.clear();
+      for (const [scene, words] of Object.entries(now.were ?? {})) was.set(scene - 1, words);
+      player.takeScenes(readReel(reel, player.show.plays).scenes, local(now.clips));
+      root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: now.changed } }));
+      onChange(now);
+    } catch { /* not reached: what the service said of it is said, and the next press asks again */ }
   }
 
   /** Whether a line is being typed: the reel holds still, and what is under it to press goes until it is done, so that no words are left unsent for Save to Your reels. */
@@ -196,7 +218,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
     if (at === null || open) return;
     player.pause();
     if (state().ended || at !== shown()) player.player.goTo(at);
-    const said = lineOf(reel.scenes[at]);
+    let said = lineOf(reel.scenes[at]);   // what it says, as far as this page knows
     const box = el('textarea', { className: 'line-box', value: typed ?? said, rows: 1, spellcheck: true, autocapitalize: 'sentences', enterKeyHint: 'done' });
     box.setAttribute('aria-label', `What scene ${at + 1} says`);
     const go = el('button', { className: 'line-go', type: 'submit', textContent: 'Change it' }), leave = el('button', { className: 'line-leave', type: 'button', textContent: 'Leave it' });
@@ -246,7 +268,10 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
         close();
       } catch (err) {
         lost ||= err.lost === true;
-        wrong.textContent = err.message;
+        const now = lineOf(reel.scenes[at]);
+        wrong.textContent = now === said ? err.message : staleSays(now);
+        said = now;
+        look();
         going(false);
         box.focus();
       }
