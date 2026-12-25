@@ -222,6 +222,53 @@ describe('a number in a dark scene', () => {
   });
 });
 
+describe('what to do, in a quiet reel (25 Dec 2026)', () => {
+  const choice = { type: 'compare', heading: 'Somebody has collapsed', bad: { icon: 'cross', label: 'Leave them alone' }, good: { icon: 'phone', label: 'Call 999 now' } };
+  const stage = { type: 'stage', things: [{ id: 'a', is: 'sofa', label: 'Leave them alone' }, { id: 'b', is: 'phone', label: 'Call 999 now' }], moves: [{ do: 'mark', on: 'a', with: 'cross' }, { do: 'mark', on: 'b', with: 'tick' }] };
+  const quietly = (picture) => quietPicture({ title: 'What to do', caption: 'Quickly.', say: 'Do this quickly.', picture });
+
+  it('says which is right, where it is about getting help', () => {
+    // "Leave them alone" and "Call 999 now" stood side by side, both alike
+    assert.equal(calmPicture(choice).calm, undefined);
+    assert.equal(calmPicture(stage).moves.length, 2, 'its tick and its cross');
+    assert.deepEqual([quietly(choice).big, quietly(choice).sub], ['Call 999 now', 'Somebody has collapsed']);
+    assert.deepEqual(quietly(stage).row.map((one) => one.label), ['Call 999 now']);
+    const popes = { type: 'compare', bad: { icon: 'crown', label: 'The Pope' }, good: { icon: 'crown', label: 'Henry' } };
+    assert.equal(calmPicture(popes).calm, true, 'and judges nothing else');
+  });
+
+  it('puts no candle for the dead under a number to ring', () => {
+    assert.equal(quietly({ type: 'title', text: 'Ring 116 123' }).candle, false);
+    assert.equal(quietly({ type: 'title', text: 'Anne Frank' }).candle, true);
+  });
+
+  it('keeps the numbers of its steps', () => {
+    assert.deepEqual(quietly({ type: 'list', numbered: true, items: ['Ring the GP', '2. Get the certificate'] }).lines, ['1. Ring the GP', '2. Get the certificate']);
+    assert.deepEqual(quietly({ type: 'list', items: ['Ring the GP'] }).lines, ['Ring the GP']);
+  });
+});
+
+describe('who a reel is told quietly for, and what is no tragedy (25 Dec 2026)', () => {
+  const mood = (say, more) => moods({ title: 'How it works', scenes: [{ title: 'First', caption: 'First.', say: 'Here is how it goes.' }, { title: 'Next', caption: 'Next.', say }], ...more })[1];
+
+  it('is calm with somebody whose trouble it is: no tick, no confetti, no Reelie', () => {
+    for (const say of ['When someone dies, tell the council.', 'You register the death within five days.', 'We lost the baby at ten weeks.', 'You may be thinking of ending your life.', 'I took an overdose.', 'My partner hits me.', 'Domestic abuse is never your fault.', 'Our cat was put down.']) assert.equal(mood(say), 'calm', say);
+    for (const say of ['Your mum is dead.', 'My nan is dying.', 'He was found dead at home.']) assert.ok(mood(say), say);
+  });
+
+  it('is as any other where the words only sound so', () => {
+    for (const say of ['This mistake could cost you hundreds.', 'A leaking roof can cost thousands.', 'Universal Credit is claimed by millions of people.', 'Your 12-volt battery is dead.', 'Your code will be executed line by line.', 'The video was shot on a phone.', 'Farmers grow oilseed rape.', 'A fair die lands on six.',
+      'We lost the baby monitor.', 'Think twice before ending your life insurance.', 'Your sister is dying her hair pink.']) assert.equal(mood(say), null, say);
+    for (const say of ['The flood cost 300 lives.', 'About 1500 people died that night.', 'He was shot on his doorstep.']) assert.ok(mood(say), say);
+  });
+
+  it('does not take the German or the Dutch for "the" for a death', () => {
+    assert.equal(mood('Um 10 Uhr kommt die Post.', { language: 'german' }), null);
+    assert.equal(mood('Voor 15 euro krijg je die kaart.', { language: 'dutch' }), null);
+    assert.ok(mood('In Germany 180 people died.'));
+  });
+});
+
 describe('older history', () => {
   const HENRY = reel('Why Henry VIII had six wives',
     scene('A son', 'Henry kept marrying to get a son.', stage([{ id: 'h', is: 'man', spot: 'left', label: 'Henry' }, { id: 'a', is: 'woman', spot: 'right', label: 'Catherine' }], [{ do: 'cheer', who: 'h' }], 'outside')),

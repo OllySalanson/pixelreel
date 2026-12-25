@@ -428,7 +428,7 @@ const BUSTS = {
 
 /** The drawing of the real person a label names, { rows, colours }, or null where we have drawn none. */
 function bustOf(label) {
-  const name = String(label ?? '').trim(), bust = BUSTS[name.split(/\s+/).at(-1).toLowerCase()];
+  const name = String(label ?? '').trim(), key = name.split(/\s+/).at(-1).toLowerCase(), bust = Object.hasOwn(BUSTS, key) ? BUSTS[key] : null;
   return bust && bust.is.test(name) ? { rows: bust.rows, colours: bust.colours } : null;
 }
 
@@ -10337,7 +10337,7 @@ const DEATH = new RegExp([
   '\\b(?:on board|aboard|astronauts?|the crew)\\b[^.!?]{0,30}\\b(?:died|were killed|perished|drowned|lost their lives)\\b|\\b(?:lost (?:his|her|their) (?:life|lives)|passed away|slipped away (?:peacefully|quietly|just|in)|born still|(?:he|she) never recovered|(?:he|she|they|people) did(?: not|n.t) survive|heart stopped (?:suddenly|beating)|did(?: not|n.t) live to see|never seen alive|bod(?:y was|ies were) found)\\b',
   '\\b(?:he|she)\\b[^.!?]{0,20}\\b(?:never|did(?: not|n.t)) (?:come|came|get|got) home(?: again| that (?:day|night))?(?=[.!?,;]|$)',
   '\\b(?:my|your|our|his|her|their) (?:(?:old|poor|dear|family|pet) )?(?:pet|dog|puppy|cat|kitten|rabbit|hamster|guinea pig|pony|horse|goldfish|budgie|parrot)\\b[^.!?]{0,20}\\b(?:died|dying|passed away|put to sleep(?! (?:for|by|with|before)\\b))',
-  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-]| (?:teeth|tooth|weight|hair|fat|fluff|feathers|fur|bump)\\b)|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
+  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-]| (?:teeth|tooth|weight|hair|fat|fluff|feathers|fur|bump)\\b)|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b|\\b${KIN_WORDS}(?: is|['\u2019]s) (?:dead(?=[.,!?;:]|$| (?:and|now|so|but)\\b)|dying(?! (?:her|his|their|my|your|the|it|to|for|of (?:boredom|embarrassment|shame|laughter))\\b))|\\b(?:was|were|been) found dead(?=[.,!?;:]|$| (?:in|at|on|by|near|after|this|last)\\b)`,
   '\\b(?:he|she|son|daughter|classmate|colleague|loved one|great-gran\\w*|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend|gran|granny|grandma|grandmother|grandad|grandpa|grandfather|nan|nana|aunt|auntie|uncle|cousin|partner|twin|neighbour|teacher)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
@@ -10348,17 +10348,18 @@ const EVENT = /^what happened\b(?! in (?:the )?\d)|\bday the music died\b|\b(?:d
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
-  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]*,\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
-  '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
+  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens)\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
+  '\\b(?:killed|killing|deaths? of)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b|\\b(?:claimed|costs?)\\b[^.!?]{0,40}\\blives\\b',
   `\\b(?:people|men|women|children|fans|workers|crew|passengers|pupils|families|them|\\d{2,}|${NUMBERS})\\b[^.!?]{0,50}\\b(?:(?:never|not|didn't|n't) (?:make it|made it|come|came|get|got|go|went|returned?|reach(?:ed)?)\\b[^.!?]{0,20}(?:home|back|out|shore|returned?|again)|never (?:returned|came home))\\b|\\b(?:\\d{2,}|${NUMBERS}) (?:people |children )?were crushed(?=[.!?,;]|$| to death)`,
   `\\b(?:lives were lost|(?:${NUMBERS}|all|both|everyone|everybody)\\b[^.!?]{0,30}\\bwere (?:all |both )?(?:lost|killed))\\b|\\b(?:${NUMBERS}) (?:[a-z]+ ){0,3}(?:died|perished)\\b`,
   '\\bkill(?:s|ed|ing) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another|an estimated) )?\\d[\\d,]*(?![\\d%]|[.,]\\d)(?: (?:million|thousand|hundred))?(?=[.!?,;]|$| (?:in(?! (?:every|each|an? hundred|a thousand)\\b)|on|and|that|when|here|there)\\b)',
   '\\bwere (?:\\w+ly |all |both )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
   '\\bshot dead (?:\\w+[ -]){0,2}(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|\\w+ty(?:-\\w+)?|dozens|hundreds|of them)\\b',
+  '\\b(?:\\d{2,}|\\d[\\d,]*,\\d{3}) (?:[\\w\'-]+ ){0,4}(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b',
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
 ].join('|'), 'i');
 /** What asks for calm pictures without anybody's death being told. */
-const SOMBRE = /\b(?:apartheid|nazis?|hitler|atom(?:ic)? bombs?|deported|deportations?|windrush scandal|jack the ripper|blitz|aids (?:crisis|epidemic)|cot deaths?|sudden infant death)\b/i;
+const SOMBRE = /\b(?:apartheid|nazis?|hitler|atom(?:ic)? bombs?|deported|deportations?|windrush scandal|jack the ripper|blitz|aids (?:crisis|epidemic)|cot deaths?|sudden infant death|(?:when|if|after|once|before) (?:some(?:one|body)|a (?:person|parent|relative|partner|friend|loved one)) (?:dies|died|has died)|regist(?:er|ers|ered|ering|ration of) (?:a|the|their|his|her|your|my|(?:my|your|his|her|their) \w+['\u2019]s) death|death certificates?|(?:lost|lose|losing|loss of) (?:the|a|my|your|our|his|her|their) (?:baby|child|pregnancy)(?=[.,!?;:]|$| (?:and|at|before|after|last|when|but|is|hurts?|can|feels?)\b)|end(?:ing|ed)? (?:it all|(?:my|your|his|her|their) life)(?! (?:insurance|assurance|cover|policy|membership|sentence)\b)|overdos(?:e|es|ed|ing)|(?:partner|husband|wife|boyfriend|girlfriend|dad|mum|father|mother|stepdad|stepmum) (?:hits|hit|beats|hurts|is hitting|is hurting) (?:me|you|him|her|them)|domestic (?:abuse|violence)|(?:dog|cat|pet|puppy|kitten|rabbit|horse|pony|hamster)\b[^.!?]{0,20}\b(?:put down|put to sleep))\b/i;
 /** Long ago by name, whatever year is said beside it; and the wars whose dead are not long ago yet. */
 const HISTORY = /\b(?:titanic|lusitania|pompeii|black death|bubonic plague|great plague)\b/i, WARS = /\b(?:world wars?|somme|passchendaele|gallipoli|verdun|ypres|d-day|dunkirk)\b/i;
 /** The ancient world, whose slaves are part of its history, as those of the Atlantic trade never are. */
@@ -10366,7 +10367,7 @@ const ANCIENT = /\b(?:ancient|romans?|rome|egypt\w*|pharaohs?|pyramids?|greeks?|
 /** The first year still in somebody's memory, or their mother's. */
 const REMEMBERED = 1930;
 /** The same words said of nothing grave, taken out before anything is looked for. */
-const HARMLESS = /\b(?:suicide (?:squeezes?|runs?|sprints?|doors?|pass(?:es)?|burns?)|(?:like|blue|bloody) murder|murder on |(?:away with|pretend) murder\w*|murder(?:ed|ing|s)? (?:a |an |the |that |this |my |your |our |his |her |their )?(?:songs?|chorus|tune|solo|notes?|classic|accent|dance|drink|pint|curry|sandwich|language|in minutes)|(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:fish|plants?|flowers?|roses?|trees?|seedlings|crops|grass|lawn|bees|wasps|ants|insects|flies|moths|butterflies|slugs|corals?|mammoths|dinosaurs) (?:(?:have|had|has|all|just|then|also|soon|\w+ly) ){0,2}(?:died|dies?|dead|dying|perished)|died (?:on stage|on (?:his|her|their|its|my|your) (?:feet|arse)|laughing|of (?:laughter|laughing|embarrassment|boredom|shame|curiosity)|down|out|away)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
+const HARMLESS = /\b(?:(?:dying|dyed) (?:(?:her|his|their|my|your|the) )?(?:own )?(?:hair|eyebrows|beard|roots|fringe|clothes|jeans|shirt|dress|fabric|wool|cloth|eggs?)|(?:oilseed|fields? of) rape|rape[ -]?(?:seeds?|oil|plants?|fields?|crops?|flowers?|honey)|(?:a|the|one|fair|loaded|biased|weighted|sided) die|(?:code|programs?|commands?|scripts?|lines?|functions?|instructions?|quer(?:y|ies)|trades?|orders?|plans?|loops?|wills?) (?:\w+ ){0,3}(?:be|is|are|was|were|been|being) (?:\w+ly )?executed|(?:videos?|films?|movies?|scenes?|adverts?|ads?|clips?|footage|episodes?|photos?|pictures?) (?:was|were|been|being) (?:\w+ly )?shot (?=on|in|at|with|by|over|from|using)|(?:batter(?:y|ies)|phones?|laptops?|computers?|tablets?|engines?|cars?|screens?|chargers?|boilers?|motors?|consoles?|routers?|signals?|cells?) (?:(?:is|are|was|were|has|have|had|just|then|also|soon|\w+ly) ){0,3}(?:dead|died|dies?|dying)|suicide (?:squeezes?|runs?|sprints?|doors?|pass(?:es)?|burns?)|(?:like|blue|bloody) murder|murder on |(?:away with|pretend) murder\w*|murder(?:ed|ing|s)? (?:a |an |the |that |this |my |your |our |his |her |their )?(?:songs?|chorus|tune|solo|notes?|classic|accent|dance|drink|pint|curry|sandwich|language|in minutes)|(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:fish|plants?|flowers?|roses?|trees?|seedlings|crops|grass|lawn|bees|wasps|ants|insects|flies|moths|butterflies|slugs|corals?|mammoths|dinosaurs) (?:(?:have|had|has|all|just|then|also|soon|\w+ly) ){0,2}(?:died|dies?|dead|dying|perished)|died (?:on stage|on (?:his|her|their|its|my|your) (?:feet|arse)|laughing|of (?:laughter|laughing|embarrassment|boredom|shame|curiosity)|down|out|away)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
@@ -10378,6 +10379,7 @@ function drawsNobody(raw) {
 }
 
 const told = (text) => text.replace(HARMLESS, ' ');
+const THE = /\b(?:der|das|und|ist|nicht|ein|eine|het|een|niet|voor|je)\b/i;
 /** A murder in a reel about crows, and what was shot in one about photographs and films, with nobody hurt in it: neither is anything grave. */
 const CROWS = /\bcrows?\b/i, GAME = /\b(?:murder myster\w*|wink murder|whodunn?its?|cluedo|board games?|video games?|card games?|playground games?)\b/i, CAMERA = /\b(?:photo\w*|cameras?|film(?:s|ed|ing|makers?)?|lens(?:es)?|portraits?|movies?|cinema\w*|black and white|sunrise|sunset|close-ups?)\b/i, HURT = /\b(?:kill\w*|dead|died|dies|death|murder\w*|assassin\w*|wound\w*|guns?|gunman|bullets?|rifles?|police|soldiers?)\b/i;
 function unharmed(all) {
@@ -10399,7 +10401,7 @@ function isLife(raw) {
  * Henry VIII, the Black Death and Nelson Mandela are the school questions they are. Both hold for the whole reel where its name, its first scene or two scenes tell of it.
  */
 function moods(raw) {
-  const heard = [String(raw?.title ?? ''), ...(raw?.scenes ?? []).map(wordsOf)].map(told), [name, ...scenes] = heard.map(unharmed(heard.join('. '))), all = [name, ...scenes].join('. ');
+  const heard = [String(raw?.title ?? ''), ...(raw?.scenes ?? []).map(wordsOf)].map(told).map((text, _, all) => (['german', 'dutch'].includes(raw?.language) || THE.test(all.join(' ')) ? text.replace(/\bdie\b/gi, ' ') : text)), [name, ...scenes] = heard.map(unharmed(heard.join('. '))), all = [name, ...scenes].join('. ');
   if (drawsNobody(raw)) return (raw?.scenes ?? []).map((scene) => (nobodyIn(scene?.picture) ? 'calm' : 'grave'));   // its own places and things, with nobody there, or else its words alone
   if (ALWAYS.test(all)) return scenes.map(() => 'grave');
   const years = yearsIn(all), war = WARS.test(all), history = HISTORY.test(all),
@@ -10408,7 +10410,7 @@ function moods(raw) {
   /** What `text` tells of: 'grave', 'calm', 'deaths' (many people's, of today, and nothing more: grave only where the reel is about them), or null. */
   const tells = (text) => {
     if (ATROCITY.test(part ? text.replace(SLAVES, ' ') : text)) return 'grave';
-    const one = DEATH.test(text) || NAMED_DEATH.test(text);
+    const one = DEATH.test(text) || NAMED_DEATH.test(text.replace(/\b(?:[Mm]y|[Yy]our) \p{Lu}[\p{L}\p{N}]+ (?=(?:\p{Ll}+ly )?died\b)/gu, 'it '));
     if (!one && !DEATHS.test(text)) return SOMBRE.test(text) || ATROCITY.test(text) ? 'calm' : null;
     const here = yearsIn(text), past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
     return past ? 'calm' : one ? 'grave' : 'deaths';
@@ -10455,14 +10457,18 @@ function nobodyIn(p) {
   return p.type === 'sprite' || p.type === 'image' ? null : p;   // nobody can say who is in one of these
 }
 
+/** What tells somebody to get help, where which is right matters more than how quietly it is said: "Leave them alone" and "Call 999 now" stood side by side, with nothing to tell them apart (25 Dec 2026). */
+const HELP = /\b(?:999|112|111|911|116 ?123|0[38]00|(?:call|ring) (?:for help|an ambulance|the police|samaritans)|get (?:out|help))\b/i;
 /** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, no Reelie and nothing bursting but a volcano: for a calm scene. */
 function calmPicture(p) {
   if (!p || typeof p !== 'object') return p;
+  if (p.type === 'compare' && HELP.test(`${p.bad?.label} ${p.good?.label}`)) return p;
   if (p.type === 'list' || p.type === 'compare') return { ...p, calm: true };
   if (p.type !== 'stage' || !Array.isArray(p.things)) return p;
   const things = p.things.some((th) => th.is !== 'reelie') ? p.things.filter((th) => th.is !== 'reelie') : p.things, gone = new Set(p.things.filter((th) => !things.includes(th)).map((th) => th.id));
   const is = (id) => p.things.find((th) => th.id === id)?.is ?? '';
-  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with)) && !(m.do === 'burst' && !ERUPTS.test(is(m.on))) && !(m.do === 'fall' && m.what === 'confetti')
+  const help = p.things.some((th) => HELP.test(th.label ?? ''));
+  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with) && !help) && !(m.do === 'burst' && !ERUPTS.test(is(m.on))) && !(m.do === 'fall' && m.what === 'confetti')
     && !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key]));
   return { ...p, things, moves: (p.moves ?? []).filter(stays) };
 }
@@ -10583,13 +10589,16 @@ function quietPicture(scene, drawn = {}, people = true, who = null) {
   if (who && people) return { row: [quietThing({ is: 'person', label: who }, drawn, people), { ...CANDLE }] };
   const p = scene?.picture ?? {}, text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
   const year = wordsOf(scene).replace(NO_YEAR, ' ').match(/\b1\d{3}\b|\b20[0-2]\d\b/)?.[0], name = text(scene?.title) ?? text(scene?.caption) ?? '';
-  if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: people };
+  if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: people && !HELP.test(`${p.text} ${p.sub}`) };   // a candle is for the dead: it stood under "Ring 116 123"
   if (p.type === 'big') return { big: text(p.text) ?? name, sub: text(p.sub) };
-  if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map(String) };
+  if (p.type === 'compare' && HELP.test(p.good?.label ?? '')) return { big: text(p.good.label), sub: text(p.heading) };   // what to do, by itself
+  if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map((item, i) => (p.numbered && !/^\d+[.)]/.test(item) ? `${i + 1}. ${item}` : String(item))) };
   if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.map((cell, i) => (i && row.length > 2 && text(p.columns?.[i]) ? `${p.columns[i].trim()}: ${cell}` : cell)).join('  -  ')) };
   // how many, where the stage counts them, each over its own thing: Sharpeville's 69. A number by itself was taken for whoever stood next to it (25 Dec 2026)
   const counts = new Map(p.type === 'stage' ? (p.moves ?? []).filter((m) => m.do === 'count' && ['number', 'string'].includes(typeof m.to)).map((m) => [m.on, typeof m.to === 'number' ? countSays({ ...m, cue: `${m.cue ?? ''} ${wordsOf(scene)}` }) : `${m.before ?? ''}${m.to}${m.after ?? ''}`]) : []);
-  const things = p.type === 'stage' ? p.things : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
+  // and of a choice about help, never what is crossed out, as nothing here is
+  const crossed = new Set(p.type === 'stage' && p.things.some((th) => HELP.test(th.label ?? '')) ? (p.moves ?? []).filter((m) => m.do === 'mark' && m.with === 'cross').map((m) => m.on) : []);
+  const things = p.type === 'stage' ? p.things.filter((th) => !crossed.has(th.id)) : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
   const made = (things ?? []).map((thing) => {
     const shown = quietThing(thing, drawn, people), count = counts.get(thing.id);
     return count === undefined ? shown && { ...shown, somebody: isSomebody(thing.is) } : { ...shown, count, somebody: isSomebody(thing.is) };
@@ -10604,7 +10613,7 @@ function quietPicture(scene, drawn = {}, people = true, who = null) {
     const shown = first.slice(0, Math.max(3, Math.min(4, named.length)));
     return { row: all.filter((one) => shown.includes(one)).map(({ somebody: _, ...one }) => one) };
   }
-  return year ? { big: year, sub: name === year ? text(scene?.caption) : name } : { big: name, candle: people };
+  return year ? { big: year, sub: name === year ? text(scene?.caption) : name } : { big: name, candle: people && !HELP.test(name) };
 }
 
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
@@ -11270,7 +11279,9 @@ function dotted(px) {
  */
 const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|sent|signed|merged|fixed|released|deployed|reviewed|measured|confirmed|proven|answered|paid|found';
 const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
-const NOT_DONE = new RegExp(`^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
+/** What went wrong, said with no "not": "Your claim was refused" had a green tick (25 Dec 2026). */
+const BAD = '^(?:your|the|this|an?) (?:[a-z]+ ){1,3}(?:was|were|is|are|has been|have been) (?:refused|rejected|declined|denied|stopped|suspended|cut off)[.]?$|^(?:[a-z]+ )?(?:claim|card|payment|application|appeal|loan|visa) (?:refused|rejected|declined|denied|stopped|suspended)[.]?$|^(?:missed|overdue|unpaid|late|failed|bounced) (?:payments?|fees?|bills?|rent|deadlines?|appointments?|deliver(?:y|ies)|charges?|instalments?|tax|direct debits?)[.]?$';
+const NOT_DONE = new RegExp(`${BAD}|^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
 /**
  * When each of picture `p`'s `n` items arrives, in seconds into the scene: at its own of `times`, as the narrator names it
@@ -11410,7 +11421,7 @@ function chatLayout(px, p) {
   const first = p.messages[0].from;
   let y = 0, last = null;
   return p.messages.map((m) => {
-    const lines = px.wrap(m.text, 112, 12);
+    const lines = px.wrap(m.text, 112, 12).flatMap((line) => inRows(px, line, 12, 164));
     const w = Math.max(...lines.map((l) => px.textW(l, 12))) + 10, h = lines.length * 12 + 5;
     const named = m.from !== last;
     if (named) y += last === null ? 0 : 4;
