@@ -212,6 +212,8 @@ const ROAD = /^(?:road|rd|street|st|lane|ln|avenue|ave|close|way|drive|court|pla
 const DATE_AFTER = /^(?:on|by|the|due|until|till|from|before|after|to|and|or|date|ends?|starts?|(?:mon|tue|wed|thu|fri|sat|sun)(?:s|rs?|nes|ur)?(?:day)?)$/;
 const theSame = (these, those) => these.some((one) => those.includes(one));
 
+/** What a bus or a train does, by its number alone. */
+const GOES = new Set(['leaves', 'goes', 'stops', 'runs', 'gets', 'arrives', 'departs', 'comes', 'calls', 'takes', 'starts', 'left', 'went']);
 /** Whether figure `i` of `pieces` is of the word before it, in a list of such: "LEEDS 4 HULL 2", "Breakfast 2, tea 1". */
 const listed = (pieces, i) => pieces.length > 3 && pieces.length % 2 === 0 && pieces[i].kind !== 'word' && pieces.every((one, n) => (one.kind === 'word' && !one.dash) === (n % 2 === 0) && !(n > 1 && one.kind === 'word' && isCounted(one.key)));
 
@@ -225,11 +227,13 @@ export function roleOf(pieces, i) {
   const one = pieces[i], day = one.kind === 'number' && Number.isInteger(one.amount) && one.amount > 0 && one.amount < 32, nouns = [], after = pieces[end + 1]?.kind === 'number' && end === i && close(end + 1) && MEASURES.has(oneOf(pieces[end + 2]?.key ?? '')) && close(end + 3) ? end + 3 : end + 1;
   const month = !day ? null : isMonth(pieces[after]) ? pieces[after] : pieces[after]?.key === 'of' && isMonth(pieces[after + 1]) ? pieces[after + 1] : isMonth(pieces[start - 1]) && close(start) ? pieces[start - 1] : null;
   for (let n = after; !month && !listed(pieces, i) && n < after + 3 && word(n) && close(n) && !STOPS.has(pieces[n].key) && !STOPS.has(oneOf(pieces[n].key)) && !DAY.test(pieces[n].key); n++) nouns.push(oneOf(pieces[n].key));
+  const route = one.kind === 'number' && pieces[start - 1]?.key === 'the' && word(after) && close(after) && GOES.has(pieces[after].key);
+  if (route) nouns.length = 0;   // "the 42 leaves at 9:30" is a bus, and no 42 leaves
   // "2 x a day" is twice, and "2 x tablets" two of them
   if (nouns[0] === 'x') nouns.splice(0, 1, ...(nouns.length > 1 || (pieces[after + 1] && !word(after + 1)) ? [] : ['time']));
   const rate = word(after) && close(after) && /^(?:a|an|per|each|every|daily|weekly)$/.test(pieces[after].key), address = nouns.length > 1 && !MEASURES.has(nouns[0]) && /^\p{Lu}/u.test(pieces[after].text) && [1, 2].some((n) => nouns[n] && ROAD.test(pieces[after + n].key));
   const counts = !address && nouns.length > 0 && (nouns.some((noun) => COUNTED.has(noun)) || isCounted(pieces[after].key) || (nouns[0] !== 'of' && /[^su]s$/.test(pieces[after].key)) || nouns[0] === 'of');
-  const lead = word(start - 1) && (close(start) || (pieces[start - 1].key === 'no' && pieces[start].at - pieces[start - 1].end < 3)) ? oneOf(pieces[start - 1].key) : null, measured = nouns.some((noun) => COUNTED.has(noun)), name = lead && NAMED.has(lead) && !measured && !month ? lead : null;
+  const lead = word(start - 1) && (close(start) || (pieces[start - 1].key === 'no' && pieces[start].at - pieces[start - 1].end < 3)) ? oneOf(pieces[start - 1].key) : null, measured = nouns.some((noun) => COUNTED.has(noun)), name = route ? oneOf('bus') : lead && NAMED.has(lead) && !measured && !month ? lead : null;
   const nth = Boolean(one.nth || (end > i && pieces[end].nth)), half = pieces[i - 1]?.key === 'half' && close(i) && !nouns.length, date = Boolean(month) || (day && nth && !nouns.length);
   return { nouns, counts: counts && !name && !(nth && nouns.length), name, address, date, month: month ? MONTH.exec(month.key)[1] : null, nth, ordinal: nth && nouns.length && !address ? nouns : null, clock: one.kind === 'time' || (!nouns.length && !name && !date && ((anHour(pieces, start) && (one.amount <= 24 || one.kind !== 'number')) || half)), half, rate, span: end !== start, lead };
 }

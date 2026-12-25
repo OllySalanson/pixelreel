@@ -13,12 +13,21 @@ const WHOSE = new Set(['with', 'up', 'off', 'we', 'you', 'they', 'our', 'your', 
 const DONE = new Set('take have give use need get put do go want swallow inject apply add have try keep please must should us me him her each every another same only about around also again then while whereas plus followed'.split(' ').map(oneOf));
 /** What parts one figure and what is said of it from the next: the end of a sentence, a comma, or a word that begins another thing. */
 const ENDED = /[.,;:!?)]/, ENDS = /[.;]/, COMMA = /[,)|!?\u00b7\u2022\n]|\s[-\u2013\u2014]\s/, ANOTHER = new Set(['and', 'but', 'or', 'then', 'plus', 'while', 'whereas']);
+/** Words written short, whose full stop ends no sentence: "10 units a.m. with breakfast", and before any name, "Mr. Khan". */
+const SHORT = /^(?:a\.?m|p\.?m|approx|m[lg]|mcg|k?g|tabs?|tabl|caps?|cp|tbl|tbsp|tsp|hrs?|mins?|wks?|max|incl|e\.?g|i\.?e)$/, TITLED = /^(?:mr|mrs|ms|dr|st|prof|rev|no)$/;
+/** Whether piece `n` of `text` is parted from the one before it by one of `mark`. */
+function partedAt(text, pieces, n, mark) {
+  if (n < 1 || n >= pieces.length) return false;
+  const [before, after] = [pieces[n - 1], pieces[n]], gap = text.slice(before.end, after.at);
+  return mark.test(gap) && !(/^\.\s*$/.test(gap) && (TITLED.test(before.key) || (SHORT.test(before.key) && !/^\p{Lu}/u.test(after.text))));
+}
 /** What leads into how often, and what else begins a new part of what is said: "at bedtime" of "of Nurofen at bedtime". */
 const EACH = new Set(['a', 'an', 'each', 'every', 'per']), BEGINS = new Set(['at', 'in', 'on', 'for', 'with', 'without', 'before', 'after', 'by', 'from', 'during', 'if', 'when', 'each', 'every', 'per']);
 /** "if you wake up in bed wheezing" is one part, and so is "more if you pay late". */
 const WHEN = new Set(['if', 'when']), MORE = new Set(['more', 'extra', 'less', 'off']);
 /** What turns the rest round: shown where the line never says it, the picture is about something else. */
 const TURNS = new Set(['under', 'over', 'before', 'after', 'without', 'not', 'no', 'never', 'until', 'except', 'above', 'below', 'less', 'between', 'up', 'get', 'to']);
+const NEVER = ['no', 'not', 'never'];
 /** Who somebody before is, said again: "Gran takes 2 pills at 8 and she takes 2 pills at noon" are Gran's both. */
 const AGAIN = /^(?:he|she|him|her)$/;
 const IS = new Set(['is', 'are', 'was', 'were', "'s", 'costs', 'cost', 'goes']);
@@ -41,7 +50,7 @@ export const alikeAs = (a, b) => {
  * its span; `before` and `after` what is said of it on either side; `often` how often; `maybe` what else may be; and `either` what stands near it that may be another's: nothing is known by that.
  */
 function saidOf(text, pieces, all, size) {
-  const parted = (n, mark) => n > 0 && n < pieces.length && mark.test(text.slice(pieces[n - 1].end, pieces[n].at)), here = new Set(all.flatMap((at) => Array.from({ length: size }, (_, n) => at + n)));
+  const parted = (n, mark) => partedAt(text, pieces, n, mark), here = new Set(all.flatMap((at) => Array.from({ length: size }, (_, n) => at + n)));
   const word = (n) => pieces[n]?.kind === 'word', number = (n) => pieces[n]?.kind === 'number', close = (n) => !parted(n, /[.,;!?()]/);
   const counted = (n) => number(n) && word(n + 1) && close(n + 1) && isCounted(pieces[n + 1].key);
   const named = (n) => number(n) && word(n - 1) && close(n) && NAMED.has(nameOf(pieces[n - 1].key)) && !counted(n);
@@ -137,6 +146,7 @@ export function strange(by, text, shown, at, alike = [at]) {
     const here = from + n;
     if (one.dash || (one.key === 'x' && shown[here + 1] && shown[here + 1].kind !== 'word') || (hour && OPENS.test(one.key)) || (limited && LIMIT.has(one.key)) || (old && one.kind === 'word' && nameOf(one.key) === 'age') || /^(?:dose|dosage|amount)$/.test(one.key) || alike.some((place) => inside(here, place))) return false;
     if (one.kind !== 'word') return !by.says.has(one.hour ?? one.amount ?? one.num) && !((one.nth || isMonth(shown[here + 1]) || isMonth(shown[here - 1])) && by.says.has(`no. ${one.amount}`)) && !by.line.some((_, place) => isThe(by.line, place, shown, here));
+    if (NEVER.includes(one.key) && NEVER.some((word) => by.says.has(word))) return false;   // "no more than six" of "never more than six"
     return !by.says.has(nameOf(one.key)) && (TURNS.has(one.key) || !((SMALL.has(one.key) && !WHOSE.has(one.key)) || DONE.has(nameOf(one.key)) || (MORE.has(one.key) && inside(here - 1, at)) || (inside(here - 1, at) && isCounted(one.key))));
   });
 }

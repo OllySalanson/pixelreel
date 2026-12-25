@@ -197,9 +197,9 @@ export function swapped(text, swaps, { strictly = false, stays = false } = {}) {
 export const inDoubt = (text, swaps) => follow(text, swaps).doubt;
 
 /** How much a figure is, whatever it is of: 94 and 94%, 9 and 9am. */
-const much = (piece) => (piece.kind === 'word' || (piece.kind === 'time' && piece.minute) ? undefined : piece.kind === 'time' ? piece.hour : piece.amount);
+const much = (piece) => (piece.kind === 'word' ? undefined : piece.kind === 'time' ? (piece.minute ? `${piece.hour > 12 ? piece.hour - 12 : piece.hour}:${piece.minute}` : piece.hour) : piece.amount);
 /** Whether a figure is shown that the line had, in one place or not any longer, and nothing says that it is of something else: "2 tablets at bedtime", of "take 2 before bed" where it is 1 now. */
-const undone = (swaps, shown, places) => swaps.some(({ went, line, i, now }) => went.some((piece, n) => much(piece) !== undefined
+const undone = (swaps, shown, places) => swaps.some(({ went, line, i, now }) => went.map(asOne).some((piece, n) => much(piece) !== undefined
   && shown.some((there, at) => much(there) === much(piece) && (!now.some((one) => much(one) === much(piece)) || (there.kind === 'percent' && piece.kind === 'number' && line.filter((one) => much(one) === much(piece)).length === 1)) && !another(line, i + n, shown, at) && !places.some((one) => there.at < one.end && there.end > one.at))));
 /** How often piece `n` of `pieces` says: 2, for "twice" and for "2 times". */
 const often = (pieces, n) => ({ once: 1, twice: 2 })[pieces[n].key] ?? (pieces[n].kind === 'number' && /^(?:times?|x)$/.test(pieces[n + 1]?.key) ? pieces[n].amount : undefined);
@@ -322,20 +322,13 @@ function sentencesOf(say) {
   }
   return [...said, say.slice(from).trim()].filter(Boolean);
 }
-/** As much of `say` as `most` letters hold, in whole parts of its sentences, from the first that `has` what was put right: "Ten at breakfast, eight at lunch…". What is cut ends in dots, and says nothing that the line does not. */
-function cutShort(say, most, has) {
-  const parts = [];
-  let from = 0;
-  for (const { 0: end, index } of say.matchAll(/(?:[.!?]+['"\u2019\u201d)]*|[,;:]|\s-)\s+/g)) { parts.push(say.slice(from, index + end.length)); from = index + end.length; }
-  parts.push(say.slice(from));
-  const first = Math.max(0, parts.findIndex(has)), room = most - 1;
-  let [begins, to] = [first, first + 1];
-  const words = () => parts.slice(begins, to).join('').trim(), ends = () => /[.!?]+['"\u2019\u201d)]*\s*$/.test(parts[to - 1]) || to === parts.length;
-  while (to < parts.length && words().length + parts[to].trimEnd().length + 1 <= room) to++;
-  while (begins > 0 && !/[.!?]+['"\u2019\u201d)]*\s*$/.test(parts[begins - 1]) && words().length + parts[begins - 1].length <= room) begins--;
-  const said = words(), cut = said.length <= room ? said : said.slice(0, said.lastIndexOf(' ', room));
-  const shown = `${cut.charAt(0).toUpperCase()}${cut.slice(1)}`;
-  return said.length <= room && ends() ? shown : `${shown.replace(/[\s,;:-]+$/, '')}\u2026`;
+/** As much of `said` as `most` letters hold, in whole parts of its sentences and from its first word: "Ten at breakfast, eight at lunch\u2026". What is cut ends in dots; and nothing is cut before it, where a "never" or an "unless" would be. */
+function cutShort(said, most) {
+  if (said.length <= most) return said;
+  let to = 0;
+  for (const { 0: end, index } of said.matchAll(/(?:[.!?]+['"\u2019\u201d)]*|[,;:]|\s-)\s+/g)) if (index + end.trimEnd().length < most) to = index;
+  const cut = said.slice(0, to > most / 3 ? to : said.lastIndexOf(' ', most - 1));
+  return `${cut.replace(/[\s,;:-]+$/, '')}\u2026`;
 }
 /** Line `say` in its own words, as they are shown where a figure of the picture is in doubt: all of it, or its sentences with what was put right, whole; null where there is no room for them. */
 function ownWords(say, most, swaps) {
@@ -346,7 +339,7 @@ function ownWords(say, most, swaps) {
   // from the first of them to the last, with as many of those before and after as there is room for: "Then pay £25 a week" says nothing without who it is for
   let [from, to] = [told[0], told.at(-1) + 1];
   const fits = (a, b) => a >= 0 && b <= said.length && said.slice(a, b).join(' ').length <= most;
-  if (!fits(from, to)) { const some = told.map((n) => said[n]).join(' '); return some.length <= most ? some : cutShort(say, most, tells); }
+  if (!fits(from, to)) { const some = told.map((n) => said[n]).join(' '); return some.length <= most ? some : cutShort(said.slice(from).join(' '), most); }
   while (fits(from - 1, to)) from--;
   while (fits(from, to + 1)) to++;
   return said.slice(from, to).join(' ');

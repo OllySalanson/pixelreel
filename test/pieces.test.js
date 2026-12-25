@@ -258,6 +258,23 @@ describe('a line read in pieces', () => {
     assert.match(said(tablet('two'), tablet('one'), 'Keep this', 'Two at bedtime').title, /^Take one of the small white tablets/);
   });
 
+  it('begins what is cut at its first word, where a never or an unless may be', () => {
+    const say = 'Never, however bad the pain is and whatever anybody else tells you, take more than 8 tablets in a day or 6 tablets in a night.';
+    assert.equal(withLine({ title: 'More than 8: stop', caption: 'Keep this', say }, say.replace('8', '6').replace('or 6', 'or 4')).scene.title, 'Never, however bad the pain is and whatever anybody else tells you\u2026');
+    const nurse = (units) => `We ring you in 12 days. Take ${units} units with your breakfast every day and keep a note of it in the little blue book that the nurse gave you on the ward, and show it to us.`;
+    assert.match(withLine({ title: 'Your units', caption: 'Morning: 10', say: nurse(10) }, nurse(12)).scene.caption, /Take 12 units with your breakfast .*\u2026$/);
+  });
+
+  it('is not parted by the full stop of a word written short, and knows a maximum, a bus and a time by what they are', () => {
+    const after = (say, now, ...labels) => withLine({ title: 'A card', caption: 'Keep this', say, picture: { type: 'stage', things: labels.map((label, i) => ({ id: `card-${i}`, is: 'card', label })) } }, now).scene.picture.things.map(({ label }) => label);
+    assert.deepEqual(after('Take 10 units a.m. with breakfast and 10 units p.m. with supper.', 'Take 10 units a.m. with breakfast and 14 units p.m. with supper.', 'Breakfast: 10 units', 'Supper: 10 units'), ['Breakfast: 10 units', 'Supper: 14 units']);
+    assert.deepEqual(after('Pay \u00a350 to Mr. Khan and \u00a350 to Mrs. Lee.', 'Pay \u00a350 to Mr. Khan and \u00a375 to Mrs. Lee.', 'Mr Khan: \u00a350', 'Mrs Lee: \u00a350'), ['Mr Khan: \u00a350', 'Mrs Lee: \u00a375']);
+    assert.deepEqual(after('Take two tablets every six hours, and never more than six in a day.', 'Take one tablet every six hours, and never more than four in a day.', 'No more than six a day'), ['No more than four a day']);
+    assert.deepEqual(after('The 42 leaves at 9:30 from the station.', 'The 14 leaves at 9:30 from the station.', 'The 42 leaves at 9:30', 'Bus 42'), ['The 14 leaves at 9:30', 'Bus 14']);
+    assert.deepEqual(after('The 7:52 bus gets you to school at 8:20, ten minutes before the bell.', 'The 7:42 bus gets you to school at 8:10, twenty minutes before the bell.', '7:52', '8:20', 'Bell 8:30'), ['7:42', undefined, 'Bell 8:30']);
+    assert.deepEqual(after('Take one metformin tablet with breakfast.', 'Take two metformin tablets with breakfast.', '1 tablet'), [undefined], 'never "1 tablets"');
+  });
+
   it('puts a table and a comparison right too, which have no label that could go', () => {
     const shown = (picture, say, now) => JSON.stringify(withLine({ title: 'A card', caption: 'Keep this', say, picture }, now).scene.picture);
     assert.match(shown({ type: 'compare', bad: { icon: 'fire', label: '200 degrees' }, good: { icon: 'thermometer', label: '160 degrees' } }, 'Do not roast it at 200 degrees. Roast it at 160.', 'Do not roast it at 200 degrees. Roast it at 150.'), /200 degrees.*150 degrees/);
