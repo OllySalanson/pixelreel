@@ -848,6 +848,27 @@ describe('the till, as a visitor pays at it', () => {
       assert.deepEqual([pay.state, pay.left, sub.status, sub.cancel_at_period_end, stripe.charges.length], ['ends', 3, 'active', true, 1]);
     });
 
+    it('is stopped as the card is about to be asked, the hour being up', async () => {
+      const { jo, sub } = await hour();
+      stripe.invoices.get(sub.latest_invoice).status = 'open';
+      assert.equal((await jo.post('stop')).pay, undefined);
+      assert.deepEqual([sub.status, await later(sub)], ['canceled', 1]);
+    });
+
+    it('never says it has stopped while Stripe has not let go of the bill, and is stopped by the next press', async () => {
+      const slow = { status: 429, body: { error: { type: 'invalid_request_error', code: 'rate_limit', message: 'Too many requests' } } };
+      for (const [step, answer] of [['POST invoices/:id/finalize', slow], ['POST invoices/:id/finalize', 'down'], ['POST invoices/:id/void', slow], ['POST invoices/:id/void', 'down'], ['DELETE subscriptions/:id', 'down']]) {
+        const { jo, sub } = await hour(), before = stripe.charges.length;
+        stripe.fail = ({ what }) => (what === step ? answer : null);
+        assert.deepEqual(await jo.post('stop'), { status: 503, error: TILL_SAYS.lost }, step);
+        assert.equal(await jo.close(), 503, `${step}: nor is the account deleted`);
+        stripe.fail = () => null;
+        assert.equal((await jo.post('stop')).pay, undefined, step);
+        assert.equal(sub.status, 'canceled', step);
+        assert.equal(await later(sub), before, step);
+      }
+    });
+
     it('takes nothing for an account deleted then, or for a plan its seller ended', async () => {
       const gone = await hour();
       assert.equal(await gone.jo.close(), 200);

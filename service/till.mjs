@@ -132,6 +132,8 @@ const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null,
 
 /** Whether a subscription of Stripe's may still take money. */
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
+/** Whether the month `sub` is in is not paid for: its card did not pay, its bill is a draft yet, or was let go of. A dearer plan's bill, which waits on their bank while the month is theirs, is none of these. */
+const isOwed = ({ latest_invoice: bill }) => bill?.billing_reason === 'subscription_cycle' && bill.status !== 'paid';
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
 /** The payments whoever pays `pay` pressed Pay for (payOf), a list of its own: one kept from before 24 Dec 2026 says only when the first was. */
@@ -286,16 +288,17 @@ export class Till {
   /**
    * Lets go of every bill of subscription `id` not paid yet, so that none ever can be. Once its plan has ended Stripe tries the card for one no more, but
    * leaves it open, to be paid on its own page, where Stripe's emails lead and a bank asks its yes (card). Tried on its practice side, 24 Dec 2026.
-   * A month's bill is a draft for the hour after that month begins, which only one made final can be let go of from: made so without asking the card.
+   * A month's bill is a draft for the hour after that month begins, and only one made final can be let go of: it is made so without asking the card.
+   * Throws where one may still be taken, so nobody is told that nothing more will be.
    */
   async #letGo(id) {
     try {
       const { data: drafts } = await this.stripe('GET', 'invoices', { subscription: id, status: 'draft' });
-      for (const bill of drafts) await this.stripe('POST', `invoices/${bill.id}/finalize`, { auto_advance: false }).catch((err) => { if (err.unanswered) throw err; this.log(`till: a draft of ${id} was not made final: ${err.message}`); });   // it may be so already, by itself
+      for (const bill of drafts) await this.stripe('POST', `invoices/${bill.id}/finalize`, { auto_advance: false }).catch((err) => { if (err.status !== 400) throw Object.assign(err, { unanswered: true }); });   // 400: final by itself, in the same moment
       const { data: bills } = await this.stripe('GET', 'invoices', { subscription: id, status: 'open' });
       for (const bill of bills) await this.stripe('POST', `invoices/${bill.id}/void`);
     } catch (err) {
-      if (err.unanswered) throw err;
+      if (err.unanswered || [409, 429].includes(err.status)) throw err;
       this.log(`till: a bill of ${id} was not let go of: ${err.message}`);   // paid in the same moment, or it may not: whoever asked looks again
     }
   }
@@ -579,10 +582,11 @@ export class Till {
    */
   async stop(account) {
     if (!this.#paying(account)) throw new Refused(409, TILL_SAYS.none);
-    const { sub } = account.pay, owed = account.pay.state === 'late' || (await this.#subscription(sub)).latest_invoice?.status === 'draft';   // never one only open: a dearer plan's, which waits on their bank
+    const { sub, state } = account.pay, owed = state === 'late' || isOwed(await this.#subscription(sub));
     if (owed) await this.#letGo(sub);
-    // one whose month was paid after all, on the bill's own page a moment ago, has that month, as anybody who stops does
-    if (owed && (await this.#subscription(sub)).latest_invoice?.status !== 'paid') await this.#end(sub);
+    // one whose month was paid after all, on the bill's own page a moment ago, has that month, as anybody who stops does; and one whose card is being asked in this very moment has it if that pays
+    const bill = owed && (await this.#subscription(sub)).latest_invoice?.status;
+    if (owed && bill !== 'paid' && !(bill === 'open' && state !== 'late')) await this.#end(sub);
     else await this.stripe('POST', `subscriptions/${sub}`, { cancel_at_period_end: true });
     return this.apply(sub);
   }
