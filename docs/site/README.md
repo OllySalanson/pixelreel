@@ -52,7 +52,8 @@ People who find reading hard work. Every choice follows from that:
   for the site's own words when they are read aloud.
 - **As big as the screen.** Every player has a button in the corner of its picture that
   fills the whole screen with the reel, for anyone who needs it large. On a phone held on
-  its side, pressing Play fills the screen without being asked.
+  its side, pressing Play fills the screen without being asked, and so does turning it while a film plays; turned
+  upright it gives the page back (`turned` in `site/js/player.js`).
 - **On paper, too.** Under a reel, every scene is laid out on one page: its picture and its
   few words. Print it, and how to read the gas meter is on the fridge. The paper carries the
   reel's own QR code, so pointing a phone at the fridge has it read out.

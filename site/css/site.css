@@ -1930,6 +1930,7 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
   .watch-pair:has(> .mynotes:not([hidden])) { display: contents; }
   .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc(var(--u) * 2) var(--shade) 0 calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
+  .watch-pair:has(> .mynotes:not([hidden])) > .reel.is-filling { margin: 0; box-shadow: none; }   /* on an iPhone that is the whole screen: it kept its frame, cut off at the foot, and a strip of the sky beside it */
   .watch-pair > .mynotes { order: 1; margin: calc(1.25rem + var(--u) * 2) var(--shade) var(--shade) calc(var(--u) * 2); border-top: 0;
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), var(--shade) var(--shade) 0 0 var(--cast); }
 }

@@ -2950,6 +2950,9 @@ describe('a reel that fills the screen', () => {
     assert.match(code, /this\.root\.requestFullscreen\(\)\.then\([^;]*, over\);/, 'and where the browser refuses');
     assert.match(css, /:root \.reel\.is-filling \{ position: fixed; inset: 0; z-index: 200;/);
     assert.match(css, /html\.reel-filling \{ overflow: hidden; \}/, 'with the page under it held still');
+    // on a reel's own page the frame it has over the box under it outweighed that: it kept its frame, and a strip of the sky beside it (24 Dec 2026)
+    const framed = css.indexOf('\n  .watch-pair:has(> .mynotes:not([hidden])) > .reel { margin: calc('), bare = css.indexOf('\n  .watch-pair:has(> .mynotes:not([hidden])) > .reel.is-filling { margin: 0; box-shadow: none; }');
+    assert.ok(framed > 0 && bare > framed, 'and nothing of the page is seen beside it');
   });
 
   it('gives the picture all the room its words and buttons leave, and puts the words beside the buttons on a phone on its side', () => {
@@ -3096,7 +3099,7 @@ describe('a reel that fills the screen', () => {
     const full = { classList: { contains: (name) => name === 'is-full' } };
     globalThis.document = { fullscreenElement: full, exitFullscreen: () => { exits += 1; return new Promise((go) => { leave = go; }); } };
     try {
-      const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: full, leaving: null });
+      const reel = Object.assign(Object.create(ReelPlayer.prototype), { root: full, leaving: null, filled: (on) => done.push(on ? 'full' : 'put back') });
       reel.leaveFull().then(() => done.push('box'));
       reel.leaveFull().then(() => done.push('again'));   // pressed twice, or the theatre's link and its closing, as it leaves
       await new Promise((go) => setImmediate(go));
@@ -3105,7 +3108,7 @@ describe('a reel that fills the screen', () => {
       globalThis.document.fullscreenElement = null;
       leave();
       await new Promise((go) => setImmediate(go));
-      assert.deepEqual(done, ['box', 'again']);
+      assert.deepEqual(done, ['put back', 'box', 'again'], 'the film first, should the browser not say so itself');
       assert.equal(reel.leaving, null);
       // laid over the page instead, as on an iPhone: back at once
       const filled = [];
@@ -5229,7 +5232,7 @@ describe('a phone held on its side', () => {
   it('fills the screen with a reel in the press that plays it: the big Play button, and a reel opened over the page', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8'), theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
     assert.match(player, /this\.big\.onclick = \(\) => \{ this\.start\(\); this\.fillOnItsSide\(\); \};/);
-    assert.match(player, /fillOnItsSide\(\) \{\s*if \(this\.fullKey && !this\.root\.classList\.contains\('is-full'\) && onItsSide\(/, 'only where it can fill the screen, and has not already');
+    assert.match(player, /fillOnItsSide\(\) \{\s*if \(!this\.fullKey \|\| this\.root\.classList\.contains\('is-full'\) \|\| !onItsSide\(/, 'only where it can fill the screen, and has not already');
     assert.match(theatre, /dialog\.showModal\(\);[\s\S]*?player\.fillOnItsSide\(\);[^\n]*\n\s*play\(run, 0\);/, 'before the reel is fetched, while the press still counts');
     assert.match(theatre, /player\.leaveFull\(\); {3}\/\/ closed while it filled the screen/, 'and closing it gives the page back');
   });
