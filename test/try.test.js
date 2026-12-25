@@ -2720,14 +2720,15 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       const id = await answer;
       assert.deepEqual(said.sort(), ['answered', 'gone']);
       assert.equal((await old.reels.status(id)).state === 'writing', false, 'and its reel is written before it goes');
-      // one who is only half way through asking holds it no longer than it may wait
+      // one who is never answered holds it no longer than it may wait, and not at all a copy that stays (leaving.mjs), as their answer waits for that one's going
       old.server.goOn();
       old.reels.begin = async () => new Promise(() => {});
       ask(old.local, 'why do cats purr').catch(() => {});
       await new Promise((ok) => { setTimeout(ok, 50); });
-      const from = Date.now();
-      await old.server.finish(100);
-      assert.ok(Date.now() - from < 2000);
+      const took = async (...given) => { const from = Date.now(); await old.server.finish(...given); return Date.now() - from; };
+      assert.ok(await took(5000, 0, 0) < 1000);
+      const waited = await took(0, 0, 300);
+      assert.ok(waited > 250 && waited < 2000, `told to stop, though it knew it was to go: ${waited}`);
     } finally {
       goOn();
       closeAll(copies);
