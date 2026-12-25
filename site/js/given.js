@@ -103,6 +103,12 @@ export const EMPTY_FILE_SAYS = 'That file is empty. Download it again, then give
 /** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
 export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
 
+/** What is said of a PDF nobody can open, by the service too: one that is damaged, or half of a download that stopped. */
+export const BROKEN_PDF_SAYS = 'That PDF will not open. It may be damaged, or only part of it was downloaded. Download it again, or give a photo or a screenshot of the page that matters.';
+
+/** What is said of a PDF of more pages than one reel can be made from, by the service, which counts them. */
+export const LONG_PDF_SAYS = 'That is too long for one reel. Give it a shorter one, or only the pages that matter.';
+
 const SAYS = {
   nothing: NOTHING_SAYS,
   long: 'That is too much for one reel. Give it less: a few pages at most.',
