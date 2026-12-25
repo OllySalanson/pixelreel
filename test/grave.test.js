@@ -315,6 +315,13 @@ describe('the still things of a dark scene', () => {
     const house = changed({ id: 'a', is: 'house', label: 'Home' }, person);
     assert.equal(stillKept(before, house), house, 'another still thing is as good');
     assert.equal(stillKept(before, before), before);
+    // what was sent there is given back as well: named and not drawn, it was a reel that could not be recorded at all
+    const sent = { ...before, drawings: { 'ration-book': drawing }, scenes: [scene('One', said, { ...stage([{ id: 'a', is: 'gate', label: 'No way back' }, { id: 'b', is: 'person', label: 'Refugee' }]), moves: [{ do: 'send', what: 'ration-book', from: 'a', to: 'b', at: 1 }] })] };
+    const other = structuredClone(sent);
+    Object.assign(other.scenes[0].picture.things[0], { is: 'bus' });
+    other.scenes[0].picture.moves[0].what = 'letter';
+    delete other.drawings;
+    assert.deepEqual(stillKept(sent, other), sent);
     const bright = { ...before, title: 'A gate', scenes: [scene('One', 'Here is a gate.', stage([{ id: 'a', is: 'gate' }]))] }, bus = structuredClone(bright);
     bus.scenes[0].picture.things[0].is = 'bus';
     assert.equal(stillKept(bright, bus), bus, 'and any other reel is no business of this');

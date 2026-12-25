@@ -186,6 +186,13 @@ describe('the look that puts a wrong picture right', () => {
     assert.match(lines[0], /0 pictures put right, 1 of 1 brought on \(scene 1: yeast\)/);
   });
 
+  it('brings nothing on in a reel about somebody\'s own trouble', async () => {
+    const reel = dough('Give the rope to somebody you trust, and ring them now.'), told = { swaps: [], lines: [{ scene: 1, says: 'rope', shown: false, label: 'rope', use: 'rope' }] };
+    const roped = createBank([picture('title-belt', 'a belt'), picture('rope', 'a coil of rope')]), given = { names: () => [...NAMES, 'rope'], filled: async (one) => fill(one, roped).raw };
+    const brought = async (options) => (await swapper(client(told), given)(reel, options)).raw.scenes[0].picture.things.map((thing) => thing.is);
+    assert.deepEqual([await brought({}), await brought({ troubled: true })], [['woman', 'title-belt', 'rope'], ['woman', 'title-belt']]);
+  });
+
   it('brings on only a thing the narrator names, one to a scene, and never what is there already, a person or a card of words', () => {
     const asked = (add, reel = dough()) => addsIn({ lines: [add].flat().map((line) => ({ shown: false, ...line })) }, reel, KNOWN).map(({ name }) => name);
     const yeast = { ...YEAST, use: 'yeast' };

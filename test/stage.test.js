@@ -162,6 +162,14 @@ describe('the stage', () => {
     assert.ok(card.length, 'on the card');
   });
 
+  it('writes it on the card that is sent from one to another too, which flew over blank', () => {
+    const things = [{ id: 'a', is: 'house', spot: 'left', label: 'You' }, { id: 'b', is: 'bank', spot: 'right', label: 'Clinic' }];
+    const raw = { ...reel(stage({ things, moves: [{ do: 'send', what: 'swab-result', from: 'a', to: 'b', at: 1 }] })), drawings: { 'swab-result': STAND_IN } };
+    const [scene] = reelFromData(raw).scenes, said = (t) => { const g = fakeContext(); scene.draw(t, createKit(g), scene); return g.texts.map((one) => one.str).filter((one) => /Swab|result/.test(one)); };
+    assert.match(said(1.7).join(' '), /Swab result/);
+    assert.deepEqual([said(0.5), said(6)], [[], []], 'only while it goes across');
+  });
+
   it('walks somebody past another without their labels running together, and names them again once they are clear', () => {
     // as a real reel had it (24 Dec 2026): a girl walked behind a giraffe, and the two were named "Year Zoo 4"
     const p = stage({

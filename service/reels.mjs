@@ -37,6 +37,7 @@ import { mends } from './mends.mjs';
 import { pacePicture, paceReel, unpacedPicture } from './pacing.mjs';
 import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
 import { repeats } from './depth.mjs';
+import { tidied } from './swap.mjs';
 import { countWords, narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
@@ -604,6 +605,25 @@ function wholeCopy(files) {
     return scenes.every((scene) => files.has(`audio/${clipFor(scene)?.url}`));
   } catch {
     return false;
+  }
+}
+
+/**
+ * Reel `raw`, whose pictures were looked at and changed since it was `before` (the swapper, the critic), with each scene whose words the
+ * fact check puts right (`words`, mendsOf in facts.mjs) as it was pictured before: what was changed was for words that are going. A pat of
+ * butter stood beside a burnt hand as the voice said to hold it under cool water (25 Dec 2026).
+ */
+function asPictured(raw, before, words) {
+  if (!before || raw === before || before.scenes?.length !== raw?.scenes?.length) return raw;
+  const mended = withWords(before, words), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const goes = (scene, i) => !same(mended.scenes[i], before.scenes[i]) && !same(scene.picture, before.scenes[i].picture);   // one looked at with its words already put right stays
+  if (!raw.scenes.some(goes)) return raw;
+  const back = tidied({ ...raw, drawings: { ...raw.drawings, ...before.drawings }, scenes: raw.scenes.map((scene, i) => (goes(scene, i) ? { ...scene, picture: before.scenes[i].picture } : scene)) });
+  try {
+    reelFromData(back);
+    return back;
+  } catch {
+    return { ...raw, drawings: before.drawings, scenes: raw.scenes.map((scene, i) => ({ ...scene, picture: before.scenes[i].picture })) };   // more drawings than a reel carries
   }
 }
 
@@ -1538,9 +1558,9 @@ export class Reels {
   /**
    * Takes what the fact check found of reel `id` (checkFacts): { raw, words }, `raw` the reel that puts it right in the place of its
    * reel.json's `raw` as it is by now, and `words` the words it took (mendsOf in facts.mjs), or null where nothing in it changes. What its status says of its facts is then known, and its line in the day
-   * book has what the check did. One whose mended words the service would not take stays as it was written, unchecked.
+   * book has what the check did. `before` is the reel before anybody looked at its pictures (asPictured). One whose mended words the service would not take stays as it was written, unchecked.
    */
-  async takeFacts(id, raw, check) {
+  async takeFacts(id, raw, check, before = null) {
     this.checks.delete(id);
     const status = await this.status(id);
     if (!status) return null;
@@ -1548,7 +1568,7 @@ export class Reels {
     let facts = !found || found.refused ? 'unchecked' : 'passed', mended = null, took = null;
     if (found?.words.length) {
       const withThem = (words) => {
-        const so = withWords(raw, words);
+        const so = withWords(asPictured(raw, before, words), words);
         return status.checked ? withChecked(so, status.checked, status.language ?? 'english') : so;   // its last caption is the service's own
       };
       // where the words on a picture will not go on it (too many, say), what is said is put right all the same
@@ -2750,17 +2770,17 @@ export class Reels {
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // a reel with its pictures put right is kept with the words as they are: the fact check may have mended those since it was looked at
-        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(raw, facts.words) : raw));
+        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(asPictured(raw, looksAt, facts.words), facts.words) : raw));
         // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
         // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
         // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
         let stoodIn = false;   // whether Peter read it for a narrator who could not
-        let righted = null, dropped = false;   // what the first of them made of it, for where the critic's answer comes too late, and whether either did
+        let righted = null, dropped = false, looksAt = null;   // what the first of them made of it, for where the critic's answer comes too late, and whether either did
         const looking = (this.swapper || this.critic) && this.pictures !== 'cards' && !status.reread
           ? drawn.inTime.then(async () => {
-            const written = await this.written(id);
+            const written = looksAt = await this.written(id);
             if (!written) return null;
-            const raw = this.swapper ? stillKept(written, (await this.swapper(written, { id })).raw) : written;   // a dark scene shows only still things
+            const raw = this.swapper ? stillKept(written, (await this.swapper(written, { id, troubled: this.private.has(id) })).raw) : written;   // a dark scene shows only still things
             righted = { written, looked: { raw } };
             // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
@@ -2846,7 +2866,7 @@ export class Reels {
             }
             if (check.back) {
               taken = true;
-              facts = await this.takeFacts(id, await this.written(id), check);
+              facts = await this.takeFacts(id, await this.written(id), check, looksAt);
               if (facts) await this.put(id, 'reel.json', JSON.stringify(facts.raw));
             }
             await writeFile(join(dir, 'reel.json'), JSON.stringify(facts?.raw ?? whole));
@@ -2877,7 +2897,7 @@ export class Reels {
             await checked;
             if (!check.back) this.during('a check that came too late', check.answer);
             if (!check.back) this.log(`${id}: the fact check did not answer within ${FACTS_WAIT}s of the voice, so the reel stands as it was written, and is kept for nobody else`);
-            facts = await this.takeFacts(id, await this.written(id), check);
+            facts = await this.takeFacts(id, await this.written(id), check, looksAt);
             if (facts) {
               await writeFile(join(dir, 'reel.json'), JSON.stringify(facts.raw));
               await read((_done, _of, clip = null) => {

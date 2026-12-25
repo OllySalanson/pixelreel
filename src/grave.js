@@ -308,7 +308,8 @@ export function stillKept(before, after) {
     if (!grave[i] || was?.picture?.type !== 'stage' || scene.picture === was.picture) return scene;
     const [then, now] = [shownIn(was), shownIn(scene)];
     if (scene.picture?.type === 'stage' && now.pictures >= then.pictures && now.words <= then.words) return scene;
-    for (const { is } of was.picture.things ?? []) if (Object.hasOwn(before.drawings ?? {}, is)) drawings[is] = before.drawings[is];
+    const { place, things = [], moves = [] } = was.picture;   // and what is sent from one to another: without it the reel would not play at all
+    for (const name of [place, ...things.map((thing) => thing?.is), ...moves.map((move) => move?.what)]) if (Object.hasOwn(before.drawings ?? {}, name)) drawings[name] = before.drawings[name];
     return { ...scene, picture: was.picture };
   });
   return scenes.every((scene, i) => scene === after.scenes[i]) ? after : { ...after, scenes, ...(Object.keys(drawings).length ? { drawings } : {}) };

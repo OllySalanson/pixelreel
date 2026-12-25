@@ -1633,6 +1633,26 @@ describe('a reel\'s pictures from the picture bank', () => {
     assert.deepEqual(await shows({ swapper: into(1, 'house'), critic: into(0, 'kettle') }), ['candle', 'house'], 'a house stands there as quietly, so that one stays');
   });
 
+  // the looks take six seconds and the fact check twelve, so what is put right is often for words that are going (25 Dec 2026)
+  it('shows with the words the fact check put right what went with them as it read them, whenever each comes back', async () => {
+    const say = 'Put butter on it straight away.', right = 'Hold it under cool water.', of = (what, label) => ({ type: 'stage', place: 'plain', things: [{ id: 'a', is: what, spot: 'middle', label }], moves: [{ do: 'pulse', on: 'a', cue: 'it' }] });
+    const burn = { format: 'pixelreel/1', title: 'A burn', scenes: [{ title: 'It', caption: 'A burn.', say, picture: of('letter', 'Within 28 days') }, { title: 'Then', caption: 'Rest.', say: 'Then rest, and look at it later.', picture: of('bee', 'Rest') }] };
+    const into = async (raw) => { const next = structuredClone(raw); const [thing] = next.scenes[0].picture.things; Object.assign(thing, { is: 'kettle', label: thing.label.replace('Within ', '') }); next.scenes[1].picture.things[0].is = 'clock'; return { raw: next, swaps: [], faults: [], wishes: [] }; };
+    for (const first of ['the looks', 'the fact check']) {
+      const waits = {}, back = { looks: new Promise((ok) => { waits.looks = ok; }), facts: new Promise((ok) => { waits.facts = ok; }) }, seen = [];
+      const swapper = async (raw) => { seen.push(raw.scenes[0].say); if (first !== 'the looks') await back.looks; const got = await into(raw); setTimeout(waits.facts, 50); return got; };
+      const facts = async () => { if (first === 'the looks') await back.facts; setTimeout(waits.looks, 50); return { words: [{ scene: 1, say: right, shows: { 'Within 28 days': 'Within 14 days' } }], refused: 0, taught: null, questioned: 1, cents: 1 }; };
+      const { reels } = service({}, { swapper, facts });
+      const { id } = await reels.begin('A burn');
+      await reels.write(id, structuredClone(burn), { asked: 'a burnt hand' });
+      await reels.idle();
+      const { scenes } = await reels.reel(id), [thing] = scenes[0].picture.things;
+      assert.deepEqual([scenes[0].say, thing.label, (await reels.status(id)).facts], [right, seen[0] === say ? 'Within 14 days' : '14 days', 'mended'], first);
+      assert.equal(thing.is, seen[0] === say ? 'letter' : 'kettle', `${first}: what was put right for the words that went goes with them`);
+      assert.equal(scenes[1].picture.things[0].is, 'clock', 'and the rest is put right');
+    }
+  });
+
   it('notes in the day book only what the critic itself mended', async () => {
     const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
     for (const mends of [false, true]) {
