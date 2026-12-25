@@ -84,11 +84,11 @@ describe('a line of the letter that is cut', () => {
 
   it('keeps how it begins, and every word that turns it round', () => {
     for (const [paper, caption, said] of [
-      ['You do not have to pay any of the charges that are listed on the back of this letter, including the late payment fee of £45.', 'A £45 late fee', 'You do not have to pay any of ... including the late payment fee of £45.'],
+      ['You do not have to pay any of the charges that are listed on the back of this letter, including the late payment fee of £45.', 'A £45 late fee', 'You do not have to pay any of the charges that are listed on the back ... including the late payment fee of £45.'],
       ['If you have not told us by then why you cannot pay, and have not rung us, we will go to court and £85.00 of costs will be added to what you owe.', '£85 of costs', null],
       ['You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it, unless you are getting Universal Credit, in which case you owe nothing.', '£120 by 14 January',
-        'You must pay £120 by 14 January, and if you do we will ... unless you are getting Universal Credit, in which case you owe nothing.'],
-      ['We have decided to take off all of the charges that were put on your account between May and September of last year, including the £45.', 'The £45', 'We have decided to take off all of ... including the £45.']
+        'You must pay £120 by 14 January, and if you do we will close the case and ... unless you are getting Universal Credit, in which case you owe nothing.'],
+      ['We have decided to take off all of the charges that were put on your account between May and September of last year, including the £45.', 'The £45', 'We have decided to take off all of the charges that were ... including the £45.']
     ]) {
       const got = quote(paper, caption);
       if (said) assert.equal(got, said);
@@ -181,7 +181,25 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote(cover, 'Flood: £500'), 'Not covered ... Flood £500');
     assert.equal(quote(cover, 'Fire: £900'), 'Fire £900');
     assert.equal(quote('Flood\nNot included\n£250', 'You pay £250'), '£250', 'nor is what a table says of one thing the name of the next');
+    // an insurer's sheet, with its crosses; a head that is a sentence, or has no colon; and a "Do not:" after another, whose driver was to be paid by the line that was next best
+    assert.equal(quote('What is insured\n✓ Theft up to £50,000\nWhat is not insured\n✗ Wear and tear\n✗ Bicycles over £350', 'Bicycles over £350'), 'What is not insured ... ✗ Bicycles over £350');
+    assert.equal(quote('We have not received these payments.\n1 June 2026 £146.00\n1 July 2026 £152.00', '1 July: £152'), 'We have not received these payments. ... 1 July 2026 £152.00');
+    assert.equal(quote('We do not agree to give back\nCarpet £210.00\nPaint £80.00', 'The paint is £80'), 'We do not agree to give back ... Paint £80.00');
+    assert.equal(quote('Pay £35 if you pay within 14 days.\nDo not pay if:\n1. you sold the car\nDo not:\n\uf0b7 send cash\n\uf0b7 pay the driver £35', 'Never pay the driver £35'), 'Do not: ... pay the driver £35');
+    assert.equal(quote('Do not take it if you have:\n- asthma\nOr you take:\n- aspirin 75 mg, £3', 'Aspirin, £3'), null, 'and what goes on with a list is never shown without what it says');
     assert.equal(quote('Not paid: Jan £80, Feb £75\nPaid: Mar £80', 'You paid £80 in March'), 'Paid: Mar £80', 'and Mar is March');
+  });
+
+  it('runs no two things of a paper together, and is shown with what takes it back', () => {
+    // each from a letter written by somebody who had not seen this (25 Dec 2026)
+    const table = 'Clopidogrel 75 mg ........ last one Wednesday 6 January, then stop\nParacetamol 500 mg ....... fine, no more than 8 tablets in 24 hours';
+    assert.equal(quote(table, 'Take your last clopidogrel on 6 January'), 'Clopidogrel 75 mg ........ last one Wednesday 6 January, then stop', 'and not "then stop Paracetamol"');
+    const taken = 'your pastry course: £300, which is half the £600 it cost, as you are\nleaving less than 12 months after it\nkeys, £45, if they are not handed in by 30 July';
+    assert.equal(quote(taken, 'Hand in your keys by 30 July'), 'keys, £45, if they are not handed in by 30 July');
+    assert.equal(quote('I know I said in the summer it would go to £830 in the new year. Forget that, it stays where it is until June.', 'Your rent is not going up to £830'),
+      'I know I said in the summer it would go to £830 in the new year. Forget that, it stays where it is until June.');
+    assert.equal(quote('The charge of £70 that was put on your account on 3 May by one of our newer members of staff when they were working from the wrong list has been taken off again.', 'There was a £70 charge'),
+      'The charge of £70 that was put on your account on 3 May by one of our newer members of staff when they were ... has been taken off again.');
   });
 
   it('is read down the letter, not across into what stands beside it', () => {

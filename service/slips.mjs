@@ -51,14 +51,18 @@ const TURNS = new RegExp(`^[^\\p{L}]*(?:${[
 ].join('|')})[^\\p{L}]*$`, 'iu');
 const turns = (words) => words.split(' ').some((word) => TURNS.test(word));
 /** A word that says what became of a thing, and those that lead to it ("has been refused"): a long sentence cut short before it left whoever read it to guess (25 Dec 2026). */
-const BECAME = /^[^\p{L}]*(?:refused|rejected|declined|denied|disallowed|dismissed|(?:un)?successful|approved|accepted|granted|awarded|upheld|overturned|cancell?ed|stopped|suspended|ended|terminated|closed|withdrawn|waived|refunded|(?:un)?paid|overdue|reduced|increased|expired)[^\p{L}]*$/iu;
+const BECAME = /^[^\p{L}]*(?:refused|rejected|declined|denied|disallowed|dismissed|(?:un)?successful|approved|accepted|granted|awarded|upheld|overturned|cancell?ed|stopped|suspended|ended|terminated|closed|withdrawn|waived|refunded|(?:un)?paid|overdue|reduced|increased|expired|removed|reversed|corrected|settled|cleared|returned|taken|wrong)[^\p{L}]*$/iu;
+/** And one that needs none: "The offer of £500 that we made in our letter of 1 June ... lapsed on 30 June." */
+const LAPSED = /^[^\p{L}]*(?:lapsed|expired)[^\p{L}]*$/iu;
+/** What a sentence leaves out: never cut from it either. */
+const LEAVES_OUT = /^[^\p{L}]*(?:excluding|excludes?|excluded|outside)[^\p{L}]*$/iu;
 const LEADS_TO = /^(?:has|have|had|is|are|was|were|be|been|being|will|now|also|already|therefore)$/i;
 /** What says of a sum whether it is paid or owed: over a list it goes with each of its lines, and a line with one of its own ("Total to pay £80") is under no other. */
 const STANDS = /\b(?:(?:un|re)?paid|to pay|payable|refund(?:s|ed)?|credit(?:s|ed)?|waived|cancell?ed|written off|ow(?:ed?|ing)|(?:over)?due|outstanding|arrears|balance|total)\b/i;
-/** What a line of a list begins with. */
-const BULLET = /^(?:[•▪·*\-–]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]) /i;
+/** What a line of a list begins with: a dot of some kind (Word's own among them, as a PDF gives it), a tick, a cross or a warning, as an insurer's sheet has them, a number or a letter. */
+const BULLET = /^(?:[•▪·*\-–●○■□◦‣►➢\uf0b7\uf0a7✓✔☑✗✘☒×!]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]) /i;
 /** Which kind of mark `line` begins with, if any: a list keeps to one, and "5. Access" after its dashes is what comes next in the letter. */
-const markOf = (line) => (BULLET.test(line) ? (/^\(?\d/.test(line) ? '1' : /^\(?[a-z]/i.test(line) ? 'a' : '-') : '');
+const markOf = (line) => (BULLET.test(line) ? (/^\(?\d/.test(line) ? '1' : /^\(?[a-z]/i.test(line) ? 'a' : /^[✓✔☑]/.test(line) ? 'yes' : /^[✗✘☒×]/.test(line) ? 'no' : line[0] === '!' ? '!' : '-') : '');
 /** That mark by itself. */
 const MARK = /^\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]$/i;
 /** How much of the end of a line is looked at for how it ends: a line put together from ten thousand is not read again for each. */
@@ -81,8 +85,13 @@ const dayAndSum = (line) => (String(line).toLowerCase().replace(/\d(?:st|nd|rd|t
 const ONLY_STANDS = /^(?:already |now |still )?(?:paid|agreed|approved|accepted|allowed|granted|awarded|received|covered|included|to pay|due|overdue|owed|owing|outstanding|refunded|credited|waived|cancelled|written off)(?: (?:already|now|so far|to date|this (?:month|year)))?:?$/i;
 /** What says no over a list without a word that does (TURNS): "Your policy excludes:" stood over "Loss of cash over £50", which was shown by itself, as if it were covered (25 Dec 2026). */
 const DENIES = /\b(?:exclu(?:des?|ded|ding|sions?)|exceptions?|other than|apart from|refus(?:ed?|als?)|declined?|reject(?:ed|s)?|void|invalid|waived|cancell?ed|written off|missed|failed|avoid|ignore)\b/i;
-/** And with no colon, the few words that are a list's name: "Not covered", "Excluded". */
-const NO_NAME = /^(?:not|no longer) \p{L}+$/iu;
+/** What a sentence begins with that takes back the one before it, and what may: "it would go to £830 in the new year. Forget that, it stays where it is." was cut short of the second (25 Dec 2026). */
+const TAKES_BACK = /^(?:Forget|Ignore|Disregard|(?:That|This|It) (?:has (?:now )?(?:changed|been)|is no|is now|was (?:wrong|a mistake|not)|will not|won['’]t|is not|isn['’]t|no longer|does not|did not)|Not any ?more)\b/;
+const MAY = /^(?:But|However|Instead|Now)\b/;
+/** What a list has in it, where nothing else says it is one: "Flood £500". */
+const isItem = (line) => /^\p{Lu}.*\p{L}{3}.*[£€$][\d,.]+$/u.test(line) || (/\p{L}{3}/u.test(line) && dayAndSum(line));
+/** What goes on with the list before it, though it leads to more: "Or you take:". */
+const GOES_ON = /^(?:or|and|also|if|when|unless|where)\b/i;
 /** What begins a line about what comes next, and not about the list over it: "This month", "Next payment £75". */
 const ANEW = /^(?:(?:your|the|our) )?(?:next|new|this|coming|now|from|please)\b/i;
 /** What only leads into its lines and is no name of them: "To pay, you can:". */
@@ -131,35 +140,36 @@ function columnsOf(block) {
  */
 export const sentencesOf = (paper) => linesOf(paper).filter(({ unsure }) => !unsure).map(({ said }) => said);
 
-/** Those, each { said, unsure }: `unsure` where it may be of the list over it or of another, so that a scene it fits best has nothing beside it, and never the next best ("3 May £19.99" for the 3 June). */
+/** Those, each { said, unsure, next }, `next` the sentence after it in its paragraph: `unsure` where it may be of the list over it or of another, so that a scene it fits best has nothing beside it, and never the next best ("3 May £19.99" for the 3 June). */
 function linesOf(paper) {
-  const lines = [];   // { pieces, long, end, turned, item, row, apart }: `apart` where a gap stands before it, `turned` where it has a word that turns it round
+  const lines = [];   // { pieces, long, wide, last, end, turned, item, row, apart }: how `wide` its widest and its `last` line are, as a short one ends a thing of a list, `apart` where a gap stands before it, `turned` where it has a word that turns it round
   for (const block of String(paper ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).flatMap(columnsOf)) {
+    const prose = /[.!?]["'’”)]?[ \t]*$/m.test(block);   // or a list, where nothing ends with a full stop
     let listed = false;   // under a lead, lines with no marks of their own are each a thing by themselves
     for (const [i, one] of block.split('\n').map((words) => words.trim()).filter(Boolean).entries()) {
-      const line = one.replace(/ \| |\s+/g, ' '), row = / {3}| \| |\t/.test(one);   // a row of a table: its columns stand apart in a PDF, and between bars, which are not the letter's, in a Word file
+      const line = one.replace(/ \| |\s+/g, ' '), row = / {3}| \| |\t|\.{4}|\u2026{2}|_{4}/.test(one);   // a row of a table: its columns stand apart in a PDF, and between bars, which are not the letter's, in a Word file; or with dots between: "... then stop Paracetamol 500 mg" was the end of one row and the start of the next (25 Dec 2026)
       const last = i ? lines.at(-1) : null, item = markOf(line), end = line.slice(-ENDS);
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
-      const goesOn = last && !item && !row && !last.row && !/[.!?:]$/.test(last.end) && (last.long > 55 || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));
-      if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, end, turned: last.turned || turns(line) }); }
-      else lines.push({ pieces: [line], long: line.length, end, turned: turns(line), item, row, apart: !i });
+      const goesOn = last && !item && !row && !last.row && !/[.!?:]$/.test(last.end) && ((last.long > 55 && (prose || last.last > last.wide * 0.65)) || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));
+      if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, wide: Math.max(last.wide, line.length), last: line.length, end, turned: last.turned || turns(line) }); }
+      else lines.push({ pieces: [line], long: line.length, wide: line.length, last: line.length, end, turned: turns(line), item, row, apart: !i });
       if (end.endsWith(':')) listed = true;
     }
   }
-  const all = [], put = (said, unsure = false) => { for (const one of said) all.push({ said: one, unsure }); };
+  const all = [], put = (said, unsure = false) => { for (const [i, one] of said.entries()) all.push({ said: one, unsure, next: said[i + 1] ?? '' }); };
   let lead = null, under = 0, called = false;   // what a list stands under, how many of its lines have been, and whether that is only what it is called
   let bare = false;   // and whether that has no colon: "Not covered"
   let first = null, unsure = false;   // of a list under what turns it round, its first line, and whether the last may be another list's: "Not paid: ... February £75" stood beside a February that was paid
   for (const [i, { pieces, end, item, row, apart }] of lines.entries()) {
-    const said = split(pieces.join(' ').replace(/^[•▪·*\-–] /, '')).map((one) => one.trim()).filter(Boolean);
+    const said = split(pieces.join(' ').replace(/^[•▪·*\-–●○■□◦‣►➢\uf0b7\uf0a7] /, '')).map((one) => one.trim()).filter(Boolean);
     if (!said.length) continue;
     if (lead && !(item || !under || (!apart && (!/[.!?]$/.test(end) || (!called && !first.item && /^\p{Ll}/u.test(said[0])))))) lead = null;   // "the late fee of £45, / the interest of £12." is one list, full stop and all
     const own = said.at(-1), next = lines[i + 1], ends = /[.!?]$/.test(end), states = said.length === 1 && STANDS.test(own);
     if (called && lead && !item && (states || ends || end.endsWith(':') || !dayAndSum(own))) lead = null;
-    if (lead && !called && under && item !== first.item) unsure = true;
-    else if (lead && !called && under && !item) {
-      if (said.length === 1 && ONLY_STANDS.test(own)) lead = null;
-      else unsure ||= states || ANEW.test(own) || (/[£€$]/.test(first.own) && !/[£€$]/.test(own) && /[£€$]/.test(next?.pieces[0])) || (dayAndSum(first.own) && !dayAndSum(own));
+    if (lead && !called && under) {
+      // a list that says no itself is another: "Do not:" after "Do not pay if:"
+      if (!item && said.length === 1 && (ONLY_STANDS.test(own) || (end.endsWith(':') && turns(own) && /^\p{Lu}/u.test(own) && !GOES_ON.test(own)))) lead = null;
+      else unsure ||= item !== first.item || (!item && (states || ANEW.test(own) || (/[£€$]/.test(first.own) && !/[£€$]/.test(own) && /[£€$]/.test(next?.pieces[0])) || (dayAndSum(first.own) && !dayAndSum(own))));
     }
     if (lead && !under) { first = { own, item }; unsure = false; }
     if (lead && !called && unsure) { put(said, true); continue; }   // neither with "not" over it nor without: none is shown
@@ -167,7 +177,10 @@ function linesOf(paper) {
     put(said, lead !== null && lead.length > LEAD_MOST);
     if (item) continue;
     const name = own.length <= CALLED_MOST && !/\d/.test(own) && !LEADS_IN.test(own);
-    const heads = name && (states || ((NO_NAME.test(own) || (DENIES.test(own) && own.split(' ').length < 4)) && /\p{L}{3}/u.test(next?.pieces[0]))) && !row && !ends && next && !next.apart && /[£€$]/.test(next.pieces[0]);   // "Already paid", with no colon, straight over its sums
+    const over = next && !next.apart && !row && /[£€$]/.test(next.pieces[0]);   // straight over a sum
+    // "Already paid", or "We do not agree to give back", with no colon; or with a full stop: "We have not received these payments."
+    const heads = over && ((name && !ends && (states || ((turns(own) || (DENIES.test(own) && own.split(' ').length < 4)) && isItem(next.pieces[0]))))
+      || (ends && said.length === 1 && own.length <= 60 && !/\d/.test(own) && turns(own) && dayAndSum(next.pieces[0])));
     if (end.endsWith(':') || (!ends && next?.item) || heads) {
       called = !turns(said.at(-1)) && !DENIES.test(own);
       bare = heads && !end.endsWith(':');
@@ -211,13 +224,16 @@ function cut(said, figures) {
       keep(clause >= 0 && first - (to - most + clause + 1) >= 2 ? to - most + clause + 1 : to - most, to);
     }
     for (const [i, word] of words.entries()) {
-      if (BECAME.test(word) && !kept.has(i) && LEADS_TO.test(words[i - 1] ?? '')) { let from = i - 1; while (from > 0 && from > i - 4 && LEADS_TO.test(words[from - 1])) from--; keep(from, i + 1); }
-      if (!TURNS.test(word)) continue;
+      if (BECAME.test(word) && !kept.has(i) && LEADS_TO.test(words[i - 1] ?? '')) { let from = i - 1; while (from > 0 && from > i - 4 && LEADS_TO.test(words[from - 1])) from--; keep(from, i + (/^taken$/i.test(word) ? 2 : 1)); }
+      if (LAPSED.test(word) && !kept.has(i)) keep(i, i + 4);
+      if (!TURNS.test(word) && !LEAVES_OUT.test(word)) continue;
       let from = i;
       while (from > 0 && from > i - 2 && !/[,;:]$/.test(words[from - 1])) from--;   // "you owe nothing", and never back over a comma
       keep(from, i + 5);
     }
     for (let i = 0; i < all; i++) if (!kept.has(i) && kept.has(i - 1) && [1, 2, 3].some((more) => i + more >= all || kept.has(i + more))) keep(i, i + 3);   // three words are no gap
+    // and none stops at a word that leads to the next, where there is room: "... but you need to apply by ..." had lost its day
+    for (let i = 0; i < all - 1; i++) if (kept.has(i) && !kept.has(i + 1) && RUNS_ON.test(words[i]) && kept.size + 4 <= TURNED_MOST) keep(i + 1, i + 5);
     if (kept.size <= TURNED_MOST) return words.map((word, i) => (kept.has(i) ? word : kept.has(i - 1) ? '...' : null)).filter(Boolean).join(' ');
   }
   return null;
@@ -237,12 +253,19 @@ const daysIn = (words) => new Set(String(words).toLowerCase().match(/[a-z]{3,}/g
 /** How much a figure says for itself: a sum, a number to ring or a day is seldom said of two things, "14 days" often is. */
 const WEIGHT = { '£': 3, '€': 3, $: 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
 
+/** `quoted`, with the sentence after it where that takes it back: or nothing, where there is no room for the two. */
+function withNext(quoted, next) {
+  if (!quoted || !next || !(TAKES_BACK.test(next) || MAY.test(next))) return quoted;
+  if (quoted.split(' ').length + next.split(' ').length <= TURNED_MOST) return `${quoted} ${next}`;
+  return TAKES_BACK.test(next) ? '' : quoted;
+}
+
 /**
  * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too, or null where the scene says
  * none that the paper has. The caption's figures count for three times the line's, as they are what is on the screen.
  */
 export function quotesFor(scenes, paper) {
-  const all = linesOf(paper).map(({ said, unsure }) => ({ said, unsure, figures: figuresIn(said), words: meant(said), days: daysIn(said) }));
+  const all = linesOf(paper).map(({ said, unsure, next }) => ({ said, unsure, next, figures: figuresIn(said), words: meant(said), days: daysIn(said) }));
   const said = new Map();   // in how many of its sentences each figure is
   for (const { figures } of all) for (const is of new Set(figures.map((one) => one.is))) said.set(is, (said.get(is) ?? 0) + 1);
   return scenes.map(({ title = '', caption = '', say = '' }) => {
@@ -256,8 +279,8 @@ export function quotesFor(scenes, paper) {
       const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0) + ([...one.days].some((day) => days.has(day)) ? 1.5 : 0);
-      if (best && worth <= best.worth) continue;
-      const quoted = one.unsure ? '' : cut(one.said, shared);
+      if (best && (worth < best.worth || (worth === best.worth && !one.unsure))) continue;
+      const quoted = one.unsure ? '' : withNext(cut(one.said, shared), one.next);
       if (quoted !== null) best = { quoted, shared, worth };
     }
     if (!best?.quoted) return null;

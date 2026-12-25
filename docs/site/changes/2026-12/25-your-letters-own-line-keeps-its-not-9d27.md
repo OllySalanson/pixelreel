@@ -7,5 +7,8 @@
 - **A list that says no in other words** keeps them too: "Your policy excludes: ... Loss of cash over £50" was shown as "Loss of cash over £50", as if it were covered. So does one with no colon ("Not covered"), and one with
   numbers: the "1." was taken for a sentence, and "We cannot accept:" went with it and not with what it stood over.
 - **And the next best line is not put in its place**: a scene about 3 June was given the £19.99 of 3 May. "Mar" is March now, so "Paid: Mar £80" is found for March.
-- Tried on 41 letters by a tester made to break it: 11 were wrong on the site, and none is now, four of them showing nothing. On 110 letters written by others, with their gaps and without, every line of a list that went was
-  wrong ("Do not take it if: ... Common side effects").
+- **A cut sentence keeps what became of the thing in more words**: "The charge of £70 that was put on your account ... has been taken off again." So does one taken back in the next: "I said it would go to £830. Forget
+  that, it stays where it is." None stops at a word that leads on ("you need to apply by ...").
+- **Two rows of a table are not run together**: "last one Wednesday 6 January, then stop" and "Paracetamol 500 mg ... fine" were one line, "then stop Paracetamol".
+- Tried on 41 lists and seven whole letters by a tester made to break it: 20 of 74 lines were wrong on the site, and none is now, seven showing nothing. On 36 letters by three who had not seen this, 216 captions: 202 have a
+  line beside them and 14 nothing. On 110 more, with their gaps and without, every line of a list that went was wrong.
