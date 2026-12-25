@@ -56,7 +56,7 @@ import { everyday } from './everyday.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
-import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
+import { countsFromNow, markFor, MARKS, needsReel, ofItsYear, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { troubleIn } from '../site/js/trouble.js';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, READING, readerOf } from './reels.mjs';
@@ -121,6 +121,24 @@ export function timeless(question) {
   if (AGED.test(words) && !DEEP_TIME.test(words)) return false;
   return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|since|anniversary|how long (has|have|is it|was it)|(what|which) (time|day|date|month|year) is it|(what is|what's|what’s|whats) the (time|date))(?![\p{L}\p{N}])/u.test(words);
 }
+
+/**
+ * What is set or moves every year, or as somebody is voted in: a rate or a price ("How much is the minimum wage?", "What is the energy price cap?"), a day that falls on
+ * another date each year ("When is Easter?", "When do the clocks change?"), and who holds a post or a record ("Who is the prime minister?"). Kept, last year's
+ * would be handed to whoever asks the next (25 Dec 2026). How such a thing works is as true any year, and is kept ("How does council tax work?").
+ */
+const YEARLY = new RegExp(String.raw`(^|[^\p{L}\p{N}])(${[
+  String.raw`(how much|what)(['’]?s| is| are)( [\p{L}\p{N}'’-]+){0,4} (minimum wage|living wage|state pension|pension credit|child benefit|universal credit|personal allowance|tax (bands?|brackets?|rates?|return deadline)|price cap|(interest|base|inflation|exchange|mortgage|vat|bank) rates?)`,
+  String.raw`how much (is|are)( [\p{L}\p{N}'’-]+){0,4} (pensions?|benefits?|allowance|council tax|income tax|road tax|vat|inflation|tv licen[cs]e|stamps?|passports?|visas?|prescriptions?|mot|petrol|electricity|gas|rent|houses?)`,
+  String.raw`how much (does|do|did|will|would|should|is|are|to)( [\p{L}\p{N}'’-]+){0,8} (cost|costs|earn|earns|paid|charge|charges)`,
+  String.raw`how much (is|are) (a|an|one)(?! (billion|million|trillion|thousand|hundred|dozen|gallon|pint|litre|cup|teaspoon|tablespoon|ounce|stone|gram|kilo|kilogram|ton|tonne|light)(?![\p{L}\p{N}])) [\p{L}\p{N}'’-]+`,
+  String.raw`(price|cost) of|(what|how much)(['’]?s| is| are)( [\p{L}\p{N}'’-]+){0,3} average (wage|salary|pay|price|rent|house price)`,
+  String.raw`when (is|are|does|do|will|['’]s)( [\p{L}\p{N}'’-]+){0,3} (tax returns?|tax year|deadline|easter|good friday|lent|pancake day|shrove tuesday|ash wednesday|mother['’]?s day|mothering sunday|father['’]?s day|eid|ramadan|diwali|hanukkah|passover|chinese new year|lunar new year|black friday|thanksgiving|bank holidays?|half terms?|terms?|school holidays|clocks|elections?|world cup|euros|olympics|paralympics|eurovision|super bowl|wimbledon|budget)`,
+  String.raw`who(['’]?s| is| are| runs| leads| owns)( [\p{L}\p{N}'’-]+){0,4} (prime minister|president|king|queen|monarch|pope|chancellor|(home|foreign|health) secretary|minister|mayor|leader|ceo|boss|manager|captain|champions?|record holder|(richest|oldest|tallest|fastest|strongest) (man|woman|person|people))`
+].join('|')})(?![\p{L}\p{N}])`, 'u');
+
+/** True if a typed question's answer is only this year's (YEARLY). Asked again while its reel is written it is joined, as it is the same that minute; but it is not kept. */
+export const yearly = (question) => YEARLY.test(tidy(question));
 
 /** Words that ask an age, which is counted from the day it is asked (timeless). */
 const AGED = /(^|[^\p{L}\p{N}])(how old|(days|weeks|months|years) old|(what is|what's|what’s|whats) the age of)(?![\p{L}\p{N}])/u;
@@ -351,7 +369,7 @@ export class Saved {
     const mark = markFor(this.marks, 'faulty', entry, reel);
     if (mark) return mark.why;
     if (entry.example || !entry.question) return null;
-    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : null;
+    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year' : null;
   }
 
   /**
@@ -913,8 +931,8 @@ export class Saved {
   /**
    * Keeps a visitor's reel `id` as the one for the `question` they typed, once it is recorded,
    * if the question is nobody's own (impersonal) and does not hang on what day it is
-   * (timeless), and Claude said the same of the reel it wrote (`general`), and nothing it says counts from the day it was
-   * made (countsFromNow in older.mjs); and only where
+   * (timeless) or what year (yearly), and Claude said the same of the reel it wrote (`general`), and nothing it says counts from the day it was
+   * made or is of that year (countsFromNow, ofItsYear in older.mjs); and only where
    * typed questions are kept, none is kept for it already that may be handed out (sound()), and not too
    * many have been today. It is kept for as far as its answer holds: the `place` it was made for, the whole UK or everyone, as Claude
    * said (`reach`) and the rules in reach.mjs agree (spotOf). Their reel stays their own: what is kept is
@@ -974,7 +992,7 @@ export class Saved {
   }
 
   later(question, id, { general = false, reach = null, place = null } = {}) {
-    if (!this.typed || !general || !impersonal(question) || !timeless(question)) {
+    if (!this.typed || !general || !impersonal(question) || !timeless(question) || yearly(question)) {
       this.unlead(id);
       return;
     }
@@ -985,7 +1003,7 @@ export class Saved {
       if (status?.state !== 'ready' || !factsStand(status) || await this.found(question, place)) return;
       // nor one whose own words count from the day it was made ("137 years old"), whatever its question and its writer said
       const reel = await this.reels.reel(id);
-      if (countsFromNow(reel) || !(await this.allowed('typed', this.typedPerDay))) return;
+      if (countsFromNow(reel) || ofItsYear(reel, this.now()) || !(await this.allowed('typed', this.typedPerDay))) return;
       const spot = spotOf({ said: reach, question, reel, place });
       const kept = await this.keep(question, id, spot);
       if (!kept) return;
