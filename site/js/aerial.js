@@ -68,7 +68,7 @@ export function startAerial(root = document.querySelector('[data-aerial]')) {
   const dial = root.querySelector('.aerial-dial'), over = root.querySelector('.aerial-fuzz'), above = root.querySelector('.aerial-top'), says = root.querySelector('.aerial-says');
   const kits = [over, above].map((canvas) => { const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(3, 0, 0, 3, 0, 0); return { g, px: createKit(g), canvas }; });
   const scenes = [null, ...scenesOn()], home = says.textContent, born = performance.now();
-  let on = 0, since = born, last = 0, moved = false;
+  let on = 0, since = born, last = 0, moved = false, said = home;
   dial.addEventListener('input', () => { moved = true; });
   const frame = (now) => {
     requestAnimationFrame(frame);
@@ -77,7 +77,7 @@ export function startAerial(root = document.querySelector('[data-aerial]')) {
     const t = calm() ? 0 : (now - born) / 1000, at = Number(dial.value), { i, signal } = tunedTo(at);
     if (i !== on) { on = i; since = now; }
     const words = signal < 0.5 ? 'Nothing yet.' : CHANNELS[i].says ?? (moved ? 'Back again.' : home);
-    if (says.textContent !== words) { says.textContent = words; dial.setAttribute('aria-valuetext', words); }
+    if (said !== words) { said = says.textContent = words; dial.setAttribute('aria-valuetext', words); }   // by what was put there last, not by what stands there: a browser's translator changes that, and it was written again at every picture
     says.style.setProperty('--at', at / 100);
     says.classList.toggle('is-left', at >= 50);
     for (const { g, canvas } of kits) g.clearRect(0, 0, canvas.width, canvas.height);

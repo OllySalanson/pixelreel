@@ -149,7 +149,7 @@ describe('putting a page together', () => {
     // the whole project, 49 MB in 86 seconds, for the reel with no recorded voice
     const line = (at) => `claude mcp add --transport http --scope user pixelreel ${at}/mcp`;
     const words = (name) => html[name].replace(/<wbr>/g, '');
-    assert.ok(words('claude').includes(`<code class="address" id="code-line">${line('https://reels.example')}</code>`), 'the service\'s own address');
+    assert.ok(words('claude').includes(`<code class="address" id="code-line" translate="no">${line('https://reels.example')}</code>`), 'the service\'s own address');
     assert.match(html.claude, /<button [^>]*data-copy="#code-line" data-says="#code-said"[^>]*>Copy the line<\/button>/);
     assert.match(html.claude, /<details id="claude-code">\s*<summary>I use Claude Code<\/summary>/, 'and a question of its own says where it is');
     const readme = readFileSync(root('README.md'), 'utf8');
@@ -3600,7 +3600,7 @@ describe('before the page is drawn', () => {
     const page = {
       watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(beside ? { beside: '' } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
-      MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
+      MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; if (target === bar) page.watchers.splice(page.watchers.indexOf(this), 1); /* the one of the bar's own words is early-press.test.js's */ } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; if (name === 'click') page.clicks.push(run); }, clicks: [],
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator },

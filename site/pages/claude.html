@@ -65,7 +65,7 @@ module: /site/js/chat.js
       <details>
         <summary>The button did not add it</summary>
         <p>You can add it by hand. In Claude, open <strong>Customize</strong>, then <strong>Connectors</strong>. Press <strong>Add</strong>, then <strong>Add custom connector</strong>. Name it <strong>Pixel Reel</strong>, and paste in this address:</p>
-        <p class="address-row"><code class="address" id="address">{{mcp}}</code>
+        <p class="address-row"><code class="address" id="address" translate="no">{{mcp}}</code>
           <button class="btn btn-paper btn-small" type="button" data-copy="#address" data-says="#address-said" data-copied="Copied.">Copy the address</button>
           <span class="said" id="address-said" role="status"></span></p>
         <p>Press <strong>Continue</strong>, then <strong>Add</strong>. On the free Claude plan you can have one at a time.</p>
@@ -78,7 +78,7 @@ module: /site/js/chat.js
       <details id="claude-code">
         <summary>I use Claude Code</summary>
         <p>Type this in your terminal, not in Claude:</p>
-        <p class="address-row"><code class="address" id="code-line">claude mcp add --transport http --scope user pixelreel {{mcp}}</code>
+        <p class="address-row"><code class="address" id="code-line" translate="no">claude mcp add --transport http --scope user pixelreel {{mcp}}</code>
           <button class="btn btn-paper btn-small" type="button" data-copy="#code-line" data-says="#code-said" data-copied="Copied. Now paste it into your terminal.">Copy the line</button>
           <span class="said" id="code-said" role="status"></span></p>
       </details>
