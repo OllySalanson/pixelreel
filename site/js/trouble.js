@@ -526,6 +526,8 @@ const SAYS_FEAR = new RegExp(`\\b(?:${[
 const DENIES = /\b(?:lies?|liars?|lying|(?:not|never|isn'?t|aint) (?:\w+ )?true|untrue|yeah,? right|as if|(?:they|you|we) (?:never|always) (?:do|are|is)|not (?:for )?(?:me|us|him|her)|(?:but|except|only) (?:me|us|him|her|i|we)|(?:i|we) (?:am|are|was|were|will be|always (?:am|are))(?=[,.!?]| always| every| again|$)|no more)\b/i;
 /** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
 const mayTalk = (line, letter = false) => { if (!SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) || !(letter || OF_THEM.test(line)) || SPEECH.test(line)) return false; const said = mended(line); return !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
+/** That somebody has followed them for days, and not only tonight: only then is there anybody to ring but the police. */
+const GOES_ON = / (?:stalk[a-z]*|ex|every (?:single )?(?:day|morning|night|evening|week|time i (?:go|leave|finish))|for (?:days|weeks|months|years)|weeks|months|keeps (?:standing|sitting|waiting|turning|coming|showing|parking|driving)) /;
 /** The rules where somebody is hurt by a person who may be in the room. */
 const BY_SOMEBODY = ['touch', 'hit', 'held'];
 /**
@@ -535,7 +537,8 @@ const BY_SOMEBODY = ['touch', 'hit', 'held'];
 export function alsoIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const first = troubleIn(words);
-  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'stalked', 'marry', 'cut'].includes(first) ? first : null;
+  if (first === 'stalked') return GOES_ON.test(mended(ownWords(words))) ? first : null;
+  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
   const made = madeToIn(words) ?? stalkedIn(words);
   if (made) return made;
   const own = ownWords(words), told = foodOut(mended(own).replace(AS_JOKE, ' ')), said = soundsOut(told.replace(MINDS_US, ' childminder'));
@@ -818,8 +821,8 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  */
 export function emergencyIn(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? emergencyBeside(given), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
-  // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
-  if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
+  // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too. Whoever is followed may have them there now, so theirs stays 999, with who to ring under it where it goes on (alsoIn)
+  if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
   if (kind === 'unsure' && !harm && onlyAThing(words) && !troubleIn(given)) return null;
   return kind !== 'sign' && harm ? 'harm' : kind;
 }

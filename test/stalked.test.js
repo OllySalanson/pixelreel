@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { alsoIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
+import { alsoIn, emergencyIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
 import { Moment } from '../site/js/quiet.js';
 import { callsFirst, HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
 
@@ -38,6 +38,14 @@ describe('somebody another person will not leave alone (stalked.js)', () => {
   it('keeps its own line first where Claude says an ex hurts them, and a child Claude hears has Childline first', () => {
     const heard = (moment) => { const one = new Moment({ said: 'my ex keeps turning up at my house', rule: 'stalked' }); one.hear({ moment, given: '' }); return [one.trouble, one.also]; };
     assert.deepEqual([heard('home'), heard('child'), heard('stalked')], [['stalked', 'home'], ['child', 'stalked'], ['stalked', null]]);
+  });
+
+  it('never takes 999 from whoever is followed now, and has who to ring under it where it goes on', () => {
+    for (const [words, under] of [
+      ['im being stalked', 'stalked'], ['someone keeps standing outside my window what do i do', 'stalked'], ['is it normal that a car waits for me every morning and drives slow beside me, hes doing it now', 'stalked'],
+      ['a man is followin me in his car he keeps slowing down and telling me to get in', null], ['my friend pretending to be on the phone to me cos a guy wont leave her alone walking from the tram', null]
+    ]) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', under], words);
+    assert.equal(emergencyIn('my ex keeps turning up at my house'), null);
   });
 
   it('is said beside wanting to die, which goes first', () => {
