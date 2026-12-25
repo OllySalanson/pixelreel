@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
-import { DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
+import { ACCOUNT_SEEN, afreshForOthers, DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS, UNSHOWN_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
@@ -378,6 +378,25 @@ describe('an account\'s own page', () => {
       await opened(is, async ({ $ }) => { assert.equal($('till-says').textContent, PAID_SAYS.wait); }, {}, '/you#paid=wait');
       for (const [address, said] of [['/you#paid=wait', 'Your payment is on its way. Sign in to see it.'], ['/you', '']]) await opened({ now: { signedIn: false }, plans: nobody }, async ({ $ }) => { assert.match($('you-out-says').textContent, said ? new RegExp(`^${said}$`) : /^(?!.*payment)/); }, {}, address);
     });
+  });
+
+  // signed out on another page of ours, and Back pressed by whoever sat down next: their address, their reels' names and what they pay were on the screen (25 Dec 2026)
+  it('is opened afresh where Back brings it back to anybody but the one it was left by', async () => {
+    const mine = 'pixelreel-mine-with', of = (mark) => JSON.stringify({ of: mark, ids: [], gone: [], at: 1 }), tried = {};
+    for (const [who, now] of Object.entries({ theirs: {}, nobody: { [ACCOUNT_SEEN]: 'out', [mine]: of('') }, another: { [mine]: of('kims-mark') } })) {
+      await onPage(page('you'), { address: '/you', stored: { [ACCOUNT_SEEN]: 'in', [mine]: of('sams-mark') } }, async ({ document, tell }) => {
+        let afresh = 0;
+        globalThis.location.reload = () => { afresh += 1; };
+        document.documentElement ??= { style: {} };
+        afreshForOthers();
+        tell('pageshow', undefined, { persisted: false });
+        tell('pagehide');
+        for (const [name, value] of Object.entries(now)) localStorage.setItem(name, value);
+        tell('pageshow', undefined, { persisted: true });
+        tried[who] = [afresh, document.documentElement.style.visibility];
+      });
+    }
+    assert.deepEqual(tried, { theirs: [0, undefined], nobody: [1, 'hidden'], another: [1, 'hidden'] });
   });
 
   it('has the way to the name they gave their reels once the plan for it has ended, to see it and take it off', async () => {

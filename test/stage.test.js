@@ -162,6 +162,20 @@ describe('the stage', () => {
     assert.ok(card.length, 'on the card');
   });
 
+  it('writes it on the card that is sent from one to another too, which flew over blank', () => {
+    const things = [{ id: 'a', is: 'house', spot: 'left', label: 'You' }, { id: 'b', is: 'bank', spot: 'right', label: 'Clinic' }];
+    const raw = { ...reel(stage({ things, moves: [{ do: 'send', what: 'swab-result', from: 'a', to: 'b', at: 1 }] })), drawings: { 'swab-result': STAND_IN } };
+    const [scene] = reelFromData(raw).scenes, said = (t) => { const g = fakeContext(); scene.draw(t, createKit(g), scene); return g.texts.map((one) => one.str).filter((one) => /Swab|result/.test(one)); };
+    assert.match(said(1.7).join(' '), /Swab result/);
+    assert.deepEqual([said(0.5), said(6)], [[], []], 'only while it goes across');
+    // between two things in the sky, whose tops are as high as there is room for
+    const sky = { ...raw, scenes: [{ ...raw.scenes[0], picture: stage({ things: [{ ...things[0], is: 'cloud', up: true }, { ...things[1], is: 'cloud', up: true }], moves: [{ do: 'send', what: 'council-tax-bill', from: 'a', to: 'b', at: 1 }] }) }], drawings: { 'council-tax-bill': STAND_IN } };
+    const [high] = reelFromData(sky).scenes, g = fakeContext();
+    for (let t = 1.1; t < 2.4; t += 0.1) high.draw(t, createKit(g), high);
+    const tops = g.texts.filter((one) => /Council|tax|bill/.test(one.str)).map((one) => one.y);
+    assert.ok(tops.length && Math.min(...tops) >= 6, `none of its name is cut off: ${Math.min(...tops)}`);
+  });
+
   it('walks somebody past another without their labels running together, and names them again once they are clear', () => {
     // as a real reel had it (24 Dec 2026): a girl walked behind a giraffe, and the two were named "Year Zoo 4"
     const p = stage({

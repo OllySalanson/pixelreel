@@ -32,6 +32,24 @@ export const BANK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'ban
 /** The fewest letters across and down a picture may have: smaller than this nobody knows what it is. */
 export const PICTURE_MIN = { cols: 6, rows: 6 };
 
+/**
+ * The bank's pictures for a page that shows a few of them, each found by its own name: { find }. The files are looked through for those lines alone. createBank reads all
+ * 6,800 and sorts their names, and everybody else on the site waits for it, a second or more as the service wakes (calm.mjs).
+ */
+export function aFewOf(dir = BANK_DIR) {
+  const at = join(dir, 'pictures'), files = readdirSync(at).filter((file) => file.endsWith('.jsonl') && file !== 'places.jsonl').map((file) => readFileSync(join(at, file), 'utf8'));
+  return {
+    find(name) {
+      const starts = `{"name":"${name.replace(/ /g, '-')}"`;
+      for (const file of files) {
+        const from = file.indexOf(starts);
+        if (from >= 0) return JSON.parse(file.slice(from, file.indexOf('\n', from)));
+      }
+      return null;
+    }
+  };
+}
+
 /** The most other words a picture is found by. */
 export const WORDS_MAX = 8;
 
@@ -189,6 +207,9 @@ export const builtInWord = (text) => filedUnder(text).map((key) => builtInWords.
 
 /** What several of a thing are with an "es" on the end, and not only an "s": "Rates" was a rat, and "fines" the fin of a fish (25 Dec 2026). */
 const SEVERAL_ES = /(?:s|x|z|ch|sh|o)es$/;
+/** Words for several of a thing that say so another way, with one of it: "Why we brush our teeth" had a birthday cake for its picture, as nothing knew that teeth are a tooth (25 Dec 2026). */
+const SEVERAL_ELSE = [['tooth', 'teeth'], ['foot', 'feet'], ['mouse', 'mice'], ['goose', 'geese'], ['ox', 'oxen']];
+const otherOf = new Map(SEVERAL_ELSE.flatMap(([one, several]) => [[one, several], [several, one]]));
 /** A word as one of a thing, and as several: "tomatoes" may be tomato, "leaves" leaf, "bee" bees. The word as given comes first. */
 function forms(word) {
   const out = [word];
@@ -198,6 +219,7 @@ function forms(word) {
     if (SEVERAL_ES.test(word)) out.push(word.slice(0, -2));
     if (word.endsWith('s') && !word.endsWith('ss')) out.push(word.slice(0, -1));
   }
+  if (otherOf.has(word)) out.push(otherOf.get(word));
   out.push(`${word}s`, `${word}es`);
   return out;
 }

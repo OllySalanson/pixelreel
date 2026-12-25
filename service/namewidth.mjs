@@ -12,3 +12,6 @@ export function inTwoLines(name) {
   const words = name.trim().split(/\s+/), lines = words.map((_, n) => [words.slice(0, n).join(' '), words.slice(n).join(' ')]);
   return lines.sort((a, b) => Math.max(...a.map(widthOf)) - Math.max(...b.map(widthOf)))[0].filter(Boolean).join('\n');
 }
+
+/** `words` with each letter as one about as wide that says nothing: "Boil it." is "Nnll lt.". A reel's page keeps room for its longest words before its script is there, and holds none of them. */
+export const shapeOf = (words) => words.replace(/\p{L}|\p{N}/gu, (one) => (/\d/.test(one) ? '0' : /[ijlI]/.test(one) ? 'l' : /[tfr]/.test(one) ? 't' : /[mwMW]/.test(one) ? 'm' : /\p{Lu}/u.test(one) ? 'N' : 'n'));

@@ -11,6 +11,7 @@ import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
 import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
+import { isLink } from '../site/js/given.js';
 import { callsFirst } from '../site/js/trouble-lines.js';
 import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, readBeside, readEmergency, readPromise, readTrouble, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
@@ -132,6 +133,14 @@ export const filmPromise = (words) => filmTrouble(words) === 'child' && ofNobody
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */
 export const wasGiven = (status) => Boolean(status?.from) && status.from.what !== 'question';
 
+/**
+ * Whether it was what somebody typed beside a photo or a link that was danger now, by what Claude said of it, and not the thing they gave: "my son ate this mushroom". A paper's own words may be in what was
+ * asked, so not of one, nor of a link with nothing typed beside it, whose own address may say "heart-attack" (`notes`). A photo's reel made again, simpler or shorter, has no notes of its own, and is still that. Its reel has the
+ * emergency's words, and goes on no list, as the same words do with no photo (putsAway).
+ */
+export const typedDanger = (moment, status, notes) => moment?.asked === DANGER && ['picture', 'page'].includes(status?.from?.what)
+  && ([notes].flat().some((note) => typeof note === 'string' && !isLink(note)) || (status.from.what === 'picture' && Boolean(status.again)));
+
 /** The gravest of `kinds` of moment, or null where none is known: one whose card opens with 999 first, then a danger, then the rest that have somebody to ring. */
 const GRAVEST = [...KINDS.filter(callsFirst), DANGER, ...KINDS.filter((kind) => !callsFirst(kind)), 'worry', 'unsure', EVERYDAY, ORDINARY];
 export const gravest = (kinds) => GRAVEST.find((kind) => kinds.includes(kind)) ?? null;
@@ -178,7 +187,7 @@ export async function putsAway(notes, moment, status) {
   for (const words of [notes].flat()) {
     if (callsNow(await inTurns(readEmergency(words))) || (goesAway(await inTurns(readTrouble(words)), given) && !(ordinary && await inTurns(readPromise(words))))) return true;
   }
-  return goesAway(makersMoment(moment, status), given);
+  return typedDanger(moment, status, notes) || goesAway(makersMoment(moment, status), given);
 }
 
 /**

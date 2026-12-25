@@ -6,6 +6,7 @@ import { bigOnes, cutHtml, fullWall, ON_FRONT, onWall, wallHtml } from '../servi
 import { createService } from '../service/server.mjs';
 import { sitePage, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
+import { askedOn, dayIn, DAYS, threeOf } from '../service/today.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { WALL } from '../service/wall.mjs';
 import { startWall } from '../site/js/examples.js';
@@ -87,6 +88,15 @@ describe('the wall of questions', () => {
     }
   });
 
+  it('leaves out the three over it, whichever day it is, and is as full without them', () => {
+    for (let n = 0; n < DAYS.length; n++) {
+      const three = threeOf(dayIn(Date.UTC(2026, 11, 26 + n, 12))), wall = wallHtml({ besides: three }), up = wall.match(/<li[\s\S]*?<\/li>/g), words = [...wall.matchAll(/data-asked="([^"]+)"/g)].map(([, one]) => one.replace(/&#39;/g, "'"));
+      assert.equal(new Set([...three, ...words]).size, onWall(), `${three[1]}: every one of them is on the page, once`);
+      assert.equal(words.length, onWall() - 3, three[1]);
+      for (const across of [4, 6, 8]) assert.equal(gaps(up.map((one) => one.includes('asked-big')), across), 0, `${three[1]} ${across} across`);
+    }
+  });
+
   it('draws the shortest big, as their words are as big as a poster', () => {
     const last = Array.from({ length: 8 }, (_, i) => `${i}?`);   // the last eight are always small, however short
     assert.deepEqual(bigOnes(['Why does rain smell so good?', 'Why is it?', 'How do ants all find your picnic?', 'Who?', ...last], 2), ['Why is it?', 'Who?']);
@@ -111,6 +121,11 @@ describe('the cut of the wall on the front page', () => {
     assert.equal(bigs.slice(0, -1).filter((big) => !big).length % 2, 0, 'on a phone a big one is a row, and the rest are in twos');
     assert.match(frames.at(-1), new RegExp(`<a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more\\.</span><strong class="btn btn-gold">See them all</strong></a>`));
     for (const width of ['36rem', '100rem']) assert.match(readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8'), new RegExp(`@container asked \\(min-width: ${width}\\) \\{[^\\n]*--across: ${width === '36rem' ? 4 : 6};`), 'never eight, which leaves a hole');
+  });
+
+  it('says how many more there are with the day\'s question counted among those it shows', () => {
+    const shows = (html) => [html.match(/data-asked="/g).length, Number(/And (\d+) more\./.exec(html)[1])];
+    for (const besides of [[], [askedOn('2026-12-27')]]) { const [shown, more] = shows(cutHtml({ besides })); assert.equal(shown + besides.length + more, onWall(), `${besides}`); }
   });
 
   it('is of other questions than the box has over it, and the wall itself opens on others again', () => {
@@ -189,7 +204,8 @@ describe('the examples page', () => {
     }
   });
 
-  it('has a picture of the wall itself for a link to it', () => {
+  it('has a picture of the wall itself for a link to it, and a name that says examples of what', () => {
+    assert.match(page('on'), /<title>Examples: questions answered in short cartoons - Pixel Reel<\/title>/);
     assert.match(page('on'), /<meta property="og:image" content="https:\/\/reels\.example\/site\/art\/share-examples\.png">/);
     const png = Buffer.from(staticFile('/site/art/share-examples.png').bytes);
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
@@ -203,16 +219,25 @@ describe('the examples page', () => {
 });
 
 describe('a question on the wall', () => {
+  it('is one with a film: tomorrow\'s, still in the dark, is not played, and pressed does nothing', async () => {
+    await stand(async ({ heard, fetched, frames }) => {
+      const next = { closest: (what) => (what === '.asked-one' ? next : null), matches: () => true, dataset: {} };
+      heard.click({ target: next });
+      heard.pointerover({ target: next, pointerType: 'mouse' });
+      assert.deepEqual([fetched, frames], [[], []]);
+    });
+  });
   const settled = () => new Promise((go) => { setImmediate(go); });
   /** A wall with one question on it, and what is heard and kept, where no film ever comes. */
   async function stand(run, { still = false, saveData = false, pathname = '/' } = {}) {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
-    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
+    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (['.asked-one', 'a.asked-one'].includes(what) ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
-    const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver', 'MutationObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-    const fetched = [];
-    set('document', { readyState: 'complete', createElement: () => canvas, documentElement: { dataset: still ? { motion: 'off' } : {} } });
+    const fetched = [], root = { dataset: still ? { motion: 'off' } : {}, hasAttribute: (name) => name === 'data-ring' && 'ring' in root.dataset };
+    set('document', { readyState: 'complete', createElement: () => canvas, documentElement: root });
+    set('MutationObserver', class { constructor(fn) { root.changed = fn; } observe() {} });
     set('sessionStorage', { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) });
     set('fetch', async (url) => { fetched.push(url); throw new TypeError('Failed to fetch'); });
     set('requestAnimationFrame', (step) => frames.push(step));
@@ -222,12 +247,24 @@ describe('a question on the wall', () => {
     set('matchMedia', () => ({ matches: false, addEventListener() {} }));
     try {
       startWall({ addEventListener: (type, fn) => { heard[type] = fn; }, querySelectorAll: () => [one] });
-      await run({ heard, one, fetched, frames, watched });
+      await run({ heard, one, fetched, frames, watched, root });
       await settled();
     } finally {
       for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; }
     }
   }
+
+  it('stands still while the page says who to ring, to somebody who has typed their own trouble in the box over it', async () => {
+    await stand(({ heard, one, frames, root }) => {
+      heard.pointerover({ pointerType: 'mouse', target: one });
+      assert.equal(frames.length, 1, 'pointed at, it plays');
+      root.dataset.ring = '';
+      root.changed();
+      assert.equal(frames.length, 0, 'and is stopped where it was playing');
+      heard.pointerover({ pointerType: 'mouse', target: one });
+      assert.equal(frames.length, 0);
+    }, { pathname: '/watch/why-does-popcorn-pop' });
+  });
 
   it('is noted for its own page as it is pressed, which plays it as it opens', async () => {
     await stand(({ heard, one }) => {

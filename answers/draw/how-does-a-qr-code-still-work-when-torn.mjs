@@ -7,8 +7,8 @@ export const says = [
   'First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged.',
   'The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.',
   'Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.',
-  'But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.',
-  'So it\'s always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it.'
+  'But the spares can\'t help if too much is gone. Rip off just one big corner, and many scanners can\'t even find their bearings.',
+  'Still, a torn code is often worth a try, if you\'re sure who put it there. The spares doing the quiet rebuilding might be exactly enough to save it.'
 ];
 export const seconds = [6.5, 7, 7.4, 7, 7.7, 7.1, 6.6];
 

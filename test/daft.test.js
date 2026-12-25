@@ -36,6 +36,12 @@ describe('the cartoon machine', () => {
     for (const list of [WHO, DOES, WHAT, WHERE]) assert.equal(new Set(list.map(({ name }) => name)).size, list.length, 'each once');
   });
 
+  it('has nothing on its lists that could be taken for an insult beside any of its people or places', () => {
+    const what = WHAT.map(({ name }) => name);
+    assert.deepEqual(['banana', 'watermelon', 'underpants'].filter((name) => what.includes(name)), []);
+    assert.equal(daftFrom('superhero.eats.banana.jungle'), null);
+  });
+
   it('knows a cartoon by its address, and nothing that is not on its lists', () => {
     assert.equal(addressOf(DAFT_FIRST), 'penguin.eats.double-decker-bus.mars-surface');
     assert.deepEqual(daftFrom(addressOf(DAFT_FIRST)), DAFT_FIRST);
@@ -76,6 +82,9 @@ describe('a link to a cartoon', () => {
     const page = await (await fetch(`${at}/bank?cartoon=granny.fights.xylophone.courtroom`)).text();
     assert.match(page, /<title>A granny fights a xylophone in court\.<\/title>/);
     assert.match(page, /<meta property="og:image" content="https:\/\/reels\.example\/bank\/cartoon\/granny\.fights\.xylophone\.courtroom\.png">/);
+    // an app that keeps one picture for each address took every cartoon for the same page, and a search still knows only the one
+    assert.match(page, /<meta property="og:url" content="https:\/\/reels\.example\/bank\?cartoon=granny\.fights\.xylophone\.courtroom">/);
+    assert.match(page, /<link rel="canonical" href="https:\/\/reels\.example\/bank">/);
     assert.match(page, /data-cartoon="granny\.fights\.xylophone\.courtroom"/);
     const plain = await (await fetch(`${at}/bank`)).text();
     assert.match(plain, /<title>Picture bank: mix up a silly cartoon - Pixel Reel<\/title>/, 'and the bank is as it was for whoever comes next');

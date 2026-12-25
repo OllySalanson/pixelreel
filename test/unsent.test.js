@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { askedHere, forgetAsked, helpHere, keepFileKind, keepHelp, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
+import { askedHere, broughtOn, forgetAsked, helpHere, keepFileKind, keepHelp, keepSaid, keepShort, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
 import { keepYou } from '../site/js/looks.js';
 import { YOU } from '../site/js/stored.js';
 import { keepTogether } from '../site/js/together.js';
@@ -58,6 +58,16 @@ describe('words typed and never sent', () => {
     assert.equal(device.all(), 'pixelreel-comfort={"size":"3"}');
   });
 
+  // from a reader of the code, 25 Dec 2026: the pages where they pay let go of the note as they opened, and the home page's box was empty
+  it('are in the box they come back to from paying, whatever pages opened on the way', () => {
+    const reel = 'aB3_efgh-jklmnopqrstuv', asked = ['Can a boat have the same name as mine?'];
+    writeNotes(tab, reel, asked);
+    keepShort(tab, reel);
+    dropOldWords(tab, Date.now(), device);
+    dropOldWords(tab, Date.now(), device);
+    assert.deepEqual([broughtOn(tab, 'make'), readNotes(tab, 'make')], [{ id: reel, notes: asked }, asked]);
+  });
+
   it('all go as somebody signs out, from the device and from the tab, and the rest of what it keeps stays', () => {
     device.setItem('pixelreel-comfort', '{"size":"3"}');
     writeNotes(tab, 'aB3_efgh-jklmnopqrstuv', [`${SECRET}, beside a reel`]);
@@ -68,6 +78,7 @@ describe('words typed and never sent', () => {
     sentFirst(tab, 'other', [`${SECRET}, being made`]);
     keepWanted(device, 'make', { notes: [SECRET], own: tab });
     keepSaid(tab, 'other', [SECRET]);
+    keepShort(tab, 'make', Date.now(), 'other');   // what it was about, for once they have paid
     keepFileKind(tab, 'make', 'pdf');
     keepHelp(tab, 'other', { says: SECRET });
     keepWords(tab, `${TAB_WORDS_AT.early}make`, [`${SECRET}, before the box was awake`]);
@@ -107,6 +118,19 @@ describe('words typed and never sent', () => {
     keepHelp(tab, 'mine', help);
     keepHelp(tab, 'next', undefined);
     assert.equal(helpHere(tab, 'mine'), null, 'nor kept once the next is asked for');
+  });
+
+  // from another reader of the site, 25 Dec 2026: whoever sat down next at a library's computer had the whole of a letter pasted there
+  it('go from the tab as the reel of a letter pasted in is made, and a question stays, for its own page to be loaded again', () => {
+    const letter = 'Dear Mrs Okafor,\nAbout your tenancy at 12 Elm Row.\nYours sincerely, A Bell';
+    for (const [words, left] of [[letter, ''], ['how do bees make honey', 'how do bees make honey']]) {
+      sentFirst(tab, 'mine', [words]);
+      keepSaid(tab, 'mine', [words]);
+      settleAsked(tab, 'other', true);
+      assert.ok(words.startsWith(saidFor(tab, 'mine').slice(0, 20)));
+      settleAsked(tab, 'mine', true);
+      assert.equal(saidFor(tab, 'mine'), left);
+    }
   });
 
   it('go from the tab once the page of a reel that showed who to ring has read them', () => {
