@@ -5,6 +5,9 @@
 - **On a phone, the teeth in lost property stood in front of the shelf behind them.** The shelves are lower there, and the teeth hide nothing.
 - **The label on them had a black dot beside its words.** It is the hole for the string, and now looks like one.
 - **The empty picture house on Your reels had a projector window and no beam.** It has one, wider all the way down, with dust in it.
+- **Words and rows that broke badly on some screens.** On most phones the press page's headline took a third line for one word, and "2 free every
+  month." in How it works a second. On a tablet held sideways, the four things to feed the shredder stood three and one, and "on Android" stood
+  alone under "on an iPhone". Bigger letters somebody chose are as big as before.
 
 | What the picture shows: the press film, lost property on a phone, and the empty picture house, before on top and now under them |
 | --- |

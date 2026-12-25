@@ -81,6 +81,8 @@
   .daily-photos li:is(:first-child, :last-child) { grid-area: auto / 1 / auto / span 2; }
   .daily-reelie, .daily-items article:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* the odd one out has the row to itself, so no box is missing its corner */
 }
+/* the big headline on two lines, not three with one word on the last */
+@media (min-width: 360px) and (max-width: 430px) { html:not([data-size="2"], [data-size="3"]) .daily-lead h2 { font-size: min(2.25rem, 8.6vw); } }
 @media (max-width: 40rem) {
   .daily-top { grid-template-columns: minmax(0, 1fr); }
   .daily-top h1, .daily-ear:not(.daily-write), .daily-write { grid-area: auto; text-align: left; }
