@@ -17,6 +17,8 @@ const SOUND = 'pixelreel-sound-1';   // recordings, which never change under the
 const REELS = 'pixelreel-reels-1';   // made reels someone chose to keep: the same name as KEPT in site/js/kept.js
 const SHARED = 'pixelreel-shared-1'; // what a phone has just shared to Pixel Reel, until the page takes it: the same name as in site/js/shared.js
 const OFFLINE = '/offline';          // the page shown in place of one that was never kept
+const CARTOON = '/reels/site-offline/audio/', SAYS = `${CARTOON}manifest.json`;   // the voice of the cartoon on that page, which has to play with no internet, and its list
+// Once kept, its words, pictures and voice are never asked for again: changed, they go in a folder of a new name (test/app.test.js holds this to it)
 const WAIT_MS = 4000;                // how long a slow connection is given before a kept copy of a page, picture or letters is shown instead
 const MOST_SOUND = 400;              // how many recordings are kept before the oldest are let go
 const MOST_PAGES = 40;               // how many pages one message may ask to have kept
@@ -67,7 +69,7 @@ async function freshOrKept(event, key, asked, { wait = WAIT_MS, late = null, sav
   try {
     const res = await Promise.race([fresh, slow]);
     if (res === kept && late) event.waitUntil(fresh.then(late).catch(() => {}));
-    return res.status >= 500 ? kept : res;
+    return res.status >= 500 || res.status === 429 ? kept : res;
   } catch {
     return kept;
   } finally {
@@ -126,7 +128,7 @@ async function page(event, path) {
   // the browser may have started asking for the page while this was waking up
   const asked = Promise.resolve(event.preloadResponse).then((early) => early ?? fetch(event.request)), reel = reelFile(path)?.[1];
   // a deleted reel's page says so, and never asks for its play.json: told "No reel here", its friend's phone kept it, and played it with no internet (24 Dec 2026)
-  if (reel) event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(reel) : null), () => { /* not reached, so nothing is known of it */ }));
+  if (reel) event.waitUntil(asked.then((res) => (res.status === 404 ? forgetGone(reel) : null), () => { /* not reached, so nothing is known of it */ }));
   try {
     // a reel somebody chose to keep is not among the pages, but opens as soon as they do: on a classroom's wifi that let nothing through, or while
     // the service was in trouble, the one page they had saved never came (24 Dec 2026)
@@ -142,6 +144,18 @@ async function page(event, path) {
     const kept = reel && (await keptReel(path));   // a reel that was kept still has its page
     return kept ?? (await (await caches.open(PAGES)).match(OFFLINE)) ?? Response.error();
   }
+}
+
+/**
+ * Forgets a kept reel that the service says has gone, in its own words for it: `said` is what it said of the reel, or else it is asked. Whatever else says "not found" is not the
+ * service: a school's filter has a page of its own for what it does not let through, and the reel saved for that very day went, with its page (25 Dec 2026).
+ */
+async function forgetGone(id, said = null) {
+  if (!(await keptReel(`/r/${id}/play.json`))) return;
+  try {
+    const res = said ?? (await fetch(`/r/${id}/play.json`, { cache: 'no-store' }));
+    if (res.status === 404 && (await res.json())?.state === 'gone') await forgetReel(id);
+  } catch { /* not reached, or not the service's own answer: nothing is known of it */ }
 }
 
 /** Forgets a kept reel: its page, what its player asks for, and its recordings. */
@@ -174,7 +188,7 @@ async function keptReel(path) {
  */
 async function reelPlay(event, path, id) {
   const asked = fetch(event.request);
-  event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(id) : null), () => { /* not reached, so nothing is known of it */ }));
+  event.waitUntil(asked.then((res) => (res.status === 404 ? forgetGone(id, res.clone()) : null), () => { /* not reached, so nothing is known of it */ }));
   if (event.request.headers.has('x-reel-fresh')) return asked;
   const wait = shownKept.delete(id) ? 0 : WAIT_MS;
   return freshOrKept(event, path, asked, { wait, saved: await keptReel(path) });
@@ -212,7 +226,9 @@ async function sound(request, path) {
     if (whole.status !== 200) return whole;
     await cache.put(path, whole.clone());
     const keys = await cache.keys();   // oldest first
-    await Promise.all(keys.slice(0, Math.max(0, keys.length - MOST_SOUND)).map((old) => cache.delete(old)));
+    // never the voice of the cartoon for when there is no internet, which has to be all here
+    const old = keys.slice(0, Math.max(0, keys.length - MOST_SOUND)).filter(({ url }) => !new URL(url).pathname.startsWith(CARTOON));
+    await Promise.all(old.map((one) => cache.delete(one)));
   }
   return part(whole, request.headers.get('range'));
 }
@@ -239,6 +255,27 @@ async function keepPage(path, must = false) {
   await cache.put(path, res.clone());
   const got = await keepNamed(cache, await res.text());
   if (must && got.some((one) => one.status === 'rejected')) throw new Error(`a file ${path} needs could not be kept`);
+}
+
+/**
+ * Keeps the voice of the cartoon that the "not online" page plays, about 270 KB, once a page is up and has all it needs for itself: not for
+ * somebody who has asked their browser to save data. Its list of recordings is put by last, and only once every one of them is here:
+ * with no list, the device's own voice reads the cartoon, where with a list and no recording it would wait for the internet.
+ */
+async function keepCartoon() {
+  if (self.navigator.connection?.saveData) return;
+  const cache = await caches.open(PAGES), sounds = await caches.open(SOUND);
+  if (!(await cache.match(OFFLINE))) return;   // it is for that page alone
+  const had = await cache.match(SAYS), res = had ?? (await fetch(SAYS));
+  if (res.status !== 200) return;
+  const { clips } = await res.clone().json();
+  for (const { file } of clips) {
+    if (await sounds.match(CARTOON + file)) continue;
+    const clip = await fetch(CARTOON + file, { priority: 'low' });   // after the voice of a reel that somebody has just pressed Play on
+    if (clip.status !== 200) throw new Error(`${file} would not come`);
+    await sounds.put(CARTOON + file, clip);
+  }
+  if (!had) await cache.put(SAYS, res);
 }
 
 /**
@@ -291,6 +328,7 @@ self.addEventListener('fetch', (event) => {
   const safely = (answer) => event.respondWith(answer.catch(() => fetch(request)));
   const reel = reelFile(path);
   if (isSound(path)) safely(sound(request, path));
+  else if (path === SAYS) safely(caches.open(PAGES).then((cache) => cache.match(SAYS)).then((kept) => kept ?? fetch(request)));   // kept by keepCartoon alone, once every recording is here
   else if (request.mode === 'navigate') { if (isPage(path)) safely(page(event, path)); }
   else if (reel?.[2] === 'play.json') safely(reelPlay(event, path, reel[1]));
   else if (reel?.[2]) safely(reelSound(request, path));
@@ -301,7 +339,7 @@ self.addEventListener('fetch', (event) => {
 // is on a phone's home screen, every page it links to.
 self.addEventListener('message', (event) => {
   const paths = Array.isArray(event.data?.keep) ? event.data.keep.filter((path) => typeof path === 'string' && isPage(path)).slice(0, MOST_PAGES) : [];
-  if (paths.length) event.waitUntil(Promise.allSettled(paths.map((path) => keepPage(path))));
+  if (paths.length) event.waitUntil(Promise.allSettled(paths.map((path) => keepPage(path))).then(keepCartoon).catch(() => { /* asked for again by the next page */ }));
 });
 
 // An alert for the site's owner (/owner, service/push.mjs), sealed so that only this device can read it. One is always shown, as

@@ -469,11 +469,30 @@ const SIGNED = /(?:^|\n)[ \t]*(?:yours (?:sincerely|faithfully)|(?:kind|best|man
  * (service/moment.mjs). A letter somebody wrote about themselves, to a doctor or to say goodbye, has more of them in it than of you, and is read whole.
  */
 export function ownWords(words) {
-  if (typeof words !== 'string' || words.length < 200 || LETTER_MARKS.filter((mark) => mark.test(words)).length < 2) return words;
-  if ((words.match(MINE) ?? []).length > (words.match(YOURS) ?? []).length) return words;
-  const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words), from = greets?.index ?? 0, to = signs ? signs.index + signs[0].length : words.length;
-  const round = `${words.slice(0, from)}\n${words.slice(to)}`.split('\n').filter((line) => OF_THEIRS.test(line));
-  return [...round, ...words.slice(from, to).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
+  if (!isLetter(words)) return words;
+  const { greets, signs, over, under } = partsOf(words);
+  return [...`${greets ? over : ''}\n${signs ? under : ''}`.split('\n').filter((line) => OF_THEIRS.test(line)), ...words.slice(greets?.index ?? 0, signs ? words.length - under.length : words.length).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
+}
+/** Whether `words` are an office's letter to somebody, and not their own of one. */
+const isLetter = (words) => typeof words === 'string' && words.length >= 200 && LETTER_MARKS.filter((mark) => mark.test(words)).length >= 2 && (words.match(MINE) ?? []).length <= (words.match(YOURS) ?? []).length;
+/** What stands over a letter's greeting and under its end: its first line and its last where it has neither. */
+function partsOf(words) {
+  const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words);
+  return { greets, signs, over: greets ? words.slice(0, greets.index) : words.slice(0, words.indexOf('\n') + 1), under: signs ? words.slice(signs.index + signs[0].length) : words.slice(words.lastIndexOf('\n') + 1) };
+}
+/** How many lines next to a letter, and at either end of all that was pasted, are read for a cry with no "I" or "my" in it (roundLetter). */
+const BESIDE_MOST = 40;
+/**
+ * What is typed round `words` where they are an office's letter, and otherwise all of them: over it and under it, and never what is said in it. A clinic writes "I saw him on the ward, and he had slurred
+ * speech", and that is no cry of whoever pasted it (typedBeside, service/writer.mjs).
+ */
+export function roundLetter(words) {
+  if (!isLetter(words)) return words;
+  const { over, under } = partsOf(words);
+  // whatever is not plainly theirs is read for an emergency where somebody types: next to the letter, and at either end of it all
+  const read = new Map(), cries = (line) => { if (!read.has(line)) read.set(line, ![null, 'unsure'].includes(emergencyIn(line))); return read.get(line); };
+  const theirs = (part) => part.split('\n').map((line) => line.trim()).filter((line, at, lines) => OF_THEIRS.test(line) || (line && (at < BESIDE_MOST || at >= lines.length - BESIDE_MOST) && cries(line)));
+  return [...theirs(over), ...theirs(under)].join('\n');
 }
 
 // "My dad hits me" typed over or under a paste of more than 3,000 letters said nothing at all, as the rules read no more than that, and "i am scared" over or under any letter was lost

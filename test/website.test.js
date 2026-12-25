@@ -10,7 +10,7 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { EMBED_POLICY, embedPage, SITE_POLICY, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { embedState, takeTurns } from '../site/js/embed.js';
+import { embedState, saysFirst, takeTurns } from '../site/js/embed.js';
 import { hush } from '../site/js/player.js';
 import { EMBED_HEIGHT, EMBED_WIDTH, embedCode, websiteWords } from '../site/js/website.js';
 
@@ -28,9 +28,10 @@ async function record(dir) {
 describe('the lines for another website', () => {
   it('are a frame that plays the reel from the service, as wide as its column and as tall as the player', () => {
     const code = embedCode('https://pixelreel.pro', 'abcdefghijklmnopqrstuv', 'Tea');
-    assert.equal(code, '<div style="max-width:720px;container-type:inline-size">' +
+    // with no width of its own it was 0 wide in a column that centres what it holds; and without the wake lock a phone's screen went dark in the middle of a reel (25 Dec 2026)
+    assert.equal(code, '<div style="box-sizing:border-box;width:100%;max-width:720px;container-type:inline-size;contain-intrinsic-width:260px">' +
       '<iframe src="https://pixelreel.pro/r/abcdefghijklmnopqrstuv/embed" title="Tea, a pixel reel" width="720" height="656" ' +
-      'style="display:block;width:100%;height:max(56.25cqw + 251px, 31.25cqw + 380px, 640px - 55cqw);border:0" allow="autoplay; fullscreen" loading="lazy"></iframe></div>');
+      'style="display:block;width:100%;height:max(56.25cqw + 251px, 31.25cqw + 380px, 640px - 55cqw);border:0" allow="autoplay; fullscreen; screen-wake-lock" loading="lazy"></iframe></div>');
     assert.equal(EMBED_WIDTH, 720);
     assert.match(code, new RegExp(`height:${EMBED_HEIGHT.replace(/[()+]/g, '\\$&')};`));
     assert.doesNotMatch(code, /<script/, 'no script, which many websites will not take');
@@ -81,6 +82,9 @@ describe('a reel in another website\'s frame', () => {
     for (const state of ['writing', 'queued', 'recording']) assert.equal(embedState({ state }).state, 'making', `${state}: asked again`);
     assert.equal(embedState({ state: 'unreachable' }).state, 'making', 'no internet for now: asked again');
     assert.equal(embedState({ state: 'ready' }).state, 'making', 'ready, but with no reel handed over: asked again');
+    // after half an hour it is asked no more, and still said "It will try again"
+    assert.equal(embedState({ state: 'unreachable' }, true).words, 'Load this page again to see if it is ready.');
+    assert.deepEqual([embedState({ state: 'gone' }, true), embedState({ state: 'ready', reel: TEA }, true)], [embedState({ state: 'gone' }), { state: 'ready' }]);
   });
 
   it('says a reel that is made but that the player cannot read cannot be played, and stops asking', () => {
@@ -92,7 +96,9 @@ describe('a reel in another website\'s frame', () => {
   });
 
   it('is the one page any website may frame', () => {
-    assert.equal(EMBED_POLICY, SITE_POLICY.replace("frame-ancestors 'none'", 'frame-ancestors *'));
+    // none named: a "*" is every address on the web, and not a page in a file, where somebody tries the lines first
+    assert.equal(EMBED_POLICY, SITE_POLICY.replace(/; frame-ancestors 'none'$/, ''));
+    assert.doesNotMatch(EMBED_POLICY, /frame-ancestors/);
     assert.match(SITE_POLICY, /frame-ancestors 'none'$/, 'every other page still may not be');
   });
 
@@ -106,6 +112,20 @@ describe('a reel in another website\'s frame', () => {
     assert.match(html, /<script type="module" src="\/v\/[\w-]{12}\/site\/js\/embed\.js"><\/script>/);
     assert.match(html, /<link rel="ahead" href="\/v\/[\w-]{12}\/site\/js\/player\.js">/);
     assert.doesNotMatch(html, /\{\{|main\.js|bottle|data-count|top-nav|mynotes/, 'nothing else of the site: no bar, no box, no counting');
+    // a script lost on the way left it saying "Sound will start" over no Play, with no way on
+    assert.match(html, /<div class="reel-words" aria-hidden="true"><p class="on">One moment\.<\/p>/);
+    assert.doesNotMatch(html, /Sound will start/);
+    assert.match(html, /<p class="reload">Not working\? <a class="whole" href="">Load it again<\/a><\/p>/);
+  });
+
+  it('says before Play that nobody has checked it, where its own page says so, and tells a screen reader why one does not play', () => {
+    assert.equal(saysFirst({ help: { unchecked: true, says: null, page: null } }), 'Nobody has checked this reel yet.');
+    for (const play of [{}, { help: { unchecked: false, page: { name: 'the NHS' } } }]) assert.equal(saysFirst(play), '');
+    const code = readFileSync(new URL('../site/js/embed.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /html\[data-scripts\] \.embed-in > \.reel:not\(:has\(> \.reel-screen > \.reel-full\)\) > \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); \}/, 'with that key gone the bar was 26 pixels tall for a finger, and the words jumped 18 as the page woke');
+    assert.match(embedState({ state: 'gone' }).words, /this reel/, 'heard by itself, in the middle of another page');
+    assert.match(code, /if \(live && live\.textContent !== now\.words\) live\.textContent = now\.words;/, 'said once, however often it is asked');
+    assert.match(code, /if \(!document\.fullscreenEnabled\) root\.querySelector\('\.reel-full'\)\?\.remove\(\);[^\n]*\n {2}const player = new ReelPlayer\(root\);/, 'gone before the player asks for it');
   });
 });
 

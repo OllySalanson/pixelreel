@@ -15,13 +15,17 @@ import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
-import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
+import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, opensWithIt, sendsThere, tellsThem } from './emergency.mjs';
 import { claudeClient } from './libraries.mjs';
+import { EMERGENCY } from './official.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { figuresIn } from './slips.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap, limitProblems } from './limits.mjs';
-import { warningsLost } from './warnings.mjs';
+import { warningsIn, warningsLost } from './warnings.mjs';
+import { callsNow } from '../site/js/official.js';
+import { countryOf } from '../site/js/place.js';
+import { emergencyIn, personal } from '../site/js/trouble.js';
 
 export { shownOn };
 
@@ -201,6 +205,7 @@ The source is a letter, a notice or a form that somebody was sent, and whoever w
 - help for somebody who cannot pay or cannot come, who needs an interpreter, large print or help with the form, or who gets worse or cannot wait: who gives it, how to get it, and how soon to ask;
 - a right to question it, challenge it, refuse, appeal or be heard, and what paying does to it;
 - where each form or payment goes, what they must turn up to, and what spoils it (not signed, cash in the post);
+- what they must not do, and any limit or dose ("nothing to eat from midnight", "do not drive"), and what would send them to 999, 111 or a hospital;
 - what happens if they do nothing, the worst of it too.
 One that is only named ("the letter also covers urgent care") is left out all the same, as nobody could act on it. Look for these in the source first, one at a time, and only then in the reel.
 Give such a one the kind "missing", the scene it belongs in, nothing in "claim", and in "truth" what the source says. To mend it, add to that scene's line the fewest plain words that say it, as surely as the source does, and keep the rest of the line word for word. Nothing else that is left out is wrong: not ways to pay, opening hours, how a form is filled in, data protection or which law it is under. A line that reads out a phone number, a web address, an email, a postal address or a reference number is wrong too: say in its place that it is on the screen, and put it in that scene's caption. Give one entry a scene, with all that is mended in it.`;
@@ -247,16 +252,18 @@ export function wholeLine(was, mended, { own = false, sent = false } = {}) {
  * 999 or A&E where its line did not, or that still does in an `emergency` (its opening sentence: emergency.mjs), as all else gives way to that.
  * So does a caption or a title that now sends somebody there as its line does: one said "ring 111" where its line said to call 999, and could
  * not be put right, as "ring 111" was lost (23 Dec 2026). A scene whose line is put right while what it shows still gives the old sum, day or time
- * (stillShown) is in both: the line is mended, and the reel is not taken as checked.
+ * (stillShown) is in both: the line is mended, and the reel is not taken as checked. Where somebody typed what may be `theirs` beside the source, no line that sends
+ * them to 999 or A&E stops doing so, whatever the source says.
  */
-export function mendsOf(raw, lines, { held = false, own = false, sent = false, emergency = '' } = {}) {
-  const words = [], refused = [], warnings = [];
+export function mendsOf(raw, lines, { held = false, own = false, sent = false, theirs = false, emergency = '' } = {}) {
+  // a letter's line that softens an emergency is said anew, never kept with the mend after it (wholeLine): "Ring the clinic on Monday. Stay with her until the ambulance comes"
+  const words = [], refused = [], warnings = [], soft = (was) => theirs && emergency !== '' && SOFT.test(was.say ?? was.caption ?? '') && figuresIn(was.say ?? was.caption ?? '').every(({ is }) => is.startsWith('ring '));
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], given = {};
     for (const part of ['title', 'caption', 'say']) {
       const gave = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
       if (!gave || gave === was[part]) continue;
-      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', gave, { own, sent }) : gave;
+      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', gave, { own: own || soft(was), sent: sent && !soft(was) }) : gave;
       if (whole && whole !== was[part]) given[part] = whole;
     }
     const seen = shownOn(was.picture), shown = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
@@ -266,9 +273,12 @@ export function mendsOf(raw, lines, { held = false, own = false, sent = false, e
     if (!one || !Object.keys(given).length) { refused.push(line.scene); continue; }
     const { shows = {}, ...mend } = one;
     delete mend.scene;
-    const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
+    const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency), tells = (words) => tellsThem(words, emergency, { ifs: true });
     const joins = (part) => part !== 'say' && sends(after) && sends(mend[part]) && !sends(was[part]);
-    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...Object.entries(shows)].flatMap(([old, now]) => warningsLost(old, now));
+    const gone = theirs && !tells(after) ? Object.keys(mend).filter((part) => tells(was[part]) && !tells(mend[part])).map((part) => was[part]) : [];
+    // and in one, nothing that says never to do a thing goes because the thing they gave says otherwise: "never make him sick", under a bottle of bleach whose label says to drink water. Its figures may be put right
+    if (theirs && emergency) gone.push(...Object.keys(mend).flatMap((part) => warningsLost(noFigures(was[part]), noFigures(mend[part]))).filter((warning) => NEVER_DO.test(warning) && !SOFTENS.test(warning)));
+    const lost = gone.length ? gone : held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...Object.entries(shows)].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
     if (lost.length || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
     else if (had) Object.assign(had, one);
@@ -277,6 +287,13 @@ export function mendsOf(raw, lines, { held = false, own = false, sent = false, e
   for (const one of words) if (one.say && !refused.includes(one.scene) && stillShown(raw.scenes[one.scene - 1], withWords(raw, [one]).scenes[one.scene - 1])) refused.push(one.scene);
   return { words, refused, warnings };
 }
+
+/** An order never to do a thing, as warningsLost gives it, and one that only keeps somebody from 999, which in an emergency is to go (JUDGED), as "There is no rush" and "This is not serious" are, which order nothing. */
+const NEVER_DO = /^(?:(?:please|and|but|so|or|then|just|also) )*(?:do not|never|avoid|nothing (?:to|by)|no (?:food|drinks?))\b|\bmust (?:not|never)\b/, SOFTENS = /\b(?:not|never|avoid) (?:\w+ )?(?:ring|call|phone|dial|see|need|bother|mind|worry|panic|rush|hurry|go (?:in|to (?:a&e|the|your|hospital))|(?:be|get) (?:worried|alarmed|afraid|scared|frightened|upset))\b/;
+/** `words` with every figure and month one and the same, so that a dose or a day put right in a warning is no warning lost. */
+const noFigures = (words) => String(words ?? '').replace(/\d[\d,.:]*(?:st|nd|rd|th)?\b/g, '0').replace(/\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|half)\b/gi, '0').replace(/\b(?:jan|febr)uary\b|\b(?:march|april|may|june|july|august)\b(?=[ .,]|$)|\b(?:septem|octo|novem|decem)ber\b/gi, '0');
+/** What sends somebody anywhere but to 999, or lets them wait. */
+const SOFT = /\b(?:111|gps?|doctors?|surgery|clinic|pharmacists?|chemist|today|tomorrow|tonight|morning|(?:mon|tues|wednes|thurs|fri|satur|sun)day|mild|wait|worse|better)\b/i;
 
 /**
  * Two mends of scene `was` as one, where they put right different parts of it, or different sentences of its line; or null where they clash, or which sentence
@@ -309,14 +326,20 @@ function stillShown(was, now) {
 
 /**
  * `words` (mendsOf) with scene 1 of reel `raw` opening on `emergency`, the sentence that sends somebody to 999, where neither it nor its
- * mend sends them there: as much of what it said comes after as the player takes. Its caption says so too.
+ * mend sends them there: as much of what it said comes after as the player takes. Its caption says so too. Where they typed that `beside` something they gave, it must be the first thing said, and said of now:
+ * "This is your letter from A&E, about the bang on Mia's head" was taken for sending them there (25 Dec 2026).
  */
-export function openingOn(emergency, raw, words) {
+export function openingOn(emergency, raw, words, { beside = false } = {}) {
   const [was] = raw.scenes, mend = { ...words.find((one) => one.scene === 1), scene: 1 }, now = { title: was.title, caption: was.caption, say: was.say ?? was.caption, ...mend };
-  if (sendsThere(now.say, emergency) && sendsThere(now.caption, emergency)) return words;
-  if (!sendsThere(now.caption, emergency)) mend.caption = emergency;
-  if (!sendsThere(now.say, emergency)) {
-    const after = sentencesOf(now.say), opening = () => `${emergency} ${after.join('')}`.trim();
+  const saysSo = beside ? opensWithIt(now.caption, emergency) : sendsThere(now.caption, emergency), opens = beside ? opensWithIt(sentencesOf(now.say)[0], emergency) : sendsThere(now.say, emergency);
+  if (opens && saysSo) return words;
+  if (!saysSo) mend.caption = emergency;
+  if (!opens) {
+    // nor is "You do not need A&E for this rash" said straight after it; but "Call 999 now, and do not drive yourself" is
+    const forbids = (sentence) => warningsIn(sentence).some((warning) => NEVER_DO.test(warning) && !SOFTENS.test(warning));
+    // and "If he is not breathing, call 999 and push hard on his chest" is a first aid sheet's own order, that stays: "Only call 999 if it gets worse" does not, nor "If he is not better in two days, go back to A&E"
+    const soothes = (sentence) => beside && sendsThere(sentence, emergency) && !tellsThem(sentence, emergency, { ifs: !SOFT.test(sentence) && !/\b(?:only|hours?|days?|week(?:s|end)?)\b/i.test(sentence) }) && !forbids(sentence) && /\b(?:not|never|no need|only)\b|n['\u2019]t\b/i.test(sentence);
+    const after = sentencesOf(now.say).filter((sentence) => sentence.trim() !== emergency && !soothes(sentence)), opening = () => `${emergency} ${after.join('')}`.trim();
     while (after.length && !plays({ title: now.title, caption: mend.caption ?? now.caption, say: opening() })) after.pop();
     mend.say = opening();
   }
@@ -376,7 +399,7 @@ export function sourceParts(given) {
  * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too, how many lines were
  * questioned, and what it cost in US cents. `given` is what it was made from (sourceParts), if anything; one whose source only
  * its writer could read (`unread`: what Claude's own search found) is not checked. `model` asks and `mender` has the last word,
- * whoever wrote the reel. `language` is the one its words are in, if not English. Null where it
+ * whoever wrote the reel. What was `typed` beside it (typedBeside in writer.mjs) is judged by itself, as a question is: an emergency there opens the reel on 999 too. `language` is the one its words are in, if not English. Null where it
  * could not be checked: the reel goes on as it was, and is kept for nobody else. It never throws. `perDay` bounds how many
  * checks there are a day.
  */
@@ -388,7 +411,7 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
     const began = now();
     let cents = 0, took = null;
     try {
-      const source = sourceParts(given);
+      const source = sourceParts(given), typed = source ? given.typed ?? '' : '';
       const opening = source
         ? [{ type: 'text', text: `The source${source.cut ? ', cut short' : ''}, as its writer was given it, with what the visitor asked for and the day it was made, is everything before "The reel to check".\n\n` }, ...source.parts, { type: 'text', text: '\n\nThe reel to check:' }]
         : [{ type: 'text', text: [`The question it answers: ${asked || raw.title}`, rulesJudged(`${asked} ${wordsOf(raw)}`, place)].filter(Boolean).join('\n\n') }];
@@ -413,11 +436,13 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
       const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source ? whoseSource(given) : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
-        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
-      const emergency = source ? '' : openingFrom(reply.emergency);
-      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
-      const words = emergency ? openingOn(emergency, raw, mends) : mends;
-      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
+        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${typed ? emergencyBeside(typed) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+      // where what they typed beside it was an emergency, by its word, or by the plain rules' where it gave none, no mend takes a warning away, whatever the source says; and where it may only be about them, none takes 999 away
+      const heard = typed ? emergencyIn(typed) : null, said = typeof reply.emergency === 'string', number = given?.place ? EMERGENCY[countryOf(given.place)] : null;
+      const emergency = source && !typed ? '' : typed && !said && callsNow(heard) ? `Call ${number ? `${number} now` : 'your emergency number now'}.` : openingFrom(reply.emergency), urgent = typed !== '' && emergency !== '', theirs = typed !== '' && (urgent || heard !== null || personal(typed) || !said);
+      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source) && !urgent, theirs, own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
+      const words = emergency ? openingOn(emergency, raw, mends, { beside: typed !== '' }) : mends;
+      log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency && !typed ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);

@@ -96,7 +96,7 @@ export function pressOf(href, add) {
   if (!href) return null;
   if (href === '/claude' || href.startsWith('/claude#')) return ['add_to_claude', { step: 'page' }];
   if (href === '/add' || (add && href === add)) return ['add_to_claude', { step: 'add' }];
-  if (href === '/#make' || href === '/make' || href.startsWith('/make#')) return ['make_button', {}];   // the box on the home page (/make was its page)
+  if (href === '/#make' || href === '#mynotes-box' || href === '/make' || href.startsWith('/make#')) return ['make_button', {}];   // the box on the home page, or on this one (/make was its page)
   return null;
 }
 

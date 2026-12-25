@@ -11,8 +11,8 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
 ## What it keeps
 
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for,
-  and the words you typed or pasted, or the start of them. That can be the first lines of a
-  letter, with your name.
+  and what you typed or pasted: about the first hundred words, and any link whole. In a letter,
+  those words can be your name, your address and your account number, so leave them out.
 - {{nobody}}
 - {{counted}}
 - **A short note about each reel,** to improve the pictures: the first few words of its title,
@@ -21,7 +21,8 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
   the sky blue?", and a copy of the question, its reel and the country may be kept, and given to
   others who ask the same. Never who asked. Never a reel made from a link, a photo or a file.
 
-A photo, a file, a recording of you speaking and a page you link to are never kept.
+A photo, a PDF, a Word file, a recording of you speaking and a page you link to are never kept.
+The words of any other file go in the box, as if you had pasted them.
 
 ## How long, and how to delete
 
@@ -79,4 +80,4 @@ You can ask what Pixel Reel keeps about you, and have it put right or deleted. W
 [hello@pixelreel.pro](mailto:hello@pixelreel.pro). If you are not happy with the answer, you can
 complain to the [ICO](https://ico.org.uk/make-a-complaint/), which looks after privacy in the UK.
 
-This page last changed on 24 December 2026.
+This page last changed on 25 December 2026.
