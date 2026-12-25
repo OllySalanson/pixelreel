@@ -664,7 +664,7 @@ async function makeFor(req, res, context, { source, button, press }, mine) {
     const { tooMany, kept } = await giveKept(false);
     // that hour is of copies alone: a question with none kept is written, and counted, as at any other time
     if (tooMany && await context.saved.found(source.notes[0], source.where.place).catch(() => null)) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
-    if (kept) { sendKept(kept); askedMoment(context, source, { free })(kept.id); return; }
+    if (kept) { sendKept(kept); askedMoment(context, source, { free, kept: true })(kept.id); return; }
   }
   // None kept, a question that would be is written once however many ask it at once (Saved.lead): one being written for it
   // here, in their voice, is joined, and the visitor given a reel of their own beside it, which plays its reading as it
@@ -678,7 +678,7 @@ async function makeFor(req, res, context, { source, button, press }, mine) {
       const tooMany = limits?.kept?.hit(copies, { daily: false });
       if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
       const beside = await reels.begin(WRITING_TITLE, { owned: true, from, made, language: source.language, narrator: source.narrator, notes: keptNotes(source), beside: leader, own });
-      askedMoment(context, source, { free })(beside.id);
+      askedMoment(context, source, { free, kept: true })(beside.id);
       sendJson(res, 200, { id: beside.id, watch: `/r/${beside.id}`, title: beside.title, key: beside.key, ...helpTold(beside) });
       const job = context.during('a reel being written', writeBeside(context, beside.id, leader, joins).finally(() => context.writing.delete(job)));
       context.writing.set(job, cutBeside(context, beside.id, leader, joins));
@@ -819,14 +819,15 @@ const onlyAsksOn = (note) => /^(?:(?:and|so|but|ok|okay|then) )*(?:who|what(?! i
  * written (Reels.write). A reel made again has the moment of the one it is made from (Reels.begin). `shows(id)`, beside it, is whether the
  * page of that reel shows who to ring.
  */
-function askedMoment({ reels, during }, source, { free = false } = {}) {
+function askedMoment({ reels, saved, during }, source, { free = false, kept = false } = {}) {
   const given = wordsGiven(source, { most: Infinity }), words = reels.momentOf && source.kind !== 'reel' ? given : '';   // all of it, as somebody's own line may be at its foot
   // one of the site's own questions, word for word, is known to be no trouble of anybody's: most presses are of one, and each took two askings of Claude's day (judgeLate)
   // the reels before it say what a short note is about, and hide a cry in one: "he counts what i eat", under a reel asked for with a question, was taken for a question too, and only a line with none is asked
   // for what it may hint at (mayHint, moment.mjs). So it is asked about by itself as well, and the graver answer stands (25 Dec 2026)
   // but not a question that is about the reel before it, and says nothing of whoever types it: "how did he die", under one of Elvis, was somebody's own loss by itself (onlyAsksOn)
   const alone = words && source.kind === 'next' && given.includes('?') ? source.notes.filter((one) => typeof one === 'string' && !isLink(one)).join('\n').trim() : '', asksAlone = alone && !alone.includes('?') && personal(alone) && !onlyAsksOn(alone);
-  const said = !words ? Promise.resolve(null) : isOurs(words) ? Promise.resolve(ORDINARY) : Promise.all([reels.momentOf(words, { free }), ...(asksAlone ? [reels.momentOf(alone, { free }).catch(() => null)] : [])]).then(([all, its]) => (!all && isFine(its) ? null : gravest([all, its])));
+  const ask = () => Promise.all([reels.momentOf(words, { free }), ...(asksAlone ? [reels.momentOf(alone, { free }).catch(() => null)] : [])]).then(([all, its]) => (!all && isFine(its) ? null : gravest([all, its])));
+  const said = !words ? Promise.resolve(null) : isOurs(words) ? Promise.resolve(ORDINARY) : kept ? saved.once(words, ask) : ask();   // one with a kept reel is pressed by many, and is somebody's own trouble or not whoever presses it
   const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
   const away = async (id) => { if (await putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway([], { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };   // the rules have read them, and heard nothing
