@@ -2448,7 +2448,11 @@ made, so the next to type it does not wait (`Saved.later`):
   nothing the reel says depends on what day it is. And by the reel's own words (`countsFromNow` in
   `service/older.mjs`): none that counts from the day it was made, such as "137 years old", "12 days ago" or
   "turns 139 this March" (18 Dec 2026: "how old is the Eiffel Tower?" was kept saying 137 years, and handed out
-  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year. A reel that searched the web, or could not
+  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year.
+  Nor is a reel kept whose answer is only this year's (25 Dec 2026), by its question (`yearly` in `service/saved.mjs`: what a rate or a price is,
+  a day that falls on another date each year, who holds a post: "How much is the minimum wage?", "When is Easter?") or by its own words (`ofItsYear`: it names
+  the year it was made in or one to come, or a day of the week with its date, or says "this year"). How such a thing works is kept ("How does council tax work?"),
+  and any of them asked again while it is written is joined, as it is the same that minute. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
 - **Only once its facts are checked**: a reel the fact check could not read, or whose mend would
