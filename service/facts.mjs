@@ -10,9 +10,9 @@
 // are at most so many a day, and a reel that could not be checked is never kept for the next to ask.
 import { isDeepStrictEqual } from 'node:util';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
+import { figuresSaid } from '../src/figures.js';
 import { putRight } from '../src/late.js';
 import { recued, reworded, shownOn } from '../src/line.js';
-import { keyOf, piecesOf } from '../src/pieces.js';
 import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
@@ -28,8 +28,12 @@ import { warningsLost } from './warnings.mjs';
 export { shownOn };
 
 /** Words that tell nobody anything by themselves: a line with one of them more, or fewer, is the same line said better, and was never wrong. */
-const SAYS_LITTLE = new Set("a an the and so then just also that which who of to in on at by for from with it its is are was were be been being has have had do does did there here this these those your you we our 's".split(' '));
-const factsIn = (line) => piecesOf(line).map(keyOf).filter((key) => !SAYS_LITTLE.has(key)).sort().join(' ');
+const SAYS_LITTLE = new Set('a an the and so then just also that which who of to in on at by for from with it its is are was were be been being has have had do does did there here this these those your you we our s re ll ve per'.split(' '));
+const SIGNS = { '£': 'pounds', '$': 'dollars', '€': 'euros' };
+/** The words of `line` that say something, as the voice says them, whichever way each is written ("£28" or "twenty eight pounds", "can't" or "cannot"), in order of the alphabet. */
+const factsIn = (line) => line.toLowerCase().replace(/([£$€])\s?(\d[\d,]*(?:\.\d+)?)/g, (_, sign, sum) => `${sum} ${SIGNS[sign]}`).replace(/%/g, ' cent').replace(/\d[\d,]*(?:[.:]\d+)*/g, (figures) => ` ${figuresSaid(figures.replace(/,$/, ''))} `)
+  .replace(/\bcan(?:['’]t|not)\b/g, 'can not').replace(/\bwon['’]t\b/g, 'will not').replace(/n['’]t\b/g, ' not').split(/[^\p{L}]+/u)
+  .filter((word) => word && !SAYS_LITTLE.has(word)).map((word) => (word.length > 3 && !word.endsWith('ss') ? word.replace(/s$/, '') : word)).sort().join(' ');
 /** Whether somebody who heard line `was` has been told something that is not so, now that it is `now`: another figure, name or word that says something, or a "not" more or fewer. */
 export const toldWrong = (was, now) => factsIn(was) !== factsIn(now);
 /**

@@ -102,6 +102,7 @@ describe('a line put right after somebody has heard it', () => {
     assert.deepEqual(says(() => true), [...RIGHT, TOLD]);
     assert.deepEqual([says(() => false), says(() => true, 'french')], [RIGHT, RIGHT]);
     for (const [before, now, wrong] of [['Pay it to the council.', 'Pay it to your council.', false], ['Take two tablets.', 'Take 2 tablets.', false], ['They add more if you late.', 'They add more if you are late.', false],
+      ['You have 28 days, and £140.50 to pay.', 'You have twenty eight days, and one hundred and forty pounds fifty to pay.', false], ["You can't appeal, and it's 10%.", 'You cannot appeal, and it is ten per cent.', false], ['It opened in 1961.', 'It opened in nineteen sixty one.', false],
       ['It can be seen.', 'It cannot be seen.', true], ['Call 111.', 'Call 999.', true], ['Most bees sting.', 'Many bees sting.', true]]) assert.equal(toldWrong(before, now), wrong, now);
   });
 });
