@@ -899,7 +899,7 @@ describe('words typed before the page\'s scripts arrive', () => {
     const parts = {}, said = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener() {}
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files']) parts[id] = part(id);
@@ -966,7 +966,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
@@ -2125,7 +2125,7 @@ describe('Ready to watch', () => {
     const parts = {}, asked = [], heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn']) parts[id] = part(id);
@@ -2214,7 +2214,7 @@ describe('the box beside a reel still being made', () => {
     const heard = new Map();
     const part = (id, more = {}) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       ...holdsWords, append() {}, focus() {}, select() {}, scrollIntoView() {},
       addEventListener(type, run) {   // every listener, as a page keeps them, run in turn
         const key = `${id}:${type}`, had = heard.get(key);
