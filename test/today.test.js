@@ -104,18 +104,17 @@ describe('a question a day', () => {
     const day = '2026-12-27', guess = firstGuessHtml({ day, lasts: new Map([['Why is the sea salty?', 52]]) }), css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
     const page = sitePage('home', 'https://reels.example', { values: { here: 'on', guess, today: todayHtml({ day, alone: true }) } });
     assert.match(page, /id="munch-ask"[\s\S]{0,900}?<\/button>\n {4}<div class="first-guess" data-day="2026-12-27">[\s\S]*?\n {4}<\/div>\n {4}<ul class="mynotes-try-list"/);
-    assert.match(guess, /<p class="first-when">Today's question\. <span class="first-does"><span>Guess, then watch why\.<\/span><span>A new one every day\.<\/span><\/span><\/p>\s*<p class="first-asks" id="first-asks">Why is the sea salty\?<\/p>/);
-    assert.match(guess, /<a class="btn btn-gold first-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="first-says" data-still="[a-z-]+" data-it="[^"]+">Watch why <span class="today-long">0:52<\/span><\/a>/, 'which whoever has the keyboard is taken to, and is read what was said with it');
+    assert.match(guess, /<span id="first-says" role="status">Today's guess\. A new one every day\.<\/span><\/p>\s*<p class="first-asks" id="first-asks">Why is the sea salty\?<\/p>/);
+    assert.match(guess, /<a class="first-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="first-says" data-still="[a-z-]+" data-it="It was the rivers\." hidden><svg[\s\S]*?<\/svg><span>Watch why <small>52 seconds<\/small><\/span><\/a>/, 'which whoever has the keyboard is taken to, and is read what was said with it');
     for (let n = 0; n < DAYS.length; n++) {
       const all = firstGuessHtml({ day: dayIn(Date.UTC(2026, 11, 26 + n, 12)) });
-      assert.deepEqual([all.match(/<button class="first-who"/g).length, all.match(/ data-did>/g).length, all.match(/<svg/g).length], [3, 1, 3], DAYS[n]);
+      assert.deepEqual([all.match(/<button class="first-who"/g).length, all.match(/ data-did>/g).length, all.match(/<svg/g).length], [3, 1, 5], DAYS[n]);
+      assert.doesNotMatch(all.match(/data-it="([^"]+)"/)[1], /, /, `${DAYS[n]}: who did it, and not why, which is what is watched`);
       assert.doesNotMatch(all, /undefined|null|NaN/, DAYS[n]);
     }
     assert.equal((page.match(/id="([^"]+)"/g) ?? []).length, new Set(page.match(/id="([^"]+)"/g)).size, 'no two of anything on the page by one name');
-    // the place the answer has lies over two of the three until it is said: a finger went into it, and not on them
-    assert.match(css, /\n\.first-told \{[^}]*visibility: hidden; pointer-events: none; \}/);
-    // what a press left there is not on the screen, nor to be pressed, behind the two the arrow brings up
-    assert.ok(css.indexOf('\n.mynotes-try[data-turned] > .first-guess * { visibility: hidden; }') > css.lastIndexOf('visibility: visible'));
+    // what a press left there is not to be seen or pressed behind the two the arrow brings up: nothing in it is shown again under what is hidden
+    assert.doesNotMatch(css.slice(css.indexOf('.first-guess {')), /visibility: visible/);
     // the same question is not on the page twice for whoever sees this one, and it is seen by whoever the letter's key is
     assert.match(css, /\n@media \(max-width: 35rem\) \{\n[^\n]*:has\([^\n]*> \.mynotes-try:not\(\[data-turned\]\) > \.first-guess\) :is\(\.asked-cut > \.today, \.promise-today\) \{ display: none; \}/);
     const letter = /\n@container hero not \(min-width: 34rem\) \{\n {2}(\S+ \S+ > \S+) \.munch-ask \{ display: flex; \}/.exec(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'))[1];
@@ -305,6 +304,20 @@ describe('the front page', () => {
     assert.ok(!DAYS.some((question) => TRY_ONE.includes(question)), 'and none is one of the four that always stand by the box');
   });
 
+  it('gives the way on the place of one that was not pressed, and crosses out the one that was', async () => {
+    calmly(true);
+    for (const [did, at, gives] of [[2, 0, 1], [2, 1, 0], [1, 1, 2], [0, 2, 1]]) {
+      const { wall, three, why, stage } = stand(did), put = [];
+      stage.dataset.gives = '';
+      why.hidden = true;
+      three.forEach((one, i) => { one.before = (what) => put.push([i, what === why]); });
+      await startToday(wall, { storage: storageOf() }).press(at);
+      assert.deepEqual([put, why.hidden, three.map((one) => Boolean(one.hidden)), three.map((one) => 'picked' in one.dataset)], [[[gives, true]], false, [0, 1, 2].map((i) => i === gives), [0, 1, 2].map((i) => i === at)]);
+    }
+    const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
+    assert.match(css, /\n\.first-three > \[hidden\] \{ display: none; \}/);
+    assert.match(css, /\n\.first-who\[data-picked\]:not\(\[data-did\]\) > span \{ text-decoration: line-through 2px; \}/);
+  });
   it('answers both places on the front page that ask it, as the arrow round brings the other up under the box', async () => {
     calmly(true);
     for (const which of [0, 1]) {

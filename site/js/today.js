@@ -46,6 +46,14 @@ export function startToday(wall, { storage = tabStorage(), tells = null, wait = 
     if (moves) says.removeAttribute('role');   // the key it goes to is described by the same words, which a screen reader would say twice
     says.textContent = `${three[at].dataset.says} ${why.dataset.it}`;
     stage.dataset.said = String(at);
+    // under the box it comes in the place of one that neither did it nor was pressed, and the one pressed is crossed out
+    if ('gives' in stage.dataset) {
+      const gives = three[[2, 1, 0].find((i) => i !== at && i !== did)];
+      three[at].dataset.picked = '';
+      gives.hidden = true;
+      gives.before(why);
+      why.hidden = false;
+    }
     if (moves) why.focus({ preventScroll: true });
   };
   three.forEach((one, i) => one.addEventListener('click', () => press(i)));

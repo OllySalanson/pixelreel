@@ -104,61 +104,45 @@
 .first-now { --longest: 6; --airy: 0; --say: 0.9375rem; display: grid; gap: 0.35rem; padding: 0.55rem 0.6rem 0.75rem; color: var(--box-ink); background: var(--box-chip); box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); }
 :root[data-font="opendyslexic"] .first-now { --longest: 7.7; --say: min(0.9375rem, 4.4cqi); }
 :root[data-space="2"] .first-now { --airy: 0.6; } :root[data-space="3"] .first-now { --airy: 1.1; }
-.first-now p { max-width: none; margin: 0; }
-.first-when, .first-told > p { font-size: var(--say); font-weight: 600; line-height: 1.25; }
-.first-does { display: inline-grid; max-width: 100%; }
-.first-does > span { grid-area: 1 / 1; }
-.first-does > :last-child, .first-now[data-said] .first-does > :first-child { visibility: hidden; }
-.first-now[data-said] .first-does > :last-child { visibility: visible; }
+.first-now > p { max-width: none; margin: 0; }
+/* room for the longest it may say, so that saying it moves nothing: what is over is over the words, and not between them and the question */
+.first-says { display: grid; align-items: end; font-size: var(--say); font-weight: 600; line-height: 1.25; }
+.first-says > span, .first-says::after { grid-area: 1 / 1; }
+.first-says::after { content: attr(data-room); content: attr(data-room) / ''; visibility: hidden; }
 .first-asks { font-size: 1.1875rem; font-weight: 800; line-height: 1.2; text-wrap: balance; }
 .first-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.2rem; }
-.first-who { grid-area: 1 / 1; display: grid; grid-template-rows: minmax(2.75rem, 1fr) auto; place-items: center; gap: 0.3rem; min-width: 0; min-height: 5rem; margin: 0; padding: 0.4rem 0.1rem; border: 0; color: #141b2d; background: #fffcf2; box-shadow: 0 0 0 2px #141b2d, 0 4px 0 2px #141b2d;
-  font: 700 min(1rem, (100cqi / 3 - 1rem) / (var(--longest) + var(--airy)))/1.1 var(--font); letter-spacing: var(--tracking); text-align: center; cursor: pointer; }
-.first-who:nth-child(2) { grid-column: 2; } .first-who:nth-child(3) { grid-column: 3; }
-.first-who > .px { max-width: 100%; height: auto; }
-.first-who:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 2px #141b2d, 0 2px 0 2px #141b2d; }
-.first-who:focus-visible { outline: 4px solid var(--box-ink); outline-offset: 3px; }
+.first-who, .first-why { position: relative; box-sizing: border-box; display: grid; grid-template-rows: minmax(2.75rem, 1fr) auto; place-items: center; gap: 0.3rem; min-width: 0; min-height: 6.25rem; margin: 0; padding: 0.4rem 0.1rem; border: 0; color: #141b2d; background: #fffcf2; box-shadow: 0 0 0 2px #141b2d, 0 4px 0 2px #141b2d;
+  font: 700 min(1rem, (100cqi / 3 - 1rem) / (var(--longest) + var(--airy)))/1.1 var(--font); letter-spacing: var(--tracking); text-align: center; text-decoration: none; cursor: pointer; }
+.first-three > [hidden] { display: none; }
+.first-three .px { max-width: 100%; height: auto; }
+.first-three > :active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 2px #141b2d, 0 2px 0 2px #141b2d; }
+.first-three > :focus-visible { outline: 4px solid var(--box-ink); outline-offset: 3px; }
 .first-who:disabled { cursor: default; }
 @media (hover: hover) { .first-who:not(:disabled):hover { background: #ffcc4d; } }
-/* the lamp goes along them and stops at whoever did it. The other two go, and what is said of it and the way to hear why have the room they leave, which is kept for them from the start:
-   over their pictures, as the wall has it, the key took a corner of the right one */
+/* the lamp goes along them and stops at whoever did it. The way to hear why comes in the place of one of the other two; the one pressed stays, crossed out, or nobody knew where it went */
 .first-now[data-lamp] .first-who.is-lit { background: #ffcc4d; }
 .first-now[data-lamp] .first-who:not(.is-lit) { background: #b9c3d0; }
-.first-told { grid-area: 1 / 2 / auto / 4; display: grid; align-content: center; justify-items: start; gap: 0.55rem; min-width: 0; padding-left: 0.2rem; visibility: hidden; pointer-events: none; }   /* it lies over two of the three until then, which are there to be pressed */
-.first-who[data-did]:nth-child(3) ~ .first-told { grid-column: 1 / 3; }
-.first-now[data-said] .first-who[data-did]:nth-child(2) { grid-column: 1; }
-.first-now[data-said] .first-who:not([data-did]) { visibility: hidden; }
-.first-now[data-said] .first-who[data-did] > .px { animation: first-hop 0.35s steps(4) 3; }
+.first-who > .px + span + .px { position: absolute; inset: 0.35rem 0.35rem auto auto; }
+.first-now:not([data-said]) .first-who > .px + span + .px { display: none; }
+.first-now[data-said] .first-who { box-shadow: 0 0 0 2px #141b2d; }   /* flat, as there is nothing in them to press now */
+.first-now[data-said] .first-who:not([data-did]) > .px { opacity: 0.4; }
+.first-who[data-picked]:not([data-did]) > span { text-decoration: line-through 2px; }
+.first-now[data-said] .first-who[data-did] > .px:first-child { animation: first-hop 0.35s steps(4) 3; }
 /* and its lamp goes out, so that what is gold is what there is to press */
 .first-now[data-said] .first-who.is-lit { background: #fffcf2; animation: first-lit 1.05s steps(1, end); }
-.first-now[data-still] :is(.first-who, .first-who > .px) { animation: none; }
+.first-now[data-still] :is(.first-who, .first-who > .px:first-child) { animation: none; }
 @keyframes first-hop { 50% { transform: translateY(-6px); } }
 @keyframes first-lit { from { background: #ffcc4d; } }
-/* room for the longest it may say, so that saying it moves nothing; and what is said is heard as it is put there, so it is never out of sight */
-.first-told > p { display: grid; width: 100%; }
-.first-told > p > span, .first-told > p::after { grid-area: 1 / 1; }
-.first-told > p > span { visibility: visible; }
-.first-told > p::after { content: attr(data-room); content: attr(data-room) / ''; }
-.first-why { min-height: 2.75rem; max-width: 100%; padding: 0.2rem 0.9rem; }
-.first-why:focus-visible { outline-offset: 0; }   /* clear of the words over it */
-.first-now[data-said] .first-why { visibility: visible; pointer-events: auto; }
-.mynotes-try[data-turned] > .first-guess * { visibility: hidden; }
+.first-why { background: #ffcc4d; }
+.first-why small { display: block; margin-top: 0.15rem; font-size: 0.875em; font-weight: 600; }
 /* where three in a row would leave their names too small to read, one under another */
 @container (max-width: 18rem) {
   .first-three { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-  .first-who { grid-template: auto / 4.5rem minmax(0, 1fr); align-items: center; min-height: 3.25rem; font-size: 1.125rem; }
-  .first-who:nth-child(2) { grid-area: 2 / 1; } .first-who:nth-child(3) { grid-area: 3 / 1; }
-  .first-told { grid-area: 2 / 1 / 4 / auto; } .first-who[data-did]:nth-child(3) ~ .first-told { grid-area: 1 / 1 / 3 / auto; }
-  .first-now[data-said] .first-who[data-did]:nth-child(2) { grid-area: 1 / 1; }
+  :is(.first-who, .first-why) { grid-template: auto / 4.5rem minmax(0, 1fr); min-height: 3.25rem; font-size: 1.125rem; }
 }
 @container (max-width: 32rem) {
   :root:is([data-font="opendyslexic"], [data-space="3"]) .first-three { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
-  :root:is([data-font="opendyslexic"], [data-space="3"]) .first-who { grid-template: auto / 4.5rem minmax(0, 1fr); align-items: center; min-height: 3.25rem; font-size: 1.125rem; }
-  :root:is([data-font="opendyslexic"], [data-space="3"]) .first-who:nth-child(2) { grid-area: 2 / 1; }
-  :root:is([data-font="opendyslexic"], [data-space="3"]) .first-who:nth-child(3) { grid-area: 3 / 1; }
-  :root:is([data-font="opendyslexic"], [data-space="3"]) .first-told { grid-area: 2 / 1 / 4 / auto; }
-  :root:is([data-font="opendyslexic"], [data-space="3"]) .first-who[data-did]:nth-child(3) ~ .first-told { grid-area: 1 / 1 / 3 / auto; }
-  :root:is([data-font="opendyslexic"], [data-space="3"]) .first-now[data-said] .first-who[data-did]:nth-child(2) { grid-area: 1 / 1; }
+  :root:is([data-font="opendyslexic"], [data-space="3"]) :is(.first-who, .first-why) { grid-template: auto / 4.5rem minmax(0, 1fr); min-height: 3.25rem; font-size: 1.125rem; }
 }
 /* asked there, it is not asked again under it, nor is anybody sent down to it */
 @media (max-width: 35rem) {
