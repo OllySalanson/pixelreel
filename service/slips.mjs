@@ -420,14 +420,28 @@ const PAID = /\b(?:paid|received)\b/i;
 const HAS_PAID = /\b(?:have|has|was|were|been|already|you|we) paid\b/i;
 const NOT_PAID = /\b(?:not (?:yet )?(?:been )?(?:paid|received|reached|arrived)|never (?:been )?(?:paid|received|made)|missed|unpaid|overdue)\b/i;
 /** What says that a sum need not be paid (any more), and what says that it still must be: looked for in this order, as "not paid" has "paid" in it. */
-const LET_OFF = /\b(?:not|never|no longer|don['’]t|needn['’]t) (?:have to|need to|be asked to|having to)(?::(?: \.\.\.)?(?: (?:[^\w\s]|\(?\w{1,4}[.)]))?)? (?:pay|owe)\b|\byou (?:do not|don['’]t|will not|won['’]t|need not|needn['’]t|no longer|never) (?:pay|owe)\b|\bnothing (?:more |left )?to pay\b|\blet(?:ting)? you off\b/gi;
-const STILL_OWED = /\b(?:(?:still|left|yet) to (?:be )?pa(?:y|id)|you owe|(?:still|now|is|are) owed?|owing|outstanding|overdue|unpaid|not (?:yet )?(?:be(?:en)? )?(?:paid|upheld|received|cancell?ed|written off|waived|refund(?:ed)?|dropped)|missed (?:payments?|instal?lments?|rent)|(?:have|has|need) to pay|must pay|will (?:cost|owe|be charged)|to be paid|(?:is|are|now|falls?) due|due (?:on|by|\d))\b/gi;
+const LET_OFF = /\bno (?:more )?need (?:for (?:you|anybody|anyone) )?to pay\b|\b(?:not|never|no longer|(?:do|does|did|wo|need)n['’]t) (?:have to|need to|be asked to|having to)(?::(?: \.\.\.)?(?: (?:[^\w\s]|\(?\w{1,4}[.)]))?)? (?:pay|owe)\b|\byou (?:do not|don['’]t|will not|won['’]t|need not|needn['’]t|no longer|never) (?:pay|owe)\b|\bnothing (?:more |left )?to pay\b|\blet(?:ting)? you off\b|(?<!\b(?:not|never|nobody has|\w+n['’]t) )\bbeen let off\b/gi;
+const STILL_OWED = /\b(?:(?:still|left|yet) to (?:be )?pa(?:y|id)|you owe|(?:still|now|is|are) owed?|owing|outstanding|overdue|unpaid|not (?:yet )?(?:be(?:en)? )?(?:paid|upheld|received|cancell?ed|written off|waived|refund(?:ed)?|dropped|let off)|missed (?:payments?|instal?lments?|rent)|(?:have|has|need) to pay|must pay|will (?:cost|owe|be charged)|to be paid|(?:is|are|now|falls?) due|due (?:on|by|\d))\b/gi;
 /** What says that it is over; the first few say so of a sum and of nothing else, so that a line that says none of it is no help beside them. */
 const OVER = /\b(?:cancell?ed|written off|waived|(?:is|are|was|were|been|already|have|has|you|now) paid)\b/i, SETTLED = /\b(?:cancell?ed|written off|waived|refunded|drop(?:ped)?|taken off|credited|received|(?<!\bget |\bgets |\bbe )paid)\b/i;
 /** What says that nobody is asked for a sum, of which it need not be said that it is not paid. */
 const UNCHARGED = /\b(?:do not|does not|did not|will not|have not|has not|had not|never|don['’]t|didn['’]t|won['’]t|haven['’]t|hasn['’]t) (?:be |been )?charged?\b(?! (?:\w+ ){0,3}(?:more|extra|less|until|unless|if)\b)/i;
 /** And what says that a day or a time is off, with no word in it that says no. */
-const OFF = /\b(?:is|are|was|were|has|have|had|be|been)(?: (?:now|also|already|since|therefore|all|both)){0,2} (?:withdrawn|postponed|called off|put off|stopped)\b/i, INSTEAD_OF = /\binstead of (?:(?:at|on|by|the|about|from) ){0,2}$/i;
+const OFF = /\b(?:is|are|was|were|has|have|had|be|been)(?: (?:now|also|already|since|therefore|all|both)){0,2} (?:withdrawn|postponed|called off|put off|stopped|closed|shut)\b/i, INSTEAD_OF = /\b(?:instead of|(?:moved|changed|switched|brought forward|put back|rescheduled|rearranged)(?: (?!to\b)[^\s,.]+){0,4} from) (?:(?:at|on|by|the|about|from) ){0,2}(?:[a-z]{3,6}day,? )?$/i;
+/** A sum that need not be paid yet, which is no sum let off; and what is closed as it has been dealt with, which shuts no day. */
+const FOR_NOW = /\bpay\b[^.!?]*\b(?:until|till|before) (?:the )?\d/i;
+const DONE_WITH = /\b(?:complaint|claim|case|application|enquiry|request)s? (?:is|are|was|were|has been|have been|will be) (?:now )?closed\b/i;
+/** A scene whose "no" is not of its day or time, but of what is before it or after it ("No food after 10pm"), or of being late for it: and what a sentence of the paper says that sets such an end. */
+const ROUND = /\b(?:after|past|beyond|before|until|till|later than) (?:the )?(?:[a-z]{3,6}day,? )?$/i, LATE = /\b(?:do not|don['’]t|never) (?:miss|be late|pay (?:it )?late|leave it|forget|delay)\b/i;
+/** A "no" of what is after a day has no sentence of what begins then: "No Income Support after 7 July" beside "From 7 July you will get Pension Credit". Nor has "You don't have to leave after 30 May" the one its term ends in. */
+const AFTER = /\b(?:after|past|beyond|later than) (?:the )?(?:[a-z]{3,6}day,? )?$/i, NOT_BOUND = /\b(?:(?:don['’]t|not|never) have|need) to\b/i;
+const BEGINS_AT = /\b(?:from|after|since|start(?:s|ing)?|begin(?:s|ning)?|opens?)(?: (?:again|on|at|from|the|[a-z]{3,6}day,?))* $/i, IS_OFF = /\b(?:off|closed|shut|out of (?:use|order))\b/i;
+const AN_END = /\b(?:until|till|by|before|after|from|last|final|due|ends?|ending|stops?|finish(?:es)?|expires?|runs? out|leave|arrive|opens?|closes?|starts?|begins?)\b/i;
+/** How many of what `words` say to take, or how often, by what is counted: "No more than 4 doses in 24 hours" is not of the medicine with "more than 3 doses in 24 hours". */
+const COUNTED = /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve) (?:more |extra )?(dose|tablet|capsule|pill|puff|drop|sachet|spoonful|time)s?\b/gi, AS_NUMBER = Object.fromEntries('one two three four five six seven eight nine ten eleven twelve'.split(' ').map((word, i) => [word, String(i + 1)]));
+const countsIn = (words) => { const by = {}; for (const [, n, what] of String(words).matchAll(COUNTED)) (by[what.toLowerCase()] ??= new Set()).add(AS_NUMBER[n.toLowerCase()] ?? n); return by; };
+/** Every other number in `words`, of no unit: "up to a maximum of 8 in 24 hours". */
+const bareIn = (words) => new Set([...figuresIn(words).reduceRight((left, { at, said }) => left.slice(0, at).replace(/\S+ (?:to|or|-) $/, '') + ' | ' + left.slice(at + said.length), words).matchAll(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten|twelve)\b(?! ?(?:ml|mg|mcg|g)\b)/gi)].map(([n]) => AS_NUMBER[n.toLowerCase()] ?? n));
 /** Whether `words` say of a sum that it is `clear` (paid, cancelled, written off) or `owed`: '' where they say neither, `both` where both are in them, and `plain` where it is said in so many words. */
 function standing(words) {
   let clear = false, owed = false, off = false;
@@ -487,7 +501,8 @@ export function readPaper(paper) {
 export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
   return scenes.map(({ title = '', caption = '', say = '' }) => {
     const shown = new Set(figuresIn(`${title}. ${caption}`).map((one) => one.is)), heard = new Set(figuresIn(say || '').map((one) => one.is)), words = meant(`${title} ${caption} ${say}`), days = daysIn(`${title} ${caption} ${say}`);
-    const flat = caption.replace(/[^.!?]*\?|yes or no/gi, ''), denied = SAYS_NO.test(flat) || DENIES.test(flat), dayOff = SAYS_NO.test(flat) || DENIES.test(flat.replace(/\bmissed\b/gi, '')), sums = [...shown].filter((is) => '£€$'.includes(is[0]) && said.has(is)), stands = sums.length ? standing(caption) : { is: '' }, on = [...shown].filter((is) => is.startsWith('day') && said.has(is));
+    const flat = caption.replace(/[^.!?]*\?|yes or no/gi, ''), kept = flat.replace(LATE, ' '), denied = SAYS_NO.test(flat) || DENIES.test(flat), dayOff = SAYS_NO.test(kept) || DENIES.test(kept.replace(/\bmissed\b/gi, '')), sums = [...shown].filter((is) => '£€$'.includes(is[0]) && said.has(is)), stands = sums.length && !(FOR_NOW.test(caption) && standing(caption).is === 'clear') ? standing(caption) : { is: '' }, on = [...shown].filter((is) => is.startsWith('day') && said.has(is));
+    const past = new Set(), round = new Set(NOT_BOUND.test(flat) ? [] : figuresIn(flat).filter(({ is, at }) => { const to = flat.slice(Math.max(0, at - 40), at); if (AFTER.test(to)) past.add(is); return ROUND.test(to); }).map(({ is }) => is)), counts = countsIn(caption);
     let best = null;
     for (const one of all) {
       // a line with the scene's day and none of its sums, where the paper says one of them, is about something else: "Pay in full by 3 December" beside "Pay £449.53 by 3 December to settle for less"
@@ -497,6 +512,8 @@ export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
       // the scene's sum on another day ("£18 for September, on the 18th" beside the £18 of 4 July); and one that the scene says is paid or cancelled beside a line that has it owed, or the other
       // way: nothing is shown but what the paper goes on to say of it, or the line that agrees
       let amiss = sums.length > 0 && on.length > 0 && !on.some((day) => one.figures.some(({ is }) => is === day)) && (one.figures.some(({ is }) => is.startsWith('day')) || shared.some(({ is }) => sums.includes(is) && said.get(is) > 2)), whole = '';
+      const counted = countsIn(one.said);
+      amiss ||= Object.keys(counts).some((what) => counted[what] && ![...counts[what]].some((n) => counted[what].has(n) || bareIn(one.said).has(n)));
       if (['clear', 'owed'].includes(stands.is)) {
         const { is } = standing(one.said);
         if (is ? is !== 'both' && is !== stands.is : stands.is === 'clear' && stands.plain && !UNCHARGED.test(one.said)) {
@@ -513,7 +530,7 @@ export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
       // what somebody asked or was told goes with what the paper says of it next: "You asked for £640. We cannot pay this."
       const more = ASKED.test(one.said) && one.next, says = turns(one.said) || DENIES.test(one.said), when = shared.every(({ is }) => /^(?:day|time)/.test(is));
       // a scene that says "not" or "no", beside a row of a table or a day that does not: "Do not go on 19 January" had "The last one to take is on 19 January", which was of tablets
-      const alone = !says && !more && (when ? dayOff && !OFF.test(one.said) && !shared.some(({ at }) => INSTEAD_OF.test(one.said.slice(Math.max(0, at - 30), at))) : denied && !/[.!?]$/.test(one.said));
+      const alone = !says && !more && (when ? dayOff && !(OFF.test(one.said) && !DONE_WITH.test(one.said)) && !shared.some(({ at }) => INSTEAD_OF.test(one.said.slice(Math.max(0, at - 60), at))) && !(AN_END.test(one.said) && shared.some(({ is, at }) => round.has(is) && !(past.has(is) && BEGINS_AT.test(one.said.slice(Math.max(0, at - 40), at)) && !IS_OFF.test(one.said)))) : denied && !/[.!?]$/.test(one.said));
       // "You have paid £80" beside "The payments, £80 altogether, have not been received"
       const against = (!denied && PAID.test(caption) && NOT_PAID.test(one.said) && !HAS_PAID.test(one.said)) || (/\bnot upheld\b/i.test(one.said) && !/\bupheld\b/i.test(caption));   // "The £60 fine stands" beside "Cooper Street £60 Not upheld": it was the complaint that was not
       if (one.columns?.every((is) => is.startsWith('day'))) continue;   // the heads of a table: "Medicine   Until 17 January   From 18 January"
