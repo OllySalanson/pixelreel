@@ -3355,8 +3355,8 @@ describe('who reads', () => {
   it('moves nothing when Peter is heard: Stop is as wide as what it said', () => {
     // Stop, shorter, let the button after it come up beside it, and the page 40 pixels with it
     const theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
-    assert.match(theatre, /button\.style\.minWidth = `\$\{button\.getBoundingClientRect\(\)\.width\}px`;\n\s+own = \[\.\.\.button\.childNodes\];\n\s+button\.textContent = 'Stop';/);
-    assert.match(theatre, /const quiet = \(\) => \{ if \(own\) button\.replaceChildren\(\.\.\.own\); own = null; button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
+    assert.match(theatre, /button\.style\.minWidth = `\$\{button\.getBoundingClientRect\(\)\.width\}px`;\n\s+button\.textContent = 'Stop';/);
+    assert.match(theatre, /button\.replaceChildren\([^\n]*: own\)\);\n\s+button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
   });
 
   it('offers a card for Peter and for each narrator the service has, each to hear and to choose, Peter chosen', () => {
@@ -5855,7 +5855,7 @@ describe('press words to hear them', () => {
     // it went on saying Stop over silence, and pressed, it began to talk
     const { startHearing } = await import('../site/js/theatre.js'), { haveReel } = await import('../site/js/reels.js');
     haveReel({ name: 'hello-from-a-test', reel: { scenes: [{ say: 'Hello.' }] }, clipFor: () => ({ url: '/hello.mp3' }) });
-    const button = { dataset: { hear: 'hello-from-a-test' }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener: (type, run) => { button.press = run; } };
+    const button = { classList: { toggle() {} }, dataset: { hear: 'hello-from-a-test' }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener: (type, run) => { button.press = run; } };
     let audio;
     class Audio { constructor() { Object.assign(this, { paused: true, heard: {} }); audio = this; } addEventListener(type, run) { (this.heard[type] ??= []).push(run); } async play() { this.paused = false; } pause() { if (!this.paused) this.stops(); } stops() { this.paused = true; for (const run of this.heard.pause ?? []) run(); } }
     const given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [button] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -5881,7 +5881,7 @@ describe('press words to hear them', () => {
     let come;
     haveReel({ name: 'quick-voice', ...said('/quick.mp3') });
     haveReel({ name: 'slow-voice', then(ok) { come = () => ok(said('/slow.mp3')); } });
-    const talking = new Set(), hearOf = (name) => { const key = { dataset: { hear: name }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener: (type, run) => { key.press = run; } }; return key; };
+    const talking = new Set(), hearOf = (name) => { const key = { classList: { toggle() {} }, dataset: { hear: name }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener: (type, run) => { key.press = run; } }; return key; };
     class Audio { constructor() { this.paused = true; } set src(url) { talking.delete(this.from); this.paused = true; this.from = url; } get src() { return this.from; } addEventListener() { /* nothing stops it here */ } async play() { this.paused = false; talking.add(this.src); } pause() { this.paused = true; talking.delete(this.src); } }
     const slow = hearOf('slow-voice'), quick = hearOf('quick-voice'), given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [slow, quick] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
@@ -5905,7 +5905,7 @@ describe('press words to hear them', () => {
     const { startHearing } = await import('../site/js/theatre.js'), { haveReel } = await import('../site/js/reels.js');
     let come;
     haveReel({ name: 'late-voice', then(ok) { come = () => ok({ reel: { scenes: [{ say: 'Hello.' }] }, clipFor: () => ({ url: '/late.mp3' }) }); } });
-    const key = { dataset: { hear: 'late-voice' }, childNodes: ['One moment.'], style: {}, getBoundingClientRect: () => ({ width: 80 }), get textContent() { return this.childNodes.join(''); }, set textContent(words) { this.childNodes = [words]; }, replaceChildren(...nodes) { this.childNodes = nodes; }, addEventListener: (type, run) => { key.press = run; } };
+    const key = { classList: { toggle() {} }, dataset: { hear: 'late-voice' }, childNodes: ['One moment.'], style: {}, getBoundingClientRect: () => ({ width: 80 }), get textContent() { return this.childNodes.join(''); }, set textContent(words) { this.childNodes = [words]; }, replaceChildren(...nodes) { this.childNodes = nodes; }, addEventListener: (type, run) => { key.press = run; } };
     let talking = null;
     class Audio { constructor() { this.paused = true; } set src(url) { this.paused = true; this.from = url; } addEventListener() { /* nothing stops it here */ } async play() { this.paused = false; talking = this.from; } pause() { this.paused = true; talking = null; } }
     const given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [key] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -5923,6 +5923,45 @@ describe('press words to hear them', () => {
       assert.deepEqual([talking, key.textContent], ['/late.mp3', 'Stop']);
       await key.press();
       assert.deepEqual([talking, key.textContent], [null, 'Hear Imogen'], 'it said One moment. for good');
+    } finally {
+      for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  it('has Hear say that a voice is on its way, and that one did not come, and pressed twice on a slow line it still talks', async (t) => {
+    // it said nothing either way: pressed again as nothing seemed to happen, it was stopped as it was about to talk (25 Dec 2026)
+    const { startHearing } = await import('../site/js/theatre.js'), { haveReel } = await import('../site/js/reels.js');
+    haveReel({ name: 'a-slow-hello', reel: { scenes: [{ say: 'Hello.' }] }, clipFor: () => ({ url: '/slow.mp3' }) });
+    const marks = new Set(), button = { classList: { toggle(name, on) { marks[on ? 'add' : 'delete'](name); } }, dataset: { hear: 'a-slow-hello' }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener(type, run) { this.press = run; } };
+    let begins, fails;
+    class Audio { constructor() { this.paused = true; } addEventListener() { /* nothing stops it here */ } play() { this.paused = false; return new Promise((ok, no) => { begins = ok; fails = no; }); } pause() { this.paused = true; } }
+    const given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [button] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    const soon = () => new Promise((done) => { setImmediate(done); });
+    try {
+      startHearing();
+      const first = button.press();
+      await soon();
+      assert.deepEqual([button.textContent, [...marks]], ['Hear', ['is-coming']]);
+      await button.press();
+      begins();
+      await first;
+      assert.deepEqual([button.textContent, [...marks]], ['Stop', []], 'the second press did not stop it');
+      await button.press();
+      for (const lose of [() => fails(new TypeError('gone')), () => { t.mock.timers.tick(15_000); fails(new Error('stopped')); }]) {
+        t.mock.timers.enable({ apis: ['setTimeout'] });
+        const lost = button.press();
+        await soon();
+        lose();
+        await lost;
+        t.mock.timers.reset();
+        assert.deepEqual([button.textContent, [...marks]], ['Try again', []]);
+      }
+      const again = button.press();
+      await soon();
+      begins();
+      await again;
+      assert.equal(button.textContent, 'Stop', 'and pressed again it is heard');
     } finally {
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }

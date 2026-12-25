@@ -68,6 +68,7 @@ export function startTheatre() {
     if (button.localName === 'a') { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); }
     open(button);
   });
+  for (const button of document.querySelectorAll('button[data-reel], button[data-reels]')) wakes(button);   // one pressed before this had come plays now
   // fetch a reel as soon as its button is pointed at or reached, so it plays the moment it is pressed
   for (const kind of ['pointerenter', 'focusin']) {
     document.addEventListener(kind, (e) => {
@@ -93,21 +94,35 @@ export function startTheatre() {
   });
 }
 
+/** How long a voice may take to be heard before its key says it did not come, in ms. */
+const HEAR_MS = 15_000;
+
 /** <button data-hear="reel-name">: plays that reel's first line, and stops it if pressed again. */
 export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
     const audio = new Audio();
-    let own = null;   // its own words, kept only while it says Stop: pressed before this script had come, what is in it as this begins is boot.js's "One moment.", and it said that for good once the voice was done (25 Dec 2026)
-    const quiet = () => { if (own) button.replaceChildren(...own); own = null; button.style.minWidth = ''; };
+    // its own words, from a press of it as it rests: pressed before this script had come, what is in it as this begins is boot.js's "One moment.", and it said that for good once the voice was done (25 Dec 2026)
+    let own = null, is = 'still';
+    /** Has it be `now`: 'still', 'coming' (its voice is on the way, and it blinks), 'talking', or 'lost' (nothing came). */
+    const goes = (now) => {
+      is = now;
+      button.classList.toggle('is-coming', now === 'coming');
+      if (own) button.replaceChildren(...(now === 'lost' ? ['Try again', ...own.filter((part) => part.classList?.contains('sr-only'))] : own));
+      button.style.minWidth = '';
+    };
+    const quiet = () => { if (is === 'talking') goes('still'); };
     let pressed = 0;   // which press it is on: one still being fetched when another voice is asked for, or this is pressed again, does not talk once it comes (24 Dec 2026)
-    const talker = { pause() { pressed++; audio.pause(); audio.currentTime = 0; quiet(); } };
+    const talker = { pause() { pressed++; audio.pause(); audio.currentTime = 0; goes('still'); } };
     addTalker(talker);
     for (const over of ['ended', 'pause']) audio.addEventListener(over, quiet);   // paused by the phone too: a call, or the headphones pulled out
     button.addEventListener('click', async () => {
-      // by what it says, and not by whether a sound is on: the silence below plays from the press on, and a second press, a second later on a slow line, stopped that and nobody ever talked. Now it asks again
-      if (own) { talker.pause(); return; }
+      // by what it is, and not by whether a sound is on, as the silence below plays from the press on: on a slow line it was pressed again, and that stopped it as it was about to talk (25 Dec 2026)
+      if (is === 'coming') return;
+      if (is === 'talking') { talker.pause(); return; }
+      if (is === 'still') own = [...button.childNodes];
       hush(talker);
-      const mine = ++pressed;
+      const mine = ++pressed, gone = () => { if (mine !== pressed) return; talker.pause(); goes('lost'); }, late = setTimeout(gone, HEAR_MS);
+      goes('coming');
       audio.src = SILENCE;   // started in the press itself, as a phone plays nothing that begins once its words have come (unlock, player.js)
       audio.play()?.catch(() => {});
       try {
@@ -116,14 +131,15 @@ export function startHearing() {
         audio.src = clipFor(reel.scenes[0]).url;
         audio.playbackRate = rateOf(document.documentElement.dataset.pace);   // at the pace chosen in Easier reading
         await audio.play();
+        if (mine !== pressed) return;
+        goes('talking');
         // Stop is shorter: the button keeps its width while it says it, so nothing beside or under it moves
         // (beside the radio, the button after it came up beside Stop, and all under them 40 pixels with it)
         button.style.minWidth = `${button.getBoundingClientRect().width}px`;
-        own = [...button.childNodes];
         button.textContent = 'Stop';
       } catch {
-        quiet();
-      }
+        gone();
+      } finally { clearTimeout(late); }
     });
     wakes(button);   // pressed on a slow line before this had come, it did nothing, then or later (25 Dec 2026)
   }
