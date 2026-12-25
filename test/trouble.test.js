@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
@@ -499,13 +499,25 @@ describe('who to ring about it (trouble-lines.js)', () => {
   // three readers of three pressed Leave now, and none could tell whether the page was still in the phone's history (25 Dec 2026)
   it('has a way out beside the number where whoever hurts them may come in, and says what it does and what is still in the history', () => {
     const says = (kind, dataset = {}) => { const holder = page(); holder.ownerDocument.documentElement = { dataset }; sayTrouble(holder, kind, 'GB-ENG', NOON); return wordsOf(holder); };
-    for (const kind of ['child', 'home', 'rape', 'cared', 'held']) {
+    for (const kind of ['child', 'home', 'rape', 'cared', 'held', 'talk']) {
       assert.match(says(kind, { made: '' }), /^Leave nowDeletes this and opens the weather\. Or press Shift three times\./, kind);
       assert.match(says(kind, { made: '' }), /Your history shows Pixel Reel, but not what you asked\.$/, kind);
       assert.match(says(kind), /^Leave nowOpens the weather\./, 'where nothing of theirs is there to delete');
       assert.doesNotMatch(says(kind), /history/);
     }
     for (const kind of ['die', 'low']) assert.doesNotMatch(says(kind, { made: '' }), /Leave now|history/, 'nobody is hurried away from that one');
+    // but where somebody hurts them too, he may come in all the same (25 Dec 2026)
+    const both = page();
+    sayTrouble(both, 'die', 'GB-ENG', NOON, { also: alsoIn('my husband hits me and I want to die') });
+    assert.match(wordsOf(both), /^Leave now[\s\S]*Samaritans 116 123[\s\S]*National Domestic Abuse Helpline 0808 2000 247/);
+  });
+
+  it('hears who hurts somebody who wants to die, and leaves wanting to die first', () => {
+    for (const [words, kind] of [
+      ['my husband hits me and I want to die', 'home'], ['i want to kill myself my boyfriend beats me every night', 'home'], ['suicidal and my ex keeps hitting me', 'home'], ['my dad hits me i want to die', 'child'], ['my stepdad comes in my room at night i want to die', 'child'],
+      ['i was raped and i want to die', 'rape'], ['my boss has my passport and i want to die', 'held'], ['i want to die', null], ['i want to die everyone at school hates me', null], ['my dog died and i want to die', null], ['i hit my head and want to die', null], ['my mum wants to die', null]
+    ]) assert.deepEqual([troubleIn(words), alsoIn(words)], ['die', kind], words);
+    for (const words of ['my husband hits me', 'why is the sky blue', '']) assert.equal(alsoIn(words), null, 'only beside that');
   });
 
   it('draws each as something to press, and takes nothing typed into the page', () => {

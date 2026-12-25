@@ -10,8 +10,9 @@
 - **Eight more were told that whoever hurts them is at the front door.** All eight pressed it first, and all eight could then say what the history would show. None felt sure they were safe: the site's name is
   still there, which no page can help.
 - **Further down the page it stays at the top of the screen**, and where there is a keyboard, Shift pressed three times does the same, as on the government's own services.
-- Only where whoever hurts somebody may come in or have the phone next: a child, home, somebody cared for, rape, somebody whose boss keeps their passport. Not beside the Samaritans' number for somebody who
-  wants to die: nobody should be hurried away from that one.
+- Only where whoever hurts somebody may come in or have the phone next: a child, home, somebody cared for, rape, somebody whose boss keeps their passport, somebody who cannot say what is wrong ("I cant talk he is in the
+  next room"). Not beside the Samaritans' number for somebody who wants to die, as nobody should be hurried away from that one, unless they say who hurts them too: then the line about that is there as well.
+- **A reel that would not go is asked for again.** Where the service could not delete it just then, or there was no internet, it goes the next time any page here is opened, and its own page only opens the weather.
 - Over a phone's keyboard it folds into the corner, so 999 and the first number stand where they stood.
 
 | The reel's page: before, then now, further down it, and what is left after one press: Back, and the old link |

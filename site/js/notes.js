@@ -24,7 +24,7 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { sayMaybe, sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -1013,7 +1013,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     promised = calm && !kind;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     const stands = told ?? stoodOver;   // or who to ring stood over the reel they have just stopped: it stays over this page, whatever is typed next
-    if (stands?.startsWith('own-')) sayTrouble(urgent, stands.slice(4), currentPlace(storage), Date.now(), { grown: grownUpTells(box.value) });
+    if (stands?.startsWith('own-')) sayTrouble(urgent, stands.slice(4), currentPlace(storage), Date.now(), { also: stands === 'own-die' ? alsoIn(box.value) : null, grown: grownUpTells(box.value) });
     else if (calm && !stands) {
       if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
       sayMaybe(urgent, currentPlace(storage));

@@ -1,7 +1,7 @@
 // Leave now, beside who to ring (site/js/leave.js): one press, and nothing of the page is left for whoever comes into the room, or has the phone next.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { leaveNow, shiftCount, SHIFTS_MS, WEATHER } from '../site/js/leave.js';
+import { finishGoing, GOING, GOING_DAYS, leaveNow, shiftCount, SHIFTS_MS, WEATHER } from '../site/js/leave.js';
 import { AWAY, MINE } from '../site/js/mine.js';
 import { noteUrgent, urgentOf } from '../site/js/urgent.js';
 
@@ -28,10 +28,33 @@ describe('Leave now', () => {
     assert.doesNotMatch(storage.all.get(MINE) ?? '', new RegExp(id));
   });
 
-  it('keeps the key of one it cannot ask about, with no internet, so its page can still delete it', () => {
-    const storage = kept({ [AWAY]: [{ id, key, made: Date.now() }] });
-    assert.deepEqual(left({ storage, online: false }).did, ['quiet', WEATHER]);
-    assert.match(storage.all.get(AWAY), new RegExp(id));
+  // the key had gone from the device with the press, and the reel stood for good, for whoever had its address (25 Dec 2026)
+  it('asks again, whenever a page of ours is opened, for one that could not be deleted as somebody left', async () => {
+    const soon = () => new Promise((done) => { setImmediate(done); }), held = (storage) => [...storage.all.values()].join().includes(id);
+    for (const list of [AWAY, MINE]) for (const how of [{ status: 500 }, { online: false }]) {
+      const storage = kept({ [list]: [{ id, key, title: 'Mine', made: Date.now(), seen: Date.now() }] }), asked = [], again = (status) => finishGoing({ storage, ask: async (url, init) => { asked.push([init.method, url, init.headers['x-reel-key'], init.keepalive]); return { status, json: async () => ({}) }; } });
+      left({ storage, ...how });
+      await soon();
+      assert.deepEqual([AWAY, MINE].map((name) => JSON.parse(storage.all.get(name) ?? '[]').length), [0, 0], 'on no list a page shows');
+      assert.deepEqual(JSON.parse(storage.all.get(GOING)).map((one) => [one.id, one.key]), [[id, key]]);
+      assert.deepEqual(await again(503), ['failed']);
+      assert.deepEqual(await again(200), ['deleted']);
+      assert.deepEqual(asked, Array(2).fill(['DELETE', `/r/${id}`, key, true]));
+      assert.ok(!held(storage), 'and then nothing here has its number');
+      assert.deepEqual(await again(200), [], 'nor is it asked for any more');
+    }
+  });
+
+  it('keeps nothing of one that went as they left, or had gone already, nor of any for ever', async () => {
+    for (const status of [200, 404]) {
+      const storage = kept({ [AWAY]: [{ id, key, made: Date.now() }] });
+      left({ storage, status });
+      await new Promise((done) => { setImmediate(done); });
+      assert.ok(![...storage.all.values()].join().includes(id));
+    }
+    const old = kept({ [GOING]: [{ id, key, made: Date.now() - GOING_DAYS * 86_400_000 }] });
+    assert.deepEqual(await finishGoing({ storage: old, ask: () => assert.fail('it is asked for no more') }), []);
+    assert.ok(!old.all.has(GOING));
   });
 
   it('leaves no note in the tab that this reel showed who to ring', () => {

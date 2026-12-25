@@ -121,7 +121,7 @@ const SAYS = {
 const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
 export const callsFirst = (kind) => NOW.includes(kind);
 /** Those where whoever hurts them may come into the room, or have the phone next: a key beside the number leaves the page at once (leave.js). */
-const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held'];
+const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held', 'talk'];   // `talk` too: "I cant talk he is in the next room" had the domestic abuse line and no way out (25 Dec 2026)
 
 /**
  * What to say to somebody in `place` whose trouble is `kind`, or may be `also`, at `now`: { first, lines, then }. `first` and `then` are lists of words and
@@ -167,7 +167,7 @@ export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), 
   // history, where a made reel is only "Pixel Reel" (isOurOwn)
   let leave = null, after = null;
   const made = 'made' in (doc.documentElement?.dataset ?? {});
-  if (!brief && LEAVES.includes(kind)) {
+  if (!brief && (LEAVES.includes(kind) || LEAVES.includes(also))) {
     const key = Object.assign(make('button', 'leave-key', 'Leave now'), { type: 'button' });
     key.setAttribute('data-leave', '');
     leave = make('div', 'leave', key, make('span', 'leave-says', made ? 'Deletes this and opens the weather.' : 'Opens the weather.', make('span', 'leave-shift', ' Or press Shift three times.')));
