@@ -3223,7 +3223,7 @@ their account, behind the front door. Only that account, signed in, opens it: ev
 that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
 
 **What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
-something that needs them (the day's money nearly spent, a plan to put right by hand). Each is told each time, once a day at seven in the evening,
+something that needs them (the day's money nearly spent, a plan to put right by hand, Claude turning the website away so that no reels, or not all, can be made). Each is told each time, once a day at seven in the evening,
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
@@ -3236,6 +3236,7 @@ thing to look at, then who came, reels made, new accounts, money in and what ree
   week that nobody was told of (it was off, or the service was not there) is not made up for later.
 - **It counts nothing new.** It reads what their page does (`Numbers.week`), and has counts and no shares, as a week has too few people for one.
 
+- **What needs them is named, however late it is told**: five things at most, each once. That Claude turned the website away is told once in twelve hours, by however many copies of the service, and again at once if reels were made in between.
 - **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
   alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
 - **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,

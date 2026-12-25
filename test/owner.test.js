@@ -398,6 +398,7 @@ describe('the owner\'s page', () => {
     const told = [], { stopped } = owner, writer = Object.assign(async () => ({}), { fits: async () => { throw new TryError(PAUSED_SAYS, { free: true, paused: true }); } }), server = await listening({ door, writer });
     servers.push(server);
     owner.stopped = async (how) => { told.push(how); };
+    door.robot = async () => ({ ok: true });
     try {
       const give = () => ask('/try', 'jo@example.com', { server, method: 'POST', headers: { 'content-type': 'application/pdf', origin: BASE, 'x-reel-check': 'token', 'x-reel-place': 'anywhere' }, body: '%PDF-1.7\n1 0 obj\n%%EOF' });
       assert.deepEqual([(await give()).status, (await give()).status, told], [503, 503, [undefined]], 'nobody can have one, said as the pause begins');
