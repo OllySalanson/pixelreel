@@ -9,6 +9,6 @@
 - **A year is said once.** "1967" stood over "1967"; now what happened stands under it.
 - Seen by eight readers of thirteen practice films about Israel and Palestine, who were asked whether each side was told fairly.
 
-| What the picture shows: before, then now |
+| Four dark scenes: before, then now |
 | --- |
 | ![Four dark scenes, before over after. Before: 700,000 stands alone beside Jews and a map, 1,200 stands alone beside Israelis and Palestinians, 6 million stands alone, and a hospital and aid are words. After: 700,000 stands over Palestinians, beside Jews; 1,200 over Israelis and 70,000+ over Palestinians; 6 million over Palestinians, with Israelis there too; the hospital and the aid are drawn, and Israel is there](../../log/2026-12-25-a-number-in-a-dark-scene-stands-abc3.jpg) |
