@@ -11,8 +11,9 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
 ## What it keeps
 
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for, the
-  website it was made from (its whole address, if you put that in the box), and the words you typed or
-  pasted, or the start of them. That can be the first lines of a letter, with your name.
+  website it was made from, and what you typed or pasted: about the first hundred words, and any
+  link whole. In a letter, those words can be your name, your address and your account number, so
+  leave them out.
 - {{nobody}}
 - {{counted}}
 - **A short note about each reel,** to improve the pictures, and to see what is made and what it costs us: the
@@ -22,7 +23,8 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
   the sky blue?", and a copy of the question, its reel and the country may be kept, and given to
   others who ask the same. Never who asked. Never a reel made from a link, a photo or a file.
 
-A photo, a file, a recording of you speaking and a page you link to are never kept.
+A photo, a PDF, a Word file, a recording of you speaking and a page you link to are never kept.
+The words of any other file go in the box, as if you had pasted them.
 
 ## How long, and how to delete
 
