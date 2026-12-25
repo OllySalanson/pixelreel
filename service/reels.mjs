@@ -23,7 +23,7 @@ import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ORDINARY, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -1426,7 +1426,14 @@ export class Reels {
     if (!this.momentOf || (known.made && known.asked) || this.judging.has(`${status.id} made`) || (this.judged.has(status.id) && !(late && this.now() >= late.from))) return;
     this.unanswered.delete(status.id);
     const look = async () => {
-      const [notes, reel] = await Promise.all([known.asked ? [] : this.notesOf(status.id), known.made ? null : this.written(status.id)]);
+      const kept = await this.notesOf(status.id);
+      // one of the site's own questions, and its reel, are known to be no trouble of anybody's. Claude was asked of each at every press, and an afternoon of one school's presses
+      // could use up its day: nobody in trouble was heard by it from then till midnight (25 Dec 2026)
+      if (await this.playful(this, status.id, status, () => kept)) {
+        for (const by of ['asked', 'made']) if (!known[by]) await this.tellMoment(status.id, by, ORDINARY);
+        return;
+      }
+      const notes = known.asked ? [] : kept, reel = known.made ? null : await this.written(status.id);
       if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
       if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true, given: wasGiven(status) });
       const said = this.moment(status);
