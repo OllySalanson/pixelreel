@@ -15,6 +15,7 @@ import { HELLO_PATH } from '../service/hello.mjs';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
 import { oneFree } from '../service/one-free.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
+import { leaving } from '../service/leaving.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -353,6 +354,27 @@ describe('a service whose processor stops between requests', { concurrency: true
 });
 
 describe('a reel left part read to the copy that takes over', () => {
+  // the traffic is sent back to a copy, and brings it a reel before it can tell: it offers it to the site's own address, its own by then, and none takes it (25 Dec 2026)
+  it('is made by the one that left it, where none took it and the traffic comes back, whether it was waiting or in hand', async () => {
+    const scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } })), said = [], offered = [];
+    let goOn, hold = true;
+    const held = new Promise((ok) => { goOn = ok; }), reading = [], store = new DiskStore(join(tmp, 'back-again'));
+    const reels = new Reels({ store, picture: fakePicture, video: async (_dir, out) => writeFileSync(out, 'mp4'), log: () => {}, record: async (...given) => { reading.push(given); if (hold) await held; return fakeRecord(...given); } });
+    const { replaced, restored } = leaving({ reels, log: (line) => said.push(line), exit: () => {}, tally: { flush: async () => {}, stop: async () => {} }, server: { finish: async () => 0, goOn: () => {}, close: () => {} },
+      keepAwake: { open: new Set(), during: (_, work) => work, stop: () => {} }, handover: { give: async ({ left }) => { offered.push(...left); return false; } } });
+    const give = () => reels.create({ format: 'pixelreel/1', title: 'Tea', scenes }), inHand = await give();
+    assert.ok(await until(() => reading.length === 1));
+    await replaced();
+    const waiting = await give();
+    await reels.passed();
+    assert.deepEqual([...offered].sort(), [inHand.id, waiting.id].sort());
+    assert.ok(await until(() => said.filter((line) => line.includes('none took it')).length === 2));
+    hold = false;
+    restored();
+    goOn();
+    for (const { id } of [waiting, inHand]) assert.ok(await until(async () => (await reels.status(id)).state === 'ready', 2000), JSON.stringify(await reels.status(id)));
+  });
+
   it('is that one\'s alone: nothing the first still does with it, or fails at, touches the reel or its mark', async () => {
     const store = new DiskStore(join(tmp, 'left')), scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } }));
     for (const ends of [fakeRecord, async () => { throw new Error('the voice was stopped'); }]) {

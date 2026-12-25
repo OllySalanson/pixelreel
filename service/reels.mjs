@@ -2310,6 +2310,14 @@ export class Reels {
     return true;
   }
 
+  /** Makes reel `id` here after all, which was left to another copy that did not take it: from the start, once whatever was in hand of it here is over, as nothing that kept is there. */
+  async takeBack(id) {
+    // its film is lined up as its voice ends, so it is looked at again until there is nothing
+    for (let jobs; (jobs = [...this.queue, ...this.active].filter((job) => job.id === id && this.left.has(id))).length;) await Promise.all(jobs.map((job) => job.over));
+    this.left.delete(id);
+    return this.pickUp(id);
+  }
+
   /** Puts reel `id`'s mark in MAKING, unless this copy has (or is putting it): resolves once it is there. */
   mark(id) {
     if (!this.marked.has(id)) {
