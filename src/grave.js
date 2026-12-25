@@ -5,7 +5,7 @@
 import { ICONS } from './icons.js';
 import { PEOPLE } from './library.js';
 import { PALETTE } from './palette.js';
-import { drawingOf, isBlankCard } from './stage.js';
+import { countSays, drawingOf, isBlankCard } from './stage.js';
 
 /** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
 export const TONES = ['plain', 'calm', 'grave'];
@@ -274,7 +274,7 @@ export function calmPicture(p) {
   if (p.type !== 'stage' || !Array.isArray(p.things)) return p;
   const things = p.things.some((th) => th.is !== 'reelie') ? p.things.filter((th) => th.is !== 'reelie') : p.things, gone = new Set(p.things.filter((th) => !things.includes(th)).map((th) => th.id));
   const is = (id) => p.things.find((th) => th.id === id)?.is ?? '';
-  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with)) && !(m.do === 'burst' && !ERUPTS.test(is(m.who))) && !(m.do === 'fall' && m.what === 'confetti')
+  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with)) && !(m.do === 'burst' && !ERUPTS.test(is(m.on))) && !(m.do === 'fall' && m.what === 'confetti')
     && !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key]));
   return { ...p, things, moves: (p.moves ?? []).filter(stays) };
 }
@@ -340,7 +340,9 @@ function darkColours(rows, colourOf) {
 
 /** Somebody said to have died, themselves: "he was shot", never "his brother was shot" or "he heard that people had died". */
 const DIED = '(?:died|was (?:\\w+ly )?(?:shot|killed|murdered|assassinated|executed|hanged)|took (?:his|her) own life)\\b';
-const HE_DIED = new RegExp(`\\b(?:he|she)\\b(?:(?!\\b(?:people|men|women|children|others?|(?:his|her|their|a) (?!own))\\b)[^.!?]){0,80}\\b${DIED}`, 'i');
+const HE_DIED = new RegExp(`\\b(?:he|she)\\b((?:(?!\\b(?:people|men|women|children|others?|(?:his|her|their|a) (?!own)|when|while|after|before|until|because|since|where|if|that|as)\\b)[^.!?]){0,80})\\b${DIED}`, 'gi');
+/** Whether `says` tells that he or she died, and not somebody named there: "He was 15 when Diana died" stood under a candle beside him, who is alive (25 Dec 2026). */
+const heDied = (says) => [...says.matchAll(HE_DIED)].some(([, between]) => !/(?:^|\s)(?!I\b)\p{Lu}[\p{L}'\u2019-]+\s*$/u.test(between));
 
 /** Whose death scene `scene` of reel `raw` tells of, where it is plainly one real person's: the one name on somebody in it, or else the one named most, or null. */
 export function mourned(raw, scene) {
@@ -348,7 +350,7 @@ export function mourned(raw, scene) {
   const here = [...new Set(on(scene))], all = (raw?.scenes ?? []).flatMap(on), often = (label) => all.filter((one) => one === label).length;
   const who = here.length ? here[0] : all.sort((a, b) => often(b) - often(a))[0];
   if (here.length > 1 || !who) return null;
-  return HE_DIED.test(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
+  return heDied(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
 }
 
 /** How the whole of a reel is told, for what stands round it (its wait, the end of its film): 'grave', 'calm' where nobody cheers in it, though one scene of it may be grave, or null for any other. */
@@ -381,6 +383,9 @@ function quietThing({ is, label }, drawn, people) {
   return { rows: drawing.rows, colours: darkColours(drawing.rows, (ch) => drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE), ...name };
 }
 
+/** A number to ring and a sum, which have four figures together too: "Ring Childline free on 0800 1111" was shown as a large 1111 (25 Dec 2026). */
+const NO_YEAR = /\b0\d{2,4}(?:[ -]?\d{3,4}){1,2}\b|[£€$] ?\d[\d,.]*/g;
+
 /**
  * The quiet picture for a scene: what its own picture says in words (a title, a name on a list, a line of a table), or up to three still things and people from
  * it, or else the year it says and its name; without `people`, their names alone (drawsNobody). Where it tells of one real person's death in a reel of
@@ -389,14 +394,14 @@ function quietThing({ is, label }, drawn, people) {
 export function quietPicture(scene, drawn = {}, people = true, who = null) {
   if (who && people) return { row: [quietThing({ is: 'person', label: who }, drawn, people), { ...CANDLE }] };
   const p = scene?.picture ?? {}, text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
-  const year = wordsOf(scene).match(/\b1\d{3}\b|\b20[0-2]\d\b/)?.[0], name = text(scene?.title) ?? text(scene?.caption) ?? '';
+  const year = wordsOf(scene).replace(NO_YEAR, ' ').match(/\b1\d{3}\b|\b20[0-2]\d\b/)?.[0], name = text(scene?.title) ?? text(scene?.caption) ?? '';
   if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: people };
   if (p.type === 'big') return { big: text(p.text) ?? name, sub: text(p.sub) };
   if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map(String) };
-  if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.join('  -  ')) };
+  if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.map((cell, i) => (i && row.length > 2 && text(p.columns?.[i]) ? `${p.columns[i].trim()}: ${cell}` : cell)).join('  -  ')) };
   // how many, where the stage counts them: Sharpeville's 69
   const count = p.type === 'stage' ? (p.moves ?? []).find((m) => m.do === 'count' && ['number', 'string'].includes(typeof m.to)) : null;
-  const things = p.type === 'stage' ? [...(count ? [{ is: null, label: `${count.before ?? ''}${typeof count.to === 'number' ? count.to.toLocaleString('en-GB') : count.to}${count.after ?? ''}` }] : []), ...p.things] : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
+  const things = p.type === 'stage' ? [...(count ? [{ is: null, label: typeof count.to === 'number' ? countSays(count) : `${count.before ?? ''}${count.to}${count.after ?? ''}` }] : []), ...p.things] : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
   const row = (things ?? []).map((thing) => quietThing(thing, drawn, people)).filter((one, i, all) => one && (one.rows || !all.slice(0, i).some((other) => other?.label === one.label))), named = row.filter((one) => one.label);
   // three at most, those with a name first; and where nobody and nothing has one, a figure alone says nothing
   const kept = new Set([...named, ...row.filter((one) => !one.label && one.rows)].slice(0, 3));
