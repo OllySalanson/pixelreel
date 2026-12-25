@@ -1002,7 +1002,6 @@ export function startWatching() {
     if (now.checked) sayChecked(now.checked);
     else checkedLine?.setAttribute('hidden', '');
     if (now.moment) heed({ moment: now.moment, given: moment.given || undefined });   // what they wrote in it may be somebody's own trouble: who to ring comes over it
-    called(now.reel.title);
     endAs(now);
   };
   /**
@@ -1080,8 +1079,7 @@ export function startWatching() {
       if (play.state === 'gone') { deleted(); return; }
       if (wiped || turned || play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
-      player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips), play.reel.title);
-      called(play.title);
+      player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
       heed(play);
       endAs(play);
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
