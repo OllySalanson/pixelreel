@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { leaveSays, skipRows } from '../service/leave.mjs';
 import { sitePage } from '../service/site.mjs';
-import { many, startLeaving, staySays, sureSays } from '../site/js/delete.js';
+import { many, startLeaving, staySays, sureSays, UNLISTED_SAYS } from '../site/js/delete.js';
 import { OUT_SAYS } from '../site/js/door.js';
 import { daySays } from '../site/js/till.js';
 import { onPage, settle } from './small-page.js';
@@ -126,7 +126,7 @@ describe('the page an account is deleted on', () => {
   });
 
   it('never says it is gone where it is not: the service not reached, or signed out on another device meanwhile', async () => {
-    for (const close of [{ out: false, said: 'You are not online. Your account is still here.' }, { out: true, closed: false, said: 'You are signed out.' }]) await onPage(page(), { address: '/account/delete', stored: made(1), answer: () => Response.json({}) }, async ({ $ }) => {
+    for (const close of [{ out: false, said: 'You are not online. Your account is not deleted yet. Try again in a minute.' }, { out: true, closed: false, said: 'You are signed out.' }]) await onPage(page(), { address: '/account/delete', stored: made(1), answer: () => Response.json({}) }, async ({ $ }) => {
       await woken(doorWith(JO, close));
       await $('leave-go').press();
       await $('leave-yes').press();
@@ -134,6 +134,57 @@ describe('the page an account is deleted on', () => {
       assert.equal($('leave-title').textContent, 'Delete your account');
       assert.equal($('leave-says').textContent, close.said);
       assert.equal($('leave-ask').hidden, true);
+    });
+  });
+
+  // the phone went under a bridge as Yes was pressed: the account went, and the page opened again said "Sign in to delete it" (25 Dec 2026)
+  it('says it is gone as it opens where Yes was pressed here and the answer was lost, and to nobody who never pressed it', async () => {
+    const gone = { signedIn: false, closed: 'jo' }, marked = { ...made(2), 'pixelreel-to-close': JSON.stringify({ of: 'jo', at: Date.now() }) };
+    for (const [html, lead] of [[page(), 'Your email address and the list of your reels are deleted.'], [page(ON), 'If you paid, nothing more will be taken. Your email address and the list of your reels are deleted.']]) {
+      const stored = { ...marked };
+      await onPage(html, { address: '/account/delete', stored, answer: () => Response.json({}, { status: 401 }) }, async ({ $ }) => {
+        const door = doorWith(gone);
+        await woken(door);
+        assert.deepEqual([$('leave-title').textContent, $('leave-lead').textContent, door.asked], ['It is gone.', `${lead} Your 2 reels are still up. Want them gone too? Go to Your reels.`, []]);
+        assert.equal(stored['pixelreel-to-close'], undefined, 'said once');
+      });
+    }
+    // found out on the home page first: this one asks for itself
+    await onPage(page(), { address: '/account/delete', stored: { ...marked }, answer: () => Response.json({}) }, async ({ $ }) => {
+      await startLeaving({ now: async ({ fresh } = {}) => (fresh ? gone : { signedIn: false }) }, { clock: () => 0 });
+      await settle();
+      assert.equal($('leave-title').textContent, 'It is gone.');
+    });
+    for (const [now, stored] of [[gone, made(2)], [{ ...gone, closed: 'sam' }, { ...marked }], [{ signedIn: false }, { ...marked }]]) await onPage(page(), { address: '/account/delete', stored, answer: () => Response.json({}) }, async ({ $ }) => {
+      await woken(doorWith(now));
+      assert.equal($('leave-title').textContent, 'Delete your account');
+    });
+  });
+
+  it('says so before anybody presses Yes where the list of their reels did not come, as those would stay up with nobody to delete them', async () => {
+    const jo = { ...JO, of: 'jos-mark' }, list = { of: 'jos-mark', reels: JSON.parse(made(3)['pixelreel-mine']).slice(0, 3), gone: [] };
+    let answer = () => Response.json({}, { status: 503 });
+    await onPage(page(), { address: '/account/delete', stored: {}, answer: () => answer() }, async ({ $, tell }) => {
+      const door = doorWith(jo);
+      await woken(door);
+      await $('leave-go').press();
+      assert.equal($('leave-pay').textContent, UNLISTED_SAYS);
+      await $('leave-no').press();
+      answer = () => Response.json(list);
+      tell('online');
+      await settle();
+      assert.deepEqual([$('leave-which').textContent, kept().length], ['Delete my 3 reels too', 3], 'come after all, as the signal did');
+      await $('leave-go').press();
+      assert.equal($('leave-pay').textContent, '');
+      await $('leave-yes').press();
+      await settle();
+      assert.equal($('leave-title').textContent, 'It is gone.');
+    });
+    answer = () => Response.json({ of: 'jos-mark', reels: [], gone: [] });
+    await onPage(page(), { address: '/account/delete', stored: {}, answer: () => answer() }, async ({ $ }) => {
+      await woken(doorWith(jo));
+      await $('leave-go').press();
+      assert.equal($('leave-pay').textContent, '', 'nor a word of it to somebody with none');
     });
   });
 

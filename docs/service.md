@@ -2890,6 +2890,11 @@ anybody, signed in or not. Signed in, it has the key: a tick deletes every reel 
 and before the account, and one that would not go keeps the account, and says so. It opens for anybody, and is kept out of search and
 the sitemap like the account's other pages.
 
+An answer to *Yes, delete it* that never came leaves the device not knowing: it notes whose account it pressed it for (`toClose`, `site/js/stored.js`, kept a day) and asks who is signed in. Only the
+service can say that it has gone (`closed`, that account's own mark, in `GET /account` and in the 401 of `/account/close`), and it says so to nobody but a cookie that was good until that account was closed
+(`Accounts.closedOver`). Then the page says what it says of any that has, and the reels stay on that device; any other lets go of them, and so does a computer that finds out more than ten minutes later
+(`MAY_CLOSE_MS`), which may be a library's. Where nobody can say, neither does the page (`UNSURE_SAYS`).
+
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
 (`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
