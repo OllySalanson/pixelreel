@@ -72,7 +72,7 @@ const PAGE_MOST = 100;
 /** What stands between the columns of a row: room in a PDF, a bar, which is not the letter's, in a Word file, or dots. */
 const COLUMNS = / {3}| \| |\t|\.{4}|\u2026{2}|_{4}/;
 /** A head in capitals that leads into the lines under it: "TELL US STRAIGHT AWAY IF". */
-const HEAD = /^[^\p{Ll}]*\p{Lu}{2}[^\p{Ll}]* (?:IF|WHEN|TO|UNTIL|UNLESS|FOR)$/u;
+const LEADS = / (?:IF|WHEN|TO|UNTIL|UNLESS|FOR)$/, isHead = (line) => { const at = LEADS.exec(line)?.index ?? 0; return /\p{Lu}{2}/u.test(line.slice(0, at)) && !/\p{Ll}/u.test(line); };
 /**
  * Whether `block`, lines with no gap between them, is a paragraph and no list: one of its lines but the last ends with a full stop, or begins a sentence that the next goes on
  * with; or a page has broken it, each line as full as it could be
@@ -326,7 +326,7 @@ function linesOf(paper) {
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
       const goesOn = last && kinds[i] !== 'row' && kinds[i - 1] !== 'row' && !item && !row && !last.row && (/[.!?:]$/.test(last.end) ? (broken[i] && cutsShort(last.end, line)) || (last.end.endsWith('.') && /^\p{Ll}/u.test(line) && (last.item || !listed)) : broken[i] || ((last.long > 55 || last.last >= 30 || (prose && !listed && last.last >= page * 0.7)) && !stopsAt(last, small(line), page, { listed, prose })) || (RUNS_ON.test(last.end) && !last.heads) || (/^[a-z]/.test(line) && (last.item || last.bare || (!listed && last.turned && !last.heads && !stopsAt(last, small(line), page, { listed, prose })))));
       if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, wide: Math.max(last.wide, line.length), last: line.length, end, turned: last.turned || turns(line), bare: isBare(line), doubt: last.doubt || kinds[i] === 'doubt' }); }
-      else lines.push({ ...(row ? columnsIn(one) : {}), pieces: [line], long: line.length, wide: line.length, last: line.length, end, turned: turns(line), doubt: kinds[i] === 'doubt', table: kinds[i] === 'row', item, row, listed, prose, apart: i ? '' : block.startsWith('\f') ? 'page' : 'gap', heads: !i && HEAD.test(line) });
+      else lines.push({ ...(row ? columnsIn(one) : {}), pieces: [line], long: line.length, wide: line.length, last: line.length, end, turned: turns(line), doubt: kinds[i] === 'doubt', table: kinds[i] === 'row', item, row, listed, prose, apart: i ? '' : block.startsWith('\f') ? 'page' : 'gap', heads: !i && isHead(line) });
       if (end.endsWith(':') || lines.at(-1).heads) listed = true;
     }
   }
@@ -361,7 +361,7 @@ function linesOf(paper) {
     const name = own.length <= CALLED_MOST && !/\d/.test(own) && !LEADS_IN.test(own);
     const over = next && !next.apart && !row && /[£€$]/.test(next.pieces[0]);   // straight over a sum
     // "Already paid", or "We do not agree to give back", with no colon; or with a full stop: "We have not received these payments."
-    const heads = (over || (HEAD.test(own) && next && !next.apart)) && (HEAD.test(own) || (name && !ends && (states || ((turns(own) || (DENIES.test(own) && own.split(' ').length < 4)) && isItem(next.pieces[0]))))
+    const heads = (over || (isHead(own) && next && !next.apart)) && (isHead(own) || (name && !ends && (states || ((turns(own) || (DENIES.test(own) && own.split(' ').length < 4)) && isItem(next.pieces[0]))))
       || (ends && said.length === 1 && own.length <= 60 && !/\d/.test(own) && turns(own) && dayAndSum(next.pieces[0])));
     if (end.endsWith(':') || (!ends && !row && next?.item) || heads) {
       called = !turns(said.at(-1)) && !DENIES.test(own);
