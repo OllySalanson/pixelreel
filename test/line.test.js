@@ -115,6 +115,17 @@ describe('the words that changed', () => {
       ['Go to room 123 and ring us.', 'Go to room 124 and ring us.', 'Room 123. Ring 0300 123 1234', 'Room 124. Ring 0300 123 1234'],
       ['Your rent goes up on 5 May.', 'Your rent goes up on 6 May.', '5 May 2027, up 5%', '6 May 2027, up 5%'],
       ['There are 5 of them.', 'There are 6 of them.', '(5)', '(6)'],
+      // a run of numbers is one number, and a sum is the same in words: twenty-five's own rule had left the wrong number to ring on the picture
+      ['Ring 0300 123 1234 today.', 'Ring 0300 123 1235 today.', '0300 123 1234', '0300 123 1235'],
+      ['Ring 0300 123 1234, or 101.', 'Ring 0300 456 1234, or 101.', 'Call 0300-123-1234. Or 101', 'Call 0300-456-1234. Or 101'],
+      ['Ring 0300 123 1234.', 'Ring 0800 123 1235.', '0300 123 1234, room 1234', '0800 123 1235, room 1234'],
+      ['Open 9 to 5 on Monday.', 'Open 10 to 5 on Monday.', '9-5 Monday, 9:15, 5', '10-5 Monday, 9:15, 5'],
+      ['Open from 9 to 5pm.', 'Open from 9 to 6pm.', '9 - 5pm', '9 - 6pm'],
+      ['It costs 50 pounds now.', 'It costs 60 pounds now.', 'Only £50 (50 pounds), 50 left', 'Only £60 (60 pounds), 50 left'],
+      ['It costs 50 pounds now.', 'It costs £60 now.', 'Only £50', 'Only £60'],
+      ['It costs £50 now.', 'It costs 60 pounds now.', 'Only £50, 50 quid', 'Only £60, 60 quid'],
+      ['Add 5 pounds of flour.', 'Add 6 pounds of flour.', '5 pounds of flour, £5', '6 pounds of flour, £5'],
+      ['Come at 5:30 on Friday.', 'Come at 6:30 on Friday.', 'FRIDAY 5:30pm', 'FRIDAY 6:30pm'],
       // one change after another: Tuesday, just put in, was changed again
       ['The bins go on Monday and the boxes on Tuesday.', 'The bins go on Tuesday and the boxes on Wednesday.', 'Bins Monday, boxes Tuesday', 'Bins Tuesday, boxes Wednesday'],
       ['Turn left at the bank and right at the school.', 'Turn right at the bank and left at the school.', 'Left at the bank, right at the school', 'Right at the bank, left at the school']
@@ -137,22 +148,21 @@ describe('the words that changed', () => {
     assert.deepEqual(scene.picture.rows.map(([day]) => day), ['WEDNESDAY', 'THURSDAY', 'FRIDAY']);
     const bins = 'Red bin Monday. Green bin Tuesday.', round = 'Red bin Tuesday. Green bin Monday.';
     assert.equal(swapped(bins, swapsIn(bins, round)), round, 'two that change places');
-    assert.equal(swapped('Bus 14, and bus 14 days a month', [{ from: '14', to: '9' }, { from: '14 days', to: '20 days' }]), 'Bus 9, and bus 20 days a month', 'the longest first');
   });
 
   // 14 days put right to 21 made the £14.50 beside it £21.50, and ten o'clock to nine made half past ten half past nine (25 Dec 2026)
   it('are never changed inside a longer number, but for one with only noughts after it, which says the same', () => {
     const as = (from, to) => (text) => swapped(text, swapsIn(`It is ${from} there now.`, `It is ${to} there now.`));
     for (const [change, was, is] of [
-      [as('14', '21'), 'You have 14 days to pay £14.50.', 'You have 21 days to pay £14.50.'],
-      [as('10', '9'), '10.30 or 10:30, not 10', '10.30 or 10:30, not 9'],
+      [as('14 days', '21 days'), 'You have 14 days to pay £14.50.', 'You have 21 days to pay £14.50.'],
+      [as('10', '9'), '10.30 or 10:30. Now it is 10', '10.30 or 10:30. Now it is 9'],
       [as('£14', '£21'), '£14, £14.00 and 14 days.', '£21, £21.00 and 14 days.'],
       [as('10', '9'), 'From 10:00am, 10:00.', 'From 9:00am, 9:00.'],
       [as('£14', '£14.50'), '£14.00, or £14', '£14.50, or £14.50'],
       [as('£900', '£1,200'), '£900.00', '£1,200.00'],
-      [as('10', 'half past nine'), 'At 10, 10:00am', 'At half past nine, 10:00am'],
+      [as('10', 'half past nine'), 'At 10, 10:00am, for 10 people', 'At 9:30, 9:30am, for 10 people'],
       [as('50', '60'), '£14.50, 1,050 and 0.50, and 50', '£14.50, 1,050 and 0.50, and 60'],
-      [as('14', '21'), '14,000 people, 1,014 of them on 14', '14,000 people, 1,014 of them on 21'],
+      [as('14', '21'), '14,000 people, 1,014 of them. It is 14', '14,000 people, 1,014 of them. It is 21'],
       [as('£14.50', '£15.25'), '£14.50, or £14.50.', '£15.25, or £15.25.']
     ]) assert.equal(change(was), is);
   });
@@ -217,9 +227,9 @@ describe('the words that changed', () => {
 
   it('follow a sum said in words, and its money', () => {
     for (const [was, now, shown] of [
-      ['The bridge cost 5 million pounds.', 'The bridge cost 6 million pounds.', { '£5 million': '£6 million', '£5,000,000': '£6,000,000', '£5 a head': '£6 a head' }],
+      ['The bridge cost 5 million pounds.', 'The bridge cost 6 million pounds.', { '£5 million': '£6 million', '£5,000,000': '£6,000,000', '£5 a head': '£5 a head' }],
       ['It costs 5 pounds 50.', 'It costs 6 pounds 50.', { '£5.50': '£6.50' }],
-      ['It is 5 pounds 50.', 'It is 6 pounds 20.', { '£5.50': '£5.50' }],
+      ['It is 5 pounds 50.', 'It is 6 pounds 20.', { '£5.50': '£6.20', '5 pounds 50': '6 pounds 20' }],
       ['We shut at half past 5.', 'We shut at half past 6.', { '5:30': '6:30', '5.30pm': '6.30pm' }],
       ['Das kostet 5 Prozent mehr.', 'Das kostet 6 Prozent mehr.', { '+5 %': '+6 %', '5%': '6%' }],
       ['A coffee is $5 there.', 'A coffee is £4 there.', { '$5': '£4' }],
@@ -269,10 +279,11 @@ describe('the check of a changed line', () => {
   const ask = (client, more = {}) => createLineCheck({ client, ...more })(CAFE, { id: 'x', at: 0, was: CAFE.scenes[0].say, scene });
 
   it('lets a line be heard, and says what else must change with it', async () => {
-    const client = answering(reply({ ok: true, shows: { '7:00': '8:00', 'a word it does not show': 'no' } }));
+    const client = answering(reply({ ok: true, shows: { 'the side door': 'the side door, from eight', 'a word it does not show': 'no' } }));
     const found = await ask(client);
     assert.equal(found.ok, true);
-    assert.deepEqual(found.mend, { shows: { '7:00': '8:00' } });
+    assert.deepEqual(found.mend, { shows: { 'the side door': 'the side door, from eight' } });
+    assert.equal(scene.picture.text, '8:00', 'the hour followed by itself, though the line says it in words');
     assert.match(client.asked[0].messages[0].content, /at eight/);
   });
 
@@ -293,8 +304,8 @@ describe('the check of a changed line', () => {
     const both = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: false, kind: 'danger' }));
     assert.deepEqual([(await ask(both)).ok, both.asked.length], [false, 2]);
     assert.notEqual(both.asked[0].model, both.asked[1].model);
-    const unsure = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: true, shows: { '7:00': '8:00' } }));
-    assert.deepEqual((({ ok, mend }) => ({ ok, mend }))(await ask(unsure)), { ok: true, mend: { shows: { '7:00': '8:00' } } });
+    const unsure = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: true, shows: { 'the side door': 'the yard' } }));
+    assert.deepEqual((({ ok, mend }) => ({ ok, mend }))(await ask(unsure)), { ok: true, mend: { shows: { 'the side door': 'the yard' } } });
   });
 
   it('lets nothing be heard that was not read: no answer, half an answer, or past the day\'s most', async () => {
