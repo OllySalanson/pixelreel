@@ -3457,6 +3457,8 @@ and Speechify's accounts allow. What a bigger machine costs is in
   the accounts are worked out with the business plan; there are no accounts yet, and nothing
   of that is built. A reel made before then still has an `expires` in its `status.json`, which
   `Reels.status` drops, so it is kept like any other.
+- Of a reel from the website that could not be made, its status and its key alone (`Reels.forget`): what it was asked with, and any scenes written
+  of it, go as it fails.
 - Where each reel was made from, since 16 Dec 2026 (`madeOf` in `service/daybook.mjs`): `made` in its
   `status.json` and `way` and `place` in its line in the day book. `way` is `website`, `connector`, `browser button`
   (the toolbar button, `extension/`), `saved` (a better one made in place of a weak saved reel:

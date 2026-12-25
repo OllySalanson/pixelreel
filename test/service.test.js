@@ -794,6 +794,43 @@ describe('the reels service', () => {
     assert.ok(said.some((l) => l.includes('model missing')), 'the reason goes to the log, not the person');
   });
 
+  // the page of a reel that failed lets go of its key, and nothing goes by time: the first of what was pasted was kept for good, with nobody left who could delete it (25 Dec 2026)
+  it('keeps nothing of what a reel that could not be made was asked with, nor the scenes written of it', async () => {
+    const behind = [], letter = 'Dear Ms Okafor, your tenancy ends on 3 May.', store = freshStore(), kept = async (id) => (await store.list(`reels/${id}`)).map((key) => key.split('/').slice(2).join('/')).sort();
+    const reels = new Reels({ store, record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: () => {}, during: (_, work) => { behind.push(work); } }), done = async () => { await reels.idle(); await Promise.all(behind); };
+    const one = await reels.begin('Your reel', { notes: [letter], owned: true });
+    assert.deepEqual(await kept(one.id), ['notes.json', 'owner.txt', 'status.json'], 'as it is written, they are there');
+    await reels.fail(one.id, 'That did not work. Try again in a minute.');
+    await done();
+    assert.deepEqual([await kept(one.id), await reels.notesOf(one.id)], [['owner.txt', 'status.json'], []], 'what its page says, and what deletes it');
+    // written, and never heard: its scenes say the letter again
+    const two = await reels.begin('Your reel', { notes: [letter], owned: true });
+    await reels.write(two.id, tea);
+    await done();
+    assert.equal((await reels.status(two.id)).state, 'failed');
+    assert.deepEqual(await kept(two.id), ['owner.txt', 'status.json']);
+    // none could be made for anybody: its page still offers the one kept ready that is nearest, though the store has nothing
+    const three = await reels.begin('Your reel', { notes: [letter], owned: true });
+    await reels.fail(three.id, 'No more reels just now.', { paused: true });
+    await done();
+    assert.deepEqual([await kept(three.id), await reels.notesOf(three.id)], [['owner.txt', 'status.json'], [letter]]);
+    // one Claude sent is as it was: whoever asked for it there has its key still, and its words to send again
+    const four = await reels.create(tea, { owned: true });
+    await done();
+    assert.ok((await kept(four.id)).includes('reel.json'));
+  });
+
+  it('takes away what a reel that failed was asked with once the store can, where it cannot just then', async () => {
+    const store = freshStore(), remove = store.remove.bind(store), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} });
+    const { id } = await reels.begin('Your reel', { notes: ['my own letter'] });
+    let times = 0;
+    store.remove = async (key) => { if (key.endsWith('notes.json') && times++ < 2) throw new Error('503'); return remove(key); };
+    reels.againMs = 5;
+    await reels.fail(id, 'That did not work. Try again in a minute.');
+    for (let i = 0; i < 400 && await store.get(`reels/${id}/notes.json`); i++) await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.deepEqual([await store.get(`reels/${id}/notes.json`), times], [null, 3]);
+  });
+
   it('says the reel failed when the store fails as its job begins, rather than leaving it waiting for ever', async () => {
     // a bucket that fails once, after its own retries, as the job copies the reel's files out
     const store = freshStore(), list = store.list.bind(store);
