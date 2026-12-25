@@ -1796,6 +1796,7 @@ describe('make it right here, over HTTP', () => {
     const asked = await outcome(res), help = (await playOf(asked.id)).help;
     assert.deepEqual((await playOf(asked.id, '', told.key)).help, help, 'and it shows, so a friend sent it is told the same');
     assert.deepEqual([help.says, help.page.site, help.unchecked], ['Ask a pharmacist. {111|for advice} {999|in danger}', 'NHS', true]);
+    assert.deepEqual((await playOf(asked.id, '', told.key)).paper, { says: help.says, page: help.page, unchecked: true }, 'and its printed sheet says so too');
     const drawn = await page(asked.id);
     assert.match(drawn, /<p class="watch-what" id="watch-what" data-quiet hidden>/, 'in the place of what a reel is');
     assert.match(drawn, /<div class="watch-help" id="watch-help" data-quiet><p class="watch-ring"><span>Ask a pharmacist\.<\/span> <span class="ring-key"><a href="tel:111">111<\/a> for advice<\/span> <span class="ring-key"><a href="tel:999">999<\/a> in danger<\/span><\/p><p class="watch-unchecked"><span>Nobody has checked this reel yet\.<\/span><\/p><\/div>/);
@@ -1807,6 +1808,12 @@ describe('make it right here, over HTTP', () => {
     assert.match(same, /<p class="watch-what" id="watch-what" data-quiet>A short cartoon, read aloud\./);
     assert.match(same, /<div class="watch-help" id="watch-help" data-quiet hidden><\/div>/);
     assert.match(same, /<p class="watch-official" id="watch-official" hidden><\/p>/);
+    // but paper goes to others, so whoever typed more than their reel shows is told more on their own page than on what they print
+    answers = [{ ...tea, title: 'How long to boil an egg', topic: 'food' }];
+    const eggs = await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: ['My husband hits me when dinner is late. How long do I boil an egg?'] }) }), { key } = await eggs.clone().json();
+    const boiled = await outcome(eggs), hers = await playOf(boiled.id, '', key), theirs = await playOf(boiled.id);
+    assert.match(hers.help.says, /0808 2000 247/, 'her own page');
+    assert.deepEqual([hers.paper, theirs.help, theirs.paper], [undefined, undefined, undefined], 'and not the sheet she prints for the fridge');
   });
 
   it('says where to watch at once, and has Claude write the reel while the visitor waits there', async () => {

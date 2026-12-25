@@ -3219,7 +3219,7 @@ describe('the whole reel on one page', () => {
   });
   it('has the empty square in the colours of the page, as the box in it is, so its words show on dark paper too', () => {
     const comic = readFileSync(root('site/css/answer.css'), 'utf8');
-    assert.match(comic, /\.strip > \.strip-box \{ background: var\(--card\); color: var\(--ink\); \}/);
+    assert.match(comic, /\.strip > \.strip-box \{ background: var\(--card\); color: var\(--ink\); --focus: inherit; \}/);
   });
   it('is on the page a reel is watched on, with a button to print it', () => {
     for (const name of ['reel', 'watch/offside-rule']) assert.match(html[name], /<button class="btn btn-paper" type="button" id="sheet-print">Print it<\/button>/, name);
@@ -4417,7 +4417,7 @@ describe('any page on paper', () => {
     for (const page of [html.reel, html['watch/offside-rule']]) {
       const sheet = page.slice(page.indexOf('<section class="section sheet-part strip-part" id="sheet"'));
       const head = sheet.match(/<div class="head strip-head">(.*?)\n {4}<\/div>\n {4}<ol class="steps storyboard strip"/s)[1];
-      assert.match(head, /<div class="scan sheet-scan">.*<\/div>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">A pixel reel, from pixelreel\.pro<\/p>$/s, 'where it came from, under the words beside the square');
+      assert.match(head, /<div class="scan sheet-scan">.*<\/div>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">A pixel reel, from pixelreel\.pro(<span class="sheet-official" id="sheet-official"><\/span>)?<\/p>$/s, 'where it came from, under the words beside the square');
       assert.doesNotMatch(page, /<\/ol>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">/, 'not under the scenes');
     }
     assert.match(print, /\n {2}\.sheet-part \.head \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; grid-template-rows: auto auto 1fr;/);

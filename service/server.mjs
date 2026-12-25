@@ -46,7 +46,7 @@ import { wishIn } from './wishes.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
-import { helpOf, helpSent } from './official.mjs';
+import { helpOf, helpSent, paperOf } from './official.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -246,6 +246,8 @@ async function handleReel(req, res, id, rest, context) {
     if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
     // and that it was what they typed beside a photo or a link that was danger now, and not the thing they gave (quiet.js): not the words in a link's own address, where nothing else was typed
     if (mine && typedDanger(moment, status, await notes())) play.typedDanger = true;
+    const paper = onPaper(reels, id, status);
+    if (paper) play.paper = paper;
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
@@ -956,6 +958,13 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
 /** The most a line sent to be changed may weigh, with the line it was: far more than a scene has room to say, in any alphabet. */
 const LINE_MAX_BYTES = 16 * 1024;
 
+/** What reel `id`'s printed sheet says of its facts and who to ring (paperOf), or null, also for one deleted on another device as a line of it was changed: never by what was typed, even for whoever typed it. */
+function onPaper(reels, id, status) {
+  if (!status) return null;
+  const made = reelsMoment(reels.moment(status).made);
+  return paperOf(status, reels.draftOf(id), { made, quietly: Boolean(made) && wasGiven(status) && KINDS.includes(made) && !goesAway(made, true) });
+}
+
 /**
  * One line of a reel changed by whoever made it (Reels.change): `{ scene, say, was }`, scenes from 1, with the reel's key. Answers with the
  * reel and its recordings as play.json gives them, or { error } in words for the page. Its words are read for harm and it is read aloud
@@ -976,7 +985,7 @@ async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustPr
   if (held?.refused) { sendJson(res, 503, { error: NOT_NOW }); return; }
   try {
     const { clips, ...now } = await reels.change(id, asked);
-    sendJson(res, 200, { ...now, clips: clips.map(clipsOf(baseUrl, id)) });
+    sendJson(res, 200, { ...now, clips: clips.map(clipsOf(baseUrl, id)), paper: onPaper(reels, id, await reels.status(id)) });   // the sheet they print next says that nobody has checked their words
   } catch (err) {
     if (!(err instanceof LineError)) throw err;
     log(`${id}: scene ${asked.scene} was not changed: ${err.kind ?? err.message}`);
