@@ -251,7 +251,8 @@ export function writtenAs(shown, now, was) {
   if (shown.kind === 'number' && now.kind === was.kind && (now.kind === 'sum' || now.kind === 'percent')) return shown.said && now.said ? now.said : now.num;
   if (now.kind === 'sum' && shown.kind === 'sum') {
     if (now.sign !== shown.sign) return /^\p{Sc}/u.test(shown.text) || now.alone ? signed(now) : now.text;
-    if (shown.apart) return now.apart ? now.text : Number.isInteger(now.amount) ? `${now.said ?? now.num} ${shown.apart}` : `${Math.floor(now.amount)} ${shown.apart} ${now.amount.toFixed(2).slice(-2)}`;
+    if (now.apart && !/^\p{Sc}/u.test(shown.text)) return now.text;
+    if (shown.apart) return Number.isInteger(now.amount) ? `${now.said ?? now.num} ${shown.apart}` : `${Math.floor(now.amount)} ${shown.apart} ${now.amount.toFixed(2).slice(-2)}`;
     return withNum(shown, numAs(shown, now, was));
   }
   if (now.kind === 'percent' && shown.kind === 'percent') return withNum(shown, numAs(shown, now, was));
