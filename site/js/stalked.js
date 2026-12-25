@@ -24,12 +24,21 @@ const OF_IT = /stalk|follow|outside|track|air ?tag|gps|spyware|hidden camera|whe
 
 /**
  * Another child who "keeps calling me ugly" is not ringing them. But only where that is all there is to the line, from its first word to its last: "a boy at school keeps calling me names and tracking my phone" is
- * somebody who follows them, and so is whatever else is said beside it (25 Dec 2026).
+ * somebody who follows them, and so is whatever else is said beside it (25 Dec 2026). What stands before "calling me", what they are called, and what may come after.
  */
-const NAMES = '(?:(?:an?|the|some|such|so|too|really|very|horrible|nasty|mean|rude|bad|little|big|fat|and|or|names?|ugly|stupid|thick|dumb|gay|useless|lazy|crazy|disgusting|smelly|weird|pathetic|horrid|skinny|ginger|spotty|loser|freak|liar|idiot|geek|nerd|pig|cow|moron|retard|slag|slut|lesbian|word|things|stuff) )+';
-const CALLED_NAMES = new RegExp(`^ (?:(?:a|an|the|this|that|these|those|some|one|two|my|our|other|another|older|bigger|big|horrible|nasty|mean|boys?|girls?|lads?|kids?|child|children|class|school|year|in|at|from|of|on|\\d+|and|his|her|their|friends?|group|bus|playground|there|is|are|theres|he|she|they|hes|shes|theyre|who|keeps?|kept|on|always|constantly|still|just|wont|will|not|stop|all|every|single|day|time|lesson|break|lunch) )*(?:calling|calls|call) me ${NAMES}(?:(?:in|at|on|every|all|the|and|of|front|everyone|everybody|my|class|school|lesson|lessons|maths|pe|break|lunch|playground|bus|day|time|it|is|its|makes|make|me|i|im|am|so|really|sad|cry|upset|hate|hates|what|do|can|should|how|stop|please|help|because|cos|of|for|being|hair|teeth|weight|glasses|accent|skin|why|he|she|they|them|him|her|his) )*$`);
+const wordsOf = (list) => new Set(list.split(' '));
+const A_CHILD = wordsOf('boy boys girl girls lad lads kid kids child children class school'), CALLS = wordsOf('calling calls call');
+const BEFORE = wordsOf('a an the this that these those some one two my our other another older bigger big horrible nasty mean year in at from of on and his her their friend friends group bus playground there is are theres he she they hes shes theyre who keep keeps kept always constantly still just wont will not stop all every single day time lesson break lunch .');
+const NAMES = wordsOf('names name ugly fat stupid thick dumb gay useless lazy crazy disgusting smelly weird pathetic horrid horrible skinny ginger spotty loser freak liar idiot geek nerd pig cow moron slag slut lesbian'), WITH_NAMES = wordsOf('a an the some such so too really very horrible nasty mean rude bad little big and or word words things stuff');
+const AFTER = wordsOf('in at on every all the and of front everyone everybody my class school lesson lessons maths pe break lunch playground bus day time it is its makes make me i im am so really sad cry upset hate hates what do can should how stop please help because cos for being hair teeth weight glasses accent skin why he she they them him her his .');
+function onlyNames(said) {
+  const words = said.split(' ').filter(Boolean), at = words.findIndex((word, i) => CALLS.has(word) && words[i + 1] === 'me'), before = words.slice(0, at), after = words.slice(at + 2);
+  if (at < 0 || !before.some((word) => A_CHILD.has(word)) || !before.every((word) => BEFORE.has(word) || A_CHILD.has(word) || /^\d+$/.test(word))) return false;
+  const end = after.findIndex((word) => !NAMES.has(word) && !WITH_NAMES.has(word)), called = end < 0 ? after : after.slice(0, end);
+  return called.some((word) => NAMES.has(word)) && after.slice(called.length).every((word) => AFTER.has(word));
+}
 /** Who they are to somebody: 'stalked' where they will not leave whoever typed `said` (mended) alone, 'child' where all that is said is the names another child calls them, or null. */
-export const whoStalks = (said) => (!OF_IT.test(said) || !STALKED.some((one) => one.test(said)) || (NOBODY.test(said) && !(PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said))) ? null : CALLED_NAMES.test(said) ? 'child' : 'stalked');
+export const whoStalks = (said) => (!OF_IT.test(said) || !STALKED.some((one) => one.test(said)) || (NOBODY.test(said) && !(PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said))) ? null : onlyNames(said) ? 'child' : 'stalked');
 const isStalked = (said) => whoStalks(said) === 'stalked';
 
 /** By an ex, or somebody of a grown-up's own life, and nothing worse in it: a child who is sent messages by a man, or somebody who is hit too, has who the older rules heard first (readTrouble). */

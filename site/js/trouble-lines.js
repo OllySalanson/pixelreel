@@ -213,8 +213,8 @@ export function sayUrgentToo(holder, kind, also = null, place = ANYWHERE, now = 
   sayUrgent(holder, kind, place);
   const anybody = kind === 'trapped' ? [] : ANYBODY[countryOf(place)] ?? [], names = [...new Set((RING[also] ?? []).flatMap((by) => nearest(by, place) ?? []))].filter((name) => !anybody.includes(name)), [leave, after] = wayOut(holder.ownerDocument);   // whoever listens to anybody is in the emergency's own words
   Object.assign(holder.dataset, { kind: mark, urgentPlace: place });
-  holder.prepend(leave);
-  holder.append(...[names.length && listOf(holder.ownerDocument, linesOf(names, now)), after].filter(Boolean));
+  if (also !== 'die') holder.prepend(leave);   // whom they want to get away from is nobody in the room
+  holder.append(...[names.length && listOf(holder.ownerDocument, linesOf(names, now)), also !== 'die' && after].filter(Boolean));
 }
 
 /** What sayTrouble last drew in each holder, for sayAgain: whose trouble it is, and how it was said. */
