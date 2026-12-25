@@ -328,10 +328,23 @@ describe('createNarrator', () => {
     audio.currentTime = 1;
     for (let i = 0; i < 20; i++) { end += 0.1; mock.timers.tick(1000); }
     assert.deepEqual([audio.loads, waits], [1, 0], 'a little of it each second is coming');
-    for (let i = 0; i < 8; i++) mock.timers.tick(1000);
+    for (let i = 0; i < 14; i++) mock.timers.tick(1000);
     assert.deepEqual([waits, n.lastSource, audio.paused], [1, 'offline', true]);
     for (let i = 0; i < 60; i++) mock.timers.tick(1000);
     assert.ok(audio.loads > 1 && audio.currentTime === 1, 'asked for again, from where it stopped');
+  });
+
+  it('gives a slow line time before its first sound, and longer each time it asks', () => {
+    const audio = Object.assign(fakeAudio(), { readyState: 0, buffered: { length: 0, end: () => 0 } });
+    let waits = 0;
+    const n = createNarrator({ scenes, clipFor, audio, onWait: () => waits++, online: () => true });
+    n.speak(0, { muted: false }, () => {});
+    for (let i = 0; i < 16; i++) mock.timers.tick(1000);
+    assert.deepEqual([audio.loads, waits], [1, 0], 'asked afresh after 7 seconds, one that takes 8 to come never spoke');
+    for (let i = 0; i < 8; i++) mock.timers.tick(1000);
+    assert.deepEqual([audio.loads, waits], [2, 1]);
+    for (let i = 0; i < 30; i++) mock.timers.tick(1000);
+    assert.equal(audio.loads, 2, 'and the next has twice as long');
   });
 
   it('asks again on Play for a recording that broke while it was paused', () => {
