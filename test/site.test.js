@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { inTwoLines, widest } from '../service/namewidth.mjs';
+import { inTwoLines, shapeOf, widest } from '../service/namewidth.mjs';
 import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
@@ -1712,16 +1712,22 @@ describe('waiting for a reel that is being made', () => {
 
   it('keeps the room of the longest scene\'s name on a made reel\'s page before its script is there, and gives it back', () => {
     const page = (values) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Bees', reelwho: '', here: 'on', mic: 'off', ...values } });
-    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47' };
+    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47', says: 'They huddle & shiver.' };
     assert.match(page({ reelstate: 'ready', reellongest }), /<div class="reel-cap has-room">[\s\S]*?<div class="cap-room" aria-hidden="true"><span class="cap-name"><span class="cap-two">3\. How a &lt;hive&gt;\nstays warm<\/span><span class="cap-all">3\. How a &lt;hive&gt; stays warm<\/span><\/span><span class="cap-time">0:47 \/ 0:47<\/span>/);
+    // and of the longest of its words, once for the player and once for this: kept for a sentence of its own, a reel's page jumped 13 pixels on a phone (25 Dec 2026)
+    assert.match(page({ reelstate: 'ready', reellongest }), /<p data-held>They huddle &amp; shiver\.<\/p>[\s\S]*?<span class="cap-words">They huddle &amp; shiver\.<\/span>/);
+    assert.match(page({ reelstate: 'ready', reellongest: { ...reellongest, says: null } }), /<span class="cap-words">\w/);
     for (const values of [{ reelstate: 'ready' }, { reelstate: 'recording', reellongest }]) assert.doesNotMatch(page(values), /cap-room|has-room/, 'none where its names are not known, or it is still being made');
     const css = readFileSync(root('site/css/site.css'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8');
     // the letters a name and a time have, at both widths, or it wraps another way
     for (const [real, room] of [['.reel-title', '.cap-name'], ['.reel-time', '.cap-time']]) assert.equal(css.split(`\n${room} { font: `)[1].split(';')[0], css.split(`\n${real} { `)[1].split('font: ')[1].split(';')[0], room);
-    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words, \.cap-words \{ font-size: 1\.1875rem; \}/);
+    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words \{ font-size: 1\.1875rem; \}/);
+    const big = /:is\(\.watch, \.theatre\) \.reel:not\(\.is-waiting, \.is-full\) \.reel-words > p:not\(\[data-wait\], \[data-aside\]\) \{ font-size: clamp\(1em, ([^)]+)\); \}/.exec(css);
+    assert.ok(css.includes(`\n  .cap-words { font-size: clamp(1.1875rem, ${big[1]}); }`), 'and the letters its words have on a phone');
     assert.match(css, /\n\.reel-cap\.has-room \{ grid-template-rows: auto 1fr; \}/, 'after its words, which do not move');
     // a name of three lines beside its time has the whole width and the time under it (time-under): the page guessed it beside, and a friend's page moved a fifth of a phone's screen (25 Dec 2026)
     assert.match(css, /\n\.cap-room \{[^}]*display: flex; flex-wrap: wrap;[^}]*\}\n\.cap-name \{[^}]*flex: 1 1 auto; min-width: 0; \}\n\.cap-two \{ display: block; height: 0; overflow: hidden; white-space: pre; \}\n\.cap-all \{ display: block; width: 0; min-width: 100%; \}/);
+    assert.equal(shapeOf("Boil it: £14.50, Mum's."), "Nnll lt: £00.00, mnm'n.", 'a page holds none of its reel\'s words');
     assert.deepEqual(['4. The water bill you can ignore', '2. Sun', 'Tea', '1. Llanfairpwllgwyngyll station'].map(inTwoLines), ['4. The water bill\nyou can ignore', '2.\nSun', 'Tea', '1. Llanfairpwllgwyngyll\nstation']);
     // and the name is the widest, not the one with most letters: this one went on two lines on a phone 375 wide, where the longer went on one
     assert.equal(widest(['1. The sky', '4. Blue bounces most', '5. So the sky is blue', '6. And sunsets?']), '4. Blue bounces most');

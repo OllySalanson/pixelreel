@@ -25,7 +25,7 @@ import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ORDINARY, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
-import { widest } from './namewidth.mjs';
+import { shapeOf, widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
 import { asPictured } from './words-went.mjs';
 import { REACHES } from './reach.mjs';
@@ -201,6 +201,9 @@ const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded.
 const GIVEN = Symbol('given');
 /** The widest of a reel's scenes' names, as its player says them ("3. Read left to right"): its page keeps room for it before the reel is there (playerHtml, site.mjs). */
 const longestName = (raw) => widest(raw.scenes.map((scene, i) => `${i + 1}. ${scene.title ?? ''}`));
+/** And the longest of the words under its pictures, which has the most lines of them in 119 of 122 reels, at any width: a sentence as long as any may be kept a line too many on a phone, or one too few (25 Dec 2026). Only their shape, as its page holds none of its words. */
+const longestSaid = (raw) => shapeOf(longestOf(raw.scenes.map((scene) => scene.caption ?? '')));
+const longestOf = (lines) => lines.reduce((most, one) => (one.length > most.length ? one : most), '');
 /** What a reel's status says once its voice is recorded: nothing of the recording is left in it. */
 const VOICE_DONE = { state: 'ready', drawing: undefined, reread: undefined, spare: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
 const filmFailed = (kind) => ({ [kind]: 'failed', [FILMS[kind].part]: undefined, [FILMS[kind].asked]: undefined });
@@ -1172,7 +1175,7 @@ export class Reels {
     status.copy = { from, voice: !reader, ...played.copy, ...(words ? { card: false } : {}) };
     if (words) await this.put(id, 'reel.json', JSON.stringify(words));
     if (!reader) {
-      status.longest = longestName(raw);
+      Object.assign(status, { longest: longestName(raw), longestSaid: longestSaid(raw) });
       for (const kind of FILM_KINDS) if (played.films[kind]) status[kind] = 'ready';
       if (this.videoAfterVoice && !played.films[ownFilm(status)]) status[ownFilm(status)] = 'queued';   // kept before that was made (Saved.later): this one has its own
     }
@@ -1927,6 +1930,12 @@ export class Reels {
     return status;
   }
 
+  /** The longest of the words under the pictures of a reel that is made (longestSaid): one made before 25 Dec 2026 has it nowhere but in the reel. */
+  async longestSaid(id, status) {
+    if (typeof status.longestSaid === 'string') return status.longestSaid;
+    try { return longestSaid(JSON.parse(await this.file(id, 'reel.json', status))); } catch { return null; }
+  }
+
   /**
    * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
    * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
@@ -2193,7 +2202,7 @@ export class Reels {
     // each film it had, or was to have, is made again
     const had = FILM_KINDS.filter((kind) => then[kind] && then[kind] !== 'none'), films = !this.videoAfterVoice ? [] : had.length ? had : [ownFilm(status)];
     await this.untilTaken(() => this.update(id, {
-      changed, checked: checked ?? undefined, longest: longestName(next), seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
+      changed, checked: checked ?? undefined, longest: longestName(next), longestSaid: longestSaid(next), seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
       ...(status.copy ? { copy: { ...status.copy, changed: true } } : {}),
       // what its end says it taught, where that says what the line did
       ...(taught ? { taught } : {}),
@@ -3102,7 +3111,7 @@ export class Reels {
           const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && !then?.lasting && ['none', 'failed', undefined].includes(then?.[film]);
           // its video is lined up before anyone can read that it is ready, so that whoever asks for it then finds it waiting
           // (requestVideo); the video's own changes to the status still come after this one, as a reel's are made in turn (update)
-          const ready = this.update(id, { ...VOICE_DONE, seconds, longest: longestName(raw), ...(video ? { [film]: 'queued' } : {}) });
+          const ready = this.update(id, { ...VOICE_DONE, seconds, longest: longestName(raw), longestSaid: longestSaid(raw), ...(video ? { [film]: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: film });
           await ready;
           if (!status.reread) {   // a kept reel read afresh was checked when it was made
