@@ -28,6 +28,8 @@ import { tillFile, WATCH } from './site.mjs';
 /** The player shown inside the chat (an MCP App), and how hosts are told to show it. */
 export const PLAYER_URI = 'ui://pixelreel/player.html';
 const APP_MIME = 'text/html;profile=mcp-app';
+/** How long whoever looks a page up waits for its last lines to be begun on, in ms (readsRest in server.mjs): they are begun all the same. */
+const READS_MS = 3000;
 const SHOWS_PLAYER = { ui: { resourceUri: PLAYER_URI } };
 
 /** The in-chat player page for a service at `baseUrl`. Built once per address, as it never changes. */
@@ -729,7 +731,8 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         const example = exampleOf(args.id);
         if (example) {
           const reel = asWritten(exampleReel(example, till));
-          if (LASTING.includes(example)) await reads?.(example);
+          // begun before the chat's player asks for it; a store that is slow to answer is not waited for
+          if (LASTING.includes(example)) await Promise.race([reads?.(example), new Promise((ok) => { setTimeout(ok, READS_MS).unref(); })]);
           return told(`"${reel.title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves")${unpictured(reel)}:\n${JSON.stringify(reel)}`,
             { example, title: reel.title, watch: `${baseUrl}/watch/${example}`, reel });   // the player in the chat plays it by its name
         }
