@@ -135,7 +135,7 @@ export function startPocket() {
     [() => { letter = one; show('home'); phone.dataset.story = 'letter'; say(''); notify('The doormat', one.lands); if (asked) aloud.textContent = one.says; }, BEATS.lands, { waits: true, presses: true }],
     [() => { phone.dataset.story = 'photo'; banner.classList.add('is-empty'); say('Take its photo.'); }, BEATS.photo, { waits: true, presses: true }],
     [() => { phone.dataset.story = 'reel'; play(i); say('Watch what it says.'); }, BEATS.reel, { waits: true }],
-    [() => { delete phone.dataset.story; play(-1); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : root.dataset.app ? '' : 'Now put it on yours.'); }, BEATS.rests, { waits: true, presses: i < LETTERS.length - 1 }]
+    [() => { delete phone.dataset.story; play(-1); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : root.dataset.app || root.dataset.added ? '' : 'Now put it on yours.'); }, BEATS.rests, { waits: true, presses: i < LETTERS.length - 1 }]
   ];
   const letters = LETTERS.flatMap(lands);
   /** App `app` says `words` and falls off the phone; Pixel Reel, who was waiting by it, has its place; and the letters begin. */

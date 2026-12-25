@@ -18,7 +18,7 @@
 .pocket-android, .pocket-computer, .taps > li, html:not([data-phone]) .pocket-way { display: none; }
 html[data-phone="android"] .pocket-android, html[data-phone="computer"] .pocket-computer { display: block; }
 html:not([data-phone="iphone"], [data-way="fox"], [data-by-hand], [data-inside]) :is(.taps, .taps + .pocket-try) { display: none; }
-html:is([data-by-hand], [data-added], [data-way="samsung"]) .pocket-asks, html[data-phone="android"]:not([data-way="fox"]) .taps + .pocket-try, html[data-way="fox"] .pocket-android { display: none; }   /* one button does it there, or three presses: nothing to try first */
+html:is([data-by-hand], [data-added], [data-way="samsung"]) .pocket-asks, html[data-phone="android"]:not([data-way="fox"], [data-by-hand]) .taps + .pocket-try, html[data-added] :is(.taps-why, .taps, .taps + .pocket-try), html[data-way="fox"] .pocket-android { display: none; }   /* one button does it there: nothing to try first. And once it is on the phone nothing is left to press */
 html:is([data-way="lines"], [data-way="dots"], [data-way="square"]) :is(.tap-share, .tap-home, .tap-add), html[data-way="lines"] .tap-lines, html[data-way="dots"] .tap-dots,
 html[data-way="more"] :is(.tap-more, .tap-shortcut, .tap-install), html[data-way="fox"] :is(.tap-fox, .tap-further, .tap-app, .tap-add), html[data-way="samsung"] :is(.tap-three, .tap-addpage, .tap-tohome, .tap-add), html[data-inside] .tap-inside { display: grid; }
 /* in somebody else's app on Android: its big button is no use until the page is open in Chrome, where it is */
@@ -197,6 +197,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
   .pocket .duo { grid-template-columns: minmax(0, 1fr); }
   .fone-side { grid-column: 1; grid-row: auto; margin-top: 1rem; }
   html:not([data-app]):is([data-phone="iphone"], [data-way="fox"], [data-inside]) .pocket-go { display: block; margin-top: 1.25rem; }
+  @media (display-mode: standalone) { html .pocket .pocket-go { display: none; } }   /* the app itself, before app.js says so */
   /* one button does it on an Android phone, so there it comes first */
   html[data-phone="android"]:not([data-way="fox"], [data-inside]) .fone-side { order: 3; margin-top: 2rem; }
 }

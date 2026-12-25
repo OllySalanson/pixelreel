@@ -83,6 +83,12 @@ describe('the presses', () => {
     assert.match(css, /@container pocket \(max-width: 19rem\) \{ html\[data-font="opendyslexic"\] \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
   });
 
+  it('can be tried wherever they are what to press, and are gone once it is on the phone', () => {
+    // a Samsung phone's own presses were drawn for the phone on the page, and nothing on that phone led to them (25 Dec 2026)
+    assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-by-hand\]\) \.taps \+ \.pocket-try, html\[data-added\] :is\(\.taps-why, \.taps, \.taps \+ \.pocket-try\),/);
+    assert.match(page, /<\/ol>\s*<button class="pocket-try" type="button" data-practise>/);
+  });
+
   it('can be tried on the drawn phone, which says each, with something there to press', () => {
     for (const [way, presses] of Object.entries(PRESSES)) {
       presses.forEach((press, n) => {
@@ -133,7 +139,7 @@ describe('the phone that pesters', () => {
 
   it('says why before how on a phone that takes a few presses, with a button down to them', () => {
     assert.ok(page.indexOf('class="fone"') < page.indexOf('id="do"'));
-    assert.match(page, /<p class="pocket-go" data-not-app><a class="btn btn-gold" href="#do">Put it on this phone<\/a><\/p>/);
+    assert.match(page, /<p class="pocket-go" data-not-app><a class="btn btn-gold" href="#do">Put it on my home screen<\/a><\/p>/);
     assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-inside\]\) \.fone-side \{ order: 3; /, 'where one button does it, the button is first');
   });
 
