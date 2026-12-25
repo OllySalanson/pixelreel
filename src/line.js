@@ -4,7 +4,7 @@
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
 import { alikeAs, meant, SMALL, toldBy } from './alike.js';
-import { countsSomething, endsOf, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, twoOf, writtenAs } from './pieces.js';
+import { countsSomething, endsOf, isThe, keyOf, piecesOf, shortAs, slashedAs, twoOf, writtenAs } from './pieces.js';
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
