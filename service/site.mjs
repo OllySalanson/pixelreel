@@ -990,7 +990,7 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * was sent it sees them (`mynotes-own`, as boot.js says). To whoever has reels here, that no sign-up is wanted to start is no news: the way to the day's
  * question (today.mjs) stands there for them, as seven of eight readers said they would never have scrolled as far as it (25 Dec 2026).
  */
-export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null } = {}) {
+export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null, guess = '' } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
   // gave the title as its description, and a screen reader could say it twice, "Speak, button, Speak" (round 139, Lee)
   const key = (name, id, label, more = '') => `<button class="mynotes-key mynotes-${name}" id="mynotes-${id}" title="${label}"${more}>${name === 'file' ? `${keyIcon(NOTE_KEYS.clip, 'by-mouse')}${keyIcon(NOTE_KEYS.camera, 'by-finger')}` : keyIcon(NOTE_KEYS[name])}</button>`;
@@ -1033,7 +1033,8 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
       <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa</span><span>Easier reading</span></button>
     </div>
-    ${letterKeyHtml(filmHtml('letter'))}
+    ${letterKeyHtml(filmHtml('letter'))}${guess && `
+    ${guess}`}
     <ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">
       ${TRY_ROWS.map(tryRow).join('\n      ')}
     </ul>
@@ -1078,7 +1079,7 @@ function art(kind, name, scale, values = {}, named = '') {
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
   if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}<a class="strip-still" href="/how"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make');
-  if (kind === 'mynotes') return notesHtml(name === 'first', { asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
+  if (kind === 'mynotes') return notesHtml(name === 'first', { guess: values.guess, asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);

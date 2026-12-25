@@ -5418,7 +5418,7 @@ describe('the box', () => {
     // the arrow round shows the next ones, takes a ticked one out of the box as it goes out of sight, and asks the service nothing (12 Dec 2026)
     const turned = /\n {2}if \(turn\) hears\(turn, \(\) => \{[\s\S]*?\n {2}\}\);/.exec(notes)?.[0] ?? '';
     assert.match(turned, /if \(busy \|\| trying\.hidden\) return;\s*if \(picked\(\)\) \{\s*\(\{ link, words: box\.value, clipped \} = aside \?\? \{ link: null, words: '', clipped: null \}\);\s*aside = null;/);
-    assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*if \(turnSays\) turnSays\.textContent = /);
+    assert.match(turned, /list\.append\(\.\.\.othersFirst\(items, shown\(\)\)\);\s*\}\s*if \(turnSays\) turnSays\.textContent = /);
     assert.match(turned, /if \(!calm\(\)\) \{\s*turn\.querySelector\('\.ico path'\)\?\.animate\?\.\([^\n]*\s*shown\(\)\.forEach\([^\n]*--box-fresh[^\n]*\s*[^\n]*\s*\}\n/, 'it goes round once and the new ones come up lit, unless the page is to be still');
     // a list that could scroll had a sideways scrollbar come and go, a black bar, as the arrow's corners went past its edge (17 Dec 2026)
     for (const [rule] of readFileSync(root('site/css/site.css'), 'utf8').matchAll(/\.mynotes-try(?:-list)? \{[^}]*\}/g)) assert.doesNotMatch(rule, /overflow/);

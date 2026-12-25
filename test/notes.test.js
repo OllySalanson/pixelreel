@@ -273,7 +273,7 @@ describe('the box', () => {
     // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
     // work leaves words that still make one, so its promises stay
     assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, robot = false, still = false, open = false, ready = null \} = \{\}/);
-    assert.match(offer, /panel\.toggleAttribute\('data-closed', !open\);\n\s+if \(!trying\) \{[\s\S]+offering = true;\n\s+offerOnly\(ready\);/);
+    assert.match(offer, /panel\.toggleAttribute\('data-closed', !open\);\n\s+if \(!trying\) \{[\s\S]+offering = true;\n[^\n]*turned = ''[^\n]*\n\s+offerOnly\(ready\);/);
     assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
