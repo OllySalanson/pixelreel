@@ -1325,6 +1325,10 @@ describe('the pages, with the till off and on', () => {
     for (const said of ['A Seller', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
     // where to write for your money back can be pressed, and breaks after its @ at the biggest letters, not in the middle of a word
     assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> within\s+14\s+days\s+of\s+pressing\s+Pay,\s+and\s+you\s+get\s+that\s+money\s+back/);
+    // what is paid is the longest rule: in short pieces, each from its words in bold, and how to stop starts one of them
+    const paid = /<h2>If you pay\.<\/h2>([\s\S]*?)<\/li>/.exec(terms)[1];
+    assert.deepEqual([...paid.matchAll(/<p><strong>([^<]+)<\/strong>/g)].map(([, starts]) => starts), ['You pay by the month,', 'Stop any time,', 'If you change your mind,', 'You pay']);
+    assert.equal(paid.match(/<p>/g).length, 4, 'nothing outside them');
     assert.match(terms, /14 days[\s\S]*<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
     assert.match(page('how', on), /From £1 or \$2 a month/);

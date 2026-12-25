@@ -914,24 +914,24 @@ const RULE_ART = {
   'Fair use.': ['fair', 'A sign says 2 each. The shelf is empty, and one trolley is piled high with toilet rolls'],
   'If you pay.': ['pay', 'A finger on the red Stop button of a bus']
 };
-/** The terms as a page of a comic: each rule in a square of its own, its picture over its own words, not one of them changed; the last square is empty, for a question. */
+/** The terms as a page of a comic: each rule in a square of its own, its picture over its own words, not one of them changed; the last square is empty, for a question. A long rule (what is paid) stands in short pieces, each from its words in bold: all of eight readers called it a lump (25 Dec 2026). */
 function termsComic(html) {
   const square = (_, name, words) => {
     const [art, is] = RULE_ART[name] ?? [];
-    return `<li>${art ? `<img class="rule-art" src="/site/art/terms-${art}.png" width="107" height="61" alt="${escapeHtml(is)}">` : ''}<h2>${name}</h2><p>${words}</p></li>`;
+    return `<li>${art ? `<img class="rule-art" src="/site/art/terms-${art}.png" width="107" height="61" alt="${escapeHtml(is)}">` : ''}<h2>${name}</h2>${words.split(/ (?=<strong>)/).map((part) => `<p>${part}</p>`).join('')}</li>`;
   };
   return html.replace(/<ul>(.*?)<\/ul>\s*<h2>Questions<\/h2>\s*(<p>.*?<\/p>)/s, (_, rules, write) => `<ol class="strip rules-strip">${rules.replace(/<li><strong>(.*?)<\/strong> (.*?)<\/li>/gs, square)}<li class="strip-yours rules-ask"><h2>Questions?</h2>${write}</li></ol>`);
 }
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, who is paid, and whose name a plan's reels may end with. One rule, the sixth, as their reel counts them aloud (site-terms-till). */
 const payTerms = (till) => `
-- **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
-  you stop it. Stop any time, in one press, on [your account](/you). You keep the month
-  you paid for. Reels you do not make are not carried over. If you change your mind, email
+- **If you pay.** **You pay by the month,** for a number of new reels each month, and it goes on until
+  you stop it. **Stop any time,** in one press, on [your account](/you). You keep the month
+  you paid for. Reels you do not make are not carried over. **If you change your mind,** email
   [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
-  that money back. It is the same each time you press Pay, for a bigger plan too. You pay
+  that money back. It is the same each time you press Pay, for a bigger plan too. **You pay**
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
-  If your reels end with your own name, only give a name and a logo that are yours to use.` : ''}`;
+  **If your reels end with your own name,** only give a name and a logo that are yours to use.` : ''}`;
 
 /**
  * The big words of the home page, which its box is made of (24 Dec 2026): `ask` is what stands in the line to write in, as
