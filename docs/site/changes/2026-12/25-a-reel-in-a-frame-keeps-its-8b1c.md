@@ -8,4 +8,7 @@
 
 ## Walked
 
-In Chromium at 1366 x 768, 1920 x 1080, 1180 x 820, 844 x 390 and 390 x 844, before and after: before, the picture was over the words at the first two and over part of them at the third; after, over none.
+- **Step**: 4. Watch
+- **Who and where**: a visitor to somebody else's website, filling the screen from the frame there, in Chromium at 1366 x 768, 1920 x 1080, 1180 x 820, 844 x 390 and 390 x 844.
+- **Before**: the picture was over every word at the first two, and over part of them at the third.
+- **After**: over none.
