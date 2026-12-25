@@ -1334,7 +1334,7 @@ export class Reels {
     if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
     await this.save(written);
     const judged = await this.bookNew(id, noted, pictured);
-    if (this.writing.get(id)?.first && !written.first) Object.assign(written, await this.update(id, { first: true }));   // goFirst(), since it was read
+    if (this.writing.get(id)?.first && !written.first) Object.assign(written, { first: true }, await this.update(id, { first: true }).catch(() => null));   // goFirst(), since it was read
     this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
     this.landing.delete(id);
     this.during('what kind of moment a reel is', this.judge(id, 'made', wordsOfReel(raw), { given: wasGiven(written) }).then(judged));
