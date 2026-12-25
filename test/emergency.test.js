@@ -90,6 +90,9 @@ describe('a question that is itself an emergency', () => {
     for (const over of ['baby floppy and wont wake up', 'chest pain now and left arm numb', 'grandad just collapsed']) assert.equal(await typedBeside({ kind: 'notes', notes: [`${over}\n${clinic}`] }), over);
     const aloud = `${cry} ${'and i dont know if it is the milk or the jabs she had on tuesday because she was fine at breakfast '.repeat(14)}`;
     assert.ok((await typedBeside({ kind: 'notes', notes: [aloud] })).startsWith(cry));
+    // next to the letter, or at either end of a long paste round it
+    const thread = `${'see below\n'.repeat(200)}`, over = 'baby floppy and wont wake up';
+    for (const all of [`${over}\n${thread}${clinic}`, `${thread}${over}\n${clinic}`, `${clinic}\n${over}\n${thread}`, `${clinic}\n${thread}${over}`]) assert.equal(await typedBeside({ kind: 'notes', notes: [all] }), over);
   });
 
   it('and a very long one is read in turns with everybody else\u2019s, however short its sentences', async () => {
