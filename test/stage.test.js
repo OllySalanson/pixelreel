@@ -286,6 +286,8 @@ describe('the stage', () => {
   // a reel that says "the nurse comes at seven" had a clock at three over the words "At seven" (25 Dec 2026)
   it('shows the time on a clock with a time under it, where every clock said three', () => {
     for (const [label, time] of [['7am', '7:00'], ['At seven', '7:00'], ['Quarter to nine', '8:45'], ['19:30', '7:30'], ['Half past 6', '6:30'], ['10.15am', '10:15'], ['7 o\u2019clock', '7:00'], ['Noon', '12:00'], ['By 8', '8:00'], ['Ten past one', '1:10'], ['12:05 am', '12:05'],
+      ['7 in the morning', '7:00'], ['At seven tonight', '7:00'], ['12 noon', '12:00'], ['10 past 8', '8:10'], ['Seven thirty', '7:30'], ['At 7.30', '7:30'], ['8am every day', '8:00'],
+      ['Five to ten minutes', null], ['Ten to twelve weeks', null], ['1:30 minutes', null], ['Lasts 2:30', null], ['Ratio 1:10', null], ['Nine till five', null], ['Midnight to six', null], ['Drive at 17', null], ['An hour before eight', null], ['7.30', null],
       ['4 hours', null], ['Up to a day', null], ['9am to 5pm', null], ['Every 6 hours', null], ['At 5 people', null], ['\u00a37.30', null], ['25:10', null], ['Gate 7', null], ['Room 4 at 5', null], ['One to one', null], ['14 days to change your mind', null], ['', null], [undefined, null]]) {
       const at = timeNamed(label);
       assert.equal(at === null ? null : `${Math.floor(at / 60) || 12}:${String(at % 60).padStart(2, '0')}`, time, label);
