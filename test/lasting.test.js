@@ -109,7 +109,8 @@ describe('a lasting page', () => {
   it('has its last words no wider than a phone, where somebody has their browser\'s own letters doubled', () => {
     // "wondered?" is one word, in letters that grew with theirs: the whole page went 82 pixels off the side at 320, and 12 at 390 (25 Dec 2026)
     const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8');
-    assert.match(css, /\.strip-yours span \{ font: min\(2\.75rem, 17vw\)\/1 var\(--pixel\);/);
+    assert.match(css, /\.strip-yours > a > span \{ font: min\(2\.75rem, 17vw\)\/1 var\(--pixel\);/);
+    assert.match(css, /\.strip-box \.mynotes-title \{[^}]*font: min\(2\.75rem, 17vw\)\/1 var\(--pixel\);/, 'and where the box is in the square itself');
     assert.match(css, /\.strip-yours > a \{[^}]*padding: 1\.5rem min\(1\.5rem, 5vw\);/);
   });
 

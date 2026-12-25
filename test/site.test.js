@@ -1104,11 +1104,11 @@ describe('making a reel starts on the home page', () => {
     assert.match(readFileSync(root('site/pages/home.html'), 'utf8'), /<button type="button" data-again>Again<\/button>\s*<a class="btn btn-gold" href="\/#make">Now make your own<\/a>/);
   });
 
-  it('says what Pixel Reel is straight after a reel, before its scenes', () => {
+  it('says what Pixel Reel is straight after a reel, before its scenes, where the service makes no reels', () => {
     // someone sent a link with no words met what Pixel Reel is only on the fifth screen of a phone, after six scenes (round 57)
     for (const page of ['reel', 'watch']) {
       const html = readFileSync(root(`site/pages/${page}.html`), 'utf8');
-      const own = html.indexOf('<h2 id="own-title">Want one of your own?</h2>'), sheet = html.indexOf('<section class="section sheet-part" id="sheet"'), player = html.indexOf('<section class="watch sky"');
+      const own = html.indexOf('<h2 id="own-title">Want one of your own?</h2>'), sheet = html.indexOf('<section class="section sheet-part strip-part" id="sheet"'), player = html.indexOf('<section class="watch sky"');
       assert.ok(player >= 0 && own > player && sheet > own, `the ${page} page: the reel, what made it, then its scenes`);
     }
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /document\.getElementById\('own'\)\?\.setAttribute\('hidden', ''\)/, 'whoever made the reel has the scenes straight after it');
@@ -3128,20 +3128,60 @@ describe('the whole reel on one page', () => {
     assert.deepEqual(sheetOf({ reel: { scenes: [{ title: 'Tea', caption: 'Boil it.' }] }, durations: [1000] }, true)[0].words, 'Boil it.', 'a scene with nothing said keeps its few words');
   });
 
+  it('ends on an empty square, for whoever is reading: the box itself under one of ours, and the way to it under one somebody was sent', () => {
+    const ours = watchPage('volcano', 'https://reels.example', { here: 'on' }), sent = sitePage('reel', 'https://reels.example', { values: { here: 'on', reeltitle: 'Tea', reelid: 'abcdefghijklmnopqrstuv', reelstate: 'ready' } });
+    const list = (page) => page.match(/<ol class="steps storyboard strip" id="sheet-list"[^>]*>([\s\S]*?)<\/ol>\s*<(?:\/div>\s*<\/section>|div class="scan sheet-phone">)/)[1];
+    assert.match(list(ours), /<\/li><li class="strip-yours strip-box" lang="en">[\s\S]*What have you always wondered\?[\s\S]*id="mynotes-box"[\s\S]*<\/li>\s*$/, 'the last of them');
+    assert.equal(ours.split('id="mynotes-box"').length, 2, 'and the one box on the page');
+    assert.match(ours, /id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A question, a letter, a link"/, 'for anything at all from the first, not a question about this one till the script came');
+    assert.match(list(sent), /^\s*<li class="strip-yours" lang="en"><a href="#mynotes-box"[^>]*><span>What have you always wondered\?<\/span>/);
+    for (const page of [ours, sent]) assert.match(page, /aria-labelledby="own-title" hidden/, 'nor is it asked twice');
+    // where the service makes no reels there is nothing to ask, so no empty square, and what Pixel Reel is stands after the reel
+    for (const page of [html['watch/offside-rule'], html.reel]) { assert.doesNotMatch(page, /strip-yours|always wondered/); assert.match(page, /aria-labelledby="own-title">/); }
+    // whoever made it has Ask more about it, and nobody is asked it under somebody's own trouble, known at once or only as it is written
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}quieten\(moment\.cares\);\n[^\n]*\n {4}const unasked = Boolean\(moment\.cares \|\| moment\.quietly \|\| moment\.danger\) \|\| !above\.hidden;\n {4}document\.querySelector\('\.watch-in'\)\?\.toggleAttribute\('data-unasked', unasked\);\n {4}if \(unasked\) document\.querySelector\('\.strip-yours'\)\?\.remove\(\);/);
+  });
+  it('tells the box in it whether a reel can be made at all, and leads on where no script can ask', () => {
+    // the second reader: a whole letter was pasted while making was paused, and was refused only as Make it was pressed; and with no scripts it was a box that did nothing
+    const ours = watchPage('volcano', 'https://reels.example', { here: 'on' }), comic = readFileSync(root('site/css/answer.css'), 'utf8');
+    assert.match(ours, /id="sheet-list" data-here="on" data-mic="off">/, 'as the box on the home page has it (notes.js)');
+    assert.match(ours, /<a class="strip-still" href="\/how"><span>What have you always wondered\?<\/span><strong class="btn btn-gold">See what it is<\/strong><\/a><\/li>/);
+    assert.match(comic, /\n:root:not\(\[data-scripts\]\) \.strip-box > \.mynotes, :root\[data-scripts\] \.strip-box > \.strip-still \{ display: none; \}/);
+  });
+  it('keeps the square for a phone to be pointed at, under it', () => {
+    assert.match(html['watch/offside-rule'], /<\/ol>\s*<div class="scan sheet-phone">\s*<svg[\s\S]*?<h3>Watch it on your phone<\/h3><p>Point its camera at this square\.<\/p>/);
+  });
+  it('is paper cards on paper, as ever: no rule of a comic for a screen reaches them there', () => {
+    // the second reader: an odd last scene printed two columns wide, and three scenes the whole width of a sheet turned on its side
+    let comic = readFileSync(root('site/css/answer.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const blocks = [...comic.matchAll(/@media ([^{]*)\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)];
+    for (const [whole, what] of blocks) { assert.match(what, /^(screen|print|\(max-width: 40rem\))/, `${what}: said for a screen or for paper, or for a phone`); if (what.startsWith('screen')) comic = comic.replace(whole, ''); }
+    for (const [, rule] of comic.matchAll(/([^{}]+)\{/g)) for (const one of rule.split(',')) assert.doesNotMatch(one.trim(), /^\.strip(\s*$| p| > li(?!\.strip-yours| > \.strip-paper))/, `${one.trim()}: not under a reel on paper`);
+    assert.match(comic, /\.strip:not\(\.storyboard\) > li \{ display: flex; flex-direction: column; margin: 0; border: 2px solid #0b1322;/, "and an answer's own page says all of its own there");
+  });
+  it('keeps the reader\'s own room between lines, and what a letter says in it dark on its cream', () => {
+    const comic = readFileSync(root('site/css/answer.css'), 'utf8');
+    assert.match(comic, /\.strip > li > p \{[^}]*line-height: calc\(var\(--leading\) - 0\.15\);/, 'and only of what is said: not of the card for 999 in the box, which was made small by it');
+    assert.match(comic, /\.strip\.storyboard > \.step \{ --ink: #141b2d; --ink-soft: #454f68;/, 'on dark paper "Your letter says" was cream on cream, 1.1 to 1');
+  });
+  it('has the empty square in the colours of the page, as the box in it is, so its words show on dark paper too', () => {
+    const comic = readFileSync(root('site/css/answer.css'), 'utf8');
+    assert.match(comic, /\.strip > \.strip-box \{ background: var\(--card\); color: var\(--ink\); \}/);
+  });
   it('is on the page a reel is watched on, with a button to print it', () => {
     for (const name of ['reel', 'watch/offside-rule']) assert.match(html[name], /<button class="btn btn-paper" type="button" id="sheet-print">Print it<\/button>/, name);
     // a made reel's page knows nothing of the reel until it asks, so the part is out of sight until the reel is ready
-    assert.match(html.reel, /<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title" hidden>/);
-    assert.match(html.reel, /<ol class="steps storyboard" id="sheet-list"><\/ol>/);
+    assert.match(html.reel, /<section class="section sheet-part strip-part" id="sheet" aria-labelledby="sheet-title" hidden>/);
+    assert.match(html.reel, /<ol class="steps storyboard strip" id="sheet-list">\s*<\/ol>/);
     // a watch page has every scene from the start, so nothing under the part moves down when the reel has loaded
-    assert.match(html['watch/offside-rule'], /<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title">/);
+    assert.match(html['watch/offside-rule'], /<section class="section sheet-part strip-part" id="sheet" aria-labelledby="sheet-title">/);
     for (const [name, title] of [['watch/offside-rule', 'The offside rule, at last'], ['reel', 'Every scene']]) {
-      assert.ok(html[name].includes(`<h2 id="sheet-title"><span class="sr-only">Every scene on one page: </span><span id="sheet-name">${title}</span></h2>`), `${name}: by ear it is not the reel over it, whose name it has`);
+      assert.ok(html[name].includes(`<h2 id="sheet-title"><span class="on-screen">Or read it.</span><span class="on-paper" id="sheet-name">${title}</span></h2>`), `${name}: on paper it has the reel's own name`);
     }
     for (const script of ['sheet', 'watch']) assert.doesNotMatch(readFileSync(new URL(`../site/js/${script}.js`, import.meta.url), 'utf8'), /'sheet-title'/, `${script}.js writes the name alone, and leaves what tells the two apart`);
-    const steps = html['watch/offside-rule'].match(/<ol class="steps storyboard" id="sheet-list">(.*?)<\/ol>/s)[1];
+    const steps = html['watch/offside-rule'].match(/<ol class="steps storyboard strip" id="sheet-list"[^>]*>(.*?)<\/ol>/s)[1];
     assert.equal(steps.match(/<li class="step">/g).length, 6);
-    assert.match(steps, /^<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"><\/canvas><p class="step-n" aria-hidden="true">1<\/p><h3>[^<]+<\/h3><p>The rule everybody argues about\. It is simpler than it sounds\.<\/p><\/li>/);
+    assert.match(steps, /^<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"><\/canvas><p class="step-n" aria-hidden="true">1<\/p><h3>[^<]+<\/h3><p class="on-screen">[^<]+<\/p><p class="on-paper">The rule everybody argues about\. It is simpler than it sounds\.<\/p><\/li>/, 'all that is said on a screen, and its few words on paper');
     assert.ok(!html.home.includes('id="sheet"'), 'and nowhere else');
   });
 
@@ -4306,8 +4346,8 @@ describe('any page on paper', () => {
     // round 148: under the name it took a sixth of the page for a square no wider than a card, and a sheet of seven or
     // nine scenes went over onto a second page of Letter with nothing on it but where it came from, or nothing at all
     for (const page of [html.reel, html['watch/offside-rule']]) {
-      const sheet = page.slice(page.indexOf('<section class="section sheet-part" id="sheet"'));
-      const head = sheet.match(/<div class="head">(.*?)\n {4}<\/div>\n {4}<ol class="steps storyboard"/s)[1];
+      const sheet = page.slice(page.indexOf('<section class="section sheet-part strip-part" id="sheet"'));
+      const head = sheet.match(/<div class="head strip-head">(.*?)\n {4}<\/div>\n {4}<ol class="steps storyboard strip"/s)[1];
       assert.match(head, /<div class="scan sheet-scan">.*<\/div>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">A pixel reel, from pixelreel\.pro<\/p>$/s, 'where it came from, under the words beside the square');
       assert.doesNotMatch(page, /<\/ol>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">/, 'not under the scenes');
     }
@@ -5826,7 +5866,6 @@ describe("a reel's own QR code", () => {
     assert.ok(html.reel.includes(`<div class="scan sheet-scan">\n        ${qrSvg('https://reels.example/r/abcdefghijklmnopqrstuv', { label })}`), 'a made reel');
     assert.ok(html['watch/offside-rule'].includes(`<div class="scan sheet-scan">\n        ${qrSvg('https://reels.example/watch/offside-rule', { label })}`), "one of the site's own");
     for (const name of ['reel', 'watch/offside-rule']) {
-      assert.match(html[name], /<h3 class="on-screen">Watch it on your phone<\/h3>\s*<p class="on-screen">Point its camera at this square\.<\/p>/, name);
       assert.match(html[name], /<p class="on-paper">To hear it read out, point a phone's camera at this square\.<\/p>/, name);
     }
   });
