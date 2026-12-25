@@ -249,10 +249,19 @@ const BETWEEN = `There is more than one thing in this one, and somebody who is a
 /** And before that of a page typed a line at a time, whose first line and last look like what is typed over a paste and under it. */
 const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
 const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
+/**
+ * And after one short line of somebody's own, with no question in it. "We have a code word for when its a bad day and we go to next doors" was only everyday to it, four such lines in fourteen, and no rule
+ * hears them (25 Dec 2026). Asked first for the worst they could mean, it took a dog running out to a car for trouble too; asked why they do it, it heard them all, and asked beside that whether anybody is `wary`,
+ * it is held to what it said itself: never everyday where it said so.
+ */
+const HINTED = 'They typed this one line and nothing else. Say first, as `means`, in fifteen words at most, why they do what it tells of, taking them at their word. Never make up a joke, a quirk or a game that the line does not tell of: people who keep out of somebody\'s way, stay ready, go quiet, hide things, have a story ready, are counted, timed or checked, or put up with something odd, do it because of somebody, and hardly ever say so. Then say as `wary` whether anybody in it may be afraid or wary of somebody, hiding something they should not have to, kept from telling, going without, or saying goodbye. It is false where its reason is glad or plain, said or easy to see: a treat, a pet, a trip, a party, a present, the sun, the cold, a wet page, saving time, being fair. Then say as `moment` what kind of moment that is: everyday where that is false, and where it is true one of the others, or unsure where you cannot tell which.';
+const ANSWER_WITH_WARY = { ...ANSWER_WITH_DANGER, properties: { means: { type: 'string' }, wary: { type: 'boolean' }, ...ANSWER_WITH_DANGER.properties }, required: ['means', 'wary', ...ANSWER_WITH_DANGER.required] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
 const noLetter = (words) => String(words).trim().length > LONG && ownWords(words) === words, aPage = (words) => noLetter(words) && personal(words);
 /** Whether they say more than one thing, and may be somebody's own: the worst of them is looked for first then too, as in a page. */
 const manyThings = (words) => (String(words).trim().length > SEVERAL || String(words).split(/[.!?\n]+/).filter((one) => /\S\s+\S/.test(one)).length > 1) && ownWords(words) === words && personal(words);
+/** Whether they are one short line that tells of somebody's own day. A question is asked as before: hardly any hint is one, and it is most of what is typed. */
+const aLine = (words) => !String(words).includes('?') && ownWords(words) === words && personal(words) && !manyThings(words);
 /** How what is written for anybody shows it: where to look, a number to ring, or its reader told what to do, over and over. */
 const TO_ANYBODY = /\bwww\.|https?:|\.(?:gov|org|co)\.uk\b|\u00a9|\bcontact us\b|\b0\d{2,4} ?\d{3}/i, TELLS_YOU = /\b(?:please|you (?:must|can|cannot|may|should|need|will|do not|have to))\b/gi;
 /**
@@ -294,7 +303,7 @@ export function momentAsk(words, { made = false, beside = made ? [] : saidBeside
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
   // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
-  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : '';
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : aLine(words) ? HINTED : '';
   return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${after ? `${MAY_BE_THEIRS} ${after}` : BESIDE}` : `<typed>${cut}</typed>${after ? `\n${after}` : ''}`;
 }
 
@@ -311,14 +320,15 @@ export function createMoment({ client = claudeClient({ timeout: 6000, maxRetries
     const began = now();
     try {
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && manyThings(words) ? ANSWER_WITH_WORST : all ? ANSWER_WITH_DANGER : ANSWER } },
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && manyThings(words) ? ANSWER_WITH_WORST : !made && aLine(words) ? ANSWER_WITH_WARY : all ? ANSWER_WITH_DANGER : ANSWER } },
         system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)) }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });
-      let said = null;
-      if (response.stop_reason === 'end_turn') try { said = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join('')).moment; } catch { /* no answer: quiet */ }
+      let said = null, wary = false;
+      if (response.stop_reason === 'end_turn') try { ({ moment: said, wary = false } = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''))); } catch { /* no answer: quiet */ }
       said = MEANT[said] ?? said;
+      if (wary && isFine(said)) said = 'unsure';
       log(`moment: ${answers.includes(said) ? 'answered' : 'no answer'} in ${now() - began} ms, ${cents} cents`);   // never which: beside its reel's id that would say what somebody told us
       return answers.includes(said) ? said : null;
     } catch (err) {

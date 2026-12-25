@@ -76,16 +76,24 @@ const YEAR = /(?<![\p{Sc}\d,.])\b20\d\d\b(?![,.]\d)/gu;
 /** What is said of the time it was made in, with no year named. */
 const THESE_DAYS = /\b(this|next|last) (year|month|week|spring|summer|autumn|winter|january|february|april|june|july|august|september|october|november|december)\b|\b(currently|as of)\b/i;
 
+/** A sum of money: "£1.80", "87p", and pounds or dollars where the line is about paying, as a lion weighs 420 pounds. And a rate: "4%" beside what has one. */
+const SUM = /[£€$]\s?\d|\b\d[\d,.]*\s?(?:p|pence|euros?|cents)\b/i, IN_WORDS = /\b(?:\d[\d,.]*|ten|twenty|fifty|a hundred|a thousand) (?:pounds?|dollars?)\b/i, PAID = /\b(?:costs?|pay(?:s|ing)?|paid|prices?|priced|earn(?:s|ing)?|wages?|worth|charges?|fees?|tax\w*|bills?|rent|save|buy|sell)\b/i;
+const RATE = /\d\s?(?:%|per ?cent\b)/i, HAS_A_RATE = /\b(?:interest|inflation|vat|tax\w*|mortgages?|loans?|savings|bank rate|base rate)\b/i;
+/** Said of a sum that is made up to show how a thing works ("say you put £100 in"), and of one long ago ("it cost £2,995"). */
+const MADE_UP = /\b(?:say|suppose|imagine|pretend|picture|for example|let['’]?s)\b/i, OF_THEN = /\b(?:was|were|sold|spent|bought|paid|used to|back then|century|centuries|(?:it|that|this|which|he|she) cost)\b/i, OF_NOW = /\b(?:is|are|costs|gets?|now|today)\b/i;
+/** Whether a sentence says what something costs, pays or is charged at as it is made: a price moves within the year, and mostly no year is said ("A first class stamp costs £1.80"). */
+const aPrice = (words) => (SUM.test(words) || (IN_WORDS.test(words) && PAID.test(words)) || (RATE.test(words) && HAS_A_RATE.test(words))) && !MADE_UP.test(words) && !(OF_THEN.test(words) && !OF_NOW.test(words));
+
 /**
  * True if what `reel` says is of the year it was made in (`at`, in ms), so that it may be wrong the next: it names that year or one to come ("£12.71 an hour from
- * April 2026"), says "this year" or "currently", or names a day of the week with its date and no year ("Sunday 28 March"), which is another day a year on.
+ * April 2026"), says "this year" or "currently", or names a day of the week with its date and no year ("Sunday 28 March"), which is another day a year on, or says a price or a rate with no year gone by beside it (aPrice).
  * Such a reel is never kept for anybody else either (Saved.later). One that names a year gone by is history, and as true any year.
  */
 export function ofItsYear(reel, at) {
   const year = new Date(at).getUTCFullYear();
   return wordsIn(reel).flatMap((words) => words.split(/(?<=[.!?])\s+/)).some((words) => {
     const years = [...words.matchAll(YEAR)].map(([one]) => Number(one));
-    return years.some((one) => one >= year) || THESE_DAYS.test(words) || (!/\b\d{4}\b/.test(words) && datesIn(words).some(({ weekday }) => weekday !== null));
+    return years.some((one) => one >= year) || THESE_DAYS.test(words) || (!/\b\d{4}\b/.test(words) && datesIn(words).some(({ weekday }) => weekday !== null)) || (!years.length && !/\b1\d{3}\b/.test(words) && aPrice(words));
   });
 }
 

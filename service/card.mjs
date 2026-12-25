@@ -6,6 +6,7 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DRAWN } from '../src/drawn.js';
+import { inOurLetters } from '../scripts/letters.mjs';
 import { contrast, mixed, roomOf, writtenOn } from '../scripts/upright.mjs';
 import { reelFromData } from '../src/format.js';
 import { calmPicture, drawsNobody, moods, namesOf } from '../src/grave.js';
@@ -172,7 +173,7 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
   GlobalFonts.registerFromPath(join(ROOT, 'fonts', 'orange-kid.woff2'), 'Orange Kid');
   GlobalFonts.registerFromPath(join(ROOT, 'site', 'fonts', 'lexend.woff2'), 'Lexend');
   // a reel made here carries no images of its own (limits.mjs), so there is nothing to load or fetch
-  const reel = reelFromData(raw), about = whole || shown !== null ? null : subjectOf(raw, bank), kind = (i) => raw.scenes[i]?.picture?.type;
+  const name = inOurLetters(raw.title), reel = reelFromData(raw), about = whole || shown !== null ? null : subjectOf(raw, bank), kind = (i) => raw.scenes[i]?.picture?.type;
   const canvas = createCanvas(CARD.width, CARD.height), g = canvas.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.textBaseline = 'alphabetic';
@@ -181,7 +182,7 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
 
   if (whole) {   // the scene itself, everybody in it on their feet, and its words on the ground under them
     const { canvas: still } = stillOf(createCanvas, reel.scenes[0], CARD.width / W);
-    const said = setWords(raw.title, CARD.width - 2 * MARGIN - 118, 140, widthOf, { most: 76 }), top = CARD.height - 170;
+    const said = setWords(name, CARD.width - 2 * MARGIN - 118, 140, widthOf, { most: 76 }), top = CARD.height - 170;
     g.drawImage(still, 0, top - Math.round((FEET * CARD.width) / W));
     g.fillStyle = COLOURS.ink;
     g.fillRect(0, top, CARD.width, CARD.height - top);
@@ -191,7 +192,7 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
   }
   if (shown !== null) {   // the whole of it, nobody's head or feet cut off, eight pixels to a cell: Play beside it and the question under both
     const { canvas: still } = stillOf(createCanvas, reel.scenes[shown], STILL.cell / DRAWN.cell, false, { w: DRAWN.cols * DRAWN.cell, h: DRAWN.rows * DRAWN.cell, off: DRAWN.off }), key = 176, side = still.width + (CARD.width - still.width) / 2;
-    const set = evened(setWords(raw.title, CARD.width - 2 * STILL.margin, STILL.words, widthOf, { most: 96 }), widthOf);
+    const set = evened(setWords(name, CARD.width - 2 * STILL.margin, STILL.words, widthOf, { most: 96 }), widthOf);
     g.fillStyle = COLOURS.night;
     g.fillRect(0, 0, CARD.width, CARD.height);
     g.drawImage(still, 0, 0);
@@ -209,7 +210,7 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
     const { canvas: still } = stillOf(createCanvas, pictured, CARD.width / W, true);
     g.drawImage(still, 0, Math.round((CARD.height - still.height) / 2));
     // over the top of it, where a picture has its sky, and what is in it stands clear below
-    const set = setWords(raw.title, CARD.width - 2 * MARGIN, 200, widthOf, { most: 104 });
+    const set = setWords(name, CARD.width - 2 * MARGIN, 200, widthOf, { most: 104 });
     g.fillStyle = COLOURS.ink;
     g.fillRect(0, 0, CARD.width, Math.round(52 + set.lines.length * set.size * LETTERS.line));
     write(set, MARGIN, 28, COLOURS.cream);
@@ -231,7 +232,7 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
   g.fillRect(0, 0, CARD.width, CARD.height);
   const ground = () => { g.fillStyle = under; g.fillRect(0, GROUND, CARD.width, CARD.height - GROUND); };
   let left = 716, said;
-  const wordsBeside = (at) => setWords(raw.title, at - MARGIN - ROOM.beside, GROUND - ROOM.top - ROOM.foot, widthOf);
+  const wordsBeside = (at) => setWords(name, at - MARGIN - ROOM.beside, GROUND - ROOM.top - ROOM.foot, widthOf);
   if (about) {
     // as big as it goes, unless its name can then not be read: a drawing gives way to a long word a step at a time
     const cols = Math.max(...about.rows.map((row) => row.length));

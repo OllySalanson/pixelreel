@@ -120,7 +120,7 @@ function pairKeys(keys) {
 
 function setKeys(keys) {
   fitSteps(keys.querySelector(':scope > .reel-steps'));
-  keys.classList.remove('stacked', 'paired', 'wordy');
+  keys.classList.remove('at-first', 'stacked', 'paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
   const oneRow = () => new Set(shown.map((button) => button.offsetTop)).size === 1;
   if (shown.length !== 4 || oneRow()) return;
