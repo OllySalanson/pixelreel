@@ -491,6 +491,27 @@ describe('a line of the letter that is cut', () => {
   });
 });
 
+describe('a letter is read once', () => {
+  it('for all the scenes of its reel, however many times they are asked for, and says the same of each', () => {
+    const rows = Array.from({ length: 400 }, (_, i) => `${1 + (i % 28)} Nov 2026   CARD PAYMENT TO SHOP ${i}   £${i}.10   £${2000 - i}.00`), paper = `${LETTER}\n\n${rows.join('\n')}`;
+    const scenes = Array.from({ length: 8 }, (_, i) => scene(`Shop ${i} had £${i + 40}.10 of yours.`)), reels = new Reels({ store: null });
+    const spent = (work) => { const from = process.cpuUsage(), got = work(); return [process.cpuUsage(from).user, got]; };
+    quotesFor(scenes, paper);
+    reels.letter('a'.repeat(22), paper);
+    const [first] = spent(() => reels.slipsOf('a'.repeat(22), scenes.slice(0, 1))), [rest, last] = spent(() => { let got = null; for (let n = 2; n <= scenes.length; n++) got = reels.slipsOf('a'.repeat(22), scenes.slice(0, n)); return got; });
+    assert.ok(rest < 4 * first, `seven more askings took ${rest / 1000} ms, and the first ${first / 1000}`);
+    assert.deepEqual(last.map((slip) => slip?.said ?? null), quotesFor(scenes, paper).map((slip) => slip?.said ?? null));
+  });
+
+  it('and one of more lines than any letter has is not, as everybody else would wait', () => {
+    const list = (n) => Array.from({ length: n }, () => 'Pay £45 by 3 June.').join('\n');
+    assert.deepEqual([quotesFor([scene('Pay £45')], list(2999))[0]?.marks, quotesFor([scene('Pay £45')], list(3002))], [['£45'], [null]]);
+    const from = process.cpuUsage();
+    quotesFor([scene('Pay £45')], 'a\n'.repeat(30_000));
+    assert.ok(process.cpuUsage(from).user / 1000 < 100);
+  });
+});
+
 describe('nothing of a letter is kept', () => {
   const reel = [scene('HMRC has charged you £100.'), scene('It is about your tax return.')];
   const at = mkdtempSync(join(tmpdir(), 'pixelreel-slips-'));
