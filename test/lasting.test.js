@@ -359,6 +359,28 @@ describe('the lasting pages, served', () => {
     assert.equal(read.length, had + 2);
   });
 
+  it('have them read as Claude looks the page up too, and the player in the chat waits for them', async () => {
+    const says = said.with(1, 'As it was said at first, and it was wrong.'), mended = mends([{ was: says[1], say: said[1] }]);
+    let open; const shut = new Promise((ok) => { open = ok; }), gates = [];
+    const { ask, reels, read, server } = await serving('chat', { says, mended, gate: async () => { await gates.shift(); } }), had = read.length;
+    const play = async () => { const { state, playable, clips } = await (await ask(`/watch/${NAME}/play.json`)).json(); return [state, playable, clips.length]; };
+    assert.deepEqual(await play(), ['ready', undefined, said.length - 1]);
+    await reels.idle();
+    assert.equal(read.length, had, 'to ask for it has nothing read');
+    gates.push(shut);
+    const look = async () => (await ask('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_reel', arguments: { id: `${BASE}/watch/${NAME}` } } }) })).json();
+    assert.equal((await look()).result.structuredContent.title, QUESTION);
+    assert.deepEqual(await play(), ['recording', true, said.length - 1], 'it plays, and is told that the rest is coming');
+    await look();
+    open();
+    await reels.idle();
+    await server.saved.settled();
+    await new Promise((ok) => { setTimeout(ok, 600); });   // how long a part of a voice is remembered (VOICE_KNOWN_MS)
+    assert.deepEqual([await play(), read.length], [['ready', undefined, said.length], had + 1], 'read once, however often it is looked up');
+    await look();
+    assert.equal(read.length, had + 1);
+  });
+
   it('say so where a line cannot be read now, for the page to go on without it', async () => {
     const says = said.with(1, 'As it was said at first, and it was wrong.'), { press, reels, read } = await serving('cannot', { says, mended: mends([{ was: says[1], say: said[1] }]) }), had = read.length;
     reels.full = () => true;

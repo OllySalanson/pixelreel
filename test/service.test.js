@@ -2538,6 +2538,11 @@ describe('the service over HTTP', async () => {
       await assert.rejects(ask(AbortSignal.timeout(100)), { name: 'TimeoutError' });
       for (let i = 0; i < 100 && !work.every(({ over }) => over); i++) await new Promise((done) => { setTimeout(done, 50); });
       assert.deepEqual(work, [{ over: true }, { over: true }]);
+      // and one sent in a list, whatever comes beside it
+      const list = [{ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 2 } }];
+      const res = await fetch(`http://127.0.0.1:${other.address().port}/mcp`, { method: 'POST', signal: AbortSignal.timeout(5000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(list) });
+      assert.match(await res.text(), /"name":"get_reel"/);
+      assert.ok(work.every(({ over }) => over));
     } finally {
       other.close();
       other.closeAllConnections();

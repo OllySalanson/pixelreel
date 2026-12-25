@@ -610,9 +610,10 @@ function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
 
 /**
  * An MCP server for `reels` (a Reels), giving links on `baseUrl` (such as https://pixelreel.example).
- * `limits` ({ reels, videos }, each a RateLimit) count what `client` (the caller's address) asks for.
+ * `limits` ({ reels, videos }, each a RateLimit) count what `client` (the caller's address) asks for. `reads(name)` is told of a lasting page about to be
+ * played in the chat, to have what nobody has read of it read.
  */
-export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, money = null, till = false, version = '0.1.0', log = (line) => console.error(line) }) {
+export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, money = null, till = false, reads = null, version = '0.1.0', log = (line) => console.error(line) }) {
   const { Server, CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } = connector();
   const art = `${baseUrl}/site/art`;
   const server = new Server(
@@ -728,6 +729,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         const example = exampleOf(args.id);
         if (example) {
           const reel = asWritten(exampleReel(example, till));
+          if (LASTING.includes(example)) await reads?.(example);
           return told(`"${reel.title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves")${unpictured(reel)}:\n${JSON.stringify(reel)}`,
             { example, title: reel.title, watch: `${baseUrl}/watch/${example}`, reel });   // the player in the chat plays it by its name
         }
