@@ -243,6 +243,15 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.ok(Math.abs(now.reel.scenes[1].picture.moves[0].at - Math.max(0.3, cued)) < 0.06, `and it shakes as "cleaned" is said in the new recording: ${now.reel.scenes[1].picture.moves[0].at}, ${cued}`);
   });
 
+  it('has the room of its scenes\' names kept as they are now, where the line changed one', async () => {
+    const { id, key } = await made(), was = (await reels.status(id)).longest, title = 'The fridge at the back, by the side door';
+    verdict = { ok: true, kind: '', mend: { title } };
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal((await reels.status(id)).longest, `2. ${title}`);
+    await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY });
+    assert.equal((await reels.status(id)).longest, was, 'and as it was, once it is put back');
+  });
+
   it('goes on playing for somebody halfway through it', async () => {
     const { id, key } = await made(), was = await play(id), old = was.clips.find((c) => c.text === MONDAY);
     await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
