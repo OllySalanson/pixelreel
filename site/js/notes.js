@@ -101,18 +101,20 @@ export function othersFirst(order, shown) {
   return [...order.filter((one) => !shown.includes(one)), ...order.filter((one) => shown.includes(one))];
 }
 
-/** Where what the home page's box held waits, once its reel is asked for, until it is made. */
-const askedKey = (id) => `${TAB_WORDS_AT.asked}${id}`;
+/** Where what the home page's box held waits, once its reel is asked for, until it is made; and what kind of file was with it, which is kept nowhere. */
+const askedKey = (id) => `${TAB_WORDS_AT.asked}${id}`, askedFileKey = (id) => `${askedKey(id)}:file`;
 
 /**
  * The home page's box is for one reel: once it is asked for (`id`), what it was made from
  * (`sent`) leaves the box, so the next reel made there is not about the last one too. It
  * waits to one side until the reel's page knows how it went (see settleAsked). Anything it
  * was not made from (`left`: something was shared from a phone into a box with words in it)
- * stays where it was.
+ * stays where it was. With a file (`file`, its kind) come the words that are about it: put back alone, "what does this want from me?" made a reel about
+ * nothing, and spent one (25 Dec 2026), so the box says that the file is gone (droppedFile).
  */
-export function sentFirst(tab, id, sent, left = []) {
+export function sentFirst(tab, id, sent, left = [], file = null) {
   keepWords(tab, askedKey(id), sent);
+  keepWords(tab, askedFileKey(id), file ? [file] : []);
   writeNotes(tab, 'make', left);
 }
 
@@ -124,8 +126,9 @@ const besideKey = (id) => `${askedKey(id)}:beside`;
  * it is about that reel. Thrown away as it was asked for, a question of 600 letters whose reel could not be made had to be written again from memory, and
  * there was no Stop under its wait (24 Dec 2026).
  */
-export function sentBeside(tab, id, sent, beside, left = []) {
+export function sentBeside(tab, id, sent, beside, left = [], file = null) {
   keepWords(tab, askedKey(id), sent);
+  keepWords(tab, askedFileKey(id), file ? [file] : []);
   keepWords(tab, besideKey(id), [beside]);
   writeNotes(tab, beside, left);
 }
@@ -252,9 +255,11 @@ const UNMADE = TAB_WORDS_AT.unmade;
  * 16 Dec 2026, a shop's link lost). What went back: a list, empty for nothing.
  */
 export function settleAsked(tab, id, made, { paused = false } = {}) {
-  const back = wordsAt(tab, askedKey(id)), beside = askedBeside(tab, id), box = beside ?? 'make';
+  const back = wordsAt(tab, askedKey(id)), beside = askedBeside(tab, id), box = beside ?? 'make', [file = null] = wordsAt(tab, askedFileKey(id));
   keepWords(tab, askedKey(id), []);
+  keepWords(tab, askedFileKey(id), []);
   keepWords(tab, besideKey(id), []);
+  if (!made && file) keepFileKind(tab, box, file);
   if (made || !back.length) return [];
   const now = readNotes(tab, box);
   writeNotes(tab, box, [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
@@ -269,8 +274,8 @@ export function forgetAsked(tab, id) {
   try { if (JSON.parse(tab.getItem(SAID))?.id === id) tab.removeItem(SAID); } catch { /* nothing is kept here */ }
 }
 
-/** Whether reel `id` was asked for in this tab, from a box that keeps what it was asked with (sentFirst, sentBeside), and has not been settled: Stop can put that back. */
-export const askedHere = (tab, id) => wordsAt(tab, askedKey(id)).length > 0;
+/** Whether reel `id` was asked for in this tab, from a box that keeps what it was asked with (sentFirst, sentBeside), and has not been settled: Stop can put that back, or say what has to be added again. */
+export const askedHere = (tab, id) => wordsAt(tab, askedKey(id)).length > 0 || wordsAt(tab, askedFileKey(id)).length > 0;
 
 /**
  * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the box it was asked in,
@@ -999,8 +1004,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const tell = (words) => { sayIn(says, words); sightOf(); };
   /** Where the bar over the page ends, from the top of the screen: on a phone on its side it goes up with the page. */
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
-  let followable = false, busy = false;
+  let followable = false, busy = false, went = null;   // and the reel last asked for here, for a page kept whole for Back
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
+  let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
   /** Once nothing is, whatever was begun meanwhile. */
   const clippedOn = async () => { for (let last = null; last !== clipping;) { last = clipping; await last; } };
   let joining = false;   // while the reel being asked for is the one they signed in to make
@@ -1115,6 +1121,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // the words that came back without their file (dropped), as they were: Make it is not lit for them, and the first press says
   // so again, for nothing, as a letter's question with no letter spent one of the visitor's reels. The next press is theirs.
   let bereft = null, addedNow = null;   // and what the line says of the photo or document just added, which gives way to what is said next
+  const nothing = () => !given().length && !clipped;   // to make a reel from
   const lacksFile = () => bereft !== null && !link && !clipped && box.value === bereft;
   const inSight = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility !== 'hidden';
   const picked = () => (!link && !clipped ? tries.find((one) => box.value.trim() && asks(one) === box.value.trim() && inSight(one)) ?? null : null);
@@ -1142,6 +1149,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     make.disabled = busy || !followable;
     panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
     for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
+    for (const key of list.querySelectorAll?.('.is-link .mynotes-x') ?? []) key.disabled = busy;   // a link has gone already: "Link removed.", and its reel came all the same (25 Dec 2026)
     make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
     // with nothing given yet, Make it is waiting for it, not off: site.css draws it ready for words, not gold, as it cannot make
     // a reel yet. Drawn off, as it still is for what cannot be made, every visitor of flow round 1216f asked if it was broken
@@ -1456,7 +1464,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // never left finishing: a browser that does not say it has stopped, or words that do not come back, are given up on,
     // keeping what is in the line
     clearTimeout(givingUp);
-    givingUp = setTimeout(() => { if (listening === was) { listening = null; if (!box.value.trim()) { makeAfter = false; tell(NOT_HEARD); } was.abort(); stopped(); } }, FINISH_MOST);
+    givingUp = setTimeout(() => {
+      if (listening !== was) return;
+      listening = null;
+      // the last of it still on its way: what is in the line is half a question, and makes no reel by itself, slow or lost
+      if (!box.value.trim() || (makeAfter && useService)) { makeAfter = false; tell(box.value.trim() ? LOST_SAYS : NOT_HEARD); }
+      was.abort();
+      stopped();
+    }, FINISH_MOST);
     winding();
     was.stop();
   }
@@ -1539,7 +1554,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // was off (24 Dec 2026). It goes on listening, for as long as it does on a computer
       if (!got && !wrong && !finishing && now - begun >= GO_LEAST && now - (since ?? begun) < QUIET_MOST && listenInBrowser(since ?? begun)) return;
       stopped();
-      if (!got && !making && !says.textContent) tell(NOTHING_HEARD);
+      if (!got && (!making || nothing()) && !says.textContent) tell(NOTHING_HEARD);
     };
     heard.onstart = () => { if (listening === heard && !again) wentQuiet(); };   // once the browser has been allowed to
     try { heard.start(); } catch { return false; }
@@ -1563,7 +1578,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
           const said = await recording.stop();
           if (listening === held) {
             show(said);
-            if (!said?.trim() && !makeAfter && !says.textContent) tell(NOTHING_HEARD);
+            if (!said?.trim() && (!makeAfter || nothing()) && !says.textContent) tell(NOTHING_HEARD);
           }
         } catch {
           // pressed Make it, the rest of what they asked never heard: half a question makes the wrong reel, so it waits for the rest
@@ -1693,8 +1708,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const left = aside?.rang ? [] : all;   // what is kept of it, and is there if the page is come back to
       aside = null;
       writeNotes(tab, under, []);
-      if (first) sentFirst(tab, answer.id, notes, left);
-      else sentBeside(tab, answer.id, notes, id, left);
+      const file = clip ? givenKind(clip) : null;
+      if (first) sentFirst(tab, answer.id, notes, left, file);
+      else sentBeside(tab, answer.id, notes, id, left, file);
+      went = { id: answer.id, notes };
       // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
       // question had been lost, straight after signing in to ask it (fresh eyes 10, 23 Dec 2026)
       box.readOnly = true;
@@ -1782,7 +1799,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
     if (none) {
       paused = true;
-      if (link || box.value.trim()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device
+      if ((link || box.value.trim()) && !unkept()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device; nor are words with who to ring over them (keep)
     }
     if (!trying) {
       if (line) sayWithReady(says, line, document, readyHref({ paused: none, hour, busy: crowded, robot }));   // none at /#check
@@ -1818,9 +1835,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const how = pressedBy;
+    const how = pressedBy, before = halts;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
+    if (halts !== before) return;   // the photo it waited for could not be read, or two of six pages were left out: what the box says of it stays, and the next press is theirs. It made a reel without them (25 Dec 2026)
     // pressed while it is being said: the last words are written down first, then the reel is made
     if (listening) { stopListening({ thenMake: true }); return; }
     if (lacksFile()) { tell(droppedSays(dropped)); bereft = null; settle(); filer.focus(); return; }
@@ -1840,14 +1858,16 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (joinPictures). A file of plain writing is its words, so it goes in the line.
   async function clip(file, { andMake = false, more = [], left = [], words = '' } = {}) {
     says.textContent = '';
-    let held, whole, pages = [], were = 0, photos = 0, blurred = [];   // `were`: how many pages were there before these
+    const asGiven = { andMake, more, left, words };
+    let there = null, held, whole, pages = [], were = 0, photos = 0, blurred = [];   // `were`: how many pages were there before these
     try {
       held = await fileGiven(file, { shrink: shrinkPicture });
       whole = held.file === file;
       if (held.file) held = { ...held, file: await ownCopy(held, file.name) };
       if (held.file && fileKindOf(held.type) === 'picture') {
         // those there already: from before a sign-in they are one picture, put together then
-        const there = clipped && !andMake && fileKindOf(clipped.type) === 'picture' ? clipped : null, room = PHOTOS_MOST - (there?.photos ?? (there ? 1 : 0));
+        there = clipped && !andMake && fileKindOf(clipped.type) === 'picture' ? clipped : null;
+        const room = PHOTOS_MOST - (there?.photos ?? (there ? 1 : 0));
         left = [...[file, ...more].slice(room).map((one) => one.name ?? ''), ...left];
         pages = [...(there ? there.pages ?? [there.file] : []), ...(room > 0 ? [held.file] : [])];
         were = there ? (there.pages ?? [there.file]).length : 0;
@@ -1862,6 +1882,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         } else if (room < 1) held = there;   // full, and no more goes in
       }
     } catch (err) {
+      halts++;
       tell(err instanceof GivenError ? err.message : 'That could not be read. Try another.');
       return;
     }
@@ -1882,8 +1903,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         const slow = setTimeout(() => { says.textContent = 'One moment.'; }, 500), goes = await penFirst(given, { first: were, theirs: were ? letter : letter = {} });
         clearTimeout(slow);
         says.textContent = '';
-        if (!goes) { tell(UNBLACKED_SAYS); return; }
+        if (!goes) { halts++; tell(UNBLACKED_SAYS); return; }
       }
+      // the one it was to go with was taken out while it was looked at: it goes in alone. Joined to it already, the photo somebody had been told was removed was sent (25 Dec 2026)
+      if (there && clipped !== there && aside?.clipped !== there) { await clip(file, asGiven); return; }
+      if (blurred.length || left.length) halts++;
       clipped = given;
       stepOnce('file_added', { file: givenKind(clipped) });
       draw();
@@ -1994,6 +2018,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   for (const one of tries) {
     hears(one, () => {
       if (busy || trying.hidden) return;   // out of sight, given way to something of the visitor's own
+      handOver();   // it is what was meant, not what is being listened to: silence, heard after it by the service, took it out of the box again (25 Dec 2026)
       const again = picked() === one;
       if (again) {
         ({ link, words: box.value, clipped } = aside ?? { link: null, words: '', clipped: null });
@@ -2077,7 +2102,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // coming back to this page with Back finds the button ready again
   // a reel whose answer was lost on the way has been found (lookIn in door.js): said where they were told that it did not work
   addEventListener(FOUND, ({ detail }) => { if (!busy) says.replaceChildren(FOUND_SAYS.made, ' ', Object.assign(document.createElement('a'), { className: 'mynotes-ready', textContent: FOUND_SAYS.watch, href: `/r/${detail.id}` })); });
-  addEventListener('pageshow', (e) => { if (e.persisted) { busy = offWall = false; offWay(); says.textContent = ''; fileBack(tab, id); settle(); } });   // as it was left, the photo in it too
+  addEventListener('pageshow', (e) => {
+    // that reel was stopped, or could not be made, and its own page put the words back for this one to read (settleAsked). Kept whole for the browser's Back, this page read
+    // none of it, and wrote its empty box over them: "Your words are kept for later" lost a long question for good (25 Dec 2026)
+    if (e.persisted && went && !askedHere(tab, went.id) && went.notes.some((note) => readNotes(tab, id).includes(note))) { location.reload(); return; }
+    if (e.persisted) { busy = offWall = false; offWay(); says.textContent = ''; fileBack(tab, id); settle(); }   // as it was left, the photo in it too
+  });
 
   /**
    * Puts `words` in the box, as if they had been pasted; with `andMake` (something shared from
@@ -2093,7 +2123,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const lone = loneLink(words), over = lone ? besideLink(words, lone) : words;
     const all = notesOf({ link: lone, words: over }, { first }), [note] = all;
     if (!note) return;
-    if (cannotRead(note) || !saysSomething(note)) { put(words); return; }   // nor only marks ("???"), which say nothing: in the line, where Make it says so   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
+    // a link that cannot be read (a video, a closed site, a PDF) goes in the line, where it is said to be one, and so do only marks ("???"), which say nothing: over what was
+    // there, as the rest is. Put in after it with no space, "how do trams workhttps://..." was nothing's address, and nothing said so (25 Dec 2026)
+    if (cannotRead(note) || !saysSomething(note)) { holdShared(all); lookNow(); sayAside(); sightOf(); return; }
     const cut = String(words ?? '').replace(/\s+/g, ' ').trim().length > most;
     if (!cut && !short) { makeFrom(all, null, 'shared'); return; }
     holdShared(all);
@@ -2159,7 +2191,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       .catch(() => { /* not reached: Make it says why, if it is pressed */ });
   }
   const wasStopped = trying || !first ? stoppedSays(tab) : '';
-  if (wasStopped) says.textContent = wasStopped;
+  if (wasStopped) says.textContent = [wasStopped, dropped ? droppedSays(dropped) : ''].filter(Boolean).join(' ');
   sayAside();   // the page let go while something shared was in the box over it
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
   // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.
@@ -2170,16 +2202,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     keep();
     offerReady(LINK_SAYS, { open: true });
   }
+  let offered = null;   // the reel the tick-box is about
   /** Shows the tick-box to ask more about the reel just watched (moreAbout), or takes it away, keeping it ticked while it is the same reel. */
   function offerMore() {
     if (!moreSet) return;
     const about = moreAbout(readMine(mineStorage()));
     if (more && about?.id !== more.id) chooseMore(false);
+    offered = about;
     moreSet.hidden = !about;
   }
   /** Asks more about the reel offered (`on`), or makes a new reel, as Make it then does (makeFrom). */
   function chooseMore(on) {
-    more = on ? moreAbout(readMine(mineStorage())) : null;
+    more = on ? moreAbout(readMine(mineStorage())) ?? offered : null;   // the one it offers, though its ten minutes ran out as it stood there: the tick undid itself at every press (25 Dec 2026)
     moreTick.checked = Boolean(more);
   }
   if (moreSet) {
@@ -2189,6 +2223,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     offerMore();
     if (paid && moreAbout(readMine(mineStorage()))?.id === paid.id) chooseMore(true);   // it was asked as more about that reel
     addEventListener('pageshow', (e) => { if (e.persisted) offerMore(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !more) offerMore(); });   // come back to later, it has gone
     document.addEventListener(MINE_LEARNT, offerMore);
   }
 
