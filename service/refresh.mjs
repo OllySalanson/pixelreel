@@ -8,10 +8,10 @@
 // on the live site a reel that comes is most often followed by another (16 to 23 December 2026). Nobody waits for it: a reel being
 // written neither knows of it nor needs it. When the words were last read is kept with the service's counts (tally.mjs), so a
 // copy that has just begun knows, and a release that changes the words sends nothing until a reel has been told the new ones.
-import Anthropic from '@anthropic-ai/sdk';
 import { createHash } from 'node:crypto';
 import { AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { centsOf, unansweredCents } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { counterOf, DAY, HOUR } from './tally.mjs';
 
 /** How long after a reel the words are kept to hand, unless PIXELREEL_REFRESH_HOURS says otherwise (0 is never). */
@@ -33,7 +33,7 @@ const ANSWER_MS = 20_000;
  * One that finds the words gone has paid to keep them anew: that is said in the log, and no other is sent for a day.
  */
 export function createRefresh({ client = null, words, model, effort, hours = REFRESH_HOURS, tally = null, spend = () => {}, log = () => {}, now = () => Date.now() }) {
-  client ??= new Anthropic();
+  client ??= claudeClient();
   const markOf = (told) => createHash('sha256').update(`${model} ${effort}\n${told}`).digest('hex');
   const mark = markOf(words);
   const [reels, reads, misses] = ['words-reels', 'words-reads', 'words-misses'].map((name) => counterOf(tally, name, DAY, now));

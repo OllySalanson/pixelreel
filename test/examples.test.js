@@ -9,7 +9,10 @@ import { staticFile } from '../service/static.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { WALL } from '../service/wall.mjs';
 import { startWall } from '../site/js/examples.js';
+import { askedToPlay } from '../site/js/reels.js';
 import { WALL_ASKED, wordsAt } from '../site/js/unsent.js';
+
+const canvas = await import('@napi-rs/canvas').catch(() => null);
 
 /** What is left empty as a browser fills rows of `across` with these, each one small place or (big) two by two, the next that fits going in the first gap. */
 function gaps(bigs, across) {
@@ -100,7 +103,7 @@ describe('the cut of the wall on the front page', () => {
     for (const across of [4, 6]) assert.equal(gaps(bigs, across), 0, `${across} across`);
     assert.equal(bigs.slice(0, -1).filter((big) => !big).length % 2, 0, 'on a phone a big one is a row, and the rest are in twos');
     assert.match(frames.at(-1), new RegExp(`<a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more\\.</span><strong class="btn btn-gold">See them all</strong></a>`));
-    for (const width of ['36rem', '100rem']) assert.match(readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8'), new RegExp(`@container asked \\(min-width: ${width}\\) \\{[^\\n]*repeat\\(${width === '36rem' ? 4 : 6},`), 'never eight, which leaves a hole');
+    for (const width of ['36rem', '100rem']) assert.match(readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8'), new RegExp(`@container asked \\(min-width: ${width}\\) \\{[^\\n]*--across: ${width === '36rem' ? 4 : 6};`), 'never eight, which leaves a hole');
   });
 
   it('is of other questions than the box has over it, and the wall itself opens on others again', () => {
@@ -114,8 +117,8 @@ describe('the cut of the wall on the front page', () => {
     assert.doesNotMatch(page, new RegExp(`<h1[^>]*>${title}`), 'and says that it is the lot');
   });
 
-  it('is of links to the box, each with its question and the name of its still, which the page plays from here (startMaking)', () => {
-    for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/#make" data-asked="[^"]+" data-still="[a-z0-9-]+"/);
+  it('is of links to each one\'s own page: one that led to the box would only bring the box on this page into sight', () => {
+    for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/watch\/([a-z0-9-]+)" data-asked="[^"]+" data-still="\1"/);
   });
 
   it('says how long each is, as the wall does', () => {
@@ -124,8 +127,27 @@ describe('the cut of the wall on the front page', () => {
 
   it('has its small words in the letters the reader chose, and only the big ones in the pixel font', () => {
     const css = readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8');
-    assert.match(css, /\n\.asked-one span \{[^}]*font: 500 1\.0625rem\/1\.25 var\(--font\);/);
+    assert.match(css, /\n\.asked-one span \{[^}]*font: 500 min\(1\.0625rem, [^;]*\)\/1\.25 var\(--font\);/);
     assert.match(css, /\n\.asked-big \.asked-one span \{[^}]*font: min\(2\.875rem, 11\.5cqi\)\/0\.95 var\(--pixel\);/);
+  });
+});
+
+describe('a question on the wall', () => {
+  it('has no word cut in two, however many are in a row and whatever letters the reader chose', { skip: canvas ? false : 'npm install brings @napi-rs/canvas, which measures the words' }, () => {
+    const css = readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8'), g = canvas.createCanvas(9, 9).getContext('2d');
+    const said = (rule, name) => Number(new RegExp(`\\n${rule} \\{[^}]*${name}: ([\\d.]+)`).exec(css)[1]), usual = '\\.asked-wall', by = (what) => `:root\\[data-${what}\\] \\.asked-wall`;
+    const words = [...new Set(WALL.flatMap((one) => one.words.split(/[\s-]+/)))], letters = Math.max(...words.map((word) => word.length));
+    for (const [file, room] of [['lexend', said(usual, '--word')], ['atkinson-hyperlegible-next', said(usual, '--word')], ['opendyslexic-regular', said(by('font="opendyslexic"'), '--word')]]) {
+      assert.ok(canvas.GlobalFonts.registerFromPath(new URL(`../site/fonts/${file}.woff2`, import.meta.url).pathname, file), file);
+      g.font = `500 100px ${file}`;
+      for (const word of words) assert.ok(g.measureText(word).width / 100 + (file.startsWith('open') ? 0 : 0.012 * word.length) <= room, `"${word}" is longer than ${room} in ${file}: say so in --word`);
+    }
+    for (const [space, tracking] of [[2, 0.05], [3, 0.09]]) assert.ok(tracking * letters <= said(by(`space="${space}"`), '--airy') + 1e-9, `the room between ${letters} letters, at ${space}`);
+    const small = /\n\.asked-one span \{([^}]*)\}/.exec(css)[1];
+    assert.match(small, /letter-spacing: var\(--tracking\);/, 'in its own letters: handed down, the room between them is that of the page, in bigger ones, and a word at the widest was still cut');
+    // and the letters are no bigger than lets the longest be in one piece, by how many there are in a row
+    assert.match(css, /min\(1\.0625rem, \(100cqi \/ var\(--across\) - 2 \* var\(--in\) - 0\.2rem\) \/ \(var\(--word\) \+ var\(--airy\)\)\)/);
+    assert.doesNotMatch(css.replace('repeat(var(--across), minmax(0, 1fr))', ''), /asked-wall \{ grid-template-columns/, 'how many is said in --across alone');
   });
 });
 
@@ -168,10 +190,11 @@ describe('the examples page', () => {
 });
 
 describe('a question on the wall', () => {
-  /** A wall with one question on it, and what is heard and kept. */
-  function stand(run, { still = false, saveData = false } = {}) {
+  const settled = () => new Promise((go) => { setImmediate(go); });
+  /** A wall with one question on it, and what is heard and kept, where no film ever comes. */
+  async function stand(run, { still = false, saveData = false, pathname = '/' } = {}) {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
-    const one = { dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
+    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
     const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
@@ -186,14 +209,25 @@ describe('a question on the wall', () => {
     set('matchMedia', () => ({ matches: false, addEventListener() {} }));
     try {
       startWall({ addEventListener: (type, fn) => { heard[type] = fn; }, querySelectorAll: () => [one] });
-      return run({ heard, one, fetched, frames, watched });
+      await run({ heard, one, fetched, frames, watched });
+      await settled();
     } finally {
       for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; }
     }
   }
 
-  it('is kept for the box as it is pressed, which plays its reel', () => {
-    stand(({ heard, one }) => {
+  it('is noted for its own page as it is pressed, which plays it as it opens', async () => {
+    await stand(({ heard, one }) => {
+      heard.click({ target: one, ctrlKey: true });
+      assert.equal(askedToPlay(globalThis.sessionStorage, 'why-does-popcorn-pop'), false, 'opened in a tab of its own, it waits there for Play');
+      heard.click({ target: one });
+      assert.equal(askedToPlay(globalThis.sessionStorage, 'why-does-popcorn-pop'), true);
+      assert.deepEqual(wordsAt(globalThis.sessionStorage, WALL_ASKED), [], 'and nothing goes to the box');
+    }, { pathname: '/watch/why-does-popcorn-pop' });
+  });
+
+  it('is kept for the box as it is pressed, which plays its reel, where it has no page yet', async () => {
+    await stand(({ heard, one }) => {
       for (const held of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) heard.click({ target: one, ...held });
       assert.equal(globalThis.sessionStorage.getItem('pixelreel-asked:wall') ?? null, null, 'opened in a tab of its own, this one asks for nothing');
       heard.click({ target: one });
@@ -201,8 +235,8 @@ describe('a question on the wall', () => {
     });
   });
 
-  it('is played once by itself as it comes to the middle of the screen, where nobody can point, and never where movement or data is to be kept down', () => {
-    stand(({ one, fetched, frames, watched: [watch] }) => {
+  it('is played once by itself as it comes to the middle of the screen, where nobody can point, and never where movement or data is to be kept down', async () => {
+    await stand(({ one, fetched, frames, watched: [watch] }) => {
       assert.equal(watch.target, one);
       watch.fn([{ target: one, isIntersecting: false }]);
       assert.deepEqual([fetched, frames.length], [[], 0], 'nothing until it is there');
@@ -211,18 +245,31 @@ describe('a question on the wall', () => {
       watch.fn([{ target: one, isIntersecting: true }]);
       assert.equal(frames.length, 1, 'not twice');
     });
-    for (const quiet of [{ still: true }, { saveData: true }]) stand(({ watched }) => assert.equal(watched.length, 0), quiet);
+    for (const quiet of [{ still: true }, { saveData: true }]) await stand(({ watched }) => assert.equal(watched.length, 0), quiet);
   });
 
-  it('asks for the films only once one is pointed at with a mouse, never for a finger, nor for whoever wants less movement', () => {
-    stand(({ heard, one, fetched }) => {
+  // the wall drew nothing sixty times a second for as long as the page was open, and no other film on it ever played (24 Dec 2026)
+  it('is let go where its film does not come, so that the next plays, and is asked for again when it is next there', async () => {
+    await stand(async ({ one, fetched, frames, watched: [watch] }) => {
+      watch.fn([{ target: one, isIntersecting: true }]);
+      assert.equal(frames.length, 1);
+      await settled();
+      assert.equal(frames.length, 0, 'nothing is waited for any more');
+      watch.fn([{ target: one, isIntersecting: false }]);
+      watch.fn([{ target: one, isIntersecting: true }]);
+      assert.deepEqual([fetched.length, frames.length], [2, 1], 'and the internet may be back by then');
+    });
+  });
+
+  it('asks for the films only once one is pointed at with a mouse, never for a finger, nor for whoever wants less movement', async () => {
+    await stand(({ heard, one, fetched }) => {
       assert.deepEqual(fetched, [], 'nothing on the way in');
       heard.pointerover({ target: one, pointerType: 'touch' });
       assert.deepEqual(fetched, []);
       heard.pointerover({ target: one, pointerType: 'mouse' });
       assert.ok(fetched.length > 0);
     });
-    stand(({ heard, one, fetched }) => {
+    await stand(({ heard, one, fetched }) => {
       heard.pointerover({ target: one, pointerType: 'mouse' });
       assert.deepEqual(fetched, []);
     }, { still: true });

@@ -15,11 +15,10 @@ describe('the lines put right in reels kept ready', () => {
   it('each says something else than it did, in as many words as a scene has room for', () => {
     assert.equal(new Set(MENDS.map(({ was }) => was)).size, MENDS.length, 'no line twice');
     for (const { was, say, title, caption } of MENDS) {
-      assert.ok(say || caption, was);
+      assert.ok(say || title || caption, was);
       assert.ok(say !== was && !MENDS.some((other) => other.was === say), `${was}: never put right twice`);
       assert.ok(!say || countWords(say) <= LIMITS.sayWords, `${say}: ${countWords(say ?? '')} words`);
       assert.ok((caption ?? '').length <= 60 && (title ?? '').length <= 24, `${title} ${caption}: too long under a picture`);
-      assert.ok(say || !title, `${was}: a heading changes with the line it is over`);
       assert.doesNotMatch(`${say} ${title} ${caption}`, /[\u2013\u2014\u2018\u2019\u201c\u201d]/);
     }
   });

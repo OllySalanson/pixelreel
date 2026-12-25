@@ -21,9 +21,11 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   the log has a line starting `callers:` that says how many addresses arrived and whether
   that matches. If it does not, fix the setting: with it too low everyone looks like one
   caller and shares one allowance.
-- `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
-  voice loads (a few seconds) while it already answers, and the log's `answering ... seconds
-  after starting` line says how soon.
+- `GET /health` answers `ok` once it is up. The log's `answering ... seconds after starting` line
+  says how soon. Whoever wakes a service that sleeps is waiting, so what can wait (its spare voice,
+  the picture bank, the look over the reels it has kept) begins once they have their page and all it
+  asks for, or after ten seconds (`calmed` in [`service/calm.mjs`](../service/calm.mjs)): anything new
+  that is slow as it starts goes there too.
   It is answered before anything else and sets nothing going: no count, no look at whether the owner
   is to be told something or Claude's words are to be read again. So where the service is paid for only
   while a request is open, asking for it is paid for as long as the answer takes and no longer.
@@ -221,8 +223,10 @@ When something goes wrong:
   alone lists the latest revisions, the one serving and those too old). A deploy after a rollback
   gets no traffic until `npm run rollback -- --latest` sends it there, so put main right, deploy,
   then run that. Never send traffic to a revision with `gcloud run services update-traffic` by hand.
-- **The oldest revision it is safe to roll back to is `pixelreel-00168-lq8`** (18 Dec 2026, commit
-  46541e88). Every revision before it was built before pull 678, and as it starts it deletes every
+- **The oldest revision it is safe to roll back to is `pixelreel-00248-8bw`** (24 Dec 2026, commit
+  7544e505). Every one before it was built before pull 1145, and tells anybody who has a reel's link what
+  somebody typed to make it. And every one before `pixelreel-00168-lq8` (18 Dec 2026, commit
+  46541e88) was built before pull 678, and as it starts it deletes every
   kept reel of a typed question made since (`saved: ... were taken away` in its log), so they are
   written and paid for again. `npm run rollback` refuses those (`TOO_OLD` in `scripts/rollback.mjs`,
   where a later change of the same kind adds its own line) unless given `--force`. If an older
@@ -299,6 +303,9 @@ the next begun five seconds in, and the last one ends a second after the work do
   as somebody's request reaches it: a new copy's first may come before the traffic does.
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
   anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
+  Whoever only asks for `/health` is nobody: a timer may call it all day, and each call is paid for as long as its answer takes.
+- **Its counts are looked at once a minute, and nothing is held for that** (`service/tally.mjs`): a look is not work. On 24 December 2026
+  each was, by an oversight, a request held open for a second, every minute until 20 minutes after the last visitor. With nobody there for that long it does not look at all.
 - **One copy at most** (`--max-instances 1`): with more, its request might reach another.
 - **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
   is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is

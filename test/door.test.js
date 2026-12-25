@@ -3324,8 +3324,14 @@ describe('a new reel through the front door', () => {
     const cookie = cookieOf(await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at), 'pixelreel_account');
     const list = async () => (await fetch(`${local}/account/reels`, { headers: { cookie } })).json(), has = async () => (await list()).reels.map(({ id }) => id);
     const hears = {}, hear = (kind) => { reels.momentOf = async (words, { made = false } = {}) => { if (made) await hears.until; return made ? kind : 'ordinary'; }; };
-    // a reel whose scenes are being saved as Claude answers is looked at again 50 ms on (tellMoment in reels.mjs), so longer than that
-    const settled = async () => { await written(); await new Promise((done) => { setTimeout(done, 150); }); };
+    // until its kind of moment is noted, however long the machine takes: 150 ms was too short for a busy one (24 Dec 2026). A reel whose scenes are being saved as Claude answers is looked
+    // at again 50 ms on (tellMoment in reels.mjs); and then until it is `off` the list, or, of one that stays, long enough for it to have gone
+    const until = async (there) => { for (const end = Date.now() + 20_000; !(await there()) && Date.now() < end;) await new Promise((done) => { setTimeout(done, 10); }); };
+    const settled = async (id, { off = false } = {}) => {
+      await written();
+      await until(async () => (await reels.status(id))?.momentMade);
+      if (off) await until(async () => !(await has()).includes(id)); else await new Promise((done) => { setTimeout(done, 100); });
+    };
     try {
       // "what does this mean", beside a photo of a page of a diary: it is on the list as it is written, named by nobody, and off it once it has been read
       let known;
@@ -3336,15 +3342,14 @@ describe('a new reel through the front door', () => {
       await new Promise((done) => { setTimeout(done, 20); });
       assert.deepEqual([await has(), (await list()).reels[0].title], [[diary.id], 'Your reel']);
       known();
-      await settled();
-      for (const by = Date.now() + 5000; (await has()).length && Date.now() < by;) await new Promise((done) => { setTimeout(done, 20); });   // on a busy machine it is off later than that
+      await settled(diary.id, { off: true });
       const now = await list();
       assert.deepEqual([now.reels, now.gone.map(({ id }) => id)], [[], [diary.id]], 'and a device that has it takes it off as it next asks');
       // an ordinary one stays, and so does one whose maker pressed Keep it while it was read
       hears.until = null;
       hear('ordinary');
       const tea = await (await ask({ ...at, cookie, 'x-reel-check': token() }, { notes: ['what does this mean'], file: photo })).json();
-      await settled();
+      await settled(tea.id);
       assert.deepEqual(await has(), [tea.id]);
       hears.until = new Promise((done) => { known = done; });
       hear('child');
@@ -3354,7 +3359,7 @@ describe('a new reel through the front door', () => {
       const [one] = (await list()).reels.filter(({ id }) => id === theirs.id);
       await post('/account/reels', { reels: [{ ...one, kept: true }], gone: [] }, { ...at, cookie });
       known();
-      await settled();
+      await settled(theirs.id);
       assert.deepEqual((await has()).sort(), [tea.id, theirs.id].sort(), 'whoever made it asked to have it there');
     } finally { reels.momentOf = null; }
   });
