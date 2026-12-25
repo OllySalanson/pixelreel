@@ -668,31 +668,34 @@ describe('the things to try, kept ready', () => {
     await reels.idle();
   });
 
-  it('asks what kind of moment a question with a kept reel is a few times in a day, however many press it, and the gravest answer stands', async () => {
-    let now = Date.now(), says = ['ordinary'];
-    const asks = [], { reels, server } = service('pressed', { kept: { typed: true }, general: () => true, momentOf: async (words, { made = false } = {}) => { if (made) return 'ordinary'; asks.push(words); return says.length > 1 ? says.shift() : says[0]; } });
+  it('asks what kind of moment a question with a kept reel is thirty times in a day, however many press it, and then the gravest answer stands', async () => {
+    let now = Date.now(), says = 'ordinary';
+    const asks = [], { reels, server } = service('pressed', { kept: { typed: true }, general: () => true, momentOf: async (words, { made = false } = {}) => { if (made) return 'ordinary'; asks.push(words); return says; } });
     const local = await listening(server), press = async (words) => { const one = await (await tryWith(local, { notes: [words] })).json(); await server.written(); await reels.idle(); return one; };
     server.saved.now = () => now;
     const told = async (words) => { const one = await press(words); return (await (await fetch(`${local}/r/${one.id}/play.json`, { headers: { 'x-reel-key': one.key } })).json()).moment; };
     await press('how do trams work');
     await server.saved.settled();
     assert.ok(await server.saved.found('how do trams work', 'GB'), 'it is kept');
+    // the first of them are each told what was said of theirs
     asks.length = 0;
-    for (const words of ['how do trams work', 'How do trams work', 'how  do trams work.', 'HOW DO TRAMS WORK', 'how do trams work']) assert.equal(await told(words), 'ordinary', `${words}: and each reel is told`);
+    assert.equal(await told('How do trams work'), 'ordinary');
+    says = 'unsure';
+    assert.equal(await told('how  do trams work.'), 'unsure');
+    says = 'ordinary';
+    assert.equal(await told('how do trams work'), 'ordinary');
     assert.equal(asks.length, 3);
-    await told('how do trams work?');
-    assert.equal(asks.length, 4, 'with its question mark it is another, as only words with none are asked what they hint at');
-    // the next day one of the three is heard for what it may be, and that stands for whoever presses it after
+    // the thirty-first is told the gravest of them all, and nobody is asked
+    const once = (said, words = 'HOW DO TRAMS WORK') => server.saved.once(words, async () => { asks.push(words); if (said instanceof Error) throw said; return said; });
+    while (asks.length < 30) assert.equal(await once('ordinary'), 'ordinary');
+    assert.deepEqual([await told('how do trams work'), await told('how do trams work'), asks.length], ['unsure', 'unsure', 30]);
+    assert.equal(await once('ordinary', 'how do trams work?'), 'ordinary', 'with its question mark it is another, as only words with none are asked what they hint at');
+    // where nobody could say, that is none of the thirty, and with thirty who press together and none of them told, each is asked about
+    const lost = await Promise.all(Array.from({ length: 31 }, (_, i) => once(i < 30 ? i % 2 ? null : new Error('away') : 'child', 'why do cats purr')));
+    assert.deepEqual([lost.slice(0, 30).every((said) => said === null), lost[30]], [true, 'child']);
+    // and the next day they are asked again
     now += 86_400_000;
-    says = ['ordinary', 'unsure', 'ordinary'];
-    assert.deepEqual([await told('how do trams work'), await told('how do trams work'), await told('how do trams work'), await told('how do trams work')], ['ordinary', 'unsure', 'unsure', 'unsure']);
-    assert.equal(asks.length, 7);
-    // and where nobody could say, the next press asks again
-    let tries = 0;
-    const once = (said) => server.saved.once('why do cats purr', async () => { tries++; if (said instanceof Error) throw said; return said; });
-    assert.deepEqual([await once(null), await once(new Error('away')), await once(null), await once(null)], [null, null, null, null]);
-    assert.deepEqual([await once('ordinary'), await once(null), await once('ordinary')], ['ordinary', 'ordinary', 'ordinary']);
-    assert.equal(tries, 7);
+    assert.equal(await told('how do trams work'), 'ordinary');
   });
 
   it('from a document tells its maker who to ring where somebody wrote in it what is done to them, whatever Claude makes of it, and nobody it is sent to', async () => {

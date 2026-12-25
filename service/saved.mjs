@@ -161,7 +161,7 @@ const UNASKED = 0.75;
 const BETTER_PER_DAY = 10;
 
 /** How long what was said of a question with a kept reel stands for whoever presses it next, in ms, how many times it is asked before it does, and of how many questions (Saved.once). */
-const DAY = 86_400_000, TIMES_HEARD = 3, MOST_HEARD = 2000;
+const DAY = 86_400_000, TIMES_HEARD = 30, MOST_HEARD = 2000;
 /**
  * One file of every question a reel is kept for, as the index has it (indexed()): read at a start, so a question is matched by
  * meaning to every kept one from the first, and kept up to date as reels are kept and go (note()). Without it the index was
@@ -1031,9 +1031,10 @@ export class Saved {
    * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
   /**
-   * What `ask` says of typed `question`, which has a reel kept or being written for it, however many press it: the first few to press it in a day are each asked about, and from then on the
-   * gravest of what was said of them stands for the day. So one slip of Claude's never speaks for everybody after it, and where it could not say, the next press asks again. With its question
-   * mark and without it are two, as only words with none are asked what they may hint at (mayHint in moment.mjs).
+   * What `ask` says of typed `question`, which has a reel kept or being written for it, however many press it: the first TIMES_HEARD to press it in a day are each asked about, and told what
+   * was said of theirs, as whoever types anything else is; whoever presses it after them is told the gravest of what was said. So one question in a link that thousands follow never uses up
+   * the day's looks, which are for words nobody has asked before. Where it could not say, that is none of them. With its question mark and without it are two, as only words with none are
+   * asked what they may hint at (mayHint in moment.mjs).
    */
   async once(question, ask) {
     const key = `${tidy(question)}${/\?[\s?!.]*$/u.test(question) ? '?' : ''}`, at = this.now();
@@ -1044,11 +1045,10 @@ export class Saved {
       this.heard.set(key, heard);
       if (this.heard.size > MOST_HEARD) this.heard.delete(this.heard.keys().next().value);
     }
-    if (heard.said.length < TIMES_HEARD) {
-      const one = ask().catch(() => null).then((said) => { if (!said) heard.said = heard.said.filter((other) => other !== one); return said; });
-      heard.said.push(one);
-    }
-    return gravest(await Promise.all(heard.said));
+    if (heard.said.length >= TIMES_HEARD) return gravest(await Promise.all(heard.said)) ?? ask().catch(() => null);
+    const one = ask().catch(() => null).then((said) => { if (!said) heard.said = heard.said.filter((other) => other !== one); return said; });
+    heard.said.push(one);
+    return one;
   }
 
   /** True if a reel written for typed `question` may be given to others who ask it while it is written (lead()): one that would be kept (later()). */
