@@ -396,6 +396,9 @@ function writePresses(now) {
   try { deviceStorage().setItem(PRESSES, JSON.stringify(presses)); } catch { /* this page remembers */ }
 }
 
+/** Lets go of every press nobody heard back from: Leave now (leave.js), or whoever opens the page next is shown its reel. */
+export const forgetPresses = () => writePresses([]);
+
 /**
  * What is sent (`asked`, or the words of it) for telling one press from another: its notes without their capitals, spaces and full stops, which people change when
  * something has not worked, and then press again (24 Dec 2026: two reels were counted). A link's capitals count, as they may lead elsewhere.

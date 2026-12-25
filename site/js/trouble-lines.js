@@ -4,7 +4,7 @@
 // pages still give, was in the hands of its charity's administrators that day.
 import { HOLIDAYS, mayBeShut, shutSays, untilSays } from './open.js';
 import { ANYWHERE, countryOf } from './place.js';
-import { emergencyNumber } from './urgent.js';
+import { emergencyNumber, sayUrgent } from './urgent.js';
 
 const EVERY_DAY = (from, to) => [[1, 7, from, to]], WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 const ALWAYS = 'free, day and night';
@@ -120,6 +120,15 @@ const SAYS = {
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
 const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
 export const callsFirst = (kind) => NOW.includes(kind);
+/** Those where whoever hurts them may come into the room, or have the phone next: a key beside the number leaves the page at once (leave.js). */
+const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held', 'talk'];   // `talk` too: "I cant talk he is in the next room" had the domestic abuse line and no way out (25 Dec 2026)
+
+/** Each of `names` (HELPLINES) as it is said at `now`, { who, about, shut, ring } or { who, about, shut, find }, those that are open first. */
+const linesOf = (names, now) => names.map((name) => {
+  const line = HELPLINES[name], unknown = mayBeShut(line, now), shut = unknown ? '' : shutSays(line, now), until = untilSays(line, now);
+  const about = [line.for, shut || (until && `${line.when.startsWith('free') ? 'free, ' : ''}${until}`) || line.when, unknown && 'it may be shut on holidays'].filter(Boolean).map((said) => `${said.charAt(0).toUpperCase()}${said.slice(1).replace(/\.$/, '')}.`).join(' ');
+  return { who: line.who, about, shut: Boolean(shut || unknown), ...(line.ring ? { ring: line.ring } : { find: line.find }) };
+}).sort((a, b) => a.shut - b.shut);
 
 /**
  * What to say to somebody in `place` whose trouble is `kind`, or may be `also`, at `now`: { first, lines, then }. `first` and `then` are lists of words and
@@ -130,11 +139,7 @@ export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = nu
   const says = SAYS[kind] ?? SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
   const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
   const names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))];
-  const lines = (names.length ? names : ['anywhere']).map((name) => {
-    const line = HELPLINES[name], unknown = mayBeShut(line, now), shut = unknown ? '' : shutSays(line, now), until = untilSays(line, now);
-    const about = [line.for, shut || (until && `${line.when.startsWith('free') ? 'free, ' : ''}${until}`) || line.when, unknown && 'it may be shut on holidays'].filter(Boolean).map((said) => `${said.charAt(0).toUpperCase()}${said.slice(1).replace(/\.$/, '')}.`).join(' ');
-    return { who: line.who, about, shut: Boolean(shut || unknown), ...(line.ring ? { ring: line.ring } : { find: line.find }) };
-  }).sort((a, b) => a.shut - b.shut);
+  const lines = linesOf(names.length ? names : ['anywhere'], now);
   const bleeding = kind === 'baby' && countryOf(place) === 'GB' ? ['Pregnant, and bleeding a lot or in bad pain? ', call, '.'] : null;
   return {
     first: NOW.includes(kind) ? danger : says.first ? [says.first] : null,
@@ -144,6 +149,44 @@ export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = nu
 }
 
 const digits = (number) => number.replace(/[^\d+]/g, '');
+const link = (doc, href, words) => Object.assign(doc.createElement('a'), { href, textContent: words });
+const make = (doc, tag, className, ...inside) => { const el = Object.assign(doc.createElement(tag), className ? { className } : {}); el.append(...inside); return el; };
+/** `lines` (linesOf), each to be pressed. */
+function listOf(doc, lines) {
+  const list = make(doc, 'ul', 'helplines', ...lines.map(({ who, about, ring, find }) => make(doc, 'li', '',
+    ...(ring ? [make(doc, 'span', 'helpline-who', who), ' ', link(doc, `tel:${digits(ring)}`, ring)] : [Object.assign(link(doc, find, who), { rel: 'noopener noreferrer' })]),
+    ...(about ? [' ', make(doc, 'span', 'helpline-about', about)] : []))));
+  list.setAttribute('role', 'list');
+  return list;
+}
+/**
+ * The way out of the page (leave.js): [the key, the last line of its card]. What the key does is said beside it, as a reel made here goes with the page; and last what it cannot do, as each of three
+ * readers who pressed it asked: a page cannot take itself out of the browser's history, where a made reel is only "Pixel Reel" (isOurOwn).
+ */
+function wayOut(doc) {
+  const made = 'made' in (doc.documentElement?.dataset ?? {}), key = Object.assign(make(doc, 'button', 'leave-key', 'Leave now'), { type: 'button' });
+  key.setAttribute('data-leave', '');
+  return [
+    make(doc, 'div', 'leave', key, make(doc, 'span', 'leave-says', made ? 'Deletes this and opens the weather.' : 'Opens the weather.', make(doc, 'span', 'leave-shift', ' Or press Shift three times.'))),
+    made ? make(doc, 'p', 'leave-after', 'Your history shows Pixel Reel, but not what you asked.') : null
+  ];
+}
+
+/**
+ * What to do in an emergency (sayUrgent), every word of it as it is, and where whoever is in it says that somebody hurts them too (`also`: alsoIn, trouble.js), who to ring about that under it, and the
+ * way out. "my husband hits me and I want to die" had 999 and the Samaritans alone (25 Dec 2026).
+ */
+export function sayUrgentToo(holder, kind, also = null, place = ANYWHERE, now = Date.now()) {
+  if (!holder || !also || !['harm', 'sign'].includes(kind)) { sayUrgent(holder, kind, place); return; }
+  const mark = `${kind}-${also}`;
+  if (holder.dataset.kind === mark) return;
+  delete holder.dataset.kind;
+  sayUrgent(holder, kind, place);
+  const anybody = ANYBODY[countryOf(place)] ?? [], names = [...new Set((RING[also] ?? []).flatMap((by) => nearest(by, place) ?? []))].filter((name) => !anybody.includes(name)), [leave, after] = wayOut(holder.ownerDocument);   // whoever listens to anybody is in the emergency's own words
+  holder.dataset.kind = mark;
+  holder.prepend(leave);
+  holder.append(...[names.length && listOf(holder.ownerDocument, linesOf(names, now)), after].filter(Boolean));
+}
 
 /** Draws troubleWords into `holder`, or takes it away where `trouble` is null; where a `grown` up tells of a child, for them. `about` is the holder's own mark of what it says (data-kind), never a word of what was typed. */
 export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), { brief = false, also = null, grown = false } = {}) {
@@ -154,16 +197,11 @@ export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), 
   // `brief`: the one number to ring and a kind word, for the end of a reel that has the rest over it
   const doc = holder.ownerDocument, all = troubleWords(kind, place, now, also), plain = (words) => (words?.every((part) => typeof part === 'string') ? words : null);
   const { first, lines, then } = brief ? { first: null, lines: all.lines.slice(0, 1), then: plain(all.then) ?? plain(all.first) } : all;
-  const make = (tag, className, ...inside) => { const el = Object.assign(doc.createElement(tag), className ? { className } : {}); el.append(...inside); return el; };
-  const link = (href, words) => Object.assign(doc.createElement('a'), { href, textContent: words });
-  const said = (parts, className) => make('p', className, ...parts.map((part) => (typeof part === 'string' ? part : link(`tel:${digits(part.ring)}`, part.says))));
-  const list = make('ul', 'helplines', ...lines.map(({ who, about, ring, find }) => make('li', '',
-    ...(ring ? [make('span', 'helpline-who', who), ' ', link(`tel:${digits(ring)}`, ring)] : [Object.assign(link(find, who), { rel: 'noopener noreferrer' })]),
-    ...(about ? [' ', make('span', 'helpline-about', about)] : []))));
-  list.setAttribute('role', 'list');
+  const said = (parts, className) => make(doc, 'p', className, ...parts.map((part) => (typeof part === 'string' ? part : link(doc, `tel:${digits(part.ring)}`, part.says))));
+  const [leave, after] = !brief && (LEAVES.includes(kind) || LEAVES.includes(also)) ? wayOut(doc) : [];
   holder.dataset.kind = mark;
   holder.hidden = false;
-  holder.replaceChildren(...[first && said(first, 'urgent-first'), list, then && said(then, 'urgent-then')].filter(Boolean));
+  holder.replaceChildren(...[leave, first && said(first, 'urgent-first'), listOf(doc, lines), then && said(then, 'urgent-then'), after].filter(Boolean));
 }
 
 /** What stands over a reel nobody is sure about, where its asker may mean themselves: one calm line, and a key that opens who to ring in its place. */

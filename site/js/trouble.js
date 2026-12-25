@@ -524,6 +524,22 @@ const SAYS_FEAR = new RegExp(`\\b(?:${[
 const DENIES = /\b(?:lies?|liars?|lying|(?:not|never|isn'?t|aint) (?:\w+ )?true|untrue|yeah,? right|as if|(?:they|you|we) (?:never|always) (?:do|are|is)|not (?:for )?(?:me|us|him|her)|(?:but|except|only) (?:me|us|him|her|i|we)|(?:i|we) (?:am|are|was|were|will be|always (?:am|are))(?=[,.!?]| always| every| again|$)|no more)\b/i;
 /** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
 const mayTalk = (line, letter = false) => { if (!SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) || !(letter || OF_THEM.test(line)) || SPEECH.test(line)) return false; const said = mended(line); return !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
+/** The rules where somebody is hurt by a person who may be in the room. */
+const BY_SOMEBODY = ['touch', 'hit', 'held'];
+/**
+ * Who hurts somebody who wants to die, or who is hurt now, where they say that too ("my husband hits me and I want to die"): a kind to go second, or null. Wanting to die is heard first, whatever stands
+ * beside it, and so their card had neither the domestic abuse line nor the way out beside it (Leave now), though he may come in all the same (25 Dec 2026).
+ */
+export function alsoIn(words) {
+  if (typeof words !== 'string' || words.length > MOST) return null;
+  const first = troubleIn(words);
+  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held'].includes(first) ? first : null;
+  const own = ownWords(words), told = foodOut(mended(own).replace(AS_JOKE, ' ')), said = soundsOut(told.replace(MINDS_US, ' childminder'));
+  if (caredFor(told)) return 'cared';
+  const heard = RULES.find(({ kind, must = [], says, not = [] }) => BY_SOMEBODY.includes(kind) && must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said)));
+  if (heard) return whose(heard.kind, said);
+  return doneTo(said, own) ? (GROWN.test(said) && !YOUNG.test(said) ? 'home' : 'child') : null;
+}
 /** The trouble that is told in a line of somebody's own beside something longer, or in the middle of it, each heard as it is when it is typed alone. */
 function troubleBeside(words, tidy) {
   const { near, alone, among, told } = besides(words);

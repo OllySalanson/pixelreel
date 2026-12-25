@@ -15,7 +15,7 @@ import { createRobotCheck } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { lookIn, PRESS_KEEP_MS, PRESSES, pressOf, startLookingIn, throughDoor } from '../site/js/door.js';
+import { forgetPresses, lookIn, PRESS_KEEP_MS, PRESSES, pressOf, startLookingIn, throughDoor } from '../site/js/door.js';
 import { openedMine, readAway, readMine } from '../site/js/mine.js';
 import { FOUND_SAYS, startNotes } from '../site/js/notes.js';
 import { keepTogether } from '../site/js/together.js';
@@ -307,6 +307,17 @@ describe('one press of Make it', () => {
     assert.deepEqual(shelf(jo), []);
     const [away] = readAway({ getItem: (key) => jo.stored[key] ?? null });
     assert.equal(away?.id, jo.got[0], 'its key is kept where every such reel’s is, so its own page can still delete it');
+  });
+
+  it('is found by nobody once the page was left by Leave now', async () => {
+    const jo = await person();
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => { await press(MINE); for (let i = 0; i < 1000 && !jo.got.length; i++) await settle(5); forgetPresses(); });
+    await written();
+    assert.doesNotMatch(jo.stored[PRESSES] ?? '', /word/);
+    jo.line = 'fine';
+    await jo.open(async () => { assert.equal(await lookIn(), null); });
+    assert.deepEqual(shelf(jo), []);
   });
 
   it('is found on a page left open as the internet comes back, which says one fewer is left', async () => {
