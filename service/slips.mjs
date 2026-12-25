@@ -68,6 +68,11 @@ const RUNS_ON = /\b(?:the|a|an|of|to|and|or|by|for|your|our|with|from|on|in|at|i
 const LEAD_MOST = 200;
 /** And of what a list is called ("Already paid:"), which goes with each of its lines that has a figure and is no sentence: "January £75" was shown by itself (25 Dec 2026). */
 const CALLED_MOST = 40;
+/**
+ * Whether a line is only a day and a sum ("January £75", "£50 on 1 July"): with no mark in front of it, no other goes with what the list over it is called. "This month" stood between them,
+ * and March's £80, still owed, was shown as "Already paid: ... March £80" (25 Dec 2026).
+ */
+const dayAndSum = (line) => (String(line).toLowerCase().replace(/\d(?:st|nd|rd|th)\b/g, ' ').match(/\p{L}+/gu) ?? []).every((word) => DAYS.has(word) || /^(?:on|of|the|and)$/.test(word));
 /** What only leads into its lines and is no name of them: "To pay, you can:". */
 const LEADS_IN = /\b(?:can|could|may|might|must|should|will|would|to|is|are|have|has|by|if|or|and):?$/i;
 
@@ -132,7 +137,7 @@ export function sentencesOf(paper) {
     if (!said.length) continue;
     if (lead && !(item || !under || (!apart && !/[.!?]$/.test(end)))) lead = null;
     const own = said.at(-1), next = lines[i + 1], ends = /[.!?]$/.test(end), states = said.length === 1 && STANDS.test(own);
-    if (called && lead && !item && (states || ends || end.endsWith(':'))) lead = null;
+    if (called && lead && !item && (states || ends || end.endsWith(':') || !dayAndSum(own))) lead = null;
     if (lead && !(called && (states || ends || (!lead.endsWith(':') && !/[£€$]/.test(own))))) said[0] = `${lead} ${under++ || (called && !lead.endsWith(':')) ? '... ' : ''}${said[0]}`;
     if (!lead || lead.length <= LEAD_MOST) all.push(...said);
     if (item) continue;

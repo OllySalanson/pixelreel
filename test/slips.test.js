@@ -146,6 +146,18 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote('Please note:\nYour rent is now £640 a month.', 'Rent is £640'), 'Your rent is now £640 a month.', 'a sentence says all it says by itself');
   });
 
+  it('is never called paid because a list of what was paid stood over it', () => {
+    // "This month", between them, is no sum and has no full stop: March's £80 was shown as "Already paid: ... March £80" (a tester, 25 Dec 2026)
+    for (const paid of ['Already paid:', 'Already paid']) for (const between of ['This month', 'Next payments', 'New bill', 'Please pay', 'Your next bill is in', 'Coming up']) {
+      const letter = `${paid}\nJanuary £75\nFebruary £75\n${between}\nMarch £80\nApril £80`;
+      assert.doesNotMatch(quote(letter, 'You must pay £80 for March'), /already paid/i, `${paid} / ${between}`);
+      assert.doesNotMatch(quote(letter, 'You must pay £80 for April'), /already paid/i, `${paid} / ${between}`);
+      assert.match(quote(letter, 'You paid £75 in January'), /^Already paid:? (?:\.\.\. )?January £75$/, 'and what was paid still is');
+    }
+    for (const next of ['Next payment £400', 'Balance left £400', 'Rent for March £400']) assert.equal(quote(`Already paid:\nJanuary £75\nFebruary £75\n${next}`, 'You must pay £400'), next, 'nor a sum with a name of its own, straight after them');
+    assert.equal(quote('Already paid:\nMonday 5 January £75\n£50 on 1 July', 'You paid £50 on 1 July'), 'Already paid: ... £50 on 1 July', 'a day and a sum, however it is put');
+  });
+
   it('is read down the letter, not across into what stands beside it', () => {
     // "Your new 9:00 to 17:00 monthly payment is £132.50 from 3 May, which Your account number we will take by ..." was shown as what a letter with a panel at its side says (24 Dec 2026)
     const at = (words, x, y, high = 11) => ({ text: words, x, y, wide: words.length * high * 0.47, high, level: true });
