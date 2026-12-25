@@ -25,7 +25,7 @@ beforeEach(async () => {
   page = { heard: {}, box, holder };
   globalThis.document = {
     documentElement: made('html'), createElement: made, getElementById: (id) => parts[id] ?? null, addEventListener: (what, how) => { page.heard[what] = how; },
-    querySelector: (what) => (what === 'main .reel' ? holder : what.includes('data-care') ? ((care && what.includes('.watch-in[data-care]')) || (urgent && what.includes('#watch-urgent:not([hidden])')) ? {} : null) : null)
+    querySelector: (what) => (what === 'main .reel' ? holder : what.includes('data-care') ? ((care && what.includes(`.watch-in:is([data-care], [data-unasked])`)) || (urgent && what.includes('#watch-urgent:not([hidden])')) ? {} : null) : null)
   };
   globalThis.matchMedia = () => ({ matches: false, addEventListener() {} });
   globalThis.addEventListener = () => {};
@@ -51,6 +51,16 @@ describe('the comic under a reel, filled in', () => {
       off(); again();
       assert.deepEqual(shows(), ['One.', 'Two.', 'Three.', 'yours']);
     }
+  });
+  it('shows the number to ring, and an address or a sum, where all that is said is that it is on the screen', async () => {
+    const { onlyShown, plainWordsOf } = await import('../site/js/sheet.js'), { show } = page.holder.pixelreel, scene = show.reel.scenes[1];
+    Object.assign(scene, { say: 'The number to ring is on the screen.', caption: 'To pay or challenge it: 01632 960123.' });
+    again();
+    const words = (one) => one.children.filter((part) => part.className?.split(' ').includes('on-screen')).map((part) => part.textContent);
+    assert.deepEqual(words(list.children[1]), ['The number to ring is on the screen.', 'To pay or challenge it: 01632 960123.']);
+    assert.deepEqual([words(list.children[0]), words(list.children[2])], [['One.'], ['Three.']], 'and nothing said twice where the line has it all');
+    assert.match(plainWordsOf(show), /2\. Scene 2\nThe number to ring is on the screen\.\nTo pay or challenge it: 01632 960123\.\n/, 'copied, too');
+    for (const [say, caption, has] of [['You owe forty pounds.', 'You owe £40.', true], ['You owe £40, by 3 May.', 'Pay £40 by 3 May!', false], ['The address is on the screen.', 'Go to example.org/pay', true], ['It is cold.', 'Brr.', false]]) assert.equal(Boolean(onlyShown({ say, caption })), has, say);
   });
   it('leads from the square to the box beside the reel, and not by the page\'s address', () => {
     // a link copied from the browser's bar after that opened at the box and not at the reel

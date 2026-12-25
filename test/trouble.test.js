@@ -786,6 +786,10 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
+    // nor is anybody asked what they have always wondered, in the comic's last square
+    assert.match(read('site/css/answer.css'), /\n {2}:root\[data-ring\] \.strip-box \.mynotes-title, :root\[data-ring\] \.strip-yours:not\(\.strip-box\) \{ display: none; \}\n/);
+    // or under a letter about losing a home or somebody, whose reel stays plain for whoever is sent it (watch.js takes the square away for any of the three)
+    for (const kind of ['street', 'food', 'died', 'talk']) { const sent = new Moment({ given: 'paper' }); sent.hear({ state: 'ready', moment: kind, quietly: true }); assert.ok(sent.quietly && !sent.cares, kind); }
     // beside one of the site's own reels: no face, no bow, nobody who talks, then or later
     const site = new Moment({ said: 'Why does popcorn pop?', playful: true });
     assert.ok(site.plays && site.asksWho);

@@ -3097,7 +3097,7 @@ describe('the whole reel on one page', () => {
     // where the service makes no reels there is nothing to ask, so no empty square, and what Pixel Reel is stands after the reel
     for (const page of [html['watch/offside-rule'], html.reel]) { assert.doesNotMatch(page, /strip-yours|always wondered/); assert.match(page, /aria-labelledby="own-title">/); }
     // whoever made it has Ask more about it, and nobody is asked it under somebody's own trouble, known at once or only as it is written
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}quieten\(moment\.cares\);\n {4}if \(moment\.cares \|\| !above\.hidden\) document\.querySelector\('\.strip-yours'\)\?\.remove\(\);/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}quieten\(moment\.cares\);\n[^\n]*\n {4}const unasked = Boolean\(moment\.cares \|\| moment\.quietly \|\| moment\.danger\) \|\| !above\.hidden;\n {4}document\.querySelector\('\.watch-in'\)\?\.toggleAttribute\('data-unasked', unasked\);\n {4}if \(unasked\) document\.querySelector\('\.strip-yours'\)\?\.remove\(\);/);
   });
   it('tells the box in it whether a reel can be made at all, and leads on where no script can ask', () => {
     // the second reader: a whole letter was pasted while making was paused, and was refused only as Make it was pressed; and with no scripts it was a box that did nothing
