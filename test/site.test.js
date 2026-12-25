@@ -3550,7 +3550,7 @@ describe('before the page is drawn', () => {
     const page = {
       watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(beside ? { beside: '' } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
-      MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
+      MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; if (target === bar) page.watchers.splice(page.watchers.indexOf(this), 1); /* the one of the bar's own words is early-press.test.js's */ } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; if (name === 'click') page.clicks.push(run); }, clicks: [],
       ...(voice ? { speechSynthesis: {}, SpeechSynthesisUtterance: class {} } : {}),
       navigator: { ...(share ? { share() {} } : {}), ...hearing.navigator },
