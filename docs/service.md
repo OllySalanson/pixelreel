@@ -1360,6 +1360,13 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
   charity's number, the hours a line is open and a number to ring are nobody's, and the film needs them; nor is the sort code and account a firm is to be paid at. A number to ring and an
   account number look alike, so `test/whose.test.js` tries each kind, however it is written, after every word a letter puts before one. On 110 letters by others (25 December 2026) stood 207
   numbers to ring, 938 sums, 558 days and 181 hours, and none was covered but three dates of birth; 135 numbers were, all theirs but a plumber's own for a quote and two planning applications'.
+- **And only what is surely theirs beside those** (25 December 2026): their own sort code and account, where the line over them says so (`SAYS`: "Your bank details", "We will pay £20 into your
+  account", "Your Direct Debit") or the account is in their name with its title or first name, and nothing on the page asks for money (`ASKS`); a date of birth anywhere on a line, and a long number
+  straight after it; a Scottish patient's number (CHI) and a Northern Irish one (H&C), whatever they look like; "your mobile" and "your IBAN"; their email address, at a post anybody may have, where it is
+  their first and last name; and a home in Bank Street or School Lane, by a title or the name after "Dear", where whoever wrote stands over it. A day or a time by itself under their name is left bare, as it is what the
+  letter is about, but not a year long gone, which is one somebody was born. Anything less sure stays bare. A wider rule, which told whose a bank account was from the whole page, was tried first
+  and was worse on 35 of 146 new pages: it hid where to pay, or left bare what had been covered. So a change here may add a bar only where it is sure, and take none away: put the pages of `test/whose.test.js`, and new ones, through `whoseOf` as it was and as
+  it is, and read each bar that came or went.
 - **What the writer is told of the black** (`UNDER_BLACK` in `service/writer.mjs`): never to speak of it, show it or guess what is under it, and where they will need such a number, to pay
   or to ring, what the letter calls it and where on the letter to look.
 - **Its other pages** (`to`, `whoseSeen` and, in `site/js/pen.js`, `toWhom`): the back of a bill has only a name in its corner and the account number, and by itself is to nobody. So a page
