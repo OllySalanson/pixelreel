@@ -2,7 +2,7 @@
 export const question = 'Why is space dark if the Sun is so bright?', title = 'DARK SPACE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Space looks dark even though sunlight passes through it, because there\'s almost nothing there for light to bounce off. The light itself is bright.',
+  'Space looks dark even though sunlight passes through it, because there\'s almost nothing there for light to bounce off. So that light never reaches your eyes.',
   'On Earth, air scatters sunlight in every direction. So the whole sky glows, even where you aren\'t looking at the Sun.',
   'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.',
   'A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains.',

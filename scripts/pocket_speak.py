@@ -88,18 +88,20 @@ def holds() -> int:
 
 
 # A line read in less than this many seconds a letter was cut short: the fastest of 255 whole ones took 0.049, and one that
-# stopped dead at a sum of money 0.014 (24 Dec 2026). A line of a word or two is too short to tell by.
-CUT_SHORT, TELLS = 0.03, 20
+# stopped dead at a sum of money 0.014 (24 Dec 2026). At 0.03 a line that lost its second half passed as often as not, so it is as near as
+# whole ones let it be: one in some two hundred of them is read again for nothing (25 Dec 2026). The other languages were never timed, and keep
+# the old one. A line of a word or two is too short to tell by.
+CUT_SHORT, CUT_SHORT_ELSEWHERE, TELLS = 0.045, 0.03, 20
 
 
-def whole(model, state, text: str):
+def whole(model, state, text: str, language=None):
     """The sound of a line. The voice now and then stops dead part way through one: it is then read again, three times at most, and the longest kept."""
-    best = None
+    best, least = None, CUT_SHORT if (language or "english") == "english" else CUT_SHORT_ELSEWHERE
     for _ in range(3):
         samples = model.generate_audio(state, text).numpy()
         if best is None or len(samples) > len(best):
             best = samples
-        if len(text) < TELLS or len(best) >= CUT_SHORT * len(text) * model.sample_rate:
+        if len(text) < TELLS or len(best) >= least * len(text) * model.sample_rate:
             break
     return best
 
@@ -108,7 +110,7 @@ def speak(job: dict, model, sf, voice, about: dict = {}) -> None:
     """Speaks a job's lines, printing a line (with `about` in it) as each WAV is written."""
     state = voice(job["voice"])
     for line in job["lines"]:
-        samples = whole(model, state, line["text"])
+        samples = whole(model, state, line["text"], job.get("language"))
         sf.write(line["wav"], samples, model.sample_rate)
         print(json.dumps({"wav": line["wav"], "seconds": round(len(samples) / model.sample_rate, 2), **about}), flush=True)
 

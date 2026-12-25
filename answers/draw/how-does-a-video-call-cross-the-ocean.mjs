@@ -2,7 +2,7 @@
 export const question = 'How does a video call cross the ocean?', title = 'ACROSS THE OCEAN';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Your call isn\'t sent as sound. It is turned into tiny pieces of data and sent as light.',
+  'Your call isn\'t sent as sound. It is turned into data and sent as light, through cables on the sea floor.',
   'Your camera and mic catch your face and voice, and your phone cuts them into packets. Each carries a tiny piece of sound or picture.',
   'From your home the packets run by wire to a hub, then into a cable on the ocean floor, only as wide as a garden hose. Inside are hair-thin glass fibres.',
   'Packets become flashes of light racing through glass, like runners in separate lanes. Light is fast, so crossing takes only moments.',

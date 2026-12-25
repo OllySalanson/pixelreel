@@ -3,6 +3,7 @@
 // say Tuesday too. The reel's page does it as the words are typed (site/js/line.js), so the picture is right before
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
+import { countsSomething, endsOf, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, twoOf, writtenAs } from './pieces.js';
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
@@ -73,33 +74,56 @@ export const tidyLine = (words) => String(words ?? '').replace(/\s*[\u2013\u2014
 
 /** A word without what stands round it: `"Monday,` is `Monday`. */
 const bare = (word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, '');
-const same = (a, b) => bare(a).toLowerCase() === bare(b).toLowerCase();
-/** What money it is, where a word is a sum: "£" of "£5,000". */
-const signOf = (word) => /^[^\p{L}\p{N}]*?(\p{Sc})\p{N}/u.exec(word)?.[1] ?? '';
 
 /** The most words of a swap that is looked for in what the scene shows: a longer one is a sentence written anew, not a word put right. */
 const SWAP_MOST = 6;
+/** As many pieces beside one that stands twice in the line are looked at to tell which it is: "9 to 5" of "9 to 5, or 9 to 1". */
+const BESIDE_MOST = 3;
 /** Two changes with no more words than this between them are one: "under the stairs" became "in the cellar", not "under" "in" and "stairs" "cellar". */
 const JOINED_BY = 2;
-/** Words too common to be looked for by themselves: "in" for "on" would change every "on" there is. */
-const SMALL = new Set(('a an and are as at be but by can do for from get go has have if in into is it its just no not of off on one or our out so than that ' +
+/** Words too common to be looked for by themselves: "in" for "on" would change every "on" there is, and "it's" for "it isn't" whatever else it is. They go with what stands beside them. */
+const SMALL = new Set(("'s isn't aren't wasn't don't doesn't didn't can't won't cannot never " + 'a an and are as at be but by can do for from get go has have if in into is it its just no not of off on one or our out so than that ' +
   'the their them then there they this to too up was we when with you your').split(' '));
-const telling = (words) => words.split(' ').some((word) => !SMALL.has(word.toLowerCase()));
+const telling = (pieces) => pieces.some((piece) => piece.kind !== 'word' || !SMALL.has(piece.key));
+
+/** The words of `pieces`, as `text` has them, with one space or nothing between two. */
+const inWords = (text, pieces) => pieces.map((piece, i) => `${i && /\s/.test(text.slice(pieces[i - 1].end, piece.at)) ? ' ' : i ? text.slice(pieces[i - 1].end, piece.at) : ''}${piece.text}`).join('');
+
+/** Whether piece `n` of `pieces` is one word with the one before it: "part-time", "it's". Half of one means something else by itself: "part-time" put right to "full-time" made "Part of the team" full of it. */
+const joined = (text, pieces, n, by = /^-?$/) => n > 0 && n < pieces.length && [pieces[n - 1], pieces[n]].every(({ kind }) => kind === 'word') && by.test(text.slice(pieces[n - 1].end, pieces[n].at));
+/** What "'s" is short for "is" after: "What's in the bag" is nothing of What's. */
+const IS_SHORT = new Set('it he she that there here what who where how when let everyone everything'.split(' '));
+
+/** The telling words said of figure `i` of `line` and of no other figure that is the same, which stand at `all`, and the other way about: { own: ['iron'], other: ['zinc'] } for the first of "5 mg of iron and 5 mg of zinc". */
+function toldBy(text, line, i, all) {
+  const beside = (at, step) => {
+    const said = [];
+    let n = at + step;
+    for (; line[n]?.kind === 'word' && !/[.,;:!?]/.test(step > 0 ? text.slice(line[n - 1].end, line[n].at) : text.slice(line[n].end, line[n + 1].at)); n += step) if (!SMALL.has(line[n].key) && line[n].key !== 'to') said.push(oneOf(line[n].key));
+    if (step > 0 && line[n] && line[n].kind !== 'word' && said.at(-1) === oneOf(line[n - 1].key ?? '')) said.pop();   // "from stop 5": the stop is the next number's
+    return said;
+  };
+  const of = (at) => { const after = beside(at, 1); return after.length ? [...after, ...(line[at - 1]?.kind === 'word' && !SMALL.has(line[at - 1].key) ? [oneOf(line[at - 1].key)] : [])] : beside(at, -1); };
+  const own = of(i), other = all.filter((at) => at !== i).flatMap(of);
+  return { own: own.filter((word) => !other.includes(word)), other: other.filter((word) => !own.includes(word)) };
+}
 
 /**
  * What was changed between two lines, as the words that went and the words that came in their place: [{ from, to, parts }],
- * in turn. `parts` are its single changes, where it is several close together. Words only put in or only taken out are no
+ * in turn, each with its pieces (`went`, `came`: piecesOf in pieces.js). `parts` are its single changes, where it is several close together. Words only put in or only taken out are no
  * swap, as nothing the scene shows can be told to say them; nor is any in a line more than half of which is new.
  */
 export function swapsIn(was, now) {
-  const a = tidyLine(was).split(' ').filter(Boolean), b = tidyLine(now).split(' ').filter(Boolean);
-  // the longest run of words the two share, in order: what lies between them is what changed
+  const before = tidyLine(was), after = tidyLine(now), a = piecesOf(before), b = piecesOf(after), keys = a.map(keyOf), news = b.map(keyOf);
+  // the longest run of pieces the two share, in order: what lies between them is what changed
   const most = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
-  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) most[i][j] = same(a[i], b[j]) ? most[i + 1][j + 1] + 1 : Math.max(most[i + 1][j], most[i][j + 1]);
-  if (most[0][0] * 2 < a.length) return [];
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) most[i][j] = keys[i] === news[j] ? most[i + 1][j + 1] + 1 : Math.max(most[i + 1][j], most[i][j + 1]);
+  const figures = (pieces, others) => pieces.filter((piece) => piece.kind !== 'word' && !others.includes(keyOf(piece))).map(({ kind }) => kind), given = figures(b, keys);
+  const put = figures(a, news).filter((kind) => given.includes(kind) && given.splice(given.indexOf(kind), 1)).length;   // a figure for another is no new word: "Sam pays 50 pounds", "Ann pays 60 pounds"
+  if (most[0][0] * 2 < a.length - put) return [];
   const changes = [];   // [from a, to a, from b, to b], as places in the two
   for (let i = 0, j = 0; i < a.length || j < b.length;) {
-    if (i < a.length && j < b.length && same(a[i], b[j])) { i++; j++; continue; }
+    if (i < a.length && j < b.length && keys[i] === news[j]) { i++; j++; continue; }
     const at = changes.at(-1), here = at && at[1] === i && at[3] === j ? at : [i, i, j, j];
     if (here !== at) changes.push(here);
     if (j >= b.length || (i < a.length && most[i + 1][j] >= most[i][j + 1])) i++;
@@ -107,16 +131,37 @@ export function swapsIn(was, now) {
     here[1] = i;
     here[3] = j;
   }
-  const words = (list, from, to) => list.slice(from, to).map(bare).filter(Boolean).join(' ');
-  /** How often the words from `i` to `k` stand in the line that was. */
-  const often = (i, k) => a.filter((_, at) => at + k - i <= a.length && a.slice(at, at + k - i).every((word, n) => same(word, a[i + n]) && signOf(word) === signOf(a[i + n]))).length;
+  // each is of whole words, but for whose a thing is: "Anna's" for "Ben's" is Anna for Ben
+  const whose = ([i, k, j, l]) => k > i && l > j && keys[k] === "'s" && news[l] === "'s" && !IS_SHORT.has(keys[k - 1]);
+  for (const one of changes) {
+    const by = one[0] === one[1] || one[2] === one[3] ? /^[-/]?$/ : undefined;   // "Monday" put right to "Monday/Tuesday"
+    while (one[0] && one[2] && (joined(before, a, one[0], by) || joined(after, b, one[2], by))) { one[0]--; one[2]--; }
+    while (one[1] < a.length && one[3] < b.length && !whose(one) && (joined(before, a, one[1], by) || joined(after, b, one[3], by))) { one[1]++; one[3]++; }
+  }
+  for (let n = changes.length - 1; n > 0; n--) {
+    const [last, one] = [changes[n - 1], changes[n]];
+    if (one[0] < last[1]) { last[1] = Math.max(last[1], one[1]); last[3] = Math.max(last[3], one[3]); changes.splice(n, 1); }
+  }
+  /** Where the pieces from `i` to `k` stand in the line that was. */
+  const standing = (i, k) => keys.map((_, at) => at).filter((at) => at + k - i <= a.length && keys.slice(at, at + k - i).every((key, n) => key === keys[i + n]));
+  const same = (j, l, g, h) => news.slice(j, l).join(' ') === news.slice(g, h).join(' ');
   const swap = ([i, k, j, l]) => {
-    // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: a word that stands twice goes with the one beside it
-    if (k > i && often(i, k) > 1) {
-      if (k < a.length && l < b.length && same(a[k], b[l])) { k++; l++; } else if (i && j && same(a[i - 1], b[j - 1])) { i--; j--; }
-    }
-    const from = words(a, i, k), sign = /^\d/.test(from) ? signOf(a[i]) : '', part = /\d$/.test(from) && a[k] === '%' && b[l] === '%' ? ' %' : '';   // "6,125 %", as German has it
-    return { from: from + part, to: words(b, j, l) + part, ...(sign ? { sign } : {}) };
+    // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: what stands twice goes with what stands beside it, "2 times"
+    // but not where each is put right alike, "Tom" and "Tom's mum" to Ben; and "in" for "on" goes with what is in it
+    const alike = standing(i, k).every((at) => changes.some(([f, t, g, h]) => f === at && t === at + k - i && same(j, l, g, h)));
+    const known = (lo, hi) => (alike || standing(lo, hi).length < 2) && telling(a.slice(lo, hi)), grown = (onward) => {
+      let lo = i, hi = k;
+      while (k > i && !known(lo, hi) && hi - lo - (k - i) < BESIDE_MOST) {
+        if ((onward || !lo) && hi < a.length && keys[hi] === news[l + hi - k]) hi++;
+        else if (lo && keys[lo - 1] === news[j - (i - lo) - 1]) lo--;
+        else break;
+      }
+      return [lo, hi];
+    };
+    // a figure is known by what is on either side of it: "Room 2, floor 2" by its room and by "2 on floor"
+    const figure = k - i === 1 && a[i].kind !== 'word', windows = [grown(true), ...(figure && !known(i, k) ? [grown(false)] : [])], [lo, hi] = windows[0];
+    return { from: inWords(before, a.slice(i, k)), to: inWords(after, b.slice(j, l)), went: a.slice(i, k), came: b.slice(j, l), line: a, now: b, lo, hi, i, k, j, before, after,
+      windows: windows.filter(([f, t]) => !figure || known(f, t)), ...(figure && !known(i, k) ? { by: toldBy(before, a, i, standing(i, k)) } : {}) };
   };
   const groups = [];
   for (const change of changes) {
@@ -124,7 +169,7 @@ export function swapsIn(was, now) {
     if (last && change[0] - last[1] <= JOINED_BY) groups.at(-1).push(change);
     else groups.push([change]);
   }
-  const good = ({ from, to }) => from && to && telling(from) && from.split(' ').length <= SWAP_MOST && to.split(' ').length <= SWAP_MOST;
+  const good = ({ went, came, line, lo, hi }) => went.length && came.length && telling(line.slice(lo, hi)) && went.length <= SWAP_MOST && came.length <= SWAP_MOST;
   return groups.flatMap((group) => {
     const whole = swap([group[0][0], group.at(-1)[1], group[0][2], group.at(-1)[3]]), parts = group.length > 1 ? group.map(swap).filter(good) : [];
     return good(whole) ? [{ ...whole, ...(parts.length ? { parts } : {}) }] : parts;
@@ -137,33 +182,66 @@ function lettersOf(found, to, opens) {
   return opens && /^\p{Lu}/u.test(found) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
 }
 
-/**
- * Where `from`, words of a swap, stand whole in a text, `before` them what stands there. A number is a whole number, and the same money: "5 days" put right to "6 days" made £5,000 into £6,000,
- * 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026).
- */
-function standing({ from, sign = '' }) {
-  const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
-  const before = /^\p{N}/u.test(from) ? `(?:^|[^\\p{L}\\p{N}\\p{Sc}])${sign.replace('$', '\\$&')}` : '(?:^|[^\\p{L}\\p{N}])';
-  return new RegExp(`(${before})(${looked})(?![\\p{L}\\p{N}]${/\p{N}$/u.test(from) ? "|[.,:/'\u2019\\s\u2013-]\\p{N}|\\s?%" : ''})`, 'giu');
+/** What comes in the place of `found`, the pieces of `text` that a swap's words are: its new words, each figure of them written as the one it takes the place of is ("£60" as "60 pounds"). */
+function inPlace(text, found, { went, came, before, after }) {
+  const gap = (said, pieces, n) => said.slice(pieces[n - 1].end, pieces[n].at);
+  const figures = (pieces) => pieces.filter((piece) => piece.kind !== 'word'), [olds, news, theirs] = [figures(went), figures(came), figures(found)];
+  const written = new Map(olds.length === news.length ? news.map((piece, n) => [piece, writtenAs(theirs[n], piece, olds[n])]) : []);
+  if (went.length === came.length && came.every((piece, n) => (piece.kind === 'word') === (went[n].kind === 'word')))
+    return came.map((piece, n) => `${!n ? '' : gap(before, went, n) === gap(after, came, n) ? gap(text, found, n) : gap(after, came, n)}${written.get(piece) ?? (piece.key === went[n].key ? found[n].text : shortAs(found[n], piece, went[n]))}`).join('');
+  return inWords(after, came.map((piece) => ({ ...piece, text: written.get(piece) ?? piece.text })));
 }
-/** Whether a number that stands at `at` in `text` goes on from one before it: the 30 of 5:30, or the 123 of 0300 123 1234. */
-const goesOn = (text, at, found) => /^\p{N}/u.test(found) && /\p{N}[.,:/'\u2019\s\u2013-]$/u.test(text.slice(Math.max(0, at - 2), at));
 
 /**
- * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. All of them are made at once: one after another,
- * Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday.
+ * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole, and each figure as what it is (isThe in pieces.js; `strictly`, a number only of the same thing); and, where they do
+ * not, each of their parts that does. All of them are made at once: one after another, Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday.
  */
-export function swapped(text, swaps) {
-  const words = String(text ?? ''), places = [];
+export function swapped(text, swaps, { strictly = false } = {}) {
+  const words = String(text ?? ''), places = [], shown = swaps.length ? piecesOf(words) : [];
+  const put = (from, last, to) => {
+    const begins = shown[from].at, { end } = shown[last - 1];
+    if (places.some((one) => begins < one.end && end > one.at)) return;
+    const written = lettersOf(words.slice(begins, end), to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
+    places.push({ at: begins, end: whose ? end + 1 : end, to: whose ? `${written}${words[end]}s` : written });   // "James' book" is "Peter's book"
+  };
   const find = (swap) => {
+    const { line, now, i, k, j, went, came, before, by } = swap;
     let any = false;
-    for (const { index, 0: { length }, 1: before, 2: found } of words.matchAll(standing(swap))) {
-      const at = index + before.length;
-      if (goesOn(words, before && /\p{Sc}$/u.test(before) ? at - 1 : at, found)) continue;
-      any = true;
-      if (!places.some((one) => at < one.end && index + length > one.at)) places.push({ at, end: at + found.length, to: lettersOf(found, swap.to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))) });
+    for (const [lo, hi] of swap.windows) {
+      const beside = (at, n) => { const gap = words.slice(shown[at + n - 1].end, shown[at + n].at); return /^[\s-]*$/.test(gap) || gap === before.slice(line[lo + n - 1].end, line[lo + n].at); };
+      for (let at = 0; at + hi - lo <= shown.length; at++) {
+        let n = 0;
+        while (n < hi - lo && isThe(line, lo + n, shown, at + n, { strictly }) && (!n || beside(at, n))) n++;
+        if (n < hi - lo || (went.length === 1 && went[0].kind === 'number' && came[0].kind === 'time' && countsSomething(shown, at + i - lo))) continue;   // "it is 10" become half past nine is no 10 people
+        any = true;
+        const [from, last] = [at + i - lo, at + k - lo];
+        put(from, last, inPlace(words, shown.slice(from, last), swap));
+      }
     }
-    if (!any) swap.parts?.forEach(find);
+    // two numbers with a slash between them: 24/12 for "24 December", 1/4 for "1 in 4"
+    const [was, is] = [twoOf(line, i), twoOf(now, j)];
+    if (was && is && was.day === is.day) shown.forEach((piece, at) => { const to = piece.num !== went[0].num && slashedAs(piece, was, is); if (to) { any = true; put(at, at + 1, to); } });
+    // the end of a number to ring by itself: 960124 of 01632 960124
+    if (went.length === 1 && came.length === 1 && [went[0], came[0]].every(({ kind }) => kind === 'digits') && went[0].num.length === came[0].num.length) for (const [from, last] of endsOf(shown, went[0].num)) {
+      const found = words.slice(shown[from].at, shown[last].end), all = came[0].num.slice(-found.replace(/\D/g, '').length);
+      let n = 0;
+      any = true;
+      if (found.replace(/\D/g, '') !== all) put(from, last + 1, found.replace(/\d/g, () => all[n++]));
+    }
+    // of two alike, the one its own words are shown with: "Iron: 5 mg" of "5 mg of iron and 5 mg of zinc"
+    if (!any && by && !strictly) shown.forEach((_, at) => {
+      if (!isThe(line, i, shown, at)) return;
+      const apart = (n) => /[.,;\n]/.test(words.slice(shown[n].end, shown[n + 1].at));
+      let [from, last] = [at, at];
+      while (from && !apart(from - 1)) from--;
+      while (last < shown.length - 1 && !apart(last)) last++;
+      const said = shown.slice(from, last + 1).filter(({ kind }) => kind === 'word').map(({ key }) => oneOf(key));
+      if (!by.own.some((word) => said.includes(word)) || by.other.some((word) => said.includes(word))) return;
+      any = true;
+      put(at, at + 1, inPlace(words, [shown[at]], swap));
+    });
+    // and where all of it stands once, each of its figures wherever else it does
+    swap.parts?.forEach((part) => { if (!any || part.went.some(({ kind }) => kind !== 'word')) find(part); });
   };
   swaps.forEach(find);
   let done = 0, now = '';
