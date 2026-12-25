@@ -1994,6 +1994,39 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  it('looks once at a page a keyboard puts in line by line, and not at every line of it', async () => {
+    // a phone's own clipboard key: one change before, of all of it, and then two for each line. A thousand lines were looked at two thousand times, and held a slow phone for 23 seconds (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], beat = () => new Promise((done) => { setTimeout(done, 5); });
+      let looks = 0, stopped = false;
+      Object.defineProperty(box, 'scrollHeight', { get() { looks += 1; return 24; } });
+      globalThis.getComputedStyle = () => ({ visibility: 'visible', fontSize: '20px', lineHeight: '24px', paddingTop: '0', paddingBottom: '0', borderTopWidth: '0', borderBottomWidth: '0' });
+      const tell = (type, more = {}) => { stopped = false; for (const fn of page.heard[`mynotes-box:${type}`] ?? []) { if (!stopped) fn({ ...more, stopImmediatePropagation() { stopped = true; }, preventDefault() {} }); } };
+      box.dispatchEvent = (e) => { tell(e.type); return true; };
+      const byKeyboard = (words) => { tell('beforeinput', { inputType: 'insertText', data: words }); for (const line of words.split('\n')) { box.value += box.value ? `\n${line}` : line; tell('input', { inputType: 'insertText', data: line }); } };
+      tell('beforeinput', { inputType: 'insertText', data: 'H' });
+      box.value = 'H';
+      tell('input', { inputType: 'insertText', data: 'H' });
+      const one = looks;
+      assert.ok(one > 0, 'a letter typed is looked at as it comes');
+      box.value = '';
+      looks = 0;
+      const words = Array.from({ length: 300 }, (_, i) => `Me: my mum bought ${i} cakes`).join('\n');
+      byKeyboard(words);
+      assert.equal(looks, 0);
+      await beat();
+      assert.ok(looks > 0 && looks <= one * 2, `${looks} looks, where one letter takes ${one}`);
+      assert.deepEqual([box.value, readNotes(globalThis.sessionStorage, 'make')], [words, [words]], 'and all of it is there and kept');
+      looks = 0;
+      tell('beforeinput', { inputType: 'insertText', data: '!' });
+      box.value += '!';
+      tell('input', { inputType: 'insertText', data: '!' });
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [`${words}!`], 'and the next letter is looked at as it comes again');
+    } finally { page.put(); }
+  });
+
   it('lets go of a long page it is reading as soon as something else is in the box', async () => {
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
     const long = `${Array.from({ length: 900 }, (_, i) => `Me: my mum bought ${i} cakes and I was tired`).join('\n')}\nmy dad hits me`;

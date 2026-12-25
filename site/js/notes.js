@@ -1404,7 +1404,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // what the line held just before each change, to tell a link put in whole (linkCameIn) from one typed: taken after
   // every change, and before one too where the browser says (not for a page's own insertText), in case the page changed it
   let wasIn = box.value;
-  box.addEventListener('beforeinput', () => { wasIn = box.value; });
+  // a page of lines that a keyboard puts in by itself, as its clipboard key does, is one change before and then two for each line: all that is done as the line changes was done
+  // two thousand times for a thousand lines, and a slow phone heard nothing for 23 seconds (25 Dec 2026). So it is told of once, when all of it is in
+  let inLines = false, telling = null;
+  box.addEventListener('beforeinput', (e) => { wasIn = box.value; inLines = e?.inputType === 'insertText' && /\n/.test(e.data ?? ''); });
+  box.addEventListener('input', (e) => {
+    if (!inLines) return;
+    e.stopImmediatePropagation();
+    telling ??= setTimeout(() => { inLines = false; telling = null; box.dispatchEvent(new Event('input', { bubbles: true })); }, 0);
+  });
   box.addEventListener('input', () => {   // first, so the line is measured, counted and kept as it is left
     const lone = linkCameIn(wasIn, box.value, { held: Boolean(link) });
     if (lone) {   // shown as the one line, as pasted, not the raw address over eight
