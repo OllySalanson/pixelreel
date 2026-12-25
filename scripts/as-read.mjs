@@ -39,14 +39,16 @@ const ENDS = '(?=\\s*(?:$|[.,;:!?)"”]|[-–] ))|(?=\\s+(?:or|and|if|from|to|fo
 const RUNG = new RegExp(`\\b((?:ring|rang|ringing|call|calling|called|dial|dialling|phone|phoning|contact|NHS|police (?:are )?on|text(?: \\S+){0,2} to|(?:ring|call|phone|contact|get)\\b[^.!?\\d]{0,40} on)\\s+)(\\d{3,6}|116 \\d{3})(?![\\d%]|[.,]\\d)(?:${ENDS})`, 'gi');
 /**
  * What may not come after the second figure of "£12 to 15", or it is a number of something and no money: "£500 to 14 families" was read as five hundred pounds to fourteen
- * pounds families, and "£60 - 14 days to pay it" as sixty pounds to 14 days (25 Dec 2026). Only what is known to be counted, with a word or two before it: a rule that took
+ * pounds families, and "£60 - 14 days to pay it" as sixty pounds to 14 days (25 Dec 2026). Only what is known to be counted, with a word or two before it that say which: a rule that took
  * every word ending in s spoilt "£70 to 130 fines", "a £90 to 120 gas bill" and "£12 to 15 covers the coach", all read right without it. Nor may it be a thing that
- * has a price itself (tickets, lessons, homes), or one word that says what kind (a family ticket, a staff discount).
+ * has a price itself (tickets, lessons, homes), or whoever a price list names (£8 to 12 adults, £4 to 6 children).
  */
-const COUNTED = 'people|families|households|children|babies|adults|men|women|girls|boys|parents|carers|residents|tenants|pensioners|patients|pupils|students|members of staff|'
-  + 'workers|employees|volunteers|teachers|nurses|builders|friends|neighbours|members|customers|visitors|guests|winners|applicants|claimants|teams|schools|clubs|charities|groups|'
-  + 'villages|towns|councils|countries|minutes|hours|days|nights|weeks|months|years|times|olds|reels';
-const NOT_COUNTED = `(?! ?(?:%|per ?cent\\b)|-(?:year|month|week|day|hour|mile)| of (?:us|you|them|the|our|your|their|his|her|its|my)\\b| ?(?:am|pm)\\b|(?: (?!(?:a|an|the|and|or|for|to|in|on|at|by|with|from|if|per|each|every|over|after|before|within|depending|when|as|but|of|is|was|are)\\b)[a-z-]+){0,2} (?:${COUNTED})\\b(?!['\u2019])| (?:${MONTHS})\\b)`;
+const COUNTED = 'people|families|households|men|women|parents|carers|residents|tenants|patients|'
+  + 'workers|employees|volunteers|teachers|nurses|builders|friends|neighbours|customers|winners|applicants|claimants|teams|schools|clubs|charities|groups|'
+  + 'villages|towns|councils|countries|minutes|hours|days|weeks|months|years|times|olds|reels';
+const WHICH = 'million|thousand|very|more|other|different|local|lucky|primary|secondary|poor|poorer|young|older|disabled|hungry|needy|struggling|small|single|low-income|working|calendar|new|year';
+const NOT_COUNTED = `(?! ?(?:%|per ?cent\\b)|-(?:year|month|week|day|hour|mile)| of (?:us|you|them|(?:the|our|your|their|his|her|its|my) (?:${COUNTED}))\\b| ?(?:am|pm)\\b`
+  + `|(?: (?:${WHICH})){0,2} (?:${COUNTED})\\b(?!['\u2019]| (?:discount|ticket|pass|fee|fare|rate|voucher|price|menu|out|off|away)s?\\b)| (?:${MONTHS})\\b(?! (?:bank|half|sale)))`;
 const TIME_WORD = '(?:by|until|till|before|after|about|around)';
 
 /** `say` with what the voice stumbles over in words. A line with no figures in it comes back as it is. */
