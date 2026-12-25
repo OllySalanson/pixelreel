@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { askGitHub, changedSettings, notOver, servedCommit, settingsOf, wayBack } from '../scripts/deploy.mjs';
 import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
-import { keptNote, liveCheck, openPage, steady, wwwFault } from '../scripts/live-check.mjs';
+import { keptNote, liveCheck, logErrors, openPage, steady, wwwFault } from '../scripts/live-check.mjs';
 import { createService, properHome } from '../service/server.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -24,6 +24,17 @@ const service = ({ env = [], version = '582.0.0', memory = '4Gi' } = {}) => ({
       }
     }
   }
+});
+
+describe('what the live check takes for wrong in the log', () => {
+  // "the front door stays off: PIXELREEL_STOP must be pounds" has no word of an error in it, and the live check passed with no robot check and no accounts (25 Dec 2026)
+  it('is a part of the service that has switched itself off, as well as an error', () => {
+    let filter = '';
+    assert.deepEqual(logErrors({ since: '2026-12-25T00:00:00Z', run: (args) => { filter = args[2]; return '[]'; } }), []);
+    const words = new RegExp(/textPayload=~"\(\?i\)([^"]+)"/.exec(filter)[1], 'i');
+    for (const line of ['the front door stays off: PIXELREEL_STOP must be pounds and pence', 'the till stays off: no key', 'TypeError: x is not a function']) assert.match(line, words);
+    assert.doesNotMatch('left: {"queued":0}', words);
+  });
 });
 
 describe('asking GitHub whether main is green', () => {
