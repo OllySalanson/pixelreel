@@ -274,8 +274,8 @@ export class Post {
 
   /** Lets go of what still waits to say that account `id` has stopped, or started again: they have done the other since, and are told of that. */
   async #overtake(id) {
-    const { db } = this.accounts;
     try {
+      const { db } = this.accounts;
       for (const { id: one, data } of await db.having('waiting', 'at', ['account', 'which'])) if (data.account === id && TURNS.includes(data.which)) await db.remove(`waiting/${one}`);
     } catch (err) { this.log(`post: whether an email waits could not be read: ${err.message}`); }
   }
