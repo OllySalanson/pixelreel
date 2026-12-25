@@ -2,7 +2,7 @@
 export const question = 'Why is a banknote worth anything?', title = 'BANKNOTE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'A banknote works because everyone trusts that others will accept it. It is a central bank\'s job to look after that trust.',
+  'A banknote works because everyone trusts that others will accept it. It is the job of a country\'s central bank to look after that trust.',
   'Long ago, notes could be swapped for gold at a bank. That promise made them easy to trust and spend.',
   'Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.',
   'Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it.',

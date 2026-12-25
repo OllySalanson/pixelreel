@@ -84,7 +84,7 @@ export const MENDS = [
   // why is a banknote worth anything: a note is plastic, and costs 7 to 8 pence to make; nobody swaps notes for gold now; tax is paid in the money, not in notes; and a central bank prints the notes people ask for, but watches how much money there is
   { was: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the paper is nearly worthless.',
     since: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.',
-    say: 'A banknote works because everyone trusts that others will accept it. It is a central bank\'s job to look after that trust.', caption: 'Everyone trusts that others will take it.' },
+    say: 'A banknote works because everyone trusts that others will accept it. It is the job of a country\'s central bank to look after that trust.', caption: 'Everyone trusts that others will take it.' },
   { was: 'Today, most notes cannot be swapped for gold. Governments declare them legal tender, and you must pay taxes with them.',
     say: 'Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.',
     caption: 'Taxes must be paid in the same money.' },
@@ -204,11 +204,14 @@ export const MENDS = [
   // why does ice cream give you brain freeze: it is the vessels in the mouth and throat that tighten and spring open, as most who study it hold; the brain is not cold
   { was: 'Brain freeze starts when sudden cold hits the back of your throat. Your brain then narrows its blood vessels to protect itself.',
     since: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.',
-    say: 'Brain freeze starts when something cold hits the roof of your mouth or your throat. Scientists think blood vessels there squeeze tight, then spring open again.' },
+    say: 'Brain freeze starts when something cold hits the roof of your mouth or the back of your throat. Scientists think blood vessels there squeeze tight, then spring open again.' },
   { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
     say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
     caption: 'Small blood vessels squeeze tight to keep warmth in.' },
 
+  // why don't microwaves heat the plate: alone at the top of its page, over the name of an office whose own page says a plate can get hot from the food, "your plate stays cool" could burn somebody
+  { was: 'Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself.',
+    say: 'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.', caption: 'Microwaves pass through most plates.' },
   // why don't microwaves heat the plate: it is not rubbing, but turning water molecules knocking into their neighbours and shaking them; and the mug's own heat never was why the food is ready first
   { was: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions spin and rub until hot.',
     say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
@@ -228,7 +231,8 @@ export const MENDS = [
     say: 'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
     caption: 'Moving stripes may blur together in a herd.' },
   { was: 'That\'s why zebras thrive where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
-    say: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+    since: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
+    say: 'That may be why stripes are boldest where biting flies are worst. Their coats may be more than decoration: quiet, daily protection.' },
 
   // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
   { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
@@ -282,7 +286,7 @@ export const MENDS = [
   // how do you make a strong password: the line did not hold together; three random words is the official advice (NCSC)
   { was: 'Make it long and random, and different everywhere, so a password manager remembers four odd words joined together.',
     since: 'Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.',
-    say: 'Make it long, and different everywhere. Three random words joined together are strong enough for many uses, and a password manager can remember them all.', caption: 'Long, and different everywhere.' },
+    say: 'Make it long, and different everywhere. Three or more random words joined together are strong enough for many uses, and a password manager can remember them all.', caption: 'Long, and different everywhere.' },
 
   // how do you stop a door squeaking: with more than one pin out a door can drop
   { was: 'Tap the hinge pin up using a hammer and screwdriver. Coat it with oil, then slide it back in.',
@@ -486,29 +490,43 @@ export const MENDS = [
   { was: 'On a busy road, one driver touching the brakes can be enough to start a whole traffic jam.',
     say: 'On a busy road, one driver braking too hard can be enough to start a whole traffic jam.', caption: 'One driver braking too hard can start it.' },
   { was: 'The driver behind takes a moment to notice. By then they\'re closer, so they have to brake harder.',
-    title: 'One driver' },
+    title: 'Braking harder' },
   { was: 'Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly.',
     say: 'Zebras may have stripes to keep biting flies off. The pattern makes it hard for flies to land.', caption: 'Stripes may keep biting flies off.' },
   { was: 'Cables tangle because shaking makes loops, and a loose end slips through one. That passing through makes a knot.',
-    say: 'Cables tangle because shaking makes coils, and a loose end weaves over and under them. That weaving makes a knot.', title: 'Coils make knots', caption: 'Shaking makes coils, and an end weaves through them.' },
+    say: 'Cables tangle because shaking makes messy coils, and a loose end weaves over and under them. That weaving makes a knot.', title: 'Messy coils make knots', caption: 'Shaking makes messy coils, and an end weaves through.' },
   { was: 'A song sticks because your brain learns a catchy bit so well that it keeps replaying it.',
     say: 'A song sticks because its catchy bit repeats, and you know it so well that your brain keeps replaying it.', caption: 'A catchy bit repeats, and your brain keeps replaying it.' },
   { was: 'Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.',
-    say: 'Stretching can also leave the surface electrically charged. Not everybody agrees how much that helps it stick.', caption: 'Stretching can leave it charged.' },
+    say: 'Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps.', caption: 'Stretching can leave it charged.' },
   { was: 'Toothpaste ruins orange juice because it blocks your sweet taste, so the sour and bitter flavours suddenly shout out instead.',
-    say: 'Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one.', title: 'Sour turns bitter', caption: 'It dulls the sweet taste and adds a bitter one.' },
+    say: 'Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one.', title: 'A bitter taste joins in', caption: 'It dulls the sweet taste and adds a bitter one.' },
   { was: 'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient coats them. They go quiet for a while.',
     say: 'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while.', caption: 'A foamy ingredient quietens the sweet taste buds.' },
   { was: 'Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.',
     say: 'Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over.', caption: 'A bitter taste joins the sour one.' },
   { was: 'A cut apple turns brown because air reaches the pale flesh inside. The flesh is fine to eat, it has just changed colour.',
-    say: 'A cut apple turns brown because air reaches the pale flesh inside. It is harmless, though the apple may lose some of its crunch.' },
+    say: 'A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch.' },
   { was: 'Space looks dark even though sunlight passes through it, because there\'s almost nothing there for light to bounce off. The light itself is bright.',
     say: 'Space looks dark even though sunlight passes through it, because there\'s almost nothing there for light to bounce off. So that light never reaches your eyes.' },
   { was: 'Your call isn\'t sent as sound. It is turned into tiny pieces of data and sent as light.',
     say: 'Your call isn\'t sent as sound. It is turned into data and sent as light, through cables on the sea floor.' },
   { was: 'Shaken cola bursts out because shaking forces its dissolved gas into bubbles, and opening lets those bubbles rush up fast.',
-    say: 'Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast.' }
+    say: 'Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast.' },
+
+  // what the lines after a mended one still said of the thing it no longer says
+  { was: 'Saliva rinses it away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
+    say: 'Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.' },
+  { was: 'Shake it again, and another end may pass through another loop. Friction grips each crossing, so the knot will not simply fall open.',
+    say: 'Shake it again, and the other end may weave through too. Friction grips each crossing, so the knot will not simply fall open.' },
+  { was: 'So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.',
+    say: 'So the stripes may help in more than one small way. Blurring in a herd may be one extra benefit.' },
+  { was: 'That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible.',
+    say: 'Cola has gas squeezed into it under high pressure. A sealed can keeps it dissolved, almost invisible.' },
+  { was: 'Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.',
+    say: 'Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off.' },
+  { was: 'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance.',
+    say: 'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

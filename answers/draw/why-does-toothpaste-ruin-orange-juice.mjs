@@ -6,7 +6,7 @@ export const says = [
   'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while.',
   'That ingredient also strips your tongue\'s protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.',
   'Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over.',
-  'Saliva rinses it away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
+  'Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
   'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.'
 ];
 export const seconds = [7.3, 7.5, 7.8, 8.8, 7.7, 7];
@@ -628,7 +628,7 @@ export function draw(scene, t, px) {
       sweetPal: pick(q), sweetHair: L(2, 6, q),
       bitterPal: PURP, bitterHair: L(2, 5, w), sourPal: LIME, sourHair: sh,
       sweetOn: (e) => e < 0.48,
-      bitterOn: () => true, bitterBig: (e) => e > 0.62,
+      bitterOn: (e) => e > 0.62, bitterBig: (e) => e > 0.62,   // it joins in once the foam has been
       sourOn: () => true, sourBig: (e) => e > 0.62
     });
     if (t > 0.42) foam(dx);
@@ -638,7 +638,7 @@ export function draw(scene, t, px) {
     }
     for (const x of [80, 92]) drop(x, 25 - sh);
     if (t > 0.04) px.label("sour", 86, 8);
-    if (t > 0.16) px.label("bitter", 53, 8);
+    if (t > 0.62) px.label("bitter", 53, 8);
     return;
   }
 

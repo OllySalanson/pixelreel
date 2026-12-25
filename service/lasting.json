@@ -61,7 +61,7 @@
   ["Stay fresh", "Stems drink properly, so blooms last longer.", "Do those few things, and stems keep drinking properly, so blooms stay open and fresh for days longer."]
  ] },
  "how-do-you-make-a-strong-password": { "question": "How do you make a strong password?", "from": [["the National Cyber Security Centre, on three random words", "https://www.ncsc.gov.uk/blog-post/the-logic-behind-three-random-words"]], "scenes": [
-  ["Strong passwords", "Long, and different everywhere.", "Make it long, and different everywhere. Three random words joined together are strong enough for many uses, and a password manager can remember them all."],
+  ["Strong passwords", "Long, and different everywhere.", "Make it long, and different everywhere. Three or more random words joined together are strong enough for many uses, and a password manager can remember them all."],
   ["Fast guessing", "Computers test common passwords first.", "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately."],
   ["Random words", "Random beats clever patterns.", "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name."],
   ["Length multiplies", "Each character multiplies the trials.", "Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer."],
@@ -69,7 +69,7 @@
   ["Two-step checks", "A stolen password alone isn't enough.", "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you."],
   ["Why leaks matter", "Old leaks explain later break-ins.", "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."]
  ] },
- "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/"]], "scenes": [
+ "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["Which?", "https://www.which.co.uk/news/article/whats-the-easiest-way-to-open-a-jar-aah6i7x4FdFe"], ["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/"]], "scenes": [
   ["Stuck jar", "Tap, grip, twist, and let air in.", "Tap the lid edge, towel grip it, then twist. Warm water or a spoon lift helps air in."],
   ["Why it sticks", "As the food cools, outside air presses the lid tight.", "As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight."],
   ["Break the seal", "A tap on the edge lets air hiss in.", "Tap the lid rim round with a spoon. That cracks the seal, like a suction cup peeling off glass, letting air in."],
@@ -301,16 +301,16 @@
   ["Back to you", "Thrown upright and fast, it circles home.", "Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on."]
  ] },
  "why-do-cables-tangle-themselves": { "question": "Why do cables tangle themselves?", "from": [["Physics Today, on how string knots itself", "https://physicstoday.aip.org/news/pieces-of-tumbled-string-form-topologically-simple-and-complex-knots"], ["SlashGear, on a study of 3,400 shaken strings", "https://www.slashgear.com/1926093/why-cords-and-cables-tangle-easily/"]], "scenes": [
-  ["Coils make knots", "Shaking makes coils, and an end weaves through them.", "Cables tangle because shaking makes coils, and a loose end weaves over and under them. That weaving makes a knot."],
+  ["Messy coils make knots", "Shaking makes messy coils, and an end weaves through.", "Cables tangle because shaking makes messy coils, and a loose end weaves over and under them. That weaving makes a knot."],
   ["Easy to fold", "Long, thin cables bend and swing freely.", "Most cables are long, thin and bendy, so they fold easily. Pick one up and the ends swing about freely."],
   ["Stored twists", "Old bends and twists are waiting inside.", "Cables remember bends from how they were coiled. Twisting one end stores a twist, waiting to spring out as a loop."],
   ["The flipping kink", "A kink can flip one end over itself.", "A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over."],
-  ["Friction holds it", "Each crossing grips, so the knot stays.", "Shake it again, and another end may pass through another loop. Friction grips each crossing, so the knot will not simply fall open."],
+  ["Friction holds it", "Each crossing grips, so the knot stays.", "Shake it again, and the other end may weave through too. Friction grips each crossing, so the knot will not simply fall open."],
   ["Longer tangles more", "More length means more loops and crossings.", "Longer cables tangle more because they have more chances to loop and cross. Short cords have less slack to loop."],
   ["Coil it gently", "Neat coils and joined ends mean fewer tangles.", "Wind a cable into neat coils, and keep the ends together. Less shaking and fewer loose loops means fewer tangles later."]
  ] },
  "why-do-cut-apples-go-brown": { "question": "Why do cut apples go brown?", "from": [["the University of Illinois, on apples turning brown", "https://extension.illinois.edu/blogs/live-well-eat-well/2020-07-09-how-do-i-stop-my-apples-turning-brown"], ["Scientific American", "https://www.scientificamerican.com/article/experts-why-cut-apples-turn-brown/"], ["the University of Nebraska, on keeping cut fruit fresh", "https://food.unl.edu/article/how-prevent-cut-fruit-turning-brown/"]], "scenes": [
-  ["Browning begins", "Cut flesh turns brown in air.", "A cut apple turns brown because air reaches the pale flesh inside. It is harmless, though the apple may lose some of its crunch."],
+  ["Browning begins", "Cut flesh turns brown in air.", "A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch."],
   ["Safe inside", "Shut cells and skin keep it pale.", "Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp."],
   ["The cut breaks", "Cutting mixes what was apart.", "Your knife breaks open thousands of tiny cells inside the apple. Things that were kept apart are suddenly mixed together."],
   ["Air reacts", "Oxygen starts a brown reaction.", "Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment."],
@@ -398,7 +398,7 @@
  ] },
  "why-do-traffic-jams-come-from-nowhere": { "question": "Why do traffic jams come from nowhere?", "from": [["the Massachusetts Institute of Technology, on phantom jams", "https://news.mit.edu/2009/traffic-0609"], ["the Massachusetts Institute of Technology, on the sums behind them", "https://math.mit.edu/traffic/"]], "scenes": [
   ["Phantom jams", "One driver braking too hard can start it.", "On a busy road, one driver braking too hard can be enough to start a whole traffic jam."],
-  ["One driver", "The driver behind reacts a moment late.", "The driver behind takes a moment to notice. By then they're closer, so they have to brake harder."],
+  ["Braking harder", "The driver behind reacts a moment late.", "The driver behind takes a moment to notice. By then they're closer, so they have to brake harder."],
   ["It grows", "Each driver brakes harder than the one in front.", "It's like people queuing too close, where one little stumble becomes a pile-up further back, until somebody stops dead."],
   ["It stays", "Cars join faster than they can leave.", "Pulling away again is slow, because each driver waits for space. So cars pile in faster than they escape."],
   ["Going backwards", "The jam creeps back down the road.", "That means the jam itself creeps backwards down the road, even though every car in it is heading forwards."],
@@ -428,8 +428,8 @@
   ["Breaking the shape", "Flies look for a solid dark shape.", "Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled."],
   ["The coat test", "Striped coats got far fewer flies.", "Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones."],
   ["A running herd", "Moving stripes may blur together in a herd.", "When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra."],
-  ["More than one help", "Stripes may help in small extra ways.", "So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit."],
-  ["Quiet protection", "A coat that works against bites.", "That may be why stripes are boldest where biting flies are worst. Their coats aren't decoration. They're quiet, daily protection."]
+  ["More than one help", "Stripes may help in small extra ways.", "So the stripes may help in more than one small way. Blurring in a herd may be one extra benefit."],
+  ["Quiet protection", "A coat that works against bites.", "That may be why stripes are boldest where biting flies are worst. Their coats may be more than decoration: quiet, daily protection."]
  ] },
  "why-does-chilli-feel-hot": { "question": "Why does chilli feel hot?", "from": [["the Nobel Prize, 2021", "https://www.nobelprize.org/prizes/medicine/2021/press-release/"]], "scenes": [
   ["False alarm", "Chilli heat is a trick, not a burn.", "Chilli feels hot because capsaicin fools your tongue's heat alarm, making burning pain when there is no burn at all."],
@@ -444,10 +444,10 @@
   ["Why it clings", "Tiny chains in the plastic hold each other.", "Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too."],
   ["Stretched thin", "Stretching makes it very thin and smooth.", "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other."],
   ["Tiny pulls", "Countless tiny pulls add up together.", "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together."],
-  ["A little charge", "Stretching can leave it charged.", "Stretching can also leave the surface electrically charged. Not everybody agrees how much that helps it stick."],
-  ["When it fails", "Water, grease or crumbs get in the way.", "Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off."],
+  ["A little charge", "Stretching can leave it charged.", "Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps."],
+  ["When it fails", "Water, grease or crumbs get in the way.", "Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off."],
   ["A tight seal", "Pressed down well, it seals air out.", "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely."],
-  ["Make it hold", "Clean, dry rims and pressed edges hold best.", "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance."]
+  ["Make it hold", "Clean, dry rims and pressed edges hold best.", "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance."]
  ] },
  "why-does-honey-never-go-off": { "question": "Why does honey never go off?", "from": [["Compound Interest, a chemistry site", "https://www.compoundchem.com/2014/08/21/chemistryofhoney/"], ["the NHS, on foods to keep from babies", "https://www.nhs.uk/baby/weaning-and-feeding/foods-to-avoid-giving-babies-and-young-children/"]], "scenes": [
   ["Mostly sugar", "Honey leaves germs hardly any water to use.", "Honey hardly ever goes off because it is mostly sugar, with little water. Germs need water to grow, and honey leaves them almost none they can use."],
@@ -459,7 +459,7 @@
   ["Not for babies", "Never give honey to a baby under one.", "So keep the lid tight and use a dry spoon. One warning: never give honey to a baby under one. It can hold germs that make them very ill."]
  ] },
  "why-does-ice-cream-give-you-brain-freeze": { "question": "Why does ice cream give you brain freeze?", "from": [["Harvard Health, on brain freeze", "https://www.harvardhealth.org/pain/what-happens-during-a-brain-freeze-and-is-it-harmful"], ["the Cleveland Clinic", "https://my.clevelandclinic.org/health/diseases/21478-brain-freeze"]], "scenes": [
-  ["Brain freeze", "Sudden cold sets off a protective squeeze.", "Brain freeze starts when something cold hits the roof of your mouth or your throat. Scientists think blood vessels there squeeze tight, then spring open again."],
+  ["Brain freeze", "Sudden cold sets off a protective squeeze.", "Brain freeze starts when something cold hits the roof of your mouth or the back of your throat. Scientists think blood vessels there squeeze tight, then spring open again."],
   ["Cold reaches nerves", "A big gulp chills the back of your throat.", "A big gulp of ice cream slides to the back of your throat. Nerves there notice the sudden chill at once and sound the alarm."],
   ["Vessels narrow", "Small blood vessels squeeze tight to keep warmth in.", "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in."],
   ["They reopen fast", "Then the vessels open wide again, very quickly.", "Then the cold passes, and the vessels spring open again. Warm blood rushes back in, just as fast as it was held back."],
@@ -486,7 +486,7 @@
  ] },
  "why-does-shaken-cola-explode": { "question": "Why does shaken cola explode?", "from": [["Scientific American", "https://www.scientificamerican.com/article/why-does-a-shaken-soda-fi/"]], "scenes": [
   ["Shaken cola bursts", "Trapped gas expands and rushes out.", "Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast."],
-  ["Gas under pressure", "Gas stays squeezed into the drink.", "That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible."],
+  ["Gas under pressure", "Gas stays squeezed into the drink.", "Cola has gas squeezed into it under high pressure. A sealed can keeps it dissolved, almost invisible."],
   ["Shaking makes bubbles", "Shaking spreads tiny bubbles everywhere.", "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather."],
   ["Bubbles collect gas", "Tiny bubbles become growing pockets.", "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket."],
   ["Pressure suddenly drops", "Opening lets every bubble expand upward.", "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam."],
@@ -502,11 +502,11 @@
   ["Watched closely now", "It leans, but is now stable.", "Repairs reduced the lean slightly and should keep it stable for centuries. It still leans today, but engineers watch it closely."]
  ] },
  "why-does-toothpaste-ruin-orange-juice": { "question": "Why does toothpaste ruin orange juice?", "from": [["Scientific American", "https://www.scientificamerican.com/article/why-does-orange-juice-taste-bad-after-you-brush-your-teeth/"], ["the Oral Health Foundation, on acid and teeth", "https://www.dentalhealth.org/dental-erosion"]], "scenes": [
-  ["Sour turns bitter", "It dulls the sweet taste and adds a bitter one.", "Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one."],
+  ["A bitter taste joins in", "It dulls the sweet taste and adds a bitter one.", "Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one."],
   ["Sweet buds quiet", "A foamy ingredient quietens the sweet taste buds.", "Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while."],
   ["Bitter left bare", "The coating is stripped, leaving bitter buds sensitive.", "That ingredient also strips your tongue's protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive."],
   ["Balance lost", "A bitter taste joins the sour one.", "Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over."],
-  ["Taste returns", "Saliva rinses the toothpaste away in minutes.", "Saliva rinses it away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back."],
+  ["Taste returns", "Saliva rinses the toothpaste away in minutes.", "Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back."],
   ["Wait a while", "Juice first? Wait an hour before you brush.", "So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth."]
  ] },
  "why-does-turning-it-off-and-on-again-work": { "question": "Why does turning it off and on again work?", "from": [["How-To Geek", "https://www.howtogeek.com/173760/htg-explains-why-does-rebooting-a-computer-fix-so-many-problems/"]], "scenes": [
@@ -528,7 +528,7 @@
   ["Just moving", "Usually normal. Persistent symptoms? Get checked.", "So a rumble usually just means things are moving. If pain, vomiting or diarrhoea won't settle, get checked promptly."]
  ] },
  "why-dont-microwaves-heat-the-plate": { "question": "Why don't microwaves heat the plate?", "from": [["the US Food and Drug Administration", "https://www.fda.gov/radiation-emitting-products/resources-you-radiation-emitting-products/microwave-ovens"]], "scenes": [
-  ["Cool plate", "Microwaves pass through the plate.", "Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself."],
+  ["Cool plate", "Microwaves pass through most plates.", "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food."],
   ["Soaked up by water", "Microwaves make water molecules spin.", "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work."],
   ["Twisting molecules", "Twisting molecules knock together and heat up.", "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot."],
   ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through."],
@@ -603,7 +603,7 @@
   ["Only at the edge", "Deeper sleep may switch the checking off.", "Once you're properly asleep, that checking goes quiet, which may be why jerks strike only at the edge, not through the night."],
   ["Oversensitive alarm", "Tiredness, stress and caffeine make jerks likelier.", "Being exhausted, stressed, over-caffeinated or exercising late makes the alarm oversensitive, so jerks happen more often and feel bigger."],
   ["Nothing to worry about", "A jolt now and then is harmless.", "An occasional jerk is harmless, so knowing it's a false alarm, you can relax and drift back to sleep."]] },
- "why-does-time-speed-up-as-you-get-older": { "question": "Why does time speed up as you get older?", "search": "Why does time go faster as you get older?", "from": [["Scientific American, on why time flies", "https://www.scientificamerican.com/blog/mind-guest-blog/why-does-time-fly-as-we-get-older/"], ["Scientific American, on age and time", "https://www.scientificamerican.com/article/why-does-time-seem-to-speed-up-with-age/"]], "scenes": [
+ "why-does-time-speed-up-as-you-get-older": { "question": "Why does time speed up as you get older?", "search": "Why does time go faster as you get older?", "from": [["Scientific American, on why time flies", "https://www.scientificamerican.com/blog/mind-guest-blog/why-does-time-fly-as-we-get-older/"], ["Scientific American, on why years seem shorter", "https://www.scientificamerican.com/article/why-does-time-seem-to-speed-up-with-age/"]], "scenes": [
   ["Time speeds up", "One idea: each year is a smaller part of your life.", "Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it's a tenth; at fifty, a fiftieth."],
   ["Routine weeks", "Routine days leave few memories behind.", "Your brain keeps new things, not routine days. Adult weeks blur together, so looking back, whole months hold little to stretch them out."],
   ["A child's summer", "New days are stored in rich detail.", "When you're young, nearly everything is new, so each day is stored in detail. That's why a childhood summer can feel huge, though it lasted weeks."],
@@ -641,7 +641,7 @@
   ["Put back together", "Far-side computers rebuild your face and voice.", "Far-side computers catch the packets, sort them into order, and rebuild them. Your face and voice appear there, almost as you send them."],
   ["Live across oceans", "It flashes under the sea, with a tiny delay.", "So you can chat live across the world, with only a tiny delay. It hardly ever flies through the sky; it flashes under the sea."]] },
  "why-is-a-banknote-worth-anything": { "question": "Why is a banknote worth anything?", "from": [["the Bank of England, on money and trust", "https://www.bankofengland.co.uk/explainers/why-does-money-depend-on-trust"], ["the Bank of England, on what money is", "https://www.bankofengland.co.uk/explainers/what-is-money"]], "scenes": [
-  ["Shared trust", "Everyone trusts that others will take it.", "A banknote works because everyone trusts that others will accept it. It is a central bank's job to look after that trust."],
+  ["Shared trust", "Everyone trusts that others will take it.", "A banknote works because everyone trusts that others will accept it. It is the job of a country's central bank to look after that trust."],
   ["The gold promise", "Notes once promised gold.", "Long ago, notes could be swapped for gold at a bank. That promise made them easy to trust and spend."],
   ["No gold now", "Taxes must be paid in the same money.", "Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money."],
   ["Everyone needs them", "Needing the money keeps it moving.", "Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it."],
