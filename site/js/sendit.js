@@ -131,7 +131,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
       checks = 0;
       if (play[which] !== film) drop();
     };
-    document.addEventListener('visibilitychange', async () => { if (document.hidden) return; await stillIt(); fetchVideo(); });   // asked for again when back
+    document.addEventListener('visibilitychange', async () => { if (document.hidden) return; checks = 0; await stillIt(); fetchVideo(); });   // asked for again when back
   } else {
     holder.addEventListener('reelready', () => { ready = true; });
   }

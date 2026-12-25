@@ -286,7 +286,9 @@ function startKeeping(holder) {
   }, { once: true });
   // one found to be on no list, as it came or since (onNoList, watch.js): the copy nobody asked for goes, and what the page said of it
   const letGo = async () => {
-    if (byHand || !kept) return;
+    if (byHand) return;
+    off = true;   // one still coming, as a line of it was just changed, is let go of too
+    if (!kept) return;
     kept = false;
     await forgetReel(id);
     updateMine(deviceStorage(), id, { saved: false });

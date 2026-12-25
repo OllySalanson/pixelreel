@@ -65,10 +65,11 @@ describe('a reel made while its page is out of sight', () => {
     assert.equal(await aloud('why does my chest go tight when he comes home', { moment: 'worry' }, { away: 30_000, locked: true, touches: true }), true, 'but not once somebody has pressed the page since: they are at it');
   });
 
-  it('starts by itself where it is a letter in a photo, once the service has said that it is nobody\'s own trouble', async () => {
-    assert.equal(await aloud('', { given: 'picture', listed: true }, { away: 12_000 }), true);
+  it('starts by itself where it is a letter in a photo, once Claude has said that it is an ordinary one', async () => {
+    assert.equal(await aloud('', { given: 'picture', fine: true }, { away: 12_000 }), true);
+    assert.equal(await aloud('', { given: 'picture', listed: true }, { away: 12_000 }), false, 'on their list is not enough: a hospital\'s letter is, and it is theirs');
     assert.equal(await aloud('', { given: 'picture', unsaid: true }, { away: 12_000 }), false);
-    assert.equal(await aloud('', { given: 'picture', listed: true, moment: 'street' }, { away: 12_000 }), false);
+    assert.equal(await aloud('', { given: 'picture', fine: true, moment: 'street' }, { away: 12_000 }), false);
   });
 
   it('waits, however soon, where it is about somebody\'s own trouble, or may be, or nobody has said', async () => {

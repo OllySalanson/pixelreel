@@ -245,6 +245,9 @@ async function handleReel(req, res, id, rest, context) {
     }
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
     else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await notes(), moment, status)) play.listed = true;
+    // and of a letter, a photo or a page, that Claude has read what the reel says and it is an ordinary one, from whichever state it is known in: it may start by itself as its page is
+    // come back to (Moment.returns, site/js/quiet.js). `listed` says less: a hospital's letter that is only a worry is on their list, and read itself out as the phone was unlocked
+    if (mine && wasGiven(status) && isFine(moment.made) && isFine(said) && !putsAway(await notes(), moment, status)) play.fine = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs, wishIn in wishes.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
