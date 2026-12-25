@@ -912,6 +912,14 @@ describe('the till, as a visitor pays at it', () => {
         await stripe.tell('customer.subscription.updated', Object.assign(sub, how));
         await settled();
         assert.deepEqual([sub.status, await later(sub) - before], [status, taken]);
+        if (!taken) continue;
+        // and its last month, months on, is paid for like the rest, with no word of having stopped or begun again
+        sub.cancel_at = Date.parse('2027-03-10T00:00:00Z') / 1000;
+        now = Date.parse('2027-02-18T12:30:00Z');
+        const said = mails.length;
+        await stripe.monthEnds(sub);
+        await settled();
+        assert.deepEqual([sub.status, await later(sub) - before, mails.slice(said).map(({ subject }) => subject)], ['active', 2, []]);
       }
     });
 

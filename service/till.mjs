@@ -134,8 +134,8 @@ const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null,
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
 /** Whether the month `sub` is in is not paid for: its card did not pay, its bill is a draft yet, or was let go of. A dearer plan's bill, which waits on their bank while the month is theirs, is none of these. */
 const isOwed = ({ latest_invoice: bill }) => bill?.billing_reason === 'subscription_cycle' && bill.status !== 'paid';
-/** Whether `sub` is set to end with the month it is in: stopped, not by its seller for a day further on. */
-const isEnding = (sub) => sub.cancel_at_period_end || Boolean(sub.cancel_at && sub.cancel_at <= sub.items.data[0].current_period_end);
+/** Whether `sub` was set to end with the month it is in: stopped, not by its seller, months ago, for a day that is in that month now, which an account that has it down as ending already (`kept`, its `pay`) says. */
+const isEnding = (sub, kept = null) => sub.cancel_at_period_end || Boolean(sub.cancel_at && sub.cancel_at <= sub.items.data[0].current_period_end && kept?.state !== 'ends');
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
 /** The payments whoever pays `pay` pressed Pay for (payOf), a list of its own: one kept from before 24 Dec 2026 says only when the first was. */
@@ -153,7 +153,7 @@ export function payOf(sub, was = null) {
   const from = paid ? item.current_period_start * 1000 : kept?.from ?? null;
   let until = paid ? item.current_period_end * 1000 : kept?.until ?? null;
   if (!isLive(sub) && until && sub.ended_at) until = Math.min(until, sub.ended_at * 1000);   // ended at once, as by its seller giving the money back
-  const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : (sub.cancel_at_period_end || sub.cancel_at) && !(isEnding(sub) && isOwed(sub)) ? 'ends' : 'on';
+  const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : (sub.cancel_at_period_end || sub.cancel_at) && !(isEnding(sub, kept) && isOwed(sub)) ? 'ends' : 'on';
   const taken = paid ? sub.latest_invoice.amount_paid : kept?.taken, plan = sub.metadata.plan ?? null, pressed = pressedOf(kept);
   if (paid && taken > 0 && pressed.at(-1)?.plan !== plan) pressed.push({ at: from, plan, amount: taken });
   return {
@@ -365,7 +365,8 @@ export class Till {
       const found = await this.db.get(`accounts/${id}`), was = found?.data.pay ?? null;
       sub = await this.#subscription(subscription);
       // stopped, with a month not paid for: before 25 Dec 2026, by Stripe itself, or as its card was being asked, which has refused now (#end). It was asked for days after they had stopped
-      if (isLive(sub) && isEnding(sub) && isOwed(sub) && (sub.latest_invoice.status !== 'open' || sub.status === 'past_due')) {
+      // (one made final not to be paid, `auto_advance`, is one that was not let go of in time: #letGo)
+      if (isLive(sub) && isEnding(sub, was?.sub === sub.id ? was : null) && isOwed(sub) && (sub.latest_invoice.status !== 'open' || sub.latest_invoice.auto_advance === false || sub.status === 'past_due')) {
         await this.#end(sub.id, { keeps: true });
         sub = await this.#subscription(subscription);
       }
