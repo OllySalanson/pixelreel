@@ -149,7 +149,7 @@ describe('putting a page together', () => {
     // the whole project, 49 MB in 86 seconds, for the reel with no recorded voice
     const line = (at) => `claude mcp add --transport http --scope user pixelreel ${at}/mcp`;
     const words = (name) => html[name].replace(/<wbr>/g, '');
-    assert.ok(words('claude').includes(`<code class="address" id="code-line">${line('https://reels.example')}</code>`), 'the service\'s own address');
+    assert.ok(words('claude').includes(`<code class="address" id="code-line" translate="no">${line('https://reels.example')}</code>`), 'the service\'s own address');
     assert.match(html.claude, /<button [^>]*data-copy="#code-line" data-says="#code-said"[^>]*>Copy the line<\/button>/);
     assert.match(html.claude, /<details id="claude-code">\s*<summary>I use Claude Code<\/summary>/, 'and a question of its own says where it is');
     const readme = readFileSync(root('README.md'), 'utf8');

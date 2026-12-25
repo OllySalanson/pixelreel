@@ -273,6 +273,9 @@
       if (typeof words === 'string' && /^[a-z-]{1,16}$/.test(name)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     }
     fit();
+    // and whenever its words change: a browser's translator puts longer ones in, and Examples went to a row of its own under the rest (25 Dec 2026). fit changes no word, so it never answers itself
+    const bar = document.querySelector('.top-in');
+    if (bar) new MutationObserver(fit).observe(bar, { childList: true, characterData: true, subtree: true });
   });
   read.observe(root, { childList: true, subtree: true });
   // The prices are sent as the first country they are sold in pays them, with every other's (plansHtml, service/member.mjs). Put right as they are read,

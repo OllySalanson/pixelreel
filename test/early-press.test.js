@@ -22,7 +22,7 @@ function boots(document, { tab = {}, device = {}, path = '/', page = {} } = {}) 
   runInNewContext(read('site/js/boot.js'), Object.assign(page, {
     document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError, PointerEvent: class { constructor(type, more) { Object.assign(this, { type, ...more }); } },
     location: { pathname: path, host: 'reels.example', search: '', hash: '', reload() {} }, navigator: { onLine: true }, localStorage: store(device), sessionStorage: store(tab), matchMedia: still,
-    setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
+    setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: page.MutationObserver ?? class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
   }));
   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
     all, heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
@@ -267,6 +267,23 @@ describe('a page whose scripts do not come', () => {
       assert.deepEqual([Object.keys(tab), droppedFile({ getItem: (key) => tab[key] ?? null }, 'make')], [['pixelreel-file:make'], 'picture']);
     });
     assert.match(read('site/js/notes.js'), /const dropped = cameWith \|\| files\.files\?\.length \? null : droppedFile\(tab, id\);/, 'and not where it is there still');
+  });
+});
+
+describe('the bar across the top, its words put into another language by the browser', () => {
+  it('is measured again as they change, and watches nothing it changes itself', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const watched = [], bar = document.querySelector('.top-in');
+      const page = { MutationObserver: class { constructor(run) { this.run = run; } observe(what, how) { watched.push({ run: this.run, what, how }); } disconnect() {} } };
+      boots(document, { page });
+      for (const { run, what, how } of [...watched]) if (what === document.documentElement && how.childList) run([]);
+      const [mine, ...more] = watched.filter(({ what }) => what === bar);
+      assert.deepEqual([more.length, { ...mine.how }], [0, { childList: true, characterData: true, subtree: true }], 'its words, and none of the marks it puts on itself');
+      let measured = 0;
+      bar.parentElement.getBoundingClientRect = () => { measured++; return { top: 0, bottom: 72, height: 72 }; };
+      mine.run([]);
+      assert.ok(measured > 0);
+    });
   });
 });
 

@@ -44,7 +44,7 @@ describe('Send it', () => {
 
   it('shows the link itself under the panel\'s name, copied or not', () => {
     // round U5: "Link copied? Copied where?" (Maureen), "Copied what? It doesn't show me the link" (Dev)
-    assert.match(panel, /<p class="send-says" id="send-says" role="status"><\/p>\s*<p class="send-link" id="send-link"><\/p>/);
+    assert.match(panel, /<p class="send-says" id="send-says" role="status"><\/p>\s*<p class="send-link" id="send-link" translate="no"><\/p>/);
     assert.match(read('site/js/sendit.js'), /if \(link\) link\.replaceChildren\(\.\.\.linkParts\(url\(\)\)\.map\(/, 'the reel\'s own address, never its key');
     assert.deepEqual(linkParts('https://pixelreel.pro/r/AbCd'), ['https://pixelreel.pro/r/', 'AbCd'], 'broken, if at all, before its name');
     for (const whole of ['https://pixelreel.pro/r/', 'AbCd', '']) assert.deepEqual(linkParts(whole), [whole], 'one with no name after its last slash, or no slash, is one part');

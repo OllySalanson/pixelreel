@@ -398,7 +398,7 @@ export const whoReads = (narrators = [], usual = 'peter') => {
 function inline(text) {
   return escapeHtml(text)
     // a web address gets a line of its own, and breaks after a slash if it must
-    .replace(/`([^`]+)`/g, (_, code) => (/^https?:/.test(code) ? `<code class="address">${code.replace(/\//g, '/<wbr>')}</code>` : `<code>${code}</code>`))
+    .replace(/`([^`]+)`/g, (_, code) => (/^https?:/.test(code) ? `<code class="address" translate="no">${code.replace(/\//g, '/<wbr>')}</code>` : `<code>${code}</code>`))
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
     .replace(/\[\[([^\]]+)\]\]/g, '<span data-nosnippet>$1</span>')
