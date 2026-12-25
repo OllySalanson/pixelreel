@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hurtNow } from '../site/js/hurt-now.js';
-import { emergencyIn, troubleIn } from '../site/js/trouble.js';
+import { alsoIn, emergencyIn, troubleIn } from '../site/js/trouble.js';
 import { callsFirst } from '../site/js/trouble-lines.js';
 
 const said = (lines) => lines.trim().split('\n').map((line) => line.trim());
@@ -25,6 +25,12 @@ test('Somebody being hurt this minute has 999 first', () => {
     i woke up and there was a stranger stood in my room hes still in the house
     im locked in the bathroom hes outside
     hes in my house and wont leave
+    his hands are on my throat
+    hes got me by the hair
+    my mums boyfriend is hurting her
+    he wont let me out the car
+    hes coming at me with a bottle
+    hes stangling me
     some lads are pushing a man towards the canal and hes trying to get away
     is it ok to ring the police on my brother hes strangling my dad
   `)) assert.ok(opensOn999(words), words);
@@ -39,6 +45,8 @@ test('A heart that has stopped has 999, and a baby who has died does not', () =>
     mums heart stopped in 2021 and they got her back. its stopped again shes on the floor
   `)) assert.equal(emergencyIn(words), 'sign', words);
   for (const words of said(`
+    my husbands heart stopped this morning and they couldnt save him
+    our little girls heart stopped at 34 wks
     she was born with no heartbeat and we have to choose a name
     told at 20 weeks no heartbeat how do i tell my mum
     what is a cardiac arrest and how is it different from a heart attack
@@ -83,12 +91,28 @@ test('Nothing is said to be an emergency in a game, a film, a joke or a quarrel 
     im dragging my husband round ikea tomorrow what order do you do it in
     my son is outside with a hammer fixing the fence
     what is non fatal strangulation in law
+    36 weeks pregnant and baby is kicking me in the ribs
+    my wife is dragging me round the shops
+    someones hammering next door again
+    im hiding in the bathroom from my kids
+    my son is beating me at table tennis
+    my husband is killing me with his snoring
+    im getting kicked in the ribs by baby
+    my wife is dragging me out of the house for a walk
+    my shoes are hurting me
     who was the boston strangler
   `)) assert.ok(!opensOn999(words) && hurtNow(words) === null, words);
 });
 
 test('A card that opens on 999 and says who to ring about it stays as it was', () => {
   for (const words of ['he just strangled me', 'my dad is hitting my mum', 'my husband is hitting me right now']) assert.ok([null, 'unsure'].includes(emergencyIn(words)) && ['home', 'child'].includes(troubleIn(words)), words);
+});
+
+test('Whoever loses somebody keeps who to ring, and so does whoever is hurt at home, with the key that leaves the page', () => {
+  assert.deepEqual([emergencyIn('my nan has passed away her heart stopped'), troubleIn('my nan has passed away her heart stopped')], [null, 'died']);
+  for (const words of ['my partner is attacking me', 'hes dragging me by my hair', 'my son is attacking me']) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', 'home'], words);
+  assert.deepEqual(['my husband is strangling me', 'my dad is strangling my mum'].map(troubleIn), ['home', 'child']);   // and those open on 999 themselves
+  for (const words of ['a gang are battering someone in the car park under my flat', 'a bloke is strangling a woman at the bus stop']) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', null], words);
 });
 
 test('However long and odd, it is read at once', () => {
