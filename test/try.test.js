@@ -2671,6 +2671,29 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
     }
   });
 
+  it('hands over what was heard of a reel with it, so that somebody\'s own trouble is told to nobody by the new copy either', async () => {
+    // the new copy knew nothing of it: its maker was told nobody to ring, and it was named in the day book and to the site's owner (25 Dec 2026)
+    for (const [words, heard, kind] of [['the scan room went very quiet', 'baby', 'baby'], ['my dad hits me', null, undefined], ['how do submarines dive', 'ordinary', 'ordinary']]) {
+      const copies = await twoCopies(null, { handover: handingTo(() => copies[1].local), writers: [() => new Promise(() => {}), async () => tea] });
+      const [old, fresh] = copies;
+      try {
+        for (const [{ reels }, typed] of [[old, heard], [fresh, null]]) reels.momentOf = async (_words, { made = false } = {}) => (made ? 'ordinary' : typed);   // it is asked once, by the copy that let it in
+        const { id } = await (await fetch(`${old.local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' }, body: JSON.stringify({ notes: [words] }) })).json();
+        for (let n = 0; n < 200 && old.reels.judging.size; n++) await new Promise((ok) => setTimeout(ok, 5));
+        old.reels.stop();
+        assert.equal(await old.server.finish(20, 4000), 0);
+        await fresh.server.written();
+        await fresh.reels.idle();
+        for (let n = 0; n < 200 && fresh.reels.judging.size; n++) await new Promise((ok) => setTimeout(ok, 5));
+        const status = await fresh.reels.status(id), store = fresh.reels.store, line = async () => JSON.parse(await store.get((await store.list('daybook')).find((key) => key.includes(id))));
+        for (let n = 0; n < 200 && kind === 'ordinary' && !(await line()).title; n++) await new Promise((ok) => setTimeout(ok, 5));
+        assert.deepEqual([status.state, status.momentAsked, fresh.reels.private.has(id), (await line()).title], ['ready', kind, kind !== 'ordinary', kind === 'ordinary' ? 'Tea' : ''], words);
+      } finally {
+        closeAll(copies);
+      }
+    }
+  });
+
   it('hands over both of two people who asked the same at the same moment, and writes it once for them', async () => {
     let written = 0;
     const next = async () => { written += 1; await new Promise((ok) => setTimeout(ok, 100)); return tea; };
