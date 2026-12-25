@@ -14055,7 +14055,7 @@ const DRY_TIMES = 12, DRY_FIRST = 18;
  *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line;
  *   and, either way, as a line that has its recording goes on without its sound, as the device cannot play it ('silent'), and once it is 'heard' after all
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
- * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
+ * @param {() => void} [o.onWait]            called when a recording, or more of its sound, has to be waited for, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
  *   connection a scene's recording took seconds to come, and its pictures ran on without it
  * @param {(ms: number) => void} [o.onHalt]   called when the device stops a recording's sound by itself (a call, a
@@ -14139,6 +14139,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       saying = speak(index, { muted: false, from: 0 }, done);   // its recording, or if it is no longer coming, the usual stand-in
     };
     id = timer.set(look, WAIT_MS);
+    onWait();   // its picture played to its end with nobody saying a word, and then again with the words (25 Dec 2026)
     return { from: 0, stop() { stopped = true; timer.clear(id); saying?.stop(); } };
   }
 
