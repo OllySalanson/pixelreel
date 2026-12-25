@@ -34,6 +34,15 @@ describe('the lines put right in reels kept ready', () => {
     }
   });
 
+  it('one put right twice is known by what it said in between too: a reel handed out in those days has its drawing still', () => {
+    const answers = drawnAnswers(), twice = MENDS.filter(({ since }) => since);
+    assert.ok(twice.length >= 13);
+    for (const { was, since, say } of twice) {
+      assert.ok(![was, say].includes(since) && !MENDS.some((other) => other.was === since || other.say === since), since);
+      assert.deepEqual(answers.over(reel([since])).scenes[0].picture, answers.over(reel([say])).scenes[0].picture, since);
+    }
+  });
+
   it('puts words under a picture right in any reel, and leaves what is said until it is read afresh', () => {
     const was = reel(['Fizzy drinks set it off.', 'Fiz.'], ['Glass lets it through.'], ['Another line.']);
     assert.deepEqual(some.captioned(was).scenes.map(({ say, caption }) => [say, caption]), [['Fizzy drinks set it off.', 'Fizz.'], ['Glass lets it through.', 'As it was.'], ['Another line.', 'As it was.']]);
