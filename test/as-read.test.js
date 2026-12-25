@@ -17,7 +17,7 @@ describe('a line as the voice is given it', () => {
     ['Smell gas? Ring 0800 111 999.', 'Smell gas? Ring oh eight hundred, one one one, nine nine nine.'],
     ['Ring 01632 960123, or 08456580590.', 'Ring oh one six three two, nine six oh one two three, or oh eight four five six, five eight oh, five nine oh.'],
     ['From abroad, ring +44 203 284 1576.', 'From abroad, ring plus four four, two oh three, two eight four, one five seven six.'],
-    ['There were 999 people and 111 dogs.'], ['He called 150 people.'], ['It is 911 miles away.']
+    ['There were 999 people and 111 dogs.', 'There were nine hundred and ninety-nine people and one hundred and eleven dogs.'], ['Most 999 calls are answered at once.'], ['The 111 website asks a few questions.'], ['He called 150 people.', 'He called one hundred and fifty people.'], ['It is 911 miles away.', 'It is nine hundred and eleven miles away.']
   ]));
   it('has a sum of money in words, where the voice stopped dead', () => reads([
     ['Pay £212.40 by Friday.', 'Pay two hundred and twelve pounds forty by Friday.'],
@@ -32,17 +32,28 @@ describe('a line as the voice is given it', () => {
     ['You owe £60 - 14 days to pay it.', 'You owe sixty pounds - 14 days to pay it.'],
     ['It fell from £200 to 10 per cent of your income.', 'It fell from two hundred pounds to 10 per cent of your income.'],
     ['It is £500 to 700 after tax, or £50 to 75 (more in London).', 'It is five hundred pounds to seven hundred pounds after tax, or fifty pounds to seventy-five pounds (more in London).'],
-    ['We sent £60 to 1,000 people.', 'We sent sixty pounds to 1,000 people.'],
+    ['We sent £60 to 1,000 people.', 'We sent sixty pounds to one thousand people.'],
     ['Drivers face £70 to 130 fines, and £12 to 15 covers the coach.', 'Drivers face seventy pounds to one hundred and thirty pounds fines, and twelve pounds to fifteen pounds covers the coach.'],
     ['It cost £20 to 30 two years ago, and £50 to 70 most months.', 'It cost twenty pounds to thirty pounds two years ago, and fifty pounds to seventy pounds most months.'],
     ['Swimming is £4-5 adults, £2 to 3 children.', 'Swimming is four pounds to five pounds adults, two pounds to three pounds children.'],
     ['They take £20 to 30 of your benefit.', 'They take twenty pounds to thirty pounds of your benefit.'],
     ['It gave £500 to 3 primary schools, and £20 to 30 is a family ticket.', 'It gave five hundred pounds to 3 primary schools, and twenty pounds to thirty pounds is a family ticket.'],
-    ['It is £8 - 100 reels a month.', 'It is eight pounds - 100 reels a month.'],
+    ['It is £8 - 100 reels a month.', 'It is eight pounds - one hundred reels a month.'],
     ['It is £12 - 14 January is the last day.', 'It is twelve pounds - the fourteenth of January is the last day.'],
     ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],
     ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
   ]));
+  it('has whose dollars they are, and the pence of an old bill after a dash', () => reads([
+    ['It costs C$180.', 'It costs one hundred and eighty Canadian dollars.'],
+    ['HK$250 and S$12.40, or A$1.', 'two hundred and fifty Hong Kong dollars and twelve Singapore dollars forty, or one Australian dollar.'],
+    ['NZ$20-NZ$30, US$3 million, a CA$60 fine.', 'twenty New Zealand dollars to thirty New Zealand dollars, three million US dollars, a sixty Canadian dollar fine.'],
+    ['It costs $180.', 'It costs one hundred and eighty dollars.'],
+    ['You owe £1,204-36.', 'You owe one thousand two hundred and four pounds thirty-six.'],
+    ['It was £1,204.36, and is £120-14 days to pay it.', 'It was one thousand two hundred and four pounds thirty-six, and is one hundred and twenty pounds-14 days to pay it.'],
+    ['Tickets are £12-15, or £100-150 for a box.', 'Tickets are twelve pounds to fifteen pounds, or one hundred pounds to one hundred and fifty pounds for a box.'],
+    ['Quote ref 0455217789.', 'Quote ref oh four five five two, one seven seven, eight nine.']
+  ]));
+
   it('has a helpline as its own number, whatever number comes after it', () => reads([
     ['Childline is 0800 1111 24 hours a day.', 'Childline is oh eight hundred, one one one one, 24 hours a day.'], ['Ring 0800 1111 9am to 3am.', 'Ring oh eight hundred, one one one one, 9am to 3am.'],
     ['Ring 0800 111 999 24 hours a day.', 'Ring oh eight hundred, one one one, nine nine nine, 24 hours a day.'], ['Ring 0300 123 6600 8am to 8pm.', 'Ring oh three hundred, one two three, six six oh oh, 8am to 8pm.'],
@@ -77,14 +88,41 @@ describe('a line as the voice is given it', () => {
     ['You are paid £12.21 p/h.', 'You are paid twelve pounds twenty-one an hour.'], ['It is £30,000 p.a. before tax.', 'It is thirty thousand pounds a year before tax.'], ['It costs £5 pm to 6pm.', 'It costs five pounds pm to 6pm.']
   ]));
   it('has the day of a month as a day', () => reads([
-    ['Send it by 20 November.', 'Send it by the twentieth of November.'], ['On Friday 11 December 2026, bring a coat.', 'On Friday the eleventh of December 2026, bring a coat.'],
+    ['Send it by 20 November.', 'Send it by the twentieth of November.'], ['On Friday 11 December 2026, bring a coat.', 'On Friday the eleventh of December twenty twenty-six, bring a coat.'],
     // with slashes in it, only past the twelfth: 3/4 is another day to an American, and three quarters of a cup
-    ['Pay by 31/12, or it goes up.', 'Pay by the thirty-first of December, or it goes up.'], ['The hearing is on 25/3/26.', 'The hearing is on the twenty-fifth of March 2026.'], ['Cut the dose by 1/2.', 'Cut the dose by a half.'],
+    ['Pay by 31/12, or it goes up.', 'Pay by the thirty-first of December, or it goes up.'], ['The hearing is on 25/3/26.', 'The hearing is on the twenty-fifth of March twenty twenty-six.'], ['Cut the dose by 1/2.', 'Cut the dose by a half.'],
     ['The hearing is on 3/4/26.'], ['You got 13/20 on the test.'], ['We are here on 24/7.'],
     ['The 21st December deadline.', 'The twenty-first of December deadline.'], ['We are full on 3 and 10 May.'], ['May 2 of you come?']
   ]));
+  // of 40 lines read as figures, each twice, 14 were heard wrong by two listeners; in words, none
+  it('has every plain number from a hundred up in words, a year among them', () => reads([
+    ['Only 180 are left.', 'Only one hundred and eighty are left.'], ['There are 206 bones in your body.', 'There are two hundred and six bones in your body.'],
+    ['At about 180 Celsius, or 356 Fahrenheit, it gives way.', 'At about one hundred and eighty Celsius, or three hundred and fifty-six Fahrenheit, it gives way.'],
+    ['Iron melts at 1538 Celsius.', 'Iron melts at one thousand five hundred and thirty-eight Celsius.'], ['Heat it to 180°C.', 'Heat it to one hundred and eighty degrees Celsius.'],
+    ['It falls to -180°C at night.', 'It falls to minus one hundred and eighty degrees Celsius at night.'], ['You have 180 days.', 'You have one hundred and eighty days.'],
+    ['He was born in 1809.', 'He was born in eighteen oh nine.'], ['Pay it by 1809.', 'Pay it by eighteen oh nine.'], ['William won in 1066, and stayed.', 'William won in ten sixty-six, and stayed.'],
+    ['Abraham Lincoln won in 1860, with his team.', 'Abraham Lincoln won in eighteen sixty, with his team.'], ['Your 24-month contract ends in 2027.', 'Your 24-month contract ends in twenty twenty-seven.'],
+    ['You used 3,215 kilowatt hours in 91 days.', 'You used three thousand two hundred and fifteen kilowatt hours in 91 days.'], ['The number of stairs is 1,665.', 'The number of stairs is one thousand six hundred and sixty-five.']
+  ]));
+
+  it('has a number that is a name said figure by figure, as people say it', () => reads([
+    ['Your account ending 4821 is closed.', 'Your account ending four eight two one is closed.'], ['It ends in 4821.', 'It ends in four eight two one.'], ['Your code is 4021.', 'Your code is four oh two one.'],
+    ['Quote reference 48213.', 'Quote reference four eight two one three.'], ['Room 204 is upstairs.', 'Room two oh four is upstairs.'], ['Write to PO Box 2106.', 'Write to PO Box two one oh six.'], ['Flight 370 was lost.', 'Flight three seven oh was lost.'],
+    ['Pay into account 1234 5678 today.', 'Pay into account one two three four, five six seven eight today.'], ['Error 404 means the page is gone.', 'Error four oh four means the page is gone.'], ['Room 204 has a view.', 'Room two oh four has a view.'], ['Look for number 4821.', 'Look for number four eight two one.'], ['The number 101 is the police, not in a hurry.', 'The number one oh one is the police, not in a hurry.'],
+    // and what only looks like one
+    ['It is number 180 on the list.', 'It is number one hundred and eighty on the list.'], ['It is in a room 200 metres long.', 'It is in a room two hundred metres long.'], ['Type 500 words.', 'Type five hundred words.'],
+    ['Contracts for the year ending 2027.', 'Contracts for the year ending twenty twenty-seven.'], ['111 people came.', 'one hundred and eleven people came.'], ['It is 105 degrees.', 'It is one hundred and five degrees.']
+  ]));
+
+  it('has no number so that is rung, is money, or stands with something it goes with', () => reads([
+    ['You owe £180 by 1 May.', 'You owe one hundred and eighty pounds by the first of May.'], ['Ring 0300 123 1809.', 'Ring oh three hundred, one two three, one eight oh nine.'],
+    ['Ring 159, or 0800 1111.', 'Ring one five nine, or oh eight hundred, one one one one.'], ['The 999 operator asks where you are.'], ['The NHS 111 website says so.'],
+    ['Ring them on 1800 555 0190, to talk.'],
+    ['It is 180% of it.'], ['Take 500mg, or 500 mg.'], ['No more than 4,000 mg in a day.'], ['It weighs 1,665.5 kilograms.'], ['2024/25 was dry.'], ['From 1809-1865 he lived.'], ['Boeing 747s fly.'], ['A 200m race.']
+  ]));
+
   it('is the line itself where there is nothing to put right', () => reads([
-    ['First, find it. Gas meters often live outside.'], ['Abraham Lincoln won in 1860, with his team.'], ['You used 3,215 kilowatt hours in 91 days.'], ['Your 24-month contract ends in 2027.']
+    ['First, find it. Gas meters often live outside.'], ['You used 91 kilowatt hours in 9 days.'], ['Your 24-month contract ends soon.']
   ]));
 });
 

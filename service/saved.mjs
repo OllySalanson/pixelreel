@@ -973,7 +973,8 @@ export class Saved {
    * long as it. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
    */
   played(manifest) {
-    return evenly(manifest).map((clip) => this.ours.manifest.clips.find(({ file }) => file === clip?.file) ?? clip);
+    const same = readerOf(manifest) === readerOf(this.ours.manifest);
+    return evenly(manifest).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
   }
 
   /** What `work` comes to, done once for everybody who asks for it by `key` while it is being done: thirty pressing one film together each made all of it, and the bucket takes one name about once a second. */
