@@ -975,6 +975,13 @@ export function startWatching() {
     if (!moment.known || unsaid) for (const ms of HEARS_MS) setTimeout(() => hearAgain(), ms);
   };
   let unsaid = false;
+  // once it has ended, nothing changes under anybody's eyes: it is so the next time it plays, by the last thing said
+  let next = null;
+  const onceItPlays = (take) => {
+    if (!player.player?.ended) { take(); return; }
+    if (!next) root.addEventListener('reelplay', () => queueMicrotask(() => { const now = next; next = null; now(); }), { once: true });
+    next = take;
+  };
   const hearAgain = async () => {
     if (moment.known && !unsaid) return;
     try {
@@ -984,16 +991,15 @@ export function startWatching() {
       heed(play);
       unsaid = play.unsaid === true;
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
-      if ((moment.known || nobodys(play)) && play.reel) player.takeEnd(endFor(play, player.show));   // or, to whoever was sent it, that it is nobody's trouble, which is all they are told
+      if (play.named) opened = { ...opened, named: true };
+      if ((moment.known || nobodys(play)) && play.reel) onceItPlays(() => player.takeEnd(endFor(play, player.show)));   // or, to whoever was sent it, that it is nobody's trouble, which is all they are told
     } catch { /* no internet for now: it ends quietly */ }
   };
   // Its end says what the reel says now (`now`, play.json's, or the answer to a line changed): a line put right was said right, and "Your answer:"
-  // under it was still the old one (24 Dec 2026). Once it has ended, nothing changes under anybody's eyes: it is so the next time it plays
+  // under it was still the old one (24 Dec 2026)
   const endAs = ({ reel, taught = null, checked = null, changed = null }) => {
-    opened = { ...opened, reel, taught, checked, changed };
-    const take = () => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); };
-    if (player.player?.ended) root.addEventListener('reelplay', () => queueMicrotask(take), { once: true });
-    else take();
+    opened = { ...opened, reel, taught, checked, changed };   // and `named`, where that was said since it was opened (hearAgain)
+    onceItPlays(() => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); });
   };
   /** Whoever made it has sent a line of their own: "my dad hits me", put in a reel about a cup of tea, brings who to ring by the plain rules, as in the box, before anybody answers. */
   const lineSent = (say) => { const kind = troubleIn(say); if (kind && kind !== 'talk') heed({ moment: kind, given: moment.given || undefined }); };

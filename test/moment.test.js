@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, inTurns, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
+import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, inTurns, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, rulesHear, reelsMoment, tellsOfThem } from '../service/moment.mjs';
 import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
@@ -307,6 +307,13 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     assert.ok(mayName({ asked: EVERYDAY, made: ORDINARY }) && mayName({ made: ORDINARY }, { typed: false }));
     for (const [asked, made] of [['child', ORDINARY], [ORDINARY, 'died'], ['unsure', ORDINARY], [undefined, ORDINARY], [ORDINARY, undefined], [undefined, undefined]]) assert.ok(!mayName({ asked, made }), `${asked} ${made}`);
     assert.ok(!mayName({ asked: 'child', made: ORDINARY }, { typed: false }));
+  });
+
+  it('hears by the plain rules what puts a reel on no list, what does not, and nothing in an ordinary question', async () => {
+    const cry = 'mum said we are having a no eating week';
+    assert.deepEqual([await rulesHear(['my dad hits me']), await rulesHear(cry), await rulesHear(['why do cats purr', 'How do trams work?']), await rulesHear([])], ['away', 'away', null, null]);
+    assert.deepEqual([await rulesHear('my dad hits me', true), await rulesHear(cry, true)], ['away', 'heard'], 'and in something given, what puts it on no list and what is only offered under it');
+    assert.equal(await rulesHear(['why do cats purr', 'my dad hits me']), 'away', 'in any of them');
   });
 });
 

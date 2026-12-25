@@ -2301,8 +2301,8 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
 **Its own pictures on their film, where nobody takes a bow.** Anything typed is quiet until it is known to be a moment to play (`quiet.js`), so its end
 was black. The reel's own scenes stand there instead, one frame each on the strip its wait hung (`site/js/laststrip.js`), under what it said: nobody moves,
 nobody jokes, and nothing is in it that was not in the reel. Only at the end of a question's reel that is known to be an ordinary one, told of nothing sad,
-with nobody to ring anywhere on it (`ordinary` in `site/js/watch.js`), for whoever asked it and, since 25 Dec 2026, for whoever was sent it. They are told nothing of what was asked:
-their page goes by whether its link may show its name (`named` in `play.json`: `nameable` in `service/server.mjs`), which Claude and the plain rules must both say of a question: whatever nobody has said yet, a letter, a worry, the Titanic, a dog that died, is plain, and
+with nobody to ring anywhere on it (`ordinary` in `site/js/watch.js`), for whoever asked it and, since 25 Dec 2026, for whoever was sent it. They are not told what was asked, nor why an end is plain:
+their page goes by whether its link may show its name (`named` in `play.json`: `nameable` in `service/server.mjs`), which Claude and the plain rules must both say: whatever nobody has said yet, a letter, a worry, the Titanic, a dog that died, is plain, and
 it goes at once if something is heard of it after. A reel with a line changed has the film and not the words over it, as what it taught may be so no longer.
 
 **The cast answer back, at the end of a reel somebody made.** Everything that took the bow stays on with a
@@ -4144,7 +4144,8 @@ stays listed. Nor do the plain rules read what an office wrote (`ownWords`), onl
 `site/js/watch.js`, and `<title>` as the service sends it), a phone's lock screen and its media keys (`hush` in `site/js/player.js`), and a file saved. Only one of the
 site's own questions, word for word and unchanged, is named there: `isOurOwn` (`service/next.mjs`), `data-ours` on its page. It goes by no list of words, so a new place
 outside the page asks that too. A link's preview is what whoever sends it chose to send, so it has the reel's name and picture where Claude has said that nothing is wrong
-(`mayName`, `service/moment.mjs`) and, of a question, the plain rules hear nothing in it either (`rulesHear`, 25 Dec 2026: of a cry that Claude called ordinary the link said its name), and Pixel Reel's own where not. A reel whose page showed who to ring, or 999, is on no list: `putAway`
+(`mayName`, `service/moment.mjs`) and the plain rules hear nothing in it either (`rulesHear`, 25 Dec 2026: of a cry that Claude called ordinary the link said its name), and Pixel Reel's own where not. What they
+heard is kept with it (`cries` in its status) and goes on to any its maker makes from it, simpler or by a note, which has not those words. A reel whose page showed who to ring, or 999, is on no list: `putAway`
 (`site/js/mine.js`) takes it off the device's and the account's, keeping only its number and its key (`AWAY`), and the service never puts it on the account's (`putsAway`), or takes it off again,
 though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has

@@ -473,9 +473,17 @@ const wasTyped = (status) => Boolean(status.from) && !['picture', 'document'].in
 
 /**
  * Whether reel `status` may be named where anybody might see it, in a message or its picture, and may end on its film for whoever was sent it (nobodys, watch.js), as nothing says that it is
- * anybody's trouble: neither Claude (mayName), nor, of a question, asked with `notes`, the plain rules, which hear what he calls ordinary. Its maker's page had who to ring over it, and its link its name (25 Dec 2026).
+ * anybody's trouble: neither Claude (mayName), nor the plain rules, which hear what he calls ordinary, in what it was asked for with or in the reel it was made from (`cries`, Reels.begin). Its maker's page had who
+ * to ring over it, and its link its name (25 Dec 2026). Of a letter an eviction in it is no secret; a question's own `notes` are read again, as one from before `cries` was kept has none, and where they cannot be
+ * read nobody knows, so it is not named.
  */
-const nameable = async (reels, status, notes) => mayName(reels.moment(status), { typed: wasTyped(status) }) && !(status.from?.what === 'question' && await rulesHear(await notes()));
+async function nameable(reels, status, notes) {
+  if (!mayName(reels.moment(status), { typed: wasTyped(status) }) || status.cries === 'away') return false;
+  if (status.from?.what !== 'question') return true;
+  if (status.cries) return false;
+  const words = await notes(), asked = words.length || !status.again ? words : await reels.notesOf(status.again);
+  return Boolean(asked.length || status.again) && !await rulesHear(asked);
+}
 
 /** Whether all that was given for it was typed, or pasted, and so read (`asked` in Reels.moment), and nothing else says what it is about. */
 const allTyped = (status) => ['question', 'writing'].includes(status.from?.what);

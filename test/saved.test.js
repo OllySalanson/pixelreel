@@ -666,6 +666,27 @@ describe('the things to try, kept ready', () => {
     assert.equal((await ask(again.id, 'play.json', { 'x-reel-key': again.key })).moment, 'baby');
     await server.written();
     await reels.idle();
+    // and one made of a cry that Claude called ordinary is named no more than that was, though it has no words of its own, or only a note's (25 Dec 2026); one of an ordinary question is
+    for (const [words, named] of [[quietCry, undefined], ['how do trams work', true]]) {
+      const its = { 'x-reel-key': made[words].key }, simpler = await (await tryWith(local, { again: made[words].id, how: 'simpler' }, its)).json();
+      await server.written();
+      const on = await (await tryWith(local, { next: made[words].id, notes: ['make it about buses'] }, its)).json();
+      await server.written();
+      await reels.idle();
+      for (const [which, one] of Object.entries({ simpler, on })) {
+        await reels.judged.get(one.id);
+        await reels.update(one.id, { momentAsked: 'ordinary', momentMade: 'ordinary' });
+        const sent = await ask(one.id, 'play.json');
+        assert.deepEqual([sent.state, sent.named], ['ready', named], `${words}, ${which}`);
+      }
+    }
+    // nor is anything where its words cannot be read
+    const get = store.get;
+    store.get = async (key, ...more) => { if (/notes/.test(key)) throw new Error('the store is away'); return get.call(store, key, ...more); };
+    reels.asked.clear();
+    assert.equal((await ask(made['how do trams work'].id, 'play.json')).named, undefined);
+    store.get = get;
+    assert.equal((await ask(made['how do trams work'].id, 'play.json')).named, true);
   });
 
   it('from a document tells its maker who to ring where somebody wrote in it what is done to them, whatever Claude makes of it, and nobody it is sent to', async () => {

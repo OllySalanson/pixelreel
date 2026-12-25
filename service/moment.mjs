@@ -48,10 +48,18 @@ const SEVERAL = 100;
  */
 export const mayName = ({ asked, made }, { typed = true } = {}) => isFine(made) && (asked || typed ? isFine(asked) : true);
 
-/** Whether the plain rules hear anything at all in `notes`, what a reel was asked for with, the gentlest line (`talk`) too. Read in turns with everybody else's (inTurns). */
-export async function rulesHear(notes) {
-  for (const words of [notes].flat()) if (await inTurns(readTrouble(words)) || callsNow(await inTurns(readEmergency(words)))) return true;
-  return false;
+/**
+ * What the plain rules hear in `notes`, what a reel was asked for with: 'away' where that puts it on no list (goesAway), `given` or a question; 'heard' where it is anything else, the gentlest line (`talk`)
+ * or an eviction in a letter; or null. Read in turns with everybody else's (inTurns).
+ */
+export async function rulesHear(notes, given = false) {
+  let heard = null;
+  for (const words of [notes].flat()) {
+    const kind = await inTurns(readTrouble(words));
+    if (goesAway(kind, given) || callsNow(await inTurns(readEmergency(words)))) return 'away';
+    if (kind) heard = 'heard';
+  }
+  return heard;
 }
 
 /** Who a film's sentence is about: whoever is watching it. */
