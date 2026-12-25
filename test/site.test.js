@@ -2637,7 +2637,7 @@ describe('a list of posters', () => {
 
 describe('Play on the page of a reel somebody was sent', () => {
   // the big Play stood on the picture, over the cat's face or the shopkeeper's, on three real reels of three (24 Dec 2026)
-  const css = readFileSync(root('site/css/site.css'), 'utf8'), start = 'html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low)';
+  const css = readFileSync(root('site/css/site.css'), 'utf8'), start = 'html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low)';
   const block = css.slice(css.indexOf(`\n${start} {`), css.indexOf('\n}\n', css.indexOf(`\n${start} {`)));
 
   it('is the gold key under the picture, which is left clear, with Back and Next gone until it plays', () => {
@@ -2673,19 +2673,17 @@ describe('Play on the page of a reel somebody was sent', () => {
   });
 
   it('is over the picture after all where the key would be under the foot of the screen', () => {
-    const stand = (bottom, { intro = true, height = 48, answer = false, narrow = true } = {}) => {
+    const stand = (bottom, { intro = true, height = 48 } = {}) => {
       const classes = new Set();
-      Object.assign(globalThis, { innerHeight: 664, scrollY: 0, matchMedia: () => ({ matches: narrow }) });
-      ReelPlayer.prototype.standPlay.call({ intro, playKey: { getBoundingClientRect: () => ({ bottom, height }) }, root: { closest: (s) => (answer && s === '.answer' ? {} : null), classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } } });
-      delete globalThis.innerHeight; delete globalThis.scrollY; delete globalThis.matchMedia;
+      Object.assign(globalThis, { innerHeight: 664, scrollY: 0 });
+      ReelPlayer.prototype.standPlay.call({ intro, playKey: { getBoundingClientRect: () => ({ bottom, height }) }, root: { classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } } });
+      delete globalThis.innerHeight; delete globalThis.scrollY;
       return [...classes].join(' ');
     };
     assert.equal(stand(513), '', 'on a phone, in the usual letters');
     assert.equal(stand(678), 'play-low', 'in the biggest OpenDyslexic, spaced widest');
     assert.equal(stand(678, { intro: false }), '', 'nor once it has begun');
     assert.equal(stand(0, { height: 0 }), '', 'nor where the keys are not drawn');
-    assert.equal(stand(513, { answer: true }), 'play-low', 'and always on an answer\'s page on a phone, where the stylesheet has it there before any script');
-    assert.equal(stand(513, { answer: true, narrow: false }), '', 'but not on a computer');
   });
 
   it('is the one gold thing until it is pressed: Send it is gold once there is something to pass on, and no website is offered to a friend', () => {
@@ -3451,7 +3449,7 @@ describe('who reads', () => {
 describe('before the page is drawn', () => {
   // Runs site/js/boot.js on a pretend page. Its bar holds a name, some links that are not
   // shown, and a button that drops to a second row until the bar is at step `fitsFrom`.
-  const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null, door = null, account = null, left = null, last = null, joined = null, places = {} } = {}) => {
+  const boot = ({ saved = null, mine = null, tried = null, passed = null, list = null, fitsFrom = 0, voice = false, share = false, coarse = false, dark = null, at = null, hearing = {}, letters = null, asked = null, sound = null, toolbar = null, screen = null, opened = null, beside = false, door = null, account = null, left = null, last = null, joined = null, places = {} } = {}) => {
     const bar = {
       dataset: {}, stood: [],
       // the whole bar, its own row or two, or as tall as it is held
@@ -3463,7 +3461,7 @@ describe('before the page is drawn', () => {
       }
     };
     const page = {
-      watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
+      watchers: [], heard: {}, html: { dataset: { code: 'the-page-of-now', ...(opened ? { opened } : {}), ...(beside ? { beside: '' } : {}), ...(door ? { door } : {}) }, style: { said: {}, setProperty(name, value) { this.said[name] = value; } } },
       localStorage: { getItem: (key) => (key === 'pixelreel-mine' ? mine : key === 'pixelreel-tried' ? tried : key === 'pixelreel-passed' ? passed : key === 'pixelreel-sound' ? sound : key === ACCOUNT_SEEN ? account : key === REELS_LEFT ? left : key === LAST ? last : saved) },
       MutationObserver: class { constructor(run) { this.run = run; page.watchers.push(this); } observe(target, options) { this.options = options; } disconnect() {} },
       addEventListener: (name, run) => { page.heard[name] = run; if (name === 'click') page.clicks.push(run); }, clicks: [],
@@ -4109,6 +4107,11 @@ describe('before the page is drawn', () => {
     assert.equal(short(1366, 657), undefined, 'where one opened once made keeps the box beside it');
     const opened = (reelstate) => /<html lang="en-GB" data-code="[\w-]{12}"( data-opened="making")?>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abcdefghijklmnopqrstuv', reelstate, reeltitle: 'Tea' } }))?.[1] ?? 'not';
     assert.deepEqual(['queued', 'writing', 'recording', 'ready', 'failed', ''].map(opened), [' data-opened="making"', ' data-opened="making"', ' data-opened="making"', 'not', 'not', 'not'], 'as the service says from the first');
+    // an answer's page has its words over the picture, so on a phone Play is on the picture, there before the player's own script is
+    const answer = (width, height) => { const { short: wide, low } = boot({ screen: { width, height }, beside: true }).page.html.dataset; return [wide, low]; };
+    assert.deepEqual([answer(390, 664), answer(844, 390), answer(820, 1180)], [[undefined, ''], [undefined, ''], [undefined, '']]);
+    assert.deepEqual([answer(1366, 650), answer(1280, 800)], [['', undefined], ['', undefined]], 'and on a computer it is the gold key');
+    assert.equal(boot({ screen: { width: 390, height: 664 } }).page.html.dataset.low, undefined, 'nor on any other reel\'s page');
     // and again when the window or the letters change
     const { page } = boot({ screen: { width: 1366, height: 800 } });
     assert.equal(page.html.dataset.short, undefined);

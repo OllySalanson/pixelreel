@@ -1615,7 +1615,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
   const player = playerHtml(name, { reel: { title: question, intro: lastingReel(name).intro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
     // the question is the page's own, over it: before Play the player says what it is instead (player.js)
-    .replace('<div class="reel ', `<div data-asks="${OR_WATCH}" class="reel `)
+    .replace('<div class="reel ', `<div data-asks="${OR_WATCH}" data-opens="drawn" class="reel `)
     .replace(`<p class="reel-title">${escapeHtml(question)}</p>`, `<p class="reel-title">${OR_WATCH}</p>`);
   return sitePage('answer', baseUrl, {
     listed,

@@ -12,8 +12,6 @@
 .answer-from { margin-top: 0.3rem; font-size: 1rem; }
 .answer-from a { color: inherit; }
 .watch.answer { padding-top: 0.75rem; }
-/* on a phone the key under the picture is under the screen's foot, so Play is over the picture from the first (standPlay, player.js, leaves it there): it came five seconds later on a slow line, with nothing until then to say the picture plays (25 Dec 2026) */
-@media screen and (max-width: 61.99rem) { html:not([data-made], [data-asked]) .watch.answer .reel.big-shown:not(.is-full) .reel-big { display: inline-flex; } }
 /* and held on its side the words stand beside the picture: over it, in a column as narrow as it is, they pushed the whole cartoon off the screen on 79 of 80 (25 Dec 2026) */
 @media screen and (orientation: landscape) and (max-height: 500px) {
   html .watch.answer .watch-in { display: grid; grid-template-columns: minmax(0, 1fr) min(56%, (100svh - 3rem - 2 * var(--u)) * 16 / 9); column-gap: clamp(1rem, 2.5vw, 2rem); align-items: start; width: min(100% - 2 * var(--gutter), var(--page)); }

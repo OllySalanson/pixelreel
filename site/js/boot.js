@@ -321,6 +321,10 @@
     const room = SHORT_REM + (root.dataset.opened === 'making' ? WAIT_REM : 0) + (root.dataset.named === 'long' ? NAME_REM : 0) + (root.dataset.made && root.dataset.space > 1 ? ROW_REM : 0) + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);
     if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && (root.dataset.beside !== undefined || innerHeight < room * rem)) root.dataset.short = '';
     else delete root.dataset.short;
+    // on a phone that answer pushes the key under the picture off the first screen, so Play is over the picture, as on every other page, and from the first (data-low, site.css):
+    // it came with the player's own script, five seconds later on a slow line, with nothing until then to say the picture plays (25 Dec 2026)
+    if (root.dataset.beside !== undefined && innerWidth < 62 * 16) root.dataset.low = '';
+    else delete root.dataset.low;
   };
   short();
   // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has

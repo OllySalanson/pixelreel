@@ -139,7 +139,7 @@ describe('a lasting page', () => {
     assert.equal(html.match(/<h1/g).length, 1);
     const says = 'A short cartoon with a voice and captions.';
     assert.ok(html.includes(`<p class="reel-title">Or watch it</p>`) && html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${says}</p>`), 'before any script');
-    assert.match(html, /<div data-asks="Or watch it" class="reel big-shown"/, 'and as the player calls it, until it plays');
+    assert.match(html, /<div data-asks="Or watch it" data-opens="drawn" class="reel big-shown"/, 'and as the player calls it, until it plays');
     assert.equal(lastingReel('why-does-popcorn-pop').intro, says);
     assert.match(html, /<html [^>]*data-beside/, "its words and keys beside its picture on a computer (boot.js)");
     assert.match(html, /<li class="on-paper"><div class="strip-shows"><img [^>]*height="488" decoding/, 'the square that is on paper only is fetched all the same: one nobody scrolls to was blank in what Safari printed');
@@ -148,7 +148,8 @@ describe('a lasting page', () => {
   it('has a Play on a phone\'s first screen before any script, and on its side the words beside the picture', () => {
     // over the cartoon, the words pushed its key under the foot of every phone, and with the phone on its side the whole cartoon (25 Dec 2026)
     const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8');
-    assert.match(css, /@media screen and \(max-width: 61\.99rem\) \{ html:not\(\[data-made\], \[data-asked\]\) \.watch\.answer \.reel\.big-shown:not\(\.is-full\) \.reel-big \{ display: inline-flex; \} \}/);
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\nhtml:not\(\[data-made\], \[data-asked\], \[data-low\]\) \.watch \.reel\.big-shown/, 'nothing takes the big Play away there');
+    assert.match(html, /<div data-asks="Or watch it" data-opens="drawn" class="reel big-shown"/, 'and it stands where it will: it moved as the player woke');
     assert.match(css, /@media screen and \(orientation: landscape\) and \(max-height: 500px\) \{\s*html \.watch\.answer \.watch-in \{ display: grid;/, 'and with the biggest letters too, whose own rule for a reel\'s page (site.css) is as strong');
   });
 
