@@ -40,6 +40,8 @@ describe('which button opens the way in, on the device in hand', () => {
     assert.deepEqual(android(') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36'), { phone: 'android', way: 'more' });
     // Firefox makes no offer and has presses of its own: one of Chrome's three is not on it at all (24 Dec 2026)
     assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (Android 16; Mobile; rv:149.0) Gecko/149.0 Firefox/149.0' }), { phone: 'android', way: 'fox' });
+    // nor are Chrome's the ones on a Samsung phone's own browser, which about one visitor in twenty with a phone comes with (25 Dec 2026)
+    assert.deepEqual(android(') AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'), { phone: 'android', way: 'samsung' });
     assert.match(css, /html\[data-way="fox"\] \.pocket-android \{ display: none; \}/, 'nor is there a big button there, which could do nothing');
     assert.match(css, /html\[data-way="more"\]\[data-inside\] :is\(\.pocket-android, \.in-safari, \.tap-more, /, 'the big button, which can do nothing there, is not shown');
     // "Open this page in Safari first" said neither how nor where, and none of the presses after it is there to press (25 Dec 2026)
@@ -66,11 +68,19 @@ describe('the presses', () => {
     .filter((one) => one.includes(`[data-way="${way}"]`) && !one.includes('[data-inside]')).flatMap((one) => [...one.matchAll(/\.(tap-[a-z]+)/g)].map(([, name]) => name));
 
   it('are shown on each phone as that phone has them, each with its button', () => {
-    assert.deepEqual(['lines', 'dots', 'square', 'more', 'fox'].map((way) => shown(way).sort()), [
-      ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut'], ['tap-add', 'tap-app', 'tap-fox', 'tap-further']
+    assert.deepEqual(['lines', 'dots', 'square', 'more', 'fox', 'samsung'].map((way) => shown(way).sort()), [
+      ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut'], ['tap-add', 'tap-app', 'tap-fox', 'tap-further'],
+      ['tap-add', 'tap-addpage', 'tap-three', 'tap-tohome']
     ]);
     for (const [, name, inside] of page.matchAll(/<li class="(tap-[a-z]+)"><span class="tap-key[^>]*>(<svg|[A-Z][a-z]+)/g)) assert.ok(inside, name);
     assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-way="fox"\], \[data-by-hand\], \[data-inside\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
+  });
+
+  it('have the key over its words where there is no room beside it, or the address to type is in two pieces', () => {
+    assert.match(css, /\.pocket \.head \{ container: pocket \/ inline-size;/);
+    assert.doesNotMatch(css, /\.taps \{[^}]*container/, 'a list as wide as what is in it has no width at all once it is asked how wide it is');
+    assert.match(css, /@container pocket \(max-width: 16rem\) \{ \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
+    assert.match(css, /@container pocket \(max-width: 19rem\) \{ html\[data-font="opendyslexic"\] \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
   });
 
   it('can be tried on the drawn phone, which says each, with something there to press', () => {
@@ -89,7 +99,7 @@ describe('the presses', () => {
 
   it('are written down for every phone, for whoever has another, no scripts, or a sheet of paper', () => {
     const written = page.slice(page.indexOf('id="how"'));
-    for (const words of ['iPhone or iPad, in Safari', 'Add to Home Screen', 'Android phone, in Chrome', 'Install and create shortcut', 'Android phone, in Firefox', 'Add app to Home screen', 'Computer, in Chrome or Edge']) assert.ok(written.includes(words), words);
+    for (const words of ['iPhone or iPad, in Safari', 'Add to Home Screen', 'Android phone, in Chrome', 'Install and create shortcut', 'Samsung phone, in its own browser', 'Add page to', 'Android phone, in Firefox', 'Add app to Home screen', 'Computer, in Chrome or Edge']) assert.ok(written.includes(words), words);
     assert.match(css, /html:not\(\[data-phone\]\) \.pocket-way \{ display: none; \}/, 'with no scripts nothing says which phone it is, so these are all there is');
   });
 });
