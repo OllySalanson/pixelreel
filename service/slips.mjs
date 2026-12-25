@@ -50,6 +50,11 @@ const TURNS = new RegExp(`^[^\\p{L}]*(?:${[
   'non|mai|nessun[ao]?|niente|senza|se', 'não|nenhuma?|sem', 'niet|niets|nooit|geen|zonder|tenzij|als'
 ].join('|')})[^\\p{L}]*$`, 'iu');
 const turns = (words) => words.split(' ').some((word) => TURNS.test(word));
+/** A word that says what became of a thing, and those that lead to it ("has been refused"): a long sentence cut short before it left whoever read it to guess (25 Dec 2026). */
+const BECAME = /^[^\p{L}]*(?:refused|rejected|declined|denied|disallowed|dismissed|(?:un)?successful|approved|accepted|granted|awarded|upheld|overturned|cancell?ed|stopped|suspended|ended|terminated|closed|withdrawn|waived|refunded|(?:un)?paid|overdue|reduced|increased|expired)[^\p{L}]*$/iu;
+const LEADS_TO = /^(?:has|have|had|is|are|was|were|be|been|being|will|now|also|already|therefore)$/i;
+/** What says of a sum whether it is paid or owed: over a list it goes with each of its lines, and a line with one of its own ("Total to pay £80") is under no other. */
+const STANDS = /\b(?:(?:un|re)?paid|to pay|payable|refund(?:s|ed)?|credit(?:s|ed)?|waived|cancell?ed|written off|ow(?:ed?|ing)|(?:over)?due|outstanding|arrears|balance|total)\b/i;
 /** What a line of a list begins with. */
 const BULLET = /^(?:[•▪·*\-–]|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]) /i;
 /** How much of the end of a line is looked at for how it ends: a line put together from ten thousand is not read again for each. */
@@ -61,6 +66,10 @@ const RUNS_ON = /\b(?:the|a|an|of|to|and|or|by|for|your|our|with|from|on|in|at|i
 
 /** The most letters of a list's lead that go with each of its lines: under a longer one that turns them round, none of them is shown. */
 const LEAD_MOST = 200;
+/** And of what a list is called ("Already paid:"), which goes with each of its lines that has a figure and is no sentence: "January £75" was shown by itself (25 Dec 2026). */
+const CALLED_MOST = 40;
+/** What only leads into its lines and is no name of them: "To pay, you can:". */
+const LEADS_IN = /\b(?:can|could|may|might|must|should|will|would|to|is|are|have|has|by|if|or|and):?$/i;
 
 /** The sentences of a line of the paper. */
 function split(line) {
@@ -117,15 +126,23 @@ export function sentencesOf(paper) {
     }
   }
   const all = [];
-  let lead = null, under = 0;   // what a list stands under, and how many of its lines have been
-  for (const [i, { pieces, end, item, apart }] of lines.entries()) {
+  let lead = null, under = 0, called = false;   // what a list stands under, how many of its lines have been, and whether that is only what it is called
+  for (const [i, { pieces, end, item, row, apart }] of lines.entries()) {
     const said = split(pieces.join(' ').replace(/^[•▪·*\-–] /, '')).map((one) => one.trim()).filter(Boolean);
     if (!said.length) continue;
     if (lead && !(item || !under || (!apart && !/[.!?]$/.test(end)))) lead = null;
-    if (lead) said[0] = `${lead} ${under++ ? '... ' : ''}${said[0]}`;
+    const own = said.at(-1), next = lines[i + 1], ends = /[.!?]$/.test(end), states = said.length === 1 && STANDS.test(own);
+    if (called && lead && !item && (states || ends || end.endsWith(':'))) lead = null;
+    if (lead && !(called && (states || ends || (!lead.endsWith(':') && !/[£€$]/.test(own))))) said[0] = `${lead} ${under++ || (called && !lead.endsWith(':')) ? '... ' : ''}${said[0]}`;
     if (!lead || lead.length <= LEAD_MOST) all.push(...said);
     if (item) continue;
-    if (end.endsWith(':') || (!/[.!?]$/.test(end) && lines[i + 1]?.item)) { lead = turns(said.at(-1)) ? said.at(-1).slice(0, LEAD_MOST + 1) : null; under = 0; }
+    const name = own.length <= CALLED_MOST && !/\d/.test(own) && !LEADS_IN.test(own);
+    const heads = name && states && !row && !ends && next && !next.apart && /[£€$]/.test(next.pieces[0]);   // "Already paid", with no colon, straight over its sums
+    if (end.endsWith(':') || (!ends && next?.item) || heads) {
+      called = !turns(said.at(-1));
+      lead = !called ? said.at(-1).slice(0, LEAD_MOST + 1) : name && (heads || end.endsWith(':')) ? own : null;
+      under = 0;
+    }
   }
   return all;
 }
@@ -163,6 +180,7 @@ function cut(said, figures) {
       keep(clause >= 0 && first - (to - most + clause + 1) >= 2 ? to - most + clause + 1 : to - most, to);
     }
     for (const [i, word] of words.entries()) {
+      if (BECAME.test(word) && !kept.has(i) && LEADS_TO.test(words[i - 1] ?? '')) { let from = i - 1; while (from > 0 && from > i - 4 && LEADS_TO.test(words[from - 1])) from--; keep(from, i + 1); }
       if (!TURNS.test(word)) continue;
       let from = i;
       while (from > 0 && from > i - 2 && !/[,;:]$/.test(words[from - 1])) from--;   // "you owe nothing", and never back over a comma
@@ -183,6 +201,8 @@ function meant(words) {
   for (const { at, said } of figuresIn(text)) { rest.push(text.slice(from, at)); from = at + said.length; }
   return new Set([...rest, text.slice(from)].join(' ').toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => !PLAIN.has(word) && !DAYS.has(word)).map((word) => word.slice(0, 5)) ?? []);
 }
+/** The months and the days of the week in `words`: of "January £75" and "February £75" they tell which. */
+const daysIn = (words) => new Set(String(words).toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => DAYS.has(word)) ?? []);
 /** How much a figure says for itself: a sum, a number to ring or a day is seldom said of two things, "14 days" often is. */
 const WEIGHT = { '£': 3, '€': 3, $: 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
 
@@ -191,11 +211,11 @@ const WEIGHT = { '£': 3, '€': 3, $: 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
  * none that the paper has. The caption's figures count for three times the line's, as they are what is on the screen.
  */
 export function quotesFor(scenes, paper) {
-  const all = sentencesOf(paper).map((said) => ({ said, figures: figuresIn(said), words: meant(said) }));
+  const all = sentencesOf(paper).map((said) => ({ said, figures: figuresIn(said), words: meant(said), days: daysIn(said) }));
   const said = new Map();   // in how many of its sentences each figure is
   for (const { figures } of all) for (const is of new Set(figures.map((one) => one.is))) said.set(is, (said.get(is) ?? 0) + 1);
   return scenes.map(({ title = '', caption = '', say = '' }) => {
-    const shown = new Set(figuresIn(`${title}. ${caption}`).map((one) => one.is)), heard = new Set(figuresIn(say || '').map((one) => one.is)), words = meant(`${title} ${caption} ${say}`);
+    const shown = new Set(figuresIn(`${title}. ${caption}`).map((one) => one.is)), heard = new Set(figuresIn(say || '').map((one) => one.is)), words = meant(`${title} ${caption} ${say}`), days = daysIn(`${title} ${caption} ${say}`);
     let best = null;
     for (const one of all) {
       const shared = one.figures.filter(({ is }) => shown.has(is) || heard.has(is)), different = new Set(shared.map(({ is }) => is));
@@ -204,7 +224,7 @@ export function quotesFor(scenes, paper) {
       // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or a line of a list, or be said only once. So must any figure that is only heard
       const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
       if (!sure) continue;
-      const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0);
+      const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0) + ([...one.days].some((day) => days.has(day)) ? 1.5 : 0);
       if (best && worth <= best.worth) continue;
       const quoted = cut(one.said, shared);
       if (quoted) best = { quoted, shared, worth };
