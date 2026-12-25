@@ -130,9 +130,9 @@ describe('a lasting page', () => {
   it('has the question, its answer in a sentence and who says so over the cartoon, and says that there is a cartoon', () => {
     // eight in eight who had searched for a question wanted a sentence; met with it under the picture or over it, eight in eight chose over it (25 Dec 2026)
     const first = lastingOf('why-does-popcorn-pop').scenes[0].say, top = html.slice(html.indexOf('<div class="answer-head">'), html.indexOf('class="reel '));
-    assert.match(top, /<h1 id="watch-title">Why does popcorn pop\?<\/h1>/);
-    assert.ok(unescaped(top).includes(`<p class="answer-says">${first}</p>`));
-    assert.match(top, /<p class="answer-from">From <a href="https:\/\/www\.popcorn\.org\/[^"]+">the Popcorn Board<\/a>\.<\/p>/);
+    assert.match(top, /<h1 id="watch-title" data-quiet>Why does popcorn pop\?<\/h1>/, 'with no cloud behind it');
+    assert.ok(unescaped(top).includes(`<p class="answer-says" data-quiet>${first}</p>`));
+    assert.match(top, /<p class="answer-from" data-quiet>From <a href="https:\/\/www\.popcorn\.org\/[^"]+">the Popcorn Board<\/a>\.<\/p>/);
     assert.equal(html.match(/<h1/g).length, 1);
     const says = 'Read aloud, with the words on the screen.';
     assert.ok(html.includes(`<p class="reel-title">Or watch it</p>`) && html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${says}</p>`), 'before any script');
@@ -144,7 +144,7 @@ describe('a lasting page', () => {
   it('names over the cartoon only a page that says what the answer says', () => {
     // the NHS's page on botulism is there for the jar whose lid is domed, not for how to open one
     assert.doesNotMatch(lastingPage('how-do-you-open-a-stuck-jar', BASE), /answer-from/);
-    assert.match(lastingPage('how-does-insurance-make-any-money', BASE), /<p class="answer-from">From <a href="[^"]+">The Motley Fool, on how insurers earn<\/a>\.<\/p>/);
+    assert.match(lastingPage('how-does-insurance-make-any-money', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">The Motley Fool, on how insurers earn<\/a>\.<\/p>/);
     assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /See for yourself: <a [^>]+>the NHS, on botulism<\/a>/, 'where every page is');
   });
 

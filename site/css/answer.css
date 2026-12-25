@@ -6,12 +6,18 @@
 
 /* the question, its answer in a sentence and who says so, over the cartoon: eight strangers in eight wanted it there, and changed to it where they had met the other first (25 Dec 2026) */
 .answer-head { margin-bottom: 1rem; }
-.answer-head h1 { max-width: none; margin: 0; font-size: clamp(1.875rem, 3.2vw, 2.75rem); line-height: 1.1; }
-.answer-says { max-width: 46rem; margin: 0.4rem 0 0; font-size: 1.25rem; line-height: calc(var(--leading) - 0.15); }
-.answer-from { margin: 0.25rem 0 0; font-size: 1rem; }
+.answer-head > * { width: fit-content; max-width: none; margin: 0; }   /* no wider than its words, so the clouds and the sun may stand beside them (scenery.js) */
+.answer-head h1 { font-size: clamp(1.875rem, 3.2vw, 2.75rem); line-height: 1.1; }
+.answer-says { max-width: min(100%, 52rem); margin-top: 0.4rem; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: calc(var(--leading) - 0.2); }
+.answer-from { margin-top: 0.3rem; font-size: 1rem; }
 .answer-from a { color: inherit; }
 .watch.answer { padding-top: 0.75rem; }
-html[data-short] .answer .watch-in { --over: 21.5rem; }   /* what is over and under the picture (site.css), and the answer */
+@media (min-width: 62rem) and (orientation: landscape) {
+  html[data-short] .answer .watch-in { --over: 23rem; }   /* what is over and under the picture (site.css), and the answer */
+  /* beside a picture as big as a whole laptop's screen leaves them, the two keys stand one over the other from the first, as the script finds they must (pairKeys, player.js): it was the one thing that jumped as the page woke */
+  html[data-short] .answer .reel:not(.is-full) > .reel-keys { container: keys / inline-size; }
+  @container keys (width < 27rem) { html[data-short] .answer .reel:not(.is-full) > .reel-keys:not(.as-four) > :is(.reel-play, .reel-sound) { grid-column: 1 / -1; } }
+}
 
 /* the strip: a page of a comic, black round every picture and its words in a cream box under it; the last is empty. Its squares are a screen's: on
    paper an answer's page says them again below, and the cards under any other reel print as they always did (site.css) */
