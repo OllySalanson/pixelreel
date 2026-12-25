@@ -807,9 +807,9 @@ To make sure:
   service. They are in `kept.txt` beside the backups (`namehero/kept.txt` for NameHero's), each with
   the newest backup that has it, written once a backup is whole. `npm run bottles-safe -- check` says
   `LOST: ...` for any that is not listed, with the command that puts it back, and goes on saying so
-  until it is back, however many backups are made meanwhile. Where somebody asked for a note to be
-  deleted, `npm run bottles-safe -- gone <note>` says so, and it is not called lost (its copies in the
-  backups are deleted by hand). `npm run deploy` checks that the new version lists every note the old one
+  until it is back, however many backups are made meanwhile. Where somebody asks for a note to be
+  deleted, it goes from its place, from every backup (or `restore` would bring it back) and from
+  `kept.txt`, by hand. `npm run deploy` checks that the new version lists every note the old one
   did, and stops before deploying if a note is already lost.
 - **Once a day**: `npm run bottles-safe -- daily` (run every hour or so by a watch) does both
   places: a backup when the last is a day old, and the check; it prints only when a note is lost

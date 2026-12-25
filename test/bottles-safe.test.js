@@ -19,8 +19,8 @@ function stand(kept, backups = {}, name = 'pixelreel') {
     liveNotes: () => noteIds([...files.place].join('\n')),
     backupNotes: (stamp) => noteIds([...(files.backups[stamp] ?? [])].join('\n')),
     copy: (stamp) => { files.backups[stamp] = new Set(files.place); },
-    kept: () => new Map(files.kept),
-    keep: (notes) => { files.kept = [...notes]; },
+    kept: () => ({ notes: new Map(files.kept?.notes), whole: files.kept?.whole ?? null }),
+    keep: (list) => { files.kept = structuredClone(list); },
     putBack: (stamp) => { for (const f of files.backups[stamp]) files.place.add(f); }
   };
   return { files, store };
@@ -128,15 +128,20 @@ describe('keeping the notes safe', () => {
     assert.match((await run(['check'])).text, new RegExp(`^LOST: 1 note in pixelreel's backup of 20261126-080000 .*: ${B}\n`), 'and by the next run, whose last backup is without it');
   });
 
-  it('is told of a note that somebody asked to have deleted, and says no more of it', async () => {
-    const t = stand([A, B]), run = tool(t);
-    await run(['backup']);
-    t.files.place.delete(`bottles/${B}/note.json`);
-    assert.match((await run(['check'])).text, /\nWhere somebody asked for one to be deleted: npm run bottles-safe -- gone <note> --of pixelreel$/);
-    assert.equal((await run(['gone', B])).code, 0);
-    assert.equal((await run(['check'])).code, 0);
-    assert.equal((await run(['backup'], Date.parse('2026-11-28T10:00:00Z'))).code, 0);
-    assert.deepEqual((await run(['gone', 'that one'])), { code: 1, text: 'bottles-safe: name the note, as 20261127-093000-0a1b2c3d' });
+  it('tries again every hour, and says so, until a backup is whole, and makes none again for a day once it is', async () => {
+    const t = stand([A]), run = tool(t), copy = t.store.copy, at = (hours) => Date.parse('2026-11-27T09:30:00Z') + hours * 3600_000;
+    await run(['daily'], at(0));
+    t.files.place.add(`bottles/${B}/note.json`);
+    t.store.copy = (stamp) => { t.files.backups[stamp] = new Set([`bottles/${A}/note.json`, `bottles/${B}/note.json`]); throw new Error('the connection was lost'); };
+    for (const hours of [25, 26, 27]) assert.deepEqual(await run(['daily'], at(hours)), { code: 1, text: 'bottles-safe: pixelreel: the connection was lost' });
+    t.store.copy = copy;
+    assert.equal((await run(['daily'], at(28))).code, 0);
+    const made = Object.keys(t.files.backups).length;
+    await run(['daily'], at(29));
+    assert.equal(Object.keys(t.files.backups).length, made);
+    const none = stand([]), look = tool(none);
+    for (const hours of [0, 1, 2]) await look(['daily'], at(hours));
+    assert.equal(Object.keys(none.files.backups).length, 1, 'a place with no notes yet has one a day too');
   });
 
   it('once a day backs up both places, and between says nothing unless a note is lost', async () => {
@@ -225,15 +230,13 @@ describe('keeping the notes safe', () => {
     store.copy('20261127-093000');
     assert.deepEqual(store.backups(), ['20261127-093000']);
     assert.deepEqual(store.backupNotes('20261127-093000'), [A]);
-    assert.deepEqual([...store.kept()], [], 'nothing is in the list of every note ever backed up');
-    store.keep(new Map([[B, '20261126-093000'], [A, '20261127-093000']]));
-    assert.deepEqual([...store.kept()], [[A, '20261127-093000'], [B, '20261126-093000']], 'kept, and read back');
+    const list = { notes: new Map([[B, '20261126-093000'], [A, '20261127-093000']]), whole: '20261127-093000' }, file = join(bucket, 'namehero', 'kept.txt');
+    assert.deepEqual(store.kept(), { notes: new Map(), whole: null }, 'there is no list yet');
+    store.keep(list);
     hiccups = 2;
-    assert.equal(store.kept().size, 2, 'asked again where gcloud fails for a moment');
-    const list = readFileSync(join(bucket, 'namehero', 'kept.txt'), 'utf8');
-    writeFileSync(join(bucket, 'namehero', 'kept.txt'), `${list}${C}\n`);
+    assert.deepEqual(store.kept(), list, 'kept, and read back, asked again where gcloud fails for a moment');
+    writeFileSync(file, `${readFileSync(file, 'utf8')}${C}\n`);
     assert.throws(() => store.kept(), /namehero\/kept\.txt has a line that is no note and its backup: 20261127-080000-2a3b4c5d$/, 'a line that is cut is said, never left out');
-    writeFileSync(join(bucket, 'namehero', 'kept.txt'), list);
     assert.deepEqual(store.backups(), ['20261127-093000'], 'the list is no backup');
     // lost on NameHero, and the site's list changed since: only the lost files go back
     rmSync(join(there, `bottle-data/bottles/${A}`), { recursive: true });
