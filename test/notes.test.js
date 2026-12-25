@@ -428,7 +428,7 @@ describe('the box', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const shut = [^\n]*\n {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}const given = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
     assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)* {6}if \(!taken\) \{\n {8}const now = \[told \|\| addedSays\(/, 'said once the new one is in the list');
-    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '' \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
+    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '', over = null \} = \{\}\) \{[^\n]*\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
   it('can make a reel from a link, from a photo or a PDF alone, or from words in the line', () => {
@@ -897,7 +897,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) sayIn\(says, refused\); \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
+    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
@@ -1109,7 +1109,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   it('and only then: not for the same question asked again, nor over a photo given since, and says that a photo sent with no words was not kept', async () => {
     const { addedSays, droppedFile, settleAsked, startNotes, readNotes } = await import('../site/js/notes.js'), words = 'What does this letter mean?', id = 'r'.repeat(22);
     const jpg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], 'letter.jpg', { type: 'image/jpeg' });
-    for (const made of [true, false]) {
+    for (const made of [true, false, 'typed']) {
       const page = answered(words);
       try {
         const notes = startNotes('make', { first: true });
@@ -1117,14 +1117,15 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         await page.press();
         await until(() => page.went.length);
         page.tell('pagehide');
-        if (made) settleAsked(globalThis.sessionStorage, id, true);
+        if (made === true) settleAsked(globalThis.sessionStorage, id, true);
         page.tell('pageshow', { persisted: true });   // back here, with its reel made, or still being written
         await notes.file(jpg());
         assert.equal(page.parts['mynotes-says'].textContent, addedSays('picture', 'letter.jpg'));
-        if (made) { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); }
-        if (!made) settleAsked(globalThis.sessionStorage, id, false);
+        if (made === 'typed') { page.parts['mynotes-box'].value = 'And in Welsh?'; for (const fn of page.heard['mynotes-box:input']) fn({}); }
+        if (made === true) { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); }
+        if (made !== true) settleAsked(globalThis.sessionStorage, id, false);
         page.tell('pageshow', { persisted: true });
-        assert.deepEqual([page.again(), page.parts['mynotes-box'].value, readNotes(globalThis.sessionStorage, 'make')], [0, words, [words]], String(made));
+        assert.deepEqual([page.again(), page.parts['mynotes-box'].value, readNotes(globalThis.sessionStorage, 'make')], made === 'typed' ? [0, `${words}\nAnd in Welsh?`, [words, 'And in Welsh?']] : [0, words, [words]], String(made));
         await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
       } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
     }
@@ -1341,7 +1342,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1500, height: 2000, close() {} }) });
     document.createElement = (tag) => {
       if (tag !== 'canvas') return make.call(document, tag);
-      const on = [], canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture) => on.push(picture.name), getImageData: () => { throw new Error('none here'); } }), toBlob: (done) => { drawn.push(on); if (on.length === 2) { const press = out; out = null; press?.(); } done(new Blob([new Uint8Array(3)], { type: 'image/jpeg' })); } });
+      const on = [], canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture) => on.push(picture.name), getImageData: () => { throw new Error('none here'); } }), toBlob: (done) => { drawn.push(on); if (on.length >= 2) { const press = out; out = null; press?.(); } done(new Blob([new Uint8Array(3)], { type: 'image/jpeg' })); } });
       return canvas;
     };
     try {
@@ -1355,6 +1356,15 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       out = page.heard['button:click'].at(-1);
       await notes.file(jpg('more.jpg'));
       assert.deepEqual(drawn.filter((on) => on.length === 2).at(-1), ['right.jpg', 'more.jpg'], 'and the one after goes with that one alone');
+      // a reader of the mend, the same night: a fifth photo, with the four before it taken out, was lost ("That could not be read"), and so was one there had been no room for
+      await notes.file(jpg('three.jpg'), { more: [jpg('four.jpg')] });
+      out = page.heard['button:click'].at(-1);
+      await notes.file(jpg('five.jpg'));
+      assert.deepEqual([out, page.parts['mynotes-says'].textContent], [null, addedSays('picture', 'five.jpg')], 'a fifth goes in alone, once there is room');
+      await notes.file(jpg('six.jpg'), { more: [jpg('seven.jpg')] });
+      out = page.heard['button:click'].at(-1);
+      await notes.file(jpg('eight.jpg'), { more: [jpg('nine.jpg')] });
+      assert.deepEqual([out, drawn.filter((on) => on.length >= 2).at(-1).length, drawn.filter((on) => on.length === 2).at(-1)], [null, 2, ['eight.jpg', 'nine.jpg']], 'and so does one there was no room for beside the three');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
@@ -3135,7 +3145,7 @@ describe('something shared from a phone over other words in the box', () => {
         await settle();
       };
       const key = (at) => at.nodes.flatMap((one) => (one.nodes ? [one, ...key(one)] : [])), back = () => key(says).find((one) => one.textContent === ASIDE_SAYS.back && one.tag === 'button');
-      await work({ ...page, box, says, back, type: async (words) => { box.value = words; await box.tell('input'); }, share: (words) => done(() => notes.add(words, { andMake: true })), file: (one) => done(() => notes.file(one, { andMake: true })), press: () => done(() => page.$('mynotes-add').tell('submit')) });
+      await work({ ...page, box, says, back, notes, type: async (words) => { box.value = words; await box.tell('input'); }, share: (words) => done(() => notes.add(words, { andMake: true })), file: (one) => done(() => notes.file(one, { andMake: true })), press: () => done(() => page.$('mynotes-add').tell('submit')) });
     } finally {
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
@@ -3144,7 +3154,7 @@ describe('something shared from a phone over other words in the box', () => {
 
   // a reader of the code, 25 Dec 2026: put in after them with no space, "how do trams workhttps://youtu.be/..." was nobody's address, and nothing said so
   it('is a link that cannot be read, and is said to be one, with what was there put aside for it', async () => {
-    await open({}, made, async ({ box, says, type, share, back, $ }) => {
+    await open({}, made, async ({ box, says, type, share, back, notes, $ }) => {
       const link = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
       await type(OLD);
       await share(link);
@@ -3154,6 +3164,8 @@ describe('something shared from a phone over other words in the box', () => {
       await type('');   // the link deleted by hand, and not by the key that puts back what was there
       assert.ok(back(), 'which is still offered: it went with what was said of the link, and their question was gone');
       await type(link);
+      await notes.file(new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(2_000)], 'bill.pdf', { type: 'application/pdf' }));
+      assert.ok(back(), 'and whatever else is given meanwhile');
       await back().tell('click');
       assert.equal(box.value, OLD);
       assert.equal(says.textContent.includes(cannotRead(link)), false);
