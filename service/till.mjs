@@ -134,6 +134,8 @@ const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null,
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
 /** Whether the month `sub` is in is not paid for: its card did not pay, its bill is a draft yet, or was let go of. A dearer plan's bill, which waits on their bank while the month is theirs, is none of these. */
 const isOwed = ({ latest_invoice: bill }) => bill?.billing_reason === 'subscription_cycle' && bill.status !== 'paid';
+/** Whether `sub` is set to end with the month it is in: stopped, not by its seller for a day further on. */
+const isEnding = (sub) => sub.cancel_at_period_end || Boolean(sub.cancel_at && sub.cancel_at <= sub.items.data[0].current_period_end);
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
 /** The payments whoever pays `pay` pressed Pay for (payOf), a list of its own: one kept from before 24 Dec 2026 says only when the first was. */
@@ -144,14 +146,14 @@ const pressedOf = (pay) => [...pay?.pressed ?? (pay?.began ? [{ at: pay.began, p
  * kept before (`was`): { customer, sub, plan, name, reels, amount, taken, currency, began, pressed, from, until, count, state, tries }. `taken` is what
  * was last paid, which is not `amount` where a plan was changed part way through its month. `began` is when it was first paid for, `pressed` each payment they pressed Pay for, { at, plan, amount }: the first, and each dearer plan, and never a month that came round by itself. `from` and `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
  * as one begins, Stripe has moved the subscription's month on an hour before it asks the card. `state` is 'on', 'ends' (stopped,
- * so the month paid for is its last), 'late' (the card did not pay for the next) or 'over'.
+ * so the month paid for is its last; not while the card is asked for that month, which it may pay yet: Till.#end), 'late' (the card did not pay for the next) or 'over'.
  */
 export function payOf(sub, was = null) {
   const kept = was?.sub === sub.id ? was : null, item = sub.items.data[0], paid = sub.latest_invoice?.status === 'paid';
   const from = paid ? item.current_period_start * 1000 : kept?.from ?? null;
   let until = paid ? item.current_period_end * 1000 : kept?.until ?? null;
   if (!isLive(sub) && until && sub.ended_at) until = Math.min(until, sub.ended_at * 1000);   // ended at once, as by its seller giving the money back
-  const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : sub.cancel_at_period_end || sub.cancel_at ? 'ends' : 'on';
+  const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : (sub.cancel_at_period_end || sub.cancel_at) && !(isEnding(sub) && isOwed(sub)) ? 'ends' : 'on';
   const taken = paid ? sub.latest_invoice.amount_paid : kept?.taken, plan = sub.metadata.plan ?? null, pressed = pressedOf(kept);
   if (paid && taken > 0 && pressed.at(-1)?.plan !== plan) pressed.push({ at: from, plan, amount: taken });
   return {
@@ -289,7 +291,7 @@ export class Till {
    * Lets go of every bill of subscription `id` not paid yet, so that none ever can be. Once its plan has ended Stripe tries the card for one no more, but
    * leaves it open, to be paid on its own page, where Stripe's emails lead and a bank asks its yes (card). Tried on its practice side, 24 Dec 2026.
    * A month's bill is a draft for the hour after that month begins, and only one made final can be let go of: it is made so without asking the card.
-   * Throws where one may still be taken, so nobody is told that nothing more will be.
+   * Throws where Stripe did not answer; one it will not let go of, as its card is being asked in that very moment, is left open (#end).
    */
   async #letGo(id) {
     try {
@@ -299,13 +301,26 @@ export class Till {
       for (const bill of bills) await this.stripe('POST', `invoices/${bill.id}/void`);
     } catch (err) {
       if (err.unanswered || [409, 429].includes(err.status)) throw err;
-      this.log(`till: a bill of ${id} was not let go of: ${err.message}`);   // paid in the same moment, or it may not: whoever asked looks again
+      this.log(`till: a bill of ${id} was not let go of: ${err.message}`);   // paid in the same moment, or being asked for: whoever asked looks again
     }
   }
 
-  /** Ends subscription `id` now, so it never takes money again. One that has ended already is as good. */
-  async #end(id) {
+  /**
+   * Ends subscription `id` now, so it never takes money again. One that has ended already is as good. Not where a month's bill is open still, its card being asked: ended then, it paid all the same, and whoever stopped
+   * had been told that nothing more would be taken, or their account was gone (25 Dec 2026). It takes no other month, and is refused, to be asked for again in a minute, once that card has answered.
+   * `keeps`: whoever only stops, and whose month was paid after all, by its card or on the bill's own page a moment ago, has that month, as anybody who stops does.
+   */
+  async #end(id, { keeps = false } = {}) {
     await this.#letGo(id);
+    const sub = await this.#subscription(id);
+    if (keeps && isLive(sub) && sub.latest_invoice?.status === 'paid') {
+      await this.stripe('POST', `subscriptions/${id}`, { cancel_at_period_end: true });
+      return;
+    }
+    if (isLive(sub) && isOwed(sub) && sub.latest_invoice.status === 'open') {
+      if (!isEnding(sub)) await this.stripe('POST', `subscriptions/${id}`, { cancel_at_period_end: true });
+      throw new Refused(409, TILL_SAYS.lost);
+    }
     try {
       await this.stripe('DELETE', `subscriptions/${id}`);
     } catch (err) {
@@ -349,6 +364,11 @@ export class Till {
     for (let tries = 0; tries < 8; tries++) {
       const found = await this.db.get(`accounts/${id}`), was = found?.data.pay ?? null;
       sub = await this.#subscription(subscription);
+      // stopped, with a month not paid for: before 25 Dec 2026, by Stripe itself, or as its card was being asked, which has refused now (#end). It was asked for days after they had stopped
+      if (isLive(sub) && isEnding(sub) && isOwed(sub) && (sub.latest_invoice.status !== 'open' || sub.status === 'past_due')) {
+        await this.#end(sub.id, { keeps: true });
+        sub = await this.#subscription(subscription);
+      }
       const other = was?.sub && was.sub !== sub.id && was.state !== 'over';
       if (!found || found.data.closed || other) {
         if (isLive(sub) && (!other || isLive(await this.#subscription(was.sub)))) {
@@ -583,10 +603,7 @@ export class Till {
   async stop(account) {
     if (!this.#paying(account)) throw new Refused(409, TILL_SAYS.none);
     const { sub, state } = account.pay, owed = state === 'late' || isOwed(await this.#subscription(sub));
-    if (owed) await this.#letGo(sub);
-    // one whose month was paid after all, on the bill's own page a moment ago, has that month, as anybody who stops does; and one whose card is being asked in this very moment has it if that pays
-    const bill = owed && (await this.#subscription(sub)).latest_invoice?.status;
-    if (owed && bill !== 'paid' && !(bill === 'open' && state !== 'late')) await this.#end(sub);
+    if (owed) await this.#end(sub, { keeps: true });
     else await this.stripe('POST', `subscriptions/${sub}`, { cancel_at_period_end: true });
     return this.apply(sub);
   }

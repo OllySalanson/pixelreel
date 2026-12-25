@@ -3117,7 +3117,7 @@ until when they may have what they paid back while they still may (`refund`, and
 for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
 paying again* takes that back, and an email says so, with what is taken and when (`again`). A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. For the hour after a month begins its bill is a draft, and the card is not asked yet: *Stop paying*, or deleting the account, lets go of that bill and ends the plan there and then
-(`#letGo`), and a dearer plan waits until it is paid (`soon`), or both would be taken. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
+(`#letGo`); in the seconds the card is being asked nothing can, so it is said not to have worked, and no other month is taken (`#end`); and a dearer plan waits until it is paid (`soon`), or both would be taken. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
 £3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
 opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is
 left of the old month is worked out once (`leftOf`, to the second, as Stripe does it) and taken off as a line of its own, as Stripe will not hold

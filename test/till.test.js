@@ -869,6 +869,52 @@ describe('the till, as a visitor pays at it', () => {
       }
     });
 
+    it('keeps it too where the card pays as its bill is being let go of', async () => {
+      const { jo, sub } = await hour();
+      let paid = null;
+      stripe.fail = ({ what }) => { if (what !== 'POST invoices/:id/void') return null; paid ??= stripe.monthPaid(sub); return { status: 400, body: { error: { type: 'invalid_request_error', message: 'This invoice is paid.' } } }; };
+      const { pay } = await jo.post('stop');
+      stripe.fail = () => null;
+      await paid;
+      await settled();
+      assert.deepEqual([pay.state, sub.status, sub.cancel_at_period_end, stripe.charges.length], ['ends', 'active', true, 2]);
+    });
+
+    /** Somebody whose card is being asked in this very moment: Stripe lets go of no such bill. */
+    const asked = async () => {
+      const one = await hour();
+      stripe.invoices.get(one.sub.latest_invoice).status = 'open';
+      stripe.fail = ({ what }) => (what === 'POST invoices/:id/void' ? { status: 400, body: { error: { type: 'invalid_request_error', message: 'This invoice has a payment under way.' } } } : null);
+      return one;
+    };
+    it('never says it has stopped while the card is being asked, and takes no other month whatever that card answers', async () => {
+      const { jo, sub } = await asked(), about = mails.length;
+      assert.deepEqual([await jo.post('stop'), await jo.close()], [{ status: 409, error: TILL_SAYS.lost }, 503]);
+      await settled();
+      assert.deepEqual([sub.status, sub.cancel_at_period_end, (await jo.plans()).pay.state, mails.length], ['active', true, 'on', about], 'nor by its email, or on the page');
+      stripe.fail = () => null;
+      assert.equal(await later(sub), 2, 'it paid');
+      assert.deepEqual([(await jo.post('stop')).pay.state, sub.status], ['ends', 'active'], 'and they have the month they paid for');
+      assert.match(mails.slice(about).findLast((mail) => mail.subject === 'You have stopped paying').text, /You keep what you paid for until 18\u00a0February\./);
+
+      const refused = await asked();
+      assert.equal((await refused.jo.post('stop')).status, 409);
+      stripe.fail = () => null;
+      stripe.customers.get(refused.sub.customer).card = 'refused';
+      const before = stripe.charges.length;
+      await later(refused.sub);
+      assert.deepEqual([refused.sub.status, stripe.invoices.get(refused.sub.latest_invoice).status, stripe.charges.length], ['canceled', 'void', before], 'refused, it is asked no more, with no other press');
+    });
+
+    it('lets go of the month of whoever was set to end by other hands with it not paid, and leaves one to end on a later day', async () => {
+      for (const [how, status, taken] of [[{ cancel_at_period_end: true }, 'canceled', 0], [{ cancel_at: Date.parse('2027-06-01T00:00:00Z') / 1000 }, 'active', 1]]) {
+        const { sub } = await hour(), before = stripe.charges.length;
+        await stripe.tell('customer.subscription.updated', Object.assign(sub, how));
+        await settled();
+        assert.deepEqual([sub.status, await later(sub) - before], [status, taken]);
+      }
+    });
+
     it('takes nothing for an account deleted then, or for a plan its seller ended', async () => {
       const gone = await hour();
       assert.equal(await gone.jo.close(), 200);
