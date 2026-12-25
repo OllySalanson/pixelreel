@@ -1211,6 +1211,14 @@ describe('making a reel starts on the home page', () => {
     }
   });
 
+  it('says what is free, and for whom, where more are sold: never as if nobody had to sign in, nor as if they had to first', () => {
+    const cost = (door) => { const { rooms, room } = building({ values: { here: 'on' }, door }); return [rooms.find(({ id }) => id === 'cost').says, /<p>([^<]*)/.exec(room('cost').split('floor-answer')[1])[1].trim()]; };
+    const door = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' }, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£2'], plans: [] } };
+    assert.deepEqual(cost(door), ['3 free every month.', 'That is with a free account. No sign-up to start. Want more? From £2 a month.']);
+    assert.deepEqual(cost({ ...door, free: null })[1], 'Want more? From £2 a month.');
+    assert.doesNotMatch(cost({ ...door, signUp: false }).join(' '), /every month/, 'where nobody is ever asked to sign in, no number of them is so');
+  });
+
   it('draws the rooms of How it works by a program, and serves each one', () => {
     const css = readFileSync(root('site/css/house.css'), 'utf8'), rooms = [...css.matchAll(/url\((\/site\/art\/house-[a-z-]+\.png)\)/g)].map(([, path]) => path);
     assert.ok(rooms.length >= 8, rooms.join(' '));
@@ -1230,8 +1238,8 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('who'), /<p>Delete it any time, on the device you made it on\./);
     assert.match(chat.room('who'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
     // and what to do with a letter that is all private: the pen is only in the box here
-    assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. Paste the words, and its first lines are kept until you delete the cartoon\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
-    assert.match(chat.room('sees'), /<p>Black out your name, address and account number first\. <a href="\/privacy">/);
+    assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. If you paste the words, the start of them is kept until you delete the cartoon\. Take your name, address and account number out first\. On a photo, a black pen helps you\. <a href="\/privacy">/);
+    assert.match(chat.room('sees'), /<p>Take your name, address and account number out first\. <a href="\/privacy">/);
   });
 
   it('has a letter beside the box on a computer, and over it on a phone, for Reelie to eat, and what it said', () => {
@@ -5609,6 +5617,14 @@ describe('press words to hear them', () => {
     // the second sentence, found again in the page
     const [from, to] = spans[1], letters = at.slice(from, to).filter(Boolean);
     assert.equal(words.data.slice(letters[0].offset, letters.at(-1).offset + 1), 'Dyslexia,  or tired eyes.');
+  });
+
+  it('reads out only what is on show: not the other phone\'s browser, which the style sheet keeps out of sight', () => {
+    // "Open Safari", with Chrome there for Android alone, was read as "Open SafariChrome." (25 Dec 2026)
+    const safari = el('B', [text('Safari')]), chrome = el('B', [text('Chrome')]), press = el('LI', [text('Open '), safari, chrome, text('.')]);
+    assert.equal(wordsOf(press), 'Open SafariChrome.', 'with no style to ask, all of it');
+    globalThis.getComputedStyle = (part) => ({ display: part === chrome ? 'none' : 'inline' });
+    try { assert.equal(wordsOf(press), 'Open Safari.'); } finally { delete globalThis.getComputedStyle; }
   });
 
   it('marks the sentence being said in gold, where the browser can mark words without changing the page', () => {
