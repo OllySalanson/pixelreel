@@ -4123,7 +4123,9 @@ else `home`. "Upstairs", or what somebody only says they hear or see, is next do
 `dangerIn`'s 'crime', of a car or a bike too; and so is one not known who keeps coming near, though nobody is said to follow (`comesNear`).
 
 *A game, a match or a pet in the line* (`byHand` in `site/js/trouble.js`, 25 Dec 2026) keeps "my brother hit me with a snowball" quiet, but not "my dad hits me when I lose at football": where somebody at home, or who looks after them, hit or touched
-`me`, only a game named in the same breath is play, and what comes after "when", "because" or "and" is not. What somebody was left when a parent died, a house or money, is no child left behind (`WILLED`).
+`me`, only a game in the same breath is play. "And", "but", "before", "while" and "for six" are that breath still; "when", "if", "because", "after", "every" and what they were punished for ("for losing") end it (`MEANWHILE`). A hit "when we play" is the
+game's own, and a touch is not. What somebody was left is no child left behind only where the line is about the will, the tax on it, or a solicitor after a death (`willed`). A baby lost is let off only by an exact ordinary phrase (`ALL_WELL`: "gone up a nappy
+size", "library book due date"), each taken out and the rest still heard: never by a list of what may follow, which lost cries nobody had thought of. "I'm going to shake him", of a baby, is `harm`, as "I'm going to hurt him" is (`mayShake`).
 
 *A grown-up who tells of a child* (`grownUpTells`, 24 Dec 2026: "a child in my class told me her uncle touches her") has the NSPCC and the council first (`worried` in `RING`), and Childline
 after, which is for whoever is under 19: the NSPCC is shut but for six hours a weekday. It goes by the words in their own tab, and nobody sent the reel is told. Where it is not sure who is

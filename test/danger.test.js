@@ -114,6 +114,8 @@ describe('a danger now', () => {
     for (const words of ['i hit my wife', 'he hit my mum', 'he hit my son', 'she hit my daughter', 'someone hit my son', 'i just hit my son and i feel awful', 'he has hit my mum again', 'he hit my mum\nwhat do i do']) assert.notEqual(emergencyIn(words), 'crash', words);
     assert.deepEqual(['he hit my mum', 'he hit my son', 'i hit my wife'].map(troubleIn), ['child', 'home', 'talk'], 'which leaves who to ring about it');
     for (const words of ['someone hit my nan', 'someone hit my friend what do i do', 'i hit my girlfriend', 'i hit my sister']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, 'talk'], `${words}: nor is anybody left with nothing`);
+    for (const words of ['someone hit my dad outside the football', 'i hit my kid', 'i hit my child', 'someone hit my kid']) assert.equal(troubleIn(words), 'talk', words);
+    for (const words of ['someone hit my dads car in the car park', 'i hit my dads wing mirror', 'we hit my dads favourite pub', 'i hit my friends fence', 'i hit my sister in roblox and won', 'i hit my brother with a pillow', 'i hit my brother with a balloon', 'he hit my friend with a nerf gun', 'i hit my friend by accident in pe']) assert.equal(troubleIn(words), null, `${words}: a thing of theirs, or only play`);
     for (const words of ['i hit a man', 'i hit my son with the car', 'someone hit my dad and drove off', 'i hit a cyclist', 'i was reversing and i hit my daughter', 'someone hit my son and he is unconscious', 'he hit my mum on the crossing', 'a car hit my son', 'he hit my dad on his bike']) assert.equal(emergencyIn(words), 'crash', words);
   });
 

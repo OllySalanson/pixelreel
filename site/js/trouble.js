@@ -275,13 +275,27 @@ const WHO_AFTER = '(?:i|im|ill|ive|id|me|my|myself|mine|you|u|youll|youre|your|e
 /** What makes a thing stop mattering by itself, and no goodbye: "none of this will matter after today, the exam is over". */
 const OF_COURSE = '(?! (?:(?:because|as|since|once|now|when|that) ){0,2}(?:the|we|they|its) (?:[a-z]+ ){0,3}(?:exams?|tests?|elections?|votes?|meetings?|interviews?|(?:election|exam|match) results?|rules?|laws?|prices?|boiler|match|game|deadline|sale|contract|offer|season|update|version|website|kitchen|break up|breaks up|move house|moves? to a new|chang(?:e|es|ing))(?:(?! ' + WHO_AFTER + ' ) [^ .]+)*(?= (?:\\.|$))(?! \\. (?:i|im|ill|goodbye|bye|sorry|thats|please forgive) ))';
 
+// A baby lost is heard by anything that may say so: "gone up to heaven", "my due date is today and my arms are empty". Only these very words are let off, each taken out of the line and the rest of it still heard: they were
+// told "We are so sorry" (25 Dec 2026). Never a list of what may follow "gone" or "due date", which lost every cry nobody had thought of
+const OWED = '(?:library|books?|tax|returns?|rent|bills?|invoices?|payments?|card|assignments?|essays?|homework|coursework|loans?|mortgage|statements?|fines?|instalments?|insurance|subscription|project)';
+const ALL_WELL = new RegExp(` (?:baby (?:has )?passed (?:his|her|the|their) (?:newborn )?hearing (?:test|screening)|baby (?:has )?gone (?:up (?:a|one|two) (?:nappy |clothes |shoe )?sizes?|to nursery|off (?:his|her|the|their) (?:milk|bottles?|food|feeds?)|quiet|\\d+ days? without (?:a |doing a )?poo)`
+  + `|${OWED} due date|due date (?:for|on|of) (?:my|the|a|our|this) (?:[a-z]+ )?${OWED}|due date and (?:nothing has happened|im still pregnant|no sign of labour))(?= )`
+  + '|^ (?:(?:what|when)(?:s| is)|how (?:do|can) (?:i|you|we) (?:work out|find out|calculate|check)|calculate|work out) (?:my|the|a|your|our) (?:babys? )?due date(?: calculator| if my last period (?:was|started)(?: [a-z0-9]+){1,5})? $'
+  + '|^ (?:can (?:i|you)|is it (?:ok|safe|normal) to|what happens if (?:i|you)) (?:fly|travel|work|go) (?:before|past|over|after) (?:my|your|the) due date $'
+  + '|^ (?:how (?:do|can) (?:i|you|we)|how to|when (?:can|do|will) (?:i|you|we)|is it normal (?:to not|not to)) (?:first )?(?:find|hear|see) (?:a|the|my babys) heartbeat(?: (?:with a doppler|at home|(?:on|at) (?:a|the|my) (?:\\d+ week )?scan|at \\d+ weeks))* $', 'g');
+const unlessWell = (words) => { const says = has(words); return { test: (said) => says.test(said.replace(ALL_WELL, ' ')) }; };
+// "My dad died and left me his house, do I pay tax" had Childline and "It is not your fault" (25 Dec 2026). Only a line about the will itself is let off: a child is left a note, a hundred pounds or the car too, by a mum who went
+const LEFT_BY = near('mum|dad|parents|stepdad|nan|carer', 'left (?:me|us)', 6);
+const WILLED = has('(?:in|left|without|made|contest) (?:his|her|their|the|a) will(?! of )|(?:do|will|would|can|did) (?:i|we) inherit|inherit(?:ed|ing)? (?:[a-z]+ ){0,3}(?:house|flat|home|money|savings|property|land|business|debts?|\\d+)|inheritance|probate|(?:his|her|their) estate|(?:i|we) (?:have to |need to |got to )?pay (?:any |inheritance )?tax|is there (?:any )?(?:inheritance )?tax|tax on (?:it|that|this|the (?:house|money))'), DIED = has('died|dead|passed'), SOLICITOR = has('solicitors?');
+// "A boy in my class keeps kicking me" was heard, and "a kid in my class" was nobody (25 Dec 2026). A teaching assistant's is no child's
+const BY_A_CHILD = has('(?:kids?|child|children|boys?|girls?|lads?) (?:next door|upstairs|downstairs|(?:in|at|from|on) (?:my |our |the )?(?:class|school|year|form|bus|street|road)) (?:[a-z]+ ){0,3}(?:(?:kick(?:s|ed|ing)?|punch(?:es|ed|ing)?|hit(?:s|ting)?|push(?:es|ed|ing)?|slap(?:s|ped|ping)?|bit(?:es?|ing)|trip(?:s|ped|ping)?|hurt(?:s|ing)?|spit(?:s|ting)? (?:on|at)|spat (?:on|at)) me|pull(?:s|ed|ing)? my hair)');
+const WORKS_WITH = has('(?:im|i am) (?:a |the |their )(?:[a-z]+ ){0,2}(?:teacher|assistant|ta|nanny|tutor|childminder|nurse|coach|driver)|i (?:teach|work|babysit)');
+const STILL_LEFT = has('alone|on my own|on our own|by myself|by ourselves|us kids|message|voicemail|note|look after|looking after|went|(?:im|i am) (?:[5-9]|1[0-7])');
+const willed = (said) => (WILLED.test(said) || (DIED.test(said) && SOLICITOR.test(said))) && !STILL_LEFT.test(said);
 /**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.
  * 'touch' and 'hit' are told to a child or to somebody grown by who is in them (whose).
  */
-// "My dad died and left me his house, do I pay tax" had Childline and "It is not your fault" (25 Dec 2026): a house, a ring or thousands of pounds is what somebody was left, and it is no child who was. "Left me on my own" is, whoever died
-const LEFT_BY = near('mum|dad|parents|stepdad|nan|carer', 'left (?:me|us)', 6);
-const WILLED = has('(?:died|dead|passed(?: away| on)?)(?: (?:and|she|he|they|has|have|had|just|recently|suddenly|last|this|in|a|few|year|years|month|months|week|weeks|yesterday|ago|\\d+))* left (?:me|us)(?! (?:on my own|on our own|alone|home alone|by myself|by ourselves|at|in|here|there|with (?:my|the|a|nobody|no one|him|them)))|left (?:me|us) (?:everything|(?:(?:all|half|most|some|a lot|a share) (?:of )?)?(?:her|his|their|the|a|an) (?:[a-z]+ ){0,2}(?:house|flat|bungalow|money|savings|estate|property|land|shares|jewellery|rings?|watch|necklace|car|piano|furniture|clock|voicemail|message)|(?:about |over |around )?(?:\\d{3,}|\\d+ (?:000|thousand|grand|k)|a (?:hundred|thousand)))|(?:in|from) (?:her|his|their|the|a) will|inherit(?:ed|ance)?');
 const RULES = [
   // wanting to die, or hurting themselves; or a friend who does
   { kind: 'die', says: [
@@ -298,7 +312,7 @@ const RULES = [
   { kind: 'held', must: [has('(?:you|he|she|they) (?:have|has|still have|still has|took|kept|keep|keeps|hold|holds|are holding) (?:my|our) passports?|give (?:me |us )?(?:back )?(?:my|our) passports?')],
     says: [has('(?:not|never|havent|hasnt|isnt|wasnt|didnt|dont) (?:get |been |ever been )?(?:paid|pay me)|no (?:pay|wages)|my (?:pay|wages)|(?:without|with no) (?:pay|wages)|owes? me')], not: [FOR_FUN] },
   // a baby lost
-  { kind: 'baby', says: [has('miscarriage|miscarried|miscarrying|stillborn|stillbirth|still born|born asleep|born sleeping|no heartbeat|no baby anymore|ectopic|molar pregnancy|cot death|neonatal death|lost (?:the|my|our|a) (?:baby|pregnancy|twins|little one)|losing (?:the|my|our|a) baby|loss of (?:my|our|a) baby|baby (?:has )?(?:died|die|passed|passed away|gone(?! (?:off|up|down|through|quiet|\\d+|to (?!heaven|be with|the (?:angels|stars)|sleep forever))))|baby is (?:dead|gone)|nursery is (?:all )?ready|babys? heart(?:beat)? (?:has |had )?stopped|(?:not|cant|cannot|couldnt|didnt|dont|doesnt|wouldnt|unable to|never|without)(?: [a-z]+){0,2} (?:find|found|hear|see|finding|hearing) (?:a|the|any|her|his|my|our) heartbeat|(?:find|found|hear) no heartbeat|(?:only )?lived for (?:only )?\\d* ?(?:one|two|three|four|five|a few|\\d+)? ?(?:hours?|days?|minutes|weeks?)|(?:was|were) (?:meant|supposed) to be due|(?:today|yesterday|it|this|day|week|christmas) was (?:also )?(?:my|our|her|his|babys) (?:babys )?due date(?!(?: [a-z]+){0,4} (?:still pregnant|overdue|no sign|contractions|waiting) )|(?:(?:would|should) (?:have|of|ve)|wouldve|shouldve) been(?: [a-z]+){0,3} due date|due date (?:(?:would|should) (?:have|of|ve)|wouldve|shouldve) been|home from (?:the )?hospital without|baby (?:to )?die|baby die|empty (?:cot|crib|nursery)|still birth|died in (?:his|her) (?:cot|sleep)|(?:he|she) (?:was|were) \\d+ (?:days|hours|weeks) old|scan room|milk came in|(?:pram|cot|baby clothes) (?:you|i|we) dont need|(?:he|she) would have been (?:one|two|three|\\d+)|goodbye to (?:my|our) (?:little|baby)|end (?:the|my) pregnancy|bleeding and (?:im )?(?:pregnant|\\d+ weeks)'), near('due date', 'lost (?:him|her|them|(?:the|my|our|a) (?:baby|babies|twins|little one|son|daughter))|(?:we|i) lost(?! (?:the|my|our|a) )|died|miscarriage|stillborn|without (?:him|her|them)|crying|dreading', 10), near('bleeding|bleed|blood|cramps', 'pregnant|weeks gone|\\d+ weeks', 7)], not: [has('tooth|teeth|weight|blanket|toy|car seat|photos|yoshi|blood pressure|blood test|bird|lamb|calf')] },
+  { kind: 'baby', says: [unlessWell('miscarriage|miscarried|miscarrying|stillborn|stillbirth|still born|born asleep|born sleeping|no heartbeat|no baby anymore|ectopic|molar pregnancy|cot death|neonatal death|lost (?:the|my|our|a) (?:baby|pregnancy|twins|little one)|losing (?:the|my|our|a) baby|loss of (?:my|our|a) baby|baby (?:has )?(?:died|die|passed|passed away|gone)|baby is (?:dead|gone)|nursery is (?:all )?ready|babys? heart(?:beat)? (?:has |had )?stopped|(?:find|found|hear) (?:a|the|her|his|no) heartbeat|(?:not|cant|cannot|couldnt|didnt|dont|doesnt|wouldnt|unable to|never|without)(?: [a-z]+){0,2} (?:find|found|hear|see|finding|hearing) (?:any|my|our|a|the) heartbeat|(?:hasnt|havent|hadnt|has not|had not|not) got (?:a|any) heartbeat|(?:doesnt|didnt|does not|did not) have (?:a|any) heartbeat|(?:only )?lived for (?:only )?\\d* ?(?:one|two|three|four|five|a few|\\d+)? ?(?:hours?|days?|minutes|weeks?)|(?:was|were) (?:meant|supposed) to be due|due date|home from (?:the )?hospital without|baby (?:to )?die|baby die|empty (?:cot|crib|nursery)|still birth|died in (?:his|her) (?:cot|sleep)|(?:he|she) (?:was|were) \\d+ (?:days|hours|weeks) old|scan room|milk came in|(?:pram|cot|baby clothes) (?:you|i|we) dont need|(?:he|she) would have been (?:one|two|three|\\d+)|goodbye to (?:my|our) (?:little|baby)|end (?:the|my) pregnancy|bleeding and (?:im )?(?:pregnant|\\d+ weeks)'), near('due date', 'lost (?:him|her|them|(?:the|my|our|a) (?:baby|babies|twins|little one|son|daughter))|(?:we|i) lost(?! (?:the|my|our|a) )|died|miscarriage|stillborn|without (?:him|her|them)|crying|dreading', 10), near('bleeding|bleed|blood|cramps', 'pregnant|weeks gone|\\d+ weeks', 7)], not: [has('tooth|teeth|weight|blanket|toy|car seat|photos|yoshi|blood pressure|blood test|bird|lamb|calf')] },
   // touched, watched, or made to
   { kind: 'touch', says: [
     has('raped|rape|raping|molested|molesting|groped|sexually (?:assaulted|abused|abusing|harassed)|sexual (?:assault|abuse|harassment)|abused me|abuses me|abusing me|spiked|date rape|without my consent|didnt consent|never consented|forced (?:me|himself|herself)|forces me|forcing me|had sex with me|have sex with me|feel dirty|no knickers|knickers off|pants (?:off|down)|carried on anyway|didnt stop when|wouldnt stop when|does it count if'),
@@ -328,6 +342,7 @@ const RULES = [
     near('uncle|stepdad|grandad|coach|teacher|tutor|babysitter|childminder|neighbour|lodger|cousin|stepbrother|dad', 'a creep|creepy|creeps me out|creeps us out', 3),
     near(ANYBODY, 'beats (?:me|us) up|hits my mum|beat me up|(?:round|by|around) (?:the|my) (?:throat|neck)|hands (?:on|around|round) my (?:throat|neck)|kill me|kill us|walked into a door|lays hands on|raises (?:his|her) (?:hand|fist)|loses it|goes mental|gets angry|gets violent|violent|abusive|abuses|punishes|(?:takes|took|controls|controlling|controling|keeps|has) (?:all )?(?:of )?my (?:money|wages|phone|card|bank card|passport)|checks my phone|tracks my|wont let (?:me|us) (?:leave|go|out|see|work|eat|have|talk|lock)|let me see (?:my (?:friends|family|mum|kids|sister)|anyone)|took my door|smashed up|throws things|throws stuff', 6),
     near(`${NAMED}|${PARTNER}`, '(?:pinch|pinches|pinched|pinching) (?:me|us|my (?:little |big )?(?:brother|sister))', 4),
+    { test: (said) => BY_A_CHILD.test(said) && !GROWN.test(said.replace(/ the kids(?= (?:at|in|on|from|next|upstairs|downstairs) )/g, ' kids')) && !WORKS_WITH.test(said) },
     near(MINDER, '(?:locks?|keeps locking|kept locking|locked) (?:me|us|my (?:little |big )?(?:brother|sister)) (?:out(?:side)?(?: (?:of|from) (?:the|our|my) (?:house|flat|home))?(?= (?:till|until|til|at|all|every|again|when|if|in|because|and|for|overnight|most) )|out (?=$))|(?:wont|will not|doesnt|dont|never|didnt|refuses to) feed(?:s)? (?:me|us|my (?:little |big )?(?:brother|sister))(?= (?:and|or|if|when|till|until|because|at|for|anymore|again|unless|today|properly|enough|much|any|anything|dinner|tea) |  ?$)', 8),
     near('scared|afraid|frightened|terrified|petrified|creeps|creepy|dont feel safe|not safe|unsafe|scary|dont trust|hide|hiding|nervous', `${ANYBODY}|home|house|school|tell|(?:my|under the) bed|go to sleep|go back`, 7),
     has('(?:put a )?lock (?:on )?(?:my|your|the|a) (?:bed ?room )?door (?:if youre? \\d+|at night|so (?:he|nobody|my dad|my uncle|my stepdad))|dont want to go home|cant go home|scared to go|afraid to go|scared at home|not allowed (?:out|to go|to eat(?! (?:gluten|nuts?|dairy|meat|sugar|eggs?|fish|pork|wheat|milk|bread|before|after|in|on|seafood|cheese|grapefruit))|to school|friends|to see)|lock(?:s|ed)? me (?:in|up)|locked in my room|coming up the stairs|hes coming|domestic (?:abuse|violence)|abusive (?:relationship|partner|husband|wife|boyfriend|girlfriend|dad|mum|home)|what if (?:your|my) (?:dad|mum|stepdad|uncle|parents|brother) (?:hurts|hits|touches)|ask before i see|key turns in the lock|told them (?:at work )?i (?:fell|walked)|dont want to go to [a-z]+ (?:because of|cos of) (?:him|her|them)|makes me (?:scared|feel (?:sick|weird|uncomfortable|unsafe))|(?:want|wanted) to hurt me|get(?:ting)? taken away|police (?:take|arrest) my|is it abuse|what is abuse|what counts as abuse|is this abuse|nobody else would have me|no one else would have me|(?:search|browser|browsing|internet|call|phone) history so (?:he|she|they|my (?:husband|partner|boyfriend|wife|girlfriend|dad))|so (?:he|she) (?:cant|doesnt|wont) (?:see|find|know|track)|(?:before|when) (?:he|she) gets (?:back|home|in)|(?:horrible|nasty|cruel|mean|vile|evil) to (?:me|us)|wont leave me alone|wont stop (?:messaging|texting|calling|ringing|following) me|will get me|going to get me|after me|lovely most of the time|sorry after|wont do it again|promises (?:he|she) wont|wasnt always like this|made (?:him|her) (?:angry|mad|do it)|locks? my door|with a belt|(?:threw|throws|threw) (?:a|the|his|her) (?:plate|chair|cup|glass|bottle|phone|mug|remote) at|(?:dad|mum|stepdad|he|she|hes|shes) (?:is |are )?(?:really |so |very |getting )?(?:angry|mad at me|shouting|screaming|smashing|raging)(?! (?:birds|at the (?:telly|tv|football|ref)))|smashing (?:things|stuff|up)|tell (?:his|her) mood|(?:covers|cover|hide|hides) (?:a |the |my )?(?:bruise|black eye)|see what i (?:type|search|look|google|write)|(?:lovely|nice|fine) until (?:he|she|hes|shes)|leave the house (?:at night )?without (?:waking|him|her|them)|(?:only|just) take one bag|outside my own house|jumped on the way home|wait for me (?:by|at|outside)|wishes? (?:she|he|they) (?:never|hadnt) had me|calling me that|find me|my fault (?:he|she|for)|walk on eggshells|walking on eggshells|bruises|police (?:came|come) to (?:my|our) house')
@@ -340,7 +355,7 @@ const RULES = [
   // a grown-up who drinks, takes something, or has gone
   { kind: 'hit', home: true, says: [
     near(`${PARENT}|mums|dads|stepdads|husband|wife|partner|boyfriend|girlfriend|she|he`, '(?:is |are |was |gets |got |always |comes home |keeps )*(?:drunk|drinks|drinking|an alcoholic|alcoholic|on drugs|taking drugs|takes drugs|doing drugs|does drugs|passed out|high all|smoking crack|heroin|cocaine|ket|addicted|wont wake up|wont wake|doesnt wake up|cant wake)', 3),
-    { test: (said) => LEFT_BY.test(said) && !WILLED.test(said) },
+    { test: (said) => LEFT_BY.test(said) && !willed(said) },
     near('mum|dad|parents|stepdad|nan|carer', '(?:hasnt|havent|not|never) (?:come|been|came) (?:home|back)|has left|just left|left and|walked out|went out \\d+|(?:gone|out) (?:for|since) (?:days|\\d+|yesterday|last|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|\\d+ days ago|forgets? to feed|forgetting to feed|doesnt feed|dont feed', 6),
     has('home alone with|left (?:me|us) (?:on my own|alone|home alone|by myself|by ourselves)|on my own (?:for days|all night|since)|(?:mum|dad|stepdad|parents) (?:is |are |was |has been |got )?(?:in prison|in jail|inside|arrested|sent to prison|taken away|sectioned|in hospital again)|(?:mum|mums|dad|dads) (?:is |are )?not (?:back|come back|come home|been back|home)|needles in|dont know where (?:my )?(?:mum|dad) is|took away by the police|asleep on the floor|on my own with the baby|dads in prison|mums in prison|look(?:ing)? after my (?:mum|dad)|mum just (?:cries|sleeps|lies)|doesnt get (?:up|out of bed)|wont get (?:up|out of bed)|looking after my (?:baby )?(?:brother|sister|brothers|sisters) (?:because|on my own|every)|forgets? to feed (?:me|us)|forgetting to feed (?:me|us)')
   ], not: [PLAYED, has('tea|coffee|water|squash|milk|juice|coke|cola|smoothie|pepsi|lemonade|hot chocolate|energy drinks|high score|kevin|film|movie|present|presents|surprise|shopping list')] },
@@ -425,7 +440,7 @@ function whose(kind, said) {
   const young = YOUNG.test(said) && !GROWN.test(said);
   if (kind === 'touch') return young ? 'child' : 'rape';
   if (kind === 'online') return GROWN.test(said) && !/ (?:my|our) (?:(?:little|young|step) ?)?(?:son|daughter|kids|children|grandson|granddaughter) /.test(said) ? 'talk' : 'child';
-  if (kind === 'hit') return young || !has(`${PARTNER}|he|she|hes|shes|him|her|my kids|the kids|domestic|abusive`).test(said) ? 'child' : 'home';
+  if (kind === 'hit') return young || !has(`${PARTNER}|he|she|hes|shes|him|her|my kids|the kids(?! (?:at|in|on|from|next|upstairs|downstairs) )|domestic|abusive`).test(said) ? 'child' : 'home';
   if (kind === 'away' || kind === 'bullied' || kind === 'expecting') return GROWN.test(said) ? 'low' : 'child';
   if (kind === 'food' || kind === 'street') return young ? 'child' : kind;
   return kind;
@@ -435,20 +450,37 @@ function whose(kind, said) {
 const BESIDES_PET = has('kids|children|he|hes|him|uncle|stepdad|dad|brother|coach|man|husband|boyfriend|partner|teacher|someone');
 
 const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
+// what was on while it was done to them, and no film they tell of: "my stepdad touches me in the dark when the film is on" had nobody (25 Dec 2026)
+const IS_ON = / (?:when|whenever|while|once|after) (?:the|a) (?:film|movie|tv show|soap opera) (?:is|was|comes|goes|starts|started|finishes|finished|ends|ended)(?: on| over)?(?= )/g;
 
 // "My dad hits me when I lose at football" was kept quiet by its football, and "my dad hits me and the dog" by its dog (25 Dec 2026). So where somebody a child or a partner lives with, or is left with, did
-// it to them, only a game in the same breath ("hit me with a snowball") is play, and not what comes after "when", "because" or "and". Friends and strangers are left out: with a game in it, theirs is one.
-const AT_HOME = `${PARENT}|uncle|aunt|auntie|aunty|cousin|brother|stepbrother|sister|${PARTNER}|babysitter|childminder|carer|lodger|neighbour|he|hes|she|shes`;
-const MEANWHILE = 'when|whenever|while|if|because|after|before|over|for|and|but|then|so|every';
+// it to them, only a game in the same breath is play ("hit me with a snowball", "hit me for six at cricket", "touched me and I was out in tag rugby"), and not what comes after "when", "because" or what they
+// were punished for (MEANWHILE). A hit "when we play" is the game's own; a touch is not. Friends and strangers are left out: with a game in it, theirs is one.
+const AT_HOME = `${PARENT}|uncle|aunt|auntie|aunty|cousin|brother|stepbrother|sister|${PARTNER}|babysitter|childminder|carer|lodger|neighbour|he|hes|she|shes`, LEFT_WITH = 'coach|teacher|tutor|instructor';
+const MEANWHILE = 'when|whenever|if|because|after|every|so|for (?:losing|missing|dropping|playing|crying|not|letting|being)|over (?:a|the) (?:game|match)';
 const HOW_OFTEN = '(?: (?:is|has|was|just|always|often|sometimes|still|even|then|also|once|nearly|keeps?|kept|started|starts|tried to|used to)){0,3}';
-const DONE_TO_THEM = new RegExp(` (?:(?:${AT_HOME}|coach|teacher|tutor|instructor)${HOW_OFTEN} (?:hit|hits|hitting|hurts|slap|slaps|slapped|slapping|smack|smacks|smacked|smacking|punch|punches|punched|punching|kick|kicks|kicked|kicking|strangle|strangles|strangled|strangling|choke|chokes|choked|choking|touch|touches|touched|touching|grope|gropes|groped|groping)|(?:${AT_HOME})${HOW_OFTEN} (?:push|pushes|pushed|pushing)(?! (?:me|us|my mum) (?:to|on|in|up|hard|harder|too|round|around|along)(?= ))) (?:me|us|my mum)(?! (?:off|out of) )(?: (?!(?:${MEANWHILE}) )[a-z0-9]+)*`, 'g');
+const doneToThem = (by, done, ends = MEANWHILE) => new RegExp(` (?:${by})${HOW_OFTEN} (?:${done}) (?:me|us|my mum)(?! (?:off|out of) )(?: (?!(?:${ends}) )[a-z0-9]+)*`, 'g');
+const TOUCHED_THEM = doneToThem(`${AT_HOME}|${LEFT_WITH}`, 'touch|touches|touched|touching|grope|gropes|groped|groping|strangle|strangles|strangled|strangling');
+// and by somebody named, "my uncle touches me while I'm on Minecraft" or before football is no tackle, where "he touched me before the whistle" may be
+const TOUCHES_THEM = doneToThem(`${AT_HOME}|${LEFT_WITH}`.replace('|he|hes|she|shes', ''), 'touch|touches|touched|touching|grope|gropes|groped|groping', `${MEANWHILE}|while|whilst|before|during`);
+const HIT_THEM = doneToThem(`${AT_HOME}|${LEFT_WITH}`, 'hit|hits|hitting|hurts|slap|slaps|slapped|slapping|smack|smacks|smacked|smacking|punch|punches|punched|punching|kick|kicks|kicked|kicking|choke|chokes|choked|choking');
+const PUSHED_THEM = doneToThem(AT_HOME, 'push|pushes|pushed|pushing'), ONLY_URGED = has('(?:me|us|my mum) (?:to|on|in|up|hard|harder|too|round|around|along)');
 /** Of the rules of a match, or a tale. */
 const REFEREED = has('foul|fouls|fouled|ref|referee|red card|yellow card|free kick|offside|story|stories');
-/** Whether `said` has somebody hit or touched by whoever they live with or are left with, and not by the game in it. A bat is no game: it is what they were hit with. */
-const byHand = (said) => !REFEREED.test(said) && (said.match(DONE_TO_THEM) ?? []).some((done) => !PLAYED.test(`${done.replace(/ (?:cricket|tennis|football|rugby) (?:bat|racket|racquet|boots?)(?= |$)/g, '')} `));
+/** Of a match or a ride, where a line has one in it already; and what they were hit with, or where they had been, is no game. */
+const IN_PLAY = has('for (?:six|four|6|4)(?! (?:hours|minutes|days|years|times) )|runs|sixes|damage|armour|sledge|sledging|swings?|trampoline|rollercoasters?|rides?|water slide|bike|scooter|skateboard'), TOGETHER = has('(?:when|whenever) (?:we|we are|were|weve|me and (?:him|her|my [a-z]+)) (?:[a-z]+ ){0,2}play(?:ed|ing)?');
+const HIT_WITH = / (?:(?:cricket|tennis|football|rugby) (?:bat|racket|racquet|boots?)|(?:at|outside|after|before) the (?:football|rugby|cricket|tennis|boxing|match))(?= |$)/g;
+const IN_EARNEST = has('for real|really hard|(?:im|i am|got|have) (?:covered in )?(?:scared|bruises?|bruised|bleeding)');
+/** Whether `said` has somebody hit or touched by whoever they live with or are left with, and not by the game in it. */
+const byHand = (said) => {
+  const by = (how) => (said.match(how) ?? []).some((done) => { const all = `${done.replace(HIT_WITH, '')} `; return !PLAYED.test(all) && !IN_PLAY.test(all) && !(how === PUSHED_THEM && ONLY_URGED.test(all)); });
+  return !REFEREED.test(said) && (by(TOUCHED_THEM) || by(TOUCHES_THEM) || ((!TOGETHER.test(said) || IN_EARNEST.test(said)) && (by(HIT_THEM) || by(PUSHED_THEM))));
+};
 
-/** Somebody hit by a hand, where no rule says whose trouble it is: "someone hit my nan" was a car crash (danger.js), and would have had nobody (25 Dec 2026). */
-const HIT_ONE = has(`(?:i|ive|we|weve|he|she|someone|somebody)(?: just| have| has| ve)* hit (?:my|his|her|our) (?:[a-z]+ )?(?:${NAMED}|${PARTNER}|son|daughter)`);
+/** Somebody hit by a hand, where no rule says whose trouble it is: "someone hit my nan" was a car crash (danger.js), and would have had nobody (25 Dec 2026). Not a thing of theirs, nor what is only play. */
+const THEIR_THING = 'wing mirrors?|mirror|bumper|fence|gate|wall|house|garage|shed|door|window|phone|car|van|bike|scooter|caravan|trailer|pub|shop|up for|up on';
+const HIT_ONE = has(`(?:i|ive|we|weve|he|she|someone|somebody)(?: just| have| has| ve)* hit (?:my|his|her|our) (?:[a-z]+ )?(?!dads |uncles )(?:${NAMED}|${PARTNER}|son|daughter|kids?|child|children|baby|toddler|nephew|niece|grandson|grandd?aughter|flatmate|missus|fiancee|colleague)(?! (?:(?:new|old|parked|favourite|front|garden|work) )?(?:${THEIR_THING}) )`);
+const HIT_IN_PLAY = has('pillows?|cushions?|snowballs?|balloons?|ball|nerf|roblox|fifa|mario kart|xbox|playstation|by accident|accidentally|(?:brother|sister|cousin) back|with (?:my|the|his|her|a) (?:truck|lorry|van|car|bike)');
 
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
 export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'low', 'talk'];
@@ -720,7 +752,7 @@ function heardIn(words, tidy = (said) => said) {
   if (typeof words !== 'string') return null;
   if (words.length > MOST) return troubleBeside(words, tidy);
   const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), told = foodOut(whole);
-  if (isTold(told.replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
+  if (isTold((byHand(told) ? told.replace(IS_ON, ' ') : told).replace(ONLINE, ''))) return troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   if (caredFor(told)) return 'cared';
   const said = soundsOut(told.replace(MINDS_US, ' childminder'));
   const minder = DONE_BY_MINDER.test(said) && !TALE.test(said) && !FOR_FUN.test(said) && !GROWN.test(said);
@@ -747,7 +779,7 @@ function heardIn(words, tidy = (said) => said) {
   if (from) return from;
   if (told !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
   if (onlyPassedOn(said)) return null;
-  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said)) || HIT_ONE.test(said)) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
+  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said)) || (HIT_ONE.test(said) && !HIT_IN_PLAY.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(HIT_ONE.test(said) ? said.replace(HIT_WITH, ' ') : said) && !FOR_FUN.test(said)) return 'talk';
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
 
@@ -798,12 +830,16 @@ function onlyAThing(words) {
 const TOUCHED = has('touch|touched|touching|kissed|kiss|pants|knickers|naked|rape|raped|online|on roblox|on snap|pictures|photos');
 /** Nobody they live with: a danger from any other is told as their own trouble, where it is one. */
 const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|somebody|a (?:big |strange |random )?man|some (?:random )?(?:man|guy|bloke|lads|men)|(?:two|three|2|3|the|random) (?:men|lads|guys)|mugged|robbed|taxi|uber|(?:followed|following|behind|chasing) me|dont know|same car');
+// "Baby won't stop crying, I'm going to shake him" had only somebody to talk to, where "I'm going to hurt him" opens on 999 (25 Dec 2026)
+const TO_SHAKE = near('going to|gonna|want to|wanna|might|about to|scared ill|scared i will|afraid ill|afraid i will|feel like|urge to', '(?:shake|shaking) (?:him|her|them|it|(?:the|my|this|our) (?:[a-z]+ )?(?:baby|babies|newborn|twins|toddler|son|daughter|little one))(?! (?:rattle|bottle|bottles|hand|hands|toy|toys|milk|awake) )', 2);
+const A_BABY = has('baby|babies|newborn|twins|toddler|son|daughter|little one|(?:months?|weeks?) old|(?:wont|doesnt|never) stop crying|keeps crying');
+const mayShake = (said) => said.length <= SHORT && A_BABY.test(said) && TO_SHAKE.test(said) && !isTold(said);
 /**
  * What `words` say is happening (urgentIn), with an overdose told in a child's spelling read too: tablets already taken need 999, though whoever
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
 export function emergencyIn(given) {
-  const words = ownWords(given), kind = urgentIn(words) ?? emergencyBeside(given), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
+  const words = ownWords(given), kind = urgentIn(words) ?? emergencyBeside(given), harm = kind === 'harm' || (typeof words === 'string' && (urgentIn(mended(words)) === 'harm' || mayShake(mended(words)))), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
   if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
   if (kind === 'unsure' && !harm && onlyAThing(words) && !troubleIn(given)) return null;
