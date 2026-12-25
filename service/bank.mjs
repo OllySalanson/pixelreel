@@ -1338,9 +1338,9 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     if (!waiting.has(name)) return reading.get(name) ?? Promise.resolve();
     waiting.delete(name);
     const done = (async () => {
-      let kept = null, given = false;
+      let given = false;
       try {
-        kept = await store.get(fileOf(name));
+        const kept = await store.get(fileOf(name));
         given = true;
         const picture = JSON.parse(kept);
         if (picture?.name !== name || pictureFaults(picture, { place: false }).length) throw new Error('it is not a sound picture of that name');
