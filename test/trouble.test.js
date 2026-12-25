@@ -810,6 +810,17 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 });
 
 describe('a promise that nobody will be left out', () => {
+  it('is read quickly under a long heading too, as a school\'s letter has', () => {
+    const under = (heading) => `${heading}\n\nDear parent or carer,\n\nYear 4 will visit the farm on Friday 12 June. The trip costs £9. No pupil will be left out if their parents cannot pay. Please send a packed lunch and boots.\n\nThank you for your support.`;
+    assert.equal(promiseOnly(under('Farm visit')), true);
+    for (const heading of ['INFORMATION ABOUT THE FARM VISIT \u2013 YEAR 4', 'IMPORTANT INFORMATION ABOUT THE FARM VISIT (YEAR 4)', 'MILLBROOK COMMUNITY PRIMARY AND NURSERY SCHOOL!', `${'A'.repeat(120)}?`, `${'1.'.repeat(120)}?`]) {
+      const from = performance.now();
+      promiseOnly(under(heading));
+      assert.ok(performance.now() - from < 1000, `${heading.slice(0, 40)}: ${Math.round(performance.now() - from)} ms`);
+    }
+    for (const name of ['Ashdown Primary School', 'Mr J. O\u2019Neill, 14 Mill Lane', '10:40', 'Friday 12 June 2027', 'The Office of the Head: Year 4']) assert.equal(promiseOnly(under(name)), true, name);
+  });
+
   const PROMISES = [
       'No child will be left out because a contribution has not been made.', 'No child is left out.', 'Children will not be left out if a contribution is not made.', "Your child won't be left out if you can't pay.",
       'We do not want any child to feel left out.', 'No student should be left out because of cost.', 'Pupils will never be left out for this reason.', 'No child will ever be left out.',
