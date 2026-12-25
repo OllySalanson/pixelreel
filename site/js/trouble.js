@@ -9,6 +9,7 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
+import { alsoNow } from './also-now.js';
 import { hurtNow } from './hurt-now.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
@@ -894,7 +895,7 @@ export function* readEmergency(given) {
   const said = mended(ownWords(given)), also = mayBeSaved(said) ? 'sign' : mayShake(said) ? 'harm' : null;
   if (also && MILDER[also].includes(yield* rulesHear(given))) return also;
   // somebody being hurt this minute, or whose heart has stopped. Their own trouble opens on 999 already, and has who to ring about it as well; and whoever has lost a baby, or somebody, has a card of their own
-  const hurt = hurtNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
+  const hurt = hurtNow(ownWords(given)) ?? alsoNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
   return hurt && !(hurt === 'crime' ? callsFirst(trouble) : ['baby', 'died'].includes(trouble)) ? hurt : heard;
 }
 function* readsEmergency(given) {
