@@ -4,4 +4,8 @@
   its own. It keeps what stands over it now: "You do not have to pay: ... the interest of £12."
 - **"Not paid" stood over what was paid.** "Not paid: January £80, This month, February £75" showed "Not paid: ... February £75". A line that says only "Paid" or "Already paid:" begins a list of its own now; and where it
   cannot be told whether a line is still of the list ("This month", "Next payment", "Total"), nothing is shown beside the scene, neither with the "not" nor without it.
-- Tried on 110 letters written by others, with their gaps and without: three read otherwise with no gaps, and every line that went was wrong ("Do not take it if: ... Common side effects").
+- **A list that says no in other words** keeps them too: "Your policy excludes: ... Loss of cash over £50" was shown as "Loss of cash over £50", as if it were covered. So does one with no colon ("Not covered"), and one with
+  numbers: the "1." was taken for a sentence, and "We cannot accept:" went with it and not with what it stood over.
+- **And the next best line is not put in its place**: a scene about 3 June was given the £19.99 of 3 May. "Mar" is March now, so "Paid: Mar £80" is found for March.
+- Tried on 41 letters by a tester made to break it: 11 were wrong on the site, and none is now, four of them showing nothing. On 110 letters written by others, with their gaps and without, every line of a list that went was
+  wrong ("Do not take it if: ... Common side effects").

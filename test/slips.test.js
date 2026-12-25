@@ -169,6 +169,19 @@ describe('a line of the letter that is cut', () => {
       assert.equal(quote(`${not}\nJanuary £80\nFebruary £75\nThis month\nMarch £90`, 'February: £75'), `${not} ... February £75`);
     }
     assert.equal(quote('You do not need to:\n- pay the £45 fee\n- ring us\nMarch £80', 'March: £80'), null, 'nor a line with no mark, under a list that has them');
+    assert.equal(quote('You must not:\n- pay the £45 fee\n- ring us\n5. The £80 for March', 'March: £80'), null, 'nor one with another mark');
+    assert.equal(quote('Failed payments\n3 May £19\nNext payment\n3 June £19', 'Your next £19 is on 3 June'), null, 'and the next best is not put in its place: that is the one of 3 May');
+  });
+
+  it('knows a list that says no in other words, or with no colon, and its numbers are no sentences', () => {
+    // each was on the live site until 25 Dec 2026, and a tester found them: theft was shown as if the policy covered it
+    for (const no of ['Your policy excludes:', 'Exclusions:', 'We have refused:', 'All claims other than:']) assert.equal(quote(`${no}\nTheft from a car over £200\nLoss of cash over £50`, 'Loss of cash over £50'), `${no} ... Loss of cash over £50`);
+    for (const gap of ['\n', '\n\n']) assert.equal(quote(`We cannot accept:${gap}1. Payments of £20 in coins.\n2. Cheques over £50.`, 'Cheques over £50'), 'We cannot accept: ... 2. Cheques over £50.');
+    const cover = 'Covered\nFire £900\nNot covered\nFlood £500';
+    assert.equal(quote(cover, 'Flood: £500'), 'Not covered ... Flood £500');
+    assert.equal(quote(cover, 'Fire: £900'), 'Fire £900');
+    assert.equal(quote('Flood\nNot included\n£250', 'You pay £250'), '£250', 'nor is what a table says of one thing the name of the next');
+    assert.equal(quote('Not paid: Jan £80, Feb £75\nPaid: Mar £80', 'You paid £80 in March'), 'Paid: Mar £80', 'and Mar is March');
   });
 
   it('is read down the letter, not across into what stands beside it', () => {
