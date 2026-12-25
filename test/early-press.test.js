@@ -271,35 +271,6 @@ describe('a page whose scripts do not come', () => {
   });
 });
 
-describe('a phone turned on its side', () => {
-  it('has what was being read back under the bar, and one made taller or shorter alone is left as it is', async () => {
-    await onPage(home, { address: '/' }, async ({ document }) => {
-      const page = { innerWidth: 412, innerHeight: 783, scrollY: 0 }, moved = [];
-      const words = { isConnected: true, children: [], at: { top: 40, height: 200 }, getBoundingClientRect() { return { ...this.at, bottom: this.at.top + this.at.height }; } };
-      const whole = { isConnected: true, children: [{ children: [], getBoundingClientRect: () => ({ top: -900, height: 400, bottom: -500 }) }, words], getBoundingClientRect: () => ({ top: -900, height: 5000, bottom: 4100 }) };
-      const bar = document.querySelector('.top'), asks = [];
-      bar.getBoundingClientRect = () => ({ top: 0, height: 72, bottom: 72 });
-      document.elementFromPoint = (x, y) => { asks.push([x, y]); return whole; };
-      const { hears: tells } = boots(document, { page: Object.assign(page, { scrollBy: (to) => moved.push(to) }) });
-      tells('scrollend'); page.innerWidth = 863; tells('resize');
-      assert.deepEqual([asks, moved], [[], []], 'at the top of the page there is no place to keep');
-      page.innerWidth = 412; page.scrollY = 3000; tells('scrollend');
-      page.innerHeight = 420; tells('resize');
-      assert.deepEqual([asks, moved], [[[206, 80]], []], 'the keyboard up, or the address bar gone, is no turn');
-      Object.assign(page, { innerWidth: 863, innerHeight: 364, scrollY: 0 }); words.at = { top: 2000, height: 100 }; tells('resize');
-      assert.deepEqual(moved.map(({ top, behavior }) => [Math.round(top), behavior]), [[1940, 'instant']], 'a fifth of the way down the words that were there, not the whole they are in');
-      tells('resize');
-      assert.equal(moved.length, 1, 'once for each turn');
-      page.scrollY = 0; tells('scrollend');
-      Object.assign(page, { innerWidth: 412, innerHeight: 783 }); words.at = { top: 500, height: 200 }; tells('resize');
-      assert.deepEqual([asks.length, Math.round(moved[1].top)], [1, 460], 'upright again, by the words he was reading, and not by what the turn had put there');
-      document.fullscreenElement = {}; page.innerWidth = 863; tells('resize');
-      assert.equal(moved.length, 2, 'and a film that fills the screen is no page to be read');
-      delete document.fullscreenElement;
-    });
-  });
-});
-
 describe('bigger letters, chosen half way down a page', () => {
   it('leave what was being read under the bar, and again as the letters come, and never take back somebody who has read on', async () => {
     await onPage(home, { address: '/' }, async ({ document }) => {
@@ -330,6 +301,35 @@ describe('bigger letters, chosen half way down a page', () => {
       page.scrollY += 400;
       await letters();
       assert.equal(moved.length, so_far, 'reading on, with the panel shut');
+    });
+  });
+});
+
+describe('a phone turned on its side', () => {
+  it('has what was being read back under the bar, and one made taller or shorter alone is left as it is', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const page = { innerWidth: 412, innerHeight: 783, scrollY: 0 }, moved = [];
+      const words = { isConnected: true, children: [], at: { top: 40, height: 200 }, getBoundingClientRect() { return { ...this.at, bottom: this.at.top + this.at.height }; } };
+      const whole = { isConnected: true, children: [{ children: [], getBoundingClientRect: () => ({ top: -900, height: 400, bottom: -500 }) }, words], getBoundingClientRect: () => ({ top: -900, height: 5000, bottom: 4100 }) };
+      const bar = document.querySelector('.top'), asks = [];
+      bar.getBoundingClientRect = () => ({ top: 0, height: 72, bottom: 72 });
+      document.elementFromPoint = (x, y) => { asks.push([x, y]); return whole; };
+      const { hears: tells } = boots(document, { page: Object.assign(page, { scrollBy: (to) => moved.push(to) }) });
+      tells('scrollend'); page.innerWidth = 863; tells('resize');
+      assert.deepEqual([asks, moved], [[], []], 'at the top of the page there is no place to keep');
+      page.innerWidth = 412; page.scrollY = 3000; tells('scrollend');
+      page.innerHeight = 420; tells('resize');
+      assert.deepEqual([asks, moved], [[[206, 80]], []], 'the keyboard up, or the address bar gone, is no turn');
+      Object.assign(page, { innerWidth: 863, innerHeight: 364, scrollY: 0 }); words.at = { top: 2000, height: 100 }; tells('resize');
+      assert.deepEqual(moved.map(({ top, behavior }) => [Math.round(top), behavior]), [[1940, 'instant']], 'a fifth of the way down the words that were there, not the whole they are in');
+      tells('resize');
+      assert.equal(moved.length, 1, 'once for each turn');
+      page.scrollY = 0; tells('scrollend');
+      Object.assign(page, { innerWidth: 412, innerHeight: 783 }); words.at = { top: 500, height: 200 }; tells('resize');
+      assert.deepEqual([asks.length, Math.round(moved[1].top)], [1, 460], 'upright again, by the words he was reading, and not by what the turn had put there');
+      document.fullscreenElement = {}; page.innerWidth = 863; tells('resize');
+      assert.equal(moved.length, 2, 'and a film that fills the screen is no page to be read');
+      delete document.fullscreenElement;
     });
   });
 });
