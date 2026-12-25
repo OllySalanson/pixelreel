@@ -69,14 +69,12 @@ describe('the words of the lasting pages', () => {
 describe('a lasting page', () => {
   const html = lastingPage(NAME, BASE, { listed: true, lasts: new Map([[QUESTION, 42]]) }), { scenes } = lastingOf(NAME);
 
-  it('is the question, its cartoon first, and one Play, with its first picture there before any script is', () => {
-    assert.match(html, /<h1 class="reel-title" id="watch-title">Why does popcorn pop\?<\/h1>/);
-    assert.equal(html.match(/<h1/g).length, 1);
+  it('is its cartoon first of its pictures, and one Play, with its first picture there before any script is', () => {
     assert.equal(html.match(/<section class="watch[\s\S]*?<\/section>/)[0].match(/btn-gold|class="reel-big"/g).length, 2, 'Play, and at its end Ask your own: nothing else is gold');
     assert.match(html, /<div class="reel-screen">\s*<img class="reel-still" src="\/watch\/why-does-popcorn-pop\/1\.png"[^>]*><canvas/);
     assert.ok(html.indexOf('reel-still') < html.indexOf('class="strip"'));
-    assert.match(html, /A 42-second cartoon, read aloud\./);
-    assert.match(lastingPage(NAME, BASE), /A short cartoon, read aloud\./, 'and no length it does not know');
+    assert.match(html, /<span class="on" data-room="42 seconds">Play<\/span>/, 'with room for how long it is, which the script puts there');
+    assert.doesNotMatch(lastingPage(NAME, BASE), /data-room="[^"]*seconds/, 'and none for a length it does not know');
   });
 
   it('has a title in the words people search with, where its question is in words of our own', () => {
@@ -90,7 +88,7 @@ describe('a lasting page', () => {
   });
 
   it('has every word of it written out under its own picture, and an empty picture last, for whoever is reading', () => {
-    const strip = html.match(/<ol class="strip">[\s\S]*?<\/ol>/)[0], frames = strip.match(/<li[\s\S]*?<\/li>/g);
+    const strip = html.match(/<ol class="strip" data-here="off" data-mic="off">[\s\S]*?<\/ol>/)[0], frames = strip.match(/<li[\s\S]*?<\/li>/g);
     assert.equal(frames.length, scenes.length + 1);
     scenes.forEach(({ caption, say }, i) => {
       assert.equal(unescaped(frames[i].match(/<p>([^<]+)<\/p>/)[1]), say);
@@ -100,15 +98,33 @@ describe('a lasting page', () => {
     assert.match(frames.at(-1), /href="\/#make"><span>What have you always wondered\?<\/span>/);
   });
 
+  it('has the box itself in the empty picture, where the service makes reels: it asked, and the box to answer in was on another page', () => {
+    const here = lastingPage(NAME, BASE, { here: true, mic: true }), strip = here.match(/<ol class="strip" data-here="on" data-mic="on">[\s\S]*?<\/ol>\s*(?:<p class="strip-from">|<\/div>)/)[0], last = strip.slice(strip.lastIndexOf('<li class="strip-yours strip-box">'));
+    assert.match(last, /<h2 class="mynotes-title" id="mynotes-title">What have you always wondered\?<\/h2>/);
+    assert.equal(here.split('id="mynotes-box"').length, 2, 'the one box on the page');
+    assert.match(last, /<a class="strip-still" href="\/how"><span>What have you always wondered\?<\/span><strong class="btn btn-gold">See what it is<\/strong><\/a>/, 'and where no script can ask, what this is');
+    assert.ok(last.includes('id="mynotes-box"') && last.includes('In your own words: why does popcorn pop?'), 'and a class still has its lines to write on');
+    assert.doesNotMatch(here.match(/<main[\s\S]*<\/main>/)[0].replace(/<section class="asked[\s\S]*/, ''), /href="\/#make"/, 'nothing on it leads away to the box');
+    assert.match(here, /<a class="btn btn-gold" href="#mynotes-box">Ask your own<\/a>/, 'as it ends, down to the box under it');
+    assert.match(html, /<a class="btn btn-gold" href="\/#make">Ask your own<\/a>/, 'and where it makes none, to where one is made');
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../site/js/main.js', import.meta.url), 'utf8');
+    assert.match(main, /if \(document\.querySelector\('\.strip-box > #mynotes:not\(\[hidden\]\)'\)\) wake\(startOwn\);/, 'and it is awake there');
+    assert.match(notes, /export function startOwn\(\) \{[\s\S]{0,500}bringsBack\(notes, '#mynotes-box'\);/, 'out of a full screen, with the keyboard in it');
+    assert.match(notes, /const page = panel\.closest\('\.strip-box, section'\);/, 'what is dropped on that square goes in it, and not a picture dragged a little anywhere in the comic');
+    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /querySelector\('\.mynotes\[data-first\] #mynotes-make, \.strip-box #mynotes-make'\)/, 'and Make it waits for the box to wake there too, and does not say nothing');
+    assert.match(readFileSync(new URL('../site/js/menu.js', import.meta.url), 'utf8'), /main a\.btn\[href="#mynotes-box"\]/, 'nor does the bar say Make a reel beside Ask your own');
+    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /@media print \{\s*\.page-answer main > :not\(\.strip-part\), \.strip-yours > :is\(a, \.mynotes\) \{ display: none !important; \}/, 'and not on paper');
+  });
+
   it('is one sheet of a comic on paper, called by its question, with a line to write another on and the way back to it', () => {
-    assert.match(html, /<h2 id="strip-title"><span class="on-screen">Or read it\.<\/span><span class="on-paper">Why does popcorn pop\?<\/span><\/h2>/);
+    assert.match(html, /<h2 id="strip-title"><span class="on-screen">Or read it all\.<\/span><span class="on-paper">Why does popcorn pop\?<\/span><\/h2>/);
     assert.match(html, /<button class="btn btn-paper" type="button" id="strip-print">Print it<\/button>/);
     assert.match(html, /<div class="on-paper strip-paper"><p>In your own words: why does popcorn pop\?<\/p><p class="strip-line"><\/p>[\s\S]*?<p>What would you ask next\?<\/p><p class="strip-line"><\/p>[\s\S]*?<svg/);
   });
 
   it('leaves no gap in a row of its comic on a laptop, however many squares it has', () => {
     // the terms, six squares where there is nothing to pay for, stood two, three and one alone beside nothing (25 Dec 2026)
-    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), wide = css.slice(css.indexOf('min-width: 60rem'));
+    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8').replaceAll(' of :not(.on-paper)', ''), wide = css.slice(css.indexOf('min-width: 60rem'));   // the squares there are on a screen
     const rules = [...wide.matchAll(/^ {2}\.strip:has\(> :last-child:nth-child\(3n \+ (\d)\)\) > li:is\(([^{]*)\):nth-child\(n\) \{ grid-column: span 3; \}$/gm)];
     assert.equal(rules.length, 2);
     const picks = (which, i, n) => [...which.matchAll(/:nth-(last-)?child\((?:-n \+ )?(\d)\)/g)].some(([one, last, at]) => { const place = last ? n - i + 1 : i; return one.includes('-n') ? place <= Number(at) : place === Number(at); });
@@ -130,11 +146,35 @@ describe('a lasting page', () => {
     assert.match(css, /\.strip-yours > a \{[^}]*padding: 1\.5rem min\(1\.5rem, 5vw\);/);
   });
 
-  it('has the answer itself in writing under the question, before anybody presses Play', () => {
-    // eight in eight who had searched for a question wanted a sentence, and met "Sound will start." and a film (24 Dec 2026)
-    const first = lastingOf('why-does-popcorn-pop').scenes[0].say;
-    assert.ok(html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${first}</p>`), 'before any script');
-    assert.equal(lastingReel('why-does-popcorn-pop').intro, first, 'and as the player has it');
+  it('has the question, its answer in a sentence and who says so over the cartoon, and says that there is a cartoon', () => {
+    // eight in eight who had searched for a question wanted a sentence; met with it under the picture or over it, eight in eight chose over it (25 Dec 2026)
+    const first = lastingOf('why-does-popcorn-pop').scenes[0].say, top = html.slice(html.indexOf('<div class="answer-head">'), html.indexOf('class="reel '));
+    assert.match(top, /<h1 id="watch-title" data-quiet>Why does popcorn pop\?<\/h1>/, 'with no cloud behind it');
+    assert.ok(unescaped(top).includes(`<p class="answer-says" data-quiet>${first}</p>`));
+    assert.match(top, /<p class="answer-from" data-quiet>From <a href="https:\/\/www\.popcorn\.org\/[^"]+">the Popcorn Board<\/a>\.<\/p>/);
+    assert.equal(html.match(/<h1/g).length, 1);
+    const says = 'A short cartoon with a voice and captions.';
+    assert.ok(html.includes(`<p class="reel-title">Or watch it</p>`) && html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${says}</p>`), 'before any script');
+    assert.match(html, /<div data-asks="Or watch it" data-opens="drawn" class="reel big-shown"/, 'and as the player calls it, until it plays');
+    assert.equal(lastingReel('why-does-popcorn-pop').intro, says);
+    assert.match(html, /<html [^>]*data-beside/, "its words and keys beside its picture on a computer (boot.js)");
+    assert.match(html, /<li class="on-paper"><div class="strip-shows"><img [^>]*height="488" decoding/, 'the square that is on paper only is fetched all the same: one nobody scrolls to was blank in what Safari printed');
+  });
+
+  it('has a Play on a phone\'s first screen before any script, and on its side the words beside the picture', () => {
+    // over the cartoon, the words pushed its key under the foot of every phone, and with the phone on its side the whole cartoon (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8');
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\nhtml:not\(\[data-made\], \[data-asked\], \[data-low\]\) \.watch \.reel\.big-shown/, 'nothing takes the big Play away there');
+    assert.match(html, /<div data-asks="Or watch it" data-opens="drawn" class="reel big-shown"/, 'and it stands where it will: it moved as the player woke');
+    assert.match(css, /@media screen and \(orientation: landscape\) and \(max-height: 500px\) \{\s*html \.watch\.answer \.watch-in \{ display: grid;/, 'and with the biggest letters too, whose own rule for a reel\'s page (site.css) is as strong');
+  });
+
+  it('names over the cartoon only a page that says what the answer says', () => {
+    // the NHS's page on botulism is there for the jar whose lid is domed, not for how to open one
+    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">Which\?<\/a>\.<\/p>/);
+    for (const name of LASTING) assert.match(lastingPage(name, BASE), /<p class="answer-from"/, `${name}: somebody says so`);
+    assert.match(lastingPage('how-does-insurance-make-any-money', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">The Motley Fool, on how insurers earn<\/a>\.<\/p>/);
+    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /See for yourself: <a [^>]+>Which\?<\/a>; <a [^>]+>the NHS, on botulism<\/a>/, 'where every page is');
   });
 
   it('says where its facts can be looked up, on the page and on paper', () => {
@@ -153,7 +193,7 @@ describe('a lasting page', () => {
     assert.equal(overStill({}), '');
     assert.match(over({ title: 'POP!' })[0][1], /font-size="46"/);
     assert.match(over({ title: 'NOISE-CANCELLING' })[0][1], /font-size="42"/, 'a long name is smaller, so it is all there');
-    assert.ok(html.match(/<ol class="strip">[\s\S]*?<\/ol>/)[0].includes('>POP!</text></svg></div>'));
+    assert.ok(html.match(/<ol class="strip" data-here="off" data-mic="off">[\s\S]*?<\/ol>/)[0].includes('>POP!</text></svg></div>'));
   });
 
   it('is called by the question in a search, says its answer under it, and shows its own picture where it is sent', () => {
@@ -315,17 +355,22 @@ describe('the lasting pages, served', () => {
     // nobody who comes from a search waits to be told how long it is: a store that never answers is asked, and the page is there
     const { lengths } = server.saved;
     server.saved.lengths = () => new Promise(() => {});
-    assert.match(await (await ask(`/watch/${NAME}`)).text(), /A short cartoon, read aloud\./);
+    assert.doesNotMatch(await (await ask(`/watch/${NAME}`)).text(), /data-room="\d\d seconds"/);
     server.saved.lengths = lengths;
     await server.saved.lengths();
     const page = await ask(`/watch/${NAME}`), html = await page.text();
     assert.deepEqual([page.status, page.headers.get('x-robots-tag')], [200, null]);
-    assert.match(html, /A \d\d-second cartoon, read aloud\./, 'and it says so once it is known');
+    assert.match(html, /<span class="on" data-room="[^"]+">Play/, `and has room for it once it is known: ${html.match(/data-room="[^"]*"/g)}`);
+    assert.ok(html.includes('data-here="on"') && html.split('id="mynotes-box"').length === 2, 'with the box in its last square, as reels are made here');
     const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
     assert.deepEqual(clips.map(({ text }) => text), said);
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
     const sound = await ask(`/reels/${NAME}/audio/${clips[2].file}`);
     assert.deepEqual([sound.headers.get('content-type'), (await sound.text()).endsWith(said[2])], ['audio/mpeg', true]);
+    // what the player inside a chat asks for, as Claude looks the page up (get_reel in mcp.mjs)
+    const chat = await ask(`/watch/${NAME}/play.json`), played = await chat.json();
+    assert.deepEqual([chat.headers.get('access-control-allow-origin'), played.state, played.title, played.reel, played.clips.map(({ text }) => text)], ['*', 'ready', QUESTION, reel, said]);
+    assert.ok(played.clips.every(({ file, seconds }, i) => file.endsWith(`/reels/${NAME}/audio/${clips[i].file}`) && /^https?:/.test(file) && seconds > 0));
     for (const path of [`/watch/${NAME}/1.png`, `/watch/${NAME}/card.png`]) assert.deepEqual([(await ask(path)).status, (await ask(path)).headers.get('content-type')], [200, 'image/png'], path);
     for (const path of [`/watch/${NAME}/99.png`, `/watch/${NAME}/0.png`, `/watch/${NAME}/more`, `/reels/${NAME}/audio/other.mp3`, `/reels/${NAME}/audio/..%2Freel.json`, `/reels/${NAME}`, '/watch/why-is-nothing-here']) assert.equal((await ask(path)).status, 404, path);
     assert.match(await (await ask('/sitemap.xml')).text(), /\/watch\/why-does-popcorn-pop</);
@@ -370,6 +415,28 @@ describe('the lasting pages, served', () => {
     assert.equal((await there(`/watch/${NAME}/voice`, { method: 'POST', headers: { origin: BASE } })).status, 202);
     await reels.idle();
     assert.equal(read.length, had + 2);
+  });
+
+  it('have them read as Claude looks the page up too, and the player in the chat waits for them', async () => {
+    const says = said.with(1, 'As it was said at first, and it was wrong.'), mended = mends([{ was: says[1], say: said[1] }]);
+    let open; const shut = new Promise((ok) => { open = ok; }), gates = [];
+    const { ask, reels, read, server } = await serving('chat', { says, mended, gate: async () => { await gates.shift(); } }), had = read.length;
+    const play = async () => { const { state, playable, clips } = await (await ask(`/watch/${NAME}/play.json`)).json(); return [state, playable, clips.length]; };
+    assert.deepEqual(await play(), ['ready', undefined, said.length - 1]);
+    await reels.idle();
+    assert.equal(read.length, had, 'to ask for it has nothing read');
+    gates.push(shut);
+    const look = async () => (await ask('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_reel', arguments: { id: `${BASE}/watch/${NAME}` } } }) })).json();
+    assert.equal((await look()).result.structuredContent.title, QUESTION);
+    assert.deepEqual(await play(), ['recording', true, said.length - 1], 'it plays, and is told that the rest is coming');
+    await look();
+    open();
+    await reels.idle();
+    await server.saved.settled();
+    await new Promise((ok) => { setTimeout(ok, 600); });   // how long a part of a voice is remembered (VOICE_KNOWN_MS)
+    assert.deepEqual([await play(), read.length], [['ready', undefined, said.length], had + 1], 'read once, however often it is looked up');
+    await look();
+    assert.equal(read.length, had + 1);
   });
 
   it('say so where a line cannot be read now, for the page to go on without it', async () => {

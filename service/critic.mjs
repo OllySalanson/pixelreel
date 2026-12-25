@@ -199,6 +199,23 @@ Reply with one JSON object and nothing else: {"faults": ["scene 2: ...", ...], "
 
 ${pictureRules()}`;
 
+/** What a picture is made of, to tell whose it is: its place, its things, with their labels, and what they do. */
+const partsOf = (picture) => (picture.type !== 'stage' ? new Set([JSON.stringify(picture)]) : new Set([picture.type, picture.place, ...(picture.things ?? []).flatMap((th) => [`is ${th?.is}`, `label ${th?.label}`]), ...(picture.moves ?? []).map((m) => `${m?.do} ${m?.on ?? m?.who ?? m?.from} ${m?.cue}`)].filter((part) => part && !String(part).endsWith('undefined'))));
+const alike = (a, b) => { const [one, other] = [partsOf(a), partsOf(b)], both = [...one].filter((part) => other.has(part)).length; return both / (one.size + other.size - both); };
+/**
+ * The `pictures` it gave back for `scenes`, but those that are no scene's own, mended, as null. It copies out every one of them in order, and one left out or
+ * said twice puts all that follow over the wrong words: such a picture is more another scene's than its own, and little like it or beside one that is moved the same way. Nor is a stage a card, or a card a stage.
+ */
+function theirOwn(pictures, scenes) {
+  const like = (i, j) => (pictures[i] && typeof pictures[i] === 'object' && scenes[j]?.picture ? alike(pictures[i], scenes[j].picture) : 0), nearer = (i, by) => like(i, i + by) > like(i, i);
+  return pictures.map((picture, i) => {
+    const was = scenes[i].picture;
+    if (!picture || typeof picture !== 'object' || !was) return picture;
+    const moved = [-1, 1].some((by) => nearer(i, by) && (nearer(i - 1, by) || nearer(i + 1, by))), lost = like(i, i) < 0.5 && scenes.some((_, j) => like(i, j) > like(i, i));
+    return moved || lost || (picture.type === 'stage') !== (was.type === 'stage') ? null : picture;
+  });
+}
+
 /**
  * A reel's pictures put right by the critic's `reply`, with every word as it was: { mended } if
  * they will play, or { problems } saying why not. A slip in where things stand is mended here,
@@ -207,8 +224,9 @@ ${pictureRules()}`;
  * (handedPictures).
  */
 export function mendedReel(raw, reply, { partly = false } = {}) {
-  const pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
+  let pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
   if (pictures.length !== raw.scenes.length) return { problems: [`"pictures" must have one picture for each of the ${raw.scenes.length} scenes, in order`] };
+  pictures = theirOwn(pictures, raw.scenes);
   const given = (i) => pictures[i] && typeof pictures[i] === 'object';
   const offered = laidOut({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) }).raw;
   // with `partly`, each scene takes its mended picture only if that picture plays, and keeps its own otherwise

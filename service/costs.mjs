@@ -78,12 +78,17 @@ export function unansweredCents(err, { system = '', messages = [], model }, time
   return times * centsOf({ input_tokens: requestTokens(messages) + (kept ? 0 : told), cache_read_input_tokens: kept ? told : 0, output_tokens: ANSWER_TOKENS }, model);
 }
 
-/** Asks Claude `request`, whole, telling `spend(cents)` what it may have cost where no answer came in time. What an answer cost is its caller's to count, from its usage. */
+/** How much longer than its client waits for an answer to begin is an answer waited for whole, in milliseconds. */
+const WHOLE_MS = 1000;
+
+/** Asks Claude `request`, whole, telling `spend(cents)` what it may have cost where no answer came in time. What an answer cost is its caller's to count, from its usage. The client's own time limit ends once an answer begins, and one that stopped half way was waited for as long as the connection stood (25 Dec 2026), so it has one of its own. */
 export async function askWhole(client, request, spend) {
+  const tries = 1 + (client.maxRetries ?? 0), late = client.timeout > 0 ? AbortSignal.timeout(client.timeout * tries + WHOLE_MS) : null;
   try {
-    return await client.messages.create(request);
-  } catch (err) {
-    const cents = unansweredCents(err, request, 1 + (client.maxRetries ?? 0));
+    return await client.messages.create(request, ...(late ? [{ signal: late }] : []));
+  } catch (failed) {
+    const err = late?.aborted ? new (Anthropic().APIConnectionTimeoutError)() : failed;
+    const cents = unansweredCents(err, request, tries);
     if (cents > 0) spend(cents);
     throw err;
   }

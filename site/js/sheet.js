@@ -30,7 +30,7 @@ export function startSheet() {
   const list = document.getElementById('sheet-list'), title = document.getElementById('sheet-name'), root = document.documentElement;
   // the empty square asks for a reel of one's own: not of whoever made this one, who has Ask more about it, nor under one about somebody's own trouble, or that says 999
   const yours = list.querySelector('.strip-yours'), asks = () => yours && root.dataset.made === undefined && !document.querySelector('.watch-in:is([data-care], [data-unasked]), #watch-urgent:not([hidden])');
-  let shown = null, every = false;
+  let shown = null, every = false, early = false;   // `early`: filled while the reel was still being made
   const fill = () => {
     const show = holder.pixelreel?.show;
     // every word he says, where somebody chose that in Easier reading, as the player's own box has (24 Dec 2026)
@@ -38,6 +38,7 @@ export function startSheet() {
     if (!show || (show === shown && all === every)) return;
     shown = show;
     every = all;
+    early = holder.pixelreel.coming;
     title.textContent = show.reel.title;
     const said = sheetOf(show, true);
     const steps = sheetOf(show, all).map(({ n, title: name, words, at }) => {
@@ -49,7 +50,7 @@ export function startSheet() {
       const shows = onlyShown(show.reel.scenes[n - 1]), slip = holder.pixelreel?.slips?.[n - 1];   // where the letter it was made from says that, for whoever made it (slip.js)
       item.append(picture, number, Object.assign(document.createElement('h3'), { textContent: name }), Object.assign(document.createElement('p'), { className: 'on-screen', textContent: said[n - 1].words }), ...(shows ? [Object.assign(document.createElement('p'), { className: 'on-screen strip-shown', textContent: shows })] : []), Object.assign(document.createElement('p'), { className: 'on-paper', textContent: words }), ...(slip ? [slipElement(slip, 'sheet-slip')] : []));
       // the scene as it stands when Peter has finished saying it
-      const g = picture.getContext('2d'), scene = show.reel.scenes[n - 1];
+      const g = picture.getContext('2d'), scene = holder.pixelreel.now?.[n - 1] ?? show.reel.scenes[n - 1];   // as it is by now, though it is still being said as it was
       g.setTransform(3, 0, 0, 3, 0, 0);
       g.imageSmoothingEnabled = false;
       try { scene.draw(at, createKit(g), scene); } catch (err) { console.error(`scene ${n} could not draw:`, err); }
@@ -61,15 +62,8 @@ export function startSheet() {
     if (!asks()) yours?.remove(); else if (!yours.isConnected) list.append(yours);
     part.hidden = false;
   };
-  // from the square to the box beside the reel, and not by its address: a link copied from the bar after that opened at the box and not at the reel
-  yours?.querySelector('a[href="#mynotes-box"]')?.addEventListener('click', (e) => {
-    const box = document.getElementById('mynotes-box');
-    if (!box || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    box.focus({ preventScroll: true });
-    box.closest('#mynotes').scrollIntoView({ block: 'center' });
-  });
   document.addEventListener('reelopen', (e) => { if (e.target === holder) fill(); });
+  document.addEventListener('reelready', () => queueMicrotask(() => { if (early) { shown = null; fill(); } }));   // and once it is whole, its pictures as they were put right meanwhile
   document.addEventListener('reelslips', () => { shown = null; fill(); });   // the lines of a letter beside its scenes (slip.js)
   document.addEventListener('reelline', () => { shown = null; fill(); });   // a line of it was changed (line.js)
   // or put right by the fact check while it played: printed for a fridge, it said Monday where the reel said Tuesday (24 Dec 2026)

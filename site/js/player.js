@@ -810,10 +810,11 @@ export class ReelPlayer {
   }
 
   /** Takes the reel as it is now (`scenes`, reelFromData's, and `clips`, its recordings), a line of it changed by whoever made it. What is on the screen stays as it is, but for what the line changed. */
-  takeScenes(scenes, clips) {
+  takeScenes(scenes, clips, title = null) {
     if (!this.player || scenes.length !== this.show.reel.scenes.length) return;
     this.now = null;   // what it was as it was made is behind it
     this.show.reel.scenes.splice(0, scenes.length, ...scenes);
+    if (title) this.show.reel.title = title;
     this.takeClips(clips, false);
     this.allWords = null;   // the words under the picture are written again, with the new ones
     this.changed(this.player.state);
@@ -1109,7 +1110,7 @@ export class ReelPlayer {
     if (this.fullKey && this.goes !== state.playing) { this.goes = state.playing; this.stir(); }
     const scene = scenes[state.index];
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
-    this.title.textContent = this.intro ? reel.asks ?? reel.title : state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
+    this.title.textContent = this.intro ? reel.asks ?? this.root.dataset.asks ?? reel.title : state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
     // Under the picture go a few words, which Peter enlarges on. Every word he says goes
     // there instead for anyone who asks for it in Easier reading (to read along, or because
     // they cannot hear him). Sound on and off change only the sound: swapping the words with

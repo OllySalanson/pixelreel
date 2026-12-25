@@ -8,7 +8,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Handover } from '../service/handover.mjs';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
-import { EMPTY_FILE_SAYS, LINK_MAX, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BROKEN_PDF_SAYS, EMPTY_FILE_SAYS, LINK_MAX, LOCKED_PDF_SAYS, LONG_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels, undoneOf } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -135,6 +135,12 @@ describe('what a visitor asks for', () => {
     // but a link alone, with a newsletter's tracking on its end, is one short line in the box, and there is nothing there to shorten (24 Dec 2026)
     const link = (length) => 'https://shop.example/spring?utm_content='.padEnd(length, 'a1B2');
     assert.deepEqual(tidyNotes([link(LINK_MAX), 'what is the offer']), [link(LINK_MAX), 'what is the offer']);
+    // a link nobody can read is turned away by itself, and never for its sake a photo or a document beside it, where no page is opened (25 Dec 2026)
+    const shut = ['Is this real?', 'https://www.facebook.com/groups/1/posts/2'];
+    for (const tidy of [tidyNotes, tidyFirstNotes]) {
+      assert.throws(() => tidy(shut), TryError);
+      assert.deepEqual(tidy(shut, { orNone: true }), shut);
+    }
     for (const long of [link(LINK_MAX + 1), `${link(NOTE_MAX)} and why`]) assert.throws(() => tidyNotes([long]), new RegExp(`${NOTE_MAX} letters at most`));
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyNotes(bad), /Say what you want explained/);
     for (const bad of [{ next: '../etc', notes: ['a'] }, { next: 7, notes: ['a'] }]) {
@@ -1092,6 +1098,21 @@ describe('the writer', () => {
     counting.size = locked;
     await assert.rejects(createWriter({ client: counting }).fits(pdf), isLocked);
     await assert.rejects(createWriter({ client: fakeClient(locked) })(pdf), isLocked);
+  });
+
+  it('says it cannot open a PDF that nobody can, and that one of too many pages is too long, and never "try again"', async () => {
+    const pdf = { kind: 'pdf', data: Buffer.from('%PDF-1.4 half of a').toString('base64') };
+    // the other writer, which reads a PDF's words here, may yet read one that Claude cannot: only of the long one is Claude's the last word
+    for (const [said, says, final] of [['The PDF specified was not valid.', BROKEN_PDF_SAYS, false], ['A maximum of 100 PDF pages may be provided.', LONG_PDF_SAYS, true]]) {
+      const refused = Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: `400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.0.content.0.pdf.source.base64.data: ${said}"}}` });
+      const told = (err) => err instanceof TryError && err.free && Boolean(err.final) === final && err.message === says;
+      const counting = fakeClient();
+      counting.size = refused;
+      await assert.rejects(createWriter({ client: counting }).fits(pdf), told, said);
+      await assert.rejects(createWriter({ client: fakeClient(refused) })(pdf), told, said);
+      await assert.rejects(createWriter({ client: fakeClient(refused) })({ kind: 'notes', notes: ['when is it?'], file: pdf }), told, `${said} clipped to a question`);
+      assert.doesNotMatch(says, /try again/i);
+    }
   });
 
   it('shows Claude a long picture cut to be read as its pieces, in order, told they are one picture', async () => {

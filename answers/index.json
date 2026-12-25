@@ -127,9 +127,9 @@
   ]
  },
  "how-do-you-make-a-strong-password": {
-  "from": "3f21488b3a6f2c95",
+  "from": "79351c6f53c3a7ab",
   "says": [
-   "Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.",
+   "Make it long, and different everywhere. Three or more random words joined together are strong enough for many uses, and a password manager can remember them all.",
    "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.",
    "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name.",
    "Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.",
@@ -150,9 +150,9 @@
   ]
  },
  "how-do-you-spot-a-fake-email": {
-  "from": "6661f4a61a42b48a",
+  "from": "c820e6c65bc8fbe9",
   "says": [
-   "A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.",
+   "A fake email often tries to rush you into acting without thinking. That rush is a warning sign.",
    "Check the sender's full address, not just the friendly name. Odd letters at the end are a bad sign, but even an address that looks right can be faked.",
    "Don't trust the blue words in the email. Hover your mouse over them, and the real destination often looks nothing like the company named.",
    "Fake emails threaten your account, or promise a prize you never entered. Real companies won't punish you for pausing to check first.",
@@ -292,9 +292,9 @@
   ]
  },
  "how-does-a-video-call-cross-the-ocean": {
-  "from": "c0819439379e5e11",
+  "from": "5c5fa3bc4ff3ae87",
   "says": [
-   "Your call isn't sent as sound. It is turned into tiny pieces of data and sent as light.",
+   "Your call isn't sent as sound. It is turned into data and sent as light, through cables on the sea floor.",
    "Your camera and mic catch your face and voice, and your phone cuts them into packets. Each carries a tiny piece of sound or picture.",
    "From your home the packets run by wire to a hub, then into a cable on the ocean floor, only as wide as a garden hose. Inside are hair-thin glass fibres.",
    "Packets become flashes of light racing through glass, like runners in separate lanes. Light is fast, so crossing takes only moments.",
@@ -411,9 +411,9 @@
   ]
  },
  "what-actually-is-a-hiccup": {
-  "from": "f9faba4a8bf569e6",
+  "from": "b869c949be4b4289",
   "says": [
-   "A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your voice box snaps shut.",
+   "A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your vocal cords snap shut.",
    "Something irritates the nerves running to your diaphragm. It might be a stretched stomach after eating too fast.",
    "That irritation sends a signal up your vagus nerve to your brain. The brain sends it straight back, no thinking needed.",
    "Your diaphragm pulls down hard, like a piston yanking down, so air rushes into your lungs. That's the gulp you feel.",
@@ -531,21 +531,21 @@
   ]
  },
  "why-do-cables-tangle-themselves": {
-  "from": "6d2081d551def42a",
+  "from": "bbebcdf7f62b91c5",
   "says": [
-   "Cables tangle because shaking makes loops, and a loose end slips through one. That passing through makes a knot.",
+   "Cables tangle because shaking makes messy coils, and a loose end weaves over and under them. That weaving makes a knot.",
    "Most cables are long, thin and bendy, so they fold easily. Pick one up and the ends swing about freely.",
    "Cables remember bends from how they were coiled. Twisting one end stores a twist, waiting to spring out as a loop.",
    "A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over.",
-   "Shake it again, and another end may pass through another loop. Friction grips each crossing, so the knot will not simply fall open.",
+   "Shake it again, and the other end may weave through too. Friction grips each crossing, so the knot will not simply fall open.",
    "Longer cables tangle more because they have more chances to loop and cross. Short cords have less slack to loop.",
    "Wind a cable into neat coils, and keep the ends together. Less shaking and fewer loose loops means fewer tangles later."
   ]
  },
  "why-do-cut-apples-go-brown": {
-  "from": "ce35c7ecdd768b58",
+  "from": "d4470d48b02b6cc4",
   "says": [
-   "A cut apple turns brown because air reaches the pale flesh inside. The flesh is fine to eat, it has just changed colour.",
+   "A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch.",
    "Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.",
    "Your knife breaks open thousands of tiny cells inside the apple. Things that were kept apart are suddenly mixed together.",
    "Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment.",
@@ -567,9 +567,9 @@
   ]
  },
  "why-do-flamingos-stand-on-one-leg": {
-  "from": "f8db04754a12bd54",
+  "from": "36366fef87a35077",
   "says": [
-   "Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.",
+   "Scientists think flamingos stand on one leg partly to keep warm in the water. Tucking one leg up stops heat escaping so quickly.",
    "A flamingo's legs are bare, with no warm feathers on them. So heat leaves through those legs much faster than through its body.",
    "With both legs in the water, even more heat would be lost. Tucking one leg into its warm feathers cuts that loss in half.",
    "Think of standing in a cold puddle with your bare feet in it. Pulling one foot out lets it warm up under your coat.",
@@ -614,9 +614,9 @@
   ]
  },
  "why-do-paper-cuts-hurt-so-much": {
-  "from": "b73c8993344d76c3",
+  "from": "c335e6b70d3ca543",
   "says": [
-   "Paper cuts hurt so much because paper tears your skin, rather than slicing it cleanly, and your fingertips are full of nerves.",
+   "Paper cuts hurt so much because paper's edge is rough, not clean like a blade, and your fingers are full of nerves.",
    "Your fingers feel touch especially well. They pack in far more nerve endings than your back or your legs do.",
    "A knife slides through softly. Paper drags and frays skin, like a tiny saw through a ripe tomato, leaving a ragged tear.",
    "That ragged tear stays open and exposes the nerves underneath. So even a small movement, or dry air, brushes straight against them.",
@@ -637,9 +637,9 @@
   ]
  },
  "why-do-songs-get-stuck-in-your-head": {
-  "from": "6f407275db57410e",
+  "from": "38937e64c2eda70d",
   "says": [
-   "A song sticks because your brain learns a catchy bit so well that it keeps replaying it.",
+   "A song sticks because its catchy bit repeats, and you know it so well that your brain keeps replaying it.",
    "When you hear music, your brain is always guessing the next note, so each tune gets rehearsed.",
    "Simple, bouncy tunes with a little surprise stick best, especially ones you've heard again and again.",
    "Each replay makes the next one easier, just as feet crossing the same grass slowly wear a path.",
@@ -660,9 +660,9 @@
   ]
  },
  "why-do-traffic-jams-come-from-nowhere": {
-  "from": "7b28b81d44b1b226",
+  "from": "254cd5c9b8424592",
   "says": [
-   "On a busy road, one driver touching the brakes can be enough to start a whole traffic jam.",
+   "On a busy road, one driver braking too hard can be enough to start a whole traffic jam.",
    "The driver behind takes a moment to notice. By then they're closer, so they have to brake harder.",
    "It's like people queuing too close, where one little stumble becomes a pile-up further back, until somebody stops dead.",
    "Pulling away again is slow, because each driver waits for space. So cars pile in faster than they escape.",
@@ -719,15 +719,15 @@
   ]
  },
  "why-do-zebras-have-stripes": {
-  "from": "50e7c0a6fbf67ab4",
+  "from": "92f9d235e1869835",
   "says": [
-   "Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly.",
+   "Zebras may have stripes to keep biting flies off. The pattern makes it hard for flies to land.",
    "Biting flies are a real trouble in warm grasslands. They bite for blood, and can spread sickness between animals.",
    "Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled.",
    "Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.",
    "When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.",
-   "So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.",
-   "That may be why stripes are boldest where biting flies are worst. Their coats aren't decoration. They're quiet, daily protection."
+   "So the stripes may help in more than one small way. Blurring in a herd may be one extra benefit.",
+   "That may be why stripes are boldest where biting flies are worst. Their coats may be more than decoration: quiet, daily protection."
   ]
  },
  "why-does-chilli-feel-hot": {
@@ -743,15 +743,15 @@
   ]
  },
  "why-does-cling-film-cling": {
-  "from": "551719ffdf019aa5",
+  "from": "889029b111caf4d6",
   "says": [
-   "Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.",
+   "Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too.",
    "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.",
    "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.",
-   "Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.",
-   "Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.",
+   "Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps.",
+   "Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off.",
    "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.",
-   "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance."
+   "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance."
   ]
  },
  "why-does-honey-never-go-off": {
@@ -767,9 +767,9 @@
   ]
  },
  "why-does-ice-cream-give-you-brain-freeze": {
-  "from": "634ac7fa7e786f6b",
+  "from": "685171fce1dafbb9",
   "says": [
-   "Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.",
+   "Brain freeze starts when something cold hits the roof of your mouth or the back of your throat. Scientists think blood vessels there squeeze tight, then spring open again.",
    "A big gulp of ice cream slides to the back of your throat. Nerves there notice the sudden chill at once and sound the alarm.",
    "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
    "Then the cold passes, and the vessels spring open again. Warm blood rushes back in, just as fast as it was held back.",
@@ -802,10 +802,10 @@
   ]
  },
  "why-does-shaken-cola-explode": {
-  "from": "0874a5c40efd70b5",
+  "from": "ecaee76ac2db1966",
   "says": [
-   "Shaken cola bursts out because shaking forces its dissolved gas into bubbles, and opening lets those bubbles rush up fast.",
-   "That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible.",
+   "Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast.",
+   "Cola has gas squeezed into it under high pressure. A sealed can keeps it dissolved, almost invisible.",
    "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather.",
    "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket.",
    "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam.",
@@ -836,13 +836,13 @@
   ]
  },
  "why-does-toothpaste-ruin-orange-juice": {
-  "from": "93955fa8d9ac72f4",
+  "from": "b485931ec45d3ea3",
   "says": [
-   "Toothpaste ruins orange juice because it blocks your sweet taste, so the sour and bitter flavours suddenly shout out instead.",
-   "Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient coats them. They go quiet for a while.",
+   "Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one.",
+   "Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while.",
    "That ingredient also strips your tongue's protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.",
-   "Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.",
-   "Saliva rinses it away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back.",
+   "Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over.",
+   "Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back.",
    "So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth."
   ]
  },
@@ -871,9 +871,9 @@
   ]
  },
  "why-dont-microwaves-heat-the-plate": {
-  "from": "f957ac80d5044721",
+  "from": "a7f3b3c6dc1d7888",
   "says": [
-   "Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself.",
+   "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.",
    "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work.",
    "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.",
    "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through.",
@@ -907,9 +907,9 @@
   ]
  },
  "why-is-a-banknote-worth-anything": {
-  "from": "46eee179c793cecc",
+  "from": "fc3046256482af96",
   "says": [
-   "A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.",
+   "A banknote works because everyone trusts that others will accept it. It is the job of a country's central bank to look after that trust.",
    "Long ago, notes could be swapped for gold at a bank. That promise made them easy to trust and spend.",
    "Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.",
    "Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it.",
@@ -919,9 +919,9 @@
   ]
  },
  "why-is-space-dark-if-the-sun-is-so-bright": {
-  "from": "cd4e7eda00a80614",
+  "from": "88e618b20dd60021",
   "says": [
-   "Space looks dark even though sunlight passes through it, because there's almost nothing there for light to bounce off. The light itself is bright.",
+   "Space looks dark even though sunlight passes through it, because there's almost nothing there for light to bounce off. So that light never reaches your eyes.",
    "On Earth, air scatters sunlight in every direction. So the whole sky glows, even where you aren't looking at the Sun.",
    "In space there's next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.",
    "A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains.",

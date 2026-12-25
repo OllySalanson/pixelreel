@@ -23,6 +23,7 @@ import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { startSlips } from './slip.js';
 import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
+import { lastStrip } from './laststrip.js';
 import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
 import { pictureFor } from './nextup.js';
@@ -76,6 +77,9 @@ export function madeBar(seek) {
     gone
   };
 }
+
+/** How long after a reel is ready somebody may come back to its page, in ms, and have it start by itself. Later than that they have come for something else, or are somebody else. */
+export const BACK_MS = 5 * 60_000;
 
 /** Does `fn` now if the page is in view, or as soon as it is: a reel does not start by itself in a tab nobody is looking at. */
 function whenSeen(fn) {
@@ -221,7 +225,15 @@ export function startWatching() {
   for (const kind of ['click', 'keydown']) addEventListener(kind, woken, true);
   // when the page was last pressed, scrolled or typed in, or opened: a reel made while nobody is at it does not start by itself
   let touched = performance.now();
-  const cameAt = touched, touch = () => { touched = performance.now(); };
+  // When the page last went out of sight, till somebody has pressed something on it since: a phone locked while a reel about somebody's own trouble was made read it out as soon as it
+  // was next unlocked, hours on, whoever was holding it (25 Dec 2026). So it starts by itself only soon after (BACK_MS), and only one known to be nobody's own trouble. By the time of
+  // day, as the page's own clock may stand still while the phone sleeps; and asked as it would start, not only while the page is hidden, as a page on a locked phone does nothing at all:
+  // it finds its reel ready once it is unlocked
+  let left = document.hidden ? Date.now() : null;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); });
+  const returns = () => left === null || (Date.now() - left < BACK_MS && moment.returns);
+  // (a page can scroll by itself, so that says nothing of who is there)
+  const cameAt = touched, touch = (e) => { touched = performance.now(); if (!document.hidden && e.type !== 'scroll') left = null; };
   for (const kind of ['pointerdown', 'keydown', 'wheel', 'scroll', 'input']) addEventListener(kind, touch, { capture: true, passive: true });
   // boot.js kept the big Play out of sight for that moment: it is back as soon as the reel will not start by itself
   const unasked = () => { delete document.documentElement.dataset.asked; };
@@ -256,6 +268,13 @@ export function startWatching() {
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
+  let strip = null;   // whether the film its end stands on may stay (endFor), while there is one
+  /** And it goes as soon as it may not, whatever is heard of the reel, though it has ended. */
+  const stripStays = () => {
+    if (!strip || strip()) return;
+    strip = null;
+    if (player.player?.ended) player.dropAfter(); else player.takeEnd(endFor(opened, player.show));
+  };
   let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
   const sayAbove = () => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgentToo(above, urgent, also, currentPlace());
@@ -277,6 +296,8 @@ export function startWatching() {
     const unasked = Boolean(moment.cares || moment.quietly || moment.danger) || !above.hidden;
     document.querySelector('.watch-in')?.toggleAttribute('data-unasked', unasked);
     if (unasked) document.querySelector('.strip-yours')?.remove();
+
+    stripStays();
     if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || moment.urgent });
@@ -290,7 +311,7 @@ export function startWatching() {
   let wordsRead = false;   // whether what this page needs of those words has been read
   function onNoList() {
     if (globalThis.navigator?.onLine === false || !putAway(mine, id)) return;
-    holder.dataset.away = '';
+    if (!('away' in holder.dataset)) { holder.dataset.away = ''; holder.dispatchEvent(new Event('reelaway')); }   // a copy kept without anybody asking goes (kept.js)
     startNoList();
     if (noList) noList.hidden = !madeHere(mine, id);   // as it is known by now, which may be since the page began (below)
     if (wordsRead) forgetAsked(tabStorage(), id);
@@ -329,6 +350,7 @@ export function startWatching() {
     if (!on && ring && player.player?.ended) return;   // nor does it go from the end while somebody reads it there
     if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
+    player.dropAfter();   // nor the reel's pictures behind who to ring
     document.getElementById('own')?.setAttribute('hidden', '');
     if (!ring) {
       ring = Object.assign(document.createElement('div'), { className: 'urgent' });
@@ -439,6 +461,7 @@ export function startWatching() {
     helpNow = help;
     helped = now;
     talks?.hush();   // nobody jokes over who to ring
+    stripStays();
     if (help.page) {
       official.replaceChildren(...officialParts(help.page));
       official.hidden = false;
@@ -529,13 +552,18 @@ export function startWatching() {
     say(stopSays);
   });
 
+  // Waits for ever where they have left (Leave now) while `answer` was on its way, or never came: nothing that follows it is done
+  const gone = (answer) => (leftMeanwhile(answer) ? new Promise(() => {}) : null);
+
   // Gives the visitor a reel of their own from the one kept ready for `question`, as a thing to try does, and its page plays it
   // as it comes. Kept ready, it costs nothing, and is given while new ones are limited; no longer kept, it is made from their
-  // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`)
+  // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`); and to nothing at
+  // all, ever, once they have left (Leave now): whatever came then, or did not, took them on to a reel or the home page instead of the weather
   async function givenReady(question, still = null) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
     const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
-    const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked, signal }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, still, wanted: (on) => (on ? player.leaveFull() : null) });
+    const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked, signal }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, still, wanted: (on) => (on ? player.leaveFull() : null) }).catch(async (err) => { await gone(null); throw err; });
+    await gone(answer);
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
     rememberMine(mine, answer);
     keepLast(answer);
@@ -681,11 +709,12 @@ export function startWatching() {
   // made is called just what the reel is, as the service calls it (and so does a link to it, in a
   // message: so this is said here, not by the service).
   // Only for one of the site's own questions (data-ours, isOurOwn in service/next.mjs): what somebody typed was in the tab, "Making: my uncle
-  // keeps coming into my room", and in the browser's history after, for whoever has the phone next (24 Dec 2026). Every other is just Pixel Reel
+  // keeps coming into my room", and in the browser's history after, for whoever has the phone next (24 Dec 2026). Every other is
+  // just Pixel Reel, and says how it goes all the same: "Ready: Pixel Reel" tells whoever reads something else meanwhile, who hears no chime, and nobody what was asked
   let stage = ['queued', 'writing', 'recording'].includes(holder.dataset.state) ? 'Making: ' : '';
   const tab = (now = stage) => {
     stage = now;
-    document.title = 'ours' in holder.dataset ? `${stage}${heading.textContent} - Pixel Reel` : 'Pixel Reel';
+    document.title = `${stage}${'ours' in holder.dataset ? `${heading.textContent} - ` : ''}Pixel Reel`;
   };
   root.addEventListener('reelplay', () => { if (stage) tab(''); });
 
@@ -803,6 +832,7 @@ export function startWatching() {
   const heed = (play) => {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
+    if (play.state) holder.toggleAttribute('data-named', play.named === true);   // what Send it may say (sendit.js)
     if (moment.hear(play)) {
       sayAbove();
       if (helpBox && (ringsAbove() || !besideCard(helpNow))) helpBox.hidden = true;   // it stood there while nobody had said
@@ -913,7 +943,7 @@ export function startWatching() {
     // asked for, and the browser lets it make a sound by now: it plays by itself, and says nothing of Play. But only to
     // someone at the page: pressed, scrolled or typed in lately, or coming back to its tab. Otherwise it waits with its
     // Play, and a soft chime says it is ready (Sam missed two thirds of one draining pasta, and Maureen was startled)
-    const asked = waited && pressed && may, itself = asked && (document.hidden || watched(touched, performance.now()));
+    const asked = waited && pressed && may, itself = asked && returns() && (document.hidden || watched(touched, performance.now()));
     says.textContent = waited && !itself ? readySaid : '';
     if (stage) tab('Ready: ');
     playable(true);
@@ -931,12 +961,13 @@ export function startWatching() {
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
+    const come = () => whenSeen(() => { if (returns()) go(); else if (waited) says.textContent = readySaid; });
     if (player.pressed) player.playPressed();   // Play pressed before it had come
-    else if (itself) whenSeen(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
-    else if (asked) chime();
-    else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
+    else if (itself) come();   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
+    else if (asked && !document.hidden) chime();
+    else if (pressed && !waited) mayPlay.then((yes) => { if (yes) come(); });
     // the browser has not said yet, as it can take half a second to: a reel ready sooner than that waited for a second press on Play (24 Dec 2026)
-    else if (pressed) mayPlay.then((yes) => { if (yes) (document.hidden || watched(touched, performance.now()) ? whenSeen(go) : chime()); });
+    else if (pressed) mayPlay.then((yes) => { if (yes) (document.hidden || watched(touched, performance.now()) ? come() : chime()); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right
@@ -971,19 +1002,29 @@ export function startWatching() {
     if (now.checked) sayChecked(now.checked);
     else checkedLine?.setAttribute('hidden', '');
     if (now.moment) heed({ moment: now.moment, given: moment.given || undefined });   // what they wrote in it may be somebody's own trouble: who to ring comes over it
+    called(now.reel.title);
     endAs(now);
   };
+  /**
+   * Whether its end may be its own pictures, large words over them: a question that is known to be an ordinary one, told of nothing sad, on a page with nobody to ring. What is not known is plain. Kept
+   * off only where a film is grave, it stood over the Titanic, over "Why did my dog die?", and under "Is this happening to you?" (a reader of it, 25 Dec 2026).
+   */
+  const ordinary = (play) => moment.named && moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
+    && !root.querySelector('.reel-end .reel-by') && !sad(`${said} ${play.reel.title} ${play.taught ?? ''}`);
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show, label = null) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
     const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
-    root.dataset.after = holding && taught ? 'next' : taught ? 'answer' : 'cast';
+    root.dataset.after = holding && taught ? 'next' : taught && !play.changed ? 'answer' : 'cast';
     const sky = holding && taught && label && label !== end.label ? `${label} ${taught}` : taught;   // "Not the oil. Water inside turns to steam and bursts it."
     if (end && label) end.label = label;
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any
-    // that is not known to be an ordinary question the end is plain too: nobody takes a bow, and nobody answers back.
+    // that is not known to be an ordinary question nobody takes a bow, and nobody answers back: the reel's own pictures stand on their film instead (laststrip.js),
+    // where what was asked is known to be ordinary, and there is nothing sad in it: anything else is plain.
+    const film = (!moment.plays || play.changed) && ordinary(play);
+    strip = film ? () => ordinary(play) : null;
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
@@ -991,8 +1032,8 @@ export function startWatching() {
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
-    const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
-    if (taught && !theirs) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
+    const after = theirs ? (film ? lastStrip({ player, show, words: play.changed ? '' : sky }) : undefined) : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
+    if (taught && (!theirs || (film && !play.changed))) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
     if (end?.over && holding) end.own = { says: 'Ask your own', press: () => holder.querySelector('.reel-end [data-own]')?.click() };   // said before it, to press
     return { end, after };
   }
@@ -1039,7 +1080,8 @@ export function startWatching() {
       if (play.state === 'gone') { deleted(); return; }
       if (wiped || turned || play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
-      player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
+      player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips), play.reel.title);
+      called(play.title);
       heed(play);
       endAs(play);
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
@@ -1094,7 +1136,7 @@ export function startWatching() {
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     const settled = play.state === 'ready' || play.state === 'failed' || play.state === 'gone';
-    const back = settled ? settleAsked(tabStorage(), id, play.state === 'ready', { paused: play.paused === true }) : [];
+    const back = settled ? settleAsked(tabStorage(), id, play.state === 'ready', { paused: play.paused === true, fine: play.unread !== true }) : [];
     if (!settled && play.state !== 'unreachable' && play.state !== 'writing' && !play.unsaid) updateMine(mine, id, { title: play.title });   // by name only once it is known to be nobody's trouble
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.

@@ -2,13 +2,13 @@
 export const question = 'Why do zebras have stripes?', title = 'ZEBRA STRIPES';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly.',
+  'Zebras may have stripes to keep biting flies off. The pattern makes it hard for flies to land.',
   'Biting flies are a real trouble in warm grasslands. They bite for blood, and can spread sickness between animals.',
   'Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled.',
   'Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.',
   'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
-  'So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.',
-  'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.'
+  'So the stripes may help in more than one small way. Blurring in a herd may be one extra benefit.',
+  'That may be why stripes are boldest where biting flies are worst. Their coats may be more than decoration: quiet, daily protection.'
 ];
 export const seconds = [6.8, 7, 8.2, 7.2, 7.7, 6.6, 8.6];
 
@@ -65,10 +65,10 @@ export function draw(scene, t, px) {
     const y = 62 - R(16 * E(0.1, 0.3)), look = R(1.6 * Math.sin(sec * 2.2)); lion(19, y, 1, look); for (let i = 0; i < 16; i++) { const u = i * 2.4, h = 5 + (i * 7) % 6; px.line(R(u), 61, R(u + 1.4 * Math.sin(sec * 1.5 + i)), 61 - h, i % 2 ? GR2 : GR1); } if (t > 0.4) { px.outlined(() => px.ellipse(19, 12, 10, 8, WH)); px.outlined(() => px.ellipse(22, 24, 2, 1.8, WH)); ask(17, 9); } return;
   }
   if (scene === 5) {
-    // what the stripes do: mostly the flies, and perhaps a little for the running herd
+    // what the stripes may do: keep the flies off, and perhaps a little for the running herd
     const a = E(0.06, 0.26), b = E(0.34, 0.54); px.rect(0, 0, 107, 61, SKY1); px.rect(0, 52, 107, 9, GR); px.rect(0, 52, 107, 1, GR1); px.rect(66, 34, 41, 27, GR); px.rect(66, 34, 41, 1, GR1); for (const [i, u] of [78, 101].entries()) animal(u + 1.5 * Math.sin(sec * 2 + i), 42, 0.5, { step: Math.sin(sec * 7 + i), wide: 0.8 }); lion(84, 53 + 12 * (1 - b), 0.62, R(Math.sin(sec * 2.2))); if (b > 0.9) { px.outlined(() => px.ellipse(97, 16, 7, 6, WH)); px.outlined(() => px.ellipse(91, 25, 1.4, 1.2, WH)); ask(95, 13); }
     px.rect(0, 0, 66, 61, SKY); px.rect(0, 52, 66, 9, GR); px.rect(0, 52, 66, 1, GR1); animal(25, 58, 0.94); if (a > 0) for (let i = 0; i < 3; i++) { const f = (sec * 0.26 + i * 0.33) % 1, x = 66 - 74 * f; if (x < 57) fly(x, 16 + 11 * Math.exp(-(((f - 0.74) / 0.13) ** 2)) + (i % 2), 0.85, -1); }
-    px.rect(66, 0, 1, 61, K); if (a > 0.9) px.label('mostly this', 32, 5); if (b > 0.9) px.label('maybe this', 87, 5); return;
+    px.rect(66, 0, 1, 61, K); if (a > 0.9) px.label('flies?', 32, 5); if (b > 0.9) px.label('lions?', 87, 5); return;
   }
   // a zebra out on the plain where the flies are worst, and they keep off
   plain(46); tree(10, 46, 0.8); animal(48, 58, 1.1, { graze: 0.06 + 0.06 * Math.sin(sec * 1.2) }); for (let i = 0; i < 8; i++) { const a = -PI * (0.02 + 0.96 * ((i / 8 + sec * 0.05) % 1)), w = 2.4 * Math.sin(sec * 3 + i * 2); fly(54 + (47 + w) * Math.cos(a), 34 + (28 + w) * Math.sin(a), 0.9, i % 2 ? 1 : -1); }
