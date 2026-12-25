@@ -1062,7 +1062,9 @@ left out. Given by itself it is then exactly some writing (`{ kind: 'text' }`); 
 notes it is shown to Claude as a plain-text document before them, and, like any file, means
 no page is read and nothing is searched. One of pictures alone, or locked with a password, is
 turned away with "Save it as a PDF". An old .doc is not read. Measured on 12 December 2026:
-a one-page rent letter with a question took 7,984 tokens in and 1,132 out (about 3.6 cents).
+a one-page rent letter with a question took 7,984 tokens in and 1,132 out (about 3.6 cents). The numbers of its
+lists are kept in a file of their own (`word/numbering.xml`), and are put back as Word shows them, or
+as dashes where they cannot be read; a chart, as a photo, is said to stand where it stands.
 
 **What it costs.** With `claude-sonnet-5-5` ($2 and $10 a million tokens in and out):
 

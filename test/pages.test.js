@@ -203,6 +203,21 @@ describe('the words of a page', () => {
     assert.equal(text, `Loading\n${story.trim()}\nRead more`);
   });
 
+  // a page of questions that open when pressed gave its answers and none of its questions: each is a button (25 Dec 2026)
+  it('have the questions that open when they are pressed, and no other button', () => {
+    const read = (html) => wordsOfPage(page(`<main><p>${story}</p>${html}</main>`)).text.slice(story.trim().length + 1);
+    assert.equal(read('<h3><button aria-expanded="false" aria-controls="a"><span>Can I bring a dog?</span></button></h3><div id="a"><p>Yes, on a lead.</p></div>'), '# Can I bring a dog?\nYes, on a lead.');
+    assert.equal(read('<button>Accept all cookies</button><h2>Cookies <button aria-expanded="false">Manage</button></h2><p>Some.</p><h3><button>Add to basket</button></h3><p>Bread.</p>'), '# Cookies\nSome.\nBread.');
+  });
+
+  // "You will need these forms:" was read, and none of the forms: each is a link (25 Dec 2026)
+  it('have a list of links a line asks for, and not one of where else to go', () => {
+    const links = (...names) => `<ul>${names.map((name) => `<li><a href="/x">${name}</a></li>`).join('')}</ul>`, read = (html) => wordsOfPage(page(`<main><p>${story}</p>${html}</main>`)).text.slice(story.trim().length + 1);
+    assert.equal(read(`<p>You will need these forms:</p>${links('SSCS1', 'Mandatory reconsideration notice', 'Proof of address')}<p>Send them.</p>`), 'You will need these forms:\n- SSCS1\n- Mandatory reconsideration notice\n- Proof of address\nSend them.');
+    for (const row of ['Share this page:', 'Related articles to read:', 'In this section:', 'More from us']) assert.equal(read(`<p>${row}</p>${links('One', 'Two', 'Three')}<p>Bye.</p>`), `${row}\nBye.`);
+    assert.equal(read(`<p>All of our many shops:</p>${links(...Array(21).fill('Shop'))}<p>Bye.</p>`), 'All of our many shops:\nBye.', 'nor a whole menu');
+  });
+
   it('are read from a table a row to a line, whatever its cells are written in', () => {
     // a page pasted from Word has a paragraph in every cell: a table of what may be taken on a plane was read as "Knives", "Not allowed", "Food", "Allowed", a line each (24 Dec 2026)
     const read = (html) => wordsOfPage(page(html)).text, row = (...cells) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`, table = (...rows) => read(`<table>${rows.join('')}</table>`);

@@ -209,7 +209,7 @@ const SUMS = { num: grouped, den: (words) => `/${grouped(words)}`, sup: power, d
  * box's words are a line of their own. `most` stops reading once that many letters are read,
  * which is already too many for a reel; `until` is passed on to piecesOf.
  */
-export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
+export function wordsOfXml(xml, { most = Infinity, until = Infinity, numberOf = () => null } = {}) {
   const lines = [], paragraphs = [], tables = [], sums = [];   // sums: the parts of an equation being read (SUMS), each with its words so far
   let passed = 0, inWords = 0, inRun = 0, letters = 0, up = false, down = false, struck = false, size = 0, rooted = false;
   const put = (words) => {
@@ -269,7 +269,8 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
         const paragraph = paragraphs.pop();
         sums.length = 0;
         if (!paragraph) continue;
-        const line = `${paragraph.listed && paragraph.words.trim() ? '- ' : ''}${fractions(paragraph.words.trimEnd())}`;
+        const mark = paragraph.listed ? numberOf(paragraph.num, paragraph.level) ?? '- ' : '';
+        const line = `${paragraph.words.trim() ? mark : ''}${fractions(paragraph.words.trimEnd())}`;
         if (tables.length) tables.at(-1).cell.push(line.trim());
         else lines.push(line);
       } else if (name === 'tc' && tables.length) {
@@ -287,8 +288,10 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
       continue;
     }
     if (name === 'p' && alone && !tables.length && !paragraphs.length) lines.push('');   // an empty paragraph, which keeps a gap
-    else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', raised: '', into: 'words', listed: false });
+    else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', raised: '', into: 'words', listed: false, num: null, level: 0 });
     else if (name === 'numPr' && paragraphs.length) paragraphs.at(-1).listed = true;
+    else if (name === 'ilvl' && paragraphs.length) paragraphs.at(-1).level = Number(valueOf(xml.slice(start, end), 'val')) || 0;
+    else if (name === 'numId' && paragraphs.length) paragraphs.at(-1).num = valueOf(xml.slice(start, end), 'val');
     else if (name === 'tbl' && !alone) tables.push({ cells: [], cell: [] });
     else if (name === 'r' && !alone) inRun++;
     else if (name === 't' && !alone) inWords++;
@@ -299,7 +302,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     else if (inRun && (name === 'strike' || name === 'dstrike')) struck ||= isOn(xml.slice(start, end));
     else if (inRun && name === 'sym') said(TICKS[(valueOf(xml.slice(start, end), 'char') ?? '').toUpperCase()] ?? '');
     else if (inRun && name === 'extent') { const tag = xml.slice(start, end); size = Number(valueOf(tag, 'cx')) * Number(valueOf(tag, 'cy')); }
-    else if (inRun && name === 'pic' && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) { letGo(); put(PICTURE_HERE); } }
+    else if (inRun && (name === 'pic' || name === 'chart' || name === 'relIds') && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) { letGo(); put(PICTURE_HERE); } }
     else if (name === 'oMath' && !alone) letGo();
     else if (name === 'f' && paragraphs.length && /\d$/.test(sums.length ? sums.at(-1).words : paragraphs.at(-1).words)) put(' ');   // two and a half is 2 1/2, and no 21/2
     else if (name === 'deg' && alone) { put('\u221a'); rooted = true; }
@@ -307,6 +310,42 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     else if (!alone && paragraphs.length && Object.hasOwn(SUMS, name) && name !== 'root') sums.push({ name, words: '' });
   }
   return lines.join('\n');
+}
+
+const LETTER = (n) => String.fromCharCode(97 + ((n - 1) % 26)).repeat(Math.ceil(n / 26));
+const ROMAN = (n) => [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((so, [worth, sign]) => { while (n >= worth) { so += sign; n -= worth; } return so; }, '');
+const WAYS = { decimal: String, lowerLetter: LETTER, upperLetter: (n) => LETTER(n).toUpperCase(), lowerRoman: ROMAN, upperRoman: (n) => ROMAN(n).toUpperCase() };
+/** What a list's items are numbered by, from word/numbering.xml: numberOf(num, level) counts one more and gives its mark ("2. ", "(b) "), or null for a bullet. */
+function numbersIn(xml, until) {
+  const lists = new Map(), nums = new Map(), counts = new Map();
+  let list = null, level = null, num = null;
+  for (const { closing, name, start, end } of piecesOf(xml, { until })) {
+    if (start === undefined) continue;
+    const tag = xml.slice(start, end), val = valueOf(tag, 'val');
+    if (closing) { if (name === 'abstractNum') list = null; else if (name === 'num') num = null; else if (name === 'lvl') level = null; continue; }
+    if (name === 'abstractNum') lists.set(valueOf(tag, 'abstractNumId'), list = []);
+    else if (name === 'num') nums.set(valueOf(tag, 'numId'), num = { list: null, starts: [], at: 0 });
+    else if (num && name === 'abstractNumId') num.list = val;
+    else if (num && name === 'lvlOverride') num.at = Number(valueOf(tag, 'ilvl'));
+    else if (num && name === 'startOverride') num.starts[num.at] = Number(val);
+    else if (list && name === 'lvl') list[Number(valueOf(tag, 'ilvl'))] = level = { start: 1, way: null, text: '' };
+    else if (list && level && name === 'start') level.start = Number(val) || 0;
+    else if (list && level && name === 'numFmt') level.way = Object.hasOwn(WAYS, val) ? WAYS[val] : null;
+    else if (list && level && name === 'lvlText') level.text = unescaped(val ?? '');
+  }
+  return (id, at) => {
+    const one = nums.get(id), levels = lists.get(one?.list);
+    if (!levels?.[at]) return null;
+    if (!counts.has(one.list)) counts.set(one.list, []);
+    const so = counts.get(one.list);
+    one.starts.splice(0).forEach((from, i) => { so[i] = from - 1; });   // a list begun afresh, once
+    so[at] = (so[at] ?? levels[at].start - 1) + 1;
+    so.length = at + 1;
+    if (!levels[at].way) return null;
+    for (let i = 0; i < at; i++) so[i] ??= levels[i]?.start ?? 1;
+    const mark = levels[at].text.replace(/%([1-9])/g, (_, n) => { const count = so[n - 1]; return count > 0 && count < 1000 ? (levels[n - 1]?.way ?? String)(count) : ''; }).trim();
+    return /[\p{L}\p{N}]/u.test(mark) ? `${mark} ` : null;
+  };
 }
 
 /** The whole text of each tag called `name` (whatever its prefix) in some XML: a Relationship in _rels/.rels, an Override in [Content_Types].xml. */
@@ -345,7 +384,14 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   if (!override || !WORDY.test(override)) return null;   // a spreadsheet, slides, or something else in a zip
   const entry = entries.get(part);
   if (!entry) throw broken();
-  const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until });
+  let numberOf;
+  const lists = entries.get(`${part.slice(0, part.lastIndexOf('/') + 1)}numbering.xml`);
+  try {
+    if (lists) numberOf = numbersIn(textOf(unpacked(bytes, lists, LIST_MAX)), until);
+  } catch (err) {
+    if (!(err instanceof DocxError)) throw err;   // one that cannot be read leaves dashes
+  }
+  const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until, numberOf });
   // a letter's own heading may say who it is from, and that it is the last notice; one that cannot be read is no reason to turn the letter away
   const folder = part.slice(0, part.lastIndexOf('/') + 1);
   let parts = 0, looked = 0;   // how many are looked at beside the letter so far, and their letters

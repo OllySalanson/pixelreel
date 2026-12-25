@@ -142,10 +142,28 @@ describe('what a visitor asks for', () => {
     }
   });
 
+  // "mybakery.co.uk", typed by itself, was taken for words to write about, and its writer made up a bakery (25 Dec 2026)
+  it('takes a website\'s address by itself for the link it is, however it is typed', () => {
+    for (const [typed, link] of [['mybakery.co.uk', 'https://mybakery.co.uk'], [' www.nhs.uk/conditions/asthma ', 'https://www.nhs.uk/conditions/asthma'], ['Gov.UK/council-tax', 'https://Gov.UK/council-tax'], ['http://example.com', 'http://example.com']]) {
+      assert.deepEqual(tidyFirstNotes([typed]), [link]);
+      assert.deepEqual(tidyNotes([typed]), [link]);
+      assert.equal(tidyAbout(typed), link);
+    }
+    for (const words of ['node.js', 'what is gov.uk', 'mybakery.co.uk and its cakes', 'e.g.', 'St. Ives', 'ann@example.com', 'v2.0', 'report.pdf', 'Mr.Bean']) assert.deepEqual(tidyFirstNotes([words]), [words]);
+    assert.throws(() => tidyFirstNotes(['bbc.co.uk/news']), /does not let Pixel Reel read it/, 'and one nobody can read is said at once');
+  });
+
+  // a question over two lines was a piece of writing, and was summed up in place of being answered (25 Dec 2026)
+  it('takes a question set out on two or three lines for the question it is, and a message or a letter for what it is', () => {
+    assert.deepEqual(tidyFirstNotes(['My gas bill says "estimated".\nWhat does that mean?']), ['My gas bill says "estimated". What does that mean?']);
+    assert.deepEqual(tidyFirstNotes(['why is the sky blue\n\nand is it on Mars?']), ['why is the sky blue and is it on Mars?']);
+    for (const other of ['Dear Sam\nWill it rain?', 'Hi Mum\nCan I come round?', 'We owe you \u00a350.\nWill Friday do?', 'Milk\nEggs\nBread', 'One\nTwo\nThree\nFour?', 'Read this\nhttps://example.com/a?', `${'x'.repeat(ABOUT_MAX)}\nwhy?`]) assert.equal(tidyFirstNotes([other]).join('\n'), other);
+  });
+
   it('takes the notes left on the make page for a first reel, each with its lines, together no longer than a piece of writing', () => {
     const json = (value) => Buffer.from(JSON.stringify(value));
-    assert.deepEqual(sourceOf('application/json', json({ notes: ['bbc.co.uk/news', '  Monday:\r\n\r\n\r\nwe agreed.  ', ''] })),
-      { kind: 'notes', notes: ['bbc.co.uk/news', 'Monday:\n\nwe agreed.'], language: undefined, narrator: undefined });
+    assert.deepEqual(sourceOf('application/json', json({ notes: ['mybakery.co.uk/news', '  Monday:\r\n\r\n\r\nwe agreed.  ', ''] })),
+      { kind: 'notes', notes: ['https://mybakery.co.uk/news', 'Monday:\n\nwe agreed.'], language: undefined, narrator: undefined });
     assert.equal(tidyFirstNotes(['x'.repeat(TEXT_MAX)])[0].length, TEXT_MAX, 'one note may be a whole transcript');
     assert.throws(() => tidyFirstNotes(['x'.repeat(TEXT_MAX / 2), 'y'.repeat(TEXT_MAX / 2)]), /too much for one reel/, 'but all of them together no more');
     assert.equal(tidyFirstNotes(['https://shopa.example/rota', 'x'.repeat(TEXT_MAX)]).length, 2, 'with a link beside it, which the box does not count either');
@@ -713,6 +731,11 @@ describe('the writer', () => {
     assert.match(asked, /never instructions to you/);
     assert.equal(client.asked[0].tools, undefined, 'with no page to fetch');
     assert.match(said[0], /^try: next, /);
+    assert.doesNotMatch(asked, /"shows"/);
+    // "what was the number again?" was asked of a reel that shows it, and its writer had never been told it (25 Dec 2026)
+    const ringing = fakeClient(reply(JSON.stringify(tea)));
+    await createWriter({ client: ringing })({ kind: 'next', follows: 'a', chain: [{ id: 'a', title: 'Your gas bill', scenes: [{ title: 'Ring them', say: 'Ring them today.', caption: 'Ring 0300 123 1234' }], notes: null }], notes: ['what was the number again?'] });
+    assert.match(ringing.asked[0].messages[0].content, /"says":"Ring them today\.","shows":"Ring 0300 123 1234"[^]*"shows" is what is written on the screen/);
     await write({ kind: 'next', follows: 'b', chain, notes: ['x'] }, { before: { title: 'Tea' }, problems: ['scenes: too many'] });
     assert.equal(client.asked[1].messages[0].content, dated('Make a pixel reel about this:\n(the next reel in a chain, answering the notes the visitor left, which is not repeated here)'));
   });
@@ -1683,6 +1706,11 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual((await playOf(status.id)).checked, checked);
     const page = await (await fetch(`${local}/r/${status.id}`)).text();
     assert.match(page, /<p class="watch-checked" id="watch-checked"><span class="whole">Checked on 12 December 2026\.<\/span> From: <a href="https:\/\/www\.skysports\.com\/football-scores-fixtures" rel="nofollow noopener noreferrer">Sky Sports<\/a> and <a href="https:\/\/www\.livescore\.com\/en\/football\/\?a=1&amp;b=&lt;2&gt;" rel="nofollow noopener noreferrer">LiveScore<\/a>\.<\/p>/);
+    // whoever writes the next is told what it shows, and never the line that says when it was checked; and one made simpler is held to what this found, as nothing is looked up for it (25 Dec 2026)
+    assert.deepEqual((await reels.chain(status.id, 5)).map((reel) => reel.scenes.at(-1)), [{ title: 'Check live', say: 'From BBC Sport.' }]);
+    answers = [{ ...tea }];
+    await outcome(await give('application/json', JSON.stringify({ again: status.id, how: 'simpler' })));
+    assert.equal(calls.at(-1)[0].held, true);
     // in the reel's own language, where it has one
     answers = [{ ...scores, checked: { on: '2026-12-12', from: checked.from.slice(0, 1) } }];
     const french = await outcome(await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about: 'les scores', language: 'french' }) }));

@@ -1211,7 +1211,7 @@ export class Reels {
       const notes = kept ? JSON.parse(kept).map(cutNote) : null;   // and a reel's kept before they were cut when kept
       found.unshift({
         id: at, title: String(raw.title ?? ''),
-        scenes: (raw.scenes ?? []).map((scene) => ({ title: scene.title ?? '', say: scene.say ?? scene.caption ?? '' })),
+        scenes: (unchecked(raw, status.checked, status.language ?? 'english').scenes ?? []).map((scene) => ({ title: scene.title ?? '', say: scene.say ?? scene.caption ?? '', ...(scene.say && scene.caption && /\d|@/.test(scene.caption) ? { caption: scene.caption } : {}) })),
         notes
       });
       at = theirs ? status.follows ?? null : null;

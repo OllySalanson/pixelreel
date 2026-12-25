@@ -550,7 +550,7 @@ async function letIn(req, res, context, { source, button, press }) {
     source = {
       kind: 'reel', how: source.how, reel: unpaced(reel), again: source.id,
       // one made from something the visitor gave is held to what the first said, as that is all there is of it now (facts.mjs)
-      ...(from && from.what !== 'question' ? { held: true } : {}),
+      ...((from && from.what !== 'question') || first.checked ? { held: true } : {}),
       // a careful paper's is Claude's, as the first was (carefulOf)
       ...(first.careful === true ? { careful: true } : {}),
       // named for what it is, beside the one it was made from (Your reels): "Why leap years? Simpler"

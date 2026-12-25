@@ -189,12 +189,15 @@ const tidy = (words) => words.replace(/[\u00ad\u200b\u2060]/g, '').replace(/\s+/
 const count = (lines) => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
 
 /** The lines without any run of three or more that are links and nothing else: menus, and what else there is to read. A heading that is a link is a story's, on a page of them, and stays. */
+const OF_THE_SITE = /\b(?:share|follow|find us|connect|related|recommended|popular|trending|latest|more|also|next|tags?|tagged|topics?|categor\w+|filed|posted|contents|page|section|article|guide|jump|skip|menu|browse|languages?|subscribe|sites?|links?|navigation)\b/i;
+/** True for list items that are links where the line before them ends in a colon and asks for them, as "You will need these forms:" does, and not as "Share this:" does. */
+const isAskedFor = (before, run) => Boolean(before) && !before.link && /:$/.test(before.text) && before.text.split(' ').length >= 3 && !OF_THE_SITE.test(before.text) && run.length <= 20 && run.every((line) => /^(?:- |\w{1,3}\. )/.test(line.text));
 function withoutMenus(lines) {
   const kept = [];
   for (let at = 0; at < lines.length;) {
     let end = at;
     while (end < lines.length && lines[end].link) end++;
-    if (end - at < 3) kept.push(...lines.slice(at, Math.max(end, at + 1)));
+    if (end - at < 3 || isAskedFor(kept.at(-1), lines.slice(at, end))) kept.push(...lines.slice(at, Math.max(end, at + 1)));
     at = Math.max(end, at + 1);
   }
   return kept;
@@ -259,7 +262,7 @@ export function pageReader() {
       // a tick or a cross that is a picture is all its cell says
       const cell = !dropped && !unseen(attribs) && rows.at(-1)?.cells.at(-1), pictured = cell && (name === 'img' ? attribs.alt : (name === 'svg' || attribs.role === 'img') && attribs['aria-label']);
       if (pictured) cell.alt ||= tidy(pictured);
-      const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
+      const drop = (NEVER.has(name) && !(name === 'button' && mark === '# ' && 'aria-expanded' in attribs && !tidy(now.all()))) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
       const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(how, held) };
       opened.push(one);
       if (name === 'input' && attribs.type === 'password') signIn = true;
