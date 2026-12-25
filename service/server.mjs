@@ -1665,8 +1665,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     if (!sent) { await answer(req, res); return; }
     const caller = callerOf(req, context.trustProxy), before = socket.bytesWritten, path = URL.parse(req.url.replace(/^[/\\]+/, '/'), 'http://localhost')?.pathname ?? '/';
     res.once('close', () => sent.sent(caller, path, socket.bytesWritten - before));
-    if (path === '/health' || sent.room(caller, path)) { await answer(req, res); return; }
+    // a few hundred letters each, and wanted most just then: whether it is up, which version it is, who is signed in and what they have paid for
+    if (/^\/(?:health|version|account(?!\/(?:delete|end|reels)\b))(?:\/|$)/.test(path) || sent.room(caller, path)) { await answer(req, res); return; }
     req.resume();
+    if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 429, { error: 'So much of Pixel Reel has been sent to this internet connection today that nothing more can be done here until tomorrow.' }, { 'retry-after': '3600' }); return; }   // the box shows what it is told
     sendPage(res, 429, notice('Come back tomorrow', 'So much of Pixel Reel has been sent to this internet connection today that this is not sent again until tomorrow.'), { 'retry-after': '3600' });
   };
   const server = createServer(keepAwake ? (req, res) => keepAwake.answer(req, res, counted) : counted);
