@@ -1395,7 +1395,7 @@ describe('the pages, with the till off and on', () => {
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
-    assert.match(html, /id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>2<\/b> reels<\/p><p class="seat-price"><strong id="plans-now-price">Free<\/strong> <span id="plans-now-each">every month<\/span><\/p><p class="seat-have">You have this now\./, 'what somebody signed in has already, one of the same seats, so not as well as it');
+    assert.match(html, /id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>2<\/b> reels<\/p><p class="seat-price"><strong id="plans-now-price">Free<\/strong> <span id="plans-now-each">every month<\/span><\/p><p class="seat-have" id="plans-now-have">You have this now\./, 'what somebody signed in has already, one of the same seats, so not as well as it');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });
 
