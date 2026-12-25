@@ -157,7 +157,9 @@ function dotted(px) {
  */
 const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|sent|signed|merged|fixed|released|deployed|reviewed|measured|confirmed|proven|answered|paid|found';
 const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
-const NOT_DONE = new RegExp(`^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
+/** What went wrong, said with no "not": "Your claim was refused" had a green tick (25 Dec 2026). */
+const BAD = '^(?:your|the|this|an?) (?:[a-z]+ ){1,3}(?:was|were|is|are|has been|have been) (?:refused|rejected|declined|denied|stopped|suspended|cut off)[.]?$|^(?:[a-z]+ )?(?:claim|card|payment|application|appeal|loan|visa) (?:refused|rejected|declined|denied|stopped|suspended)[.]?$|^(?:missed|overdue|unpaid|late|failed|bounced) (?:payments?|fees?|bills?|rent|deadlines?|appointments?|deliver(?:y|ies)|charges?|instalments?|tax|direct debits?)[.]?$';
+const NOT_DONE = new RegExp(`${BAD}|^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
 /**
  * When each of picture `p`'s `n` items arrives, in seconds into the scene: at its own of `times`, as the narrator names it
@@ -297,7 +299,7 @@ function chatLayout(px, p) {
   const first = p.messages[0].from;
   let y = 0, last = null;
   return p.messages.map((m) => {
-    const lines = px.wrap(m.text, 112, 12);
+    const lines = px.wrap(m.text, 112, 12).flatMap((line) => inRows(px, line, 12, 164));
     const w = Math.max(...lines.map((l) => px.textW(l, 12))) + 10, h = lines.length * 12 + 5;
     const named = m.from !== last;
     if (named) y += last === null ? 0 : 4;
