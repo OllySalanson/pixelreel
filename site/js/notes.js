@@ -1729,7 +1729,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (err.full) offerReady(err.message, err);
       else sayIn(says, err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS);   // never a browser's own words, which are in computer talk
       if (err.account) {
-        sayPlans(says);
+        if (!unkept()) sayPlans(says);   // nothing is sold under who to ring
         if (!first) keepShort(tab, id);
       }
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
@@ -1782,7 +1782,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // no reel can be made for anyone just now: what the visitor gave waits in the box (keep), and the box says so
     if (none) {
       paused = true;
-      if (link || box.value.trim()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device
+      if ((link || box.value.trim()) && !unkept()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device
     }
     if (!trying) {
       if (line) sayWithReady(says, line, document, readyHref({ paused: none, hour, busy: crowded, robot }));   // none at /#check

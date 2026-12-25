@@ -251,7 +251,7 @@ describe('the box', () => {
     // the box: the line says the words wait, only when there are some of the visitor's own, and Make it is not gold for them,
     // but is for a thing to try picked over them, which still plays; what the things to try are called does not say "now"
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /if \(none\) \{\n\s+paused = true;\n\s+if \(link \|\| box\.value\.trim\(\)\) line = `\$\{line\} \$\{KEPT_SAYS\}`;/);
+    assert.match(notes, /if \(none\) \{\n\s+paused = true;\n\s+if \(\(link \|\| box\.value\.trim\(\)\) && !unkept\(\)\) line = `\$\{line\} \$\{KEPT_SAYS\}`;/);
     assert.equal(READY_TITLE, 'Ready to watch');
   });
 
@@ -1538,6 +1538,33 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       } finally {
         home.put();
       }
+    }
+  });
+
+  it('sells nothing, and says that nothing is kept that is not, under who to ring', async () => {
+    // "i want to die" had "Get more now" under it, on the way to the plans; and words that are kept nowhere were said to be kept for later (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js');
+    const USED = { error: 'That is all your new reels for this month.', account: true, full: true }, PAUSED = { error: PAUSED_SAYS, full: true, paused: true };
+    for (const [words, answer, says, sells] of [
+      ['How do bees make honey?', USED, USED.error, ['/plans']], ['i want to die', USED, USED.error, []], ['my husband hits me', USED, USED.error, []],
+      ['How do bees make honey?', PAUSED, `${PAUSED_SAYS} ${KEPT_SAYS}`, []], ['i want to die', PAUSED, PAUSED_SAYS, []], ['my husband hits me', PAUSED, PAUSED_SAYS, []]
+    ]) {
+      const page = doorHome({ words, fetch: async (_url, init) => { if (init?.method === 'POST') return Response.json(answer, { status: 429 }); throw new TypeError('Failed to fetch'); } }), line = page.parts['mynotes-says'], put = [];
+      try {
+        const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true, replaceChildren() {} });
+        page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+        page.parts.account.dataset.till = '';
+        const saying = (...what) => put.push(...what);
+        Object.assign(line, { append: saying, replaceChildren: (...what) => { put.length = 0; put.push(...what); } });
+        startNotes('make', { first: true }).ready();
+        for (let i = 0; i < 3 && !put.length && !line.textContent.startsWith('Sorry') && !line.textContent.startsWith('That is'); i += 1) {
+          await page.press();
+          for (let n = 0; n < 40; n += 1) await new Promise((done) => { setTimeout(done, 2); });
+        }
+        const said = [line.textContent, ...put].map((one) => (typeof one === 'string' ? one : one.textContent)).join('');
+        assert.ok(said.includes(says) && said.includes(KEPT_SAYS) === says.includes(KEPT_SAYS), `${words}: ${said}`);
+        assert.deepEqual([urgent.hidden, put.filter((one) => one.href === '/plans').map((one) => one.href)], [words.startsWith('How'), sells], words);
+      } finally { page.put(); }
     }
   });
 
