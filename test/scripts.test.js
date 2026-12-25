@@ -723,12 +723,12 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
       for (const [n, empty] of [{}, { audio_data: '' }, { audio_data: null, billable_characters_count: 12 }].entries()) {
         globalThis.fetch = async () => Response.json(empty);
         await assert.rejects(speakSpeechify([{ text: 'Hi.', wav: join(dir, `empty-${n}.wav`) }], ENGINES.speechify, () => {}, { key: 'k3y', fetch: globalThis.fetch }),
-          (err) => err instanceof SpeechifyError && err.message === 'Speechify sent no audio', JSON.stringify(empty));
+          (err) => err instanceof SpeechifyError && err.message === 'Speechify sent no audio, twice', JSON.stringify(empty));
         peter.length = 0;
         const said = [];
         const recorded = await recordWith(speaker)(reelIn(`empty-${n}`), (line) => said.push(line), () => {}, { voice: { engine: 'speechify', voice: 'imogen_32' } });
         assert.deepEqual(recorded, { peter: true }, JSON.stringify(empty));
-        assert.ok(said.includes('Speechify could not read it (Speechify sent no audio), so Peter reads it'), said.join('\n'));
+        assert.ok(said.includes('Speechify could not read it (Speechify sent no audio, twice), so Peter reads it'), said.join('\n'));
         assert.deepEqual(peter, ['Hello there.', 'Twenty characters!!!'], 'never a silent line');
         // a kept reel read afresh has its kept recording to give, so the machine's voice is not spent on it
         peter.length = 0;

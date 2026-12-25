@@ -412,8 +412,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
         }
         const none = typeof answer?.audio_data !== 'string' || !answer.audio_data;
         characters += Number(answer?.billable_characters_count) || (none ? 0 : text.length);
-        if (none) throw new SpeechifyError('Speechify sent no audio');
-        const sound = Buffer.from(answer.audio_data, 'base64'), wrong = noVoiceIn(sound, text);
+        const sound = none ? null : Buffer.from(answer.audio_data, 'base64'), wrong = none ? 'no audio' : noVoiceIn(sound, text);
         if (!wrong) return { sound, characters, marks: answer.speech_marks?.chunks };
         if (goes === 2) throw new SpeechifyError(`Speechify sent ${wrong}, twice`);
       }

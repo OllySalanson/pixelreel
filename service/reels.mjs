@@ -2156,7 +2156,8 @@ export class Reels {
       // with the reel's own drawings (the bank's pictures): a scene that shows one is no reel without it, and no line in it could be changed
       await writeFile(join(dir, 'reel.json'), JSON.stringify({ format: raw.format, title: raw.title, ...(raw.drawings ? { drawings: raw.drawings } : {}), scenes: [scene] }));
       const got = await this.record(dir, (line) => this.log(`${id}: ${line}`), (_done, _of, _clip, billed = 0) => { letters += billed; }, {
-        language: status.language ?? null, voice, spare: true   // no other reads it for them: one line in another voice would stand out
+        language: status.language ?? null, voice, spare: true,   // no other reads it for them: one line in another voice would stand out
+        onAway: (why) => { letters += why?.characters ?? 0; }   // billed for it with no voice in it
       });
       const clip = got?.unread ? null : JSON.parse(await readFile(join(dir, 'audio', 'manifest.json'), 'utf8')).clips.find((one) => one.seconds > 0);
       if (!clip) throw new LineError(NOT_NOW, { status: 503 });

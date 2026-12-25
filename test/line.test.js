@@ -190,8 +190,8 @@ describe('a line of a reel changed by whoever made it', () => {
   const seconds = (say) => 2 + say.length / 20, saidIn = (say) => spokenWords(say).map((_, i) => i * 0.4);   // a word every 0.4 seconds
 
   /** Reads each line it is not given a recording of, as recordWith's children do, and notes what was read and by whom. */
-  async function record(at, _log, onLine, { voice = null } = {}) {
-    if (unread) return { unread: true };
+  async function record(at, _log, onLine, { voice = null, onAway = () => {} } = {}) {
+    if (unread) { onAway({ account: false, characters: 122 }); return { unread: true }; }
     const raw = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')), manifest = join(at, 'audio', 'manifest.json');
     reelFromData(raw);   // as the real one does first: a reel that would not play is not read
     mkdirSync(join(at, 'audio'), { recursive: true });
@@ -425,9 +425,12 @@ describe('a line of a reel changed by whoever made it', () => {
   it('is never read in another voice: where its own cannot read it, it stays as it was', async () => {
     const { id, key } = await made(), was = await play(id);
     unread = true;
+    let cents = 0;
+    reels.spend = (c) => { cents += c; };
     const res = await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
     assert.equal(res.status, 503);
     assert.deepEqual(await play(id), was);
+    assert.ok(cents > 0, 'what was billed for a line with no voice in it was in no count (25 Dec 2026)');
   });
 
   it('shows what the check says must change with it, where there is room', async () => {
