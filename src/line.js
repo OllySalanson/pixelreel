@@ -4,7 +4,7 @@
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
 import { alikeAs, limit, meant, SMALL, strange, toldBy } from './alike.js';
-import { asOne, countsSomething, endsOf, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, surely, twoOf, writtenAs } from './pieces.js';
+import { asOne, countsSomething, endsOf, isDose, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, surely, twoOf, writtenAs } from './pieces.js';
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
@@ -172,8 +172,8 @@ export function swapsIn(was, now) {
 }
 
 /** `to` in the letters `found` was written in: MONDAY gives TUESDAY; and with a capital where `found` `opens` a sentence, never for being a name itself (Dave, become "anyone in green"). */
-function lettersOf(found, to, opens) {
-  if (/\p{L}{2}/u.test(found) && found === found.toUpperCase() && to !== to.toUpperCase()) return to.toUpperCase();
+function lettersOf(found, to, opens, loud) {
+  if (((loud && /\p{L}/u.test(found)) || /\p{L}{2}|\d\p{Lu}$/u.test(found)) && found === found.toUpperCase() && to !== to.toUpperCase()) return to.toUpperCase();
   return opens && /^\p{Lu}/u.test(found) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
 }
 
@@ -196,6 +196,9 @@ export function swapped(text, swaps, { strictly = false } = {}) { return follow(
 /** Whether `text` has a figure that one of `swaps` put right in one place of the line and not in another, and does not say which it is: "10 units", of "10 units before breakfast and 10 units before tea". */
 export const inDoubt = (text, swaps) => follow(text, swaps).doubt;
 
+/** Whether a dose is shown that the line had and has no longer, though nothing says it is the one that was put right: "2 tablets at bedtime", of "take 2 before bed" where it is 1 now. */
+const undone = (swaps, shown, places) => swaps.some(({ went, now }) => went.some((piece) => piece.kind === 'number' && !now.some((one) => one.kind === 'number' && one.amount === piece.amount)
+  && shown.some((there, at) => there.kind === 'number' && there.amount === piece.amount && isDose(shown, at) && !places.some((one) => there.at < one.end && there.end > one.at))));
 /** Whether figures of `words` were put right at `places` and another there still says what the line no longer does: "Breakfast 8, tea 10, total 20", the total being 18 now. */
 const stale = (swaps, words, shown, places) => swaps.some(({ went, line, i, now }) => went.some((piece, n) => piece.kind === 'number' && !now.some((one) => one.kind === piece.kind && one.amount === piece.amount)
   && shown.some((there, at) => there.kind === 'number' && !places.some((one) => there.at < one.end && there.end > one.at) && isThe(line, i + n, shown, at))));
@@ -203,10 +206,11 @@ const stale = (swaps, words, shown, places) => swaps.some(({ went, line, i, now 
 function follow(text, swaps, strictly = false) {
   const words = String(text ?? ''), places = [], shown = swaps.length ? piecesOf(words) : [];
   let doubt = false;
+  const loud = /\p{L}{2}/u.test(words) && words === words.toUpperCase();
   const put = (from, last, to, figure = shown[from].kind !== 'word') => {
     const begins = shown[from].at, { end } = shown[last - 1];
     if (places.some((one) => begins < one.end && end > one.at)) return;
-    const written = lettersOf(words.slice(begins, end), figure && /^\p{Ll}/u.test(words[begins]) ? to.charAt(0).toLowerCase() + to.slice(1) : to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
+    const written = lettersOf(words.slice(begins, end), figure && /^\p{Ll}/u.test(words[begins]) ? to.charAt(0).toLowerCase() + to.slice(1) : to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins)), loud), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
     places.push({ at: begins, end: whose ? end + 1 : end, to: whose ? `${written}${words[end]}s` : written });   // "James' book" is "Peter's book"
   };
   const find = (swap) => {
@@ -217,7 +221,7 @@ function follow(text, swaps, strictly = false) {
     const points = (at) => went.every((piece, n) => {
       const there = shown[at + n];
       if (piece.kind === 'word' || !there) return true;
-      if (piece.kind === 'number' && limit(alone ?? by, words, shown, at)) return false;
+      if (piece.kind === 'number' && limit(alone ?? by, words, shown, at)) { doubt ||= surely(line, i + n, shown, at + n); return false; }
       if ((piece.kind === there.kind && piece.kind !== 'number') || surely(line, i + n, shown, at + n)) return true;
       return Boolean(piece.said) === Boolean(there.said) && !(alone && strange(alone, words, shown, at));
     });
@@ -262,7 +266,7 @@ function follow(text, swaps, strictly = false) {
   swaps.forEach(find);
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
-  if (places.length && !doubt) doubt = stale(swaps, words, shown, places);
+  doubt ||= (places.length > 0 && stale(swaps, words, shown, places)) || undone(swaps, shown, places);
   return { words: now + words.slice(done), doubt };
 }
 
@@ -280,11 +284,30 @@ export function leftBehind(text, was, now) {
 
 /** The most letters of a scene's title and of its caption (service/limits.mjs). */
 const TITLE_MOST = 80, CAPTION_MOST = 160;
+/** The sentences of `say`, a question with the one that answers it: "8 p.m." and "Dr. Shah" end none. */
+function sentencesOf(say) {
+  const said = [];
+  let from = 0;
+  for (const { 0: end, index } of say.matchAll(/[.!?]+['"\u2019\u201d)]*\s+/g)) {
+    const next = say.slice(index + end.length), short = end.trim() === '.' && /(?:^|[\s(.])(?:dr|mr|mrs|ms|st|no|approx|vs|tel|e\.g|i\.e)$/i.test(say.slice(from, index)), half = /\d\s?[ap]\.\s?m$/i.test(say.slice(from, index));
+    if (end.startsWith('?') || short || /^\p{Ll}/u.test(next) || (half && !/^(?:the|then|take|give|if|do|you|it|this|that|and|but|he|she|they|we|please|ring|call)\b/i.test(next))) continue;
+    said.push(say.slice(from, index + end.length).trim());
+    from = index + end.length;
+  }
+  return [...said, say.slice(from).trim()].filter(Boolean);
+}
 /** Line `say` in its own words, as they are shown where a figure of the picture is in doubt: all of it, or its sentences with what was put right, whole; null where there is no room for them. */
 function ownWords(say, most, swaps) {
   if (say.length <= most) return say;
-  const said = say.split(/(?<=[.!?])\s+/), told = said.filter((one) => swaps.some(({ came }) => came.some((piece) => piece.kind !== 'word' && piecesOf(one).some((there) => keyOf(there) === keyOf(piece))))).join(' ');
-  return told && told.length <= most ? told : null;
+  const said = sentencesOf(say), told = said.map((one, n) => (swaps.some(({ came }) => came.some((piece) => piece.kind !== 'word' && piecesOf(one).some((there) => keyOf(there) === keyOf(piece)))) ? n : -1)).filter((n) => n >= 0);
+  if (!told.length) return null;
+  // from the first of them to the last, with as many of those before and after as there is room for: "Then pay £25 a week" says nothing without who it is for
+  let [from, to] = [told[0], told.at(-1) + 1];
+  const fits = (a, b) => a >= 0 && b <= said.length && said.slice(a, b).join(' ').length <= most;
+  if (!fits(from, to)) { const some = told.map((n) => said[n]).join(' '); return some.length <= most ? some : null; }
+  while (fits(from - 1, to)) from--;
+  while (fits(from, to + 1)) to++;
+  return said.slice(from, to).join(' ');
 }
 
 /**

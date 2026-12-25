@@ -2,7 +2,7 @@
  * Which of two equal figures in a line is meant. "10 units before breakfast, 10 units before tea", with tea's put right to 14, must change "Tea: 10 units" on the picture and never "Breakfast: 10 units":
  * the wrong one of two doses is worse than an old one, so where the picture does not say which it means, neither is changed (25 Dec 2026). src/line.js asks.
  */
-import { dayHalf, isCounted, isMonth, isThe, keyOf, NAMED, oneOf, roleOf } from './pieces.js';
+import { dayHalf, isCounted, isDose, isMonth, isThe, keyOf, NAMED, oneOf, roleOf, surely } from './pieces.js';
 
 /** Words too common to be looked for by themselves: "in" for "on" would change every "on" there is, and "it's" for "it isn't" whatever else it is. They go with what stands beside them. */
 export const SMALL = new Set(("'s isn't aren't wasn't don't doesn't didn't can't won't cannot never " + 'a an and are as at be but by can do for from get go has have if in into is it its just no not of off on one or our out so than that ' +
@@ -117,6 +117,8 @@ export function toldBy(text, line, i, all, size) {
 /** What an hour is of, whichever word the line has: "Shuts 5", of "open from 9 to 5". */
 const OPENS = /^(?:open(?:s|ing)?|shuts?|clos(?:e|es|ed|ing)|starts?|begins?|ends?|finish(?:es)?|until|till|from)$/;
 const LIMIT = new Set(['max', 'maximum', 'most', 'limit', 'minimum', 'least']);
+/** Whether the line of `by` says its own figure is the most or the least there may be: "never more than 8", "at least 6 hours", "leave 4 hours". */
+const bounded = ({ line, i, size }) => [...line.slice(Math.max(0, i - 4), i), ...line.slice(i + size, i + size + 4)].some(({ key }) => LIMIT.has(key) || /^(?:more|less|fewer|up|leave|within|longer|exceed|limited)$/.test(key));
 /** What parts the words of a picture: one thing said, and the next. */
 const partsAt = (text, shown, n) => { const gap = text.slice(shown[n - 1].end, shown[n].at); return ENDS.test(gap) || COMMA.test(gap); };
 /**
@@ -128,10 +130,12 @@ export function strange(by, text, shown, at, alike = [at]) {
   while (from > 0 && !partsAt(text, shown, from)) from--;
   while (to < shown.length && !partsAt(text, shown, to)) to++;
   if (shown[from]?.key === 'and' || shown[from]?.key === 'or') from++;
-  const inside = (n, place) => n >= place && n < place + by.size, hour = roleOf(by.line, by.i).clock;
+  const inside = (n, place) => n >= place && n < place + by.size, { clock: hour, nouns, name } = roleOf(by.line, by.i), limited = bounded(by);
+  // "Age 8" beside "your son is 8", and "Dose: 2"
+  const old = !nouns.length && !name && /^(?:is|are|of|turns|turned|was|be)$/.test(by.line[by.i - 1]?.key);
   return shown.slice(from, to).some((one, n) => {
     const here = from + n;
-    if (one.dash || (one.key === 'x' && shown[here + 1] && shown[here + 1].kind !== 'word') || (hour && OPENS.test(one.key)) || alike.some((place) => inside(here, place))) return false;
+    if (one.dash || (one.key === 'x' && shown[here + 1] && shown[here + 1].kind !== 'word') || (hour && OPENS.test(one.key)) || (limited && LIMIT.has(one.key)) || (old && one.kind === 'word' && nameOf(one.key) === 'age') || /^(?:dose|dosage|amount)$/.test(one.key) || alike.some((place) => inside(here, place))) return false;
     if (one.kind !== 'word') return !by.says.has(one.hour ?? one.amount ?? one.num) && !((one.nth || isMonth(shown[here + 1]) || isMonth(shown[here - 1])) && by.says.has(`no. ${one.amount}`)) && !by.line.some((_, place) => isThe(by.line, place, shown, here));
     return !by.says.has(nameOf(one.key)) && (TURNS.has(one.key) || !((SMALL.has(one.key) && !WHOSE.has(one.key)) || DONE.has(nameOf(one.key)) || (MORE.has(one.key) && inside(here - 1, at)) || (inside(here - 1, at) && isCounted(one.key))));
   });
@@ -142,7 +146,7 @@ export function limit(by, text, shown, at) {
   let [from, to] = [at, at + by.size];
   while (from > 0 && !partsAt(text, shown, from)) from--;
   while (to < shown.length && !partsAt(text, shown, to)) to++;
-  return shown.slice(from, to).some(({ key }) => LIMIT.has(key) && !by.line.some((piece) => LIMIT.has(piece.key)));
+  return !bounded(by) && shown.slice(from, to).some(({ key }) => LIMIT.has(key));
 }
 
 /**
@@ -170,17 +174,19 @@ export function meant(by, text, shown, found, alike = found) {
   };
   // 8pm is no 8am, "at 8" no 8 tablets and no room 8, and "7 weeks" no 7 days, whatever else is said
   const clock = (pieces, n) => pieces[n].kind === 'time' || (/^(?:at|by|until|till)$/.test(pieces[n - 1]?.key) && !isCounted(pieces[n + 1]?.key ?? ''));
-  const thing = (pieces, n, words) => (pieces[n].kind === 'number' && pieces[n + 1]?.kind === 'word' && !SMALL.has(pieces[n + 1].key) && /^\s?$/.test(words.slice(pieces[n].end, pieces[n + 1].at)) ? nameOf(pieces[n + 1].key) : null);
+  const thing = (pieces, n, words) => (pieces[n].kind === 'number' && pieces[n + 1]?.kind === 'word' && !SMALL.has(pieces[n + 1].key) && !/^(?:tonight|today|tomorrow|this|every|each)$/.test(pieces[n + 1].key) && /^\s?$/.test(words.slice(pieces[n].end, pieces[n + 1].at)) ? nameOf(pieces[n + 1].key) : null);
   const differ = (place, at) => {
+    const [there, here] = by.size === 1 ? [roleOf(by.line, place), roleOf(shown, at)] : [];
+    if (there?.name && !['age', 'under', 'over'].includes(there.name) && !here.name && (here.counts || here.clock)) return true;   // Ward 6 is no 6 hours
     const [a, b] = [by.line[place], shown[at]], [one, two] = [thing(by.line, place, by.text), thing(shown, at, text)];
     return Boolean((dayHalf(a) && dayHalf(b) && dayHalf(a) !== dayHalf(b)) || (one && two && one !== two && isCounted(by.line[place + 1].key) && isCounted(shown[at + 1].key)) || (clock(shown, at) && (one || (a.kind === 'number' && (NAMED.has(nameOf(by.line[place - 1]?.key ?? '')) || isMonth(by.line[place + 1]) || isMonth(by.line[place - 1]))))) || ((clock(by.line, place) || a.nth) && two && isCounted(shown[at + 1].key)));
   };
   const it = [], doubt = [];
   for (const at of found) {
-    const n = alike.indexOf(at), quote = quoted(at), only = by.size > 1 ? [] : by.all.filter((place) => !differ(place, at)), stands = whole(at);
+    const n = alike.indexOf(at), quote = quoted(at), only = by.size > 1 ? [] : by.all.filter((place) => !differ(place, at)), sure = by.size === 1 && (isDose(shown, at) ? surely(by.line, by.i, shown, at) : by.all.filter((place) => surely(by.line, place, shown, at)).join() === String(by.i)), stands = whole(at);
     if (stands !== undefined ? stands === by.i : quote.length === 1 ? quote[0] === by.i && !has(all[n], by.other) : only.length === 1 ? only[0] === by.i
       : (inTurn && n === by.turn) || (!has(said[n].name, by.names) && (has(said[n].name, by.name) || (has(has(all[n].filter((word) => !MORE.has(word)), by.either) ? all[n].filter((word) => !word.startsWith('of ')) : all[n], by.own) && !has(all[n], by.other) && !odd(at))))) it.push(at);
-    else if (stands === undefined && quote.length !== 1 && only.length !== 1 && !inTurn && !has(said[n].name, by.names) && !has(all[n], by.other) && !odd(at)) doubt.push(at);
+    else if (stands === undefined && quote.length !== 1 && only.length !== 1 && !inTurn && !has(said[n].name, by.names) && !has(all[n], by.other) && (sure || !odd(at))) doubt.push(at);
   }
   return { it, doubt };
 }

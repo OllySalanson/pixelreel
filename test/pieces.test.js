@@ -239,10 +239,44 @@ describe('a line read in pieces', () => {
     assert.deepEqual(after('Twice a day', '10 units', 'Tea: 10 units', 'Breakfast: 10 units'), ['Your insulin', now, undefined, 'Tea: 14 units', 'Breakfast: 10 units']);
     assert.deepEqual(after('10 units', 'Tea: 10 units'), ['Your insulin', now, 'Tea: 14 units'], 'a caption that does not say which');
     assert.deepEqual(after('Twice a day', 'Tea: 10 units'), ['Your insulin', 'Twice a day', 'Tea: 14 units'], 'nothing in doubt, and nothing else changed');
-    assert.deepEqual(after('Twice a day', 'Max 10 units', 'Evening dose: 10 units'), ['Your insulin', 'Twice a day', 'Max 10 units', 'Evening dose: 10 units'], 'about something else, for all that is known');
+    assert.deepEqual(after('Twice a day', 'Evening dose: 10 units', '10 minutes to rest', 'Room 10'), ['Your insulin', now, undefined, '10 minutes to rest', 'Room 10'], 'an old dose is never left there as if it were right');
     // half of it put right would be a total that is wrong
     const sum = withLine({ title: 'Insulin', caption: 'Breakfast 10, tea 10, total 20', say: '10 units at breakfast and 10 units at tea is 20 units a day.' }, '8 units at breakfast and 10 units at tea is 18 units a day.').scene;
     assert.equal(sum.caption, '8 units at breakfast and 10 units at tea is 18 units a day.');
+  });
+
+  // two readers of two hundred and seventy lines and a hundred and fifty scenes, 25 Dec 2026: "25th" under a bill became 35 when £25 was put right to £35, and LEEDS 4 HULL 2 half changed
+  it('knows a day and a time from a sum, and follows a figure in short, by its age, its year or the word before it', () => {
+    for (const [was, now, shown] of [
+      ['Pay £25 by the 25th.', 'Pay £35 by the 25th.', { '25th': '25th', '25': '25', 'Pay £25': 'Pay £35' }],
+      ['The fare is £2.30. Your bus is the 2.30.', 'The fare is £2.80. Your bus is the 2.30.', { '2.30': '2.30', '£2.30': '£2.80' }],
+      ['Leeds got 4 goals, Hull 2.', 'Leeds got 5 goals, Hull 3.', { 'LEEDS 4 HULL 2': 'LEEDS 5 HULL 3' }],
+      ['Cook it to 75 degrees.', 'Cook it to 80 degrees.', { '75\u00b0C': '80\u00b0C', '75\u00b0': '80\u00b0', 'Over 75 C': 'Over 80 C', 'Plan C': 'Plan C' }],
+      ['A child of 6 has 5 ml.', 'A child of 8 has 5 ml.', { 'Age 6': 'Age 8', 'Aged 6: 5 ml': 'Aged 8: 5 ml', '6 years': '8 years', 'Room 6': 'Room 6' }],
+      ['The run is 100 metres in 14 seconds.', 'The run is 200 metres in 29 seconds.', { '100m in 14s': '200m in 29s' }],
+      ['The bill is for 286 cubic metres, or 3,215 kilowatt hours.', 'The bill is for 290 cubic metres, or 3,300 kilowatt hours.', { '286 m\u00b3': '290 m\u00b3', '3,215 kWh': '3,300 kWh' }],
+      ['Year 4 are off to the museum.', 'Year 5 are off to the museum.', { 'Year 4 visits the Science Museum': 'Year 5 visits the Science Museum', '4 coaches': '4 coaches' }],
+      ['The mill began in 1863.', 'The mill began in 1868.', { 'Started in 1863': 'Started in 1868', 'Room 1863': 'Room 1863' }],
+      ['We won 3-1.', 'We won 3-2.', { 'FINAL SCORE 3-1': 'FINAL SCORE 3-2' }],
+      ['It is a walk of 10 minutes.', 'It is a walk of 15 minutes.', { '10 MINUTE WALK': '15 MINUTE WALK' }],
+      ['Each half is 45 minutes.', 'Each half is 40 minutes.', { 'First half: 45 minutes': 'First half: 40 minutes' }],
+      ['Never take more than 8 in a day.', 'Never take more than 6 in a day.', { 'MAX 8': 'MAX 6', '8 a day at most': '6 a day at most' }],
+      ['Otwarte od 9 do 17.', 'Otwarte od 8 do 18.', { '9-17': '8-18', 'OD 9 DO 17': 'OD 8 DO 18' }],
+      ['We open at 10:00.', 'We open at 09:00.', { 'OPENS 10:00': 'OPENS 09:00' }],
+      ['We sold a dozen eggs.', 'We sold two dozen eggs.', { 'SOLD: A DOZEN': 'SOLD: TWO DOZEN' }],
+      ['Lunch ends at half past twelve.', 'Lunch ends at half past one.', { '12:30': '1:30' }],
+      ['Ring 020 7946 0123.', 'Ring 020 7946 0456.', { '(020) 7946 0123': '(020) 7946 0456' }],
+      ['Sam came second.', 'Sam came third.', { '30 second sprint': '30 second sprint', Second: 'Third' }],
+      ['Have your last meal at 7 tonight. You go in at 7 tomorrow morning.', 'Have your last meal at 6 tonight. You go in at 7 tomorrow morning.', { '7am': '7am', '7pm': '6pm' }]
+    ]) for (const [words, is] of Object.entries(shown)) assert.equal(swapped(words, swapsIn(was, now)), is, `${now} ${words}`);
+  });
+
+  it('says the line whole in a caption that is in doubt: no sentence of it ends at "8 p.m.", and none is without the question it answers', () => {
+    const caption = (say, now) => withLine({ title: 'A card', caption: '5 ml', say, picture: { type: 'stage', things: [] } }, now).scene.caption;
+    const card = ' Ring the ward if anybody is unsure about it, and please do keep this card somewhere you will see it, such as the fridge door, or beside the kettle.';
+    assert.equal(caption(`Take 5 ml at 8 a.m. and 5 ml at 8 p.m. every day.${card}`, `Take 5 ml at 8 a.m. and 10 ml at 8 p.m. every day.${card}`), 'Take 5 ml at 8 a.m. and 10 ml at 8 p.m. every day.');
+    const first = 'Please check the bottle first, because they are not all the same, and the little ones have less of it than you may well think.';
+    assert.equal(caption(`${first} Is she under 5? Give 5 ml. Is she over 5? Give 5 ml, twice.`, `${first} Is she under 5? Give 2.5 ml. Is she over 5? Give 5 ml, twice.`), `${first} Is she under 5? Give 2.5 ml.`);
   });
 
   it('takes any line for any other, as somebody is still typing it', () => {
