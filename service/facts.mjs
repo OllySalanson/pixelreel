@@ -301,6 +301,22 @@ function bothSaid(was, one, two) {
 /** The sums, days and times in `words`, by what each comes to, but for a number to ring: that is shown and never read out (SENT_THERE). */
 const figures = (words) => [...figuresIn(words).map(({ is }) => is).filter((is) => !is.startsWith('ring ')), ...(words.toLowerCase().match(/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/g) ?? [])];
 
+/**
+ * What the last look is told of `taught`, the one line that stays on a drawing of their letter once its reel has played (letterend.js). Nobody had ever judged it: the first look was not shown it,
+ * and the last only where a line it mended said the same, so a reel that said £84 could end on £48, and "Pay £14" stood for a gift (25 Dec 2026).
+ */
+const lastLine = (taught) => `\n\nOnce it has played, one line stays by itself, in big letters, on a note stuck to a drawing of their letter: "${taught}". They will do what it says, and read nothing else. Judge that line too, alone, against the source and against the reel as you leave it, and always add "end" to your reply: {"so": true} where the source bears it out as it stands, or {"so": false, "line": "..."} where it does not, "line" the same line put right, a plain sentence of at most six short words, or "" where no line so short would be true. It is not so where it has a sum, a day or a time that is not the source's; where it tells them to pay, bring or do what the source only asks for or offers, or wants only of some people, or only "if"; where it says they owe what only the firm that wrote says they owe; or where it says there is nothing to pay or to do and the source asks anything of them, or part of it is missing.`;
+
+/** What the last look made of that line (`end` in its `reply`), for reel `raw` as it is now: { taught, stands }, `taught` its line put right, '' where none would be true, or null for as it was, and `stands` whether it may be shown big. */
+export function endJudged(end, taught, raw) {
+  if (typeof end !== 'object' || end === null || typeof end.so !== 'boolean') return { taught: null, stands: false };
+  const line = end.so ? taught : typeof end.line === 'string' ? end.line.replace(/\s+/g, ' ').trim() : null;
+  if (line === null) return { taught: null, stands: false };
+  // and by plain rules: no sum, day or time in it that nobody hears in the reel
+  const heard = new Set(raw.scenes.flatMap((scene) => figures(`${scene.say ?? ''} ${scene.caption ?? ''}`)));
+  return { taught: end.so ? null : line, stands: line !== '' && figures(line).every((is) => heard.has(is)) };
+}
+
 /** Whether scene `now`, mended, still shows a sum, a day or a time that scene `was` said and it no longer does: "The fine is £90" was heard over "Pay £70" (25 Dec 2026). */
 function stillShown(was, now) {
   const said = new Set(figures(now.say)), left = new Set(figures(was.say ?? was.caption ?? '').filter((is) => !said.has(is)));
@@ -373,7 +389,7 @@ export function sourceParts(given) {
 /**
  * A fact checker: check(raw, { id, asked, place, given, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
  * question, with when and where it was asked) by somebody in `place`, whose rules it is told where they changed lately (rulesJudged), and resolves to { words, taught, questioned, cents }: the words that put it
- * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too, how many lines were
+ * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too ('' where none would be true) and, of a letter somebody was sent, whether it `stands` by itself (endJudged), how many lines were
  * questioned, and what it cost in US cents. `given` is what it was made from (sourceParts), if anything; one whose source only
  * its writer could read (`unread`: what Claude's own search found) is not checked. `model` asks and `mender` has the last word,
  * whoever wrote the reel. `language` is the one its words are in, if not English. Null where it
@@ -413,11 +429,12 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
       const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source ? whoseSource(given) : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
-        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${taught && source && given.sent ? lastLine(taught) : taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       const emergency = source ? '' : openingFrom(reply.emergency);
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
+      if (taught && source && given.sent) return { words, refused: refused.length, ...endJudged(reply.end, taught, withWords(raw, words)), questioned: questioned.length, cents: cents4(cents) };
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);

@@ -1639,7 +1639,9 @@ export class Reels {
         }
       } else if (facts === 'passed') facts = 'mended';
     }
-    await this.update(id, { facts, ...(mended && taughtOf(found.taught) ? { taught: taughtOf(found.taught) } : {}) });
+    // and what its end says it taught, where that was put right, or is not so; and whether it was judged by itself and may stand alone in big letters (`stands`: endJudged, letterend.js)
+    const judged = typeof found?.stands === 'boolean', line = taughtOf(found?.taught), stands = found?.stands === true && ['passed', 'mended'].includes(facts) && (found.taught === null || Boolean(line));
+    await this.update(id, { facts, ...((mended || judged) && line ? { taught: line } : judged && found.taught === '' ? { taught: undefined } : {}), ...(stands ? { stands } : {}) });
     await this.bookMore(id, 'the fact check', (entry) => { entry.facts = { found: facts, questioned: found?.questioned ?? 0, mended: took?.length ?? 0, cents: found?.cents ?? 0 }; });
     return mended ? { raw: mended, words: took } : null;
   }

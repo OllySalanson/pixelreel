@@ -264,7 +264,8 @@ async function handleReel(req, res, id, rest, context) {
     const unread = reels.landing.has(id) || reels.judging.has(`${id} made`), untold = reels.private.has(id) || Boolean(reels.momentOf && wasGiven(status) && !moment.made);
     if (status.state !== 'writing' && status.state !== 'failed' && !unread) play.about = untold ? { topic: 'other', scenes: status.scenes ?? null, missing: [] } : { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
-    if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
+    if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {},
+      status.taught && status.stands && !status.changed ? { stands: true } : {});   // and whether that line was judged by itself, against a letter somebody was sent (endJudged, facts.mjs)
     // while the voice is being recorded: how many lines are done, of how many
     if (status.state === 'recording' && status.lines) Object.assign(play, { recorded: status.recorded, lines: status.lines });
     // and what there is to play already: a player may start before the last line is recorded, once `playable` says it would stay behind the recorder
