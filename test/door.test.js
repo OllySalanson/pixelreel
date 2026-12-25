@@ -1269,7 +1269,8 @@ describe('the website with the front door on', () => {
     assert.doesNotMatch(side, /Continue with|join-way/);
     assert.ok(side.indexOf('id="mynotes-says"') < side.indexOf('class="mynotes-ask"') && side.indexOf('class="mynotes-ask"') < side.indexOf('id="watch-again"'), 'over the keys that make it again, which ask the same of them');
     assert.match(css, /\n\.mynotes-ask \{ display: none;/);
-    assert.match(css, /\nhtml\[data-made\]\[data-last\]:not\(\[data-account="in"\]\) \.mynotes-says:empty \+ \.mynotes-ask \{ display: block; \}/, 'till the box says something itself: said twice, one under the other, as they close the panel');
+    assert.match(css, /\nhtml\[data-made\]\[data-last\]:not\(\[data-account="in"\]\) \.mynotes > \.urgent\[hidden\] ~ \.mynotes-says:empty \+ \.mynotes-ask \{ display: block; \}/, 'till the box says something itself: said twice, one under the other, as they close the panel; and never under who to ring at once');
+    assert.match(side, /<div class="urgent[^"]*"[^>]* hidden>[\s\S]*id="mynotes-says"/, 'whose place in the box is before it, and out of sight until it is needed');
     assert.doesNotMatch(css, /\[data-last\][^{]*\.mynotes[^{]*\{ display: none/, 'and nothing in the box makes way for it');
     assert.doesNotMatch(page({ signUp: false }), /mynotes-ask/, 'never where nobody is asked to join');
     assert.doesNotMatch(page({}, 'home'), /mynotes-ask/, 'only beside a reel');

@@ -2205,7 +2205,7 @@ html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:ha
 }
 /* And under the box beside the last reel a device may make without an account, what the next one asks of them (askHtml, service/joining.mjs; boot.js says it is), till the box says something itself */
 .mynotes-ask { display: none; margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
-html[data-made][data-last]:not([data-account="in"]) .mynotes-says:empty + .mynotes-ask { display: block; }
+html[data-made][data-last]:not([data-account="in"]) .mynotes > .urgent[hidden] ~ .mynotes-says:empty + .mynotes-ask { display: block; }   /* never under "Call 999" */
 .mynotes-ask .plain-btn { margin-block: -0.75rem; color: inherit; font: inherit; }   /* as tall as a thumb needs, and its line no taller for it */
 @media (min-width: 62rem) {
   html[data-made]:not([data-short]) .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { position: absolute; inset: 0; padding: 1rem 1.25rem 1.25rem; overflow-y: auto; }

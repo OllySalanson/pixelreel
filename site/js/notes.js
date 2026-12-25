@@ -1039,7 +1039,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   const tell = (words) => { sayIn(says, words); sayAside(); sightOf(); };
   /** Where the bar over the page ends, from the top of the screen: on a phone on its side it goes up with the page. */
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
-  let followable = false, busy = false, went = null;   // and the reel last asked for here, for a page kept whole for Back
+  // beside a reel drawn as made, from the first moment: who somebody is may be known before the reel has come, and what they signed in to have made was refused as asked too soon, and dropped (25 Dec 2026)
+  let followable = document.getElementById('watch')?.dataset.state === 'ready', busy = false, went = null;   // and the reel last asked for here, for a page kept whole for Back
   let clipping = Promise.resolve();   // a photo or PDF that is still being looked at, or blacked out (rubOut): the reel waits for it
   let halts = 0;   // how many times what was given could not go in, or not all of it, and the box said so
   /** Once nothing is, whatever was begun meanwhile. */
@@ -1924,7 +1925,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!followable) { sayIn(says, WAIT_SAYS); return; }   // the reel it would follow is still being made; what is written stays
+    if (!followable) { stopListening(); tell(WAIT_SAYS); return; }   // the reel it would follow is still being made; what is written stays, with what was being said
     const how = pressedBy, before = halts;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
