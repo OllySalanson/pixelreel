@@ -1060,15 +1060,14 @@ export function startWatching() {
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any
     // that is not known to be an ordinary question nobody takes a bow, and nobody answers back: the reel's own pictures stand on their film instead (laststrip.js),
     // where what was asked is known to be ordinary, and there is nothing sad in it: anything else is plain.
-    const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by');
+    const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
+    // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
+    talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
+      ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
     const film = (!moment.plays || play.changed) && ordinary(play);
     const note = theirs && taught && noted(play) ? letterEnd(player.px, taught) : null;
     askThere(Boolean(note) && maker && Boolean(another));
     strip = note ? () => noted(play) : film ? () => ordinary(play) : null;
-    const holdsCast = holder.querySelector('#cast');
-    // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
-    talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
-      ? startCast({ player, holder: holdsCast, key: holder.querySelector('[data-cast-watch]'), says: document.getElementById('cast-says'), cast, ask: askCast, watch: playCast, pressed: () => count('make_step', { step: 'cast_pressed' }) }) : null;
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
