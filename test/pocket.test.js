@@ -124,6 +124,14 @@ describe('the phone that pesters', () => {
     assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-inside\]\) \.fone-side \{ order: 3; /, 'where one button does it, the button is first');
   });
 
+  it('asks nothing until a press is heard, waits for whoever looked away, and prints none of it', () => {
+    assert.match(css, /\.fone-over \{ visibility: hidden;/);
+    assert.match(script, /above\.classList\.toggle\('is-awake', !root\.dataset\.app\);/);
+    assert.match(script, /while \(alone && \(!seen \|\| document\.hidden\)\)/);
+    assert.match(css, /@media print \{ \.fone-side, \.pocket-go, \.pocket-way \{ display: none !important; \} \}/);
+    assert.match(css, /html:not\(\[data-app\]\):is\([^)]*\) \.pocket-go/, 'no button to a way in that the installed app hides');
+  });
+
   it('is one stop for Tab, and the arrow keys go round it', () => {
     const buttons = [...page.matchAll(/<button class="home-app"[^>]*>/g)].map(([button]) => button);
     assert.equal(buttons.filter((button) => !button.includes('tabindex="-1"')).length, 1);

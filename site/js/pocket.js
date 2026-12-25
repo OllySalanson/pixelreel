@@ -24,7 +24,7 @@ export function pressOf(way, n) {
 
 /** The apps' own order to pester in, by their places on the phone: never two beside each other. */
 export const PESTER = [7, 1, 6, 2, 10, 5, 0, 8, 4, 9, 11, 3];
-const PESTER_MS = 2600, QUIET_MS = 7000;   // one after another; and how long they wait once somebody has pressed one
+const PESTER_MS = 2600;   // one after another
 const DONE = "I'm in. Now do the same on yours.";
 /** How many of them pester before the gym, which nobody presses either, sees itself out. */
 const HINTS = 4, HINT = 'All right. I can take a hint.', THANKS = 'Thank you. You will not hear from me again.';
@@ -50,8 +50,8 @@ export function startPocket() {
   const above = document.querySelector('.fone-over'), waits = above.querySelector('.fone-waits'), over = above.querySelector('[data-fone-asks]');
   const nameOf = (app) => app.querySelector('.home-name').textContent;
   const root = document.documentElement, banner = phone.querySelector('.fone-says'), aloud = phone.querySelector('[data-fone-said]'), apps = [...phone.querySelectorAll('.home-app')], gym = apps.find((app) => nameOf(app) === 'Gym');
-  /** `gap`: the place Pixel Reel has, or would take. `story`: which telling is going on, so that one that was stopped goes no further. */
-  let gap = gym, going = false, story = 0, trying = null, n = 0, quietUntil = 0, seen = true, turn = 0;
+  /** `gap`: the place Pixel Reel has, or would take. `going`: one is on its way out, because somebody `asked` or by itself. `story`: which telling is going on, so that one that was stopped goes no further; `goOn`: its next part, for a press. */
+  let gap = gym, going = false, asked = false, goOn = null, story = 0, trying = null, n = 0, quietUntil = 0, seen = true, turn = 0;
 
   /** Puts a class that moves something on again, from the start. */
   const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
@@ -65,7 +65,7 @@ export function startPocket() {
     again(banner, 'is-new');
     if (asked) aloud.textContent = `${who}: ${words}`;
   };
-  const sends = (app, asked = false) => { notify(nameOf(app), app.dataset.sends, { ours: app === gap, asked }); again(app, 'is-new'); };
+  const sends = (app, pressed = false) => { notify(nameOf(app), app.dataset.sends, { asked: pressed }); again(app, 'is-new'); };
   const show = (screen) => { for (const part of phone.querySelectorAll('[data-at]')) part.hidden = !part.dataset.at.split(' ').includes(screen); };
 
   const ask = (byKey) => {
@@ -93,7 +93,7 @@ export function startPocket() {
     gap.parentElement.classList.add('home-gap');
     gap.querySelector('.home-tile').replaceChildren(waits.firstElementChild ?? '');
     gap.querySelector('.home-name').textContent = 'Pixel Reel';
-    gap.dataset.sends = 'Room for a little one? I never send these.';
+    phone.setAttribute('aria-label', 'A drawing of a phone, with Pixel Reel on it. Press Pixel Reel, and a letter lands.');
   };
   /** The words over the phone: what to press, or what is happening. */
   const say = (words) => {
@@ -105,6 +105,7 @@ export function startPocket() {
   const stop = () => {
     story++;
     going = false;
+    goOn = null;
     delete phone.dataset.story;
     play(-1);
     for (const app of apps) app.classList.remove('is-leaving', 'is-gone');
@@ -114,23 +115,25 @@ export function startPocket() {
     stop();
     quietUntil = Infinity;   // nobody pesters any more
     const mine = story;
-    for (const [does, ms] of scenes) {
+    for (const [does, ms, { alone = false, presses = false } = {}] of scenes) {
+      while (alone && (!seen || document.hidden)) { await wait(300); if (mine !== story) return; }
       does();
-      await wait(ms);
+      await Promise.race([wait(ms), new Promise((done) => { goOn = presses ? done : null; })]);
       if (mine !== story) return;
     }
-    delete phone.dataset.story;
+    goOn = null;
   };
-  const lands = (letter, i, asked) => [
-    [() => { show('home'); phone.dataset.story = 'letter'; say(''); notify('The doormat', letter.lands); if (asked) aloud.textContent = letter.says; }, BEATS.lands],
-    [() => { phone.dataset.story = 'photo'; banner.classList.add('is-empty'); say('Take its photo.'); }, BEATS.photo],
-    [() => { phone.dataset.story = 'reel'; play(i); say('Watch what it says.'); }, BEATS.reel],
-    [() => { delete phone.dataset.story; play(-1); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : 'Now put it on yours.'); }, BEATS.rests]
+  /** `alone`: it waits until somebody is there to see it. `presses`: a press on the phone goes straight on to the next. */
+  const lands = (letter, i, told) => [
+    [() => { show('home'); phone.dataset.story = 'letter'; say(''); notify('The doormat', letter.lands); if (told) aloud.textContent = letter.says; }, BEATS.lands, { alone: true, presses: true }],
+    [() => { phone.dataset.story = 'photo'; banner.classList.add('is-empty'); say('Take its photo.'); }, BEATS.photo, { alone: true, presses: true }],
+    [() => { phone.dataset.story = 'reel'; play(i); say('Watch what it says.'); }, BEATS.reel, { alone: true }],
+    [() => { delete phone.dataset.story; play(-1); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : 'Now put it on yours.'); }, BEATS.rests, { presses: i < LETTERS.length - 1 }]
   ];
-  const letters = (asked) => LETTERS.flatMap((letter, i) => lands(letter, i, asked));
+  const letters = (told) => LETTERS.flatMap((letter, i) => lands(letter, i, told));
   /** App `app` says `words` and falls off the phone; Pixel Reel, who was waiting by it, has its place; and the letters begin. */
-  const throwOut = (app, words, { byKey = false, asked = false } = {}) => tell([
-    [() => { going = true; gap = app; say(''); notify(nameOf(app), words, { asked }); app.classList.add('is-leaving'); }, BEATS.last],
+  const throwOut = (app, words, pressed) => tell([
+    [() => { going = true; asked = pressed; gap = app; say(''); notify(nameOf(app), words, { asked }); app.classList.add('is-leaving'); }, BEATS.last],
     [() => { app.classList.remove('is-leaving'); app.classList.add('is-gone'); }, calm() ? 0 : BEATS.falls],
     [() => {
       app.classList.remove('is-gone');
@@ -138,9 +141,8 @@ export function startPocket() {
       moveIn();
       phone.classList.add('has-it');
       notify(nameOf(gap), THANKS, { ours: true, asked });
-      if (byKey) gap.focus({ preventScroll: true });
-    }, BEATS.thanks],
-    ...letters(asked)
+    }, BEATS.thanks, { presses: true }],
+    ...letters(pressed)
   ]);
   const land = (words, byKey) => {
     stop();
@@ -157,10 +159,12 @@ export function startPocket() {
 
   phone.addEventListener('click', (e) => {
     const byKey = e.detail === 0, app = e.target.closest('.home-app');
-    if (going) return;
-    if (app && !phone.classList.contains('has-it') && !root.dataset.app) { throwOut(app, app.dataset.last, { byKey, asked: true }); return; }
-    if (app && app === gap && !root.dataset.app) { tell(letters(true)); return; }
-    if (app) { stop(); show('home'); quietUntil = Date.now() + QUIET_MS; sends(app, true); return; }
+    if (going && asked) return;   // but where one was leaving by itself, whoever presses has the choosing after all
+    if (goOn) { goOn(); return; }
+    if (phone.dataset.story === 'reel') return;
+    if (app && !phone.classList.contains('has-it')) { throwOut(app, app.dataset.last, true); return; }
+    if (app === gap) { tell(letters(true)); return; }
+    if (app) { sends(app, true); return; }
     if (!trying) return;
     if (!e.target.closest('.is-next')) { again(phone, 'is-not-that'); return; }
     if (++n < PRESSES[trying].length) ask(byKey); else land(DONE, byKey);
@@ -185,12 +189,21 @@ export function startPocket() {
   addEventListener('appinstalled', () => { root.dataset.added = 'yes'; land("I'm in. And I'll never send you one of these again."); });
 
   phone.querySelector('.fone-clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  // the question is there once a press on the phone is heard, and never on a phone that has it
+  above.classList.toggle('is-awake', !root.dataset.app);
+  // where one button does it, that is what to come to first, by keyboard and for whoever listens, as it is to look at (pocket.css)
+  if (root.dataset.phone === 'android' && root.dataset.way !== 'fox' && !('inside' in root.dataset)) document.querySelector('.pocket-way').after(above.parentElement);
   if (root.dataset.app) { moveIn(); phone.classList.add('has-it'); notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
-  // its story waits until half of it is there to be seen
-  if ('IntersectionObserver' in globalThis) new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, { threshold: 0.5 }).observe(phone);
+  // its story waits until half of it is there to be seen, or as much as fills half the window
+  if ('IntersectionObserver' in globalThis) {
+    new IntersectionObserver((entries) => {
+      const { intersectionRect, boundingClientRect } = entries.at(-1);
+      seen = intersectionRect.height * 2 >= Math.min(boundingClientRect.height, innerHeight);
+    }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6] }).observe(phone);
+  }
   setInterval(() => {
     if (!seen || trying || document.hidden || calm() || phone.classList.contains('has-it') || Date.now() <= quietUntil) return;
-    if (turn >= HINTS) { throwOut(gym, HINT); return; }
+    if (turn >= HINTS) { if (!phone.contains(document.activeElement)) throwOut(gym, HINT, false); return; }   // whoever goes round it by keyboard is still choosing
     sends(apps[PESTER[turn++ % PESTER.length]]);
     banner.dataset.pile = Math.min(3, turn - 1);
   }, PESTER_MS);
