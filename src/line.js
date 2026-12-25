@@ -85,6 +85,8 @@ const JOINED_BY = 2;
 const SMALL = new Set(('a an and are as at be but by can do for from get go has have if in into is it its just no not of off on one or our out so than that ' +
   'the their them then there they this to too up was we when with you your').split(' '));
 const telling = (words) => words.split(' ').some((word) => !SMALL.has(word.toLowerCase()));
+/** What says of a number before it that it is money. */
+const IN_MONEY = /^(?:pounds?|quid|euros?|dollars?)$/i;
 
 /**
  * What was changed between two lines, as the words that went and the words that came in their place: [{ from, to, parts }],
@@ -108,15 +110,33 @@ export function swapsIn(was, now) {
     here[3] = j;
   }
   const words = (list, from, to) => list.slice(from, to).map(bare).filter(Boolean).join(' ');
-  /** How often the words from `i` to `k` stand in the line that was. */
+  /** How often the words from `i` to `k` stand in the line that was; and whether each time they became what they do here. */
   const often = (i, k) => a.filter((_, at) => at + k - i <= a.length && a.slice(at, at + k - i).every((word, n) => same(word, a[i + n]) && signOf(word) === signOf(a[i + n]))).length;
+  const everywhere = ([i, k, j, l]) => changes.filter((one) => words(a, one[0], one[1]) === words(a, i, k) && words(b, one[2], one[3]) === words(b, j, l)).length === often(i, k);
+  const digits = (word) => /^\d{2,}$/.test(bare(word ?? ''));
   const swap = ([i, k, j, l]) => {
-    // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: a word that stands twice goes with the one beside it
-    if (k > i && often(i, k) > 1) {
-      if (k < a.length && l < b.length && same(a[k], b[l])) { k++; l++; } else if (i && j && same(a[i - 1], b[j - 1])) { i--; j--; }
+    // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: a word that stands twice goes with the one beside it, but where both were put right alike
+    if (k > i && often(i, k) > 1 && !everywhere([i, k, j, l])) {
+      const next = k < a.length && l < b.length && same(a[k], b[l]), last = i > 0 && j > 0 && same(a[i - 1], b[j - 1]);
+      if (next && !(last && !/\p{L}/u.test(a[k]))) { k++; l++; } else if (last) { i--; j--; }   // "Room 5, 5 June": a word beside it, before another number
     }
-    const from = words(a, i, k), sign = /^\d/.test(from) ? signOf(a[i]) : '', part = /\d$/.test(from) && a[k] === '%' && b[l] === '%' ? ' %' : '';   // "6,125 %", as German has it
-    return { from: from + part, to: words(b, j, l) + part, ...(sign ? { sign } : {}) };
+    // a number to ring is written in groups: one of them put right is all of it put right
+    if (k - i === 1 && l - j === 1 && digits(a[i])) {
+      let [from, to] = [i, k];
+      while (from && digits(a[from - 1])) from--;
+      while (digits(a[to])) to++;
+      if (words(a, from, to).replace(/\D/g, '').length >= 9) [i, k, j, l] = [from, to, j - i + from, l - k + to];
+    }
+    const from = words(a, i, k), next = a[k] ?? '', part = /\d$/.test(from) && next === '%' && b[l] === '%' ? ' %' : '';   // "6,125 %", as German has it
+    const said = {};
+    if (/^\d/.test(from)) {
+      const others = a.flatMap((word, at) => (at >= i && at < k ? [] : /\d(?:[\d.,:]*\d)?/.exec(word) ?? []));
+      if (signOf(a[i])) said.sign = signOf(a[i]);
+      else if (IN_MONEY.test(bare(next)) || /\p{Sc}[^\p{N}]*$/u.test(a[k - 1]) || /^\p{Sc}/u.test(next)) said.money = true;   // "45 pounds", which is shown as £45
+      if (/^per ?cent$/i.test(`${bare(next)}${/^per$/i.test(next) ? ` ${bare(a[k + 1] ?? '')}` : ''}`)) said.percent = true;
+      if (others.length) said.others = others;
+    }
+    return { from: from + part, to: words(b, j, l) + part, ...said };
   };
   const groups = [];
   for (const change of changes) {
@@ -138,34 +158,52 @@ function lettersOf(found, to, opens) {
 }
 
 /**
- * Where `from`, words of a swap, stand whole in a text, `before` them what stands there. A number is a whole number, and the same money: "5 days" put right to "6 days" made £5,000 into £6,000,
- * 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026). With only noughts after it, it says the same: £900 is in £900.00, and ten in 10:00am.
+ * Whether the number of a swap ({ from, to, sign, money, percent, others }: swapsIn) is the one that stands in a text with `before` in front of it and `after` behind. It is so where it is a whole number,
+ * and the same money: "5 days" put right to "6 days" made £5,000 into £6,000, 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026). `loosely`, where the text has
+ * none of those, it may be one of two numbers of the line's shown as a pair, 9-5 for "9 to 5", or a sum with its sign over its column.
  */
-function standing({ from, to, sign = '' }) {
-  const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
-  const before = /^\p{N}/u.test(from) ? `(?:^|[^\\p{L}\\p{N}\\p{Sc}])${sign.replace('$', '\\$&')}` : '(?:^|[^\\p{L}\\p{N}])';
-  return new RegExp(`(${before})(${looked})(?:${/\d$/.test(from) && /\d$/.test(to) ? '([.,:]00)(?![.,:]?\\p{N})|' : '()(?!)|'}(?![\\p{L}\\p{N}]${/\p{N}$/u.test(from) ? "|[.,:/'\u2019\\s\u2013-]\\p{N}|\\s?%" : ''}))`, 'giu');
+function isIt({ from, sign, money, percent, others = [] }, before, after, loosely) {
+  const marked = /\d[.,:]\d/.test(from), pair = (other, mark) => loosely && (marked || (others.includes(other) && (mark !== '/' || Math.max(...[other, from].map(parseFloat)) > 31)));   // and 1/5 is a day
+  const alone = /^\d+$/.test(from);
+  if (/^\d/.test(from)) {
+    const shown = /\p{Sc}$/u.exec(before)?.[0];
+    if (shown ? shown !== sign && !money : sign && !(IN_MONEY.test(/^\s?(\p{L}+)/u.exec(after)?.[1] ?? '') || (loosely && marked))) return false;
+    if (!shown) {
+      const [, other, mark] = /(\d(?:[\d.,:]*\d)?)([/\u2013-])$/.exec(before) ?? [];
+      if (/\p{N}[.,:'\u2019]$/u.test(before) || (mark && !pair(other, mark))) return false;
+      if (alone && /\d\s$/.test(before) && !/(?:^|\D\s|[^\d\s])(?:19|20)\d\d\s$/.test(before)) return false;   // of a number to ring; but not after a year, "18 July 2027 14 people"
+    }
+  }
+  if (/\d$/.test(from)) {
+    const [, mark, other] = /^([/\u2013-])(\d(?:[\d.,:]*\d)?)/.exec(after) ?? [];
+    if (/^[.,:'\u2019]\p{N}/u.test(after) || (/^\s?%/.test(after) && !percent) || (mark && !pair(other, mark) && !(/^\d+\/\d+$/.test(from) && /^(?:19|20)?\d\d$/.test(other)))) return false;   // 03/06 is in 03/06/2027
+    if (alone && !sign && /^\s\d+(?![\p{L}\d.,:]*[\p{L}])/u.test(after) && !/^\s(?:19|20)\d\d(?!\d|\s\d)/.test(after)) return false;
+  }
+  return true;
 }
-/** Whether a number that stands at `at` in `text` goes on from one before it: the 30 of 5:30, or the 123 of 0300 123 1234. */
-const goesOn = (text, at, found) => /^\p{N}/u.test(found) && /\p{N}[.,:/'\u2019\s\u2013-]$/u.test(text.slice(Math.max(0, at - 2), at));
 
 /**
  * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. All of them are made at once: one after another,
- * Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday.
+ * Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday. A number with only noughts after it says the same: £900 is in £900.00, and ten in 10:00am.
  */
 export function swapped(text, swaps) {
   const words = String(text ?? ''), places = [];
-  const find = (swap) => {
+  const find = (swap, loosely = false) => {
+    const looked = swap.from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .reduce((all, word) => `${all}${word === '%' ? '\\s?' : '[\\s-]+'}${word}`);
     let any = false;
-    for (const { index, 0: { length }, 1: before, 2: found, 3: noughts = '' } of words.matchAll(standing(swap))) {
-      const at = index + before.length;
-      if (goesOn(words, before && /\p{Sc}$/u.test(before) ? at - 1 : at, found)) continue;
+    for (const { index, 1: before, 2: found } of words.matchAll(new RegExp(`(^|[^\\p{L}\\p{N}])(${looked})(?![\\p{L}\\p{N}])`, 'giu'))) {
+      const at = index + before.length, rest = words.slice(at + found.length), [noughts = ''] = (/\d$/.test(swap.from) && /\d$/.test(swap.to) && /^[.,:]00(?![.,:]?\p{N})/u.exec(rest)) || [];
+      if (!isIt(swap, words.slice(0, at), rest.slice(noughts.length), loosely)) continue;
       any = true;
-      if (!places.some((one) => at < one.end && index + length > one.at)) places.push({ at, end: at + found.length + (/[.,:]\d\d?$/.test(swap.to) || swap.to.includes(noughts[0]) ? noughts.length : 0), to: lettersOf(found, swap.to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))) });
+      const end = at + found.length + (/[.,:]\d\d?$/.test(swap.to) || swap.to.includes(noughts[0]) ? noughts.length : 0);   // £14.00 become 14.50 is £14.50
+      if (!places.some((one) => at < one.end && end > one.at)) places.push({ at, end, to: lettersOf(found, swap.to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))) });
     }
-    if (!any) swap.parts?.forEach(find);
+    if (any) return;
+    if (swap.parts) for (const part of swap.parts) find(part);
+    else if (!loosely) find(swap, true);
   };
-  [...swaps].sort((a, b) => b.from.length - a.from.length).forEach(find);   // "14 days" before the 14 of a bus
+  for (const swap of [...swaps].sort((a, b) => b.from.length - a.from.length)) find(swap);   // "14 days" before the 14 of a bus
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
   return now + words.slice(done);

@@ -156,6 +156,29 @@ describe('the words that changed', () => {
     ]) assert.equal(change(was), is);
   });
 
+  it('follow a sum, a day or a time however it is shown beside the line: said twice, in a pair, in words, after a date, or in groups', () => {
+    // each stayed as it was over a line put right, once a number was looked for only by itself (25 Dec 2026)
+    for (const [say, now, shown, is] of [
+      ['Your fine is £70. It is £70 for 28 days.', 'Your fine is £60. It is £60 for 28 days.', 'The fine is £70', 'The fine is £60'],
+      ['Come on Monday at 2pm. The clinic on Monday is on floor 3.', 'Come on Tuesday at 2pm. The clinic on Tuesday is on floor 3.', 'Monday, 2pm', 'Tuesday, 2pm'],
+      ['The fine is between £35 and £70.', 'The fine is between £40 and £80.', '£35-£70, £35\u2013£70 or £70/£35', '£40-£80, £40\u2013£80 or £80/£40'],
+      ['You owe 45 pounds.', 'You owe 54 pounds.', '£45', '£54'],
+      ['It goes up by 8 per cent.', 'It goes up by 9 per cent.', 'Up 8%', 'Up 9%'],
+      ['Pay £125.05 on 1 April.', 'Pay £130.05 on 1 April.', '1 April 2027 £125.05', '1 April 2027 £130.05'],
+      ['Come at 1.30pm on 18 July.', 'Come at 2.30pm on 18 July.', '18 July 2027 1.30pm', '18 July 2027 2.30pm'],
+      ['Ring 0300 123 1234 today.', 'Ring 0300 123 1235 today.', '0300 123 1234', '0300 123 1235'],
+      ['It is 150 over 95 today.', 'It is 140 over 95 today.', '150/95', '140/95'],
+      ['Open 9 to 5 on Friday.', 'Open 9 to 4 on Friday.', 'Fri 9-5', 'Fri 9-4'],
+      ['Come at 10:30 on 3 June.', 'Come at 11:30 on 3 June.', '10:30-11:00', '11:30-11:00'],
+      ['Pay by 03/06 at the latest.', 'Pay by 04/06 at the latest.', '03/06/2027', '04/06/2027'],
+      ['You owe £45.12 for it.', 'You owe £54.12 for it.', '45.12', '54.12'],
+      ['Your room is Room 5, on 5 June, at 5pm.', 'Your room is Room 6, on 5 June, at 5pm.', 'Room 5, 5 June', 'Room 6, 5 June'],
+      // and a day is no pair, nor is a number of another's
+      ['Wait 5 days from 1 May.', 'Wait 6 days from 1 May.', '1/5', '1/5'],
+      ['Wait 12 days, then ring.', 'Wait 15 days, then ring.', '0300 12 34 56', '0300 12 34 56']
+    ]) assert.equal(swapped(shown, swapsIn(say, now)), is, `${now} ${shown}`);
+  });
+
   it('are tidied as they are read: one line, single spaces', () => {
     assert.equal(tidyLine('  Come in\n at  eight. '), 'Come in at eight.');
   });
