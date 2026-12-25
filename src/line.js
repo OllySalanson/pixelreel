@@ -3,8 +3,8 @@
 // say Tuesday too. The reel's page does it as the words are typed (site/js/line.js), so the picture is right before
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
-import { alikeAs, meant, SMALL, toldBy } from './alike.js';
-import { countsSomething, endsOf, isThe, keyOf, piecesOf, shortAs, slashedAs, twoOf, writtenAs } from './pieces.js';
+import { alikeAs, limit, meant, SMALL, strange, toldBy } from './alike.js';
+import { asOne, countsSomething, endsOf, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, surely, twoOf, writtenAs } from './pieces.js';
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
@@ -152,8 +152,9 @@ export function swapsIn(was, now) {
     };
     // what stands twice is known by what is said of it, and of none of the others (alike.js)
     const [lo, hi] = grown(true), twice = !known(i, k) && telling(a.slice(i, k));
-    return { from: inWords(before, a.slice(i, k)), to: inWords(after, b.slice(j, l)), went: a.slice(i, k), came: b.slice(j, l), line: a, now: b, lo, hi, i, k, j, before, after,
-      windows: twice || !known(lo, hi) ? [] : [[lo, hi]], ...(twice ? { by: toldBy(before, a, i, standing(i, k), k - i) } : {}) };
+    const went = a.slice(i, k), figure = went.some(({ kind }) => kind !== 'word');
+    return { from: inWords(before, went), to: inWords(after, b.slice(j, l)), went, came: b.slice(j, l).map((piece, n) => (went.length === l - j && went[n].kind === 'number' ? asOne(piece) : piece)), line: a, now: b, lo, hi, i, k, j, before, after,
+      windows: twice || !known(lo, hi) ? [] : [[lo, hi]], ...(twice ? { by: toldBy(before, a, i, standing(i, k), k - i) } : figure ? { alone: toldBy(before, a, i, [i], k - i) } : {}) };
   };
   const groups = [];
   for (const change of changes) {
@@ -162,8 +163,10 @@ export function swapsIn(was, now) {
     else groups.push([change]);
   }
   const good = ({ went, came, line, lo, hi }) => went.length && came.length && telling(line.slice(lo, hi)) && went.length <= SWAP_MOST && came.length <= SWAP_MOST;
+  const numbered = (group) => group.some(([i, k]) => a.slice(i, k).some(({ kind }) => kind === 'number'));   // "tablets" become "tablet" goes with its number, or not at all
   return groups.flatMap((group) => {
-    const whole = swap([group[0][0], group.at(-1)[1], group[0][2], group.at(-1)[3]]), parts = group.length > 1 ? group.map(swap).filter(good) : [];
+    const numbers = group.flatMap(([i, k, j, l]) => (k - i === 2 && l - j === 2 && a[i].kind === 'number' && a[i + 1].kind === 'word' && b[j + 1].kind === 'word' && oneOf(a[i + 1].key) === oneOf(b[j + 1].key) ? [[i, i + 1, j, j + 1]] : []));
+    const whole = swap([group[0][0], group.at(-1)[1], group[0][2], group.at(-1)[3]]), parts = [...(group.length > 1 ? group : []), ...numbers].map(swap).filter((one) => good(one) && !(numbered(group) && one.went.length === 1 && one.came.length === 1 && one.went[0].kind === 'word' && oneOf(one.went[0].key) === oneOf(one.came[0].key)));
     return good(whole) ? [{ ...whole, ...(parts.length ? { parts } : {}) }] : parts;
   });
 }
@@ -188,8 +191,18 @@ function inPlace(text, found, { went, came, before, after }) {
  * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole, and each figure as what it is (isThe in pieces.js; `strictly`, a number only of the same thing); and, where they do
  * not, each of their parts that does. All of them are made at once: one after another, Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday.
  */
-export function swapped(text, swaps, { strictly = false } = {}) {
+export function swapped(text, swaps, { strictly = false } = {}) { return follow(text, swaps, strictly).words; }
+
+/** Whether `text` has a figure that one of `swaps` put right in one place of the line and not in another, and does not say which it is: "10 units", of "10 units before breakfast and 10 units before tea". */
+export const inDoubt = (text, swaps) => follow(text, swaps).doubt;
+
+/** Whether figures of `words` were put right at `places` and another there still says what the line no longer does: "Breakfast 8, tea 10, total 20", the total being 18 now. */
+const stale = (swaps, words, shown, places) => swaps.some(({ went, line, i, now }) => went.some((piece, n) => piece.kind === 'number' && !now.some((one) => one.kind === piece.kind && one.amount === piece.amount)
+  && shown.some((there, at) => there.kind === 'number' && !places.some((one) => there.at < one.end && there.end > one.at) && isThe(line, i + n, shown, at))));
+
+function follow(text, swaps, strictly = false) {
   const words = String(text ?? ''), places = [], shown = swaps.length ? piecesOf(words) : [];
+  let doubt = false;
   const put = (from, last, to) => {
     const begins = shown[from].at, { end } = shown[last - 1];
     if (places.some((one) => begins < one.end && end > one.at)) return;
@@ -197,21 +210,29 @@ export function swapped(text, swaps, { strictly = false } = {}) {
     places.push({ at: begins, end: whose ? end + 1 : end, to: whose ? `${written}${words[end]}s` : written });   // "James' book" is "Peter's book"
   };
   const find = (swap) => {
-    const { line, now, i, k, j, went, came, before, by } = swap;
+    const { line, now, i, k, j, went, came, before, by, alone } = swap;
     let any = false;
     const next = (at, n, lo) => { const gap = words.slice(shown[at + n - 1].end, shown[at + n].at); return /^[\s-]*$/.test(gap) || gap === before.slice(line[lo + n - 1].end, line[lo + n].at); };
+    // a figure is put right only where the line points at it: it is of the same thing there, "2 tablets", or nothing stands with it that the line never says. One said in words is never a bare figure: "two tablets" put right to three made "Step 2" Step 3
+    const points = (at) => went.every((piece, n) => {
+      const there = shown[at + n];
+      if (piece.kind === 'word' || !there) return true;
+      if (piece.kind === 'number' && limit(alone ?? by, words, shown, at)) return false;
+      if ((piece.kind === there.kind && piece.kind !== 'number') || surely(line, i + n, shown, at + n)) return true;
+      return Boolean(piece.said) === Boolean(there.said) && !(alone && strange(alone, words, shown, at));
+    });
     for (const [lo, hi] of swap.windows) {
       for (let at = 0; at + hi - lo <= shown.length; at++) {
         let n = 0;
         while (n < hi - lo && isThe(line, lo + n, shown, at + n, { strictly }) && (!n || next(at, n, lo))) n++;
-        if (n < hi - lo || (went.length === 1 && went[0].kind === 'number' && came[0].kind === 'time' && countsSomething(shown, at + i - lo))) continue;   // "it is 10" become half past nine is no 10 people
+        if (n < hi - lo || (went.length === 1 && went[0].kind === 'number' && came[0].kind === 'time' && countsSomething(shown, at + i - lo)) || !points(at + i - lo)) continue;   // "it is 10" become half past nine is no 10 people
         any = true;
         const [from, last] = [at + i - lo, at + k - lo];
         put(from, last, inPlace(words, shown.slice(from, last), swap));
       }
     }
     /** Of `found`, places that say what went, those that are it: all, or, of two alike, the one that is meant. */
-    const those = (found, alike) => (by ? meant(by, words, shown, found, alike) : found);
+    const those = (found, alike) => { if (!by) return found; const { it, doubt: open } = meant(by, words, shown, found, alike); doubt ||= open.length > 0 && went.some(({ kind }) => kind !== 'word'); return it; };
     // two numbers with a slash between them: 24/12 for "24 December", 1/4 for "1 in 4"
     const [was, is] = [twoOf(line, i), twoOf(now, j)];
     // 1/2 tablet, a score of 7/10 and 24/7 are no days of the month, though the line has 1 February, 7 October and 24 July
@@ -233,7 +254,7 @@ export function swapped(text, swaps, { strictly = false } = {}) {
       const found = places.filter((at) => went.every((_, n) => shown[at + n] && isThe(line, i + n, shown, at + n, { strictly }) && (!n || next(at, n, i)))
         && !(went.length === 1 && went[0].kind === 'number' && came[0].kind === 'time' && countsSomething(shown, at)));
       const alike = went.length > 1 ? found : places.filter((at) => found.includes(at) || alikeAs(shown[at], went[figure]));
-      for (const at of those(found, alike)) { any = true; put(at, at + went.length, inPlace(words, shown.slice(at, at + went.length), swap)); }
+      for (const at of those(found, alike).filter(points)) { any = true; put(at, at + went.length, inPlace(words, shown.slice(at, at + went.length), swap)); }
     }
     // and where all of it stands once, each of its figures wherever else it does
     swap.parts?.forEach((part) => { if (!any || part.went.some(({ kind }) => kind !== 'word')) find(part); });
@@ -241,7 +262,8 @@ export function swapped(text, swaps, { strictly = false } = {}) {
   swaps.forEach(find);
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
-  return now + words.slice(done);
+  if (places.length && !doubt) doubt = stale(swaps, words, shown, places);
+  return { words: now + words.slice(done), doubt };
 }
 
 /**
@@ -256,22 +278,33 @@ export function leftBehind(text, was, now) {
   return gone > 0 && (gone * 2 >= had.length || !swapsIn(was, now).length);
 }
 
+/** The most letters of a scene's title and of its caption (service/limits.mjs). */
+const TITLE_MOST = 80, CAPTION_MOST = 160;
+/** Line `say` in its own words, as they are shown where a figure of the picture is in doubt: all of it, or its sentences with what was put right, whole; null where there is no room for them. */
+function ownWords(say, most, swaps) {
+  if (say.length <= most) return say;
+  const said = say.split(/(?<=[.!?])\s+/), told = said.filter((one) => swaps.some(({ came }) => came.some((piece) => piece.kind !== 'word' && piecesOf(one).some((there) => keyOf(there) === keyOf(piece))))).join(' ');
+  return told && told.length <= most ? told : null;
+}
+
 /**
  * Scene `scene` (as reel.json has it) with `say` said in it, and what it shows following: { scene, moved }, `moved` the
  * parts that did ('title', 'caption', 'picture'). A scene whose words are read from its caption is said what its caption says.
  */
 export function withLine(scene, say) {
-  const swaps = swapsIn(scene.say ?? scene.caption ?? '', say), moved = [];
+  const swaps = swapsIn(scene.say ?? scene.caption ?? '', say), moved = [], unsure = (words) => inDoubt(words, swaps);
   const now = { ...scene, say: tidyLine(say) };
-  for (const part of ['title', 'caption']) {
-    if (typeof scene[part] !== 'string') continue;
-    now[part] = swapped(scene[part], swaps);
-    if (now[part] !== scene[part]) moved.push(part);
-  }
+  let gone = false;
   if (scene.picture) {
-    const picture = reworded(scene.picture, (words) => swapped(words, swaps));
+    // of two doses that are the same, a label that does not say which it is of is not guessed at: it goes, where it may, and the caption says what the line does
+    const picture = reworded(scene.picture, (words) => { const open = unsure(words); gone ||= open; return open ? null : swapped(words, swaps); });
     if (JSON.stringify(picture) !== JSON.stringify(scene.picture)) moved.push('picture');
     now.picture = recued(picture, scene.say ?? scene.caption ?? '', say);
   }
-  return { scene: now, moved };
+  for (const part of ['title', 'caption']) {
+    if (typeof scene[part] !== 'string') continue;
+    now[part] = (unsure(scene[part]) || (gone && part === 'caption') ? ownWords(now.say, part === 'title' ? TITLE_MOST : CAPTION_MOST, swaps) : null) ?? swapped(scene[part], swaps);
+    if (now[part] !== scene[part]) moved.push(part);
+  }
+  return { scene: now, moved: ['title', 'caption', 'picture'].filter((part) => moved.includes(part)) };
 }

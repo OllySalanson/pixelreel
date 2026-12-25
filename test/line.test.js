@@ -153,15 +153,15 @@ describe('the words that changed', () => {
   it('are never changed inside a longer number, but for one with only noughts after it, which says the same', () => {
     const as = (from, to) => (text) => swapped(text, swapsIn(`It is ${from} there now.`, `It is ${to} there now.`));
     for (const [change, was, is] of [
-      [as('14', '21'), 'You have 14 days to pay £14.50.', 'You have 21 days to pay £14.50.'],
-      [as('10', '9'), '10.30 or 10:30, not 10', '10.30 or 10:30, not 9'],
+      [as('14 days', '21 days'), 'You have 14 days to pay £14.50.', 'You have 21 days to pay £14.50.'],
+      [as('10', '9'), '10.30 or 10:30. Now it is 10', '10.30 or 10:30. Now it is 9'],
       [as('£14', '£21'), '£14, £14.00 and 14 days.', '£21, £21.00 and 14 days.'],
       [as('10', '9'), 'From 10:00am, 10:00.', 'From 9:00am, 9:00.'],
       [as('£14', '£14.50'), '£14.00, or £14', '£14.50, or £14.50'],
       [as('£900', '£1,200'), '£900.00', '£1,200.00'],
       [as('10', 'half past nine'), 'At 10, 10:00am, for 10 people', 'At 9:30, 9:30am, for 10 people'],
       [as('50', '60'), '£14.50, 1,050 and 0.50, and 50', '£14.50, 1,050 and 0.50, and 60'],
-      [as('14', '21'), '14,000 people, 1,014 of them on 14', '14,000 people, 1,014 of them on 21'],
+      [as('14', '21'), '14,000 people, 1,014 of them. It is 14', '14,000 people, 1,014 of them. It is 21'],
       [as('£14.50', '£15.25'), '£14.50, or £14.50.', '£15.25, or £15.25.']
     ]) assert.equal(change(was), is);
   });

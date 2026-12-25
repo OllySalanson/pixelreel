@@ -2,7 +2,7 @@
  * Which of two equal figures in a line is meant. "10 units before breakfast, 10 units before tea", with tea's put right to 14, must change "Tea: 10 units" on the picture and never "Breakfast: 10 units":
  * the wrong one of two doses is worse than an old one, so where the picture does not say which it means, neither is changed (25 Dec 2026). src/line.js asks.
  */
-import { dayHalf, isCounted, isMonth, isThe, keyOf, oneOf } from './pieces.js';
+import { dayHalf, isCounted, isMonth, isThe, keyOf, NAMED, oneOf, roleOf } from './pieces.js';
 
 /** Words too common to be looked for by themselves: "in" for "on" would change every "on" there is, and "it's" for "it isn't" whatever else it is. They go with what stands beside them. */
 export const SMALL = new Set(("'s isn't aren't wasn't don't doesn't didn't can't won't cannot never " + 'a an and are as at be but by can do for from get go has have if in into is it its just no not of off on one or our out so than that ' +
@@ -11,9 +11,6 @@ export const SMALL = new Set(("'s isn't aren't wasn't don't doesn't didn't can't
 const WHOSE = new Set(['with', 'up', 'off', 'we', 'you', 'they', 'our', 'your', 'their']);
 /** What is done with any of them, and tells none from another. */
 const DONE = new Set('take have give use need get put do go want swallow inject apply add have try keep please must should us me him her each every another same only about around also again then while whereas plus followed'.split(' ').map(oneOf));
-/** What a number is the name of, and not how many there are: "Bus 5 goes from stop 5", "5 ml for children under 5". */
-const NAMED = new Set(('room bus stop floor flat year class ward bay bed gate platform page step door house number route train line zone day week level stage part table seat row box option question section ' +
-  'under over aged age form band junction unit desk window lane locker block group team exercise chapter lesson round tram coach pier terminal carriage dose grade').split(' ').map(oneOf));
 /** What parts one figure and what is said of it from the next: the end of a sentence, a comma, or a word that begins another thing. */
 const ENDED = /[.,;:!?)]/, ENDS = /[.;]/, COMMA = /[,)|!?\u00b7\u2022\n]|\s[-\u2013\u2014]\s/, ANOTHER = new Set(['and', 'but', 'or', 'then', 'plus', 'while', 'whereas']);
 /** What leads into how often, and what else begins a new part of what is said: "at bedtime" of "of Nurofen at bedtime". */
@@ -117,27 +114,46 @@ export function toldBy(text, line, i, all, size) {
   return { text, line, i, all, either, own: plain.length ? plain : mine, other: turn ? [...theirs, ...said[0].maybe] : theirs, name, names, turn, of: all.length, size, says: new Set(line.flatMap((piece) => (piece.kind === 'word' ? [nameOf(piece.key), ...(NTH.includes(piece.key) ? [`no. ${NTH.indexOf(piece.key) + 1}`] : [])] : [piece.hour ?? piece.amount ?? piece.num]))) };
 }
 
-/** Of `found`, places in `shown` (the pieces of `text`) where what `by` (toldBy) is of stands, those that are it and not another like it; `alike` are all that have the same figure. */
+/** What an hour is of, whichever word the line has: "Shuts 5", of "open from 9 to 5". */
+const OPENS = /^(?:open(?:s|ing)?|shuts?|clos(?:e|es|ed|ing)|starts?|begins?|ends?|finish(?:es)?|until|till|from)$/;
+const LIMIT = new Set(['max', 'maximum', 'most', 'limit', 'minimum', 'least']);
+/** What parts the words of a picture: one thing said, and the next. */
+const partsAt = (text, shown, n) => { const gap = text.slice(shown[n - 1].end, shown[n].at); return ENDS.test(gap) || COMMA.test(gap); };
+/**
+ * Whether what stands with the figure at `at` of `shown` (the pieces of `text`) is something the line of `by` (toldBy) never says: "over the 2 hour limit", "Evening dose", "Under 2 years" where the line has "from 2 years",
+ * "Ruby's brother", "Max 4". It is about something else, for all that is known. `alike` are the figures there that may be the same one.
+ */
+export function strange(by, text, shown, at, alike = [at]) {
+  let [from, to] = [at, at + by.size];
+  while (from > 0 && !partsAt(text, shown, from)) from--;
+  while (to < shown.length && !partsAt(text, shown, to)) to++;
+  if (shown[from]?.key === 'and' || shown[from]?.key === 'or') from++;
+  const inside = (n, place) => n >= place && n < place + by.size, hour = roleOf(by.line, by.i).clock;
+  return shown.slice(from, to).some((one, n) => {
+    const here = from + n;
+    if (one.dash || (one.key === 'x' && shown[here + 1] && shown[here + 1].kind !== 'word') || (hour && OPENS.test(one.key)) || alike.some((place) => inside(here, place))) return false;
+    if (one.kind !== 'word') return !by.says.has(one.hour ?? one.amount ?? one.num) && !((one.nth || isMonth(shown[here + 1]) || isMonth(shown[here - 1])) && by.says.has(`no. ${one.amount}`)) && !by.line.some((_, place) => isThe(by.line, place, shown, here));
+    return !by.says.has(nameOf(one.key)) && (TURNS.has(one.key) || !((SMALL.has(one.key) && !WHOSE.has(one.key)) || DONE.has(nameOf(one.key)) || (MORE.has(one.key) && inside(here - 1, at)) || (inside(here - 1, at) && isCounted(one.key))));
+  });
+}
+
+/** Whether the figure at `at` is the most or the least of something there, where the line says no such thing: "6 hours at most". It is never touched. */
+export function limit(by, text, shown, at) {
+  let [from, to] = [at, at + by.size];
+  while (from > 0 && !partsAt(text, shown, from)) from--;
+  while (to < shown.length && !partsAt(text, shown, to)) to++;
+  return shown.slice(from, to).some(({ key }) => LIMIT.has(key) && !by.line.some((piece) => LIMIT.has(piece.key)));
+}
+
+/**
+ * Which of `found`, places in `shown` (the pieces of `text`) where what `by` (toldBy) is of stands, are it and not another like it: { it, doubt }, `doubt` those of which nothing there says either. `alike` are all that have the same figure.
+ */
 export function meant(by, text, shown, found, alike = found) {
-  if (!found.length || by.of > ALIKE_MOST || alike.length > ALIKE_MOST) return [];
-  const inside = (n, at) => n >= at && n < at + by.size;
+  if (!found.length || by.of > ALIKE_MOST || alike.length > ALIKE_MOST) return { it: [], doubt: [] };
+  const inside = (n, at) => n >= at && n < at + by.size, odd = (at) => strange(by, text, shown, at, alike);
   const said = saidOf(text, shown, alike, by.size), all = said.map(({ name, before, after, often }) => [...name, ...before, ...after, ...often]);
-  // what stands with it on the picture that the line never says: "over the 2 hour limit", "Evening dose", "Under 2 years" where the line has "from 2 years", "Ruby's brother". It is about something else, for all that is known
-  const parted = (n) => ENDS.test(gap(n)) || COMMA.test(gap(n)), gap = (n) => text.slice(shown[n - 1].end, shown[n].at);
-  const strange = (at) => {
-    let [from, to] = [at, at + by.size];
-    while (from > 0 && !parted(from)) from--;
-    while (to < shown.length && !parted(to)) to++;
-    if (shown[from]?.key === 'and' || shown[from]?.key === 'or') from++;
-    return shown.slice(from, to).some((one, n) => {
-      const here = from + n;
-      if (alike.some((place) => inside(here, place))) return false;
-      if (one.kind !== 'word') return !by.says.has(one.hour ?? one.amount ?? one.num) && !((one.nth || isMonth(shown[here + 1]) || isMonth(shown[here - 1])) && by.says.has(`no. ${one.amount}`)) && !by.line.some((_, place) => isThe(by.line, place, shown, here));
-      return !by.says.has(nameOf(one.key)) && (TURNS.has(one.key) || !((SMALL.has(one.key) && !WHOSE.has(one.key)) || DONE.has(nameOf(one.key)) || (MORE.has(one.key) && inside(here - 1, at)) || (inside(here - 1, at) && isCounted(one.key))));
-    });
-  };
   // "£70 or £70", and "Bus 4 at 4", have them as the line does, one after the other, where nothing there says otherwise
-  const inTurn = alike.length === by.of && !has(all[by.turn], by.other) && all.every((one, n) => n === by.turn || !has(one, by.own)) && !alike.some(strange);
+  const inTurn = alike.length === by.of && !has(all[by.turn], by.other) && all.every((one, n) => n === by.turn || !has(one, by.own)) && !alike.some(odd);
   // "Another 20 minutes" and "£90 each" are the line's own words, and stand in it beside one of them only
   const same = (a, b) => a && b && a.kind === b.kind && (a.kind === 'word' ? nameOf(a.key) === nameOf(b.key) : keyOf(a) === keyOf(b));
   // the whole line stands on the picture as it is said
@@ -159,11 +175,12 @@ export function meant(by, text, shown, found, alike = found) {
     const [a, b] = [by.line[place], shown[at]], [one, two] = [thing(by.line, place, by.text), thing(shown, at, text)];
     return Boolean((dayHalf(a) && dayHalf(b) && dayHalf(a) !== dayHalf(b)) || (one && two && one !== two && isCounted(by.line[place + 1].key) && isCounted(shown[at + 1].key)) || (clock(shown, at) && (one || (a.kind === 'number' && (NAMED.has(nameOf(by.line[place - 1]?.key ?? '')) || isMonth(by.line[place + 1]) || isMonth(by.line[place - 1]))))) || ((clock(by.line, place) || a.nth) && two && isCounted(shown[at + 1].key)));
   };
-  return found.filter((at) => {
-    const n = alike.indexOf(at), quote = quoted(at), only = by.size > 1 ? [] : by.all.filter((place) => !differ(place, at));
-    if (whole(at) !== undefined) return whole(at) === by.i;
-    if (quote.length === 1) return quote[0] === by.i && !has(all[n], by.other);
-    if (only.length === 1) return only[0] === by.i;
-    return (inTurn && n === by.turn) || (!has(said[n].name, by.names) && (has(said[n].name, by.name) || (has(has(all[n].filter((word) => !MORE.has(word)), by.either) ? all[n].filter((word) => !word.startsWith('of ')) : all[n], by.own) && !has(all[n], by.other) && !strange(at))));
-  });
+  const it = [], doubt = [];
+  for (const at of found) {
+    const n = alike.indexOf(at), quote = quoted(at), only = by.size > 1 ? [] : by.all.filter((place) => !differ(place, at)), stands = whole(at);
+    if (stands !== undefined ? stands === by.i : quote.length === 1 ? quote[0] === by.i && !has(all[n], by.other) : only.length === 1 ? only[0] === by.i
+      : (inTurn && n === by.turn) || (!has(said[n].name, by.names) && (has(said[n].name, by.name) || (has(has(all[n].filter((word) => !MORE.has(word)), by.either) ? all[n].filter((word) => !word.startsWith('of ')) : all[n], by.own) && !has(all[n], by.other) && !odd(at))))) it.push(at);
+    else if (stands === undefined && quote.length !== 1 && only.length !== 1 && !inTurn && !has(said[n].name, by.names) && !has(all[n], by.other) && !odd(at)) doubt.push(at);
+  }
+  return { it, doubt };
 }

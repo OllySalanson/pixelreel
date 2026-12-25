@@ -189,8 +189,73 @@ const DAY = /^(mon|tue|wed|thu|fri|sat|sun)(?:s|rs?|nes|ur)?(?:day)?$/;
 function shortFor(pieces, j) {
   const { key, text } = pieces[j], after = pieces[j + 1], figure = [pieces[j - 1], after].some((one) => one && one.kind !== 'word');
   if (!/^\p{Lu}/u.test(text) || text === 'SATs') return null;
-  const day = DAY.test(key) && (figure || after?.key === 'to' || [pieces[j - 1], after].some((one) => DAY.test(one?.key)) || (!after && !/^s(?:un|at)$/.test(key)));   // "Sun" by itself is in the sky
+  const day = DAY.test(key) && (figure || after?.key === 'to' || [pieces[j - 1], after].some((one) => DAY.test(one?.key)) || (/^(?:and|or|at)$/.test(after?.key) && pieces[j + 2] && (pieces[j + 2].kind !== 'word' || (after.key !== 'at' && DAY.test(pieces[j + 2].key)))) || (/^(?:and|or)$/.test(pieces[j - 1]?.key) && DAY.test(pieces[j - 2]?.key ?? '')) || (!after && !/^s(?:un|at)$/.test(key)));   // "Sun" by itself is in the sky
   return (day ? DAY : figure && MONTH.test(key) ? MONTH : null)?.exec(key)[1] ?? null;
+}
+
+/** What a number is the name of, and not how many there are: "Bus 5 goes from stop 5", "5 ml for children under 5", "Type 2 diabetes". */
+export const NAMED = new Set(('room bus stop floor flat year class ward bay bed gate platform page step door house number no route train line zone day week level stage part table seat row box option question section ' +
+  'under over aged age form band junction unit desk window lane locker block group team exercise chapter lesson round tram coach pier terminal carriage dose grade type phase size counter session tip rule tier category episode season clinic theatre court hall studio pitch pool').split(' ').map(oneOf));
+/** Whose number is how old somebody is, and what may be the number of anything. */
+const AGED = new Set(['age', 'aged', 'under', 'over']), ANY = new Set(['no', 'number']);
+/** What a figure of the line is never a name for: 4 weeks are no 4 clinics. Tablets, puffs and people are often called something else, "2 paracetamol", "5 guests". */
+const MEASURES = new Set('second minute hour day night week fortnight month year time gram kilogram milligram millilitre litre mile kilometre metre centimetre millimetre inch foot stone pound degree calorie kcal'.split(' ')), TIMES = new Set('second minute hour day night week fortnight month year'.split(' '));
+/** What stands after a figure and is nothing it counts. */
+const STOPS = new Set(('and or on in at to until till but for then with if when by a an the is are was were each every per from we you they he she it i so as because before after not no than plus less only now tonight today tomorrow sharp ' +
+  'please daily weekly this next last most while weekday weekend noon midday midnight am pm his us its yes always perhaps unless across towards instead max maximum min minimum').split(' '));
+const ROAD = /^(?:road|rd|street|st|lane|ln|avenue|ave|close|way|drive|court|place|crescent|gardens?|terrace|hill|square|row|park|mews|grove|walk)$/;
+/** What leads into a day of the month: "by the 5", "Sat 3". */
+const DATE_AFTER = /^(?:on|by|the|due|until|till|from|before|after|to|and|or|date|ends?|starts?|(?:mon|tue|wed|thu|fri|sat|sun)(?:s|rs?|nes|ur)?(?:day)?)$/;
+const theSame = (these, those) => these.some((one) => those.includes(one));
+
+/**
+ * What figure `i` of `pieces` is, by what stands round it: `nouns` what it counts ("2 white tablets"), and `counts` whether they are surely something counted; `name` what it is the name of ("step 2"), `address` of a house,
+ * `date` a day of a `month`, `ordinal` the second of something, `clock` an hour, `half` of "half nine", `rate` of "4 a day", `span` one of two that go together.
+ */
+export function roleOf(pieces, i) {
+  const word = (n) => pieces[n]?.kind === 'word' && !pieces[n].dash, close = (n) => pieces[n] && pieces[n - 1] && pieces[n].at - pieces[n - 1].end <= 1;
+  const end = /^(?:to|or)$/.test(pieces[i + 1]?.key) && pieces[i + 2]?.kind === 'number' ? i + 2 : i, start = /^(?:to|or|and)$/.test(pieces[i - 1]?.key) && pieces[i - 2]?.kind === 'number' ? i - 2 : i;
+  const one = pieces[i], day = one.kind === 'number' && Number.isInteger(one.amount) && one.amount > 0 && one.amount < 32, nouns = [], after = pieces[end + 1]?.kind === 'number' && end === i && close(end + 1) && MEASURES.has(oneOf(pieces[end + 2]?.key ?? '')) && close(end + 3) ? end + 3 : end + 1;
+  const month = !day ? null : isMonth(pieces[after]) ? pieces[after] : pieces[after]?.key === 'of' && isMonth(pieces[after + 1]) ? pieces[after + 1] : isMonth(pieces[start - 1]) && close(start) ? pieces[start - 1] : null;
+  for (let n = after; !month && n < after + 3 && word(n) && close(n) && !STOPS.has(pieces[n].key) && !STOPS.has(oneOf(pieces[n].key)) && !DAY.test(pieces[n].key); n++) nouns.push(oneOf(pieces[n].key));
+  // "2 x a day" is twice, and "2 x tablets" two of them
+  if (nouns[0] === 'x') nouns.splice(0, 1, ...(nouns.length > 1 || (pieces[after + 1] && !word(after + 1)) ? [] : ['time']));
+  const rate = word(after) && close(after) && /^(?:a|an|per|each|every|daily|weekly)$/.test(pieces[after].key), address = nouns.length > 1 && /^\p{Lu}/u.test(pieces[after].text) && [1, 2].some((n) => nouns[n] && ROAD.test(pieces[after + n].key));
+  const counts = !address && nouns.length > 0 && (nouns.some((noun) => COUNTED.has(noun)) || isCounted(pieces[after].key) || (nouns[0] !== 'of' && /[^s]s$/.test(pieces[after].key)) || nouns[0] === 'of');
+  const lead = word(start - 1) && (close(start) || (pieces[start - 1].key === 'no' && pieces[start].at - pieces[start - 1].end < 3)) ? oneOf(pieces[start - 1].key) : null, measured = nouns.some((noun) => COUNTED.has(noun)), name = lead && NAMED.has(lead) && !measured && !month ? lead : null;
+  const nth = Boolean(one.nth || (end > i && pieces[end].nth)), half = pieces[i - 1]?.key === 'half', date = Boolean(month) || (day && nth && !nouns.length);
+  return { nouns, counts: counts && !name && !(nth && nouns.length), name, address, date, month: month ? MONTH.exec(month.key)[1] : null, nth, ordinal: nth && nouns.length && !address ? nouns : null, clock: one.kind === 'time' || (!nouns.length && !name && !date && (anHour(pieces, start) || half)), half, rate, span: end !== start, lead };
+}
+
+/** Whether number `i` of `line` and the same number at `j` of `shown` may be of the same thing: the 2 of "2 tablets" is no "Step 2", no "2 High Street", no 2pm and no 2 June. Where nothing says otherwise they may. */
+function agree(line, i, shown, j) {
+  const [a, b] = [roleOf(line, i), roleOf(shown, j)];
+  if (a.half !== b.half || (b.address && !a.address) || (a.address && (b.counts || b.date || b.ordinal))) return false;
+  if (a.address || b.address) return true;
+  if (b.name) {
+    if (a.name) return a.name === b.name || ANY.has(a.name) || ANY.has(b.name) || (AGED.has(a.name) && AGED.has(b.name) && ![a.name, b.name].every((one) => /^(?:under|over)$/.test(one)));
+    if (a.ordinal) return a.ordinal.includes(b.name);
+    return !a.date && !a.clock && !(a.counts && !(AGED.has(b.name) && a.nouns.includes('year')));
+  }
+  if (a.name) return !b.date && !b.clock && (b.ordinal ? b.ordinal.includes(a.name) : !b.counts || (AGED.has(a.name) && b.nouns.includes('year')));
+  if (a.date) return b.date ? !a.month || !b.month || a.month === b.month : b.nth ? !b.ordinal : !b.nouns.length && (shown.length === 1 || DATE_AFTER.test(b.lead ?? ''));
+  if (b.date) return !a.counts && !a.clock && !a.rate && !a.ordinal;
+  if (b.ordinal || a.ordinal) return a.ordinal && b.ordinal ? theSame(a.ordinal, b.ordinal) : Boolean(a.ordinal) && !b.nouns.length;
+  if (a.clock) return !b.counts;
+  if (b.clock) return !a.counts || line[i - 1]?.key === shown[j - 1]?.key;
+  if (a.counts && b.nouns.length) {
+    if (theSame(a.nouns, b.nouns)) return true;
+    if (a.nouns.some((one) => MEASURES.has(one)) || b.nouns.some((one) => MEASURES.has(one)) || (a.nouns.some((one) => COUNTED.has(one)) && b.nouns.some((one) => COUNTED.has(one)))) return false;
+    // "2 drops in both eyes" are no 2 eyes; "2 tablets of paracetamol" are 2 paracetamol
+    return !line.some((piece, n) => piece.kind === 'word' && b.nouns[0] === oneOf(piece.key) && !(n > i && line.slice(i, n).some(({ key }) => key === 'of')));
+  }
+  if (a.counts && b.rate) return !a.nouns.some((one) => TIMES.has(one));
+  return !(b.counts && (a.span || (/,/.test(shown[j].num) && !/,/.test(line[i].num))));
+}
+/** Whether they surely are: both of tablets, both step 2, both a day of the month, both an hour. */
+export function surely(line, i, shown, j) {
+  const [a, b] = [roleOf(line, i), roleOf(shown, j)];
+  return theSame(a.nouns, b.nouns) || Boolean(a.name && a.name === b.name) || (a.date && b.date) || (a.clock && b.clock) || (a.address && b.address) || (A_YEAR.test(line[i].num) && !b.counts);
 }
 
 /** Whether piece `j` of `shown` is what piece `i` of `line` says. `strictly`, a number is one only of the same thing. */
@@ -206,7 +271,7 @@ export function isThe(line, i, shown, j, { strictly = false } = {}) {
     if (a.kind === 'sum') return a.sign === b.sign && a.amount === b.amount;
     if (a.kind === 'percent') return a.amount === b.amount;
     if (a.kind === 'time') return a.hour === b.hour && a.minute === b.minute && (!dayHalf(a) || !dayHalf(b) || dayHalf(a) === dayHalf(b));
-    if (a.amount !== b.amount) return false;
+    if (a.amount !== b.amount || !agree(line, i, shown, j)) return false;
     const of = countedBy(line, i), so = countedBy(shown, j);
     if (a.nth && !b.nth && COUNTED.has(so.of) && !MONTH.test(so.of)) return false;
     if (of.of === so.of) return true;
@@ -225,7 +290,8 @@ export function isThe(line, i, shown, j, { strictly = false } = {}) {
   if (/^\d{1,2}\.[0-5]\d$/.test(number.num)) return Number(number.num.split('.')[0]) === time.hour && Number(number.num.split('.')[1]) === time.minute;
   // "9 to 5" of "9am to 5pm", and "at 5" of "5pm"
   if (time.minute || number.amount !== time.hour) return false;
-  return Boolean(besideOf(pieces, at, 1) ?? besideOf(pieces, at, -1)) || (anHour(pieces, at) && !COUNTED.has(countedBy(pieces, at).of));
+  const { counts, name, address, date, ordinal } = roleOf(pieces, at);   // and no "4 to 6 hours", "ages 9 to 11" or "1 to 2 tablets"
+  return !counts && !name && !address && !date && !ordinal && (Boolean(besideOf(pieces, at, 1) ?? besideOf(pieces, at, -1)) || anHour(pieces, at));
 }
 
 const nth = (number) => (number % 100 > 10 && number % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][number % 10] ?? 'th');
@@ -246,6 +312,7 @@ function numAs(shown, now, was) {
   const num = whole && base > 999 && shown.base > 999 && /^[\d,]+$/.test(shown.num) ? (shown.num.includes(',') ? String(base).replace(/\B(?=(\d{3})+$)/g, ',') : was.num.includes(',') || other ? String(base) : now.num) : plain;
   const [, noughts] = /([.,]00)$/.exec(shown.num) ?? [];
   if (whole && noughts && !/[.,]\d\d$/.test(was.num)) return `${num}${noughts}`;
+  if (!whole && /^\d{4,}\.\d\d$/.test(shown.num)) return num.replace(/,/g, '');
   return /^\d+,\d\d$/.test(shown.num) && /^\d+\.\d\d$/.test(num) ? num.replace('.', ',') : num;
 }
 /** `shown` as it is written, with another number in the place of its own: "Twenty-six" for "Twenty-five", where the line has "twenty six". */
@@ -269,10 +336,10 @@ export function writtenAs(shown, now, was) {
   if (time.half !== undefined && (shown.kind === 'time' || shown.kind === 'number')) {
     if (shown.spoken && (now.spoken || !time.minute)) return now.text;
     // the half of the day it had holds for a time near the one it was, and what was before noon and is now at one is after it; for any other nobody can tell, and it is left out
-    const had = shown.half ?? '', near = time.hour < 13 && Math.abs((time.hour % 12) - (shown.hour % 12)) < 4, half = time.half ? (!had && letter(was.half) === letter(time.half) ? '' : letter(had) ? had.replace(/[ap]/i, (one) => (one < 'a' ? letter(time.half).toUpperCase() : letter(time.half))) : time.half) : near || (letter(had) === 'p' && (time.hour === 12 || time.hour < 7)) || (had && time.hour < 12 && time.hour > shown.hour % 12 && (letter(had) === 'a' || shown.hour % 12 > 3)) ? had : letter(had) === 'a' && (time.hour === 12 || time.hour < 6) ? had.replace(/a/i, (one) => (one < 'a' ? 'P' : 'p')) : '';
+    const had = shown.half ?? '', near = time.hour < 13 && Math.abs((time.hour % 12) - (shown.hour % 12)) < 4, half = time.half ? (!had && letter(was.half) === letter(time.half) ? '' : letter(had) ? had.replace(/[ap]/i, (one) => (one < 'a' ? letter(time.half).toUpperCase() : letter(time.half))) : time.half) : near || (letter(had) === 'p' && (shown.hour % 12 < 8 || (shown.hour % 12 < 10 && time.hour > 2 && time.hour < 7)) && (time.hour === 12 || time.hour < 7)) || (had && time.hour < 12 && time.hour > shown.hour % 12 && (letter(had) === 'a' || shown.hour % 12 > 5 || (shown.hour % 12 > 3 && time.hour - (shown.hour % 12) < 5))) ? had : letter(had) === 'a' && (time.hour === 12 || time.hour < 6) ? had.replace(/a/i, (one) => (one < 'a' ? 'P' : 'p')) : '';
     return `${/^0\d/.test(shown.num) ? String(time.hour).padStart(2, '0') : time.hour}${time.minute || (shown.mark && (time.mark || !shown.minute || (time.half && !half))) ? `${shown.mark || time.mark || ':'}${String(time.minute).padStart(2, '0')}` : ''}${half}`;
   }
-  if (now.kind === 'number' && shown.kind === 'number') return shown.said && now.said ? withNum(shown, now.said) : shown.scale > 1 || now.scale > 1 ? withNum(shown, numAs(shown, now, was)) : `${/^\d{1,3}(?:,\d{3})+$/.test(shown.num) && /^\d{4,}$/.test(now.num) ? Number(now.num).toLocaleString('en-GB') : now.num}${(shown.nth || (now.nth && !was.nth)) && Number.isInteger(now.amount) ? nth(now.amount) : ''}`;
+  if (now.kind === 'number' && shown.kind === 'number') return shown.said && (now.said || LOW[now.num]) ? withNum(shown, now.said ?? LOW[now.num]) : shown.scale > 1 || now.scale > 1 ? withNum(shown, numAs(shown, now, was)) : `${/^\d{1,3}(?:,\d{3})+$/.test(shown.num) && /^\d{4,}$/.test(now.num) ? Number(now.num).toLocaleString('en-GB') : now.num}${(shown.nth || (now.nth && !was.nth)) && Number.isInteger(now.amount) ? nth(now.amount) : ''}`;
   if (now.kind === was.kind && now.num !== undefined && shown.num !== undefined && now.kind !== 'raw' && now.kind !== 'time') return withNum(shown, now.num);
   return now.alone ? signed(now) : now.text;
 }
@@ -312,6 +379,9 @@ export function shortAs(shown, now, was) {
   const short = (one) => (DAY.exec(one) ?? MONTH.exec(one))?.[1], [from, to] = [short(was.key), short(now.key)];
   return from && to && shown.key !== was.key && shown.key.length < was.key.length ? `${to.charAt(0).toUpperCase()}${to.slice(1)}` : now.text;
 }
+
+/** "One" where the line had a figure: a number too, though nothing says what it counts. */
+export const asOne = (piece) => (piece.key === 'one' ? { ...piece, kind: 'number', num: '1', amount: 1, base: 1, scale: 1, nth: '', said: piece.text } : piece);
 
 /** What a piece is, for two lines to be laid side by side: the same key is the same piece. */
 export const keyOf = (piece) => (piece.kind === 'word' ? piece.key : piece.kind === 'time' ? `time ${piece.hour}:${piece.minute}${letter(piece.half)}` : `${piece.kind} ${piece.sign ?? ''}${piece.amount ?? piece.num}${piece.nth ?? ''}`);

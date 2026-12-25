@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { piecesOf } from '../src/pieces.js';
-import { swapped, swapsIn } from '../src/line.js';
+import { swapped, swapsIn, withLine } from '../src/line.js';
 
 const kinds = (text) => piecesOf(text).map((piece) => `${piece.kind} ${piece.text}`);
 
@@ -211,6 +211,38 @@ describe('a line read in pieces', () => {
       ['We sold ten thousand cakes.', 'We sold twenty thousand cakes.', '10,000 cakes', '20,000 cakes'],
       ['Your scan is at 9.15am.', 'Your scan is at 10am.', '9:15', '10:00']
     ]) assert.equal(swapped(shown, swapsIn(was, now)), is, `${was} ${now}`);
+  });
+
+  // a tester and a reader, 25 Dec 2026: "two tablets" put right to three made "Step 2" Step 3, and "every 4 to 6 hours" put right to "4 to 8" made the first dose 8am
+  it('never touches a figure that the line does not point at', () => {
+    for (const [was, now, shown] of [
+      ['Take two tablets twice a day.', 'Take three tablets twice a day.', { '2 tablets': '3 tablets', '2 x a day': '2 x a day', 'Step 2': 'Step 2', 'Type 2 diabetes': 'Type 2 diabetes', 'No. 2': 'No. 2', 'Dose 2': 'Dose 2', '2 High Street': '2 High Street', '2 of 12': '2 of 12' }],
+      ['Take 2 tablets.', 'Take 3 tablets.', { '2 tablets': '3 tablets', '2': '3', 'Two tablets': 'Three tablets', 'Step 2': 'Step 2', 'Room 2': 'Room 2', 'Not before 2pm': 'Not before 2pm', '2nd visit': '2nd visit', 'Max 2': 'Max 2' }],
+      ['Put 2 drops in both eyes.', 'Put 3 drops in both eyes.', { '2 eyes': '2 eyes', '2 drops': '3 drops' }],
+      ['Wait four hours between doses.', 'Wait six hours between doses.', { 'Max 4 a day': 'Max 4 a day', '4 hours': '6 hours', '4': '4' }],
+      ['Take paracetamol every 4 to 6 hours.', 'Take paracetamol every 4 to 8 hours.', { 'First dose 6am': 'First dose 6am', '6pm': '6pm', '4-6 hours': '4-8 hours', 'Every 6 hours': 'Every 8 hours' }],
+      ['The club is for ages 9 to 11.', 'The club is for ages 7 to 11.', { 'Starts 9am': 'Starts 9am', 'Ages 9-11': 'Ages 7-11' }],
+      ['The party is on the 5th of May.', 'The party is on the 6th of May.', { 'Leo is 5': 'Leo is 5', '5 Elm Road': '5 Elm Road', '5 balloons': '5 balloons', '5 May': '6 May', '5th': '6th', 'Year 5': 'Year 5' }],
+      ['We won 3-1.', 'We won 3-2.', { '1st half': '1st half', '1 goal by Sam': '1 goal by Sam', '3-1': '3-2' }],
+      ['We open at half nine.', 'We open at half ten.', { '9 Mill Road': '9 Mill Road', '9 staff': '9 staff', 'Half nine': 'Half ten' }],
+      ['We open 9 to 5 on weekdays.', 'We open 10 to 5 on weekdays.', { '9am to 5pm': '10am to 5pm', '9-5': '10-5', '9 rooms': '9 rooms' }],
+      // one tablet and more of them, and how the picture writes it
+      ['Take two paracetamol, four times a day.', 'Take one paracetamol, four times a day.', { '2 paracetamol': '1 paracetamol', '4 times a day': '4 times a day' }],
+      ['Take 2 tablets at breakfast and 1 tablet at tea.', 'Take 3 tablets at breakfast and 2 tablets at tea.', { 'Breakfast 2, tea 1': 'Breakfast 3, tea 2' }],
+      ['Yoga is on Monday and Wednesday.', 'Yoga is on Tuesday and Thursday.', { 'Mon and Wed': 'Tue and Thu', 'Every Mon and Wed': 'Every Tue and Thu' }]
+    ]) for (const [words, is] of Object.entries(shown)) assert.equal(swapped(words, swapsIn(was, now)), is, `${now} ${words}`);
+  });
+
+  it('guesses at neither of two equal doses: a label that does not say which goes, and the caption says the line', () => {
+    const scene = (caption, ...labels) => ({ title: 'Your insulin', caption, say: 'Take 10 units before breakfast and 10 units before tea.', picture: { type: 'stage', things: labels.map((label, i) => ({ id: `pen-${i}`, is: 'pen', label })) } });
+    const now = 'Take 10 units before breakfast and 14 units before tea.', after = (...given) => { const { scene: one } = withLine(scene(...given), now); return [one.title, one.caption, ...one.picture.things.map(({ label }) => label)]; };
+    assert.deepEqual(after('Twice a day', '10 units', 'Tea: 10 units', 'Breakfast: 10 units'), ['Your insulin', now, undefined, 'Tea: 14 units', 'Breakfast: 10 units']);
+    assert.deepEqual(after('10 units', 'Tea: 10 units'), ['Your insulin', now, 'Tea: 14 units'], 'a caption that does not say which');
+    assert.deepEqual(after('Twice a day', 'Tea: 10 units'), ['Your insulin', 'Twice a day', 'Tea: 14 units'], 'nothing in doubt, and nothing else changed');
+    assert.deepEqual(after('Twice a day', 'Max 10 units', 'Evening dose: 10 units'), ['Your insulin', 'Twice a day', 'Max 10 units', 'Evening dose: 10 units'], 'about something else, for all that is known');
+    // half of it put right would be a total that is wrong
+    const sum = withLine({ title: 'Insulin', caption: 'Breakfast 10, tea 10, total 20', say: '10 units at breakfast and 10 units at tea is 20 units a day.' }, '8 units at breakfast and 10 units at tea is 18 units a day.').scene;
+    assert.equal(sum.caption, '8 units at breakfast and 10 units at tea is 18 units a day.');
   });
 
   it('is read in no time, whatever is typed', () => {
