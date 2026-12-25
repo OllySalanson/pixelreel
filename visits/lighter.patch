@@ -1,0 +1,44 @@
+diff --git a/site/js/main.js b/site/js/main.js
+index 33169db0b..4b8e50852 100644
+--- a/site/js/main.js
++++ b/site/js/main.js
+@@ -28,7 +28,6 @@ import { startSignal } from './signal.js';
+ import { startHearing, startTheatre } from './theatre.js';
+ import { dropOldWords } from './unsent.js';
+ import { startVoice } from './voice.js';
+-import { startWatching } from './watch.js';
+ 
+ /** Wakes one part of the page. One that fails says so to whoever looks, and never stops the rest: Play and Make it once died with the country's name (24 Dec 2026). */
+ const wake = (part, ...given) => { try { return part(...given); } catch (fault) { setTimeout(() => { throw fault; }); } };
+@@ -63,7 +62,7 @@ wake(startCopying);
+ wake(startSending);
+ wake(startSheet);   // before the players load their reels, so it hears when one is ready
+ wake(startKept);   // before the page a reel is watched on asks for its reel, so it hears when that is ready
+-wake(startWatching);
++wake(() => globalThis.pixelreelWatching?.());   // a reel's own page alone (watching.js)
+ wake(startLeaving);
+ wake(startSignal);
+ for (const root of document.querySelectorAll('main .reel[data-reel]')) {
+diff --git a/site/js/watching.js b/site/js/watching.js
+new file mode 100644
+index 000000000..9597a9b8c
+--- /dev/null
++++ b/site/js/watching.js
+@@ -0,0 +1,5 @@
++// A reel's own page (site/pages/reel.html) names this before main.js, which starts what is handed over here among the rest, in its place. Every page used to load
++// watch.js, and fourteen files that only it uses, to find that it was not a reel's: a quarter of a second of a slow phone (25 Dec 2026).
++import { startWatching } from './watch.js';
++
++globalThis.pixelreelWatching = startWatching;
+diff --git a/site/pages/reel.html b/site/pages/reel.html
+index 68b24c8aa..bb664f36a 100644
+--- a/site/pages/reel.html
++++ b/site/pages/reel.html
+@@ -1,6 +1,7 @@
+ <!--
+ title: A pixel reel - Pixel Reel
+ description: Press to watch. Free, and no need to sign in.
++first: /site/js/watching.js
+ image: reel-card.png
+ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet night, with one window lit.
+ -->
