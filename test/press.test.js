@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { FILM, FILM_STILL, filmPrint } from '../scripts/film.mjs';
 import { offered, PRESS_PACK, pressPack, wordsOf } from '../service/press.mjs';
 import { embedPage, sitePage } from '../service/site.mjs';
+import { startFilm } from '../site/js/film.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const page = sitePage('press', 'https://reels.example', { values: { here: 'on' } });
@@ -61,6 +62,18 @@ describe('the press page', () => {
     assert.ok(existsSync(root(FILM_STILL)));
     const said = JSON.parse(readFileSync(root('reels/pixel-reel-till/reel.json'), 'utf8')).scenes.map(({ caption, say }) => `${caption} ${say}`).join(' ');
     assert.doesNotMatch(said, /it'?s free(?! to try)|just ask Claude|watch it\. don'?t read it/i);
+  });
+
+  it('shows the film as its own picture until it is played, and the browser\'s keys only then', () => {
+    assert.match(page, /<div class="daily-screen" data-film>\s*<video controls preload="none"/, 'with no scripts it has them from the first');
+    assert.match(page, /<button class="btn btn-gold daily-play" type="button" hidden>Play<\/button>/);
+    let press = null, played = 0, focused = 0;
+    const film = { controls: true, focus() { focused += 1; }, play() { played += 1; return Promise.reject(new Error('refused')); } }, key = { hidden: true, addEventListener: (name, run) => { press = run; } };
+    startFilm({ querySelector: (what) => (what === 'video' ? film : key) });
+    assert.deepEqual([film.controls, key.hidden, played], [false, false, 0], 'nothing plays unasked');
+    press();
+    assert.deepEqual([film.controls, key.hidden, played, focused], [true, true, 1, 1]);
+    assert.doesNotThrow(() => startFilm(null));
   });
 
   it('gives a frame of that reel for a writer\'s own page', () => {

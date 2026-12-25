@@ -9838,13 +9838,28 @@ function staged(t, px, stage, drawn) {
 /** How far the dark behind a title's words goes on under them, in picture pixels. */
 const SHADE_UNDER = 7;
 
+/** How big all that stands under a title is drawn where any of it, as big as ever, would stand up behind the words: the biggest that keeps clear of them. */
+const FURTHER = [5, 4, 3].map((n) => n / 6);
+/** How far the tail of a y may hang over the top of a head, in picture pixels: nobody is made smaller for that. */
+const TAIL = 4;
+
+/**
+ * How `things` are seen under a title's `words` (each { foot, x0, x1 }): as they are, unless one is so tall that the words lie across it. "A country?"
+ * was printed over the map of the country, and three of the four who were shown the film could hardly read it (25 Dec 2026).
+ */
+function underWords(things, words, W) {
+  const from = (k) => ({ ...WHOLE, k, x: (W / 2) * (1 - k), y: GROUND * (1 - k) });
+  const clear = ({ k, x, y }) => things.every((th) => words.every(({ foot, x0, x1 }) => (th.feet - th.h) * k + y >= foot - TAIL || (th.x + th.w / 2) * k + x <= x0 || (th.x - th.w / 2) * k + x >= x1));
+  return [WHOLE, ...FURTHER.map(from)].find(clear) ?? from(FURTHER.at(-1));
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, it has no labels, and what stands there keeps clear of the `words`.
  */
 function drawStage(t, px, stage, look = () => null, drawn = {}) {
-  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
+  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = stage.shade && stage.words ? underWords([...things.values()], stage.words, px.W) : shotAt(t, px, stage, look, drawn, still);
   // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
   const calm = still ? 1 : settled(t, p, things);
   const lift = Math.round(shot.lift);
@@ -9853,7 +9868,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   else drawPlace(px, p.place, calm, sky);
   const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
   // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
-  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  const behind = stage.shade && [...things.values()].some((th) => th.top * shot.k + shot.y < stage.shade - SHADE_UNDER);
   if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
   if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
@@ -10205,7 +10220,7 @@ const DEATH = new RegExp([
   '\\b(?:on board|aboard|astronauts?|the crew)\\b[^.!?]{0,30}\\b(?:died|were killed|perished|drowned|lost their lives)\\b|\\b(?:lost (?:his|her|their) (?:life|lives)|passed away|slipped away (?:peacefully|quietly|just|in)|born still|(?:he|she) never recovered|(?:he|she|they|people) did(?: not|n.t) survive|heart stopped (?:suddenly|beating)|did(?: not|n.t) live to see|never seen alive|bod(?:y was|ies were) found)\\b',
   '\\b(?:he|she)\\b[^.!?]{0,20}\\b(?:never|did(?: not|n.t)) (?:come|came|get|got) home(?: again| that (?:day|night))?(?=[.!?,;]|$)',
   '\\b(?:my|your|our|his|her|their) (?:(?:old|poor|dear|family|pet) )?(?:pet|dog|puppy|cat|kitten|rabbit|hamster|guinea pig|pony|horse|goldfish|budgie|parrot)\\b[^.!?]{0,20}\\b(?:died|dying|passed away|put to sleep(?! (?:for|by|with|before)\\b))',
-  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-])|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
+  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-]| (?:teeth|tooth|weight|hair|fat|fluff|feathers|fur|bump)\\b)|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
   '\\b(?:he|she|son|daughter|classmate|colleague|loved one|great-gran\\w*|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend|gran|granny|grandma|grandmother|grandad|grandpa|grandfather|nan|nana|aunt|auntie|uncle|cousin|partner|twin|neighbour|teacher)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
@@ -11068,6 +11083,12 @@ function titleFoot(px, p) {
   return subRows ? y + size + 8 + (subRows - 1) * 17 + 14 : y + 2 + size;
 }
 
+/** Where a title picture's words are, at rest: how far down its title comes and then its second line, and how far across each goes. */
+function wordsOver(px, p) {
+  const { y, size, subRows } = titleAt(px, p), box = (foot, wide) => ({ foot, x0: (px.W - wide) / 2, x1: (px.W + wide) / 2 });
+  return [box(y + size, px.textW(p.text, size)), ...(subRows ? [box(titleFoot(px, p), Math.max(...px.wrap(p.sub, px.W - 60, 14).map((line) => px.textW(line, 14))))] : [])];
+}
+
 /**
  * A title. The one a reel opens on is drawn `over` its own first place (openingOf, reel.js), so
  * the reel, and its link's picture, show what it is about: 1,857 of 1,966 opened on these same dark hills, a bike shop's
@@ -11076,7 +11097,7 @@ function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER, words: wordsOver(px, p) }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);

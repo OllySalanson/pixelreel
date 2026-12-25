@@ -20,7 +20,7 @@ import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
-import { chatHtml } from './chat.mjs';
+import { ASKED, LONG_MINUTES, longHtml, shownHtml } from './chat.mjs';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
@@ -498,7 +498,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * for the longest and none of it moves what is under them, then or the moment it can be played.
  * It is drawn as its script will leave it (site/js/watch.js): no Play, its buttons off (`off`:
  * so too one that could not be made), and the name it has while Claude writes it out of sight,
- * for the script to put what was asked for in its place, and the room, unseen, for how `long` a made one is, which its script says on the key that plays it (round 108: for a moment as the page
+ * for the script to put what was asked for in its place, and the room, unseen, for the `longest` of its scenes' names beside its widest time, and for how `long` a made one is, which its script says on the key that plays it (round 108: for a moment as the page
  * opened, a reel being made looked ready to play, and was called Your reel, then all of that
  * changed at once). It has Stop too, out of sight, which the script shows under what the wait says to whoever asked for
  * the reel on this device while Claude writes it (usability test N1; STOP_WORDS).
@@ -511,7 +511,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  */
 export const STOP_WORDS = 'Stop and change my question';
 
-export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
+export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, longest = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
   const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
@@ -524,14 +524,15 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>
+    <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
   </div>
   <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
-  <div class="reel-cap">
+  <div class="reel-cap${longest?.name ? ' has-room' : ''}">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
     <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
-    <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}
+    <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}${longest?.name ? `
+    <div class="cap-room" aria-hidden="true"><span class="cap-name">${escapeHtml(longest.name)}</span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(ROOM)}</span></div>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys at-first">
@@ -1033,7 +1034,7 @@ function art(kind, name, scale, values = {}) {
   // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], long: made ? values.reellong : null }) : playerHtml(name);
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -1395,7 +1396,12 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
   if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
-  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml), claudefree: doorOn ? 'Free on every Claude plan. It does not use up your free reels here. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.' : 'Free, on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.', noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '' });
+  if (name === 'claude') Object.assign(links, {
+    long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,
+    claudefree: 'It is free on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.',
+    noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '',
+    nocomputer: links.here === 'on' ? '<p class="add-none">No computer? <a href="/#make">Make a reel right here</a>.</p>' : ''
+  });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading

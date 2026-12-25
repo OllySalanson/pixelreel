@@ -26,6 +26,7 @@ export const TILL_SAYS = {
   sure: 'Tick the box first. No box? Load this page again.',
   old: 'That sum was from a while ago. Here is today\'s.',
   none: 'You are not paying for anything.',
+  soon: 'This month\'s payment is on its way. Try again in an hour.',
   lost: 'Sorry, that did not work. Try again in a minute.'
 };
 
@@ -445,10 +446,10 @@ export function startPlans(door) {
     [$('till-sure-says').textContent] = sureSays(plan);
     $('till-sure-card').textContent = 'One moment.';
     const body = JSON.stringify({ plan: plan.id }), headers = { 'content-type': 'application/json', ...placeHeaders() };
-    const said = await within(SUM_MS, (signal) => fetch('/account/plan/sum', { method: 'POST', headers, body, signal }).then((res) => (res.ok ? res.json() : {}))).catch(() => ({}));
+    const said = await within(SUM_MS, (signal) => fetch('/account/plan/sum', { method: 'POST', headers, body, signal }).then((res) => (res.ok || res.status === 409 ? res.json() : {}))).catch(() => ({}));
     if (chosen !== plan) return;
     sum = said;
-    if (!sum.today) { sum = { none: true }; $('till-sure-card').textContent = UNSUMMED; return; }
+    if (!sum.today) { sum = { none: true }; $('till-sure-card').textContent = said.error || UNSUMMED; return; }
     [$('till-sure-says').textContent, $('till-sure-card').textContent] = sureSays(plan, sum);
     paintStep(plan, sum.today);
     sure.disabled = false;
