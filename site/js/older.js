@@ -19,6 +19,9 @@ export const ANSWER_MS = { page: 20_000, money: 45_000 };
 /** Sent with an ask for what a reel says now, by whatever must know it from the service itself: the copy saved on the device never stands in for that (reelPlay in sw.js), however slow the line. */
 export const FRESH = { 'x-reel-fresh': '1' };
 
+/** What to throw for `err`: one given up for being too long in coming is as if nothing had been reached, never a browser's own words, "This operation was aborted". */
+export const unanswered = (err) => (err?.name === 'AbortError' ? Object.assign(new TypeError('No answer came'), { late: true }) : err);
+
 /** What the service answers at `path`: { ok, status, answer }, `answer` null where it cannot be read. One that has not come in `ms` throws as fetch does where nothing was reached. */
 export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch) {
   try {
@@ -26,7 +29,7 @@ export async function reach(path, options = {}, ms = ANSWER_MS.page, get = fetch
       const res = await get(path, { ...options, signal });
       return { ok: res.ok, status: res.status, answer: await res.json().catch((err) => { if (signal.aborted) throw err; return null; }) };
     });
-  } catch (err) { throw err?.name === 'AbortError' ? Object.assign(new TypeError('No answer came'), { late: true }) : err; }
+  } catch (err) { throw unanswered(err); }
 }
 
 /**

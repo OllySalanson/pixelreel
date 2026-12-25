@@ -177,6 +177,49 @@ describe('a line put right after somebody has heard it', () => {
     assert.deepEqual([page.player.ended, page.rightMark.hidden], [true, true], 'nor over the end');
   }));
 
+  it('is told to whoever heard it and went back to its top, or to another heard before it, while the reel stood', async () => {
+    for (const back of [(page) => page.player.goTo(1), (page) => { page.player.goTo(0); page.player.goTo(1); }]) {
+      await played(making(WRONG), async ({ page, pass, tell, heard }) => {
+        page.start();
+        await pass(12_000);
+        page.toggle();
+        back(page);
+        tell(made(RIGHT, [TOLD]));
+        await pass(4_000);
+        page.start();
+        await pass(12_000);
+        assert.ok(heard().includes(TOLD), heard().join(' | '));
+        assert.equal(heard().filter((line) => line === TOLD).length, 1);
+      });
+    }
+    await played(making(WRONG), async ({ page, pass, tell, heard }) => {
+      page.start();
+      await pass(6_500);
+      page.toggle();
+      page.player.goTo(1);
+      tell(made(RIGHT, [TOLD]));
+      await pass(4_000);
+      page.start();
+      await pass(1_000);
+      assert.equal(heard().at(-1), TOLD, 'half of it heard, and back to its own top');
+    });
+  });
+
+  it('is not said again by the end of the reel as it was, where its page has the right end by then', () => played(making(WRONG), async ({ page, pass, tell }) => {
+    page.start();
+    await pass(6_500);
+    page.takeEnd({ end: { taught: WRONG[1] } });
+    for (let i = 0; i < 3; i++) { page.onward(); await pass(200); }
+    assert.equal(page.player.ended, true);
+    tell(making(RIGHT, [...RIGHT, TOLD]));
+    await pass(4_000);
+    assert.equal(page.show.end.taught, TOLD);
+    page.player.goTo(2);
+    page.takeEnd({ end: { taught: RIGHT[1] } });   // as watch.js does, once the reel is made
+    page.start();
+    assert.equal(page.show.end.taught, RIGHT[1]);
+  }));
+
   it('is nothing to do with a line its maker changes, or puts back', () => played(made(WRONG, [TOLD]), async ({ page, pass, heard }) => {
     page.start();
     await pass(6_500);

@@ -779,7 +779,8 @@ export class ReelPlayer {
     if (!this.player) return;
     this.now = scenesOf(raw, this.show.reel.scenes.length, (each) => readReel(each, this.show.plays)) ?? this.now;
     const saying = saidNow(this.player, this.narrator);
-    if (saying === null) this.begun.delete(this.player.index);   // it waits for its line: nobody has heard a word of it
+    // it waits for its line, and has since it began: nobody has heard a word of it. One gone back to while the reel stood was heard before (25 Dec 2026)
+    if (saying === null && this.beganAt === this.player.index && ['waiting', 'missing'].includes(this.narrator.lastSource)) this.begun.delete(this.player.index);
     this.catchUp({ held: [saying, this.fade?.from], shown: this.player.index });
     this.takeClips(clips, more, guesses);
     if (this.player.ended) this.tellAtEnd();
@@ -1297,6 +1298,7 @@ export class ReelPlayer {
   /** What its page has for the end of the reel (`end` and `after`, as open() has them), known only once it was playing (watch.js): taken unless it has ended by now, which nothing changes under anybody's eyes. */
   takeEnd({ end, after }) {
     if (!this.show || this.player.ended) return;
+    this.ownEnd = null;   // the one that is given back as it is played again (start) was from before what was put right
     Object.assign(this.show, { end, after });
     this.root.classList.toggle('has-after', Boolean(after));
     fitEnd(this.endLine, this.words, end, this.show.lang);

@@ -5,14 +5,14 @@ import { checkedOf } from './checked.js';
 import { sentencesOf } from './follow.js';
 import { sad } from './gentle.js';
 import { readYou, youAs } from './looks.js';
-import { within } from './older.js';
+import { unanswered, whileItComes } from './older.js';
 import { deviceStorage } from './stored.js';
 import { reelTrouble } from './trouble.js';
 import { clipLookup, openingOf } from '../../src/reel.js';
 import { narrationMs, timeline } from '../../src/timing.js';
 
 const loading = new Map();
-/** How long each of a reel's two files may take to come, in ms: an ask that hung was kept for good, and joined by every press after it (25 Dec 2026). */
+/** How long a reel's two files may go with nothing more of them coming, in ms: an ask that hung was kept for good, and joined by every press after it; and given 15 seconds in all, one on a slow line never came (25 Dec 2026). */
 const COMES_MS = 15_000;
 
 /** What draws whoever is watching in reel `raw`: them, where they have said which one they are (which.js), unless its name or its first
@@ -68,13 +68,14 @@ export const CANNOT_PLAY = { sign: 'THIS REEL CANNOT PLAY', words: 'This reel ca
 
 async function fetchReel(name) {
   const base = `/reels/${name}/`;
+  const get = whileItComes(fetch, COMES_MS);
   let lost = false;
   const [text, manifest] = await Promise.all([
-    within(COMES_MS, (signal) => fetch(`${base}reel.json`, { signal }).then((res) => {
+    get(`${base}reel.json`).then((res) => {
       if (!res.ok) throw new Error(`There is no reel called "${name}".`);
       return res.text();
-    })),
-    within(COMES_MS, (signal) => fetch(`${base}audio/manifest.json`, { signal }).then((res) => (res.ok ? res.json() : null))).catch(() => { lost = true; return null; })
+    }, (err) => { throw unanswered(err); }),
+    get(`${base}audio/manifest.json`).then((res) => (res.ok ? res.json() : null)).catch(() => { lost = true; return null; })
   ]);
   if (lost) loading.delete(name);   // it plays with no recordings this once, and whoever asks next asks for them again: kept so, Try again never found a voice (25 Dec 2026)
   return showOf(name, text, manifest, `${base}audio/`);

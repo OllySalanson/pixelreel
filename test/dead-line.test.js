@@ -1,12 +1,14 @@
 // A line that dies half way, in a lift or a tunnel, never says so, and a browser goes on waiting for minutes. No key somebody has pressed may wait on it for good, greyed and with
 // nothing said (ANSWER_MS, site/js/older.js): each here is asked of a service that takes the ask and never answers, as such a line does.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { AGAIN, Listener, RATE } from '../site/js/hearing.js';
 import { keepReel } from '../site/js/kept.js';
 import { sendLine } from '../site/js/line.js';
 import { askPlay, deleteMine } from '../site/js/mine.js';
 import { ANSWER_MS, reach, whileItComes } from '../site/js/older.js';
+import { loadReel } from '../site/js/reels.js';
 import { askForVideo } from '../site/js/video.js';
 
 const id = 'abcdefghijklmnop123456', key = 'k'.repeat(32), reel = { id, key };
@@ -59,6 +61,28 @@ describe('a key pressed as the line dies', () => {
     t.mock.timers.tick(ANSWER_MS.page);
     await settle();
     assert.deepEqual(came, ['......', 'AbortError'], 'and nothing more came');
+  });
+
+  it('one of the site\'s own reels is waited for on a slow line as long as anything comes of it, and where nothing does it is the internet\'s doing', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const was = globalThis.fetch, coming = {}, settle = async () => { for (let i = 0; i < 20; i++) await new Promise((on) => { setImmediate(on); }); };
+    const files = { 'reel.json': readFileSync(new URL('../reels/pixel-reel/reel.json', import.meta.url)), 'manifest.json': Buffer.from('{"voice":"peter","clips":[]}') };
+    globalThis.fetch = async (path, { signal }) => new Response(new ReadableStream({ start(on) { coming[path] = on; signal.addEventListener('abort', () => { try { on.error(aborted()); } catch { /* it had all come */ } }); } }));
+    try {
+      for (const [name, comes] of [['slow-line', true], ['dead-half-way', false]]) {
+        let came = null;
+        loadReel(name).then((show) => { came = show; }, (err) => { came = err; });
+        await settle();
+        const [reel, manifest] = [`/reels/${name}/reel.json`, `/reels/${name}/audio/manifest.json`].map((path) => coming[path]), whole = files['reel.json'], part = Math.ceil(whole.length / 6);
+        manifest.enqueue(files['manifest.json']);
+        manifest.close();
+        for (let at = 0; at < (comes ? whole.length : part); at += part) { reel.enqueue(whole.subarray(at, at + part)); await settle(); t.mock.timers.tick(9_000); await settle(); }
+        if (comes) reel.close(); else t.mock.timers.tick(15_000);
+        await settle();
+        if (comes) assert.equal(came?.name, name, 'it took 54 seconds, and it plays');
+        else assert.ok(came instanceof TypeError, `the player says to check the internet for a TypeError alone, and never a browser's own words: ${came}`);
+      }
+    } finally { globalThis.fetch = was; }
   });
 
   it('a reel on the list that nobody answered for is asked after again when the list is drawn again', async (t) => {
