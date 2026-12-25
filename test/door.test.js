@@ -1914,6 +1914,22 @@ describe('the website with the front door on', () => {
     });
   }
 
+  // on a shared computer the panel shut on a used link as if it had worked, and what its owner made next went to whoever was signed in there (25 Dec 2026)
+  for (const [what, id, type] of [['number', 'account-number', 'submit'], ['link', 'account-link', 'click']]) {
+    it(`says a ${what} was used where it is somebody else who is signed in`, async () => {
+      const page = accountPage((path) => (path === '/account/in' ? Response.json({ error: EMAIL_SAYS.used, other: true }, { status: 422 }) : signedInAnswer(path)));
+      try {
+        startDoor();
+        await new Promise((done) => { setTimeout(done, 10); });
+        await page.press(id, type);
+        assert.equal([page.says.textContent, page.elements.get('account-digits-says').textContent].filter(Boolean).join(), EMAIL_SAYS.used);
+        assert.deepEqual(page.fired.filter((one) => one?.here), [], 'nobody is told that they are in');
+      } finally {
+        page.put();
+      }
+    });
+  }
+
   it('says a refused number as the service says it where this browser is not signed in', async () => {
     const page = accountPage((path) => (path === '/account/in' ? Response.json({ error: EMAIL_SAYS.used }, { status: 422 }) : Response.json({ signedIn: false })));
     try {
@@ -3072,6 +3088,11 @@ describe('a new reel through the front door', () => {
     const sameBrowser = await post('/account/in', { email: 'kit@example.org', number: kimNumber }, { ...at, cookie: cookieOf(elsewhere, 'pixelreel_account') });
     assert.deepEqual([sameBrowser.status, await sameBrowser.json()], [200, { signedIn: true, email: 'kit@example.org' }], 'and in a tab of the browser it signed in, that it is signed in');
     assert.equal(sameBrowser.headers.get('set-cookie'), null);
+    // but in one where somebody else is signed in, whose account it is not is said too (25 Dec 2026)
+    for (const body of [{ email: 'kit@example.org', number: kimNumber }, { code: /#signin=([\w.-]+)/.exec(kimMail.text)[1] }]) {
+      const theirs = await post('/account/in', body, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
+      assert.deepEqual([theirs.status, await theirs.json()], [422, { error: EMAIL_SAYS.used, other: true }], 'Jo is in, and it is Kit\'s');
+    }
     // a visit to a page a day on renews the cookie, a visit the same day does not
     assert.equal((await fetch(`${local}/`, { headers: { cookie: cookieOf(signed, 'pixelreel_account') } })).headers.get('set-cookie'), null, 'the same day');
     const older = new Sessions({ secret: SECRET, now: () => DAY - 3 * 86_400_000 }).cookie('a'.repeat(32), 0).split(';')[0];

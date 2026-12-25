@@ -2,11 +2,11 @@
 // where there is a till), which emails they are sent, their newest reels, signing out, and the way to delete the account (delete.js). What it says of
 // the numbers is on it before it is first drawn (leftHere in door.js, boot.js); who is signed in is asked for as it opens, and
 // kept nowhere on the device. door.js brings this in, and gives it `door` (startDoor).
-import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
-import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
+import { ACCOUNT_SEEN, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
+import { MINE_TOGETHER, mineStorage, readMine, readWith, unreached } from './mine.js';
 import { reach } from './older.js';
 import { restsOn } from './onepress.js';
-import { toStop } from './stored.js';
+import { deviceStorage, toStop } from './stored.js';
 
 /** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
 function addressBits(email) {
@@ -136,5 +136,14 @@ export function startYou(door) {
   addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn) { $('you-out-says').textContent = ''; look(true); } });
   addEventListener(MINE_TOGETHER, reels);
   addEventListener('online', () => { if (cards.hidden) look(true); });
+  // Brought back by Back, it is as it was left: with somebody signed out since, on another page of ours, whoever sat down next had their address and their reels' names on the screen (25 Dec
+  // 2026). Out of sight at once where this device says that it is no longer them, and asked again; where nobody can say, and it is still them as far as it knows, it stays
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted || !whose) return;
+    let theirs = true;
+    try { theirs = deviceStorage().getItem(ACCOUNT_SEEN) === 'in' && ['', whose].includes(readWith(mineStorage()).of); } catch { /* nothing is kept here to say otherwise */ }
+    if (!theirs) cards.hidden = true;
+    door.now({ fresh: true }).then((now) => { if (now || !theirs) paint(now); });
+  });
   look(false);
 }

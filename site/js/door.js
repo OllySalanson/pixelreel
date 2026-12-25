@@ -838,8 +838,10 @@ export function startDoor() {
     dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here } }));
   };
   // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
-  // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is.
-  const inAlready = async () => {
+  // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is. Not where it is somebody else
+  // (`other`): on a shared computer the panel shut as if it had worked, and what they made next went to the other's account (25 Dec 2026)
+  const inAlready = async ({ other = false } = {}) => {
+    if (other) return false;
     const now = await accountNow();
     if (!now?.signedIn) return false;
     if (step !== 'in') signedIn(now);
@@ -987,7 +989,7 @@ export function startDoor() {
     if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn();
     else if (!done) digitsSays.textContent = lostSays();
-    else if (!(await inAlready())) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
+    else if (!(await inAlready(done.answer))) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
   linkButton.addEventListener('click', async () => {
     const done = await signIn(linkButton, { code, ...more() });
@@ -997,7 +999,7 @@ export function startDoor() {
     code = null;
     keep({ code: undefined });
     if (done.ok) signedIn();
-    else if (!(await inAlready())) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    else if (!(await inAlready(done.answer))) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   /**
    * Signs out, as the account page asks (you.js), or with `closing` deletes the account (delete.js): { out, closed, said, back }, whether nobody is signed in

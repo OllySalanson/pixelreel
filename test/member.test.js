@@ -260,6 +260,30 @@ describe('an account\'s own page', () => {
     });
   });
 
+  // signed out on another page of ours, and Back pressed by whoever sat down next: their address and their reels' names were on the screen (25 Dec 2026)
+  it('shows nothing of the last one in where Back brings it back, and stays as it is for its own', async () => {
+    const mine = 'pixelreel-mine-with', seen = 'pixelreel-account', sam = { ...JO, of: 'sams-mark' };
+    const tried = [], back = (is, { left = {}, now }) => onPage(page('you'), { address: '/you', stored: is, answer: () => Response.json({}) }, async ({ $, tell, stored }) => {
+      let held = null;
+      const door = { ...doorWith(null), now: async ({ fresh } = {}) => (fresh ? new Promise((done) => { held = () => done(now); }) : sam) };
+      startYou(door);
+      await settle();
+      assert.deepEqual([$('you-cards').hidden, $('you-email').textContent], [false, JO.email]);
+      tell('pageshow', undefined, { persisted: false });
+      assert.equal(held, null, 'opened, and not brought back');
+      for (const [name, value] of Object.entries(left)) if (value === null) delete stored[name]; else stored[name] = value;
+      tell('pageshow', undefined, { persisted: true });
+      await settle();
+      const at = $('you-cards').hidden;
+      held();
+      await settle();
+      tried.push([at, $('you-cards').hidden, $('you-email').textContent]);
+    });
+    const theirs = () => ({ [seen]: 'in', [mine]: JSON.stringify({ of: 'sams-mark', ids: [], gone: [], at: 1 }) }), kim = { ...JO, of: 'kims-mark', email: 'kim@example.org' };
+    for (const how of [{ now: sam }, { now: null }, { left: { [seen]: 'out', [mine]: null }, now: null }, { left: { [mine]: JSON.stringify({ of: 'kims-mark', ids: [], gone: [], at: 2 }) }, now: kim }]) await back(theirs(), how);
+    assert.deepEqual(tried, [[false, false, JO.email], [false, false, JO.email], [true, true, JO.email], [true, false, 'kim@example.org']]);
+  });
+
   it('has the way to the name they gave their reels once the plan for it has ended, to see it and take it off', async () => {
     let kept = { name: 'Mill Lane Bikes', web: null, logo: null, light: false, ours: false, over: true };
     await onPage(page('you'), { address: '/you', answer: (path, body) => {
