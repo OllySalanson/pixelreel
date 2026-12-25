@@ -114,7 +114,7 @@ export function startVoice() {
   // chosen on the other page that offers it, in another tab or before coming back to this one: both always say the same
   addEventListener('storage', (e) => { if (e.key === VOICE || e.key === null || e.key === PLACE) look(); });
   addEventListener('pageshow', (e) => { if (e.persisted) look(); });
-  for (const accent of accents) accent.addEventListener('click', () => {
+  for (const accent of accents) hears(accent, () => {
     open(accent);
     voicesOf(accent).scrollIntoView({ block: 'nearest' });   // on a small screen, or in big letters, they are under the fold
   });

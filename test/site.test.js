@@ -3430,7 +3430,7 @@ describe('who reads', () => {
     assert.match(panel, /id="voices" data-usual="imogen"/);
     assert.ok(!cards.includes('id="voicing"'));
     // and over the cards one key says hello as whoever will read theirs, which voice.js keeps to whoever they choose, out of that one's own card
-    assert.deepEqual([...cards.matchAll(/<button[^>]*data-hear="([a-z-]+)" data-hear-mine>Hear <span data-reader>([^<]+)</g)].map(([, ...said]) => said), [['voice-imogen', 'Imogen']]);
+    assert.deepEqual([...cards.matchAll(/<button[^>]*data-hear="([a-z-]+)" data-hear-mine><span>Hear <span data-reader>([^<]+)</g)].map(([, ...said]) => said), [['voice-imogen', 'Imogen']]);
     for (const card of cards.split('<li class="voice').slice(1)) assert.match(card.split('</li>')[0], /type="radio"[^]*data-hear="|data-hear="[^]*type="radio"/, 'where a narrator is chosen is where their hello is');
     // and neither where there is nobody to choose, or no box to make a reel in; nor a placeholder left behind
     const alone = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), connector = sitePage('home', 'https://reels.example', offered);

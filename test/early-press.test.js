@@ -114,6 +114,22 @@ describe('a key of the front page, pressed before its script has come', () => {
         assert.deepEqual([pressed.length, key.classList.contains('is-pressed')], [2, false], `${which}: awake, a press is a press`);
       });
     }
+    // and on How it works, a voice to hear, which says so on its own key, and an accent, which has no room to
+    for (const [which, said] of [['[data-hear-mine]', 'One moment.'], ['[data-accent]', null]]) {
+      await onPage(sitePage('how', 'https://reels.example', { values: { here: 'on' }, narrators: ['imogen', 'hugh', 'catriona'], usual: 'imogen' }), { address: '/how' }, async ({ document }) => {
+        const click = boots(document, { path: '/how' }), key = document.querySelector(which);
+        assert.ok(key, which);
+        const words = key.textContent;
+        let pressed = 0;
+        await click(key);
+        assert.deepEqual([key.classList.contains('is-pressed'), key.textContent], [true, said ?? words], which);
+        key.addEventListener('click', () => { pressed++; });
+        wakes(key);
+        await settle();
+        assert.deepEqual([pressed, key.classList.contains('is-pressed'), key.textContent], [1, false, words], which);
+      });
+    }
+    for (const [file, how] of [['theatre', /\n {4}wakes\(button\);/], ['voice', /for \(const accent of accents\) hears\(accent, /]]) assert.match(read(`site/js/${file}.js`), how);
     const blinks = /\n:is\(([^)]+)\)\.is-pressed \{ animation: starting/.exec(read('site/css/site.css'))[1].split(', ');
     for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask']) assert.ok(blinks.includes(one), one);
   });
