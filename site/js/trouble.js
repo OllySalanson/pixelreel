@@ -15,6 +15,7 @@ import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
 import { dueOut } from './due-date.js';
+import { owes } from './debts.js';
 import { hasOther, mayBeMore, noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
 import { callsFirst } from './trouble-lines.js';
@@ -591,6 +592,8 @@ export function alsoIn(words) {
 }
 /** Said of themselves, by somebody Childline is for: never "im 15 weeks". */
 const AT_THEIR_AGE = has('(?:im|i am)(?: only| just| nearly)? (?:[89]|1[0-8])(?! (?:weeks?|wks?|months?|stone|st|minutes?|hours?|miles?) )');
+/** What goes under `kind` where 999 does not go first: who hurts whoever wants to die, or 'debt' (debts.js) for whoever is frightened, or has nothing to live on or nowhere to go, and owes money. Or null. */
+export const goesUnder = (kind, words) => (kind === 'die' ? alsoIn(words) : ['talk', 'low', 'food', 'street'].includes(kind) && owes(words) ? 'debt' : null);
 /** What `steps` come to, all of them at once. */
 function atOnce(steps) {
   for (;;) { const { done, value } = steps.next(); if (done) return value; }
