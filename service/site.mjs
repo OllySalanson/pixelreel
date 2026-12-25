@@ -740,7 +740,7 @@ export function accountPanelHtml(door) {
 /**
  * The account in the bar, where the front door is on (door.js): for nobody signed in, Sign in, in words, which opens the account
  * panel; signed in (data-account on <html>, boot.js and door.js), a little person with a tick on them, and the one menu of the
- * site under it (startPerson, menu.js): how many new reels are left, then their reels, their plan, how it works, Easier reading
+ * site under it (startPerson, menu.js): how many new reels are left, then their reels, their account, how it works, Easier reading
  * and signing out. There is always one of the two in sight: it was in a menu alone, which a computer never showed, and nobody
  * signed in on one could sign out or close their account (access hunt F1, 18 Dec 2026). Without the scripts it is a link to /you.
  */
@@ -750,7 +750,7 @@ const personHtml = (path) => `
       <div class="person-menu" id="person-menu" hidden>
         <p class="person-left"><strong data-left-says></strong> <span data-left-more></span></p>
         <ul role="list">
-          ${markHere(['/yours">Your reels', '/you">Your plan', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
+          ${markHere(['/yours">Your reels', '/you">Your account', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
           <li><button type="button" data-open="comfort" aria-haspopup="dialog">Easier reading</button></li>
           <li><button type="button" id="person-out">Sign out</button></li>
         </ul>
@@ -884,7 +884,8 @@ export function doorWords(door) {
 }
 
 /** What the foot of every page has as well where there is a till: the prices, for whoever asks what it costs, signed in or not (fresh eyes 5, 23 Dec 2026), and enough beside them to keep its rows whole. */
-const footTill = (door, path) => (door?.till ? markHere(['/plans">Prices', '/you">Your account', 'mailto:hello@pixelreel.pro">Email us'].map((link) => `\n      <a href="${link}</a>`).join(''), path) : '');
+/* the address is under the longest name there, so that no column is wider for it: first in the row, it had that name on two lines at 1024 */
+const footTill = (door, path) => (door?.till ? markHere(['mailto:hello@pixelreel.pro">hello@<wbr>pixelreel.pro', '/you">Your account', '/plans">Prices'].map((link) => `\n      <a href="${link}</a>`).join(''), path) : '');
 
 /**
  * What the pages say it costs, which the till changes (till.mjs): off, that it is free, exactly as they said before there was

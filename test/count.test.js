@@ -6,7 +6,7 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { measurementOf, SITE_POLICY, sitePage, sitePolicy, watchPage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { aboutReel, COUNT_OFF, googles, GOOGLE_NOT, gtagSource, isMeasurement, mayCount, placeOf, pressOf, reelName, referrerOf, startCounting, titleOf } from '../site/js/count.js';
+import { aboutReel, count as counted, COUNT_OFF, googles, GOOGLE_NOT, gtagSource, isMeasurement, mayCount, placeOf, pressOf, reelName, referrerOf, startCounting, titleOf } from '../site/js/count.js';
 import { googleNote } from '../scripts/live-check.mjs';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -66,8 +66,8 @@ describe('what Google is told', () => {
   });
 });
 
-/** Counting begun on a page of the site, before Google's script is there: `work({ told, cookies, count })`, what was put by for Google, the cookies then, and count(value), a press on the switch. */
-const counting = (stored, work, ask) => onPage(sitePage('how', AT, { counting: ID }), { stored }, async ({ document }) => {
+/** Counting begun on a page of the site, before Google's script is there: `work({ told, cookies, count })`, what was put by for Google, the cookies then, count(value), a press on the switch, and ticked(), which was ticked since it was last asked. */
+const counting = (stored, work, ask) => onPage(sitePage('how', AT, { counting: ID }), { stored }, async ({ document, tell }) => {
   // Google's as it keeps them, for the whole of the site's domain, and one of the site's own
   let jar = [['_ga', 'pixelreel.pro'], ['_ga_MJV7K1QL78', 'pixelreel.pro'], ['pixelreel_who', '']];
   Object.defineProperty(document, 'cookie', { get: () => jar.map(([name]) => `${name}=1`).join('; '), set: (one) => { const [, name, domain = ''] = /^([^=]+)=; path=\/; max-age=0(?:; domain=(.+))?$/.exec(one); jar = jar.filter(([kept, of]) => kept !== name || of !== domain); } });
@@ -77,7 +77,7 @@ const counting = (stored, work, ask) => onPage(sitePage('how', AT, { counting: I
   try {
     startCounting(ask);
     const part = document.querySelector('[data-needs-count]');
-    await work({ told: () => (globalThis.dataLayer ?? []).map((one) => (one.length === undefined ? one : [...one])), cookies: () => jar.map(([name]) => name), count: (value) => part.tell('change', { target: { name: 'count', value } }) });
+    await work({ tell, ticked: () => ['on', 'off'].filter((value) => { const one = part.querySelector(`input[name="count"][value="${value}"]`), { checked } = one; one.checked = false; return checked; }), told: () => (globalThis.dataLayer ?? []).map((one) => (one.length === undefined ? one : [...one])), cookies: () => jar.map(([name]) => name), count: (value) => part.tell('change', { target: { name: 'count', value } }) });
   } finally { for (const name of ['window', 'dataLayer', `ga-disable-${ID}`]) delete globalThis[name]; }
 });
 
@@ -118,6 +118,34 @@ describe('a page that counts', () => {
       assert.equal(globalThis[`ga-disable-${ID}`], false);
     });
     await counting({ [COUNT_OFF]: 'off' }, ({ told, cookies }) => assert.deepEqual([told(), cookies()], [[], ['pixelreel_who']]));
+  });
+
+  it('is off in every tab they have open, and on a page Back brings back, and says so', async () => {
+    // the other tab went on telling Google what was pressed, and its own switch said On (25 Dec 2026)
+    for (const comes of [(tell) => tell('storage', null, { key: COUNT_OFF }), (tell) => tell('pageshow', null, { persisted: true })]) {
+      const kept = {};
+      await counting(kept, ({ tell, ticked, told, cookies }) => {
+        assert.deepEqual(ticked(), ['on']);
+        kept[COUNT_OFF] = 'off'; comes(tell);   // chosen in another tab
+        const before = told().length;
+        counted('reel_played');
+        assert.deepEqual([ticked(), cookies(), globalThis[`ga-disable-${ID}`], told().length], [['off'], ['pixelreel_who'], true, before]);
+        delete kept[COUNT_OFF]; comes(tell);
+        assert.deepEqual([ticked(), globalThis[`ga-disable-${ID}`]], [['on'], false]);
+      });
+    }
+    // everything kept here cleared, as a browser does with its history: the page that was told Off is not to start counting there and then
+    const no = { [COUNT_OFF]: 'off' };
+    await counting(no, ({ tell, ticked, told }) => {
+      ticked(); delete no[COUNT_OFF]; tell('storage', null, { key: null });
+      assert.deepEqual([ticked(), told()], [[], []], 'its switch is where it was, and Google is told nothing');
+    });
+    // and one whose browser keeps nothing stays off on the page it was chosen on, whatever is heard: there is nothing new to read
+    await counting({}, async ({ tell, count: press }) => {
+      const { setItem } = localStorage;
+      localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+      try { await press('off'); tell('pageshow', null, { persisted: true }); assert.equal(globalThis[`ga-disable-${ID}`], true); } finally { localStorage.setItem = setItem; }
+    });
   });
 
   it('keeps no cookie, and nothing of its own, on a device that is where the law wants somebody asked first, whatever line it is on', async () => {
