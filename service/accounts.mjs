@@ -402,6 +402,19 @@ export class Accounts {
     return Boolean(changed) && as === 'quiet';
   }
 
+  /**
+   * Reel `reel` was deleted by whoever made it: nothing here says any more that it showed who to ring. Deleted, it was gone everywhere else, and this went on naming it beside their account (25 Dec 2026). That one was,
+   * today, goes on being counted, by no name, or deleting them would be a way round QUIET_A_DAY; and one not counted goes with those given back, which says nothing of why, so that it is not given back again.
+   */
+  forgetQuiet(id, reel) {
+    return this.#change(id, (account) => {
+      const was = this.#quiet(account, reel);
+      if (!was) return null;
+      const day = periodOf(this.now(), 'day'), rest = account.quietly.flatMap((one) => (one !== was ? [one] : one.day === day ? [{ day, as: one.as }] : [])).filter((one) => one.reel || one.day === day);
+      return { ...account, quietly: rest, ...(was.as === 'quiet' ? { given: [reel, ...(account.given ?? [])].slice(0, GIVEN_KEPT) } : {}) };
+    });
+  }
+
   /** Reel `reel`, which was not to be counted, was never begun: as if it had not been asked for. */
   notQuiet(id, reel) {
     return this.#change(id, (account) => (this.#quiet(account, reel) ? { ...account, quietly: account.quietly.filter((one) => one.reel !== reel) } : null));
