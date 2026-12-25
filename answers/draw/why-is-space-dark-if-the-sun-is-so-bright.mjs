@@ -7,8 +7,8 @@ export const says = [
   'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.',
   'A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains.',
   'On the Moon, with no air at all, the daytime sky stays black. The ground shines where sunlight lands, but the sky itself stays dark.',
-  'Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine.',
-  'So darkness in space doesn\'t mean there\'s no sunlight. It just means there\'s nothing between you and the Sun to scatter that light toward you.'
+  'Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine.',
+  'So darkness in space doesn\'t mean there\'s no sunlight. It just means there\'s nothing in that dark part to bounce the light to you.'
 ];
 export const seconds = [7.3, 7, 8.3, 7.4, 9.8, 8.4, 6.6];
 

@@ -9,6 +9,7 @@ import { reelFromData } from '../src/format.js';
 import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, staleSays, startLines, VIDEO_SAYS, wordAt, wordsOf } from '../site/js/line.js';
 import { TAB_WORDS_AT } from '../site/js/unsent.js';
 import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
+import { shapeOf } from '../service/namewidth.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
@@ -403,6 +404,12 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await reels.status(id)).longest, `2. ${title}`);
     await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY });
     assert.equal((await reels.status(id)).longest, was, 'and as it was, once it is put back');
+    // and the longest of the words under its pictures, which one made before it was kept has only in the reel
+    const { longestSaid, ...older } = await reels.status(id), said = (await reels.reel(id)).scenes.map((scene) => scene.caption);
+    assert.equal(longestSaid.length, Math.max(...said.map((one) => one.length)));
+    assert.ok(said.map(shapeOf).includes(longestSaid) && !said.includes(longestSaid), 'its shape, and none of its words');
+    assert.equal(await reels.longestSaid(id, older), longestSaid);
+    assert.equal(await reels.longestSaid('0'.repeat(id.length), { ...older, id: '0'.repeat(id.length), copy: undefined }), null);
   });
 
   it('goes on playing for somebody halfway through it', async () => {
