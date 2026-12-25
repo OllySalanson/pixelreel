@@ -144,6 +144,8 @@ export const oneOf = (word) => { const one = word.length > 4 && word.endsWith('i
 /** What is counted so often that a number of one is never a number of another: 5 days are no 5 tablets. */
 const COUNTED = new Set(('second minute hour day night week fortnight month year time person adult child kid tablet dose spoon teaspoon tablespoon cup glass drop puff unit gram kilogram milligram millilitre litre mile kilometre metre centimetre millimetre inch foot stone pound ' +
   'degree calorie kcal step room floor page question point child payment letter visit jan feb mar apr may jun jul aug sep oct nov dec').split(' '));
+/** Whether `word` is what a number before it counts, and never the beginning of something else. */
+export const isCounted = (word) => COUNTED.has(oneOf(word)) || /^(?:capsule|sachet|spoonful|scoop|injection|patch|lozenge|spray|slice|egg|bottle|ticket|piece|portion|can|bag|pen)s?(?:es)?$/.test(word);
 /** The word beside number `i` of `pieces` that says what it counts, or is the month it is a day of: { of, glued }. */
 export function countedBy(pieces, i) {
   const one = pieces[i], after = pieces[i + 1], before = pieces[i - 1];

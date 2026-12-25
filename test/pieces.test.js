@@ -97,14 +97,42 @@ describe('a line read in pieces', () => {
       ['Take 2 capsules 2 hours before bed.', 'Take 2 capsules 1 hour before bed.', { '2 capsules': '2 capsules', '2 hours before': '1 hour before' }],
       ['You pay 5% and we pay 5%.', 'You pay 5% and we pay 8%.', { 'You: 5%': 'You: 5%', 'You pay 5%': 'You pay 5%', 'We pay 5%': 'We pay 8%' }],
       ['VAT is 20% and the discount is 20%.', 'VAT is 20% and the discount is 25%.', { 'VAT 20%': 'VAT 20%' }],
-      ['We take \u00a350 on 1 May and \u00a350 on 1 June.', 'We take \u00a350 on 1 May and \u00a360 on 1 June.', { '\u00a350 on 1 June': '\u00a360 on 1 June' }]
+      ['We take \u00a350 on 1 May and \u00a350 on 1 June.', 'We take \u00a350 on 1 May and \u00a360 on 1 June.', { '1 May: \u00a350': '1 May: \u00a350', '1 June: \u00a350': '1 June: \u00a360', '\u00a350 on 1 June': '\u00a360 on 1 June' }]
     ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${now} ${before}`);
+  });
+
+  // of two alike only the one that the picture's words are said of is changed, and where they do not say which, neither: the wrong one of two doses is worse than an old one (25 Dec 2026)
+  it('changes the one of two equal figures that is meant, and neither where that is not plain', () => {
+    const pairs = [   // the line, with # where the figure stands; what it is and what it is put right to; what is shown of the first, and of the second
+      ['Insulin: # before breakfast, # before tea.', '10 units', '14 units', ['10 units before breakfast', 'Breakfast: 10 units', 'Breakfast 10 units'], ['10 units before tea', 'Tea: 10 units', 'Before tea 10 units']],
+      ['Before breakfast #, before tea #.', '2 puffs', '1 puff', ['Before breakfast 2 puffs', '2 puffs before breakfast'], ['2 puffs before tea', 'Before tea: 2 puffs']],
+      ['Take # in the morning and # at night.', '2 tablets', '3 tablets', ['Morning: 2 tablets'], ['2 tablets at night']],
+      ['It is # with food, # without food.', '5 ml', '10 ml', [], ['5 ml without food']],
+      ['Iron #, zinc #.', '5 mg', '8 mg', ['Iron 5 mg', '5 mg of iron'], ['5 mg zinc', 'Zinc: 5 mg']],
+      ['Gas is # a month and electric is # a month.', '\u00a380', '\u00a395', ['Gas \u00a380', 'Gas: \u00a380 a month'], ['Electric \u00a380', 'Electric: \u00a380 a month']],
+      ['We take # on 1 May and # on 1 June.', '\u00a350', '\u00a360', ['1 May: \u00a350', '\u00a350 on 1 May'], ['1 June: \u00a350', '\u00a350 on 1 June']],
+      ['You pay # and we pay #.', '5%', '8%', ['You: 5%'], ['We pay 5%']],
+      ['Bus # goes from stop #.', '5', '8', ['Bus 5'], ['Stop 5']],
+      ['The shop is open from # to #, every day.', '8', '7', [], []]
+    ];
+    for (const [line, is, now, first, second] of pairs) {
+      const [head, middle, tail] = line.split('#'), said = (one, two) => `${head}${one}${middle}${two}${tail}`, was = said(is, is);
+      for (const [n, right] of [said(now, is), said(is, now)].entries()) {
+        for (const [of, shown] of [first, second].entries()) for (const text of shown) assert.equal(swapped(text, swapsIn(was, right)), of === n ? text.replace(is, now) : text, `${right} ${text}`);
+        for (const text of [is, `Now ${is}`]) assert.equal(swapped(text, swapsIn(was, right)), text, `${right} ${text}: which?`);
+        assert.equal(swapped(was, swapsIn(was, right)), right);
+      }
+    }
+    assert.equal(swapped('8 to 8', swapsIn('We are open from 8 to 8, 7 days a week.', 'We are open from 7 to 8, 7 days a week.')), '7 to 8');
+    assert.equal(swapped('You owe \u00a330', swapsIn('You owe \u00a330, and \u00a330 more if you are late.', 'You owe \u00a330, and \u00a350 more if you are late.')), 'You owe \u00a330');
+    assert.equal(swapped('4 times a day', swapsIn('Take 4 tablets 4 times a day for 4 days.', 'Take 4 tablets 3 times a day for 4 days.')), '3 times a day');
+    assert.equal(swapped('Opens at 7', swapsIn('Room 7 opens at 7.', 'Room 9 opens at 7.')), 'Opens at 7');
   });
 
   it('is read in no time, whatever is typed', () => {
     const began = performance.now();
     for (const one of ['1234 ', 'a-1.', 'a', 'a-', '£5 to ', "'s", '1/', '(1) ', '+0 ']) piecesOf(one.repeat(8000 / one.length));
-    for (const one of ['1 ', '1-', 'May 5 ']) { const line = one.repeat(600 / one.length); swapped(line, swapsIn(line, `${line}9`)); }
+    for (const one of ['1 ', '1-', 'May 5 ']) { const line = one.repeat(600 / one.length); swapped(line, swapsIn(line, `${line}9`)); swapped(line, swapsIn(line, line.replace(/[15](?=\D*$)/, '9'))); }
     assert.ok(performance.now() - began < 3000, `${Math.round(performance.now() - began)} ms`);
   });
 });
