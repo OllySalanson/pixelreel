@@ -1203,6 +1203,8 @@ describe('the website with the front door on', () => {
     // fresh eyes 11, 23 Dec 2026: it was still under the box when that had asked them to sign in
     assert.match(home, /<li class="promise-start"><svg[\s\S]{0,4000}?<span>No sign-up to start<\/span>/);
     assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-last\]:not\(\[data-account="in"\]\) \.promise-start, \.promises li\[hidden\] \{ display: none; \}/);
+    // nor any of them to whoever is signed in, beside a reel too: somebody who pays read "Free to try" there (25 Dec 2026)
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-account="in"\] \.promises \{ display: none; \}/);
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, ways: ['google'] }, values: { here: 'on' } }), /Continue with (Facebook|Microsoft)/, 'only the companies switched on');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door: { ...door, ways: [] }, values: { here: 'on' } }), /Continue with|<span>or<\/span>/, 'and the email alone where none is');
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { door, values: { here: 'off' } }), /data-door|id="account"/, 'never where no reel is made here');
