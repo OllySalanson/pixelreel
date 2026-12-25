@@ -2,7 +2,7 @@
 // scene says before it is recorded, or after (service/facts.mjs), the words follow on its picture, and the picture check
 // gives it another. A scene's recording is found by its words (clipLookup in reel.js), so a player handed the new recordings
 // and not the new words found none for that scene, and read what had been wrong in the device's own voice, in the middle of
-// a reel in another (Olly, 23 December 2026). So its words, its picture and its recording are taken together, here.
+// a reel in another (23 December 2026). So its words, its picture and its recording are taken together, here.
 import { reelFromData } from './format.js';
 
 /**

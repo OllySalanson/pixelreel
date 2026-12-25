@@ -582,6 +582,12 @@ A reel used to wait for its last line before anything played. Now:
 - **What the fact check finds is put in before the critic is waited for** (25 Dec 2026): in a voice
   faster than the check, a line that had been known to be wrong for 12 seconds was still said. Each picture put right goes in as it
   is ready too, and one that the words as they are by then will not play with stays out (`keepPictures`).
+- **Whoever heard a line that was wrong is told so, out loud** (25 Dec 2026). Each line put right after it had been read, where
+  somebody may have been told something that is not so (`toldWrong` in `service/facts.mjs`: another figure, name or word that says
+  something, never a small word put back), is read once more as "One thing I told you was wrong. You have twenty eight days to pay."
+  (`putRight` in `src/late.js`, `withPutRight`). It is a recording of the reel's and no scene of it, in English alone. As soon as the
+  scene that is being said is over, a player that said the old line says that, with its scene and "Put right" over the picture's
+  corner, and goes on from where it was (`again` in `src/player.js`, `saidWrong` in `site/js/player.js`). Played again, the reel is simply right.
 - **A line with no recording to play is told to the log**, by the reel's id and the scene's
   number, never its words: `unheard: <id> scene 5 of 6 ...`, and then `had no recording to play
   until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the
