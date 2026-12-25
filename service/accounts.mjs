@@ -398,14 +398,14 @@ export class Accounts {
 
   /**
    * `reels` were deleted by whoever made them: nothing here says any more that they showed who to ring. Deleted, one was gone everywhere else, and this went on naming it beside their account (25 Dec 2026). One of
-   * today's goes on being counted, by no name, or deleting them would be a way round QUIET_A_DAY; and one not counted goes with those given back, which says nothing of why, so that it is not given back again.
+   * today's goes on being counted, by no name, or deleting them would be a way round QUIET_A_DAY; and one not counted goes with those given back, which says nothing of why, so that it is not given back again that day.
    */
   forgetQuiet(id, reels) {
     return this.#change(id, (account) => {
       const day = periodOf(this.now(), 'day'), goes = (one) => (one.reel ? reels.includes(one.reel) : one.day !== day), was = (account.quietly ?? []).filter(goes);
       if (!was.length) return null;
       const quietly = account.quietly.flatMap((one) => (!goes(one) ? [one] : one.reel && one.day === day ? [{ day, as: one.as }] : []));
-      return { ...account, quietly, given: [...was.filter((one) => one.reel && one.as === 'quiet').map((one) => one.reel), ...(account.given ?? [])].slice(0, GIVEN_KEPT) };
+      return { ...account, quietly, given: [...was.filter((one) => one.reel && one.as === 'quiet' && one.day === day).map((one) => one.reel), ...(account.given ?? [])].slice(0, GIVEN_KEPT) };
     });
   }
 
