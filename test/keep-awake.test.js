@@ -15,6 +15,7 @@ import { HELLO_PATH } from '../service/hello.mjs';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
 import { oneFree } from '../service/one-free.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
+import { leaving } from '../service/leaving.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -40,7 +41,8 @@ const until = (look, most = 8000) => within(5 * most, look);
 /** The host: one address, whichever copy has the traffic, and each copy's processor stopped `idle` ms after its last request ends. */
 async function host({ idle = 40 } = {}) {
   const front = { copies: [], now: null, passed: [] };
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
+    if (front.slow?.(req)) await wait(front.slow(req));   // on its way for so many ms, as on a busy computer
     const copy = front.late?.(req) ?? front.now;   // a release does not move every door at once: one may still send somebody to the copy before
     front.passed.push({ path: req.url, copy, at: Date.now() });
     if (front.lost?.(req)) { res.writeHead(503).end(); return; }   // it never reaches a copy
@@ -242,6 +244,7 @@ describe('a service whose processor stops between requests', { concurrency: true
 
   it('hands over to a copy that has the setting off, whose processor never stops, as where it is put back as it was', async () => {
     const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' }), id = await front.ask();
+    front.slow = (req) => (req.url === '/handed-over' ? 1500 : 0);   // on a slow computer it took longer than the second it had here, and the reel was failed (25 Dec 2026)
     await old.heard('writes');
     await front.copy({ KEEP: '0', WAKES: '60000' }, { always: true });
     assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
@@ -353,6 +356,27 @@ describe('a service whose processor stops between requests', { concurrency: true
 });
 
 describe('a reel left part read to the copy that takes over', () => {
+  // the traffic is sent back to a copy, and brings it a reel before it can tell: it offers it to the site's own address, its own by then, and none takes it (25 Dec 2026)
+  it('is made by the one that left it, where none took it and the traffic comes back, whether it was waiting or in hand', async () => {
+    const scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } })), said = [], offered = [];
+    let goOn, hold = true;
+    const held = new Promise((ok) => { goOn = ok; }), reading = [], store = new DiskStore(join(tmp, 'back-again'));
+    const reels = new Reels({ store, picture: fakePicture, video: async (_dir, out) => writeFileSync(out, 'mp4'), log: () => {}, record: async (...given) => { reading.push(given); if (hold) await held; return fakeRecord(...given); } });
+    const { replaced, restored } = leaving({ reels, log: (line) => said.push(line), exit: () => {}, tally: { flush: async () => {}, stop: async () => {} }, server: { finish: async () => 0, goOn: () => {}, close: () => {} },
+      keepAwake: { open: new Set(), during: (_, work) => work, stop: () => {} }, handover: { give: async ({ left }) => { offered.push(...left); return false; } } });
+    const give = () => reels.create({ format: 'pixelreel/1', title: 'Tea', scenes }), inHand = await give();
+    assert.ok(await until(() => reading.length === 1));
+    await replaced();
+    const waiting = await give();
+    await reels.passed();
+    assert.deepEqual([...offered].sort(), [inHand.id, waiting.id].sort());
+    assert.ok(await until(() => said.filter((line) => line.includes('none took it')).length === 2));
+    hold = false;
+    restored();
+    goOn();
+    for (const { id } of [waiting, inHand]) assert.ok(await until(async () => (await reels.status(id)).state === 'ready', 2000), JSON.stringify(await reels.status(id)));
+  });
+
   it('is that one\'s alone: nothing the first still does with it, or fails at, touches the reel or its mark', async () => {
     const store = new DiskStore(join(tmp, 'left')), scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } }));
     for (const ends of [fakeRecord, async () => { throw new Error('the voice was stopped'); }]) {
@@ -727,6 +751,19 @@ describe('KeepAwake', () => {
     const send = awake.over('an email being sent', async (to) => `sent to ${to}`);
     assert.equal(await send('hello'), 'sent to hello');
     assert.equal(awake.over('nothing', null), null);
+  });
+
+  it('answers whatever is asked for as an address, and is there for whoever asks next', async () => {
+    // asked as they are, by nothing that tidies them first, as fetch and a browser do
+    const { url } = await site(), { port } = new URL(url);
+    const ask = (method, path) => new Promise((ok, no) => {
+      const req = request({ host: '127.0.0.1', port, method, path, timeout: 5000 }, (res) => { res.resume(); res.on('end', () => ok(res.statusCode)); });
+      req.on('error', no).on('timeout', () => req.destroy(new Error(`no answer to ${path}`))).end();
+    });
+    for (const path of ['//', '///', '//?a=b', '//[', '/\\', '/%', '/%zz', '/r/%E0%A4%A', '/r/%', '/%00', '/?q=%']) {
+      for (const method of ['GET', 'HEAD', 'POST']) { const said = await ask(method, path); assert.ok(said >= 200 && said < 500, `${method} ${path}: ${said}`); }
+    }
+    assert.equal(await ask('GET', '/healthz'), 200);
   });
 
   it('holds nothing for anybody else', async () => {

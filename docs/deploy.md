@@ -40,7 +40,8 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 - **A reel still being written then goes to the new copy**, which writes it from the start under the
   same id (`service/handover.mjs`, 23 Dec 2026): the page waiting on it still says "Writing it", and is
   told nothing. In the log, the old copy says `stopping: ... handed to the copy that takes over`, and
-  the new one `try: <id> taken over from the copy that is stopping`. What was asked goes in one request to the
+  the new one `try: <id> taken over from the copy that is stopping`. What was asked, and what Claude had said of it
+  (`asked`, for somebody's own trouble to be told to nobody by the new copy either), goes in one request to the
   site's own address (`PIXELREEL_URL`), signed with the reel store's secret (`PIXELREEL_S3_SECRET`), and is
   never put in the store or the log, as it may be somebody's photo or letter. It costs the writing begun
   by the old copy, a few pence at most. The visitor's go is counted once.

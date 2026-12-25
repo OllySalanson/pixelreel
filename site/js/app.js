@@ -70,7 +70,7 @@ export function startApp() {
   });
   addEventListener('appinstalled', () => {
     offer = null;
-    say(device === 'computer' ? 'Done. Look for Reelie among your apps.' : 'Done. Look for Reelie on your home screen.');
+    say(device === 'computer' ? 'Done. Look for Pixel Reel among your apps.' : 'Done. Look for Pixel Reel on your home screen.');
     keep(true);
   });
   document.addEventListener('click', async (e) => {

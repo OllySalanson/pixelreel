@@ -1,7 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
-import { raisedIn, wordsOfDocument, wordsSaved } from './pagewords.js';
+import { asCopied, wordsOfDocument, wordsSaved } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -112,7 +112,7 @@ const SAYS = {
   sheet: 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.',
   video: 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.',
   closed: 'That site does not let Pixel Reel read it. Paste its words here instead.',
-  pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
+  pdfLink: 'That is a link to a PDF. Download it and add it here, or paste its words.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
   bigPicture: BIG_PICTURE_SAYS,
@@ -448,7 +448,7 @@ export const isPhoto = (file) => /^image\//.test(file?.type ?? '');
 export function givenFrom(transfer, { words: wordsFirst = false } = {}) {
   const [file, ...rest] = transfer?.files ?? [], photos = Boolean(file) && [file, ...rest].every(isPhoto);
   const link = (transfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'));
-  const words = link ? link.trim() : raisedIn((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
+  const words = link ? link.trim() : asCopied((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
   if (file && !(wordsFirst && words)) {
     const more = photos ? rest.slice(0, PHOTOS_MOST - 1) : [], left = rest.slice(more.length).map((one) => one.name ?? '');
     return { file, ...(more.length ? { more } : {}), ...(left.length ? { left } : {}) };
