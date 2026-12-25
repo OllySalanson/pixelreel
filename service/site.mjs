@@ -1411,7 +1411,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   const said = doorWords(doorOn), costs = tillWords(doorOn?.till ?? null);
   Object.assign(links, said, costs);
   // what the press kit says Pixel Reel is: something for Claude, unless the website makes reels itself
-  const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm British storyteller.';
+  const reelIs = 'it comes back as a pixel reel: a short pixel-art cartoon with one idea in each scene, big plain captions, and a warm voice reading it to you.';
   Object.assign(links, links.here === 'on'
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
