@@ -148,6 +148,9 @@ describe('what a visitor asks for', () => {
       { kind: 'notes', notes: ['bbc.co.uk/news', 'Monday:\n\nwe agreed.'], language: undefined, narrator: undefined });
     assert.equal(tidyFirstNotes(['x'.repeat(TEXT_MAX)])[0].length, TEXT_MAX, 'one note may be a whole transcript');
     assert.throws(() => tidyFirstNotes(['x'.repeat(TEXT_MAX / 2), 'y'.repeat(TEXT_MAX / 2)]), /too much for one reel/, 'but all of them together no more');
+    assert.equal(tidyFirstNotes(['https://shopa.example/rota', 'x'.repeat(TEXT_MAX)]).length, 2, 'with a link beside it, which the box does not count either');
+    assert.throws(() => tidyFirstNotes([`https://shopa.example/${'a'.repeat(TEXT_MAX / 2)}`, 'x'.repeat(TEXT_MAX / 2)]), /too much for one reel/, 'but no link is that long');
+    assert.throws(() => tidyFirstNotes(['https://shopa.example/rota', 'https://shopa.example/hours', 'x'.repeat(TEXT_MAX)]), /too much for one reel/, 'and one is what the box holds');
     assert.throws(() => tidyFirstNotes(Array(NOTES_MAX + 1).fill('a')), /too many notes/);
     // a video in My notes is said at once, as one given by itself is, and costs nothing
     for (const tidy of [tidyNotes, tidyFirstNotes]) {
