@@ -2551,6 +2551,28 @@ describe('Ready to watch', () => {
     }
   });
 
+  it('asks again at the next press where the service was too busy to say which are kept', async () => {
+    // its refusal was kept as "none are", so until the page was loaded again each question pressed was only put in the box (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX), answers = globalThis.fetch, make = page.parts['mynotes-make'], settled = () => new Promise((done) => { setTimeout(done, 20); });
+    let busy = true, played = 0;
+    globalThis.fetch = async (url, options) => { const answer = await answers(url, options); return busy ? Response.json({ error: 'Too busy.' }, { status: 503 }) : answer; };
+    make.click = () => { played++; };
+    try {
+      startNotes('make', { first: true }).ready();
+      page.press(0);
+      await settled();
+      assert.deepEqual([page.parts['mynotes-box'].value, played], [SIX[0], 0], 'in the box, to be made');
+      busy = false;
+      page.press(3);
+      await settled();
+      assert.deepEqual([page.parts['mynotes-box'].value, played], [SIX[3], 1], 'and the next is asked about, and plays');
+    } finally {
+      globalThis.fetch = answers;
+      page.put();
+    }
+  });
+
   // found by reading, 25 Dec 2026: the ask was kept for good, so where a line died half way every thing to try pressed after it was only put in the box, and none played
   it('plays one pressed after a line died before the service had said which are kept', async () => {
     const { startNotes } = await import('../site/js/notes.js');
