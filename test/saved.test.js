@@ -1629,6 +1629,22 @@ describe('a question somebody typed, asked again while it is written', () => {
     assert.equal(asked.length, 2);
   });
 
+  it('is written for whoever asks next where the first press broke before its reel was begun, and nobody waits for one that never comes', async () => {
+    const tries = new RateLimit({ perHour: 1000, perDay: 20 }), claim = tries.claim.bind(tries);
+    let breaks = 1;
+    tries.claim = async (counted) => { if (breaks) { breaks -= 1; await new Promise((ok) => { setTimeout(ok, 60); }); throw new Error('the database did not answer'); } return claim(counted); };
+    const { reels, server, free } = crowd('crowd-broken', { limits: { tries } }), local = await listening(server);
+    const broken = tryWith(local, { notes: ['Why is the sky blue?'] });
+    await new Promise((ok) => { setTimeout(ok, 20); });
+    const beside = tryWith(local, { notes: ['why is the SKY blue'] });   // pressed while the first was still being let in
+    assert.ok((await broken).status >= 500);
+    const second = await Promise.race([beside, new Promise((ok) => { setTimeout(ok, 5000, { status: 'still waiting' }).unref(); })]);
+    assert.equal(second.status, 200);
+    free();
+    await settled(server, reels);
+    assert.equal((await reels.status((await second.json()).id)).state, 'ready');
+  });
+
   it('is written afresh for one asked from another place, or in another voice', async () => {
     const { reels, asked, server, free } = crowd('crowd-apart');
     const local = await listening(server);

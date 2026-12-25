@@ -481,7 +481,14 @@ async function inTurn(turns, word, work) {
  * handleTry, once it is known what is asked for (`source`, sourceOf in service/try.mjs) and by whom: `button`, the headers for the
  * browser button, or null for the website's own page; and `press`, the word of the press it came from, or null.
  */
-async function letIn(req, res, context, { source, button, press }) {
+async function letIn(req, res, context, given) {
+  // however it ends, nobody is left waiting for a reel that was never begun: a fault between the two left everybody who asked the same waiting for good (25 Dec 2026)
+  const mine = { led: null };
+  try { await makeFor(req, res, context, given, mine); } finally { mine.led?.(null); }
+}
+
+/** letIn, with `mine.led` what says that the reel is begun, or is not (Saved.lead), once it is known as being written. */
+async function makeFor(req, res, context, { source, button, press }, mine) {
   const { reels, writer, limits, trustProxy } = context;
   // Asked before, its answer lost on the way (a lift, a tunnel, a page loaded again, another tab): the reel begun then is the one
   // they are given, with its key, before any robot check, and nothing is counted. Each press again had made another, and counted it:
@@ -625,7 +632,7 @@ async function letIn(req, res, context, { source, button, press }) {
   }
   // None: this one is to be written, and is known as being written from now, before anything more is waited for (the robot
   // check, a check of meaning), so that a press a moment after this one joins it. Turned away, or given one kept, it is not.
-  const led = joins ? context.saved.lead(...joins) : null;
+  const led = mine.led = joins ? context.saved.lead(...joins) : null;
   // Turned away as their allowance, the free pot or the day is used up (`full`, `signup`), but not for no credit (`paused`) nor
   // a robot check, somebody whose words have no reel kept may still be given one kept for a question that means the same: just
   // then the one reel that helps, and free. Claude Haiku is asked as for somebody let in, but at most REFUSED_CHECKS times a

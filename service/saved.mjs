@@ -1027,9 +1027,11 @@ export class Saved {
     const lead = { id: new Promise((ok) => { begun = ok; }), of: null };
     this.asked.set(under, lead);
     return (id) => {
+      if (!begun) return;   // said once: a reel that is begun is not unsaid
       lead.of = id;
       if (!id && this.asked.get(under) === lead) this.asked.delete(under);
       begun(id);
+      begun = null;
     };
   }
 
