@@ -198,7 +198,11 @@ describe('a reel that showed who to ring', () => {
     await done();
     assert.deepEqual(await marks(), [away.id, two.id, null], 'one of today\'s may not be begun yet');
     now += 86_400_000;
-    for (const look of [1, 2]) { await dad.listed(); await done(); assert.deepEqual(await marks(), [away.id], `${look}`); }
+    for (const look of [1, 2]) {
+      await dad.listed();
+      for (let i = 0; i < 100 && (await marks()).length > 1; i++) await soon();   // let go of on its own, after the list is given
+      assert.deepEqual(await marks(), [away.id], `${look}`);
+    }
     const left = await dad.left();
     await post('/account/reels', { reels: [{ id: away.id, title: 'Tea', key: away.key, made: now, seen: now + 1, kept: true }], gone: [] }, { cookie: dad.cookie });
     assert.equal(await dad.left(), left - 1);

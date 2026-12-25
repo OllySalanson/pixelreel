@@ -629,8 +629,8 @@ async function post(path, body = {}, ms = ANSWER_MS.page) {
   return { ok: ok && Boolean(answer), status, answer: answer ?? {} };
 }
 
-/** What the panel says to whoever opens the link in their email where no number was asked for: another device most often, whose page still waits for it. */
-export const LINK_SAYS = 'Asked on another device? Type the number there instead.';
+/** What the panel says to whoever opens the link in their email where no number was asked for: another device's page, or another app's on the same phone, still waits for it. */
+export const LINK_SAYS = 'Asked somewhere else? Type the number there instead.';
 
 /**
  * What the panel says on the page somebody comes back to from a company that did not sign them in (#signed=, Door.#back in
@@ -962,7 +962,7 @@ export function startDoor() {
     if (news && kept.news) news.checked = true;
     cameBy = kept.way ?? null;
     asker = kept.asker ?? null;
-    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : heldBack ? backSays(kept.to) : `Sent to ${kept.to}`, opener });
+    open({ state: kept.code ? 'link' : 'number', said: kept.code ? (kept.to ? '' : LINK_SAYS) : heldBack ? backSays(kept.to) : `Sent to ${kept.to}`, opener });
     keep({ open: true });
     return true;
   };

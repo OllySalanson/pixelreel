@@ -46,7 +46,7 @@ export function lookAt(last, before) {
   if (back >= A_FEW && back * 10 >= sent) return `${manySays(back)} of ${manySays(sent)} emails came back.`;
   if (waits.all.many >= WAITS && waits.all.slow > LONG_WAIT) return `some people wait long for a reel. One in ten waited ${secondsSays(waits.all.slow)}${waits.all.slow > 300 ? '' : ' or longer'}.`;
   if (before && before.came >= WAITS && last.came * 2 <= before.came) return `far fewer people came. ${manySays(last.came)}, and ${manySays(before.came)} the week before.`;
-  const way = wayOf(Object.fromEntries(Object.keys(STEPS).map((step) => [step, last[step]]))), stop = way.findIndex((step) => step.stop);
+  const way = wayOf({ ...Object.fromEntries(Object.keys(STEPS).map((step) => [step, last[step]])), buyers: started }), stop = way.findIndex((step) => step.stop);
   if (stop < 0) return 'nothing stands out this week.';
   const [had, got] = [way[stop - 1], way[stop]];
   return `most people stop before ${STEPS[got.name][1]}. ${manySays(had.many)} ${STEPS[had.name][0]}, and ${got.many ? manySays(got.many) : 'nobody'} ${STEPS[got.name][0]}.`;

@@ -31,7 +31,7 @@ export const TILL_SAYS = {
 };
 
 /** What it says on the way back from Stripe's page (#paid=...), by how that went (Till.back, service/till.mjs). */
-export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, fresh: 'Your new card is in. Nothing is taken until you press Pay.', lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
+export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, fresh: 'Your new card is in. Nothing is taken yet. Tick the box, then press Pay.', lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
 
 /** What the account page says to somebody who pays where how it stands could not be asked: with no plan on it and no Stop paying, nothing said that anything was missing. */
 export const UNSHOWN_SAYS = 'Your plan did not load. Open this page again to see it, or to stop paying.';

@@ -135,6 +135,7 @@ describe('who came', () => {
     const waits = (many, slow) => ({ all: { many, slow } }), none = { came: 0, pressed: 0, watched: 0, joined: 0, buyers: 0, plans: { stopped: 0, failed: 0 }, failed: [], wrong: [], letters: [], waits: waits(0, 0) };
     const look = (more, before = null) => lookAt({ ...none, ...more }, before);
     assert.doesNotMatch(look({ plans: { stopped: 1, failed: 0 }, returned: 1 }), /stopped paying/, 'one stopped, and one who had stopped before is back');
+    assert.doesNotMatch(look({ came: 40, pressed: 30, watched: 20, joined: 10, returned: 9 }), /paying/, 'and those who came back paid');
     const busy = { came: 312, pressed: 96, watched: 71, joined: 14, buyers: 3 };
     assert.equal(look({}), 'nothing stands out this week.');
     assert.equal(look(busy), 'most people stop before making an account. 71 watched their reel, and 14 made an account.');

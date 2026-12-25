@@ -1128,7 +1128,7 @@ describe('the page of plans', () => {
       await settle();
       assert.deepEqual([$('till-pay').hidden, $('till-says').textContent, $('till-change').hidden], [false, PAID_SAYS.fresh, true]);
     }, { address: '/plans#paid=fresh', session });
-    assert.match(PAID_SAYS.fresh, /Nothing is taken until you press Pay\./);
+    assert.match(PAID_SAYS.fresh, /Nothing is taken yet\. Tick the box, then press Pay\./);
   });
 });
 

@@ -155,13 +155,19 @@ describe('what the owner is told', () => {
     const none = ['No new reels can be made', 'Claude turned the website away at 10 am. Its credit may have run out.'];
     assert.deepEqual(alerts.splice(0), [none]);
     await later(HOUR);
+    await owner.reel({ ...reel(), how: 'a kept copy' });   // one kept ready, which the box offers then
+    await owner.stopped();
+    assert.deepEqual(alerts.splice(0), [['A reel about cooking', '1 today.']]);
     await owner.reel(reel());
     await later(5 * HOUR);
     await owner.stopped();
-    assert.deepEqual(alerts.splice(0), [['A reel about cooking', '1 today.'], [none[0], none[1].replace('10 am', '4 pm')]], 'put right, and out again');
+    assert.deepEqual(alerts.splice(0), [['A reel about cooking', '2 today.'], [none[0], none[1].replace('10 am', '4 pm')]], 'put right, and out again');
     // where another writer writes what it may, reels go on being made, which is no word that it is put right
     for (let i = 0; i < 2; i++) { await owner.stopped({ some: true }); await owner.reel(reel()); }
     assert.deepEqual(alerts.splice(0).map(([title]) => title), ['Some new reels cannot be made', 'A reel about cooking', 'A reel about cooking']);
+    await owner.reel({ ...reel(), writer: { model: 'claude-sonnet-5-5' } });
+    await owner.stopped({ some: true });
+    assert.deepEqual(alerts.splice(0).map(([title]) => title), ['A reel about cooking', 'Some new reels cannot be made'], 'but one that Claude wrote is');
     // and one fault in the night is one thing, though the day changes in it
     world.now = at('23:10', '2026-12-26');
     await owner.stopped();

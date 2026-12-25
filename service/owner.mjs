@@ -206,7 +206,9 @@ export class Owner {
   reel(entry) {
     if (isOurs(entry)) return Promise.resolve();
     const topic = tells(entry.topic) ? entry.topic : null;
-    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), { topic });
+    // what `stopped` said is over: a kept reel, or one written in Claude, was made all the while
+    const over = entry.how !== 'website' ? [] : /^claude/i.test(entry.writer?.model ?? '') ? ['none', 'some'] : ['none'];
+    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), { topic, over });
   }
 
   /** A reel failed, `status` its status then, or somebody who wanted one was turned away (`why`, FAILED in numbers.mjs): for their numbers. */
@@ -269,7 +271,7 @@ export class Owner {
 
   /**
    * Claude turned the site itself away, so that nobody can have a reel just now (Pause, limits.mjs), or only what another writer may write (`some`): once in ONCE_MS,
-   * by however many copies of the service, and at once again where a reel was made in between. It was said in the log alone, and found by looking (15 and 22 Dec 2026).
+   * by however many copies of the service, and at once again where one that it says cannot be made was made in between. It was said in the log alone, and found by looking (15 and 22 Dec 2026).
    */
   stopped({ some = false } = {}) {
     const at = hourSays(this.now(), ZONE);
@@ -304,10 +306,10 @@ export class Owner {
     return many;
   }
 
-  #tell(kind, says, { topic = null, once = null } = {}) {
+  #tell(kind, says, { topic = null, once = null, over = [] } = {}) {
     return this.during('the owner being told', (async () => {
       for (let tries = 1; ; tries++) {
-        try { await this.rounds.ask({ kind, topic, once, says: await says() }); return; } catch (err) {
+        try { await this.rounds.ask({ kind, topic, once, over, says: await says() }); return; } catch (err) {
           if (tries === 3) { this.log(`owner: ${KINDS[kind].name.toLowerCase()} could not be told: ${err.message}`); return; }
           await new Promise((done) => { setTimeout(done, tries * 1000).unref?.(); });
         }
@@ -336,8 +338,8 @@ export class Owner {
   }
 
   /** Counts one thing that happened, and gives its alert, if it is to be told at once. */
-  #take(told, set, { kind, topic, once, says }, now) {
-    if (kind === 'reels') delete told.once?.none;   // they can be made again
+  #take(told, set, { kind, topic, once, over = [], says }, now) {
+    for (const what of over) delete told.once?.[what];
     if (once) {
       if (told.once?.[once] > now - ONCE_MS) return null;
       told.once = { ...told.once, [once]: now };
