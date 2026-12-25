@@ -1179,7 +1179,7 @@ describe('making a reel starts on the home page', () => {
     for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
     // for the hour's limit it is minutes, and for the day's as long as a day: Claude is told which (service/mcp.mjs)
     assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /If Claude says "No more reels for now", ask it when to try again\./);
-    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /<details id="at-work">\s*<summary>I use Claude at work<\/summary>\s*<p>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
+    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /<details id="at-work">\s*<summary>I use Claude at work<\/summary>\s*<p>[^<]*Send them this page\. Once they have added it, open <strong>Customize<\/strong> in Claude, then <strong>Connectors<\/strong>, and press <strong>Connect<\/strong> beside it\./, 'and what somebody who cannot add it does, and where');
   });
 
   it('never says Pixel Reel is by invitation, on any page', () => {
@@ -1224,13 +1224,13 @@ describe('making a reel starts on the home page', () => {
     const says = ({ rooms }, id) => rooms.find((room) => room.id === id).says;
     assert.deepEqual(['play', 'sees'].map((id) => says(here, id)), ['About half a minute.', 'The AI that reads it.']);
     assert.deepEqual(['play', 'sees'].map((id) => says(chat, id)), ['A minute or two.', 'Claude does.']);
-    assert.match(here.room('check'), /<p>An AI writes it\. For money, health or the law, check with whoever sent you the original\.<\/p>/);
+    assert.match(here.room('check'), /<p>An AI writes it\. For money, health or the law, check with a real person\.<\/p>/);
     assert.match(chat.room('check'), /<p>Claude, an AI, writes it\. For money/);
     // a reel is deleted the way the page can: here, on its page or under Your reels, as some are on no list; elsewhere by asking Claude
     assert.match(here.room('who'), /<p>Delete it any time, on the device you made it on\./);
     assert.match(chat.room('who'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
     // and what to do with a letter that is all private: the pen is only in the box here
-    assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
+    assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. Paste the words, and its first lines are kept until you delete the cartoon\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
     assert.match(chat.room('sees'), /<p>Black out your name, address and account number first\. <a href="\/privacy">/);
   });
 

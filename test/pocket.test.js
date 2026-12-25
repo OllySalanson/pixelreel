@@ -42,7 +42,10 @@ describe('which button opens the way in, on the device in hand', () => {
     assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (Android 16; Mobile; rv:149.0) Gecko/149.0 Firefox/149.0' }), { phone: 'android', way: 'fox' });
     assert.match(css, /html\[data-way="fox"\] \.pocket-android \{ display: none; \}/, 'nor is there a big button there, which could do nothing');
     assert.match(css, /html\[data-way="more"\]\[data-inside\] :is\(\.pocket-android, \.in-safari, \.tap-more, /, 'the big button, which can do nothing there, is not shown');
-    assert.match(read('site/pages/app.html'), /<b class="in-safari">Safari<\/b><b class="in-chrome">Chrome<\/b> first/);
+    // "Open this page in Safari first" said neither how nor where, and none of the presses after it is there to press (25 Dec 2026)
+    assert.match(read('site/pages/app.html'), /<span>Open <b class="in-safari">Safari<\/b><b class="in-chrome">Chrome<\/b>\. Type <b class="whole">pixelreel\.pro\/app<\/b><\/span>/);
+    assert.match(read('site/pages/app.html'), /<h2 id="how-title" data-not-app>/, 'on the home screen the list goes, and the words over it with it');
+    assert.match(read('site/pages/app.html'), /<dt>iPhone or iPad, in Chrome<\/dt>/, 'which has presses of its own over it, and was in no list');
   });
 
   it('tells the devices apart as the rest of the site does', () => {
