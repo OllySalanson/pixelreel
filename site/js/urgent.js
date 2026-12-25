@@ -99,9 +99,16 @@ export function tidied(words) {
 }
 
 /** How a goodbye letter says it (24 Dec 2026): that whoever wrote it will be gone, not that a sale will, nor that they will be home before the postcard. */
-const READS_THIS = '(?:by the time|when|if|once) (?:you|u|your|youre|you are|anyone|anybody|somebody|someone)(?: is)? (?:read|reads|reading|get|gets|find|finds|see|sees) (?:this|it)(?: note| letter| message| text)?(?: (?!the |we )[a-z]+){0,3} ';
-export const BY_THE_TIME = `${READS_THIS}(?:(?:i|ill|im|ive|me)(?: [a-z]+){0,3} (?:gone(?! (?:on|to|for|home|back|out|shopping|away for))|not (?:be )?here|wont be here|isnt here|no longer here|dead|stopped|hurt|hurting|done it|over|at peace)`
-  + '|(?:it|itll)(?: [a-z]+){0,3} (?:over|too late(?! (?:to|for))|done))';
+const YOU_READ = '(?:you|u|your|youre|you are|anyone|anybody|somebody|someone)', THEY_READ = '(?:they|she|he|everyone|everybody|people|(?:my |our )?(?:mum|mom|mam|dad|nan|gran|grandma|grandad|husband|wife|partner|brother|sister|son|daughter|kids|children|family|parents|friends?|boyfriend|girlfriend|teacher))';
+const NOTE = '(?: note| letter| message| text)?', THEN = '(?: (?!the |we )[a-z]+){0,3} ';
+const READS_THIS = `(?:(?:by the time|when|if|once) ${YOU_READ}(?: is)? (?:read|reads|reading|open|opens|get|gets|find|finds|see|sees) (?:this|it)${NOTE}|by the time ${THEY_READ} (?:read|reads|open|opens|get|gets|find|finds|see|sees) (?:this|it)${NOTE}`
+  + `|(?:by the time|when|once) this${NOTE} (?:gets to|reaches) (?:${YOU_READ}|${THEY_READ})|by the time this${NOTE} is (?:read|found|opened))${THEN}`;
+/** Gone, as somebody says it of themselves in a goodbye: never gone to the shops, or back in five minutes. */
+const GONE = 'gone(?! (?:on|to(?! (?:sleep for ?ever|sleep for good|heaven|a better place|be with))|for(?! (?:good|ever|always))|home|back|out|away for|till|until|by (?:bus|train|car|plane)|all (?:day|week|morning|afternoon)|this (?:morning|afternoon|evening|week|weekend|month)|(?!missing)[a-z]+ing|from (?:class|year|reception)|from (?:the|my) (?:office|shop|school|site|hotel|desk|building|meeting|house|flat|town|country))(?= ))|not (?:be )?here|wont be here|isnt here|no longer here|at peace', NOT_BACK = '(?!(?: [a-z]+){0,6} back (?:in|at|by|for|before|after|on|soon|later|tonight|tomorrow|next|this|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?= ))';
+export const BY_THE_TIME = `${READS_THIS}(?:(?:i|ill|im|ive|me)(?: [a-z]+){0,3} (?:${GONE}|dead(?! (?:chuffed|happy|pleased|proud|excited|tired|good|busy|jealous|rich|famous|old|funny|nervous|bored|hungry|grateful|quick|late|on (?:my|our) feet|on time|on it|to the world|asleep|beat|drunk|certain|sure|serious|keen|set|against|right|nice|lucky|cool|posh|smart|easy)(?= ))|stopped|hurt(?! my (?:thumb|finger|toe|foot|ankle|knee|back|nose|elbow)(?= ))|hurting|done it|over(?! (?:the |[a-z]*(?:teen|ty) |twelve |eleven |ten |[0-9]|at |there |here |to |in |on |for |from |with |your |my |his |her |our |their |you |him |them )))${NOT_BACK}`
+  + '|(?:it|itll)(?: [a-z]+){0,3} (?:over|too late(?! (?:to|for))|done))'
+  // where it is somebody else who reads it, only that they will be gone: "when mum reads this im dead" is a school report, and "if she finds it" a broken vase
+  + `|(?:when|once) ${THEY_READ} reads? (?:this|it)${NOTE}${THEN}(?:i|ill|im)(?: [a-z]+){0,3} (?:${GONE})${NOT_BACK}`;
 /** The same, that they will be with somebody who may have died: "by the time you read this i will be with nan". She may only live round the corner, so it brings who to talk to and no 999; and nothing where the line goes on to say what they will do there. */
 export const WITH_THEM = `${READS_THIS}(?:i|ill|im)(?: [a-z]+){0,2} with (?:(?:my|our) )?(?:[a-z]+ )?(?:nan|grandad|mum|dad|brother|sister|uncle|auntie|aunt|son|daughter|husband|wife|friend|baby|him|her|them|god|jesus|angels)(?: again| now| in heaven)*(?= (?:$|\\.|and ))`;
 /** That somebody cannot go on, but not on a trip, a ride or the computer: a school's letter says a child cannot without a form. */
@@ -281,13 +288,18 @@ export function sayUrgent(holder, kind, place = ANYWHERE) {
 const URGENT = 'pixelreel-urgent';
 
 /** Notes for reel `id`'s own page that what it was asked is `kind`, and whether a `grown` up told it of a child (grownUpTells, trouble.js), in `storage` (the tab's sessionStorage, gone with the tab). */
-export function noteUrgent(storage, id, kind, { grown = false } = {}) {
-  try { if (kind || grown) storage?.setItem(URGENT, JSON.stringify({ id, kind, ...(grown ? { grown } : {}) })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
+export function noteUrgent(storage, id, kind, { grown = false, also = null } = {}) {
+  try { if (kind || grown) storage?.setItem(URGENT, JSON.stringify({ id, kind, ...(grown ? { grown } : {}), ...(also ? { also } : {}) })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
 }
 
 /** Whether it was noted of reel `id` in this tab that a grown-up told of a child. */
 export function grownOf(storage, id) {
   try { const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null'); return kept?.id === id && kept.grown === true; } catch { return false; }
+}
+
+/** Who was noted of reel `id` in this tab to hurt whoever asked for it, where something else goes first (alsoIn, trouble.js), or null. */
+export function alsoOf(storage, id) {
+  try { const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null'); return kept?.id === id && /^[a-z]+$/.test(kept.also) ? kept.also : null; } catch { return null; }
 }
 
 /** What was noted of reel `id` in this tab (noteUrgent), or null. */

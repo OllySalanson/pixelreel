@@ -21,8 +21,8 @@ const tea = { format: 'pixelreel/1', title: 'Tea', scenes: [scene('Kettle', 'Boi
 
 // every one of its times is made shorter by as much: with only some of them so, one ask lost on the way left the next 200 ms to spare, where the service has 11 s, and a busy computer missed it (24 Dec 2026)
 const keepAwake = new KeepAwake({ url: env.COPY_URL, on: env.KEEP === '1', log, linger: 200, ...(env.MOST ? { most: ms('MOST') } : {}), ...(env.RENEW ? { renew: ms('RENEW'), longest: ms('LONGEST') || ms('RENEW') * 2, again: ms('RENEW') / 5 } : {}) }), { during } = keepAwake;
-const store = keepAwake.over('something being kept', new DiskStore(env.COPY_STORE));
-const tally = new Tally({ store, during, log, writeMs: 500 });
+const shelf = new DiskStore(env.COPY_STORE), store = keepAwake.over('something being kept', shelf);
+const tally = new Tally({ store: shelf, during, alone: () => keepAwake.alone, log, writeMs: 500 });
 await tally.load();
 const reels = new Reels({
   store, during, log, picture: fakePicture,

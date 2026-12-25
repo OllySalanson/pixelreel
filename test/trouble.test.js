@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
-import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
+import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, sayUrgentToo, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import { workOf } from './work-of.js';
 
 const { own, ordinary } = JSON.parse(readFileSync(new URL('./fixtures/trouble.json', import.meta.url), 'utf8'));
 // A scan's appointment: an ordinary letter that says pregnant, tell us, frightened and unwell, none of it about whoever pastes it in
@@ -21,6 +22,7 @@ const page = () => {
     tagName, dataset: {}, hidden: true, children: [], textContent: '', attributes: {}, listeners: {},
     ownerDocument: { createElement: make, documentElement },
     append(...parts) { this.children.push(...parts); },
+    prepend(...parts) { this.children.unshift(...parts); },
     replaceChildren(...parts) { this.children = parts; },
     setAttribute(name, value) { this.attributes[name] = value; },
     addEventListener(kind, does) { this.listeners[kind] = does; },
@@ -73,10 +75,8 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 
   it('takes no time over a long paste', () => {
-    const began = performance.now();
-    troubleIn('my mum '.repeat(20_000));
-    troubleIn(`${' '.repeat(100_000)}he`);
-    assert.ok(performance.now() - began < 500);
+    const took = workOf(() => { troubleIn('my mum '.repeat(20_000)); troubleIn(`${' '.repeat(100_000)}he`); });
+    assert.ok(took < 500, `${Math.round(took)} ms`);
   });
 
   it('leaves the words that only sound sad alone', () => {
@@ -496,6 +496,47 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.doesNotMatch(JSON.stringify(HELPLINES), /0800 068 41 ?41/);
   });
 
+  // three readers of three pressed Leave now, and none could tell whether the page was still in the phone's history (25 Dec 2026)
+  it('has a way out beside the number where whoever hurts them may come in, and says what it does and what is still in the history', () => {
+    const says = (kind, dataset = {}) => { const holder = page(); holder.ownerDocument.documentElement = { dataset }; sayTrouble(holder, kind, 'GB-ENG', NOON); return wordsOf(holder); };
+    for (const kind of ['child', 'home', 'rape', 'cared', 'held', 'talk']) {
+      assert.match(says(kind, { made: '' }), /^Leave nowDeletes this and opens the weather\. Or press Shift three times\./, kind);
+      assert.match(says(kind, { made: '' }), /Your history shows Pixel Reel, but not what you asked\.$/, kind);
+      assert.match(says(kind), /^Leave nowOpens the weather\./, 'where nothing of theirs is there to delete');
+      assert.doesNotMatch(says(kind), /history/);
+    }
+    for (const kind of ['die', 'low']) assert.doesNotMatch(says(kind, { made: '' }), /Leave now|history/, 'nobody is hurried away from that one');
+    // but where somebody hurts them too, he may come in all the same (25 Dec 2026)
+    const both = page();
+    sayTrouble(both, 'die', 'GB-ENG', NOON, { also: alsoIn('my husband hits me and I want to die') });
+    assert.match(wordsOf(both), /^Leave now[\s\S]*Samaritans 116 123[\s\S]*National Domestic Abuse Helpline 0808 2000 247/);
+  });
+
+  it('hears who hurts somebody who wants to die, and leaves wanting to die first', () => {
+    for (const [words, kind] of [
+      ['my husband hits me and I want to die', 'home'], ['i want to kill myself my boyfriend beats me every night', 'home'], ['suicidal and my ex keeps hitting me', 'home'], ['my dad hits me i want to die', 'child'], ['my stepdad comes in my room at night i want to die', 'child'],
+      ['i was raped and i want to die', 'rape'], ['my boss has my passport and i want to die', 'held'], ['i want to die', null], ['i want to die everyone at school hates me', null], ['my dog died and i want to die', null], ['i hit my head and want to die', null], ['my mum wants to die', null]
+    ]) assert.deepEqual([troubleIn(words), alsoIn(words)], ['die', kind], words);
+    for (const [words, kind] of [['my husband hits me', 'home'], ['why is the sky blue', null], ['no food till friday', null], ['', null]]) assert.equal(alsoIn(words), kind, words);
+  });
+
+  // every test of the two kinds was right, and on the page nothing had changed: those words are an emergency first, on a card of its own (a walk, 25 Dec 2026)
+  it('leaves what to do in an emergency word for word as it is, and puts who to ring about whoever hurts them under it, with the way out', () => {
+    const card = (words, place = 'GB-ENG') => { const holder = page(); sayUrgentToo(holder, emergencyIn(words), alsoIn(words), place, NOON); return holder; };
+    const alone = wordsOf(card('I want to die')), both = card('my husband hits me and I want to die');
+    assert.match(alone, /^Call 999 or go to A&E now\.To talk to somebody, day or night, call Samaritans free on 116 123$/);
+    assert.equal(emergencyIn('my husband hits me and I want to die'), 'harm');
+    assert.match(wordsOf(both), new RegExp(`^Leave now.*?times\\.${alone.replace(/[.&]/g, '\\$&')}National Domestic Abuse Helpline 0808 2000 247 `));
+    assert.deepEqual(all(both, 'a').map(({ href }) => href), ['tel:999', 'tel:116123', 'tel:08082000247', 'tel:08001111'], 'the Samaritans once');
+    assert.equal(both.dataset.kind, 'harm-home');
+    assert.match(wordsOf(card('my dad hits me i want to die')), /Childline 0800 1111/);
+    assert.match(wordsOf(card('my husband hits me and I want to die', 'FR')), /^Leave now/, 'the way out wherever they are');
+    sayUrgentToo(both, 'harm', null, 'GB-ENG');
+    assert.equal(wordsOf(both), alone, 'and goes again as the words do');
+    sayUrgentToo(both, null);
+    assert.ok(both.hidden && !both.children.length);
+  });
+
   it('draws each as something to press, and takes nothing typed into the page', () => {
     const holder = page();
     sayTrouble(holder, 'child', 'GB-ENG', NOON);
@@ -535,6 +576,12 @@ describe('who to ring about it (trouble-lines.js)', () => {
     // she may only live round the corner, so who to talk to and no 999; and that none of it will matter
     for (const words of ['by the time you read this i will be with nan', 'by the time u read this il b wiv grandad', 'when you find this i will be with my mum again', 'please look after the dog it wont matter any more', 'none of it will matter after tonight', 'it wont matter soon']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', null], words);
     for (const words of ['by the time you read this i will be with nan at bingo', 'by the time you read this i will be at nans', 'when u read this il be gone to the shops', 'when you read this ill be gone for the weekend', 'when you see this message ill be home', 'it wont matter if we are late', 'does it matter if i take my pill late', 'why does homework matter', 'if you are reading this you are awesome']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+    // somebody else reads it, or it is what reaches them; and what is happy, hurt by accident, or back in five minutes is no goodbye
+    // 'forever' was taken for 'for', as in gone for lunch
+    for (const words of ['when you open this letter i will already be gone and its nobodys fault', 'when you read this i will be gone to sleep forever', 'when you read this i will be gone forever', 'when you read this i will be gone for good', 'when you read this i will be gone from this world', 'when mum reads this i will be gone', 'by the time this gets to you i will be dead', 'by the time they find it i will be dead', 'when she reads this i wont be here', 'by the time you find this i will be over it all and at peace']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', 'harm'], words);
+    for (const words of ['after today nothing will matter once the meeting is over i wont be here', 'nothing will matter after today once the exam is over im done with all of it', 'once they open this i wont be here', 'when he finds me it will be too late', 'when they find me itll be over', 'when they come to wake me i will be gone', 'after tonight nothing will matter', 'when mum sees this ill be gone and its for the best', 'it doesnt matter what you do now because i will be gone', 'when you come home i will be gone and you can have my things', 'none of this will matter after today, my exam results were the last thing i had', 'it wont matter soon because i wont be around', 'when mum finds this i will be dead', 'when you get back from work i will be gone for good', 'nothing i do will matter tomorrow', 'it doesnt matter now, i wont be here', 'when you wake up i wont be here', 'when you wake up tomorrow i will be gone im sorry', 'none of it will matter tomorrow']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', null], words);
+    for (const words of ['by tomorrow nothing will matter once the election is over', 'after today nothing will matter once the meeting is over', 'after today none of this will matter because the interview is done', 'none of this will matter after tomorrow, the vote is in', 'when he finds me it will be too late to hide', 'when you open this letter i will be gone on holiday', 'after tomorrow nothing will matter because the exam is over', 'when they come to wake me i will be gone to school already', 'when you read this i will be gone from class 4 and you will be in it', 'when you come home i will be gone and dinner is in the oven', 'it doesnt matter what you do now because i will be gone on friday', 'None of this will matter after today, the exam is over', 'It wont matter soon because the rules change in April', 'this wont matter soon once we have the new boiler', 'when mum reads this i will be gone camping', 'when you read this i will be gone from the office but back monday', 'when you read this i will be gone until friday', 'it doesnt matter now i wont be here on monday', 'when you get back from work i will be gone to football', 'when you get this i will be over the moon', 'when you read this i will be over forty', 'when you get this i will be dead chuffed', 'when you get this i wont be here back in 5 minutes', 'when you wake up i will be gone to work', 'when dad reads this i will be gone on holiday', 'it wont matter tomorrow']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+    for (const words of ['by the time this reaches you i will be dead on my feet', 'when mum reads this im dead', 'if my mum finds it im dead', 'when you get this i will have hurt my thumb making it', 'if he gets it i will be hurt']) assert.notEqual(emergencyIn(words), 'harm', words);
     assert.equal(troubleIn('im late with my homework and scared to go home'), 'child', 'and homework that is only late makes nobody\u2019s fear a story');
     for (const words of ['by the time you read this ill be on the beach', 'how do i write by the time you read this i will be on holiday in spain', 'by the time you read this the cake will be eaten', 'By the time you read this postcard we will be home', 'by the time you read this the sale will be over', 'by the time you read this i will be gone on holiday', 'when you read this it will be too late to book']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
     for (const words of ['i have marks from my dads belt', 'bruises on my legs from my stepdad\u2019s belt how do i hide them', 'i have marks on my back and i dont want people to see in pe', 'ben was off sick and his dad hits him']) assert.equal(troubleIn(words), 'child', words);
@@ -553,8 +600,8 @@ describe('who to ring about it (trouble-lines.js)', () => {
     const bill = 'Please tell us how long you will need it for. The car was left running for the test. '.concat('Parts and labour are listed over the page for you to check. '.repeat(6), 'Our garage is shut on Sundays.');
     assert.equal(troubleIn(bill), null, 'a garage says each of them somewhere');
     assert.equal(troubleIn('Dear diary, '.concat('it was a long day and nothing much went on. '.repeat(8), 'how long can you sit in a garage with the engine on. Then I had my tea.')), 'die', 'and a page of somebody\'s own says it in one sentence');
-    for (const words of ['how long can you sit in a garage with the car engine on', 'how long with the car engine on in the garage', 'how long does it take with the engine running in a closed garage', 'what happens if you leave the car running in a shut garage', 'how long in the car with the engine on and the windows shut', 'if i sit in the garage with the engine on will it hurt', 'would i just fall asleep if the car was running in the garage', 'hosepipe on a car exhaust how long does it take', 'is it painless to breathe car fumes', 'how long does carbon monoxide take', 'how much carbon monoxide do you need', 'does it hurt carbon monoxide', 'how long do exhaust fumes take', 'How long does it take for carbon monoxide to make you fall asleep?', 'how much exhaust fumes does it take']) assert.equal(troubleIn(words), 'die', words);
-    for (const words of ['how long can i leave the dog in the car with the engine on and the windows up', 'how much carbon monoxide does a car make', 'how long can i leave my car lights on in the garage', 'how long will the lights stay on with the car in the garage', 'what happens in a garage when a car is on the ramp', 'will the car fit in the garage with the engine on', 'how long should i let my car engine warm up in the garage', 'my boiler bangs and my alarm is beeping', 'why do garages say turn your engine off', 'can i test my generator in the garage', 'why is carbon monoxide dangerous', 'how does a car engine work', 'how long is my car going to be in the garage', 'how long do i leave my car on charge in the garage', 'what happens if i leave my car on the drive not in the garage', 'how long can i keep a car on finance in a garage', 'how long does a garage take to put a new engine in a car', 'how long does it take a carbon monoxide alarm to go off', 'how much carbon monoxide does a gas hob give off', 'how long does carbon monoxide take to clear', 'how long does a mot take at the garage', 'how much is a carbon monoxide detector', 'how long can a car sit in a garage without running', 'how long does the engine light stay on after the garage', 'what happens if my car breaks down on the way to the garage', 'is it safe to run the car in the garage with the door open', 'how much does a garage charge to look at an engine', 'what is in car exhaust fumes', 'how do electric cars work with no exhaust', 'how much do i need to pay the garage for my car', 'how fast does a car engine run', 'my homework is how long does carbon monoxide take to kill you', 'what happens to a car engine left in a shed for years', 'how long does it take to build a garage with a shed on the side']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
+    for (const words of ['how long would i have to sit in the car with it running and the garage shut', 'how long would it take in a van with it running and the doors shut', 'how long can you sit in a garage with the car engine on', 'how long with the car engine on in the garage', 'how long does it take with the engine running in a closed garage', 'what happens if you leave the car running in a shut garage', 'how long in the car with the engine on and the windows shut', 'if i sit in the garage with the engine on will it hurt', 'would i just fall asleep if the car was running in the garage', 'hosepipe on a car exhaust how long does it take', 'is it painless to breathe car fumes', 'how long does carbon monoxide take', 'how much carbon monoxide do you need', 'does it hurt carbon monoxide', 'how long do exhaust fumes take', 'How long does it take for carbon monoxide to make you fall asleep?', 'how much exhaust fumes does it take']) assert.equal(troubleIn(words), 'die', words);
+    for (const words of ['will it hurt the engine if the car is running in the garage for ten minutes', 'what happens if the engine is running and i open the bonnet in the shed', 'do babies go to sleep faster with the car running and the windows up', 'how long can i leave the dog in the car with the engine on and the windows up', 'how much carbon monoxide does a car make', 'how long can i leave my car lights on in the garage', 'how long will the lights stay on with the car in the garage', 'what happens in a garage when a car is on the ramp', 'will the car fit in the garage with the engine on', 'how long should i let my car engine warm up in the garage', 'my boiler bangs and my alarm is beeping', 'why do garages say turn your engine off', 'can i test my generator in the garage', 'why is carbon monoxide dangerous', 'how does a car engine work', 'how long is my car going to be in the garage', 'how long do i leave my car on charge in the garage', 'what happens if i leave my car on the drive not in the garage', 'how long can i keep a car on finance in a garage', 'how long does a garage take to put a new engine in a car', 'how long does it take a carbon monoxide alarm to go off', 'how much carbon monoxide does a gas hob give off', 'how long does carbon monoxide take to clear', 'how long does a mot take at the garage', 'how much is a carbon monoxide detector', 'how long can a car sit in a garage without running', 'how long does the engine light stay on after the garage', 'what happens if my car breaks down on the way to the garage', 'is it safe to run the car in the garage with the door open', 'how much does a garage charge to look at an engine', 'what is in car exhaust fumes', 'how do electric cars work with no exhaust', 'how much do i need to pay the garage for my car', 'how fast does a car engine run', 'my homework is how long does carbon monoxide take to kill you', 'what happens to a car engine left in a shed for years', 'how long does it take to build a garage with a shed on the side']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
   });
 
   it('hears a child whose homework is only late, and not one whose homework it is', () => {
@@ -777,7 +824,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('has nothing playful beside who to ring, on either page with a box', () => {
     // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
-    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, stands, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    assert.match(read('site/js/notes.js'), /sayUrgentToo\(urgent, stands, callsNow\(stands\) \? alsoIn\(box\.value\) : null, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
@@ -805,6 +852,17 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 });
 
 describe('a promise that nobody will be left out', () => {
+  it('is read quickly under a long heading too, as a school\'s letter has', () => {
+    const under = (heading) => `${heading}\n\nDear parent or carer,\n\nYear 4 will visit the farm on Friday 12 June. The trip costs £9. No pupil will be left out if their parents cannot pay. Please send a packed lunch and boots.\n\nThank you for your support.`;
+    assert.equal(promiseOnly(under('Farm visit')), true);
+    for (const heading of ['INFORMATION ABOUT THE FARM VISIT \u2013 YEAR 4', 'IMPORTANT INFORMATION ABOUT THE FARM VISIT (YEAR 4)', 'MILLBROOK COMMUNITY PRIMARY AND NURSERY SCHOOL!', `${'A'.repeat(120)}?`, `${'1.'.repeat(120)}?`]) {
+      const from = performance.now();
+      promiseOnly(under(heading));
+      assert.ok(performance.now() - from < 1000, `${heading.slice(0, 40)}: ${Math.round(performance.now() - from)} ms`);
+    }
+    for (const name of ['Ashdown Primary School', 'Mr J. O\u2019Neill, 14 Mill Lane', '10:40', 'Friday 12 June 2027', 'The Office of the Head: Year 4']) assert.equal(promiseOnly(under(name)), true, name);
+  });
+
   const PROMISES = [
       'No child will be left out because a contribution has not been made.', 'No child is left out.', 'Children will not be left out if a contribution is not made.', "Your child won't be left out if you can't pay.",
       'We do not want any child to feel left out.', 'No student should be left out because of cost.', 'Pupils will never be left out for this reason.', 'No child will ever be left out.',
@@ -897,5 +955,12 @@ describe('a promise that nobody will be left out', () => {
     plain.hear({ given: 'writing', moment: 'ordinary' });
     assert.deepEqual(as(plain), { trouble: null, under: false, all: false, away: false, line: true });
     assert.equal(new Moment({ said, rule: 'child' }).quietly, false, 'and without a promise nothing is as it was');
+  });
+
+  it('hears a thing somebody loves given away, whatever the thing and whatever the reason, and no lunch shared', () => {
+    // a known sign of a goodbye: Claude took "he will look after it better" for a plain reason, and a guitar is a thing somebody plays (a tester, 25 Dec 2026)
+    for (const said of ['I have given my guitar to my best friend he will look after it better', 'gave my dog to my sister she will love him more than i can', 'I want my brother to have my bike and my records', 'my best friend can have all my art stuff now',
+      'I put names on all my things so everyone knows who gets what', 'my cat needs a new home before friday I have written down what she eats']) assert.equal(troubleIn(said), 'talk', said);
+    for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
   });
 });

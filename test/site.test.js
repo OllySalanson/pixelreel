@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import fs, { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
@@ -108,9 +109,19 @@ describe('putting a page together', () => {
     assert.ok(modules.includes('/site/js/main.js') && modules.includes('/site/js/player.js') && modules.includes('/src/kit.js') && modules.includes('/src/icons.js'));
     for (const path of modules) assert.ok(html.home.includes(`<link rel="ahead" href="/v/${codeVersion()}${path}">`), path);
     assert.doesNotMatch(html.home, /modulepreload/, 'none is asked for beside the styles: the page took 3 seconds longer to show on a slow phone');
-    assert.match(html.home, /site\.css">\n(?:<link rel="ahead" href="[^"]+">\n)+<script src="[^"]+\/site\/js\/boot\.js">/);
+    assert.match(html.home, /site\.css">\n(?:<link rel="stylesheet" href="[^"]+">\n)*(?:<link rel="ahead" href="[^"]+">\n)+<script src="[^"]+\/site\/js\/boot\.js">/);
     assert.match(html.home, /<link rel="preload" as="fetch" crossorigin href="\/reels\/pension-letter\/reel\.json">/, 'the reel someone new watches first');
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
+  });
+
+  it('reads the scripts once for every view of a made reel, not once for each', () => {
+    const view = () => sitePage('reel', 'https://reels.example', { values: { reelid: 'a'.repeat(22), reelstate: 'ready', reeltitle: 'Tea' }, path: '/r/tea', title: 'Tea' });
+    const first = view(), read = [], really = fs.readFileSync;
+    fs.readFileSync = (file, ...rest) => { read.push(String(file)); return really(file, ...rest); };
+    syncBuiltinESMExports();
+    try { assert.equal(view(), first); } finally { fs.readFileSync = really; syncBuiltinESMExports(); }
+    assert.ok(read.some((file) => file.endsWith('/site/layout.html')), 'the test sees what is read');
+    assert.deepEqual(read.filter((file) => file.endsWith('.js')), []);
   });
 
   it('gives no two things on a page the same id, or a link to one leads to the other', () => {
@@ -988,7 +999,7 @@ describe('making a reel starts on the home page', () => {
     // ticked, Make it makes the next of that reel, and nothing else changes: two choices in the heading's place were the
     // strongest thing in the box, and took away the Make a reel that says what it is for
     assert.match(notes, /const asked = follows \? noteRequest\(follows\.id, notes, \{ data, narrator: readerHere\(\) \}\) : noteRequest\(id, notes, \{ first, storage, data \}\);/);
-    assert.match(notes, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) : null;\n\s+moreTick\.checked = Boolean\(more\);\n\s+\}/);
+    assert.match(notes, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) \?\? offered : null;[^\n]*\n\s+moreTick\.checked = Boolean\(more\);\n\s+\}/);
     // the box still takes a whole letter, ticked or not: one too long for a question about the reel (which the service
     // would turn away with "A note can be 600 letters at most") is a reel of its own, never cut short
     assert.match(notes, /const follows = more && notes\.every\(noteFits\) \? more : null;/);
@@ -1024,6 +1035,17 @@ describe('making a reel starts on the home page', () => {
     assert.match(page('off'), /<section class="section section-tint" id="own" aria-labelledby="own-title">/);
   });
 
+  it('has every page\'s own styles in its head, once each and after the site\'s own', () => {
+    // Safari and Firefox painted what stood under one still coming, without it: Examples was a bare list of underlined words till its own came (25 Dec 2026)
+    for (const name of ['home', 'examples', 'how', 'claude', 'press', 'privacy', 'not-found', 'reel']) {
+      const html = sitePage(name, 'https://reels.example', { values: { here: 'on', reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', reelstate: 'writing' } }), [head, page] = html.split('</head>');
+      const files = [...head.matchAll(/<link rel="stylesheet" href="[^"]*\/([\w-]+\.css)">/g)].map(([, file]) => file);
+      assert.doesNotMatch(page, /rel="stylesheet"/, name);
+      assert.ok(files.length > 1 && files[0] === 'site.css' && new Set(files).size === files.length, `${name}: ${files}`);
+      assert.ok(head.lastIndexOf('rel="stylesheet"') < head.indexOf('/site/js/boot.js'), `${name}: boot.js waits for them, and measures the page as it will be`);
+    }
+  });
+
   it('shows whoever asked for a reel their question, and what it will do for them or everybody they might be, beside it while there is nothing to play', () => {
     // the panel held only the box that asks more about it, before there was anything to ask about, and the rest was empty
     // cream; on a phone it was off the screen, under the empty room of Send it (23 Dec 2026)
@@ -1031,7 +1053,7 @@ describe('making a reel starts on the home page', () => {
     for (const state of ['queued', 'writing', 'recording']) {
       assert.match(page(state), /<div class="mynotes-wait mynotes-mine" id="mynotes-wait">\s*<h2 class="mynotes-title" id="mynotes-wait-title">On its way<\/h2>\s*<p class="mynotes-wait-asked" hidden><\/p>/, state);
       for (const words of ['It plays here when it is ready', 'Then send it to anybody', 'It stays in Your reels']) assert.ok(page(state).includes(`<span>${words}</span>`), words);
-      assert.match(page(state), /<\/ul>\s*<link rel="stylesheet" href="[^"]*\/site\/css\/which\.css">\s*<div class="which"><\/div>\s*<\/div>/, 'the people are the script\'s to put in (which.js), as nothing can be pressed without it');
+      assert.match(page(state), /<link rel="stylesheet" href="[^"]*\/site\/css\/which\.css">[\s\S]*<\/head>[\s\S]*<\/ul>\s*<div class="which"><\/div>\s*<\/div>/, 'the people are the script\'s to put in (which.js), as nothing can be pressed without it');
     }
     for (const state of ['ready', 'failed']) assert.doesNotMatch(page(state), /mynotes-wait/, state);
     assert.doesNotMatch(notesHtml(true, { shown: true, waiting: true }), /mynotes-wait/, 'none on the home page');
@@ -1344,6 +1366,14 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(keepStarts('One. Two three. Four five six.'), 'One. Two\u00a0three. Four\u00a0five six.', 'a sentence of two words ends where the next starts');
     assert.equal(keepStarts('It costs 2.5 pounds. Then "Utilisez Suivant."'), 'It costs 2.5 pounds. Then "Utilisez Suivant."', 'a number goes on, and two words too long to share any line are left');
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /else p\.textContent = i \? text : keepStarts\(text\);/, 'the player writes it so');
+    // in the biggest or the widest letters a phone's line does not hold thirteen: "When pressure" was one word too long for it, and "pressure" was cut in two (24 Dec 2026)
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'document'), line = 'Your foot goes numb. When pressure lifts, it wakes.';
+    try {
+      for (const [dataset, says] of [[{}, 'When\u00a0pressure'], [{ font: 'lexend', size: '2', space: '2' }, 'When\u00a0pressure'], [{ font: 'opendyslexic' }, 'When pressure'], [{ size: '3' }, 'When pressure'], [{ space: '3' }, 'When pressure']]) {
+        Object.defineProperty(globalThis, 'document', { configurable: true, writable: true, value: { documentElement: { dataset } } });
+        assert.ok(keepStarts(line).includes(says), JSON.stringify(dataset));
+      }
+    } finally { if (had) Object.defineProperty(globalThis, 'document', had); else delete globalThis.document; }
     assert.match(readFileSync(root('service/site.mjs'), 'utf8'), /const own = waiting \? null : reel\?\.intro \?\? INTRO;\n {2}const intro = waiting \? wholeHtml\(waitingFor\(\{ state: waiting\.state, narrator: waiting\.who \}\)\.words\) : escapeHtml\(keepStarts\(own\)\);/, 'and the page before it');
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-title \{[^}]*text-wrap: balance; \}/);
     for (const page of ['reel', 'watch']) {
@@ -1399,7 +1429,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(2 * longest <= ROOM.length, 'a line free under the longest of them, in the room a scene\'s longest caption keeps');
     const siteCss = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(siteCss, /\n\.reel-stop \{ grid-column: 1 \/ -1; justify-self: start; max-width: 100%; margin-top: calc\(var\(--u\) \* 3 - 1\.375rem \* 1\.45\);/, 'tucked into the last line of the words\' room');
-    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel\.is-waiting:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
     assert.match(siteCss, /\n\.reel-words \{ grid-column: 1 \/ -1; display: grid; margin-top: 0\.3rem; font-size: 1\.375rem; line-height: 1\.45; \}/, 'the line Stop tucks into');
     // a name on two lines, come while it is written, keeps more room under it: over Stop, so the key is not a line lower as somebody goes to press it (24 December 2026)
     assert.match(siteCss, /\n\.reel\.is-waiting \.reel-cap:has\(> \.reel-stop\) \{ grid-template-rows: auto 1fr auto; \}/);
@@ -1528,6 +1558,21 @@ describe('waiting for a reel that is being made', () => {
     title.offsetWidth = 0;
     reelPlayer.holdCaption();
     assert.equal(cap.style.minHeight, '', 'but for a full screen, which has no names under its picture');
+    // what the wait took, Stop's room under its words with it, is the reel's once it is ready, as long as the player is as wide
+    title.offsetWidth = 300;
+    const after = (show) => { title.textContent = 'Sky'; Object.assign(reelPlayer, { names: [], show: { reel: { title: 'Sky', scenes: [] }, ...show } }); reelPlayer.holdCaption(); return cap.style.minHeight; };
+    assert.equal(after({ waited: true }), '93px');
+    title.offsetWidth = 0; reelPlayer.holdCaption(); title.offsetWidth = 300;
+    assert.equal(after({ waited: true }), '93px', 'back from a full screen too');
+    assert.equal(after({}), '31px', 'one that was there when the page opened has only its own');
+    cap.offsetWidth = 640;
+    assert.equal(after({ waited: true }), '31px', 'nor on a phone since turned on its side');
+  });
+
+  it('has a reel\'s own words as big on a phone as on a computer, and the wait\'s and the player\'s own as they were', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = css.slice(css.indexOf('@media (max-width: 40rem) {')), usual = /\n\.reel-words \{[^}]*font-size: ([\d.]+rem)/.exec(css)[1], all = /\n\.reel\.all-words \.reel-words \{ font-size: ([\d.]+rem)/.exec(css)[1];
+    const own = [...phone.matchAll(/\n {2}:is\(\.watch, \.theatre\) \.reel(\.all-words)?:not\(\.is-waiting, \.is-full\) \.reel-words > p:not\(\[data-wait\], \[data-aside\]\) \{ font-size: clamp\(1em, [\d.]+vw, ([\d.]+rem)\); \}/g)].map(([, each, most]) => [Boolean(each), most]);
+    assert.deepEqual(own, [[false, usual], [true, all]]);
   });
 
   it('gives a name that would take three lines beside its time the whole width, the time under it, where that takes less room', () => {
@@ -1625,6 +1670,20 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(waitingFor({ state: 'writing', written: 1 }, 600).part >= waitingFor({ state: 'writing', written: 1 }, 1).part, 'nor does it go back when the wait has been long');
   });
 
+  it('keeps the room of the longest scene\'s name on a made reel\'s page before its script is there, and gives it back', () => {
+    const page = (values) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Bees', reelwho: '', here: 'on', mic: 'off', ...values } });
+    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47' };
+    assert.match(page({ reelstate: 'ready', reellongest }), /<div class="reel-cap has-room">[\s\S]*?<div class="cap-room" aria-hidden="true"><span class="cap-name">3\. How a &lt;hive&gt; stays warm<\/span><span class="cap-time">0:47 \/ 0:47<\/span>/);
+    for (const values of [{ reelstate: 'ready' }, { reelstate: 'recording', reellongest }]) assert.doesNotMatch(page(values), /cap-room|has-room/, 'none where its names are not known, or it is still being made');
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8');
+    // the letters a name and a time have, at both widths, or it wraps another way
+    for (const [real, room] of [['.reel-title', '.cap-name'], ['.reel-time', '.cap-time']]) assert.equal(css.split(`\n${room} { font: `)[1].split(';')[0], css.split(`\n${real} { `)[1].split('font: ')[1].split(';')[0], room);
+    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words, \.cap-words \{ font-size: 1\.1875rem; \}/);
+    assert.match(css, /\n\.reel-cap\.has-room \{ grid-template-rows: auto 1fr; \}/, 'after its words, which do not move');
+    assert.match(player, /this\.capRoom = find\('cap-room'\);/);
+    assert.match(player, /if \(reel && this\.capRoom\) \{ cap\.classList\.remove\('has-room'\); this\.capRoom\.remove\(\); this\.capRoom = null; \}/, 'until the player has measured them all');
+  });
+
   it('keeps the room a reel\'s words and name may need while it is made, so nothing under them moves as they come', () => {
     // a reel's page while it waits keeps room for all it may say, and two lines: at 1280 x 800 the frame grew 31 pixels as a
     // reel opened, and 69 with a long question, whose first 60 letters took two lines under the picture where a reel's name
@@ -1633,7 +1692,7 @@ describe('waiting for a reel that is being made', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(player, /this\.held = \[\.\.\.this\.words\.children\]\.filter\(\(p\) => p\.hasAttribute\('data-held'\)\)\.map\(\(p\) => p\.textContent\);/, 'the player keeps them once it opens');
     assert.match(player, /for \(const p of this\.lines\.slice\(own\.length \+ ending\.length, own\.length \+ ending\.length \+ this\.held\.length\)\) p\.setAttribute\('data-held', ''\);/, 'still marked');
-    assert.match(css, /\n@media \(min-width: 62rem\) \{ \.reel-words:has\(> \[data-held\]\) \{ min-height: 2lh; \} \}\n@media \(max-width: 61\.99rem\) \{ \.reel-words > \[data-held\] \{ display: none; \} \}/, 'two lines, as a reel\'s page keeps while it waits, and only where the box stands beside the player');
+    assert.match(css, /\n@media \(min-width: 62rem\) \{ \.reel-words:has\(> \[data-held\]\) \{ min-height: 2lh; \} \}\n@media \(max-width: 61\.99rem\) \{ :is\(#watch:not\(\[data-state="ready"\]\), \.embed-in\) \.reel-words > \[data-held\] \{ display: none; \} \}/, 'two lines, as a reel\'s page keeps while it waits, and only where the box stands beside the player');
     // what was asked for is the page's heading, whole, and written across the picture: under it, only that it is being made, in the room a long name keeps
     assert.match(watch, /if \(heading\.textContent === WRITING_TITLE\) player\.keepNameRoom\(LONG_NAME\);\n {2}const asked = [^\n]*\n {2}if \(asked\) \{\n {4}heading\.textContent = asked;\n {4}name\.textContent = MAKING;/, 'the page\'s heading has it whole');
     assert.equal(endAtWord('My energy bill has gone up and the'), 'My energy bill has gone up…', 'not "gone up and…"');
@@ -2442,6 +2501,15 @@ describe('the names under a reel\'s picture', () => {
     const none = caption('Your reel', []);
     none.show = null;
     assert.equal(hold(none).cap.style.minHeight, '');
+    // and the page's own guess of it stands till the names are here (25 Dec 2026)
+    let gone = 0;
+    const sent = Object.assign(caption('Bees', ['How a hive stays warm']), { capRoom: { remove: () => { gone++; } } }), { show } = sent;
+    sent.show = null;
+    hold(sent);
+    assert.deepEqual([gone, Boolean(sent.capRoom)], [0, true]);
+    sent.show = show;
+    hold(hold(sent));
+    assert.deepEqual([gone, sent.capRoom], [1, null]);
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-cap \{ display: grid; grid-template-columns: 1fr auto; align-content: start;/, 'what is spare goes after the words');
     const code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
@@ -2627,6 +2695,15 @@ describe('Play on the page of a reel somebody was sent', () => {
     const player = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(player, /if \(this\.coming\) delete this\.playKey\.firstElementChild\.dataset\.long; else this\.playKey\.firstElementChild\.dataset\.long = lengthSaid\(line\.total\);/);
     assert.match(block, /:not\(\.as-four, \.no-long\) > \.reel-play > \.on::after \{ content: attr\(data-long\); display: inline-block; min-width: 4\.9em;/, 'but where the letters leave it no room');
+    // and where the four take two rows, its two stand one over the other until they are measured, which marks them (--four), or all under them went down a row
+    assert.match(css, /\n@container reel \(width < 18\.5rem\) \{ html:not\(\[data-made\], \[data-asked\]\) \.watch \.reel\.big-shown:not\(\.is-full, \.play-low\) \.reel-keys:not\(\.as-four, \[style\]\) \{ grid-template-columns: minmax\(0, 1fr\); \} \}/);
+    assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /if \(height\) keys\.style\.setProperty\('--four', `\$\{height\}px`\);/);
+    // and its room is there before the script is, five seconds later on a slow phone, or the key grew a row as it came (25 Dec 2026)
+    assert.match(block, /:not\(\.as-four, \.no-long\) > \.reel-play > \.on:not\(\[data-long\]\)::after \{ content: attr\(data-room\); visibility: hidden; \}/);
+    const key = (values) => /<button class="reel-play"[^>]*><span class="on"([^>]*)>/.exec(sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Tea', reelwho: '', here: 'on', mic: 'off', ...values } }))[1];
+    assert.equal(key({ reelstate: 'ready', reellong: '42 seconds' }), ' data-room="42 seconds"');
+    assert.equal(key({ reelstate: 'ready' }), '', 'nothing where how long it is is not known');
+    assert.equal(key({ reelstate: 'recording', reellong: '42 seconds' }), '', 'nor while it is being made');
   });
 
   it('leaves the words that say what Next and Back do apart, wherever they come', () => {
@@ -2688,6 +2765,19 @@ describe('the player\'s four buttons', () => {
     assert.ok(tried.includes('as-four stacked'), 'measured so, all four of them, though only two show before Play on a page somebody was sent a reel');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.reel-keys\.stacked \.reel-sound > span > span \{ display: block; \}/, 'Turn, then sound off under it');
+    // and before the script has come, for whoever made it as for a friend: what is under the picture went up 54 pixels as it did (24 Dec 2026)
+    assert.match(css, /\n@container reel \(18\.5rem <= width < 26rem\) \{ \.watch \.reel:not\(\.is-full\) \.reel-keys:not\(\.paired\) \.reel-sound > span > span \{ display: block; \} \}/);
+  });
+
+  it('are so at a phone\'s widths before the script has measured them, and no longer than that', () => {
+    // the four of the home page's first reel were on two rows till the script woke, then on one: all under it jumped up 56 pixels (25 Dec 2026)
+    assert.match(playerHtml('pension-letter'), /<div class="reel-keys at-first">/);
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    assert.ok(css.includes('\n@media (min-width: 22.5rem) and (max-width: 26.8rem) { .reel-keys.at-first .reel-sound > span > span { display: block; } }'), 'narrower, four never share a row; wider, they do as they are');
+    const keys = row({ oneRow: true });
+    keys.classes.add('at-first');
+    assert.equal(pair(keys), 'one row, or as they will');
+    assert.ok(!keys.classes.has('at-first'));
   });
 
   it('take two lines in a pair where a button\'s words will not fit on one, rather than fall to three uneven rows (Sound off in the biggest OpenDyslexic, spaced widest, at 320)', () => {
@@ -2749,8 +2839,9 @@ describe('a reel that fills the screen', () => {
   it('has a button for it in the corner of the picture, with a name, there from the first where the scripts are on, and out of sight where they are not', () => {
     // round 108, 1536 x 730: an example's player, under the picture there, showed it once its script woke, and the bar beside it
     // grew 18 pixels, moving everything under it down, at the foot of the first screen
-    assert.match(player, /<button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"><svg class="ico on"[^>]*>.*?<\/svg><svg class="ico"[^>]*>.*?<\/svg><\/button>\s*<\/div>\s*<div class="reel-seek"/s);
+    assert.match(player, /<button class="reel-full" type="button" aria-label="Fill the screen"><svg class="ico on"[^>]*>.*?<\/svg><svg class="ico"[^>]*>.*?<\/svg><\/button>\s*<\/div>\s*<div class="reel-seek"/s);
     assert.match(code, /this\.fullKey\.hidden = false;/);
+    assert.doesNotMatch(code, /fullKey\.setAttribute\('aria-pressed'/, 'its name says what it does: "Leave full screen, pressed" was said to have left it');
     for (const name of pages) if (/class="reel[ "]/.test(html[name])) assert.match(html[name], /class="reel-full"/, `${name}: every player has it`);
   });
 
@@ -2822,7 +2913,7 @@ describe('a reel that fills the screen', () => {
     const both = /@media \(max-height: 34rem\) \{\n( {2}\.reel\.is-full \.reel-keys\.paired [^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(both, /^ {2}\.reel\.is-full \.reel-keys\.paired \{ display: flex; flex-wrap: nowrap;/, 'and one row of them in the biggest letters too, there and on a phone on its side');
     assert.match(both, /\n {2}\.reel\.is-full \.reel-keys\.paired \.reel-sound > span \{ font-size: 0; \}/, 'the sound\'s words unseen, and still said by a screen reader');
-    assert.match(css, /#watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the page\'s, not a full screen\'s');
+    assert.match(css, /#watch\[data-state="writing"\] \.reel\.is-waiting:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the wait\'s, not a full screen\'s');
   });
 
   it('keeps every rule a browser with no :has() can read, as Firefox 115 is, the last for Windows 7', () => {
@@ -2850,6 +2941,14 @@ describe('a reel that fills the screen', () => {
     assert.match(side, /\n {2}:root \.reel\.is-full \{ grid-template-columns: minmax\(30%, 1fr\) auto; grid-template-rows: minmax\(0, 1fr\) auto auto; \}/);
     assert.match(side, /\.reel\.is-full \.reel-keys \{ width: auto; margin: 0; flex-wrap: wrap;/, 'a row they can leave, so pairKeys sees four that do not fit and pairs them');
     assert.doesNotMatch(side, /flex-wrap: nowrap/);
+  });
+
+  it('has Again and Next ask for no more room than the keys had, at the end of a film in bigger or wider letters on a phone on its side', () => {
+    // as wide as their words on one line, they left the last words 30 in every 100: the picture was 60 pixels wide of 667, and the key out of full screen off the top (24 December 2026)
+    const bigger = 'html:is([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) ';
+    const rule = (selector) => css.split(`@media (max-height: 34rem) {\n  ${bigger}`)[1]?.split('\n}')[0].split(`${selector} { `)[1]?.split(' }')[0] ?? '';
+    assert.match(rule('.reel.has-turn.is-full > .reel-turn'), /width: 0; min-width: 100%; flex-wrap: nowrap;/, 'nothing asked of its column, and all of it taken');
+    assert.match(rule('.reel.is-full > .reel-turn > :is(button, .btn)'), /min-width: 0;.*font-size: min\(0\.9375rem, 4\.6vw\); letter-spacing: 0\.02em;/, 'their letters no wider apart than they need, as the keys\' are');
   });
 
   it('keeps its keys, on a phone on its side, clear of the bar and of the screen\'s foot, and the key out of full screen in line with them', () => {
@@ -3036,7 +3135,10 @@ describe('the whole reel on one page', () => {
     assert.match(html.reel, /<ol class="steps storyboard" id="sheet-list"><\/ol>/);
     // a watch page has every scene from the start, so nothing under the part moves down when the reel has loaded
     assert.match(html['watch/offside-rule'], /<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title">/);
-    assert.match(html['watch/offside-rule'], /<h2 id="sheet-title">The offside rule, at last<\/h2>/);
+    for (const [name, title] of [['watch/offside-rule', 'The offside rule, at last'], ['reel', 'Every scene']]) {
+      assert.ok(html[name].includes(`<h2 id="sheet-title"><span class="sr-only">Every scene on one page: </span><span id="sheet-name">${title}</span></h2>`), `${name}: by ear it is not the reel over it, whose name it has`);
+    }
+    for (const script of ['sheet', 'watch']) assert.doesNotMatch(readFileSync(new URL(`../site/js/${script}.js`, import.meta.url), 'utf8'), /'sheet-title'/, `${script}.js writes the name alone, and leaves what tells the two apart`);
     const steps = html['watch/offside-rule'].match(/<ol class="steps storyboard" id="sheet-list">(.*?)<\/ol>/s)[1];
     assert.equal(steps.match(/<li class="step">/g).length, 6);
     assert.match(steps, /^<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"><\/canvas><p class="step-n" aria-hidden="true">1<\/p><h3>[^<]+<\/h3><p>The rule everybody argues about\. It is simpler than it sounds\.<\/p><\/li>/);
@@ -3882,7 +3984,7 @@ describe('before the page is drawn', () => {
     assert.match(css, /\n\.mine-told \{ flex-basis: 100%; font-weight: 700; \}/);
     // a reel deleted or taken off: in its place, which is given the keyboard (no longer lost to the top of the page)
     assert.match(mine, /const place = el\('li', 'mine-reel mine-gone'\), words = Object\.assign\(el\('p', null, gone\.words\), \{ tabIndex: -1 \}\);/);
-    assert.match(mine, /items\.splice\(Math\.min\(gone\.at, items\.length\), 0, place\);/);
+    assert.match(mine, /shelves\[nth\]\.items\.splice\(gone\.at - before, 0, place\);/);
     assert.match(mine, /block\.querySelector\('\.mine-gone > p'\)\?\.focus\(\{ preventScroll: true \}\);/);
     assert.match(mine, /block\.hidden = reels\.length === 0 && !gone;/, 'the last one gone still says so, with Make another reel under it');
     assert.match(mine, /said\.textContent = told\?\.gone \? '' : words;/, 'said once: a place given the keyboard is read out');
@@ -4923,6 +5025,12 @@ describe('high contrast (colours forced by the system)', () => {
     assert.match(css, /\n {2}& \.mynotes-box::placeholder \{ color: transparent; opacity: 0; \}/);
     assert.match(css, /\.mynotes-box\.is-long\)::placeholder \{ color: var\(--box-soft\); opacity: 1; \}/);
   });
+  it('keeps the black pen\'s mark on its key, and the tails of a heading\'s letters clear of the line under them', () => {
+    assert.match(css, /\n\.pen-mark \{ --line: linear-gradient\(currentColor, currentColor\);/, 'drawn as a background, which the system puts out: there was a gap before Black out more');
+    assert.match(block, /\n {2}\.pen-mark \{ forced-color-adjust: none; color: ButtonText; \}/);
+    // the system puts words on a plate as tall as the font, 1.25 of its size: at 1.04 the second line's covered the foot of the first ("In goes a letter.", /how)
+    assert.match(block, /\n {2}:root:root :is\(h1, h2, #hero-title, #plans-title, \.floor-answer, \.drop-over-title, \.asked-one span, \.asked-line, \.strip-yours span\) \{ line-height: 1\.25; \}/);
+  });
   it('keeps the reel\'s mark on the buttons that make or play a reel, in the buttons\' words\' colour', () => {
     assert.match(css, /\n\.btn-reel::before \{[^}]*background: currentColor;/, 'a background, which the system puts out');
     assert.match(block, /\n {2}\.btn-reel::before \{ forced-color-adjust: none; background: ButtonText; \}/);
@@ -4998,6 +5106,8 @@ describe('the foot of every page', () => {
     assert.deepEqual(links.filter(([, , only]) => only).map(([, href, only, words]) => [href, only.trim(), words]), [['/app', 'data-not-app', 'Add to your phone'], ['/how#questions', 'data-in-app', 'Questions']]);
     for (const way of ['/#make', '/how', '/#examples', '/yours']) assert.ok(links.some(([, href]) => href === way), `${way}: what the bar has, or had, is here`);
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.foot-nav \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(max\(13rem, \(100% - 3rem\) \/ 3 - 1px\), 1fr\)\);/, 'never four');
+    // "How it works and questions" stood on two lines on a laptop at 1280, in three columns of one width (25 Dec 2026)
+    assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n@media \(min-width: 37\.5rem\) \{\n {2}html:not\(\[data-size="2"\], \[data-size="3"\], \[data-space="2"\], \[data-space="3"\], \[data-font="opendyslexic"\]\) \.foot-nav \{ grid-template-columns: repeat\(3, auto\); justify-content: space-between; \}\n\}/, 'each as wide as its longest name');
   });
 });
 
@@ -5496,6 +5606,31 @@ describe('press words to hear them', () => {
     }
   });
 
+  it('has one voice talk at a time, the last one asked for, though the first is still on its way', async () => {
+    // on a slow line Imogen began over Hugh: her Hear was pressed first, and her reel came after his had begun
+    const { startHearing } = await import('../site/js/theatre.js'), { haveReel } = await import('../site/js/reels.js'), said = (url) => ({ reel: { scenes: [{ say: 'Hello.' }] }, clipFor: () => ({ url }) });
+    let come;
+    haveReel({ name: 'quick-voice', ...said('/quick.mp3') });
+    haveReel({ name: 'slow-voice', then(ok) { come = () => ok(said('/slow.mp3')); } });
+    const talking = new Set(), hearOf = (name) => { const key = { dataset: { hear: name }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener: (type, run) => { key.press = run; } }; return key; };
+    class Audio { constructor() { this.paused = true; } addEventListener() { /* nothing stops it here */ } async play() { this.paused = false; talking.add(this.src); } pause() { this.paused = true; talking.delete(this.src); } }
+    const slow = hearOf('slow-voice'), quick = hearOf('quick-voice'), given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [slow, quick] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      startHearing();
+      const first = slow.press();
+      await new Promise((done) => { setImmediate(done); });
+      await quick.press();
+      come();
+      await first;
+      assert.deepEqual([[...talking], slow.textContent, quick.textContent], [['/quick.mp3'], 'Hear', 'Stop']);
+      await slow.press();
+      assert.deepEqual([[...talking], slow.textContent, quick.textContent], [['/slow.mp3'], 'Stop', 'Hear'], 'and pressed again it is heard');
+    } finally {
+      for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
   it('knows where in the page each letter of the words came from, so that a sentence can be marked there', () => {
     const heading = text('Reading is hard work'), words = text('Dyslexia,  or tired eyes.\n Let the reel read.');
     const card = el('LI', [el('H3', [heading]), el('P', [words])]);
@@ -5595,16 +5730,15 @@ describe('press words to hear them', () => {
 });
 
 describe('adding it to Claude from a phone', () => {
-  it('tells someone on a phone that a computer is easier with the presses, not at the foot of the page', () => {
-    const presses = html.claude.slice(html.claude.indexOf('id="presses-title"'), html.claude.indexOf('id="stuck-title"'));
-    assert.match(presses, /Open Claude<\/a>[\s\S]*<div class="add-phone" data-on-phone hidden>\s*<p><strong>On a phone\?<\/strong> Add it on a computer\./);
+  it('tells someone on a phone that it is added on a computer, before anything else there is to do', () => {
+    assert.match(html.claude, /<p data-not-phone><a class="btn btn-gold btn-big" [^>]*>Add it to Claude<\/a><\/p>\s*<div class="add-phone" data-on-phone hidden>\s*<p>You add it on a computer, once\./);
     const app = readFileSync(root('site/js/app.js'), 'utf8');
     assert.match(app, /querySelectorAll\('\[data-on-phone\]'\)\) part\.hidden = device === 'computer';/);
     assert.match(app, /querySelectorAll\('\[data-not-phone\]'\)\) part\.hidden = device !== 'computer';/);
   });
 
   it('offers to send the page to their computer, with words that say what the page is', async () => {
-    assert.match(html.claude, /<button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude\. It takes about a minute\." data-says="#claude-sent">Send it to my computer<\/button>\s*<p class="said" id="claude-sent" role="status"><\/p>/);
+    assert.match(html.claude, /<button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude\. It takes about a minute\." data-says="#claude-sent">Send it to my computer<\/button>\s*<p class="said" id="claude-sent" role="status"><\/p>/);
     const shared = [];
     assert.equal(await sendReel('Add Pixel Reel to Claude', 'https://reels.example/claude', { share: async (what) => { shared.push(what); }, words: 'How to add Pixel Reel to Claude.' }), 'shared');
     assert.deepEqual(shared, [{ title: 'Add Pixel Reel to Claude', text: 'How to add Pixel Reel to Claude.', url: 'https://reels.example/claude' }], 'not "as a pixel reel. Press Play.", which it is not');
@@ -5709,7 +5843,7 @@ describe("a reel's own QR code", () => {
     assert.match(watch, /if \(started\) \{\s+player\.takeReel\(play\.reel, local\(play\.clips\), false\)/, 'and the last');
     assert.match(player, /expecting: \(scene\) => this\.coming && !clipFor\(scene\)/, 'a line still to come is waited for, not read in the browser\'s voice');
     assert.equal(STILL, 'This line is still being recorded. It\u00a0plays in a moment.', 'and the wait is said');
-    assert.match(player, /import \{ beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
+    assert.match(player, /import \{ beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED \} from '\.\/reels\.js';/);
     assert.match(kept, /addEventListener\('reelready'/, 'a reel is kept on the device only once every line is in');
   });
 
@@ -5839,6 +5973,8 @@ describe('the head of Easier reading and of the other panels', () => {
     for (const panel of ['\\.comfort-in', '\\.send-in']) assert.match(css, new RegExp(`\\n${panel} \\{ --pad: 1\\.5rem;[^}]*padding: var\\(--pad\\);`), `${panel}: its padding said once, for its head as well`);
     assert.match(css, /\n {2}\.comfort-in, \.send-in \{ --pad: 1\.125rem; \}/, 'and on a small screen');
     assert.match(css, /\n\.comfort, \.send \{ scroll-padding-top: 9rem; \}/, 'a key reached from the keyboard brought into sight below it');
+    // at 400% zoom on a laptop the window is 320 by 180, and the panel's head kept 56% of it (25 Dec 2026)
+    assert.match(css, /\n@media \(max-width: 30rem\) and \(max-height: 20rem\) \{ \.comfort-head \{ position: static; \} \.comfort-head\[data-under\] \{ box-shadow: none; \} \.comfort, \.send \{ scroll-padding-top: 1rem; \} \}/, 'nor in the way in a very small window');
     assert.match(css, /\n\.comfort-head\[data-under\] \{ box-shadow: 0 var\(--u\) 0 0 var\(--line\); \}/);
     assert.match(css, /\n\.comfort \.comfort-head h2 \{ container-type: inline-size; min-width: calc\(1\.125rem \* 4\.1\); \}\n\.comfort \.comfort-head h2 > span \{ display: block; font-size: min\(2rem, 100cqi \/ 4\.1\); \}/, 'Easier reading\'s title as big as the room beside Done has for "reading", and no smaller than the words under it');
     assert.match(css, /\n:root\[data-font="opendyslexic"\] \.comfort \.comfort-head h2 \{ min-width: calc\(1\.125rem \* 5\.1\); \}\n:root\[data-font="opendyslexic"\] \.comfort \.comfort-head h2 > span \{ font-size: min\(1\.4rem, 100cqi \/ 5\.1\); \}/, 'one row with Done in the widest letters too');
@@ -6065,7 +6201,7 @@ describe('Find a reel, on Your reels', () => {
 
   it('moves the posters without drawing them again, and narrows a list drawn again (a rename, a delete) too', () => {
     assert.match(mine, /names = \(item\) => \[item\.called, item\.querySelector\('\.poster-title'\)\?\.textContent \?\? ''\]\.filter\(\(name\) => findsReel\(name, sought\)\);\n {4}const finds = sought \? reels\.filter\(\(item\) => names\(item\)\.length\) : \[\];/, 'by its name on the page too, which a browser that translates it changes');
-    assert.match(mine, /if \(sought\) list\.replaceChildren\(\.\.\.finds\.map/);
+    assert.match(mine, /const best = finds\.map\([^\n]+\n {6}if \(place\) best\.splice\(told\.found, 0, place\);\n {6}list\.replaceChildren\(\.\.\.best\);/);
     assert.match(mine, /\n {4}narrow\(\);\n {2}\}\n {2}draw\(\);/);
   });
 

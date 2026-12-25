@@ -103,6 +103,23 @@ describe('the words that changed', () => {
     assert.deepEqual(shownOn(picture), ['The fine', '£1,250']);
   });
 
+  // "within 5 days" put right to 6 made "Pay £5,000" on the screen "Pay £6,000", and "2 times a day" put right to 3 said 3 tablets (25 Dec 2026)
+  it('are changed where they stand as they stood in the line: never inside another number, for another sum, or a word that was not touched', () => {
+    for (const [say, now, shown, is] of [
+      ['You must pay £5,000 within 5 days.', 'You must pay £5,000 within 6 days.', 'Pay £5,000 within 5 days', 'Pay £5,000 within 6 days'],
+      ['You must pay £5 within 5 days.', 'You must pay £6 within 5 days.', 'Pay £5 in 5 days', 'Pay £6 in 5 days'],
+      ['It opens at 5pm for 5 days.', 'It opens at 5pm for 7 days.', '5:30pm, 5 days, 1/5, 5.50, 5%, 5-10', '5:30pm, 7 days, 1/5, 5.50, 5%, 5-10'],
+      ['Take 2 tablets, 2 times a day.', 'Take 2 tablets, 3 times a day.', '2 tablets, 2 times a day', '2 tablets, 3 times a day'],
+      ['Ring by 5 June, or by 5 July if you are ill.', 'Ring by 5 June, or by 9 July if you are ill.', '5 June, or 5 July', '5 June, or 9 July'],
+      ['Go to room 123 and ring us.', 'Go to room 124 and ring us.', 'Room 123. Ring 0300 123 1234', 'Room 124. Ring 0300 123 1234'],
+      ['Your rent goes up on 5 May.', 'Your rent goes up on 6 May.', '5 May 2027, up 5%', '6 May 2027, up 5%'],
+      ['There are 5 of them.', 'There are 6 of them.', '(5)', '(6)'],
+      // one change after another: Tuesday, just put in, was changed again
+      ['The bins go on Monday and the boxes on Tuesday.', 'The bins go on Tuesday and the boxes on Wednesday.', 'Bins Monday, boxes Tuesday', 'Bins Tuesday, boxes Wednesday'],
+      ['Turn left at the bank and right at the school.', 'Turn right at the bank and left at the school.', 'Left at the bank, right at the school', 'Right at the bank, left at the school']
+    ]) assert.equal(swapped(shown, swapsIn(say, now)), is, now);
+  });
+
   it('open a sentence with a capital, and stand in the middle of one without', () => {
     const swaps = swapsIn('If you get stuck, ask Dave.', 'If you get stuck, ask anyone in green.');
     assert.equal(swapped('Stuck? Ask Dave.', swaps), 'Stuck? Ask anyone in green.');
@@ -198,7 +215,7 @@ describe('a line of a reel changed by whoever made it', () => {
     store = new DiskStore(dir);
     const lines = async (raw, about) => { asked.push(about); return typeof verdict === 'function' ? verdict(raw, about) : verdict; };
     reels = new Reels({ store, record, video, picture: async () => Buffer.from('png'), lines, log: () => {} });
-    const service = createService({ reels, baseUrl: 'https://reels.example', limits: { lines: new RateLimit({ perHour: 40, perDay: 100 }) }, log: () => {} });
+    const service = createService({ reels, baseUrl: 'https://reels.example', limits: { lines: new RateLimit({ perHour: 400, perDay: 400 }) }, log: () => {} });
     server = service.listen(0);
     await new Promise((ok) => { server.once('listening', ok); });
     local = `http://127.0.0.1:${server.address().port}`;
@@ -241,6 +258,15 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.ok(now.clips.some((clip) => clip.text === TUESDAY));
     const cued = spokenWords(TUESDAY).findIndex(({ word }) => word === 'clean') * 0.4 - 0.25;
     assert.ok(Math.abs(now.reel.scenes[1].picture.moves[0].at - Math.max(0.3, cued)) < 0.06, `and it shakes as "cleaned" is said in the new recording: ${now.reel.scenes[1].picture.moves[0].at}, ${cued}`);
+  });
+
+  it('has the room of its scenes\' names kept as they are now, where the line changed one', async () => {
+    const { id, key } = await made(), was = (await reels.status(id)).longest, title = 'The fridge at the back, by the side door';
+    verdict = { ok: true, kind: '', mend: { title } };
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal((await reels.status(id)).longest, `2. ${title}`);
+    await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY });
+    assert.equal((await reels.status(id)).longest, was, 'and as it was, once it is put back');
   });
 
   it('goes on playing for somebody halfway through it', async () => {
@@ -308,11 +334,20 @@ describe('a line of a reel changed by whoever made it', () => {
     const { id } = await reels.begin('Your reel', { notes: ['when is it'] });
     await reels.write(id, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
     await reels.idle();
-    assert.match((await play(id)).reel.scenes[2].caption, /^Checked on 12 December\. From: nhs\.uk/);
+    assert.match((await play(id)).reel.scenes[2].caption, /^Checked on 12 December 2026\. From: nhs\.uk/);
     await reels.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
     const now = await play(id);
     assert.equal(now.checked, undefined);
     assert.equal(now.reel.scenes[2].caption, 'If you get stuck, ask Dave.');
+    // and one made while that line had no year in it (before 25 December 2026) is known by it still
+    const { id: older } = await reels.begin('Your reel', { notes: ['when is it'] });
+    await reels.write(older, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
+    await reels.idle();
+    const at = `reels/${older}/reel.json`, kept = JSON.parse(await store.get(at));
+    kept.scenes[2].caption = 'Checked on 12 December. From: nhs.uk.';
+    await store.put(at, JSON.stringify(kept), 'application/json');
+    await reels.change(older, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal((await play(older)).reel.scenes[2].caption, 'If you get stuck, ask Dave.');
   });
 
   it('is put back as it was without a word being read or paid for', async () => {
@@ -470,6 +505,9 @@ describe('a line of a reel changed by whoever made it', () => {
       says = () => null;
       assert.deepEqual(await said(2, 'I wear long ones so games does not see.', SOCKS), ['child', 'child'], 'and so does one that nobody can say of');
       assert.deepEqual(await said(2, MONDAY, 'I wear long ones so games does not see.'), [undefined, undefined], 'and it goes with the line, whoever is away');
+      says = (words, { made: told }) => (!told && /running/.test(words) ? 'danger' : 'ordinary');
+      assert.deepEqual(await said(2, 'Dad is asleep in there with it running.', MONDAY), ['danger', 'danger'], 'and a danger is one, whatever the reel is about');
+      assert.deepEqual(await said(2, MONDAY, 'Dad is asleep in there with it running.'), [undefined, undefined]);
       // and what the reel told of before any of it was theirs
       says = (words, { made: told }) => (told ? 'child' : 'ordinary');
       const sad = await made();
@@ -678,7 +716,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
       root.dispatchEvent = () => true;
       startLines({ player, id: ID, key: 'the key', raw, were, onSay, local: (clips) => clips, onChange: (now) => told.push(now) });
       const box = () => document.querySelector('.line-box'), type = async (words) => { box().value = words; await box().tell('input'); };
-      await work({ ...page, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
+      await work({ ...page, player, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
         form: () => document.querySelector('.line-form'), wrong: () => document.querySelector('.line-says').textContent });
     });
   const answers = (reel, more = {}) => new Response(JSON.stringify({ reel, clips: [], changed: 1, scene: 2, taught: null, checked: null, ...more }));
@@ -729,6 +767,27 @@ describe('the page a line is changed on, as somebody uses it', () => {
       assert.equal(status.getAttribute('aria-hidden'), 'true', 'said once');
       await into.press(); await type(TUESDAY); await form().tell('submit');
       assert.deepEqual([status.textContent, heard.textContent], [DONE_SAYS, DONE_SAYS]);
+    });
+  });
+
+  it('opens the line just changed, and not the one before it, for a press as it plays, however long its new words took to come', async () => {
+    // it opened scene 2's words after scene 3 was changed: typed over, it would have been the wrong line (24 Dec 2026)
+    await open({ answer: () => answers(says(TUESDAY)) }, async ({ into, type, box, form, state, player, document }) => {
+      const real = performance.now, late = (by) => { performance.now = () => real.call(performance) + by; };
+      try {
+        await into.press(); await type(TUESDAY);
+        late(4000);   // read afresh, it came four seconds after the press
+        await form().tell('submit');
+        state.playing = true; player.player.elapsedMs = 300;
+        late(9000);
+        await into.press();
+        assert.equal(box().value, TUESDAY);
+        await document.querySelector('.line-leave').press();
+        // and once the reel has gone on, the one just gone is meant, as ever
+        state.index = 2; player.onLine();
+        await into.press();
+        assert.equal(box().value, TUESDAY);
+      } finally { performance.now = real; }
     });
   });
 

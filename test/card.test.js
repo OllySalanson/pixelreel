@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createBank } from '../service/bank.mjs';
 import { besideOf, CARD, drawCard, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
+import { inOurLetters, noPictures } from '../scripts/letters.mjs';
 import { drawingOf } from '../src/stage.js';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
@@ -76,6 +77,19 @@ describe('what a reel is about', () => {
   });
 });
 
+describe('the letters there are to draw a name in', () => {
+  it('are left as they are where all of it can be written', () => {
+    for (const name of ['Why is the sky blue?', 'Dlaczego niebo jest niebieskie? \u017b\u00f3\u0142\u0107', '\u0427\u043e\u043c\u0443 \u043d\u0435\u0431\u043e?', '\u0644\u0645\u0627\u0630\u0627', 'Caf\u00e9 \u00a32.50 \u00a9 20\u00b0C', 'V\u00ec sao tr\u1eddi xanh?', '\u05dc\u05de\u05d4 \u05d4\u05e9\u05de\u05d9\u05dd \u05db\u05d7\u05d5\u05dc\u05d9\u05dd?', '\u10e0\u10d0\u10e2\u10dd\u10db?', '\u053b\u0576\u0579\u0578\u0582']) assert.equal(inOurLetters(name), name);
+  });
+
+  it('lose a little picture and the gap it leaves, a flag or a family whole', () => {
+    assert.equal(noPictures('Happy \u{1F382} birthday, Nan \u{1F389}!'), 'Happy birthday, Nan!');
+    assert.equal(noPictures('Hello \u{1F1EC}\u{1F1E7} from us \u{1F468}\u200d\u{1F469}\u200d\u{1F467}'), 'Hello from us');
+    assert.equal(noPictures('Step 1\ufe0f\u20e3 of 3'), 'Step 1 of 3');
+    assert.equal(noPictures(null), '');
+  });
+});
+
 describe("a reel's own picture", { skip }, () => {
   it('is a PNG the size link previews ask for', async () => {
     const png = await drawCard(reel('gas-meter'));
@@ -102,6 +116,14 @@ describe("a reel's own picture", { skip }, () => {
   it('says how long it lasts only once that is known, and draws a whole scene where the scene is the joke', async () => {
     const wire = reel('electric-wire'), [bare, timed, whole] = [await drawCard(wire), await drawCard(wire, { seconds: 42 }), await drawCard(wire, { whole: true })];
     assert.ok(!bare.equals(timed) && !bare.equals(whole));
+  });
+
+  it('leaves out of its name what there are no letters for, which was drawn as empty boxes', async () => {
+    const named = (title) => drawCard({ format: 'pixelreel/1', title, scenes: [{ title: 'One', caption: 'One.' }] });
+    assert.ok((await named('Happy birthday Nan \u{1F382}')).equals(await named('Happy birthday Nan')), 'a cake');
+    const plain = await named('A pixel reel');
+    for (const name of ['\u4e3a\u4ec0\u4e48\u5929\u7a7a\u662f\u84dd\u8272\u7684\uff1f', '\u0906\u0938\u092e\u093e\u0928 \u0928\u0940\u0932\u093e', '\u{1F382}\u{1F389}']) assert.ok((await named(name)).equals(plain), name);
+    assert.ok(!(await named('Dlaczego niebo jest niebieskie?')).equals(plain));
   });
 
   it('is drawn for a reel with nothing in it to show, as one that tells of a death', async () => {

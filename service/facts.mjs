@@ -9,13 +9,13 @@
 // (warnings.mjs): in doubt the writer's words stay. Each check costs money, so there
 // are at most so many a day, and a reel that could not be checked is never kept for the next to ask.
 import { isDeepStrictEqual } from 'node:util';
-import Anthropic from '@anthropic-ai/sdk';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { recued, reworded, shownOn } from '../src/line.js';
 import { ReelError } from '../src/reel.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
+import { claudeClient } from './libraries.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
@@ -344,7 +344,7 @@ export function sourceParts(given) {
  * could not be checked: the reel goes on as it was, and is kept for nobody else. It never throws. `perDay` bounds how many
  * checks there are a day.
  */
-export function createFactCheck({ client = new Anthropic({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'medium', mender = 'claude-sonnet-5-5', menderEffort = 'low', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function check(raw, { id = '', asked = '', place = null, given = null, language = null, taught = null } = {}) {
     if (given?.unread) { log(`facts: ${id} not checked: only its writer could read what its search found`); return null; }

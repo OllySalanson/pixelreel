@@ -1107,6 +1107,7 @@ function layout(t, p, times, drawn, still = false) {
       delete th.put;   // up out of the chair, or the bed
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
+      th.way = [th.x, to];
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
       // on the way left, what has a front of its own turns to face it, and nothing else is turned round: a 2 from the bank
       // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
@@ -2538,13 +2539,28 @@ function staged(t, px, stage, drawn) {
 /** How far the dark behind a title's words goes on under them, in picture pixels. */
 export const SHADE_UNDER = 7;
 
+/** How big all that stands under a title is drawn where any of it, as big as ever, would stand up behind the words: the biggest that keeps clear of them. */
+const FURTHER = [5, 4, 3].map((n) => n / 6);
+/** How far the tail of a y may hang over the top of a head, in picture pixels: nobody is made smaller for that. */
+const TAIL = 4;
+
+/**
+ * How `things` are seen under a title's `words` (each { foot, x0, x1 }): as they are, unless one is so tall that the words lie across it. "A country?"
+ * was printed over the map of the country, and three of the four who were shown the film could hardly read it (25 Dec 2026).
+ */
+function underWords(things, words, W) {
+  const from = (k) => ({ ...WHOLE, k, x: (W / 2) * (1 - k), y: GROUND * (1 - k) });
+  const clear = ({ k, x, y }) => things.every((th) => words.every(({ foot, x0, x1 }) => (th.feet - th.h) * k + y >= foot - TAIL || (th.x + th.w / 2) * k + x <= x0 || (th.x - th.w / 2) * k + x >= x1));
+  return [WHOLE, ...FURTHER.map(from)].find(clear) ?? from(FURTHER.at(-1));
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, it has no labels, and what stands there keeps clear of the `words`.
  */
 export function drawStage(t, px, stage, look = () => null, drawn = {}) {
-  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
+  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = stage.shade && stage.words ? underWords([...things.values()], stage.words, px.W) : shotAt(t, px, stage, look, drawn, still);
   // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
   const calm = still ? 1 : settled(t, p, things);
   const lift = Math.round(shot.lift);
@@ -2553,7 +2569,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   else drawPlace(px, p.place, calm, sky);
   const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
   // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
-  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  const behind = stage.shade && [...things.values()].some((th) => th.top * shot.k + shot.y < stage.shade - SHADE_UNDER);
   if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
   if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
@@ -2640,7 +2656,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  const named = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  // one on its way past another goes without its label until it is clear of it: both had to shrink and break onto two
+  // lines as they met, and a girl walking past a giraffe was named "Year Zoo 4" (24 Dec 2026)
+  const level = (th) => th.base ?? th.feet, between = (x, [a, b]) => x > Math.min(a, b) && x < Math.max(a, b);
+  const wide = (th) => (th.label ? px.textW(th.label, labelSize(px, th.label, SPOT_WIDTH * 2 - 6)) : th.w) + 6;
+  const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
+  const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];

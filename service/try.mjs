@@ -2,9 +2,10 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, apartFromLinks, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, isLink, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, PICTURE_HERE, wordsOfDocx } from './docx.mjs';
+import { LIMITS } from './limits.mjs';
 
 export { ABOUT_MAX, CHAIN_MAX, NOTE_MAX, NOTES_MAX, PDF_MAX, PICTURE_MAX, TEXT_MAX };
 
@@ -31,13 +32,15 @@ export class TryError extends Error {
    * is, but the day's limit keeps it, as what it cost was paid. `unread`: a page they gave would not open, or had nothing in it, so
    * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
    * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it. `wont`: its writer read what was asked, and
-   * would not, or could not, make a reel of it: its answer, not a slip.
+   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, so it is not one of
+   * theirs either, but their hour and the day keep it as they keep `unread`.
    */
-  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false } = {}) {
+  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false } = {}) {
     super(message);
     this.free = free;
     this.ours = ours;
     this.unread = unread;
+    this.blank = blank;
     this.paused = paused;
     this.final = final;
     this.wont = wont;
@@ -90,12 +93,11 @@ export function tidyText(text) {
 }
 
 /**
- * Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js). With
- * `inWords` (the notes for a first reel, where every link in a note of a few words is read too: linksIn in
- * service/writer.mjs), for the first such link in a few words as well; one in a piece of writing is never read.
+ * Throws a TryError for the first note that is a link Pixel Reel cannot read (linkSays in site/js/given.js), or that has one among a
+ * few words, as every link there is read too (linksIn in service/writer.mjs); one in a piece of writing is never read.
  */
-function refuseLinks(notes, { inWords = false } = {}) {
-  const refused = notes.map((note) => (inWords && fewWords(note) ? linksSay(note) : linkSays(note))).find(Boolean);
+function refuseLinks(notes) {
+  const refused = notes.map((note) => (fewWords(note) ? linksSay(note) : linkSays(note))).find(Boolean);
   if (refused) throw new TryError(refused);
 }
 
@@ -130,10 +132,12 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
-  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).map((note) => tidyText(note));
+  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
-  refuseLinks(kept, { inWords: true });
-  if (kept.join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
+  refuseLinks(kept);
+  // the link beside them, one as in the box, is not of the writing, and has a length of its own: the box cut a long text to fit, and was then told it was too much (24 Dec 2026)
+  const beside = kept.findIndex((note) => isLink(note) && note.length <= LINK_MAX);
+  if (kept.filter((_, i) => i !== beside).join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
   return kept;
 }
 
@@ -154,7 +158,9 @@ const AGAIN_WORDS = { simpler: 'Simpler', shorter: 'Shorter' };
  * from are told apart in the list of a visitor's reels (usability test, 12 Dec 2026: two "Why leap
  * years?" cards, and which was the easy one?): "Why leap years? Simpler", "Tea: Shorter". A reel that
  * was itself made again (`remade`) has its word taken off first, so one made simpler and then shorter
- * is "Tea: Simpler and shorter", and one made simpler twice still "Tea: Simpler".
+ * is "Tea: Simpler and shorter", and one made simpler twice still "Tea: Simpler". A long name gives way
+ * at a word, so that the whole is no longer than a name may be: Make a simpler one under a reel whose name
+ * was over 71 letters failed every time, as Claude cannot put right a name it did not write (24 Dec 2026).
  */
 export function againTitle(title, how, { remade = false } = {}) {
   let base = String(title).trim();
@@ -165,7 +171,9 @@ export function againTitle(title, how, { remade = false } = {}) {
     for (const word of added.slice(1)) if (word) said.add(word.toLowerCase());
   }
   const words = Object.keys(AGAIN_WORDS).filter((one) => said.has(one)).map((one, i) => (i ? one : AGAIN_WORDS[one]));
-  return `${base}${/[?!.]$/.test(base) ? ' ' : ': '}${words.join(' and ')}`;
+  const ends = words.join(' and '), joined = (name) => `${name}${/[?!.]$/.test(name) ? ' ' : ': '}${ends}`;
+  if (joined(base).length <= LIMITS.titleChars) return joined(base);
+  return joined(`${base.slice(0, LIMITS.titleChars - ends.length - '... '.length).replace(/\s+\S*$/, '').replace(/[\s,;:.-]+$/, '')}...`);
 }
 
 const UNREADABLE_FILE = 'Pixel Reel can read a PDF, a Word document, a photo, or plain writing. Save that as a PDF, then give it again.';
@@ -382,6 +390,20 @@ export function whereOf(headers = {}) {
 const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|with|want|like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this|their)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b/i;
 const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|did|should)\b|\bhow\s+to\b/i;
 
+/** "Logo at the end please", set apart from what was asked; and a title that only sounds as if it asks, "What our cafe sells with our logo". */
+const LOGO_THERE = /^\W*(?:and\s+|with\s+)?(?:an?\s+|the\s+)?logos?\s+at\s+the\s+(?:end|start|beginning|top|bottom)\b/i;
+const TITLED = /^\W*(?:what|how|why|who|where|when)\s+(?:my|our|we|you)\b.*\bwith\s+(?:my|our|the)\s+(?:[\w'&-]+\s+){0,3}logos?(?:\s+(?:at|on|in)\s+(?:it|the\s+\w+))?[\s,]*(?:please\b)?[\s.!?)]*$/i;
+
+/**
+ * Whether a sentence of what was typed asks for a logo in the reel. Of one that asks something, only what is set apart from the question can: "What our cafe
+ * sells, with our logo" was taken to ask about a logo, and nobody was told that it was left out (24 Dec 2026). Never where the question is about one.
+ */
+function wantsLogo(words) {
+  if (!ASKS_ABOUT.test(words)) return LOGO.test(words) || LOGO_THERE.test(words);
+  const parts = words.split(/[,;:(]|\s[-\u2013\u2014]\s/), at = parts.findIndex((part) => /\blogos?\b/i.test(part));
+  return at > 0 ? !ASKS_ABOUT.test(parts[at]) && (LOGO.test(parts[at]) || LOGO_THERE.test(parts[at])) : TITLED.test(words);
+}
+
 /**
  * What the notes of `source` ask for that no reel can do yet, for its page to say to whoever made it: 'logo', their own logo in it,
  * or null. A picture is read and never shown, so a shop's reel came back with no logo and no word of it, and its owner pressed again,
@@ -389,7 +411,7 @@ const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|
  */
 export function cannotDo(source) {
   const asked = (source.notes ?? []).filter((note) => fewWords(note)).flatMap((note) => note.split(/(?<=[.?!])\s+|\n/));
-  return asked.some((words) => LOGO.test(words) && !ASKS_ABOUT.test(words)) ? 'logo' : null;
+  return asked.some(wantsLogo) ? 'logo' : null;
 }
 
 /** True if what a visitor gave is one note and nothing else, to be read in English: all that a kept reel can answer (saved.mjs). */
@@ -438,6 +460,6 @@ export function replyJson(text) {
     try { objects.push(JSON.parse(braced)); } catch { /* not JSON: some words in braces */ }
   }
   const reel = objects.findLast((object) => Array.isArray(object?.scenes) || typeof object?.cannot === 'string') ?? objects.at(-1);
-  if (reel === undefined) throw new TryError('Claude did not write a reel that time. Try again.');
+  if (reel === undefined) throw new TryError('Claude did not write a reel that time. Try again.', { blank: true });
   return reel;
 }

@@ -43,6 +43,12 @@ describe('Your reels, with none', () => {
     assert.ok(house(LAPTOP, { still: true }).much > house(LAPTOP, { met: 0 }).much * 1.5);
   });
 
+  it('has a beam from its projector, wider all the way down, wherever the projector has room', () => {
+    const beam = (screen) => house(screen, { met: 0 }).g.rects.filter((r) => String(r.c).startsWith('rgba(255,232,170,'));
+    const lit = beam(LAPTOP);
+    assert.ok(lit.length > 20 && lit[0].w < lit.at(-1).w, 'a window lit and no beam was a lamp on a wall');
+  });
+
   it('keeps its seats off the page\'s words, and what Reelie says on the screen', () => {
     for (const screen of [LAPTOP, PHONE, SMALL]) {
       const [w, h, end] = screen, { g, spot } = house(screen, { met: 60 });

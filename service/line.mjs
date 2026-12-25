@@ -4,10 +4,10 @@
 // know, so they are never held to a source, nor made better: they are let through as they are typed, or turned away. The
 // same look says what else in the scene still says what the line said before, where changing the same words there did not
 // put it right (withLine, src/line.js). One that cannot be checked is not changed: nothing unread is ever put behind a link.
-import Anthropic from '@anthropic-ai/sdk';
 import { leftBehind, shownOn } from '../src/line.js';
 import { AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { DayCap, LIMITS } from './limits.mjs';
 import { replyJson } from './try.mjs';
 import { warningsLost } from './warnings.mjs';
@@ -91,7 +91,7 @@ const words = (given) => (typeof given === 'string' ? given.replaceAll('\u2014',
  * Claude Haiku reads it, and has let no harm by; but it turns some good lines away with the bad ("One blue pill at ten", 9 of 60 of them on
  * 23 Dec 2026), so what it turns away `second`, Claude Sonnet, has the last word on, as in the fact check (facts.mjs).
  */
-export function createLineCheck({ client = new Anthropic({ timeout: 20_000, maxRetries: 1 }), model = 'claude-haiku-5-5', second = 'claude-sonnet-5-5', effort = 'low', perDay = 2000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createLineCheck({ client = claudeClient({ timeout: 20_000, maxRetries: 1 }), model = 'claude-haiku-5-5', second = 'claude-sonnet-5-5', effort = 'low', perDay = 2000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
 
   /** What `reader` says of it: { ok, kind, mend }. What it cost is told to `paid`, answered or not. */

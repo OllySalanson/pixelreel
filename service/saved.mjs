@@ -56,7 +56,7 @@ import { everyday } from './everyday.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { layoutInShort, laidOut } from './layout.mjs';
 import { voiceHold } from './money.mjs';
-import { countsFromNow, markFor, MARKS, needsReel, weakness, wontPlay } from './older.mjs';
+import { countsFromNow, markFor, MARKS, needsReel, ofItsYear, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { troubleIn } from '../site/js/trouble.js';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, READING, readerOf } from './reels.mjs';
@@ -97,8 +97,8 @@ const STEER = new RegExp(String.raw`(([,;:]|\s(and|then|also|but|plus))\s*(pleas
  */
 export function impersonal(question) {
   const words = tidy(question);
+  if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;   // first, as it is said at once of a whole page somebody pasted
   if (troubleIn(question)) return false;   // somebody's own trouble goes on no shelf, however it is put
-  if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
   if (/[?!.]\s+[\p{L}\p{N}]/u.test(words) || STEER.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself)(?![\p{L}\p{N}])/u.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(we|us|our|ours|ourselves|let['’]?s)(?![\p{L}\p{N}])/u.test(words) && !everyday(words)) return false;
@@ -122,6 +122,24 @@ export function timeless(question) {
   return !/(^|[^\p{L}\p{N}])(today|today's|today’s|tonight|tonight's|tonight’s|tomorrow|tomorrow's|tomorrow’s|yesterday|yesterday's|yesterday’s|now|nowadays|currently|current|latest|recent|recently|this (morning|afternoon|evening|week|month|year|season|spring|summer|autumn|winter|christmas)|next|last|ago|until|till|til|(days|weeks|months|years|hours|minutes|sleeps) (left|to go)|so far|monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|since|anniversary|how long (has|have|is it|was it)|(what|which) (time|day|date|month|year) is it|(what is|what's|what’s|whats) the (time|date))(?![\p{L}\p{N}])/u.test(words);
 }
 
+/**
+ * What is set or moves every year, or as somebody is voted in: a rate or a price ("How much is the minimum wage?", "What is the energy price cap?"), a day that falls on
+ * another date each year ("When is Easter?", "When do the clocks change?"), and who holds a post or a record ("Who is the prime minister?"). Kept, last year's
+ * would be handed to whoever asks the next (25 Dec 2026). How such a thing works is as true any year, and is kept ("How does council tax work?").
+ */
+const YEARLY = new RegExp(String.raw`(^|[^\p{L}\p{N}])(${[
+  String.raw`(how much|what)(['’]?s| is| are)( [\p{L}\p{N}'’-]+){0,4} (minimum wage|living wage|state pension|pension credit|child benefit|universal credit|personal allowance|tax (bands?|brackets?|rates?|return deadline)|price cap|(interest|base|inflation|exchange|mortgage|vat|bank) rates?)`,
+  String.raw`how much (is|are)( [\p{L}\p{N}'’-]+){0,4} (pensions?|benefits?|allowance|council tax|income tax|road tax|vat|inflation|tv licen[cs]e|stamps?|passports?|visas?|prescriptions?|mot|petrol|electricity|gas|rent|houses?)`,
+  String.raw`how much (does|do|did|will|would|should|is|are|to)( [\p{L}\p{N}'’-]+){0,8} (cost|costs|earn|earns|paid|charge|charges)`,
+  String.raw`how much (is|are) (a|an|one)(?! (billion|million|trillion|thousand|hundred|dozen|gallon|pint|litre|cup|teaspoon|tablespoon|ounce|stone|gram|kilo|kilogram|ton|tonne|light)(?![\p{L}\p{N}])) [\p{L}\p{N}'’-]+`,
+  String.raw`(price|cost) of|(what|how much)(['’]?s| is| are)( [\p{L}\p{N}'’-]+){0,3} average (wage|salary|pay|price|rent|house price)`,
+  String.raw`when (is|are|does|do|will|['’]s)( [\p{L}\p{N}'’-]+){0,3} (tax returns?|tax year|deadline|easter|good friday|lent|pancake day|shrove tuesday|ash wednesday|mother['’]?s day|mothering sunday|father['’]?s day|eid|ramadan|diwali|hanukkah|passover|chinese new year|lunar new year|black friday|thanksgiving|bank holidays?|half terms?|terms?|school holidays|clocks|elections?|world cup|euros|olympics|paralympics|eurovision|super bowl|wimbledon|budget)`,
+  String.raw`who(['’]?s| is| are| runs| leads| owns)( [\p{L}\p{N}'’-]+){0,4} (prime minister|president|king|queen|monarch|pope|chancellor|(home|foreign|health) secretary|minister|mayor|leader|ceo|boss|manager|captain|champions?|record holder|(richest|oldest|tallest|fastest|strongest) (man|woman|person|people))`
+].join('|')})(?![\p{L}\p{N}])`, 'u');
+
+/** True if a typed question's answer is only this year's (YEARLY). Asked again while its reel is written it is joined, as it is the same that minute; but it is not kept. */
+export const yearly = (question) => YEARLY.test(tidy(question));
+
 /** Words that ask an age, which is counted from the day it is asked (timeless). */
 const AGED = /(^|[^\p{L}\p{N}])(how old|(days|weeks|months|years) old|(what is|what's|what’s|whats) the age of)(?![\p{L}\p{N}])/u;
 
@@ -134,6 +152,8 @@ export const shareable = (source) => oneQuestion(source) && impersonal(source.no
 const SAVED = 'saved';
 /** The most readings of kept reels in other voices made in one day: each is paid for by the letter where Speechify reads (about a US cent, some 650 letters), out of a month's allowance that new reels need too. */
 const READ_PER_DAY = 60;
+/** And how many of the answers' own pages may have the lines they lack read in one (readRest()): a line or two each, once, and never out of the readings above, which are visitors' own. */
+const PAGES_PER_DAY = 200;
 /** How much of a day's readings may go to those who chose no voice (hand()): the rest are kept for those who did. */
 const UNASKED = 0.75;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
@@ -173,6 +193,18 @@ const isFor = (entry, place, asked = entry.question) => entry.example === true |
 
 /** How many of the kept reels' entries are read from the store at once, where all of them are looked through. */
 const AT_ONCE = 16;
+
+/**
+ * Of kept `readings` (Saved.readings), the one of each of `readers` that has the most of `lines`, the one with the least left to be read first (in letters), and of two
+ * as good the earlier reader's: [{ who, at, clips }], `clips` one for each line, or undefined where that has none.
+ */
+export function rested(readings, lines, readers) {
+  const order = [...new Set(readers)], found = readings.filter(({ who }) => order.includes(who)).map((one) => {
+    const clips = lines.map((line) => one.clips.find(({ text }) => text === line));
+    return { who: one.who, at: one.at, clips, left: lines.reduce((sum, line, i) => sum + (clips[i] ? 0 : line.length), 0) };
+  }).sort((a, b) => a.left - b.left || order.indexOf(a.who) - order.indexOf(b.who));
+  return found.filter(({ who }, i) => found.findIndex((one) => one.who === who) === i).map(({ who, at, clips }) => ({ who, at, clips }));
+}
 
 /** What `read` gives for each of `list`, in its order, at most AT_ONCE of them being read at a time. */
 async function readEach(list, read) {
@@ -345,13 +377,14 @@ export class Saved {
   /**
    * Why kept `entry` may not be handed out again, in a few words for the log, or null if it may: a change marked it faulty
    * (MARKS in older.mjs; a mark that looks at the reel needs `reel`), or it is a typed question that the rules here no
-   * longer let be shared. Whichever reel maker made it makes no difference.
+   * longer let be shared, by its words or by what its `reel` says of the year it was made in (ofItsYear). Whichever reel maker made it makes no difference.
    */
   faultOf(entry, reel = null) {
     const mark = markFor(this.marks, 'faulty', entry, reel);
     if (mark) return mark.why;
     if (entry.example || !entry.question) return null;
-    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : null;
+    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year'
+      : reel && ofItsYear(reel, Date.parse(entry.made)) ? 'it says what a thing costs, or what is so, in the year it was made' : null;
   }
 
   /**
@@ -503,7 +536,7 @@ export class Saved {
    * A reading for somebody without an account (`free`) is held against the free pot, and past it is handed out as it is.
    *
    * One with a line put right since it was kept (mends.mjs) is read afresh so in every voice, the one it was kept in too, just as
-   * it would be in another voice, and each reading kept under a mark of its new lines. The copy itself, which reels are played from, stays
+   * it would be in another voice, but for the lines `narrator` has read already (readings()), and each reading kept under a mark of its new lines. The copy itself, which reels are played from, stays
    * as it was, and so does a reading by `narrator` from before (`had`), which is what is handed out as it is while no new one can be made.
    */
   async hand(entry, copy, narrator, options, chosen = true, free = false) {
@@ -525,15 +558,19 @@ export class Saved {
       if (joined) this.alongside(joined.id, leader, at);
       return joined;
     }
-    // known as being read before anything is waited for, so that a press a moment after this one joins it
+    return (await this.beginReading({ entry, at, of, raw: anew ?? copy.reel, narrator, under, how, chosen, free })) ?? asIs();
+  }
+
+  /** hand()'s and readRest()'s reading of kept `entry` by `narrator`, to be kept `under`: known as being read before anything is waited for, so that a press a moment after this one joins it. The reel being read, or null (readAfresh()). */
+  async beginReading({ entry, at, of, raw, narrator, under, how, chosen, free }) {
     let begun = null;
     const lead = { id: new Promise((ok) => { begun = ok; }), chosen };
     this.reading.set(under, lead);
     let given = null;
     try {
-      given = await this.readAfresh(at, of, anew ?? copy.reel, how, chosen, free);
+      given = await this.readAfresh(entry, at, of, raw, how, chosen, free);
       if (given) this.keepReading(entry, narrator, given.id, lead, under);
-      return given ?? (await asIs());
+      return given;
     } finally {
       if (!given && this.reading.get(under) === lead) this.reading.delete(under);
       begun(given?.id ?? null);
@@ -551,16 +588,17 @@ export class Saved {
     return given;
   }
 
-  /** hand()'s reading afresh of what is kept at `at`, `of` being what is known of it and `raw` the reel to be read, by `how.reader` (`how` goes to Reels.adopt): the reel being read, or null where it cannot be read now. */
-  async readAfresh(at, of, raw, how, chosen, free) {
+  /** beginReading()'s reading afresh of what is kept of `entry` at `at`, `of` being what is known of it and `raw` the reel to be read, by `how.reader` (`how` goes to Reels.adopt): the reel being read, or null where it cannot be read now. */
+  async readAfresh(entry, at, of, raw, how, chosen, free) {
     if (this.now() < this.away || (chosen ? this.reels.full(how.reader) : !this.reels.freeNow(how.reader))) return null;
-    if (!(await this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED)))) return null;
+    if (!(await (how.lasting ? this.allowed('pages', PAGES_PER_DAY) : this.allowed('read', chosen ? this.readPerDay : Math.floor(this.readPerDay * UNASKED))))) return null;
     // its reading is paid for, so what it costs is held against the day's safety stop where there is one (money.mjs)
-    const held = this.money ? await this.money.hold(voiceHold(raw.scenes), { free }) : null;
+    const [had = null] = rested(await this.readings(entry), raw.scenes.map(({ say }) => say), [how.reader]);
+    const held = this.money ? await this.money.hold(voiceHold(raw.scenes.filter((_, i) => !had?.clips[i])), { free }) : null;
     if (held?.refused) return null;
     let given;
     try {
-      given = await this.reels.adopt(at, of, { ...how, spare: !chosen });
+      given = await this.reels.adopt(at, of, { ...how, had: had?.at, spare: !chosen });
     } catch (err) {
       if (held) this.money.end(held.ticket);
       if (!(err instanceof BusyError)) throw err;
@@ -581,14 +619,28 @@ export class Saved {
   alongside(id, leader, at) {
     this.afterwards(async () => {
       const had = new Set();
-      for (const until = this.now() + this.patience; ;) {
+      const waiting = async () => {
         const mine = await this.reels.status(id);
-        if (!mine || !['queued', 'recording'].includes(mine.state)) return;   // deleted, or given what it is to have
-        const state = await this.reels.follow(id, leader, had);
-        if (state === 'ready' && (await this.reels.asKept(id, `reels/${leader}`))) return;
-        if (state !== 'queued' && state !== 'recording' || this.now() >= until) {
-          if (!at || !(await this.reels.asKept(id, at))) this.reels.enqueue(this.reels.voiceJob(mine));   // that gone too, or none kept: read for itself
-          return;
+        return mine && ['queued', 'recording'].includes(mine.state) ? mine : null;   // null: deleted, or given what it is to have
+      };
+      for (const until = this.now() + this.patience; ;) {
+        try {
+          const mine = await waiting();
+          if (!mine) return;
+          const state = await this.reels.follow(id, leader, had);
+          if (state === 'ready' && (await this.reels.asKept(id, `reels/${leader}`))) return;
+          if (state !== 'queued' && state !== 'recording' || this.now() >= until) {
+            if (!at || !(await this.reels.asKept(id, at))) this.reels.enqueue(this.reels.voiceJob(mine));   // that gone too, or none kept: read for itself
+            return;
+          }
+        } catch (err) {
+          // the store in trouble for a moment left it waiting for ever, as nothing else looks at it (25 Dec 2026): looked at again, and past `until` read for itself
+          if (this.now() >= until) {
+            const mine = await this.reels.untilTaken(waiting, this.every);
+            if (mine) this.reels.enqueue(this.reels.voiceJob(mine));
+            return;
+          }
+          this.log(`saved: ${id} could not be given ${leader}'s reading just then, so it is looked at again: ${err.message}`);
         }
         await this.wait(this.every);
       }
@@ -835,6 +887,75 @@ export class Saved {
   }
 
   /**
+   * Where the voice of thing to try `question` is, for its lasting page (lasting.mjs), which has the pictures and the words itself: { at, clips }, the
+   * folder in the store and its recordings, as each is in a manifest. The first of `narrators` who has read every one of `lines` just as it is now,
+   * else whoever it was kept in; null where none has, as with a line put right that nobody has asked to hear yet (hand()). It only reads: nothing is
+   * recorded, handed out or counted.
+   */
+  async voiceOf(question, lines, narrators = [this.reels.usual]) {
+    const entry = await this.offering(question, UK);
+    if (!entry) return null;
+    const copy = `${SAVED}/${entry.key}/${entry.at}`, raw = await this.json(`${copy}/reel.json`), mark = raw ? this.reels.mended.mark(raw) : '';
+    for (const at of [...new Set([...narrators.filter(Boolean), '']).values()].map((who) => (who ? `${copy}${mark}.${who}` : copy))) {
+      const clips = (await this.json(`${at}/audio/manifest.json`))?.clips ?? [], mine = lines.map((line) => clips.find(({ text }) => text === line));
+      if (mine.length && mine.every(Boolean)) return { at, clips: mine };
+    }
+    return null;
+  }
+
+  /** Every reading kept of `entry`'s reel, the one it was made with too, whether or not its lines have been put right since: [{ who, at, clips }], `who` read it, the folder in the store, and its recordings, as in a manifest. */
+  async readings(entry) {
+    const copied = `${SAVED}/${entry.key}/${entry.at}`, keys = await this.store.list(`${SAVED}/${entry.key}`), lists = '/audio/manifest.json';
+    const at = keys.filter((key) => key.startsWith(copied) && key.endsWith(lists)).map((key) => key.slice(0, -lists.length)).filter((folder) => folder === copied || keys.includes(`${folder}/${READING}`));
+    const read = await Promise.all(at.map(async (folder) => { const manifest = await this.json(`${folder}${lists}`); return manifest && { who: readerOf(manifest), at: folder, clips: manifest.clips ?? [] }; }));
+    return read.filter(Boolean);
+  }
+
+  /**
+   * What there is of the voice of thing to try `question`, for its lasting page, where voiceOf() finds none: { who, at, clips, whole, id }.
+   * Of the usual narrator, whoever it was kept in and Peter, `who` has the least left to read; `clips` are the recordings there are of `lines`, and `whole` says
+   * whether that is every one. A reading of the rest that is under way here (readRest()) is in it as it comes, `id` being its reel. Null where nothing is kept.
+   * It only reads, as voiceOf() does, but looks at every reading kept, so it is asked only once voiceOf() has found nobody.
+   */
+  async voiceSoFar(question, lines) {
+    const entry = await this.offering(question, UK), readings = entry ? await this.readings(entry) : [];
+    const kept = readings.find(({ at }) => at === `${SAVED}/${entry.key}/${entry.at}`), [best] = kept ? rested(readings, lines, [this.reels.usual, kept.who, 'peter']) : [];
+    if (!best) return null;
+    let { clips } = best, id = null;
+    if (!clips.every(Boolean)) {
+      id = (await this.reading.get(`${kept.at}${this.reels.mended.mark(await this.json(`${kept.at}/reel.json`))}.${best.who}`)?.id) ?? null;
+      const coming = id ? (await this.reels.manifest(id))?.clips ?? [] : [];
+      clips = lines.map((line, i) => coming.find(({ text }) => text === line) ?? clips[i]);
+    }
+    return { who: best.who, at: best.at, clips: clips.filter(Boolean), whole: clips.every(Boolean), id };
+  }
+
+  /** The recording `file` of `voice` (voiceOf() or voiceSoFar()), or null. */
+  async soundOf(voice, file) {
+    return (voice.id && (await this.reels.file(voice.id, `audio/${file}`))) || this.store.get(`${voice.at}/audio/${file}`);
+  }
+
+  /**
+   * Has the lines of lasting page `question` that nobody has read read, by whoever has the least left to read (voiceSoFar()), as somebody has pressed Play
+   * there: once, and kept for the next. Only those lines: on 24 Dec 2026 a line or two had been put right in 39 of the 64, and reading each of those reels
+   * afresh would have been 32,000 letters, where 10,000 were new. Nobody is handed a reel, as the page plays it as it comes. `free` is hand()'s. True
+   * where all of it is read, or is being read; false where it cannot be now, as when too many wait, or the day's readings are all made.
+   */
+  async readRest(question, lines, { free = false } = {}) {
+    const voice = await this.voiceSoFar(question, lines);
+    if (!voice || voice.whole || voice.id) return Boolean(voice);
+    const entry = await this.offering(question, UK), copy = await this.sound(entry);
+    if (!copy) return false;
+    const { mended } = this.reels, words = mended.respoken(copy.reel), at = `${SAVED}/${entry.key}/${entry.at}`, under = `${at}${mended.mark(copy.reel)}.${voice.who}`;
+    if (!lines.every((line) => words.scenes.some(({ say }) => say === line))) {   // made again since its page was written
+      this.log(`saved: "${question}" is not read for its page, which has other words than the reel that is kept`);
+      return false;
+    }
+    if (this.reading.has(under)) return true;   // begun by somebody else, a moment ago
+    return Boolean(await this.beginReading({ entry, at, of: entry, raw: words, narrator: voice.who, under, how: { reader: voice.who, words, lasting: true }, chosen: true, free }));
+  }
+
+  /**
    * The things to try with none kept, or one made by the reel maker as it was, or kept only as
    * somebody's typed question (later()): [{ question, entry }], entry null where none is kept.
    */
@@ -896,8 +1017,8 @@ export class Saved {
   /**
    * Keeps a visitor's reel `id` as the one for the `question` they typed, once it is recorded,
    * if the question is nobody's own (impersonal) and does not hang on what day it is
-   * (timeless), and Claude said the same of the reel it wrote (`general`), and nothing it says counts from the day it was
-   * made (countsFromNow in older.mjs); and only where
+   * (timeless) or what year (yearly), and Claude said the same of the reel it wrote (`general`), and nothing it says counts from the day it was
+   * made or is of that year (countsFromNow, ofItsYear in older.mjs); and only where
    * typed questions are kept, none is kept for it already that may be handed out (sound()), and not too
    * many have been today. It is kept for as far as its answer holds: the `place` it was made for, the whole UK or everyone, as Claude
    * said (`reach`) and the rules in reach.mjs agree (spotOf). Their reel stays their own: what is kept is
@@ -957,7 +1078,7 @@ export class Saved {
   }
 
   later(question, id, { general = false, reach = null, place = null } = {}) {
-    if (!this.typed || !general || !impersonal(question) || !timeless(question)) {
+    if (!this.typed || !general || !impersonal(question) || !timeless(question) || yearly(question)) {
       this.unlead(id);
       return;
     }
@@ -968,7 +1089,7 @@ export class Saved {
       if (status?.state !== 'ready' || !factsStand(status) || await this.found(question, place)) return;
       // nor one whose own words count from the day it was made ("137 years old"), whatever its question and its writer said
       const reel = await this.reels.reel(id);
-      if (countsFromNow(reel) || !(await this.allowed('typed', this.typedPerDay))) return;
+      if (countsFromNow(reel) || ofItsYear(reel, this.now()) || !(await this.allowed('typed', this.typedPerDay))) return;
       const spot = spotOf({ said: reach, question, reel, place });
       const kept = await this.keep(question, id, spot);
       if (!kept) return;

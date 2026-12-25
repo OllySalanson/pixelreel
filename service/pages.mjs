@@ -20,7 +20,8 @@ import { BlockList, isIP } from 'node:net';
 import zlib from 'node:zlib';
 import { Parser } from 'htmlparser2';
 import { linkSays, TEXT_MAX } from '../site/js/given.js';
-import { pageReader, TooDeep, WORDS_LEAST } from '../site/js/pagewords.js';
+import { firstPart, goesOn } from './first-part.mjs';
+import { CHARSET, pageReader, readAs, TooDeep, WORDS_LEAST, wordsSaved } from '../site/js/pagewords.js';
 
 export { WORDS_LEAST };
 
@@ -158,11 +159,11 @@ async function bodyOf(response) {
   return Buffer.concat(parts);
 }
 
-/** A page's bytes as words, in the letters it says it is written in (its header's, else its own <meta>'s), or UTF-8. */
+/** A page's bytes as words, in the letters its header says it is written in, or as they are found to be (wordsSaved). */
 function decoded(bytes, type) {
-  const named = /charset\s*=\s*["']?([\w:.-]+)/i;
-  const charset = named.exec(type)?.[1] ?? named.exec(bytes.subarray(0, 2048).toString('latin1'))?.[1] ?? 'utf-8';
-  try { return new TextDecoder(charset).decode(bytes); } catch { return new TextDecoder().decode(bytes); }
+  const charset = CHARSET.exec(type)?.[1];
+  try { if (charset) return readAs(charset, bytes); } catch { /* letters nobody has heard of */ }
+  return wordsSaved(bytes, { page: true });
 }
 
 /**
@@ -249,7 +250,7 @@ export async function readPage(address, options = {}) {
   const long = (text.match(/[\p{L}\p{N}]+/gu) ?? []).length;
   if (long < WORDS_LEAST) throw new PageError('too few words');
   if (signIn && long < WORDS_LEAST * 3) throw new PageError('it asks for signing in');   // a long page may have a box to sign in as well
-  return { link: address, site: new URL(url).hostname.replace(/^www\./, ''), title, text: text.slice(0, PAGE_MOST), more: text.length > PAGE_MOST };
+  return { link: address, site: new URL(url).hostname.replace(/^www\./, ''), title, text: firstPart(text, PAGE_MOST), more: text.length > PAGE_MOST };
 }
 
 /** The line of dashes a page's words are given between. */
@@ -263,6 +264,6 @@ export const between = (words) => `${EDGE}\n${words.replace(/-{4,}/g, '---')}\n$
 
 /** A page (from readPage) as the writer is given it. */
 export function pageText(page) {
-  const said = [page.title && `Title: ${page.title}`, page.text, page.more && '(The page goes on. This is its first part.)'].filter(Boolean).join('\n');
+  const said = [page.title && `Title: ${page.title}`, page.text, page.more && goesOn('page')].filter(Boolean).join('\n');
   return between(said);
 }

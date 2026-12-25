@@ -235,6 +235,9 @@ export function startLetter(holder = document.getElementById('munch')) {
   };
   for (const kind of ['pointermove', 'pointerdown']) document.addEventListener(kind, follow, { passive: true });
   document.addEventListener('touchmove', (e) => follow(e.touches[0]), { passive: true });
+  // On a phone the letter waits out of sight until it is asked for, and its two pictures, 68 KB, shared the line with the scripts: on a slow one the keys worked a
+  // quarter of a second later for them. So there they are fetched once the page has come, or as somebody asks for the letter, whichever is first
+  const fetched = () => { if (answer.src) return; page.loading = 'eager'; answer.src = page.dataset.answer; };
   const press = holder.querySelector('.munch-press'), feed = () => {
     if (began !== null || !woke || 'own' in holder.dataset) return;
     tell(false);
@@ -250,6 +253,7 @@ export function startLetter(holder = document.getElementById('munch')) {
   const ask = document.getElementById('munch-ask'), hero = holder.parentElement;
   if (ask) hears(ask, () => {
     ask.replaceWith(holder);
+    fetched();
     ready.then(() => {
       press.focus({ preventScroll: true });
       holder.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
@@ -262,6 +266,7 @@ export function startLetter(holder = document.getElementById('munch')) {
   const files = document.getElementById('mynotes-files');
   const arm = () => {
     count('letter_yours');
+    fetched();
     feeder ??= import('./feed.js').then(({ startFeed }) => startFeed({ holder, canvas, x, small, leave: again }));
     armed?.abort();
     armed = new AbortController();
@@ -283,7 +288,9 @@ export function startLetter(holder = document.getElementById('munch')) {
   });
   holder.addEventListener('drop', arm);   // or dropped straight on him: the box takes in whatever is dropped on this part of the page (notes.js)
   const inHand = (image) => (image.complete && image.naturalWidth ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); }));
-  answer.src = page.dataset.answer;
+  page.addEventListener('load', fetched, { once: true });   // come into sight by itself, as a phone is turned: the one brings the other
+  if (holder.offsetWidth || document.readyState === 'complete') fetched();
+  else if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(fetched, 500), { once: true });
   const ready = Promise.all([inHand(page), inHand(answer)]).then(() => {
     holder.append(canvas);
     holder.dataset.on = '';

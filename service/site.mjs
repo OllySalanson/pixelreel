@@ -2,7 +2,8 @@
 // and credits. Everything it shows lives in site/: one layout (site/layout.html) that every
 // page shares, and a page each in site/pages/, written as HTML or, for the plain ones, as
 // Markdown. This puts a page together; service/static.mjs serves the files a page loads.
-import { cutHtml, onWall, wallHtml } from './examples.mjs';
+import { cutHtml, moreAsked, onWall, wallHtml } from './examples.mjs';
+import { LASTING, lastingOf, lastingReel, overStill } from './lasting.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedOf, checkedParts } from '../site/js/checked.js';
@@ -19,7 +20,7 @@ import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
-import { chatHtml } from './chat.mjs';
+import { ASKED, LONG_MINUTES, longHtml, shownHtml } from './chat.mjs';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
@@ -497,7 +498,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * for the longest and none of it moves what is under them, then or the moment it can be played.
  * It is drawn as its script will leave it (site/js/watch.js): no Play, its buttons off (`off`:
  * so too one that could not be made), and the name it has while Claude writes it out of sight,
- * for the script to put what was asked for in its place (round 108: for a moment as the page
+ * for the script to put what was asked for in its place, and the room, unseen, for the `longest` of its scenes' names beside its widest time, and for how `long` a made one is, which its script says on the key that plays it (round 108: for a moment as the page
  * opened, a reel being made looked ready to play, and was called Your reel, then all of that
  * changed at once). It has Stop too, out of sight, which the script shows under what the wait says to whoever asked for
  * the reel on this device while Claude writes it (usability test N1; STOP_WORDS).
@@ -510,8 +511,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  */
 export const STOP_WORDS = 'Stop and change my question';
 
-export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting) } = {}) {
-  const reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null;
+export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, longest = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
   const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
@@ -524,19 +524,20 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>
+    <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
   </div>
   <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
-  <div class="reel-cap">
+  <div class="reel-cap${longest?.name ? ' has-room' : ''}">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
     <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
-    <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}
+    <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}${longest?.name ? `
+    <div class="cap-room" aria-hidden="true"><span class="cap-name">${escapeHtml(longest.name)}</span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(ROOM)}</span></div>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
-  <div class="reel-keys">
+  <div class="reel-keys at-first">
     <button class="reel-back" type="button"${keyOff}>Back</button>
-    <button class="reel-play" type="button"${keyOff}><span class="on">Play</span><span>Pause</span><span>Again</span></button>
+    <button class="reel-play" type="button"${keyOff}><span class="on"${long ? ` data-room="${escapeHtml(long)}"` : ''}>Play</span><span>Pause</span><span>Again</span></button>
     <button class="reel-next" type="button"${keyOff}>Next</button>
     <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${soundHtml(SOUND_WORDS.on)}</span><span>${keyIcon(SOUND_ICONS.off)}${soundHtml(SOUND_WORDS.off)}</span></button>${waiting ? `
     ${stepsHtml(stepOf({ state: waiting.state }))}` : ''}
@@ -1033,7 +1034,7 @@ function art(kind, name, scale, values = {}) {
   // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -1105,12 +1106,23 @@ export const officialHtml = (help) => (help?.page ? officialLink(help.page) : ''
 
 const dropComments = (html) => html.replace(/<!--[\s\S]*?-->\n?/g, '');
 
+/** The lists siteModules has read, by the script each begins from, and the version of the code they are of. */
+let modulesOf = { version: null, lists: null };
+
 /**
  * Every script the site's pages load, as addresses: site/js/main.js and all it imports, and
  * all they import. A page names them all (scriptsAhead), so a browser does not have to
- * fetch one to learn about the next.
+ * fetch one to learn about the next. Read once, until a script changes (codeVersion): a made reel's page is put together for
+ * everybody who opens it, and reading 97 files again for each was two thirds of that work, on the one thread all share (24 Dec 2026).
  */
 export function siteModules(entry = '/site/js/main.js') {
+  const version = codeVersion();
+  if (modulesOf.version !== version) modulesOf = { version, lists: new Map() };
+  if (!modulesOf.lists.has(entry)) modulesOf.lists.set(entry, modulesFrom(entry));
+  return modulesOf.lists.get(entry);
+}
+
+function modulesFrom(entry) {
   const found = new Set();
   const visit = (path) => {
     if (found.has(path)) return;
@@ -1230,7 +1242,7 @@ export function postersHtml({ links = false, except = null } = {}) {
         ${links ? `<a class="poster" href="/watch/${name}"${called}>` : `<button class="poster" type="button" data-reel="${name}" data-kicker="Now showing"${called}>`}
           <canvas class="shot" data-reel="${name}" data-scene="${scene}" data-hover width="960" height="540" aria-hidden="true"></canvas>
           <span class="poster-title">${escapeHtml(reelTitle(name))}</span>
-          <span class="poster-meta"><span class="poster-kind">${kind}</span><span class="poster-length" data-length="${name}">About a minute</span></span>
+          <span class="poster-meta"><span class="poster-kind">${kind}</span> <span class="poster-length" data-length="${name}">About a minute</span></span>
         ${links ? '</a>' : '</button>'}
       </li>`;
   }).join('\n');
@@ -1384,7 +1396,12 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
   if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
-  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml), claudefree: doorOn ? 'Free on every Claude plan. It does not use up your free reels here. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.' : 'Free, on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.', noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '' });
+  if (name === 'claude') Object.assign(links, {
+    long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,
+    claudefree: 'It is free on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.',
+    noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '',
+    nocomputer: links.here === 'on' ? '<p class="add-none">No computer? <a href="/#make">Make a reel right here</a>.</p>' : ''
+  });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
@@ -1395,9 +1412,13 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   if (name === 'privacy' && !markdown) Object.assign(links, shredSays({ door: doorOn, other }), { docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/privacy.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   if (name === 'delete') Object.assign(links, leaveSays({ door: doorOn, spriteSvg }));
   if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
+  // A page names its own styles where they are used, and they go in its head. Safari and Firefox paint what stands under a stylesheet that is still coming, without
+  // it: Examples was a bare list of underlined words till its own came, and Back to the front page landed 1,100 pixels over where it was left (25 Dec 2026).
+  const styles = [];
   const main = (markdown
     ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
-    : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');
+    : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2')
+    .replace(/[ \t]*(<link rel="stylesheet" href="[^"]+">)\n?/g, (line, style) => { if (!styles.includes(style)) styles.push(style); return ''; });
   const ahead = (fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`);
   const code = codeVersion();
   return ofVersion(fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')).replaceAll('{{examples}}', links.examples), path), {
@@ -1412,6 +1433,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     // and those of the page's own script; before them all, the script of what the page is a picture of, and its pictures, which run and come before the rest of it is awake
     scripts: (facts.art ?? '').split(' ').filter(Boolean).map((file) => `<link rel="ahead" ${file.endsWith('.png') ? 'as="image"' : 'as="fetch" crossorigin'} fetchpriority="high" href="${escapeHtml(file)}">\n`).join('') + scriptsAhead(facts.first, '/site/js/main.js', facts.module),
     first: facts.first ? `<script type="module" src="${escapeHtml(facts.first)}"></script>\n` : '',
+    styles: styles.map((style) => `${style}\n`).join(''),
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
@@ -1509,8 +1531,8 @@ export function robotsTxt(baseUrl, listed = false) {
 }
 
 /** The pages a search engine may list, once the site is listed. */
-export function sitemapXml(baseUrl, door = null) {
-  const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...WATCH.map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
+export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
+  const pages = [...Object.keys(pagesAt(door)).filter((path) => !isUnlisted(path, door)), ...[...WATCH, ...(lasting ? LASTING : [])].map((name) => `/watch/${name}`)].map((path) => `  <url><loc>${escapeHtml(`${baseUrl}${path}`)}</loc></url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.join('\n')}\n</urlset>\n`;
 }
 
@@ -1570,6 +1592,37 @@ export function watchPage(name, baseUrl, { listed = false, here = false, countin
       reeltitle: escapeHtml(title), theplayer: playerHtml(name), others: postersHtml({ links: true, except: name }), sheetsteps: sheetStepsHtml(name),
       // when it ends it offers the next one round: after the last example, the reel that explains Pixel Reel
       nextname: next, nexttitle: escapeHtml(reelTitle(next))
+    }
+  });
+}
+
+/**
+ * The lasting page of drawn answer `name` (lasting.mjs): its cartoon, one press to play, then every word of it as a comic strip whose last picture is
+ * empty, for whoever is reading, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
+ */
+export function lastingPage(name, baseUrl, { listed = false, counting = null, door = null, lasts = null } = {}) {
+  const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
+  const player = playerHtml(name, { reel: { title: question, intro: says, scenes } })
+    .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
+    .replace(`<p class="reel-title">${escapeHtml(question)}</p>`, `<h1 class="reel-title" id="watch-title">${escapeHtml(question)}</h1>`);
+  return sitePage('answer', baseUrl, {
+    listed,
+    counting,
+    door,
+    path: `/watch/${name}`,
+    title: `${search} A short cartoon - Pixel Reel`,
+    shared: question,
+    description: says,
+    image: `${baseUrl}/watch/${name}/card.png`,
+    imagealt: scenes[0].caption,
+    fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
+    values: {
+      here: 'on',
+      reeltitle: escapeHtml(question), theplayer: player, long: seconds ? `A ${seconds}-second cartoon` : 'A short cartoon',
+      strip: scenes.map(({ caption, say }, i) => `<li><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488" loading="lazy" decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
+      asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
+      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}.</p>` : '',
+      others: moreAsked(question, { lasts })
     }
   });
 }

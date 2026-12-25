@@ -40,6 +40,8 @@ export class PdfError extends Error {
   }
 }
 
+/** How far across a page a line begins that is not its letter's own, but of what stands beside it. */
+const BESIDE = 0.4;
 /** The most pieces beginning or ending at one place across a page that are looked at for a small one's neighbour. */
 const BESIDE_MOST = 300;
 /**
@@ -82,11 +84,13 @@ export function pageLines({ items, width }) {
   let last = null;
   for (const row of rows) {
     row.items.sort((a, b) => a.x - b.x);
-    let line = '', end = null;
+    const across = (item) => Math.min(ACROSS, Math.round((item.x / width) * ACROSS * 0.6));
+    // what stands beside the letter is not at its edge: a panel's own line stood in the middle of a sentence (24 Dec 2026)
+    let line = row.items[0].x > width * BESIDE ? ' '.repeat(across(row.items[0])) : '', end = null;
     for (const item of row.items) {
       const gap = end === null ? 0 : item.x - end;
       if (end !== null) {
-        if (gap > row.high * 1.5) line = `${line}   `.padEnd(Math.min(ACROSS, Math.round((item.x / width) * ACROSS * 0.6)));
+        if (gap > row.high * 1.5) line = `${line}   `.padEnd(across(item));
         else if (gap > row.high * 0.15 && !line.endsWith(' ')) line += ' ';
       }
       const big = beside.get(item), before = line.slice(-LOOKED_AT);

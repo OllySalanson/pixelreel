@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
@@ -76,6 +76,20 @@ export function addTalker(talker) { talkers.add(talker); }
 export const isQuiet = () => soundKeptOff(deviceStorage()) || globalThis.document?.documentElement?.dataset.sound === 'off';
 
 /**
+ * Takes the sound as it was last left somewhere else: in another tab, or on the page this one was left for, which Back comes back from. Switched off there, it was on
+ * here, and the next press on Play spoke out loud in a quiet room (25 Dec 2026). Switched on there, nothing here that is playing starts to talk by itself.
+ */
+export function soundElsewhere(storage = deviceStorage()) {
+  if (!storage) return;   // a browser that keeps nothing: this page alone knows
+  const muted = soundKeptOff(storage);
+  if (!muted && [...talkers].some((talker) => talker.player?.playing)) return;
+  if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
+  for (const talker of talkers) talker.hearSound?.(muted);
+}
+globalThis.addEventListener?.('storage', (e) => { if (e.key === SOUND_KEPT) soundElsewhere(); });
+globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted) soundElsewhere(); });
+
+/**
  * The browser's own voice, which reads a line that has no recording, made to read at a
  * clock's pace too: whatever rate the narrator gives it is the rate at the usual pace.
  */
@@ -120,7 +134,7 @@ function pairKeys(keys) {
 
 function setKeys(keys) {
   fitSteps(keys.querySelector(':scope > .reel-steps'));
-  keys.classList.remove('stacked', 'paired', 'wordy');
+  keys.classList.remove('at-first', 'stacked', 'paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
   const oneRow = () => new Set(shown.map((button) => button.offsetTop)).size === 1;
   if (shown.length !== 4 || oneRow()) return;
@@ -310,6 +324,7 @@ export class ReelPlayer {
     this.seek = find('reel-seek');
     this.fill = find('reel-seek-fill');
     this.title = find('reel-title');
+    this.capRoom = find('cap-room');   // on a made reel's page, till its names are here (holdCaption)
     this.time = find('reel-time');
     this.words = find('reel-words');
     this.live = find('reel-live');
@@ -368,6 +383,8 @@ export class ReelPlayer {
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
+      const first = this.words.firstElementChild;
+      if (first && !first.childElementCount) first.textContent = keepStarts(first.textContent.replaceAll('\u00a0', ' '));   // two of its words are kept together in these letters, or not
       this.paint(performance.now());
       this.wake();
     });
@@ -620,7 +637,7 @@ export class ReelPlayer {
     this.root.classList.toggle('is-full', on);
     this.root.classList.toggle('is-filling', on && over);
     document.documentElement.classList.toggle('reel-filling', on && over);   // the page under it holds still
-    this.fullKey.setAttribute('aria-pressed', String(on));
+    // its name says what it does, so it is never "pressed" as well: "Leave full screen, pressed" was said to have left it
     this.fullKey.setAttribute('aria-label', on ? 'Leave full screen' : 'Fill the screen');
     for (const icon of this.fullKey.children) icon.classList.toggle('on', (icon === this.fullKey.firstElementChild) !== on);
     this.wake();
@@ -1106,6 +1123,7 @@ export class ReelPlayer {
       this.endLine?.setAttribute('data-end', '');
       this.unreachedLine = this.lines[own.length + ending.length + this.held.length];
       for (const p of this.lines.slice(own.length + ending.length, own.length + ending.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
+      for (const p of this.lines.slice(own.length + ending.length)) p.setAttribute('data-aside', '');   // the player's own words, not the reel's, which are bigger on a phone
       this.holdCaption();
     }
     this.showWords(state);
@@ -1235,9 +1253,11 @@ export class ReelPlayer {
   holdCaption() {
     fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
-    const kept = this.locked ? parseFloat(cap.style.minHeight) || 0 : 0;   // no less while a line is typed: the box's own letters come as it opens
+    const wide = cap.offsetWidth, wait = this.show?.waited && this.waitTook && this.waitTook.wide === wide ? this.waitTook.tall : 0;   // nor less than its wait took, with Stop under the words: they have its room, and nothing under them moves as it opens
+    const kept = Math.max(wait, this.locked ? parseFloat(cap.style.minHeight) || 0 : 0);   // no less while a line is typed: the box's own letters come as it opens
     cap.style.minHeight = '';
     cap.classList.remove('time-under');
+    if (reel && this.capRoom) { cap.classList.remove('has-room'); this.capRoom.remove(); this.capRoom = null; }   // the page's own guess of it, till the names were here (playerHtml, service/site.mjs)
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
     const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
     // the room the tallest name takes, and the tallest a name beside a time is
@@ -1279,6 +1299,7 @@ export class ReelPlayer {
     }
     write(this.time, time);
     write(this.title, now);
+    if (!reel) this.waitTook = { wide, tall: most };
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 

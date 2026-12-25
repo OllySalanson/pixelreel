@@ -18,9 +18,14 @@ import { TURNSTILE_TEST } from '../service/robot.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { Tally } from '../service/tally.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { findFfmpeg } from '../scripts/voices.mjs';
 import { freePort } from './free-port.js';
 import { fakePicture, fakeRecord } from './ready-fakes.js';
+
+let ffmpeg = null;
+try { ffmpeg = findFfmpeg(); } catch { /* the one test that makes a video skips */ }
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
 after(async () => { for (const end of ends) await end(); rmSync(tmp, { recursive: true, force: true }); });
@@ -434,7 +439,7 @@ describe('the service itself, started as it is', () => {
     assert.ok(await until(() => copy.stopped, 5000));
   });
 
-  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: !oneFree().length }, async () => {
+  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: (!oneFree().length && 'needs taskset') || (!ffmpeg && 'needs ffmpeg') }, async () => {
     const voice = join(tmp, 'quick-voice.sh');
     writeFileSync(voice, `#!/bin/sh\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
     // says what it starts, which begins as it would
@@ -757,6 +762,32 @@ describe('KeepAwake', () => {
     assert.ok(await until(() => !awake.holding && !awake.open.size));
   });
 
+  it('holds nothing through an hour after somebody left, with only a timer asking whether it is up, and soon says nothing of itself either', async () => {
+    const port = await freePort(), url = `http://127.0.0.1:${port}`, clock = { at: Date.now() }, now = () => clock.at, writes = [], left = 20 * 60_000;
+    let asked = 0;
+    const awake = new KeepAwake({ url, now, linger: 30, again: 40, fetch: (...how) => { asked++; return fetch(...how); } });
+    const store = new DiskStore(join(tmp, 'an-hour')), put = store.put.bind(store);
+    store.put = (key, data) => { if (/^counts\/.*\.json$/.test(key)) writes.push(clock.at); return put(key, data); };
+    const tally = new Tally({ store, now, during: awake.during, alone: () => awake.alone, lookMs: 5, writeMs: 1 });
+    await tally.load();
+    const server = createService({ reels: new Reels({ store, record: fakeRecord }), baseUrl: url, keepAwake: awake });
+    await new Promise((ok) => { server.listen(port, '127.0.0.1', ok); });
+    awake.start();
+    ends.push(async () => { tally.close(); awake.stop(); server.close(); server.closeAllConnections(); });
+    await (await fetch(`${url}/no-such-page`)).text();
+    tally.counter('somebody').add();
+    assert.ok(await until(() => writes.length && !awake.holding && !awake.open.size && !awake.work.size), 'what they did is kept');
+    const from = clock.at, began = asked;
+    for (let n = 0; n < 12; n++) {
+      clock.at += 5 * 60_000 + 1000;
+      assert.equal(await (await fetch(`${url}/health`)).text(), 'ok');
+      await wait(60);
+    }
+    assert.equal(asked, began, 'not one request of its own, each of which is paid for');
+    assert.ok(writes.some((at) => at > from), 'it says for a while that it is still running');
+    assert.deepEqual(writes.filter((at) => at > from + left + 6 * 60_000).map((at) => Math.round((at - from) / 60_000)), [], 'and the timer does not keep that going, as it is nobody');
+  });
+
   it('is not run off its feet by something else that answers at its address', async () => {
     let asked = 0;
     const { awake, log } = await site({ fetch: async () => { asked++; return new Response('welcome'); } });
@@ -778,6 +809,20 @@ describe('KeepAwake', () => {
     assert.ok(await until(() => Boolean(awake.holding), 1000), 'and goes on with it when they do');
     going = false;
     await more;
+  });
+
+  it('takes a timer that only asks whether it is up for nobody', async () => {
+    const { awake, asked, url } = await site({ most: 300 });
+    assert.equal(awake.alone, false);
+    for (let n = 0; n < 8; n++) { await (await fetch(`${url}/health`)).text(); await wait(60); }
+    assert.equal(awake.alone, true, 'however often it asks');
+    const before = asked.length;
+    await awake.during('a look now and then', wait(60));
+    assert.equal(asked.length, before, 'and nothing is held for');
+    await (await fetch(url)).text();
+    assert.equal(awake.alone, false, 'until somebody comes');
+    await awake.during('work', wait(60));
+    assert.ok(asked.length > before);
   });
 
   it('lets go at once as the service stops', async () => {

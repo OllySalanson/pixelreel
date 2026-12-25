@@ -12,7 +12,8 @@
 // 16 s, 18 Dec 2026), and a document that takes longer than READ_MS to read is turned away as
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
-import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter } from '../site/js/pagewords.js';
+import { firstPart } from './first-part.mjs';
+import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter, rowOf } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -27,8 +28,13 @@ export const LIST_MAX = 1024 * 1024;
  */
 export const READ_MS = 250;
 
+/** The most headers, footers and notes looked at in one document: a long report with new ones for each of its hundred parts has 600. */
+const BESIDE_PARTS = 1000;
+
 /** The most letters of what stands at the top of a document's pages, at their foot, or in its notes that are read. */
 const BESIDE_MOST = 2_000;
+/** The fewest words at the top or foot of a page with nothing else on it that are a letter, and not only the name on its paper. */
+const LETTER_LEAST = 8;
 
 /** A Word document that cannot be read: `why` is 'big' (it unpacks to too much) or 'broken'. */
 export class DocxError extends Error {
@@ -268,14 +274,15 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
         else lines.push(line);
       } else if (name === 'tc' && tables.length) {
         const table = tables.at(-1);
-        table.cells.push(table.cell.filter(Boolean).join(' '));
+        table.cells.push(table.cell.flatMap((line) => line.split('\n')).map((line) => line.trim()).filter(Boolean));
         table.cell = [];
       } else if (name === 'tr' && tables.length) {
-        const table = tables.at(-1), row = table.cells.join(' | ').trim();
+        // a letter may be laid out in a table, whole in a cell of it with who to ring in the next: a line to each of its lines, and not one for all of it (24 Dec 2026)
+        const table = tables.at(-1), { cells } = table, row = rowOf(cells), read = row === null ? cells.filter((cell) => cell.length).flatMap((cell, i) => (i ? ['', ...cell] : cell)) : [row];
         table.cells = [];
-        if (!row.replace(/[\s|]/g, '')) continue;
-        if (tables.length > 1) tables.at(-2).cell.push(row);   // a table in a table's cell
-        else lines.push(row);
+        if (!cells.some((cell) => cell.length)) continue;
+        if (tables.length > 1) tables.at(-2).cell.push(...read);   // a table in a table's cell
+        else lines.push(...read);
       } else if (name === 'tbl') tables.pop();
       continue;
     }
@@ -311,7 +318,7 @@ const WORDY = /wordprocessingml\.(document|template)\.main\+xml|ms-word\.(docume
 /**
  * The words of a Word document (.docx), from its own bytes: null if the bytes are not a Word
  * document at all (not a zip, or the zip of a spreadsheet or of slides), or else its words,
- * which may be none (a document of pictures alone), with what stands at the top and foot of its pages and its notes round them. Throws a DocxError for a Word document
+ * which may be none (a document of pictures alone), with what stands at the top and foot of its pages and its notes round them, or is all there is. Throws a DocxError for a Word document
  * that cannot be read: locked, broken, or unpacking to too much, or to more than can be read
  * in READ_MS. `most` is passed on to wordsOfXml.
  */
@@ -338,22 +345,37 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   if (!override || !WORDY.test(override)) return null;   // a spreadsheet, slides, or something else in a zip
   const entry = entries.get(part);
   if (!entry) throw broken();
-  const words = wordsOfXml(textOf(unpacked(bytes, entry)), { most, until });
-  if (!/[\p{L}\p{N}]/u.test(words)) return words;
+  const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until });
   // a letter's own heading may say who it is from, and that it is the last notice; one that cannot be read is no reason to turn the letter away
   const folder = part.slice(0, part.lastIndexOf('/') + 1);
-  const beside = (kind, called) => {
+  let parts = 0, looked = 0;   // how many are looked at beside the letter so far, and their letters
+  const linesIn = (kind, letters, between) => {
     const said = new Set();
     for (const [name, one] of entries) {
       if (!name.startsWith(folder) || !kind.test(name.slice(folder.length))) continue;
+      if (++parts > BESIDE_PARTS || looked > UNPACKED_MAX) break;
       try {
-        const lines = wordsOfXml(textOf(unpacked(bytes, one, LIST_MAX)), { most: BESIDE_MOST, until }).split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line));
-        if (lines.length) said.add(lines.join(' | '));
+        looked += LIST_MAX;   // as much as it may be, until it is read
+        const inside = textOf(unpacked(bytes, one, LIST_MAX));
+        looked += inside.length - LIST_MAX;
+        const lines = wordsOfXml(inside, { most: letters, until }).split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line));
+        if (lines.length) said.add(lines.join(between));
       } catch (err) {
         if (!(err instanceof DocxError)) throw err;
       }
     }
-    return said.size ? [`(${called}: ${[...said].join(' | ').slice(0, BESIDE_MOST)})`] : [];
+    return [...said];
+  };
+  if (!/[\p{L}\p{N}]/u.test(words)) {
+    // an appointment typed at the top of an empty page is the letter itself, and was told that it had no words (24 Dec 2026). Where the page has a
+    // picture, that is the letter, and what stands over it only its paper
+    if (tagsCalled(xml, 'drawing', until).length || tagsCalled(xml, 'pict', until).length || tagsCalled(xml, 'object', until).length) return words;
+    const all = [...linesIn(/^header\d*\.xml$/, most, '\n'), ...linesIn(/^footer\d*\.xml$/, most, '\n')].join('\n');
+    return (all.match(/[\p{L}\p{N}]+/gu) ?? []).length >= LETTER_LEAST ? all : words;
+  }
+  const beside = (kind, called) => {
+    const all = linesIn(kind, BESIDE_MOST, ' | ').join(' | ');
+    return all ? [`(${called}: ${firstPart(all, BESIDE_MOST)}${all.length > BESIDE_MOST ? ' ...' : ''})`] : [];
   };
   return [...beside(/^header\d*\.xml$/, 'At the top of its pages'), words, ...beside(/^footer\d*\.xml$/, 'At the foot of its pages'), ...beside(/^(?:footnotes|endnotes)\.xml$/, 'Its notes')].join('\n');
 }

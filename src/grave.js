@@ -31,8 +31,21 @@ const wordsOf = (scene) => [scene?.say, scene?.caption, scene?.title].filter((te
 
 /** Words for long ago; a year before Christ; and a king or queen by number. */
 const LONG_AGO = /\b(?:medieval|middle ages|ancient|romans?|vikings?|tudors?|victorians?|pharaohs?|aztecs?|behead\w*|guillotin\w*|1?\d(?:st|nd|rd|th)[ -]centur(?:y|ies))\b/i, BEFORE_CHRIST = /\b\d+ ?(?:BC|BCE|AD)\b|\bAD ?\d/, REGNAL = /\b(?:Henry|Edward|Richard|Charles|James|George|Louis|William|Catherine|Philip|Rameses) (?:I|II|III|IV|V|VI|VII|VIII|IX|X|XIV|XVI)\b/;
+/**
+ * What says that a number is no year: money, part of a longer number, a helpline ("1300 555 018"), a time ("at 1400"), how much or how far, and how many, but where it says when ("In
+ * 1864 children worked here"). "It killed 1500" was the year 1500, so an earthquake of this week was old history, and its film ticked and cheered (24 Dec 2026).
+ */
+const PART_BEFORE = /(?:[\u00a3$\u20ac] ?|\d[.,]|\d{3,} |\bat )$/, PART_AFTER = /^(?:[.,]\d|[ -]\d{3}(?!\d)|[\u00b0%]| ?(?:mph|km|kg|mg|ml|cm|mm|kwh|[mgl])\b| (?:square |cubic )?(?:miles?|metres?|meters?|kilometres?|kilometers?|feet|foot|yards|inches|tonnes?|tons?|kilos?|grams?|litres?|liters?|degrees|calories|watts|volts|pounds|dollars|euros|pence)\b| (?:a|an|per|each|every) (?:hour|day|week|month|year|person|night)\b)/i;
+const WHEN = /\b(?:in|since|until|till|during) $/i;
+const MANY_BEFORE = /\b(?:kill(?:s|ed|ing)?|drown(?:s|ed)?|claim(?:s|ed)?|injur(?:es|ed)|hurt|wound(?:s|ed)|carr(?:y|ies|ied|ying)|costs?|weigh(?:s|ed)?|holds?|more than|less than|fewer than|at least|at most|up to|over|nearly|almost|another|some|only|an extra) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another) )?$/i;
+const MANY_AFTER = /^ (?:people|men|women|children|soldiers|passengers|lives|of|died|dead|deaths|drowned|(?:were|are) (?:killed|dead|hurt|injured|wounded|missing)|years|months|weeks|days|hours|minutes|seconds|times|cars|homes|houses|containers|ships|words|pages|jobs|animals|species|others|more)\b/i;
+
 /** Every year `text` says. */
-const yearsIn = (text) => [...text.matchAll(/\b(1\d{3}|20[0-2]\d)s?\b(?! (?:people|men|women|children|soldiers|passengers|lives|of ))/g)].map((m) => Number(m[1]));
+export const yearsIn = (text) => [...text.matchAll(/\b(?:1\d{3}|20[0-2]\d)(?=s?\b)/g)].filter(({ index }) => {
+  const before = text.slice(Math.max(0, index - 40), index), after = text.slice(index + 4, index + 40);
+  if (/^s\b/.test(after)) return !PART_BEFORE.test(before);
+  return !PART_BEFORE.test(before) && !PART_AFTER.test(after) && (WHEN.test(before) || !(MANY_BEFORE.test(before) || MANY_AFTER.test(after)));
+}).map(({ 0: said }) => Number(said));
 
 // ---------- who is a real person ----------
 
@@ -136,7 +149,7 @@ const DEATH = new RegExp([
   '\\b(?:on board|aboard|astronauts?|the crew)\\b[^.!?]{0,30}\\b(?:died|were killed|perished|drowned|lost their lives)\\b|\\b(?:lost (?:his|her|their) (?:life|lives)|passed away|slipped away (?:peacefully|quietly|just|in)|born still|(?:he|she) never recovered|(?:he|she|they|people) did(?: not|n.t) survive|heart stopped (?:suddenly|beating)|did(?: not|n.t) live to see|never seen alive|bod(?:y was|ies were) found)\\b',
   '\\b(?:he|she)\\b[^.!?]{0,20}\\b(?:never|did(?: not|n.t)) (?:come|came|get|got) home(?: again| that (?:day|night))?(?=[.!?,;]|$)',
   '\\b(?:my|your|our|his|her|their) (?:(?:old|poor|dear|family|pet) )?(?:pet|dog|puppy|cat|kitten|rabbit|hamster|guinea pig|pony|horse|goldfish|budgie|parrot)\\b[^.!?]{0,20}\\b(?:died|dying|passed away|put to sleep(?! (?:for|by|with|before)\\b))',
-  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-])|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
+  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-]| (?:teeth|tooth|weight|hair|fat|fluff|feathers|fur|bump)\\b)|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
   '\\b(?:he|she|son|daughter|classmate|colleague|loved one|great-gran\\w*|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend|gran|granny|grandma|grandmother|grandad|grandpa|grandfather|nan|nana|aunt|auntie|uncle|cousin|partner|twin|neighbour|teacher)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
@@ -151,6 +164,7 @@ const DEATHS = new RegExp([
   '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
   `\\b(?:people|men|women|children|fans|workers|crew|passengers|pupils|families|them|\\d{2,}|${NUMBERS})\\b[^.!?]{0,50}\\b(?:(?:never|not|didn't|n't) (?:make it|made it|come|came|get|got|go|went|returned?|reach(?:ed)?)\\b[^.!?]{0,20}(?:home|back|out|shore|returned?|again)|never (?:returned|came home))\\b|\\b(?:\\d{2,}|${NUMBERS}) (?:people |children )?were crushed(?=[.!?,;]|$| to death)`,
   `\\b(?:lives were lost|(?:${NUMBERS}|all|both|everyone|everybody)\\b[^.!?]{0,30}\\bwere (?:all |both )?(?:lost|killed))\\b|\\b(?:${NUMBERS}) (?:[a-z]+ ){0,3}(?:died|perished)\\b`,
+  '\\bkill(?:s|ed|ing) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another|an estimated) )?\\d[\\d,]*(?![\\d%]|[.,]\\d)(?: (?:million|thousand|hundred))?(?=[.!?,;]|$| (?:in(?! (?:every|each|an? hundred|a thousand)\\b)|on|and|that|when|here|there)\\b)',
   '\\bwere (?:\\w+ly |all |both )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
   '\\bshot dead (?:\\w+[ -]){0,2}(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|\\w+ty(?:-\\w+)?|dozens|hundreds|of them)\\b',
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'

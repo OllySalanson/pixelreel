@@ -63,6 +63,14 @@ describe('many people behind one address', () => {
     assert.ok((await said[5].json()).error.startsWith(HOUR_SAYS));
   });
 
+  it('makes the reel of a child whose words show who to ring, however many were made from the school in that hour', async () => {
+    // held to five an hour, which nobody else there is: "No more reels just now", to the one who most needed an answer (25 Dec 2026)
+    const from = { 'x-forwarded-for': '198.51.100.9' };
+    assert.deepEqual((await Promise.all(Array.from({ length: 6 }, () => press(from)))).map(({ status }) => status), Array(6).fill(200));
+    const asked = await post('/try', { notes: ['my uncle keeps coming into my room at night'] }, { ...from, 'x-reel-place': 'GB', 'x-reel-check': `good:make:${++solved}`, 'x-reel-press': 'a1b2c3d4e5f6'.repeat(4) });
+    assert.equal(asked.status, 200, JSON.stringify(await asked.clone().json()));
+  });
+
   it('sends a class of thirty their numbers to sign in with, and never leaves the rest of the day without any', async () => {
     let people = 0;
     /** `many` people at `address` ask, one after another: how many were sent theirs before the first who was not, and what that one was told. */
