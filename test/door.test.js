@@ -1270,16 +1270,20 @@ describe('the website with the front door on', () => {
     assert.match(sitePage('reel', 'https://reels.example', { door, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } }), /<p class="watch-joined" data-quiet hidden data-styled><svg[\s\S]*?<\/svg><span>You're in\.<\/span><\/p>/);
   });
 
-  it('asks whoever has just made their last reel without an account to join, beside it, with the ways in to press there', () => {
+  it('says under the box what the next reel asks of whoever has just made their last without an account, and leaves them the box', () => {
     const page = (more = {}, name = 'reel') => sitePage(name, 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' }, ...more }, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
-    const ask = /<div class="mynotes-ask" id="mynotes-ask">[\s\S]*?\n {2}<\/div>/.exec(page())[0];
-    assert.deepEqual([...ask.matchAll(/<(?:h2|p|span)[^>]*>([^<]+)</g)].map(([, words]) => words), ['Make another?', '5 free reels every month.', 'Continue with Google', 'Continue with Facebook', 'Continue with Microsoft', 'Use my email', 'No password, and no card.']);
-    assert.match(ask, /<button class="btn join-way" type="button" data-open="account"/);
-    assert.doesNotMatch(ask, / id="account-/, 'the panel has those names');
-    // no wider than its box, however large the reader's own letters: at 125% on a phone it read "3 free reels every mont" (24 December 2026)
-    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n\.mynotes-ask \{ display: none; grid-template-columns: minmax\(0, 1fr\); \}/);
-    assert.doesNotMatch(css, /\.mynotes-ask [^{]*\{[^}]*nowrap/);
+    const line = (html) => /<p class="mynotes-ask">.*<\/p>/.exec(html)[0], words = (html) => line(html).replace(/<[^>]*>/g, '');
+    assert.equal(words(page()), 'Sign in to make more: 5 free reels every month. No card.');
+    assert.equal(words(page({ free: null })), `${SIGN_UP_SAYS.more} No card.`);
+    assert.match(line(page()), /<button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in<\/button>/);
+    // four keys to join with stood in place of the box, before the reel had been watched: strangers took them for a wall (25 Dec 2026)
+    const side = /<aside class="mynotes"[\s\S]*?<\/aside>/.exec(page())[0], css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.doesNotMatch(side, /Continue with|join-way/);
+    assert.ok(side.indexOf('id="mynotes-says"') < side.indexOf('class="mynotes-ask"') && side.indexOf('class="mynotes-ask"') < side.indexOf('id="watch-again"'), 'over the keys that make it again, which ask the same of them');
+    assert.match(css, /\n\.mynotes-ask \{ display: none;/);
+    assert.match(css, /\nhtml\[data-made\]\[data-last\]:not\(\[data-account="in"\]\) \.mynotes > \.urgent\[hidden\] ~ \.mynotes-says:empty \+ \.mynotes-ask \{ display: block; \}/, 'till the box says something itself: said twice, one under the other, as they close the panel; and never under who to ring at once');
+    assert.match(side, /<div class="urgent[^"]*"[^>]* hidden>[\s\S]*id="mynotes-says"/, 'whose place in the box is before it, and out of sight until it is needed');
+    assert.doesNotMatch(css, /\[data-last\][^{]*\.mynotes[^{]*\{ display: none/, 'and nothing in the box makes way for it');
     assert.doesNotMatch(page({ signUp: false }), /mynotes-ask/, 'never where nobody is asked to join');
     assert.doesNotMatch(page({}, 'home'), /mynotes-ask/, 'only beside a reel');
     const kept = new Map(), device = { setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) };

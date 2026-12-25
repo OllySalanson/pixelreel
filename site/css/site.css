@@ -2164,10 +2164,6 @@ html:not([data-microphone]) .mynotes-mic, html[data-microphone='record'] .mynote
 /* Make it, at the end of the box's row of keys: as small as a gold button with words is anywhere (btn-small), with room
    round it for its dark edge and its lip inside the frame. Readable before there is anything to make: not gold, but it can
    still be pressed, and puts the cursor in the line. */
-/* beside a reel the page was drawn for while it was still being made, there is no reel to follow yet: Make it is out of
-   sight until there is (notes.js), keeping its room, so the box and all under it stay where they are when it comes;
-   beside one drawn as made, it is there from the start */
-#watch:not([data-state="ready"]) .mynotes:not(.is-followable) .mynotes-make { visibility: hidden; }
 .mynotes .mynotes-make { width: auto; min-height: 2.75rem; padding: 0.4rem 1.1rem; margin: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 3) auto; font-size: 1.125rem; scroll-margin-bottom: 1rem; }   /* (.mynotes is there to outweigh the width a button has on a phone); brought into sight (a thing to try, notes.js), it has room under it for its lip */
 .mynotes .mynotes-make:focus-visible { outline-offset: calc(var(--u) / 2); }   /* its ring inside the box's frame, not over it */
 .mynotes-make:disabled, .mynotes-make[aria-disabled="true"] { --bg: var(--box-off); --lip: var(--box-off-edge); --fg: var(--box-ink); --edge: var(--box-off-edge); opacity: 1; cursor: default; filter: none; }
@@ -2224,16 +2220,10 @@ html[data-made] .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes:ha
   html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot:not(:has(> .urgent:not([hidden]))), html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot > :is(.watch-logo, .row, .watch-away, .watch-checked, .watch-official, .watch-kept) { display: none; }
   html[data-made]:not([data-short]) .watch-in:has(> .watch-pair > .reel.is-waiting:not(.is-sorry)):has(.mynotes-wait) > .watch-foot { min-height: 0; }   /* but who to ring is there from the first moment: it was in the page and out of sight for as long as a reel took (24 Dec 2026) */
 }
-/* And beside the last reel a device may make without an account (askHtml, service/joining.mjs; boot.js says it is), once there is
-   something to play: joining, and the ways in to press, in place of the box, which could make nothing until they have joined */
-.mynotes-ask { display: none; grid-template-columns: minmax(0, 1fr); }   /* no wider than its box, however large the reader's letters: "3 free reels every mont" (24 December 2026) */
-html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes > .mynotes-ask { display: grid; align-content: start; gap: 0.6rem; }
-html[data-made][data-last]:not([data-account="in"]) .watch-pair:has(> .reel:not(.is-waiting)) > .mynotes:has(> .mynotes-ask) > :is(.mynotes-title, .mynotes-add, .urgent, .mynotes-check, .mynotes-says, .promises, .mynotes-again, .mynotes-wait) { display: none; }
-.mynotes-ask-says { margin: 0; max-width: none; font-size: 1.375rem; font-weight: 800; }
-.mynotes-ask-says:empty { display: none; }
-.mynotes-ask .btn.join-way { width: auto; gap: 0.7rem; padding-inline: 0.8rem; }
-.mynotes-ask .join-way > .px { flex: none; width: 1.5rem; height: auto; }
-.mynotes-ask .join-small { margin: 0; }
+/* And under the box beside the last reel a device may make without an account, what the next one asks of them (askHtml, service/joining.mjs; boot.js says it is), till the box says something itself */
+.mynotes-ask { display: none; margin: 0; max-width: none; font-weight: 700; color: var(--box-mark); }
+html[data-made][data-last]:not([data-account="in"]) .mynotes > .urgent[hidden] ~ .mynotes-says:empty + .mynotes-ask { display: block; }   /* never under "Call 999" */
+.mynotes-ask .plain-btn { margin-block: -0.75rem; color: inherit; font: inherit; }   /* as tall as a thumb needs, and its line no taller for it */
 @media (min-width: 62rem) {
   html[data-made]:not([data-short]) .watch-pair:has(> .reel.is-waiting:not(.is-sorry)) > .mynotes > .mynotes-wait { position: absolute; inset: 0; padding: 1rem 1.25rem 1.25rem; overflow-y: auto; }
 }

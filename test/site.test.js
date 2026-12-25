@@ -3803,7 +3803,7 @@ describe('before the page is drawn', () => {
     assert.equal(at({ left: kept(2, later), at: '/you' }).paying, undefined);
   });
 
-  it('has somebody asked to join, beside a reel of theirs, once their last without an account is made', () => {
+  it('knows, beside a reel of theirs, once their last without an account is made', () => {
     const at = (more) => boot({ door: 'k', account: 'out', ...more }).page.html.dataset.last;
     assert.equal(at({ last: String(Date.now() + 60_000) }), 'yes');
     assert.equal(at({ last: String(Date.now() - 1) }), undefined, 'more have come since');

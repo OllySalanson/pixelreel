@@ -9,31 +9,24 @@ const MARKS = {
   microsoft: '<svg class="join-mark" viewBox="0 0 21 21" aria-hidden="true"><path fill="#f25022" d="M0 0h10v10H0z"/><path fill="#7fba00" d="M11 0h10v10H11z"/><path fill="#00a4ef" d="M0 11h10v10H0z"/><path fill="#ffb900" d="M11 11h10v10H11z"/></svg>'
 };
 
-const button = (way, id = '') => `
-        <a class="btn join-way"${id} data-way="${way}" href="/account/${way}">${MARKS[way]}<span>Continue with ${COMPANIES[way]}</span></a>`;
+const button = (way) => `
+        <a class="btn join-way" id="account-${way}" data-way="${way}" href="/account/${way}">${MARKS[way]}<span>Continue with ${COMPANIES[way]}</span></a>`;
 
 /** A button for each company switched on (`ways`, Door.page), all as big as each other, and the word between them and the email. */
 export function companiesHtml(ways = []) {
   if (!ways.length) return '';
   return `
-      <div class="account-companies" id="account-companies">${ways.map((way) => button(way, ` id="account-${way}"`)).join('')}
+      <div class="account-companies" id="account-companies">${ways.map(button).join('')}
         <p class="join-or"><span>or</span></p>
       </div>`;
 }
 
 /**
- * Asked beside the last reel somebody may make without an account (`data-last`, boot.js), where the box that asks more about it
- * would be, as it starts to play: what joining gives (`free`, Door.page), and the same ways in, to press there and then.
+ * Under the box beside the last reel somebody may make without an account (`data-last`, boot.js): what the next one asks of them, and what joining gives (`free`, Door.page).
+ * What they type there is kept while they join, and made then. Four ways to join stood in place of the box, before the reel had been watched, and strangers took them for a wall (25 Dec 2026).
  */
-export const askHtml = ({ ways = [], free = null }, { picture }) => `
-  <div class="mynotes-ask" id="mynotes-ask">
-    <h2 class="mynotes-title" id="mynotes-ask-title">Make another?</h2>
-    <p class="mynotes-ask-says">${offerSays(free)}</p>
-    <div class="account-companies">${ways.map((way) => button(way)).join('')}
-        <button class="btn join-way" type="button" data-open="account" aria-haspopup="dialog">${picture('letter')}<span>Use my email</span></button>
-    </div>
-    <p class="join-small">No password, and no card.</p>
-  </div>`;
+export const askHtml = ({ free = null }) => `
+  <p class="mynotes-ask"><button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in</button> to make more${offerSays(free).replace(/^(?=.)/, ': ') || '.'} No card.</p>`;
 
 /** Whether they want emails about new things, never ticked for them; and what joining asks of them and what it does not do. */
 export const joiningHtml = () => `
