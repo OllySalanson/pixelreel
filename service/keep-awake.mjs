@@ -110,7 +110,7 @@ export class KeepAwake {
    * other request open, waits a moment to be sent until one of ours is: else the processor could stop before it had begun.
    */
   answer(req, res, answer) {
-    const path = new URL(req.url, 'http://localhost').pathname, own = path === AWAKE_PATH;
+    const path = req.url.split(/[?#]/, 1)[0], own = path === AWAKE_PATH;
     // off, it holds nothing, but says to a copy of the release before that asks, which may have been on, that another has its place
     if (!this.on) return own && req.headers['x-reel-awake-copy'] ? this.#take(req, res) : answer(req, res);
     if (own) return this.#take(req, res);
