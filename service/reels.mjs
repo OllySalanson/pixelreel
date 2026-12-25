@@ -25,7 +25,7 @@ import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
-import { widest } from './namewidth.mjs';
+import { shapeOf, widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
 import { asPictured } from './words-went.mjs';
 import { REACHES } from './reach.mjs';
@@ -198,8 +198,8 @@ const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded.
 const GIVEN = Symbol('given');
 /** The widest of a reel's scenes' names, as its player says them ("3. Read left to right"): its page keeps room for it before the reel is there (playerHtml, site.mjs). */
 const longestName = (raw) => widest(raw.scenes.map((scene, i) => `${i + 1}. ${scene.title ?? ''}`));
-/** And the longest of the words under its pictures, which has the most lines of them in 119 of 122 reels, at any width: a sentence as long as any may be kept a line too many on a phone, or one too few (25 Dec 2026). */
-const longestSaid = (raw) => longestOf(raw.scenes.map((scene) => scene.caption ?? ''));
+/** And the longest of the words under its pictures, which has the most lines of them in 119 of 122 reels, at any width: a sentence as long as any may be kept a line too many on a phone, or one too few (25 Dec 2026). Only their shape, as its page holds none of its words. */
+const longestSaid = (raw) => shapeOf(longestOf(raw.scenes.map((scene) => scene.caption ?? '')));
 const longestOf = (lines) => lines.reduce((most, one) => (one.length > most.length ? one : most), '');
 /** What a reel's status says once its voice is recorded: nothing of the recording is left in it. */
 const VOICE_DONE = { state: 'ready', drawing: undefined, reread: undefined, spare: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
