@@ -65,7 +65,7 @@ const CUT_HER = [
 /** What else is cut, and the lesson about it. */
 const NO_CUT = has('hair|haircut|fringe|nails?|money|pocket money|wages|pay|hours|jobs?|benefits?|bus|buses|services?|grass|lawn|cake|paper|prices?|power|electric|electricity|gas|water|phone|internet|wifi|team|squad|budget|funding|trees?|hedge|homework|essay|coursework|assembly|poster|presentation|leaflet|c section|caesarean|umbilical|episiotomy|cat|cats|dog|dogs|puppy|kitten|teddy|knee|finger|thumb|forehead|chin|shaving|film|scene|movie|play|the act|sunburn|sunburnt|skiing|tattoo|piercing|ears pierced|son|foreskin');
 /** A word that any line of either has. The rules are long, and a phone builds each the first time it is asked: with neither here, as in nearly all that is typed, none is. */
-const OF_WED = /marr|wed|nik|engag|husband|wife|bride|passport|promis|given|giving|sold|selling/, OF_CUT = /cut|fgm|mutilat|circum|infib|gudn|khat|khit|khafd|halal|megrez|kutairi|bondo|sunna|sew|stitch|closed|remov|slice|done|did|back from/;
+const OF_WED = /marr|wed|nik|engag|husband|wife|bride|passport|promis|given|giving|sold|selling|found|finding|picked|chose|arrang|lined up|through with/, OF_CUT = /cut|fgm|mutilat|circum|infib|gudn|khat|khit|khafd|halal|megrez|kutairi|bondo|sunna|sew|stitch|closed|remov|slice|done|did|back from|ceremon|operation|procedure|special day|thing/;
 
 /** What somebody is being made to have done to them, in `said` (mended): 'marry', 'cut', or null. */
 export function madeTo(said) {
