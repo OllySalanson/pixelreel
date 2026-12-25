@@ -5,6 +5,7 @@ image: reel-card.png
 imagealt: A short cartoon, read aloud. A big Play button stands over a quiet night, with one window lit.
 -->
 
+<link rel="stylesheet" href="/site/css/answer.css">
 <section class="watch sky" aria-labelledby="watch-title">
   <canvas class="scene" data-scene="sky" aria-hidden="true"></canvas>
   <link rel="stylesheet" href="/site/css/cast.css">
@@ -106,32 +107,28 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
   </div>
 </section>
 
-<!-- the whole reel on one page, to glance over and to print: sheet.js fills it in, and shows it, once the reel is ready to play -->
-<section class="section sheet-part" id="sheet" aria-labelledby="sheet-title" hidden>
+<!-- every word of it, under the pictures it is said over, as a page of a comic: sheet.js fills it in, and shows it, once the reel is ready to play.
+     Its last square is for whoever was sent it -->
+<section class="section sheet-part strip-part" id="sheet" aria-labelledby="sheet-title" hidden>
   <div class="wrap">
-    <div class="head">
-      <!-- what stands before the name is only heard: the reel over it has the same name, and by ear the two were one thing said twice -->
-      <h2 id="sheet-title"><span class="sr-only">Every scene on one page: </span><span id="sheet-name">Every scene</span></h2>
+    <div class="head strip-head">
+      <!-- on paper it is called by the reel's own name (sheet.js writes it) -->
+      <h2 id="sheet-title"><span class="on-screen">Or read it.</span><span class="on-paper" id="sheet-name">Every scene</span></h2>
       <!-- Copy the words: every word of it, plain, for a braille display, a message or an email (sheet.js) -->
       <div class="row">
         <button class="btn btn-paper" type="button" id="sheet-print">Print it</button>
         <button class="btn btn-paper" type="button" id="sheet-copy">Copy the words</button>
       </div>
       <p class="watch-sent" id="sheet-copied" role="status"></p>
-      <!-- the reel's own QR code. On a screen it is for watching on a phone, and shows only where there is a mouse.
-           On paper it always shows: it is the way from the paper back to the reel, and its voice -->
+      <!-- on paper only: the way from the paper back to the reel, and its voice. On a screen Send it has the square, for a phone -->
       <div class="scan sheet-scan">
         {{scanthis}}
-        <div class="words">
-          <h3 class="on-screen">Watch it on your phone</h3>
-          <p class="on-screen">Point its camera at this square.</p>
-          <p class="on-paper">To hear it read out, point a phone's camera at this square.</p>
-        </div>
+        <div class="words"><p class="on-paper">To hear it read out, point a phone's camera at this square.</p></div>
       </div>
       <!-- on paper only: where it came from, under the words beside the square -->
       <p class="sheet-made">A pixel reel, from pixelreel.pro</p>
     </div>
-    <ol class="steps storyboard" id="sheet-list"></ol>
+    <ol class="steps storyboard strip" id="sheet-list">{{yours}}</ol>
   </div>
 </section>
 

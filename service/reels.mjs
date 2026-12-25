@@ -25,6 +25,7 @@ import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
+import { widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
 import { isLetter, quotesFor } from './slips.mjs';
@@ -35,7 +36,7 @@ import { captionOf, LineError, NOT_NOW, TURNED_AWAY } from './line.mjs';
 import { drawnAnswers } from './answers.mjs';
 import { mends } from './mends.mjs';
 import { pacePicture, paceReel, unpacedPicture } from './pacing.mjs';
-import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName } from './daybook.mjs';
+import { DAYBOOK, dayOf, entryOf, gapsOf, madeOf, plainName, unnamed } from './daybook.mjs';
 import { repeats } from './depth.mjs';
 import { countWords, narrationMs, timeline } from '../src/timing.js';
 import { checkedLine, checkedOf } from '../site/js/checked.js';
@@ -193,8 +194,8 @@ const cutNote = (note) => (typeof note === 'string' && !noteFits(note) ? `${firs
 const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', plain: true, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
 /** What a reading of a kept reel says when it gave way to the copy as it was kept (adopt(), `spare`): there is nothing more to do. */
 const GIVEN = Symbol('given');
-/** The longest of a reel's scenes' names, as its player says them ("3. Read left to right"): its page keeps room for it before the reel is there (playerHtml, site.mjs). */
-const longestName = (raw) => raw.scenes.map((scene, i) => `${i + 1}. ${scene.title ?? ''}`).reduce((most, one) => (one.length > most.length ? one : most), '');
+/** The widest of a reel's scenes' names, as its player says them ("3. Read left to right"): its page keeps room for it before the reel is there (playerHtml, site.mjs). */
+const longestName = (raw) => widest(raw.scenes.map((scene, i) => `${i + 1}. ${scene.title ?? ''}`));
 /** What a reel's status says once its voice is recorded: nothing of the recording is left in it. */
 const VOICE_DONE = { state: 'ready', drawing: undefined, reread: undefined, spare: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
 const filmFailed = (kind) => ({ [kind]: 'failed', [FILMS[kind].part]: undefined, [FILMS[kind].asked]: undefined });
@@ -668,6 +669,7 @@ export class Reels {
     this.stopped = false;     // the service is stopping, and starts no more of them: stop()
     this.noAway = 0;          // until when reels are lined up for this machine's voice, Speechify having failed (AWAY_MS)
     this.turns = new Map();   // the changes being made to each reel's status, one after another: update()
+    this.booking = new Map(); // and to its line in the day book: bookMore()
     this.notes = new Map();   // how far each reel that is still being written has got: note()
     this.drafts = new Map();  // and the pictures of its scenes written whole so far: sketch()
     this.picks = new Map();   // and before there are any, the pictures that fit what was asked: pick()
@@ -808,14 +810,13 @@ export class Reels {
     status.made = madeOf({ way: 'connector' });   // Claude is told no place, so the reel answers for none
     if (reelTrouble(raw)) this.private.add(status.id);
     const noted = this.noted(status, raw, { how: 'connector', wishes: [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic });
-    if (!this.private.has(status.id)) await this.want(pictured);
     if (unplaced.length) this.log(`${status.id}: no place called ${unplaced.join(', ')}, so its stage is plain`);
     if (pictured.narrowed?.length) this.log(`${status.id}: the kind the reel means, not a general picture: ${pictured.narrowed.join(', ')}`);
     await this.save(status);
     if (laid.length) this.log(`${status.id}: laid out by the service: ${layoutInShort(laid)}`);
     const key = owned ? await this.keyFor(status.id) : null;
-    await this.book(status.id, noted);
-    this.during('what kind of moment a reel is', this.judge(status.id, 'made', wordsOfReel(raw), { given: wasGiven(status) }));
+    const judged = await this.bookNew(status.id, noted, pictured);
+    this.during('what kind of moment a reel is', this.judge(status.id, 'made', wordsOfReel(raw), { given: wasGiven(status) }).then(judged));
     this.enqueue(this.voiceJob(status));
     // with nothing before it its recording has begun already, and whoever asked is told so
     const made = this.hand(status.id) ? { ...status, state: 'recording' } : status;
@@ -1013,8 +1014,14 @@ export class Reels {
     if (check) this.checks.set(id, { answer: check.answer, get back() { return check.back; }, get found() { return check.found && { ...check.found, cents: 0 }; } });
     const noted = this.noted({ ...mine, ...changes }, reel, { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
     const status = await this.update(id, changes);
-    if (status) await this.book(id, noted);
+    const judged = status ? await this.bookNew(id, noted, {}) : null;
     this.landing.delete(id);
+    // its film is the other's, so what is said of that one is said of it, once it is
+    if (judged) this.during('what kind of moment a reel is', this.askOnce(id, 'made', async () => {
+      await this.judging.get(`${leader} made`);
+      const { made } = this.moment(await this.status(leader) ?? { id: leader });
+      if (made) await this.tellMoment(id, 'made', made);
+    }).then(judged));
     return status;
   }
 
@@ -1314,12 +1321,11 @@ export class Reels {
     if (careful?.(topic)) written.careful = true;
     // what it turned out to be about, by its own words: people type what they see, and its writer knows what that is
     if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
-    if (!this.private.has(id)) await this.want(pictured);
     await this.save(written);
-    await this.book(id, noted);
+    const judged = await this.bookNew(id, noted, pictured);
     this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
     this.landing.delete(id);
-    this.during('what kind of moment a reel is', this.judge(id, 'made', wordsOfReel(raw), { given: wasGiven(written) }));
+    this.during('what kind of moment a reel is', this.judge(id, 'made', wordsOfReel(raw), { given: wasGiven(written) }).then(judged));
     this.enqueue(this.voiceJob(written));
     return written;
   }
@@ -1335,14 +1341,17 @@ export class Reels {
     return true;
   }
 
-  /** Takes on reel `id`, which the copy before was writing as it stopped (handOn()), to be written here from the start: its status, or null where it is not waiting for that. `beside` as in begin(). */
-  async takeOn(id, { reader, beside = null }) {
+  /** Takes on reel `id`, which the copy before was writing as it stopped (handOn()), to be written here from the start: its status, or null where it is not waiting for that. `beside` as in begin(), and `asked` what Claude had said there of what was typed (moment()). */
+  async takeOn(id, { reader, beside = null, asked = null }) {
     const status = await this.status(id);
     if (status?.state !== 'writing' || this.made.has(id)) return null;
     this.made.add(id);   // this copy's now, which resume() leaves alone
     this.marked.set(id, Promise.resolve());   // its mark is there, put as it was begun: taken away once it is done
     if (beside) this.beside.set(id, beside);
     else this.writing.set(id, { reader, first: status.first === true });
+    // what was heard of it is in no store till it is written: lost, its maker was told of nobody to ring, and it was named in the day book (25 Dec 2026)
+    if (asked) this.moments.set(id, { ...this.moments.get(id), asked });
+    if (tellsOfThem(asked) || troubleIn((await this.notesOf(id)).at(-1) ?? '')) this.private.add(id);
     return status;
   }
 
@@ -1354,7 +1363,7 @@ export class Reels {
   noted(status, raw, { how, wishes = null, topic = null, searches = 0, kept = null, writer = null }) {
     const whole = entryOf(raw, { how, wishes, topic, searches, kept, made: status.made ?? null, writer });
     // somebody's own trouble goes in no list: that a reel was made, and nothing of what it is about
-    const entry = this.private.has(status.id) ? { ...whole, title: '', topic: 'other', things: [], own: [], wishes: [] } : whole;
+    const entry = this.private.has(status.id) ? unnamed(whole) : whole;
     if (entry.topic !== 'unknown') status.topic = entry.topic;
     const gaps = gapsOf(entry);
     if (gaps.length) status.missing = gaps;
@@ -1454,9 +1463,9 @@ export class Reels {
     return Boolean(status?.notCounted) || this.uncounted.has(status?.id);
   }
 
-  /** What is known of the moment reel `id`, just written, is, once Claude has read it, or could not. */
+  /** What is known of the moment reel `id`, just written, is, once Claude has read it and what was typed for it, or could not. */
   async judgedOnce(id) {
-    await this.judging.get(`${id} made`);
+    await Promise.all(['asked', 'made'].map((by) => this.judging.get(`${id} ${by}`)));
     return this.moment(await this.status(id) ?? { id });
   }
 
@@ -1512,9 +1521,41 @@ export class Reels {
     return [asked, made].some((kind) => kind && !isFine(kind));
   }
 
-  /** Notes reel `id` in the day book (daybook.mjs), as noted() gave it. Never throws. */
-  async book(id, entry) {
+  /** Whether reel `id` may be named to its owner: nobody's own trouble, as far as is known, and Claude, where there is one to ask, has said what kind of moment its film is. */
+  async bookable(id) {
+    const status = await this.status(id);
+    return !this.private.has(id) && (!this.momentOf || Boolean(this.moment(status ?? { id }).made));
+  }
+
+  /**
+   * Notes reel `id`, just written, in the day book (`entry`, as noted() gave it), tells the site's owner of it, and notes what it `lacked` (pictured()) on the list of pictures wanted. Where Claude is still to say what
+   * kind of moment it is, the line says at once that a reel was made, and the rest is done by what this gives back, to be called once Claude has been asked: a photographed letter after an overdose was named there,
+   * and on their phone, before anybody had read its film (25 Dec 2026). Where Claude could not say, it is never named: the reels are still all counted. Never throws.
+   */
+  async bookNew(id, entry, lacked) {
+    if (!this.momentOf || this.private.has(id)) {
+      if (!this.private.has(id)) await this.want(lacked);
+      await this.book(id, entry);
+      return () => {};
+    }
+    await this.bookLine(id, unnamed(entry));
+    return async () => {
+      const named = await this.bookable(id).catch(() => false);
+      this.booked(named ? entry : unnamed(entry));
+      if (!named) return;
+      await this.want(lacked);
+      const { title, topic, things, own, wishes } = entry;
+      await this.bookMore(id, 'what it is about', (line) => Object.assign(line, { title, topic, things, own, wishes }));
+    };
+  }
+
+  /** Notes reel `id` in the day book (daybook.mjs), as noted() gave it, and tells the site's owner. Never throws. */
+  book(id, entry) {
     this.booked(entry);
+    return this.bookLine(id, entry);
+  }
+
+  async bookLine(id, entry) {
     try {
       const status = await this.status(id), day = dayOf(Date.parse(status?.created ?? '') || this.now());
       await this.store.put(`${DAYBOOK}/${day}/${id}.json`, JSON.stringify({ id, at: new Date(this.now()).toISOString(), ...entry }));
@@ -1525,8 +1566,9 @@ export class Reels {
 
   /** Adds what the critic made of reel `id` to its line in the day book. Never throws. */
   async bookLook(id, looked) {
+    const named = await this.bookable(id).catch(() => false);   // what it wished for says what the reel is about
     const entry = await this.bookMore(id, "the critic's look", (line) => {
-      line.critic = { faults: looked.faults.length, mended: looked.mended, wishes: [...new Set((looked.wishes ?? []).map(plainName).filter(Boolean))].slice(0, 5) };
+      line.critic = { faults: looked.faults.length, mended: looked.mended, wishes: named ? [...new Set((looked.wishes ?? []).map(plainName).filter(Boolean))].slice(0, 5) : [] };
     });
     const gaps = entry ? gapsOf(entry) : [];
     if (gaps.length) await this.update(id, { missing: gaps });   // what the critic found missing is counted too
@@ -1551,7 +1593,7 @@ export class Reels {
   /**
    * Takes what the fact check found of reel `id` (checkFacts): { raw, words }, `raw` the reel that puts it right in the place of its
    * reel.json's `raw` as it is by now, and `words` the words it took (mendsOf in facts.mjs), or null where nothing in it changes. What its status says of its facts is then known, and its line in the day
-   * book has what the check did. One whose mended words the service would not take stays as it was written, unchecked.
+   * book has what the check did. A scene whose mended words the service would not take stays as it was written, and the reel is unchecked.
    */
   async takeFacts(id, raw, check) {
     this.checks.delete(id);
@@ -1564,25 +1606,29 @@ export class Reels {
         const so = withWords(raw, words);
         return status.checked ? withChecked(so, status.checked, status.language ?? 'english') : so;   // its last caption is the service's own
       };
-      // where the words on a picture will not go on it (too many, say), what is said is put right all the same
-      for (const words of [found.words, found.words.map(({ shows: _shows, ...one }) => one)]) {
+      const takes = (words) => {
+        const so = withThem(words);
         try {
-          mended = withThem(words);
-          this.check(mended);
-          took = words;
-          if (facts === 'passed' && words === found.words) facts = 'mended';
-          else facts = 'unchecked';
-          break;
+          this.check(so);
         } catch (err) {
           if (!(err instanceof ReelError)) throw err;
-          this.log(`${id}: with its facts put right${words === found.words ? ', and the words on its pictures,' : ''} it would not do: ${err.problems.length} ${err.problems.length === 1 ? 'problem' : 'problems'}`);
-          mended = null;
-          facts = 'unchecked';
+          this.log(`${id}: with its facts put right (scene ${words.map((one) => one.scene).join(', ')}) it would not do: ${err.problems.length} ${err.problems.length === 1 ? 'problem' : 'problems'}`);
+          return false;
         }
-      }
+        [mended, took] = [so, words];
+        return true;
+      };
+      if (!takes(found.words)) {
+        // then a scene at a time: one that will not do took every other with it (25 Dec 2026). Where only the words on its picture will not go there, what is said is put right all the same
+        facts = 'unchecked';
+        for (const { shows, ...one } of found.words) {
+          if (shows && takes([...took ?? [], { ...one, shows }])) continue;
+          if (Object.keys(one).length > 1) takes([...took ?? [], one]);
+        }
+      } else if (facts === 'passed') facts = 'mended';
     }
     await this.update(id, { facts, ...(mended && taughtOf(found.taught) ? { taught: taughtOf(found.taught) } : {}) });
-    await this.bookMore(id, 'the fact check', (entry) => { entry.facts = { found: facts, questioned: found?.questioned ?? 0, mended: mended ? found.words.length : 0, cents: found?.cents ?? 0 }; });
+    await this.bookMore(id, 'the fact check', (entry) => { entry.facts = { found: facts, questioned: found?.questioned ?? 0, mended: took?.length ?? 0, cents: found?.cents ?? 0 }; });
     return mended ? { raw: mended, words: took } : null;
   }
 
@@ -1597,18 +1643,22 @@ export class Reels {
     this.log(`checks: ${id} ${Object.entries(did).map(([what, so]) => `${what}=${so === null ? 'off' : so ? 'yes' : 'no'}`).join(' ')}`);
   }
 
-  /** Changes the line of reel `id` in the day book (`change` is given it), for what is only known after it was noted: `what` says what it was, for the log. Never throws. */
-  async bookMore(id, what, change) {
-    try {
-      const status = await this.status(id), key = `${DAYBOOK}/${dayOf(Date.parse(status?.created ?? '') || this.now())}/${id}.json`;
-      const entry = JSON.parse(await this.store.get(key));
-      change(entry);
-      await this.store.put(key, JSON.stringify(entry));
-      return entry;
-    } catch (err) {
-      this.log(`${id}: ${what} could not be noted in the day book: ${err.message}`);
-      return null;
-    }
+  /** Changes the line of reel `id` in the day book (`change` is given it), for what is only known after it was noted: `what` says what it was, for the log. One after another, as each reads it and writes it back. Never throws. */
+  bookMore(id, what, change) {
+    const turn = (this.booking.get(id) ?? Promise.resolve()).then(async () => {
+      try {
+        const status = await this.status(id), key = `${DAYBOOK}/${dayOf(Date.parse(status?.created ?? '') || this.now())}/${id}.json`;
+        const entry = JSON.parse(await this.store.get(key));
+        change(entry);
+        await this.store.put(key, JSON.stringify(entry));
+        return entry;
+      } catch (err) {
+        this.log(`${id}: ${what} could not be noted in the day book: ${err.message}`);
+        return null;
+      }
+    }).finally(() => { if (this.booking.get(id) === turn) this.booking.delete(id); });
+    this.booking.set(id, turn);
+    return turn;
   }
 
   /** What reel `id` was asked for with, as kept (begin()): its notes, each cut to a note's length, or none. Private: never told, nor anything worked out from them, to anybody without its key. */
@@ -2033,6 +2083,7 @@ export class Reels {
     const status = await this.status(id);
     if (!status) throw new LineError('This reel has gone.', { status: 404 });
     if (status.state !== 'ready') throw new LineError('It can be changed once it is made.', { status: 409 });
+    if (this.left.has(id)) throw new LineError(NOT_NOW, { status: 503 });   // the next copy has it: nothing written here would be kept (put())
     const asItIs = JSON.parse(await this.file(id, 'reel.json', status)), raw = unchecked(asItIs, status.checked, status.language ?? 'english'), at = number - 1, before = raw.scenes[at];
     if (!Number.isInteger(number) || !before) throw new LineError('There is no such line.', { status: 400 });
     const said = String(before.say ?? before.caption ?? ''), say = tidyLine(given);
@@ -2072,26 +2123,34 @@ export class Reels {
     await this.put(id, LINES, JSON.stringify(kept.slice(-LINES_KEPT).map(({ made: _, ...one }, i) => (i || !made ? one : { ...one, made }))));
     // whoever asks for it between these two finds every line it says in the recordings, before and after
     await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips: [...clips, ...(old && !says.has(old.text) ? [old] : [])] }));
-    await this.put(id, 'reel.json', JSON.stringify(next));
-    await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips }));
-    for (const name of SAYS_IT_ALL) await this.store.remove(`reels/${id}/${name}`);
+    // from here it says the new line, so the rest is done until the store takes it: left half way, the press after was told that it was done, and the video went
+    // on saying the old one (25 Dec 2026)
+    await this.untilTaken(async () => {
+      await this.put(id, 'reel.json', JSON.stringify(next));
+      await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips }));
+      for (const name of SAYS_IT_ALL) await this.store.remove(`reels/${id}/${name}`);
+    });
     const reel = reelFromData(next), clipFor = clipLookup({ clips });
     const changed = (status.changed ?? 0) + 1;
     // each film it had, or was to have, is made again
     const had = FILM_KINDS.filter((kind) => then[kind] && then[kind] !== 'none'), films = !this.videoAfterVoice ? [] : had.length ? had : [ownFilm(status)];
-    await this.update(id, {
+    await this.untilTaken(() => this.update(id, {
       changed, checked: checked ?? undefined, longest: longestName(next), seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
       ...(status.copy ? { copy: { ...status.copy, changed: true } } : {}),
       // what its end says it taught, where that says what the line did
       ...(taught ? { taught } : {}),
       ...Object.assign({}, ...FILM_KINDS.map((kind) => ({ [kind]: films.includes(kind) ? 'queued' : kind === 'video' ? 'none' : undefined, [FILMS[kind].part]: undefined })))
-    });
-    for (const kind of films) this.enqueue({ id, kind });   // one being drawn as it was is drawn again after (work())
+    }));
+    for (const kind of films) {
+      const inHand = [...this.active].find((job) => job.id === id && job.kind === kind);
+      if (inHand) inHand.again = true;   // one being drawn, or put in the store, as it was is drawn again after (work())
+      else this.enqueue({ id, kind });
+    }
     this.log(`${id}: scene ${number} was ${back ? 'put back as it was' : 'changed'} by whoever made it`);
     const momentLines = await heard, kind = gravest([momentLines.film, ...Object.values(momentLines.lines)]) ?? undefined;
     this.moments.set(id, { ...this.moments.get(id), made: kind });
     if (tellsOfThem(kind)) this.private.add(id);
-    await this.update(id, { momentLines, momentMade: kind });
+    await this.untilTaken(() => this.update(id, { momentLines, momentMade: kind }));
     const moment = makersMoment(this.moment(await this.status(id) ?? { id }), status);
     return now(next, clips, { changed, taught, checked, moment: tellsOfThem(moment) ? moment : null });
   }
@@ -2348,6 +2407,14 @@ export class Reels {
     return true;
   }
 
+  /** Makes reel `id` here after all, which was left to another copy that did not take it: from the start, once whatever was in hand of it here is over, as nothing that kept is there. */
+  async takeBack(id) {
+    // its film is lined up as its voice ends, so it is looked at again until there is nothing
+    for (let jobs; (jobs = [...this.queue, ...this.active].filter((job) => job.id === id && this.left.has(id))).length;) await Promise.all(jobs.map((job) => job.over));
+    this.left.delete(id);
+    return this.pickUp(id);
+  }
+
   /** Puts reel `id`'s mark in MAKING, unless this copy has (or is putting it): resolves once it is there. */
   mark(id) {
     if (!this.marked.has(id)) {
@@ -2398,14 +2465,17 @@ export class Reels {
   /** Leaves the jobs in hand too, part done: nothing more of them is kept from here, so the copy that takes them over does each from the start. */
   async letGo() {
     await Promise.all([...this.active].filter((job) => !this.left.has(job.id)).map(async (job) => {
+      await this.changing.get(job.id);   // a line of it being changed is changed whole first
+      if (!this.stopped) return;   // and by then the traffic may be here again (goOn): it is made here, as nobody takes back what is left after that
       this.left.add(job.id);
       await this.turns.get(job.id);
       this.pass(job);
     }));
   }
 
-  /** Resolves once whatever was to be left to the next copy has been, or could not be. */
+  /** Resolves once whatever was to be left to the next copy has been, or could not be, and no line is half changed: stopped between the two, its maker was told that it was done, and its video said the old one. */
   async passed() {
+    await Promise.all(this.changing.values());
     while (this.passing.size) await Promise.all(this.passing);
   }
 
@@ -2423,7 +2493,12 @@ export class Reels {
     const making = unfinished(status);
     if (making && !this.removed.has(status.id)) await this.mark(status.id);
     await this.put(status.id, 'status.json', JSON.stringify(status, null, 2));
-    if (!making && this.marked.has(status.id)) await this.unmark(status.id);
+    if (making || !this.marked.has(status.id)) return;
+    // its status is there by now, whatever becomes of its mark: a video that was ready was said to have failed, as its mark would not go just then (25 Dec 2026)
+    await this.unmark(status.id).catch((err) => {
+      this.marked.set(status.id, Promise.resolve());   // asked for again as its status is next written, or by resume()
+      this.log(`${status.id}: its mark could not be taken away just then: ${err.message}`);
+    });
   }
 
   /**
@@ -2992,7 +3067,12 @@ export class Reels {
             return;
           }
           await this.put(id, file, await readFile(out));
-          await this.update(id, { [kind]: 'ready', [drawnPart]: undefined, [asked]: undefined });
+          const done = await this.update(id, { [kind]: 'ready', [drawnPart]: undefined, [asked]: undefined });
+          if (done && done.changed !== status.changed) {   // or as it was put there: it was ready, saying the old line for good (25 Dec 2026)
+            job.again = true;
+            await this.update(id, { [kind]: 'queued' });
+            await this.store.remove(`reels/${id}/${file}`);
+          }
         } catch (err) {
           if (this.removed.has(id)) return;
           this.log(`${id}: video failed: ${err.stack ?? err}`);

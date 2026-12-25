@@ -387,11 +387,13 @@ export async function deleteMine(storage, reel, { ask = fetch, told = () => {} }
  * for good, once they say yes. The only Delete was on a reel's card in Your reels, so whoever was frightened had to keep it there to be
  * rid of it (24 Dec 2026). `kept` says whether it could be put on the list; `gone` lets go of whatever else this browser has of it; and
  * `leave` goes from its page, which would only say there is no reel. No stands where Delete it stood, so two quick taps delete nothing.
+ * Where there is no reel to keep (`there`), as it failed, Keep it is away, and its place is still the one of Yes, delete it. Gives what looks at that again.
  */
-export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch }) {
+export function startAway(line, { storage, reel, kept, gone, leave, there = () => true, ask = fetch }) {
   const says = line.querySelector('[role=status]'), [keep, remove] = line.querySelectorAll('button'), was = says.textContent;
   let sure = false;
-  const put = (words, yes, no) => { says.textContent = words; keep.textContent = yes; remove.textContent = no; };
+  const look = () => { if (!remove.hidden) keep.hidden = !sure && !there(); };
+  const put = (words, yes, no) => { says.textContent = words; keep.textContent = yes; remove.textContent = no; look(); };
   keep.addEventListener('click', async () => {
     if (!sure) {
       if (!kept()) { says.textContent = 'This browser cannot keep it.'; return; }
@@ -417,6 +419,8 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
     if (sure) put('Delete it for good?', 'Yes, delete it', 'No');
     else put(was, 'Keep it', 'Delete it');
   });
+  look();
+  return look;
 }
 
 /**
@@ -634,10 +638,12 @@ export function startMine() {
     if (found) found.hidden = !sought || finds.length > 0 || Boolean(place);
     if (tells) said.textContent = sought ? foundWords(finds.length) : '';
   }
-  // Rename and Delete stand under every reel once they are asked for, and until they are done with
+  // Rename and Delete stand under every reel once they are asked for, and until they are done with. The key says both: "Edit" told none of eight readers that
+  // it is where a reel is deleted (25 Dec 2026)
+  const EDITS = 'Rename or delete';
   edit?.addEventListener('click', () => {
     const on = block.toggleAttribute('data-edit');
-    edit.textContent = on ? 'Done' : 'Edit';
+    edit.firstElementChild.textContent = on ? 'Done' : EDITS;
   });
   findBox?.addEventListener('input', () => narrow(true));
   finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel a')?.focus(); });   // Enter goes to the first one found
