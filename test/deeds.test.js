@@ -309,6 +309,42 @@ describe('the five of them', () => {
   });
 });
 
+describe('a picture held still (25 Dec 2026)', () => {
+  // two scenes in three send something, and with less motion asked for, or on the picture before Play, none of it was there
+  const sends = (more = {}) => ({ do: 'send', what: 'three', from: 'a', to: 'b', at: 0.8, ...more });
+
+  it('has in it what is sent, half way between the two', () => {
+    const p = scene([sends()]), sent = at(p, 8, true).of(THREE);
+    assert.ok(sent.n > 0);
+    assert.ok(middle(sent) > SPOTS.left + 10 && middle(sent) < SPOTS.right - 10);
+    assert.equal(at(p, 0.5, true).of(THREE).n, 0, 'not before it is sent');
+    assert.equal(at(p, 8).of(THREE).n, 0, 'and as it moves, it has gone by then');
+  });
+
+  it('has the last of what goes there and back, and what is stopped on its own side of what stops it', () => {
+    const both = scene([sends(), { do: 'send', what: 'cup', from: 'b', to: 'a', at: 3 }], [{ id: 'a', is: 'one', spot: 'left' }, { id: 'b', is: 'one', spot: 'right' }]);
+    assert.deepEqual([at(both, 8, true).of(THREE).n, at(both, 8, true).of(TWO).n > 0], [0, true]);
+    const stopped = at(scene([{ do: 'block', from: 'a', to: 'b', at: 0.5 }, sends({ again: true })]), 8, true).of(THREE);
+    assert.ok(stopped.box.right <= (SPOTS.left + SPOTS.right) / 2 + 2);
+  });
+
+  it('has what lifts off on its way, all of it in the picture, unless somebody else has its place', () => {
+    for (const spot of ['left', 'middle', 'far-right']) {
+      const { box } = at(scene([{ do: 'launch', who: 'a', at: 0.8 }], [{ id: 'a', is: 'one', spot }]), 8, true).of(ONE);
+      assert.ok(box && box.left >= 0 && box.right <= 320 && box.top >= 0, spot);
+    }
+    const taken = scene([{ do: 'launch', who: 'a', at: 0.8 }, { do: 'walk', who: 'b', to: 'left', at: 3 }]);
+    assert.equal(at(taken, 8, true).of(ONE).n, 0);
+  });
+
+  it('has nothing going on round a thing that has gone, moving or held still', () => {
+    const things = [{ id: 'a', is: 'one', spot: 'left' }, { id: 'b', is: 'two', spot: 'right' }], gone = { do: 'leave', who: 'a', at: 3 };
+    for (const move of [{ do: 'burn', on: 'a' }, { do: 'glow', on: 'a' }, { do: 'rise', on: 'a' }, { do: 'wave', from: 'a', to: 'b' }, { do: 'flow', from: 'a', to: 'b' }]) for (const still of [false, true]) {
+      assert.deepEqual(at(scene([{ ...move, at: 0.8 }, gone], things), 8, still).rects, at(scene([gone], things), 8, still).rects, `${move.do}, ${still}`);
+    }
+  });
+});
+
 describe('the service, with them', () => {
   const filled = (things, moves) => fill(reel({ type: 'stage', place: 'outside', things, moves }), bank);
 

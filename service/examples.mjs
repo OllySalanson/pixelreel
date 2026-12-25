@@ -59,23 +59,41 @@ const YOURS_AFTER = 3;
 /** One question on a wall: its still, how long its reel is, and its words. It leads to its lasting page (lasting.mjs), where it has one. */
 const oneHtml = (words, { big, late, ask, lasts }) => `<li${big ? ' class="asked-big"' : ''}><a class="asked-one" href="${lastingAt(words) ?? ask}" data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((film) => film.words === words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${late ? ' loading="lazy"' : ''}>${lastsHtml(lasts?.get(words))}<span>${escapeHtml(words)}</span></a></li>`;
 
-/** The wall, for {{wall}}. `lasts` is how many seconds each question's reel is (Saved.lengths), and `free` what is said under the key of the empty frame. */
-export function wallHtml({ ask = '/#make', lasts = null, free = '' } = {}) {
-  const { asked, big } = fullWall(DRAWN), isBig = new Set(bigOnes(asked, big));
+/**
+ * The wall, for {{wall}}. `lasts` is how many seconds each question's reel is (Saved.lengths), `free` what is said under the key of the empty frame, and `besides` the
+ * questions that stand over it already: the day's three (today.mjs). Three fewer fill its rows as well as all of them, and no question is on the page twice.
+ */
+export function wallHtml({ ask = '/#make', lasts = null, free = '', besides = [] } = {}) {
+  const { asked, big } = fullWall(DRAWN.filter((words) => !besides.includes(words))), isBig = new Set(bigOnes(asked, big));
   const films = asked.map((words, i) => oneHtml(words, { big: isBig.has(words), late: i > 23, ask, lasts }));
   films.splice(YOURS_AFTER, 0, `<li class="asked-big asked-yours"><a href="${ask}"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong>${free}</a></li>`);
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }
 
-/** The front page's part of that wall, for {{more}}. Each has a page of its own (lasting.mjs): only words that have been read again stand here. */
-export function cutHtml({ lasts = null } = {}) {
-  const films = ON_FRONT.map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: '/#make', lasts }));
+/** The front page's cut without `besides`, the day's question over it: in the place of each, whichever question of the rest has words nearest to it in length, as a big one's are as big as a poster's. */
+export function cutBesides(besides) {
+  const spare = NEW.filter((words) => !besides.includes(words));
+  return ON_FRONT.map((words) => {
+    if (!besides.includes(words)) return words;
+    const near = spare.reduce((best, one) => (Math.abs(one.length - words.length) < Math.abs(best.length - words.length) ? one : best));
+    return spare.splice(spare.indexOf(near), 1)[0];
+  });
+}
+
+/**
+ * The front page's part of that wall, for {{more}}. Each has a page of its own (lasting.mjs): only words that have been read again stand here. Over it is the
+ * day's question (`today`, today.mjs): it was the same page every time somebody came back, and all eight readers who were new to it chose it with one to guess at (25 Dec 2026).
+ */
+export function cutHtml({ lasts = null, today = '', besides = [] } = {}) {
+  const films = cutBesides(besides).map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: '/#make', lasts }));
   return `<section class="asked asked-cut" id="examples" aria-labelledby="examples-title">
   <link rel="stylesheet" href="/site/css/examples.css">
-  <div class="asked-head"><h2 id="examples-title">Somebody had to ask.</h2></div>
+  <div class="asked-head"><h2 id="examples-title">Somebody had to ask.</h2></div>${today && `
+  <link rel="stylesheet" href="/site/css/today.css"><link rel="later" href="/site/js/today.js">
+  ${today}`}
   <ul class="asked-wall">
     ${films.join('\n    ')}
-    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
+    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length - besides.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
   </ul>
   <script type="module" src="/site/js/examples.js"></script>
   <div class="wrap">

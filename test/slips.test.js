@@ -436,6 +436,42 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote('The last one to take is on 19 January.', 'Do not go on 19 January'), null);
   });
 
+  it('knows a sum nobody need pay however it is said, and never shows the sentence that asks for it', () => {
+    const fee = 'You do not have to pay the £45.00 fee this time. If you miss your next appointment you will have to pay £45.00.';
+    for (const caption of ['No need to pay £45', 'You do not have to pay £45', "You won't have to pay £45", 'You have been let off £45']) assert.equal(quote(fee, caption), 'You do not have to pay the £45.00 fee this time.', caption);
+    for (const paper of ["You won't have to pay the £45.00 fee.", 'There is no need to pay the £45.00 fee.', "You don't owe us £45.00 any more.", 'You have been let off the £45.00 fine.', 'The £45.00 charge has been dropped.']) assert.equal(quote(paper, 'No need to pay £45'), paper);
+    assert.equal(quote('If you do not reply you will have to pay £20.00.', 'No need to pay £20'), null);
+    assert.equal(quote('You have not been let off the £45.00 fine.', 'You have been let off £45'), null);
+    assert.equal(quote('Your first payment of £45.00 is due on 3 May.', 'No need to pay £45 until 3 May'), 'Your first payment of £45.00 is due on 3 May.');
+    assert.equal(quote('There is no need to ring us. You must pay £45.00 by 3 May.', 'No need to pay £45'), null);
+  });
+
+  it('has the sentence that ends, shuts or moves something beside a scene that says no of that day or time', () => {
+    for (const [paper, caption] of [
+      ['School is closed on Friday 7 May for the election.', 'No school on 7 May'], ['The office will be shut on 31 May.', 'No calls on 31 May'], ['The trip has been moved from 11 June to 18 June.', 'The trip is not on 11 June'],
+      ['Bins will be emptied on Saturday 29 May instead of Monday 31 May.', 'No bins on 31 May'], ['Stop eating at 10pm.', 'No food after 10pm'], ['Your benefit stops on 7 July.', 'No benefit after 7 July'], ['The clinic opens at 9am.', 'Do not come before 9am'],
+      ['Reply by 21 June.', "Don't miss 21 June"], ['Payment is due by 14 May.', "Don't pay late: 14 May"], ['You must leave by 30 June 2027.', 'Do not stay past 30 June'],
+      ['Your appointment is on 4 May at 9am.', "Don't miss 4 May at 9am"], ['Your appointment is on 4 May at 9am.', "Don't forget: 4 May"], ['We have moved your appointment from 4 May to 11 May.', 'Not 4 May any more']
+    ]) assert.equal(quote(paper, caption), paper, caption);
+    // and nothing where that is the day it is on
+    for (const [paper, caption] of [
+      ['The trip has been moved from 11 June to 18 June.', 'No trip on 18 June'], ['School starts on 10 May.', 'No school on 10 May'], ['The office opens on 1 June.', 'No calls on 1 June'], ['Rent is due by 14 May.', 'No rent on 14 May'], ['Your appointment is on 11 May at 9am.', 'Do not come on 11 May'],
+      // nor where it begins then, nobody is bound, or it is a complaint that is closed (a checker, 25 Dec 2026)
+      ['Bailiffs may visit after 12 June.', 'No bailiffs after 12 June if you pay'], ['You are required to leave the address below after 3 May 2027.', "You can't be made to leave after 3 May without a court"], ['From 7 July you will get Pension Credit.', 'No Income Support after 7 July'],
+      ['Your new card works from 31 May.', "Don't use the old card after 31 May"], ['School starts for Year 8 on 4 May.', "Don't forget: no school for Year 7 on 4 May"], ['Your fixed term ends on 30 May.', "You don't have to leave after 30 May"], ['Your complaint was closed on 4 May.', 'No reply to your complaint by 4 May']
+    ]) assert.equal(quote(paper, caption), null, caption);
+  });
+
+  it('is of the medicine whose doses it counts', () => {
+    const two = 'Amoxicillin: do not give more than 3 doses in 24 hours.\n\nParacetamol: do not give more than 4 doses in 24 hours.';
+    assert.equal(quote(two, 'No more than 4 doses in 24 hours'), 'Paracetamol: do not give more than 4 doses in 24 hours.');
+    assert.equal(quote(two, 'No more than three doses in 24 hours'), 'Amoxicillin: do not give more than 3 doses in 24 hours.');
+    assert.equal(quote('Do not give more than 3 doses in 24 hours.', 'No more than 4 doses in 24 hours'), null);
+    const label = 'Take one or two tablets every 4 to 6 hours, up to a maximum of 8 in 24 hours.';
+    for (const caption of ['No more than 8 tablets in 24 hours', 'Take 1 tablet every 6 hours']) assert.equal(quote(label, caption), label, caption);
+    assert.equal(quote('Take one tablet three times a day for 7 days.', '3 tablets a day for 7 days'), 'Take one tablet three times a day for 7 days.');
+  });
+
   it('is no line of a list where it begins with somebody\'s initial', () => {
     for (const [paper, caption, said] of [
       ['Your first visit is on 13 October 2027 with Miss.\nR. Amin at the clinic. Please bring shorts and your tablets.', 'First visit on 13 October', 'Your first visit is on 13 October 2027 with Miss. R. Amin at the clinic.'],
@@ -488,6 +524,28 @@ describe('a line of the letter that is cut', () => {
       isLetter(paper);
       assert.ok(process.cpuUsage(from).user / 1000 < 2500, JSON.stringify(paper.slice(0, 12)));   // a fifteenth of a second here; ten, for a bank's list of payments
     }
+  });
+});
+
+describe('a letter is read once', () => {
+  it('for all the scenes of its reel, however many times they are asked for, and says the same of each', () => {
+    const rows = Array.from({ length: 400 }, (_, i) => `${1 + (i % 28)} Nov 2026   CARD PAYMENT TO SHOP ${i}   £${i}.10`), paper = `${LETTER}\n\n${rows.join('\n')}`;
+    const scenes = Array.from({ length: 8 }, (_, i) => scene(`Shop ${i} had £${i + 40}.10 of yours.`)), reels = new Reels({ store: null });
+    const spent = (work) => { const from = process.cpuUsage(), got = work(); return [process.cpuUsage(from).user, got]; };
+    quotesFor(scenes, paper);
+    reels.letter('a'.repeat(22), paper);
+    const [first] = spent(() => reels.slipsOf('a'.repeat(22), scenes.slice(0, 1))), [rest, last] = spent(() => { let got = null; for (let n = 2; n <= scenes.length; n++) got = reels.slipsOf('a'.repeat(22), scenes.slice(0, n)); return got; });
+    assert.ok(rest < 4 * first, `seven more askings took ${rest / 1000} ms, and the first ${first / 1000}`);
+    assert.ok(last.every((slip, i) => slip?.said.includes(`SHOP ${i + 40}`)), JSON.stringify(last.map((slip) => slip?.said ?? null)));
+    assert.deepEqual(last, quotesFor(scenes, paper).map((slip) => ({ ...slip, letter: true })));
+  });
+
+  it('and one of more lines than any letter has is not, as everybody else would wait', () => {
+    const list = (n) => Array.from({ length: n }, () => 'Pay £45 by 3 June.').join('\n');
+    assert.deepEqual([quotesFor([scene('Pay £45')], list(2999))[0]?.marks, quotesFor([scene('Pay £45')], list(3002))], [['£45'], [null]]);
+    const from = process.cpuUsage();
+    quotesFor([scene('Pay £45')], 'a\n'.repeat(30_000));
+    assert.ok(process.cpuUsage(from).user / 1000 < 100);
   });
 });
 

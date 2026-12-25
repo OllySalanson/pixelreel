@@ -32,6 +32,37 @@ export function pagesAmong(links, origin) {
   return [...paths];
 }
 
+/** How often the page for no internet asks whether there is some again, in ms. */
+export const BACK_MS = 15_000;
+
+/** How long an answer to that is waited for, in ms: a box with nothing to give can hold a question for a minute. */
+export const BACK_WAIT_MS = 10_000;
+
+/**
+ * The page shown in place of one there was no internet for brings that one up as soon as the site answers: asked when the device says it
+ * is online, and now and then, as a phone on its own wifi says so all along, and a box plugged in again has its wifi a minute before its
+ * internet. Not while a reel is playing over the page: once that is closed. The page's own address, /offline, is nobody's lost page, and
+ * stays as it is. A press on Make a reel there, at the front page's own address, would only change the end of it: it brings the page up too.
+ */
+export function startBack({ path, theatre, reload, on, looking, ask, toMake = () => {} }) {
+  if (path === '/offline') return;
+  let back = false;
+  const go = () => {
+    back = true;
+    if (!theatre?.open) reload();
+  };
+  const see = () => { if (!back) ask().then((res) => { if (res.ok && !back) go(); }, () => { /* not yet */ }); };
+  theatre?.addEventListener('close', () => { if (back) reload(); });
+  on('online', see);
+  setInterval(() => { if (looking()) see(); }, BACK_MS);
+  if (path === '/') on('click', (e) => {
+    const href = e.target?.closest?.('a[href]')?.getAttribute('href');
+    if (href !== '/#make' || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    toMake();
+  });
+}
+
 export function startApp() {
   const root = document.documentElement;
   // opened from the home screen, on a screen of its own: an iPhone says so in its own way
@@ -59,7 +90,15 @@ export function startApp() {
     // once the page has everything it needs for itself
     if (document.readyState === 'complete') wake(); else addEventListener('load', wake, { once: true });
     // a page shown in place of one there was no internet for: have another go as soon as there is some
-    if (document.body.classList.contains('page-offline')) addEventListener('online', () => location.reload());
+    if (document.body.classList.contains('page-offline')) {
+      startBack({
+        path: location.pathname, theatre: document.getElementById('theatre'), reload: () => location.reload(), on: (name, run) => addEventListener(name, run),
+        looking: () => !document.hidden && navigator.onLine !== false,
+        // what answers by itself, whatever else is in trouble there (boot.js asks it too)
+        ask: () => fetch('/health', { cache: 'no-store', signal: AbortSignal.timeout?.(BACK_WAIT_MS) }),
+        toMake: () => { location.hash = '#make'; location.reload(); }
+      });
+    }
   }
 
   let offer = null;   // the browser's own way of adding Pixel Reel to the home screen, when it has said it will

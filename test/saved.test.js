@@ -14,7 +14,7 @@ import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs'
 import { Money } from '../service/money.mjs';
 import { BusyError, HANDED, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { mends } from '../service/mends.mjs';
-import { MARKS, ofItsYear, wontPlay } from '../service/older.mjs';
+import { MARKS, ofAnOldRule, ofItsYear, wontPlay } from '../service/older.mjs';
 import { impersonal, keyOf, printOf, Saved, tidy, timeless, yearly } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import * as site from '../service/site.mjs';
@@ -647,6 +647,8 @@ describe('the things to try, kept ready', () => {
       assert.match(await page('/embed'), /<title>Pixel Reel<\/title>/, words);
       const head = html.slice(0, html.indexOf('</head>'));
       assert.deepEqual([head.includes(`og:title" content="${title} - Pixel Reel"`), head.includes(title), head.includes('/card.png')], [fine, fine, fine], words);
+      // and what Send it says beside that picture is the same, for whoever made it and whoever was sent it
+      assert.deepEqual([/id="watch"[^>]* data-named/.test(html), own.named ?? false, sent.named ?? false], [fine, fine, fine], words);
       assert.deepEqual([(await ask(one.id, 'cast.json')).says, (await ask(one.id, 'next.json')).next], [{}, []], words);
     }
     // the lost baby goes in no list: not kept for the next to ask, its day book line says nothing of it, and nor does the log
@@ -963,6 +965,24 @@ describe('the things to try, kept ready', () => {
       told.push((await reels.status(id)).momentMade ?? null);
     }
     assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child', 'ordinary', 'child', 'child'], 'and a promise that nobody will be left out is nobody\'s cry only where he has said that it is ordinary');
+  });
+
+  it('of a letter in a photo, is told to whoever made it as an ordinary one only where Claude has read it so, for its reel to start by itself as they come back', async () => {
+    // a hospital's letter about a scan is only a worry, and is on their list: that alone had it read itself out as the phone was unlocked (25 Dec 2026)
+    let says = null;
+    const { reels, server } = service('fine', { general: () => false, momentOf: async () => says }), local = await listening(server), told = [];
+    for (const [claude, typed] of [['ordinary', 'ordinary'], ['everyday', 'ordinary'], ['worry', 'ordinary'], ['unsure', 'ordinary'], [null, 'ordinary'], ['ordinary', 'child'], ['street', 'ordinary']]) {
+      says = null;
+      const { id, key } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
+      await server.written();
+      await reels.idle();
+      await reels.update(id, { from: { what: 'picture' }, momentAsked: typed });
+      says = claude;
+      await reels.judge(id, 'made', 'The letter asks you to come in on Monday.', { given: true });
+      const play = async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).fine;
+      told.push([await play({ 'x-reel-key': key }), await play({})]);
+    }
+    assert.deepEqual(told, [[true, undefined], [true, undefined], ...Array(5).fill([undefined, undefined])]);
   });
 
   it('is asked again of what was typed where only what the reel says is known, and then the list has its name', async () => {
@@ -1567,6 +1587,15 @@ describe('a question somebody typed', () => {
     const given = await (await fetch(`${local}/r/${await ask()}/play.json`)).json();
     assert.equal(asked.length, 2, 'written afresh');
     assert.doesNotMatch(JSON.stringify(given.reel), /1\.80/);
+    // and the two years in a job before being sacked can be unfair, which from 1 January 2027 are six months: a reel says it with no year beside it
+    const { at: next } = JSON.parse(await store.get(`${at}/entry.json`));
+    await store.put(`${at}/${next}/reel.json`, JSON.stringify({ ...reel, scenes: [{ ...reel.scenes[0], say: 'You can be sacked with no reason given until you have been there two years.' }, ...reel.scenes.slice(1)] }));
+    const after = await (await fetch(`${local}/r/${await ask()}/play.json`)).json();
+    assert.equal(asked.length, 3, 'written afresh');
+    assert.doesNotMatch(JSON.stringify(after.reel), /two years/);
+    const old = (say) => ofAnOldRule({ scenes: [{ say }] });
+    for (const say of ['Unfair dismissal needs two years in the job.', 'Work there for 2 years, and your boss needs a fair reason to sack you.', 'You have three months less a day to go to a tribunal.', 'Your boss can fire you for almost any reason in your first two years.', 'They can let you go in the first 24 months.', 'To lose your job unfairly, you need 2+ years there.', 'After two\u00a0years, a boss cannot just get rid of you.']) assert.equal(old(say), true, say);
+    for (const say of ['Unfair dismissal needs six months in the job.', 'A puppy is grown up at two years.', 'Wolsey was dismissed in 1529.', 'You have six months less a day to go to a tribunal, and had three months before October 2026.', 'A tribunal may take a year.', 'Let the dough go cold for two hours.', 'A referee was unfair twice in two matches.']) assert.equal(old(say), false, say);
   });
 
   it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
@@ -2604,6 +2633,7 @@ describe('a saved reel, once the reel maker has changed', () => {
       ['short', () => deep(3), /did not \(57 words said, fewer than 100\)/],
       ['own', () => ({ ...deep(), general: false }), /did not \(it is not one to share\)/],
       ['dated', ({ onSearch }) => { onSearch({ searches: 1, spent: false }); return deep(); }, /did not \(it is not one to share\)/],
+      ['aged', () => { const reel = deep(); return { ...reel, scenes: reel.scenes.map((scene, i) => (i ? scene : { ...scene, say: `${scene.say} It is 137 years old.` })) }; }, /did not \(it is only right for now\)/],
       ['failed', () => { throw new TryError('No.'); }, /did not \(it could not be made\)/]
     ]) {
       const { store, server, said, asked, ask, entry } = await changed(`older-${name}`, { next });

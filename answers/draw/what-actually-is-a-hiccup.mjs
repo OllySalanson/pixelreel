@@ -2,7 +2,7 @@
 export const question = 'What actually is a hiccup?', title = 'HICCUP';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your voice box snaps shut.',
+  'A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your vocal cords snap shut.',
   'Something irritates the nerves running to your diaphragm. It might be a stretched stomach after eating too fast.',
   'That irritation sends a signal up your vagus nerve to your brain. The brain sends it straight back, no thinking needed.',
   'Your diaphragm pulls down hard, like a piston yanking down, so air rushes into your lungs. That\'s the gulp you feel.',
@@ -502,7 +502,7 @@ export function draw(scene, t, px) {
     if (open) breath(k, px.ease(0.58, 0.67), px.ease(0.62, 0.74), 3, false);
     if (!open) arcs(49, my, 1, [5, 8, 11].slice(0, t > 0.84 ? 3 : t > 0.82 ? 2 : 1), AIR);
     lead(71, cx + 4, 40);
-    px.label("voice box", 84, 41);
+    px.label("vocal cords", 86, 41);
     lead(70, cx + 10, 55);
     px.label("diaphragm", 84, 53);
   }

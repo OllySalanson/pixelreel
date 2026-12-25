@@ -1,0 +1,106 @@
+// The question of the day, on the front page and the examples page (service/today.mjs): press one of the three, the lamp goes along them and stops at whoever did it, and the way to hear
+// why comes in the place of their names. Which was pressed is kept in this tab alone, so that coming back from the answer it is still answered.
+import { calm } from './calm.js';
+import { backWhen } from './given.js';
+import { within } from './older.js';
+import { wakes } from './onepress.js';
+import { askToPlay } from './reels.js';
+import { tabStorage } from './stored.js';
+
+/** How long the lamp stays on each as it goes along, in ms, and where the tab keeps which was pressed. */
+export const SWEEP_MS = 450, TODAY = 'pixelreel-today';
+/** Where the tab keeps when it last asked for the day's page again, and how long before it may ask once more. */
+export const ASKED_AGAIN = `${TODAY}-again`, ASKS_AGAIN_MS = 3600_000;
+
+/** The day it is in London, as the service has it (dayIn). Put together from its parts, as browsers do not all write a whole date in the same order. */
+export function londonDay(now = Date.now()) {
+  const { year, month, day } = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/London' }).formatToParts(now).map(({ type, value }) => [type, value]));
+  return `${year}-${month}-${day}`;
+}
+
+/** When the question after `day`'s comes, in ms: the midnight in London that ends it, summer or winter. */
+export const nextAt = (day) => [3600_000, 0].map((summer) => Date.parse(day) + 86_400_000 - summer).find((at) => londonDay(at) !== day && londonDay(at - 1) === day);
+
+/** Says when tomorrow's comes where that is not at midnight: in Los Angeles it is at 4 pm, and whoever came back "tomorrow" morning in Sydney had last night's again. */
+export function saysWhen(wall, at = {}) {
+  const words = wall.querySelector('.today-next .asked-one > span')?.lastChild, comes = backWhen(nextAt(wall.dataset.day), at);
+  if (words && /^from (?!midnight)/.test(comes)) words.data = ` Come back ${comes}.`;
+}
+
+/** Wakes the three of `wall`, the list they stand in. Gives `press`, which says who did it once somebody has pressed the one at `at`. */
+export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
+  const { day } = wall.dataset, stage = wall.querySelector('.today-now'), three = [...stage.querySelectorAll('.today-who')], says = stage.querySelector('#today-says'), why = stage.querySelector('.asked-why'), did = three.findIndex((one) => 'did' in one.dataset);
+  let pressed = false;
+  const lamp = (at) => { stage.dataset.lamp = ''; three.forEach((one, i) => one.classList.toggle('is-lit', i === at)); };
+  const press = async (at, { again = false } = {}) => {
+    if (pressed) return;
+    pressed = true;
+    const held = stage.contains(document.activeElement);
+    if (again || calm()) stage.dataset.still = '';
+    for (const one of three) one.disabled = true;
+    if (!again) { try { storage?.setItem(TODAY, `${day} ${at}`); } catch { /* it is asked again */ } }
+    if (!('still' in stage.dataset)) for (let i = 0; i < three.length; i++) { lamp(i); await wait(SWEEP_MS); }
+    lamp(did);
+    // the key that had the keyboard is gone; and where they have moved it on themselves meanwhile, it stays there
+    const moves = held && (!document.activeElement || document.activeElement === document.body || stage.contains(document.activeElement));
+    if (moves) says.removeAttribute('role');   // the key it goes to is described by the same words, which a screen reader would say twice
+    says.textContent = `${three[at].dataset.says} ${why.dataset.it}`;
+    stage.dataset.said = String(at);
+    if (moves) why.focus({ preventScroll: true });
+  };
+  three.forEach((one, i) => one.addEventListener('click', () => press(i)));
+  why.addEventListener('click', (e) => { if (!(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) askToPlay(storage, why.dataset.still); });
+  let kept = null;
+  try { kept = storage?.getItem(TODAY)?.split(' '); } catch { /* a browser that keeps nothing */ }
+  if (kept?.[0] === day && three[kept[1]]) press(Number(kept[1]), { again: true });
+  for (const one of three) wakes(one);
+  return { press };
+}
+
+/**
+ * Asks for the page again where the question on it is another day's. It is, in a tab left open overnight, and in one the browser brings back from what it had kept, which it does without
+ * asking anybody. Once an hour at most, as a device may have its clock wrong and a slow line may bring the kept one again; and only once the service answers (`reach`), as a laptop
+ * that wakes says it is on line before it is, and the hour's one go was spent on yesterday's. Not as the page opens where it has just been asked for again.
+ */
+export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again = () => location.reload(), reach = () => within(4000, (signal) => fetch('/health', { cache: 'no-store', signal })), came = performance.getEntriesByType?.('navigation')[0]?.type } = {}) {
+  let asking = false;
+  const look = async () => {
+    if (asking || document.hidden || navigator.onLine === false || londonDay(now()) === wall.dataset.day) return;
+    asking = true;
+    try {
+      if (now() - Number(storage.getItem(ASKED_AGAIN)) < ASKS_AGAIN_MS) return;
+      await reach();
+      storage.setItem(ASKED_AGAIN, String(now()));
+    } catch { return; } finally { asking = false; }   // nothing answers yet, or a browser that keeps nothing, which would ask for ever
+    again();
+  };
+  document.addEventListener('visibilitychange', look);
+  addEventListener('pageshow', (e) => { if (e.persisted) look(); });   // brought back whole, with Back: it comes after every other opening too
+  addEventListener('online', look);
+  if (came !== 'reload') look();
+}
+
+/**
+ * The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. The day's own question is not
+ * on the wall under it, where another stands for it: that one goes with it, or on some days the new question stood twice.
+ */
+export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html') } = {}) {
+  const res = await ask('/').catch(() => null), now = res?.ok ? read(await res.text()).querySelector('.asked-wall.today') : null;
+  if (!now || now.dataset.day === wall.dataset.day) return false;
+  const under = [...now.nextElementSibling?.children ?? []], asked = (li) => li.querySelector('[data-asked]')?.dataset.asked;
+  [...wall.nextElementSibling?.children ?? []].forEach((li, i) => { if (under[i] && asked(li) !== asked(under[i])) li.replaceWith(under[i]); });
+  wall.replaceChildren(...now.children);
+  wall.dataset.day = now.dataset.day;
+  startToday(wall);
+  saysWhen(wall);
+  return true;
+}
+
+const wall = globalThis.document?.querySelector('.asked-wall.today');
+if (wall) {
+  startToday(wall);
+  saysWhen(wall);
+  // the front page is not loaded again, so when it last asked is kept for as long as it is open: in the tab's own place it was the examples page's too, and a browser that keeps nothing never asked
+  const asks = new Map();
+  keepsToday(wall, wall.closest('.asked-cut') ? { storage: { getItem: (name) => asks.get(name) ?? null, setItem: (name, at) => asks.set(name, at) }, again: () => freshToday(wall) } : {});
+}
