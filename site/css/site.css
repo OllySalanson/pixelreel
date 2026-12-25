@@ -1419,6 +1419,11 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .foot-nav a { padding: 0.4rem 0; font-weight: 500; color: var(--cream); text-decoration: none; }
 .foot-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--gold); }
 @media (hover: hover) { .foot-nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); } }
+/* each column as wide as its own longest name: in three of one width "How it works and questions" stood on two lines on a laptop at 1280 and on a tablet, and at 1024 there was room for only
+   two, with one link left over (25 Dec 2026). In bigger or wider letters the row goes to two, or one, as above */
+@media (min-width: 37.5rem) {
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .foot-nav { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+}
 .foot-small { grid-column: 1 / -1; font-size: 1.0625rem; color: var(--mist); max-width: none; }
 
 /* ---------------------------------------------------------------- plain pages: privacy, terms, credits */
@@ -2212,6 +2217,8 @@ dialog { color: var(--ink); }
 .comfort, .send { scroll-padding-top: 9rem; }
 .comfort { overflow-anchor: none; }   /* comfort.js keeps the choice pressed where it was, and the browser's own keeping would add to it */
 .comfort-head[data-under] { box-shadow: 0 var(--u) 0 0 var(--line); }
+/* but not in a window so small that it would take half of it, as a laptop's is at 400% zoom (320 by 180): what is chosen from had two lines left to stand in (25 Dec 2026) */
+@media (max-width: 30rem) and (max-height: 20rem) { .comfort-head { position: static; } .comfort-head[data-under] { box-shadow: none; } .comfort, .send { scroll-padding-top: 1rem; } }
 .comfort-head h2 { font-size: min(2rem, 100cqi / 4); }   /* as big as the panel has room for its longest word in (3.2 to 3.9 of its letters across): on a phone zoomed to 200% with the biggest letters, it held the panel wider than the screen (round P20 on a phone) */
 /* Easier reading's title shares its row with Done at every size and spacing, as big as the room beside Done has for
    "reading" (3.6 to 3.9 of its letters across, 5 in OpenDyslexic), the title being a container no wider than that room: in
