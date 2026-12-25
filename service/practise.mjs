@@ -9,7 +9,7 @@ const OF_NOBODYS = ['Why does a kettle whistle as it boils?', 'How do snails cro
 /** Reads them as a visitor's are read, with room between for whoever asks for something. */
 export async function practise({ languages = [], narrators = [] } = {}) {
   for (const words of OF_NOBODYS) {
-    for (const read of [() => wishIn({ notes: [words] }, { languages, narrators }), () => impersonal(words) && timeless(words), () => putsAway([words], {}, {})]) {
+    for (const read of [() => wishIn({ notes: [words] }, { languages, narrators }), () => impersonal(words) && timeless(words), async () => { await putsAway([words], {}, {}); }]) {
       await read();
       await new Promise((ok) => { setImmediate(ok); });
     }
