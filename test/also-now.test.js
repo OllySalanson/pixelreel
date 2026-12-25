@@ -64,6 +64,10 @@ const ORDINARY = linesOf(`
   how do ducks sleep in the river
   i cant find my pulse on my watch
   he pushed her pram and it isnt moving
+  my son hasnt come home for christmas this year
+  my daughter has not come back to work after her baby
+  my son is on the balcony of our holiday flat every morning
+  i cant find a carer for my mum she has dementia
 `);
 
 describe('something happening this minute that no other rule knew (also-now.js)', () => {
