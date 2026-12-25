@@ -625,7 +625,7 @@ function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
   const voice = status.narrator ? `${languageName(status.narrator)}'s voice` : 'its voice';
   // no sooner than is so: in another language its first lines are half a minute's work, and with others before it nobody can say, where all were told "within seconds" (25 Dec 2026)
   const where = `in the chat where the player shows or at ${watch}`;
-  const plays = `It can be played ${status.language ? 'in about half a minute' : 'within seconds'}, ${where}, while the rest is recorded.`;
+  const plays = `It can be played ${status.language && !(status.recorded > 0) ? 'in about half a minute' : 'within seconds'}, ${where}, while the rest is recorded.`;
   const inTurn = `It plays by itself, ${where}, once its turn comes and its first lines are read.`;
   const said = {
     writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,
