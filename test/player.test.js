@@ -382,7 +382,7 @@ describe('what a screen reader is told of each scene', () => {
     const site = readFileSync(new URL('../site/js/player.js', import.meta.url), 'utf8'), page = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
     assert.match(site, /this\.live\.textContent = sceneNews\(\{ heading: `Scene \$\{state\.index \+ 1\} of \$\{scenes\.length\}`, title: s\.title, caption: this\.unsaid\.has\(state\.index\) \? s\.say : s\.caption, saying: state\.playing && !state\.muted && !this\.unsaid\.has\(state\.index\), asked: this\.asked \}\);/, 'every word of a line that nothing says, as they stand on the screen (25 Dec 2026)');
     assert.match(page, /\$\('cap-live'\)\.textContent = sceneNews\(\{ heading: filled\(words\.scene, \{ n: state\.index \+ 1, of: scenes\.length \}\), title: s\.title, caption: s\.caption, saying: state\.playing && !state\.muted, asked \}\);/);
-    for (const [code, moves] of [[site, ['asking(this, () => p.next())', 'asking(this, () => this.player.seek(to))', "asking(this, () => { if (p.ended) p.goTo(p.index); else p.back(); })"]], [page, ['asking(() => player.next())', 'asking(() => player.back())', 'asking(() => player.seek(to))']]]) {
+    for (const [code, moves] of [[site, ['asking(this, () => p.next())', 'asking(this, () => this.seekTo(to))', "asking(this, () => { if (p.ended) p.goTo(p.index); else p.back(); })"]], [page, ['asking(() => player.next())', 'asking(() => player.back())', 'asking(() => seekTo(to))']]]) {
       for (const move of moves) assert.ok(code.includes(move), move);
     }
   });
@@ -458,7 +458,7 @@ describe('a press or a finger on a reel\'s picture', () => {
     const page = read('../src/main.js');
     assert.match(page, /\(e\.key === ' ' \|\| e\.key === 'Enter'\)\) \{ if \(e\.repeat\) e\.preventDefault\(\); return; \}/, 'Enter held on a button presses it once');
     assert.match(page, /\n {4}if \(held\(e, e\.key\.startsWith\('Arrow'\)\)\) \{/);
-    assert.match(page, /\n {4}if \(held\(e, true\)\) return;\n {4}leaveIntro\(\);\n {4}asking\(\(\) => player\.seek\(to\)\);/, 'and along the bar');
+    assert.match(page, /\n {4}if \(held\(e, true\)\) return;\n {4}leaveIntro\(\);\n {4}asking\(\(\) => seekTo\(to\)\);/, 'and along the bar');
   });
 
   it('is taken by the one-page player as the website\'s takes it', () => {

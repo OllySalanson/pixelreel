@@ -236,6 +236,8 @@ describe('the service worker', () => {
     world.site['/claude'] = { status: 503, body: 'starting up' };
     world.slow.clear();
     assert.equal(await titleOf(await visit('/claude')), 'Add it, new', 'and one that says its version stands in as ever');
+    world.site['/claude'] = { status: 429, body: 'come back tomorrow' };
+    assert.equal(await titleOf(await visit('/claude')), 'Add it, new', 'as it does where this connection has had its share of the day');
   });
 
   it('gives a page the very script it asks for, or none: never an old one because the new could not be fetched', async () => {

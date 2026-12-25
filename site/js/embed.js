@@ -7,6 +7,7 @@
 import { reelie } from './landscape.js';
 import { asker } from './older.js';
 import { addTalker, fitCanvas, ReelPlayer } from './player.js';
+import { UNCHECKED_SAYS } from './official.js';
 import { CANNOT_PLAY, readable, showOf, tellUnheard } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { LANG_CODES } from '../../src/words.js';
@@ -17,15 +18,24 @@ const TRIES = 360;       // and for how long, at most: half an hour, as a page l
 /**
  * What the frame shows for what the service said of its reel (`play`, its play.json): 'ready' to play, 'making' (to ask
  * again), 'gone', 'failed' or 'broken' (ready, but the player cannot read it: readable() in reels.js), with the sign over
- * Reelie and the words under the picture for each that does not play.
+ * Reelie and the words under the picture for each that does not play. `last` once it will not be asked again: it said that it would
+ * try again, and never did.
  */
-export function embedState(play) {
+export function embedState(play, last = false) {
+  const now = stateOf(play);
+  return last && now.state === 'making' ? { ...now, words: 'Load this page again to see if it is ready.' } : now;
+}
+
+function stateOf(play) {
   if (play?.state === 'ready' && play.reel !== undefined) return readable(play.reel) ? { state: 'ready' } : { state: 'broken', ...CANNOT_PLAY };
-  if (play?.state === 'gone') return { state: 'gone', sign: 'THIS REEL HAS GONE', words: 'Whoever made it has deleted it.' };
+  if (play?.state === 'gone') return { state: 'gone', sign: 'THIS REEL HAS GONE', words: 'Whoever made this reel has deleted it.' };
   if (play?.state === 'failed') return { state: 'failed', sign: 'NO REEL THIS TIME', words: 'This reel could not be made.' };
   if (play?.state === 'unreachable') return { state: 'making', sign: 'ONE MOMENT', words: 'Pixel Reel cannot be reached just now. It will try again.' };
   return { state: 'making', sign: 'BEING MADE', words: 'This reel is still being made. It plays here once it is.' };
 }
+
+/** What is said before Play of a reel about somebody's health, money or rights that nobody has checked yet, as its own page says over it (helpOf, official.mjs): here it played with no word of it (25 Dec 2026). Nothing for any other. */
+export const saysFirst = (play) => (play.help?.unchecked === true ? UNCHECKED_SAYS : '');
 
 /**
  * One voice at a time on a page with several reels, each in a frame of its own (a teacher's list of five): as one begins, it
@@ -46,6 +56,7 @@ export function startEmbed() {
   const holder = document.getElementById('embed');
   if (!holder) return;
   const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
+  if (!document.fullscreenEnabled) root.querySelector('.reel-full')?.remove();   // an iPhone, or a website that does not allow it: it filled the frame it was in already, and said "Leave full screen"
   const player = new ReelPlayer(root);
   if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
   takeTurns(player);
@@ -74,7 +85,9 @@ export function startEmbed() {
     px.sign(sign, W / 2, 136, 16, '#ebeac5');
   };
   // a reel that does not play (yet): Reelie under a sign that says why, the words under the picture saying it too
+  const live = root.querySelector('.reel-live');   // the one line here that a screen reader says
   const hold = (now) => {
+    if (live && live.textContent !== now.words) live.textContent = now.words;
     held = now;
     root.classList.add('is-sorry');
     for (const key of keys) key.disabled = true;
@@ -85,6 +98,7 @@ export function startEmbed() {
 
   root.addEventListener('reelmissing', ({ detail }) => { if (detail.how !== 'asked') tellUnheard(id, detail); });   // a line with no recording to play
   const play = (said) => {
+    const waited = held !== null;
     held = null;
     root.classList.remove('is-sorry', 'is-waiting');
     for (const key of keys) key.disabled = false;
@@ -92,7 +106,11 @@ export function startEmbed() {
     const clips = said.clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));
     const lang = LANG_CODES[said.language ?? said.reel?.language] ?? null;   // for the browser's own voice, where a line has no recording
     if (lang) root.querySelector('.reel-title')?.setAttribute('lang', lang);
-    player.open(Object.assign(showOf(id, said.reel, { clips }, '', said.playful === true), { about: said.about ?? {}, lang }));
+    const show = Object.assign(showOf(id, said.reel, { clips }, '', said.playful === true), { about: said.about ?? {}, lang });
+    const first = saysFirst(said);
+    if (first) show.reel = { ...show.reel, intro: first };
+    if (live) live.textContent = [waited ? 'This reel is ready.' : '', first].filter(Boolean).join(' ');   // they were told "It plays here once it is.", and then nothing
+    player.open(show);
   };
 
   const inquire = asker();
@@ -104,7 +122,7 @@ export function startEmbed() {
     } catch {
       said = { state: 'unreachable' };
     }
-    const now = embedState(said);
+    const now = embedState(said, tries >= TRIES);
     if (now.state === 'ready') { play(said); return; }
     hold(now);
     if (now.state === 'making' && tries < TRIES) setTimeout(look, AGAIN_MS);
