@@ -629,8 +629,11 @@ const YOUR_CHILD_IS = has('your (?:child|son|daughter) (?:is|was|has been)|no (?
 export const ofNobody = (words) => { const rest = mended(words).replace(COURTESY, ' ').replace(A_PROMISE, ' ').replace(/ (?:they|theyre|them|their|parents?)(?= )/g, ' ').replace(/ +/g, ' '); return ![SOMEBODY_IN_IT, IN_NEED, YOUR_CHILD_IS].some((one) => one.test(rest)); };
 /** Whether anybody in `words` speaks for themselves, or of one person: then it is no office's letter alone. An office is "I" where it writes, hopes or thanks. */
 const SPEAKS = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?d|me|my|mine|myself|he|him|his|she|her|hers)\b/i, OFFICES_I = /\bi (?:am (?:writing|pleased|delighted)|hope|trust|look forward|would (?:like|be grateful)|enclose|attach)\b/gi;
-/** A name, a place or a heading, on a line of its own: every word with a capital, and no end to it. */
-const A_NAME = /^(?:(?:[A-Z][\w.'\u2019-]*|\d[\w/.-]*|of|and|the|for|to|&|-)[,:]?\s*)+$/;
+/**
+ * A name, a place or a heading, on a line of its own: every word with a capital, and no end to it. Each word is taken whole,
+ * so a long line is gone through once.
+ */
+const A_NAME = /^(?:(?:[A-Z][\w.'\u2019-]*(?![\w.'\u2019-])|\d[\w/.-]*(?![\w/.-])|of|and|the|for|to|&|-)[,:]?\s*)+$/;
 const A_GREETING = /^(?:dear|hello|hi|good (?:morning|afternoon)|to (?:the|all)|yours|(?:kind|best|many|warm) (?:regards|wishes)|(?:many|with) thanks|thank you for)\b/i;
 /** Who signs it, by what they do there, in a few words that say nothing else: "School nurse", "Year 2 teacher", "PE lead". */
 const A_POST = /^(?:(?:deputy|acting|assistant|year|class|school|senior|co|pe|music|reception|nursery|key|stage|early|years|head|lead|trip|office|business|site|pastoral|pupil|sen|\d+) )*(?:of (?:year|music|science|maths|english|school|sport|reception|nursery|key stage|(?:the )?(?:infants|juniors|lower school|upper school|sixth form))(?: \d+)?|heads?|lead|leader|teacher|headteacher|nurse|secretary|manager|office|council|coordinator|co-ordinator|assistant|governors?|pta|chair(?: of (?:governors|the pta))?|officer|tutor|librarian|cook|caretaker|senco)$/i;

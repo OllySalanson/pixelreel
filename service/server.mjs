@@ -126,6 +126,9 @@ export function callerOf(req, hops) {
   return chain.at(-hops) ?? chain[0] ?? req.socket.remoteAddress ?? 'unknown';
 }
 
+/** The most requests the connector takes in one, as a list: Claude sends one. */
+const ASKS_AT_ONCE = 5;
+
 async function handleMcp(req, res, context) {
   const { reels, baseUrl, log, limits, trustProxy, money } = context;
   // the connector's address opened in a browser (it is shown large on /claude, to copy into Claude): the page that says what to do with it
@@ -148,6 +151,7 @@ async function handleMcp(req, res, context) {
   if (raw === null) { rpcError(res, 413, -32600, `A request may carry at most ${MAX_BODY / 1024} KB.`); return; }
   let body;
   try { body = JSON.parse(raw); } catch { rpcError(res, 400, -32700, 'The request is not valid JSON.'); return; }
+  if (Array.isArray(body) && body.length > ASKS_AT_ONCE) { rpcError(res, 400, -32600, `Send at most ${ASKS_AT_ONCE} requests at once.`); return; }
   const server = createMcpServer({ reels, baseUrl, limits, money, client: callerOf(req, trustProxy), log });
   const transport = new (connector().StreamableHTTPServerTransport)({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { transport.close(); server.close(); });
