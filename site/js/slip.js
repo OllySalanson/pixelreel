@@ -54,6 +54,9 @@ export function slipElement(slip, className) {
  */
 export const slipPlace = ({ wide, short, box }) => (wide && !short && box ? 'box' : 'words');
 
+/** How far over the keys at the screen's foot a paper ends at the least, in pixels: their own frame. */
+const KEYS_OFF = 6;
+
 /**
  * Shows reel `id`'s slips beside its `player` as each scene is, and hands them to the scenes under it (sheet.js, by `player.slips`). take(slips) is told
  * of them as the service gives them, and what a scene says being changed by whoever made it takes its slip away: it may say something else now.
@@ -75,10 +78,23 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
       lines = player.words.firstElementChild;
       // each line by itself: as its own letters came one grew by a row, no taller than the tallest, and its slip lay over that row
       sized?.disconnect();
-      for (const part of [root.querySelector('.reel-screen'), ...player.words.children]) sized?.observe(part);
+      for (const part of [root.querySelector('.reel-screen'), ...player.words.children, holder, root.closest('.watch-in')]) if (part) sized?.observe(part);
     }
     holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);
     [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.lines[i + 1]?.offsetHeight ?? 0}px`));   // the first line of the box is what it says before Play
+    root.classList.toggle('keys-clear', keysClear());
+  };
+  let wide0 = null, low = Infinity;
+  /**
+   * Whether the keys may stay in sight at the foot of a phone's screen (site.css): only where no scene's words or paper reach down to them with the page at its top, which is as low as they
+   * ever stand. It is measured, as the official page's line over the picture and a long sentence of the letter put the sum itself under the keys (25 Dec 2026), and by the least
+   * height the screen has had at this width, as a phone's own bars come and go.
+   */
+  const keysClear = () => {
+    low = innerWidth === wide0 ? Math.min(low, innerHeight) : innerHeight;
+    wide0 = innerWidth;
+    const feet = [...player.lines, ...holder.children].map((one) => one.getBoundingClientRect()).filter(({ height }) => height > 0).map(({ bottom }) => bottom + scrollY);
+    return feet.length > 0 && Math.max(...feet) + KEYS_OFF <= low - (root.querySelector('.reel-keys')?.offsetHeight ?? low);
   };
   const stand = () => {
     const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden) }) : null;
@@ -113,6 +129,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     draw();
   });
   wide.addEventListener?.('change', stand);
+  globalThis.addEventListener?.('resize', level);
   new MutationObserver(stand).observe(document.documentElement, { attributes: true, attributeFilter: ['data-short'] });
   if (box) new MutationObserver(stand).observe(box, { attributes: true, attributeFilter: ['hidden'] });
   onForgotten(({ theirs }) => { if (!theirs) { slips = null; draw(); } });

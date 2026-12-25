@@ -11,7 +11,7 @@ import { HANDOVER_PATH } from './handover.mjs';
 import { HEAR_MAX_BYTES, HearError } from './hear.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { addressOf, daftFrom, sentenceOf } from '../site/js/daft-list.js';
-import { dayEnds, fewWords, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, fewWords, FULL_SAYS, HOUR_SAYS, languageFor, PAUSED_SAYS, reelLinkIn, RELOAD_SAYS } from '../site/js/given.js';
 import { connector } from './libraries.mjs';
 import { connectionOf, dayFullSays, Pause } from './limits.mjs';
 import { nearerHome } from '../site/js/nearer.js';
@@ -161,10 +161,12 @@ async function handleMcp(req, res, context) {
 async function handleReel(req, res, id, rest, context) {
   const { reels, baseUrl } = context;
   const status = await reels.status(id);
+  let noted = null;
+  const notes = () => (noted ??= reels.notesOf(id));   // what it was asked with, asked of the store once
   if (rest === 'embed') {
     // the reel on another website, in that website's frame (Put it on my website): the one page any website may frame
     // (EMBED_POLICY). One deleted says so there, in its place, rather than leaving a hole in that website's page
-    const page = embedPage(baseUrl, { id, title: status?.title ?? 'A pixel reel', ours: Boolean(status) && await isOurOwn(reels, id, status), lang: status && status.language !== 'english' ? LANG_CODES[status.language] ?? null : null, end: status?.end ?? null });
+    const page = embedPage(baseUrl, { id, title: status?.title ?? 'A pixel reel', ours: Boolean(status) && await isOurOwn(reels, id, status, notes), lang: status && status.language !== 'english' ? LANG_CODES[status.language] ?? null : null, end: status?.end ?? null });
     sendSqueezed(req, res, status ? 200 : 404, squeezedNow(req, page), { ...SAFE, ...UNLISTED, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'content-security-policy': EMBED_POLICY });
     return;
   }
@@ -179,9 +181,9 @@ async function handleReel(req, res, id, rest, context) {
     const help = helpSent(status, reels.draftOf(id));   // its maker's page asks with their key (play.json), and has said it by then from what /try answered
     // Outside its page a reel somebody typed is only "Pixel Reel": its tab, and the browser's history (isOurOwn). A link to it that somebody sends
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
-    const ours = await isOurOwn(reels, id, status), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
+    const ours = await isOurOwn(reels, id, status, notes), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -199,6 +201,10 @@ async function handleReel(req, res, id, rest, context) {
     // chat, from another origin (the chat's frame)
     const play = { state: status.state, title: status.title, watch: `${baseUrl}/r/${id}` };
     const clipAt = clipsOf(baseUrl, id);
+    // of one that is ready, all it needs of the store, asked for together: whoever pressed Play waited for thirteen asks, one after another (24 Dec 2026)
+    const watched = status.state === 'ready' ? reels.watched(id, status) : null;
+    watched?.catch(() => {});   // said where it is waited for, below
+    if (watched) notes();
     // A reel's link lets anybody watch it, and nobody hear what was typed to make it, nor of the reel it was made from: what says
     // anything of either is given only to an ask that brings the key its maker was given, as their page does (real-life F34 and F35, 24 Dec 2026)
     const before = status.follows ?? status.again ?? null;
@@ -208,7 +214,7 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
     if (mine && status.state === 'failed' && status.paused) {
-      const instead = await context.saved?.nearest((await reels.notesOf(id)).join(' '), { place: whereOf(req.headers).place });
+      const instead = await context.saved?.nearest((await notes()).join(' '), { place: whereOf(req.headers).place });
       if (instead) play.instead = instead;
     }
     if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
@@ -224,7 +230,7 @@ async function handleReel(req, res, id, rest, context) {
     // trouble it is, by what was typed, is said to nobody but its maker; by what the reel says itself, to anybody watching it
     if (status.state === 'ready') reels.judgeLate(status);   // one from before anybody was asked: its page asks again while it plays
     const moment = reels.moment(status), said = mine ? makersMoment(moment, status) : reelsMoment(moment.made);
-    if (await isPlayful(reels, id, status)) play.playful = true;
+    if (await isPlayful(reels, id, status, notes)) play.playful = true;
     if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
@@ -237,7 +243,7 @@ async function handleReel(req, res, id, rest, context) {
       if (fine) play.fineSoFar = fine;   // but for its first scenes, which somebody has: how many the page it is being made on may show (feed.js)
     }
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
-    else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await reels.notesOf(id), moment, status)) play.listed = true;
+    else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await notes(), moment, status)) play.listed = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs, wishIn in wishes.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
@@ -263,9 +269,10 @@ async function handleReel(req, res, id, rest, context) {
     const first = mine && before ? await reels.status(before) : null;
     if (first) play.follows = { id: first.id, title: first.title, watch: `${baseUrl}/r/${first.id}` };
     if (status.state === 'ready') {
-      play.reel = await reels.reel(id);
-      play.clips = ((await reels.manifest(id))?.clips ?? []).map(clipAt);
-      if (mine && status.changed) play.were = await reels.linesWere(id, await reels.written(id));   // what its changed lines said before, for whoever changed them to put back (line.js)
+      const { raw, reel, manifest } = await watched;
+      play.reel = reel;
+      play.clips = (manifest?.clips ?? []).map(clipAt);
+      if (mine && status.changed) play.were = await reels.linesWere(id, raw);   // what its changed lines said before, for whoever changed them to put back (line.js)
       if (status.end?.logo) play.logo = `${baseUrl}/r/${id}/${LOGO}`;   // on its page, for whoever keeps the reel offline (kept.js)
       // where its MP4 is, and the one for a phone held upright, or how each is getting on, for the page waiting to share it (Send it): 'none' (not asked for),
       // 'queued', 'making', with how much is drawn, or 'failed'
@@ -279,9 +286,9 @@ async function handleReel(req, res, id, rest, context) {
     if (slips) play.slips = slips;
     if (slips && status.state === 'ready') reels.letter(id, null, { handed: true });
     // and for whoever was sent one of the site's own questions, three that might have done it, to guess before it plays (guess.mjs)
-    const guess = play.playful && play.reel && !status.language ? guessFor((await reels.notesOf(id)).join('\n'), play.reel) : null;
+    const guess = play.playful && play.reel && !status.language ? guessFor((await notes()).join('\n'), play.reel, reels.bank?.committed) : null;
     if (guess) play.guess = guess;
-    const cast = play.reel ? await reels.cast(id) : null;   // who is in it, where its pictures are drawn answers and do not say
+    const cast = watched ? (await watched).cast : play.reel ? await reels.cast(id, status) : null;   // who is in it, where its pictures are drawn answers and do not say
     if (cast) play.cast = cast;
     sendSqueezed(req, res, 200, squeezedNow(req, JSON.stringify(play)), { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store', 'access-control-allow-origin': '*' });
     return;
@@ -292,7 +299,7 @@ async function handleReel(req, res, id, rest, context) {
     // known to be an ordinary one: "Your turn. Why does popcorn pop?" stood at the end of a frightened child's (24 Dec 2026)
     await reels.judged.get(id);   // one being asked about since its page opened
     const next = await isPlayful(reels, id, await reels.status(id) ?? status) ? await nextFor(context, id, status, whereOf(req.headers).place) : [];
-    sendJson(res, 200, { next, stars: starsFor(next.flatMap(({ questions }) => questions)) }, UNLISTED);
+    sendJson(res, 200, { next, stars: starsFor(next.flatMap(({ questions }) => questions), reels.bank?.committed) }, UNLISTED);
     return;
   }
   if (rest === 'cast.json') {
@@ -395,7 +402,7 @@ async function handleTry(req, res, context) {
       sendJson(res, 200, begun?.answer ?? {}, begun?.headers);
       return;
     }
-    const paused = context.pause.held(), asked = new URL(req.url, baseUrl).searchParams.has('ready') || paused;
+    const paused = context.pause.held() || context.limits?.tries.off() === true, asked = new URL(req.url, baseUrl).searchParams.has('ready') || paused;
     const ready = asked && context.saved ? await context.saved.offered(whereOf(req.headers).place) : null;
     res.writeHead(200, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ paused, ...(paused ? { error: PAUSED_SAYS } : {}), ...(ready ? { ready } : {}) }));
     return;
@@ -640,7 +647,8 @@ async function letIn(req, res, context, { source, button, press }) {
   };
   // the Claude API turned the service itself away a moment ago (no credit left): said at once, asking Claude nothing, with
   // the reels that are ready offered instead (notes.js), never a reel's page that can only fail (Pause, limits.mjs)
-  if (context.pause.held()) { await away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
+  // the same where the owner has stopped new reels (PIXELREEL_TRIES_PER_DAY=0): they were promised at midnight, when there were still none
+  if (context.pause.held() || limits?.tries.off()) { await away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
   // The front door, where it is on (door.mjs): the robot check, then the visitor's allowance (an account's, or for nobody in
   // particular the device's and the connection's), the free pot and the day's safety stop. Turned away, somebody without an
   // account is asked to make one (`signup`); an account's reels used up, or the stop reached, are said as a full day is.
@@ -670,8 +678,10 @@ async function letIn(req, res, context, { source, button, press }) {
     context.door?.release(admitted);
     // said in one line, and `full` has the box offer the reels that are ready instead (notes.js): a full day in its own
     // words, the visitor's used-up hour (`hour`) as the limit says it
-    // the visitor's hour is not used up, or nobody is given any (PIXELREEL_TRIES_PER_HOUR=0), so it is the day's
-    const day = limits.tries.perHour <= 0 || !limits.tries.check(counted, { daily: false, hourly });
+    // nobody is given any (PIXELREEL_TRIES_PER_HOUR=0): stopped, as a day's number of 0 is
+    if (limits.tries.perHour <= 0) { await away(503, { error: PAUSED_SAYS, full: true, paused: true }); return; }
+    // the visitor's hour is not used up, so it is the day's
+    const day = !limits.tries.check(counted, { daily: false, hourly });
     // a full day says when new reels come back (`back`, dayEnds), which the page says on the visitor's own clock (refusalSays)
     await away(429, day ? { error: FULL_SAYS, full: true, back: dayEnds(limits.tries.now()) } : { error: `${HOUR_SAYS} ${refused}`, full: true, hour: true });
     return;
@@ -1252,16 +1262,35 @@ async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, { giv
   sendBytes(req, res, png, { ...SAFE, 'content-type': 'image/png', 'cache-control': fresh ? 'no-cache' : 'public, max-age=3600' });
 }
 
-/** How long where a lasting page's voice is kept is remembered, in ms: a line put right, or read in another voice, is a new one. */
-const VOICE_KNOWN_MS = 10 * 60_000;
+/** How long where a lasting page's voice is kept is remembered, in ms: a line put right, or read in another voice, is a new one. And one with a line still to be read, which somebody may be waiting for. */
+const VOICE_KNOWN_MS = { whole: 10 * 60_000, part: 500 };
 
-/** Where the voice of lasting page `name` is (Saved.voiceOf), or null: asked of the store once in a while, and not at all while nobody has recorded it. */
+/** The question of lasting page `name` and its lines, as Saved.voiceOf, voiceSoFar and readRest are given them. */
+const linesOf = (name) => { const { question, scenes } = lastingOf(name); return [question, scenes.map(({ say }) => say)]; };
+
+/** The voice of lasting page `name` (Saved.voiceOf), or where nobody has read all of it what there is so far (voiceSoFar), or null: asked of the store once in a while. */
 async function lastingVoice(name, { saved, voices, log }) {
   const known = voices.get(name);
-  if (known && Date.now() - known.at < VOICE_KNOWN_MS) return known.voice;
-  const { question, scenes } = lastingOf(name), voice = await saved.voiceOf(question, scenes.map(({ say }) => say)).catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
-  if (voice) voices.set(name, { at: Date.now(), voice });   // none yet: looked for again next time, as the first to press it has it read (answer.js)
+  if (known && Date.now() - known.at < VOICE_KNOWN_MS[known.voice.whole ? 'whole' : 'part']) return known.voice;
+  const look = async () => { const read = await saved.voiceOf(...linesOf(name)); return read ? { ...read, whole: true } : saved.voiceSoFar(...linesOf(name)); };
+  const voice = await look().catch((err) => { log(`${name}: its voice could not be looked for: ${err.message}`); return null; });
+  if (voice) voices.set(name, { at: Date.now(), voice });
   return voice;
+}
+
+/**
+ * POST /watch/<name>/voice: Play was pressed on lasting page `name`, and some of its lines have never been read aloud. They are read (Saved.readRest), and the
+ * page plays as they come, from the list of its recordings: it asked for its question on the home page before, and somebody who had come from a
+ * search was on another page a moment after Play (24 Dec 2026). Answers { reading }, or why not, which the page need not say: it shows the words of a
+ * line it cannot have. Only the website's own page may ask, and as often as for the reels kept ready, as this is one: it needs no robot check, as no
+ * page is read twice.
+ */
+async function handleLastingVoice(req, res, name, { baseUrl, saved, limits, trustProxy, door }) {
+  if (req.headers.origin !== new URL(baseUrl).origin) { sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
+  const tooMany = limits?.kept?.hit(callerOf(req, trustProxy), { daily: false });
+  if (tooMany) { sendJson(res, 429, { error: `${HOUR_SAYS} ${tooMany}` }); return; }
+  const free = Boolean(door) && !(await door.who(req).catch(() => null)), reading = await saved.readRest(...linesOf(name), { free });
+  sendJson(res, reading ? 202 : 503, reading ? { reading } : { error: BUSY_SAYS });
 }
 
 /**
@@ -1282,12 +1311,13 @@ async function sendLasting(req, res, [under, name, file = ''], context) {
   if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, { given: [lastingReel(name, manifest), manifest], still: filmOf(lastingOf(name).question)?.scene ?? 0 }); return; }   // its still on the wall
   if (under === 'reels' && file === 'reel.json') {
     // squeezed once for each voice, as it is a tenth of a second's work
-    if (context.lastings.get(name)?.at !== (voice?.at ?? '')) context.lastings.set(name, { at: voice?.at ?? '', body: squeezed(JSON.stringify(lastingReel(name, manifest))) });
+    const at = [voice?.at, ...(voice?.clips ?? []).map(({ file }) => file)].join(' ');
+    if (context.lastings.get(name)?.at !== at) context.lastings.set(name, { at, body: squeezed(JSON.stringify(lastingReel(name, manifest))) });
     json(context.lastings.get(name).body);
     return;
   }
-  if (sound?.[1] === 'manifest.json') { json(squeezed(JSON.stringify(manifest ?? { clips: [] }))); return; }
-  const bytes = sound && AUDIO_FILE.test(sound[1]) && voice?.clips.some((clip) => clip.file === sound[1]) ? await context.reels.store.get(`${voice.at}/audio/${sound[1]}`) : null;
+  if (sound?.[1] === 'manifest.json') { json(squeezed(JSON.stringify({ clips: [], ...manifest, ...(voice?.whole ? {} : { more: true }) }))); return; }   // `more`: not all of it has been read
+  const bytes = sound && AUDIO_FILE.test(sound[1]) && voice?.clips.some((clip) => clip.file === sound[1]) ? await context.saved.soundOf(voice, sound[1]) : null;
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context); return; }
   sendBytes(req, res, bytes, { ...SAFE, 'content-type': 'audio/mpeg', 'cache-control': keep });
 }
@@ -1376,6 +1406,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   };
   if (context.door) {
     context.door.paused = () => pause.held();
+    context.door.tries = limits?.tries ?? null;
     reels.giveBack = (counted, id) => context.door.giveBack(counted, id);   // of a reel that cannot be heard (Reels.unheard)
     reels.saidLate = async (id) => {
       const status = await reels.status(id);
@@ -1446,6 +1477,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       const cartoon = reading && /^\/bank\/cartoon\/([a-z0-9.-]{1,160})\.png$/.exec(path);
       if (cartoon) { await sendDaftCard(req, res, daftFrom(cartoon[1]), context); return; }
       const lasting = reading && context.saved ? /^\/(watch|reels)\/([a-z0-9-]+)(?:\/(.+))?$/.exec(path) : null;
+      const pressed = req.method === 'POST' && context.saved ? /^\/watch\/([a-z0-9-]+)\/voice$/.exec(path) : null;
+      if (pressed && LASTING.includes(pressed[1])) { req.resume(); await handleLastingVoice(req, res, pressed[1], context); return; }
       if (lasting && LASTING.includes(lasting[2])) { await sendLasting(req, res, lasting.slice(1), context); return; }
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {

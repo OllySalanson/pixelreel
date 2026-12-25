@@ -45,7 +45,8 @@ description: A short cartoon with voice and captions. Free, and no need to sign 
 <section class="section sheet-part" id="sheet" aria-labelledby="sheet-title">
   <div class="wrap">
     <div class="head">
-      <h2 id="sheet-title">{{reeltitle}}</h2>
+      <!-- what stands before the name is only heard: the reel over it has the same name, and by ear the two were one thing said twice -->
+      <h2 id="sheet-title"><span class="sr-only">Every scene on one page: </span><span id="sheet-name">{{reeltitle}}</span></h2>
       <!-- Copy the words: every word of it, plain, for a braille display, a message or an email (sheet.js) -->
       <div class="row">
         <button class="btn btn-paper" type="button" id="sheet-print">Print it</button>

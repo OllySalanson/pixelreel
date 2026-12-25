@@ -733,7 +733,7 @@ describe('looking something up', () => {
   it('takes each page once, and only web pages with words', () => {
     const got = pagesFound(JSON.parse(answer(cite('https://a.example/'), cite('https://a.example/', 'Again'), cite('javascript:alert(1)'), cite('https://b.example/', ''), cite('https://c.example/', 'x'.repeat(EXCERPT_MOST + 9)))));
     assert.deepEqual(got.map(({ url }) => url), ['https://a.example/', 'https://c.example/']);
-    assert.equal(got[1].text.length, EXCERPT_MOST);
+    assert.ok(got[1].more && got[1].text.length < EXCERPT_MOST, 'what was cut is said to go on');
     assert.deepEqual(pagesFound({}), []);
   });
 

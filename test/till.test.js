@@ -760,6 +760,15 @@ describe('the till, as a visitor pays at it', () => {
     door.paused = () => true;
     assert.equal(await none(), 'paused');
     door.paused = () => false;
+    // and by the day's number of reels, which its door had never been asked about: sold ten more on a day with none left, and told so once paid (24 Dec 2026)
+    door.tries.perDay = 1;
+    assert.equal(await none(), undefined, 'one left');
+    door.tries.count('somebody');
+    assert.equal(await none(), 'stop');
+    door.tries.perDay = 0;
+    assert.equal(await none(), 'paused', 'no midnight changes what the owner has stopped');
+    door.tries.perDay = 1000;
+    assert.equal(await none(), undefined);
     money.stop = 5;
     assert.equal(await none(), 'stop');
     // on the clock in front of them, as the box says it: New York was told "from midnight", five hours after they could (24 Dec 2026)
