@@ -905,6 +905,24 @@ const whoSells = (till) => (till?.who ? `### ${WHO_SAYS} {#who}\n\nYou buy Pixel
 /** The privacy page's way to who runs Pixel Reel, which is whoever sells it, where the terms say (whoSells). */
 const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
 
+/** What stands over each rule of the terms, by its name there: its drawing (scripts/terms-art.mjs), and what that is for whoever hears the page. */
+const RULE_ART = {
+  'Use it for good.': ['good', "A wolf in a sheep's coat, grinning between two sheep"],
+  'Your reels are yours.': ['yours', 'A dog on a lead with half a slipper in its mouth, beside a burst cushion'],
+  'Check what matters.': ['check', 'A baby looks at its birthday cake. The candles say 90'],
+  'No promises.': ['promises', 'A snail with a parcel on its back'],
+  'Fair use.': ['fair', 'A sign says 2 each. The shelf is empty and one trolley has all the toilet rolls'],
+  'If you pay.': ['pay', 'A finger on the red Stop button of a bus']
+};
+/** The terms as a page of a comic: each rule in a square of its own, its picture over its own words, not one of them changed; the last square is empty, for a question. */
+function termsComic(html) {
+  const square = (_, name, words) => {
+    const [art, is] = RULE_ART[name] ?? [];
+    return `<li>${art ? `<img class="rule-art" src="/site/art/terms-${art}.png" width="107" height="61" alt="${escapeHtml(is)}">` : ''}<h2>${name}</h2><p>${words}</p></li>`;
+  };
+  return html.replace(/<ul>(.*?)<\/ul>\s*<h2>Questions<\/h2>\s*(<p>.*?<\/p>)/s, (_, rules, write) => `<ol class="strip rules-strip">${rules.replace(/<li><strong>(.*?)<\/strong> (.*?)<\/li>/gs, square)}<li class="rules-ask"><h2>Questions?</h2>${write}</li></ol>`);
+}
+
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, who is paid, and whose name a plan's reels may end with. One rule, the sixth, as their reel counts them aloud (site-terms-till). */
 const payTerms = (till) => `
 - **If you pay.** You pay by the month, for a number of new reels each month, and it goes on until
@@ -1407,7 +1425,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   if (name === 'delete') Object.assign(links, leaveSays({ door: doorOn, spriteSvg }));
   if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   const main = (markdown
-    ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
+    ? (name === 'terms' ? `<link rel="stylesheet" href="/site/css/answer.css">\n<link rel="stylesheet" href="/site/css/terms.css">\n<article class="doc rules">\n${termsComic(inWords(body))}\n</article>` : `<article class="doc">\n${inWords(body)}\n</article>`).replace('</h1>', () => `</h1>${watch}`)
     : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');
   const ahead = (fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`);
   const code = codeVersion();

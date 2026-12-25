@@ -38,6 +38,7 @@ import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
 import { isPlace } from '../site/js/place.js';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { accentAfter, keepNarrator, narratorName, readNarrator, scrolledToShow, VOICE } from '../site/js/voice.js';
 import { parseReelJson } from '../src/format.js';
 import { createKit } from '../src/kit.js';
@@ -215,6 +216,26 @@ describe('putting a page together', () => {
 });
 
 describe('what the pages point at', () => {
+  it('gives the terms as a page of a comic: a picture and its own words, unchanged, for every rule, and an empty square for a question', async () => {
+    const said = (words) => words.replace(/<wbr>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), page = html.terms.slice(html.terms.indexOf('<main'), html.terms.indexOf('</main'));
+    const source = readFileSync(root('site/pages/terms.md'), 'utf8'), rules = [...source.matchAll(/^- \*\*(.+?)\*\* ([\s\S]*?)(?=\n- |\n\n)/gm)], squares = [...page.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, square]) => square);
+    assert.deepEqual(squares.map(said).map((words) => words.slice(0, 40)), rules.map(([, name, words]) => said(`${name} ${words}`).slice(0, 40)), 'in the order they are written, each word as it is in terms.md');
+    for (const [i, square] of squares.entries()) {
+      const [, art, alt] = /^<img class="rule-art" src="[^"]*(\/site\/art\/terms-\w+\.png)" width="107" height="61" alt="([^"]+)">/.exec(square) ?? [];
+      assert.ok(alt?.length > 20, `${rules[i][1]} has a picture, said in words for whoever hears the page`);
+      const picture = await loadImage(readFileSync(root(art.slice(1))));
+      assert.deepEqual([picture.width, picture.height], [107, 61], art);
+    }
+    assert.match(page, /<\/li><li class="rules-ask"><h2>Questions\?<\/h2><p>Write to [\s\S]*<\/p><\/li><\/ol>\s*<p>These terms last changed on /);
+    assert.equal(page.match(/<h2>/g).length, rules.length + 1, 'and nothing left of the plain list');
+  });
+  it('has its pictures of the terms as their program draws them', async () => {
+    const { DRAWN, termsArt } = await import('../scripts/terms-art.mjs');
+    for (const name of DRAWN) {
+      const cells = async (bytes) => { const picture = await loadImage(bytes), g = createCanvas(107, 61).getContext('2d'); g.drawImage(picture, 0, 0); return Buffer.from(g.getImageData(0, 0, 107, 61).data).toString('base64'); };
+      assert.ok(await cells(readFileSync(root(`site/art/terms-${name}.png`))) === await cells(await termsArt(name)), `${name}: run npm run terms-art after a change to scripts/terms-art.mjs`);
+    }
+  });
   it('says on the privacy and terms pages whom to write to, and when they changed, and calls neither a draft', () => {
     assert.match(html.privacy, /<p>Pixel Reel is run by one person in the UK\. Write to <a href="mailto:hello@pixelreel\.pro">hello@<wbr>pixelreel\.pro<\/a>\.<\/p>/, 'and first of all who has what it keeps, and how to reach them, as the law asks');
     for (const name of ['privacy', 'terms']) {
