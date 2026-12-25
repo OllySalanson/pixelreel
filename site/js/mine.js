@@ -658,6 +658,8 @@ export function startMine() {
     if (block.hidden) delete document.documentElement.dataset.mine;
     const none = document.getElementById('mine-none');
     if (none) none.hidden = !block.hidden;
+    const seats = block.closest('section')?.querySelector('canvas.scene');   // somebody has come to see each of them (seats.js)
+    if (seats) seats.dataset.full = reels.length;
     // a few of them are larger on a laptop, and one on its own as large as there is room for (site.css)
     if (reels.length === 1) block.dataset.few = 'one'; else if (reels.length < 5) block.dataset.few = ''; else delete block.dataset.few;
     near.disconnect();

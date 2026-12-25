@@ -33,17 +33,22 @@ function front(px, x, base, [red, light, dark]) {
 /** Everybody there is, for the service to send their pictures (/bank/seats.json, service/shelf.mjs). */
 export const EVERYBODY = [...new Set(SITS.flatMap((row) => Object.values(row)))].filter((name) => name !== 'reelie');
 
-/** What Reelie says, woken by a press. */
-const ASKS = 'Is it on yet?';
+/** What Reelie says: woken by a press, and pressed while something is on. */
+const ASKS = 'Is it on yet?', HUSH = 'Shh!';
 /** When they come: nobody at first, then one at a time, sooner and sooner, in seconds; and how long getting up on to a seat takes. */
 const FIRST_S = 2.5, SLOW_S = 1.8, SOON_S = 0.7, SLOWLY = 3, UP_S = 0.4;
 const comes = (n) => (n < SLOWLY ? FIRST_S + n * SLOW_S : FIRST_S + SLOWLY * SLOW_S + (n - SLOWLY) * SOON_S);
 
-/** The seats that are filled, `rows` of them and `reach` either side of the middle, in the order they fill: whoever is in the back row has waited longest, and comes first. */
-function sitters(rows, reach) {
+/**
+ * The seats that are filled, `rows` of them and `reach` either side of the middle, in the order they fill: whoever is in the back row has waited longest, and comes
+ * first. With something on, those nearest Reelie first, and only seats all of which can be seen in a hall `w` wide, so that there are as many as there are reels.
+ */
+function sitters(rows, reach, w = 0) {
   const all = SITS.slice(0, rows).flatMap((row, r) => Object.entries(row).map(([c, name]) => ({ r, c: Number(c), name }))).filter(({ c, name }) => name !== 'reelie' && Math.abs(c) <= reach);
   const first = ({ name }) => (name === 'skeleton' ? -1 : 0), turn = ({ r, c }) => rand(r * 17 + c * 5.3 + 2);
-  return all.sort((a, b) => first(a) - first(b) || turn(a) - turn(b)).map((one, n) => ({ ...one, n }));
+  const off = ({ r, c }) => Math.abs(c * PITCH + (r % 2 ? PITCH / 2 : 0)), seen = w ? all.filter((one) => off(one) + SEAT_W / 2 <= w / 2) : all;
+  const near = (one) => (w ? off(one) / PITCH + one.r * 1.6 : 0);
+  return seen.sort((a, b) => near(a) - near(b) || first(a) - first(b) || turn(a) - turn(b)).map((one, n) => ({ ...one, n }));
 }
 
 /**
@@ -51,16 +56,21 @@ function sitters(rows, reach) {
  * The longer it is looked at (`met`, in seconds) the more turn up, one at a time; and once somebody goes for the page's key (`called`, when they
  * first did, and `keen` while they are at it) the rest hurry in. Held still, they are all in. `pictures` are theirs, or null until they have come.
  * Gives { reelie: [x, y, w, h] }.
+ *
+ * With something on (`full`, how many reels hang over the seats), Reelie is awake and watching, and so is one more of them for every reel, in the order they
+ * always come: as many as anybody can count on the page, and never who made what.
  */
-export function seats(px, w, h, t, { words = [], still = false, met = null, keen = false, called = null, poked = null, pointer = null, pictures = null, reelie, lookAt }) {
+export function seats(px, w, h, t, { words = [], still = false, met = null, keen = false, called = null, poked = null, pointer = null, pictures = null, full = 0, reelie, lookAt }) {
   px.rect('#0b1220', 0, 0, w, h);
+  const on = full > 0;
   const under = Math.max(0, ...words.map(([, y, , high]) => y + high)), foot = h - FLOOR, now = met ?? 0;
   const rows = Math.max(1, Math.min(SITS.length, 1 + Math.floor((foot - HEAD - under) / DEEP))), reach = Math.ceil(w / PITCH / 2) + 1;
-  const there = new Map(sitters(rows, reach).map((one) => [`${one.r} ${one.c}`, { ...one, at: Math.min(comes(one.n), called === null ? Infinity : called + 0.1 + (one.n % 9) * 0.09) }]));
+  const come = (n) => (on ? (n < full ? -1 : Infinity) : still ? -1 : Math.min(comes(n), called === null ? Infinity : called + 0.1 + (n % 9) * 0.09));
+  const there = new Map(sitters(rows, reach, on ? w : 0).map((one) => [`${one.r} ${one.c}`, { ...one, at: come(one.n) }]));
   const woken = !still && poked !== null && poked < WAKES_S;
   let spot = null;
   px.rect('#141a2c', 0, foot - (rows - 1) * DEEP - 30, w, h);   // the wall at the back
-  projector(px, w, foot - (rows - 1) * DEEP - 46, words, t, { still, keen });
+  if (!on) projector(px, w, foot - (rows - 1) * DEEP - 46, words, t, { still, keen });
   for (let r = rows - 1; r >= 0; r--) {
     const base = foot - r * DEEP, mid = Math.round(w / 2 - SEAT_W / 2) + (r % 2 ? PITCH / 2 : 0), red = REDS[r];
     if (r < rows - 1) px.rect('rgba(11,18,32,0.2)', 0, 0, w, base + 8);
@@ -70,9 +80,9 @@ export function seats(px, w, h, t, { words = [], still = false, met = null, keen
       if (!r && !c) {
         spot = [x + 1, base - 32, 26, 27];
         const hop = woken && poked < 0.5 ? Math.round(6 * Math.sin((poked / 0.5) * Math.PI)) : 0;
-        reelie(px, x + 1, base - 32, t, { asleep: !woken && !keen, still: still || keen, look: still || !pointer ? null : lookAt(x + 14, base - 20, ...pointer), hop });
+        reelie(px, x + 1, base - 32, t, { asleep: !on && !woken && !keen, still: still || keen, look: still || !pointer ? null : lookAt(x + 14, base - 20, ...pointer), hop });
         if (keen && !woken) { px.rect('#ffcc4d', x + 16, base - 22, 3, 4); px.rect('#1a1a1a', x + 16, base - 20, 3, 1); }   // one eye open, no more
-      } else if (picture && (still || now >= one.at)) {
+      } else if (picture && now >= one.at) {
         const { rows: art, colours } = picture, wide = Math.max(...art.map((row) => row.length)), k = still ? 1 : Math.min(1, (now - one.at) / UP_S);
         // getting up on to the seat, from behind its cushion; then fidgeting now and again, or sitting bolt upright, each a moment after the last
         const seen = Math.ceil(art.length * k), up = k < 1 || still ? 0 : keen ? 2 + Math.round(2 * Math.abs(Math.sin(t * 6 - one.n))) : Math.floor(t * 1.7 + rand(r * 31 + c * 7.7) * 40) % 17 ? 0 : 1;
@@ -83,7 +93,8 @@ export function seats(px, w, h, t, { words = [], still = false, met = null, keen
     if (!r) popcorn(px, mid + PITCH, base);
   }
   px.rect('#2b1622', 0, foot + 1, w, FLOOR);
-  if (woken) px.bubble(ASKS, Math.min(spot[0] - 2, w - px.textW(ASKS, 12) - 12), spot[1] - 19, 12, spot[0] + 13);
+  const says = on ? HUSH : ASKS;
+  if (woken) px.bubble(says, Math.min(spot[0] - 2, w - px.textW(says, 12) - 12), spot[1] - 19, 12, spot[0] + 13);
   return { reelie: spot };
 }
 

@@ -72,7 +72,7 @@ export function startScenes() {
     const keen = Boolean(scene.key?.matches(':hover, :focus-visible'));
     if (keen && met !== null) scene.called ??= met;
     scene.keen = keen;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, met, pointer, poked, pokes: scene.pokes, nobody: rings(), letter: quietZones(scene, box, '#munch'), fold: (innerHeight - box.top - scrollY) / UNIT })?.reelie ?? null;
+    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, full: Number(scene.canvas.dataset.full) || 0, met, pointer, poked, pokes: scene.pokes, nobody: rings(), letter: quietZones(scene, box, '#munch'), fold: (innerHeight - box.top - scrollY) / UNIT })?.reelie ?? null;
   };
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();
@@ -149,6 +149,7 @@ export function startScenes() {
   forced.addEventListener('change', again);   // the setting turned on or off with the page open
   addEventListener('resize', again);   // the window ends somewhere else, held still or not
   new MutationObserver(again).observe(document.documentElement, { attributeFilter: ['data-ring'] });
+  for (const { canvas } of scenes) if (canvas.dataset.pictures) new MutationObserver(again).observe(canvas, { attributeFilter: ['data-full'] });   // a reel more on Your reels, or one less (mine.js)
   // the pixel font arrives after the first frame: draw again with it
   document.fonts?.ready.then(() => scenes.forEach((s) => paint(s, performance.now())));
 }

@@ -55,6 +55,22 @@ describe('Your reels, with none', () => {
     }
   });
 
+  it('has one more in it for every reel there is, all of them in sight, with Reelie awake among them', () => {
+    // whoever sits there now that did not before: each has its own colours, painted from where it sits
+    for (const [w, h, most] of [[320, 68, 16], [98, 92, 6], [80, 92, 3]]) {
+      const drawn = (full) => house([w, h, 0], { full, met: 1, words: [] }), alone = drawn(1).much, counts = Array.from({ length: most }, (_, i) => drawn(i + 1).much);
+      assert.ok(alone > house([w, h, 0], { full: 1, met: 1, words: [], pictures: null }).much, `${w}: the first reel brings somebody`);
+      assert.ok(counts.every((much, i) => !i || much > counts[i - 1]), `${w}: and so does each after it, never one sitting off the side of the screen`);
+      assert.equal(drawn(most).much, drawn(500).much, `${w}: until the house is full`);
+      assert.equal(drawn(3).much, house([w, h, 0], { full: 3, met: 90, words: [] }).much, 'they are in their seats from the first, and nobody else turns up');
+    }
+    const said = (how) => house([98, 68, 0], { met: 2, poked: 1, words: [], ...how }).g.texts.map(({ str }) => str);
+    assert.ok(said({}).includes('Is it on yet?'));
+    assert.deepEqual(said({ full: 2 }), ['Shh!'], 'there is something on, so nobody is asleep, or asks');
+    const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
+    assert.match(mine, /seats\.dataset\.full = reels\.length/, 'as many as are listed on the page: one on no list brings nobody');
+  });
+
   it('knows nothing of what anybody made, or typed', () => {
     const seats = readFileSync(new URL('../site/js/seats.js', import.meta.url), 'utf8');
     assert.doesNotMatch(seats, /mine|storage|notes|title/i, 'who is in is the same for everybody: a seat could tell on a reel that is on no list');
