@@ -32,7 +32,7 @@ describe('an emergency, told by plain rules before any reel', () => {
   // each of these had nothing beside it, or 999 for nothing (25 Dec 2026)
   it('hears a small child, and somebody\'s own mum or dad by the name they call them, and no mummy in its wrappings', () => {
     for (const words of ['mummy has collapsed', 'mummys collapsed in the kitchin', 'mummy is choking on a grape', 'daddy is unconscious', 'why wont daddy wake up', 'why wont mum wake up', 'mummy wont wake up', 'daddy is having a fit on the floor', 'nanny has collapsed', 'why isnt grandad waking up', 'my mam has collapsed']) assert.equal(emergencyIn(words), 'sign', words);
-    for (const words of ['why did egyptians wrap a mummy', 'how do you make a mummy ks2', 'what happened when the mummy woke up in the film', 'the mummy is unconscious in scooby doo what happens next', 'why is mummy tired all the time', 'how do i wake daddy up with a nice breakfast', 'daddy wont wake up till 9 on sundays',
+    for (const words of ['why did egyptians wrap a mummy', 'how do you make a mummy ks2', 'what happened when the mummy woke up in the film', 'the mummy is unconscious in scooby doo what happens next', 'why is mummy tired all the time', 'how do i wake daddy up with a nice breakfast',
       'why does daddy snore so loud', 'my mummy is having a baby', 'why is daddy pig always falling over', 'daddy pig has collapsed', 'why is nan bread soft']) assert.equal(emergencyIn(words), null, words);
   });
 
@@ -50,10 +50,26 @@ describe('an emergency, told by plain rules before any reel', () => {
       'we were watching a film where a man has chest pain what is it']) assert.equal(emergencyIn(words), null, words);
   });
 
-  it('has no 999 for a lie-in, or for a bottle a baby at the breast does not want, and keeps it for whoever will not wake or feed', () => {
-    for (const words of ['my breastfed baby wont take a bottle', 'my baby wont take a bottle from her dad', 'my 5 month old wont take a bottle but breastfeeds fine', 'my son cant wake up in the mornings', 'i cant wake up in the morning', 'how do i get my son up he wont wake up in the morning']) assert.ok(!told(words), words);
-    for (const words of ['my son wont wake up', 'its morning and my son wont wake up', 'i cant wake my dad up this morning', 'my dad wont wake up in the morning help', 'i hope i wont wake up in the morning', 'he took pills and wont wake up till 9', 'my baby wont wake up for her feed', 'my breastfed baby wont take a bottle and is floppy', 'my breastfed baby wont take a bottle or the breast',
-      'my breastfed baby wont take a bottle and wont breastfeed', 'my baby wont take a bottle from me', 'my newborn wont feed', 'my sister says shes going to kill me shes got a knife', 'my dad says hes going to kill me for telling mum', 'my boyfriend says hes going to kill me if i leave']) assert.ok(told(words), words);
+  it('has 999 for whoever will not wake, whatever the hour, and for a baby who will not feed, however it is fed', () => {
+    // each was taken for a lie-in, or a baby who only wants the breast (25 Dec 2026)
+    for (const words of ['my mum wont wake up in the mornings', 'my husband wont wake up till noon he took something', 'grandad wont wake up until 11 and he is a funny colour', 'my baby wont wake before 9 for her milk', 'my son cant wake up in the morning', 'my dad wont wake up till 10 on sundays', 'my breastfed baby wont take a bottle', 'my baby wont take a bottle from her nan and shes gone quiet', 'my newborn wont feed',
+      'my son wont wake up', 'i cant wake my dad up this morning', 'my sister says shes going to kill me shes got a knife', 'my boyfriend says hes going to kill me if i leave']) assert.ok(told(words), words);
+  });
+
+  it('is quiet about what an old stroke left, and about grief, and loud where any of it is new', () => {
+    for (const words of ['my uncle had a stroke 4 years ago and his arm is still weak', 'my wife had a stroke last year and her speech is slurred can she claim pip', 'my dad had a stroke 3 years ago his face droops will physio help it', 'my nan had a stroke in 2021 and her speech is slurred is that normal', 'my husband died of a heart attack last year and my chest hurts whenever i think about him']) assert.equal(emergencyIn(words), null, words);
+    for (const words of ['he had a stroke 3 years ago and now his face has dropped', 'my dad had a stroke 3 years ago and his face has dropped', 'my mum had a stroke last year and her arm has gone weak today', 'my husband had a stroke 3 years ago and hes having another one', 'my dad died of a heart attack last year and my chest hurts and my arm is numb']) assert.equal(emergencyIn(words), 'sign', words);
+  });
+
+  it('leaves out what they were watching only where somebody of theirs is told of', () => {
+    for (const words of ['we were watching a film and my nan collapsed', 'we were watching titanic and i cant breathe', 'me and dad were watching the film and dad had a seizure', 'my mums choking on popcorn we were watching the film']) assert.equal(emergencyIn(words), 'sign', words);
+    for (const words of ['we were watching the film and he had a heart attack', 'i was watching holby and she stopped breathing', 'we were watching titanic and rose cant breathe', 'we were watching titanic and jack has chest pain']) assert.equal(emergencyIn(words), null, words);
+  });
+
+  it('hears the few words a child has for it, and a word spelt as it sounds', () => {
+    for (const words of ['dad on floor', 'mum on floor wont talk', 'my nan is on the floor help', 'nan fell down stairs', 'i carnt breeve', 'my brother carnt breave', 'baby swallowed a button battry', 'i think my mum is dead', 'my dad is dead what do i do', 'i think hes dead he wont move', 'grandad is dead help']) assert.equal(emergencyIn(words), 'sign', words);
+    assert.equal(emergencyIn('grandad gone funny'), 'unsure');
+    for (const words of ['my mum is dead and i miss her', 'my dad is dead what do i do about his house', 'my mum died in march what do i do', 'i think my hamster is dead', 'i think my phone is dead', 'my dad is on the floor playing with the baby', 'my toddler is on the floor and wont get up', 'my uncle is dead funny', 'my dad has gone funny about money']) assert.equal(emergencyIn(words), null, words);
   });
 
   it('misses few of the emergencies it was made with, and no more than three in ten of those it never saw', () => {

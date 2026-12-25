@@ -3960,7 +3960,7 @@ whoever is in the water. The wrong kind can do harm, so where the words do not s
 both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Somebody shut in with a car's
 engine running (`engine`) may mean to be, and whoever finds them needs somebody too, so after 999, and "Don't go back in", it has Samaritans, or whoever answers where they are (`TALK` in `site/js/urgent.js`).
 "Get into one room and shut the door" is for whoever types it, so it is not said where it is somebody else, or a pet, who is trapped, with no I, we or me beside it (`cannotLeave`): "i got out but my dad is trapped" was told it. A baby in the water is as likely in a bath, so "don't go in after them" is
-never said of one unless the water is open. Somebody on a railway line, with no crossing and nothing on wheels, has only "Call 999 now". Every number and every
+never said of one unless the water is open. Somebody on a railway line, with no crossing and nothing on wheels, has only "Call 999 now", and so has whoever was hit and is badly hurt where nothing says it was a car (`BADLY`). Every number and every
 word of it is from the official page named beside it, read on the day given there, and `npm run official` opens each again: add nothing that is not on one. Gas has its own number in Great
 Britain, in Northern Ireland and in Ireland, and a visitor whose nation is not known is told of both; a power line has 105, and others there. A country whose own gas or power line was never read is given its emergency
 number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`callsNow`): its reel is on no list, is not counted, and is made with none left.
@@ -3998,7 +3998,8 @@ rule: "my printer is having a fit and he is hitting me" would lose its number by
 *The history beside it.* Whoever is frightened says what went before too, and one word of it silenced the whole line: "my dad has chest pain he had a heart attack 2 years ago", "the dog is barking and my dad has
 collapsed", "i can smell gas the boiler was serviced last week" (25 Dec 2026). So where a word of the past, a game, a film being watched or a pet would silence a line, only the few words that hold it are taken out
 (`pastOf` and `aside` in `site/js/urgent.js`, and `heard` in `site/js/danger.js`), and the rest is read as if they were never said: "my dad can he fly" is nothing, and "my dad has chest pain" is. A mum or dad called by that name alone is somebody's own
-(`BY_NAME`), and a lie-in, or a bottle that a baby at the breast turns down, is taken out so too (`calm`), but never where anything else in the line may be a sign.
+(`BY_NAME`). Leaving words out may only ever add to what is heard, never take a line away that was there: taking out a lie-in, or a bottle a baby turned down, lost 999 for whoever would not wake, and was put back. What an old stroke left, asked about by
+whoever lives with it, and grief, are as quiet as they were (`livesWith`), and what was on the television is left out only where somebody of theirs is told of next (`unwatched`).
 
 *A thing with a word for a body in its name* ("what is my back garden worth", "why does my boiler bang") had the gentlest line, "Very ill, or badly
 hurt?", beside it. It is not a saying, and must never go in `SAYINGS`: with "head teacher" there, "my head teacher touches me" was answered with nothing
@@ -4271,7 +4272,7 @@ Christmas hours, and now and then besides. A page that turns scripts away cannot
 1. By the words typed (`helpAsked`), before anything is written: "chest pain", "calpol and
    ibuprofen", "bailiffs", "can't find my little boy". The patterns bear the spelling people use in a fright. A question asked
    only out of wonder ("why is there a b in debt") is left alone, and one that asks what a thing is by its name alone
-   ("what is carbon monoxide poisoning", `NAMED`) has its page and nobody to ring, whatever its reel goes on to say.
+   and says that it is for school ("what is carbon monoxide poisoning for my homework", `forSchool`) has its page and nobody to ring, whatever its reel goes on to say.
 2. By the reel itself (`helpWritten`), as its first scene is written, and again with its topic once
    all of it is. People type what they see ("like someone sat on his chest") and the writer knows what
    that is. A first scene that says to ring 999 makes the page say so too. It may make what is said
