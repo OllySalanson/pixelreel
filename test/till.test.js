@@ -1278,8 +1278,9 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([phone(sold), phone({ ...sold, signUp: false }), phone(off)], ['No app shop, and it is still free to try.', 'No app shop, no sign-up, and it is still free to try.', 'No app shop, and it is still free.']);
     // the terms' own reel counts their rules aloud, "There are six", and a plan that ends its reels with its payer's name had made a seventh (24 Dec 2026)
     const terms = page('terms', { ...sold, till: { ...sold.till, own: true } }), told = JSON.parse(readFileSync(new URL('../reels/site-terms-till/reel.json', import.meta.url), 'utf8')).scenes[0].say;
-    const rules = [...terms.slice(terms.indexOf('<main'), terms.indexOf('</main')).matchAll(/<li><img class="rule-art" src="[^"]*\/site\/art\/terms-\w+\.png" width="107" height="61" alt="[^"]+"><h2>[^<]+<\/h2><p>/g)].length;
-    assert.deepEqual([rules, told], [6, 'These are the terms. There are six, and they are short.']);
+    // each has its picture too: one put in by a till without one would be the only square with none
+    const squares = [...terms.slice(terms.indexOf('<main'), terms.indexOf('</main')).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, square]) => square), pictured = squares.filter((square) => /^<img class="rule-art" src="[^"]*\/site\/art\/terms-\w+\.png" width="107" height="61" alt="[^"]+"><h2>[^<]+<\/h2><p>/.test(square));
+    assert.deepEqual([squares.length, pictured.length, told], [6, 6, 'These are the terms. There are six, and they are short.']);
     assert.match(terms, /only give a name and a logo that are yours to use\./);
     // off, or with no plan on sale, the three words it had
     for (const door of [off, { ...on, till: { ...on.till, from: null, plans: [] } }]) assert.equal(said(door)[2], 'Delete any time');

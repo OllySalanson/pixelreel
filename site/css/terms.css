@@ -8,11 +8,13 @@
 .rules-strip h2 { max-width: none; margin: 0; padding: 0.875rem 1rem 0; font-size: 1.5rem; }
 .rules .rules-strip li > p { margin: 0; padding-top: 0.25rem; font-size: 1.125rem; }
 .rules-strip a { color: inherit; }
-/* the empty square, as the one a comic of somebody's question ends on */
-.rules-ask { justify-content: center; min-height: 14rem; }
-.rules-ask h2 { padding-top: 1.5rem; font: min(6.5rem, 17vw)/1 var(--pixel); text-align: center; }
+.rules-strip > li { --focus: #1f4e9c; }   /* cream on any paper, so the ring round a link is the one for cream: the dark paper's gold could not be seen on it */
+/* the empty square, as the one a comic of somebody's question ends on. Its word, and the longest of its address, are never wider than the square, whatever
+   letters they are in: the word is 4.2 of its own letters' size with its gold block, "pixelreel.pro" 8.2 in OpenDyslexic (test/site.test.js measures both) */
+.rules-ask { justify-content: center; min-height: 14rem; container-type: inline-size; }
+.rules-ask h2 { padding-top: 1.5rem; font: min(6.5rem, 17vw)/1 var(--pixel); font-size: min(6.5rem, (100cqi - 3.25rem) / 4.25); text-align: center; }
 .rules-ask h2::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
-.rules .rules-strip .rules-ask > p { padding: 0.75rem 1rem 1.5rem; text-align: center; font-size: 1.25rem; }
+.rules .rules-strip .rules-ask > p { padding: 0.75rem 1rem 1.5rem; text-align: center; font-size: min(1.25rem, (100cqi - 3.5rem) / 8.25); }
 @media print {
   .rules-ask { min-height: 0; }
   .rules-strip li:not(.rules-ask) h2 { padding: 0.6rem 0.6rem 0; font-size: 1.25rem; }

@@ -38,7 +38,7 @@ import { KEPT_HERE_SAYS } from '../site/js/kept.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { NEARER, nearerHome } from '../site/js/nearer.js';
 import { isPlace } from '../site/js/place.js';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import { accentAfter, keepNarrator, narratorName, readNarrator, scrolledToShow, VOICE } from '../site/js/voice.js';
 import { parseReelJson } from '../src/format.js';
 import { createKit } from '../src/kit.js';
@@ -219,7 +219,10 @@ describe('what the pages point at', () => {
   it('gives the terms as a page of a comic: a picture and its own words, unchanged, for every rule, and an empty square for a question', async () => {
     const said = (words) => words.replace(/<wbr>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), page = html.terms.slice(html.terms.indexOf('<main'), html.terms.indexOf('</main'));
     const source = readFileSync(root('site/pages/terms.md'), 'utf8'), rules = [...source.matchAll(/^- \*\*(.+?)\*\* ([\s\S]*?)(?=\n- |\n\n)/gm)], squares = [...page.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, square]) => square);
-    assert.deepEqual(squares.map(said).map((words) => words.slice(0, 40)), rules.map(([, name, words]) => said(`${name} ${words}`).slice(0, 40)), 'in the order they are written, each word as it is in terms.md');
+    // every word of each, to its end, as it is in terms.md: a link there is its words, and what the page fills in may be anything
+    const asWritten = (words) => words.replace(/\*\*/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\s+/g, ' ').trim(), fits = (words) => new RegExp(`^${words.split(/\{\{\w+\}\}/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+    assert.equal(squares.length, rules.length);
+    for (const [i, [, name, words]] of rules.entries()) assert.match(said(squares[i]).replace(/ (?=[.,;)])/g, ''), fits(asWritten(`${name} ${words}`)), 'in the order they are written, each word as it is in terms.md');
     for (const [i, square] of squares.entries()) {
       const [, art, alt] = /^<img class="rule-art" src="[^"]*(\/site\/art\/terms-\w+\.png)" width="107" height="61" alt="([^"]+)">/.exec(square) ?? [];
       assert.ok(alt?.length > 20, `${rules[i][1]} has a picture, said in words for whoever hears the page`);
@@ -230,7 +233,13 @@ describe('what the pages point at', () => {
     assert.equal(page.match(/<h2>/g).length, rules.length + 1, 'and nothing left of the plain list');
     // a plain page's list is one column, 34 letters wide: the squares stood one over another, each as wide as a laptop
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    for (const rule of css.match(/^\s*\.doc ul, \.doc ol[^{]*\{[^}]*(?:padding-left|grid-template-columns)/gm)) assert.match(rule, /\.doc ol:where\(:not\(\.strip\)\)/, rule);
+    for (const rule of css.match(/^\s*\.doc ul, \.doc ol[^{]*\{[^}]*(?:padding-left|grid-template-columns)/gm)) assert.match(rule, /\.doc ol:not\(\.strip\)/, rule);
+    // its word, and the longest of its address, whole in the last square, whatever letters somebody reads in: at 700 wide "Questions?" was cut in two
+    const comic = readFileSync(root('site/css/terms.css'), 'utf8'), g = createCanvas(9, 9).getContext('2d'), wide = (font, word) => { GlobalFonts.registerFromPath(root(font).pathname, font); g.font = `100px "${font}"`; return g.measureText(word).width / 100; };
+    const room = (rule) => Number(new RegExp(`${rule} \\{[^}]*font-size: min\\([\\d.]+rem, \\(100cqi - 3\\.\\d+rem\\) / ([\\d.]+)\\)`).exec(comic)[1]);
+    assert.ok(wide('fonts/orange-kid.woff2', 'Questions?') + 0.62 <= room('\\n\\.rules-ask h2'), 'with the gold block after it');
+    for (const font of ['lexend', 'atkinson-hyperlegible-next', 'opendyslexic-regular']) assert.ok(wide(`site/fonts/${font}.woff2`, 'pixelreel.pro') <= room('\\.rules-ask > p'), font);
+    assert.match(comic, /\n\.rules-ask \{[^}]*container-type: inline-size;/);
   });
   it('has its pictures of the terms as their program draws them', async () => {
     const { DRAWN, termsArt } = await import('../scripts/terms-art.mjs');

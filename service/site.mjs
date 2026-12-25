@@ -908,10 +908,10 @@ const whoRuns = (till) => (till?.who ? ` ([who that is](${WHO_AT}))` : '');
 /** What stands over each rule of the terms, by its name there: its drawing (scripts/terms-art.mjs), and what that is for whoever hears the page. */
 const RULE_ART = {
   'Use it for good.': ['good', "A wolf in a sheep's coat, grinning between two sheep"],
-  'Your reels are yours.': ['yours', 'A dog on a lead with half a slipper in its mouth, beside a burst cushion'],
+  'Your reels are yours.': ['yours', 'A hand holds the lead of a guilty dog, half a slipper in its mouth and a burst cushion behind it'],
   'Check what matters.': ['check', 'A baby looks at its birthday cake. The candles say 90'],
   'No promises.': ['promises', 'A snail with a parcel on its back'],
-  'Fair use.': ['fair', 'A sign says 2 each. The shelf is empty and one trolley has all the toilet rolls'],
+  'Fair use.': ['fair', 'A sign says 2 each. The shelf is empty, and one trolley is piled high with toilet rolls'],
   'If you pay.': ['pay', 'A finger on the red Stop button of a bus']
 };
 /** The terms as a page of a comic: each rule in a square of its own, its picture over its own words, not one of them changed; the last square is empty, for a question. */
