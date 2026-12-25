@@ -978,7 +978,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       lookNow();
     }
     // asked as more about a reel, which a page opened again has forgotten, and which is offered for ten minutes only, where a sign-in may take thirty (25 Dec 2026)
-    if (wanted.more) { more = { id: wanted.more }; if (moreTick) moreTick.checked = true; }
+    if (wanted.more) askAbout(wanted.more);
     joining = true;
     submit(form);
   });
@@ -1751,7 +1751,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       else sayIn(says, err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS);   // never a browser's own words, which are in computer talk
       if (err.account) {
         sayPlans(says);
-        if (!first || follows) keepShort(tab, id, Date.now(), follows?.id);
+        keepShort(tab, id, Date.now(), follows?.id);   // every time: which reel an ask before this one was about, whose tick has been taken out since, is no longer so
       }
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
       // (but not over an emergency, which on a phone it would cover whole, until the same words are pressed again)
@@ -1860,6 +1860,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // or pasted into the line: it waits in the box until the reel is made. One document at a time:
   // another takes its place. Photos go together, up to PHOTOS_MOST of them, the pages of one letter, and are read as one
   // (joinPictures). A file of plain writing is its words, so it goes in the line.
+  /** What was shared with a photo that is not in the box after all, back in it, as it is nowhere else by now: "Is this letter real?" went with a photo that would not open (25 Dec 2026). */
+  function sharedBack(words) {
+    const came = notesOf({ words }, { first });
+    if (came.length) holdShared(came);
+  }
   async function clip(file, { andMake = false, more = [], left = [], words = '', over = null } = {}) {   // `over`: what the pen has been over already, as it left it
     says.textContent = '';
     const unread = left;   // what was left out before this came to be read
@@ -1887,10 +1892,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
     } catch (err) {
       halts++;
-      const came = andMake ? notesOf({ words }, { first }) : [];   // what was shared with it, which is nowhere else by now: "Is this letter real?" went with a photo that would not open (25 Dec 2026)
-      if (came.length) holdShared(came);
+      if (andMake) sharedBack(words);
       tell(err instanceof GivenError ? err.message : 'That could not be read. Try another.');
-      if (came.length) sayAside();
+      sayAside();
       return;
     }
     if (held.file) {
@@ -1911,7 +1915,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         const slow = setTimeout(() => { says.textContent = 'One moment.'; }, 500), goes = await penFirst(given, { first: were, theirs: were ? letter : letter = {} });
         clearTimeout(slow);
         says.textContent = '';
-        if (!goes) { halts++; tell(UNBLACKED_SAYS); return; }
+        if (!goes) { halts++; if (andMake) sharedBack(words); tell(UNBLACKED_SAYS); sayAside(); return; }
       }
       // the one it was to go with was taken out while it was looked at: it goes in alone. Joined to it already, the photo somebody had been told was removed was sent (25 Dec 2026)
       // and as the pen left it: read again as it came, a name it had been over, or that they had rubbed out, was sent for anybody to read
@@ -2238,15 +2242,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     more = on ? moreAbout(readMine(mineStorage())) ?? offered : null;   // the one it offers, though its ten minutes ran out as it stood there: the tick undid itself at every press (25 Dec 2026)
     moreTick.checked = Boolean(more);
   }
+  /** What is in the box was asked as more about reel `about`, before they went to sign in or to pay: so it is still, however long that took, and the tick is there to be seen, and taken out. */
+  function askAbout(about) {
+    if (!moreSet) return;
+    more = offered = readMine(mineStorage()).find((reel) => reel.id === about) ?? { id: about };
+    moreTick.checked = true;
+    moreSet.hidden = false;
+  }
   if (moreSet) {
-    moreTick.addEventListener('change', () => chooseMore(moreTick.checked));
+    moreTick.addEventListener('change', () => { chooseMore(moreTick.checked); dropWanted(storage); });   // nor is it what Make it was pressed for, before their email's link came
     // a thing to try is a reel of its own, kept ready: picked, it is not asked as more about another
     for (const one of tries) one.addEventListener('click', () => { if (more) chooseMore(false); });
     offerMore();
-    if (paid && moreAbout(readMine(mineStorage()))?.id === paid.id) chooseMore(true);   // it was asked as more about that reel
+    if (paid) askAbout(paid.id);   // it was asked as more about that reel
     addEventListener('pageshow', (e) => { if (e.persisted) offerMore(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !more) offerMore(); });   // come back to later, it has gone
-    document.addEventListener(MINE_LEARNT, offerMore);
+    document.addEventListener(MINE_LEARNT, () => { if (!more) offerMore(); });   // as the list comes in after a sign-in, one that is ticked stays so
   }
 
   return {

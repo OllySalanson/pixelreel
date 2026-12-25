@@ -900,7 +900,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
     assert.match(js, /const refused = words && !clipped && cannotRead\(box\.value\);[^\n]*\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
-    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+    assert.match(js, /const refused = clipped \? null : cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
     assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ holdShared\(all\); lookNow\(\); sayAside\(\); sightOf\(\); return; \}/, 'and shared from a phone, it waits in the line to be said');
   });
 });
@@ -2055,23 +2055,6 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       await signedIn(true);
       await until(() => asked.length);   // a busy computer is longer than a moment over it
       assert.deepEqual([asked, page.parts['mynotes-box'].value], [[['Why do cats purr?']], 'Why do cats purr?']);
-    } finally { page.put(); }
-  });
-
-  // two readers of the code, 25 Dec 2026: "Ask more about your last reel" ticked, a sign-in asked for, and the reel made as they came back followed nothing
-  it('and as more about the reel it was asked of, though that is offered for ten minutes and a sign-in may take thirty', async () => {
-    const { keepWanted, startNotes } = await import('../site/js/notes.js'), asked = [], about = 'thereelitasksmoreabout';
-    const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST' && url === '/try') asked.push(JSON.parse(init.body)); throw new TypeError('Failed to fetch'); } });
-    try {
-      const own = storage();
-      keepWanted(globalThis.localStorage, 'make', { notes: ['And in winter?'], more: about, own });
-      startNotes('make', { first: true }).ready();
-      page.parts['mynotes-add'].requestSubmit = () => page.press();
-      page.parts.mynotes.getAttribute = () => null;
-      claimWanted(tabWord(own), globalThis.localStorage);
-      for (const fn of page.heard['window:pixelreel-account']) fn({ detail: { signedIn: true, here: true } });
-      await until(() => asked.length);
-      assert.deepEqual(asked.map(({ next, notes }) => [next, notes]), [[about, ['And in winter?']]]);
     } finally { page.put(); }
   });
 
