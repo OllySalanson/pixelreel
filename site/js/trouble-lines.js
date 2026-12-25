@@ -71,12 +71,19 @@ export const HELPLINES = {
   shelter: { who: 'Shelter', for: 'about your home or your rent', ring: '0808 800 4444', when: 'free, 8am to 5pm on weekdays', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   housingNi: { who: 'Housing Rights', for: 'about your home or your rent', ring: '028 9024 5640', when: '9:30am to 4:30pm on weekdays', seen: 'https://www.housingrights.org.uk/housing-advice', open: WEEKDAYS('09:30', '16:30'), off: 'northern-ireland', hours: 'from 9:30am to 4:30pm Monday to Friday. We are closed on public holidays' },
   council: { who: 'Your council has to help: how to ask', find: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness', seen: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness' },
+  // made to marry, or to be cut. Out of its hours the first has another number, on the same page; and whoever has been taken abroad for it rings from there
+  fmu: { who: 'Forced Marriage Unit', ring: '020 7008 0151', when: '9am to 5pm on weekdays', seen: 'https://www.gov.uk/stop-forced-marriage', open: WEEKDAYS('09:00', '17:00'), hours: 'Monday to Friday, 9am to 5pm', perhaps: EW, shutToo: 'fmuShut' },
+  fmuShut: { who: 'Forced Marriage Unit', ring: '020 7008 5000', when: 'at night, at weekends and on holidays', seen: 'https://www.gov.uk/stop-forced-marriage' },
+  fmuAway: { who: 'Forced Marriage Unit in London', for: 'if you are British', ring: '+44 20 7008 0151', when: '9am to 5pm on weekdays, London time', seen: 'https://www.gov.uk/stop-forced-marriage', open: WEEKDAYS('09:00', '17:00'), hours: 'Monday to Friday, 9am to 5pm', perhaps: EW, shutToo: 'fmuAwayShut' },
+  fmuAwayShut: { who: 'Forced Marriage Unit in London', for: 'if you are British', ring: '+44 20 7008 5000', when: 'at night, at weekends and on holidays', seen: 'https://www.gov.uk/stop-forced-marriage' },
+  fgm: { who: 'NSPCC', for: 'about being cut, or a girl who may be', ring: '0800 028 3550', when: 'free, but it may be shut at night and on holidays', seen: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/' },
+  fgmClinics: { who: 'NHS clinics for women who have been cut', find: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/national-fgm-support-clinics/', seen: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/national-fgm-support-clinics/' },
   // anywhere else
   anywhere: { who: 'Find a helpline where you are', find: 'https://findahelpline.com/', seen: 'https://findahelpline.com/' }
 };
 
-/** Whichever of `by` is nearest to `place`: its nation's, its country's, or null. */
-const nearest = (by, place) => (place === ANYWHERE || !place ? null : by[place] ?? by[countryOf(place)] ?? null);
+/** Whichever of `by` is nearest to `place`: its nation's, its country's, or whatever is the same from anywhere else, or null. */
+const nearest = (by, place) => (place === ANYWHERE || !place ? null : by[place] ?? by[countryOf(place)]) ?? by.else ?? null;
 
 const CHILD = { GB: ['childline'], IE: ['childlineIe'], US: ['childhelpUs'], CA: ['kidsCa'], AU: ['kidsAu'], NZ: ['youthNz'] };
 /** The same, about anything but being hurt: Childhelp is for that alone, and 988 answers a child too. */
@@ -97,6 +104,8 @@ const RING = {
   food: [{ GB: ['foodBank', 'trussell', 'shelter'], 'GB-WLS': ['foodBank', 'trussell', 'adviceWales'], 'GB-SCT': ['foodBank', 'adviceScotland'], 'GB-NIR': ['foodBank', 'adviceNi', 'housingNi'], US: ['food211'] }, ANYBODY],
   street: [{ GB: ['council', 'shelter'], 'GB-SCT': ['council', 'adviceScotland'], 'GB-WLS': ['council', 'adviceWales'], 'GB-NIR': ['council', 'housingNi'], US: ['food211'] }, ANYBODY],
   held: [{ GB: ['slavery'] }, ANYBODY],
+  marry: [{ GB: ['fmu'], 'GB-SCT': ['homeScotland', 'fmu'], else: ['fmuAway', 'anywhere'] }, HOME, CHILD, ANYBODY],
+  cut: [CHILD, { GB: ['fgm'], 'GB-ENG': ['fgm', 'fgmClinics'] }, ANYBODY],
   low: [ANYBODY, YOUNG],
   talk: [YOUNG, ANYBODY, HOME]
 };
@@ -114,18 +123,20 @@ const SAYS = {
   food: { first: 'There is help with food and money.' },
   street: { first: 'There is help with rent, and if you have nowhere to sleep.' },
   held: { then: 'It is not your fault. You can ring just to talk.' },
+  marry: { then: 'It is not your fault. You can ring just to talk.' },
+  cut: { then: 'It is not your fault. You can tell them anything.' },
   low: { first: 'You do not have to be alone with this.' },
   talk: { first: 'You can ring just to talk.' }
 };
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
-const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held'], LAST = ['low', 'talk'];
+const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held', 'marry', 'cut'], LAST = ['low', 'talk'];
 export const callsFirst = (kind) => NOW.includes(kind);
 /** Those where whoever hurts them may come into the room, or have the phone next: a key beside the number leaves the page at once (leave.js). */
-const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held', 'talk'];   // `talk` too: "I cant talk he is in the next room" had the domestic abuse line and no way out (25 Dec 2026)
+const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held', 'marry', 'cut', 'talk'];   // `talk` too: "I cant talk he is in the next room" had the domestic abuse line and no way out (25 Dec 2026)
 
 /** Each of `names` (HELPLINES) as it is said at `now`, { who, about, shut, ring } or { who, about, shut, find }, those that are open first. */
 const linesOf = (names, now) => names.map((name) => {
-  const line = HELPLINES[name], unknown = mayBeShut(line, now), shut = unknown ? '' : shutSays(line, now), until = untilSays(line, now);
+  const own = HELPLINES[name], line = own.shutToo && (mayBeShut(own, now) || shutSays(own, now)) ? HELPLINES[own.shutToo] : own, unknown = mayBeShut(line, now), shut = unknown ? '' : shutSays(line, now), until = untilSays(line, now);
   const about = [line.for, shut || (until && `${line.when.startsWith('free') ? 'free, ' : ''}${until}`) || line.when, unknown && 'it may be shut on holidays'].filter(Boolean).map((said) => `${said.charAt(0).toUpperCase()}${said.slice(1).replace(/\.$/, '')}.`).join(' ');
   return { who: line.who, about, shut: Boolean(shut || unknown), ...(line.ring ? { ring: line.ring } : { find: line.find }) };
 }).sort((a, b) => a.shut - b.shut);
