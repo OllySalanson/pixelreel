@@ -3,7 +3,7 @@
 // `npm run official` opens every one of those pages again. Never add one from memory: HOPELINE247, which many
 // pages still give, was in the hands of its charity's administrators that day.
 import { HOLIDAYS, mayBeShut, shutSays, untilSays } from './open.js';
-import { ANYWHERE, countryOf } from './place.js';
+import { ANYWHERE, countryOf, NATIONS } from './place.js';
 import { emergencyNumber } from './urgent.js';
 
 const EVERY_DAY = (from, to) => [[1, 7, from, to]], WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
@@ -70,6 +70,9 @@ export const HELPLINES = {
   // nowhere to sleep, or about to have none
   shelter: { who: 'Shelter', for: 'about your home or your rent', ring: '0808 800 4444', when: 'free, 8am to 5pm on weekdays', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   housingNi: { who: 'Housing Rights', for: 'about your home or your rent', ring: '028 9024 5640', when: '9:30am to 4:30pm on weekdays', seen: 'https://www.housingrights.org.uk/housing-advice', open: WEEKDAYS('09:30', '16:30'), off: 'northern-ireland', hours: 'from 9:30am to 4:30pm Monday to Friday. We are closed on public holidays' },
+  // in Northern Ireland it is no council's: "Monday to Friday after 5pm, weekends and public holidays" is its line for the night, and 03448 920 900 the one by day
+  executive: { who: 'The Housing Executive helps: how to ask', find: 'https://www.nihe.gov.uk/article/1376/If-you-are-homeless-or-at-risk-of-homelessness', seen: 'https://www.nihe.gov.uk/article/1376/If-you-are-homeless-or-at-risk-of-homelessness' },
+  executiveNight: { who: 'Housing Executive, at night', for: 'if you have nowhere to sleep', ring: '03448 920 908', when: 'after 5pm on weekdays, at weekends and on holidays. By day, 03448 920 900', seen: 'https://www.nihe.gov.uk/article/1376/If-you-are-homeless-or-at-risk-of-homelessness', hours: 'Monday to Friday after 5pm, weekends and public holidays' },
   council: { who: 'Your council has to help: how to ask', find: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness', seen: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness' },
   // anywhere else
   anywhere: { who: 'Find a helpline where you are', find: 'https://findahelpline.com/', seen: 'https://findahelpline.com/' }
@@ -95,7 +98,7 @@ const RING = {
   baby: [{ GB: ['sands', 'miscarriage', 'lullaby'] }, ANYBODY],
   died: [{ GB: ['cruse'], 'GB-SCT': [] }, ANYBODY, YOUNG],
   food: [{ GB: ['foodBank', 'trussell', 'shelter'], 'GB-WLS': ['foodBank', 'trussell', 'adviceWales'], 'GB-SCT': ['foodBank', 'adviceScotland'], 'GB-NIR': ['foodBank', 'adviceNi', 'housingNi'], US: ['food211'] }, ANYBODY],
-  street: [{ GB: ['council', 'shelter'], 'GB-SCT': ['council', 'adviceScotland'], 'GB-WLS': ['council', 'adviceWales'], 'GB-NIR': ['council', 'housingNi'], US: ['food211'] }, ANYBODY],
+  street: [{ GB: ['council', 'shelter'], 'GB-SCT': ['council', 'adviceScotland'], 'GB-WLS': ['council', 'adviceWales'], 'GB-NIR': ['executive', 'executiveNight', 'housingNi'], US: ['food211'] }, ANYBODY],
   held: [{ GB: ['slavery'] }, ANYBODY],
   low: [ANYBODY, YOUNG],
   talk: [YOUNG, ANYBODY, HOME]
@@ -122,18 +125,28 @@ const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held'], LAST =
 export const callsFirst = (kind) => NOW.includes(kind);
 
 /**
+ * The other nations' own lines about `kind`, where only the UK is known, as a browser's clock says no more (guessPlace, place.js): "my husband hits me" from Glasgow had England's number, and no word that
+ * it was (25 Dec 2026). { of, asks, lines }: the line of England's they go under, and each nation's { who, ring, about }, `about` only where it is shut now. Null where one line answers all of them.
+ */
+function othersOf(kind, place, now) {
+  if (place !== 'GB' || !['home', 'rape', 'food', 'street'].includes(kind)) return null;
+  const by = RING[kind][0], own = Object.entries(NATIONS).flatMap(([nation, who]) => { const name = by[nation]?.find((one) => !by.GB.includes(one) && HELPLINES[one].ring); return name ? [{ who, line: HELPLINES[name] }] : []; });
+  return { of: by.GB.at(-1), asks: by['GB-WLS'] ? 'Not in England?' : 'Not in England or Wales?', lines: own.map(({ who, line }) => { const shut = shutSays(line, now); return { who, ring: line.ring, ...(shut ? { about: `${shut.charAt(0).toUpperCase()}${shut.slice(1).replace(/\.$/, '')}.` } : {}) }; }) };
+}
+
+/**
  * What to say to somebody in `place` whose trouble is `kind`, or may be `also`, at `now`: { first, lines, then }. `first` and `then` are lists of words and
  * numbers, { ring, says }, as urgentWords (urgent.js) gives them, or null; `lines` who to ring, each { who, about, ring } or { who, about,
- * find }, those that are open first, `about` saying who it is for, what it costs and when it is open, or when it next is.
+ * find }, those that are open first, `about` saying who it is for, what it costs and when it is open, or when it next is, and `others` the other nations' (othersOf).
  */
 export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = null) {
   const says = SAYS[kind] ?? SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
   const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
-  const names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))];
+  const others = othersOf(kind, place, now), names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))];
   const lines = (names.length ? names : ['anywhere']).map((name) => {
     const line = HELPLINES[name], unknown = mayBeShut(line, now), shut = unknown ? '' : shutSays(line, now), until = untilSays(line, now);
     const about = [line.for, shut || (until && `${line.when.startsWith('free') ? 'free, ' : ''}${until}`) || line.when, unknown && 'it may be shut on holidays'].filter(Boolean).map((said) => `${said.charAt(0).toUpperCase()}${said.slice(1).replace(/\.$/, '')}.`).join(' ');
-    return { who: line.who, about, shut: Boolean(shut || unknown), ...(line.ring ? { ring: line.ring } : { find: line.find }) };
+    return { who: line.who, about, shut: Boolean(shut || unknown), ...(line.ring ? { ring: line.ring } : { find: line.find }), ...(others?.of === name ? { others: { asks: others.asks, lines: others.lines } } : {}) };
   }).sort((a, b) => a.shut - b.shut);
   const bleeding = kind === 'baby' && countryOf(place) === 'GB' ? ['Pregnant, and bleeding a lot or in bad pain? ', call, '.'] : null;
   return {
@@ -157,9 +170,10 @@ export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), 
   const make = (tag, className, ...inside) => { const el = Object.assign(doc.createElement(tag), className ? { className } : {}); el.append(...inside); return el; };
   const link = (href, words) => Object.assign(doc.createElement('a'), { href, textContent: words });
   const said = (parts, className) => make('p', className, ...parts.map((part) => (typeof part === 'string' ? part : link(`tel:${digits(part.ring)}`, part.says))));
-  const list = make('ul', 'helplines', ...lines.map(({ who, about, ring, find }) => make('li', '',
+  const besides = ({ asks, lines: own }) => make('span', 'helpline-about helpline-others', asks, ...own.flatMap((one) => [' ', make('span', '', `${one.who} `, link(`tel:${digits(one.ring)}`, one.ring), ...(one.about ? [` ${one.about}`] : []))]));
+  const list = make('ul', 'helplines', ...lines.map(({ who, about, ring, find, others }) => make('li', '',
     ...(ring ? [make('span', 'helpline-who', who), ' ', link(`tel:${digits(ring)}`, ring)] : [Object.assign(link(find, who), { rel: 'noopener noreferrer' })]),
-    ...(about ? [' ', make('span', 'helpline-about', about)] : []))));
+    ...(about ? [' ', make('span', 'helpline-about', about)] : []), ...(others && !brief ? [' ', besides(others)] : []))));
   list.setAttribute('role', 'list');
   holder.dataset.kind = mark;
   holder.hidden = false;
