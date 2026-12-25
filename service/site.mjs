@@ -31,6 +31,7 @@ import { daftHtml } from './daft.mjs';
 import { askHtml, companiesHtml, joiningHtml } from './joining.mjs';
 import { lostHtml } from './lost.mjs';
 import { letterHtml, letterKeyHtml } from './letter.mjs';
+import { inTwoLines } from './letters.mjs';
 import { filmOf, tryPlace } from './tries.mjs';
 import { crowdHtml } from './crowd.mjs';
 import { leaveSays } from './leave.mjs';
@@ -510,13 +511,6 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * Enter too soon, afraid for her words, and this one did not (flow round, 16 Dec 2026).
  */
 export const STOP_WORDS = 'Stop and change my question';
-
-/** `name` broken where its two lines come out nearest as wide as each other, by how wide its letters are, as near as that needs: the narrowest it goes on two lines in (`.cap-two`, site.css). */
-export function inTwoLines(name) {
-  const words = name.trim().split(/\s+/), wide = (line) => [...line].reduce((sum, letter) => sum + (/[iIl1.,:;'!|\u2019]/.test(letter) ? 0.6 : /[mwMW]/.test(letter) ? 1.4 : 1), 0);
-  const lines = words.map((_, n) => [words.slice(0, n).join(' '), words.slice(n).join(' ')]);
-  return lines.sort((a, b) => Math.max(...a.map(wide)) - Math.max(...b.map(wide)))[0].filter(Boolean).join('\n');
-}
 
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, longest = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');

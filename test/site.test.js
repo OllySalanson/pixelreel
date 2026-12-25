@@ -4,7 +4,8 @@ import { syncBuiltinESMExports } from 'node:module';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { FIRST_EXAMPLE, inTwoLines, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
+import { inTwoLines, widest } from '../service/letters.mjs';
+import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
 import { codeVersion, staticFile } from '../service/static.mjs';
@@ -1657,6 +1658,9 @@ describe('waiting for a reel that is being made', () => {
     // a name of three lines beside its time has the whole width and the time under it (time-under): the page guessed it beside, and a friend's page moved a fifth of a phone's screen (25 Dec 2026)
     assert.match(css, /\n\.cap-room \{[^}]*display: flex; flex-wrap: wrap;[^}]*\}\n\.cap-name \{[^}]*flex: 1 1 auto; min-width: 0; \}\n\.cap-two \{ display: block; height: 0; overflow: hidden; white-space: pre; \}\n\.cap-all \{ display: block; width: 0; min-width: 100%; \}/);
     assert.deepEqual(['4. The water bill you can ignore', '2. Sun', 'Tea', '1. Llanfairpwllgwyngyll station'].map(inTwoLines), ['4. The water bill\nyou can ignore', '2.\nSun', 'Tea', '1. Llanfairpwllgwyngyll\nstation']);
+    // and the name is the widest, not the one with most letters: this one went on two lines on a phone 375 wide, where the longer went on one
+    assert.equal(widest(['1. The sky', '4. Blue bounces most', '5. So the sky is blue', '6. And sunsets?']), '4. Blue bounces most');
+    assert.match(css, /\n\.cap-room \{[^}]*align-items: flex-start;/, 'level with its time: a line that shows nothing has no letters to stand on');
     assert.match(player, /this\.capRoom = find\('cap-room'\);/);
     assert.match(player, /if \(reel && this\.capRoom\) \{ cap\.classList\.remove\('has-room'\); this\.capRoom\.remove\(\); this\.capRoom = null; \}/, 'until the player has measured them all');
   });
