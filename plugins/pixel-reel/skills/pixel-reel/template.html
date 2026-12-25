@@ -7723,6 +7723,7 @@ function nearestThing(name, drawn = {}) {
   if (plain.length < 4) return null;
   let best = null, bestDistance = plain.length < 7 ? 2 : 3;
   for (const known of names) {
+    if (Math.abs(plain.length - known.length) >= bestDistance) continue;   // two names are at least as far apart as one is longer
     const distance = editDistance(plain, known);
     if (distance < bestDistance) { best = known; bestDistance = distance; }
   }
@@ -7843,7 +7844,10 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
     } else if (isPlaceName(th.is, drawn) && !isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is a place, not a thing to stand on a stage: make it the stage's place`);
-    else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    else if (!isThingName(th.is, drawn)) {
+      const near = nearestThing(th.is, drawn);
+      problems.push(`${where}: "${th.is.slice(0, 60)}" is not something the stage can draw${near ? ` (did you mean "${near}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    }
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);
@@ -14056,7 +14060,7 @@ const DRY_TIMES = 12, DRY_FIRST = 18;
  *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line;
  *   and, either way, as a line that has its recording goes on without its sound, as the device cannot play it ('silent'), and once it is 'heard' after all
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
- * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
+ * @param {() => void} [o.onWait]            called when a recording, or more of its sound, has to be waited for, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
  *   connection a scene's recording took seconds to come, and its pictures ran on without it
  * @param {(ms: number) => void} [o.onHalt]   called when the device stops a recording's sound by itself (a call, a
@@ -14140,6 +14144,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       saying = speak(index, { muted: false, from: 0 }, done);   // its recording, or if it is no longer coming, the usual stand-in
     };
     id = timer.set(look, WAIT_MS);
+    onWait();   // its picture played to its end with nobody saying a word, and then again with the words (25 Dec 2026)
     return { from: 0, stop() { stopped = true; timer.clear(id); saying?.stop(); } };
   }
 
@@ -14821,7 +14826,7 @@ async function start() {
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
     onSound: (ms) => { if (narrator.lastSource === 'clip') sounded = true; player.resync(ms); },   // a recording slow to come: the pictures wait for the words
-    onGoOn: () => player.play(),   // and gave it back (the call has ended)
+    onGoOn: () => { putRight(); player.play(); },   // and gave it back (the call has ended)
     onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
@@ -14919,7 +14924,8 @@ async function start() {
     return holds() ? durations[player.index] / 1000 : player.elapsedMs / 1000;
   }
   // Whether the picture is one held still, so a move that is plain only part of the way through is drawn there (px.still in kit.js).
-  function holds() { return calm.matches || !(player.playing || player.ended || player.held); }
+  // One that waits for its line is held as it ends: at its first instant it was more often than not an empty place (14 of 24 looked at, 25 Dec 2026).
+  function holds() { return calm.matches || !(player.playing || player.ended || player.held) || (player.playing && narrator.lastSource === 'waiting'); }
 
   function render(state) {
     const now = performance.now();
@@ -15075,7 +15081,7 @@ async function start() {
     drop: () => {
       const { resume } = scrubbing;
       scrubbing = null;
-      if (resume) player.play();
+      if (resume) { putRight(); player.play(); }
     }
   });
   seek.addEventListener('keydown', (e) => {
@@ -15086,11 +15092,28 @@ async function start() {
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
     if (held(e, true)) return;
     leaveIntro();
-    asking(() => player.seek(to));
+    asking(() => seekTo(to));
   });
 
   // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
-  const play = (e) => { if (e?.detail > 1) return; leaveIntro(); player.toggle(); };
+  const play = (e) => { if (e?.detail > 1) return; leaveIntro(); putRight(); player.toggle(); };
+  /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
+  function seekTo(ms) {
+    const again = player.playing && isOld();
+    if (again) player.pause();
+    player.seek(ms);
+    if (again) { putRight(); player.play(); }
+  }
+  /** Whether the line of the scene that is on has been put right since the player had it. */
+  function isOld() { return Boolean(now) && now[player.index].say !== scenes[player.index].say; }
+  /** Paused in the middle of a line that was wrong, and has been put right since: Play says it from its top, as it is now, and so do the bar and its keys. */
+  function putRight() {
+    if (player.ended || !isOld()) return;
+    player.goTo(player.index);
+    catchUp({ held: [fade?.from] });
+    retime();
+    fitCaption();
+  }
   // A press on the picture itself, or Space, shows what it did in the middle of the picture for a moment, as on the
   // website and as a video's page does: paused so, the picture simply stopped, with nothing on it to say why
   // (pulseFor, touch.js). The Play key under the picture says what it did where it is pressed.
@@ -15110,7 +15133,7 @@ async function start() {
     pulseOff = setTimeout(() => pulse.classList.remove('on'), PULSE_MS);
   };
   playBtn.onclick = play;
-  bigPlay.onclick = () => { leaveIntro(); player.play(); };
+  bigPlay.onclick = () => { leaveIntro(); putRight(); player.play(); };
   canvas.onclick = playShown;
   // A finger drawn across the picture goes on a scene, or back one, as on the website and as stories and pictures in a row
   // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css); a mouse is not a finger.
@@ -15186,6 +15209,7 @@ async function start() {
   window.pixelreel = {
     reel, player,
     get source() { return narrator.lastSource; },
+    sceneTime,
     clipFor: (i) => clipNow(scenes[i])
   };
   document.body.dataset.ready = 'true';

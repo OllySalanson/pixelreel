@@ -134,6 +134,7 @@ describe('the picture bank\'s lookup', () => {
     assert.deepEqual(keysOf("the bee's knees").slice(0, 2), ['the bees knees', 'thebeesknees'], 'as written first');
     assert.ok(keysOf("the bee's knees").includes('bee knees') && keysOf('The tea bags').includes('tea bag'), 'then without "the" or "\'s"');
     assert.deepEqual(keysOf('the'), ['the', 'thes', 'thees'], 'and "the" alone is a word');
+    for (const [several, one] of [['teeth', 'tooth'], ['Two feet', 'two foot'], ['mice', 'mouse'], ['geese', 'goose']]) assert.ok(keysOf(several).includes(one) && keysOf(one).includes(several.toLowerCase()), several);
   });
 });
 

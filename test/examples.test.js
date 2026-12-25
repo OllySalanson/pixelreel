@@ -204,7 +204,8 @@ describe('the examples page', () => {
     }
   });
 
-  it('has a picture of the wall itself for a link to it', () => {
+  it('has a picture of the wall itself for a link to it, and a name that says examples of what', () => {
+    assert.match(page('on'), /<title>Examples: questions answered in short cartoons - Pixel Reel<\/title>/);
     assert.match(page('on'), /<meta property="og:image" content="https:\/\/reels\.example\/site\/art\/share-examples\.png">/);
     const png = Buffer.from(staticFile('/site/art/share-examples.png').bytes);
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);

@@ -8,7 +8,7 @@ export const says = [
   'That faster arm catches more air and lifts harder, while the slower arm lifts less. The difference keeps twisting the boomerang\'s spin.',
   'A spinning thing resists falling over, like a bicycle wheel rolling upright. Push it sideways and it leans and turns, instead of simply toppling.',
   'So the unequal lift keeps turning the boomerang to face a little further round. Its pull always points in towards the middle, curving the path right round.',
-  'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on.'
+  'Throw it almost upright, spinning fast, and it circles back towards you. Throw it flat, and it can shoot up and crash down. And some boomerangs are made to fly straight on.'
 ];
 export const seconds = [8.1, 9.7, 7.9, 8.3, 7.8, 10.3, 10];
 
@@ -63,8 +63,8 @@ export function draw(scene, t, px) {
     px.outlined(() => { px.line(61, 55, 66, 49, TOP, 3); px.ellipse(67, 48, 1.8, 1.8, SK); px.line(46, 55, 43, 51, TOP, 3); px.ellipse(43, 50, 1.8, 1.8, SK); }); px.outlined(() => px.ellipse(54, 56, 9, 3.4, TOP)); px.outlined(() => { px.rect(53, 51, 3, 2, SK); px.ellipse(54, 55, 3.6, 3.6, HAIR); });
     for (const q of [0.16, 0.33, 0.5, 0.67, 0.84]) if (f > q + 0.05) { const p = at(q), a = Math.atan2(25 - p[1], 54 - p[0]); arrow(p[0] + 4 * Math.cos(a), p[1] + 4 * Math.sin(a), a, 12, GO, 1.4, 5); } const p = at(f); { const q = at(Math.min(1, f + 0.01)), v = at(Math.max(0, f - 0.01)); boom(p[0], p[1], 0.85, sec * 7, 1, 0.28 + 0.6 * f, Math.atan2(q[1] - v[1], q[0] - v[0])); } return;
   }
-  // a good throw comes home, a bad one drops, and one made for it flies straight on
+  // a good throw comes home, one thrown flat shoots up and crashes down, and one made for it flies straight on
   field(40); const f = E(0.06, 0.4), at = (q) => loop(23, 41, 10, 6, q); man(5, 59, 0.72, [7, -3]); for (let q = 0; q < f; q += 0.03) { const p = at(q); if (R(q / 0.03) % 3 < 2) px.rect(R(p[0]), R(p[1]), 2, 1, GO); } { const d = E(0.4, 0.46), p = f <= 0 ? [14, 38, 1.1] : f < 1 ? at(f) : [15 + 2 * d, 44 + 13 * d, 1]; boom(p[0], p[1], 0.5 * p[2], f <= 0 ? PI / 2 : f < 1 ? sec * 7 : 0.2, f <= 0 ? 0.6 : 1, f < 1 ? 0.8 : 0.5); } if (f >= 1) tick(16, 14);
-  px.rect(35, 0, 1, 61, K); const g = E(0.36, 0.6); man(41, 59, 0.72, [7, -3 + 5 * g]); boom(52 + 10 * g, 42 - 7 * Math.sin(PI * Math.min(1, g * 1.3)) + 14 * g * g, 0.5, 0.3 + 1.4 * g, 1, 0.45); if (g >= 1) cross(52, 14); px.rect(71, 0, 1, 61, K);
-  const h = E(0.58, 0.84); man(77, 59, 0.72, h > 0.06 ? [7, -5] : [5, -9]); for (let x = 86; x < 86 + 22 * h; x++) if (x % 4 < 2) px.rect(x, R(39 - (x - 86) * 0.42), 1, 1, GO); { const x = 89 + 8 * h, y = 33 - 4 * h, P = (u, v) => [x + u * 0.9 + v * 0.4, y - u * 0.4 + v * 0.9]; px.outlined(() => px.poly([P(-8, 2.6), P(-7, 0.6), P(1, -1.6), P(8, -1), P(8, 1), P(1, 1), P(-7, 3.4)], WOOD)); } if (h > 0.9) { px.label('made to', 90, 9); px.label('go straight', 89, 17); }
+  px.rect(35, 0, 1, 61, K); const g = E(0.42, 0.7), up = (q) => [52 + 11 * q, 42 - 35 * Math.sin(PI * q) + 14 * q ** 3]; man(41, 59, 0.72, [7, -3]); for (let q = 0.06; q < g; q += 0.035) { const p = up(q); if (R(q / 0.035) % 3 < 2) px.rect(R(p[0]), R(p[1]), 1, 2, GO); } { const p = up(g); boom(p[0], p[1], 0.5, g > 0 && g < 1 ? sec * 7 : 0.3, 1, 0.45); } if (g >= 1) cross(46, 14); px.rect(71, 0, 1, 61, K);
+  const h = E(0.76, 0.96); man(77, 59, 0.72, h > 0.06 ? [7, -5] : [5, -9]); for (let x = 86; x < 86 + 22 * h; x++) if (x % 4 < 2) px.rect(x, R(39 - (x - 86) * 0.42), 1, 1, GO); { const x = 89 + 8 * h, y = 33 - 4 * h, P = (u, v) => [x + u * 0.9 + v * 0.4, y - u * 0.4 + v * 0.9]; px.outlined(() => px.poly([P(-8, 2.6), P(-7, 0.6), P(1, -1.6), P(8, -1), P(8, 1), P(1, 1), P(-7, 3.4)], WOOD)); } if (h > 0.9) { px.label('made to', 90, 9); px.label('go straight', 89, 17); }
 }

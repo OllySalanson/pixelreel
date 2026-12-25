@@ -412,7 +412,7 @@ describe('the box', () => {
     const privacy = (other) => sitePage('privacy', 'https://pixelreel.pro', { values: { here: 'on' }, other }).replace(/\s+/g, ' ');
     for (const other of [null, 'meta/muse-ember-1.1']) {
       assert.match(privacy(other), /runs Claude, the AI that writes and checks reels\./);
-      assert.match(privacy(other), /A photo, a file, a recording of you speaking and a page you link to are never kept\./);
+      assert.match(privacy(other), /A photo, a PDF, a Word file, a recording of you speaking and a page you link to are never kept\./);
     }
     // under its name, each sentence whole, and read before its X
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
