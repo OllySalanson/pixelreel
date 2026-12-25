@@ -1002,7 +1002,10 @@ export class Reels {
     if (!beside) this.mayWait(reader, first);
     const status = this.blank(title, 'writing', as?.id);
     if (quiet) status.quiet = true;
-    else if (beside) this.beside.set(status.id, beside);
+    else if (beside) {
+      this.beside.set(status.id, beside);
+      if (first) this.during('a reel made first', this.goFirst(beside).catch((err) => this.log(`${beside}: could not be made first: ${err.message}`)));
+    }
     else this.writing.set(status.id, { reader, first });   // counted from now, before anything is waited for, so that a press a moment after this one counts it
     // where it is made from (madeOf in daybook.mjs): which way it was asked for, and the place it answers for
     if (made) status.made = madeOf(made);
@@ -1382,6 +1385,7 @@ export class Reels {
     if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
     await this.save(written);
     const judged = await this.bookNew(id, noted, pictured);
+    if (this.writing.get(id)?.first && !written.first) Object.assign(written, { first: true }, await this.update(id, { first: true }).catch(() => null));   // goFirst(), since it was read
     this.writing.delete(id);   // and waiting for its voice instead, in the same moment (full())
     this.landing.delete(id);
     this.during('what kind of moment a reel is', this.judge(id, 'made', wordsOfReel(raw), { given: wasGiven(written) }).then(judged));
@@ -2313,7 +2317,7 @@ export class Reels {
   async requestVideo(id, kind = 'video', { waiting = true } = {}) {
     let status = await this.status(id);
     if (!status) return null;
-    const { asked } = FILMS[kind], is = status[kind] ?? 'none', yes = waiting ? { asked: true } : {}, says = waiting ? { [asked]: true } : {};
+    const { asked } = FILMS[kind], is = status[kind] ?? 'none', yes = waiting ? { asked: true, ...(status.first ? { first: true } : {}) } : {}, says = waiting ? { [asked]: true } : {};
     if (status.state === 'ready' && (is === 'none' || is === 'failed')) {
       status = await this.update(id, { [kind]: 'queued', ...says }) ?? status;
       this.enqueue({ id, kind, ...yes });
@@ -2321,7 +2325,7 @@ export class Reels {
       const job = this.queue.find((each) => each.id === id && each.kind === kind);
       if (job) {
         this.queue.splice(this.queue.indexOf(job), 1);
-        this.enqueue({ ...job, asked: true });
+        this.enqueue({ ...job, ...yes });
         status = await this.update(id, says) ?? status;   // so that it keeps its place after a restart
       }
     }
@@ -2469,7 +2473,7 @@ export class Reels {
     this.made.add(id);   // this copy's now: looked at again, it is left alone, as it is being made here
     await this.mark(id);   // marked, if the copy before did not, so that a stop before it is done leaves it for the next
     if (status.state === 'queued' || status.state === 'recording') this.enqueue(this.voiceJob(status));
-    else for (const kind of FILM_KINDS) if (inTheMaking(status, kind)) this.enqueue({ id, kind, ...(status[FILMS[kind].asked] ? { asked: true } : {}) });
+    else for (const kind of FILM_KINDS) if (inTheMaking(status, kind)) this.enqueue({ id, kind, ...(status[FILMS[kind].asked] ? { asked: true, ...(status.first ? { first: true } : {}) } : {}) });
   }
 
   /** Goes on with reel `id`, which a copy that has been replaced leaves to this one (stop()): false where there is nothing of it to do, or it is in hand here. */
@@ -2733,20 +2737,33 @@ export class Reels {
   /**
    * Puts a job in the queue: every visitor's voice first, as someone is waiting to watch it, and before the others' those of
    * members whose plan says so (`first`, Door.ownOf), though nothing in hand is stopped for one; then the videos somebody has
-   * asked for; then the voices of reels the service makes for itself (`quiet`), and last the videos nobody is waiting for,
+   * asked for, those of such members' reels first too; then the voices of reels the service makes for itself (`quiet`), and last the videos nobody is waiting for,
    * each only a file of what plays already.
    */
   enqueue(job) {
     // one waiting or in hand already is never done twice at once
     if (this.stopped) { this.pass(job); return; }
     if ([...this.queue, ...this.active].some((j) => j.id === job.id && j.kind === job.kind)) return;
-    const rank = (j) => (j.kind === 'voice' ? (j.quiet ? 3 : j.first ? 0 : 1) : j.asked ? 2 : 4);
+    const rank = (j) => (j.kind === 'voice' ? (j.quiet ? 4 : j.first ? 0 : 1) : j.asked ? (j.first ? 2 : 3) : 5);
     job.lined ??= this.now();
     job.over ??= new Promise((ok) => { job.end = ok; });   // once it is done, or will not be
     const before = this.queue.findIndex((j) => rank(j) > rank(job));
     if (before < 0) this.queue.push(job);
     else this.queue.splice(before, 0, job);
     this.next();
+  }
+
+  /** Has reel `id`, not read yet, made first from here on: a member whose plan says so waits for it too, beside whoever it was begun for (`beside`, begin()). */
+  async goFirst(id) {
+    const being = this.writing.get(id);
+    if (being) { being.first = true; return; }   // its words are to be kept yet, and it is lined up so as they are (write()): its status is left to that, as two changing it at once could each undo the other
+    const status = await this.status(id);
+    if (!status || status.first || status.state !== 'queued') return;
+    await this.update(id, { first: true });
+    const job = this.queue.find((each) => each.id === id && each.kind === 'voice' && !each.first);
+    if (!job) return;
+    this.queue.splice(this.queue.indexOf(job), 1);
+    this.enqueue({ ...job, first: true });
   }
 
   /** True if `job` may be started beside those in hand. */
@@ -2774,7 +2791,7 @@ export class Reels {
     this.during(isFilm(job.kind) ? 'a video' : 'a voice', job.over);
     this.run(job).catch((err) => this.log(`job ${job.kind} ${job.id}: could not say it failed: ${err.stack ?? err}`)).then(() => {
       this.active.delete(job);
-      if (job.again) this.enqueue({ id: job.id, kind: job.kind, ...(job.asked ? { asked: true } : {}) });
+      if (job.again) this.enqueue({ id: job.id, kind: job.kind, ...(job.asked ? { asked: true } : {}), ...(job.first ? { first: true } : {}) });
       this.next();   // before it says it is over, so that idle() sees what it started
       job.end();
     });
