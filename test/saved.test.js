@@ -2515,6 +2515,29 @@ describe('a saved reel, once the reel maker has changed', () => {
     assert.ok(await store.get(at));
   });
 
+  it('goes on playing for whoever has it already, and for the friend they sent it to, once it is handed to nobody else', async () => {
+    // kept before the rule that names its question, and given to two who asked: one of them sent hers to a friend
+    const question = 'How much is the minimum wage?', at = `saved/${keyOf(question)}`;
+    const { store, reels } = service('sent-before'), first = await reels.begin('Your reel', { owned: true, notes: [question] });
+    await reels.write(first.id, reelOf(question));
+    await reels.idle();
+    const of = await reels.lend(first.id, `${at}/1`);
+    await store.put(`${at}/entry.json`, JSON.stringify({ key: keyOf(question), at: '1', question, place: 'GB', ...of }));
+    const sent = await reels.adopt(`${at}/1`, of, { owned: true });
+
+    // the service starts again
+    const { server } = service('sent-before', { kept: { typed: true } }), local = await listening(server);
+    assert.equal(await server.saved.sweep(), 1);
+    assert.equal(await server.saved.found(question, 'GB'), null, 'the next to ask is not given it');
+    for (const id of [first.id, sent.id]) {
+      const get = (rest) => fetch(`${local}/r/${id}${rest}`), told = await (await get('/play.json')).json();
+      assert.deepEqual([(await get('')).status, told.state, told.reel.scenes.length], [200, 'ready', 2]);
+      assert.deepEqual(await Promise.all(told.clips.map(async ({ file }) => (await get(`/${file.replace(/^.*(?=audio\/)/, '')}`)).text())), told.reel.scenes.map(({ say }) => `ID3 ${say}`), 'every line is heard');
+      assert.equal(await (await get('/video.mp4')).text(), 'an mp4');
+      assert.equal((await get('/embed')).status, 200, 'on somebody\'s own website too');
+    }
+  });
+
   it('has a slip in where things stand mended as it is given, and is kept so', async () => {
     // "How bees make honey" as it was written on 11 Dec 2026, by a service from before a walk could not end where something
     // stands: kept so, it would be given to everybody who asked, and play for none of them
