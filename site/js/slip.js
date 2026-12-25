@@ -51,11 +51,14 @@ export function slipElement(slip, className) {
  * Where the slip stands: 'box', in the box beside the player, level with the words, in room that is empty there; or 'words', under them, where the page is
  * short and they are beside the picture, on anything narrower, and where there is no box. Coming out of the player's foot on a phone, under its keys, it
  * was left for one that is seen without scrolling by 7 of 8 (24 Dec 2026), so it stands over them, and gives them back the room it takes (site.css).
+ * And where the box has no `room` for the longest of them: it is as tall as the player and no taller, so "should have been paid by Friday 5 June" was under its foot, out of sight (25 Dec 2026).
  */
-export const slipPlace = ({ wide, short, box }) => (wide && !short && box ? 'box' : 'words');
+export const slipPlace = ({ wide, short, box, room = true }) => (wide && !short && box && room ? 'box' : 'words');
 
 /** How far over the keys at the screen's foot a paper ends at the least, in pixels: their own frame. */
 const KEYS_OFF = 6;
+/** And how far over the foot of the box. */
+const ROOM_OFF = 4;
 
 /**
  * Shows reel `id`'s slips beside its `player` as each scene is, and hands them to the scenes under it (sheet.js, by `player.slips`). take(slips) is told
@@ -82,8 +85,16 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     }
     holder.style.setProperty('--level', `${root.offsetHeight - cap.offsetTop}px`);
     [...holder.children].forEach((one, i) => one.style.setProperty('--said', `${player.lines[i + 1]?.offsetHeight ?? 0}px`));   // the first line of the box is what it says before Play
+    // measured as they stand there, but for while somebody writes in the box, which makes it longer; and settled for a window of this size, as under the words they make the player and so the box taller
+    if (holder.dataset.at === 'box' && !box.contains(document.activeElement) && holder.offsetTop + Math.max(0, ...[...holder.children].map((one) => one.offsetHeight)) > box.clientHeight - ROOM_OFF) {
+      cramped = sizeNow();
+      stand();
+      return;
+    }
     root.classList.toggle('keys-clear', keysClear());
   };
+  let cramped = null;   // the window's size where the longest of them had no room in the box
+  const sizeNow = () => `${innerWidth} ${innerHeight}`;
   let wide0 = null, low = Infinity;
   /**
    * Whether the keys may stay in sight at the foot of a phone's screen (site.css): only where no scene's words or paper reach down to them with the page at its top, which is as low as they
@@ -97,7 +108,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     return feet.length > 0 && Math.max(...feet) + KEYS_OFF <= low - (root.querySelector('.reel-keys')?.offsetHeight ?? low);
   };
   const stand = () => {
-    const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden) }) : null;
+    const at = slips ? slipPlace({ wide: wide.matches, short: document.documentElement.dataset.short !== undefined, box: Boolean(box && !box.hidden), room: cramped === null || cramped !== sizeNow() }) : null;
     if (at !== (holder.isConnected ? holder.dataset.at : null)) {
       root.classList.toggle('has-slips', at === 'words');
       if (!at) { holder.remove(); return; }
@@ -108,6 +119,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
   };
   const draw = () => {
     player.slips = slips;
+    cramped = null;
     holder.replaceChildren(...(slips ?? []).map((slip) => (slip ? slipElement(slip, 'slip') : Object.assign(document.createElement('p'), { className: 'slip-none' }))));
     stand();
     show();
@@ -129,7 +141,7 @@ export function startSlips({ player, id, tab = tabStorage(), box = document.getE
     draw();
   });
   wide.addEventListener?.('change', stand);
-  globalThis.addEventListener?.('resize', level);
+  globalThis.addEventListener?.('resize', stand);
   new MutationObserver(stand).observe(document.documentElement, { attributes: true, attributeFilter: ['data-short'] });
   if (box) new MutationObserver(stand).observe(box, { attributes: true, attributeFilter: ['hidden'] });
   onForgotten(({ theirs }) => { if (!theirs) { slips = null; draw(); } });
