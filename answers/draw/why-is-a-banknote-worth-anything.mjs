@@ -42,7 +42,7 @@ export function draw(scene, t, px) {
     if (mouth === 'grin') { px.outlined(() => px.poly([[mx - w - 1, my - 2], [mx + w + 1, my - 2], [mx + w - 1, my + 2], [mx - w + 1, my + 2]], '#ffffff')); }
   }
   /** A hand from the side d (1 the right, -1 the left), thumb and fingers closed on what is at x, y. */
-  const N = '#8fd0b4', N1 = '#c9efdc', N2 = '#3f8f72', N3 = '#2a6650', GO = '#e6b23a', GO1 = '#ffe08a', GO2 = '#a97a1f', CU = '#cf7a3c', CU1 = '#f0ad70', RED = '#d8433e', ST = '#aab5c2', ST1 = '#e8edf2', ST2 = '#76838f', WD = '#a9743f', WD1 = '#cf9a60', WD2 = '#7d5228', WALL = '#f3e3c4', BRD = '#d99a4a', BRD1 = '#f2c47c';
+  const N = '#8fd0b4', N1 = '#c9efdc', N2 = '#3f8f72', N3 = '#2a6650', GO = '#e6b23a', GO1 = '#ffe08a', GO2 = '#a97a1f', RED = '#d8433e', ST = '#aab5c2', ST1 = '#e8edf2', ST2 = '#76838f', WD = '#a9743f', WD1 = '#cf9a60', WD2 = '#7d5228', WALL = '#f3e3c4', BRD = '#d99a4a', BRD1 = '#f2c47c';
   const mix = (a, b, f) => '#' + [1, 3, 5].map((i) => R(parseInt(a.slice(i, i + 2), 16) * (1 - f) + parseInt(b.slice(i, i + 2), 16) * f).toString(16).padStart(2, '0')).join('');
   /** A note, w wide and h high about x and y; fade is how far its worth has gone out of it. */
   function note(x, y, w, h, fade = 0) { const f = R(fade * 4) / 4, c = mix(N, '#dcdad3', f), c1 = mix(N1, '#eceae4', f), c2 = mix(N2, '#c4c1b8', f), c3 = mix(N3, '#aeaba2', f), X = R(x - w / 2), Y = R(y - h / 2); px.outlined(() => px.rect(X, Y, w, h, c)); if (w < 14) { px.rect(X + 1, Y + 1, w - 2, 1, c1); px.rect(X + R(w / 2) - 1, Y + R(h / 2) - 1, 3, 3, c2); return; }
