@@ -1498,7 +1498,25 @@ describe('a question somebody typed', () => {
     // what is of the year a reel was made in, by its own words
     const at = Date.parse('2026-12-25'), says = (say) => ofItsYear({ scenes: [{ say }] }, at);
     for (const say of ['It is £12.71 an hour from April 2026.', 'Easter Sunday is on 28 March 2027.', 'The clocks go on. That is Sunday 28 March.', 'This year the rate is 4%.', 'It currently costs £2.']) assert.equal(says(say), true, say);
+    // and a price or a rate, though no year is named beside it: "What does a first class stamp cost?" was kept saying £1.80 (25 Dec 2026)
+    for (const say of ['A first class stamp costs £1.80.', 'Second class is 87p.', 'Statutory sick pay is £118.75 a week.', 'You can earn £12,570 before you pay any tax.', 'The base rate is 3.75 percent.', 'A television licence costs 174 pounds.']) assert.equal(says(say), true, say);
+    for (const say of ['Say you put £100 in the bank at 5% interest.', 'In 1985 the first phone cost £2,995.', 'The ship was sold for £7,000.', 'A lion weighs about 420 pounds.', 'About 71% of the Earth is water.', 'A bank lends your money and charges interest.']) assert.equal(says(say), false, say);
     for (const say of ['The banks crashed in 2008.', 'In 2025 the rules changed.', 'It cost £2,026, or £2026.', 'On Sunday 2 September 1666 a fire began.', 'Friday the 13th is unlucky.', 'The clocks go forward on the last Sunday in March.', 'Do it now, and rest after.']) assert.equal(says(say), false, say);
+  });
+
+  it('is taken away as it is next asked for, where it was kept before a price in its words kept one from being kept', async () => {
+    // kept as an older build kept it: the price goes in what is kept, after
+    const { store, asked, server } = service('typed-priced', { kept: { typed: true }, general: () => true });
+    const local = await listening(server), stamps = 'What does the Royal Mail do with a letter?';
+    const ask = async () => { const { id } = await (await tryWith(local, { notes: [stamps] })).json(); await server.kept(); return id; };
+    await ask();
+    const at = `saved/${keyOf(stamps)}`, { at: made } = JSON.parse(await store.get(`${at}/entry.json`)), reel = JSON.parse(await store.get(`${at}/${made}/reel.json`));
+    await ask();
+    assert.equal(asked.length, 1, 'given as it is kept');
+    await store.put(`${at}/${made}/reel.json`, JSON.stringify({ ...reel, scenes: [{ ...reel.scenes[0], caption: 'A first class stamp costs £1.80.' }, ...reel.scenes.slice(1)] }));
+    const given = await (await fetch(`${local}/r/${await ask()}/play.json`)).json();
+    assert.equal(asked.length, 2, 'written afresh');
+    assert.doesNotMatch(JSON.stringify(given.reel), /1\.80/);
   });
 
   it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
@@ -1613,6 +1631,46 @@ describe('a question somebody typed, asked again while it is written', () => {
     const next = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
     assert.equal((await reels.status(next.id)).state, 'ready', 'the next is given the kept one at once');
     assert.equal(asked.length, 2);
+  });
+
+  // what the fact check found was put right in the first one's reel alone: where that was deleted as it was read, everybody beside it had the words as they were before (25 Dec 2026)
+  for (const gone of [false, true]) {
+    it(`has its facts put right for each who asked, ${gone ? 'though the first is deleted before they are checked' : 'and says the same of them as the first'}`, async () => {
+      let answer;
+      const checked = new Promise((ok) => { answer = ok; }), found = { words: [{ scene: 2, say: 'And then the true rest.' }], refused: 0, taught: 'What is true of the sky.', questioned: 1, cents: 1.2 };
+      const { store, reels, server, free } = crowd(`crowd-facts-${gone}`, { facts: () => checked }), local = await listening(server), ask = async () => (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+      const first = await ask();
+      await new Promise((ok) => { setTimeout(ok, 50); });
+      const second = await ask();
+      free();
+      for (let i = 0; i < 400 && !['queued', 'recording'].includes((await reels.status(second.id)).state); i++) await new Promise((ok) => { setTimeout(ok, 5); });
+      assert.equal((await reels.status(second.id)).facts, 'checking', 'the same check, asked for once');
+      if (gone) assert.equal((await fetch(`${local}/r/${first.id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': first.key } })).status, 200);
+      answer(found);
+      await settled(server, reels);
+      const status = await reels.status(second.id);
+      assert.deepEqual([status.state, status.facts, status.taught], ['ready', 'mended', 'What is true of the sky.']);
+      assert.equal((await reels.reel(second.id)).scenes[1].say, 'And then the true rest.');
+      const play = await (await fetch(`${local}/r/${second.id}/play.json`)).json();
+      assert.ok(play.clips.some((clip) => clip.text === 'And then the true rest.'), 'and it is read out so');
+      if (!gone) assert.equal(status.seconds, (await reels.status(first.id)).seconds);
+      const day = new Date().toISOString().slice(0, 10), line = JSON.parse(await store.get(`daybook/${day}/${second.id}.json`));
+      assert.equal(line.facts?.cents ?? 0, 0, 'and it is paid for once');
+    });
+  }
+
+  it('is given to each who asked though the store is in trouble for a moment as it is read', async () => {
+    // it was looked after by one job, which ended at the first error: whoever waited beside the first waited for ever (25 Dec 2026)
+    const { reels, server, free } = crowd('crowd-trouble'), local = await listening(server), ask = async () => (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    await ask();
+    await new Promise((ok) => { setTimeout(ok, 50); });
+    const second = await ask(), follow = reels.follow.bind(reels);
+    let times = 0;
+    reels.follow = async (...given) => { if (times++ < 2) throw new Error('the store could not read: 503'); return follow(...given); };
+    free();
+    await settled(server, reels);
+    assert.equal((await reels.status(second.id)).state, 'ready');
+    assert.ok(times > 2);
   });
 
   it('is written afresh for one asked from another place, or in another voice', async () => {
@@ -2574,6 +2632,29 @@ describe('a saved reel, once the reel maker has changed', () => {
       assert.ok(said.includes(`saved: the reel kept under ${key} was taken away: ${why}`));
     }
     assert.ok(await store.get(at));
+  });
+
+  it('goes on playing for whoever has it already, and for the friend they sent it to, once it is handed to nobody else', async () => {
+    // kept before the rule that names its question, and given to two who asked: one of them sent hers to a friend
+    const question = 'How much is the minimum wage?', at = `saved/${keyOf(question)}`;
+    const { store, reels } = service('sent-before'), first = await reels.begin('Your reel', { owned: true, notes: [question] });
+    await reels.write(first.id, reelOf(question));
+    await reels.idle();
+    const of = await reels.lend(first.id, `${at}/1`);
+    await store.put(`${at}/entry.json`, JSON.stringify({ key: keyOf(question), at: '1', question, place: 'GB', ...of }));
+    const sent = await reels.adopt(`${at}/1`, of, { owned: true });
+
+    // the service starts again
+    const { server } = service('sent-before', { kept: { typed: true } }), local = await listening(server);
+    assert.equal(await server.saved.sweep(), 1);
+    assert.equal(await server.saved.found(question, 'GB'), null, 'the next to ask is not given it');
+    for (const id of [first.id, sent.id]) {
+      const get = (rest) => fetch(`${local}/r/${id}${rest}`), told = await (await get('/play.json')).json();
+      assert.deepEqual([(await get('')).status, told.state, told.reel.scenes.length], [200, 'ready', 2]);
+      assert.deepEqual(await Promise.all(told.clips.map(async ({ file }) => (await get(`/${file.replace(/^.*(?=audio\/)/, '')}`)).text())), told.reel.scenes.map(({ say }) => `ID3 ${say}`), 'every line is heard');
+      assert.equal(await (await get('/video.mp4')).text(), 'an mp4');
+      assert.equal((await get('/embed')).status, 200, 'on somebody\'s own website too');
+    }
   });
 
   it('has a slip in where things stand mended as it is given, and is kept so', async () => {

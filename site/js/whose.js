@@ -232,15 +232,78 @@ const HOUSE = /^(?:(?:flat|unit|apt|apartment|room) ?\d|\d{1,4} ?[a-z]?,? +(?!(?
 /** Where people are asked to, which is nobody's home: only as the last word, as many a home is in Church Lane. */
 const PLACE = /\b(?:church|chapel|cathedral|hall|hotel|club|theatre|museum|library|inn|cafe|restaurant|station)$/i;
 const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
+/** A sum, a year or a time of day, which no line of an address has. */
+const SUM_OR_DAY = /[£€$]|\b(?:19|20)\d\d\b|\d[.:]\d\d(?!\d)|\d ?[ap]m\b/i;
+/** A house by its number, and never how many or when: "14 Mill Lane", not "8 nights" or "9 am". */
+const HOME = /^(?:(?:[Ff]lat|[Uu]nit|[Aa]p(?:ar)?t(?:ment)?) ?\d|\d{1,4} ?[A-Za-z]?,? +(?!(?:[AaPp][Mm]|[Nn]oon|[Mm]idnight|[Hh](?:ou)?rs?|[Mm]in(?:ute)?s?|[Ww]eeks?|[Nn]ights?|[Tt]ablets?|[Tt]imes)\b)[A-Z])/;
+/** A line that may be the village or the town under it. */
+const TOWN = /^[A-Z][\w'.-]*(?:,? (?:and|by|in|le|next|of|on|the|under|upon|with|[A-Z&][\w'.-]*))*,?$/;
+/**
+ * How many lines of `block`, a name that page one of the letter gave and the short lines under it, are their name and address: none without a house under the name. "Amount due £142.60, Pay by 19 January"
+ * and "Tuesday 12 January, 8.30am, Ward 12" stand there too, and went black (25 Dec 2026).
+ */
+function homeUnder(block) {
+  let at = 1;
+  while (at < 4 && at < block.length && !/\d/.test(block[at].text)) at++;   // "The Old Rectory" over "3 Church Lane"
+  const house = (line) => Boolean(line) && HOUSE.test(line.text) && HOME.test(line.text) && !SUM_OR_DAY.test(line.text);
+  if (!house(block[at])) return 0;
+  while (house(block[at])) at++;   // "Flat 2" over "14 Mill Lane"
+  for (const most = at + 3; at < Math.min(most, block.length) && TOWN.test(block[at].text) && !/\d/.test(block[at].text);) at++;
+  return at;
+}
+
 /** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
 const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&][\w'.-]*){1,4}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
 
+/** What a number may be and be nobody's own: a charity's, a form's, the one to ring. */
+const NOT_THEIRS = `charity|company|firm|vat|(?:tele|free|text)?phones?|tel|fax|mobile|text|call|ring|dial|contact|helpline|enquir(?:y|ies)|minicom|relay|ext|extension|pages?|form|room|registered|england|wales|scotland|version|item|model|part|product|question|line|bus|route|platform|flight|section|schedule|total|large|whole|same|other|office|services?|care|quer(?:y|ies)|desk|emergency|hours|team|duty|nurse(?:['’]?s)?|worker(?:['’]?s)?|officer(?:['’]?s)?|bailiff(?:['’]?s)?|surgery|short|direct|the|an?|this|that|there|is|are|has|have|what|which|by|on|in|for|to|at|of|or|from|with`;
+/**
+ * What says that a number after it is somebody's own: "Account", "Sort code", "Vehicle", "Date of birth", and whatever ends in number, no, or reference ("Supporter no.", "Council's reference") and
+ * is none of those. `[il1]`: a capital I is read as an l.
+ */
+export const OWN = new RegExp(`^(?:[a-z]+ ?\\/ ?)?(?:(?:your|our|my|patient['’]?s?|please|electricity|gas|water) )*(?:(?:account|acc(?:oun)?t|customer|client|policy|membership|member|patient|hospital|nhs|chi|national [il1]nsurance|ni|card|pupil|student|staff|payroll|employee|c[il1]aim|claimant|licen[cs]e|driver|passport|booking|billing|bill|[il1]nvoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id|code)?|mprn|mpan|utr|crn|urn|quot(?:e|ing)|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\\.?o\\.?b|born|(?:(?!(?:${NOT_THEIRS})\\b)[a-z][a-z'’]* ){1,3}(?:numbers?|no|ref(?:erence)?))\\b(?: (?:is|was))?[ .,:;#-]*`, 'i');
+const BORN = /birth|d\.?o\.?b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n|quot/i;
+/** What may be shaped like a number to ring and is somebody's own all the same, where it is called so itself: not "Customer service number". */
+const SURELY = /^(?:[a-z]+ ?\/ ?)?(?:(?:your|our|my|please|patient['’]?s?) )*(?:(?:nhs|chi|account|acc(?:oun)?t|customer|client|card|policy|membership|member|patient|council tax account) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id)|utr)\b|^your number\b/i;
+const MONTH = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?$/i;
+/** A part of a number: digits, and letters in with them, or a few capitals by themselves, as at either end of a National Insurance number. */
+const FIGURES = /^[#(]?(?:(?=[A-Za-z/.-]*\d)[A-Za-z\d]+(?:[/.-][A-Za-z\d]+)*|[A-Z]{1,4})[/-]?[),.;:]?$/;
+/** What is made of figures and is nobody's number: a date however it is written, a year or a tax year, an amount (its £ is read as a letter now and then), the hours a line is open. */
+const DAY = '(?:0?[1-9]|[12]\\d|3[01])', NTH = '(?:0?[1-9]|1[0-2])', WHOLE = '(?:19|20)\\d\\d', NAMES = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
+const DATE = new RegExp(`^(?:${DAY}([ /.-])${NTH}\\1(?:${WHOLE}|\\d\\d)$|${DAY}(?:st|nd|rd|th)?[ /.-]?${NAMES}|${WHOLE}[/.-]${NTH}[/.-]${DAY}$)`, 'i'), YEAR = /^(?:19|20)\d\d(?:[/-](?:19|20)?\d\d)?$/, AMOUNT = /^[A-Z]?\d+(?:\.\d{3})*\.\d\d?[a-z]{0,2}$/i, HOURS = /^(?:(?:(?:[01]?\d|2[0-4])[.]?[0-5]\d|\d{1,2}(?:[.]\d\d)?(?:am|pm))(?:-(?=.)|$)){1,2}$/i;
+/** A line that says how a firm is to be paid: the sort code and account beside that are the firm's, and whoever pays needs them. */
+const PAID = /transfer|cheque|how (?:to|you(?: can)?) pay|ways to pay|\bpay(?:ing)? (?:us|by|to|into|online)\b|payable|\bbank:|by phone:|online:/i;
+/** What rings here, more than one of them, or from abroad; and `text`, as it is written, in America, or a short one to text. */
+const ringsHere = (bare) => /^(?:1800[12])?(?:0[1-9]\d{8,9}|0[58]00\d{4,6})+$|^00[1-9]\d{8,}$|^44\d{9,10}$/.test(bare);
+const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}$/.test(text) || /^[678]\d{4}$/.test(bare);
+
+/**
+ * How many letters of `text` are somebody's own number, where `said` is what stands before it and says so (OWN); nought where it is an amount, a date, a phone number or no number. With nothing to
+ * say so it is a long one that stands alone, as on a slip for the bank, or a National Insurance number.
+ */
+export function ownNumber(text, said = '') {
+  const all = text.split(' '), birth = BORN.test(said.replace(/[ .,:;#-]+$/, '')), words = [];
+  for (const word of all) {
+    if (birth ? !(/^\d/.test(word) || word === '/' || MONTH.test(word)) : !FIGURES.test(word) || (!/\d/.test(word) && /[).,;:]$/.test(words.at(-1) ?? ''))) break;
+    words.push(word);
+  }
+  const its = words.join(' '), bare = its.replace(/[^A-Za-z\d]/g, ''), digits = bare.replace(/\D/g, '').length, short = words.map((word) => word.replace(/^[#(]|[),.;:]$/g, ''));
+  if (birth) return digits >= 4 ? its.length : 0;
+  if (/sort/i.test(said)) return /^\d\d([ -]?)\d\d\1\d\d(?!\d)/.test(its) ? its.length : 0;
+  if (DATE.test(its) || short.some((word) => DATE.test(word) || AMOUNT.test(word)) || short.every((word) => YEAR.test(word)) || short.every((word) => HOURS.test(word))) return 0;
+  if (/^[A-Z]{2}\d{6}[A-D]$/i.test(bare)) return its.length;
+  if (!said) return digits >= 9 && digits === bare.length && !/^0[1-9]/.test(bare) && !rings(its, bare) && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
+  if (WHEEL.test(said) && /^(?=.*\d)(?=.*[A-Z])[A-Z\d]{5,7}$/i.test(bare)) return its.length;
+  return digits >= (COUNTED.test(said) ? 4 : 6) && (!rings(its, bare) || SURELY.test(said)) ? its.length : 0;
+}
+
 /**
  * What to black out on a page of `lines` (linesIn), each with its `text`, and `at`, where each of its letters is: the bars, { left, right, top, bottom } in the straight page,
- * as { address, dear }, or null where it is no letter to somebody.
+ * as { address, dear, numbers }, or null where it is no letter to somebody; and in `to`, what says whose it is, for its other pages: given the `to` of another page of the letter, it is
+ * to them, whatever it says itself.
  */
-export function whoseOf(lines) {
-  const all = lines.filter(({ text }) => text), read = all.filter(({ long }) => !long), dears = all.filter(({ text }) => greets(text)), called = new Set();
+export function whoseOf(lines, to = null) {
+  const all = lines.filter(({ text }) => text), read = all.filter(({ long }) => !long), dears = all.filter(({ text }) => greets(text)), called = new Set(to?.called);
   const dear = dears.map((line) => {
     const who = named(line), of = NOBODY.test(who) ? / of (?=\S)/.exec(who) : null, from = line.text.indexOf(who) + (of ? of.index + 4 : 0), to = line.text.indexOf(who) + who.length, { at = [] } = line;
     const wide = (line.right - line.left) / line.text.length, many = (n) => line.text.slice(0, n).replace(/ /g, '').length;
@@ -272,7 +335,7 @@ export function whoseOf(lines) {
     // it begins with the name: what stands over that is a reference, or "Private and confidential"
     const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && (!/\d/.test(text) || HOUSE.test(text)));
     const own = first >= 0 ? block.slice(first) : block, top = own.find(({ text }) => !HOUSE.test(text)) ?? own[0];
-    if (own.length < 2) continue;
+    if (own.length < 2 || (to && own.some(({ text }) => SUM_OR_DAY.test(text)))) continue;
     if (name >= 0) take(own);
     else if (first >= 0 && own[0].bottom < foot / 2 && isName(top.text) && !own.some(({ text }) => OFFICE.test(text) || PLACE.test(text))) maybe.push(own);
   }
@@ -292,11 +355,12 @@ export function whoseOf(lines) {
       if (!next || (block.length > 1 && next.bottom - on.bottom > (on.bottom - block[0].bottom) / (block.length - 1) * 1.4)) break;
       block.push(on = next);
     }
-    if (block.length >= 3 && (theirs([top]) || dears.length || HOUSE.test(block[1].text))) { take(block); break; }
+    const home = to ? homeUnder(block) : block.length >= 3 && (theirs([top]) || dears.length || HOUSE.test(block[1].text)) ? block.length : 0;
+    if (home) { take(block.slice(0, home)); break; }
   }
   // and only where nothing says whose any of it is, somebody's name over a postcode, high on the page: a piano teacher's own stood over their bill to somebody else (24 Dec 2026)
-  if (!address.length) for (const own of maybe) take(own);
-  if (!address.length && !dear.length) return null;
+  if (!address.length && !to) for (const own of maybe) take(own);
+  if (!address.length && !dear.length && !to) return null;
   // and the same name again wherever else a short line has it: on a slip to send back, over a table
   for (const { text } of address) if (TITLE.test(text)) called.add(plain(text.split(' ').at(-1)));
   const again = read.filter((line) => !taken.has(line)).flatMap((line) => {
@@ -307,8 +371,44 @@ export function whoseOf(lines) {
     const count = (n) => words.slice(0, n).join('').length, { at = [] } = line;
     return [{ ...line, left: first ? at[count(first)] ?? line.left : line.left, right: last < words.length - 1 ? at[count(last + 1)] - line.em * 0.4 || line.right : line.right }];
   });
+  // and the numbers that are theirs: after what says so, on its line, beside it or under it; or with nothing to say so, a long one by itself
+  const numbers = [], known = new Set(to?.known), done = new Map(), bare = (text) => text.toLowerCase().replace(/[^a-z\d]/g, ''), homes = [...(to?.homes ?? []), ...address.map(({ text }) => bare(HOUSE.test(text) ? text : '')).filter((home) => home.length > 7)];
+  const part = (line, from, to) => {
+    const wide = (line.right - line.left) / line.text.length, many = (n) => line.text.slice(0, n).replace(/ /g, '').length, { at = [] } = line, had = done.get(line) ?? [];
+    if (had.some(([a, b]) => a < to && b > from)) return;
+    done.set(line, [...had, [from, to]]);
+    numbers.push({ ...line, left: from ? at[many(from)] ?? line.left + wide * from : line.left, right: to < line.text.length ? (at[many(to)] ?? line.left + wide * to) - line.em * 0.3 : line.right });
+    const its = bare(line.text.slice(from, to));
+    if (its.length > 5 && /\d{4}/.test(its)) known.add(its);
+  };
+  const sorts = all.some(({ text }) => PAID.test(text)) ? all.filter(({ text }) => /sort code/i.test(text)) : [], firms = (line) => sorts.some((one) => { const down = line.bottom - one.bottom; return down > -line.em * 0.7 && down < line.em * 2.6; });
+  const rest = all.filter((line) => !taken.has(line)), free = read.filter((line) => !taken.has(line));
+  for (const line of rest) {
+    for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
+      const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
+      if (!said || (/sort|^[ (]*(?:bank )?account/i.test(said) && firms(line)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
+      const n = ownNumber(after, said);
+      if (n) part(line, to, to + n);
+      else if (!from && !after) {
+        const its = free.filter((one) => one !== line && ownNumber(one.text, said) === one.text.length && !ringsHere(bare(one.text)) && (/nhs|chi|patient|hospital/i.test(said) || !rings(one.text, '')));
+        const beside = its.filter((one) => Math.abs(one.bottom - line.bottom) < line.em * 0.7 && one.left > line.right - line.em * 0.5).sort((a, b) => a.left - b.left)[0], between = (one) => read.some((other) => other !== one && Math.abs(other.bottom - line.bottom) < line.em * 0.7 && other.left > line.right && other.right < one.left);
+        const under = its.find((one) => { const down = one.bottom - line.bottom; return down > line.em * 0.7 && down < line.em * 2.6 && Math.min(Math.abs(one.left - line.left), Math.abs(one.right - line.right)) < line.em * 1.5; });
+        const one = beside && !between(beside) ? beside : under;
+        if (one) part(one, 0, one.text.length);
+      }
+    }
+    if (free.includes(line) && ownNumber(line.text)) part(line, 0, line.text.length);
+  }
+  // and whatever of these, or of their address, is said again, or stands in a longer one, as on the slip for the bank
+  for (const line of rest) {
+    const words = line.text.split(' '), start = (n) => words.slice(0, n).join(' ').length + (n ? 1 : 0);
+    for (let i = 0; i < words.length; i++) for (let j = i + 1; j <= Math.min(words.length, i + 7); j++) {
+      const said = bare(words.slice(i, j).join(''));
+      if (homes.includes(said) || [...known].some((its) => its === said || (j === i + 1 && its.length > 6 && said.includes(its)))) part(line, start(i), start(j) - 1);
+    }
+  }
   const bar = ({ left, right, top, bottom, em }) => ({ left: left - em * 0.25, right: right + em * 0.25, top: Math.min(top, bottom - em * 0.8) - em * 0.12, bottom: bottom + em * 0.3 });
-  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, left, right }) => bar({ ...line, left, right })) };
+  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, left, right }) => bar({ ...line, left, right })), numbers: numbers.sort((a, b) => a.top - b.top).map(bar), to: { called: [...called], known: [...known], homes } };
 }
 
 /** How wide a line may be, in letters' sizes, and still be read: a name or an address is short. */
@@ -342,9 +442,19 @@ const ENOUGH = 10, UNSURE = 4.5;
 /** The most lines of a page that are read, from its top and from its foot, where a slip to send back has the name again: the back of a parking fine has 244, and kept a slow phone half a minute for nobody's name. */
 const TOP = 70, FOOT = 30;
 
+/** What whoseOf found on a page `seen`, each line as its four corners in the photo's own pixels. */
+function barsOn({ address, dear, numbers }, { quarter, width, height, turned }) {
+  const cos = Math.cos(turned), sin = Math.sin(turned), back = TURNS[quarter].from(width, height);
+  const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => back(u * cos - v * sin, u * sin + v * cos));
+  return { address: address.map(corners), dear: dear.map(corners), numbers: numbers.map(corners) };
+}
+
+/** The same for a page that is to nobody by itself, as it was `seen` (whoseLetter), once another page of the letter has said whose it is, `to`: the back of a bill has only a name in its corner, and the account number. */
+export const whoseSeen = (seen, to) => barsOn(whoseOf(seen.said, to), seen);
+
 /**
- * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
- * in its own pixels; or null where it is no letter to somebody.
+ * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear, numbers }, each a list of bars of four corners,
+ * [[x, y], ...], in its own pixels, and `to` (whoseOf). None where it is no letter to somebody by itself, and what was read of it, `seen` (whoseSeen); or null where nothing on it could be read.
  */
 export async function whoseLetter(photo, read) {
   const { width, height } = photo, grey = greyOf(photo), marks = marksIn(inkOf(grey, width, height), width, height), as = { grey, width, height, marks }, rest = rests();
@@ -353,7 +463,7 @@ export async function whoseLetter(photo, read) {
   let left = false;   // the first way, not read to its end
   for (const [quarter, last] of [[one, false], [other, true], [one, true]]) {
     if (quarter === one && last && !left) return null;
-    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), cos = Math.cos(turned), sin = Math.sin(turned), slant = slantOf(lines, page.grey, page.width, page.height, turned), said = [], sure = [];
+    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), slant = slantOf(lines, page.grey, page.width, page.height, turned), said = [], sure = [];
     if (lines.length < 4) return null;
     const reads = (line) => {
       const strip = stripOf(line, page.grey, page.width, page.height, turned, slant), got = read(strip);
@@ -369,17 +479,16 @@ export async function whoseLetter(photo, read) {
       // of a long one only how it begins, which may be with "Dear Sam,"; and all of it, where that is somebody's name, as their address may come after it
       let got = reads(long ? startOf(line, 9) : line);
       if (long && line.right - line.left < line.em * SHORT * 1.6 && (TITLE.test(got.text) || TO_SOMEBODY.test(got.text)) && !greets(got.text)) got = reads(line);
+      // and all of one that begins with what says a number of theirs follows
+      else if (long && OWN.test(got.text) && FIGURES.test(got.text.replace(OWN, '').split(' ')[0])) got = reads(line);
       if (got.sure !== undefined && got.text.length > 2) sure.push(got.sure);
       if (!last && (left = sure.length === ENOUGH && middle(sure) < UNSURE)) break;
       said.push(got);
     }
     if (left && !last) continue;
-    const whose = whoseOf(said);
-    if (whose) {
-      const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => page.back(u * cos - v * sin, u * sin + v * cos));
-      return { address: whose.address.map(corners), dear: whose.dear.map(corners) };
-    }
-    if (!sure.length || middle(sure) > SURE) return null;   // it was read, and is no letter to anybody
+    const whose = whoseOf(said), seen = { said, quarter, width, height, turned };
+    if (whose) return { ...barsOn(whose, seen), to: whose.to };
+    if (!sure.length || middle(sure) > SURE) return { address: [], dear: [], numbers: [], seen };   // it was read, and is no letter to anybody: unless another page of it says whose it is (whoseSeen)
   }
   return null;
 }

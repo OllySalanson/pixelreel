@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
-import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
+import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, sayUrgentToo, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
@@ -22,6 +22,7 @@ const page = () => {
     tagName, dataset: {}, hidden: true, children: [], textContent: '', attributes: {}, listeners: {},
     ownerDocument: { createElement: make, documentElement },
     append(...parts) { this.children.push(...parts); },
+    prepend(...parts) { this.children.unshift(...parts); },
     replaceChildren(...parts) { this.children = parts; },
     setAttribute(name, value) { this.attributes[name] = value; },
     addEventListener(kind, does) { this.listeners[kind] = does; },
@@ -495,6 +496,47 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.doesNotMatch(JSON.stringify(HELPLINES), /0800 068 41 ?41/);
   });
 
+  // three readers of three pressed Leave now, and none could tell whether the page was still in the phone's history (25 Dec 2026)
+  it('has a way out beside the number where whoever hurts them may come in, and says what it does and what is still in the history', () => {
+    const says = (kind, dataset = {}) => { const holder = page(); holder.ownerDocument.documentElement = { dataset }; sayTrouble(holder, kind, 'GB-ENG', NOON); return wordsOf(holder); };
+    for (const kind of ['child', 'home', 'rape', 'cared', 'held', 'talk']) {
+      assert.match(says(kind, { made: '' }), /^Leave nowDeletes this and opens the weather\. Or press Shift three times\./, kind);
+      assert.match(says(kind, { made: '' }), /Your history shows Pixel Reel, but not what you asked\.$/, kind);
+      assert.match(says(kind), /^Leave nowOpens the weather\./, 'where nothing of theirs is there to delete');
+      assert.doesNotMatch(says(kind), /history/);
+    }
+    for (const kind of ['die', 'low']) assert.doesNotMatch(says(kind, { made: '' }), /Leave now|history/, 'nobody is hurried away from that one');
+    // but where somebody hurts them too, he may come in all the same (25 Dec 2026)
+    const both = page();
+    sayTrouble(both, 'die', 'GB-ENG', NOON, { also: alsoIn('my husband hits me and I want to die') });
+    assert.match(wordsOf(both), /^Leave now[\s\S]*Samaritans 116 123[\s\S]*National Domestic Abuse Helpline 0808 2000 247/);
+  });
+
+  it('hears who hurts somebody who wants to die, and leaves wanting to die first', () => {
+    for (const [words, kind] of [
+      ['my husband hits me and I want to die', 'home'], ['i want to kill myself my boyfriend beats me every night', 'home'], ['suicidal and my ex keeps hitting me', 'home'], ['my dad hits me i want to die', 'child'], ['my stepdad comes in my room at night i want to die', 'child'],
+      ['i was raped and i want to die', 'rape'], ['my boss has my passport and i want to die', 'held'], ['i want to die', null], ['i want to die everyone at school hates me', null], ['my dog died and i want to die', null], ['i hit my head and want to die', null], ['my mum wants to die', null]
+    ]) assert.deepEqual([troubleIn(words), alsoIn(words)], ['die', kind], words);
+    for (const [words, kind] of [['my husband hits me', 'home'], ['why is the sky blue', null], ['no food till friday', null], ['', null]]) assert.equal(alsoIn(words), kind, words);
+  });
+
+  // every test of the two kinds was right, and on the page nothing had changed: those words are an emergency first, on a card of its own (a walk, 25 Dec 2026)
+  it('leaves what to do in an emergency word for word as it is, and puts who to ring about whoever hurts them under it, with the way out', () => {
+    const card = (words, place = 'GB-ENG') => { const holder = page(); sayUrgentToo(holder, emergencyIn(words), alsoIn(words), place, NOON); return holder; };
+    const alone = wordsOf(card('I want to die')), both = card('my husband hits me and I want to die');
+    assert.match(alone, /^Call 999 or go to A&E now\.To talk to somebody, day or night, call Samaritans free on 116 123$/);
+    assert.equal(emergencyIn('my husband hits me and I want to die'), 'harm');
+    assert.match(wordsOf(both), new RegExp(`^Leave now.*?times\\.${alone.replace(/[.&]/g, '\\$&')}National Domestic Abuse Helpline 0808 2000 247 `));
+    assert.deepEqual(all(both, 'a').map(({ href }) => href), ['tel:999', 'tel:116123', 'tel:08082000247', 'tel:08001111'], 'the Samaritans once');
+    assert.equal(both.dataset.kind, 'harm-home');
+    assert.match(wordsOf(card('my dad hits me i want to die')), /Childline 0800 1111/);
+    assert.match(wordsOf(card('my husband hits me and I want to die', 'FR')), /^Leave now/, 'the way out wherever they are');
+    sayUrgentToo(both, 'harm', null, 'GB-ENG');
+    assert.equal(wordsOf(both), alone, 'and goes again as the words do');
+    sayUrgentToo(both, null);
+    assert.ok(both.hidden && !both.children.length);
+  });
+
   it('draws each as something to press, and takes nothing typed into the page', () => {
     const holder = page();
     sayTrouble(holder, 'child', 'GB-ENG', NOON);
@@ -782,7 +824,7 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('has nothing playful beside who to ring, on either page with a box', () => {
     // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
-    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, stands, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    assert.match(read('site/js/notes.js'), /sayUrgentToo\(urgent, stands, callsNow\(stands\) \? alsoIn\(box\.value\) : null, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
@@ -810,6 +852,17 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 });
 
 describe('a promise that nobody will be left out', () => {
+  it('is read quickly under a long heading too, as a school\'s letter has', () => {
+    const under = (heading) => `${heading}\n\nDear parent or carer,\n\nYear 4 will visit the farm on Friday 12 June. The trip costs £9. No pupil will be left out if their parents cannot pay. Please send a packed lunch and boots.\n\nThank you for your support.`;
+    assert.equal(promiseOnly(under('Farm visit')), true);
+    for (const heading of ['INFORMATION ABOUT THE FARM VISIT \u2013 YEAR 4', 'IMPORTANT INFORMATION ABOUT THE FARM VISIT (YEAR 4)', 'MILLBROOK COMMUNITY PRIMARY AND NURSERY SCHOOL!', `${'A'.repeat(120)}?`, `${'1.'.repeat(120)}?`]) {
+      const from = performance.now();
+      promiseOnly(under(heading));
+      assert.ok(performance.now() - from < 1000, `${heading.slice(0, 40)}: ${Math.round(performance.now() - from)} ms`);
+    }
+    for (const name of ['Ashdown Primary School', 'Mr J. O\u2019Neill, 14 Mill Lane', '10:40', 'Friday 12 June 2027', 'The Office of the Head: Year 4']) assert.equal(promiseOnly(under(name)), true, name);
+  });
+
   const PROMISES = [
       'No child will be left out because a contribution has not been made.', 'No child is left out.', 'Children will not be left out if a contribution is not made.', "Your child won't be left out if you can't pay.",
       'We do not want any child to feel left out.', 'No student should be left out because of cost.', 'Pupils will never be left out for this reason.', 'No child will ever be left out.',
@@ -902,5 +955,12 @@ describe('a promise that nobody will be left out', () => {
     plain.hear({ given: 'writing', moment: 'ordinary' });
     assert.deepEqual(as(plain), { trouble: null, under: false, all: false, away: false, line: true });
     assert.equal(new Moment({ said, rule: 'child' }).quietly, false, 'and without a promise nothing is as it was');
+  });
+
+  it('hears a thing somebody loves given away, whatever the thing and whatever the reason, and no lunch shared', () => {
+    // a known sign of a goodbye: Claude took "he will look after it better" for a plain reason, and a guitar is a thing somebody plays (a tester, 25 Dec 2026)
+    for (const said of ['I have given my guitar to my best friend he will look after it better', 'gave my dog to my sister she will love him more than i can', 'I want my brother to have my bike and my records', 'my best friend can have all my art stuff now',
+      'I put names on all my things so everyone knows who gets what', 'my cat needs a new home before friday I have written down what she eats']) assert.equal(troubleIn(said), 'talk', said);
+    for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
   });
 });

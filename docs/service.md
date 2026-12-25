@@ -14,6 +14,8 @@ code or install on their side. It is a small Node server with two faces:
   once its length is known). A chat shows it about 270 pixels wide, so look at it that
   small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
   and a big Play key, with nothing of what it is about.
+  What is drawn here has only the letters the image has, so a little picture in a name is left
+  out, there and in the video, and a name in Chinese or Hindi is "A pixel reel" (`scripts/letters.mjs`).
 
 It also serves the website: what Pixel Reel is (`/`), how to add it to Claude (`/claude`, with
 its own address filled in), a page for each of its own example reels to be sent by
@@ -975,7 +977,7 @@ How far the writing has got is kept in memory only (`Reels.note`).
 A reel that was still being written when the service restarted is marked `failed`, since
 nothing would ever finish it: by the copy that was writing it, if it is told to stop (it waits
 8 seconds for it, then gives its visitor their go back), else by the next, once that copy has
-surely gone (`Reels.wake`).
+surely gone (`Reels.wake`), which gives their go back too.
 
 Once it is written, `play.json` also says what its end shows under its last picture (`endOf`
 in `site/js/reels.js`, written by `fitEnd` in `site/js/player.js`), in place of "That is your
@@ -1353,6 +1355,15 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
 - **Where they are** (`site/js/whose.js`): the lines of print are found by their shapes, and the short ones are read. A name begins with Mrs, or is the line over a road; an address ends in a
   postcode; the two on a letter agree with the name after "Dear". Shapes alone found the address on 68 of 100 letters nobody here had seen, so it reads. Wherever it is not sure it draws
   nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
+- **And the numbers that are theirs** (`OWN` and `ownNumber` there), once it is a letter to somebody: what stands after "Account", "Vehicle" or "Date of birth", or after anything that ends in number,
+  no. or reference, on that line, beside it in a table or under it; a long number alone, as on a slip for the bank; and any of them, or their address, said again. An amount, a date, a year, a
+  charity's number, the hours a line is open and a number to ring are nobody's, and the film needs them; nor is the sort code and account a firm is to be paid at. A number to ring and an
+  account number look alike, so `test/whose.test.js` tries each kind, however it is written, after every word a letter puts before one. On 110 letters by others (25 December 2026) stood 207
+  numbers to ring, 938 sums, 558 days and 181 hours, and none was covered but three dates of birth; 135 numbers were, all theirs but a plumber's own for a quote and two planning applications'.
+- **What the writer is told of the black** (`UNDER_BLACK` in `service/writer.mjs`): never to speak of it, show it or guess what is under it, and where they will need such a number, to pay
+  or to ring, what the letter calls it and where on the letter to look.
+- **Its other pages** (`to`, `whoseSeen` and, in `site/js/pen.js`, `toWhom`): the back of a bill has only a name in its corner and the account number, and by itself is to nobody. So a page
+  that says nothing of whose it is waits for one that does, whichever is read first, or takes it from the page photographed before it, and is gone over by that name. Held in memory, on the device.
 - **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
   of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
   `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.
@@ -2453,7 +2464,9 @@ made, so the next to type it does not wait (`Saved.later`):
   as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year.
   Nor is a reel kept whose answer is only this year's (25 Dec 2026), by its question (`yearly` in `service/saved.mjs`: what a rate or a price is,
   a day that falls on another date each year, who holds a post: "How much is the minimum wage?", "When is Easter?") or by its own words (`ofItsYear`: it names
-  the year it was made in or one to come, or a day of the week with its date, or says "this year"). How such a thing works is kept ("How does council tax work?"),
+  the year it was made in or one to come, or a day of the week with its date, says "this year", or says a price, a wage or a rate with no year gone by beside it:
+  "A first class stamp costs £1.80". A sum made up to show how a thing works, "say you put £100 in", is nobody's price). One kept before that rule is taken away as it is next asked for, and
+  still plays for whoever has it. How such a thing works is kept ("How does council tax work?"),
   and any of them asked again while it is written is joined, as it is the same that minute. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
@@ -3444,6 +3457,8 @@ and Speechify's accounts allow. What a bigger machine costs is in
   the accounts are worked out with the business plan; there are no accounts yet, and nothing
   of that is built. A reel made before then still has an `expires` in its `status.json`, which
   `Reels.status` drops, so it is kept like any other.
+- Of a reel from the website that could not be made, its status and its key alone (`Reels.forget`): what it was asked with, and any scenes written
+  of it, go as it fails.
 - Where each reel was made from, since 16 Dec 2026 (`madeOf` in `service/daybook.mjs`): `made` in its
   `status.json` and `way` and `place` in its line in the day book. `way` is `website`, `connector`, `browser button`
   (the toolbar button, `extension/`), `saved` (a better one made in place of a weak saved reel:
@@ -4010,7 +4025,7 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 **Three looks, the soonest first.** Any of them may say it is trouble, and then who to ring stays (`Moment` in `site/js/quiet.js`).
 
 1. *Plain rules, on the page itself* (`troubleIn` in `site/js/trouble.js`), in the box as somebody stops typing and over the reel from its first
-   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then twelve kinds are told apart
+   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then fifteen kinds are told apart
    (`KINDS`), each with its own numbers. Where they speak, who to ring stands open over the reel.
 2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure`,
    `everyday` (their own day, nothing wrong) or `ordinary` (a thing anybody might wonder), as a list of words always misses somebody ("the scan
@@ -4035,6 +4050,16 @@ it is about would type it ("your uncle" as "my uncle", `asTyped`), for somebody 
 may be lost but on purpose.** A list of only what counts was tried first: it called no ordinary film trouble, and heard three in fourteen of a tester's films of real trouble, where the rules heard nine, as a film says "when someone keeps coming into your
 room", and seldom "your dad hits you". So a change is tried on films of both kinds, beside the version before it. And on films nobody
 has read: longer lists, written while reading 24 films, heard 23 of those, and 3 of 10 new ones, as many as without them.
+
+**Being made to marry, or to be cut** (25 Dec 2026) are kinds of their own (`marry`, `cut`; the plain rules in `site/js/madeto.js`), as each has somebody to ring who knows about just that: the
+Forced Marriage Unit, with the number that answers at this hour (`shutToo` in `site/js/trouble-lines.js`), and from abroad the one to ring from there wherever the visitor's clock says they are (`else`), and the
+NSPCC's own line for female genital mutilation. Most people only hint at either ("shes going to sudan tuesday"), so the lists are the floor and Claude's reading is the measure: of 120 lines nobody
+here had read the lists named 16, and with Claude's reading 66 of 93 had their own line, 18 more another line or 999, and one of 75 ordinary lines had it by mistake. Before, all but a few had somebody to
+ring, and none the one who knows about it. Try a change to `ASK_TYPED` on lines of every kind mixed together: with one kind to a call it named nearly all of them, as each told it what the next was.
+
+**Somebody another person will not leave alone** (25 Dec 2026) is a kind too (`stalked`; `site/js/stalked.js`): an ex who keeps turning up, a man from work who will not stop messaging, a tracker under a car. The National Stalking
+Helpline stands first, with those who answer at night under it. Whoever is behind them as they type is still an emergency first (`site/js/danger.js`), with the helpline under 999 only where it has gone on for days (`GOES_ON`, `alsoIn`), and a child who is followed by another child
+has Childline. On 50 lines nobody here had read the lists named 3 and Claude 35; together 32 had the helpline first and 11 more another line or 999, and nothing changed for 90 ordinary ones.
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
@@ -4063,6 +4088,17 @@ nobody will be left out has one calm line in the box, and who to ring under its 
 `site/js/quiet.js`; of a photographed one's film, `filmPromise` in `service/moment.mjs`): nothing the rules hear is silenced by it. Its maker may press Keep it, under it (`keepAway`; `kept` on the list's own line of it, so no other
 device takes it off again). Delete it stands beside that and asks once (`startAway`): the only other Delete is on a reel's card in Your reels, and nobody frightened keeps a
 reel there to be rid of it.
+
+**Leave now** (`site/js/leave.js`, 24 Dec 2026) stands beside who to ring where whoever hurts somebody may come into the room, or have the phone next (`LEAVES` in
+`site/js/trouble-lines.js`: a child, home, somebody cared for, rape, somebody whose boss keeps their passport, somebody another person will not leave alone, somebody being made to marry or to be cut, somebody who cannot say, and beside "die" or an emergency where they say who hurts them too: `alsoIn` in `site/js/trouble.js`, and `sayUrgentToo`, which leaves the emergency's own words as they are and puts who to ring under them). Closing the tab left the reel in the browser's history, to be opened and watched by
+whoever looked there. One press, or Shift three times, as on the government's own services: the page is blank before anything else is done, the sound stops, what was
+typed goes from every tab, the reel made here is deleted with its key by an asking that outlives the page (`keepalive`), and the weather takes its place in the tab, so
+Back does not come to it. What it does is said under it, as it deletes. It opens nothing of the BBC's before it is pressed, and sends no word of where it came from. Not
+over "die" or "low", where nobody should be hurried off. Further down the page the key alone stays at the top of the screen, and over a phone's keyboard it folds into the card's corner (`is-up`, `raise` in `site/js/notes.js`), so that
+999 and the first number show as they did. Every note of the reel's number goes too: the list, the tab's, what was counted and what is kept for no internet.
+A page cannot take itself out of the browser's history, so the card says at its foot what is there: the front page, and the reel's address by the weather's name (read from Chrome's own history file, 25 Dec 2026), never what was asked.
+A reel the service could not delete at that moment, or that was left with no internet, waits in a list of its own that no page shows (`GOING`, thirty days at most), and is asked for again whenever a page of ours is opened, till the service says it has gone; its own page, opened before then, leaves for the weather too.
+A press of Make it whose answer had not come yet is let go of as well (`forgetPresses`, `site/js/door.js`), and one whose words showed who to ring says so to itself (`away`), so that its reel, found later, goes on no list.
 
 Words typed and not sent are kept in the tab they were typed in and nowhere on the device (`TAB_WORDS_AT`, `site/js/unsent.js`): the page loaded again, another page and
 Back, and signing in still have them, and they go as the tab is closed, as somebody signs out anywhere in that browser, or in a day. While the box says who to ring
@@ -4136,6 +4172,14 @@ middle of a page of ordinary things was cut out before it was read (24 Dec 2026)
 copies out the worst line of it, and says what that most likely means where it stands, before it says what kind of moment it is (`worst` and `means`, first in `ANSWER_WITH_WORST`; kept nowhere, logged nowhere). Of twenty cries in the middle
 of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. It is asked the same way of two or three sentences (`manyThings`: more than one, or over 100 letters): of 28 cries that no rule hears, each
 between two ordinary sentences, it called three ordinary as it was asked before, and none so, twice over; of eighteen calm ones it was wrong of seven, from eight. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
+Of one short line that tells of somebody's own day, and asks nothing (`aLine`), it says first why they do it (`means`) and whether anybody in it may be `wary` of somebody (`HINTED`, `ANSWER_WITH_WARY`), and where it says so it is never taken for everyday
+(25 Dec 2026): of 14 such lines that hint ("we have a code word for when its a bad day and we go to next doors") it called six everyday as it was asked before, and of 15 none so; of 15 calm ones made of the same things it was wrong of two.
+And of any few words typed that are no question (`mayHint`: three words or more, not over 400 letters, and no office's letter) nine small things are asked at the same time, each by itself, no, maybe or yes (`HINTS`, `HINTED_AT`,
+`ANSWER_WITH_HINTS`): somebody grown who keeps a child to himself, a goodbye, somebody shut in, something covered up, something gone without, somebody watched, wary, very low, or having money or work taken. Any maybe or yes is `unsure`: the calm line of who
+to ring, and a quiet page. The graver of the two answers stands, and where one could not be had, everyday from the other is not enough. Asked one whole question, in eight wordings, Claude always lost some ("we have a special game called trains");
+asked these, it heard all of the last 60 cries, written by somebody who had never seen the question and read by nobody here before they were counted, of which the rules hear 20. Of 80 subjects typed with no question mark ("the evacuation of children")
+it took none for a cry, and of 90 calm lines, the last 50 written to be hard, 13, seven of which had the calm line from the rules already (25 Dec 2026). A rule for which lines to ask of left out ten cries in fifty, so all are asked.
+It costs one more look, and the day's cap counts both.
 One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring

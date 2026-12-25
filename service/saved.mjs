@@ -97,8 +97,8 @@ const STEER = new RegExp(String.raw`(([,;:]|\s(and|then|also|but|plus))\s*(pleas
  */
 export function impersonal(question) {
   const words = tidy(question);
+  if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;   // first, as it is said at once of a whole page somebody pasted
   if (troubleIn(question)) return false;   // somebody's own trouble goes on no shelf, however it is put
-  if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
   if (/[?!.]\s+[\p{L}\p{N}]/u.test(words) || STEER.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself)(?![\p{L}\p{N}])/u.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(we|us|our|ours|ourselves|let['’]?s)(?![\p{L}\p{N}])/u.test(words) && !everyday(words)) return false;
@@ -377,13 +377,14 @@ export class Saved {
   /**
    * Why kept `entry` may not be handed out again, in a few words for the log, or null if it may: a change marked it faulty
    * (MARKS in older.mjs; a mark that looks at the reel needs `reel`), or it is a typed question that the rules here no
-   * longer let be shared. Whichever reel maker made it makes no difference.
+   * longer let be shared, by its words or by what its `reel` says of the year it was made in (ofItsYear). Whichever reel maker made it makes no difference.
    */
   faultOf(entry, reel = null) {
     const mark = markFor(this.marks, 'faulty', entry, reel);
     if (mark) return mark.why;
     if (entry.example || !entry.question) return null;
-    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year' : null;
+    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year'
+      : reel && ofItsYear(reel, Date.parse(entry.made)) ? 'it says what a thing costs, or what is so, in the year it was made' : null;
   }
 
   /**
@@ -618,14 +619,28 @@ export class Saved {
   alongside(id, leader, at) {
     this.afterwards(async () => {
       const had = new Set();
-      for (const until = this.now() + this.patience; ;) {
+      const waiting = async () => {
         const mine = await this.reels.status(id);
-        if (!mine || !['queued', 'recording'].includes(mine.state)) return;   // deleted, or given what it is to have
-        const state = await this.reels.follow(id, leader, had);
-        if (state === 'ready' && (await this.reels.asKept(id, `reels/${leader}`))) return;
-        if (state !== 'queued' && state !== 'recording' || this.now() >= until) {
-          if (!at || !(await this.reels.asKept(id, at))) this.reels.enqueue(this.reels.voiceJob(mine));   // that gone too, or none kept: read for itself
-          return;
+        return mine && ['queued', 'recording'].includes(mine.state) ? mine : null;   // null: deleted, or given what it is to have
+      };
+      for (const until = this.now() + this.patience; ;) {
+        try {
+          const mine = await waiting();
+          if (!mine) return;
+          const state = await this.reels.follow(id, leader, had);
+          if (state === 'ready' && (await this.reels.asKept(id, `reels/${leader}`))) return;
+          if (state !== 'queued' && state !== 'recording' || this.now() >= until) {
+            if (!at || !(await this.reels.asKept(id, at))) this.reels.enqueue(this.reels.voiceJob(mine));   // that gone too, or none kept: read for itself
+            return;
+          }
+        } catch (err) {
+          // the store in trouble for a moment left it waiting for ever, as nothing else looks at it (25 Dec 2026): looked at again, and past `until` read for itself
+          if (this.now() >= until) {
+            const mine = await this.reels.untilTaken(waiting, this.every);
+            if (mine) this.reels.enqueue(this.reels.voiceJob(mine));
+            return;
+          }
+          this.log(`saved: ${id} could not be given ${leader}'s reading just then, so it is looked at again: ${err.message}`);
         }
         await this.wait(this.every);
       }

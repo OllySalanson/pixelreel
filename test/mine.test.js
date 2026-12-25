@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
 import { together } from '../site/js/together.js';
-import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, nameWithSign, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -821,6 +821,28 @@ describe('how long a reel is kept', () => {
     const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
     assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \|\| reel\.made \? '' : whoseMine\(reel\), whenWords\(cameOf\(reel\)\)\)/, 'only when it came, and whose it is');
     assert.doesNotMatch(mine, /Kept until|expires/);
+  });
+});
+
+describe('the sign on a reel\'s picture', () => {
+  /** A poster's name and its title, which is all that is called by its sign. */
+  const poster = (title, name) => { const said = { 'aria-label': name }; return { getAttribute: (key) => said[key], setAttribute: (key, value) => { said[key] = value; }, querySelector: () => ({ textContent: title }), name: () => said['aria-label'] }; };
+
+  // a poster still being made said RECORDING in its picture alone, which a screen reader is told nothing of
+  it('is in what the poster is called, for whoever hears it and sees no picture', () => {
+    const gas = poster('How to read your gas meter', 'How to read your gas meter. Today');
+    nameWithSign(gas, 'RECORDING');
+    assert.equal(gas.name(), 'How to read your gas meter. Recording. Today');
+    nameWithSign(gas, 'NO REEL THIS TIME');
+    assert.equal(gas.name(), 'How to read your gas meter. No reel this time. Today', 'one sign at a time');
+    nameWithSign(gas);
+    assert.equal(gas.name(), 'How to read your gas meter. Today', 'and once its picture is drawn, its name alone');
+  });
+
+  it('comes after a name\'s own stop, and before whose reel it is', () => {
+    const rain = poster('Why does it rain?', 'Why does it rain? Sent to you, Yesterday');
+    nameWithSign(rain, 'THIS REEL HAS GONE');
+    assert.equal(rain.name(), 'Why does it rain? This reel has gone. Sent to you, Yesterday');
   });
 });
 

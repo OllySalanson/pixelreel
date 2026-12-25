@@ -107,6 +107,17 @@ describe('npm run video', { skip }, () => {
     }
   });
 
+  it('leaves a little picture out of its words, which was drawn as an empty box', async () => {
+    const made = [];
+    for (const [cake, folder] of [['', 'without'], [' \u{1F382}', 'with']]) {
+      const at = join(dir, folder); mkdirSync(at);
+      writeFileSync(join(at, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: `Nan${cake}`, scenes: [{ title: `Nan${cake}`, caption: `Happy birthday${cake}`, say: 'Happy birthday.', picture: { type: 'big', text: 'NAN' } }] }));
+      await renderVideo(at, join(dir, `${folder}.mp4`), { fps: 2, scale: 1, end: { name: `Cakes${cake}` } });
+      made.push(framesOf(join(dir, `${folder}.mp4`)));
+    }
+    assert.ok(made[0].length > 0 && made[1].length === made[0].length && made[0].every((frame, i) => frame.equals(made[1][i])), 'every frame the same as without it');   // said in one line: a list of what differs in two films takes minutes
+  });
+
   it('says what made it after the reel, never over it, and not at all when told not to', async () => {
     const files = { named: join(dir, 'named.mp4'), plain: join(dir, 'plain.mp4'), french: join(dir, 'french.mp4') };
     await renderVideo(reel, files.named, { fps: 4, scale: 1 });

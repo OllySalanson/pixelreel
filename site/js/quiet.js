@@ -20,14 +20,17 @@ const MAY_BE_GRAVE = /\b(?:was|were|did|had|happened)\b/i, NAMES = /\S\s+(?!I\b)
 /** How long Claude is waited for before a question that may be somebody's own has the calm line over it. */
 export const MAYBE_MS = 2500;
 
+/** The kinds that are somebody hurt at home, and have a line for just that: said first, with those for anybody hurt at home under it. */
+const OF_ITS_OWN = ['marry', 'cut', 'stalked'];
+
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
  * plainly are, or null; `promised` whether that is owed only to an office's promise in it (promiseOnly, trouble.js), when Claude says whose trouble it is; `urgent` whether the page says to call 999, by its words or, once Claude has read them, by its word; `playful` whether it is one of the site's own questions. Then hear() is
- * told each answer of the service's (play.json), and late() that none came in time.
+ * told each answer of the service's (play.json), and late() that none came in time. `also` is who hurts them, where wanting to die goes first (alsoIn).
  */
 export class Moment {
-  constructor({ said = '', rule = null, urgent = false, playful = false, promised = false } = {}) {
-    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, also: null, heard: null, given: null, danger: null, waited: false, rung: false });
+  constructor({ said = '', rule = null, urgent = false, playful = false, promised = false, also = null } = {}) {
+    Object.assign(this, { said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, hurts: also, also: rule === 'die' ? also : null, heard: null, given: null, danger: null, waited: false, rung: false });
     // how the reel is told, 'grave', 'calm' or 'plain' (toldAs, src/grave.js): by what was asked, then by its scenes as they come, then by all of it
     this.told = said && said.length <= QUESTION_MOST ? toldAs({ title: said, scenes: [{}] }) : null;
   }
@@ -49,9 +52,9 @@ export class Moment {
     if (this.promised && KINDS.includes(play?.moment)) Object.assign(this, { promised: false, rule: null });   // it is somebody's own, and stands over the reel as any other does
     if (this.promised && FINE.includes(this.heard)) Object.assign(this, { promised: false, rule: null, trouble: null });   // or an ordinary letter
     if (KINDS.includes(play?.moment)) {
-      const ours = this.rule === 'die' || (this.rule === 'child' && play.moment === 'cared');   // "the lady who looks after me pinches me" is a child in care: Childline first
+      const ours = this.rule === 'die' || (this.rule === 'child' && play.moment === 'cared') || (OF_ITS_OWN.includes(this.rule) && (play.moment === 'home' || (play.moment === 'child' && this.rule !== 'stalked')));   // "the lady who looks after me pinches me" is a child in care: Childline first
       const [first, then] = ours ? [this.rule, play.moment] : [play.moment, this.rule];
-      Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : null });
+      Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : first === 'die' ? this.hurts : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line
     // a reel from before anybody was asked, or that Claude could not be asked about: by what it says itself
     else if (play?.reel && !this.playful && !this.heard && reelTrouble(play.reel) && !filmDanger(play.reel)) this.trouble ??= 'talk';   // of a gas leak nobody is told to talk about it
