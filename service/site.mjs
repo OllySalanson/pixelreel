@@ -1406,9 +1406,13 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   if (name === 'privacy' && !markdown) Object.assign(links, shredSays({ door: doorOn, other }), { docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/privacy.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   if (name === 'delete') Object.assign(links, leaveSays({ door: doorOn, spriteSvg }));
   if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
+  // A page names its own styles where they are used, and they go in its head. Safari lays out what stands under a stylesheet that is still coming, without it: on a
+  // phone the first screen was twice its height for a tenth of a second, and whoever pressed Back was put 1,100 pixels over where they had been (25 Dec 2026).
+  const styles = [];
   const main = (markdown
     ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`
-    : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');
+    : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2')
+    .replace(/[ \t]*(<link rel="stylesheet" href="[^"]+">)\n?/g, (line, style) => { if (!styles.includes(style)) styles.push(style); return ''; });
   const ahead = (fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`);
   const code = codeVersion();
   return ofVersion(fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')).replaceAll('{{examples}}', links.examples), path), {
@@ -1423,6 +1427,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     // and those of the page's own script; before them all, the script of what the page is a picture of, and its pictures, which run and come before the rest of it is awake
     scripts: (facts.art ?? '').split(' ').filter(Boolean).map((file) => `<link rel="ahead" ${file.endsWith('.png') ? 'as="image"' : 'as="fetch" crossorigin'} fetchpriority="high" href="${escapeHtml(file)}">\n`).join('') + scriptsAhead(facts.first, '/site/js/main.js', facts.module),
     first: facts.first ? `<script type="module" src="${escapeHtml(facts.first)}"></script>\n` : '',
+    styles: styles.map((style) => `${style}\n`).join(''),
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
