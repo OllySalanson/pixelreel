@@ -4,6 +4,9 @@ import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
 import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { helpAsked } from '../service/official.mjs';
+import { callsNow } from '../site/js/official.js';
+import { noHurry } from '../site/js/only-asks.js';
 import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, sayUrgentToo, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
@@ -1114,12 +1117,26 @@ describe('a promise that nobody will be left out', () => {
     for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
   });
 
+  it('hears a long line of one of those questions\u2019 words as soon as any other', () => {
+    for (const word of ['my', 'the', 'work', 'little', 'a', 'to', 'of', 'chest', 'heavy', 'up', 'down', 'choking', 'toys', 'for', 'under', 'one', 'is', 'and', 'phone', 'just', 'has', '3']) for (const from of ['', 'my dog ate ', 'chest of drawers ', 'choking hazard ', 'how do i teach my ', 'my laptop wont wake ']) {
+      const began = process.cpuUsage();
+      noHurry(` ${from}${`${word} `.repeat(Math.floor((198 - from.length) / (word.length + 1)))}`);
+      const { user, system } = process.cpuUsage(began);
+      assert.ok(user + system < 500_000, `${from}${word}: ${Math.round((user + system) / 1000)} ms`);
+    }
+  });
+
   it('has nobody to ring over a few ordinary questions known word for word, and hears the same with one word more', () => {
     for (const said of ['What is my due date if my last period was 3 November?', 'whats my due date', 'when is my baby due date calculator', 'can i fly after my due date', 'my baby passed his hearing test', 'My mum has cancer, can she get PIP?',
       'my nan had a stroke 3 years ago can she get attendance allowance', 'my breastfed baby wont take a bottle', 'my son cant wake up in the mornings']) { assert.equal(troubleIn(said), null, said); assert.equal(emergencyIn(said), null, said); }
     for (const said of ['my dad died and left me his house do i pay tax', 'My nan left me £5000 in her will, do I pay tax?']) assert.equal(troubleIn(said), 'died', said);
     for (const said of ['what is my due date if my last period was in june im 14', 'my due date was today', 'my baby passed his hearing test and died on friday', 'my baby passed', 'my mum has cancer can she get pip im scared', 'my mum has cancer', 'my mum died and left me']) assert.notEqual(troubleIn(said), null, said);
     for (const said of ['my son cant wake up', 'my son wont wake up in the morning', 'my baby wont take a bottle']) assert.equal(emergencyIn(said), 'sign', said);
+    // where a thing or a pet is all there is to it, 999 stood over it, in the box or on the reel's page
+    for (const said of ['my laptop wont wake up from sleep', 'ipad not waking up', 'my computer wont wake up when i move the mouse', 'radiator wont stop bleeding water', 'my dog ate a battery', 'my cat swallowed a magnet what do i do', 'my hamster wont wake up', 'my dog wont stop bleeding from his claw',
+      'how do i teach my child to dial 999', 'my phone fell in the river', 'I dropped my keys down the drain', 'my chest of drawers is heavy', 'choking hazard toys', 'cant wake up in the morning any tips']) assert.deepEqual([emergencyIn(said), troubleIn(said), helpAsked(said)?.now], [null, null, undefined], said);
+    for (const said of ['my toddler ate a battery', 'my son swallowed a magnet what do i do', 'my dog bit my son and he wont stop bleeding', 'my phone fell in the river and my son went in after it', 'my son fell in the river', 'my laptop is on fire', 'my computer wont wake up and i cant breathe', 'cant wake up my husband in the morning', 'i cant wake up my dad',
+      'my little girl ate a battery', 'my nan wont wake up from sleep']) assert.deepEqual([callsNow(emergencyIn(said)), helpAsked(said).now], [true, true], said);
     assert.equal(emergencyIn('my dad has had a stroke can he get pip'), 'unsure');
   });
 });

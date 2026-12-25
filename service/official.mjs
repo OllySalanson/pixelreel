@@ -10,6 +10,7 @@ import { countryOf } from '../site/js/place.js';
 import { CAREFUL } from './daybook.mjs';
 import { shutSays } from '../site/js/open.js';
 import { dangerPages } from '../site/js/danger-words.js';
+import { nothingHurt } from '../site/js/only-asks.js';
 import { helplinePages } from '../site/js/trouble-lines.js';
 
 /** The day every number and address here was last read off its own page. */
@@ -254,6 +255,7 @@ const forSchool = (asked) => { const bare = asked.replace(FOR_SCHOOL, ' ').repla
  */
 export function helpAsked(words) {
   const asked = plain(words), about = curious(asked) ? null : helpFor(words), now = LIST.find((one) => one.id === about)?.now === true;
+  if (now && nothingHurt(asked)) return { wonders: true };   // a laptop that will not wake, a dog's battery, a phone in a river
   if (about) return forSchool(asked) ? { about, named: true } : { about, ...(now ? { now } : {}) };
   return wonders(asked) ? { wonders: true } : null;
 }
