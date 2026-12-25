@@ -2,7 +2,7 @@
 import { calm } from './calm.js';
 
 // pasted words go in all but their top, as that much of them is kept with the reel (NOTE_MAX in given.js, about a hundred words)
-const SAYS = { photo: 'We keep no photo or PDF', words: 'First 100 words: kept', voice: 'We keep no voice', reel: 'Not that. That\'s yours.' };
+const SAYS = { photo: 'We keep no photo or PDF', words: 'First 100 words: kept', voice: 'We don\'t keep your voice', reel: 'Not that. That\'s yours.' };
 const machine = document.querySelector('[data-shredder]');
 if (machine) {
   const says = machine.querySelector('[data-shred-says]'), feeds = [...document.querySelectorAll('[data-feed]')], thing = machine.querySelector('.shred-thing');
@@ -13,7 +13,7 @@ if (machine) {
     if (what === 'voice' || what === 'reel') { const art = key.querySelector('.px').cloneNode(true); art.setAttribute('width', 176); art.setAttribute('height', 'auto'); thing.replaceChildren(art); }
     says.textContent = SAYS[what];
     machine.classList.add(calm() ? 'is-done' : 'is-eating');
-    machine.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });   // on a phone it stands under the keys, half out of sight
+    machine.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });   // on a phone it stands over the keys, half out of sight
   };
   for (const key of feeds) key.addEventListener('click', () => feed(key));
 }
