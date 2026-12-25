@@ -587,10 +587,11 @@ A reel used to wait for its last line before anything played. Now:
   something, or the same ones the other way round, never a line that was only broken as English), is read once more as "One thing I
   told you was wrong. You have twenty eight days to pay.", or where all they heard still stands, as "One thing I left out. You owe
   £58.73, and it has to arrive by 8 June." (`src/late.js`). It is a recording of the reel's and no scene of it, in English alone, read
-  once the reel is right, by whoever read the rest or by nobody (`tellAgain` in `service/reels.mjs`). As soon as the
+  once the reel is right, by whoever read the rest or by nobody, asked once more
+  where they are turned away, and waited for ten seconds at most (`tellAgain` in `service/reels.mjs`). As soon as the
   scene that is being said is over, a player that said the old line says that, with its scene and "Put right" over the picture's
   corner, and goes on from where it was (`again` in `src/player.js`, `saidWrong` in `site/js/player.js`). Played again, the reel is simply right.
-  Somebody at the end by then has it in words under the picture (`tellAtEnd`).
+  Somebody at the end by then has it in words under the picture until they play it again (`tellAtEnd`).
 - **A line with no recording to play is told to the log**, by the reel's id and the scene's
   number, never its words: `unheard: <id> scene 5 of 6 ...`, and then `had no recording to play
   until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the

@@ -126,8 +126,37 @@ describe('a line put right after somebody has heard it', () => {
     await pass(4_000);
     assert.deepEqual([page.lines.find((line) => line.classList.contains('on'))?.textContent, page.live.textContent, heard().length, page.player.ended], [TOLD, TOLD, before, true]);
     page.start();
+    assert.notEqual(page.show.end?.taught, TOLD, 'and its own end is there again');
     await pass(6_500);
     assert.deepEqual(heard().slice(before), RIGHT.slice(0, 2), 'and played again it is simply right');
+  }));
+
+  it('is in words for each of two that come one after the other', () => played(making([...WRONG.slice(0, 2), 'Ring them.', WRONG[3]]), async ({ page, pass, tell }) => {
+    const right = [...RIGHT.slice(0, 2), 'Do not ring them.', RIGHT[3]], other = putRight('Do not ring them.'), shows = () => page.lines.find((line) => line.classList.contains('on'))?.textContent;
+    page.start();
+    await pass(6_500);
+    for (let i = 0; i < 3; i++) { page.onward(); await pass(200); }
+    assert.equal(page.player.ended, true);
+    tell(making(right, [...right, TOLD]));
+    await pass(4_000);
+    assert.equal(shows(), TOLD);
+    tell(made(right, [TOLD, other]));
+    await pass(4_000);
+    assert.equal(shows(), `${TOLD} ${other}`);
+  }));
+
+  it('does not hold anybody who presses Next as the last scene is put right', () => played(making([...RIGHT.slice(0, 3), 'Pay them now.']), async ({ page, pass, tell }) => {
+    page.start();
+    await pass(500);
+    for (let i = 0; i < 3; i++) { page.onward(); await pass(300); }
+    assert.equal(page.player.index, 3);
+    const right = [...RIGHT.slice(0, 3), 'Do not pay them now.'], told = putRight(right[3]);
+    tell(made(right, [told]));
+    for (let i = 0; i < 60 && page.righting !== 3; i++) await pass(250);
+    assert.equal(page.righting, 3);
+    page.onward();
+    await pass(400);
+    assert.equal(page.player.ended, true);
   }));
 
   it('is marked while it is said and at no other time, and a screen reader is told why its scene is back', () => played(making(WRONG), async ({ page, pass, tell }) => {
@@ -191,6 +220,9 @@ describe('a line put right after somebody has heard it', () => {
       ['Take 2 tablets every 4 hours.', 'Take 4 tablets every 2 hours.', true], ['The first is £50 and the second £20.', 'The first is £20 and the second £50.', true], ['You pay the council.', 'The council pays you.', true], ['Pay by Friday.', 'Pay from Friday.', true],
       ['The price fell by 5%.', 'The price fell to 5%.', true], ['Take 0.5 ml.', 'Take 5 ml.', true], ['You owe £140.', 'You owe £1.40.', true], ["You don't have to let them in.", 'You do not have to let them in.', false], ['Ring 0300 123 1234.', 'Ring 03001231234.', false],
       ['Tell us if you want to leave.', 'Tell them if you want to leave.', false], ['Ring them on 0300 123 1234.', 'Ring them on the number on the screen.', false], ['Ring them on 0300 123 1234.', 'Ring the council on the number on the screen.', true]]) assert.equal(toldWrong(before, now), wrong, now);
+    // who owes whom, who takes whom to court, a figure and what comes before it: never a small matter
+    for (const [before, now, kinds = ['false']] of [['You owe them £40.', 'They owe you £40.'], ['You can take them to court.', 'They can take you to court.'], ['Your rent goes up £650.', 'Your rent goes up to £650.'],
+      ['Take it before food, and drink plenty water.', 'Take it after food, and drink plenty of water.', ['broken']], ['You owe £14.', 'You owe £140.', []]]) assert.equal(toldAgain(before, now, kinds), putRight(now), now);
     // the check says what was the matter with a line: one that was only broken English told nobody anything wrong, and one with something left out was right as far as it went
     const owe = ['You owe £58.73.', 'You owe £58.73, and it has to arrive by 8 June.'], tired = ['A tired dog sleeps more a rested one.', 'A tired dog sleeps more than a rested one.'];
     assert.deepEqual([toldAgain(...owe, ['missing']), toldAgain(...owe), toldAgain(...owe, ['false'])], [leftOut(owe[1]), leftOut(owe[1]), putRight(owe[1])]);

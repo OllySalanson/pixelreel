@@ -414,6 +414,7 @@ export class ReelPlayer {
     this.intro = false;
     if (p.index < p.count - 1) { asking(this, () => p.next()); return; }
     if (this.onPast() || p.ended) return;
+    this.righting = null;   // nor any of what puts it right
     p.seek(p.timeline.total);   // the very end of the last scene, where nothing is left to say
     if (!p.playing) p.play();   // and on from there, which is the end
   }
@@ -696,6 +697,7 @@ export class ReelPlayer {
     this.stop();
     const late = new Map(), clipFor = (scene) => late.get(scene.say) ?? show.clipFor(scene);
     this.begun = new Map();   // what each scene said when it was last begun, by number,
+    this.ownEnd = null;   // what the reel's own end says, while that gives way to what was put right (tellAtEnd)
     this.owed = new Set();   // those that were wrong then and have not been told of it yet, and
     this.beganAt = null;
     this.righting = null;   // the scene that is being said again, as it was put right after somebody had heard it (saidWrong)
@@ -881,8 +883,10 @@ export class ReelPlayer {
     if (!wrong.length) return;
     const words = wrong.map((i) => againSays(this.late, says(i))).join(' ');
     for (const i of wrong) { this.begun.set(i, says(i)); this.owed.delete(i); }
+    this.ownEnd ??= { end: this.show.end, after: this.show.after, told: '' };
+    this.ownEnd.told = `${this.ownEnd.told} ${words}`.trim();
     this.dropAfter();
-    this.show.end = { taught: words };
+    this.show.end = { taught: this.ownEnd.told };
     this.allWords = null;   // the words under the picture are written again, with these for the end
     this.changed(this.player.state);
     this.live.textContent = words;
@@ -1058,6 +1062,7 @@ export class ReelPlayer {
     // paused in the middle of a line that has been put right since: it is said again from its top, never on from the middle of what was wrong (25 Dec 2026)
     if (!this.player.ended && this.isOld()) { this.player.goTo(this.player.index); this.catchUp({ held: [this.fade?.from] }); this.retime(); }
     this.player.play();
+    if (this.ownEnd) { const { end, after } = this.ownEnd; this.ownEnd = null; this.takeEnd({ end, after }); }   // played again, it ends as it did
     if (first) this.tellScene(this.player.state);   // the first scene, told nothing while it waited for Play: its words, with the sound off
   }
 

@@ -69,6 +69,8 @@ export const CRITIC_WAIT = 20;
  *          plan's ten are used), so a rush of them is read a little slower, never by somebody else
  *   video  MP4s: one, as drawing one keeps both busy (more on a bigger machine: videosAtOnce); it is drawn in a program of its own that gives way to all else (videoWith)
  */
+/** The most a reel waits, in seconds, for what tells of a line put right. */
+const TELL_WAIT = 10;
 export const AT_ONCE = { here: 1, away: 3, video: 1 };
 
 /**
@@ -2973,17 +2975,18 @@ export class Reels {
         };
         const hasRead = (line) => sofar.some(({ text }) => text === line);
         /** Notes a line read once every line had been: its recording, and that it is there. */
+        let shut = false;   // once the reel is ready, a line read again that comes late is let go
         const noteAgain = (_done, _of, clip = null) => {
           inTurn(async () => {
-            if (!clip?.file || !(await this.status(id))) return;
+            if (shut || !clip?.file || !(await this.status(id))) return;
             await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
             sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) });
-            await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
+            await this.put(id, 'audio/manifest.json', JSON.stringify({ ...(await this.manifest(id)), clips: sofar }));
           }, 'note a line read again');
         };
         /**
-         * Reads what somebody who heard a line as it was in reel `was` is told of it (withPutRight), once the reel is whole: by whoever read the rest, or by nobody. No reel waits for it longer
-         * than its pictures are looked at anyway, changes its voice for it or is lost to it.
+         * Reads what somebody who heard a line as it was in reel `was` is told of it (withPutRight), once the reel is whole: by whoever read the rest, or by nobody. No reel waits for it more
+         * than TELL_WAIT, changes its voice for it or is lost to it.
          */
         const tellAgain = async (was) => {
           const told = withPutRight(facts.raw, was, hasRead, { language: status.language, kinds: check.found?.kinds });
@@ -2992,9 +2995,10 @@ export class Reels {
             const now = await this.status(id);
             if (!now) return;
             await writeFile(join(dir, 'reel.json'), JSON.stringify(told));
-            await this.record(dir, (line) => this.log(`${id}: ${line}`), (done, of, clip, billed = 0) => { if (billed) this.spend(billed * SPEECHIFY_CENTS, { reel: id }); return noteAgain(done, of, clip); }, { language: status.language ?? null, voice: NARRATORS[now.narrator] ?? null, spare: true });
+            const ask = () => this.record(dir, (line) => this.log(`${id}: ${line}`), (done, of, clip, billed = 0) => { if (billed) this.spend(billed * SPEECHIFY_CENTS, { reel: id }); return noteAgain(done, of, clip); }, { language: status.language ?? null, voice: NARRATORS[now.narrator] ?? null, spare: true });
+            if ((await ask())?.unread && !shut) { await this.wait(2000); if (!shut) await ask(); }   // turned away for a moment: once more
             await progress;
-            if (await this.status(id)) await this.put(id, 'audio/manifest.json', await readFile(join(dir, 'audio', 'manifest.json')));
+            if (!shut && (await this.status(id))) await this.put(id, 'audio/manifest.json', await readFile(join(dir, 'audio', 'manifest.json')));
           } catch (err) { this.log(`${id}: what was put right could not be told again: ${err.message}`); }
         };
         let telling = null;
@@ -3067,7 +3071,9 @@ export class Reels {
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
           if (looked && looked.raw !== written) await keepPictures(looked.raw);
           if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
-          await told;
+          if (told) await Promise.race([told, this.wait(TELL_WAIT * 1000)]);
+          shut = true;
+          await progress;
           // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
           // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
           const manifest = await this.manifest(id), raw = paceReel(this.fitted(id, await this.written(id), drawn.pictures), manifest);

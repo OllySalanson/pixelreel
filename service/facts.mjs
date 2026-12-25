@@ -30,18 +30,24 @@ export { shownOn };
 /** Words that tell nobody anything by themselves: a line with one of them more, or fewer, is the same line said better, and was never wrong. One in the place of another may turn it round ("by 5%", "to 5%"). */
 const LITTLE = new Set('then also that which who of to in on at by for from with it its is are was were be been being has have had do does did here this these those you your they'.split(' '));
 /** And words that change nothing by being there, or being others: how sure a line is of a figure too, as "about six weeks" is no news to whoever heard "six weeks". */
-const NOTHING = new Set('a an the and so just there s re ll ve per about around roughly nearly almost usually often shown number numbers'.split(' '));
+const NOTHING = new Set('a an the and so just there s re ve per usually often shown number numbers'.split(' '));
 const SIGNS = { '£': 'pounds', '$': 'dollars', '€': 'euros' };
 const PHONE = /\b0\d(?:[ -]?\d){7,9}\b/g, READ_OUT = /\b0\d(?:[ -]?\d){7,9}\b|\b[\w-]{2,}(?:\.[a-z]{2,})+(?:\/[\w/-]*)?/gi, ON_SCREEN = /\b(?:(?:the|its|their|your) )?(?:(?:number|address|link|reference|code)s? )?(?:shown )?on (?:the|your) screen\b/i;
 /** The words of `line` as the voice says them, whichever way each is written: "£28" and "twenty eight pounds", "can't" and "cannot", "recognise" and "recognize", one and several, and "we" and "they", as a firm's own letter is told by either. */
 function wordsSaid(line) {
   return line.toLowerCase().replace(/[‘’]/g, "'").replace(PHONE, (number) => number.replace(/[ -]/g, '')).replace(/([£$€])\s?(\d[\d,]*)(?:\.(\d\d))?/g, (_, sign, sum, part) => `${/^\d{4}$/.test(sum) ? `${sum[0]},${sum.slice(1)}` : sum} ${SIGNS[sign]} ${part && part !== '00' ? part : ''}`)
     .replace(/(\d)p\b/g, '$1 pence').replace(/(\d)(?:st|nd|rd|th)\b/g, '$1').replace(/%/g, ' cent').replace(/\d[\d,]*(?:[.:]\d+)*/g, (figures) => ` ${figuresSaid(figures.replace(/,+$/, ''))} `)
-    .replace(/\bcan(?:'t|not)\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/\be-mail/g, 'email').split(/[^\p{L}]+/u)
+    .replace(/\b(?:about|around|roughly|nearly|almost) +(?=\w)/g, (sure, at, all) => (SAID_AS_FIGURE.has(/^\w+/.exec(all.slice(at + sure.length))[0]) ? '' : sure)).replace(/'ll\b/g, ' will').replace(/\bcan(?:'t|not)\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/\be-mail/g, 'email').split(/[^\p{L}]+/u)
     .filter((word) => word && !NOTHING.has(word)).map((word) => (/^(?:we|us|ours?|them|theirs?)$/.test(word) ? 'they' : word.replace(/is(?=(?:e[ds]?|ing|ations?)$)/, 'iz').replace(/(?<=\p{L}{2})ours?$/u, 'or').replace(/(?<=[^s]{3})s$/, '')));
 }
 const says = (words) => words.filter((word) => !LITTLE.has(word)), figuresOf = (words) => words.filter((word) => /^(?:not|no|never|only|unless|without)$/.test(word) || SAID_AS_FIGURE.has(word)).join(' ');
 const SAID_AS_FIGURE = new Set([...Array(100).keys(), 100, 1000, 1e6, 1e9].flatMap((n) => figuresSaid(`${n}`).split(/\W/)).filter((word) => word !== 'and'));
+/** Whether every word of `one` is said in `other`, in the same order. */
+const within = (one, other) => { let at = 0; for (const word of other) if (word === one[at]) at++; return at === one.length; };
+/** "to", "by" and "from" where a figure comes straight after: "up £50", "up to £50". */
+const figured = (words) => words.filter((word, i) => /^(?:to|by|from)$/.test(word) && SAID_AS_FIGURE.has(words[i + 1])).join(' ');
+/** Whether `part` still stands in `now` as it was, and does not go on ("£14" in "£140"). */
+const stands = (now, part) => { const at = now.indexOf(part); return at >= 0 && !/^(?:[\p{L}\p{N}]|[.,:]\d)/u.test(now.slice(at + part.length)); };
 /** What is in `one` that `other` has none of left. */
 const over = (one, other) => { const left = [...other]; return one.filter((word) => { const at = left.indexOf(word); if (at >= 0) left.splice(at, 1); return at < 0; }); };
 
@@ -51,8 +57,8 @@ const over = (one, other) => { const left = [...other]; return one.filter((word)
  */
 export function toldWrong(was, now) {
   if (ON_SCREEN.test(now) && !ON_SCREEN.test(was) && was.search(READ_OUT) >= 0) return toldWrong(was.replace(READ_OUT, ' '), now.replace(ON_SCREEN, ' '));   // a number or an address that is shown and no longer read out was right
-  const [a, b] = [was, now].map(wordsSaid), [little, other] = [a, b].map((words) => words.filter((word) => LITTLE.has(word)));
-  return says(a).join(' ') !== says(b).join(' ') || (over(little, other).length > 0 && over(other, little).length > 0);
+  const [a, b] = [was, now].map(wordsSaid);
+  return says(a).join(' ') !== says(b).join(' ') || !(within(a, b) || within(b, a)) || figured(a) !== figured(b);
 }
 
 /**
@@ -62,8 +68,8 @@ export function toldWrong(was, now) {
 export function toldAgain(was, now, kinds = []) {
   if (!was || !now || was === now || !toldWrong(was, now)) return null;
   const only = (kind) => kinds.length > 0 && kinds.every((one) => one === kind), [a, b] = [was, now].map(wordsSaid);
-  if (only('broken') && figuresOf(a) === figuresOf(b)) return null;
-  const whole = now.startsWith(was.trim().replace(/[.!?]$/, '')) || sentencesOf(was).every((sentence) => now.includes(sentence.trim()));
+  if (only('broken') && figuresOf(a) === figuresOf(b) && within(says(a), says(b))) return null;
+  const stem = was.trim().replace(/[.!?]$/, ''), whole = (now.startsWith(stem) && stands(now, stem)) || sentencesOf(was).every((sentence) => stands(now, sentence.trim()));
   return (whole && !kinds.some((one) => one === 'false' || one === 'misleading')) || (only('missing') && !over(says(a), says(b)).length && !over(b, a).includes('not')) ? leftOut(now) : putRight(now);
 }
 
