@@ -64,3 +64,36 @@ describe('the end of a reel nobody comes back on for: its own pictures, on their
     });
   });
 });
+
+// a friend's ended on a black box, "The end." and "Make your own now", though its maker's had its film (25 Dec 2026)
+describe('the end of a typed question\'s reel for whoever was sent it: the same film, and the way to ask their own', () => {
+  const id = 'asentreelofaquestionxx', scene = (say) => ({ title: say, caption: say, say, picture: { type: 'big', text: 'TEA' } });
+  const reelOf = (title, more = {}) => ({ state: 'ready', title, taught: 'Air bounces blue light most.', named: true, from: { what: 'question' }, reel: { format: 'pixelreel/1', title, scenes: ['One.', 'Two.', 'Three.'].map(scene) },
+    clips: ['One.', 'Two.', 'Three.'].map((text, i) => ({ text, file: `https://reels.example/r/${id}/audio/${i}.mp3`, seconds: 4 })), ...more });
+  const ends = async (title, more = {}) => {
+    let has = null;
+    await watching({ id, state: 'ready', titled: title, answer: (path) => (path.includes('/play.json') ? reelOf(title, more) : { next: [] }) }, async ({ page: player, pass }) => { await pass(300); has = { film: Boolean(player.show.after), said: player.show.end?.over ?? null }; });
+    return has;
+  };
+
+  it('comes too where nobody had said so yet as they opened it, and it is said while it plays', async () => {
+    let now = reelOf('Why the sky is blue', { named: undefined });
+    await watching({ id, state: 'ready', titled: 'Why the sky is blue', answer: (path) => (path.includes('/play.json') ? now : { next: [] }) }, async ({ page: player, pass }) => {
+      await pass(300);
+      assert.equal(player.show.after ?? null, null);
+      now = reelOf('Why the sky is blue');
+      await pass(20_000);
+      assert.ok(player.show.after);
+    });
+  });
+
+  it('is there where nothing says that it is anybody\'s trouble, as its link shows already, and nowhere else', async () => {
+    assert.deepEqual(await ends('Why the sky is blue'), { film: true, said: 'The end.' });
+    const plain = {
+      'not known, or somebody\'s trouble': ['When somebody keeps coming in', { named: undefined }], 'who to ring': ['Why the sky is blue', { moment: 'child' }], 'a photo': ['What it wants', { from: { what: 'picture' } }],
+      'somebody\'s own papers': ['What it wants', { from: { what: 'writing' }, quietly: true }], 'nobody says what it was made from': ['Why the sky is blue', { from: undefined }], 'who to ring about it': ['Why the sky is blue', { help: { ring: [], page: { url: 'https://www.gov.uk/x', name: 'x' } } }],
+      'where people died': ['Why the Titanic sank', {}], 'somebody\'s dog': ['Why my dog died', {}]
+    };
+    for (const [why, [title, more]] of Object.entries(plain)) assert.equal((await ends(title, more)).film, false, why);
+  });
+});

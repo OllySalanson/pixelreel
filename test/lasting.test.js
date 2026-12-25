@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { drawCard } from '../service/card.mjs';
 import { fullWall, moreAsked, wallHtml } from '../service/examples.mjs';
+import { drawScenes } from '../service/frames.mjs';
 import { LASTING, lastingAt, lastingOf, lastingReel, lastingStill, overStill } from '../service/lasting.mjs';
 import { mends } from '../service/mends.mjs';
 import { Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
@@ -171,16 +172,29 @@ describe('a lasting page', () => {
 
   it('names over the cartoon only a page that says what the answer says', () => {
     // the NHS's page on botulism is there for the jar whose lid is domed, not for how to open one
-    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">Which\?<\/a>\.<\/p>/);
+    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">Which\?<\/a><\/p>/);
     for (const name of LASTING) assert.match(lastingPage(name, BASE), /<p class="answer-from"/, `${name}: somebody says so`);
     assert.match(lastingPage('how-does-insurance-make-any-money', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">The Motley Fool, on how insurers earn<\/a>\.<\/p>/);
     assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /See for yourself: <a [^>]+>Which\?<\/a>; <a [^>]+>the NHS, on botulism<\/a>/, 'where every page is');
+  });
+
+  it('has its clock wait as long as its words say', async () => {
+    // "wait an hour before you brush", under a clock that went from eight to half past eight (25 Dec 2026)
+    const name = 'why-does-toothpaste-ruin-orange-juice', last = lastingOf(name).scenes.length - 1;
+    assert.match(lastingOf(name).scenes[last].say, /\bwait an hour\b/);
+    // and in the order they come: "a little while" was said over the hour, and "wait an hour" over a quarter of one
+    const said = lastingOf(name).scenes[last].say, part = (words) => (said.indexOf(words) + words.length) / said.length;
+    const [soon, waited] = (await drawScenes(lastingReel(name), { parts: [part('after brushing'), part('before you brush') + 0.02] }))[last].frames, at = (canvas, dx, dy) => [...canvas.getContext('2d').getImageData(3 * (13 + dx), 3 * (14 + dy), 1, 1).data].slice(0, 3).join();
+    const filled = '255,217,138', round = [[4, -4], [4, 4], [-4, 4], [-4, -4]];
+    assert.deepEqual(round.map(([dx, dy]) => at(waited, dx, dy) === filled), [true, true, true, true], 'the whole of it, once round, and so it is on paper');
+    assert.deepEqual(round.map(([dx, dy]) => at(soon, dx, dy) === filled), [true, false, false, false], 'and only a little while after the brush');
   });
 
   it('says where its facts can be looked up, on the page and on paper', () => {
     const flamingos = lastingPage('why-do-flamingos-stand-on-one-leg', 'https://reels.example');
     assert.match(flamingos, /<p class="strip-from">See for yourself: <a href="https:\/\/[^"]+">[^<]+<\/a>; <a href="https:\/\/[^"]+">[^<]+<\/a>\.<\/p>/);
     for (const name of LASTING) assert.ok([1, 2, 3].includes(lastingOf(name).from.length), name);
+    for (const name of LASTING) assert.doesNotMatch(lastingPage(name, 'https://reels.example'), /[.?!]<\/a>\.<\/p>/, `${name}: "Which?." ends twice`);
     for (const name of LASTING) for (const { name: who, url } of lastingOf(name).from) {
       assert.match(url, /^https:\/\/[a-z0-9.-]+\.[a-z]+\/\S*$/, `${name}: ${url}`);
       assert.ok(who.length > 2 && who.length < 70 && !/https?:|www\./.test(who), `${name}: ${who}, as a person would say it`);
@@ -342,7 +356,7 @@ describe('the lasting pages, served', () => {
     const reels = new Reels({ store: new DiskStore(join(tmp, folder)), record, video: async (dir) => { films.push(dir); await writeFile(join(dir, 'video.mp4'), 'film'); }, picture: async (raw) => Buffer.from(`card of ${raw.title}`), narrators: SPEECHIFY_NARRATORS, usual: 'imogen', ...more });
     const writer = async () => ({ format: 'pixelreel/1', title: question, general: true, scenes: scenes.map(({ title, caption }, i) => ({ title, caption, say: says[i], picture: { type: 'big', text: 'POP' } })) });
     writer.made = {};
-    const log = () => {}, kept = { examples: [question], every: 2, patience: 60_000 };
+    const log = () => {}, kept = { examples: [question], every: 2, patience: 60_000, ours: { manifest: { clips: [] }, sound: async () => null } };   // five seconds were not enough on a busy machine; and with nothing Peter has read kept here (spoken.mjs), which has every line of this one
     await keptReady({ reels, writer, log, make: true, ...kept }).prebuild();
     if (mended) reels.mended = mended;
     const server = createService({ reels, writer, log, kept, listed: true, baseUrl: BASE });
@@ -375,6 +389,12 @@ describe('the lasting pages, served', () => {
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
     const sound = await ask(`/reels/${NAME}/audio/${clips[2].file}`);
     assert.deepEqual([sound.headers.get('content-type'), (await sound.text()).endsWith(said[2])], ['audio/mpeg', true]);
+    // a page open since before its voice changed asks by the names it had (soundBefore, saved.mjs)
+    const { soundBefore } = server.saved, asked = [];
+    server.saved.soundBefore = async (...before) => { asked.push(before); return Buffer.from('as it was'); };
+    assert.equal(await (await ask(`/reels/${NAME}/audio/0123456789abcdef.mp3`)).text(), 'as it was');
+    server.saved.soundBefore = soundBefore;
+    assert.deepEqual([asked, (await ask(`/reels/${NAME}/audio/0123456789abcdef.mp3`)).status], [[[QUESTION, '0123456789abcdef.mp3']], 404]);
     // what the player inside a chat asks for, as Claude looks the page up (get_reel in mcp.mjs)
     const chat = await ask(`/watch/${NAME}/play.json`), played = await chat.json();
     assert.deepEqual([chat.headers.get('access-control-allow-origin'), played.state, played.title, played.reel, played.clips.map(({ text }) => text)], ['*', 'ready', QUESTION, reel, said]);

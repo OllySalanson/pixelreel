@@ -147,6 +147,16 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.equal(front.held(), held, 'and nothing is asked after that');
   });
 
+  // each request held came due while its one thread was busy, both ended in the same moment, and it was stopped before the next could be sent: one run in twenty on a full computer (25 Dec 2026)
+  it('holds on to its last request though its processor was busy for longer than one is held', async () => {
+    const front = await host({ idle: 0 }), copy = await front.copy({ RENEW: '400', BUSY: '1500' });
+    await until(() => copy.stopped);
+    front.slow = ({ url }) => (url === AWAKE_PATH ? 50 : 0);
+    const id = await front.ask();
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready'), `filmed: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(() => copy.stopped, 3000), 'and stopped once there is nothing left to do');
+  });
+
   it('finishes a video asked for of a reel made before', async () => {
     const front = await host(), copy = await front.copy({ FILMS: '1500' });
     const id = await front.ask();
