@@ -49,7 +49,7 @@ describe('the privacy page', () => {
   it('says first of all to black out a name, and How it works says where the pen is', () => {
     const all = words(page());
     assert.ok(all.indexOf('Black out your name, address and account number first.') < all.indexOf('What we do keep.'));
-    assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /There is a pen for it under your photo\./);
+    assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /On a photo, a black pen helps you\./);
     assert.match(readFileSync(new URL('../site/js/pen.js', import.meta.url), 'utf8'), /'Black out your name and address'/);
   });
 
