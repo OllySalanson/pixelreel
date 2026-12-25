@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { createFactCheck, endJudged } from '../service/facts.mjs';
+import { createFactCheck, dayGone, endJudged, holdsAlone } from '../service/facts.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -46,9 +46,26 @@ describe('the line on that note, judged by itself against the letter (endJudged,
     assert.deepEqual(judged({ so: true }), { taught: null, stands: true });
     assert.deepEqual(judged({ so: true }, 'Pay £48.10 by 14 January.'), { taught: null, stands: false }, 'whatever the last look says');
     assert.deepEqual(judged({ so: true }, 'Pay £84.10 by 24 January.'), { taught: null, stands: false });
-    assert.deepEqual(judged({ so: false, line: ' Pay £84.10  by 14 January. ' }, 'Pay it now.'), { taught: LINE, stands: true }, 'and as it was put right');
-    assert.deepEqual(judged({ so: false, line: '' }), { taught: '', stands: false }, 'none, where no line so short is true');
-    for (const nothing of [undefined, null, 'yes', {}, { so: 'true' }, { so: false }, { so: false, line: 5 }]) assert.deepEqual(judged(nothing), { taught: null, stands: false });
+    assert.deepEqual(judged({ so: false, line: ' Pay £84.10  by 14 January. ' }, 'Pay £48.10.'), { taught: LINE, stands: false }, 'one it wrote in its place was judged by nobody: said, and never big');
+    for (const none of [{ so: false, line: '' }, { so: false }, { so: false, line: 5 }]) assert.deepEqual(judged(none), { taught: '', stands: false }, 'one that is not so is not said at all, where no other came');
+    for (const nothing of [undefined, null, 'yes', {}, { so: 'true' }]) assert.deepEqual(judged(nothing), { taught: null, stands: false });
+    assert.deepEqual(endJudged(undefined, LINE, letter(), { mended: true }), { taught: '', stands: false }, 'nor one of a reel that was mended, where nobody said whether it still is so');
+  });
+
+  it('never stands where it is so only on the day it is read, or puts one sum beside another\'s day', () => {
+    const raw = letter();
+    raw.scenes.push({ title: 'Later', caption: 'After 28 January it is £120. Ring 0800 012 3456 by 10.30.', say: 'Within fourteen days, on Friday, or on Tuesday the fifth of January.' });
+    const holds = (line) => holdsAlone(line, raw);
+    for (const line of ['Pay £84.10 by 14 January.', 'Ring them if you cannot pay.', 'You don\'t have to leave yet.', 'It is £120 after 28 January.', 'Ring 0800 012 3456 by 10.30.']) assert.equal(holds(line), true, line);
+    for (const line of ['Pay by Friday.', 'Pay within 14 days.', 'Pay it now.', 'Be there tomorrow.', 'It starts next week.', 'It is this Friday.', 'Pay £84.10 by 28 January.', 'Pay £120 by 14 January.', 'Ring 0800 012 3457.', 'Be there at 10.20.', 'Pay by the 24th.']) assert.equal(holds(line), false, line);
+  });
+
+  it('nor once the day in it has gone', () => {
+    const came = Date.UTC(2026, 11, 25), gone = (line, y, m, d) => dayGone(line, came, Date.UTC(y, m - 1, d, 12));
+    assert.deepEqual([gone(LINE, 2026, 12, 25), gone(LINE, 2027, 1, 14), gone(LINE, 2027, 1, 16)], [false, false, true]);
+    assert.equal(gone('Pay £85.73 by 9 September.', 2026, 12, 25), true, 'nor for an old letter');
+    assert.equal(gone('Pay £85.73 by 9 September 2027.', 2026, 12, 25), false);
+    assert.equal(gone('Ring them if you cannot pay.', 2036, 1, 1), false);
   });
 
   const reply = (what) => ({ content: [{ type: 'text', text: JSON.stringify(what) }], usage: { input_tokens: 1000, output_tokens: 100 }, stop_reason: 'end_turn' });
@@ -73,7 +90,8 @@ describe('the line on that note, judged by itself against the letter (endJudged,
   it('is held to the reel as it is mended', async () => {
     const mend = { scene: 2, wrong: true, say: 'You owe ninety-four pounds ten, by the fourteenth of January.', caption: 'Pay £94.10 by 14 January.' };
     assert.equal((await asked(GIVEN, { lines: [mend], end: { so: true } })).found.stands, false, 'a note left with the old sum');
-    assert.deepEqual((({ stands, taught }) => [stands, taught])((await asked(GIVEN, { lines: [mend], end: { so: false, line: 'Pay £94.10 by 14 January.' } })).found), [true, 'Pay £94.10 by 14 January.']);
+    assert.deepEqual((({ stands, taught }) => [stands, taught])((await asked(GIVEN, { lines: [mend], end: { so: false, line: 'Pay £94.10 by 14 January.' } })).found), [false, 'Pay £94.10 by 14 January.']);
+    assert.equal((await asked(GIVEN, { lines: [mend] })).found.taught, '', 'nor said, where the look forgot it');
   });
 });
 
@@ -106,12 +124,24 @@ describe('what its page is told of that line (play.json)', () => {
 
   it('says that it stands only once it was judged, and the reel with it', async () => {
     assert.deepEqual(await told(found({ stands: true })), { state: 'ready', taught: LINE, stands: true });
-    assert.deepEqual(await told(found({ stands: true, taught: 'Pay £84.10 soon.' })), { state: 'ready', taught: 'Pay £84.10 soon.', stands: true });
+    assert.deepEqual(await told(found({ stands: false, taught: 'Pay £84.10 soon.' })), { state: 'ready', taught: 'Pay £84.10 soon.', stands: undefined });
+    assert.deepEqual(await told(found({ stands: false, taught: 'Pay £84.10 '.repeat(20) })), { state: 'ready', taught: undefined, stands: undefined }, 'nor is the old one said, where what was to stand in its place is too long');
     assert.deepEqual(await told(found({ stands: false })), { state: 'ready', taught: LINE, stands: undefined });
     assert.deepEqual(await told(found({ stands: false, taught: '' })), { state: 'ready', taught: undefined, stands: undefined }, 'one that is not so is said nowhere');
     assert.deepEqual(await told(found({ stands: true, refused: 1 })), { state: 'ready', taught: LINE, stands: undefined }, 'nor where a mend would not do');
     assert.deepEqual(await told(null), { state: 'ready', taught: LINE, stands: undefined }, 'nor where nobody could check it');
     assert.deepEqual(await told(found({})), { state: 'ready', taught: LINE, stands: undefined }, 'as every reel from before it');
+  });
+
+  it('nor where the worst of the letter is what the check put in it, after Claude had said what kind it is', async () => {
+    const mended = (say) => told(found({ stands: true, questioned: 1, words: [{ scene: 3, say, caption: 'What comes next.' }] }));
+    assert.equal((await mended('Ring them if you find it hard to pay it.')).stands, true);
+    assert.equal((await mended('If you do nothing, a court can decide you have to leave your home.')).stands, undefined);
+  });
+
+  it('nor once its day has gone', async () => {
+    const old = (reels, id) => reels.update(id, { taught: 'Pay £84.10 by 2 January 2020.' });
+    assert.equal((await told(found({ stands: true }), old)).stands, undefined);
   });
 
   it('nor once whoever made it has changed a line', async () => {
@@ -131,19 +161,21 @@ describe('the page of a letter\'s reel, as it ends', () => {
     await watching({ id, state: 'ready', titled: 'Your council tax reminder', ...mine, answer: (path) => (path.includes('/play.json') ? reelOf(more) : { next: [] }) }, async ({ page: player, pass }) => { await pass(300); has = { note: noteOn(player), said: player.show.end?.over ?? null }; });
     return has;
   };
-  const plain = {
-    'judged by nobody': { stands: undefined }, 'a line of it changed': { changed: 1 }, 'who to ring about it': { help: { ring: [], page: { url: 'https://www.gov.uk/x', name: 'x' } } }, 'somebody\'s trouble': { moment: 'child' },
+  const PAGE = { name: 'Debt and money', site: 'Citizens Advice', url: 'https://www.citizensadvice.org.uk/debt-and-money/' }, plain = {
+    'judged by nobody': { stands: undefined }, 'a line of it changed': { changed: 1 }, 'who to ring about it': { help: { says: [{ text: 'Ring ' }, { ring: '0800 1111' }], page: null, unchecked: false } }, 'nobody has checked it': { help: { says: null, page: PAGE, unchecked: true } }, 'somebody\'s trouble': { moment: 'child' },
     'somebody died': { title: 'After your dad died', reel: { ...reelOf().reel, title: 'After your dad died' } }, 'a line with no room': { taught: 'Send the form, the photograph, the birth certificate, the bank statements and the letter from your doctor back to them soon.' }
   };
 
   it('has the note for whoever made it, where Claude read the letter and found it ordinary, and nowhere else', async () => {
     assert.equal((await ends({ fine: true, given: 'picture' }, true)).note, LINE);
+    assert.equal((await ends({ fine: true, given: 'picture', help: { says: null, page: PAGE, unchecked: false } }, true)).note, LINE, 'under a link to the official page, as nearly every bill has');
     assert.equal((await ends({ given: 'picture' }, true)).note, null, 'not known to be ordinary');
     for (const [why, more] of Object.entries(plain)) assert.equal((await ends({ fine: true, given: 'picture', ...more }, true)).note, null, why);
   });
 
   it('and for whoever was sent it, where its link may show its name', async () => {
     assert.deepEqual(await ends({ named: true }), { note: LINE, said: 'The end.' });
+    assert.equal((await ends({ named: true, help: { says: null, page: PAGE, unchecked: false } })).note, LINE);
     assert.equal((await ends({})).note, null, 'not known to be ordinary');
     for (const [why, more] of Object.entries(plain)) assert.equal((await ends({ named: true, ...more })).note, null, why);
   });

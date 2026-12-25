@@ -1020,14 +1020,16 @@ export function startWatching() {
    * Whether its end may be its own pictures, large words over them: a question that is known to be an ordinary one, told of nothing sad, on a page with nobody to ring. What is not known is plain. Kept
    * off only where a film is grave, it stood over the Titanic, over "Why did my dog die?", and under "Is this happening to you?" (a reader of it, 25 Dec 2026).
    */
-  const ordinary = (play) => (maker ? moment.named : nobodys(play)) && nothingWrong(play);
-  const nothingWrong = (play) => moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
+  const ordinary = (play) => (maker ? moment.named : nobodys(play)) && !helped && helpBox?.hidden !== false && nothingWrong(play);
+  const nothingWrong = (play) => moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent
     && !root.querySelector('.reel-end .reel-by') && !sad(`${said} ${play.reel.title} ${play.taught ?? ''}`);
   /**
    * And whether it is of a letter that somebody was sent, whose one line stands on a note on it at the end (letterend.js): only where that line was judged by itself against the letter (`stands`), and the letter
-   * is known to be an ordinary one, by what tells its maker so (`fine`), and whoever was sent it that its link may show its name. A line of it changed by whoever made it was judged by nobody.
+   * is known to be an ordinary one, by what tells its maker so (`fine`), and whoever was sent it that its link may show its name. A line of it changed by whoever made it was judged by nobody. Nor where it is
+   * said who to ring, or that nobody has checked it; a link to the official page over it, which nearly every bill and every hospital's letter has, says neither.
    */
-  const noted = (play) => play.stands === true && !play.changed && ['writing', 'picture', 'document'].includes(play.from?.what) && (maker ? moment.fine : play.named === true) && !moment.trouble && !moment.urgent && nothingWrong(play);
+  const helpSays = () => (helpNow ? Boolean(helpNow.says) || helpNow.unchecked === true : helpBox?.hidden === false);
+  const noted = (play) => play.stands === true && !play.changed && ['writing', 'picture', 'document'].includes(play.from?.what) && (maker ? moment.fine : play.named === true) && !moment.trouble && !moment.urgent && !helpSays() && nothingWrong(play);
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show, label = null) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
