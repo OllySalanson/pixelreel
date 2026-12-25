@@ -830,6 +830,18 @@ describe('Claude writing first (PIXELREEL_FIRST)', () => {
     return out;
   }
 
+  it('is told to say so where a page was too long to be read whole, and of no other page', async () => {
+    const asked = async (more) => {
+      const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' })));
+      await wrote(eitherWriter({ other: ember(fetch, { readPage: async (address) => ({ link: address, site: 'example.com', title: 'Tea', text: 'How tea is made. '.repeat(20), more }) }), claude: sonnet(fakeClaude()) }), notes('https://example.com/tea'));
+      return fetch.sent.map(({ body }) => JSON.stringify(body.messages)).join('');
+    };
+    const [long, whole] = [await asked(true), await asked(false)];
+    assert.match(long, /The page goes on\. This is its first part\./);
+    assert.match(long, /say so plainly in the last scene: this is from the first part of the page/);
+    assert.doesNotMatch(whole, /first part/);
+  });
+
   it('is one setting: unset, the other writes first as before, and nothing either is sent, nor the print of the reel maker, is any different', async () => {
     const env = { PIXELREEL_TRY: '1', PIXELREEL_CRITIC: '0', PIXELREEL_MATCH: '0', PIXELREEL_HINTS: 'lookup', PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY };
     const made = async (more = {}) => {
