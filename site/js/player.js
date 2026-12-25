@@ -757,6 +757,8 @@ export class ReelPlayer {
   markScenes() {
     const { line } = this.show;
     this.seek.setAttribute('aria-valuemax', String(Math.round(line.total / 1000)));
+    this.seek.tabIndex = 0;   // there is a reel to move along: a wait's bar is no stop for the keyboard
+    this.seek.removeAttribute('aria-disabled');
     // and on the Play key, how long a press on it takes, where that key is the one Play (site.css). Not a guess, of a reel still being read
     if (this.coming) delete this.playKey.firstElementChild.dataset.long; else this.playKey.firstElementChild.dataset.long = lengthSaid(line.total);
     for (const tick of this.seek.querySelectorAll('.tick')) tick.remove();
@@ -941,7 +943,7 @@ export class ReelPlayer {
     this.player.retime(durations);
     Object.assign(this.show, { durations, line: this.player.timeline });
     this.markScenes();
-    this.second = -1;   // the time shown is out of date
+    this.second = this.saidAt = -1;   // the time shown is out of date, and what the bar says of it
     this.paintProgress();
   }
 
@@ -1011,6 +1013,12 @@ export class ReelPlayer {
     const ended = state.ended && !this.turn ? (this.endLine ? this.lines.indexOf(this.endLine) : -1) : null;
     const on = this.intro ? 0 : ended ?? waits ?? state.index + 1;
     this.lines.forEach((p, i) => p.classList.toggle('on', i === on));
+    // they are said by the voice, and at the end by the live line, so a screen reader is not given them; but a key among them (fitEnd) is one a keyboard stops at, and it had no name there
+    const named = Boolean(ended >= 0 && on === ended && this.show.end?.own);
+    if (named === Boolean(this.endNamed)) return;
+    this.endNamed = named;
+    if (named) this.words.removeAttribute('aria-hidden');
+    else this.words.setAttribute('aria-hidden', 'true');
   }
 
   /**
@@ -1557,13 +1565,18 @@ export class ReelPlayer {
     // before Play and at the end the reel's own name shows, and its length beside it: "0:47 / 0:47" there took the
     // name a line more than "0:47" before Play, and everything under the picture moved down 31 to 37 pixels as each
     // reel ended (round 112)
-    const second = Math.floor(at / 1000), whole = this.intro || this.player.ended;
+    const second = Math.floor(at / 1000), whole = this.intro || this.player.ended, { index, playing } = this.player;
+    // a bar that has the keyboard, as after the arrows or a finger moved along it, says where it is then, at each scene and as the reel stops: it said every second of it, over the narrator (25 Dec 2026)
+    const moved = second < this.second || second > this.second + 1;
+    if (second !== this.saidAt && (moved || !(playing && index === this.saidOf && document.activeElement === this.seek))) {
+      Object.assign(this, { saidAt: second, saidOf: index });
+      this.seek.setAttribute('aria-valuenow', String(second));
+      this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${index + 1}: ${reel.scenes[index].title}`);
+    }
     if (second === this.second && whole === this.wasWhole) return;
     this.second = second;
     this.wasWhole = whole;
     this.time.textContent = whole ? clockTime(line.total) : `${clockTime(at)} / ${clockTime(line.total)}`;
-    this.seek.setAttribute('aria-valuenow', String(second));
-    this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${this.player.index + 1}: ${reel.scenes[this.player.index].title}`);
   }
 
   /**

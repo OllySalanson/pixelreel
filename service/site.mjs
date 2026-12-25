@@ -529,7 +529,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
     <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
   </div>
-  <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
+  <div class="reel-seek" role="slider" ${waiting ? 'tabindex="-1" aria-disabled="true"' : 'tabindex="0"'} aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap${longest?.name ? ' has-room' : ''}">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
