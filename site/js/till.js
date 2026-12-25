@@ -269,7 +269,7 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') };
   const signIn = (what) => out(what).then((is) => { if (is) says.textContent = ''; return is; }), press = tillKeys(area, says, undefined, signIn);
-  let shown = null, turn = 0, theirs = null;
+  let shown = null, turn = 0, theirs = null, unshown = false;   // `unshown`: it says that their plan did not load
   // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
   const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
   for (const key of why?.querySelectorAll('[data-why]') ?? []) key.addEventListener('click', () => {
@@ -330,18 +330,18 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
   let early = document.documentElement.dataset.account === 'in' ? tillNow() : null;
   const show = async (of = null) => {
     if (of !== theirs) {   // somebody else is in now: what the last one pays, and was told of it, is not theirs
-      if (shown) { turn++; paint({ plans: [] })?.catch(() => {}); shown = null; says.textContent = ''; }
+      if (shown) { turn++; paint({ plans: [] })?.catch(() => {}); shown = null; unshown = false; says.textContent = ''; }
       theirs = of;
     }
     return look();
   };
   const look = () => { const asking = early ?? tillNow(), mine = turn, first = early !== null; early = null; return asking.then((now) => (first && !now?.signedIn ? tillNow() : now)).then(async (now) => {
     if (mine !== turn) return;
-    if (!now && !shown && document.documentElement.dataset.paid && !says.textContent) says.textContent = UNSHOWN_SAYS;
+    if (!now && !shown && document.documentElement.dataset.paid && !says.textContent) { unshown = true; says.textContent = UNSHOWN_SAYS; }
     if (!now?.signedIn) return;
     const asked = shown?.pay?.asks, waited = says.textContent === PAID_SAYS.wait;
     await paint(now);
-    if (says.textContent === UNSHOWN_SAYS) says.textContent = '';
+    if (unshown) { unshown = false; says.textContent = ''; }
     if (!(asked || waited) || now.pay?.state !== 'on') return;
     says.textContent = PAID_SAYS.yes;
     for (const one of area.querySelectorAll('.you-offer')) one.hidden = false;

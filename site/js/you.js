@@ -37,11 +37,11 @@ export function startYou(door) {
   const out = $('you-out'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
   const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: (what) => { if (what) seenTo(); return door.now({ fresh: true }); }, out: (what) => signIn(what) })) : null;
-  let whose = null, stopping = null;   // the account this page shows, by the service's own mark for it, and the stop on its way
+  let whose = null, stopping = null, unstopped = false;   // the account this page shows, by the service's own mark for it, the stop on its way, and whether it says that they have not stopped yet
   /** Stopped, or started again, by whoever is in: their own wish to stop is done with, and what was said of it. */
   const seenTo = () => {
     if (toStop.of() === whose) toStop.done();
-    if (lost.textContent === TO_STOP_SAYS.still) lost.textContent = '';
+    if (unstopped) { unstopped = false; lost.textContent = ''; }
   };
 
   /** Their newest reels, each a way to its own page, as this device has them (together.js brings in the account's). */
@@ -61,6 +61,7 @@ export function startYou(door) {
   const paint = (now) => {
     cards.hidden = !now;
     lost.textContent = now ? '' : unreached(navigator.onLine);
+    unstopped = false;
     if (!now?.signedIn) {
       if (now && toStop.of()) $('you-out-says').textContent = TO_STOP_SAYS.first;
       else if (now) plan?.then((one) => { if (one.waits()) $('you-out-says').textContent = PAID_OUT_SAYS; });
@@ -86,7 +87,9 @@ export function startYou(door) {
       stopping = plan?.then((one) => one.stop());
       const done = await stopping;
       stopping = null;
-      if (done) seenTo(); else lost.textContent = TO_STOP_SAYS.still;
+      if (done) { seenTo(); return; }
+      unstopped = true;
+      lost.textContent = TO_STOP_SAYS.still;
       return;
     }
     if (toStop.of(SITTING_MS)) lost.textContent = TO_STOP_SAYS.other;
