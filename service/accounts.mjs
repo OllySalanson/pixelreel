@@ -501,6 +501,9 @@ function unseal(secret, value) {
 
 const sealKey = (secret) => createHash('sha256').update(`sign-in links:${secret}`).digest();
 
+/** How long an address that sent an email back is said to: its owner may have it put right by then, and only one that arrives, or a sign-in, says so sooner. */
+const CAME_BACK_MS = 90 * 86_400_000;
+
 /**
  * Sign-in links, each with a number to type instead, kept in `db` for half an hour (SIGN_IN_MS): every one sent to an
  * address in that time works, until one of them is used, which uses them all. A slow email asked for again, then
@@ -522,7 +525,7 @@ export class SignIns {
   }
 
   /**
-   * A new link for `email` (emailOf): { code, number }, the code for the link and the six-digit number for the email.
+   * A new link for `email` (emailOf): { code, number, back }, the code for the link, the six-digit number for the email, and whether one sent there before came back (became).
    * Throws an AccountError when that address has been sent enough for now, `sent` where the last one sent still works, so that its number can be typed.
    */
   async ask(email) {
@@ -535,15 +538,27 @@ export class SignIns {
     if (wait) throw enough(EMAIL_SAYS.many(most, wait, still));
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0 }];
-    const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at] };
+    const back = found?.data.back > at - CAME_BACK_MS, data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at], ...(back ? { back: found.data.back } : {}) };
     if (!(await (found ? this.db.put(doc, data, { version: found.version }) : this.db.create(doc, data)))) throw enough(EMAIL_SAYS.often, true);
-    return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
+    return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number, back };
+  }
+
+  /**
+   * What became of an email to `address`, as Resend tells of it (mailed.mjs): one that came `back`, or was marked as `spam`, is held back by Resend from then on, though it answers each as sent. So the next
+   * asked for says so (ask). One that arrived takes that away again, as does signing in by one. Kept only with a sign-in asked for by email, and by the print of the address.
+   */
+  async became(address, became, again = true) {
+    const doc = `signins/${accountIdOf(emailOf(address).key)}`, found = await this.db.get(doc), back = became !== 'here';
+    if (!found || back === Boolean(found.data.back)) return;
+    const data = { ...found.data, back: this.now() };
+    if (!back) delete data.back;
+    if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.became(address, became, false);   // it changed as it was read
   }
 
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
   async unask(email) {
     const doc = `signins/${accountIdOf(email.key)}`, found = await this.db.get(doc);
-    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: 0, live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent') }, { version: found.version });
+    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: 0, live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent'), ...(found.data.back ? { back: found.data.back } : {}) }, { version: found.version });
   }
 
   /**

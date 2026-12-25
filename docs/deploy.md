@@ -518,7 +518,7 @@ each step changing nothing a visitor sees until the last:
    ```
 
    Nothing there needs a rule that deletes by age: an account is deleted by closing it, a day's sums (`days/`) are a
-   few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes and the day's sending times.
+   few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes, the day's sending times, and when an email there last came back (`SignIns.became`).
 3. **Google sign-in** (optional; without it there is email only): in Google Cloud, APIs and Services, the OAuth
    consent screen (External, app name Pixel Reel, scopes `openid` and `email` only, the privacy page's address), then
    an OAuth client of type Web application with the redirect URI `https://pixelreel.pro/account/google/back`. Keep its

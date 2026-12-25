@@ -1,6 +1,6 @@
 // What became of the emails the site sends (letters.mjs), for its owner's numbers (numbers.mjs): how many arrived, came back, or were marked as spam, of each kind.
-// Resend tells of each at MAILED_PATH, signed, by the kind it was sent with (signInSender's `tag`). Nothing else of what it tells is kept, nor written in the
-// log: not who it was to, nor what it said.
+// Resend tells of each at MAILED_PATH, signed, by the kind it was sent with (signInSender's `tag`). Nothing else of what it tells is kept, but that one came back
+// with the sign-in asked for there (SignIns.became), and nothing is written in the log: not who it was to, nor what it said.
 import { readBody } from './body.mjs';
 import { isSigned } from './hello.mjs';
 import { LETTERS } from './numbers.mjs';

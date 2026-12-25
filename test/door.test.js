@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -2600,6 +2600,45 @@ describe('sign-in emails while Resend has trouble', () => {
     const [one, two] = keys.slice(-2);
     assert.equal(one, two, 'the same email, sent twice, is one to Resend');
     assert.notEqual(keys[0], one);
+  });
+
+  it('says where an email there came back before, as Resend takes the next and sends it to nobody', async () => {
+    // marked as spam once, or sent back by a full inbox, an address was told "Sent" at every press, and nothing ever came (25 Dec 2026)
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    const ask = async (at, email) => { const res = await fetch(`${local}/account/email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': `203.0.113.${at}` }, body: JSON.stringify({ check: 'token', email }) }); return said(res); };
+    const later = async (key) => { const doc = `signins/${accountIdOf(key)}`, { data, version } = await db.get(doc); await db.put(doc, { ...data, sent: data.sent.map((time) => time - 3_700_000) }, { version }); };   // more than an hour on, as an address is sent only so many
+    const plain = (to) => [200, { sent: true, to }], back = (to) => [200, { sent: true, to, back: true }];
+    assert.deepEqual(await ask(30, 'ned@example.org'), plain('ned@example.org'));
+    await door.signIns.became('Ned@example.org', 'back');
+    await later('ned@example.org');
+    assert.deepEqual(await ask(30, 'ned@example.org'), back('ned@example.org'));
+    // refused, that one is taken back, and what is known of the address is not
+    await later('ned@example.org');
+    answer = async () => Response.json({ message: 'down' }, { status: 500 });
+    assert.equal((await ask(30, 'ned@example.org'))[0], 503);
+    assert.equal((await db.get(`signins/${accountIdOf('ned@example.org')}`)).data.sent.length, 2, 'the refused one is taken back');
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    assert.deepEqual(await ask(30, 'ned@example.org'), back('ned@example.org'));
+    // one came after all, or somebody signed in by it
+    await door.signIns.became('ned@example.org', 'here');
+    await later('ned@example.org');
+    assert.deepEqual(await ask(30, 'ned@example.org'), plain('ned@example.org'));
+    await door.signIns.became('ned@example.org', 'spam');
+    const number = /^(\d{6}) is your/.exec(delivered.at(-1).subject)[1];
+    assert.equal((await post('/account/in', { email: 'ned@example.org', number }, '203.0.113.30')).status, 200);
+    assert.equal((await db.get(`signins/${accountIdOf('ned@example.org')}`)).data.back, undefined);
+    // nothing is kept of an address nobody has asked to sign in with, nor said of for ever
+    await door.signIns.became('kit@example.org', 'back');
+    assert.equal(await db.get(`signins/${accountIdOf('kit@example.org')}`), null);
+    let at = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => at }), kit = emailOf('kit@example.org');
+    await signIns.ask(kit);
+    await signIns.became(kit.to, 'back');
+    at += 89 * 86_400_000;
+    assert.equal((await signIns.ask(kit)).back, true);
+    at += 2 * 86_400_000;
+    assert.equal((await signIns.ask(kit)).back, false);
+    for (const [google, way] of [[true, /Sign in with Google, or write to hello@/], [false, /\. Write to hello@/]]) assert.match(cameBackSays('ned@example.org', google), way);
   });
 
   it('takes back what an email Resend refused counted, so a refusal costs nobody an email', async () => {

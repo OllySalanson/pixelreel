@@ -767,7 +767,7 @@ export class Door {
     const checked = await this.robot(body.check, { address: caller, action: 'email' });
     if (!checked.ok) { json(res, 403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true }); return; }
     const meant = meantBy(String(body.email ?? '').trim().toLowerCase().split('@')[1] ?? '');
-    let email;
+    let email, cameBack;   // and whether one sent there before came back, or was marked as spam: it may never come, whatever Resend says of it
     try {
       // a slip in a mail company's name is asked about; sent again just as it was (`sure`), it is that, if email can reach it
       if (meant && body.sure !== true) throw new AccountError(didYouMean(meant));
@@ -779,7 +779,8 @@ export class Door {
       // counted before anything is waited for, and taken back where none is sent: 120 asked for at one moment each saw none before it, and one
       // connection had the whole day's emails (24 Dec 2026)
       const counted = this.emailsBy.add(caller), notSent = (err) => { this.emailsBy.remove(counted); throw err; };
-      const { code, number } = await this.signIns.ask(email).catch(notSent), taken = await this.budget.take(kind).catch(notSent);
+      const { code, number, back } = await this.signIns.ask(email).catch(notSent), taken = await this.budget.take(kind).catch(notSent);
+      cameBack = back;
       if (!taken) {
         await this.signIns.unask(email).catch(notSent);
         notSent(this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full));
@@ -793,7 +794,7 @@ export class Door {
           // No answer, or a line that dropped, does not mean it was not sent: its number and link stay good, and it counts,
           // as it may yet arrive. Taken back, the email that came said its number had run out (outside hunt, 18 Dec 2026).
           this.log(`door: a sign-in email may not have been sent: ${err?.message}`);
-          json(res, 200, { sent: true, to: email.to, unsure: true });
+          json(res, 200, { sent: true, to: email.to, unsure: true, ...(cameBack ? { back: true } : {}) });
           return;
         }
         // surely not sent: nothing of it counts, the day's emails, the connection's and the address's
@@ -814,7 +815,7 @@ export class Door {
       return;
     }
     this.owner?.mailed('signin', 'sent', email.to);
-    json(res, 200, { sent: true, to: email.to });
+    json(res, 200, { sent: true, to: email.to, ...(cameBack ? { back: true } : {}) });
   }
 
   /**

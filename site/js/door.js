@@ -156,6 +156,8 @@ export function sayPlans(says, doc = globalThis.document) {
 
 /** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
+/** Of an address that sent an email back before, or marked one as spam: Resend sends it none from then on, and it was told "Sent" each time (25 Dec 2026). */
+export const cameBackSays = (to, google) => `Our last email to ${to} came back, so this one may not come. ${google ? 'Sign in with Google, or write to' : 'Write to'} hello@pixelreel.pro.`;
 
 /**
  * What is said when signing out, or deleting the account, was not done: `how` is 'offline' (no signal), 'unreached'
@@ -941,7 +943,7 @@ export function startDoor() {
       }
       sentTo = sent.answer.to || address.value;
       keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, asker: undefined, ...more() });
-      says.textContent = !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
+      says.textContent = !sent.ok ? sent.answer.error : sent.answer.back ? cameBackSays(sent.answer.to, Boolean($('account-google'))) : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();

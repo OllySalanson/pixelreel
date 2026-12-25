@@ -297,7 +297,7 @@ if (hello) log(`what is written to ${helloSet.address} is passed on, at most ${H
 let mailed = null;
 if (process.env.PIXELREEL_MAILED_HOOK && owner) {
   try {
-    mailed = createMailed({ hook: process.env.PIXELREEL_MAILED_HOOK.trim(), tell: (kind, became, to) => owner.mailed(kind, became, to) });
+    mailed = createMailed({ hook: process.env.PIXELREEL_MAILED_HOOK.trim(), tell: (kind, became, to) => { owner.mailed(kind, became, to); door?.signIns.became(to, became).catch((err) => log(`door: what became of an email could not be kept: ${err.message}`)); } });
     log('what becomes of each email sent is counted');
   } catch (err) {
     log(`what becomes of the emails sent is not counted: ${err.message}`);
