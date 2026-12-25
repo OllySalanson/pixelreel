@@ -105,7 +105,7 @@ describe('a line of the letter that is cut', () => {
 
   it('is one with nothing in it but a number to ring, which ends in its dots, and nothing is ever put back after them', () => {
     const got = quote('Ring our Northfold office on 01273 000000 at any time in the day or night, whoever you are and wherever you live in the county, and one of our team will talk it over with you.', 'Ring 01273 000000');
-    assert.equal(got, 'Ring our Northfold office on 01273 000000 at any time in the day or night, whoever you are and ...');
+    assert.equal(got, 'Ring our Northfold office on 01273 000000 at any time in the day or night, whoever you are and wherever ...');
     assert.equal(got.split(' ').length, WORDS_MOST + 1);
   });
 
