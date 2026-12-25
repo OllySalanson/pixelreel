@@ -137,18 +137,27 @@ describe('a lasting page', () => {
     assert.ok(unescaped(top).includes(`<p class="answer-says" data-quiet>${first}</p>`));
     assert.match(top, /<p class="answer-from" data-quiet>From <a href="https:\/\/www\.popcorn\.org\/[^"]+">the Popcorn Board<\/a>\.<\/p>/);
     assert.equal(html.match(/<h1/g).length, 1);
-    const says = 'Read aloud, with the words on the screen.';
+    const says = 'A short cartoon with a voice and captions.';
     assert.ok(html.includes(`<p class="reel-title">Or watch it</p>`) && html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${says}</p>`), 'before any script');
     assert.match(html, /<div data-asks="Or watch it" class="reel big-shown"/, 'and as the player calls it, until it plays');
     assert.equal(lastingReel('why-does-popcorn-pop').intro, says);
     assert.match(html, /<html [^>]*data-beside/, "its words and keys beside its picture on a computer (boot.js)");
+    assert.match(html, /<li class="on-paper"><div class="strip-shows"><img [^>]*height="488" decoding/, 'the square that is on paper only is fetched all the same: one nobody scrolls to was blank in what Safari printed');
+  });
+
+  it('has a Play on a phone\'s first screen before any script, and on its side the words beside the picture', () => {
+    // over the cartoon, the words pushed its key under the foot of every phone, and with the phone on its side the whole cartoon (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8');
+    assert.match(css, /@media screen and \(max-width: 61\.99rem\) \{ html:not\(\[data-made\], \[data-asked\]\) \.watch\.answer \.reel\.big-shown:not\(\.is-full\) \.reel-big \{ display: inline-flex; \} \}/);
+    assert.match(css, /@media screen and \(orientation: landscape\) and \(max-height: 500px\) \{\s*\.watch\.answer \.watch-in \{ display: grid;/);
   });
 
   it('names over the cartoon only a page that says what the answer says', () => {
     // the NHS's page on botulism is there for the jar whose lid is domed, not for how to open one
-    assert.doesNotMatch(lastingPage('how-do-you-open-a-stuck-jar', BASE), /answer-from/);
+    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">Which\?<\/a>\.<\/p>/);
+    for (const name of LASTING) assert.match(lastingPage(name, BASE), /<p class="answer-from"/, `${name}: somebody says so`);
     assert.match(lastingPage('how-does-insurance-make-any-money', BASE), /<p class="answer-from" data-quiet>From <a href="[^"]+">The Motley Fool, on how insurers earn<\/a>\.<\/p>/);
-    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /See for yourself: <a [^>]+>the NHS, on botulism<\/a>/, 'where every page is');
+    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /See for yourself: <a [^>]+>Which\?<\/a>; <a [^>]+>the NHS, on botulism<\/a>/, 'where every page is');
   });
 
   it('says where its facts can be looked up, on the page and on paper', () => {

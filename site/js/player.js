@@ -1308,7 +1308,9 @@ export class ReelPlayer {
    */
   standPlay() {
     const key = this.playKey.getBoundingClientRect?.();
-    if (key?.height && this.intro) this.root.classList.toggle('play-low', key.bottom + scrollY > innerHeight);
+    // an answer's words stand over its cartoon, and the key is under a phone's foot on every one: there the big one is over the picture before any script is (answer.css), and stays
+    const stays = this.root.closest?.('.answer') && matchMedia('(max-width: 61.99rem)').matches;
+    if (key?.height && this.intro) this.root.classList.toggle('play-low', stays || key.bottom + scrollY > innerHeight);
   }
 
   /**

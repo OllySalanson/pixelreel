@@ -1633,7 +1633,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       boxed: here ? ' strip-box' : '', askhref: here ? '#mynotes-box' : '/#make',
       reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
       answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>.</p>` : '',
-      strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488" loading="lazy" decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
+      strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
       from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}.</p>` : '',
       others: moreAsked(question, { lasts })

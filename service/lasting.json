@@ -69,7 +69,7 @@
   ["Two-step checks", "A stolen password alone isn't enough.", "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you."],
   ["Why leaks matter", "Old leaks explain later break-ins.", "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."]
  ] },
- "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/", "aside"]], "scenes": [
+ "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["Which?", "https://www.which.co.uk/news/article/whats-the-easiest-way-to-open-a-jar-aah6i7x4FdFe"], ["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/", "aside"]], "scenes": [
   ["Stuck jar", "Tap, grip, twist, and let air in.", "Tap the lid edge, towel grip it, then twist. Warm water or a spoon lift helps air in."],
   ["Why it sticks", "As the food cools, outside air presses the lid tight.", "As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight."],
   ["Break the seal", "A tap on the edge lets air hiss in.", "Tap the lid rim round with a spoon. That cracks the seal, like a suction cup peeling off glass, letting air in."],
@@ -528,7 +528,7 @@
   ["Just moving", "Usually normal. Persistent symptoms? Get checked.", "So a rumble usually just means things are moving. If pain, vomiting or diarrhoea won't settle, get checked promptly."]
  ] },
  "why-dont-microwaves-heat-the-plate": { "question": "Why don't microwaves heat the plate?", "from": [["the US Food and Drug Administration", "https://www.fda.gov/radiation-emitting-products/resources-you-radiation-emitting-products/microwave-ovens"]], "scenes": [
-  ["Cool plate", "Microwaves pass through the plate.", "Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself."],
+  ["Cool plate", "Microwaves pass through most plates.", "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food."],
   ["Soaked up by water", "Microwaves make water molecules spin.", "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work."],
   ["Twisting molecules", "Twisting molecules knock together and heat up.", "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot."],
   ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through."],

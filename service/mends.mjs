@@ -209,6 +209,9 @@ export const MENDS = [
     say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
     caption: 'Small blood vessels squeeze tight to keep warmth in.' },
 
+  // why don't microwaves heat the plate: alone at the top of its page, over the name of an office whose own page says a plate can get hot from the food, "your plate stays cool" could burn somebody
+  { was: 'Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself.',
+    say: 'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.', caption: 'Microwaves pass through most plates.' },
   // why don't microwaves heat the plate: it is not rubbing, but turning water molecules knocking into their neighbours and shaking them; and the mug's own heat never was why the food is ready first
   { was: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions spin and rub until hot.',
     say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',

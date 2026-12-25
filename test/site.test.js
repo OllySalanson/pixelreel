@@ -2673,17 +2673,19 @@ describe('Play on the page of a reel somebody was sent', () => {
   });
 
   it('is over the picture after all where the key would be under the foot of the screen', () => {
-    const stand = (bottom, { intro = true, height = 48 } = {}) => {
+    const stand = (bottom, { intro = true, height = 48, answer = false, narrow = true } = {}) => {
       const classes = new Set();
-      Object.assign(globalThis, { innerHeight: 664, scrollY: 0 });
-      ReelPlayer.prototype.standPlay.call({ intro, playKey: { getBoundingClientRect: () => ({ bottom, height }) }, root: { classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } } });
-      delete globalThis.innerHeight; delete globalThis.scrollY;
+      Object.assign(globalThis, { innerHeight: 664, scrollY: 0, matchMedia: () => ({ matches: narrow }) });
+      ReelPlayer.prototype.standPlay.call({ intro, playKey: { getBoundingClientRect: () => ({ bottom, height }) }, root: { closest: (s) => (answer && s === '.answer' ? {} : null), classList: { toggle: (name, on) => (on ? classes.add(name) : classes.delete(name)) } } });
+      delete globalThis.innerHeight; delete globalThis.scrollY; delete globalThis.matchMedia;
       return [...classes].join(' ');
     };
     assert.equal(stand(513), '', 'on a phone, in the usual letters');
     assert.equal(stand(678), 'play-low', 'in the biggest OpenDyslexic, spaced widest');
     assert.equal(stand(678, { intro: false }), '', 'nor once it has begun');
     assert.equal(stand(0, { height: 0 }), '', 'nor where the keys are not drawn');
+    assert.equal(stand(513, { answer: true }), 'play-low', 'and always on an answer\'s page on a phone, where the stylesheet has it there before any script');
+    assert.equal(stand(513, { answer: true, narrow: false }), '', 'but not on a computer');
   });
 
   it('is the one gold thing until it is pressed: Send it is gold once there is something to pass on, and no website is offered to a friend', () => {
