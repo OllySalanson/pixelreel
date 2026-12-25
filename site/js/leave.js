@@ -2,6 +2,7 @@
 // blank at once, nothing on it can be heard, what was typed goes, the reel they made goes from the service, and the weather is there instead, with nothing of this page
 // behind its Back button. Closing the tab left the reel in the browser's history, for whoever looked there next to open and watch.
 import { forgetCounted } from './count.js';
+import { forgetPresses } from './door.js';
 import { forgetReel } from './kept.js';
 import { deleteMine, forgetMine, madeHere, mineStorage, readAway, writeAway } from './mine.js';
 import { forgetAsked } from './notes.js';
@@ -52,6 +53,7 @@ export function leaveNow({ doc = document, path = location.pathname, storage = m
   for (const reel of doc.querySelectorAll('.reel')) reel.pixelreel?.player?.pause?.();
   globalThis.speechSynthesis?.cancel?.();
   try { forgetWords(); } catch { /* it leaves all the same */ }
+  forgetPresses();   // Make it pressed a moment ago, and nothing heard yet: the front page said to whoever opened it next that the reel was made, with a link (25 Dec 2026)
   const id = /^\/r\/([\w-]+)/.exec(path)?.[1], made = id ? madeHere(storage, id) : null;
   // its number too, wherever this device or this tab kept it: a number is a link, and one note beside it says somebody was shown who to ring
   if (id) { forgetMine(storage, id); forgetAsked(tab, id); noteUrgent(tab, id, null); forgetCounted(id); forgetReel(id).catch(() => {}); }
