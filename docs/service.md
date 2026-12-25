@@ -4153,6 +4153,12 @@ of a page it heard one, twelve once it was shown the whole page, and all twenty 
 between two ordinary sentences, it called three ordinary as it was asked before, and none so, twice over; of eighteen calm ones it was wrong of seven, from eight. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
 Of one short line that tells of somebody's own day, and asks nothing (`aLine`), it says first why they do it (`means`) and whether anybody in it may be `wary` of somebody (`HINTED`, `ANSWER_WITH_WARY`), and where it says so it is never taken for everyday
 (25 Dec 2026): of 14 such lines that hint ("we have a code word for when its a bad day and we go to next doors") it called six everyday as it was asked before, and of 15 none so; of 15 calm ones made of the same things it was wrong of two.
+And of any few words typed that are no question (`mayHint`: three words or more, not over 400 letters, and no office's letter) nine small things are asked at the same time, each by itself, no, maybe or yes (`HINTS`, `HINTED_AT`,
+`ANSWER_WITH_HINTS`): somebody grown who keeps a child to himself, a goodbye, somebody shut in, something covered up, something gone without, somebody watched, wary, very low, or having money or work taken. Any maybe or yes is `unsure`: the calm line of who
+to ring, and a quiet page. The graver of the two answers stands, and where one could not be had, everyday from the other is not enough. Asked one whole question, in eight wordings, Claude always lost some ("we have a special game called trains");
+asked these, it heard all of the last 60 cries, written by somebody who had never seen the question and read by nobody here before they were counted, of which the rules hear 20. Of 80 subjects typed with no question mark ("the evacuation of children")
+it took none for a cry, and of 90 calm lines, the last 50 written to be hard, 13, seven of which had the calm line from the rules already (25 Dec 2026). A rule for which lines to ask of left out ten cries in fifty, so all are asked.
+It costs one more look, and the day's cap counts both.
 One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring
