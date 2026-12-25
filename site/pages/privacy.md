@@ -11,8 +11,8 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
 ## What it keeps
 
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for,
-  and the words you typed or pasted, or the start of them. That can be the first lines of a
-  letter, with your name.
+  and what you typed or pasted: about the first hundred words. In a letter, those can be your
+  name, your address and your account number, so leave them out.
 - {{nobody}}
 - {{counted}}
 - **A short note about each reel,** to improve the pictures: the first few words of its title,
@@ -79,4 +79,4 @@ You can ask what Pixel Reel keeps about you, and have it put right or deleted. W
 [hello@pixelreel.pro](mailto:hello@pixelreel.pro). If you are not happy with the answer, you can
 complain to the [ICO](https://ico.org.uk/make-a-complaint/), which looks after privacy in the UK.
 
-This page last changed on 24 December 2026.
+This page last changed on 25 December 2026.

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { markdownHtml, pageFacts, privacyDoor, sitePage } from '../service/site.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
+import { NOTE_MAX } from '../site/js/given.js';
 
 const AT = 'https://reels.example', EMBER = 'meta/muse-ember-1.1', door = { sitekey: TURNSTILE_TEST.passes, ways: ['google'], signUp: true };
 const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -34,6 +35,16 @@ describe('the privacy page', () => {
     assert.ok(all.indexOf('Black out your name, address and account number first.') < all.indexOf('What we do keep.'));
     assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /There is a pen for it under your photo\./);
     assert.match(readFileSync(new URL('../site/js/pen.js', import.meta.url), 'utf8'), /'Black out your name and address'/);
+  });
+
+  // two readers of three took "we keep no copy" for all of it, though the first of what is pasted is kept (25 Dec 2026)
+  it('says at the top that the start of pasted words is kept, as much as really is', () => {
+    const all = words(page()), top = all.slice(0, all.indexOf('What we do keep.'));
+    assert.match(top, /We keep no copy ?\. Paste its words in instead, and we do keep about the first hundred ?, until you delete your cartoon\./);
+    assert.ok(NOTE_MAX / 6 >= 80 && NOTE_MAX / 6 <= 120, 'six letters to a word, with its space');
+    const code = readFileSync(new URL('../site/js/shred.js', import.meta.url), 'utf8');
+    for (const [, key] of page().matchAll(/data-feed="(\w+)"/g)) assert.match(code, new RegExp(`\\b${key}: '`), key);
+    assert.match(code, /words: 'First 100 words: kept'/);
   });
 
   it('puts an email address on the shelf only where there are accounts', () => {
