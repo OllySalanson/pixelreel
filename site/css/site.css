@@ -1781,7 +1781,8 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 @media (hover: hover) { .leave-shift { display: inline; } .leave-key:hover { background: #2a3657; } }
 @media (min-width: 48rem) {
   .urgent:not([hidden]):has(> .leave) { display: grid; grid-template-columns: auto 1fr; gap: 0 2rem; }
-  .urgent:has(> .leave) > .helplines, .urgent:has(> .leave) > .urgent-then, .urgent > .leave-after { grid-column: 1 / -1; }
+  .urgent:has(> .leave) > .helplines, .urgent:has(> .leave) > .urgent-then { grid-column: 1 / -1; }
+  .urgent > .leave-after { grid-column: 1 / -1; }
   .urgent:has(> .leave) > .urgent-first { grid-area: 1 / 1; align-self: center; }
   .urgent > .leave { grid-area: 1 / 2; margin: 0; }
   .leave > .leave-says { text-align: end; }
