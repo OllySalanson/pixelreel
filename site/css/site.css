@@ -2510,6 +2510,9 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; --
 .seat-price { margin-top: 0.65rem; font-size: 1rem; line-height: 1.2; }
 .seat-price strong { display: block; font-size: min(2.6rem, 10.6cqi); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
 :root[data-font="opendyslexic"] .seat-price strong { font-size: min(2.2rem, 8.6cqi); }   /* a third wider than the others */
+/* "Stopped", in the place of a price, is three times as long as one: in a price's letters it hung out over the seat beside it on every phone */
+.seat[data-lasts] .seat-price strong { font-size: 6.6cqi; }
+:root[data-font="opendyslexic"] .seat[data-lasts] .seat-price strong { font-size: 4.8cqi; }
 html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
 .seat > :is(.btn, .seat-have) { grid-row: 3; margin-top: 0.75rem; min-width: 0; width: calc(100% - 0.4rem); max-width: 13rem; padding-inline: 0.25rem; justify-content: center; text-align: center; }
 .seat-have { display: grid; place-items: center; min-height: 3.6rem; padding-block: 0.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; border: 2px dashed; }   /* what they have already: a patch sewn on, where the others have a key */
@@ -2544,6 +2547,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat-many { font-size: 1.375rem; }
   .seat-price { margin-top: 0.35rem; font-size: 1.25rem; }
   .seat-price strong { display: inline; font-size: min(3.25rem, 5cqi); }
+  .seat[data-lasts] .seat-price strong, :root[data-font="opendyslexic"] .seat[data-lasts] .seat-price strong { font-size: min(3rem, 4cqi); }
   .seat-more { font-size: 1.0625rem; }
 }
 @container plans (width >= 48rem) { .seat-price span { white-space: nowrap; } }

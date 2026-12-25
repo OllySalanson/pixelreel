@@ -942,7 +942,7 @@ describe('the page of plans', () => {
     const seat = ($) => [$('plans-now').hidden, $('plans-now').dataset.seat, ...['plans-now-price', 'plans-now-each', 'plans-now-have'].map((id) => $(id).textContent)];
     for (const [now, says] of [
       [{ ...paying('on'), plans: [big] }, [false, 'adult', '£1', 'a month', 'You have this now.']],
-      [{ ...paying('ends'), plans: [big] }, [false, 'adult', 'Stopped', '', 'Yours until 23 January.']],
+      [{ ...paying('ends'), plans: [big] }, [false, 'adult', 'Stopped', '', 'Yours until 23 Jan.']],
       [{ ...paying('ends', { until: Date.now() - 1000 }), plans: [big] }, [true]],
       [{ ...paying('late'), plans: [] }, [true]]
     ]) await open(now, async ({ $ }) => {
@@ -960,7 +960,9 @@ describe('the page of plans', () => {
       [{ ...paying('on', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', '£4 a month', false],
       [{ ...paying('late', { reels: small.reels }), plans: [] }, 'adult', null, true],
       [{ ...paying('ends', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', 'Stopped', false],
-      [{ ...paying('over', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', null, false]
+      [{ ...paying('over', { name: 'Big', price: '£4', reels: big.reels, until: Date.now() - 1000 }), plans: [] }, 'child', null, false],
+      // a plan that is sold no longer: a seat nobody is in, and never the first, where the way to their account is
+      [{ ...paying('on', { name: 'Old', price: '£3', reels: 77 }), plans: [big] }, 'adult', '£3 a month', false]
     ]) await open(now, async ({ $ }) => {
       startPlans(doorWith(JO));
       await settle();

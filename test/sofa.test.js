@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { WALL } from '../service/wall.mjs';
 import { CAST } from '../site/js/sofa-cast.js';
-import { pileOf, restOf, under } from '../site/js/sofa.js';
+import { pileOf, restOf, standsUnder } from '../site/js/sofa.js';
 
 describe('The sofa on the prices page', () => {
   it('has a place for every one a price is for, however many, each on two others or the seat, and none on another', () => {
@@ -45,8 +45,8 @@ describe('The sofa on the prices page', () => {
   });
 
   it('has a tail on what is said only where Reelie stands under it', () => {
-    assert.ok(under({ x: 10, r: 90 }, 50), 'a phone, where the words are over him');
-    assert.ok(!under({ x: 19, r: 157 }, 202), 'a laptop, where they are by the big words');
-    assert.ok(!under({ x: 10, r: 90 }, 88), 'nor off a corner of the box');
+    assert.ok(standsUnder({ x: 10, r: 90 }, 50), 'a phone, where the words are over him');
+    assert.ok(!standsUnder({ x: 19, r: 157 }, 202), 'a laptop, where they are by the big words');
+    assert.ok(!standsUnder({ x: 10, r: 90 }, 88), 'nor off a corner of the box');
   });
 });
