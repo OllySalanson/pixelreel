@@ -1331,11 +1331,14 @@ async function lastingVoice(name, { saved, voices, log }) {
   return voice;
 }
 
+/** How long a page whose last lines were begun on as it was looked up is not begun on again, in ms: each beginning is paid for, and one that failed would fail again. */
+const BEGUN_MS = 10 * 60_000;
+
 /** Has the lines of lasting page `name` that nobody has read read, as Claude looks it up to play it in a chat: as Play does on its page (handleLastingVoice). Never throws. */
 async function readsRest(name, context) {
   try {
-    if (!context.saved || (await lastingVoice(name, context))?.whole) return;
-    await context.saved.readRest(...linesOf(name), { free: Boolean(context.door) });
+    if (!context.saved || Date.now() - (context.begun.get(name) ?? -Infinity) < BEGUN_MS || (await lastingVoice(name, context))?.whole) return;
+    if (await context.saved.readRest(...linesOf(name), { free: Boolean(context.door) })) context.begun.set(name, Date.now());
     context.voices.delete(name);   // what is known of it is from before
   } catch (err) { context.log(`${name}: its last lines could not be read: ${err.message}`); }
 }
@@ -1468,7 +1471,7 @@ const DEPLOYED = (() => {
 export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), pages: new Map(), cards: new Map(), stills: new Map(), voices: new Map(), lastings: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), begun: new Map(), pages: new Map(), cards: new Map(), stills: new Map(), voices: new Map(), lastings: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     owner: (writer && door?.owner) || null,
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
