@@ -28,7 +28,6 @@ import { startSignal } from './signal.js';
 import { startHearing, startTheatre } from './theatre.js';
 import { dropOldWords } from './unsent.js';
 import { startVoice } from './voice.js';
-import { startWatching } from './watch.js';
 
 /** Wakes one part of the page. One that fails says so to whoever looks, and never stops the rest: Play and Make it once died with the country's name (24 Dec 2026). */
 const wake = (part, ...given) => { try { return part(...given); } catch (fault) { setTimeout(() => { throw fault; }); } };
@@ -63,7 +62,7 @@ wake(startCopying);
 wake(startSending);
 wake(startSheet);   // before the players load their reels, so it hears when one is ready
 wake(startKept);   // before the page a reel is watched on asks for its reel, so it hears when that is ready
-wake(startWatching);
+wake(() => globalThis.pixelreelWatching?.());   // a reel's own page alone (watching.js)
 wake(startLeaving);
 wake(startSignal);
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {

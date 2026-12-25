@@ -116,6 +116,17 @@ describe('putting a page together', () => {
     assert.doesNotMatch(html.press, /rel="preload" as="fetch"/, 'a page with no player fetches no reel ahead');
   });
 
+  it('has what only a reel\'s own page needs on that page alone, and there before what starts it', () => {
+    // 15 of the 109 were asked for by every page, and found it was not a reel's: a quarter of a second of a slow phone (25 Dec 2026)
+    const named = (page) => [...page.matchAll(/<link rel="ahead" href="\/v\/[\w-]+(\/[^"]+)">/g)].map(([, path]) => path), its = siteModules('/site/js/watching.js').filter((path) => !siteModules().includes(path));
+    assert.ok(its.includes('/site/js/watch.js') && its.length > 10, String(its));
+    for (const [name, page] of Object.entries(html)) assert.deepEqual(its.filter((path) => named(page).includes(path)), name === 'reel' ? its : [], name);
+    assert.match(html.reel, /<script type="module" src="[^"]+\/site\/js\/watching\.js"><\/script>[\s\S]*<script type="module" src="[^"]+\/site\/js\/main\.js">/);
+    const main = readFileSync(root('site/js/main.js'), 'utf8');
+    assert.match(readFileSync(root('site/js/watching.js'), 'utf8'), /globalThis\.pixelreelWatching = startWatching;/);
+    assert.match(main, /wake\(startKept\);[^\n]*\nwake\(\(\) => globalThis\.pixelreelWatching\?\.\(\)\);[^\n]*\nwake\(startLeaving\);/, 'started in its place');
+  });
+
   it('reads the scripts once for every view of a made reel, not once for each', () => {
     const view = () => sitePage('reel', 'https://reels.example', { values: { reelid: 'a'.repeat(22), reelstate: 'ready', reeltitle: 'Tea' }, path: '/r/tea', title: 'Tea' });
     const first = view(), read = [], really = fs.readFileSync;
