@@ -1364,7 +1364,7 @@ describe('waiting for a reel that is being made', () => {
     assert.deepEqual(steady([[7, 0], [9, 2], [9, 4], [5, 5]]), [7, 5, 3, 2], 'Owen: 7, then the service said 9');
     assert.deepEqual(steady([[4, 0], [undefined, 2], [5, 4], [undefined, 6], [3, 8]]), [4, 2, 0, 0, 0], 'Kayla: a few seconds, then none, then a few again');
     assert.deepEqual(steady([[undefined, 0], [0, 2], [25, 4], [12, 6], [12, 8]]), [0, 0, 25, 12, 10], 'none until the service says, and a sooner guess taken');
-    assert.match(said2, /const steady = steadyReady\(readyIn, play\.readyIn, Date\.now\(\)\);\n\s+readyIn = steady\.kept;\n\s+const wait = waitingFor\(\{ \.\.\.play, readyIn: steady\.readyIn \}, 0, draws\.length\);/, 'what the page says');
+    assert.match(said2, /const steady = steadyReady\(readyIn, play\.readyIn, Date\.now\(\)\);\n\s+readyIn = steady\.kept;\n\s+const wait = waitingFor\(\{ \.\.\.now, readyIn: steady\.readyIn \}, 0, draws\.length\);/, 'what the page says');
     assert.match(said2, /if \(plain !== text && ownHeight\(words\) > Math\.max\(0, \.\.\.\[\.\.\.words\.parentElement\.children\]\.filter\(\(p\) => p !== words && !p\.hasAttribute\('data-hush'\)\)\.map\(ownHeight\)\) \+ 0\.5\) show\(plain\);/);
     assert.ok(told.every((words) => words.length <= 61 && words.length < ROOM.length), told.join(', '));
     const page = (state, who) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reelstate: state, reeltitle: 'Your reel', reelwho: who, here: 'on', mic: 'off' } });
@@ -1442,7 +1442,7 @@ describe('waiting for a reel that is being made', () => {
     assert.doesNotMatch(readyWords(false), /\byour\b/i);
     assert.ok(READY_SENT.length <= READY.length, 'no longer than the words the wait keeps room for');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
-    assert.match(watch, /const maker = [^\n]+\n[\s\S]*?const readySaid = readyWords\(maker\);/, 'chosen by whether this browser made it');
+    assert.match(watch, /const maker = [^\n]+\n[\s\S]*?let readySaid = readyWords\(maker\);/, 'chosen by whether this browser made it');
   });
 
   it('opens as its script will leave it: no flash of Play before the wait, nor of the wait before Play', () => {
@@ -3515,6 +3515,21 @@ describe('who reads', () => {
     assert.equal(askFor('my gas bill', null, 'french'), 'Make me a pixel reel in French about this: my gas bill', 'and for the language that was chosen');
     assert.equal(askFor('https://example.com/a', 'Anna', 'spanish'), 'Make me a pixel reel in Spanish, read by Anna, about this page: https://example.com/a');
     assert.equal(askFor('my gas bill', 'Anna', null), 'Make me a pixel reel, read by Anna, about this: my gas bill');
+  });
+
+  it('says why Peter reads it to whoever chose a voice that could not be had, and to nobody else', () => {
+    // nothing said it: the reel played in another voice than the one asked for (25 Dec 2026)
+    const at = (more) => waitingFor({ state: 'recording', recorded: 2, lines: 6, stoodFor: 'Harper', ...more });
+    assert.equal(at().words, 'Harper could not read it, so Peter does: scene 3 of 6.');
+    assert.equal(at().plain, 'Harper could not read it, so Peter does.', 'and without the count where that would take a line more');
+    assert.equal(at({ readyIn: 3 }).words, 'Harper could not read it, so Peter does: ready in a few seconds.');
+    assert.equal(at({ lines: undefined }).words, 'Harper could not read it, so Peter does. Not long now.');
+    assert.equal(readyWords(true, 'Harper'), 'Your reel is ready. Harper could not read it, so Peter does.');
+    assert.equal(readyWords(false, 'Harper'), READY_SENT, 'whoever is sent it never chose');
+    const watch = readFileSync(root('site/js/watch.js'), 'utf8');
+    assert.match(watch, /const chosenLost = \(play\) => \(maker && play\.stoodFor && readNarrator\(deviceStorage\(\)\) === play\.stoodFor\.toLowerCase\(\) \? play\.stoodFor : null\);/, 'nor is whoever chose nobody, though the usual voice failed');
+    assert.match(watch, /readySaid = readyWords\(maker, chosenLost\(play\)\);/);
+    assert.match(watch, /now = \{ \.\.\.play, stoodFor: chosenLost\(play\) \};/);
   });
 
   it('names whose voice is being added while a reel is recorded, a voice chosen by name', () => {

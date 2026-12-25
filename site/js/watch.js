@@ -40,6 +40,7 @@ import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, read
 import { createKit, H, W } from '../../src/kit.js';
 import { INTRO } from '../../src/reel.js';
 import { LANG_CODES } from '../../src/words.js';
+import { readNarrator } from './voice.js';
 
 
 const HEARS_MS = [2500, 9000, 20_000, 30_000, 45_000, 60_000, 90_000];   // and, while a film plays that nobody has said yet what it is about, when to ask again
@@ -361,7 +362,9 @@ export function startWatching() {
   sayAbove();
   addEventListener('place', () => { for (const one of [above, maybe, holder.querySelector('.reel-end > .urgent')]) sayAgain(one, currentPlace()); });   // another country was chosen in the bar
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
-  const readySaid = readyWords(maker);
+  let readySaid = readyWords(maker);
+  // the voice they chose, where it could not be had: nobody else is told, as whoever chose nobody never heard of it
+  const chosenLost = (play) => (maker && play.stoodFor && readNarrator(deviceStorage()) === play.stoodFor.toLowerCase() ? play.stoodFor : null);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
   if (maker) document.documentElement.dataset.made = 'yes';
   else delete document.documentElement.dataset.made;
@@ -939,6 +942,7 @@ export function startWatching() {
   const local = (clips) => clips.map((clip) => ({ ...clip, file: new URL(clip.file, location.href).pathname }));   // from this address, wherever the service says it lives
   const begin = (play, coming) => {
     waiting = false;
+    readySaid = readyWords(maker, chosenLost(play));
     const waited = Boolean(stage);   // made while this page was open: the tab says Ready, and so does the page
     // asked for, and the browser lets it make a sound by now: it plays by itself, and says nothing of Play. But only to
     // someone at the page: pressed, scrolled or typed in lately, or coming back to its tab. Otherwise it waits with its
@@ -1205,7 +1209,7 @@ export function startWatching() {
       started = true;
       begin(play, true);
     } else {
-      now = play;
+      now = { ...play, stoodFor: chosenLost(play) };
       if (!waiting) {   // a reel the page said was made, which the service cannot hand over now (as when the internet is gone): it waits after all
         waiting = true;
         playable(false);
@@ -1214,7 +1218,7 @@ export function startWatching() {
       // in how many seconds it can be played, never more than the wait said before
       const steady = steadyReady(readyIn, play.readyIn, Date.now());
       readyIn = steady.kept;
-      const wait = waitingFor({ ...play, readyIn: steady.readyIn }, 0, draws.length);
+      const wait = waitingFor({ ...now, readyIn: steady.readyIn }, 0, draws.length);
       if (stop?.hidden === false && stopSays) say(stopSays);
       else say(wait.words, wait.plain);
     }

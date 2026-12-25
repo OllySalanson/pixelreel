@@ -234,7 +234,8 @@ export function waitingFor(play, waited = 0, shown = 0) {
         // (never the whole bar: with every scene recorded it is still not ready)
         return { sign: 'DRAWING', words: `Drawing ${together(play.drawing === 1 ? 'one picture' : `${play.drawing} pictures`)} for it. Not long now.`, part: known ? Math.min(0.95, 0.5 + 0.5 * done / play.lines) : 0.75 };
       }
-      const adding = `${together('Pixel Reel')} is adding ${named ?? together('the voice')}`;
+      // whoever chose a voice that could not be had is told why another reads: the reel simply played in Peter's (25 Dec 2026)
+      const instead = play.stoodFor ? insteadWords(play.stoodFor) : null, adding = instead ?? `${together('Pixel Reel')} is adding ${named ?? together('the voice')}`;
       // half way, where the voice begins, until it says how many lines: the first line's count comes with its recording,
       // and at three quarters the bar, which never goes back, stood still from there until more than half the lines had
       // their voice, while the words counted "scene 2 of 6" under it; three of three fresh markers took it for stuck
@@ -248,7 +249,7 @@ export function waitingFor(play, waited = 0, shown = 0) {
       // `plain`, the words without it, the room the wait keeps (waitingWords), said where it would take a line more (watch.js)
       const counted = `${adding}: scene ${Math.min(done + 1, play.lines)} of ${play.lines}.`, reassured = `${counted} Not long now.`;
       // the count where the time would take a line more (watch.js)
-      return { sign: 'RECORDING', words: timed || (reassured.length < ROOM.length ? reassured : counted), plain: counted, part: 0.5 + 0.5 * done / play.lines };
+      return { sign: 'RECORDING', words: timed || (reassured.length < ROOM.length ? reassured : counted), plain: instead ? `${instead}.` : counted, part: 0.5 + 0.5 * done / play.lines };
     }
     default:
       return { sign: 'ONE MOMENT', words: `Trying to reach ${together('Pixel Reel.')} One moment.`, part: null };
@@ -320,8 +321,11 @@ export const READY = 'Your reel is ready. Press Play to watch it.';
  */
 export const READY_SENT = 'Ready. Press Play to watch it.';
 
-/** What a reel's page says once a reel made while it was open is ready (READY), for whoever is looking: its maker or not. */
-export const readyWords = (maker) => (maker ? READY : READY_SENT);
+/** What whoever chose a voice that could not be had is told (`stoodFor`, its name, in play.json), with no stop. */
+export const insteadWords = (name) => `${name} could not read it, so Peter does`;
+
+/** What a reel's page says once a reel made while it was open is ready (READY), for whoever is looking: its maker or not; and where the voice they chose could not be had, who reads it. */
+export const readyWords = (maker, stoodFor = null) => (!maker ? READY_SENT : stoodFor ? `Your reel is ready. ${insteadWords(stoodFor)}.` : READY);
 
 /**
  * Where the browser keeps that the sound was switched off, so the next reel starts quiet too,
