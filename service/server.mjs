@@ -794,8 +794,9 @@ async function takeOver(req, res, context) {
   const given = await handover.take(req);
   if (given?.left) {   // written, and to be read aloud or filmed (leaving.mjs); a copy of 24 December 2026 sends each by itself
     res.writeHead(200, SAFE).end();   // each has its mark, so that one not begun here yet is not lost if this copy goes too
+    // its own, where the traffic is sent back to it as it asks, is let go of here first (Reels.takeBack); of any other there is nothing to let go of
     for (const id of (Array.isArray(given.left) ? given.left : [given.id]).filter(isId)) {
-      if (await reels.pickUp(id).catch((err) => { log(`${id} could not be taken over: ${err.stack ?? err}`); return false; })) log(`${id}: taken over from a copy that has been replaced`);
+      if (await reels.takeBack(id).catch((err) => { log(`${id} could not be taken over: ${err.stack ?? err}`); return false; })) log(`${id}: taken over from a copy that has been replaced`);
     }
     return;
   }
