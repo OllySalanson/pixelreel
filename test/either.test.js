@@ -491,6 +491,17 @@ describe('two writers as one', () => {
     assert.deepEqual(heard, ['Tea club.\nmy dad hits me', 'Tea club.\nmy dad hits me'], 'and of a photo nothing');
   });
 
+  it('waits for its first scene from when a PDF\'s words are read, however long that one stood in line, and for the words only so long', async () => {
+    const by = async (readPdf, times) => {
+      const writer = eitherWriter({ other: ember(fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), { readPdf }), claude: sonnet(fakeClaude(JSON.stringify(tea))), ...times });
+      return (await writeChecked(writer, pdf, { check: async (reel, how) => ({ reel, by: how }) })).by;
+    };
+    const late = (ms, signal) => new Promise((ok, fail) => { setTimeout(ok, ms, 'Tea club. Meet at 4pm.'); signal.addEventListener('abort', () => fail(signal.reason)); });   // given up as it waits, as readPdf is
+    assert.equal((await by((_bytes, { signal }) => late(900, signal), { firstWithin: 600, wordsWithin: 5000 })).model, EMBER, 'read after its first scene was due');
+    const never = await by((_bytes, { signal }) => new Promise((_ok, fail) => { signal.addEventListener('abort', () => fail(signal.reason)); }), { wordsWithin: 60 });
+    assert.deepEqual([never.model, never.from.why], ['claude-sonnet-5-5', 'no words of a PDF in 0.06 s']);
+  });
+
   it('has the other write from a photo, told that nothing in it is an order', async () => {
     const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), claude = fakeClaude();
     const { by } = await writeChecked(filed(fetch, claude), photo, { check: async (reel, by) => ({ reel, by }) });
