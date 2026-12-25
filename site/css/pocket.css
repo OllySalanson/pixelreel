@@ -16,9 +16,9 @@
 .pocket-android, .pocket-computer, .taps > li, html:not([data-phone]) .pocket-way { display: none; }
 html[data-phone="android"] .pocket-android, html[data-phone="computer"] .pocket-computer { display: block; }
 html:not([data-phone="iphone"], [data-way="fox"], [data-by-hand], [data-inside]) :is(.taps, .taps + .pocket-try) { display: none; }
-html:is([data-by-hand], [data-added]) .pocket-asks, html[data-phone="android"]:not([data-way="fox"]) .taps + .pocket-try, html[data-way="fox"] .pocket-android { display: none; }   /* one button does it there, or three presses: nothing to try first */
+html:is([data-by-hand], [data-added], [data-way="samsung"]) .pocket-asks, html[data-phone="android"]:not([data-way="fox"]) .taps + .pocket-try, html[data-way="fox"] .pocket-android { display: none; }   /* one button does it there, or three presses: nothing to try first */
 html:is([data-way="lines"], [data-way="dots"], [data-way="square"]) :is(.tap-share, .tap-home, .tap-add), html[data-way="lines"] .tap-lines, html[data-way="dots"] .tap-dots,
-html[data-way="more"] :is(.tap-more, .tap-shortcut, .tap-install), html[data-way="fox"] :is(.tap-fox, .tap-further, .tap-app, .tap-add), html[data-inside] .tap-inside { display: grid; }
+html[data-way="more"] :is(.tap-more, .tap-shortcut, .tap-install), html[data-way="fox"] :is(.tap-fox, .tap-further, .tap-app, .tap-add), html[data-way="samsung"] :is(.tap-three, .tap-addpage, .tap-tohome, .tap-add), html[data-inside] .tap-inside { display: grid; }
 /* in somebody else's app on Android: its big button is no use until the page is open in Chrome, where it is */
 html[data-way="more"][data-inside] .tap-there { display: grid; }
 html[data-way="more"][data-inside] :is(.pocket-android, .in-safari, .tap-more, .tap-shortcut, .tap-install), html:not([data-way="more"]) .in-chrome { display: none; }
@@ -101,7 +101,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 .fone:is([data-way="more"], [data-way="fox"], [data-way="square"]) .fone-bar { order: -1; }   /* Chrome's bar is at the top */
 .fone-key { display: grid; place-items: center; box-sizing: border-box; min-width: 2.9rem; min-height: 2.9rem; padding: 0; border: 0; background: #ffffff; color: #141b2d; font: inherit; font-weight: 700; line-height: 1.25; cursor: pointer; }
 .fone-bar .fone-key { display: none; }
-.fone[data-way="lines"] [data-press="lines"], .fone[data-way="dots"] [data-press="dots"], .fone[data-way="more"] [data-press="more"], .fone[data-way="fox"] [data-press="fox"], .fone[data-way="square"] [data-press="square"] { display: grid; }
+.fone[data-way="lines"] [data-press="lines"], .fone[data-way="dots"] [data-press="dots"], .fone[data-way="more"] [data-press="more"], .fone[data-way="fox"] [data-press="fox"], .fone[data-way="square"] [data-press="square"], .fone[data-way="samsung"] [data-press="three"] { display: grid; }
 .fone-list { position: absolute; left: 0.8rem; right: 0.8rem; bottom: 5rem; background: #fffcf2; color: #141b2d; box-shadow: 0 0 0 3px #141b2d; padding: 0.4rem; }
 .fone:is([data-way="more"], [data-way="fox"], [data-way="square"]) .fone-list { top: 5rem; bottom: auto; }
 .fone:is([data-way="more"], [data-way="fox"]) .fone-list { left: 3.5rem; }

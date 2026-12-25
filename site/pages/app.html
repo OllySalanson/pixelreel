@@ -33,6 +33,9 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
           <li class="tap-dots"><span class="tap-key">{{sprite:dotsacross:2}}</span><span>Press this, to the right of the address <small>Not there? Look for {{sprite:share:1}}</small></span></li>
           <li class="tap-more"><span class="tap-key">{{sprite:dots:2}}</span><span>Press this, to the right of the address</span></li>
           <li class="tap-fox"><span class="tap-key">{{sprite:dots:2}}</span><span>Press this, beside the address</span></li>
+          <li class="tap-three"><span class="tap-key">{{sprite:threelines:2}}</span><span>Press this, at the bottom right of the screen</span></li>
+          <li class="tap-addpage"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Add page to</b></span></li>
+          <li class="tap-tohome"><span class="tap-key tap-word" aria-hidden="true">Home</span><span>Press <b>Home screen</b></span></li>
           <li class="tap-further"><span class="tap-key tap-word" aria-hidden="true">More</span><span>Press <b>More</b></span></li>
           <li class="tap-app"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Add app to Home screen</b></span></li>
           <li class="tap-share"><span class="tap-key">{{sprite:share:2}}</span><span>Press <b>Share</b></span></li>
@@ -58,14 +61,16 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
         <div class="fone-top" aria-hidden="true"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
         <p class="fone-says" aria-hidden="true"><b>{{homefirst}}</b><span>{{homesends}}</span></p>
         <ul class="home" data-at="home">{{homescreen}}</ul>
-        <div class="fone-page" data-at="menu more share list further app yes" hidden>
+        <div class="fone-page" data-at="menu more share list further app addpage tohome yes" hidden>
           <div class="fone-web" aria-hidden="true">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
-          <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="fox" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button></div>
+          <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="fox" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button><button class="fone-key" type="button" data-press="three" aria-label="The three lines">{{sprite:threelines:2}}</button></div>
           <div class="fone-list" data-at="share"><button class="fone-key" type="button" data-press="share">Share {{sprite:share:2}}</button><span aria-hidden="true">Bookmarks</span><span aria-hidden="true">Find on page</span></div>
           <div class="fone-list" data-at="list"><span aria-hidden="true">Copy</span><span aria-hidden="true">Bookmark</span><button class="fone-key" type="button" data-press="list">Add to Home Screen {{sprite:addhome:2}}</button><span aria-hidden="true">Print</span></div>
           <div class="fone-list" data-at="more"><span aria-hidden="true">New tab</span><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="install">Install and create shortcut</button><span aria-hidden="true">Settings</span></div>
           <div class="fone-list" data-at="further"><span aria-hidden="true">Bookmark page</span><span aria-hidden="true">Find in page</span><button class="fone-key" type="button" data-press="further">More</button><span aria-hidden="true">Settings</span></div>
           <div class="fone-list" data-at="app"><span aria-hidden="true">Translate page</span><button class="fone-key" type="button" data-press="app">Add app to Home screen {{sprite:addhome:2}}</button><span aria-hidden="true">Save as PDF</span></div>
+          <div class="fone-list" data-at="addpage"><span aria-hidden="true">Downloads</span><button class="fone-key" type="button" data-press="addpage">Add page to {{sprite:addhome:2}}</button><span aria-hidden="true">Settings</span></div>
+          <div class="fone-list" data-at="tohome"><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="tohome">Home screen</button></div>
           <div class="fone-list fone-ask" data-at="yes"><span class="asks-what" aria-hidden="true">{{sprite:reelie:1}}<span>Pixel Reel</span></span><button class="fone-key" type="button" data-press="yes">Add</button></div>
         </div>
       </div>
@@ -90,6 +95,11 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
         <li>Press {{sprite:dots:1}} to the right of the address.</li>
         <li>Press <b>Install and create shortcut</b>. On some, it says <b>Add to Home screen</b>.</li>
         <li>Press <b>Install</b>.</li></ol></dd></div>
+      <div data-not-app><dt>Samsung phone, in its own browser</dt><dd><ol>
+        <li>Press {{sprite:threelines:1}} at the bottom right of the screen.</li>
+        <li>Press <b>Add page to</b>.</li>
+        <li>Press <b>Home screen</b>.</li>
+        <li>Press <b>Add</b>.</li></ol></dd></div>
       <div data-not-app><dt>Android phone, in Firefox</dt><dd><ol>
         <li>Press {{sprite:dots:1}} beside the address.</li>
         <li>Press <b>More</b>.</li>
