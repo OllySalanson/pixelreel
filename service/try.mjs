@@ -71,7 +71,7 @@ const BARE = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.){1,4}(?:com|org|uk|ie|scot
 /** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link; but "amazon.com", which nobody here can read, is the name of a thing to explain. */
 const addressed = (note) => (!BARE.test(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? note : `https://${note}`);
 /** The notes a note is (apartFromLinks), with such an address on a line beside what is asked of it too. */
-const withAddress = (note) => { const apart = apartFromLinks(note.split('\n').map(addressed).join('\n')); return apart.length > 1 ? apart : [addressed(note)]; };
+const withAddress = (note) => [note, note.split('\n').map(addressed).join('\n')].map(apartFromLinks).find((apart) => apart.length > 1) ?? [addressed(note)];
 
 /** What the visitor asked for, tidied to one line, or a TryError saying why it will not do. */
 export function tidyAbout(about) {
