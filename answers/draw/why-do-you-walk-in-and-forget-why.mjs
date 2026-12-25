@@ -4,8 +4,8 @@ export const question = 'Why do you walk in and forget why?', title = 'WHY FORGE
 export const says = [
   'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
   'Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first.',
-  'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
-  'It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast.',
+  'Your short-term memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out.',
+  'If the doorway idea is right, a new room is like turning a page in a book. The old page closes, and what was written there fades fast.',
   'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.',
   'Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor.'
 ];
@@ -565,17 +565,18 @@ export function draw(scene, t, px) {
         px.poly([[x - 3 + sw, y - 12], [x - 1 + sw, y - 12], [x - 3, y - 5], [x - 6, y - 4], [x - 5, y - 6]], GO2);
       });
     };
-    // a boot, toe first, doing the shoving
-    const boot = (x, y) => {
-      px.outlined(() => {
-        px.poly([[x + 8, y - 19], [x - 2, y - 19], [x - 2, y - 10], [x - 6, y - 8.5], [x - 9, y - 6], [x - 9, y - 2], [x + 8, y - 2]], G1);
-        px.rect(x + 5, y - 18, 3, 16, G0);
-        px.rect(x - 1, y - 16, 2, 8, G2);
-        px.rect(x - 7, y - 7, 4, 1, G2);
-        px.rect(x - 2, y - 19, 10, 2, G0);
-        px.rect(x - 10, y - 2, 19, 2, PAP1);
-      });
-      px.rect(x + 3, y - 2, 1, 2, K);
+    // a new room: a little door standing open, its warm light and its mat, doing the shoving
+    const door = (x, y) => {
+      px.outlined(() => px.rect(x - 9, y - 21, 18, 21, W0));
+      px.rect(x - 7, y - 19, 14, 19, GO2);
+      px.rect(x - 7, y - 5, 14, 5, GO);
+      px.rect(x - 3, y - 15, 5, 5, WH);
+      px.rect(x - 2, y - 14, 3, 3, BAND);
+      // the door itself, swung towards us
+      px.outlined(() => px.poly([[x + 2, y - 19], [x + 8, y - 21], [x + 8, y], [x + 2, y - 2]], G1));
+      px.poly([[x + 2, y - 19], [x + 3, y - 19], [x + 3, y - 2], [x + 2, y - 2]], G2);
+      px.rect(x + 7, y - 20, 1, 19, G0);
+      px.rect(x + 4, y - 10, 1, 2, GO2);
     };
     const S = 23;
     const x1 = R(54 - S * c + 62 * (1 - a)), x2 = R(78 - S * c + 42 * (1 - b)), x3 = R(79 + 42 * (1 - c));
@@ -585,7 +586,7 @@ export function draw(scene, t, px) {
       bell(x2, seat(x2), ringing ? R(Math.sin(sec * 9)) : 0);
       if (ringing) for (const v of [-15, -10, -5]) ln(x2 + 12, seat(x2) + v, x2 + 15, seat(x2) + v + (v + 10) / 5, WH);
     }
-    if (c > 0) boot(x3, seat(x3));
+    if (c > 0) door(x3, seat(x3));
     // the errand, over the edge and down towards us
     const sx = 31 - 21 * c, ux = sx + 7 * fall, uy = mixn(seat(sx + 2) - 10, 44, fall * fall);
     if (fall > 0.3) {
