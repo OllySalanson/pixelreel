@@ -470,7 +470,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted, still: /);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, away, wanted, still: /);
   });
 
   it('brings the reel\'s key with a question about it, so that its writer may be told what was typed for it, and none with a first reel', () => {

@@ -16,7 +16,7 @@ import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { lookIn, PRESS_KEEP_MS, PRESSES, pressOf, startLookingIn, throughDoor } from '../site/js/door.js';
-import { openedMine, readMine } from '../site/js/mine.js';
+import { openedMine, readAway, readMine } from '../site/js/mine.js';
 import { FOUND_SAYS, startNotes } from '../site/js/notes.js';
 import { keepTogether } from '../site/js/together.js';
 import { claimWanted } from '../site/js/unsent.js';
@@ -287,6 +287,26 @@ describe('one press of Make it', () => {
       if (signedIn) assert.equal(await jo.left(), 2, 'and one is counted');
       else assert.match(jo.jar.get(MADE_COOKIE), new RegExp(`\\.${jo.got[0]}$`), 'their device has it listed, as it would have been');
     }
+  });
+
+  it('is on no list, and nothing says it was made, where its words were somebody’s own trouble', async () => {
+    const jo = await person();
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => {
+      await press('my husband hits me');
+      for (let i = 0; i < 1000 && !jo.got.length; i++) await settle(5);   // on a slow machine the press is still on its way
+    });
+    assert.equal(jo.got.length, 1, 'the reel was begun, and they never heard so');
+    await written();
+    assert.doesNotMatch(jo.stored[PRESSES], /husband|hits/, 'no word of it is kept');
+    jo.line = 'fine';
+    await jo.open(async ({ says }) => {   // whoever opens it there next
+      assert.equal(await lookIn(), null);
+      assert.doesNotMatch(says(), /made after all/);
+    });
+    assert.deepEqual(shelf(jo), []);
+    const [away] = readAway({ getItem: (key) => jo.stored[key] ?? null });
+    assert.equal(away?.id, jo.got[0], 'its key is kept where every such reel’s is, so its own page can still delete it');
   });
 
   it('is found on a page left open as the internet comes back, which says one fewer is left', async () => {
