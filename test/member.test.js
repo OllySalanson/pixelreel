@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
-import { DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
+import { ACCOUNT_SEEN, afreshForOthers, DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
@@ -260,28 +260,23 @@ describe('an account\'s own page', () => {
     });
   });
 
-  // signed out on another page of ours, and Back pressed by whoever sat down next: their address and their reels' names were on the screen (25 Dec 2026)
-  it('shows nothing of the last one in where Back brings it back, and stays as it is for its own', async () => {
-    const mine = 'pixelreel-mine-with', seen = 'pixelreel-account', sam = { ...JO, of: 'sams-mark' };
-    const tried = [], back = (is, { left = {}, now }) => onPage(page('you'), { address: '/you', stored: is, answer: () => Response.json({}) }, async ({ $, tell, stored }) => {
-      let held = null;
-      const door = { ...doorWith(null), now: async ({ fresh } = {}) => (fresh ? new Promise((done) => { held = () => done(now); }) : sam) };
-      startYou(door);
-      await settle();
-      assert.deepEqual([$('you-cards').hidden, $('you-email').textContent], [false, JO.email]);
-      tell('pageshow', undefined, { persisted: false });
-      assert.equal(held, null, 'opened, and not brought back');
-      for (const [name, value] of Object.entries(left)) if (value === null) delete stored[name]; else stored[name] = value;
-      tell('pageshow', undefined, { persisted: true });
-      await settle();
-      const at = $('you-cards').hidden;
-      held();
-      await settle();
-      tried.push([at, $('you-cards').hidden, $('you-email').textContent]);
-    });
-    const theirs = () => ({ [seen]: 'in', [mine]: JSON.stringify({ of: 'sams-mark', ids: [], gone: [], at: 1 }) }), kim = { ...JO, of: 'kims-mark', email: 'kim@example.org' };
-    for (const how of [{ now: sam }, { now: null }, { left: { [seen]: 'out', [mine]: null }, now: null }, { left: { [mine]: JSON.stringify({ of: 'kims-mark', ids: [], gone: [], at: 2 }) }, now: kim }]) await back(theirs(), how);
-    assert.deepEqual(tried, [[false, false, JO.email], [false, false, JO.email], [true, true, JO.email], [true, false, 'kim@example.org']]);
+  // signed out on another page of ours, and Back pressed by whoever sat down next: their address, their reels' names and what they pay were on the screen (25 Dec 2026)
+  it('is opened afresh where Back brings it back to anybody but the one it was left by', async () => {
+    const mine = 'pixelreel-mine-with', of = (mark) => JSON.stringify({ of: mark, ids: [], gone: [], at: 1 }), tried = {};
+    for (const [who, now] of Object.entries({ theirs: {}, nobody: { [ACCOUNT_SEEN]: 'out', [mine]: of('') }, another: { [mine]: of('kims-mark') } })) {
+      await onPage(page('you'), { address: '/you', stored: { [ACCOUNT_SEEN]: 'in', [mine]: of('sams-mark') } }, async ({ document, tell }) => {
+        let afresh = 0;
+        globalThis.location.reload = () => { afresh += 1; };
+        document.documentElement ??= { style: {} };
+        afreshForOthers();
+        tell('pageshow', undefined, { persisted: false });
+        tell('pagehide');
+        for (const [name, value] of Object.entries(now)) localStorage.setItem(name, value);
+        tell('pageshow', undefined, { persisted: true });
+        tried[who] = [afresh, document.documentElement.style.visibility];
+      });
+    }
+    assert.deepEqual(tried, { theirs: [0, undefined], nobody: [1, 'hidden'], another: [1, 'hidden'] });
   });
 
   it('has the way to the name they gave their reels once the plan for it has ended, to see it and take it off', async () => {

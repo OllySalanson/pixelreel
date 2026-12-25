@@ -84,6 +84,9 @@ export function leftHere(now, at = {}) {
 /** And with nothing to say, signed out or with no allowance: no number anywhere, and the plan as the page itself has it. */
 const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '', 'left-more': '', 'plan-more': '' };
 
+/** How long after it last asked who is signed in a page asks again, as somebody comes back to it. */
+const ASK_AGAIN_MS = 3 * 60_000;
+
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
 
@@ -169,6 +172,21 @@ export function notDoneSays(how, { closing = false } = {}) {
 
 /** Where this device remembers whether it was signed in last ('in' or 'out'), to show it on the keys to the panel as a page opens. */
 export const ACCOUNT_SEEN = 'pixelreel-account';
+
+/**
+ * Has a page that shows somebody's account opened afresh where Back brings it back and somebody else, or nobody, has been signed in here since it was left. A browser brings it back just as it was: signed out
+ * on another page of ours, their address, the names of their reels and what they pay were on the screen again for whoever sat down next (25 Dec 2026). Out of sight until it has.
+ */
+export function afreshForOthers() {
+  const who = () => { try { return `${deviceStorage().getItem(ACCOUNT_SEEN)} ${readWith(mineStorage()).of}`; } catch { return ''; } };
+  let left = who();
+  addEventListener('pagehide', () => { left = who(); });
+  addEventListener('pageshow', (e) => {
+    if (!e.persisted || who() === left) return;
+    document.documentElement.style.visibility = 'hidden';
+    location.reload();
+  });
+}
 
 /**
  * What is said once signing out, or deleting the account, is done. It stays to say it, with the way to sign
@@ -701,6 +719,7 @@ export function startDoor() {
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
   try { sayElsewhere(seen() === 'out' && localStorage.getItem(OUT_ELSEWHERE) !== null); } catch { /* not said */ }
+  let askedAt = 0, holds = Infinity;   // when it was last asked, and until when what this page says is left holds good (leftHere's `until`)
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
     const last = seen();
@@ -711,6 +730,7 @@ export function startDoor() {
     return hasTheirs() ? theyLeft().then(() => now) : Promise.resolve(now);
   };
   const asked = () => {
+    askedAt = Date.now();
     const had = hasTheirs();   // before it is asked: whoever signs in meanwhile, in another tab, keeps what they bring
     return accountNow().then(async (now) => {
       if (!now) return now;
@@ -742,8 +762,10 @@ export function startDoor() {
    * nowhere else. `reels` is together.js, and the page is told whether it was done `here`, or is known to have been done on another
    * device (`elsewhere`); the reels `stay` are left on it. Gives back the ids of the reels that went.
    */
+  let wentOut = 0;   // how many times this page has let go of an account, and told of it
   const letGo = (reels, { closing = false, here = true, elsewhere = false, stay = [] } = {}) => {
     if (step === 'in') step = null;
+    wentOut += 1;
     const { of } = readWith(mineStorage());
     const left = reels?.endTogether({ closed: closing, stay }) ?? [];   // first: another tab that hears of it (mark) lets go of what is still here
     mark(false);
@@ -759,11 +781,15 @@ export function startDoor() {
   const together = (whose = null) => import('./together.js').then(({ startTogether }) => startTogether(whose)).catch(() => { /* asked again on the next page */ });
   addEventListener(FOUND, () => { if (seen() !== 'out') asked(); });   // a reel found was counted, so there is one fewer left than this page says
   // how many new reels are left, wherever this page says so, and kept for the next one to be drawn with
+  const putLeft = (here) => {
+    markLeft(root, here);
+    holds = here?.until ?? Infinity;
+    for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
+  };
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
-    markLeft(root, here);
+    putLeft(here);
     if (here?.none && !here.paid) mention('last_free');
-    for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
   // back from paying, at the box they wanted more reels from (Till.handle): said over it, where there is a till
@@ -820,10 +846,13 @@ export function startDoor() {
   const offer = dialog.dataset.offer ?? '';
   // Signed in: the panel goes, and they are back where they were, with a tick on the person in the bar, and the home page theirs
   // (front.mjs). It stood open on Sign out and Close account, over the very thing they had signed in to do (23 Dec 2026)
+  // an address or a number typed is nobody's else: once out again on the same page, the last one's address was in the box, for whoever pressed Sign in next (25 Dec 2026)
+  const empty = () => { address.value = digits.value = ''; sentTo = null; };
   const signedIn = (known = null, { here = true } = {}) => {
     if (here) claimWanted(asker);
     says.textContent = '';
     step = 'in';
+    empty();
     mark(true);
     keep(null);
     together(known?.of);
@@ -840,22 +869,38 @@ export function startDoor() {
   // a sign-in refused (its link or number used, or run out) where this browser is signed in all the same, as another tab
   // used the same email: shown signed in, never told it failed (tabs hunt F2, 18 Dec 2026). True if it is. Not where it is somebody else
   // (`other`): on a shared computer the panel shut as if it had worked, and what they made next went to the other's account (25 Dec 2026)
-  const inAlready = async ({ other = false } = {}) => {
-    if (other) return false;
+  const inAlready = async ({ status, answer }) => {
+    if (status !== 422 || answer.other) return false;
     const now = await accountNow();
     if (!now?.signedIn) return false;
     if (step !== 'in') signedIn(now);
     return true;
   };
-  // signed in or out in another tab: the keys say so, and an open panel too, and the box's "Sign in to make more" goes
-  addEventListener('storage', (e) => {
-    if (e.key !== ACCOUNT_SEEN && e.key !== null) return;
+  // signed in or out in another tab: the keys say so, and an open panel too, and the box's "Sign in to make more" goes. One opened signed in is told of it as well (25 Dec 2026)
+  const follow = () => {
+    const was = root.dataset.account === 'in', before = wentOut;
     look().then((now) => {
-      if (!now || now.signedIn === (step === 'in')) return;
+      if (!now || now.signedIn === was) return;
       if (now.signedIn && dialog.open) { signedIn(now, { here: false }); return; }
       step = now.signedIn ? 'in' : null;
+      if (!now.signedIn) {
+        empty();
+        if (wentOut !== before) return;   // told already (letGo)
+        showLeft(now);
+      }
       dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: now.signedIn, here: false } }));
     });
+  };
+  addEventListener('storage', (e) => {
+    if (e.key === ACCOUNT_SEEN || e.key === null) follow();
+    // how many are left, as the other tab says it: only shown here, as each that kept it again would have the other do the same
+    else if (e.key === REELS_LEFT && e.newValue && root.dataset.account === 'in') { try { putLeft(JSON.parse(e.newValue)); } catch { /* as it was */ } }
+  });
+  // and asked again where Back brings the page back with an old count on it, or it is come back to past the day more reels come (it still said there were none, and sold some), or
+  // a while after it last asked: signed out meanwhile on their phone, a library's computer left on their account went on showing it (25 Dec 2026)
+  addEventListener('pageshow', (e) => { if (e.persisted) follow(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && root.dataset.account === 'in' && (Date.now() > holds || Date.now() - askedAt > ASK_AGAIN_MS)) follow();
   });
   /** What they are signing in to buy, over the ways in: the ticket for it (ticket.js). None, and it is as ever. */
   const ticket = (to = null) => {
@@ -989,7 +1034,7 @@ export function startDoor() {
     if (done === undefined || step === 'in') return;   // a press while one is asked, or an answer once signed in
     if (done?.ok) signedIn();
     else if (!done) digitsSays.textContent = lostSays();
-    else if (!(await inAlready(done.answer))) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
+    else if (!(await inAlready(done))) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
   });
   linkButton.addEventListener('click', async () => {
     const done = await signIn(linkButton, { code, ...more() });
@@ -999,7 +1044,7 @@ export function startDoor() {
     code = null;
     keep({ code: undefined });
     if (done.ok) signedIn();
-    else if (!(await inAlready(done.answer))) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    else if (!(await inAlready(done))) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
   });
   /**
    * Signs out, as the account page asks (you.js), or with `closing` deletes the account (delete.js): { out, closed, said, back }, whether nobody is signed in
@@ -1044,7 +1089,8 @@ export function startDoor() {
   } else if (waiting()?.open) {
     // reloaded with the panel open on a sign-in under way: it opens again on that step, unless signed in meanwhile
     accountNow().then((now) => {
-      if (now?.signedIn) keep(null);
+      const { to = null } = waiting() ?? {};   // or somebody else is, on a computer they share, while its number is waited for
+      if (now?.signedIn && (!to || to === String(now.email).toLowerCase())) keep(null);
       else if (!dialog.open) resume();
     });
   }
@@ -1080,6 +1126,7 @@ export function startDoor() {
     /** Whether a sign-in by email is under way in this tab, its number or link not used yet. */
     waiting: () => Boolean(waiting())
   };
+  if ($('you') || $('leaving') || $('plans')) afreshForOthers();
   if ($('you')) import('./you.js').then(({ startYou }) => startYou(door));
   if ($('leaving')) import('./delete.js').then(({ startLeaving }) => startLeaving(door));
   if ($('stop')) import('./stop.js').then(({ startStop }) => startStop());
