@@ -25,6 +25,9 @@ describe('a line read in pieces', () => {
       // a time, and the half of the day it is in
       ['Come at 5:30.', 'Come at 5:30pm.', '5:30pm', '5:30pm'],
       ['Come at 5:30.', 'Come at 17:30.', '5:30pm', '17:30'],
+      ['We shut at 5.', 'We shut at 1.', 'Shuts 5pm', 'Shuts 1pm'],
+      ['The bar shuts at 7.', 'The bar shuts at 11.', 'Shuts 7pm', 'Shuts 11pm'],
+      ['The nurse is in at 2.', 'The nurse is in at 10.', 'Nurse, 2pm', 'Nurse, 10'],
       ['Come at 11:30.', 'Come at 2:30.', '11:30am', '2:30pm'],
       ['Come at 8:30 am.', 'Come at 9:30 am.', '8:30am, 8:30pm', '9:30am, 8:30pm'],
       ['Come at 8:30 in the morning.', 'Come at 9:30 in the morning.', '8:30pm', '8:30pm'],
@@ -127,12 +130,97 @@ describe('a line read in pieces', () => {
     assert.equal(swapped('You owe \u00a330', swapsIn('You owe \u00a330, and \u00a330 more if you are late.', 'You owe \u00a330, and \u00a350 more if you are late.')), 'You owe \u00a330');
     assert.equal(swapped('4 times a day', swapsIn('Take 4 tablets 4 times a day for 4 days.', 'Take 4 tablets 3 times a day for 4 days.')), '3 times a day');
     assert.equal(swapped('Opens at 7', swapsIn('Room 7 opens at 7.', 'Room 9 opens at 7.')), 'Opens at 7');
+    // what leads into the first of them is its own where nothing comes after it, and of both in "from £12 to £12"; and two that stand on the picture as in the line go by their place
+    for (const [was, now, shown] of [
+      ['The fine is \u00a335, or \u00a335 if you pay within 14 days.', 'The fine is \u00a340, or \u00a335 if you pay within 14 days.', { 'Fine \u00a335': 'Fine \u00a340', '\u00a335 or \u00a335': '\u00a340 or \u00a335', '\u00a335 in 14 days': '\u00a335 in 14 days' }],
+      ['Your rent goes up from \u00a312 to \u00a312 a week.', 'Your rent goes up from \u00a310 to \u00a312 a week.', { 'Rent now \u00a312': 'Rent now \u00a312', '\u00a312 to \u00a312': '\u00a310 to \u00a312' }],
+      ['It is \u00a33 for each of the 8 children in Year 8.', 'It is \u00a33 for each of the 4 children in Year 8.', { '8 children': '4 children', 'Year 8': 'Year 8', 'Year 8: 8 children': 'Year 8: 4 children' }],
+      ['Catch bus 4 at 4 on 14 March.', 'Catch bus 4 at 10 on 14 March.', { 'Bus 4 at 4': 'Bus 4 at 10', 'Bus 4': 'Bus 4' }],
+      ['Council tax goes up by 3%, and you save 3% if you live alone.', 'Council tax goes up by 5%, and you save 3% if you live alone.', { 'Up 3%': 'Up 5%', 'Save 3%': 'Save 3%', '3%': '3%' }],
+      ['Sam needs 5 ml at tea and 5 ml at bedtime.', 'Sam needs 10 ml at tea and 5 ml at bedtime.', { 'Tea: 5 ml': 'Tea: 10 ml', 'Bedtime: 5 ml': 'Bedtime: 5 ml', 'Sam: 5 ml': 'Sam: 5 ml' }],
+      // a comma or an "and" in what is said of the first does not hand its words to the second
+      ['Warfarin: 5 mg on Monday, Wednesday and Friday and 5 mg on Sunday.', 'Warfarin: 5 mg on Monday, Wednesday and Friday and 3 mg on Sunday.', { 'Wednesday: 5 mg': 'Wednesday: 5 mg', 'Friday: 5 mg': 'Friday: 5 mg', 'Sun 5 mg': 'Sun 3 mg' }],
+      ['Take 2 tablets, with food, in the morning and 2 tablets at night.', 'Take 2 tablets, with food, in the morning and 1 tablet at night.', { 'Morning: 2 tablets': 'Morning: 2 tablets', 'Night: 2 tablets': 'Night: 1 tablet' }],
+      ['Rent is \u00a3650 for May, June and July and \u00a3650 for August.', 'Rent is \u00a3650 for May, June and July and \u00a3700 for August.', { 'June: \u00a3650': 'June: \u00a3650', 'August: \u00a3650': 'August: \u00a3700' }],
+      // the same hour in the morning and at night, half of one, and how often
+      ['Take 2 tablets at 8am and 2 tablets at 8pm.', 'Take 2 tablets at 8am and 1 tablet at 8pm.', { '8am: 2 tablets': '8am: 2 tablets', '8pm: 2 tablets': '8pm: 1 tablet' }],
+      ['Take half a tablet with food in the morning and half a tablet with food at night.', 'Take half a tablet with food in the morning and one tablet with food at night.', { 'Morning: half a tablet': 'Morning: half a tablet', 'Night: half a tablet': 'Night: one tablet' }],
+      ['Calpol twice a day with food, Nurofen twice a day with food.', 'Calpol twice a day with food, Nurofen once a day with food.', { 'Calpol twice a day': 'Calpol twice a day', 'Nurofen twice a day': 'Nurofen once a day' }],
+      // an age is no dose, and what is over a number is not what is under it
+      ['Give 5 ml to babies under one, and 5 ml to children under five.', 'Give 10 ml to babies under one, and 5 ml to children under five.', { 'Under five: 5 ml': 'Under five: 5 ml', 'Under one: 5 ml': 'Under one: 10 ml' }],
+      ['From 6 months give 2.5 ml, from 2 years give 2.5 ml.', 'From 6 months give 2.5 ml, from 2 years give 5 ml.', { 'Under 2 years: 2.5 ml': 'Under 2 years: 2.5 ml' }],
+      // what may be said of both, and what the line never says
+      ['Give 5 ml of Calpol and 5 ml of Nurofen at bedtime.', 'Give 5 ml of Calpol and 2.5 ml of Nurofen at bedtime.', { 'Bedtime: 5 ml': 'Bedtime: 5 ml', 'Nurofen: 5 ml': 'Nurofen: 2.5 ml' }],
+      ['Insulin: inject 10 units before breakfast, then inject 10 units before tea.', 'Insulin: inject 8 units before breakfast, then inject 10 units before tea.', { 'Insulin: 10 units': 'Insulin: 10 units', 'Insulin at teatime: 10 units': 'Insulin at teatime: 10 units' }],
+      ['Parked for 2 hours, and the free time is 2 hours.', 'Parked for 3 hours, and the free time is 2 hours.', { 'Over the 2 hour limit': 'Over the 2 hour limit' }],
+      // two with a slash, two numbers to ring that end alike, and two days of the month
+      ['Blood pressure: 140 over 90 on the left arm, 140 over 90 on the right.', 'Blood pressure: 140 over 90 on the left arm, 150 over 90 on the right.', { 'Left: 140/90': 'Left: 140/90' }],
+      ['Ring 01632 960124 in the day and 01632 960124 at night.', 'Ring 01632 960124 in the day and 01632 960199 at night.', { 'Day: 960124': 'Day: 960124' }],
+      ['Dentist on 5 May, optician on 5 May.', 'Dentist on 5 May, optician on 12 May.', { 'Dentist 5/5': 'Dentist 5/5' }],
+      // what the picture says and the line never does: a noun said once in the line is no sure sign
+      ['The morning dose is 10 units and at teatime have 10 units.', 'The morning dose is 14 units and at teatime have 10 units.', { 'Evening dose: 10 units': 'Evening dose: 10 units', 'Morning dose: 10 units': 'Morning dose: 14 units' }],
+      ['The left eye needs 2 drops and the other one needs 2.', 'The left eye needs 3 drops and the other one needs 2.', { 'Right eye: 2 drops': 'Right eye: 2 drops', 'Left eye: 2 drops': 'Left eye: 3 drops' }],
+      ['The first child gets \u00a326 a week and the second gets \u00a326 a week.', 'The first child gets \u00a327 a week and the second gets \u00a326 a week.', { '2nd child: \u00a326': '2nd child: \u00a326', '1st child: \u00a326': '1st child: \u00a327' }],
+      ['Metformin 500 mg with breakfast; metformin 500 mg with dinner.', 'Metformin 500 mg with breakfast; metformin 1000 mg with dinner.', { 'Metformin 500 mg': 'Metformin 500 mg', 'Dinner: 500 mg': 'Dinner: 1000 mg' }],
+      // the label of a few words that the line has in one place only
+      ['Adults take 2 tablets, and children take 2 tablets a day.', 'Adults take 2 tablets, and children take 1 tablet a day.', { 'Adults: 2 tablets a day': 'Adults: 2 tablets a day', 'Children: 2 tablets a day': 'Children: 1 tablet a day' }],
+      ['Call 999 for a fire and ring 999 for a stolen bike.', 'Call 999 for a fire and ring 101 for a stolen bike.', { 'Fire? Ring 999': 'Fire? Ring 999', 'Stolen bike: ring 999': 'Stolen bike: ring 101' }],
+      // a short hour is either's, and so is a day of the month
+      ['Take one at 8am and one at 8pm.', 'Take one at 9am and one at 8pm.', { 'Night pill at 8': 'Night pill at 8', '8am': '9am', '8pm': '8pm' }],
+      ['Rent is due on the 5th and your jab is on 5 June.', 'Rent is due on the 6th and your jab is on 5 June.', { 'Jab: 5 June': 'Jab: 5 June' }],
+      // two on the picture in the other order, and somebody who is "she" the second time
+      ['Have 10 units before breakfast and 10 units before tea.', 'Have 10 units before breakfast and 14 units before tea.', { 'Evening 10, morning 10': 'Evening 10, morning 10', 'Tea 10, breakfast 10': 'Tea 14, breakfast 10' }],
+      ['Gran takes 2 pills at 8 and she takes 2 pills at noon.', 'Gran takes 3 pills at 8 and she takes 2 pills at noon.', { 'Gran at lunchtime: 2 pills': 'Gran at lunchtime: 2 pills' }],
+      // the line's own words, and the whole of it
+      ['Bake for 20 minutes, turn it round and bake for another 20 minutes.', 'Bake for 20 minutes, turn it round and bake for another 10 minutes.', { 'Another 20 minutes': 'Another 10 minutes' }],
+      ['Two pizzas for \u00a312, or two for \u00a312 with chips.', 'Two pizzas for \u00a312, or two for \u00a315 with chips.', { 'Two pizzas for \u00a312, or two for \u00a312 with chips.': 'Two pizzas for \u00a312, or two for \u00a315 with chips.' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${now} ${before}`);
+  });
+
+  // and 186 more changes by somebody else, who had not seen the rules either: 106 of 661 were wrong, and now 84, all but four of them left as they were (25 Dec 2026)
+  it('changes the one that was meant, of two that are the same', () => {
+    for (const [was, now, shown, is] of [
+      ['Iron is 5 mg and zinc is 5 mg.', 'Iron is 8 mg and zinc is 5 mg.', 'Iron 5 mg, Zinc 5 mg', 'Iron 8 mg, Zinc 5 mg'],
+      ['The rent is £600 and the deposit is £600 to start with.', 'The rent is £650 and the deposit is £600 to start with.', 'Deposit £600', 'Deposit £600'],
+      ['We take £50 on 1 May and £50 on 1 June.', 'We take £50 on 1 May and £60 on 1 June.', '1 May: £50', '1 May: £50'],
+      ['We take £50 on 1 May and £50 on 1 June.', 'We take £50 on 1 May and £60 on 1 June.', '£50 on 1 June', '£60 on 1 June'],
+      // a day and its month with a slash between them, and no dose, no score and no 24/7
+      ['Take half a tablet from 1 February.', 'Take half a tablet from 3 February.', '1/2 tablet', '1/2 tablet'],
+      ['The helpline is open 24/7 until 24 July.', 'The helpline is open 24/7 until 25 July.', 'OPEN 24/7', 'OPEN 24/7'],
+      ['Your score of 7 out of 10 came on 7 October.', 'Your score of 7 out of 10 came on 8 October.', '7/10', '7/10'],
+      ['The deadline is 5 April 2026.', 'The deadline is 6 May 2027.', '05/04/2026, 5/4/26', '06/05/2027, 6/5/27'],
+      ['The deadline is 5 April 2026.', 'The deadline is 5 April 2027.', '05/04/2026', '05/04/2027'],
+      // a time and a year, said in words
+      ['Your appointment is at two fifteen.', 'Your appointment is at two thirty.', '2:15. Come 15 minutes early', '2:30. Come 15 minutes early'],
+      ['It opened in nineteen eighty-four.', 'It opened in nineteen ninety-four.', '1984: 84 pupils', '1994: 84 pupils'],
+      // the month is no "may", nor Bill a bill
+      ['The exam is in May.', 'The exam is in June.', 'You may bring a pen. May', 'You may bring a pen. June'],
+      ['Ring Bill about it.', 'Ring Ann about it.', 'Your bill. Bill', 'Your bill. Ann'],
+      // which one it is, and how many there are
+      ['Your payment comes on the 28th.', 'Your payment comes on the 25th.', 'Within 28 days', 'Within 28 days'],
+      ['Take the number 30 bus.', 'Take the number 35 bus.', 'Every 30 mins', 'Every 30 mins'],
+      ['Go to Ward 12.', 'Go to Ward 14.', 'Ward 12, 12 weeks', 'Ward 14, 12 weeks'],
+      ['Come at 10.', 'Come at 11.', '10 children', '10 children'],
+      ['It takes two or three weeks.', 'It takes five or six weeks.', '2-3 weeks', '5-6 weeks'],
+      ['Ages 5 and 6 go first.', 'Ages 7 and 8 go first.', 'Ages 5-6', 'Ages 7-8'],
+      // as it was written
+      ['It costs 2 pounds 50 plus a tip.', 'It costs 3 pounds 50 plus a tip.', '£2.50', '£3.50'],
+      ['It takes 2 million pounds.', 'It takes 3 million pounds.', '2 million', '3 million'],
+      ['Six people have the key.', 'Seven people have the key.', 'Only six people', 'Only seven people'],
+      ['We sold ten thousand cakes.', 'We sold twenty thousand cakes.', '10,000 cakes', '20,000 cakes'],
+      ['Your scan is at 9.15am.', 'Your scan is at 10am.', '9:15', '10:00']
+    ]) assert.equal(swapped(shown, swapsIn(was, now)), is, `${was} ${now}`);
   });
 
   it('is read in no time, whatever is typed', () => {
-    const began = performance.now();
+    const began = process.cpuUsage();   // its own time, however busy the machine is
     for (const one of ['1234 ', 'a-1.', 'a', 'a-', '£5 to ', "'s", '1/', '(1) ', '+0 ']) piecesOf(one.repeat(8000 / one.length));
     for (const one of ['1 ', '1-', 'May 5 ']) { const line = one.repeat(600 / one.length); swapped(line, swapsIn(line, `${line}9`)); swapped(line, swapsIn(line, line.replace(/[15](?=\D*$)/, '9'))); }
-    assert.ok(performance.now() - began < 3000, `${Math.round(performance.now() - began)} ms`);
+    assert.deepEqual(swapsIn('1-'.repeat(1400), '1-'.repeat(7900)), [], 'longer than anybody says');
+    // one word of 95 fives, every third put right, beside a page of them: half a minute, until so many changes were taken for a line written anew
+    const fives = Array(95).fill('5'), other = fives.map((five, i) => (i % 3 ? five : '6'));
+    swapped(`${fives.join('-')} `.repeat(16), swapsIn(`A ${fives.join('-')}`, `A ${other.join('-')}`));
+    const { user, system } = process.cpuUsage(began), took = Math.round((user + system) / 1000);
+    assert.ok(took < 3000, `${took} ms`);
   });
 });
