@@ -5,7 +5,7 @@ export const says = [
   'Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself.',
   'Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work.',
   'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
-  'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through.',
+  'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through.',
   'So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves.',
   'But not every plate stays cool. Metal rims can spark, and damp clay or some glazes absorb waves, so those plates can heat up themselves.',
   'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.'

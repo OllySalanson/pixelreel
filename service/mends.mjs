@@ -97,7 +97,7 @@ export const MENDS = [
   { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
     say: 'Spiders don\'t stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral.', title: 'Dry threads' },
   { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
-    say: 'When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
+    say: 'When it builds, though, it must touch the sticky spiral. Its hairy legs touch as little as they can, and any glue slides to the hair tips and drips off.',
     title: 'Glue slides off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
 
   // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
@@ -221,7 +221,7 @@ export const MENDS = [
     say: 'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
     caption: 'Moving stripes may blur together in a herd.' },
   { was: 'That\'s why zebras thrive where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
-    say: 'Stripes are also boldest where biting flies are worst, which fits. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+    say: 'Stripes are also boldest where biting flies are worst, which fits. A zebra\'s coat isn\'t just decoration. It\'s quiet, daily protection.' },
 
   // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
   { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
@@ -354,6 +354,7 @@ export const MENDS = [
     say: 'A garden spider\'s round web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.',
     title: 'Two kinds of thread' },
   { was: 'Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.',
+    say: 'The spider\'s feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.',
     title: 'Special feet' },
   { was: 'It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.',
     title: 'Careful steps' },
@@ -419,7 +420,7 @@ export const MENDS = [
   { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
     say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
   { was: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
-    say: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out.',
+    say: 'Your short-term memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out.',
     title: 'Short memory', caption: 'Short-term memory holds only a few things.' },
   // why do you jolt awake as you fall asleep: it comes as you drift off, and nobody says "ignorable"
   { was: 'Your brain keeps checking those signals, because sudden stillness could mean you\'ve fallen, been knocked over, or lost your balance.',
@@ -586,18 +587,18 @@ export const MENDS = [
   { was: 'Your fingers feel touch especially well. They pack in far more nerve endings than your back or your legs do.',
     say: 'Fingertips are among the best places for feeling exactly where a pain is. They also pack in far more touch nerves than your back or legs do.', caption: 'Fingertips pack in many more touch nerves.' },
   { was: 'When you hear music, your brain is always guessing the next note, so each tune gets rehearsed.',
-    say: 'When you hear music, your brain keeps guessing the next note. Songs you heard not long ago are more likely to stick.' },
+    say: 'When you know a song, your brain guesses the next bit before it comes. So when the music stops, your brain can carry on by itself.' },
   // a foot, a zebra, cling film and honey, read against the web (25 Dec 2026)
   { was: 'So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice.',
-    say: 'So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles keep happening without pressure, get medical advice.', caption: 'Stand on it once the feeling is back.' },
+    say: 'So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles last a long time or keep coming back, see a doctor.', caption: 'Stand on it once the feeling is back.' },
   { was: 'So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.',
-    say: 'Keeping flies off is still the job we have the best proof for. Nobody has shown yet that blurring really saves zebras.', title: 'The best proof', caption: 'Flies have the best proof. Blurring has little.' },
+    say: 'Nobody has shown yet that blurring really saves zebras. Keeping flies off is still the job we have the best proof for.', title: 'The best proof', caption: 'Flies have the best proof. Blurring has little.' },
   { was: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
-    say: 'Stripes are also boldest where biting flies are worst, which fits. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+    say: 'Stripes are also boldest where biting flies are worst, which fits. A zebra\'s coat isn\'t just decoration. It\'s quiet, daily protection.' },
   { was: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.',
     say: 'The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other.', title: 'Thin and smooth', caption: 'It is made very thin, smooth and bendy.' },
   { was: 'Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.',
-    say: 'Pulling it off the roll can also leave the surface electrically charged. That charge can help it stick to a clean bowl, or to itself.', caption: 'Unrolling it can leave a helpful charge.' },
+    say: 'Pulling the film off the roll can also leave it electrically charged. That charge can help it stick to a clean glass bowl, or to itself.', caption: 'Unrolling it can leave a helpful charge.' },
   { was: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years.',
     say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years.' },
   // shaken cola, a spider's web and eyes in space, read against the web (25 Dec 2026)
@@ -606,9 +607,35 @@ export const MENDS = [
   { was: 'Spiders don\'t stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.',
     say: 'Spiders don\'t stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral.', caption: 'They keep to dry threads, and glue barely catches them.' },
   { was: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
-    say: 'When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.' },
+    say: 'When it builds, though, it must touch the sticky spiral. Its hairy legs touch as little as they can, and any glue slides to the hair tips and drips off.' },
   { was: 'Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine.',
-    say: 'Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine.' }
+    say: 'Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine.' },
+  // Shut down on Windows, a childhood's days, toothpaste and a microwave's plate, read against the web (25 Dec 2026)
+  { was: 'Switching off cuts the power, so that temporary memory empties at once. When it starts again, programs rebuild it from scratch, cleanly.',
+    say: 'Switching off clears that temporary memory, though it can take a few seconds. On a Windows computer, choose Restart instead, because Shut down can keep some of the old muddle.', title: 'The memory clears', caption: 'On a Windows computer, choose Restart.' },
+  { was: 'When you\'re young, nearly everything is new, so each day is stored in detail. That\'s why a childhood summer can feel huge, though it lasted weeks.',
+    say: 'When you\'re young, lots of things are new, and new things stick better. That may be why a childhood summer can feel huge, though it only lasted weeks.', caption: 'New things stick better than old ones.' },
+  { was: 'Toothpaste ruins orange juice because it blocks your sweet taste, so the sour and bitter flavours suddenly shout out instead.',
+    say: 'Toothpaste ruins orange juice because it dulls your sweet taste a little, and makes the juice\'s acid taste bitter as well as sour.', title: 'Bitter juice', caption: 'Toothpaste makes the juice\'s acid taste bitter.' },
+  { was: 'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient coats them. They go quiet for a while.',
+    say: 'Your tongue has buds that notice sweetness. The ingredient that makes toothpaste foam makes them go a bit quieter for a while.', title: 'Sweet buds quieter' },
+  { was: 'That ingredient also strips your tongue\'s protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.',
+    say: 'That ingredient may also wash away fatty stuff on your tongue, like washing-up liquid on a greasy plate. Some scientists think that fat helps hold some bitter tastes back.', title: 'Bitter let loose', caption: 'Fat on the tongue may hold bitter tastes back.' },
+  { was: 'Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.',
+    say: 'Orange juice has acid and bitterness, but sugar normally balances them. With the sweetness dulled and the acid tasting bitter, the nasty side takes over.', caption: 'Sweet goes down, bitter goes up.' },
+  { was: 'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through.',
+    say: 'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through.' },
+  // fifteen lines a whole reading found: each it and so points at what was just said (25 Dec 2026)
+  { was: 'It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast.',
+    say: 'If the doorway idea is right, a new room is like turning a page in a book. The old page closes, and what was written there fades fast.' },
+  { was: 'Saliva rinses it away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
+    say: 'Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.' },
+  { was: 'You\'re also paying less attention than you did. A child notices every bus ride, while an adult is lost in thought, so time slips past.',
+    say: 'Grown-ups also pay less attention. A child notices every bus ride, while an adult is lost in thought, so time slips past.' },
+  { was: 'Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket.',
+    say: 'Gas finds it easiest to join a bubble that is already there. So each tiny bubble is ready to become a growing pocket.' },
+  { was: 'So darkness in space doesn\'t mean there\'s no sunlight. It just means there\'s nothing between you and the Sun to scatter that light toward you.',
+    say: 'So darkness in space doesn\'t mean there\'s no sunlight. It just means there\'s nothing in that dark part to bounce the light to you.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

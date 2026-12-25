@@ -4,8 +4,8 @@ export const question = 'Why do you walk in and forget why?', title = 'WHY FORGE
 export const says = [
   'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
   'Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first.',
-  'Your short memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out.',
-  'It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast.',
+  'Your short-term memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out.',
+  'If the doorway idea is right, a new room is like turning a page in a book. The old page closes, and what was written there fades fast.',
   'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.',
   'Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor.'
 ];

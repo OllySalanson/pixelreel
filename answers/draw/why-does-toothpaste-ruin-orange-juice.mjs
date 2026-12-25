@@ -2,11 +2,11 @@
 export const question = 'Why does toothpaste ruin orange juice?', title = 'ORANGE JUICE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Toothpaste ruins orange juice because it blocks your sweet taste, so the sour and bitter flavours suddenly shout out instead.',
-  'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient coats them. They go quiet for a while.',
-  'That ingredient also strips your tongue\'s protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.',
-  'Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.',
-  'Saliva rinses it away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
+  'Toothpaste ruins orange juice because it dulls your sweet taste a little, and makes the juice\'s acid taste bitter as well as sour.',
+  'Your tongue has buds that notice sweetness. The ingredient that makes toothpaste foam makes them go a bit quieter for a while.',
+  'That ingredient may also wash away fatty stuff on your tongue, like washing-up liquid on a greasy plate. Some scientists think that fat helps hold some bitter tastes back.',
+  'Orange juice has acid and bitterness, but sugar normally balances them. With the sweetness dulled and the acid tasting bitter, the nasty side takes over.',
+  'Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
   'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.'
 ];
 export const seconds = [7.3, 7.5, 7.8, 8.8, 7.7, 7];
@@ -612,7 +612,7 @@ export function draw(scene, t, px) {
     lift(t0, t1);
     // the name goes with the coating as it is carried off
     const m = E(0.5, 0.62);
-    tag("coating", 88, L(20, 8, m), [78, L(21, 9, m), L(73, 68, m), L(25, 9, m)]);
+    tag("fat", 88, L(20, 8, m), [78, L(21, 9, m), L(73, 68, m), L(25, 9, m)]);
     if (t > 0.64) tag("bitter", 84, 20, [75, 21, 66, 20]);
     return;
   }

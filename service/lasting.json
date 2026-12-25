@@ -381,7 +381,7 @@
  ] },
  "why-do-songs-get-stuck-in-your-head": { "question": "Why do songs get stuck in your head?", "from": [["Harvard University", "https://news.harvard.edu/gazette/story/2021/12/harvard-scientist-on-why-that-song-is-stuck-in-your-head/"]], "scenes": [
   ["Earworms", "Your brain learns a catchy bit, then keeps replaying it.", "A song sticks because your brain learns a catchy bit so well that it keeps replaying it."],
-  ["Guessing ahead", "Your brain guesses what comes next.", "When you hear music, your brain keeps guessing the next note. Songs you heard not long ago are more likely to stick."],
+  ["Guessing ahead", "Your brain guesses what comes next.", "When you know a song, your brain guesses the next bit before it comes. So when the music stops, your brain can carry on by itself."],
   ["Catchy bits", "Simple tunes you've heard a lot stick best.", "Simple, bouncy tunes with a little surprise stick best, especially ones you've heard again and again."],
   ["A worn path", "Each replay makes the next one easier.", "Each replay makes the next one easier, just as feet crossing the same grass slowly wear a path."],
   ["Idle moments", "It often starts when your mind is free.", "So the tune often pops up when your mind has little to do, like during the washing up."],
@@ -420,7 +420,7 @@
   ["Like a hose", "Pressure squeezes the messages coming through.", "Think of messages squeezed like water in a hose somebody is standing on. Little gets through, so your brain hears almost nothing."],
   ["Pressure lifts", "Moving releases the nerve, and it misfires.", "When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking."],
   ["Blood returns", "Blood flow returns as you move about.", "Moving also lets blood flow normally again, which helps the nerve recover. The tingling fades as its signals settle down properly."],
-  ["Shake it off", "Stand on it once the feeling is back.", "So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles keep happening without pressure, get medical advice."]
+  ["Shake it off", "Stand on it once the feeling is back.", "So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles last a long time or keep coming back, see a doctor."]
  ] },
  "why-do-zebras-have-stripes": { "question": "Why do zebras have stripes?", "from": [["the University of Bristol", "https://www.bristol.ac.uk/news/2019/february/zebra-stripes.html"]], "scenes": [
   ["For the flies", "Stripes help keep biting flies off.", "Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly."],
@@ -428,8 +428,8 @@
   ["Breaking the shape", "Flies look for a solid dark shape.", "Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled."],
   ["The coat test", "Striped coats got far fewer flies.", "Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones."],
   ["A running herd", "Moving stripes may blur together in a herd.", "When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra."],
-  ["The best proof", "Flies have the best proof. Blurring has little.", "Keeping flies off is still the job we have the best proof for. Nobody has shown yet that blurring really saves zebras."],
-  ["Quiet protection", "A coat that works against bites.", "Stripes are also boldest where biting flies are worst, which fits. Their coats aren't decoration. They're quiet, daily protection."]
+  ["The best proof", "Keeping flies off has the best proof.", "Nobody has shown yet that blurring really saves zebras. Keeping flies off is still the job we have the best proof for."],
+  ["Quiet protection", "A coat that works against bites.", "Stripes are also boldest where biting flies are worst, which fits. A zebra's coat isn't just decoration. It's quiet, daily protection."]
  ] },
  "why-does-chilli-feel-hot": { "question": "Why does chilli feel hot?", "from": [["the Nobel Prize, 2021", "https://www.nobelprize.org/prizes/medicine/2021/press-release/"]], "scenes": [
   ["False alarm", "Chilli heat is a trick, not a burn.", "Chilli feels hot because capsaicin fools your tongue's heat alarm, making burning pain when there is no burn at all."],
@@ -444,7 +444,7 @@
   ["Why it clings", "Tiny pulls hold smooth plastic to itself.", "Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help."],
   ["Thin and smooth", "It is made very thin, smooth and bendy.", "The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other."],
   ["Tiny pulls", "Countless tiny pulls add up together.", "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together."],
-  ["A little charge", "Unrolling it can leave a helpful charge.", "Pulling it off the roll can also leave the surface electrically charged. That charge can help it stick to a clean bowl, or to itself."],
+  ["A little charge", "Unrolling it can leave a helpful charge.", "Pulling the film off the roll can also leave it electrically charged. That charge can help it stick to a clean glass bowl, or to itself."],
   ["When it fails", "Water, grease or crumbs get in the way.", "Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off."],
   ["A tight seal", "Pressed down well, it seals air out.", "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely."],
   ["Make it hold", "Clean, dry rims and pressed edges hold best.", "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance."]
@@ -485,10 +485,10 @@
   ["Duds", "A cracked or dry kernel won't pop.", "And those hard ones left at the bottom? Often their shells leaked, or they'd too little water to pop."]
  ] },
  "why-does-shaken-cola-explode": { "question": "Why does shaken cola explode?", "from": [["Scientific American", "https://www.scientificamerican.com/article/why-does-a-shaken-soda-fi/"]], "scenes": [
-  ["Shaken cola bursts", "Opening lets the gas swell and rush out.", "Shaken cola bursts out because shaking mixes tiny bubbles through it, and opening lets dissolved gas rush into them fast."],
+  ["Shaken cola bursts", "Opening lets gas rush into the tiny bubbles.", "Shaken cola bursts out because shaking mixes tiny bubbles through it, and opening lets dissolved gas rush into them fast."],
   ["Gas under pressure", "Gas stays squeezed into the drink.", "That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible."],
   ["Shaking makes bubbles", "Shaking spreads tiny bubbles everywhere.", "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather."],
-  ["Bubbles collect gas", "Tiny bubbles become growing pockets.", "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket."],
+  ["Bubbles collect gas", "Tiny bubbles become growing pockets.", "Gas finds it easiest to join a bubble that is already there. So each tiny bubble is ready to become a growing pocket."],
   ["Pressure suddenly drops", "Opening lets every bubble expand upward.", "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam."],
   ["Wait before opening", "Waiting lets bubbles pop quietly.", "Wait before opening, and the biggest bubbles rise and pop quietly. Less gas escapes together, so the fizz stays manageable."]
  ] },
@@ -502,18 +502,18 @@
   ["Watched closely now", "It leans, but is now stable.", "Repairs reduced the lean slightly and should keep it stable for centuries. It still leans today, but engineers watch it closely."]
  ] },
  "why-does-toothpaste-ruin-orange-juice": { "question": "Why does toothpaste ruin orange juice?", "from": [["Scientific American", "https://www.scientificamerican.com/article/why-does-orange-juice-taste-bad-after-you-brush-your-teeth/"], ["the Oral Health Foundation, on acid and teeth", "https://www.dentalhealth.org/dental-erosion"]], "scenes": [
-  ["Sweetness blocked", "Toothpaste blocks sweet taste, so sour flavours dominate.", "Toothpaste ruins orange juice because it blocks your sweet taste, so the sour and bitter flavours suddenly shout out instead."],
-  ["Sweet buds quiet", "A foamy ingredient coats the sweet taste buds.", "Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient coats them. They go quiet for a while."],
-  ["Bitter left bare", "The coating is stripped, leaving bitter buds sensitive.", "That ingredient also strips your tongue's protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive."],
-  ["Balance lost", "Without sugar's balance, acid and bitterness take over.", "Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over."],
-  ["Taste returns", "Saliva rinses the toothpaste away in minutes.", "Saliva rinses it away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back."],
+  ["Bitter juice", "Toothpaste makes the juice's acid taste bitter.", "Toothpaste ruins orange juice because it dulls your sweet taste a little, and makes the juice's acid taste bitter as well as sour."],
+  ["Sweet buds quieter", "A foamy ingredient quietens the sweet taste buds.", "Your tongue has buds that notice sweetness. The ingredient that makes toothpaste foam makes them go a bit quieter for a while."],
+  ["Bitter let loose", "Fat on the tongue may hold bitter tastes back.", "That ingredient may also wash away fatty stuff on your tongue, like washing-up liquid on a greasy plate. Some scientists think that fat helps hold some bitter tastes back."],
+  ["Balance lost", "Sweet goes down, bitter goes up.", "Orange juice has acid and bitterness, but sugar normally balances them. With the sweetness dulled and the acid tasting bitter, the nasty side takes over."],
+  ["Taste returns", "Saliva rinses the toothpaste away in minutes.", "Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back."],
   ["Wait a while", "Juice first? Wait an hour before you brush.", "So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth."]
  ] },
  "why-does-turning-it-off-and-on-again-work": { "question": "Why does turning it off and on again work?", "from": [["How-To Geek", "https://www.howtogeek.com/173760/htg-explains-why-does-rebooting-a-computer-fix-so-many-problems/"]], "scenes": [
   ["Fresh start", "Restarting clears the stuck state.", "Turning it off and on again clears the stuck state. Everything starts fresh, like a first switch-on."],
   ["Things pile up", "Use leaves bits behind in memory.", "As you use a device, programs leave bits in its temporary memory. Bits clash, settings drift, and it slows or freezes."],
   ["A messy desk", "Like a desk never cleared.", "Think of that memory as a desk never cleared for weeks. Papers pile up, useful things get buried, and nothing's easy to find."],
-  ["Power cuts out", "Off means memory empties at once.", "Switching off cuts the power, so that temporary memory empties at once. When it starts again, programs rebuild it from scratch, cleanly."],
+  ["The memory clears", "On a Windows computer, choose Restart.", "Switching off clears that temporary memory, though it can take a few seconds. On a Windows computer, choose Restart instead, because Shut down can keep some of the old muddle."],
   ["Files stay safe", "Saved files are not wiped away.", "Your saved photos and documents live on proper storage, not that temporary memory. So restarting wipes the mess without wiping your files away."],
   ["Bits reload", "Connections and helpers start again.", "It also reloads the bits that talk to the screen, sound and network. Timers reset, connections remake, and a fresh start often unfreezes things."],
   ["Try it first", "Save first, then restart it.", "That's why it's worth trying first, after saving your work. If the same fault returns, it may need an update or a repair."]
@@ -531,7 +531,7 @@
   ["Cool plate", "Microwaves pass through the plate.", "Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself."],
   ["Soaked up by water", "Microwaves make water molecules spin.", "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work."],
   ["Twisting molecules", "Twisting molecules knock together and heat up.", "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot."],
-  ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through."],
+  ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through."],
   ["Warm by contact", "The plate borrows heat from the food.", "So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves."],
   ["Not every plate", "Some plates can heat or spark.", "But not every plate stays cool. Metal rims can spark, and damp clay or some glazes absorb waves, so those plates can heat up themselves."],
   ["A useful test", "Now you can tell where the heat came from.", "And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows."]
@@ -549,9 +549,9 @@
   ["Dry threads", "They keep to dry threads, and glue barely catches them.", "Spiders don't stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral."],
   ["Feeling the threads", "It feels its way around using vibrations in the threads.", "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved."],
   ["Two kinds of thread", "Dry threads hold the web up; gluey threads catch prey.", "A garden spider's round web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue."],
-  ["Special feet", "Claws and fine hairs grip dry threads cleanly.", "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue."],
+  ["Special feet", "Claws and fine hairs grip dry threads cleanly.", "The spider's feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue."],
   ["Careful steps", "It steps carefully, like stepping stones over mud.", "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue."],
-  ["Glue slides off", "On the sticky spiral, its hairy legs barely touch the glue.", "When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off."],
+  ["Glue slides off", "On the sticky spiral, its hairy legs barely touch the glue.", "When it builds, though, it must touch the sticky spiral. Its hairy legs touch as little as they can, and any glue slides to the hair tips and drips off."],
   ["Safe for dinner", "The fly is trapped; the spider reaches it safely.", "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."]
  ] },
  "why-is-the-sea-salty": { "question": "Why is the sea salty?", "from": [["the US National Ocean Service", "https://oceanservice.noaa.gov/facts/whysalty.html"]], "scenes": [
@@ -570,7 +570,7 @@
   ["The dusty beam", "Dust makes a torch beam visible.", "A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains."],
   ["The Moon's sky", "On the Moon, the daytime sky is black.", "On the Moon, with no air at all, the daytime sky stays black. The ground shines where sunlight lands, but the sky itself stays dark."],
   ["Your eyes catch light", "Eyes only see light that reaches them.", "Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine."],
-  ["Nothing to scatter it", "Darkness means nothing there scatters the light.", "So darkness in space doesn't mean there's no sunlight. It just means there's nothing between you and the Sun to scatter that light toward you."]] },
+  ["Nothing to scatter it", "Darkness means nothing there scatters the light.", "So darkness in space doesn't mean there's no sunlight. It just means there's nothing in that dark part to bounce the light to you."]] },
  "how-do-you-spot-a-fake-email": { "question": "How do you spot a fake email?", "from": [["the National Cyber Security Centre","https://www.ncsc.gov.uk/collection/phishing-scams/spot-scams"],["Citizens Advice","https://www.citizensadvice.org.uk/consumer/scams/what-to-do-if-youve-been-scammed/"]], "scenes": [
   ["Fake emails rush you", "Fake emails rush you so you don't check.", "A fake email rushes you before you check who sent it. That rush is one of the surest warning signs."],
   ["Check the sender", "The friendly name can hide the real address.", "Check the sender's full address, not just the friendly name. Odd letters at the end are a bad sign, but even an address that looks right can be faked."],
@@ -582,8 +582,8 @@
  "why-do-you-walk-in-and-forget-why": { "question": "Why do you walk in and forget why?", "search": "Why do you forget why you walked into a room?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-walking-through-doorway-makes-you-forget/"],["the NHS, on memory loss","https://www.nhs.uk/symptoms/memory-loss-amnesia/"]], "scenes": [
   ["The doorway", "A doorway may close the last errand.", "One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room."],
   ["Brain sorts places", "Your brain sorts life by place and event.", "Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first."],
-  ["Short memory", "Short-term memory holds only a few things.", "Your short memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out."],
-  ["Turning page", "Like turning a page, the old story closes.", "It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast."],
+  ["Short memory", "Short-term memory holds only a few things.", "Your short-term memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out."],
+  ["Turning page", "Like turning a page, the old story closes.", "If the doorway idea is right, a new room is like turning a page in a book. The old page closes, and what was written there fades fast."],
   ["Walk back?", "Going back did not help, when it was tested.", "So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn't help much at all."],
   ["Most people do it", "Saying your errand aloud can help.", "Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor."]] },
  "what-actually-is-inflation": { "question": "What actually is inflation?", "search": "What is inflation?", "from": [["the Bank of England","https://www.bankofengland.co.uk/explainers/what-is-inflation"]], "scenes": [
@@ -606,8 +606,8 @@
  "why-does-time-speed-up-as-you-get-older": { "question": "Why does time speed up as you get older?", "search": "Why does time go faster as you get older?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-does-time-seem-to-speed-up-with-age/"]], "scenes": [
   ["Time speeds up", "One idea: each year is a smaller part of your life.", "Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it's a tenth; at fifty, a fiftieth."],
   ["Routine weeks", "Routine days leave few memories behind.", "Your brain keeps new things, not routine days. Adult weeks blur together, so looking back, whole months hold little to stretch them out."],
-  ["A child's summer", "New days are stored in rich detail.", "When you're young, nearly everything is new, so each day is stored in detail. That's why a childhood summer can feel huge, though it lasted weeks."],
-  ["Paying attention", "Busy thinking makes the present slip by.", "You're also paying less attention than you did. A child notices every bus ride, while an adult is lost in thought, so time slips past."],
+  ["A child's summer", "When you're young, lots of things are new.", "When you're young, lots of things are new, and new things stick better. That may be why a childhood summer can feel huge, though it only lasted weeks."],
+  ["Paying attention", "Busy thinking makes the present slip by.", "Grown-ups also pay less attention. A child notices every bus ride, while an adult is lost in thought, so time slips past."],
   ["Not really faster", "It drags now, but shrinks in memory.", "So time isn't really speeding up in the moment. It drags in a queue, but in memory a routine year can shrink to almost nothing."],
   ["Make time longer", "New things give your memory more to keep.", "That's why new things make time feel longer again. Travel, learn something, take a different route home, and your brain starts keeping proper notes."]] },
  "how-did-people-wake-before-alarm-clocks": { "question": "How did people wake before alarm clocks?", "search": "How did people wake up before alarm clocks?", "from": [["BBC News, on the knocker-uppers","https://www.bbc.co.uk/news/uk-england-35840393"],["Live Science","https://www.livescience.com/64002-how-wake-up-before-alarm-clocks.html"]], "scenes": [

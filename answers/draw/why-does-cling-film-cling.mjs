@@ -5,7 +5,7 @@ export const says = [
   'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
   'The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other.',
   'All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.',
-  'Pulling it off the roll can also leave the surface electrically charged. That charge can help it stick to a clean bowl, or to itself.',
+  'Pulling the film off the roll can also leave it electrically charged. That charge can help it stick to a clean glass bowl, or to itself.',
   'Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.',
   'Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.',
   'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance.'
