@@ -654,7 +654,7 @@ export class ReelPlayer {
 
   /** Loads the reel called `name` and shows its first scene, ready to play. */
   async load(name) {
-    this.stop();
+    this.drop();
     this.loading = name;
     this.missing = null;
     let show;
@@ -1043,6 +1043,13 @@ export class ReelPlayer {
   }
 
   pause() { this.dropPress(); this.player?.pause(); }
+
+  /** Stops for good: another reel is on its way, or this one has gone. Left there, Play played the last one under "Sorry, that one will not play", and never asked for the next again (25 Dec 2026). */
+  drop() {
+    this.stop();
+    this.leavePhone();   // nor from the lock screen
+    this.player = null;
+  }
 
   /** Stops, and forgets how far it had got. */
   stop() {

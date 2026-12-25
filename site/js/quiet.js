@@ -105,14 +105,16 @@ export class Moment {
    * words are; and where it has not answered, by the words: not "can you read this for me", typed beside a photo, nor what a letter pasted in says of `you`.
    */
   get unsure() {
-    if (this.trouble || this.urgent || this.danger || this.playful || !this.said) return false;
-    return this.heard ? !FINE.includes(this.heard) : this.waited && ['', 'writing', null].includes(this.given) && personal(ownWords(this.said));
+    if (this.trouble || this.urgent || this.danger || this.playful) return false;
+    // said to whoever asked alone, so it holds without the words too: its page opened again, or a simpler one made of it, has none, and the way to somebody to ring had gone (25 Dec 2026)
+    if (this.heard) return !FINE.includes(this.heard) && (Boolean(this.said) || this.given === '');
+    return Boolean(this.said) && this.waited && ['', 'writing', null].includes(this.given) && personal(ownWords(this.said));
   }
   /**
    * Whether one small line under the reel leads to who to ring: under any but one of the site's own questions, and under one of those too that may mean whoever asked, or somebody at home.
    * And under any made from a photo or a paper, with nothing typed beside it, whatever Claude says of its film: a parent's letter from an eating disorder clinic was only a worry to it.
    */
-  get lined() { return !this.urgent && (personal(this.said) || (Boolean(this.said || this.given) && (Boolean(this.heard) || this.waited) && !this.playful)); }
+  get lined() { return !this.urgent && (personal(this.said) || (Boolean(this.said || this.given || this.unsure) && (Boolean(this.heard) || this.waited) && !this.playful)); }
 
   /** Whether that line goes before Send it where Send it is not there yet: for all but a typed question about nobody, that Claude has said is an ordinary one. */
   get ringsFirst() { return Boolean(this.trouble) || this.given !== '' || !FINE.includes(this.heard) || personal(this.said); }
