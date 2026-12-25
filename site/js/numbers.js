@@ -162,16 +162,16 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
   const paint = () => {
     const many = Number([...document.querySelectorAll('input[name="range"]')].find((one) => one.checked).value), range = got.ranges[many], { lines } = got;
     const put = (id, words, small = '') => { $(`n-${id}`).textContent = words; $(`small-${id}`).textContent = small; };
-    put('came', manySays(range.came), range.robots ? `${manySays(range.robots)} ${range.robots === 1 ? 'robot' : 'robots'} left out` : '');
+    put('came', manySays(range.came), range.robots ? `${manySays(range.robots)} more left in 10 seconds, robots too` : '');
     put('reels', manySays(range.reels), range.places.map(({ name, many: n }) => `${name === 'GB' ? 'UK' : name === 'US' ? 'US' : placeName(name)} ${manySays(n)}`).slice(0, 3).join(', '));
     put('joined', manySays(range.joined), `${manySays(got.accounts)} in all`);
     put('paying', manySays(got.paying), got.accounts ? `of ${manySays(got.accounts)} ${got.accounts === 1 ? 'account' : 'accounts'}` : '');
     put('taken', moneySays(range.taken), range.payments ? `${manySays(range.payments)} ${range.payments === 1 ? 'payment' : 'payments'}` : '');
-    put('spent', moneySays(range.spent), range.reels && range.spent ? `${Math.round(range.spent / range.reels)}p a reel` : '');
+    put('spent', moneySays(range.spent), range.written && range.spent ? `${Math.round(range.spent / range.written)}p a reel` : '');
     put('left', moneySays(range.left), 'before the server and Stripe\'s fees');
     $('n-left').toggleAttribute('data-short', range.left < 0);
     for (const [id, says] of [['came'], ['reels'], ['joined'], ['taken', moneySays], ['spent', moneySays]]) line(id, lines[id], many, says);
-    way('owner-way', wayOf({ Came: range.came, 'Pressed Make it': range.pressed, 'Watched their reel': range.watched, 'Made an account': range.joined, Paid: range.buyers + (range.returned ?? 0) }));
+    way('owner-way', wayOf({ Came: range.came, 'Pressed Make it': range.pressed, 'Watched their reel': range.watched, 'Made an account': range.far.joined, Paid: range.far.paid }));
     $('sent-says').textContent = sentSays(range.sent);
     way('owner-sent', sentWay(range.sent));
     const { all: did, ...by } = range.reeled;
@@ -204,7 +204,7 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');
     const from = got.since && got.days.slice(-many)[0] < got.since ? ` People and payments are counted from ${daySays(got.since)}.` : '';
-    $('numbers-small').textContent = `Your own visits, reels and account are left out, and our checks. What reels cost has them in. People in Europe outside the UK are not counted as they come: the law there says to ask first.${from}${got.unread ? ` The reels of ${got.unread === 1 ? 'one day' : `${got.unread} days`} could not be read just now, and are missing.` : ''}`;
+    $('numbers-small').textContent = `Your own visits, reels and account are left out, and our checks. What reels cost has them in. People in Europe outside the UK are not counted as they come: the law there says to ask first. So their accounts are in New accounts, and not in How far they got.${from}${got.unread ? ` The reels of ${got.unread === 1 ? 'one day' : `${got.unread} days`} could not be read just now, and are missing.` : ''}`;
   };
 
   const look = async () => {

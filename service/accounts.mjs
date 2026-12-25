@@ -318,7 +318,7 @@ export class Accounts {
     await this.#change(id, ({ reel = {}, again = [], uncounted, ...account }) => {
       if (account.closed || (!counted && uncounted)) return null;
       if (!counted) return { ...account, uncounted: true };
-      const daysSince = (day) => (Date.parse(today) - Date.parse(day)) / 86_400_000, week = (Date.parse(weekOf(today)) - Date.parse(weekOf(account.joined))) / (7 * 86_400_000);
+      const daysSince = (day) => (Date.parse(today) - Date.parse(day)) / 86_400_000, week = Math.floor(daysSince(account.joined) / 7);   // by the days since: whoever joined on a Sunday was back "the week after" on the Monday (25 Dec 2026)
       gap = reel[kind] ? daysSince(reel[kind]) : Infinity;
       return gap === 0 && !uncounted ? null : { ...account, reel: { ...reel, [kind]: today }, again: AGAIN.filter((one) => one === week || again.includes(one)) };
     });

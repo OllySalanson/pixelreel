@@ -62,7 +62,7 @@ export function weekSays({ from, to, earlier, since, unread, paying, last, befor
       `${count(last.came, 'person', 'people', 'Nobody')} came${begun || beside(last.came, was?.came ?? null)}.`,
       unread ? `${manySays(last.reels)} or more reels were made. Some days could not be read just now.` : `${count(last.reels, 'reel was', 'reels were')} made${beside(last.reels, before.reels)}.`,
       `${count(last.joined, 'new account', 'new accounts')}${beside(last.joined, before.joined)}.`,
-      `${last.taken ? moneySays(last.taken) : 'No money'} came in. Reels cost ${moneySays(last.spent)}.`,
+      `${last.taken ? `${moneySays(last.taken)} came in, before anything given back` : 'No money came in'}. Reels cost ${moneySays(last.spent)}.`,
       `${count(paying, 'person pays', 'people pay', 'Nobody pays')} now. ${startedIn(last) ? manySays(startedIn(last)) : 'None'} started, and ${last.plans.stopped ? manySays(last.plans.stopped) : 'none'} stopped.`
     ]
   };

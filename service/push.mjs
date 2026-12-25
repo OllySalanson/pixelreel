@@ -10,8 +10,8 @@ const hmac = (key, ...parts) => parts.reduce((h, part) => h.update(part), create
 /** The push services of the browsers there are: an alert is sent to no other address, whatever a page says a device's is. */
 const SERVICES = [/^fcm\.googleapis\.com$/, /^(?:[a-z0-9-]+\.)*push\.apple\.com$/, /^(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com$/, /^(?:[a-z0-9-]+\.)*notify\.windows\.com$/];
 
-/** How long a push service keeps an alert for a device that is off, in seconds: a day. */
-const KEPT_S = 24 * 3600;
+/** How long a push service keeps an alert for a device that is off, in seconds: a week. At a day, a phone off for a weekend was never told of a card refused on the Friday (25 Dec 2026). */
+const KEPT_S = 7 * 24 * 3600;
 /** How long one is given to answer, in ms: nobody waits on it, but the service stays awake until it has. */
 const SEND_MS = 10_000;
 

@@ -93,7 +93,7 @@ function worker(site = {}, { browser = 'Mozilla/5.0 (X11; Linux x86_64) AppleWeb
     skipWaiting: async () => { world.skipped = true; },
     navigator: world.navigator,
     registration: { navigationPreload: { enable: async () => { world.preloading = true; }, disable: async () => { world.preloading = false; } } },
-    clients: { claim: async () => { world.claimed = true; } }
+    clients: { claim: async () => { world.claimed = true; }, matchAll: async () => world.windows ?? [], openWindow: async (href) => { (world.opened ??= []).push(pathOf(href)); } }
   };
   runInNewContext(readFileSync(root('site/js/sw.js'), 'utf8'), {
     self, caches, fetch, Response, URL, Promise,
@@ -420,6 +420,22 @@ describe('the service worker', () => {
     assert.equal(await titleOf(await visit('/claude')), 'Add it');
     assert.equal(await (await ask('/site/css/site.css')).text(), 'body {}');
     assert.equal(await (await ask('/reels/volcano/audio/a.mp3')).text(), 'la');
+  });
+
+  // signed out since, the owner's page is not there for them, and the alert opened "Page not found" (25 Dec 2026)
+  it('opens the page an alert is about: in Pixel Reel where it is open, and their account to sign in on where that page is not theirs to see', async () => {
+    const press = async (site, windows) => { const { world, tell } = worker(site); world.windows = windows; await tell('notificationclick', { notification: { close() {}, data: { url: '/owner' } } }); return world.opened; };
+    assert.deepEqual(await press({ '/owner': PAGE('Your numbers') }), ['/owner']);
+    assert.deepEqual(await press({}), ['/you']);
+    let seen = 0;
+    assert.deepEqual([await press({}, [{ url: `${ORIGIN}/owner`, focus: () => { seen++; } }]), seen], [undefined, 1]);
+    // the site slow to answer, the page is opened all the same
+    const { world, tell, timers } = worker({ '/owner': PAGE('Your numbers') });
+    world.slow.add('/owner');
+    const told = tell('notificationclick', { notification: { close() {}, data: { url: '/owner' } } });
+    await new Promise(setImmediate);
+    timers.at(-1).run(); await told;
+    assert.deepEqual([world.opened, timers.at(-1).ms], [['/owner'], 1500]);
   });
 });
 

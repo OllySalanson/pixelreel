@@ -351,13 +351,16 @@ self.addEventListener('push', (event) => {
   event.waitUntil(self.registration.showNotification(title, { body, icon: '/site/art/icon-192.png', badge: '/site/art/alert.png', data: { url }, ...(tag ? { tag, renotify: true } : {}) }));
 });
 
-// Pressed, it opens the page it is about: in Pixel Reel if it is open already, else in a window of its own.
+// Pressed, it opens the page it is about: in Pixel Reel if it is open already, else in a window of its own. Signed out since, there is no such page for them (Owner.handle), nor a word of why: then
+// it is their account's own, to sign in on (25 Dec 2026).
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const to = new URL(event.notification.data?.url ?? '/', self.location.origin);
   if (to.origin !== self.location.origin) return;
   event.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((one) => new URL(one.url).pathname === to.pathname);
-    return open ? open.focus() : self.clients.openWindow(to.href);
+    if (open) return open.focus();
+    const there = await Promise.race([fetch(to.href, { method: 'HEAD' }).then((res) => res.status !== 404, () => true), new Promise((ok) => { setTimeout(() => ok(true), 1500); })]);
+    return self.clients.openWindow(there ? to.href : new URL('/you', to).href);
   })());
 });
