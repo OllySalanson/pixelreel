@@ -72,12 +72,19 @@ const wordsIn = (reel) => [reel?.title, ...(Array.isArray(reel?.scenes) ? reel.s
 export const countsFromNow = (reel) => wordsIn(reel).some((words) => FROM_NOW.test(words));
 
 /**
- * Being sacked, and the two years in a job it took for that to be unfair in Great Britain, which from 1 January 2027 are six months (RULES_WHEN in rules.mjs). Kept
- * with the two years in it and no date, a reel would tell somebody who may claim that they may not, for good.
+ * Rules of Great Britain that end, or have (RULES_WHEN in rules.mjs), as a reel tells them the old way, with no date: kept, it would tell somebody who may claim that
+ * they may not, for good. Being sacked is unfair only after two years in the job, until 1 January 2027, and then after six months; and to go to a
+ * tribunal there were three months, until 1 October 2026, and there are six. Wide on purpose, as a reel kept no longer is only written again.
  */
-const SACKED = /\b(?:sack(?:ed|ing|s)?|dismiss(?:al|ed|es|ing)?|fired|firing)\b/i, TWO_YEARS = /\b(?:two|2)(?: full| whole)?[ -]years?\b/i;
-/** True if `reel` tells of being sacked and of two years: never kept for anybody else, and taken away where it was (Saved.later, faultOf). Wide on purpose, as one kept no longer is only written again. */
-export const ofAnOldRule = (reel) => { const said = wordsIn(reel).join('\n'); return SACKED.test(said) && TWO_YEARS.test(said); };
+const OLD_RULES = [
+  { of: /\b(?:sack(?:ed|ing|s)?|dismiss(?:al|ed|es|ing)?|fired|firing)\b/i, says: /\b(?:two|2)(?: full| whole)?[ -]years?\b/i },
+  { of: /\btribunals?\b/i, says: /\b(?:three|3)[ -]months?\b/i, not: /\b(?:six|6)[ -]months?\b/i }
+];
+/** True if `reel` tells one of them: it is never kept for anybody else, and is taken away where it was (Saved.later, faultOf). */
+export function ofAnOldRule(reel) {
+  const said = wordsIn(reel).join('\n');
+  return OLD_RULES.some(({ of, says, not }) => of.test(said) && says.test(said) && !not?.test(said));
+}
 
 /** A year from 2000 on, in figures, and no sum of money or part of a longer number. */
 const YEAR = /(?<![\p{Sc}\d,.])\b20\d\d\b(?![,.]\d)/gu;

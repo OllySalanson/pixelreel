@@ -382,7 +382,7 @@ export class Saved {
   faultOf(entry, reel = null) {
     const mark = markFor(this.marks, 'faulty', entry, reel);
     if (mark) return mark.why;
-    if (reel && !entry.example && ofAnOldRule(reel)) return 'it tells a rule that ends with 2026';
+    if (reel && !entry.example && ofAnOldRule(reel)) return 'it tells a rule that has ended, or ends with 2026';
     if (entry.example || !entry.question) return null;
     return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year'
       : reel && ofItsYear(reel, Date.parse(entry.made)) ? 'it says what a thing costs, or what is so, in the year it was made' : null;
