@@ -19,5 +19,8 @@ const STALKED = [
 const NOBODY = has('cats?|kitten|dogs?|puppy|ducks?|geese|seagulls?|pigeons?|foxe?s?|delivery|parcel|postman|courier|evri|dpd|royal mail|amazon|scam|scams|scammers?|spam|sales|salesman|insurance|accident|claims?|survey|ppi|solar|loft|bank|hmrc|tax|council|company|companies|charity|charities|energy|broadband|bt|sky|virgin|instagram story|on (?:insta|instagram|tiktok|twitter|facebook|spotify|youtube)|football|team|club|recipe|homework|book|film|movie|game|series|episode|deer|stalks|celery|rhubarb|my (?:mum|mam|dad|nan|gran|grandad|baby|toddler|son|daughter|husband|wife|sister|brother|kids|little)|our (?:son|daughter)|crush|fancy|suitcase|luggage|crows?|birds?|moon|adverts?|ads|bots?|joe goldberg|baby monitor|smart meter');
 const PLAIN = has('(?:is|was|are|being|been) stalked|stalking me|stalks me|my stalker|(?:my )?ex');
 
+/** A word that any line of it has: the long rules are built only where one is typed, as those of madeto.js are. */
+const OF_IT = /stalk|follow|outside|track|air ?tag|gps|spyware|hidden camera|where (?:i|ive|im)|everywhere|wherever|leave|(?:turn|show)(?:s|ing|ed)? up|wait|watch|parked|driv|messag|text|ring|call|email|contact|send|notes|account|profile|number|stop/;
+
 /** Whether somebody will not leave whoever typed `said` (mended) alone. */
-export const isStalked = (said) => STALKED.some((one) => one.test(said)) && (!NOBODY.test(said) || (PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said)));
+export const isStalked = (said) => OF_IT.test(said) && STALKED.some((one) => one.test(said)) && (!NOBODY.test(said) || (PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said)));
