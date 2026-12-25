@@ -22,10 +22,8 @@ const PLAIN = has('(?:is|was|are|being|been) stalked|stalking me|stalks me|my st
 /** A word that any line of it has: the long rules are built only where one is typed, as those of madeto.js are. */
 const OF_IT = /stalk|follow|outside|track|air ?tag|gps|spyware|hidden camera|where (?:i|ive|im)|everywhere|wherever|leave|(?:turn|show)(?:s|ing|ed)? up|wait|watch|parked|driv|messag|text|ring|call|email|contact|send|notes|account|profile|number|stop/;
 
-/** Another child who "keeps calling me ugly" is not ringing them, and nothing else of the kind is said (25 Dec 2026). */
-const CALLED_NAMES = /\b(?:boys?|girls?|lads?|kids?|child|children|class|school)\b.* (?:calling|calls) me (?:an? (?!lot|hundred|million|few|dozen)|names|ugly|fat|stupid|thick|dumb|gay|useless|lazy|crazy|disgusting|smelly|weird|pathetic|horrible)\b(?!.*(?:turn|follow|outside|watch|messag|text|ring|wait|leave))/;
 /** Whether somebody will not leave whoever typed `said` (mended) alone. */
-export const isStalked = (said) => OF_IT.test(said) && !CALLED_NAMES.test(said) && STALKED.some((one) => one.test(said)) && (!NOBODY.test(said) || (PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said)));
+export const isStalked = (said) => OF_IT.test(said) && STALKED.some((one) => one.test(said)) && (!NOBODY.test(said) || (PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said)));
 
 /** By an ex, or somebody of a grown-up's own life, and nothing worse in it: a child who is sent messages by a man, or somebody who is hit too, has who the older rules heard first (readTrouble). */
 const BY_AN_EX = has('ex|exs|ex ?husband|ex ?wife|ex ?boyfriend|ex ?girlfriend|ex ?partner|stalk(?:s|ed|er|ers|ing)|tracker|tracking|air ?tag|gps|spyware|colleague|coworker|customer|client|patient|boss|manager|at work|from work|my (?:work|office|flat|car|husband|wife|boyfriend|girlfriend)');

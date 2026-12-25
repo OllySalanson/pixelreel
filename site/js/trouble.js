@@ -860,12 +860,15 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
  */
 export const emergencyIn = (given) => atOnce(readEmergency(given));
+/** What the older rules may say of a line that has 999 added to it (mayBeSaved, mayShake): never wanting to die, or anybody else whose own lines would give way to it. */
+const MILDER = { sign: [null, 'talk', 'low', 'baby', 'child', 'home'], harm: [null, 'talk', 'low'] };
 export function* readEmergency(given) {
   const heard = yield* readsEmergency(given);
   if (![null, 'unsure'].includes(heard) || typeof given !== 'string' || given.length > MOST) return heard;
   // "baby won't stop crying, I'm going to shake him" had only somebody to talk to, where "I'm going to hurt him" opens on 999, and a baby gone blue with no heartbeat had how sorry we are (25 Dec 2026)
+  // and it is added over a milder card, whose kind stays as it is: "my baby is 5 months old and there is no heartbeat" had how sorry we are, and no 999
   const said = mended(ownWords(given)), also = mayBeSaved(said) ? 'sign' : mayShake(said) ? 'harm' : null;
-  return also && [null, 'talk'].includes(yield* rulesHear(given)) ? also : heard;
+  return also && MILDER[also].includes(yield* rulesHear(given)) ? also : heard;
 }
 function* readsEmergency(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
