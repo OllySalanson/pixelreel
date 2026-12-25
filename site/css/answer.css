@@ -4,6 +4,29 @@
 .reel-still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .answer .reel-screen canvas { position: relative; }
 
+/* the question, its answer in a sentence and who says so, over the cartoon: eight strangers in eight wanted it there, and changed to it where they had met the other first (25 Dec 2026) */
+.answer-head { margin-bottom: 1rem; }
+.answer-head > * { width: fit-content; max-width: none; margin: 0; }   /* no wider than its words, so the clouds and the sun may stand beside them (scenery.js) */
+.answer-head h1 { font-size: clamp(1.875rem, 3.2vw, 2.75rem); line-height: 1.1; }
+.answer-says { max-width: min(100%, 52rem); margin-top: 0.4rem; font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem); line-height: calc(var(--leading) - 0.2); }
+.answer-from { margin-top: 0.3rem; font-size: 1rem; }
+.answer-from a { color: inherit; }
+.watch.answer { padding-top: 0.75rem; }
+/* and held on its side the words stand beside the picture: over it, in a column as narrow as it is, they pushed the whole cartoon off the screen on 79 of 80 (25 Dec 2026) */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  html .watch.answer .watch-in { display: grid; grid-template-columns: minmax(0, 1fr) min(56%, (100svh - 3rem - 2 * var(--u)) * 16 / 9); column-gap: clamp(1rem, 2.5vw, 2rem); align-items: start; width: min(100% - 2 * var(--gutter), var(--page)); }
+  .answer .watch-in > * { grid-column: 2; }
+  .answer .watch-in > .answer-head { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+  .answer-head h1 { font-size: clamp(1.375rem, 3.2vw, 1.75rem); }
+  .answer-says { font-size: 1.125rem; }
+}
+@media (min-width: 62rem) and (orientation: landscape) {
+  html[data-short] .answer .watch-in { --over: 23rem; }   /* what is over and under the picture (site.css), and the answer */
+  /* beside a picture as big as a whole laptop's screen leaves them, the two keys stand one over the other from the first, as the script finds they must (pairKeys, player.js): it was the one thing that jumped as the page woke */
+  html[data-short] .answer .reel:not(.is-full) > .reel-keys { container: keys / inline-size; }
+  @container keys (width < 27rem) { html[data-short] .answer .reel:not(.is-full) > .reel-keys:not(.as-four) > :is(.reel-play, .reel-sound) { grid-column: 1 / -1; } }
+}
+
 /* the strip: a page of a comic, black round every picture and its words in a cream box under it; the last is empty. Its squares are a screen's: on
    paper an answer's page says them again below, and the cards under any other reel print as they always did (site.css) */
 .strip-part { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--paper); }
@@ -11,6 +34,7 @@
 @media screen {
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 .strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; --focus: #141b2d; background: #fffcf2; color: #1a1a1a; }
+.strip > li.on-paper { display: none; }   /* an answer's first square is its answer, which stands over the cartoon: read twice on one page, six strangers in eight said so */
 .strip > li > p { margin: 0; padding: 0.75rem 1rem 1rem; font-size: 1.125rem; line-height: calc(var(--leading) - 0.15); max-width: none; }
 }
 .strip-shows { position: relative; border-bottom: var(--u) solid #0b1322; }
@@ -22,13 +46,14 @@
 .strip-yours > a { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 14rem; padding: 1.5rem min(1.5rem, 5vw); color: inherit; text-decoration: none; }
 .strip-yours > a > span { font: min(2.75rem, 17vw)/1 var(--pixel); text-align: center; }   /* no wider than a phone holds "wondered?", where somebody has their browser's own letters doubled: the page was 82px too wide on the narrowest (25 Dec 2026) */
 .strip-yours > a > span::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
-@media screen and (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .strip > li:last-child:nth-child(odd) { grid-column: span 2; } }
+@media screen and (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (min-width: 40rem) and (max-width: 59.99rem) { .strip > li:last-child:nth-child(odd of :not(.on-paper)) { grid-column: span 2; } }
 @media screen and (min-width: 60rem) {
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   /* three to a row, and one row or two of only two, whichever leaves no gap: seven stand 2, 3 and 2, and eight 3, 2 and 3 */
-  .strip > li, .strip > li:last-child:nth-child(odd) { grid-column: span 2; }
-  .strip:has(> :last-child:nth-child(3n + 1)) > li:is(:nth-child(-n + 2), :nth-last-child(-n + 2)):nth-child(n) { grid-column: span 3; }
-  .strip:has(> :last-child:nth-child(3n + 2)) > li:is(:nth-child(4), :nth-child(5)):nth-child(n) { grid-column: span 3; }
+  .strip > li { grid-column: span 2; }   /* by itself: a browser that cannot count only some of them (:nth-child(of), before 2023) throws a whole list away for one */
+  .strip:has(> :last-child:nth-child(3n + 1 of :not(.on-paper))) > li:is(:nth-child(-n + 2 of :not(.on-paper)), :nth-last-child(-n + 2)):nth-child(n) { grid-column: span 3; }
+  .strip:has(> :last-child:nth-child(3n + 2 of :not(.on-paper))) > li:is(:nth-child(4 of :not(.on-paper)), :nth-child(5 of :not(.on-paper))):nth-child(n) { grid-column: span 3; }
 }
 /* eight small ones and one big, which stands where it leaves no gap in rows of four and of six; on a phone it is last, in a row of its own */
 @container asked (min-width: 36rem) { .asked-next .asked-rest { grid-area: 2 / 3 / span 2 / span 2; } }
@@ -41,7 +66,7 @@
 html:not([data-scripts]) #strip-print { display: none; }
 @media (max-width: 40rem) { #strip-print { display: none; } }   /* on a phone it was a key as wide as the page between somebody and the comic */
 @media print {
-  .page-answer main > :not(.strip-part), .strip-yours > a { display: none !important; }
+  .page-answer main > :not(.strip-part), .strip-yours > :is(a, .mynotes) { display: none !important; }
   .strip-part { padding: 0; }
   .strip-head { margin-bottom: 0.75rem; }
   .strip:not(.storyboard) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }

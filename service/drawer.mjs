@@ -128,7 +128,7 @@ export function createDrawer({ client = claudeClient({ timeout: 120_000, maxRetr
 
   /** One go at the drawing: the picture, or { no } when Claude will not, or { faults } when it would not do. */
   async function attempt(name, messages, effort) {
-    const response = await askWhole({ messages: client.beta.messages, maxRetries: client.maxRetries }, {
+    const response = await askWhole({ messages: client.beta.messages, maxRetries: client.maxRetries, timeout: client.timeout }, {
       model, max_tokens: 8000, output_config: { effort },
       // a request declined on safety grounds is offered to a fallback model before it is given up on
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',

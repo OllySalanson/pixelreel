@@ -1,7 +1,7 @@
 # Every word can be read on dark paper, and on real paper
 
 - **On Dark paper nobody could read the narrators' names.** That paper comes by itself on a phone or a computer set to dark. In How it works, "Choose who reads yours" had dark names on dark cards: 1.1 to 1, where words need 4.5. They stand on the paper's own card now.
-- **A printed reel about somebody's health, money or rights left its warning behind.** It is printed for a fridge, or for somebody else. Beside the square it now has the official page, its address written out, and "Nobody has checked this reel yet." until somebody has.
+- **A printed reel about somebody's health, money or rights left its warning behind.** It is printed for a fridge, or for somebody else. Beside the square it now has "Nobody has checked this reel yet." until somebody has, and the official page with its address written out. Both are what a friend with its link is told, and never go by what was typed, as paper goes to others.
 - **Printed, five pages had words too pale to read**, as a printer leaves out the dark they stand on: the prices, the address to give Claude, the names on Your reels, the board in How it works and the people in Credits. They print dark now, and the dark under them never does. The number on each scene of a printed reel keeps its gold, as it lies on the corner of the picture.
 - **Going by keyboard, the ring could not be seen in eight places**, among them every key of Delete your account on Dark paper. Each wall has a ring of its own now.
 - **In a device's own high contrast**, the box a line is changed in has an edge, the sentence being said is underlined and not only gold, and the picture bank's two arrows can be seen.

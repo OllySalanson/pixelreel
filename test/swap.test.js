@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createBank, fill, meanings, STAND_IN } from '../service/bank.mjs';
 import { AN_HOUR } from '../service/cached.mjs';
-import { addsIn, askOf, broughtOn, createSwapper, SWAP, swapped, swapsIn } from '../service/swap.mjs';
+import { addsIn, askOf, broughtOn, createSwapper, SWAP, swapped, swapsIn, tidied } from '../service/swap.mjs';
 import { reelFromData } from '../src/format.js';
 
 const DOT = { rows: ['kkkk', 'kkkk', 'kkkk', 'kkkk'] };
@@ -184,6 +184,29 @@ describe('the look that puts a wrong picture right', () => {
     assert.deepEqual(moves.map((move) => [move.do, move.cue]), [['pulse', 'warm'], ['arrive', 'yeast'], ['glow', 'alive']], 'in its turn among what the line does');
     assert.deepEqual(raw.scenes[1], (await filled(before)).scenes[1], 'the other scene as it was');
     assert.match(lines[0], /0 pictures put right, 1 of 1 brought on \(scene 1: yeast\)/);
+  });
+
+  it('takes no name a stage gives a thing of its own for that of a drawing', () => {
+    const drawing = { rows: ['kkk', 'kwk', 'kkk'] }, raw = { drawings: { bee: drawing, drum: drawing, wall: drawing, cup: drawing }, scenes: [
+      { picture: { type: 'stage', place: 'wall', things: [{ id: 'cup', is: 'bee', spot: 'left' }], moves: [{ do: 'throw', who: 'cup', what: 'drum', cue: 'it' }] } }] };
+    assert.deepEqual(Object.keys(tidied(raw).drawings), ['bee', 'drum', 'wall']);
+  });
+
+  it('keeps every drawing a picture names, whatever kind of picture it is', () => {
+    const drawing = { rows: ['kkk', 'kwk', 'kkk'] }, raw = { drawings: { gondola: drawing, drum: drawing, wall: drawing, bee: drawing }, scenes: [
+      { picture: { type: 'ways', ways: [{ on: 'gondola', go: 'up' }], beat: 'drum' } }, { picture: { type: 'ways', ways: [{ go: 'up' }], between: 'wall' } }] };
+    assert.deepEqual(Object.keys(tidied(raw).drawings), ['gondola', 'drum', 'wall']);
+  });
+
+  it('brings nothing on in a reel about somebody\'s own trouble', async () => {
+    const reel = dough('Give the rope to somebody you trust, and ring them now.'), told = { swaps: [], lines: [{ scene: 1, says: 'rope', shown: false, label: 'rope', use: 'rope' }] };
+    const roped = createBank([picture('title-belt', 'a belt'), picture('rope', 'a coil of rope')]), given = { names: () => [...NAMES, 'rope'], filled: async (one) => fill(one, roped).raw };
+    const brought = async (options) => (await swapper(client(told), given)(reel, options)).raw.scenes[0].picture.things.map((thing) => thing.is);
+    assert.deepEqual([await brought({}), await brought({ troubled: async () => true })], [['woman', 'title-belt', 'rope'], ['woman', 'title-belt']]);
+    // heard in the finished reel while it was being looked at
+    let heard = false;
+    const late = swapper({ messages: { create: async () => { const answer = await client(told).messages.create(); heard = true; return answer; } } }, given);
+    assert.deepEqual((await late(reel, { troubled: async () => heard })).raw.scenes[0].picture.things.map((thing) => thing.is), ['woman', 'title-belt']);
   });
 
   it('brings on only a thing the narrator names, one to a scene, and never what is there already, a person or a card of words', () => {

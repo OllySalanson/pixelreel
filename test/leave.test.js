@@ -52,6 +52,7 @@ describe('Leave now', () => {
     assert.deepEqual(JSON.parse(storage.all.get(AWAY)).map((one) => one.id), [other], 'and no other reel is touched');
     assert.ok(![...storage.all.values(), ...tab.all.values()].join().includes(id));
     assert.equal(leftMeanwhile({ error: 'full' }, { ...how, doc }), true, 'and one turned away goes nowhere either');
+    assert.equal(leftMeanwhile(null, { ...how, doc }), true, 'nor one whose answer never came, as the page it was asked from was going');
   });
 
   it('takes one somebody was sent off the list, and never asks for it to be deleted', () => {
