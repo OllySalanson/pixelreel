@@ -920,6 +920,15 @@ describe('the till, as a visitor pays at it', () => {
         await stripe.monthEnds(sub);
         await settled();
         assert.deepEqual([sub.status, await later(sub) - before, mails.slice(said).map(({ subject }) => subject)], ['active', 2, []]);
+        // and where the card for that month is refused, however often Stripe says so, they are told, and have until then to put it right
+        sub.cancel_at = Date.parse('2027-04-10T00:00:00Z') / 1000;
+        now = Date.parse('2027-03-18T12:30:00Z');
+        stripe.customers.get(sub.customer).card = 'refused';
+        await stripe.monthEnds(sub);
+        await later(sub);
+        await stripe.tell('customer.subscription.updated', sub);
+        await settled();
+        assert.deepEqual([sub.status, mails.slice(said).map(({ subject }) => subject)], ['past_due', ['Your card did not pay']]);
       }
     });
 

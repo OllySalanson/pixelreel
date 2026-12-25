@@ -134,8 +134,8 @@ const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null,
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
 /** Whether the month `sub` is in is not paid for: its card did not pay, its bill is a draft yet, or was let go of. A dearer plan's bill, which waits on their bank while the month is theirs, is none of these. */
 const isOwed = ({ latest_invoice: bill }) => bill?.billing_reason === 'subscription_cycle' && bill.status !== 'paid';
-/** Whether `sub` was set to end with the month it is in: stopped, not by its seller, months ago, for a day that is in that month now, which an account that has it down as ending already (`kept`, its `pay`) says. */
-const isEnding = (sub, kept = null) => sub.cancel_at_period_end || Boolean(sub.cancel_at && sub.cancel_at <= sub.items.data[0].current_period_end && kept?.state !== 'ends');
+/** Whether `sub` was set to end with the month it is in: stopped, not by its seller, months ago, for a day that is in that month now, which an account that has it down as ending already, or as late with that month (`kept`, its `pay`), says. */
+const isEnding = (sub, kept = null) => sub.cancel_at_period_end || Boolean(sub.cancel_at && sub.cancel_at <= sub.items.data[0].current_period_end && !['ends', 'late'].includes(kept?.state));
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
 /** The payments whoever pays `pay` pressed Pay for (payOf), a list of its own: one kept from before 24 Dec 2026 says only when the first was. */
@@ -437,7 +437,7 @@ export class Till {
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
       tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before, ...(pay.plan === before?.plan ? {} : this.#refund(pay, pressedOf(pay).slice(-1))) });
-    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count: pay.reels, asks: this.#asks(pay), card });
+    } else if (pay.state === 'late' && ['on', 'ends'].includes(before?.state)) tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count: pay.reels, asks: this.#asks(pay), card });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (before?.state === 'ends' && pay.state === 'on') this.post?.kept(account, { price, count: pay.reels, next: pay.until });
     else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });
