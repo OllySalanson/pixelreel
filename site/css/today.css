@@ -7,10 +7,10 @@
 .today-board > div { align-self: center; padding-bottom: 0.75rem; }
 /* what it is about, peeping over the edge of the board */
 .today-about { display: grid; place-items: end center; width: 6.5rem; height: 5.5rem; padding: 4px 4px 0; overflow: hidden; background: #a9d8f0; box-shadow: 0 0 0 4px #f0e2bf; }
-.today-about .px { max-width: 100%; height: auto; max-height: 100%; }
+.today-about .px { width: auto; max-width: 100%; height: auto; max-height: 100%; }
 .today-when { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; color: #ffcc4d; }
 .today-board h2 { max-width: none; font: min(3.5rem, 9.5cqi)/0.95 var(--pixel); letter-spacing: 0; text-wrap: balance; }
-.today-says { max-width: none; margin: 0.25rem 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+.today-says { max-width: none; min-height: 2.6em; margin: 0.25rem 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }   /* room for who did it, so that saying it moves nothing */
 /* the wall behind them, with its lines, and the floor their names stand on */
 .today-three { --floor: 4.5rem; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 0.25rem;
   background: linear-gradient(to top, #4a5b6d calc(var(--floor) - 4px), #34424f 0 var(--floor), transparent 0), repeating-linear-gradient(#7389a0 0 4px, transparent 0 44px); }
@@ -25,7 +25,7 @@
 .today-now[data-lamp] .today-who:not(.is-lit)::before { visibility: hidden; }
 .today-now[data-lamp] .today-who:not(.is-lit) > .px { filter: brightness(0.45); }
 /* then the others are free to go, and the way to hear why is where their names were */
-.asked-why { position: absolute; left: 50%; bottom: calc((var(--floor) - 3.25rem) / 2); translate: -50% 0; white-space: nowrap; visibility: hidden; }
+.asked-why { position: absolute; left: 50%; bottom: calc((var(--floor) - 3.25rem) / 2); width: max-content; max-width: calc(100% - 1.5rem); translate: -50% 0; white-space: nowrap; visibility: hidden; }
 .today-long { margin-left: 0.35rem; font: 1.25rem/1 var(--pixel); }
 .today-now[data-said] .today-who > span { visibility: hidden; }
 .today-now[data-said] .asked-why { visibility: visible; }
@@ -42,7 +42,7 @@
 .today .asked-one > span > .today-when { display: block; margin-bottom: 0.1rem; }
 .today-was em { display: block; margin-top: 0.15rem; font-style: normal; color: #b9c3d8; }
 .today-dark { display: grid; place-items: end center; width: 100%; aspect-ratio: 107 / 61; padding: 0.5rem 0.5rem 0; overflow: hidden; background: #1c2740; }
-.today-dark .px { max-width: 80%; max-height: 100%; }
+.today-dark .px { width: auto; max-width: 84%; height: 78%; }
 .today-next .asked-one { cursor: default; }
 .today-next .asked-one:hover { outline: 0; }
 @container asked (min-width: 36rem) {
@@ -52,7 +52,11 @@
   .today .asked-plays { width: 50%; height: 100%; aspect-ratio: auto; object-fit: cover; }
   .today .asked-one > span { align-self: center; padding: 0.75rem 1rem; }
   .today-board { padding-inline: 1.5rem; gap: 0 1.5rem; }
+  .today-board { grid-template-columns: 9.5rem minmax(0, 1fr); align-items: stretch; }
   .today-board h2 { font-size: min(3.5rem, 7cqi); }
+  .today-about { width: auto; height: auto; min-height: 8.5rem; margin-top: 0.25rem; }
+  .today-about .px { scale: 1.5; transform-origin: 50% 100%; }
+  .today-says { min-height: 1.3em; }
   .today-who { grid-template-rows: minmax(12rem, 1fr) var(--floor); }
   .today-who > .px { scale: 1.5; transform-origin: 50% 100%; }
 }
@@ -61,7 +65,7 @@
   .asked-wall > .today-now { grid-area: 1 / 1 / span 2 / span 4; }
 }
 @container asked (min-width: 100rem) { .asked-wall > .today-now { grid-column: 1 / span 5; } .asked-wall > :is(.today-was, .today-next) { grid-column: span 3; } }
-@container asked (max-width: 19rem) { .today-three { grid-template-columns: minmax(0, 1fr); } .today-who { grid-template-rows: auto auto; padding-block: 0.75rem; } .today-who::before { display: none; } }
+@container asked (max-width: 19rem) { .today-board { grid-template-columns: minmax(0, 1fr); } .today-about { display: none; } .today-three { grid-template-columns: minmax(0, 1fr); } .today-who { grid-template-rows: auto auto; padding-block: 0.75rem; } .today-who::before { display: none; } }
 @media (forced-colors: active) { .today-who > span { border: 1px solid; } }
 /* on paper a day's question is no use tomorrow */
 @media print { .today { display: none; } }
