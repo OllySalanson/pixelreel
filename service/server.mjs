@@ -1490,7 +1490,7 @@ const DEPLOYED = (() => {
 export function createService({ reels, baseUrl, log = () => {}, limits = null, trustProxy = false, listed = false, fresh = false, writer = null, hearing = null, hearFor = [], bottle = {}, counting = null, extensions = [], kept = {}, pause = new Pause(), door = null, money = null, hello = null, mailed = null, handover = null, refresh = null, keepAwake = null }) {
   const during = keepAwake?.during ?? asItIs;
   const context = {
-    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, presses: new Map(), begun: new Map(), pages: new Map(), cards: new Map(), stills: new Map(), voices: new Map(), lastings: new Map(), writing: new Map(),
+    reels, baseUrl: baseUrl.replace(/\/$/, ''), log, limits, listed, fresh, writer, hearing, counting, pause, door: writer ? door : null, money, handover, during, stopping: false, answering: new Set(), presses: new Map(), begun: new Map(), pages: new Map(), cards: new Map(), stills: new Map(), voices: new Map(), lastings: new Map(), writing: new Map(),
     extensions: new Set(extensions.map((id) => `chrome-extension://${id}`)),
     owner: (writer && door?.owner) || null,
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
@@ -1540,7 +1540,13 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (await handleDaybook(req, res, { store: reels.store, reader: bottle.reader ?? '', mail: bottle.mail ?? null, to: bottle.notify ?? bottle.replyTo ?? '' })) return;
       if (await bottles.handle(req, res)) return;
       // an answer here leaves a reel to be written, so it waits, where the processor stops between requests, for one to be held open (keep-awake.mjs)
-      if (path === '/try') { await (req.method === 'POST' ? during('a reel asked for', handleTry(req, res, context)) : handleTry(req, res, context)); return; }
+      if (path === '/try' && req.method === 'POST') {
+        const answered = new Promise((ok) => { res.once('close', ok); }).then(() => context.answering.delete(answered));   // for one asked for as it stops (server.finish)
+        context.answering.add(answered);
+        await during('a reel asked for', handleTry(req, res, context));
+        return;
+      }
+      if (path === '/try') { await handleTry(req, res, context); return; }
       if (context.door && (await context.door.handle(req, res, path, { caller: callerOf(req, context.trustProxy) }))) return;
       if (context.owner && (await context.owner.handle(req, res, path, { door: context.door, json: sendJson, caller: callerOf(req, context.trustProxy), page: () => sendSitePage(req, res, 200, 'owner', { ...context, counting: null }) }))) return;
       if (path === HANDOVER_PATH && context.handover && req.method === 'POST') { await during('a reel handed over', takeOver(req, res, context)); return; }
@@ -1645,7 +1651,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing.keys()); };
   /**
-   * As the service stops, or is replaced (leaving.mjs): waits at most `ms` for the reels being written, then hands those that are not to the copy
+   * As the service stops, or is replaced (leaving.mjs): waits at most `ms` for the answers to those just asked for and the reels being written, then hands those that are not to the copy
    * that takes over, for at most `handing` ms (handover.mjs). Cloud Run's new copy is awake before the old one is told to stop,
    * and leaves these to it until it has gone (Reels.wake). One that nobody takes is failed, as no other copy can pick up a
    * reel part written, and its visitor has their go back. Resolves with how many it failed.
@@ -1657,7 +1663,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       await Promise.race([what, new Promise((ok) => { timer = setTimeout(ok, most); })]);
       clearTimeout(timer);
     };
-    await within(server.written(), ms);
+    const by = Date.now() + ms;
+    // whoever has just asked for one first: counted already, and cut off here, their page asks again, and one reel was counted twice (25 Dec 2026)
+    await within(Promise.all(context.answering), ms);
+    await within(server.written(), by - Date.now());
     const until = Date.now() + handing;
     /** True if reel `one`, being written by `job`, is not lost: it was written after all, or another copy has it. */
     const handOver = async (one, job) => {

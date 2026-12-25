@@ -2704,6 +2704,36 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
     }
   });
 
+  it('answers whoever has just asked for a reel before it goes, as one cut off is asked for again and counted twice', async () => {
+    const copies = await twoCopies(async () => tea), [old] = copies, { begin } = old.reels;
+    let goOn, came;
+    const slow = new Promise((ok) => { goOn = ok; }), here = new Promise((ok) => { came = ok; });
+    old.reels.begin = async (...given) => { came(); await slow; return begin.apply(old.reels, given); };
+    try {
+      const said = [], answer = ask(old.local, 'why do owls hoot at night').then(async (res) => { const { id } = await res.json(); said.push('answered'); return id; });
+      await here;   // counted, and not answered yet, as the host says stop
+      const going = old.server.finish(5000).then((cut) => { said.push('gone'); return cut; });
+      await new Promise((ok) => { setTimeout(ok, 50); });
+      assert.deepEqual(said, []);
+      goOn();
+      assert.equal(await going, 0);
+      const id = await answer;
+      assert.deepEqual(said.sort(), ['answered', 'gone']);
+      assert.equal((await old.reels.status(id)).state === 'writing', false, 'and its reel is written before it goes');
+      // one who is only half way through asking holds it no longer than it may wait
+      old.server.goOn();
+      old.reels.begin = async () => new Promise(() => {});
+      ask(old.local, 'why do cats purr').catch(() => {});
+      await new Promise((ok) => { setTimeout(ok, 50); });
+      const from = Date.now();
+      await old.server.finish(100);
+      assert.ok(Date.now() - from < 2000);
+    } finally {
+      goOn();
+      closeAll(copies);
+    }
+  });
+
   it('never leaves a reel being written for ever: the copy told to stop waits a moment for it, then fails it, and gives its visitor their go back', async () => {
     let release;
     const held = new Promise((ok) => { release = ok; });
