@@ -207,7 +207,7 @@ export function draw(scene, t, px) {
     for (let i = 0; i < 6; i++) px.rect(5 + i * 18, ground + 3, 3, 1, c.bed2);
   }
 
-  // ---------- the whole bird, facing left, with its belly feathers open ----------
+  // ---------- the whole bird, facing left. It has its feathers on: with its belly open to see into, the first picture anybody met looked like a wound (25 Dec 2026) ----------
   function bird(bx, by, o) {
     const L = pose([bx - 7, by - 4], false, o.lf, -4);
     const Q = pose([bx + 9, by - 4], false, o.rf, 12);
@@ -249,7 +249,9 @@ export function draw(scene, t, px) {
       drawLeg(L, 1.5, o.lc, 0.64);
       nestle(Q, 1.5, 1.8);
       nestle(L, 1.5, 1.8);
-    });
+    }, () => true);
+    // small feathers along its side
+    [[-13, 2], [-5, 4], [3, 3], [11, 5], [19, 3], [-9, 6], [7, 7]].forEach(p => { px.rect(bx + p[0], by + p[1], 3, 1, PINK.shade); px.rect(bx + p[0] + 1, by + p[1] + 1, 1, 1, PINK.shade); });
 
     // folded wing lies over the top of the opening
     px.outlined(() => {
@@ -500,9 +502,9 @@ export function draw(scene, t, px) {
   }
 
   // ---------- a far-off flamingo that swaps legs too ----------
-  function far(x, y, a, b) {
+  function far(x, y, a, b, both = false) {
     const m = (a + b) / 2;
-    const down = px.ease(a, m), up = px.ease(m, b);
+    const down = px.ease(a, m), up = both ? 0 : px.ease(m, b);
     const leg = (lx, amt) => {
       const h = R(10 * amt);
       if (h < 1) return;
@@ -589,20 +591,15 @@ export function draw(scene, t, px) {
       hL: 1 - px.ease(0.58, 0.65), hR: px.ease(0.6, 0.74)
     });
   } else {
-    pond(DAWN, 42, 55, 32, 26);
-    px.rect(18, 35, 16, 1, "#fff0bc");
-    px.rect(21, 38, 10, 1, "#fff0bc");
-    far(92, 16, 0.1, 0.36);
-    far(78, 19, 0.5, 0.78);
-    bird(44, 30, {
-      rf: 1 - px.ease(0.2, 0.42), lf: px.ease(0.48, 0.7),
-      lc: mix(1, 0.02, px.ease(0.66, 0.85)),
-      rc: mix(0.02, 0.95, px.ease(0.45, 0.84)),
-      up: true
-    });
-    [45, 52].forEach(y => {
-      arrow(32, y, -1, 10, 1 - px.ease(0.46, 0.55));
-      arrow(58, y, 1, 10, px.ease(0.42, 0.54));
-    });
+    // the day warms: the two behind put their other leg down, and the one in front, still on one, loses less by it
+    pond(DAWN, 42, 55, 32, 0);
+    const rise = px.ease(0.05, 0.5);
+    px.ellipse(62, 32 - 21 * rise, 9, 9, "#ffd98a"); px.ellipse(62, 32 - 21 * rise, 7.4, 7.4, "#fff0bc");
+    px.rect(0, 32, 107, 10, DAWN.far);
+    px.rect(54, 35, 16, 1, "#fff0bc"); px.rect(57, 38, 10, 1, "#fff0bc");
+    far(92, 16, 0.4, 0.9, true);
+    far(79, 19, 0.55, 1.05, true);
+    bird(44, 30, { rf: 1, lf: 0, lc: mix(1, 0.3, px.ease(0.2, 0.7)), rc: 0.02, up: true });
+    [45, 52].forEach((y, i) => arrow(32, y, -1, 10, i ? 1 - px.ease(0.2, 0.5) : 1));
   }
 }
