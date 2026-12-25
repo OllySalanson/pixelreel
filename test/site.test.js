@@ -1210,6 +1210,8 @@ describe('making a reel starts on the home page', () => {
       assert.match(said.slice(at, at + 240), /At work\? Whoever runs Claude there adds it\./, 'and who has to, where it is somebody else');
     }
     for (const [file, after] of claims) assert.match(after, /Team or Enterprise plan, whoever runs Claude/, file);
+    // for the hour's limit it is minutes, and for the day's as long as a day: Claude is told which (service/mcp.mjs)
+    assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /If Claude says "No more reels for now", ask it when to try again\./);
     assert.match(readFileSync(new URL('../site/pages/claude.html', import.meta.url), 'utf8'), /<details id="at-work">\s*<summary>I use Claude at work<\/summary>\s*<p>[^<]*Send them this page\. Once they have added it, press <strong>Connect<\/strong>/, 'and what somebody who cannot add it does');
   });
 
@@ -1257,8 +1259,8 @@ describe('making a reel starts on the home page', () => {
     assert.deepEqual(['play', 'sees'].map((id) => says(chat, id)), ['A minute or two.', 'Claude does.']);
     assert.match(here.room('check'), /<p>An AI writes it\. For money, health or the law, check with whoever sent you the original\.<\/p>/);
     assert.match(chat.room('check'), /<p>Claude, an AI, writes it\. For money/);
-    // a reel is deleted the way the page can: under Your reels here, by asking Claude elsewhere
-    assert.match(here.room('who'), /<p>Delete it any time, under Your reels\./);
+    // a reel is deleted the way the page can: here, on its page or under Your reels, as some are on no list; elsewhere by asking Claude
+    assert.match(here.room('who'), /<p>Delete it any time, on the device you made it on\./);
     assert.match(chat.room('who'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
     // and what to do with a letter that is all private: the pen is only in the box here
     assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
@@ -6829,7 +6831,7 @@ describe('the sound switched off, kept for the next reel', () => {
   });
 
   it('is said on the privacy page, with the other choices kept on the device', () => {
-    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- What you type in the box stays in the tab you typed it in\. It goes when you send it, close\s+the tab or sign out, or in a day\. Your browser can bring back a tab you closed, with your words in it\.\s+If the page says who to ring, your words go as you leave the page, and no tab brings them back\./);
+    assert.match(readFileSync(root('site/pages/privacy.md'), 'utf8'), /- What you type in the box stays in the tab you typed it in\. It goes when you close\s+the tab or sign out, and what you never sent goes in a day too\. Your browser can bring back a tab you closed, with your words in it\.\{\{waits\}\}\s+If the page says who to ring, your words go as you leave the page, and no tab brings them back\./);
   });
 });
 
@@ -7085,7 +7087,7 @@ describe('a double-click on the site', () => {
 
   it('is let go on every page, before Counting hears it', () => {
     const main = readFileSync(root('site/js/main.js'), 'utf8');
-    assert.ok(main.indexOf('wake(startOnePress);') >= 0 && main.indexOf('wake(startOnePress);') < main.indexOf('wake(startCounting);'));
+    assert.ok(main.indexOf('wake(startOnePress);') >= 0 && main.indexOf('wake(startOnePress);') < main.indexOf('wake(startCounting, askFirst);'));
   });
 });
 

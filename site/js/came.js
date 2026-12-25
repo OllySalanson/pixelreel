@@ -16,9 +16,9 @@
 // Where the law wants somebody asked before a device keeps a thing only for counting (ASK_FIRST, count.js), nothing is kept, so nobody
 // is counted.
 import { deviceName } from './app.js';
-import { ASK_FIRST, count, countedOff, mayCount, onCounted, OURS } from './count.js';
+import { count, countedOff, mayCount, onCounted, OURS } from './count.js';
 import { madeHere as madeOn, mineStorage } from './mine.js';
-import { currentPlace } from './place.js';
+import { askFirst } from './place.js';
 
 /**
  * Where a device keeps the last day it did each thing, by its name (STEPS and ONCE, service/numbers.mjs), such as { opened, came, pressed }; `first`, where whoever
@@ -116,7 +116,9 @@ const write = (storage, kept) => { const said = JSON.stringify(kept); try { stor
  * device than the one they first came on: it says nothing of where they came from. `tell` sends one thing to the service; `now` is for a test.
  */
 export function startCame({ storage = mineStorage(), now = () => Date.now(), link = false, tell = null } = {}) {
-  if (!storage || navigator.webdriver || ASK_FIRST.includes(currentPlace(storage)) || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
+  // what was kept here before we knew where they are, or on a day in another country, goes; and so where somebody has said not to count them
+  if (storage && (askFirst(storage) || countedOff())) { try { storage.removeItem(CAME); } catch { /* nothing is kept here */ } return; }
+  if (!storage || navigator.webdriver || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
   const send = tell ?? ((given) => fetch('/came', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) }).catch(() => { /* not counted */ }));
   const from = fromOf({ referrer: document.referrer, href: location.href }), name = linkOf(location.href);
   // the reel of this page, where a visitor made it on the website: only then is whoever has no key to it somebody it was sent to (sitePage, site.mjs)

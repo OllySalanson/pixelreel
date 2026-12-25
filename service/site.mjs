@@ -167,12 +167,14 @@ const QUIET = {
     quiet: '',
     website: `- It has no adverts.
 - It counts its visits with Google Analytics, so that Pixel Reel knows what is used. It counts
-  which pages are opened, and which reels are played to the end.
+  which pages are opened and how far down people go, which of our buttons are pressed, when a reel is
+  played, played to the end, sent or made (and which, if it is one of our own), and why one could not be made. Google
+  also works out roughly where you are, and what kind of device you have.
 - For each reel made, it counts a word or two for what it is about (such as cooking or
   bills), how many scenes it has, and which pictures it was missing.
 - Google is never sent anything you wrote or said, a reel's words or title, or the link to a reel.
 - Google Analytics keeps a cookie on your device, to tell one visit from another. It is never
-  used for adverts. In Europe outside the UK, there is no cookie.
+  used for adverts. In the EU, Iceland, Liechtenstein, Norway and Switzerland, it counts with no cookie.
 - To stop the counting, choose Off under Count my visits, in Easier reading. That takes its cookie
   off your device too. If your browser is set to "Do not track", or to Global Privacy Control, it
   is never counted.
@@ -771,7 +773,7 @@ export function quietOf(counting, door) {
   if (!door) return quiet;
   if (counting) {
     const website = quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing");
-    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? ownCount(door) : ''}- Google is never sent`) };
+    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? ownCount(door, true) : ''}- Google is never sent`) };
   }
   return {
     quiet: '<p class="foot-small">No trackers. No adverts.</p>',
@@ -784,13 +786,13 @@ const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `
   people say they stopped paying` : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
-const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, and from which website, such as Google; how many pressed
+const ownCount = ({ till }, google = false) => `- It keeps a count of its own too: how many people came, and from which website, such as Google; how many pressed
   Make it, watched, sent or opened a reel, used their last free one, or pressed the button in an email of ours${till ? `; how many looked at the prices and
   went to pay, and why people say they stopped paying` : ''}; how far into reels people watch, by what they are about; how long people
-  wait, and where a page of ours broke. Never which reel, and nothing that says who you are. Your device
+  wait, and where a page of ours broke. Never which reel, and nothing that says who you are.${google ? ' Google is told of these too, and which website or link of ours you came from.' : ''} Your device
   keeps the last day it did each, which reels it played, sent and made again, where you first came from, when
-  you asked for a reel, until it comes, and which link of ours you pressed. In Europe outside the UK, your
-  device keeps nothing for this, and you are not counted.
+  you asked for a reel, until it comes, and which link of ours you pressed. If your device says it is in the EU,
+  Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it.
 `;
 
 /**
@@ -801,20 +803,24 @@ export function privacyDoor(door) {
   if (!door) {
     return {
       keyscookie: '',
-      nobody: '**Nothing that says who you are:** there are no accounts, so no names or email addresses.',
+      nobody: '**It never asks who you are:** there are no accounts, so no names or email addresses.',
       counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down.',
       doorwho: '',
       cookies: '',
+      waits: '',
+      marked: '',
       deletehere: 'was made on'
     };
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or delete your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.\n${door.till ? '  If you pay: which plan, until when, what you\n  paid and when, Stripe\'s numbers for you, and your time zone, so our emails name the right day.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
+    marked: ' If you have an account, a mark of it\n  stays there, with the day, until you delete your account.',
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
-    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. We see only its last four numbers, and do not keep them.\n' : ''}`,
+    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel or a sign-in email. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose.${door.hello ? '\n  What you write to hello@pixelreel.pro goes through it too, and it keeps a copy.' : ''}\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. We see only its last four numbers, and do not keep them.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : '')
       + '- When you sign out, the reels you saved on that device to work with no internet go from it. A code\n  stays, which does not say which reels they were, so that they are saved again when you sign back in there.\n',
+    waits: '\n  If you must sign in first, your words wait on your device, so that your reel can be made once you have.\n  They are used for half an hour at most, and go when you next open Pixel Reel after that.',
     deletehere: 'was made on or any you sign in on'
   };
 }
@@ -1341,7 +1347,7 @@ const banked = (name) => {
  * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
-  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI, and deletes its copy within 30 days.`,
+  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it.`,
   keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
 });
 
@@ -1366,7 +1372,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     nophotos: here ? 'We never keep a photo or a file of it. ' : '',
     pen: here ? ' There is a pen for it under your photo.' : '',
     sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
-    deletereel: here ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time, in the chat where it was made.'
+    deletereel: here ? 'Delete it any time, on the device you made it on.' : 'Ask Claude to delete it any time, in the chat where it was made.'
   };
 }
 

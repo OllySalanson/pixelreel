@@ -189,10 +189,10 @@ export class Door {
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, the companies to sign in with (`ways`), and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
-   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs); and the till's own (`till`, Till.page), where it is on.
+   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs); whether hello@ goes through the email company (`hello`, hello.mjs); and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
+    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true } : {}), ...(this.hello ? { hello: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
   }
 
   /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`), and the time zone its days are said in (`zone`). */

@@ -314,7 +314,7 @@ describe('an account\'s own page', () => {
         await work({ ...on, heard });
       });
     };
-    await stopping({}, async ({ $, document, heard, asked }) => {
+    await stopping({ 'pixelreel-place': 'GB' }, async ({ $, document, heard, asked }) => {   // wherever the tests are run
       assert.equal($('till-why').hidden, true, 'nobody is asked before they stop');
       await $('till-stop').press();
       assert.deepEqual([$('till-why').hidden, $('till-keep').hidden, document.activeElement.id], [false, false, 'you-band-title'], 'stopped already, with the way back where it was');
