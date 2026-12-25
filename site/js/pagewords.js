@@ -313,7 +313,7 @@ export function pageReader() {
         const { at, alt } = rows.at(-1)?.cells.at(-1) ?? {};
         if (alt && at === lines.length) lines.push({ text: alt, main: main > 0, link: false });
       }
-      if (name === 'tr') asRow(rows.pop());
+      if (name === 'tr') { const row = rows.pop(); if (rows.length < 10) asRow(row); }   // ten tables, each in a cell of the last, is a page laid out in them
       if (name === 'ol' || name === 'ul') lists.pop();
       if (name === 'li' || /^h[1-6]$/.test(name)) mark = '';
       if (one.main) main--;

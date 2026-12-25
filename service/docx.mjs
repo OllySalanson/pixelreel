@@ -349,6 +349,7 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
     const said = new Set();
     for (const [name, one] of entries) {
       if (!name.startsWith(folder) || !kind.test(name.slice(folder.length))) continue;
+      if (performance.now() > until) break;   // as long as a document may take: the letter itself is read
       try {
         const lines = wordsOfXml(textOf(unpacked(bytes, one, LIST_MAX)), { most: letters, until }).split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line));
         if (lines.length) said.add(lines.join(between));

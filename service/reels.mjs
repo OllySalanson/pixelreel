@@ -13,7 +13,7 @@ import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
 import { drawsNobody, moods, nobodyIn, realIn, stillKept } from '../src/grave.js';
-import { drawingOf } from '../src/stage.js';
+import { drawingOf, STAGE_MAX } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
 import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
@@ -271,6 +271,12 @@ export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((sce
  * reads them, and what its page says of them. Not its facts, which are that one's to check: that is where its reading comes from.
  */
 const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
+
+/** True if a reel somebody sent (create()) holds so much more than a reel can that it is not even looked through: check() says of anything less what is wrong with it. */
+const overfull = (raw) => {
+  const over = (list, most) => Array.isArray(list) && list.length > most;
+  return over(raw?.scenes, LIMITS.scenes * 4) || (Array.isArray(raw?.scenes) && raw.scenes.some((scene) => ['things', 'moves'].some((list) => over(scene?.picture?.[list], 24)) || Object.values(scene?.picture ?? {}).some((list) => over(list, 200))));
+};
 
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
 export const newId = () => randomBytes(16).toString('base64url');
@@ -757,6 +763,7 @@ export class Reels {
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
+    if (overfull(given)) throw new ReelError([`This holds far more than a reel can: at most ${LIMITS.scenes} scenes, and ${STAGE_MAX.things} things and ${STAGE_MAX.moves} moves on a stage.`]);
     const pictured = await this.pictured(plainDashes(given));
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost

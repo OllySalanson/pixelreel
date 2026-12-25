@@ -86,11 +86,12 @@ export function pageLines({ items, width }) {
     row.items.sort((a, b) => a.x - b.x);
     const across = (item) => Math.min(ACROSS, Math.round((item.x / width) * ACROSS * 0.6));
     // what stands beside the letter is not at its edge: a panel's own line stood in the middle of a sentence (24 Dec 2026)
-    let line = row.items[0].x > width * BESIDE ? ' '.repeat(across(row.items[0])) : '', end = null;
+    // its last letters by themselves (`line`), and what stands before them (`done`): a line is looked at by its end, however long it is
+    let done = '', line = row.items[0].x > width * BESIDE ? ' '.repeat(across(row.items[0])) : '', end = null;
     for (const item of row.items) {
       const gap = end === null ? 0 : item.x - end;
       if (end !== null) {
-        if (gap > row.high * 1.5) line = `${line}   `.padEnd(across(item));
+        if (gap > row.high * 1.5) line = `${line}   `.padEnd(across(item) - done.length);
         else if (gap > row.high * 0.15 && !line.endsWith(' ')) line += ' ';
       }
       const big = beside.get(item), before = line.slice(-LOOKED_AT);
@@ -98,7 +99,9 @@ export function pageLines({ items, width }) {
       else if (item.y < big.y - big.high * 0.15) line += raisedAfter(before, item.text);
       else line = line.slice(0, -LOOKED_AT) + loweredAfter(before, item.text);
       end = item.x + item.wide;
+      if (line.length > 4096) { done += line.slice(0, -LOOKED_AT); line = line.slice(-LOOKED_AT); }
     }
+    line = done + line;
     if (last && row.y - last.y > Math.max(row.high, last.high) * 1.9) lines.push('');   // a gap down the page is a new paragraph
     lines.push(fractions(line.trimEnd()));
     last = row;
