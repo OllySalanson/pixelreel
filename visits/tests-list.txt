@@ -1,0 +1,10 @@
+test/waited-line.test.js
+test/narrator.test.js
+test/player.test.js
+test/onepage.test.js
+test/site.test.js
+test/late.test.js
+test/mended.test.js
+test/slips.test.js
+test/hygiene.test.js
+test/page.test.js
