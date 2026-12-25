@@ -66,8 +66,8 @@ export async function spotsOn(files, look = whoseOn) {
         return g.getImageData(0, 0, width, height);
       } finally { photo.close(); }
     };
-    const { address = [], dear = [] } = await look(pixels).catch(() => null) ?? {};   // where it cannot, it is theirs to do, as ever
-    return [address, dear].filter((bars) => bars.length).map((bars) => ({ page, bars: bars.map((bar) => bar.map(([x, y]) => [x / size[0], y / size[1]])) }));
+    const { address = [], dear = [], numbers = [] } = await look(pixels).catch(() => null) ?? {};   // where it cannot, it is theirs to do, as ever
+    return [address, dear, numbers].filter((bars) => bars.length).map((bars) => ({ page, bars: bars.map((bar) => bar.map(([x, y]) => [x / size[0], y / size[1]])) }));
   }));
   return each.flat();
 }
