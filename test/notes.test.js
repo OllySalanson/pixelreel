@@ -3027,7 +3027,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
   // 16 Dec 2026, in Brave: "the record audio button's a bit laggy... it might confuse people". Pressed, the key
   // was drawn off (faded) until the microphone opened; the first words came seconds later, as the service loaded its
   // model only then; and pressed to stop, it was faded again, with Make it, while everything said was sent again.
-  async function inBrave(run, { refuse = false, still = false } = {}) {
+  async function inBrave(run, { refuse = false, still = false, speech = null } = {}) {   // `speech`: a browser with a hearing of its own
     const { startNotes, LISTENING_HINT } = await import('../site/js/notes.js');
     const ears = [], posted = [], tracks = [], answers = [];
     let open, worklet;
@@ -3051,13 +3051,14 @@ describe('the microphone in Brave, where the service hears what is said', () => 
       addEventListener() {},
       MutationObserver: class { observe() {} },
       navigator: {
-        brave: {}, language: 'en-GB',
+        ...(speech ? {} : { brave: {} }), language: 'en-GB',
         // the microphone opens only when the test says, as a browser asking first would have it
         mediaDevices: { getUserMedia: () => new Promise((ok, fail) => { open = () => (refuse ? fail(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : ok({ getTracks: () => [{ stop() { tracks.push('stopped'); } }] })); }) }
       },
       AudioContext: class { constructor() { this.sampleRate = 48000; this.state = still ? 'suspended' : 'running';   // still: with nothing to play sound through, Firefox never begins
         this.audioWorklet = { addModule: async () => {} }; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createMediaStreamSource() { return { connect() {} }; } },
       AudioWorkletNode: class { constructor() { this.port = {}; worklet = this; } },
+      ...(speech ? { webkitSpeechRecognition: speech } : {}),
       // a piece said is answered when the test says, as the service does a second or so later
       fetch: (url, init) => {
         posted.push({ url, bytes: init.body.byteLength });
@@ -3231,6 +3232,21 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     await until(() => parts['mynotes-mic'].title === 'Speak');
     assert.equal(parts['mynotes-says'].textContent, NOTHING_HEARD);
   }));
+
+  it('is heard by the service where the browser\'s own hearing is switched off, as with Dictation on an iPhone, and not told that the microphone is', async () => {
+    const asked = [];
+    await inBrave(async ({ parts, fire, open, says, answers }) => {
+      fire('mynotes-mic', 'click');
+      asked[0].onerror({ error: 'service-not-allowed' });
+      await open();
+      assert.equal(parts['mynotes-says'].textContent, '');
+      says(1.2);
+      await until(() => answers.length === 1);
+      answers[0]('why is my tomato plant');
+      await until(() => parts['mynotes-box'].value);
+      assert.equal(parts['mynotes-box'].value, 'why is my tomato plant');
+    }, { speech: class { constructor() { asked.push(this); } start() {} stop() {} abort() {} } });
+  });
 
   it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {
     const mic = parts['mynotes-mic'];

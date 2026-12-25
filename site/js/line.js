@@ -175,7 +175,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
     reel = now.reel;
     told = { at, words };
     keepWords(tab, draft, []);
-    player.takeScenes(readReel(reel, player.show.plays).scenes, local(now.clips));
+    player.takeScenes(readReel(reel, player.show.plays).scenes, local(now.clips), reel.title);
     // for the scenes under the reel (sheet.js), its copy kept here (kept.js) and its video to send (sendit.js), each of which says every line
     root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: now.changed } }));
   }
