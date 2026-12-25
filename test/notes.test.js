@@ -2043,7 +2043,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   });
 
   it('keeps nothing of a long page left before it was read to its end, where it shows who to ring', async () => {
-    const { page, over, box, words, type } = await longBox();
+    const { page, box, words, type } = await longBox();
     try {
       type();
       assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [words], 'kept as it is typed');
