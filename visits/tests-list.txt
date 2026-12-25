@@ -1,0 +1,8 @@
+test/notes.test.js
+test/try.test.js
+test/unsent.test.js
+test/early-press.test.js
+test/site.test.js
+test/given.test.js
+test/hygiene.test.js
+test/changes.test.js
