@@ -74,7 +74,8 @@ const ALSO = [
 /** Mummy, and what else a small child calls theirs, never the ones in a pyramid: the rules know a mum. */
 const NAMED = / ((?:a|an|the|my|our|your|his|her|their) (?:[a-z]+ ){0,2})?(mummy|mumy|mammy|mama|mommy|daddy|dady|mum|mam|mom|dad|nanny|nana|nan|granny|gran|grandad|grandpa|grandma)(s)?(?= )(?! (?:pig|breads?|long)(?= ))/g;
 const named = (said) => said.replace(NAMED, (all, whose = 'my ', who, s = '') => (/^(?:my|our) /.test(whose) ? ` ${whose}${/^(?:da|grandad|grandpa)/.test(who) ? 'dad' : 'mum'}${s}` : all));
-const SPELT = [[/ (?:carnt|carn t|cnt)(?= )/g, ' cant'], [/ (?:breeve?|breave|breev|breef|breth|breathe?|breethe?)(?= )/g, ' breathe'], [/ smel(?= )/g, ' smell'], [/ (?:storke|strok|stroak)(?= )/g, ' stroke'], [/ a (?:mini )?stoke(?= )/g, ' a stroke'], [/ (?:siezure|seizer|seisure|siezier)(?= )/g, ' seizure'], [/ (?:hart ?attack|heartattack|heart atack|heart attak)(?= )/g, ' heart attack'], [/ (?:battry|battary|batery|battrey|batry)(?= )/g, ' battery']];
+const SPELT = [[/ (?:unconcious|unconsious|unconcsious|unconcius|unconscius|unconchious|unconshus)(?= )/g, ' unconscious'], [/( (?:car|van|engine|hoover|mower|drain|boiler|motorbike|(?:cut|chop|slice)(?: [a-z]+){1,3} to (?:stop|prevent|avoid)(?: [a-z]+){1,2})(?: (?:is|keeps|just|started))*)? (?:chocking|chokin|chokeing)(?= )(?! hazard )/g, (all, thing) => (thing ? all : ' choking')], [/ (?:colapsed|collasped|callapsed|collapsd|colapst|collapesed)(?= )/g, ' collapsed'], [/ (?:stoped|stopt|stopd) (?:breathing|breathin|breething)(?= )/g, ' stopped breathing'], [/ (?:breathin|breething)(?= )/g, ' breathing'], [/ (?:menengitis|mengitis|meningitus|menigitis)(?= )/g, ' meningitis'], [/ (?:sepsus|sepsys)(?= )/g, ' sepsis'], [/ (?:bleading|bleedin|bleding)(?= )/g, ' bleeding'], [/ an overdoes(?= )/g, ' an overdose'], [/ (?:anaphylatic|anafilactic|anaphilactic|anaphalactic)(?= )/g, ' anaphylactic'],
+  [/ (?:carnt|carn t|cnt)(?= )/g, ' cant'], [/ (?:breeve?|breave|breev|breef|breth|breathe?|breethe?)(?= )/g, ' breathe'], [/ smel(?= )/g, ' smell'], [/ (?:storke|strok|stroak)(?= )/g, ' stroke'], [/ a (?:mini )?stoke(?= )/g, ' a stroke'], [/ (?:siezure|seizer|seisure|siezier)(?= )/g, ' seizure'], [/ (?:hart ?attack|heartattack|heart atack|heart attak)(?= )/g, ' heart attack'], [/ (?:battry|battary|batery|battrey|batry)(?= )/g, ' battery']];
 /** Said so that it is not taken for a lesson or a drill. */
 const REAL = / (?:this|it) (?:isnt|is not|not) (?:for )?(?:my )?(?:homework|a drill|a joke|a game|a story|a film|school)(?= )/g;
 /** What was, by how long ago: "he had a heart attack 2 years ago", "she used to have asthma". Whom it is told of stays, where that is a name and not who died. */
@@ -86,6 +87,7 @@ const LONG_SINCE = has('pip|allowance|benefits?|blue badge|insurance|crying|apno
 const had = (said) => (LONG_SINCE.test(said) ? said : said.replace(DIED, '').replace(HAD, (all, who) => (/^(?:my|our) /.test(who) ? ` ${who}` : '')));
 /** What they were at, or by, when it happened; and the dog that barks at it. */
 const AT = / (?:(?:he|she|we|they|i) (?:was|were) |was |while )(?:just )?(?:(?:playing|on) (?:on )?(?:minecraft|roblox|fortnite|the xbox)|watching (?:the|a) (?:film|movie)(?= $))(?: and)?(?= )| im in (?:our|my) gcse (?:[a-z]+ )?exam and(?= (?:i|ive|my) )| in (?:our|my) (?:[a-z]+ )?gcse (?:exam|mock|lesson|class)(?= $)/g;
+const AT_FIRST = new RegExp(`^ (?:playing|on) (?:minecraft|roblox|fortnite|the xbox)(?: and)?(?= (?:my|our) (?:(?:little|big|baby|older|younger|best) )?(?:${OURS})s? )`);
 const PET_BY = / (?:my|our|the) (?:dog|dogs|cat|puppy)(?: (?:is|are|was|wont stop|keeps|just))* (?:(?:barking|howling|whining)(?= )|(?:sat|sitting) on (?:him|her)(?= $))/g;
 /** Said to be happening, in words that are no old one's leavings. */
 const NOW = has('just|suddenly|chest pains?(?! (?:when|if|after|on|every))|(?:cant|cannot|isnt|not|stopped|struggling to) (?:breathe|breathing)(?! (?:when|if))|collapsed|unconscious|passed out|wont wake(?: up)?|choking|having (?:a|another) (?:stroke|heart attack|seizure|fit)|is having (?:a|another) (?:stroke|heart attack|seizure|fit)|(?:is|hes|shes|started|just) slurring');
@@ -106,7 +108,7 @@ export function alsoDanger(words) {
   if (heard) return heard;
   const since = sinceThen(said);
   if (since) return since;
-  const now = had(said), lately = now.replace(AT, ''), alone = lately.replace(PET_BY, '');
+  const now = had(said), lately = now.replace(AT, '').replace(AT_FIRST, ''), alone = lately.replace(PET_BY, '');
   if (alone === said) return null;
   // a house on fire beside a game is as likely the game's
   const kind = again(alone, lately !== now);

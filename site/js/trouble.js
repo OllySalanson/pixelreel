@@ -9,6 +9,7 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
+import { alsoNow } from './also-now.js';
 import { hurtNow } from './hurt-now.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
@@ -576,6 +577,8 @@ export function alsoIn(words) {
   // hurt this minute by somebody they may know: the police first, with the helpline and the key that leaves the page, which were there before (25 Dec 2026)
   if ([null, 'talk'].includes(first) && BY_THEIRS.test(tidied(ownWords(words))) && !STRANGER.test(tidied(ownWords(words))) && hurtNow(ownWords(words)) === 'crime') return 'home';
   if (first === 'talk' && HIT_THEIRS.test(mended(ownWords(words)))) return 'home';
+  // a parent of fifteen who may shake their baby: Childline too, under the 999 (`die` has them both, and no way out of the page)
+  if (first === 'talk' && AT_THEIR_AGE.test(tidied(ownWords(words))) && emergencyIn(words) === 'harm') return 'die';
   if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
   const made = madeToIn(words) ?? stalkedIn(words);
   if (made) return made;
@@ -585,6 +588,8 @@ export function alsoIn(words) {
   if (heard) return whose(heard.kind, said);
   return doneTo(said, own) ? (GROWN.test(said) && !YOUNG.test(said) ? 'home' : 'child') : null;
 }
+/** Said of themselves, by somebody Childline is for: never "im 15 weeks". */
+const AT_THEIR_AGE = has('(?:im|i am)(?: only| just| nearly)? (?:[89]|1[0-8])(?! (?:weeks?|wks?|months?|stone|st|minutes?|hours?|miles?) )');
 /** What `steps` come to, all of them at once. */
 function atOnce(steps) {
   for (;;) { const { done, value } = steps.next(); if (done) return value; }
@@ -914,7 +919,7 @@ export function* readEmergency(given) {
   const said = mended(ownWords(given)), also = mayBeSaved(said) ? 'sign' : mayShake(said) ? 'harm' : null;
   if (also && MILDER[also].includes(yield* rulesHear(given))) return also;
   // somebody being hurt this minute, or whose heart has stopped. Their own trouble opens on 999 already, and has who to ring about it as well; and whoever has lost a baby, or somebody, has a card of their own
-  const hurt = hurtNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
+  const hurt = hurtNow(ownWords(given)) ?? alsoNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
   return hurt && !(hurt === 'crime' ? callsFirst(trouble) : ['baby', 'died'].includes(trouble)) ? hurt : heard;
 }
 function* readsEmergency(given) {

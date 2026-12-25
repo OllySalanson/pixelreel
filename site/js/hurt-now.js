@@ -4,15 +4,18 @@
 // One walk along the words, each looked for in a list: a pattern this long could hold everybody else up.
 import { tidied } from './urgent.js';
 
-const set = (words) => new Set(words.split(' '));
+export const set = (words) => new Set(words.split(' '));
 const MOST = 1200;
 
 /** Whom it is done to. */
 const THEM = set('me us him her them someone somebody everyone mum mam mom mummy dad daddy nan nana nanna gran granny grandma grandad grandpa'), WHOSE = set('my our his her their the a an some this that one another each');
-const FOLK = set('mum mums mam mom mother dad dads father nan nans nana gran grans granny grandma grandad grandads grandpa husband husbands wife wifes partner partners boyfriend boyfriends girlfriend girlfriends bf gf ex exs uncle uncles aunt aunts auntie cousin nephew niece son sons daughter daughters child children kid kids baby toddler boy boys girl girls brother brothers sister sisters friend friends mate mates neighbour neighbours stepdad stepmum flatmate housemate missus fella man men woman women lady ladies lad lads bloke blokes guy guys people person driver carer nurse staff teenager pensioner stranger other');
+export const FOLK = set('mum mums mam mom mother dad dads father nan nans nana gran grans granny grandma grandad grandads grandpa husband husbands wife wifes partner partners boyfriend boyfriends girlfriend girlfriends bf gf ex exs uncle uncles aunt aunts auntie cousin nephew niece son sons daughter daughters child children kid kids baby toddler boy boys girl girls brother brothers sister sisters friend friends mate mates neighbour neighbours stepdad stepmum flatmate housemate missus fella man men woman women lady ladies lad lads bloke blokes guy guys people person driver carer nurse staff teenager pensioner stranger other');
 /** Who does it, beside those: never what a thing, an animal or whoever types it does. */
 const THEY = set('he she they hes shes theyre someone someones somebody somebodys them gang gangs group groups carers strangers burglar burglars intruder intruders robbers thugs yobs him her who');
-const ANYBODY = new Set([...THEY, ...FOLK]), isWho = (word) => ANYBODY.has(word);
+const ANYBODY = new Set([...THEY, ...FOLK]);
+export const isWho = (word) => ANYBODY.has(word);
+/** "Were stuck", with no apostrophe. */
+const WE_ARE = set('upside trapped stuck locked in on cut lost hiding under all both');
 const YOUNG = set('brother brothers sister sisters son sons daughter daughters kid kids children child boy boys girl girls cousin cousins mate mates friend friends twins toddler baby old one bestie');
 
 const GRAVELY = set('strangling choking suffocating smothering throttling stabbing battering beating stamping laying drowning mugging slashing attacking raping'), HITS = set('hitting hurting kicking punching slapping headbutting kneeing biting burning'), DRAGS = set('dragging pulling dragged bundling bundled hauling');
@@ -45,24 +48,32 @@ const BODY = set('head face legs leg stomach chest back ribs arm arms hand hands
 const DID = set('strangled smothered suffocated choked stabbed battered drowned stamped attacked');
 
 /** Whether `run` is said anywhere in `all`. */
-const says = (all, run) => all.some((_, at) => run.every((word, i) => all[at + i] === word));
+export const says = (all, run) => all.some((_, at) => run.every((word, i) => all[at + i] === word));
 /** Whether one of `these` comes in the `many` words after `at`, before anything else is begun. */
-const soon = (all, at, these, many) => { for (let i = at + 1; i <= at + many && i < all.length; i++) if (these.has(all[i])) return i; return 0; };
-const lately = (all, at, these, many) => { for (let i = at - 1; i >= at - many && i >= 0; i--) if (these.has(all[i])) return i + 1; return 0; };
+export const soon = (all, at, these, many) => { for (let i = at + 1; i <= at + many && i < all.length; i++) if (these.has(all[i])) return i; return 0; };
+export const lately = (all, at, these, many) => { for (let i = at - 1; i >= at - many && i >= 0; i--) if (these.has(all[i])) return i + 1; return 0; };
 /** Where whoever it is done to ends, if that is who comes `at` there: "me", "my little brother", "a homeless man". */
-function person(all, at) {
+export function person(all, at) {
   if (['up', 'on', 'into'].includes(all[at])) at++;
   if (WHOSE.has(all[at]) && (all[at] !== 'her' || FOLK.has(all[at + 1]))) for (let i = at + 1; i <= at + 3; i++) if (FOLK.has(all[i])) return i;
   return THEM.has(all[at]) ? at : 0;
 }
 
+/** Whether what is said `at` there is not being done now, or only sometimes. */
+export const notNow = (all, at) => NOT_NOW.has(all[at - 1]);
+/** `words` one by one, or null where they are said in play or asked of the world, or are too many. `sure`: of some words that make it no question. */
+export function wordsOf(words, sure = () => false) {
+  if (typeof words !== 'string' || words.length > MOST) return null;
+  const all = tidied(words).replace(/ next ?door(?= )/g, ' nextdoor').replace(/ smell of petrol(?= )/g, ' smell').replace(/ (?:my|our|the) (?:dog|puppy) and(?= (?:my|our) )/g, '').replace(/ (?:stangling|strangeling|stragling|strangleing)(?= )/g, ' strangling').trim().split(' '), first = all.find((word) => !LEADS.has(word));
+  return all.some((word) => NOT_THIS.has(word)) || (ASKS.has(first) && !(first === 'were' && WE_ARE.has(all[all.indexOf(first) + 1])) && !sure(all) && !FOR_HELP.some((run) => says(all, run))) ? null : all;
+}
+
 /** 'crime', 'sign' for a heart that has stopped, or null. */
 export function hurtNow(words) {
-  if (typeof words !== 'string' || words.length > MOST) return null;
+  if (typeof words !== 'string') return null;
   if (/^\s*(?:how|why|what|when)(?:s| does| did| do(?! i| we)| is| are| would| can(?! i| we)| happens| causes)\b/i.test(words) && !/\b(?:my|our|he.?s|she.?s|i.?m)\b/i.test(words)) return null;   // asked of the world
-  const all = tidied(words).replace(/ next ?door(?= )/g, ' nextdoor').replace(/ smell of petrol(?= )/g, ' smell').replace(/ (?:stangling|strangeling|stragling|strangleing)(?= )/g, ' strangling').trim().split(' '), first = all.find((word) => !LEADS.has(word));
-  const now = all.some((word, at) => GRAVELY.has(word) && ['hes', 'shes', 'theyre'].includes(all[at - 1]));
-  if (all.some((word) => NOT_THIS.has(word)) || (ASKS.has(first) && !now && !FOR_HELP.some((run) => says(all, run)))) return null;
+  const all = wordsOf(words, (said) => said.some((word, at) => GRAVELY.has(word) && ['hes', 'shes', 'theyre'].includes(said[at - 1])));
+  if (!all) return null;
   if (heartStopped(all)) return 'sign';
   if (all.some((word) => OVER.has(word)) && !all.some((word) => AGAIN.has(word))) return null;
   if (all.some((word) => DID.has(word)) && [['doing', 'it', 'again'], ['doing', 'it', 'now'], ['at', 'it', 'again']].some((run) => says(all, run)) && all.some(isWho)) return 'crime';
