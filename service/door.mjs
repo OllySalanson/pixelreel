@@ -165,6 +165,7 @@ export class Door {
     this.accounts = new Accounts({ db, lists: this.lists, now });
     // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
     this.during = during;
+    this.tidied = new Map();   // the day each account was last looked over for reels that are gone (#forgetGone)
     const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, owner, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
@@ -182,7 +183,6 @@ export class Door {
     this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
-    this.tidied = new Map();   // the day each account was last looked over for reels that are gone (#forgetGone)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
