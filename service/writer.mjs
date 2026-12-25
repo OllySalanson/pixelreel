@@ -928,8 +928,9 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other, { unread: true });
       }
       // with today's web searches used up, a question about now it could not answer is Pixel Reel's doing, not the visitor's: given back (server.mjs),
-      // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty)
-      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || WONT_SAYS, { ours: search === 'spent', unread: pagesIn(source).length > 0, wont: true });
+      // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty), and a photo or a paper nothing could be
+      // made of (too dark, half of it, a scan nobody can read): somebody's one free reel went on it, and they had nothing for it (25 Dec 2026)
+      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || WONT_SAYS, { ours: search === 'spent', unread: pagesIn(source).length > 0, blank: ['picture', 'document'].includes(fromOf(source).what), wont: true });
     }
     // not part of the reel: the language it is in is the one that was asked for, which the service knows
     const reel = { ...reply };

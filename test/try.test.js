@@ -890,6 +890,13 @@ describe('the writer', () => {
     await assert.rejects(write(reply('', { stop_reason: 'refusal', content: [] })), (err) => err instanceof TryError && !err.free && /would not write/.test(err.message));
     await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message));
     await assert.rejects(write(reply('{"cannot": "That page  would not\\nload."}')), (err) => err instanceof TryError && err.message === 'That page would not load.');
+    // a photo too dark to read, or a scan, by itself or beside a question: nothing was made of it, so it is not one of theirs (writeReel). A question it will not answer is
+    const photo = { kind: 'picture', type: 'image/jpeg', data: '/9j/4AAQ' }, paper = { kind: 'text', text: 'x', word: true }, said = async (source) => {
+      const err = await createWriter({ client: fakeClient(reply('{"cannot": "I can\'t read this. It is too dark."}')) })(source).catch((failure) => failure);
+      return [err.message, err.blank, err.wont, err.unread];
+    };
+    for (const given of [photo, paper, { kind: 'notes', notes: ['What does it say?'], file: photo }]) assert.deepEqual(await said(given), ["I can't read this. It is too dark.", true, true, false]);
+    assert.deepEqual(await said({ kind: 'notes', notes: ['How do I pick a lock?'] }), ["I can't read this. It is too dark.", false, true, false]);
     await assert.rejects(write(reply('I am afraid not.'), reply('Still not.')), (err) => err instanceof TryError && err.blank && /did not write a reel that time/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.RateLimitError.prototype)), (err) => err instanceof TryError && err.free && /busy/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.APIConnectionError.prototype)), (err) => err instanceof TryError && err.free && /could not be reached/.test(err.message));

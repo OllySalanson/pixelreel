@@ -11,7 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, Records, toFields } from '../service/db.mjs';
-import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
+import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf, UNREAD_A_DAY } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { Handover } from '../service/handover.mjs';
 import { EachDay, RateLimit, triesPerDay } from '../service/limits.mjs';
@@ -3114,6 +3114,25 @@ describe('a new reel through the front door', () => {
       hourly.closeAllConnections();
       answers = [];
     }
+  });
+
+  it('gives back so many a day from one connection whose page, photo or paper could not be read, and counts any more', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.83' }, shut = () => new TryError('That page could not be read.', { unread: true }), dark = () => new TryError('It is too dark to read.', { blank: true, wont: true });
+    const back = async (why) => {
+      answers = [why];
+      const asked = await ask({ ...at, 'x-reel-check': token() });
+      assert.equal(asked.status, 200);
+      await written();
+      return (await reels.status((await asked.json()).id)).givenBack === true;
+    };
+    for (let i = 0; i < UNREAD_A_DAY; i++) assert.equal(await back(i % 2 ? shut() : dark()), true, `${i}`);
+    assert.equal(await back(dark()), false);
+    assert.equal(await back(shut()), false, 'links and photos together');
+    assert.equal(await back(new TryError('Try again.', { blank: true })), true, 'one that failed through no doing of theirs still goes back');
+    answers = [dark()];
+    const other = await ask({ 'x-forwarded-for': '192.0.2.84', 'x-reel-check': token() });
+    await written();
+    assert.equal((await reels.status((await other.json()).id)).givenBack, true, 'and nobody else is held to it');
   });
 
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
