@@ -1360,6 +1360,8 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
   numbers to ring, 938 sums, 558 days and 181 hours, and none was covered but three dates of birth; 135 numbers were, all theirs but a plumber's own for a quote and two planning applications'.
 - **What the writer is told of the black** (`UNDER_BLACK` in `service/writer.mjs`): never to speak of it, show it or guess what is under it, and where they will need such a number, to pay
   or to ring, what the letter calls it and where on the letter to look.
+- **Its other pages** (`to`, `whoseSeen` and, in `site/js/pen.js`, `toWhom`): the back of a bill has only a name in its corner and the account number, and by itself is to nobody. So a page
+  that says nothing of whose it is waits for one that does, whichever is read first, or takes it from the page photographed before it, and is gone over by that name. Held in memory, on the device.
 - **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
   of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
   `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
 import { readerOf } from '../site/js/reader.js';
-import { endsInCode, OWN, ownNumber, turnedBy, whoseLetter, whoseOf } from '../site/js/whose.js';
+import { endsInCode, OWN, ownNumber, turnedBy, whoseLetter, whoseOf, whoseSeen } from '../site/js/whose.js';
 import { body, LETTER, photographed } from './letter-photo.js';
 
 const numbers = readFileSync(new URL('../site/art/reader.bin', import.meta.url)), read = readerOf(numbers.buffer.slice(numbers.byteOffset, numbers.byteOffset + numbers.length));
@@ -60,7 +60,9 @@ describe('whose letter it is', () => {
   });
 
   it('is of nobody on a page that is no letter to somebody: a recipe, or a photo with no print on it', async () => {
-    assert.equal(await whoseLetter(photographed([{ at: [70, 60], lines: ['Lentil soup'], size: 34 }, { at: [70, 130], lines: ['200g red lentils', '1 onion', '2 carrots', '1 litre stock'] }, { at: [70, 260], lines: ['Method'], size: 18 }, body(300), body(400), body(500)]).photo, read), null);
+    const { seen, ...none } = await whoseLetter(photographed([{ at: [70, 60], lines: ['Lentil soup'], size: 34 }, { at: [70, 130], lines: ['200g red lentils', '1 onion', '2 carrots', '1 litre stock'] }, { at: [70, 260], lines: ['Method'], size: 18 }, body(300), body(400), body(500)]).photo, read);
+    assert.deepEqual(none, { address: [], dear: [], numbers: [] });
+    assert.deepEqual(whoseSeen(seen, { called: ['pemberton'], known: [], homes: [] }), none, 'nor after a letter to somebody');
     assert.equal(await whoseLetter(photographed([]).photo, read), null);
     const cat = createCanvas(600, 400), g = cat.getContext('2d');
     for (let i = 0; i < 300; i++) { g.fillStyle = `rgb(${(i * 37) % 255}, ${(i * 91) % 255}, ${(i * 13) % 255})`; g.fillRect((i * 53) % 600, (i * 29) % 400, 40, 30); }
@@ -168,6 +170,16 @@ describe('whose letter it is', () => {
   it('goes over the name wherever else a short line says it, and over nothing for a name with nothing in it', () => {
     assert.deepEqual(blacked(...under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW'), [70, 300, 'Dear Mr Ogilvie,'], [70, 800, 'Name: Mr Kenneth Ogilvie'], [70, 850, 'If you pay by the month'], [70, 900, "Mr Ogilvie's meter"]), ['Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW', 'Mr Ogilvie,', 'Mr Kenneth Ogilvie', "Mr Ogilvie's"]);
     assert.deepEqual(blacked(...under(70, 100, 'Dear Parent or Carer,', 'If you pay by the month', '- and -', '12 / 14')), []);
+  });
+
+  // found by the testers on 24 Dec 2026: the back of a bill, with only their name in its corner, was left as it was
+  it('goes over their name and numbers on a page that says nothing of whose it is, once another page of the letter has', () => {
+    const lined = (...page) => page.map(([left, y, text]) => ({ left, right: left + text.length * 10, top: y - 15, bottom: y, em: 20, text, at: [...text].flatMap((one, i) => (one === ' ' ? [] : [left + i * 10])) }));
+    const front = whoseOf(lined(...under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW'), [70, 300, 'Account number 7004418236'], [70, 340, 'To pay £96.14 by 14 January 2027']));
+    const back = [[70, 60, 'Kenneth Ogilvie'], [600, 60, 'Page 2 of 2'], [70, 140, 'How to pay'], [70, 180, 'Ring 0345 835 1111 and quote 7004418236'], [70, 220, 'Meter number G4K00982651'], [70, 900, 'Ogden Water, 9 Marsh Lane'], [70, 926, 'Harrowdene'], [70, 952, 'HD3 9LP']];
+    assert.equal(whoseOf(lined(...back)), null);
+    const { address, dear, numbers } = whoseOf(lined(...back), front.to), at = (bars) => bars.map(({ left, bottom }) => [Math.round((left + 5) / 10) * 10, Math.round(bottom) - 6]);
+    assert.deepEqual([at(address), dear, at(numbers)], [[[70, 60]], [], [[360, 180], [200, 220]]], 'his name, his account and his meter: never the number to ring, or where the firm is');
   });
 
   it('is told on the device: nothing here is asked for or sent', () => {

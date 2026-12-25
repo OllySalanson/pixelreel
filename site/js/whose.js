@@ -279,10 +279,11 @@ export function ownNumber(text, said = '') {
 
 /**
  * What to black out on a page of `lines` (linesIn), each with its `text`, and `at`, where each of its letters is: the bars, { left, right, top, bottom } in the straight page,
- * as { address, dear, numbers }, or null where it is no letter to somebody.
+ * as { address, dear, numbers }, or null where it is no letter to somebody; and in `to`, what says whose it is, for its other pages: given the `to` of another page of the letter, it is
+ * to them, whatever it says itself.
  */
-export function whoseOf(lines) {
-  const all = lines.filter(({ text }) => text), read = all.filter(({ long }) => !long), dears = all.filter(({ text }) => greets(text)), called = new Set();
+export function whoseOf(lines, to = null) {
+  const all = lines.filter(({ text }) => text), read = all.filter(({ long }) => !long), dears = all.filter(({ text }) => greets(text)), called = new Set(to?.called);
   const dear = dears.map((line) => {
     const who = named(line), of = NOBODY.test(who) ? / of (?=\S)/.exec(who) : null, from = line.text.indexOf(who) + (of ? of.index + 4 : 0), to = line.text.indexOf(who) + who.length, { at = [] } = line;
     const wide = (line.right - line.left) / line.text.length, many = (n) => line.text.slice(0, n).replace(/ /g, '').length;
@@ -337,8 +338,8 @@ export function whoseOf(lines) {
     if (block.length >= 3 && (theirs([top]) || dears.length || HOUSE.test(block[1].text))) { take(block); break; }
   }
   // and only where nothing says whose any of it is, somebody's name over a postcode, high on the page: a piano teacher's own stood over their bill to somebody else (24 Dec 2026)
-  if (!address.length) for (const own of maybe) take(own);
-  if (!address.length && !dear.length) return null;
+  if (!address.length && !to) for (const own of maybe) take(own);
+  if (!address.length && !dear.length && !to) return null;
   // and the same name again wherever else a short line has it: on a slip to send back, over a table
   for (const { text } of address) if (TITLE.test(text)) called.add(plain(text.split(' ').at(-1)));
   const again = read.filter((line) => !taken.has(line)).flatMap((line) => {
@@ -350,7 +351,7 @@ export function whoseOf(lines) {
     return [{ ...line, left: first ? at[count(first)] ?? line.left : line.left, right: last < words.length - 1 ? at[count(last + 1)] - line.em * 0.4 || line.right : line.right }];
   });
   // and the numbers that are theirs: after what says so, on its line, beside it or under it; or with nothing to say so, a long one by itself
-  const numbers = [], known = new Set(), done = new Map(), bare = (text) => text.toLowerCase().replace(/[^a-z\d]/g, ''), homes = address.map(({ text }) => bare(HOUSE.test(text) ? text : '')).filter((home) => home.length > 7);
+  const numbers = [], known = new Set(to?.known), done = new Map(), bare = (text) => text.toLowerCase().replace(/[^a-z\d]/g, ''), homes = [...(to?.homes ?? []), ...address.map(({ text }) => bare(HOUSE.test(text) ? text : '')).filter((home) => home.length > 7)];
   const part = (line, from, to) => {
     const wide = (line.right - line.left) / line.text.length, many = (n) => line.text.slice(0, n).replace(/ /g, '').length, { at = [] } = line, had = done.get(line) ?? [];
     if (had.some(([a, b]) => a < to && b > from)) return;
@@ -386,7 +387,7 @@ export function whoseOf(lines) {
     }
   }
   const bar = ({ left, right, top, bottom, em }) => ({ left: left - em * 0.25, right: right + em * 0.25, top: Math.min(top, bottom - em * 0.8) - em * 0.12, bottom: bottom + em * 0.3 });
-  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, left, right }) => bar({ ...line, left, right })), numbers: numbers.sort((a, b) => a.top - b.top).map(bar) };
+  return { address: [...address, ...again].sort((a, b) => a.top - b.top).map(bar), dear: dear.map(({ line, left, right }) => bar({ ...line, left, right })), numbers: numbers.sort((a, b) => a.top - b.top).map(bar), to: { called: [...called], known: [...known], homes } };
 }
 
 /** How wide a line may be, in letters' sizes, and still be read: a name or an address is short. */
@@ -420,9 +421,19 @@ const ENOUGH = 10, UNSURE = 4.5;
 /** The most lines of a page that are read, from its top and from its foot, where a slip to send back has the name again: the back of a parking fine has 244, and kept a slow phone half a minute for nobody's name. */
 const TOP = 70, FOOT = 30;
 
+/** What whoseOf found on a page `seen`, each line as its four corners in the photo's own pixels. */
+function barsOn({ address, dear, numbers }, { quarter, width, height, turned }) {
+  const cos = Math.cos(turned), sin = Math.sin(turned), back = TURNS[quarter].from(width, height);
+  const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => back(u * cos - v * sin, u * sin + v * cos));
+  return { address: address.map(corners), dear: dear.map(corners), numbers: numbers.map(corners) };
+}
+
+/** The same for a page that is to nobody by itself, as it was `seen` (whoseLetter), once another page of the letter has said whose it is, `to`: the back of a bill has only a name in its corner, and the account number. */
+export const whoseSeen = (seen, to) => barsOn(whoseOf(seen.said, to), seen);
+
 /**
- * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
- * in its own pixels; or null where it is no letter to somebody.
+ * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear, numbers }, each a list of bars of four corners,
+ * [[x, y], ...], in its own pixels, and `to` (whoseOf). None where it is no letter to somebody by itself, and what was read of it, `seen` (whoseSeen); or null where nothing on it could be read.
  */
 export async function whoseLetter(photo, read) {
   const { width, height } = photo, grey = greyOf(photo), marks = marksIn(inkOf(grey, width, height), width, height), as = { grey, width, height, marks }, rest = rests();
@@ -431,7 +442,7 @@ export async function whoseLetter(photo, read) {
   let left = false;   // the first way, not read to its end
   for (const [quarter, last] of [[one, false], [other, true], [one, true]]) {
     if (quarter === one && last && !left) return null;
-    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), cos = Math.cos(turned), sin = Math.sin(turned), slant = slantOf(lines, page.grey, page.width, page.height, turned), said = [], sure = [];
+    const page = turnedBy(quarter, as), { lines, turned } = [along, across][quarter] ?? linesIn(page.marks), slant = slantOf(lines, page.grey, page.width, page.height, turned), said = [], sure = [];
     if (lines.length < 4) return null;
     const reads = (line) => {
       const strip = stripOf(line, page.grey, page.width, page.height, turned, slant), got = read(strip);
@@ -454,12 +465,9 @@ export async function whoseLetter(photo, read) {
       said.push(got);
     }
     if (left && !last) continue;
-    const whose = whoseOf(said);
-    if (whose) {
-      const corners = ({ left, right, top, bottom }) => [[left, top], [right, top], [right, bottom], [left, bottom]].map(([u, v]) => page.back(u * cos - v * sin, u * sin + v * cos));
-      return { address: whose.address.map(corners), dear: whose.dear.map(corners), numbers: whose.numbers.map(corners) };
-    }
-    if (!sure.length || middle(sure) > SURE) return null;   // it was read, and is no letter to anybody
+    const whose = whoseOf(said), seen = { said, quarter, width, height, turned };
+    if (whose) return { ...barsOn(whose, seen), to: whose.to };
+    if (!sure.length || middle(sure) > SURE) return { address: [], dear: [], numbers: [], seen };   // it was read, and is no letter to anybody: unless another page of it says whose it is (whoseSeen)
   }
   return null;
 }
