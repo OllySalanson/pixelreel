@@ -13,7 +13,7 @@ if (machine) {
     if (what === 'voice' || what === 'reel') { const art = key.querySelector('.px').cloneNode(true); art.setAttribute('width', 176); art.setAttribute('height', 'auto'); thing.replaceChildren(art); }
     says.textContent = SAYS[what];
     machine.classList.add(calm() ? 'is-done' : 'is-eating');
-    machine.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });   // on a phone it stands over the keys, half out of sight
+    machine.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });   // on a phone it stands under the keys, half out of sight
   };
   for (const key of feeds) key.addEventListener('click', () => feed(key));
 }
