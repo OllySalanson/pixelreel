@@ -68,7 +68,7 @@ describe('Send it', () => {
     assert.match(panel, /<button type="button" data-send-by="website" hidden>/, 'shown where the page has that button (sendit.js)');
     const sendit = read('site/js/sendit.js');
     assert.match(sendit, /const site = panel\.querySelector\('\[data-send-by="website"\]'\), onSite = holder\.querySelector\('button\[data-website\]'\);/);
-    assert.match(sendit, /if \(site\) site\.hidden = !onSite \|\| onSite\.hidden;/);
+    assert.match(sendit, /if \(site\) site\.hidden = !onSite \|\| onSite\.hidden \|\| 'care' in holder\.dataset;/);
     assert.match(sendit, /site\?\.addEventListener\('click', \(\) => \{\n\s+panel\.close\(\);\n\s+onSite\?\.click\(\);\n\s+\}\);/, 'its own panel in this one\'s place, the code copied at the same press');
     // the code for a phone's camera, of the reel's own address, never its key: shown only where there is a mouse (.scan)
     assert.match(panel, /<div class="scan send-scan">\s*<svg class="qr"[^>]* aria-label="A QR code\. It opens this page on a phone\.">/);

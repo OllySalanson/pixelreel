@@ -27,6 +27,8 @@ export const LIST_MAX = 1024 * 1024;
  * megabytes of tags and nothing else would take longer.
  */
 export const READ_MS = 250;
+/** And its lists' numbers, beside that. */
+const LISTS_MS = 50;
 
 /** The most headers, footers and notes looked at in one document: a long report with new ones for each of its hundred parts has 600. */
 const BESIDE_PARTS = 1000;
@@ -245,7 +247,7 @@ const SUMS = { num: grouped, den: (words) => `/${grouped(words)}`, sup: power, d
  * box's words are a line of their own. `most` stops reading once that many letters are read,
  * which is already too many for a reel; `until` is passed on to piecesOf.
  */
-export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
+export function wordsOfXml(xml, { most = Infinity, until = Infinity, numberOf = () => null } = {}) {
   const lines = [], paragraphs = [], tables = [], sums = [];   // sums: the parts of an equation being read (SUMS), each with its words so far
   let passed = 0, inWords = 0, inRun = 0, letters = 0, up = false, down = false, struck = false, hidden = false, font = null, form = null, choice = '', size = 0, rooted = false;
   const put = (words) => {
@@ -287,7 +289,8 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     const paragraph = paragraphs.pop(), table = tables.at(-1);
     sums.length = 0;
     if (!paragraph) return;
-    const words = withSigns(fractions(paragraph.words)).trimEnd(), line = `${paragraph.listed && words.trim() ? '- ' : ''}${words}`;
+    const mark = paragraph.listed ? numberOf(paragraph.num, paragraph.level) ?? '- ' : '';   // counted, though it says nothing
+    const words = withSigns(fractions(paragraph.words)).trimEnd(), line = `${words.trim() ? mark : ''}${words}`;
     if (table) table.cell.push(paragraph.listed ? line : dashed(line.trim()));
     else lines.push(line);
   };
@@ -346,8 +349,10 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
       continue;
     }
     if (name === 'p' && alone) { if (tables.length || !paragraphs.length) (tables.at(-1)?.cell ?? lines).push(''); }   // an empty paragraph, which keeps a gap
-    else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', raised: '', into: 'words', listed: false });
+    else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', raised: '', into: 'words', listed: false, num: null, level: 0 });
     else if (name === 'numPr' && paragraphs.length) paragraphs.at(-1).listed = true;
+    else if (name === 'ilvl' && paragraphs.length) paragraphs.at(-1).level = Number(valueOf(xml.slice(start, end), 'val')) || 0;
+    else if (name === 'numId' && paragraphs.length) paragraphs.at(-1).num = valueOf(xml.slice(start, end), 'val');
     else if (name === 'tbl' && !alone) tables.push({ read: [], cells: [], at: [], cell: [], from: 0, next: 0 });   // read: its rows so far; at: the column each cell of this one begins in
     else if (name === 'tc' && !alone && tables.length) tables.at(-1).from = tables.at(-1).next++;
     else if ((name === 'gridSpan' || name === 'gridBefore') && tables.length) tables.at(-1).next += spanOf(valueOf(xml.slice(start, end), 'val')) - (name === 'gridSpan' ? 1 : 0);
@@ -367,7 +372,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     else if (form && (name === 'checked' || name === 'result' || name === 'default')) form[name] = xml.slice(start, end);   // default is said of a box to write in too, whose words are read
     else if (inRun && name === 'extent') { const tag = xml.slice(start, end); size = Number(valueOf(tag, 'cx')) * Number(valueOf(tag, 'cy')); }
     else if (inRun && (name === 'shape' || name === 'rect')) { const tag = xml.slice(start, end); size = /watermark/i.test(tag) ? 0 : sideOf(tag, 'width') * sideOf(tag, 'height'); }   // an older picture, or a table put in from Excel
-    else if (inRun && name === 'pic' && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) { letGo(); put(PICTURE_HERE); } }
+    else if (inRun && (name === 'pic' || name === 'chart' || name === 'relIds') && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) { letGo(); put(PICTURE_HERE); } }
     else if (inRun && name === 'imagedata' && size >= PICTURED_LEAST && paragraphs.length) {   // an older one has a line of its own: it stood against "Dear Ada"
       size = 0;
       letGo();
@@ -391,6 +396,51 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
   return lines.join('\n');
 }
 
+const LETTER = (n) => String.fromCharCode(97 + ((n - 1) % 26)).repeat(Math.ceil(n / 26));
+const ROMAN = (n) => [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((so, [worth, sign]) => { while (n >= worth) { so += sign; n -= worth; } return so; }, '');
+const WAYS = { decimal: String, lowerLetter: LETTER, upperLetter: (n) => LETTER(n).toUpperCase(), lowerRoman: ROMAN, upperRoman: (n) => ROMAN(n).toUpperCase() };
+/** The levels a list may have, as Word has nine, and the most letters of a mark: a small file that said it had thirty million held the service for half a minute (25 Dec 2026). */
+const LEVELS = 9, MARK_MOST = 40;
+const levelOf = (said) => (/^[0-8]$/.test(said ?? '') ? Number(said) : null);
+/**
+ * What a list's items are numbered by, from word/numbering.xml: numberOf(num, level) counts one more and gives its mark ("2. ", "(b) "), or null for a bullet, and for
+ * any whose number is not known for certain: a clause under a heading numbered some other way read "1.3" where Word shows "2.1", which is worse than a dash.
+ */
+function numbersIn(xml, until) {
+  const lists = new Map(), nums = new Map(), counts = new Map();
+  let list = null, level = null, num = null;
+  for (const { closing, name, start, end } of piecesOf(xml, { until })) {
+    if (start === undefined) continue;
+    const tag = xml.slice(start, end), val = valueOf(tag, 'val');
+    if (closing) { if (name === 'abstractNum') list = null; else if (name === 'num') num = null; else if (name === 'lvl') level = null; continue; }
+    if (name === 'abstractNum') lists.set(valueOf(tag, 'abstractNumId'), list = []);
+    else if (name === 'num') nums.set(valueOf(tag, 'numId'), num = { list: null, starts: [], at: null, odd: false });
+    else if (num && name === 'abstractNumId') num.list = val;
+    else if (num && name === 'lvlOverride') num.at = levelOf(valueOf(tag, 'ilvl'));
+    else if (num && name === 'startOverride') { if (num.at !== null) num.starts[num.at] = Number(val) || 0; }
+    else if (num && name === 'lvl') num.odd = true;   // its own way of numbering a level
+    else if (list && name === 'lvl') { const n = levelOf(valueOf(tag, 'ilvl')); level = { start: 1, way: null, text: '', stays: false, plain: false }; if (n !== null) list[n] = level; }
+    else if (list && level && name === 'start') level.start = Number(val) || 0;
+    else if (list && level && name === 'numFmt') level.way = Object.hasOwn(WAYS, val) ? WAYS[val] : null;
+    else if (list && level && name === 'lvlText') level.text = unescaped((val ?? '').slice(0, MARK_MOST));
+    else if (list && level && name === 'lvlRestart') level.stays = val === '0';
+    else if (list && level && name === 'pStyle') level.styled = true;   // paragraphs of that style have its number with no mark of their own, so those with one cannot be counted
+    else if (list && level && name === 'isLgl') level.plain = val !== '0';
+  }
+  return (id, at) => {
+    const one = nums.get(id), levels = lists.get(one?.list);
+    if (!levels?.[at] || one.odd) return null;
+    if (!counts.has(one.list)) counts.set(one.list, []);
+    const so = counts.get(one.list);
+    one.starts.splice(0).forEach((from, i) => { so[i] = from - 1; });   // a list begun afresh, once
+    so[at] = (so[at] ?? levels[at].start - 1) + 1;
+    for (let i = at + 1; i < LEVELS; i++) if (!levels[i]?.stays) so[i] = undefined;
+    if (!levels[at].way || levels.slice(0, at + 1).some((one) => one?.styled) || [...levels[at].text.matchAll(/%([1-9])/g)].some(([, n]) => !(so[n - 1] > 0 && so[n - 1] < 1000))) return null;
+    const mark = levels[at].text.replace(/%([1-9])/g, (_, n) => (levels[at].plain ? String : levels[n - 1]?.way ?? String)(so[n - 1])).trim();
+    return /[\p{L}\p{N}]/u.test(mark) ? `${mark} ` : null;
+  };
+}
+
 /** The whole text of each tag called `name` (whatever its prefix) in some XML: a Relationship in _rels/.rels, an Override in [Content_Types].xml. */
 const tagsCalled = (xml, name, until) => [...piecesOf(xml, { until })].filter((piece) => piece.name === name && !piece.closing).map((piece) => xml.slice(piece.start, piece.end));
 
@@ -406,8 +456,7 @@ const WORDY = /wordprocessingml\.(document|template)\.main\+xml|ms-word\.(docume
  */
 export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   if (!isZip(bytes)) return null;
-  const until = performance.now() + READ_MS;
-  let entries;
+  let until = performance.now() + READ_MS, entries;
   try {
     entries = entriesOf(bytes);
   } catch (err) {
@@ -427,7 +476,16 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   if (!override || !WORDY.test(override)) return null;   // a spreadsheet, slides, or something else in a zip
   const entry = entries.get(part);
   if (!entry) throw broken();
-  const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until });
+  let numberOf;
+  const lists = entries.get(`${part.slice(0, part.lastIndexOf('/') + 1)}numbering.xml`);
+  const began = performance.now();
+  try {
+    if (lists) numberOf = numbersIn(textOf(unpacked(bytes, lists, LIST_MAX)), began + LISTS_MS);
+  } catch (err) {
+    if (!(err instanceof DocxError)) throw err;   // one that cannot be read, or is too long about it, leaves dashes
+  }
+  until += Math.min(performance.now() - began, LISTS_MS);   // which take nothing from the letter's own time
+  const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until, numberOf });
   // a letter's own heading may say who it is from, and that it is the last notice; one that cannot be read is no reason to turn the letter away
   const folder = part.slice(0, part.lastIndexOf('/') + 1);
   let parts = 0, looked = 0;   // how many are looked at beside the letter so far, and their letters

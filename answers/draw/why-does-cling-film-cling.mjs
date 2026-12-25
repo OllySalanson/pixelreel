@@ -3,9 +3,9 @@ export const question = 'Why does cling film cling?', title = 'CLING FILM';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too.',
-  'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.',
+  'The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other.',
   'All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.',
-  'Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps.',
+  'Pulling the film off the roll can also leave it electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps.',
   'Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off.',
   'Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.',
   'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance.'
@@ -74,16 +74,16 @@ export function draw(scene, t, px) {
     }
   }
   if (scene === 1) {
-    // pulled off its roll: seen from the edge, in the ring, it goes from thick to thin, and two thin sides meet
+    // pulled off its roll: seen from the edge, in the ring, it is as thin on the roll as off it, and two thin sides meet
     kitchen(53); const p = E(0.08, 0.45), lay = E(0.55, 0.78), far = 72 + R(22 * p), x1 = far - R(20 * lay), wob = R(1.4 * Math.sin(sec));
     sheet([[14, 7], [far, 7], [far, 50], [14, 50]]); if (lay > 0.05) sheet([[x1, 9 + wob], [far, 7], [far, 50], [x1, 48 + wob]]);
     px.outlined(() => px.rect(5, 3, 14, 52, FILM)); px.rect(6, 3, 3, 52, FILM1); px.rect(15, 3, 4, 52, FILM2); px.outlined(() => px.ellipse(12, 3, 7, 3, FILM)); px.ellipse(12, 3, 3, 1, '#b98a5a');
     px.outlined(() => px.rect(-3, 8, 13, 44, '#e4b53c')); px.rect(8, 8, 2, 44, '#c4942a'); px.rect(1, 16, 4, 28, '#d9484f');
     hand(x1 - 1, 24, 1, SK);
-    const r = 19, cx = 44, cy = 30, th = R(17 - 12 * p), fall = R(20 * (1 - lay));
+    const r = 19, cx = 44, cy = 30, th = 5, fall = R(20 * (1 - lay));
     px.ellipse(cx, cy, r + 2, r + 2, K); px.ellipse(cx, cy, r + 1, r + 1, '#ffd45a'); px.ellipse(cx, cy, r, r, '#fdf6e6');
     const bar = (y, h) => { for (let yy = y - 1; yy <= y + h; yy++) for (let x = -r; x <= r; x++) if (x * x + (yy - cy) ** 2 <= r * r) px.set(cx + x, yy, yy === y - 1 || yy === y + h ? K : yy === y ? FILM1 : yy === y + h - 1 && h > 3 ? FILM2 : FILM); };
-    if (p < 0.4) px.label('thick', cx, 55); else if (lay > 0.95) px.label('two thin layers', cx, 55);
+    if (lay < 0.05) px.label('very thin', cx, 55); else if (lay > 0.95) px.label('two thin layers', cx, 55);
     bar(cy + (th < 9 ? 1 : 0) - (th < 9 ? 0 : th >> 1), th); if (lay > 0.02) { bar(cy - 6 - fall, 5); if (lay > 0.95) for (const dx of [-10, 0, 10]) { arrow(cx + dx, cy - 14, cx + dx, cy - 8, PULL); arrow(cx + dx, cy + 15, cx + dx, cy + 8, PULL); } }
     return;
   }

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { markdownHtml, pageFacts, privacyDoor, sitePage } from '../service/site.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
+import { NOTE_MAX } from '../site/js/given.js';
 
 const AT = 'https://reels.example', EMBER = 'meta/muse-ember-1.1', door = { sitekey: TURNSTILE_TEST.passes, ways: ['google'], signUp: true };
 const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -28,17 +29,10 @@ describe('the privacy page', () => {
   });
 
   it('says beside the shredder who reads a letter first, and how long they keep it', () => {
-    assert.match(words(page()), /Anthropic runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
+    assert.match(words(page()), /An AI reads it, and makes your cartoon\. Anthropic runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
     assert.doesNotMatch(words(page()), /Anthropic or Google runs/);
     assert.match(words(page({ other: EMBER })), /Anthropic or Google runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
     assert.match(page(), /within 30 days<\/a>, unless it breaks Anthropic(?:'|&#39;)s rules or the law says to keep it\./, 'with where they say so, and that it is not every letter');
-  });
-
-  it('says of a photo what it says of a photo: the start of a letter that is pasted is kept', () => {
-    for (const file of ['js/shred.js', 'pages/privacy.html']) {
-      const said = readFileSync(new URL(`../site/${file}`, import.meta.url), 'utf8');
-      assert.ok(said.includes('Your photo: never kept') && !said.includes('Your letter: never kept'), file);
-    }
   });
 
   it('says that some reels are on no list, and how those are deleted, the same to everybody', () => {
@@ -48,14 +42,28 @@ describe('the privacy page', () => {
 
   it('says first of all to black out a name, and How it works says where the pen is', () => {
     const all = words(page());
-    assert.ok(all.indexOf('Black out your name, address and account number first.') < all.indexOf('What we do keep.'));
+    assert.ok(all.indexOf('Black out your name, address and account number first , or leave them out of what you paste.') < all.indexOf('What we do keep.'));
     assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /There is a pen for it under your photo\./);
     assert.match(readFileSync(new URL('../site/js/pen.js', import.meta.url), 'utf8'), /'Black out your name and address'/);
   });
 
+  // two readers of three took "we keep no copy" for all of it, though the first of what is pasted is kept (25 Dec 2026)
+  it('says at the top that the start of pasted words is kept, as much as really is', () => {
+    const all = words(page()), top = all.slice(0, all.indexOf('What we do keep.'));
+    assert.match(top, /Send a photo, a PDF or a Word file, and we keep no copy ?\. Paste words in, and we keep the first hundred words or so, until you delete your cartoon\./);
+    assert.ok(NOTE_MAX / 6 >= 80 && NOTE_MAX / 6 <= 120, 'six letters to a word, with its space');
+    const code = readFileSync(new URL('../site/js/shred.js', import.meta.url), 'utf8');
+    for (const [, key] of page().matchAll(/data-feed="(\w+)"/g)) assert.match(code, new RegExp(`\\b${key}: '`), key);
+    assert.match(code, /words: 'First 100 words: kept'/);
+    // nor do the big words, or the sign as the page opens, say it of a letter: whoever has five seconds and is about to paste one believed them
+    assert.match(page(), /<h1 id="shred-title">Your photo goes in the shredder\.<\/h1>/);
+    assert.match(page(), /data-shred-says role="status">Photo or PDF: never kept</);
+    assert.match(code, /photo: 'Photo or PDF: never kept'/);
+  });
+
   it('puts an email address on the shelf only where there are accounts', () => {
-    assert.match(words(page({ door })), /Your email Only if you make an account/);
-    assert.doesNotMatch(words(page()), /Your email Only if/);
+    assert.match(words(page({ door })), /Your email address Only if you make an account/);
+    assert.doesNotMatch(words(page()), /Your email address Only if/);
   });
 
   it('is only its words where no letter is ever sent to it, as in a chat', () => {
@@ -76,7 +84,7 @@ describe('the privacy page', () => {
   it('feeds the shredder in play only: nothing it does is sent or kept', () => {
     const code = readFileSync(new URL('../site/js/shred.js', import.meta.url), 'utf8');
     assert.doesNotMatch(code, /fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|type="file"/);
-    assert.match(words(page()), /It's only pretend\. Nothing is sent\./);
+    assert.match(words(page()), /feed it something pretend\. Nothing is sent\./);
     assert.match(page(), /<script type="module" src="[^"]*\/shred\.js"><\/script>/, 'and it is there to be played with');
   });
 

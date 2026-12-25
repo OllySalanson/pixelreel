@@ -3,18 +3,21 @@
 // recorder reads about as fast as the player plays. So a player may start early, as long as
 // the recorder will have each later line ready before the player gets to it. Pure: no files,
 // no clock.
-import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
+import { GAP_MS } from '../src/timing.js';
 
 /** The recorder is taken to be this much slower than it has been so far, to be on the safe side. */
 export const MARGIN = 1.25;
+/** How long a line that is ready may be on its way to whoever plays it, in seconds: their page asks every two (askAgainIn, site/js/reels.js). */
+export const TOLD_S = 2;
+/** How long a player is at a line, in seconds: the line, and the pause after it. A short one is over as soon as it has been said: counted as the 4 seconds a scene with no voice lasts, one reel in ten that Peter reads stopped for its next line (25 Dec 2026). */
+const played = ({ seconds }) => seconds + GAP_MS / 1000;
 
 /**
  * True if a player that starts now will not catch the recorder up. `lines` are the scenes'
  * lines in order: { seconds, ready }, the length real for a line that is recorded and a guess
  * for one that is not. `pace` is how long the recorder has been taking over a second of
  * speech, and `spent` how long it has been at the line in hand, in seconds. The player
- * reaches a scene after every scene before it (its line, or the least a scene lasts, and the
- * pause after); the recorder has a line ready after the unrecorded lines up to and including
+ * reaches a scene after every scene before it (its line, and the pause after); the recorder has a line ready after the unrecorded lines up to and including
  * it. A recorder that is overdue with the line in hand is not keeping to its pace, so
  * nothing is promised on it.
  */
@@ -27,9 +30,9 @@ export function staysAhead(lines, pace, { spent = 0, margin = MARGIN } = {}) {
     if (!line.ready) {
       readyAt += line.seconds * pace * margin;
       if (readyAt < 0) return false;   // it should have been done by now
-      if (readyAt > playAt) return false;
+      if (readyAt + TOLD_S > playAt) return false;
     }
-    playAt += (Math.max(MIN_SCENE_MS, line.seconds * 1000) + GAP_MS) / 1000;
+    playAt += played(line);
   }
   return true;
 }
@@ -50,9 +53,9 @@ export function secondsToStart(lines, pace, { spent = 0, margin = MARGIN } = {})
     if (!line.ready) {
       readyAt += line.seconds * pace * margin;
       if (readyAt < 0) return null;   // it should have been done by now
-      most = Math.max(most, readyAt - playAt);
+      most = Math.max(most, readyAt + TOLD_S - playAt);
     }
-    playAt += (Math.max(MIN_SCENE_MS, line.seconds * 1000) + GAP_MS) / 1000;
+    playAt += played(line);
   }
   return most;
 }

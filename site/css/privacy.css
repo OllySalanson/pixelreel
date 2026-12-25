@@ -2,7 +2,11 @@
 .shred { padding-top: 3.25rem; }
 .shred .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; gap: 2.5rem 4.5rem; }
 .shred .head { margin-bottom: 0; }
-.shred .lead strong { color: var(--ink); }
+/* what becomes of each, a row apiece, so that whoever has five seconds sees both */
+.shred-two { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; font-size: 1.375rem; line-height: 1.4; }
+.shred-two li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.shred-two .px { display: block; height: 2.75rem; width: auto; justify-self: center; }
+.shred-two p { margin: 0; }
 .shred-ai { margin-top: 1rem; font-size: 1.1875rem; }
 .shred-ai a { white-space: nowrap; }
 .shred-try { margin-top: 1.75rem; font-size: 1.25rem; font-weight: 700; }
@@ -16,7 +20,8 @@
 @media (forced-colors: active) { .feed { border: 2px solid ButtonText; } .feed[aria-pressed="true"] { border: 5px solid Highlight; } }
 /* the shredder. Its colours are its own, whatever the paper */
 .shredder { position: relative; scroll-margin-block: 1rem; margin: 0 auto; width: min(100% - var(--u) * 2, 25rem); }
-.shred-in { overflow: hidden; height: 15rem; margin: 0 auto; width: 16rem; max-width: 100%; }
+.shredder { --in: 15rem; }
+.shred-in { overflow: hidden; height: var(--in); margin: 0 auto; width: 16rem; max-width: 100%; }
 .shred-paper { position: relative; height: 22.4rem; background: #fff url('/site/art/letter.webp') 0 0 / 100% auto no-repeat; box-shadow: inset 0 0 0 3px #141b2d; transform: translateY(12%); }
 .shred-body { position: relative; z-index: 2; height: 6.25rem; margin: 0; padding: 1.6rem 1.25rem 0; background: #2f3547; color: #ffcc4d; font: 1.75rem/1.1 var(--pixel); letter-spacing: 0.03em; text-align: center;
   box-shadow: inset 0 4px 0 #4c546b, inset 0 -6px 0 #1c2130, 0 calc(var(--u) * -1) 0 0 #0b1220, 0 var(--u) 0 0 #0b1220, calc(var(--u) * -1) 0 0 0 #0b1220, var(--u) 0 0 0 #0b1220; }
@@ -45,6 +50,11 @@
 .shredder[data-thing="reel"] .shred-paper { transform: translateY(-14%); }
 @keyframes feed-no { 0% { transform: translateY(-60%); } 45% { transform: translateY(22%); } 60% { transform: translateY(18%); } 100% { transform: translateY(-14%); } }
 .shredder[data-thing="voice"] .shred-strips i { background: linear-gradient(#5b2a14, #3a1a0c); }
+/* pasted words: all of the paper goes in but its top, which stands there still */
+.shredder[data-thing="words"] .shred-paper { transform: translateY(calc(var(--in) - 6rem)); }
+.shredder[data-thing="words"].is-eating .shred-paper { animation: feed-most 2.2s linear both; }
+@keyframes feed-most { from { transform: translateY(-6%); } to { transform: translateY(calc(var(--in) - 6rem)); } }
+.shredder[data-thing="words"] .shred-strips i { height: 16.4rem; background-position-y: -6rem; }
 /* the shelf */
 .keeps { overflow-x: clip; background: var(--tint); padding-block: 3.5rem 4rem; }
 .keeps h2 { max-width: none; }
@@ -67,10 +77,12 @@
 @media (max-width: 860px) {
   .shred .duo { grid-template-columns: minmax(0, 1fr); }
   .keeps-shelf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 1.5rem; }
+  .keeps-pic { height: 6rem; } .keeps-shelf li::before { top: 6rem; }
 }
 @media (max-width: 520px) {
   html[data-font="opendyslexic"] #shred-title { font-size: min(clamp(2.6rem, 4.2vw + 1rem, 4.75rem), 11.5vw); }   /* "shredder." whole, at the widest letters */
-  .shred .duo { gap: 1.75rem; } .shred { padding-top: 2rem; } .shred-try { margin-top: 1.25rem; } .shred-in { height: 10rem; } .shred-out { height: 10rem; } .shred-strips { width: 100%; }
+  .shred .duo { gap: 1.75rem; } .shred { padding-top: 2rem; } .shred-try { margin-top: 1.25rem; } .shredder { --in: 10rem; } .shred-out { height: 10rem; } .shred-strips { width: 100%; }
+  html[data-font="opendyslexic"] .shred-two li { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } html[data-font="opendyslexic"] .shred-two .px { justify-self: start; }
   /* four side by side, or two and two where the letters are too big for that */
   .feeds { gap: 0.75rem; } .feeds li { flex: 1 1 clamp(25% - 0.75rem, (20rem - 100%) * 999, 50% - 0.75rem); min-width: 0; } html[data-font="opendyslexic"] .feeds li { flex-basis: calc(50% - 0.75rem); } .feed { width: 100%; font-size: 0.9375rem; min-height: 6rem; }
   .keeps-shelf { grid-template-columns: repeat(auto-fit, minmax(min(8.25rem, 100%), 1fr)); gap: 2rem 1rem; }

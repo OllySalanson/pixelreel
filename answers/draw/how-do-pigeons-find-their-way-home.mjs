@@ -6,8 +6,8 @@ export const says = [
   'They also use the Sun as a compass, allowing for the time of day. That tells them where north is.',
   'They sense Earth\'s magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead.',
   'They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies.',
-  'Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one.',
-  'That\'s why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime.',
+  'Young birds learn smells carried home on the wind. Add sun, magnetism and sight, and they rarely rely on just one.',
+  'That\'s why birds carried miles away in baskets could still find their way home. Messages were even tied to them in wartime.',
   'So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about.'
 ];
 export const seconds = [8.6, 5.4, 7.5, 8.1, 7.8, 6.8, 7.6];

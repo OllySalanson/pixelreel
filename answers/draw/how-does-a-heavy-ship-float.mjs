@@ -5,7 +5,7 @@ export const says = [
   'A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up.',
   'Steel is heavy, of course. But a ship is mostly empty space, spread wide to push lots of water aside.',
   'Think of pressing a big empty bucket down in a bath. The water pushes back harder the deeper you press.',
-  'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
+  'Water presses harder the further down you go. Under the ship it presses up hard enough to hold its whole weight.',
   'As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight.',
   'That\'s why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink.'
 ];
