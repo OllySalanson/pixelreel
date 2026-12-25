@@ -273,7 +273,7 @@ export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((sce
 
 /**
  * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
- * reads them, and what its page says of them. Not its facts, which are that one's to check: that is where its reading comes from.
+ * reads them, and what its page says of them. The check of its facts comes along by itself (took()), and what came of it with its reading (asKept()).
  */
 const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
 
@@ -999,12 +999,18 @@ export class Reels {
    * or null where either reel has gone, or leader was never written, or `id` is no longer waiting for its scenes.
    */
   async took(id, leader) {
+    // the check of its facts, looked for before its words are read: should leader be deleted, changed or lost, this one is read for itself, and what was wrong is
+    // put right in it as it would have been in leader's. It read out the words as they were before the check, and nothing said so (25 Dec 2026)
+    const check = this.checks.get(leader);
     const theirs = await this.status(leader), raw = theirs && !theirs.changed && ['queued', 'recording', 'ready'].includes(theirs.state) ? await this.file(leader, 'reel.json', theirs) : null;
     const mine = raw ? await this.status(id) : null;
     if (mine?.state !== 'writing' || this.handed.has(id) || await this.reworded(leader)) return null;   // or a line of it is being changed as it is read
     this.landing.add(id);
     await this.put(id, 'reel.json', raw);
-    const reel = JSON.parse(raw), changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), ...helpKept(mine.help, { ...reel, topic: theirs.topic }), state: 'queued' };
+    const reel = JSON.parse(raw), changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), ...helpKept(mine.help, { ...reel, topic: theirs.topic }),
+      ...(check ? { facts: 'checking' } : theirs.facts ? { facts: factsStand(theirs) ? theirs.facts : 'unchecked' } : {}), state: 'queued' };
+    // paid for once, by leader
+    if (check) this.checks.set(id, { answer: check.answer, get back() { return check.back; }, get found() { return check.found && { ...check.found, cents: 0 }; } });
     const noted = this.noted({ ...mine, ...changes }, reel, { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
     const status = await this.update(id, changes);
     if (status) await this.book(id, noted);
@@ -2495,18 +2501,21 @@ export class Reels {
    */
   async asKept(id, from) {
     const leader = from.startsWith('reels/') ? from.slice('reels/'.length) : null;
-    if (leader && (await this.status(leader))?.changed) return false;   // its maker has changed what it says since: this one is read for itself
+    const of = leader ? await this.status(leader) : null;
+    if (leader && (!of || of.changed)) return false;   // its maker has changed what it says since: this one is read for itself
     const there = leader ? await this.files(leader) : new Map((await this.store.list(from)).map((key) => [key.slice(from.length + 1), key]));
     // the video is not taken where either has an ending of its maker's own (ending.mjs): this one has its own made
-    const end = Boolean((await this.status(id))?.end), film = !end && !(leader && (await this.status(leader))?.end);
+    const end = Boolean((await this.status(id))?.end), film = !end && !of?.end;
     const names = [...there.keys()].filter((name) => name === 'reel.json' || (film && FILM_FILES.includes(name)) || name.startsWith('audio/'));
     if (!names.includes('reel.json') || !names.includes('audio/manifest.json')) return false;
     const files = await Promise.all((leader ? names : ['audio/manifest.json']).map(async (name) => [name, await this.store.get(there.get(name))]));
     const manifest = files.find(([name]) => name === 'audio/manifest.json')?.[1];
     if (!manifest || !files.every(([, bytes]) => bytes)) return false;
     if (leader && await this.reworded(leader)) return false;   // or while it was read here
-    if (leader) for (const [name, bytes] of files) await this.put(id, name, bytes);
-    else {
+    if (leader) {
+      for (const [name, bytes] of files) await this.put(id, name, bytes);
+      this.checks.delete(id);   // it is in leader's words by now
+    } else {
       // what was read of it afresh before it gave way, so that the copy's voice and timing are what it plays
       await this.store.remove(`reels/${id}/audio`);
       await this.store.remove(`reels/${id}/reel.json`);
@@ -2514,7 +2523,7 @@ export class Reels {
     const played = leader ? null : await this.#playedFrom(from, JSON.parse(await this.store.get(there.get('reel.json'))), (name) => there.has(name), end);
     const who = readerOf(JSON.parse(manifest)), has = (kind) => (played ? played.films[kind] : names.includes(FILMS[kind].file));
     const own = ownFilm(await this.status(id)), missing = this.videoAfterVoice && !has(own);
-    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: has('video') ? 'ready' : 'none', upright: has('upright') ? 'ready' : undefined, ...(missing ? { [own]: 'queued' } : {}), ...(leader ? { facts: (await this.status(leader))?.facts } : { copy: { from, voice: true, ...played.copy } }) });
+    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: has('video') ? 'ready' : 'none', upright: has('upright') ? 'ready' : undefined, ...(missing ? { [own]: 'queued' } : {}), ...(of ? { facts: of.facts, seconds: of.seconds, ...(of.taught ? { taught: of.taught } : {}) } : { copy: { from, voice: true, ...played.copy } }) });
     if (missing) this.enqueue({ id, kind: own });   // lined up before it reads ready, as at the end of a voice job
     await ready;
     return true;
