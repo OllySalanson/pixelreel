@@ -32,11 +32,12 @@ html[data-short] .answer .watch-in { --over: 21.5rem; }   /* what is over and un
 .strip-yours > a { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 14rem; padding: 1.5rem min(1.5rem, 5vw); color: inherit; text-decoration: none; }
 .strip-yours > a > span { font: min(2.75rem, 17vw)/1 var(--pixel); text-align: center; }   /* no wider than a phone holds "wondered?", where somebody has their browser's own letters doubled: the page was 82px too wide on the narrowest (25 Dec 2026) */
 .strip-yours > a > span::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
-@media screen and (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .strip > li:last-child:nth-child(odd of :not(.on-paper)) { grid-column: span 2; } }
+@media screen and (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (min-width: 40rem) and (max-width: 59.99rem) { .strip > li:last-child:nth-child(odd of :not(.on-paper)) { grid-column: span 2; } }
 @media screen and (min-width: 60rem) {
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   /* three to a row, and one row or two of only two, whichever leaves no gap: seven stand 2, 3 and 2, and eight 3, 2 and 3 */
-  .strip > li, .strip > li:last-child:nth-child(odd of :not(.on-paper)) { grid-column: span 2; }
+  .strip > li { grid-column: span 2; }   /* by itself: a browser that cannot count only some of them (:nth-child(of), before 2023) throws a whole list away for one */
   .strip:has(> :last-child:nth-child(3n + 1 of :not(.on-paper))) > li:is(:nth-child(-n + 2 of :not(.on-paper)), :nth-last-child(-n + 2)):nth-child(n) { grid-column: span 3; }
   .strip:has(> :last-child:nth-child(3n + 2 of :not(.on-paper))) > li:is(:nth-child(4 of :not(.on-paper)), :nth-child(5 of :not(.on-paper))):nth-child(n) { grid-column: span 3; }
 }

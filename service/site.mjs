@@ -14,7 +14,7 @@ import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
 import { embedCode } from '../site/js/website.js';
-import { beforeKeys, HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { beforeKeys, HUSHED, keepStarts, lengthSaid, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
@@ -1611,7 +1611,7 @@ const OR_WATCH = 'Or watch it';
  */
 export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
   const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
-  const player = playerHtml(name, { reel: { title: question, intro: lastingReel(name).intro, scenes }, long: seconds ? `${seconds} seconds` : null })
+  const player = playerHtml(name, { reel: { title: question, intro: lastingReel(name).intro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
     // the question is the page's own, over it: before Play the player says what it is instead (player.js)
     .replace('<div class="reel ', `<div data-asks="${OR_WATCH}" class="reel `)

@@ -331,7 +331,7 @@ describe('the lasting pages, served', () => {
     await server.saved.lengths();
     const page = await ask(`/watch/${NAME}`), html = await page.text();
     assert.deepEqual([page.status, page.headers.get('x-robots-tag')], [200, null]);
-    assert.match(html, /data-room="\d\d seconds"/, 'and has room for it once it is known');
+    assert.match(html, /<span class="on" data-room="[^"]+">Play/, `and has room for it once it is known: ${html.match(/data-room="[^"]*"/g)}`);
     const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
     assert.deepEqual(clips.map(({ text }) => text), said);
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
