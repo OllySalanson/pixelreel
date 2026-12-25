@@ -143,6 +143,8 @@
     const mine = JSON.parse(localStorage.getItem('pixelreel-mine') || '[]');
     const kept = Array.isArray(mine) ? mine.filter((reel) => typeof reel?.id === 'string') : [];
     if (kept.length) root.dataset.mine = 'yes';
+    // and whether one of them was made here: whoever has only been sent one has still to hear that no sign-up is wanted to start
+    if (kept.some((reel) => reel.key || reel.made)) root.dataset.begun = 'yes';
     // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
     if (kept.length >= 7) root.dataset.many = 'yes';
     // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,

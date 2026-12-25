@@ -1,5 +1,5 @@
-// One question a day, over the wall of them on the examples page: three stand in a line-up, one of them did it, and a press on any says who. Beside it
-// yesterday's, answered, and tomorrow's, still in the dark: what the wall lacked was a reason to come back to it (25 Dec 2026). Everybody has the same one on the
+// One question a day, over the wall of them on the front page and the examples page: three stand in a line-up, one of them did it, and a press on any says who. On the
+// examples page yesterday's is beside it, answered, and tomorrow's, still in the dark: what the wall lacked was a reason to come back to it (25 Dec 2026). Everybody has the same one on the
 // same day, from midnight in London, so that two people can talk of it.
 import { drawingOf } from '../src/stage.js';
 import { saidOf } from '../site/js/guess.js';
@@ -18,7 +18,7 @@ const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
  * you walk in and forget why, whose page says only that it is one idea, where this says who did it.
  */
 export const DAYS = [
-  'Why do cables tangle themselves?', 'Why is the sea salty?', 'Why do songs get stuck in your head?', 'How do the holes get into Swiss cheese?', 'Why do zebras have stripes?', "Why don't satellites fall down?", 'Why do onions make you cry?',
+  'Why do cables tangle themselves?', 'Why is the sea salty?', 'How do the holes get into Swiss cheese?', 'Why do zebras have stripes?', "Why don't satellites fall down?", 'Why do onions make you cry?',
   'How does a heavy ship float?', 'How does a compass know where north is?', 'How does Wi-Fi get through walls?', 'Why do cut apples go brown?', 'Why do wheels spin backwards in films?', 'How do touchscreens feel your finger?',
   'How do bees make honey?', 'Why do traffic jams come from nowhere?', 'How does noise-cancelling work?', 'Why does chilli feel hot?', 'How does a toilet flush with no power?', 'Why do stars twinkle?', "How does a phone know it's your face?",
   'How does non-stick stick to the pan?', 'Why do flamingos stand on one leg?', "Why don't microwaves heat the plate?", "Why can't you tickle yourself?", 'Why do kettles go quiet before they boil?', 'How does a plane stay up?', 'How does a video call cross the ocean?',
@@ -44,8 +44,11 @@ const SHADE = '#060a13';
 /** Yesterday's question, today's and tomorrow's: the three over the wall, which has the rest under them (examples.mjs). */
 export const threeOf = (day) => [-1, 0, 1].map((n) => askedOn(day, n));
 
-/** Today's question for {{today}}, with yesterday's and tomorrow's. `lasts` is how many seconds each question's reel is, where that is known, and `bank` where its pictures are found. */
-export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {}) {
+/**
+ * Today's question for {{today}}, with yesterday's and tomorrow's; or `alone`, on the front page, where the three of them were crammed and tomorrow's took for a picture that
+ * had not come (five of eight readers, 25 Dec 2026). `lasts` is how many seconds each question's reel is, where that is known, and `bank` where its pictures are found.
+ */
+export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf(), alone = false } = {}) {
   const [was, now, next] = threeOf(day), up = lineUpOf(now, bank), before = lineUpOf(was, bank);
   const picture = (guess, name) => { const { rows, colours = {} } = drawingOf(name, guess.drawings); return spriteSvg(rows, { colours, scale: 4 }); };
   const dark = (guess) => { const { rows } = drawingOf(guess.about, guess.drawings); return spriteSvg(rows, { colours: Object.fromEntries([...new Set(rows.join(''))].map((ch) => [ch, SHADE])), scale: 4 }); };
@@ -57,11 +60,11 @@ export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {})
     <li class="today-now">
       <div class="today-board">
         <span class="today-about">${picture(up, up.about)}</span>
-        <div><p class="today-when">Today's question</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" data-room="${escapeHtml(room)}"><span id="today-says" role="status">${ASKS}</span></p></div>
+        <div><p class="today-when">Today's question${alone ? ' <span>A new one every day.</span>' : ''}</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" data-room="${escapeHtml(room)}"><span id="today-says" role="status">${ASKS}</span></p></div>
       </div>
       <div class="today-three" role="group" aria-labelledby="today-asks">${three}<a class="btn btn-gold asked-why" href="${lastingAt(now)}" aria-describedby="today-says" ${film(now)} data-it="${escapeHtml(up.it)}">Watch why${long(now) ? ` <span class="today-long">${long(now)}</span>` : ''}</a></div>
-    </li>
+    </li>${alone ? '' : `
     <li class="today-was"><a class="asked-one" href="${lastingAt(was)}" ${film(was)}><img src="/site/art/film-${filmOf(was).name}.png" width="107" height="61" alt=""><span><b class="today-when">Yesterday</b> ${escapeHtml(was)} <em>${escapeHtml(before.it)}</em></span></a></li>
-    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}</div><span><b class="today-when">Tomorrow</b> Come back for this one.</span></div></li>
+    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}<b aria-hidden="true">?</b></div><span><b class="today-when">Tomorrow</b> Come back for this one.</span></div></li>`}
   </ul>`;
 }

@@ -975,7 +975,8 @@ const BOX_HINT = 'Type it, paste a link, or attach a photo or file.';
  * Straight under the box and what it says, the three promises (PROMISES), labels in
  * one line: the wary looked for them at the moment of making and found them three to six screens down the home page, or
  * not at all beside a reel they were sent (usability test, 12 Dec 2026: Sam, Jo, Maureen). Beside a reel only whoever
- * was sent it sees them (`mynotes-own`, as boot.js says).
+ * was sent it sees them (`mynotes-own`, as boot.js says). To whoever has reels here, that no sign-up is wanted to start is no news: the way to the day's
+ * question (today.mjs) stands there for them, as seven of eight readers said they would never have scrolled as far as it (25 Dec 2026).
  */
 export function notesHtml(first = false, { shown = false, again = ' hidden', voice = '', door = false, signUp = false, free = 'Free', cost = '', waiting = false, ask = '', asks = null } = {}) {
   // named by its title alone, which a mouse held over it shows too: with an aria-label of the same words as well, Chrome
@@ -1006,7 +1007,8 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <p class="mynotes-says" id="mynotes-says" role="status"></p>${first ? `
   <p class="mynotes-get" data-quiet>Pixel Reel turns anything wordy into <mark>a short cartoon</mark>, read to you in a warm voice.</p>` : ''}
   <ul class="promises${first ? '' : ' mynotes-own'}" aria-label="Good to know"${first ? ' data-quiet' : ''}>
-    ${PROMISES.filter(([icon]) => !cost || icon !== 'bin').map(([icon, words]) => `<li${icon === 'person' && signUp ? ' class="promise-start"' : ''}>${spriteSvg(ICONS[icon === 'money' && cost ? 'gift' : icon], { scale: 2 })}<span>${icon === 'person' && signUp ? (cost ? NO_CARD_YET : NO_SIGN_UP_YET) : icon === 'money' ? cost || free : words}</span></li>`).join('\n    ')}
+    ${PROMISES.filter(([icon]) => !cost || icon !== 'bin').map(([icon, words]) => `<li${icon === 'person' && signUp ? ' class="promise-start"' : icon === 'person' && first ? ' class="promise-new"' : ''}>${spriteSvg(ICONS[icon === 'money' && cost ? 'gift' : icon], { scale: 2 })}<span>${icon === 'person' && signUp ? (cost ? NO_CARD_YET : NO_SIGN_UP_YET) : icon === 'money' ? cost || free : words}</span></li>`).join('\n    ')}${first && shown ? `
+    <li class="promise-today">${spriteSvg(ICONS.calendar, { scale: 2 })}<a href="#examples">Today's question</a></li>` : ''}
   </ul>${first ? '' : `
   <div class="mynotes-again" id="watch-again"${again}>
     <button class="btn btn-teal" type="button" data-remake="simpler">Make a simpler one</button>
@@ -1248,7 +1250,7 @@ export const SPARE_EXAMPLE = 'how-chatgpt-talks';
  * or, where no reels are made here (`here` off), the posters of the site's own reels. To someone coming back they are something new; to someone new, more after
  * the first (site.css).
  */
-const moreHtml = ({ here, lasts }) => (here === 'on' ? cutHtml({ lasts }) : `<section class="section night cinema" id="examples" aria-labelledby="examples-title">
+const moreHtml = ({ here, lasts, today, besides }) => (here === 'on' ? cutHtml({ lasts, today, besides }) : `<section class="section night cinema" id="examples" aria-labelledby="examples-title">
   <canvas class="scene" data-scene="cinema" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="head" data-quiet>

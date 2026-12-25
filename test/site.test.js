@@ -927,7 +927,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(html.home, /<section class="section home-first" id="first" aria-labelledby="first-title">[\s\S]*?<h2 id="first-title">Watch one first\.<\/h2>[\s\S]*?<div class="reel big-shown" data-reel="pension-letter">/);
     assert.ok(html.home.indexOf('id="first"') > html.home.indexOf('id="make"') && html.home.indexOf('id="examples"') > html.home.indexOf('id="first"'), 'the box, then the first, then the examples');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n:root\[data-mine\] \.home-first \{ display: none; \}/, 'boot.js says which before the page is drawn');
+    assert.match(css, /\n:root:is\(\[data-mine\], \[data-account="in"\]\) \.home-first \{ display: none; \}/, 'boot.js says which before the page is drawn; nor is one offered to whoever has signed in');
     assert.match(css, /\n\.examples-new \{ display: none; \}\n:root\[data-mine\] \.examples-new \{ display: inline; \}\n:root\[data-mine\] \.examples-more \{ display: none; \}/);
     assert.match(html.home, /<h2 id="examples-title"><span class="examples-more">More to watch<\/span><span class="examples-new">Something new to watch<\/span><\/h2>/);
     // whole, in OpenDyslexic at the biggest letters on a 320 phone, where "Something" was cut in two (scripts/site-fit.js)
@@ -4029,7 +4029,7 @@ describe('before the page is drawn', () => {
     // someone new's part is shown after all
     const css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
     assert.match(mine, /\nexport const HOME_MOST = 4;\n/);
-    assert.match(mine, /\n {4}if \(readMine\(storage\)\.length\) dataset\.mine = 'yes';[^\n]*\n {4}else delete dataset\.mine;/);
+    assert.match(mine, /\n {4}if \(reels\.length\) dataset\.mine = 'yes';[^\n]*\n {4}else delete dataset\.mine;/);
     assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /\nwake\(startMine\);\nwake\(startMineHere\);\n/);
     // the tag over each section's heading has its capitals in its middle: 3 pixels low, 4 with the biggest letters (round 90, Maureen)
     assert.match(css, /\n\.eyebrow \{ [^\n]*padding: 0\.15rem 0\.8rem 0\.35rem; font: 1\.5rem\/1\.1 var\(--pixel\);/);
@@ -5290,7 +5290,7 @@ describe('the box', () => {
       const [, called, items] = promises(page);
       assert.equal(called, kind, `${name}: on a reel's page, for whoever was sent it only (site.css hides .mynotes-own from whoever made it)`);
       // labels, each with its picture, two to one as the box's pictures are; no sentence of instruction
-      assert.deepEqual([...items.matchAll(/<li><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
+      assert.deepEqual([...items.matchAll(/<li(?: class="promise-new")?><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
       // straight under the box: after what it says, inside the panel, before the things to try or the remakes
       assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*(?:<p class="mynotes-get"[^>]*>[^\n]*<\/p>\s*)?<ul class="promises/, name);
     }

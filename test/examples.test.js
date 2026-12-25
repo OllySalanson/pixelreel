@@ -6,7 +6,7 @@ import { bigOnes, cutHtml, fullWall, ON_FRONT, onWall, wallHtml } from '../servi
 import { createService } from '../service/server.mjs';
 import { sitePage, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
-import { dayIn, DAYS, threeOf } from '../service/today.mjs';
+import { askedOn, dayIn, DAYS, threeOf } from '../service/today.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { WALL } from '../service/wall.mjs';
 import { startWall } from '../site/js/examples.js';
@@ -121,6 +121,11 @@ describe('the cut of the wall on the front page', () => {
     assert.equal(bigs.slice(0, -1).filter((big) => !big).length % 2, 0, 'on a phone a big one is a row, and the rest are in twos');
     assert.match(frames.at(-1), new RegExp(`<a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more\\.</span><strong class="btn btn-gold">See them all</strong></a>`));
     for (const width of ['36rem', '100rem']) assert.match(readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8'), new RegExp(`@container asked \\(min-width: ${width}\\) \\{[^\\n]*--across: ${width === '36rem' ? 4 : 6};`), 'never eight, which leaves a hole');
+  });
+
+  it('says how many more there are with the day\'s question counted among those it shows', () => {
+    const shows = (html) => [html.match(/data-asked="/g).length, Number(/And (\d+) more\./.exec(html)[1])];
+    for (const besides of [[], [askedOn('2026-12-27')]]) { const [shown, more] = shows(cutHtml({ besides })); assert.equal(shown + besides.length + more, onWall(), `${besides}`); }
   });
 
   it('is of other questions than the box has over it, and the wall itself opens on others again', () => {
