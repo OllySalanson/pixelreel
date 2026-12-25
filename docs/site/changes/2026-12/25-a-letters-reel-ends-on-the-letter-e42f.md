@@ -8,7 +8,7 @@
   letter, and plain rules keep off the note any that holds only for one day ("by Friday", "within 14 days") or puts one sum beside another's date. Put to the real check on 22 made-up and published letters, none of 26
   wrong lines was let on to it, and 18 of 22 true ones were. Where it is not sure, somebody is there to ring, a line of the reel was changed or the day has gone, the end is as it was.
 - **Under the note there is one key, Ask about it.** All eight said, unasked, that Send it under "Pay £84.10" looked as if it sent the money, and that Make another was done with them; what they wanted next was what to do if they
-  cannot pay. The key goes to the box that asks more about it. Send it is under the reel, as it was.
+  cannot pay. Shown both, all eight chose the one key. It goes to the box that asks more about it. Send it is under the reel, as it was.
 - **Words pasted in are not said to be "your writing".** A letter is somebody else's: "From the words you gave it."
 
 | The reel of a council tax letter as it ends, before and now |
