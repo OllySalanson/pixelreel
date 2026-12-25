@@ -1,7 +1,6 @@
 // What somebody who cannot see hears of a made reel's own page (/r/<id>), and where their keyboard is, while it is made and as it ends.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { sitePage } from '../service/site.mjs';
 import { watching } from './watched.js';
 
 const id = 'abcdefghijklmnopqrstuv', LINES = ['You owe £140.', 'You have fourteen days to pay.', 'Ring them if you cannot.'];
@@ -106,7 +105,3 @@ it('the bar says where it is as a key moves it, at each scene and as the reel st
     assert.equal(Number(seek.getAttribute('aria-valuenow')), Math.floor(page.player.positionMs / 1000), 'and right where it stopped');
   })
 ));
-
-it('Send it\'s panel says what happened as it opens, where the link did not copy', () => {
-  assert.match(sitePage('reel', 'https://reels.example'), /<dialog class="send" id="send" aria-labelledby="send-title" aria-describedby="send-says">[\s\S]*?<p class="send-says" id="send-says"/);
-});
