@@ -2321,9 +2321,17 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
 
 **Its own pictures on their film, where nobody takes a bow.** Anything typed is quiet until it is known to be a moment to play (`quiet.js`), so its end
 was black. The reel's own scenes stand there instead, one frame each on the strip its wait hung (`site/js/laststrip.js`), under what it said: nobody moves,
-nobody jokes, and nothing is in it that was not in the reel. Only on the page of whoever asked a question that is known to be an ordinary one, told of nothing sad,
-with nobody to ring anywhere on it (`ordinary` in `site/js/watch.js`): whatever nobody has said yet, a letter, a worry, the Titanic, a dog that died, is plain, and
+nobody jokes, and nothing is in it that was not in the reel. Only at the end of a question's reel that is known to be an ordinary one, told of nothing sad,
+with nobody to ring anywhere on it (`ordinary` in `site/js/watch.js`), for whoever asked it and, since 25 Dec 2026, for whoever was sent it. They are not told what was asked, nor why an end is plain:
+their page goes by whether its link may show its name (`named` in `play.json`: `nameable` in `service/server.mjs`), which Claude and the plain rules must both say: whatever nobody has said yet, a letter, a worry, the Titanic, a dog that died, is plain, and
 it goes at once if something is heard of it after. A reel with a line changed has the film and not the words over it, as what it taught may be so no longer.
+
+**A letter's reel ends on the letter** (25 Dec 2026), its small print too small to read, and on it a yellow note with the one thing it comes to: "Pay £84.10 by 14 January." (`site/js/letterend.js`; before, it was
+black, with that line small under it). Shown to eight made-up readers beside the black, a note on a fridge and the film, six chose it and nobody the black. The service says whether it may stand (`stands` in
+`play.json`): the line was judged by itself against the letter ("The fact check"), no line of the reel was changed since and no day in it has gone (`dayGone`); for whoever made it, where there is nobody to ring, a bill
+or a hospital's day that is only a `worry` among them, as nothing in it plays; and for whoever was sent it, where its link may show its name (`named`). Its page keeps it off too where all of the line does not go on the
+note, something in it is sad, who to ring is said, or nobody has checked the reel; a link to the official page alone, which nearly every bill has, says none of that (`noted` in `site/js/watch.js`). Everywhere else the
+end is plain, as it was. Under the note whoever made it has one key, **Ask about it**, to the box beside the reel (`askThere`): eight of eight made-up readers with a bill feared that Send it, under "Pay £84.10", sent the money. The line is said to a screen reader once, with the rest of the end, and the note says nothing more.
 
 **The cast answer back, at the end of a reel somebody made.** Everything that took the bow stays on with a
 mark over it, and each one pressed says a line for itself, in the sky where what the reel taught was
@@ -3932,6 +3940,14 @@ caption or picture still shows it, the line is mended and the reel is `unchecked
 heard over "Pay £70", and kept for the next to ask. Two mends of one scene are put together where each changes another part of it or
 another sentence, and only where they clash is the second left out, and the reel `unchecked`.
 
+**The one line a letter's reel ends on is judged by itself** (25 Dec 2026). What a reel taught (`taught`) stands at the end of the reel of a letter somebody was sent in big
+letters, on a note on the letter (above, "A letter's reel ends on the letter"), and whoever reads it does what it says. Neither look had ever judged it: the first was not shown it, and the last only
+put it right where it mended a line that said the same. So of a letter somebody was sent (`given.sent`) the last look is always asked for it too, alone, against the letter and the reel as mended, and
+answers in a field of its own, `end` (`lastLine`, `endJudged` in `service/facts.mjs`). The reel `stands` in its status only where it says that very line is so; one it writes in its place, which nobody has
+judged, is said small and never big, and where it writes none the end says no line at all. Then plain rules, whatever Claude says (`holdsAlone`): not one that is so only on the day it is read ("by Friday",
+"within 14 days", "now"), nor one whose day nobody can say has gone ("by the 14th", "by the end of January"), nor a sum beside a day unless one scene has both, nor any other figure that the reel does not have. Nor where the reel is in another language, or did not pass, or its mends put in the
+worst of the letter. Put to the real check on 22 test letters: none of 26 wrong lines was let through ("Pay £14" of a gift, "You must leave your home", a scam's £1.99), and 18 of 22 true ones were.
+
 **What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
 ("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
 would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
@@ -4173,7 +4189,8 @@ stays listed. Nor do the plain rules read what an office wrote (`ownWords`), onl
 `site/js/watch.js`, and `<title>` as the service sends it), a phone's lock screen and its media keys (`hush` in `site/js/player.js`), and a file saved. Only one of the
 site's own questions, word for word and unchanged, is named there: `isOurOwn` (`service/next.mjs`), `data-ours` on its page. It goes by no list of words, so a new place
 outside the page asks that too. A link's preview is what whoever sends it chose to send, so it has the reel's name and picture where Claude has said that nothing is wrong
-(`mayName`, `service/moment.mjs`), and Pixel Reel's own where it has not. A reel whose page showed who to ring, or 999, is on no list: `putAway`
+(`mayName`, `service/moment.mjs`) and the plain rules hear nothing in it either (`rulesHear`, 25 Dec 2026: of a cry that Claude called ordinary the link said its name), and Pixel Reel's own where not. What they
+heard is kept with it (`cries` in its status) and goes on to any its maker makes from it, simpler or by a note, which has not those words. A reel whose page showed who to ring, or 999, is on no list: `putAway`
 (`site/js/mine.js`) takes it off the device's and the account's, keeping only its number and its key (`AWAY`), and the service never puts it on the account's (`putsAway`), or takes it off again,
 though the tab was shut, once the reel itself has been read (`Door.unlisted`).
 Only what has

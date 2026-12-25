@@ -318,6 +318,53 @@ function bothSaid(was, one, two) {
 /** The sums, days and times in `words`, by what each comes to, but for a number to ring: that is shown and never read out (SENT_THERE). */
 const figures = (words) => [...figuresIn(words).map(({ is }) => is).filter((is) => !is.startsWith('ring ')), ...(words.toLowerCase().match(/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/g) ?? [])];
 
+/**
+ * What the last look is told of `taught`, the one line that stays on a drawing of their letter once its reel has played (letterend.js). Nobody had ever judged it: the first look was not shown it,
+ * and the last only where a line it mended said the same, so a reel that said £84 could end on £48, and "Pay £14" stood for a gift (25 Dec 2026).
+ */
+const lastLine = (taught) => `\n\nOnce it has played, one line stays by itself, in big letters, on a note stuck to a drawing of their letter: "${taught}". They will do what it says, and read nothing else. Judge that line too, alone, against the source and against the reel as you leave it, and always add "end" to your reply: {"so": true} where the source bears it out as it stands, or {"so": false, "line": "..."} where it does not, "line" the same line put right, a plain sentence of at most six short words, or "" where no line so short would be true. They may read it weeks from now, so it is not so where it holds only for the day the letter came ("by Friday", "within 14 days", "pay now"). Nor is it so where it has a sum, a day or a time that is not the source's, or a sum beside a day that is another sum's; where it tells them to pay, bring or do what the source only asks for or offers, or wants only of some people, or only "if"; where it says they owe what only the firm that wrote says they owe, or tells them outright to pay or do what a firm, a landlord, a club or a shop claims from them, but for a plain bill for something they have had, and does not say whose word it is ("They want £100" does); or where it says there is nothing to pay or to do and the source asks anything of them, or part of it is missing. Where the letter has any mark of a trick (a small fee for a parcel, a prize, a refund to claim by a link, a bank or an office wanting a code, a card or a password), no line that tells them to do as it says is so, and "line" is "".`;
+
+/** What a line says that is so only on the day it is read, or was: "by Friday", which Friday? A weekday beside its date is that day. */
+const THAT_DAY = /\b(?:today|tonight|tomorrow|yesterday|now|ago|(?:this|next|last|coming) (?:\w+ )?(?:week|month|year|weekend|morning|afternoon|evening|\w+day)|within|fortnight|(?:the|a) weekend|a (?:few|couple of) (?:days|weeks|months)|\w+ty(?:[- ]\w+)? days|one (?:day|week|month|year)|(?:in|have|after|another) an? (?:day|week|month|year)|end of (?:(?:the|your) )?(?:\w+ )?(?:day|week|month|year|term))\b/i, WEEKDAY = /\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i;
+
+/** A day or a month that figuresIn does not read as one, so that nobody can say when it has gone: "by the 14th", "by the end of January". */
+const HALF_A_DAY = /\b\d{1,2}(?:st|nd|rd|th)\b|\b\d{1,2}\/\d{1,2}\b|\bmid-|\b(?:january|february|april|june|july|august|september|october|november|december|jan|feb|apr|aug|sept?|oct|nov|dec)\b/i, SPRING = /\S\s+(?:March|MARCH|May|MAY)\b/,
+  CLOCK = /\b(?:[01]?\d|2[0-3])\.[0-5]\d\b|o['’]clock|half past|quarter (?:past|to)|\b(?:noon|midday|midnight)\b/i;
+
+/**
+ * Whether `line` may stand alone in big letters by plain rules, whatever Claude says of it: it holds on any day it is read (not "by Friday", nor "within 14 days", counted from a day nobody sees), and all the sums,
+ * days and times in it are together in one scene of reel `raw`, as a sum from one and a day from another may be "Pay £35" by the day it is £70. Any other figure in it has to be in the reel as it is written.
+ */
+export function holdsAlone(line, raw) {
+  const found = figuresIn(line).filter(({ is }) => !is.startsWith('ring ')), has = (kind) => found.some(({ is }) => is.startsWith(`${kind} `));
+  const rest = found.reduceRight((left, { at, said }) => `${left.slice(0, at)} ${left.slice(at + said.length)}`, line);
+  if (THAT_DAY.test(line) || has('for') || HALF_A_DAY.test(rest) || SPRING.test(rest) || (!has('day') && (has('time') || CLOCK.test(rest) || WEEKDAY.test(line)))) return false;
+  const words = raw.scenes.map((scene) => [scene.title, scene.caption, scene.say].filter(Boolean).join(' '));
+  if (found.length && !words.some((one) => { const said = new Set(figures(one)); return figures(line).every((is) => said.has(is)); })) return false;
+  const all = words.join(' ');
+  return [...rest.match(/\S*\d\S*/g) ?? [], ...line.match(/\b20\d\d\b/g) ?? []].every((one) => all.includes(one.replace(/^[("']+|[.,;:!?)"']+$/g, '')));
+}
+
+/**
+ * What the last look made of that line (`end` in its `reply`), for reel `raw` as it is now, `mended` where a line of it was: { taught, stands }. `taught` is its line put right, '' where it is not so and none came that
+ * is, or null for as it was. `stands` is whether it may be shown big: only the very line that was judged, never one the look wrote in its place, which nobody has judged.
+ */
+export function endJudged(end, taught, raw, { mended = false } = {}) {
+  if (typeof end !== 'object' || end === null || typeof end.so !== 'boolean') return { taught: mended ? '' : null, stands: false };
+  if (end.so) return { taught: null, stands: holdsAlone(taught, raw) };
+  return { taught: typeof end.line === 'string' ? end.line.replace(/\s+/g, ' ').trim() : '', stands: false };
+}
+
+/** Whether a day that `line` names has gone, for a letter that came at `came`: "Pay £84.10 by 14 January" is not so on the 20th. A day with no year is the nearest one to when it came. */
+export function dayGone(line, came, at = Date.now()) {
+  return figuresIn(line).some(({ is, said }) => {
+    const [, month, date] = /^day (\d+)-(\d+)$/.exec(is) ?? [];
+    if (!month) return false;
+    const year = /\b(20\d\d)\b/.exec(said)?.[1], days = (year ? [Number(year)] : [-1, 0, 1].map((by) => new Date(came).getUTCFullYear() + by)).map((one) => Date.UTC(one, month - 1, date));
+    return at > days.reduce((near, one) => (Math.abs(one - came) < Math.abs(near - came) ? one : near)) + 24 * 3_600_000;
+  });
+}
+
 /** Whether scene `now`, mended, still shows a sum, a day or a time that scene `was` said and it no longer does: "The fine is £90" was heard over "Pay £70" (25 Dec 2026). */
 function stillShown(was, now) {
   const said = new Set(figures(now.say)), left = new Set(figures(was.say ?? was.caption ?? '').filter((is) => !said.has(is)));
@@ -396,7 +443,7 @@ export function sourceParts(given) {
 /**
  * A fact checker: check(raw, { id, asked, place, given, language, taught }) reads reel `raw` (reel.json, parsed), written for `asked` (the
  * question, with when and where it was asked) by somebody in `place`, whose rules it is told where they changed lately (rulesJudged), and resolves to { words, taught, questioned, cents }: the words that put it
- * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too, how many lines were
+ * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too ('' where none would be true) and, of a letter somebody was sent, whether it `stands` by itself (endJudged), how many lines were
  * questioned, and what it cost in US cents. `given` is what it was made from (sourceParts), if anything; one whose source only
  * its writer could read (`unread`: what Claude's own search found) is not checked. `model` asks and `mender` has the last word,
  * whoever wrote the reel. What was `typed` beside it (typedBeside in writer.mjs) is judged by itself, as a question is: an emergency there opens the reel on 999 too. `language` is the one its words are in, if not English. Null where it
@@ -436,13 +483,14 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
       const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source ? whoseSource(given) : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
-        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${typed ? emergencyBeside(typed) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${typed ? emergencyBeside(typed) : ''}${taught && source && given.sent ? lastLine(taught) : taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
       // where what they typed beside it was an emergency, by its word, or by the plain rules' where it gave none, no mend takes a warning away, whatever the source says; and where it may only be about them, none takes 999 away
       const heard = typed ? emergencyIn(typed) : null, said = typeof reply.emergency === 'string', number = given?.place ? EMERGENCY[countryOf(given.place)] : null;
       const emergency = source && !typed ? '' : typed && !said && callsNow(heard) ? `Call ${number ? `${number} now` : 'your emergency number now'}.` : openingFrom(reply.emergency), urgent = typed !== '' && emergency !== '', theirs = typed !== '' && (urgent || heard !== null || personal(typed) || !said);
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source) && !urgent, theirs, own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends, { beside: typed !== '' }) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency && !typed ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
+      if (taught && source && given.sent) return { words, refused: refused.length, ...endJudged(reply.end, taught, withWords(raw, words), { mended: words.length > 0 }), ...(language || emergency ? { stands: false } : {}), questioned: questioned.length, cents: cents4(cents) };
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);

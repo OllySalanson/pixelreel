@@ -27,7 +27,7 @@ import { deviceName } from '../site/js/app.js';
 import { LASTING, lastingOf, lastingReel, lastingStill } from './lasting.mjs';
 import { BusyError, FILM_KINDS, FILMS, isId, languageName, lengthOf, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
-import { gravest, isFine, makersMoment, mayName, mayOffer, ORDINARY, putsAway, reelsMoment, tellsOfThem, typedDanger, wasGiven } from './moment.mjs';
+import { gravest, isFine, makersMoment, mayName, mayOffer, ORDINARY, putsAway, reelsMoment, rulesHear, tellsOfThem, typedDanger, wasGiven } from './moment.mjs';
 import { goesAway, KINDS, personal, troubleIn } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, lastingPage, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
@@ -46,6 +46,7 @@ import { wishIn } from './wishes.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
+import { dayGone } from './facts.mjs';
 import { helpOf, helpSent } from './official.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
@@ -192,7 +193,7 @@ async function handleReel(req, res, id, rest, context) {
     const help = helpSent(status, reels.draftOf(id));   // its maker's page asks with their key (play.json), and has said it by then from what /try answered
     // Outside its page a reel somebody typed is only "Pixel Reel": its tab, and the browser's history (isOurOwn). A link to it that somebody sends
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
-    const ours = await isOurOwn(reels, id, status, notes), named = ours || nameable(reels, status);
+    const ours = await isOurOwn(reels, id, status, notes), named = ours || await nameable(reels, status, notes);
     const page = sitePage('reel', baseUrl, {
       values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (named ? ' data-named' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reellong: status.seconds ? lengthSaid(status.seconds * 1000) : null, reellongest: status.seconds && status.longest ? { name: status.longest, time: `${clockTime(status.seconds * 1000)} / ${clockTime(status.seconds * 1000)}`, says: status.state === 'ready' ? await reels.longestSaid(id, status) : null } : null, reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
@@ -242,7 +243,7 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state === 'ready') reels.judgeLate(status);   // one from before anybody was asked: its page asks again while it plays
     const moment = reels.moment(status), said = mine ? makersMoment(moment, status) : reelsMoment(moment.made);
     if (await isPlayful(reels, id, status, notes)) play.playful = true;
-    if (await isOurOwn(reels, id, status, notes) || nameable(reels, status)) play.named = true;   // what Send it may say of it, as the link's own picture does (sendit.js)
+    if (await isOurOwn(reels, id, status, notes) || await nameable(reels, status, notes)) play.named = true;   // what Send it may say of it, as the link's own picture does (sendit.js)
     if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
     // and that it was what they typed beside a photo or a link that was danger now, and not the thing they gave (quiet.js): not the words in a link's own address, where nothing else was typed
     if (mine && typedDanger(moment, status, await notes())) play.typedDanger = true;
@@ -267,6 +268,9 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state !== 'writing' && status.state !== 'failed' && !unread) play.about = untold ? { topic: 'other', scenes: status.scenes ?? null, missing: [] } : { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
+    // and whether that line may stand by itself, big, on a letter somebody was sent (letterend.js): judged alone against it (endJudged, facts.mjs), no line of the reel changed since and no day in it gone. Whoever made it has it
+    // for a bill or a hospital's day too, which is only a `worry`, as nothing in it plays, and never where there is somebody to ring; whoever was sent it, only where its link may show its name
+    if (play.taught && status.stands && !status.changed && status.cries !== 'away' && !dayGone(status.taught, Date.parse(status.created) || Date.now()) && (mine ? play.listed && [said, moment.made].every((one) => isFine(one) || one === 'worry') : play.named)) play.stands = true;
     // while the voice is being recorded: how many lines are done, of how many
     if (status.state === 'recording' && status.lines) Object.assign(play, { recorded: status.recorded, lines: status.lines });
     // and what there is to play already: a player may start before the last line is recorded, once `playable` says it would stay behind the recorder
@@ -473,8 +477,19 @@ const pressIn = ({ headers }) => (PRESS_WORD.test(headers['x-reel-press'] ?? '')
 /** Whether reel `status` was made from what somebody typed or said, and not from a photo or a paper alone, of whom only the reel itself can say what kind of moment it is. */
 const wasTyped = (status) => Boolean(status.from) && !['picture', 'document'].includes(status.from.what);
 
-/** Whether reel `status` may be named where anybody might see it, in a message or its picture, as nothing says that it is anybody's trouble (mayName). */
-const nameable = (reels, status) => mayName(reels.moment(status), { typed: wasTyped(status) });
+/**
+ * Whether reel `status` may be named where anybody might see it, in a message or its picture, and may end on its film for whoever was sent it (nobodys, watch.js), as nothing says that it is
+ * anybody's trouble: neither Claude (mayName), nor the plain rules, which hear what he calls ordinary, in what it was asked for with or in the reel it was made from (`cries`, Reels.begin). Its maker's page had who
+ * to ring over it, and its link its name (25 Dec 2026). Of a letter an eviction in it is no secret; a question's own `notes` are read again, as one from before `cries` was kept has none, and where they cannot be
+ * read nobody knows, so it is not named.
+ */
+async function nameable(reels, status, notes) {
+  if (!mayName(reels.moment(status), { typed: wasTyped(status) }) || status.cries === 'away') return false;
+  if (status.from?.what !== 'question') return true;
+  if (status.cries) return false;
+  const words = await notes(), asked = words.length || !status.again ? words : await reels.notesOf(status.again);
+  return Boolean(asked.length || status.again) && !await rulesHear(asked);
+}
 
 /** Whether all that was given for it was typed, or pasted, and so read (`asked` in Reels.moment), and nothing else says what it is about. */
 const allTyped = (status) => ['question', 'writing'].includes(status.from?.what);

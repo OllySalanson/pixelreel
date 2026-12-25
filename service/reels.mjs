@@ -23,7 +23,7 @@ import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ORDINARY, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ORDINARY, ownPage, rulesHear, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { shapeOf, widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
@@ -45,6 +45,7 @@ import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX, noteFits } from '../site/js/given.js';
 import { filmDanger } from '../site/js/danger.js';
+import { sad } from '../site/js/gentle.js';
 import { goesAway, KINDS, readPromise, readTrouble, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { callsFirst } from '../site/js/trouble-lines.js';
 import { frameLayout } from '../scripts/video.mjs';
@@ -1015,6 +1016,10 @@ export class Reels {
     if (help) status.help = help;
     if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
     if (tellsOfThem(status.momentAsked) || (notes && await inTurns(readTrouble(notes.at(-1))))) this.private.add(status.id);
+    // what the plain rules hear in it, or heard in the one that whoever asks made before it: one made simpler has no words of its own, and one made from a note has only the note,
+    // and its link said the name of a cry that Claude had called ordinary (nameable in server.mjs, 25 Dec 2026)
+    const cries = [notes ? await rulesHear(notes.at(-1), Boolean(from) && from.what !== 'question') : null, sameMaker && (again || follows) ? (await this.status(again || follows))?.cries : null];
+    if (cries.some(Boolean)) status.cries = cries.includes('away') ? 'away' : 'heard';
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'; its writer may find another: UNDONE), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
@@ -1687,7 +1692,9 @@ export class Reels {
         }
       } else if (facts === 'passed') facts = 'mended';
     }
-    await this.update(id, { facts, ...(mended && taughtOf(found.taught) ? { taught: taughtOf(found.taught) } : {}) });
+    // and what its end says it taught, where that was put right, or is not so; and whether it was judged by itself and may stand alone in big letters (`stands`: endJudged, letterend.js)
+    const judged = typeof found?.stands === 'boolean', line = taughtOf(found?.taught), stands = found?.stands === true && ['passed', 'mended'].includes(facts) && !(mended && (filmDanger(mended) || [filmTrouble, weighsHeavy, sad].some((hears) => hears(wordsOfReel(mended)))));   // the worst of a letter may be what the check put in it, after Claude said what kind it is
+    await this.update(id, { facts, ...((mended || judged) && line ? { taught: line } : judged && typeof found.taught === 'string' ? { taught: undefined } : {}), ...(stands ? { stands } : {}) });
     await this.bookMore(id, 'the fact check', (entry) => { entry.facts = { found: facts, questioned: found?.questioned ?? 0, mended: took?.length ?? 0, cents: found?.cents ?? 0 }; });
     return mended ? { raw: mended, words: took } : null;
   }

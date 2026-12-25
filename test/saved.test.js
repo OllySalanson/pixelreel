@@ -622,7 +622,8 @@ describe('the things to try, kept ready', () => {
 
   it('and nothing somebody typed is played with, however ordinary Claude says it is, nor is one about their own trouble in any list', async () => {
     // what Claude says of each, of what was typed and of the reel's own words: nothing for the one it could not be asked about
-    const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null };
+    const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null, 'mum said we are having a no eating week': 'everyday' };
+    const quietCry = 'mum said we are having a no eating week';   // one that Claude called ordinary: the plain rules hear it (25 Dec 2026)
     const { store, reels, server, maker } = service('moments', { general: () => true, log: (line) => logged.push(line), momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : told[words] ?? null) });
     const local = await listening(server);
     await maker().build({ only: [TRY_ONE[0], TRY_ONE[1], TRY_ONE[2]] });
@@ -643,7 +644,7 @@ describe('the things to try, kept ready', () => {
       assert.deepEqual([own.unsaid, sent.unsaid], [told[words] === null ? true : undefined, undefined], `${words}: and that nobody could say, so their list does not name it`);
       // outside the page it is only Pixel Reel: its tab, the browser's history and another website's frame, whatever it is about. A link to it
       // that somebody sends has its name and its picture only where nothing says that it is anybody's trouble
-      const page = async (at = '') => (await fetch(`${local}/r/${one.id}${at}`)).text(), html = await page(), fine = ['ordinary', 'everyday'].includes(told[words]), { title } = await reels.status(one.id);
+      const page = async (at = '') => (await fetch(`${local}/r/${one.id}${at}`)).text(), html = await page(), fine = ['ordinary', 'everyday'].includes(told[words]) && words !== quietCry, { title } = await reels.status(one.id);
       assert.match(html, /<title>Pixel Reel<\/title>/, words);
       assert.match(await page('/embed'), /<title>Pixel Reel<\/title>/, words);
       const head = html.slice(0, html.indexOf('</head>'));
@@ -666,6 +667,27 @@ describe('the things to try, kept ready', () => {
     assert.equal((await ask(again.id, 'play.json', { 'x-reel-key': again.key })).moment, 'baby');
     await server.written();
     await reels.idle();
+    // and one made of a cry that Claude called ordinary is named no more than that was, though it has no words of its own, or only a note's (25 Dec 2026); one of an ordinary question is
+    for (const [words, named] of [[quietCry, undefined], ['how do trams work', true]]) {
+      const its = { 'x-reel-key': made[words].key }, simpler = await (await tryWith(local, { again: made[words].id, how: 'simpler' }, its)).json();
+      await server.written();
+      const on = await (await tryWith(local, { next: made[words].id, notes: ['make it about buses'] }, its)).json();
+      await server.written();
+      await reels.idle();
+      for (const [which, one] of Object.entries({ simpler, on })) {
+        await reels.judged.get(one.id);
+        await reels.update(one.id, { momentAsked: 'ordinary', momentMade: 'ordinary' });
+        const sent = await ask(one.id, 'play.json');
+        assert.deepEqual([sent.state, sent.named], ['ready', named], `${words}, ${which}`);
+      }
+    }
+    // nor is anything where its words cannot be read
+    const get = store.get;
+    store.get = async (key, ...more) => { if (/notes/.test(key)) throw new Error('the store is away'); return get.call(store, key, ...more); };
+    reels.asked.clear();
+    assert.equal((await ask(made['how do trams work'].id, 'play.json')).named, undefined);
+    store.get = get;
+    assert.equal((await ask(made['how do trams work'].id, 'play.json')).named, true);
   });
 
   it('from a document tells its maker who to ring where somebody wrote in it what is done to them, whatever Claude makes of it, and nobody it is sent to', async () => {
