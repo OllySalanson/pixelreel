@@ -95,9 +95,9 @@ export const MENDS = [
 
   // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
   { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
-    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.", title: 'Dry threads' },
+    say: 'Spiders don\'t stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral.', title: 'Dry threads' },
   { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
-    say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
+    say: 'When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
     title: 'Glue slides off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
 
   // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
@@ -351,6 +351,7 @@ export const MENDS = [
   { was: 'A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved.',
     title: 'Feeling the threads' },
   { was: 'The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.',
+    say: 'A garden spider\'s round web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.',
     title: 'Two kinds of thread' },
   { was: 'Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.',
     title: 'Special feet' },
@@ -598,7 +599,16 @@ export const MENDS = [
   { was: 'Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.',
     say: 'Pulling it off the roll can also leave the surface electrically charged. That charge can help it stick to a clean bowl, or to itself.', caption: 'Unrolling it can leave a helpful charge.' },
   { was: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years.',
-    say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years.' }
+    say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years.' },
+  // shaken cola, a spider's web and eyes in space, read against the web (25 Dec 2026)
+  { was: 'Shaken cola bursts out because shaking forces its dissolved gas into bubbles, and opening lets those bubbles rush up fast.',
+    say: 'Shaken cola bursts out because shaking mixes tiny bubbles through it, and opening lets dissolved gas rush into them fast.', caption: 'Opening lets the gas swell and rush out.' },
+  { was: 'Spiders don\'t stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.',
+    say: 'Spiders don\'t stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral.', caption: 'They keep to dry threads, and glue barely catches them.' },
+  { was: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
+    say: 'When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.' },
+  { was: 'Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine.',
+    say: 'Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

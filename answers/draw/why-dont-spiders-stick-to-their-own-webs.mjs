@@ -2,12 +2,12 @@
 export const question = 'Why don\'t spiders stick to their own webs?', title = 'SPIDER WEB';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.",
+  'Spiders don\'t stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral.',
   'A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved.',
-  'The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.',
+  'A garden spider\'s round web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.',
   'Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.',
   'It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.',
-  'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
+  'When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
   'So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner.'
 ];
 export const seconds = [5.8, 6.5, 6.7, 6.8, 7.8, 8, 6.6];

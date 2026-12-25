@@ -485,7 +485,7 @@
   ["Duds", "A cracked or dry kernel won't pop.", "And those hard ones left at the bottom? Often their shells leaked, or they'd too little water to pop."]
  ] },
  "why-does-shaken-cola-explode": { "question": "Why does shaken cola explode?", "from": [["Scientific American", "https://www.scientificamerican.com/article/why-does-a-shaken-soda-fi/"]], "scenes": [
-  ["Shaken cola bursts", "Trapped gas expands and rushes out.", "Shaken cola bursts out because shaking forces its dissolved gas into bubbles, and opening lets those bubbles rush up fast."],
+  ["Shaken cola bursts", "Opening lets the gas swell and rush out.", "Shaken cola bursts out because shaking mixes tiny bubbles through it, and opening lets dissolved gas rush into them fast."],
   ["Gas under pressure", "Gas stays squeezed into the drink.", "That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible."],
   ["Shaking makes bubbles", "Shaking spreads tiny bubbles everywhere.", "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather."],
   ["Bubbles collect gas", "Tiny bubbles become growing pockets.", "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket."],
@@ -546,12 +546,12 @@
   ["Useful falling", "That loop lets cameras watch Earth.", "That's how weather cameras watch the same clouds, and ships far out at sea can phone home. They are always falling, and always missing."]
  ] },
  "why-dont-spiders-stick-to-their-own-webs": { "question": "Why don't spiders stick to their own webs?", "from": [["ScienceDaily, on a Smithsonian study", "https://www.sciencedaily.com/releases/2012/03/120301103802.htm"]], "scenes": [
-  ["Dry threads", "They walk on dry threads, not the sticky spiral.", "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them."],
+  ["Dry threads", "They keep to dry threads, and glue barely catches them.", "Spiders don't stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral."],
   ["Feeling the threads", "It feels its way around using vibrations in the threads.", "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved."],
-  ["Two kinds of thread", "Dry threads hold the web up; gluey threads catch prey.", "The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue."],
+  ["Two kinds of thread", "Dry threads hold the web up; gluey threads catch prey.", "A garden spider's round web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue."],
   ["Special feet", "Claws and fine hairs grip dry threads cleanly.", "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue."],
   ["Careful steps", "It steps carefully, like stepping stones over mud.", "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue."],
-  ["Glue slides off", "On the sticky spiral, its hairy legs barely touch the glue.", "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off."],
+  ["Glue slides off", "On the sticky spiral, its hairy legs barely touch the glue.", "When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off."],
   ["Safe for dinner", "The fly is trapped; the spider reaches it safely.", "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."]
  ] },
  "why-is-the-sea-salty": { "question": "Why is the sea salty?", "from": [["the US National Ocean Service", "https://oceanservice.noaa.gov/facts/whysalty.html"]], "scenes": [
@@ -569,7 +569,7 @@
   ["Light travels straight", "Space has almost no air or dust.", "In space there's next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out."],
   ["The dusty beam", "Dust makes a torch beam visible.", "A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains."],
   ["The Moon's sky", "On the Moon, the daytime sky is black.", "On the Moon, with no air at all, the daytime sky stays black. The ground shines where sunlight lands, but the sky itself stays dark."],
-  ["Your eyes catch light", "Eyes only see light that reaches them.", "Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine."],
+  ["Your eyes catch light", "Eyes only see light that reaches them.", "Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine."],
   ["Nothing to scatter it", "Darkness means nothing there scatters the light.", "So darkness in space doesn't mean there's no sunlight. It just means there's nothing between you and the Sun to scatter that light toward you."]] },
  "how-do-you-spot-a-fake-email": { "question": "How do you spot a fake email?", "from": [["the National Cyber Security Centre","https://www.ncsc.gov.uk/collection/phishing-scams/spot-scams"],["Citizens Advice","https://www.citizensadvice.org.uk/consumer/scams/what-to-do-if-youve-been-scammed/"]], "scenes": [
   ["Fake emails rush you", "Fake emails rush you so you don't check.", "A fake email rushes you before you check who sent it. That rush is one of the surest warning signs."],

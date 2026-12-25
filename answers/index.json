@@ -802,9 +802,9 @@
   ]
  },
  "why-does-shaken-cola-explode": {
-  "from": "0874a5c40efd70b5",
+  "from": "f14325b8ad22fca7",
   "says": [
-   "Shaken cola bursts out because shaking forces its dissolved gas into bubbles, and opening lets those bubbles rush up fast.",
+   "Shaken cola bursts out because shaking mixes tiny bubbles through it, and opening lets dissolved gas rush into them fast.",
    "That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible.",
    "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather.",
    "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket.",
@@ -895,14 +895,14 @@
   ]
  },
  "why-dont-spiders-stick-to-their-own-webs": {
-  "from": "7b29cc56ce5da727",
+  "from": "0ac712b6b675eb5c",
   "says": [
-   "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.",
+   "Spiders don't stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral.",
    "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved.",
-   "The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.",
+   "A garden spider's round web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.",
    "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.",
    "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.",
-   "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.",
+   "When it does touch the sticky spiral, as it must while building, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.",
    "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."
   ]
  },
@@ -919,14 +919,14 @@
   ]
  },
  "why-is-space-dark-if-the-sun-is-so-bright": {
-  "from": "cd4e7eda00a80614",
+  "from": "987d25b07d68a66e",
   "says": [
    "Space looks dark even though sunlight passes through it, because there's almost nothing there for light to bounce off. The light itself is bright.",
    "On Earth, air scatters sunlight in every direction. So the whole sky glows, even where you aren't looking at the Sun.",
    "In space there's next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.",
    "A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains.",
    "On the Moon, with no air at all, the daytime sky stays black. The ground shines where sunlight lands, but the sky itself stays dark.",
-   "Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine.",
+   "Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine.",
    "So darkness in space doesn't mean there's no sunlight. It just means there's nothing between you and the Sun to scatter that light toward you."
   ]
  },
