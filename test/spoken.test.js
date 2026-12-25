@@ -81,7 +81,7 @@ describe('a film on the wall whose lines were put right', () => {
     assert.deepEqual(await hear(), BY_PETER);
     await saved.settled();
     assert.deepEqual(await hear(), BY_PETER);
-    assert.deepEqual(louder, [now[0], now[2]].map((line) => `peter_yearsley, quiet: ${line}`), 'each was made louder once, and is kept so');
+    assert.deepEqual(louder.toSorted(), [now[0], now[2]].map((line) => `peter_yearsley, quiet: ${line}`).toSorted(), 'each was made louder once, and is kept so, whichever was done first');
     assert.match(String(await store.get(`${at}/audio/${clipFile(now[0], PETER, null)}`)), /quiet/, 'beside what every reel handed out so far plays');
     assert.equal(await saved.readRest(question, now), true);
     assert.deepEqual(recorded, []);
