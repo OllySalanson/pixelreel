@@ -270,7 +270,7 @@ async function handleReel(req, res, id, rest, context) {
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
     // and whether that line may stand by itself, big, on a letter somebody was sent (letterend.js): judged alone against it (endJudged, facts.mjs), no line of the reel changed since and no day in it gone. Whoever made it has it
     // for a bill or a hospital's day too, which is only a `worry`, as nothing in it plays, and never where there is somebody to ring; whoever was sent it, only where its link may show its name
-    if (play.taught && status.stands && !status.changed && !dayGone(status.taught, Date.parse(status.created) || Date.now()) && (mine ? play.listed && [said, moment.made].every((one) => isFine(one) || one === 'worry') : play.named)) play.stands = true;
+    if (play.taught && status.stands && !status.changed && status.cries !== 'away' && !dayGone(status.taught, Date.parse(status.created) || Date.now()) && (mine ? play.listed && [said, moment.made].every((one) => isFine(one) || one === 'worry') : play.named)) play.stands = true;
     // while the voice is being recorded: how many lines are done, of how many
     if (status.state === 'recording' && status.lines) Object.assign(play, { recorded: status.recorded, lines: status.lines });
     // and what there is to play already: a player may start before the last line is recorded, once `playable` says it would stay behind the recorder

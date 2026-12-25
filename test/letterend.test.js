@@ -54,10 +54,11 @@ describe('the line on that note, judged by itself against the letter (endJudged,
 
   it('never stands where it is so only on the day it is read, or puts one sum beside another\'s day', () => {
     const raw = letter();
-    raw.scenes.push({ title: 'Later', caption: 'After 28 January it is £120. Ring 0800 012 3456 by 10.30.', say: 'Within fourteen days, on Friday, or on Tuesday the fifth of January.' });
+    raw.scenes.push({ title: 'Later', caption: 'After 28 January it is £120. Ring 0800 012 3456 by 10.30.', say: 'Within fourteen days, on Friday, or on Tuesday the fifth of January. By the 24th of January, at 2pm, or at the end of May.' });
     const holds = (line) => holdsAlone(line, raw);
-    for (const line of ['Pay £84.10 by 14 January.', 'Ring them if you cannot pay.', 'You don\'t have to leave yet.', 'It is £120 after 28 January.', 'Ring 0800 012 3456 by 10.30.']) assert.equal(holds(line), true, line);
-    for (const line of ['Pay by Friday.', 'Pay within 14 days.', 'Pay it now.', 'Be there tomorrow.', 'It starts next week.', 'It is this Friday.', 'Pay £84.10 by 28 January.', 'Pay £120 by 14 January.', 'Ring 0800 012 3457.', 'Be there at 10.20.', 'Pay by the 24th.']) assert.equal(holds(line), false, line);
+    for (const line of ['Pay £84.10 by 14 January.', 'Ring them if you cannot pay.', 'You don\'t have to leave yet.', 'It is £120 after 28 January.', 'You may ask for more time.', 'Your landlord wants more a month.', 'Ring 0800 012 3456 by 10.30.']) assert.equal(holds(line), true, line);
+    for (const line of ['Pay by Friday.', 'Pay within 14 days.', 'Pay it now.', 'Be there tomorrow.', 'It starts next week.', 'It is this Friday.', 'Pay £84.10 by 28 January.', 'Pay £120 by 14 January.', 'Ring 0800 012 3457.', 'Be there at 10.20.', 'Be there at 2pm.', 'Pay by the 24th.', 'Pay £84.10 by the 14th.', 'Send it by the end of January.', 'Send it by the end of May.', 'Renew it before MARCH.', 'Pay £84.10 by 14 January 2028.',
+      'Ask again within one month.', 'Ask within a month.', 'You have thirty days.', 'You have a month to ask.', 'You have one month to ask.', 'Pay by the end of the month.', 'Pay in a fortnight.']) assert.equal(holds(line), false, line);
   });
 
   it('nor once the day in it has gone', () => {
