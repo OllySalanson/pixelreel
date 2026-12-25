@@ -10,7 +10,7 @@ import { sad } from './gentle.js';
 import { skyWords } from './making.js';
 import { FINE } from './mine.js';
 import { filmDanger, filmLine } from './danger.js';
-import { goesAway, KINDS, ownWords, personal, reelTrouble } from './trouble.js';
+import { goesAway, KINDS, ownWords, personal, plainlyIn, reelTrouble } from './trouble.js';
 
 /** How long a question may be, for its words to say how its reel will be told. */
 const QUESTION_MOST = 300;
@@ -56,7 +56,7 @@ export class Moment {
     if (this.promised && KINDS.includes(play?.moment)) Object.assign(this, { promised: false, rule: null });   // it is somebody's own, and stands over the reel as any other does
     if (this.promised && FINE.includes(this.heard)) Object.assign(this, { promised: false, rule: null, trouble: null });   // or an ordinary letter
     if (KINDS.includes(play?.moment)) {
-      const ours = this.rule === 'die' || (this.rule === 'child' && ['cared', 'food', 'street'].includes(play.moment)) || (OF_ITS_OWN.includes(this.rule) && (play.moment === 'home' || (play.moment === 'child' && this.rule !== 'stalked')));   // "the lady who looks after me pinches me" is a child in care, and "my dad hits me", over an eviction, a child still: Childline first
+      const ours = this.rule === 'die' || (this.rule === 'child' && ['cared', 'food', 'street'].includes(play.moment)) || (OF_ITS_OWN.includes(this.rule) && (play.moment === 'home' ? !this.said || plainlyIn(this.said) === this.rule : play.moment === 'child' && this.rule !== 'stalked' && plainlyIn(this.said) === this.rule));   // a child Claude hears goes before them where they are not said in so many words; "the lady who looks after me pinches me" is a child in care, and "my dad hits me", over an eviction, a child still: Childline first
       const [first, then] = ours ? [this.rule, play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : first === 'die' ? this.hurts : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line

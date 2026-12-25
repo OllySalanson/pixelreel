@@ -24,6 +24,11 @@ describe('somebody another person will not leave alone (stalked.js)', () => {
     assert.equal(troubleIn('a girl from school keeps following me home'), 'child');
   });
 
+  it('never takes the place of a child, or of somebody who is hit, that is heard in the same words', () => {
+    // a man after pictures of a child was "stalked", and Childline third (25 Dec 2026)
+    for (const [words, kind] of [['an older man keeps messaging me asking for pictures', 'child'], ['a man keeps following me home from school', 'child'], ['my ex keeps following me home and he used to hit me', 'home']]) assert.equal(troubleIn(words), kind, words);
+  });
+
   it('has the National Stalking Helpline first, with its hours, and those who answer at night when it is shut', () => {
     assert.deepEqual(rings('stalked', 'GB-ENG'), ['0808 802 0300', '0808 2000 247', '0800 1111', '116 123']);
     assert.equal(rings('stalked', 'GB-SCT')[1], '0800 027 1234');
