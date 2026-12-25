@@ -1253,6 +1253,11 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(box.value, 'What is ', 'left to the browser');
       assert.equal(paste('10<sup>6</sup> people', '106 people'), true);
       assert.equal(box.value, 'What is 10\u2076 people');
+      // and what was crossed out there, which came as if it stood (25 Dec 2026)
+      box.value = 'Take ';
+      box.selectionStart = box.selectionEnd = 5;
+      assert.equal(paste('<s>500 mg</s> 250 mg', '500 mg 250 mg'), true);
+      assert.equal(box.value, 'Take (crossed out: 500 mg) 250 mg');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;

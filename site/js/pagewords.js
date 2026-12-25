@@ -127,7 +127,7 @@ const RAISED_MOST = 500, MISSED_MOST = 20, BEFORE = 24;
  * Copied words (`plain`) with the numbers raised that stand raised in the HTML copied with them, which plain words cannot say: ten to the sixth
  * comes as 106. Each is found by the words before it, one after another, so a true 106 stays one; one that is not found is left as it came.
  */
-export function raisedIn(plain, html) {
+function raisedIn(plain, html) {
   if (!html) return plain;
   let words = '', rest = plain, seen = 0, missed = 0, before = '', from = 0;
   for (const { 0: tag, index } of html.matchAll(RAISES)) {
@@ -156,6 +156,68 @@ const struck = (before, words) => before + crossedOut(words);
 const HELD = { sup: (before, words) => before + raisedAfter(before, words), sub: loweredAfter, s: struck, strike: struck, del: struck };
 /** How an element's words are held apart, or null: by its name, or crossed out by its style, as an email's are. */
 const heldBy = (name, { style = '' }) => (Object.hasOwn(HELD, name) ? HELD[name] : INLINE.has(name) && /text-decoration(?:-line)?\s*:[^;]{0,60}line-through/i.test(style) ? struck : null);
+/** A tag of some HTML (a stroke where it closes, its name, and what it says of itself), anything else in sharp brackets, or words. */
+const PIECES = /<(\/?)([a-z][a-z\d]{0,15}(?::[a-z\d-]{1,30})?)\b([^<>]{0,3000})>|<[^<>]{0,3000}>|[^<]+|</gi;
+/** The most pieces of a paste that stand crossed out and are looked for, and the most places each is looked for in; and a letter or a figure. */
+const STRUCK_MOST = 100, PLACES_MOST = 1_000, LETTER = /[\p{L}\p{N}]/u;
+/**
+ * What stands crossed out in some copied HTML: { words, joined } for each piece of it, in one however many tags it is in, but a line's or a cell's its own.
+ * `joined` says that a letter or a figure that is not crossed out stands against it, as in "<s>500</s>250 mg".
+ */
+function struckOut(html) {
+  const pieces = [], open = [];   // open: the elements being read that cross out, with how many of the same name stand open in each
+  let piece = '', from = 0, last = '', joined = false;   // last: the letter before what is read next, in its line
+  const done = (to, next = '') => {
+    if (LETTER.test(piece)) pieces.push({ words: raisedIn(bare(piece), html.slice(from, to)).replace(/\s+/g, ''), joined: joined || (/\S$/.test(piece) && LETTER.test(next)) });
+    piece = '';
+  };
+  for (const { 0: said, 1: closes, 2: name, 3: more = '', index } of html.matchAll(PIECES)) {
+    if (pieces.length >= STRUCK_MOST) break;
+    if (name) {
+      const tag = name.toLowerCase(), top = open.at(-1);
+      if (!INLINE.has(tag) && !tag.includes(':')) { done(index); last = ''; }
+      if (closes) { if (top?.tag === tag && !top.inside--) open.pop(); }
+      else if (top?.tag === tag) top.inside++;
+      else if (heldBy(tag, { style: more }) === struck) open.push({ tag, inside: 0 });
+    } else if (said[0] !== '<') {
+      if (open.length || (piece && !said.trim())) {
+        if (!piece) { from = index; joined = LETTER.test(last) && /^\S/.test(said); }
+        piece += said;
+      } else done(index, said[0]);
+      last = said.at(-1);
+    }
+  }
+  done(html.length);
+  return pieces;
+}
+/**
+ * Copied words (`plain`) as they stood in the HTML copied with them: a number that was raised (raisedIn), and what was crossed out, which plain words say as if
+ * it stood: "500 mg 250 mg" (25 Dec 2026). That is marked only where its words, but for the spaces between them, are in the plain words once: "50 mg" is not
+ * in "250 mg", unless it is joined to what stands beside it.
+ */
+export function asCopied(plain, html) {
+  const shown = raisedIn(plain, html), pieces = html ? struckOut(html) : [];
+  if (!pieces.length) return shown;
+  const places = [], marks = [];   // places: where each letter of the words without their spaces stands in them
+  for (let i = 0; i < shown.length; i++) if (/\S/.test(shown[i])) places.push(i);
+  const tight = shown.replace(/\s+/g, '');
+  for (const { words, joined } of pieces) {
+    const found = [];
+    let at = tight.indexOf(words), tried = 0;
+    for (; at !== -1 && found.length < 2 && tried < PLACES_MOST; at = tight.indexOf(words, at + 1), tried++) {
+      const from = places[at], to = places[at + words.length - 1] + 1;
+      if (joined || !(LETTER.test(shown[from - 1] ?? '') || LETTER.test(shown[to] ?? ''))) found.push([from, to]);
+    }
+    if (found.length === 1 && at === -1) marks.push(found[0]);
+  }
+  let words = '', upTo = 0;
+  for (const [from, to] of marks.sort((a, b) => a[0] - b[0])) {
+    if (from < upTo) continue;
+    words += shown.slice(upTo, from) + crossedOut(shown.slice(from, to));
+    upTo = to;
+  }
+  return words + shown.slice(upTo);
+}
 /** Whether words held `how` are held apart inside those that are already (`held`): what is crossed out is so once, and a number in it may be raised. */
 const holds = (how, held) => Boolean(how) && !held.some((one) => one.how === how || one.how === HELD.sup || one.how === HELD.sub);
 /** Words as they come, piece by piece, so that the last few letters can be looked at, and put another way, without going over all that came before. */
@@ -203,9 +265,49 @@ function withoutMenus(lines) {
 /** The most letters of a cell of a table that is one, and not what a page or a letter is laid out in, as old pages are, and some letters; and its most lines, where one is a paragraph. */
 const CELL_MOST = 500, CELL_LINES = 3, PARAGRAPH = 100;
 const laidOut = (lines) => lines.reduce((sum, line) => sum + line.length, 0) > CELL_MOST || (lines.length > CELL_LINES && lines.some((line) => line.length > PARAGRAPH));
-/** A row of a table as one line, its cells (the lines of each) between bars; or null where it is only what something is laid out in, whose lines stay as they are. */
-export const rowOf = (cells) => (cells.length < 2 || cells.some(laidOut) ? null
-  : tidy(cells.map((lines) => lines.map((line) => line.replace(/^- /, '')).join('; ').replace(/([.,:;!?]); /g, '$1 ')).join(' | ')));
+/** The most columns a cell is read as standing across (as many as a table in Word may have), and the most cells there may be in several rows typed as one. */
+const COLUMNS_MOST = 63, TYPED_MOST = 1_000;
+/** How many columns a cell says it stands across. */
+export const spanOf = (said) => Math.min(Math.max(1, Math.trunc(Number(said)) || 1), COLUMNS_MOST);
+/** A line typed in a cell that is a minus and an amount of money and nothing else, its minus against it, so that it is not taken for a list's dash: "- £20.00" was read as a charge (25 Dec 2026). "- 3" may be a list's. */
+export const credited = (line) => line.replace(/^- (?=(?:[£$€] ?\d[\d,.]*|\d[\d,]*\.\d\d|\d[\d,.]*(?: ?€|p))(?: ?(?:CR|DR|GBP))?$)/gm, '-');
+/** What a cell may say with no letter or figure: a tick, a cross or a box ("Knives | \u2717" lost its cross, 25 Dec 2026), or a dash, which is nothing owed. A bullet or an ornament is none. */
+const TICKED = /^(?:[\u2610-\u2612\u2705\u2713-\u2718\u274c\u274e\u00d7\u221a]\ufe0f?\s?)+$/, DASHED = /^[-\u2012-\u2015\u2212]{1,3}$/;
+/** How many lines a cell has, down to its last that says something. */
+const depth = (lines) => { let deep = lines.length; while (deep && !lines[deep - 1]) deep--; return deep; };
+/**
+ * A row of a table as the words of its cells, from the lines of each (an empty one where it has a blank line) and the columns they begin in (`at`); or null where it
+ * is only what something is laid out in, whose lines stay as they are. It is several rows where they were typed as one: "Rent, Water, Heating" beside "£640", a blank
+ * line and "£85" put the £85 with the water (25 Dec 2026).
+ */
+export function rowsOf(cells, at = []) {
+  const said = cells.map((lines) => lines.filter(Boolean)), plain = (line) => line.replace(/^- /, '');
+  if ((cells.length < 2 && !at[0]) || said.some(laidOut)) return null;
+  const many = cells.filter((lines) => depth(lines) > 1), most = many.reduce((deep, lines) => Math.max(deep, depth(lines)), 0);
+  // a line that is blank in every cell is only a gap; one that is blank in some of them says which line of the others has nothing beside it
+  const lined = many.length > 1 && many.every((lines) => lines.length >= most) ? Array.from({ length: most }, (_, i) => i).filter((i) => many.some((lines) => lines[i])) : [];
+  const gaps = lined.some((i) => many.some((lines) => !lines[i]));
+  // rows typed as one have a figure in each line of a cell with gaps; two addresses side by side do not, and are not read across
+  const typed = gaps && cells.every((lines) => depth(lines) !== 1) && many.every((lines) => lined.every((i) => lines[i]) || lines.every((line) => !line || /\d/.test(line)));
+  if (typed && lined.length * cells.length <= TYPED_MOST) return lined.map((i) => cells.map((lines) => plain(lines[i] ?? '')));
+  return [cells.map((lines, i) => (gaps && depth(lines) > 1 ? lined.map((one) => plain(lines[one]) || '(blank)') : said[i].map(plain)).join('; ').replace(/([.,:;!?]); /g, '$1 '))];
+}
+/**
+ * A table's rows ([{ cells, at }]: the words of each cell, and the column it begins in) as a line each, its cells between bars. In a row with fewer cells than the
+ * widest, a merged cell leaves the columns it stands across empty, so that each is still under its own name: "Heating | £85" stood under "Already paid" and not
+ * "Still to pay" (25 Dec 2026).
+ */
+export function tableLines(rows) {
+  const widest = rows.reduce((most, { at }) => (at.length > most.length ? at : most), []);
+  return rows.map(({ cells, at }) => {
+    const placed = [], merged = cells.length < widest.length && widest.length <= COLUMNS_MOST;
+    for (const [i, cell] of cells.entries()) {
+      while (merged && widest[placed.length + 1] <= at[i]) placed.push('');
+      placed.push(cell);
+    }
+    return tidy(placed.join(' | '));
+  });
+}
 
 /**
  * A reader of a page, told its elements as they open and close and the words between them, in the order they stand
@@ -218,17 +320,21 @@ export const rowOf = (cells) => (cells.length < 2 || cells.some(laidOut) ? null
 export function pageReader() {
   let sum = null;   // the sum being read, if one is
   const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
-  const rows = [];   // of the tables being read, each { cells: [{ at, alt }] }, `at` its first line
+  // the tables being read ({ said: its rows so far, count: how many it has had, hung: by its column, a cell that stands over the rows under it too }), and their rows, each
+  // { table, next: the column its next cell begins in, cells: [{ at, column, alt, blanks }] }, `at` its first line and `blanks` the lines that a blank one stands before
+  const tables = [], rows = [];
   let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
   const to = () => held.at(-1)?.words ?? now, say = (words) => to().add(words);
   const letGo = () => { const { how, words } = held.pop(); say(how(to().takeBack(), words.all())); };
-  const end = () => {
+  const end = (gap = false) => {
     const over = held.map(({ how }) => how);
     while (held.length) letGo();
     held.push(...over.map((how) => ({ how, words: writing() })));   // crossed out over several lines is crossed out in each
-    const text = fractions(tidy(now.all()));
-    if (/[\p{L}\p{N}]/u.test(text)) {
-      lines.push({ text: `${mark}${text}`, main: main > 0, link: mark !== '# ' && linked >= text.replace(/\s/g, '').length });
+    const words = now.all(), text = fractions(tidy(words)), cell = rows.at(-1)?.cells.at(-1);
+    if (cell && (gap || words.includes('\u00a0')) && !text) cell.blanks.push(lines.length);
+    const dashed = cell && DASHED.test(text);   // and one between the links of a menu leaves it a menu
+    if (/[\p{L}\p{N}]/u.test(text) || dashed || (cell && TICKED.test(text))) {
+      lines.push({ text: `${mark}${cell ? credited(text) : text}`, main: main > 0, link: dashed || (mark !== '# ' && linked >= text.replace(/\s/g, '').length) });
       mark = '';   // its first line alone: a list's item may be a paragraph, or several
     }
     now = writing(); linked = 0;
@@ -237,13 +343,24 @@ export function pageReader() {
    * A row of a table is one line, its cells between bars, whatever each is written in: a page pasted from Word has a paragraph in every cell, and was read as
    * "Knives", "Not allowed", "Food", "Allowed", a line each (24 Dec 2026). A row of a table a page is laid out in stays the lines it is.
    */
-  const asRow = ({ cells }) => {
-    const said = cells.map(({ at }, i) => lines.slice(at, cells[i + 1]?.at)), all = said.flat();
-    const text = all.length && !all.some((line) => line.row || line.text.startsWith('# ')) ? rowOf(said.map((cell) => cell.map((line) => line.text))) : null;
-    if (text === null) return;
+  const asRow = ({ table, cells }) => {
+    const all = lines.slice(cells[0]?.at), at = cells.map(({ column }) => column);
+    if (!cells.length || !all.length || all.some((line) => line.row || line.text.startsWith('# '))) return;
+    const read = rowsOf(cells.map(({ at: from, blanks }, i) => {
+      const said = [], to = cells[i + 1]?.at ?? lines.length;
+      for (let line = from, gap = 0; line <= to; line++) {
+        for (; blanks[gap] === line; gap++) said.push('');
+        if (line < to) said.push(lines[line].text);
+      }
+      return said;
+    }), at);
+    if (read === null) return;
+    const said = read.map((row) => ({ cells: row, at, line: { text: '', main: main > 0, link: all.every((line) => line.link), row: true } }));
     lines.length = cells[0].at;
-    lines.push({ text, main: main > 0, link: all.every((line) => line.link), row: true });
+    for (const row of said) { lines.push(row.line); table?.said.push(row); }
+    if (!table) asTable(said);
   };
+  const asTable = (said) => { for (const [i, text] of tableLines(said).entries()) said[i].line.text = text; };
   return {
     open(name, attribs) {
       if (opened.length >= DEEPEST) throw new TooDeep();
@@ -267,9 +384,20 @@ export function pageReader() {
       if (name === 'title' && !dropped) inTitle = true;
       if (drop) { if (!dropped && one.line) end(); dropped++; }
       if (dropped) return;
-      if (one.line) end();
-      if (name === 'tr') rows.push({ cells: [] });
-      if (name === 'td' || name === 'th') rows.at(-1)?.cells.push({ at: lines.length, alt: '' });
+      if (one.line) end(name === 'br');
+      if (name === 'table') tables.push({ said: [], count: 0, hung: new Map() });
+      if (name === 'tr') {
+        const table = tables.at(-1);
+        if (table) table.count++;
+        rows.push({ table, next: 0, cells: [] });
+      }
+      if ((name === 'td' || name === 'th') && rows.length) {
+        const row = rows.at(-1), { table } = row, wide = spanOf(attribs.colspan), over = Number(attribs.rowspan) || 1;
+        for (let above; (above = table?.hung.get(row.next)) && above.until > table.count;) row.next += above.wide;
+        row.cells.push({ at: lines.length, column: row.next, alt: '', blanks: [] });
+        if (table && over > 1 && row.next < COLUMNS_MOST) table.hung.set(row.next, { until: table.count + over, wide });
+        row.next += wide;
+      }
       if (name === 'pre') pre++;
       if (isMain) main++;
       if (one.link) links++;
@@ -314,6 +442,7 @@ export function pageReader() {
         if (alt && at === lines.length) lines.push({ text: alt, main: main > 0, link: false });
       }
       if (name === 'tr') asRow(rows.pop());
+      if (name === 'table') asTable(tables.pop().said);
       if (name === 'ol' || name === 'ul') lists.pop();
       if (name === 'li' || /^h[1-6]$/.test(name)) mark = '';
       if (one.main) main--;
