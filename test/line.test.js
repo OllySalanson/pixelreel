@@ -1076,7 +1076,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
       return answers(says(say));
     };
     await open({ answer }, async ({ into, type, form, wrong, box, document, player, undo, told, says: status }) => {
-      player.takeScenes = (scenes) => drawn.push(scenes[1].say);
+      player.takeScenes = (scenes, clips, title) => { drawn.push(scenes[1].say); assert.equal(title, says(now).title, 'with its name as it is now'); };
       await into.press(); await type(TUESDAY);
       reached = false;
       await form().tell('submit');

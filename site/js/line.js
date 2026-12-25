@@ -191,7 +191,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onSay = () 
       reel = now.reel;
       was.clear();
       for (const [scene, words] of Object.entries(now.were ?? {})) was.set(scene - 1, words);
-      player.takeScenes(readReel(reel, player.show.plays).scenes, local(now.clips));
+      player.takeScenes(readReel(reel, player.show.plays).scenes, local(now.clips), reel.title);   // its name too, which the same day may stand in
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: { at, changes: now.changed } }));
       onChange(now);
     } catch { /* not reached: what the service said of it is said, and the next press asks again */ }
