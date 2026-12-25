@@ -17,6 +17,7 @@ import { RateLimit } from './limits.mjs';
 import { broughtBy, Numbers, TOLD_HOUR } from './numbers.mjs';
 import { deviceOf, push, pushKeys } from './push.mjs';
 import { weekSays } from './week.mjs';
+import { hourSays } from '../site/js/given.js';
 
 export const OWNER_PATH = '/owner';
 /** Where a page tells that somebody came, for their numbers (site/js/came.js). */
@@ -47,6 +48,9 @@ export const EVENING = 19;
 
 /** How many of the things that need them are said by name in one alert. */
 const SAID = 5;
+
+/** How long after they are told that Claude turned the site away they are told of it again, where it still does. */
+const ONCE_MS = 12 * HOUR;
 
 /** How it is until they change it: each time, by email too only for what needs them and for their week, and quiet at night. */
 const USUAL = { kinds: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, { when: 'each', email: ['trouble', 'week'].includes(kind) }])), quiet: { on: true, from: 22, to: 8 } };
@@ -146,7 +150,6 @@ export class Owner {
     this.next = 0;             // when something next waits to be told: looked for at once as the service starts
     this.timer = null;
     this.notes = new Set();    // the notes seen already
-    this.stoppedOn = null;     // the day they were last told that no reels can be made
   }
 
   /** Whether `account` (Door.who) is the owner's. One a company says is theirs, and has not proved, is not. */
@@ -203,7 +206,7 @@ export class Owner {
   reel(entry) {
     if (isOurs(entry)) return Promise.resolve();
     const topic = tells(entry.topic) ? entry.topic : null;
-    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), topic);
+    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), { topic });
   }
 
   /** A reel failed, `status` its status then, or somebody who wanted one was turned away (`why`, FAILED in numbers.mjs): for their numbers. */
@@ -227,7 +230,7 @@ export class Owner {
   /** How many pay now, in words, but the owner and `gone`, whose account is closed. */
   async #paying(gone = null) {
     const many = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && id !== gone && ['on', 'late'].includes(data.pay.state)).length;
-    return `${many === 1 ? '1 person pays' : `${many} people pay`} now.`;
+    return `${many ? many === 1 ? '1 person pays' : `${many} people pay` : 'Nobody pays'} now.`;
   }
 
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
@@ -236,6 +239,7 @@ export class Owner {
     if (this.is(account)) return Promise.resolve();
     if (which === 'paid') {
       this.numbers.paid(given.amount, given.currency, given.first && !given.again, account);
+      if (given.again) this.numbers.count({ payers_back: 1 });   // as good as new to the week, which said that nobody had started
       if (given.resumes) this.numbers.plan('kept');   // stopped, and then a bigger plan bought: they never left
     }
     else this.numbers.plan(which);
@@ -263,12 +267,13 @@ export class Owner {
     return this.#tell('trouble', async () => () => ({ title: title.replace(/^Pixel Reel: /, '').replace(/^./, (ch) => ch.toUpperCase()), body }));
   }
 
-  /** Nobody can have a reel just now, as whoever writes them turned the site itself away (Pause, limits.mjs): once a day, however often it is tried. It was said in the log alone, and found by looking (15 and 22 Dec 2026). */
-  stopped() {
-    const { day } = clock(this.now());
-    if (this.stoppedOn === day) return Promise.resolve();
-    this.stoppedOn = day;
-    return this.trouble('No new reels can be made', 'Claude turned the website away. Its credit may have run out.');
+  /**
+   * Claude turned the site itself away, so that nobody can have a reel just now (Pause, limits.mjs), or only what another writer may write (`some`): once in ONCE_MS,
+   * by however many copies of the service, and at once again where a reel was made in between. It was said in the log alone, and found by looking (15 and 22 Dec 2026).
+   */
+  stopped({ some = false } = {}) {
+    const at = hourSays(this.now(), ZONE);
+    return this.#tell('trouble', async () => () => ({ title: some ? 'Some new reels cannot be made' : 'No new reels can be made', body: `Claude turned the website away at ${at}. Its credit may have run out.` }), { once: some ? 'some' : 'none' });
   }
 
   /** `store`, for createBottle, which tells of each new note as it is kept: not one that `me` left, the owner by their id there, nor a change to one. */
@@ -299,10 +304,10 @@ export class Owner {
     return many;
   }
 
-  #tell(kind, says, topic = null) {
+  #tell(kind, says, { topic = null, once = null } = {}) {
     return this.during('the owner being told', (async () => {
       for (let tries = 1; ; tries++) {
-        try { await this.rounds.ask({ kind, topic, says: await says() }); return; } catch (err) {
+        try { await this.rounds.ask({ kind, topic, once, says: await says() }); return; } catch (err) {
           if (tries === 3) { this.log(`owner: ${KINDS[kind].name.toLowerCase()} could not be told: ${err.message}`); return; }
           await new Promise((done) => { setTimeout(done, tries * 1000).unref?.(); });
         }
@@ -331,7 +336,12 @@ export class Owner {
   }
 
   /** Counts one thing that happened, and gives its alert, if it is to be told at once. */
-  #take(told, set, { kind, topic, says }, now) {
+  #take(told, set, { kind, topic, once, says }, now) {
+    if (kind === 'reels') delete told.once?.none;   // they can be made again
+    if (once) {
+      if (told.once?.[once] > now - ONCE_MS) return null;
+      told.once = { ...told.once, [once]: now };
+    }
     const { day } = clock(now), how = set.kinds[kind];
     const add = (to, { title } = {}) => {
       to.n = (to.n ?? 0) + 1; to.topics ??= {};

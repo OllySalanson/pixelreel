@@ -11,6 +11,8 @@ import { createLetters, Post } from '../service/letters.mjs';
 import { KINDS, lastMonday, Owner, quietUntil } from '../service/owner.mjs';
 import { createService } from '../service/server.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
+import { TryError } from '../service/try.mjs';
+import { PAUSED_SAYS } from '../site/js/given.js';
 import { HERE_SAYS, OUT_SAYS, SLOW_SAYS, startOwner, TRIED_SAYS } from '../site/js/owner.js';
 import { onPage, settle } from './small-page.js';
 
@@ -66,7 +68,7 @@ describe('what the owner is told', () => {
     await owner.trouble('Pixel Reel: three quarters of the day\'s money is spent', '£3 of the day\'s £4 safety stop is spent.');
     assert.deepEqual(alerts, [
       ['A new account', 'That makes 3.'], ['A reel about cooking', '1 today.'], ['A reel about health', '2 today.'], ['A reel', '3 today.'], ['A payment: £1', '1 person pays now.'],
-      ['A card was refused', '1 person pays now.'], ['Somebody stopped paying', '1 person pays now.'],
+      ['A card was refused', '1 person pays now.'], ['Somebody stopped paying', '1 person pays now.'], ['Somebody who pays deleted their account', 'Nobody pays now.'],
       ['Three quarters of the day\'s money is spent', '£3 of the day\'s £4 safety stop is spent.']
     ]);
     // by email only what needs them, to begin with, but for the welcome and thanks that go to whoever they are for
@@ -129,6 +131,58 @@ describe('what the owner is told', () => {
     for (const quiet of [{ on: false, from: 22, to: 8 }, { on: true, from: 8, to: 8 }]) assert.equal(quietUntil(quiet, at('23:30')), 0);
     assert.equal(quietUntil({ on: true, from: 22, to: 8 }, Date.parse('2026-07-01T21:30:00Z')), Date.parse('2026-07-02T07:00:00Z'), 'by the clock on their wall, in summer too');
     world.now = 0;
+  });
+
+  // "2 things to look at. In your quiet hours.", and nothing anywhere said which two (25 Dec 2026)
+  it('names each thing that needs them, though it waited', async () => {
+    const { owner, alerts, emails, press, later } = await owned({ now: at('22:30') }), told = () => emails.filter(({ to }) => to === OWNER).map(({ subject, text }) => [subject, text]);
+    await owner.trouble('Pixel Reel: three quarters of the day\'s money is spent', '£3 of the day\'s £4 safety stop is spent.');
+    for (let i = 0; i < 2; i++) await owner.trouble('Pixel Reel: the day\'s safety stop is reached', '£4 is spent.');
+    await owner.reel(reel());
+    await later(10 * HOUR);
+    assert.deepEqual(alerts, [['1 reel and 3 things to look at', 'In your quiet hours. Three quarters of the day\'s money is spent. The day\'s safety stop is reached. Reels about: cooking 1.']]);
+    assert.deepEqual(told().map(([subject]) => subject), ['3 things to look at']);
+    assert.match(told()[0][1], /The day's safety stop is reached\./);
+    await press('/owner/alerts', { kinds: { trouble: { when: 'day', email: true } } });
+    await owner.trouble('Emails about money wait', 'All of today\'s emails have gone.');
+    await later(12 * HOUR);
+    assert.deepEqual(alerts.at(-1), ['Your day: 1 thing to look at', 'Emails about money wait.']);
+  });
+
+  it('is told once that no reels can be made, however often it is tried and by however many copies of the service, and again once some were made', async () => {
+    const { owner, alerts, later, world, db } = await owned({ now: at('10:00') }), other = new Owner({ email: OWNER, db, baseUrl: BASE, fetch: async () => new Response(null, { status: 201 }), now: () => world.now });
+    for (const one of [owner, owner, other]) await one.stopped();
+    const none = ['No new reels can be made', 'Claude turned the website away at 10 am. Its credit may have run out.'];
+    assert.deepEqual(alerts.splice(0), [none]);
+    await later(HOUR);
+    await owner.reel(reel());
+    await later(5 * HOUR);
+    await owner.stopped();
+    assert.deepEqual(alerts.splice(0), [['A reel about cooking', '1 today.'], [none[0], none[1].replace('10 am', '4 pm')]], 'put right, and out again');
+    // where another writer writes what it may, reels go on being made, which is no word that it is put right
+    for (let i = 0; i < 2; i++) { await owner.stopped({ some: true }); await owner.reel(reel()); }
+    assert.deepEqual(alerts.splice(0).map(([title]) => title), ['Some new reels cannot be made', 'A reel about cooking', 'A reel about cooking']);
+    // and one fault in the night is one thing, though the day changes in it
+    world.now = at('23:10', '2026-12-26');
+    await owner.stopped();
+    world.now = at('00:20', '2026-12-27');
+    await owner.stopped();
+    await later(8 * HOUR);
+    assert.deepEqual(alerts, [[none[0], none[1].replace('10 am', '11:10 pm')]]);
+  });
+
+  // somebody who stopped and then bought the bigger plan was one more who left, and one who came back one more who was new (25 Dec 2026)
+  it('counts whoever stopped and then bought a bigger plan as having stayed, and whoever comes back to paying as nobody new', async () => {
+    const { owner, db } = await owned(), paid = { taken: '£1', amount: 100, currency: 'gbp' };
+    await owner.paid({ id: 'a' }, 'paid', { ...paid, first: true });
+    await owner.paid({ id: 'a' }, 'stopped', {});
+    await owner.paid({ id: 'a' }, 'paid', { ...paid, resumes: true });
+    await owner.paid({ id: 'b' }, 'paid', { ...paid, first: true, again: true });
+    await owner.paid({ id: 'b' }, 'returned', { stops: true });
+    await owner.paid({ id: 'b' }, 'returned', { stops: false });
+    await settle();
+    const { data } = await db.get(`numbers/${new Date(owner.numbers.now()).toISOString().slice(0, 10)}`);
+    assert.deepEqual([data.payments, data.buyers, data.payers_back, data.plan_stopped, data.plan_kept], [3, 1, 1, 2, 1]);
   });
 
   it('can be once a day, in the evening, with the day book\'s summary by email, or not at all', async () => {
@@ -338,6 +392,16 @@ describe('the owner\'s page', () => {
     owner.lost(null);
     await settle();
     assert.deepEqual((await owner.numbers.show()).ranges[1].failed.map(({ name, many }) => [name, many]).sort(), [['The reel could not be written', 1], ['The robot check said no', 1], ['Too many at once', 1]]);
+  });
+
+  it('is told by the service itself as Claude turns it away, once', async () => {
+    const told = [], { stopped } = owner, writer = Object.assign(async () => ({}), { fits: async () => { throw new TryError(PAUSED_SAYS, { free: true, paused: true }); } }), server = await listening({ door, writer });
+    servers.push(server);
+    owner.stopped = async (how) => { told.push(how); };
+    try {
+      const give = () => ask('/try', 'jo@example.com', { server, method: 'POST', headers: { 'content-type': 'application/pdf', origin: BASE, 'x-reel-check': 'token', 'x-reel-place': 'anywhere' }, body: '%PDF-1.7\n1 0 obj\n%%EOF' });
+      assert.deepEqual([(await give()).status, (await give()).status, told], [503, 503, [undefined]], 'nobody can have one, said as the pause begins');
+    } finally { owner.stopped = stopped; }
   });
 
   it('is not there without the front door, or with nobody named', async () => {

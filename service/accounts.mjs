@@ -91,7 +91,7 @@ export const EMAIL_SAYS = {
   many: (emails, wait, still = '') => `We sent ${emails} emails. ${{ number: 'Use the newest, or try', button: 'Press the button in the newest, or try' }[still] ?? 'Try'} again in ${waitOf(wait)}.`,
   fromHere: 'Sign-in emails from here have run out for today.',
   full: 'Sign-in emails have run out for today.',
-  number: 'That number is not right.',
+  number: 'That number is not right. Use the newest email.',   // the last one's, or one digit out
   gone: 'That link has run out. Send another.',
   numberGone: 'That number has run out. Send another.',
   used: 'That email was used to sign in already. Send another to sign in here.',

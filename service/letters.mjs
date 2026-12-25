@@ -89,8 +89,9 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     }),
     /** Once, as somebody joins. */
     welcome: ({ stops }) => letter(baseUrl, {
-      subject: "You're in. Make your first reel", before: free ? `${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` : 'Ask it anything.', picture: 'welcome', title: "You're in.", ...(free ? { mark: `${free.most} reel${free.most === 1 ? '' : 's'} to make.` } : {}),
-      lines: ['Ask a question, or give it a letter you do not want to read.', ...(free ? [`You get ${free.most} more ${every(free)}, free.`] : [])], button: { words: 'Make a reel', to: make }, why: joined, stops, tag: 'welcome'
+      // most who join have made one already, and have another being made as they do, so nothing here says "first", or how many are left (25 Dec 2026)
+      subject: `You're in. ${free ? `${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}` : 'Ask it anything'}`, before: 'Ask a question, or give it a letter.', picture: 'welcome', title: "You're in.", ...(free ? { mark: `${free.most} free reel${free.most === 1 ? '' : 's'} ${every(free)}.` } : {}),
+      lines: ['Ask a question, or give it a letter you do not want to read.'], button: { words: 'Make a reel', to: make }, why: joined, stops, tag: 'welcome'
     }),
     /** A month's reels all made: `most` of them, when more come (`back`), whether they are free (`paying` false), and the cheapest plan with more (`plan`, { reels, price }, or null for none). Each day here and below is said in `zone`. */
     used: ({ most, more = most, back, zone = null, paying = false, plan = null, stops }) => letter(baseUrl, {

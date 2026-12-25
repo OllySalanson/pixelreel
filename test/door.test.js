@@ -28,7 +28,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { starters as drawnStarters } from '../scripts/starters-art.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -2499,6 +2499,7 @@ describe('the website with the front door on', () => {
     const link = accountPage(signedInAnswer, { hash: '#signin=the.code.here&by=facebook&news=1' });   // the link opens a page of its own
     try {
       startDoor();
+      assert.equal(link.elements.get('account-says').textContent, LINK_SAYS, 'on a phone, perhaps, and the question on a computer');
       await link.press('account-link');
       assert.deepEqual(link.bodies.find(([path]) => path === '/account/in')[1], { code: 'the.code.here', news: true, way: 'facebook' });
     } finally {
@@ -3039,7 +3040,7 @@ describe('sign-in emails while Resend has trouble', () => {
     answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
     for (let i = 0; i < 40; i++) assert.equal((await post('/account/email', { email: `many${i}@example.org` }, from)).status, 200);
     assert.deepEqual(await said(await post('/account/email', { email: 'fresh@example.org' }, from)), [422, { error: 'Sign-in emails from here have run out for today. Come back tomorrow.' }]);
-    assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today.', 'as too many new accounts from one connection says');
+    assert.equal(SIGNED_SAYS.many, 'Too many new accounts from here today. Come back tomorrow.', 'as too many new accounts from one connection says');
   });
 
   it('counts a connection\'s emails as they are asked for, so that many asked for at one moment are no more than its day\'s', async () => {
@@ -3303,16 +3304,18 @@ describe('a new reel through the front door', () => {
   });
 
   // its page asks every second or two, and had Stop on it for a moment after it was written: pressed then, it was one of theirs, and nothing said so (25 Dec 2026)
-  it('gives back a reel stopped as it is written, before its voice has begun on it', async (t) => {
+  it('gives back a reel stopped as it is written, before a line of it is read', async (t) => {
     const { id } = await door.accounts.signIn(emailOf('justthen@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.207', cookie: door.sessions.cookie(id, 0).split(';')[0] };
     const { record } = reels, reads = [];
     t.after(() => { reels.record = record; for (const read of reads.splice(0)) read(); });
     reels.record = (...given) => new Promise((ok) => { reads.push(ok); }).then(() => record(...given));
-    const [first, waits] = [await (await ask({ ...from, 'x-reel-check': token() })).json(), await (await ask({ ...from, 'x-reel-check': token() })).json()];
+    const [read, begun, waits] = [await (await ask({ ...from, 'x-reel-check': token() })).json(), await (await ask({ ...from, 'x-reel-check': token() })).json(), await (await ask({ ...from, 'x-reel-check': token() })).json()];
     await server.written();
-    assert.equal((await reels.status(waits.id)).state, 'queued', 'behind the first, which is being read');
-    assert.deepEqual((await stop(waits, from)).stopped, { back: true, left: 2 });
-    assert.equal((await stop(first, from)).stopped, undefined, 'and one that is being read is theirs');
+    await reels.update(begun.id, { state: 'recording' });
+    await reels.update(read.id, { state: 'recording', recorded: 1 });
+    assert.deepEqual([(await reels.status(waits.id)).state, (await stop(waits, from)).stopped], ['queued', { back: true, left: 1 }]);
+    assert.deepEqual((await stop(begun, from)).stopped, { back: true, left: 2 }, 'its voice has only just been asked for');
+    assert.equal((await stop(read, from)).stopped, undefined, 'and one they can hear is theirs');
     assert.equal(door.accounts.made(await door.accounts.find(id), { period: 'day' }), 1);
     reels.record = record; for (const read of reads.splice(0)) read();
     await written();

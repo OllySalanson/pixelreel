@@ -88,7 +88,7 @@ describe('what each email says', () => {
   });
 
   it('says what the account has, as the service is set', () => {
-    assert.match(all.welcome.text, /^You're in\. 2 reels to make\.\n\nAsk a question.*\n\nYou get 2 more every month, free\.\n/);
+    assert.match(all.welcome.text, /^You're in\. 2 free reels every month\.\n\nAsk a question.*\n\nMake a reel:\n/);
     assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
     const open = createLetters({ baseUrl: BASE });
     assert.doesNotMatch(open.welcome({ stops }).text, /\d+ reels|every month/, 'no number where there is no limit');
@@ -158,7 +158,7 @@ describe('who is sent which', () => {
   it('is a welcome as somebody joins, and never again', async () => {
     const jo = await enter();
     assert.ok(await post.welcome(jo));
-    assert.deepEqual([sent[0].to, sent[0].subject], ['jo@example.org', "You're in. Make your first reel"]);
+    assert.deepEqual([sent[0].to, sent[0].subject], ['jo@example.org', "You're in. 2 free reels every month"]);
     assert.equal(await post.welcome(await enter()), false, 'signed in again');
     await accounts.close(jo.id);
     assert.equal(await post.welcome(await enter()), false, 'nor one closed and opened again, which would let anybody have them sent');
@@ -393,7 +393,7 @@ describe('the emails, from joining to stopping them', () => {
 
   it('come as they join and as the last of a month\'s reels is written, and one that broke is not the last', async () => {
     const cookie = await signIn('jo@example.org');
-    assert.deepEqual(subjects('jo@example.org'), ['number is your Pixel Reel number', "You're in. Make your first reel"]);
+    assert.deepEqual(subjects('jo@example.org'), ['number is your Pixel Reel number', "You're in. 2 free reels every month"]);
     assert.equal(await make(cookie), 200);
     breaks = true;
     assert.equal(await make(cookie), 200);

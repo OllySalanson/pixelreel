@@ -629,6 +629,9 @@ async function post(path, body = {}, ms = ANSWER_MS.page) {
   return { ok: ok && Boolean(answer), status, answer: answer ?? {} };
 }
 
+/** What the panel says to whoever opens the link in their email where no number was asked for: another device most often, whose page still waits for it. */
+export const LINK_SAYS = 'Asked on another device? Type the number there instead.';
+
 /**
  * What the panel says on the page somebody comes back to from a company that did not sign them in (#signed=, Door.#back in
  * service/door.mjs), {company} its name: never a dead end, as the other ways are under it. `off`, they pressed Cancel there;
@@ -639,7 +642,7 @@ async function post(path, body = {}, ms = ANSWER_MS.page) {
 export const SIGNED_SAYS = {
   off: 'You are not signed in. Pick any way you like.',
   no: '{company} did not sign you in. Try again, or use another way.',
-  many: 'Too many new accounts from here today.',
+  many: 'Too many new accounts from here today. Come back tomorrow.',
   unchecked: '{company} has not checked that email address. Use your email instead.',
   own: 'Use an email address of your own.',
   ask: '{company} gave no email address. Type yours, and we will send you a number.',
@@ -1111,8 +1114,10 @@ export function startDoor() {
       if (news && hash.get('news') === '1') news.checked = true;
       cameBy = by;
       asker = hash.get('asker');
+      // pressed on their phone, it signs in the phone: the question waits on the computer, whose number is used up by it, and nothing said so (25 Dec 2026)
+      const here = waiting()?.to;
       keep({ code, at: Date.now(), open: true, ...more() });
-      open({ state: 'link' });
+      open({ state: 'link', said: here ? '' : LINK_SAYS });
     } else if (how === 'ask' && by) {
       cameBy = by;
       address.value = hash.get('to') ?? '';

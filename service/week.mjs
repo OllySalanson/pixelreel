@@ -27,13 +27,16 @@ const A_FEW = 3;
 /** A wait for a reel longer than this, for the slowest tenth, is one to look at, in seconds; and of how many waits a tenth says anything. */
 const LONG_WAIT = 60, WAITS = 30;
 
+/** How many started paying in a week, those who had stopped before and came back among them. */
+const startedIn = ({ buyers, returned = 0 }) => buyers + returned;
+
 /**
  * The one thing to look at in `last` week (`before` is the week before it, or null): what loses somebody who pays, then what keeps people from a reel, then what
  * keeps them from the site, and with none of those, the step that most people stop before. A line, never empty.
  */
 export function lookAt(last, before) {
-  const { plans, buyers, failed, wrong, letters, waits } = last, all = (list, of) => list.reduce((sum, one) => sum + of(one), 0);
-  if (plans.stopped > buyers) return `more people stopped paying than started. ${manySays(plans.stopped)} stopped, and ${buyers ? manySays(buyers) : 'nobody'} started.`;
+  const { plans, failed, wrong, letters, waits } = last, started = startedIn(last), all = (list, of) => list.reduce((sum, one) => sum + of(one), 0);
+  if (plans.stopped > started) return `more people stopped paying than started. ${manySays(plans.stopped)} stopped, and ${started ? manySays(started) : 'nobody'} started.`;
   if (plans.failed >= A_FEW) return `${manySays(plans.failed)} cards did not pay.`;
   const lost = all(failed, ({ many }) => many);
   if (lost >= A_FEW && lost * 10 >= last.pressed) return `${manySays(lost)} times, somebody who wanted a reel got none. Most of all: ${failed[0].name[0].toLowerCase()}${failed[0].name.slice(1)}.`;
@@ -60,7 +63,7 @@ export function weekSays({ from, to, earlier, since, unread, paying, last, befor
       unread ? `${manySays(last.reels)} or more reels were made. Some days could not be read just now.` : `${count(last.reels, 'reel was', 'reels were')} made${beside(last.reels, before.reels)}.`,
       `${count(last.joined, 'new account', 'new accounts')}${beside(last.joined, before.joined)}.`,
       `${last.taken ? moneySays(last.taken) : 'No money'} came in. Reels cost ${moneySays(last.spent)}.`,
-      `${count(paying, 'person pays', 'people pay', 'Nobody pays')} now. ${last.buyers ? manySays(last.buyers) : 'None'} started, and ${last.plans.stopped ? manySays(last.plans.stopped) : 'none'} stopped.`
+      `${count(paying, 'person pays', 'people pay', 'Nobody pays')} now. ${startedIn(last) ? manySays(startedIn(last)) : 'None'} started, and ${last.plans.stopped ? manySays(last.plans.stopped) : 'none'} stopped.`
     ]
   };
 }
