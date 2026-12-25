@@ -1200,8 +1200,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     else if (!there && saidIn(says) === MADE_SAYS) says.textContent = '';
     // With nothing to make a reel from yet, the button is not gold, but it can still be pressed: that
     // puts the cursor in the line, which is what is wanted next.
-    make.disabled = busy || !followable;
-    panel.classList.toggle('is-followable', followable);   // beside a reel still being made, site.css keeps Make it out of sight until it is
+    make.disabled = busy;   // beside a reel still being made it is there too, and says why it waits: with no key in it, five strangers of five took the box for broken (25 Dec 2026)
     for (const key of list.querySelectorAll?.('.mynotes-pen') ?? []) key.disabled = busy;   // too late for it: the X beside it stops one being sent
     for (const key of list.querySelectorAll?.('.is-link .mynotes-x') ?? []) key.disabled = busy;   // a link has gone already: "Link removed.", and its reel came all the same (25 Dec 2026)
     make.setAttribute('aria-disabled', String(!canMake({ link: Boolean(link), clipped: Boolean(clipped), words: words && !refused && saysSomething(box.value) }) || (paused && !(trying && picked())) || lacksFile()));
@@ -1501,8 +1500,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (goesOn(e, box.value.slice(0, box.selectionStart))) return;   // the box's own new line
     e.preventDefault();
     if (!makesReel(e, { inBox: true })) return;   // not again for a key held down
-    if (!followable) sayIn(says, WAIT_SAYS);   // Make it is not there yet, so pressing it would do nothing
-    else pressWithKeys();
+    pressWithKeys();
   });
 
   // Said aloud: the words are written into the line as they are heard, until the microphone is
@@ -1929,6 +1927,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!followable) { sayIn(says, WAIT_SAYS); return; }   // the reel it would follow is still being made; what is written stays
     const how = pressedBy, before = halts;
     await clippedOn();
     if (busy) return;   // pressed twice while it waited: one reel, not two
@@ -2094,7 +2093,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
   // Ctrl and Enter (a Mac's Command and Enter) is Make it, from anywhere on the page that takes no keys itself
   document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || !makesReel(e) || !usable() || make.disabled || takesKeys(e.target)) return;
+    if (e.defaultPrevented || !makesReel(e) || !usable() || make.disabled || !followable || takesKeys(e.target)) return;
     e.preventDefault();
     pressWithKeys();
   });
@@ -2360,7 +2359,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   return {
     ready() {
       followable = true;
-      if (saidIn(says) === WAIT_SAYS) says.textContent = '';   // Make it is there now, which is what it waited for
+      if (saidIn(says) === WAIT_SAYS) says.textContent = '';   // Make it makes one now, which is what it waited for
       settle();
     },
     /** Says `line` in the box and offers the reels that are ready instead (offerReady). */
