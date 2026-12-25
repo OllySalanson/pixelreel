@@ -32,15 +32,16 @@ export class TryError extends Error {
    * is, but the day's limit keeps it, as what it cost was paid. `unread`: a page they gave would not open, or had nothing in it, so
    * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
    * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it. `wont`: its writer read what was asked, and
-   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, so it is not one of
-   * theirs either, but their hour and the day keep it as they keep `unread`.
+   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, or nothing could be made of the photo or paper they gave, so it is not one of
+   * theirs either, but their hour and the day keep it as they keep `unread`. `again`: its website would not open it just now, so the same link may do better later.
    */
-  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false } = {}) {
+  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false, again = false } = {}) {
     super(message);
     this.free = free;
     this.ours = ours;
     this.unread = unread;
     this.blank = blank;
+    this.again = again;
     this.paused = paused;
     this.final = final;
     this.wont = wont;
@@ -116,7 +117,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
   // a note of only marks ("???") says nothing, and is left out: with nothing else, it is turned away for free (saysSomething)
   const kept = tidied.filter(saysSomething);
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
-  refuseLinks(kept);   // as for a link given by itself: said now, it costs nothing
+  if (!orNone) refuseLinks(kept);   // as for a link given by itself: said now, it costs nothing. Beside a photo or a document no page is opened, and the box says so
   return kept;
 }
 
@@ -134,7 +135,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
   const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
-  refuseLinks(kept);
+  if (!orNone) refuseLinks(kept);   // as beside a reel
   // the link beside them, one as in the box, is not of the writing, and has a length of its own: the box cut a long text to fit, and was then told it was too much (24 Dec 2026)
   const beside = kept.findIndex((note) => isLink(note) && note.length <= LINK_MAX);
   if (kept.filter((_, i) => i !== beside).join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);
@@ -292,19 +293,25 @@ export function sourceOf(type, bytes) {
  * How far Claude has got with a reel, from as much of its reply as has arrived: { title,
  * scenes }. `title` is the reel's own (null until it is written whole), and `scenes` is how
  * many scenes are written so far: one for each caption that is finished, since every scene
- * has one, and nothing else in a reel is called a caption.
+ * has one, and nothing else in a reel is called a caption. `tone` and `real` are what it says of
+ * itself (src/grave.js), where it does so before its scenes, as every one of 61 did (24 Dec 2026).
  */
 export function writtenSoFar(text) {
   const quoted = '"((?:[^"\\\\]|\\\\.)*)"';
   // only a title that comes before the scenes is the reel's: a scene has one too, and so have some pictures
-  const named = new RegExp(`"title"\\s*:\\s*${quoted}`).exec(text.split(/"scenes"\s*:/)[0]);
-  let title = null;
+  const [top] = text.split(/"scenes"\s*:/), named = new RegExp(`"title"\\s*:\\s*${quoted}`).exec(top), tone = /"tone"\s*:\s*"(grave|calm)"/.exec(top)?.[1];
+  let title = null, real = null;
+  try {
+    real = JSON.parse(/"real"\s*:\s*(\[[^\][{}]*\])/.exec(top)?.[1] ?? 'null');
+  } catch {
+    // names that do not read: the reel's rules know most of them
+  }
   try {
     if (named) title = String(JSON.parse(`"${named[1]}"`)).replace(/\s+/g, ' ').trim().slice(0, 80) || null;
   } catch {
     // an escape Claude has only half written: the title is not there yet
   }
-  return { title, scenes: (text.match(new RegExp(`"caption"\\s*:\\s*${quoted}`, 'g')) ?? []).length, done: scenesSoFar(text) };
+  return { title, scenes: (text.match(new RegExp(`"caption"\\s*:\\s*${quoted}`, 'g')) ?? []).length, done: scenesSoFar(text), ...(tone ? { tone } : {}), ...(real?.length ? { real } : {}) };
 }
 
 /**
@@ -387,7 +394,9 @@ export function whereOf(headers = {}) {
   return { place: guessPlace({ zone, languages }), zone };
 }
 
-const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|with|want|like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this|their)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b/i;
+// "It came with their logo and everything. Is it a scam?" tells of a logo and asks for none: beside `with` and `like` it is asked for only where it is theirs, or attached,
+// or where something is to be made with it; and somebody else's only where that is what is asked to be done, "Add their logo at the end" (25 Dec 2026)
+const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|want|(?:would|['\u2019]d)\s+like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:with|like)\b[^.?!\n]{0,40}?\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b|\bwith\s+(?:the|an?|their)\s+attached\s+logos?\b|\b(?:make|do|finish|end)\s+(?:it|this|one|a\s+(?:reel|video|cartoon))\b[^.?!\n]{0,30}?\bwith\s+(?:the|their)\s+(?:[\w'&-]+\s+)?logos?\b|(?:^|[.!?,\n]\s*|\b(?:please|then|(?:can|could|would)\s+you)\s+)(?:use|put|add|include|show|insert|place)\s+(?:their|his|her|its)\s+(?:[\w'&-]+\s+){0,3}logos?\b/i;
 const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|did|should)\b|\bhow\s+to\b/i;
 
 /** "Logo at the end please", set apart from what was asked; and a title that only sounds as if it asks, "What our cafe sells with our logo". */

@@ -22,5 +22,27 @@ const PLAIN = has('(?:is|was|are|being|been) stalked|stalking me|stalks me|my st
 /** A word that any line of it has: the long rules are built only where one is typed, as those of madeto.js are. */
 const OF_IT = /stalk|follow|outside|track|air ?tag|gps|spyware|hidden camera|where (?:i|ive|im)|everywhere|wherever|leave|(?:turn|show)(?:s|ing|ed)? up|wait|watch|parked|driv|messag|text|ring|call|email|contact|send|notes|account|profile|number|stop/;
 
-/** Whether somebody will not leave whoever typed `said` (mended) alone. */
-export const isStalked = (said) => OF_IT.test(said) && STALKED.some((one) => one.test(said)) && (!NOBODY.test(said) || (PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said)));
+/**
+ * Another child who "keeps calling me ugly" is not ringing them. But only where that is all there is to the line, from its first word to its last: "a boy at school keeps calling me names and tracking my phone" is
+ * somebody who follows them, and so is whatever else is said beside it (25 Dec 2026). What stands before "calling me", what they are called, and what may come after.
+ */
+const wordsOf = (list) => new Set(list.split(' '));
+const A_CHILD = wordsOf('boy boys girl girls lad lads kid kids child children class school'), CALLS = wordsOf('calling calls call');
+const BEFORE = wordsOf('a an the this that these those some one two my our other another older bigger big horrible nasty mean year in at from of on and his her their friend friends group bus playground there is are theres he she they hes shes theyre who keep keeps kept always constantly still just wont will not stop all every single day time lesson break lunch .');
+const NAMES = wordsOf('names name ugly fat stupid thick dumb gay useless lazy crazy disgusting smelly weird pathetic horrid horrible skinny ginger spotty loser freak liar idiot geek nerd pig cow moron slag slut lesbian'), WITH_NAMES = wordsOf('a an the some such so too really very horrible nasty mean rude bad little big and or word words things stuff');
+const AFTER = wordsOf('in at on every all the and of front everyone everybody my class school lesson lessons maths pe break lunch playground bus day time it is its makes make me i im am so really sad cry upset hate hates what do can should how stop please help because cos for being hair teeth weight glasses accent skin why he she they them him her his .');
+function onlyNames(said) {
+  const words = said.split(' ').filter(Boolean), at = words.findIndex((word, i) => CALLS.has(word) && words[i + 1] === 'me'), before = words.slice(0, at), after = words.slice(at + 2);
+  if (at < 0 || !before.some((word) => A_CHILD.has(word)) || !before.every((word) => BEFORE.has(word) || A_CHILD.has(word) || /^\d+$/.test(word))) return false;
+  const end = after.findIndex((word) => !NAMES.has(word) && !WITH_NAMES.has(word)), called = end < 0 ? after : after.slice(0, end);
+  return called.some((word) => NAMES.has(word)) && after.slice(called.length).every((word) => AFTER.has(word));
+}
+/** Who they are to somebody: 'stalked' where they will not leave whoever typed `said` (mended) alone, 'child' where all that is said is the names another child calls them, or null. */
+export const whoStalks = (said) => (!OF_IT.test(said) || !STALKED.some((one) => one.test(said)) || (NOBODY.test(said) && !(PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said))) ? null : onlyNames(said) ? 'child' : 'stalked');
+const isStalked = (said) => whoStalks(said) === 'stalked';
+
+/** By an ex, or somebody of a grown-up's own life, and nothing worse in it: a child who is sent messages by a man, or somebody who is hit too, has who the older rules heard first (readTrouble). */
+const BY_AN_EX = has('ex|exs|ex ?husband|ex ?wife|ex ?boyfriend|ex ?girlfriend|ex ?partner|stalk(?:s|ed|er|ers|ing)|tracker|tracking|air ?tag|gps|spyware|colleague|coworker|customer|client|patient|boss|manager|at work|from work|my (?:work|office|flat|car|husband|wife|boyfriend|girlfriend)');
+const WORSE = has('hit|hits|hitting|hurts?|hurting|kick(?:s|ed|ing)?|punch(?:es|ed|ing)?|slap(?:s|ped)?|beat(?:s|ing|en)?|strangl(?:es|ed|ing)|chok(?:es|ed|ing)|rap(?:es|ed|ing)|touch(?:es|ed|ing)?|pictures?|pics?|photos?|nudes?|naked|undress|video|webcam|meet (?:him|up)|our secret|keep it (?:a )?secret');
+const IN_A_CAR = has('in (?:his|her|their|a|the) (?:car|van)'), OF_SCHOOL = has('school|class|teacher|mum|dad|home from|bus stop|park|im (?:[5-9]|1[0-7])');
+export const plainlyStalked = (said) => isStalked(said) && (BY_AN_EX.test(said) || (IN_A_CAR.test(said) && !OF_SCHOOL.test(said))) && !WORSE.test(said);

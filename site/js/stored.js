@@ -24,14 +24,21 @@ export const KEPT_BEFORE = 'pixelreel-kept-before', STAYED = 'pixelreel-stayed',
  * mark for it, never an address), kept a day, so that it stops as they come in, in this tab or in the one the link in their email opens. They were told
  * "Sign in first." with nothing to sign in by, and went on paying (24 Dec 2026). `of(within)` is whose, or null for nobody, or for longer ago than that.
  */
-const TO_STOP = 'pixelreel-to-stop', TO_STOP_MS = 86_400_000;
-export const toStop = {
-  keep(of) { try { deviceStorage().setItem(TO_STOP, JSON.stringify({ of, at: Date.now() })); } catch { /* they press it again once they are in */ } },
-  of(within = TO_STOP_MS) {
+const noted = (at, ms) => ({
+  keep(of) { try { deviceStorage().setItem(at, JSON.stringify({ of, at: Date.now() })); } catch { /* they press it again once they are in */ } },
+  of(within = ms) {
     try {
-      const { of = null, at } = JSON.parse(deviceStorage().getItem(TO_STOP)) ?? {};
-      return Date.now() - at < within ? of : null;
+      const { of = null, at: since } = JSON.parse(deviceStorage().getItem(at)) ?? {};
+      return Date.now() - since < within ? of : null;
     } catch { return null; }
   },
-  done() { try { deviceStorage().removeItem(TO_STOP); } catch { /* nothing was kept */ } }
-};
+  done() { try { deviceStorage().removeItem(at); } catch { /* nothing was kept */ } }
+});
+export const toStop = noted('pixelreel-to-stop', 86_400_000);
+
+/**
+ * The same, of whoever pressed Yes to deleting their account here and has not had the answer: the reels stay on this device if it has gone, and it says so (door.js, delete.js).
+ * Found out later than MAY_CLOSE_MS, they stay only on a device of somebody's own: on a library's computer they would be left, with the way to delete each, for whoever sits down next.
+ */
+export const MAY_CLOSE_MS = 600_000;
+export const toClose = noted('pixelreel-to-close', 86_400_000);

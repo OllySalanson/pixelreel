@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { sketchOf } from '../service/reels.mjs';
+import { writtenSoFar } from '../service/try.mjs';
 import { drawersOf, Easel, paintMaking, REELIE_W, SCREEN, STRIP } from '../site/js/making.js';
 import { Moment, paintQuiet } from '../site/js/quiet.js';
 import { SPRITES } from '../site/js/sprites.js';
@@ -48,6 +49,15 @@ describe('the wait of a reel', () => {
     assert.deepEqual(waits('Who invented the zip? Whitcomb Judson?', ordinary, seen(SKY)), ['alone', 'alone', 'reelie'], 'a name waits for the first scene');
     assert.deepEqual(waits('', {}, seen(SKY)), ['alone', 'alone', 'reelie'], 'and so does a letter');
     assert.equal(new Moment({ said: 'Why do cats purr?', playful: true }).waits, 'reelie', 'one of our own is known at once');
+  });
+
+  it('is quiet as soon as its writer says so, before there is a scene of it', () => {
+    const start = '{"format": "pixelreel/1", "title": "Dunblane", "tone": "grave", "real": ["Andy Murray"], "scenes": [{"title": "13 March 1996"';
+    assert.deepEqual(writtenSoFar(start), { title: 'Dunblane', scenes: 0, done: [], tone: 'grave', real: ['Andy Murray'] });
+    assert.deepEqual(writtenSoFar('{"title": "Tea", "real": ["Half a na'), { title: 'Tea', scenes: 0, done: [] });
+    assert.deepEqual(writtenSoFar('{"title": "Tea", "scenes": [{"say": "It says \\"tone\\": \\"grave\\" here.", "tone": "grave"'), { title: 'Tea', scenes: 0, done: [] }, 'only what the reel says of itself');
+    assert.deepEqual(waits('what happened at dunblane', { ...ordinary, tone: 'grave' }, seen(HOLOCAUST), { ...ordinary, tone: 'calm', pictures: { mark: 'x' } }), ['alone', 'grave', 'grave', 'grave'], 'and its scenes have the last word');
+    assert.deepEqual(waits('Who was Boudicca?', { ...ordinary, tone: 'calm' }, seen(BOUDICCA)), ['alone', 'alone', 'alone']);
   });
 
   it('only ever adds to the quiet of somebody\'s own trouble', () => {

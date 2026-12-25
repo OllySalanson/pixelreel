@@ -63,6 +63,7 @@ class Part {
   getBoundingClientRect() { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; }   // nothing is laid out here
   getClientRects() { return this.hidden ? [] : [{}]; }
   addEventListener(type, handler) { (this.heard[type] ??= []).push(handler); }
+  removeEventListener(type, handler) { this.heard[type] = (this.heard[type] ?? []).filter((one) => one !== handler); }
   focus() { this.doc.activeElement = this; }
   scrollIntoView() {}
   select() {}

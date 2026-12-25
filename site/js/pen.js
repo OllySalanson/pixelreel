@@ -145,7 +145,13 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
   const { dialog, says, canvas, undo, done, before, at, turn } = panel(spots.length > 0), g = canvas.getContext('2d', { alpha: false });
   const square = (page) => photos[page].width / ACROSS;
   let n = Math.max(0, parts.findIndex(({ page }) => page === spots[0]?.page)), rub = null, last = null, begun = 0, pen = null, down = false, keyed = false;   // `keyed`: the arrow keys are moving it, so where it is is shown
-  let seen = n, turned = -Infinity;   // the furthest part looked at, and when a press turned to another
+  let turned = -Infinity, stepped = false;   // when a press turned to another part, and whether they are going back through those they have seen
+  const been = new Set();   // the parts looked at. It opens at the first name it found, so there may be some before that: "2 of 3" ended on Done, and page 1 went with a name on it that nobody had read (25 Dec 2026)
+  /** The part to turn to next: the next one nobody has looked at, or, back among those they have, simply the next; -1 once there is none. */
+  const next = () => {
+    const unseen = [...parts.keys()].filter((i) => i !== n && !been.has(i));
+    return unseen.find((i) => i > n) ?? unseen[0] ?? (stepped && n < parts.length - 1 ? n + 1 : -1);
+  };
 
   let going = null;   // the pen going over a page by itself: { page, from }, `from` when it began
   const gone = new Set();   // the pages it has been over so
@@ -198,7 +204,8 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
     const { page, height } = parts[n], photo = photos[page];
     canvas.width = Math.min(photo.width, 1400); canvas.height = Math.round((canvas.width * height) / photo.width);
     canvas.style.setProperty('--wide', (canvas.width / canvas.height).toFixed(4));
-    done.textContent = n < parts.length - 1 ? 'Next page' : 'Done';
+    if (!waits.has(page)) been.add(n);   // one that only said "One moment." has not been looked at
+    done.textContent = next() < 0 ? 'Done' : 'Next page';
     turn.hidden = parts.length < 2; at.textContent = partSays(n, parts.length); before.disabled = n === 0;
     pen = [ACROSS / 2, Math.round((parts[n].top + height * 0.12) / square(page))]; down = false;
     done.disabled = waits.has(page);
@@ -214,13 +221,14 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
       waits.delete(page);
       rubs.push(...spots.map(its));
       if (parts[n].page !== page || !dialog.open) continue;
+      been.add(n);
       done.disabled = false;
       asks(); goesOver(page); draw();
     }
   }
   /** Turns to part `to`, and asks about it. */
   function turnTo(to) {
-    n = to; seen = Math.max(seen, n); turned = performance.now();
+    n = to; turned = performance.now();
     lift(); show();
     asks();
     canvas.focus();
@@ -257,12 +265,16 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
   canvas.addEventListener('blur', () => { if (keyed) { keyed = down = false; lift(); draw(); } });
   undo.addEventListener('click', () => {
     going = null;   // it does not go on over what is being taken back
-    const { page, squares, bars } = rubs.pop(), at = bars ? bars[0][0][1] : squares.values().next().value[1] * square(page), here = (part) => part.page === page && at >= part.top - square(page) * TIP.h && at < part.top + part.height;
+    // what they did last on the page in front of them, before what the pen did there by itself; else what they did last on any other. The lines of a page still being looked at are drawn after
+    // whatever was rubbed out meanwhile, and Undo took back those in its place: a name stood bare on the screen, beside Done (25 Dec 2026)
+    const here = ({ page }) => page === parts[n].page, theirs = ({ bars }) => !bars;
+    const i = [(one) => here(one) && theirs(one), here, theirs, () => true].reduce((at, fits) => (at < 0 ? rubs.findLastIndex(fits) : at), -1);
+    const [{ page, squares, bars }] = rubs.splice(i, 1), at = bars ? bars[0][0][1] : squares.values().next().value[1] * square(page), inPart = (part) => part.page === page && at >= part.top - square(page) * TIP.h && at < part.top + part.height;
     lift();
-    if (here(parts[n])) draw(); else { n = Math.max(0, parts.findIndex(here)); show(); }   // it is seen to go, whichever page it was on
+    if (inPart(parts[n])) { draw(); if (bars) asks(); } else { n = Math.max(0, parts.findIndex(inPart)); show(); asks(); }   // it is seen to go, whichever page it was on
     if (undo.disabled) says.focus();   // never on Done: another Enter, however much later, sent it with the name on it (24 Dec 2026)
   });
-  before.addEventListener('click', () => { n -= 1; show(); asks(); });
+  before.addEventListener('click', () => { n -= 1; stepped = true; show(); asks(); if (before.disabled) canvas.focus(); });   // never left on a key that is off
 
   document.body.append(dialog);
   dialog.showModal();
@@ -274,12 +286,14 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
     await new Promise((settle) => {
       let left = false;
       const over = () => { if (left) return; left = true; if (rubs.length || waits.size) letGo(); settle(); };
-      done.addEventListener('click', () => { if (performance.now() - turned < TURNED_MS) return; if (n < parts.length - 1) turnTo(n + 1); else over(); });
+      done.addEventListener('click', () => { if (performance.now() - turned < TURNED_MS) return; if (next() < 0) over(); else turnTo(next()); });
       dialog.addEventListener('cancel', (e) => {
-        if (rubs.length || waits.size) { e.preventDefault(); if (e.cancelable !== false && seen < parts.length - 1) { turnTo(seen + 1); return; } if (e.cancelable !== false && waits.has(parts[n].page)) return; }
+        if (e.cancelable === false) return;   // it closes whatever is said here, and that is heard below
+        if (rubs.length || waits.size) { e.preventDefault(); if (been.size < parts.length && next() >= 0) { turnTo(next()); return; } if (waits.has(parts[n].page)) return; }
         over();
       });
-      dialog.addEventListener('close', over);
+      // a phone lets its Back be put off once and no more: pressed twice it closes the pen, and it is opened again at a page nobody has seen, while there is one
+      dialog.addEventListener('close', () => { if (!left && (rubs.length || waits.size) && been.size < parts.length && next() >= 0) { dialog.showModal(); turnTo(next()); } else over(); });
     });
     const unseen = waits.size > 0;   // closed by the browser itself, with a page not looked at yet: it is, before anything goes
     if (unseen) { going = null; await looked; }

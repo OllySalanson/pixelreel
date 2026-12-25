@@ -257,6 +257,232 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote('Notice   Place   Fine   Result\nMG4410402   Cooper Street   £60   Not upheld', 'The £60 fine for Cooper Street still has to be paid'), null, 'it was the complaint that was not upheld');
   });
 
+  it('is whole at every width of the page it was broken on, whatever two of its lines end with', () => {
+    // "If you do not pay £256.80 by 21 / June 2027 you will lose ..." was shown from "June 2027" on, as two lines that end in a day were taken for rows of a table (a tester, 25 Dec 2026)
+    const letters = [
+      'We have not received your council tax payment of £128.40 that was due on 1 June 2027. Your account is now £256.80 behind. If you do not pay £256.80 by 21 June 2027 you will lose the right to pay by instalments, and the whole £1,155.60 will be due at once.',
+      'We have decided that you are not entitled to Housing Benefit from 3 May 2027 to 28 June 2027. This is because your wages went up to £412.50 a week on 3 May 2027. You have been paid £1,145.60 too much for that time, and you must pay it back. We will take £12.50 a week from your benefit from 5 July 2027 until all of it is paid.',
+      'You must pay the charge of £70.00 within 28 days of 3 June 2027, or £35.00 if you pay by 17 June 2027. If you do nothing, the charge will go up to £105.00 on 2 July 2027, and we can ask a court for the money. Do not pay the £35.00 if you want to challenge the notice, as we cannot give it back.'
+    ];
+    let shown = 0, all = 0;
+    for (const letter of letters) for (let wide = 40; wide <= 100; wide++) {
+      const lines = [''], sentences = letter.split(/(?<=[a-z\d]\.) (?=[A-Z])/);
+      for (const word of letter.split(' ')) if (lines.at(-1) && `${lines.at(-1)} ${word}`.length > wide) lines.push(word); else lines.push(`${lines.pop()} ${word}`.trim());
+      const scenes = sentences.map((one) => scene(figuresIn(one).map(({ said }) => said).join(', '), one));
+      for (const [i, got] of quotesFor(scenes, `Dear Sam,\n\n${lines.join('\n')}\n\nYours sincerely,`).entries()) {
+        all++;
+        if (!got) continue;
+        shown++;
+        assert.ok(got.said.includes(sentences[i]), `${wide} wide: ${got.said}`);
+        assert.equal(sentences.reduce((left, one) => left.replace(one, ''), got.said).trim(), '', `${wide} wide: ${got.said}`);
+      }
+    }
+    assert.ok(shown > all * 0.97, `${shown} of ${all} are shown`);
+    // and the rows of a table are still a row each, straight under a paragraph too
+    const table = 'You have two payments left to make this year. Please make both of\nthem by the day that stands beside it, from your own bank account.\nCouncil tax for the flat at the top of the stairs £128.40 21 June 2027\nGround rent for the flat at the top of the stairs £96.00 2 July 2027';
+    assert.equal(quote(table, 'Ground rent: £96 by 2 July'), 'Ground rent for the flat at the top of the stairs £96.00 2 July 2027');
+  });
+
+  it('is a line of a list of days, and never the second thing of a list with numbers, where it begins with a day', () => {
+    const list = 'Your payments\n1 April 2027 £45.00 paid\n1 May 2027 £45.00 not paid\n2 June 2027 £54.00 paid\n1 July 2027 £54.00 due';
+    assert.equal(quote(list, 'You paid £54 on 2 June'), '2 June 2027 £54.00 paid');
+    assert.equal(quote(list, 'Pay £54 by 1 July'), '1 July 2027 £54.00 due');
+    assert.equal(quote('Already paid:\n1 May 2027 £45.00\n2 June 2027 £54.00', 'You paid £54 on 2 June'), 'Already paid: ... 2 June 2027 £54.00');
+    const longer = 'Dear Ms Green,\n18 May 2027 £728.00 not paid\n2 June 2027 £329.00 not paid\n1 May 2027 £45.00 paid';
+    assert.equal(quote(longer, '£728 is not paid'), '18 May 2027 £728.00 not paid');
+    assert.equal(quote('You must\n1 send your last 2 payslips by 12 November\n2 tell us within 21 days if your wages change', 'Tell them within 21 days'), '2 tell us within 21 days if your wages change', 'which one with numbers still is');
+  });
+
+  it('goes on after a stop that may end no sentence, and never loses the "not" before it', () => {
+    // "£245.00 for the work on 3 June." was shown of the first (a tester, 25 Dec 2026)
+    for (const [paper, caption] of [
+      ['You do not have to pay Barton Homes Ltd. £245.00 for the work on 3 June.', '£245 for the work'],
+      ['Please do not pay the invoice from A. Khan Bros. £310.00 as it is a mistake.', 'The £310 invoice'],
+      ['We cannot accept appeal no. AB123 about the £70 fine.', 'The £70 fine'],
+      ['The nurse will not be there on Tues. 10 August between 9am and 11am.', '10 August, 9am to 11am'],
+      ['There is no clinic on Mon. 3 June at 10am.', '3 June, 10am'],
+      ['You do not need to come on Thurs. August 12 at 2pm.', '12 August, 2pm'],
+      ['We will not charge you for the visit by Smith Ltd. Barton Road on 14 June.', 'The visit on 14 June'],
+      ['You will not have to pay any rent, fees etc. £45.00 of which was for June.', '£45 for June'],
+      ['The total is £72.00 inc. £12.00 VAT.', '£72 in all'],
+      ['You do not owe claim ref. PEN/447 or the £45 fee.', 'The £45 fee'],
+      ['Your scan is at 9.15 a.m. Monday 14 June 2027 in Room 5.', 'Scan: 14 June, 9.15am'],
+      ['You must not eat after 9 p.m. Sunday 13 June.', 'No food after 9pm on 13 June'],
+      ['We are not open until 10 a.m. Christmas Eve, when the £45 clinic begins.', 'The £45 clinic']
+    ]) for (const wide of [Infinity, 60, 44, 36]) {
+      const lines = [''];
+      for (const word of paper.split(' ')) if (lines.at(-1) && `${lines.at(-1)} ${word}`.length > wide) lines.push(word); else lines.push(`${lines.pop()} ${word}`.trim());
+      assert.equal(quote(lines.join('\n'), caption), paper, `${wide} wide`);
+    }
+    // what is plainly the next sentence is one still
+    for (const [paper, caption, said] of [
+      ['We have written to Barton Homes Ltd. You owe £45.', 'You owe £45', 'You owe £45.'],
+      ['The desk is open until 5 p.m. Your scan is on 14 June.', 'Scan: 14 June', 'Your scan is on 14 June.'],
+      ['You paid £80.00 on 3 May 2027. £45.00 is still owed.', 'You owe £45', '£45.00 is still owed.'],
+      ['Is it paid? £45.00 is still owed.', 'You owe £45', '£45.00 is still owed.'],
+      ['Your rent is £475 p.c.m.\nYours sincerely', 'Rent: £475', 'Your rent is £475 p.c.m.']
+    ]) assert.equal(quote(paper, caption), said);
+  });
+
+  it('keeps the "not" over a row of its list that ends with a shortened word, and over those after it', () => {
+    const owed = 'Not paid:\n£668.00 Ground rent for the year\n£396.00 Barton Homes Ltd.\n£74.00 Smith & Co. for the roof\n£911.00 Council tax';
+    assert.equal(quote(owed, 'Barton Homes: £396'), 'Not paid: ... £396.00 Barton Homes Ltd.');
+    assert.equal(quote(owed, 'Council tax: £911'), 'Not paid: ... £911.00 Council tax');
+    assert.equal(quote('£102.00 Barton Homes Ltd.\n£711.00 Rent for the flat, paid', 'Rent: £711 paid'), '£711.00 Rent for the flat, paid', 'and is no part of the row after it');
+  });
+
+  it('is whole where the sum or the day in it is written some other way', () => {
+    for (const end of ['before 03/06 or in the week of 14/06', 'on the 3rd June or on the 14th', 'at 10.30 or 14.15 on one of the days you gave us', 'before the end of June', 'by Friday at the latest', 'with 25 micrograms and not the old ones']) {
+      const paper = `Ring the clinic on 0161 234 5679 to book your scan, which has to be done ${end} so that the doctor can see it in time for your next visit to the ward.`;
+      assert.equal(quote(paper, 'Ring 0161 234 5679'), paper);
+    }
+  });
+
+  /** `words` broken by a page no wider than `wide`. */
+  const broken = (words, wide) => words.split(' ').reduce((lines, word) => (`${lines.at(-1)} ${word}`.length > wide && lines.at(-1) ? [...lines, word] : [...lines.slice(0, -1), `${lines.at(-1)} ${word}`.trim()]), ['']).join('\n');
+
+  // "you do not have to / Page 1 of 2 / pay the £45.00 fee" was shown from "pay" on (25 Dec 2026)
+  it('is whole over the foot of a page, which never stands in it', () => {
+    const fee = 'If your income has gone down this year you do not have to pay the £45.00 fee when you apply for a new licence, but you must send us proof of what you earn by 3 June 2027.', held = 'Broadband is included, and so is heating. We hold your deposit of £250.00 until you leave, and we will not use it to pay your rent.'.slice(42);
+    for (const foot of ['Page 1 of 2', '(Page 2 of 2)', 'Page 1/2', '1 of 2', '2', '- 2 -', 'PTO', 'P.T.O.', 'Continued', 'continued overleaf', 'Page 1 of 2\n\n(Page 2 of 2)']) for (const [before, after] of [['\n', '\n'], ['\n\n', '\n\n'], ['\n\n', '\n']]) {
+      const over = `${before}${foot}${after}`, said = JSON.stringify(over);
+      assert.equal(quote(`If your income has gone down this year you do not have to${over}pay the £45.00 fee when you apply for a new licence, but you must\nsend us proof of what you earn by 3 June 2027.`, 'A £45 fee'), fee, said);
+      assert.equal(quote(`Broadband is included, and so is heating. We hold your deposit of £250.00${over}until you leave, and we will not use it to pay your rent.`, 'They keep your £250 deposit'), held, said);
+      assert.equal(quote(`The work on your roof will start on 9${over}November 2027, and you do not have to be at home for any of it.`, 'Work starts on 9 November'), 'The work on your roof will start on 9 November 2027, and you do not have to be at home for any of it.', said);
+      // what is over at the foot is over, and is still taken back by what comes next
+      assert.equal(quote(`Your rent is £164.50 a week for all of the 42 weeks from September.${over}Bicycles worth more than £400.00 are not covered by our insurance.`, 'Rent is £164.50 a week'), 'Your rent is £164.50 a week for all of the 42 weeks from September.', said);
+      assert.equal(quote(`I said in May that your rent would go up to £735.00 from the first of April.${over}That is not happening now, and it stays as it is.`, 'Rent and £735'), 'I said in May that your rent would go up to £735.00 from the first of April. That is not happening now, and it stays as it is.', said);
+      // and a list goes on over it, under the "not" it has
+      assert.equal(quote(`You do not have to:\n- clear the loft${over}- pay the £35.00 call-out charge`, 'No £35 charge'), 'You do not have to: ... pay the £35.00 call-out charge', said);
+    }
+    // a number with a line of a table over it and under it is that table's
+    assert.equal(quote('Tablets a day\n2\nCost of them £9.90', 'Tablets: £9.90'), 'Cost of them £9.90');
+  });
+
+  it('is never the half of a sentence whose "not" or "if" stands on the other side of something: all of it, or nothing', () => {
+    // the address at a page's foot, which no rule knows for one
+    for (const over of ['\n\nCity Hall, 1 High Street\n\n(Page 2 of 2)\n', '\n\nCity Hall, 1 High Street\n\n', '\nCity Hall, 1 High Street\n']) {
+      assert.equal(quote(`If your income has gone down this year you do not have to${over}pay the £45.00 fee when you apply for a new licence, but you must\nsend us proof of what you earn by 3 June 2027.`, 'A £45 fee'), null, JSON.stringify(over));
+      assert.equal(quote(`Please keep this letter with your other papers about the flat, and${over}pay the £45.00 fee when you apply for a new licence.`, 'A £45 fee'), 'pay the £45.00 fee when you apply for a new licence.', JSON.stringify(over));
+    }
+    // nor from a sum or a day on, over a gap
+    for (const over of ['\n\nCity Hall, 1 High Street\n\n', '\n\n']) {
+      assert.equal(quote(`Please take the car back by noon. Your policy does not cover the${over}£180.00 child seat, as it was not fitted at the time.`, 'The £180 child seat'), null, JSON.stringify(over));
+      assert.equal(quote(`Please pay what you owe as soon as you can. If we do not hear from you by${over}8 June 2027 we will send you a default notice.`, 'A default notice on 8 June'), null, JSON.stringify(over));
+      // the first half is no more shown than the second
+      assert.equal(quote(`You must pay the late fee of £45.00 that has been put on your account${over}unless you have told us why you could not pay in time.`, 'A £45 late fee'), null, JSON.stringify(over));
+    }
+    // a narrow page, and a name cut in two by it: shown from "Storage Co. Ltd." on (25 Dec 2026)
+    const rent = 'You did not pay Dunmore Storage Co. Ltd. £38.76 p.w. after 1 Mar. 2027.', roof = 'You do not have to pay Barton Homes Ltd. £245.00 for the work on your roof this year.';
+    for (let wide = 24; wide <= 90; wide++) {
+      assert.equal(quote(broken(rent, wide), 'You stopped paying £38.76'), rent, wide);
+      const got = quote(broken(roof, wide), 'The roof was £245');
+      assert.ok(got === null || got.startsWith('You do not have to pay '), `${wide}: ${got}`);
+    }
+    // a head is no half of what stands under it
+    assert.equal(quote('If you cannot pay\n\nRing us on 01632 960 418 before 9 May and we will help.', 'Ring before 9 May'), 'Ring us on 01632 960 418 before 9 May and we will help.');
+  });
+
+  // each ended at its first full stop where that stood at the end of a line, so what is off was shown as if it were on (25 Dec 2026)
+  it('is shown with what takes it back, though the page breaks the line between them', () => {
+    for (const [paper, caption, said] of [
+      ['I said in my text message that your rent would go up to £735 in April. That is not happening now, and your rent stays at £700 until at least 1 October 2027.', 'Rent and £735', 'I said in my text message that your rent would go up to £735 in April. That is not happening now, and your rent stays at £700 until at least 1 October 2027.'],
+      ['On 12 October 2027 we told you that your Direct Debit would go up from £94.00 to £171.00. That was wrong, because we had a wrong reading for your gas meter. Your Direct Debit will stay at £94.00.', 'Direct Debit of £171', 'On 12 October 2027 we told you that your Direct Debit would go up from £94.00 to £171.00. That was wrong, because we had a wrong reading for your gas meter.'],
+      ['We wrote to you on 1 July to say that your cataract operation would be on 20 July 2027. Unfortunately that date is no longer possible. Please disregard that letter.', 'Operation on 20 July', 'We wrote to you on 1 July to say that your cataract operation would be on 20 July 2027. Unfortunately that date is no longer possible.'],
+      ['I sent you a letter dated 8 February 2027 saying that you had been paid £286.50 too much and that we would take it from your February pay. Please throw that letter away. I had read the wrong rota.', 'Paid £286.50 too much', 'I sent you a letter dated 8 February 2027 saying that you had been paid £286.50 too much and that we would take it from your February pay. Please throw that letter away.'],
+      ['Your visit is on 9 June at the clinic in Mill Lane. Please throw our last letter away.', 'Visit on 9 June', 'Your visit is on 9 June at the clinic in Mill Lane. Please throw our last letter away.'],
+      ['The late fee of £18.00 has been added to your account. Unfortunately it is no longer possible to pay it by post.', 'A £18 late fee', 'The late fee of £18.00 has been added to your account. Unfortunately it is no longer possible to pay it by post.']
+    ]) for (const wide of [40, 44, 48, 52, 56, 60, 64, 68, 70, 71, 72, 74, 76, 80, 84, 88, 90, 92, 96, 100, 400]) assert.equal(quote(broken(paper, wide), caption), said, `${wide}: ${caption}`);
+    // nor is it another paragraph's, or the next thing of a list's
+    assert.equal(quote('Your rent goes up to £735 in April.\n\nThat is not all of our news.', 'Rent goes up to £735'), 'Your rent goes up to £735 in April.');
+    assert.equal(quote('We agreed:\n- you pay £735 in April.\n- That is no change from last year.', 'You pay £735'), 'you pay £735 in April.');
+  });
+
+  it('ends at a firm\'s "Co." or "Ltd." where the sum after it begins a sentence, and nowhere else', () => {
+    // two were shown as one, "not to Kemp & Co. £11.20 p.w. is right until ..." (25 Dec 2026)
+    const garage = 'From 1 October you pay £51.00 a month. It is payable to Wexcombe Parish Council, not to Kemp & Co. £11.20 p.w. is right until 30 Sept. 2027.';
+    for (const paper of [garage, garage.replace('Co. £', 'Co.\n£')]) assert.equal(quote(paper, 'You pay £11.20 for now'), '£11.20 p.w. is right until 30 Sept. 2027.');
+    for (const paper of ['You do not have to pay Barton Homes Ltd. £245.00 for the work.', 'You did not pay Barton Homes Ltd. £245.00 and it was due on 3 May.', 'If you paid Barton Homes Ltd. £245.00 will be sent back to you.', 'Unless you pay Kemp & Co. £245.00 is added to the bill.', 'Hallam Bros. Ltd. £245.00', 'Barton Homes Ltd. £245.00 is overdue'])
+      assert.equal(quote(paper, 'It is £245'), paper);
+  });
+
+  it('goes on after a shortened word at the end of a list\'s line', () => {
+    const list = 'You may not keep in the garage:\n(i) gas bottles, petrol, etc.\n(ii) more than 2 tyres, incl. the spare\n(iii) goods worth more than £1,000.00, as the bldg. ins.\ndoes not cover them\n\nYours sincerely,';
+    assert.equal(quote(list, 'Nothing over £1,000'), 'You may not keep in the garage: ... (iii) goods worth more than £1,000.00, as the bldg. ins. does not cover them');
+    const water = 'The water charge of £14.00 p.a. was cancelled at the mtg.\non 6 July 2027. If you have paid it we will send it back to you soon.';
+    assert.equal(quote(water, 'The £14 charge is cancelled'), 'The water charge of £14.00 p.a. was cancelled at the mtg. on 6 July 2027.');
+    // lines with no marks are each a thing by themselves, full stop and all
+    assert.equal(quote('You do not need to:\npay the £45 fee.\nring us before 9 May.', 'No £45 fee'), 'You do not need to: pay the £45 fee.');
+  });
+
+  it('is there where a letter says in other words that a sum is not to be paid, or a day is off', () => {
+    // the reader found nothing beside each of these, where the letter says it outright (25 Dec 2026)
+    for (const [paper, caption, said] of [
+      ['You do not have to:\na) pay the £35.00 call-out charge\nb) be at home', 'You do not pay the £35', 'You do not have to: a) pay the £35.00 call-out charge'],
+      ['You do not have to:\n- be at home\n- pay the £35.00 call-out charge', 'You do not pay the £35', 'You do not have to: ... pay the £35.00 call-out charge'],
+      ['Each missed appointment costs the practice about £30, though we do not charge patients for it.', 'You do not pay £30'],
+      ['We have taken winter sports off your policy, as you asked, so the £18.00 for it has not been charged.', 'You do not pay the £18'],
+      ['Our letter of 2 March 2027, which said that we would send an agent to your home on 16 March 2027, is withdrawn.', 'No visit on 16 March'],
+      ['The hearing that was set for 16 March 2027 has been postponed.', 'No hearing on 16 March'],
+      ['The hearing that was set for 16 March 2027 is called off.', 'Nobody goes on 16 March'],
+      ['The clinic that we ran on 16 March 2027 has now stopped.', 'No clinic on 16 March'],
+      ['You will start at 6.45am instead of 7.30am, and finish at 2.45pm.', 'Not 7.30am any more'],
+      ['You have missed three visits. The last was with Nurse Pollard on 11 May 2027 at 9.20am.', 'You missed Nurse Pollard on 11 May', 'The last was with Nurse Pollard on 11 May 2027 at 9.20am.']
+    ]) assert.equal(quote(paper, caption), said ?? paper, caption);
+    // and still not where it says something else
+    assert.equal(quote('You will start at 6.45am instead of 7.30am, and finish at 2.45pm.', 'Not 6.45am'), null);
+    assert.equal(quote('The £30 fee has been charged to your card.', 'You do not pay the £30'), null);
+    assert.equal(quote('We will not charge you more than £30 for the visit.', 'You do not pay the £30'), null);
+    assert.equal(quote('The last one to take is on 19 January.', 'Do not go on 19 January'), null);
+  });
+
+  it('knows a sum nobody need pay however it is said, and never shows the sentence that asks for it', () => {
+    const fee = 'You do not have to pay the £45.00 fee this time. If you miss your next appointment you will have to pay £45.00.';
+    for (const caption of ['No need to pay £45', 'You do not have to pay £45', "You won't have to pay £45", 'You have been let off £45']) assert.equal(quote(fee, caption), 'You do not have to pay the £45.00 fee this time.', caption);
+    for (const paper of ["You won't have to pay the £45.00 fee.", 'There is no need to pay the £45.00 fee.', "You don't owe us £45.00 any more.", 'You have been let off the £45.00 fine.', 'The £45.00 charge has been dropped.']) assert.equal(quote(paper, 'No need to pay £45'), paper);
+    assert.equal(quote('If you do not reply you will have to pay £20.00.', 'No need to pay £20'), null);
+    assert.equal(quote('You have not been let off the £45.00 fine.', 'You have been let off £45'), null);
+    assert.equal(quote('Your first payment of £45.00 is due on 3 May.', 'No need to pay £45 until 3 May'), 'Your first payment of £45.00 is due on 3 May.');
+    assert.equal(quote('There is no need to ring us. You must pay £45.00 by 3 May.', 'No need to pay £45'), null);
+  });
+
+  it('has the sentence that ends, shuts or moves something beside a scene that says no of that day or time', () => {
+    for (const [paper, caption] of [
+      ['School is closed on Friday 7 May for the election.', 'No school on 7 May'], ['The office will be shut on 31 May.', 'No calls on 31 May'], ['The trip has been moved from 11 June to 18 June.', 'The trip is not on 11 June'],
+      ['Bins will be emptied on Saturday 29 May instead of Monday 31 May.', 'No bins on 31 May'], ['Stop eating at 10pm.', 'No food after 10pm'], ['Your benefit stops on 7 July.', 'No benefit after 7 July'], ['The clinic opens at 9am.', 'Do not come before 9am'],
+      ['Reply by 21 June.', "Don't miss 21 June"], ['Payment is due by 14 May.', "Don't pay late: 14 May"], ['You must leave by 30 June 2027.', 'Do not stay past 30 June'],
+      ['Your appointment is on 4 May at 9am.', "Don't miss 4 May at 9am"], ['Your appointment is on 4 May at 9am.', "Don't forget: 4 May"], ['We have moved your appointment from 4 May to 11 May.', 'Not 4 May any more']
+    ]) assert.equal(quote(paper, caption), paper, caption);
+    // and nothing where that is the day it is on
+    for (const [paper, caption] of [
+      ['The trip has been moved from 11 June to 18 June.', 'No trip on 18 June'], ['School starts on 10 May.', 'No school on 10 May'], ['The office opens on 1 June.', 'No calls on 1 June'], ['Rent is due by 14 May.', 'No rent on 14 May'], ['Your appointment is on 11 May at 9am.', 'Do not come on 11 May'],
+      // nor where it begins then, nobody is bound, or it is a complaint that is closed (a checker, 25 Dec 2026)
+      ['Bailiffs may visit after 12 June.', 'No bailiffs after 12 June if you pay'], ['You are required to leave the address below after 3 May 2027.', "You can't be made to leave after 3 May without a court"], ['From 7 July you will get Pension Credit.', 'No Income Support after 7 July'],
+      ['Your new card works from 31 May.', "Don't use the old card after 31 May"], ['School starts for Year 8 on 4 May.', "Don't forget: no school for Year 7 on 4 May"], ['Your fixed term ends on 30 May.', "You don't have to leave after 30 May"], ['Your complaint was closed on 4 May.', 'No reply to your complaint by 4 May']
+    ]) assert.equal(quote(paper, caption), null, caption);
+  });
+
+  it('is of the medicine whose doses it counts', () => {
+    const two = 'Amoxicillin: do not give more than 3 doses in 24 hours.\n\nParacetamol: do not give more than 4 doses in 24 hours.';
+    assert.equal(quote(two, 'No more than 4 doses in 24 hours'), 'Paracetamol: do not give more than 4 doses in 24 hours.');
+    assert.equal(quote(two, 'No more than three doses in 24 hours'), 'Amoxicillin: do not give more than 3 doses in 24 hours.');
+    assert.equal(quote('Do not give more than 3 doses in 24 hours.', 'No more than 4 doses in 24 hours'), null);
+    const label = 'Take one or two tablets every 4 to 6 hours, up to a maximum of 8 in 24 hours.';
+    for (const caption of ['No more than 8 tablets in 24 hours', 'Take 1 tablet every 6 hours']) assert.equal(quote(label, caption), label, caption);
+    assert.equal(quote('Take one tablet three times a day for 7 days.', '3 tablets a day for 7 days'), 'Take one tablet three times a day for 7 days.');
+  });
+
+  it('is no line of a list where it begins with somebody\'s initial', () => {
+    for (const [paper, caption, said] of [
+      ['Your first visit is on 13 October 2027 with Miss.\nR. Amin at the clinic. Please bring shorts and your tablets.', 'First visit on 13 October', 'Your first visit is on 13 October 2027 with Miss. R. Amin at the clinic.'],
+      ['Please sign the new agreement and bring it to the Clerk, Mrs.\nD. Fenn, at 5 Church Ln. by 5 p.m. on Fri. 17 Sept. 2027.', 'Bring it by 17 September', 'Please sign the new agreement and bring it to the Clerk, Mrs. D. Fenn, at 5 Church Ln. by 5 p.m. on Fri. 17 Sept. 2027.'],
+      ['The price does not cover flowers. Your tasting with chef Dr.\nA. Lomax on Wed. 5 May at 6 p.m. has been cancelled.', '5 May is cancelled', 'Your tasting with chef Dr. A. Lomax on Wed. 5 May at 6 p.m. has been cancelled.']
+    ]) assert.equal(quote(paper, caption), said);
+    // a list may have capitals for its marks
+    assert.equal(quote('You do not need to:\nA. Send us your payslips\nB. Pay the £45.00 fee', 'No £45 fee'), 'You do not need to: ... B. Pay the £45.00 fee');
+    assert.equal(quote('You do not need to:\n\nA. Send us your payslips\n\nB. Pay the £45.00 fee', 'No £45 fee'), 'You do not need to: ... B. Pay the £45.00 fee');
+  });
+
   it('is read down the letter, not across into what stands beside it', () => {
     // "Your new 9:00 to 17:00 monthly payment is £132.50 from 3 May, which Your account number we will take by ..." was shown as what a letter with a panel at its side says (24 Dec 2026)
     const at = (words, x, y, high = 11) => ({ text: words, x, y, wide: words.length * high * 0.47, high, level: true });
@@ -298,6 +524,28 @@ describe('a line of the letter that is cut', () => {
       isLetter(paper);
       assert.ok(process.cpuUsage(from).user / 1000 < 2500, JSON.stringify(paper.slice(0, 12)));   // a fifteenth of a second here; ten, for a bank's list of payments
     }
+  });
+});
+
+describe('a letter is read once', () => {
+  it('for all the scenes of its reel, however many times they are asked for, and says the same of each', () => {
+    const rows = Array.from({ length: 400 }, (_, i) => `${1 + (i % 28)} Nov 2026   CARD PAYMENT TO SHOP ${i}   £${i}.10`), paper = `${LETTER}\n\n${rows.join('\n')}`;
+    const scenes = Array.from({ length: 8 }, (_, i) => scene(`Shop ${i} had £${i + 40}.10 of yours.`)), reels = new Reels({ store: null });
+    const spent = (work) => { const from = process.cpuUsage(), got = work(); return [process.cpuUsage(from).user, got]; };
+    quotesFor(scenes, paper);
+    reels.letter('a'.repeat(22), paper);
+    const [first] = spent(() => reels.slipsOf('a'.repeat(22), scenes.slice(0, 1))), [rest, last] = spent(() => { let got = null; for (let n = 2; n <= scenes.length; n++) got = reels.slipsOf('a'.repeat(22), scenes.slice(0, n)); return got; });
+    assert.ok(rest < 4 * first, `seven more askings took ${rest / 1000} ms, and the first ${first / 1000}`);
+    assert.ok(last.every((slip, i) => slip?.said.includes(`SHOP ${i + 40}`)), JSON.stringify(last.map((slip) => slip?.said ?? null)));
+    assert.deepEqual(last, quotesFor(scenes, paper).map((slip) => ({ ...slip, letter: true })));
+  });
+
+  it('and one of more lines than any letter has is not, as everybody else would wait', () => {
+    const list = (n) => Array.from({ length: n }, () => 'Pay £45 by 3 June.').join('\n');
+    assert.deepEqual([quotesFor([scene('Pay £45')], list(2999))[0]?.marks, quotesFor([scene('Pay £45')], list(3002))], [['£45'], [null]]);
+    const from = process.cpuUsage();
+    quotesFor([scene('Pay £45')], 'a\n'.repeat(30_000));
+    assert.ok(process.cpuUsage(from).user / 1000 < 100);
   });
 });
 
@@ -347,6 +595,33 @@ describe('the slip on the page', () => {
     assert.equal(parts.map((one) => one.text).join(''), slip.said);
     assert.deepEqual(parts.filter((one) => one.marked).map((one) => one.text), ['31 January 2026', '£100']);
     assert.deepEqual(slipParts({ said: 'As it is.' }), [{ text: 'As it is.', marked: false }]);
+  });
+
+  it('marks a whole figure and never a part of another, and of two alike the one the scene is about', () => {
+    // "Your rent is [£45]0 a month and you still owe £45" (a tester, 25 Dec 2026)
+    const marked = (paper, caption) => slipParts(slipsOf(quotesFor([{ title: '', caption, say: '' }], paper))[0]).map(({ text, marked: is }) => (is ? `[${text}]` : text)).join('');
+    for (const [paper, caption] of [
+      ['Your rent is £450 a month and you still owe [£45].', 'You still owe £45'],
+      ['The clinic is open from 12pm to [2pm] on 3 June.', 'Open until 2pm'],
+      ['Your visit has moved from 13 June to [3 June].', 'Now 3 June'],
+      ['Interest is 18% on cash and [8%] on the rest.', '8% on the rest'],
+      ['You had 114 days and now you have [14 days] left.', '14 days left'],
+      ['Each text is 15p and each call is [5p].', 'A call is 5p'],
+      ['The fee was £45.50 and is now [£45].', 'The fee is £45'],
+      ['Gas costs [24.50p] a unit, and each text is 50p.', 'Gas: 24.5p a unit'],
+      ['Gas costs 24.50p a unit, and each text is [50p].', 'A text is 50p'],
+      ['A loan of £45 million, a fee of [£45].', 'A £45 fee'],
+      ['Ring 0111 496 0111 for the clinic, or [111] at night.', 'Ring 111 at night'],
+      ['We took £50.00 on 3 May and [£50.00] on [13 May].', '£50 on 13 May'],
+      ['Your deposit is £450 and your first rent is [£450].', 'First rent: £450'],
+      ['You paid £45 for April and you still owe [£45] for May.', 'You owe £45 for May'],
+      ['You pay [£45] now and £45 later.', '£45']
+    ]) assert.equal(marked(paper.replace(/[[\]]/g, ''), caption), paper);
+    // and of a slip kept in a tab from before, which says no places
+    assert.deepEqual(slipParts({ said: 'It was £450, and £45.50, and is £45.', marks: ['£45'] }).filter((one) => one.marked), [{ text: '£45', marked: true }]);
+    assert.equal(slipParts({ said: 'It was £450, and £45.50, and is £45.', marks: ['£45'] })[0].text, 'It was £450, and £45.50, and is ');
+    assert.deepEqual(slipParts({ said: 'It is £450.', marks: ['£45'] }), [{ text: 'It is £450.', marked: false }], 'a part of a sum is never marked');
+    assert.deepEqual(slipsOf([{ said: 'It is £45.', marks: ['£45'], at: ['x'] }]), [{ said: 'It is £45.', marks: ['£45'] }]);
   });
 
   it('takes only what is a slip, and keeps it in this tab alone, until its words are let go of', () => {

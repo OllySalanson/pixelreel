@@ -181,7 +181,7 @@ a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 :is(.btn, .plain-btn).is-pressed { padding-inline: 0; cursor: progress; }   /* it says One moment. in its own place until it is done (waits, onepress.js) */
-:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask).is-pressed { animation: starting 1s step-end infinite; }
+:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask, .today-who).is-pressed { animation: starting 1s step-end infinite; }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 /* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
 #watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }
@@ -456,8 +456,8 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 :root[data-account="in"][data-left="none"] #make > .front-watch { display: grid; }
 /* straight after paying, once (boot.js, startThanks in till.js): that it is paid is the first thing on the page, in the place of its big
    words, and what they have under it, with room kept for both as they come. How many are left beside Make it would say it twice, and
-   the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026) */
-:root[data-account="in"][data-paying="yes"] #hero-title > .for-in, :root[data-account="in"][data-paying="yes"] #make :is(.left-tag, .mynotes-more) { display: none; }
+   the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026): it is there only where they had ticked it before */
+:root[data-account="in"][data-paying="yes"] #hero-title > .for-in, :root[data-account="in"][data-paying="yes"] #make :is(.left-tag, .mynotes-more:not([data-asked])) { display: none; }
 :root[data-account="in"][data-paying="yes"] #hero-title > .for-paid { display: block; }
 :root[data-account="in"][data-paying="yes"] #make > .just-paid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; margin-bottom: 0.35rem; }
 .just-paid p { max-width: none; margin: 0; font-size: clamp(1rem, 0.6vw + 0.85rem, 1.25rem); text-wrap: pretty; }
@@ -553,9 +553,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 }
 
 /* Under the box: someone's own reels where they have some, or one reel to watch first where they have none, never both
-   (boot.js says which before the page is drawn, so nothing comes late and moves the page); then the examples, more to
+   (boot.js says which before the page is drawn, so nothing comes late and moves the page). Nor for whoever has signed in, who has the day's question there (today.css); then the examples, more to
    watch after the first, or something new to someone coming back */
-:root[data-mine] .home-first { display: none; }
+:root:is([data-mine], [data-account="in"]) .home-first { display: none; }
 /* the reel someone new watches first is not among the rest for them (postersHtml, service/site.mjs) */
 :root:not([data-mine]) .posters > .poster-first, :root[data-mine] .posters > .poster-spare { display: none; }
 .examples-new { display: none; }
@@ -900,10 +900,14 @@ html.reel-filling { overflow: hidden; }
 .has-room > .reel-title { grid-area: 1 / 1; }
 .has-room > .reel-time { grid-area: 1 / 2; }
 .has-room > .reel-words { grid-row: 2; }
-.cap-room { grid-area: 1 / 1 / 3 / -1; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 1rem; visibility: hidden; pointer-events: none; }
-.cap-name { font: calc(2.125rem - var(--less, 0rem))/1.1 var(--pixel); letter-spacing: 0.01em; overflow-wrap: anywhere; text-wrap: balance; }
+/* and a name of three lines beside its time has the whole width, with the time under it, as .time-under does it: .cap-two is the name as the narrowest two lines it goes in,
+   which takes no height and asks for just that width, so the time stays beside it where there is room for that and goes under where there is not. (From the top and not the baseline: a line with nothing to show has its baseline at its top, and the name stood 19 pixels under the time) */
+.cap-room { grid-area: 1 / 1 / 3 / -1; align-self: start; display: flex; flex-wrap: wrap; align-items: flex-start; column-gap: 1rem; visibility: hidden; pointer-events: none; }
+.cap-name { font: calc(2.125rem - var(--less, 0rem))/1.1 var(--pixel); letter-spacing: 0.01em; overflow-wrap: anywhere; text-wrap: balance; flex: 1 1 auto; min-width: 0; }
+.cap-two { display: block; height: 0; overflow: hidden; white-space: pre; }
+.cap-all { display: block; width: 0; min-width: 100%; }
 .cap-time { font: 1.5rem/1.1 var(--pixel); white-space: nowrap; }
-.cap-words { grid-column: 1 / -1; margin-top: 0.3rem; font-size: 1.375rem; line-height: 1.45; text-wrap: balance; }
+.cap-words { flex: 0 0 100%; margin-top: 0.3rem; font-size: 1.375rem; line-height: 1.45; text-wrap: balance; }
 .reel.is-full .cap-room { display: none; }
 /* a name that would take three lines beside its time has the whole width, the time under it (holdCaption, player.js) */
 .reel-cap.time-under { grid-template-columns: minmax(0, 1fr); }
@@ -1097,7 +1101,7 @@ html[data-sound="off"] .reel-words:has(> p.on[data-loud]) > p[data-hush] { visib
    Play is the key under it, gold, as wide as Back, Play and Next will be, saying how long it takes; those two come as it plays, in the
    row's own height, so nothing moves. The sound key keeps its place, for somebody on a train. Pressing the picture plays it too. Not
    for whoever made it, nor on a full screen, where the keys may be off the picture */
-html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) {
+html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) {
   & .by-keys { visibility: hidden; }   /* its room is kept, as the reel's own words may need it */
   & .reel-big, & .reel-keys:not(.as-four) > :is(.reel-back, .reel-next) { display: none; }
   & .reel-keys:not(.as-four) { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: var(--four, 0); }
@@ -1113,12 +1117,12 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 }
 /* on a phone the sound key, its words on two lines from the first (.stacked, over this), is no taller for them, and on the
    narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */
-@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
-@container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
+@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
+@container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
 /* and narrower still, where the four will take two rows (pairKeys, player.js), its two stand one over the other until the script has measured them: on a phone 320
    wide, and in the biggest letters, all under them went down a row, five seconds in, on a slow phone (25 Dec 2026) */
-@container reel (width < 18.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, [style]) { grid-template-columns: minmax(0, 1fr); } }
-@media (hover: hover) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
+@container reel (width < 18.5rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, [style]) { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: hover) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
 
 /* and one of the site's own questions, sent on, is asked first (guess.js): three in a line-up, each a key as tall as it stands, its name a
    cream one at its feet. Play is still the one gold thing to press */
@@ -1127,8 +1131,8 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .guess-key > span { display: grid; place-items: center; min-height: 2.25rem; padding: 0.15rem 0.3rem; color: #141b2d; background: #fffdf2; box-shadow: 0 var(--u) 0 0 #c9b98e; font-size: clamp(1rem, 3.6cqi, 1.25rem); font-weight: 700; line-height: 1.1; }
 @media (hover: hover) { .guess-key:hover > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); } }
 .guess-key.is-it > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
-.guess.no-room, .is-guessed .guess-key:not(.is-it) { visibility: hidden; }
-:is(.is-guessing, .is-guessed) .reel-full { visibility: hidden; }   /* the third name's place */
+.guess.no-room, .is-guessed .guess-key:not(.is-it), .is-guessing:not(.big-shown) .guess { visibility: hidden; }
+:is(.is-guessing.big-shown, .is-guessed) .reel-full { visibility: hidden; }   /* the third name's place */
 @container reel (max-width: 31rem) { :is(.is-guessing, .is-guessed):not(.is-full) .reel-full { visibility: visible; } }   /* there it is under the picture (.reel-full) */
 /* on a phone on its side, where Play would stand in the picture, over the second of them, they are what there is to press */
 .reel.play-low.is-guessing { & .reel-big { display: none; } & .guess-key > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); } }
@@ -1370,9 +1374,12 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
   .yours .mine[data-few="one"] .poster-taught { grid-area: 2 / 2; display: block; padding: 0.5rem var(--side) 0; font-size: 1.1875rem; line-height: 1.4; color: var(--cream); text-wrap: balance; }
   .yours .mine[data-few="one"] .poster-meta { grid-area: 3 / 2; align-self: end; margin-bottom: 1.4rem; }
 }
-/* Edit, on the line of the page's name: it shows Rename and Delete under every reel */
+/* Rename or delete, on the line of the page's name: it shows the two keys under every reel. Pressed, it says Done, and has the room it had, or the reels under it moved */
 .mine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
 :root:not([data-mine]) .mine-edit { display: none; }
+.mine-edit { display: grid; }
+.mine-edit > span, .mine-edit::after { grid-area: 1 / 1; }
+.mine-edit::after { content: attr(data-room); content: attr(data-room) / ''; visibility: hidden; }
 .yours .mine-keys { margin-top: calc(var(--u) * 1.5); margin-bottom: 1rem; }
 .yours .mine:not([data-edit]) .mine-keys > .plain-btn { display: none; }
 /* a month's reels, put by in a reel of film: its line says which month and how many, and opens where it stands */
@@ -1473,7 +1480,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .doc p, .doc ul, .doc ol { margin-top: 1rem; }
 .doc #who { margin-top: 3rem; font-size: 1.125rem; }   /* who sells, small and last */
 .doc #who + p { margin-top: 0.25rem; font-size: 1rem; color: var(--ink-soft); }
-.doc ul, .doc ol { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 34em; }   /* a column no wider than the page, whatever the longest word in it */
+.doc ul, .doc ol:not(.strip) { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 34em; }   /* a column no wider than the page, whatever the longest word in it */
 .doc ul { list-style: square; }
 .doc ol { list-style: decimal; }
 .doc li::marker { color: var(--gold-lip); font-weight: 800; }
@@ -1816,6 +1823,9 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .helplines a { padding-block: 0.25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .helplines a:not([href^="tel:"]) { font-size: 1.125rem; }
 .helpline-about { font-size: 1rem; }
+.helpline-others { margin-top: 0.25rem; }   /* the other nations' numbers, a line each, smaller than the one they stand under */
+.helpline-others > span { display: block; }
+.helplines .helpline-others a { font-size: 1.125rem; white-space: nowrap; }
 /* Leave now (leave.js): the top of the card, what it does beside it, and further down the page the key alone at the top of the screen. Solid, as nothing else in the card
    is. On a phone it is a row of its own, so every number has the card's whole width; with room, it is in the corner, beside the first line */
 .leave { display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
@@ -1838,8 +1848,9 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .is-up > .leave ~ .helplines { clear: both; }
 .leave.is-off { min-height: 2.75rem; }
 .leave.is-off > .leave-key { position: fixed; z-index: 40; top: calc(var(--bar-tall) + 0.5rem); right: 0.5rem; box-shadow: 0 0 0 var(--u) #fffcf2; }
-html[data-left], html[data-left] body { background: #fff; }
-html[data-left] body > * { visibility: hidden !important; }
+/* a mark of its own: data-left says how many reels somebody has, and with none left every page of theirs would be white */
+html[data-leaving], html[data-leaving] body { background: #fff; }
+html[data-leaving] body > * { visibility: hidden !important; }
 /* and where nobody can say whose trouble it is: one line, with the way to who to ring */
 .urgent[data-kind="own-maybe"] { padding: 0.375rem 1rem; box-shadow: none; }
 .urgent-maybe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 1.0625rem; line-height: 1.35; }
@@ -2173,6 +2184,8 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 .promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
 :root[data-last]:not([data-account="in"]) .promise-start, .promises li[hidden] { display: none; }   /* No sign-up to start: not once it has asked for one (LAST, door.js) */
 :root[data-account="in"] .promises { display: none; }   /* nor any of them to whoever has signed in, who may pay every month: they stood beside each reel of theirs (25 Dec 2026) */
+:root:not([data-begun]) .promise-today, :root[data-begun] #make :is(.promise-start, .promise-new) { display: none; }   /* data-begun: a reel made here, not only one a friend sent */
+.promise-today a { color: inherit; }
 .promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
 .promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */
 /* What the box says is under it, beside the player as under it: the panel grows downwards from its name,
@@ -2299,6 +2312,26 @@ dialog { color: var(--ink); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 { min-width: calc(1.125rem * 5.4); }
 :root[data-font="opendyslexic"] .place .comfort-head h2 > span { font-size: min(1.4rem, 100cqi / 5.4); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
+/* the same line in two looks (easier.js): each card has a look of its own, whatever the page is in */
+.easier { display: grid; gap: 1rem; }
+.easier-then { margin-top: -0.6rem; font-size: 1.125rem; }
+.easier-looks { display: grid; gap: 0.9rem; }
+.easier-one[aria-pressed="true"] { box-shadow: 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 3) var(--gold); }
+.easier-one[data-paper="mint"] { background: #e6f4ea; }
+.easier-ask { font-size: 1.5rem; font-weight: 800; line-height: 1.25; }
+.easier-one { --one: 1; --lines: 1.6; --apart: 0.012em; --words: 0.06em; --type: 'Lexend', Verdana, sans-serif; display: grid; align-content: center; justify-items: start; margin: 0 var(--u); min-height: 4rem; padding: 0.5rem calc(2.4rem / var(--size)) 0.6rem 1rem; text-align: left; cursor: pointer; border: 0;
+  color: #141b2d; background: #faf3e1; font: 400 calc(1.125rem / var(--size) * var(--one))/var(--lines) var(--type); letter-spacing: var(--apart); word-spacing: var(--words); box-shadow: 0 0 0 var(--u) var(--line), 0 calc(var(--u) * 2) 0 var(--u) var(--tint-line); }
+.easier-one[data-size="2"] { --one: 1.15; } .easier-one[data-size="3"] { --one: 1.3; }
+.easier-one[data-space="2"] { --lines: 1.85; --apart: 0.05em; --words: 0.18em; } .easier-one[data-space="3"] { --lines: 2.1; --apart: 0.09em; --words: 0.32em; }
+.easier-one[data-font="atkinson"] { --type: 'Atkinson Hyperlegible Next', Verdana, sans-serif; } .easier-one[data-font="opendyslexic"] { --type: 'OpenDyslexic', Verdana, sans-serif; }
+.easier-one[data-paper="blue"] { background: #e7f0f8; } .easier-one[data-paper="night"] { color: #f4f1dc; background: #101a2e; }
+.easier-one small { margin-top: 0.15rem; font: 700 calc(1rem / var(--size))/1.2 var(--type); }
+/* the one pressed says so with a tick in its corner, as well as by its edge */
+.easier-one { position: relative; overflow-wrap: anywhere; }
+.easier-one[aria-pressed="true"]::after { content: '\2713'; content: '\2713' / ''; position: absolute; top: 0; right: 0; display: grid; place-items: center; width: calc(2rem / var(--size)); height: calc(2rem / var(--size)); font: 700 calc(1.25rem / var(--size))/1 var(--font); color: #141b2d; background: var(--gold); }
+.easier-done { justify-self: stretch; margin-top: 0.35rem; }
+.easier-one:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
+.easier-one:active:not(:disabled) { translate: 0 var(--u); }
 /* The account panel, where the front door is on (door.js, service/joining.mjs): a button for each company, white on every
    paper with the company's own mark as it gives it out, all as big as each other; or an email to send and the number from it,
    as Your country's line to write in, and what joining is, small, under them. The account's own page has its colours (you-card) */
@@ -3057,7 +3090,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* and "Homework." a scene under a reel: a little less room at its sides, and slightly smaller letters */
   .step > :not(.shot):not(.step-n) { margin-inline: 1rem; }
   .storyboard .step p:not(.step-n) { font-size: 1.0625rem; }
-  .doc ul, .doc ol { padding-left: 1.1em; }
+  .doc ul, .doc ol:not(.strip) { padding-left: 1.1em; }
   .doc li { font-size: 1rem; }   /* so "OpenDyslexic", in bold on the credits page, fits at the biggest, widest, roomiest letters */
   .pick span { padding-inline: 0.75rem; font-size: 1rem; }   /* so "OpenDyslexic" fits Easier reading when it is the one chosen, at the biggest, widest letters, with room for a scrollbar */
   /* and, where the panel is narrower still (a phone zoomed in: 390 at 150% is 260 wide), "OpenDyslexic", one word in its own
@@ -3085,8 +3118,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
   .btn, .top-account, .person-menu, .foot-key, .place-key, .reel-big, .reel-full, .reel-keys button, .poster,
-  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field { border: 2px solid ButtonText; }
-  .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field, .easier-one { border: 2px solid ButtonText; }
+  .place-list button[aria-pressed="true"], .easier-one[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .mynotes-try .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { background-color: #a9c3dd; }   /* a picture stays a picture, on the ground it has at night */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }

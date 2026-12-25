@@ -57,7 +57,7 @@ describe('in the Pixel Reel service', () => {
     // the plain line does nothing without a key kept in the browser or a link holding one; data-preview on it would give the
     // button to anyone who opens a page, and data-suggest or data-review would make the page a sign-in page (bottle.js)
     const pages = [...new Set(Object.values(SITE_PAGES))].map((name) => [name, sitePage(name, 'https://pixelreel.pro')]).concat([['reel', sitePage('reel', 'https://pixelreel.pro')], ['watch', watchPage('volcano', 'https://pixelreel.pro')]]);
-    for (const [name, html] of pages) assert.deepEqual(html.match(/<script[^>]*bottle[^>]*>/g), ['<script src="/bottle/bottle.js" defer>'], name);
+    for (const [name, html] of pages) assert.deepEqual(html.match(/<script[^>]*bottle[^>]*>/g), name === 'offline' ? null : ['<script src="/bottle/bottle.js" defer>'], name);
     assert.doesNotMatch(embedPage('https://pixelreel.pro', { id: 'abc', title: 'A reel' }), /bottle/, 'a reel framed on another site has no button');
     const reels = new Reels({ store: new DiskStore(join(tmp, 'owner')) });
     const server = createService({ reels, baseUrl: 'https://reels.example', bottle: { key: KEY, reader: READER } });

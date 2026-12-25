@@ -19,6 +19,7 @@ const HAND_OVER_MS = 4_500;
 export function leaving({ reels, server, keepAwake, handover = null, tally, log = () => {}, exit, writing = STOP_WRITING_MS, handing = HAND_OVER_MS, most = REPLACED_MS }) {
   let known = false, stopping = false;
   let next = null;   // the reels to be left in the next request, and that request
+  const untaken = new Set();   // those none took: this copy's own again, should the traffic come back to it
   /**
    * Has the copy that takes over record, or film, reel `id`, whose words are kept: all there are at one moment in one request, as forty at once
    * took every place it had for its visitors (24 Dec 2026). Where none takes them, their marks are there for the next copy to start.
@@ -30,10 +31,21 @@ export function leaving({ reels, server, keepAwake, handover = null, tally, log 
         next = null;
         const taken = await handover?.give({ left: ids }, Date.now() + handing);
         log(`replaced: ${ids.join(', ')} ${taken ? 'left to the copy that takes over' : 'left for the next copy that starts, as none took it'}`);
+        if (!taken) for (const id of ids) untaken.add(id);
+        if (!known) takeBack();   // the traffic came back while it was asking
       }) };
     }
     next.ids.push(id);
     return next.asked;
+  };
+  /**
+   * Makes what none took after all. Traffic sent back to a copy brings it reels before it can tell, and it offers those to the site's own address, which is
+   * its own by then: none took them, and they stood unmade until another copy started (25 Dec 2026).
+   */
+  const takeBack = () => {
+    const ids = [...untaken];
+    untaken.clear();
+    for (const id of ids) keepAwake.during('a reel taken back', reels.takeBack(id).catch((err) => log(`${id} could not be taken back: ${err.stack ?? err}`)));
   };
   const written = async (ms) => {
     const cut = await server.finish(ms, handing);
@@ -57,6 +69,7 @@ export function leaving({ reels, server, keepAwake, handover = null, tally, log 
     log('replaced no longer: the traffic is sent here again');
     server.goOn();
     reels.goOn();
+    takeBack();
   };
   const stop = async () => {
     if (stopping) return;
