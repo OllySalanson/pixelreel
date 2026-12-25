@@ -1356,10 +1356,13 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
   postcode; the two on a letter agree with the name after "Dear". Shapes alone found the address on 68 of 100 letters nobody here had seen, so it reads. Wherever it is not sure it draws
   nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
 - **And the numbers that are theirs** (`OWN` and `ownNumber` there), once it is a letter to somebody: what stands after "Account", "Vehicle" or "Date of birth", or after anything that ends in number,
-  no. or reference, on that line, beside it in a table or under it; a long number alone, as on a slip for the bank; and any of them, or their address, said again. An amount, a date, a year, a
-  charity's number, the hours a line is open and a number to ring are nobody's, and the film needs them; nor is the sort code and account a firm is to be paid at. A number to ring and an
-  account number look alike, so `test/whose.test.js` tries each kind, however it is written, after every word a letter puts before one. On 110 letters by others (25 December 2026) stood 207
-  numbers to ring, 938 sums, 558 days and 181 hours, and none was covered but three dates of birth; 135 numbers were, all theirs but a plumber's own for a quote and two planning applications'.
+  no. or reference, on that line, beside it in a table or under it; a long number alone, as on a slip for the bank; any of them, or their address, said again; and an email address on its own
+  or after "Email:", where it is made of their name and is not at the sender's. An amount, a date, a year, a charity's number, the hours a line is open and a number to ring are nobody's, and
+  the film needs them; nor is the sort code and account a firm is to be paid at, as the words round them in that part of the page say: whose name the account is in, else the nearest line
+  over them (`PAID`, "Bank details"; or `FROM_THEM`, "You pay by Direct Debit"), else one just under them that asks to be paid. A line about paying anywhere else on the page says nothing of
+  them. A number to ring and an account number look alike, so `test/whose.test.js` tries each kind, however it is written, after every word a letter puts before one. On 110 letters by others
+  (25 December 2026) stood 207 numbers to ring, 938 sums, 558 days and 181 hours, and none was covered but three dates of birth; 135 numbers were, all theirs but a plumber's own for a quote
+  and two planning applications'.
 - **What the writer is told of the black** (`UNDER_BLACK` in `service/writer.mjs`): never to speak of it, show it or guess what is under it, and where they will need such a number, to pay
   or to ring, what the letter calls it and where on the letter to look.
 - **Its other pages** (`to`, `whoseSeen` and, in `site/js/pen.js`, `toWhom`): the back of a bill has only a name in its corner and the account number, and by itself is to nobody. So a page

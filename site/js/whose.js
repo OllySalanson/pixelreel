@@ -217,7 +217,7 @@ const NAMED = /^[a-z][a-z /'&.-]{1,28}:|^(?:our|your) ref|^ref\b|^date\b|^(?:acc
 const plain = (word) => word.replace(/['’]s\b/, '').toLowerCase().replace(/[^a-z]/g, '');
 /** Whether two words are one, but for a letter read wrong in a longer one, or a mark at its end read as one more. */
 const same = (a, b) => (a.length > 1 && a === b) || (Math.min(a.length, b.length) > 4 && Math.abs(a.length - b.length) === 1 && (a.startsWith(b) || b.startsWith(a))) || (a.length > 4 && a.length === b.length && [...a].filter((one, i) => one !== b[i]).length === 1);
-const greets = (text) => /^.?(?:dear|bear|oear|deor|doar|dcar|dea[ctiv]|annwyl|hello|hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
+const greets = (text) => /^(?:.?(?:dear|bear|oear|deor|doar|dcar|dea[ctiv]|annwyl|hello)|[^a-z]?hi)\s+\S/i.test(text) && !/^dear[a-z]/i.test(text);
 /** Small words that are a part of many a name: Mr ap Dafydd, Ms de la Cruz. */
 const PART = /^(?:ap|ab|ferch|de|del|da|di|du|van|von|der|den|ten|ter|la|le|al|el|bin|binti|ibn|y)$/;
 /** Whoever a line that greets them does, "Dear Mr ap Dafydd": to its end, or, where the letter goes straight on after it ("Dear Sam, your price is changing"), as far as the comma. */
@@ -232,6 +232,8 @@ const HOUSE = /^(?:(?:flat|unit|apt|apartment|room) ?\d|\d{1,4} ?[a-z]?,? +(?!(?
 /** Where people are asked to, which is nobody's home: only as the last word, as many a home is in Church Lane. */
 const PLACE = /\b(?:church|chapel|cathedral|hall|hotel|club|theatre|museum|library|inn|cafe|restaurant|station)$/i;
 const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
+/** A road that a school or a bank gave its name to, and a house in it: 14 School Lane is no school. */
+const isLane = (text) => HOUSE.test(text) && ROAD.test(text.replace(/[.,]$/, ''));
 /** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
 const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&][\w'.-]*){1,4}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
 
@@ -241,18 +243,43 @@ const NOT_THEIRS = `charity|company|firm|vat|(?:tele|free|text)?phones?|tel|fax|
  * What says that a number after it is somebody's own: "Account", "Sort code", "Vehicle", "Date of birth", and whatever ends in number, no, or reference ("Supporter no.", "Council's reference") and
  * is none of those. `[il1]`: a capital I is read as an l.
  */
-export const OWN = new RegExp(`^(?:[a-z]+ ?\\/ ?)?(?:(?:your|our|my|patient['’]?s?|please|electricity|gas|water) )*(?:(?:account|acc(?:oun)?t|customer|client|policy|membership|member|patient|hospital|nhs|chi|national [il1]nsurance|ni|card|pupil|student|staff|payroll|employee|c[il1]aim|claimant|licen[cs]e|driver|passport|booking|billing|bill|[il1]nvoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id|code)?|mprn|mpan|utr|crn|urn|quot(?:e|ing)|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\\.?o\\.?b|born|(?:(?!(?:${NOT_THEIRS})\\b)[a-z][a-z'’]* ){1,3}(?:numbers?|no|ref(?:erence)?))\\b(?: (?:is|was))?[ .,:;#-]*`, 'i');
-const BORN = /birth|d\.?o\.?b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n|quot/i;
+export const OWN = new RegExp(`^(?:[a-z]+ ?\\/ ?)?(?:(?:your|our|my|patient['’]?s?|please|electricity|gas|water) )*(?:(?:account|acc(?:oun)?t|a\\/c|customer|client|policy|membership|member|patient|hospital|nhs|chi|national [il1]nsurance|ni|card|pupil|student|staff|payroll|employee|c[il1]aim|claimant|licen[cs]e|driver|passport|booking|billing|bill|[il1]nvoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id|code)?|mprn|mpan|utr|crn|urn|quot(?:e|ing)|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\\.?o\\.?b|born|(?:(?!(?:${NOT_THEIRS})\\b)[a-z][a-z'’]* ){1,3}(?:numbers?|no|ref(?:erence)?))\\b(?: (?:is|was))?[ .,:;#-]*`, 'i');
+const BORN = /birth|d\.?o\.?b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n|quot|a\/c/i;
+const isBorn = (said) => BORN.test(said.replace(/[ .,:;#-]+$/, ''));
 /** What may be shaped like a number to ring and is somebody's own all the same, where it is called so itself: not "Customer service number". */
-const SURELY = /^(?:[a-z]+ ?\/ ?)?(?:(?:your|our|my|please|patient['’]?s?) )*(?:(?:nhs|chi|account|acc(?:oun)?t|customer|client|card|policy|membership|member|patient|council tax account) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id)|utr)\b|^your number\b/i;
+const SURELY = /^(?:[a-z]+ ?\/ ?)?(?:(?:your|our|my|please|patient['’]?s?) )*(?:(?:nhs|chi|account|acc(?:oun)?t|a\/c|customer|client|card|policy|membership|member|patient|council tax account) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id)|utr)\b|^your number\b/i;
+/** A Scottish patient's number, which begins with the day they were born, 0303501234, and so as a number to ring does, which has a figure more. */
+const CHI = /^(?:0[1-9]|[12]\d|3[01])(?:0[1-9]|1[0-2])\d{6}$/, isChi = (said, bare) => /\bchi\b/i.test(said) && CHI.test(bare);
 const MONTH = /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?$/i;
 /** A part of a number: digits, and letters in with them, or a few capitals by themselves, as at either end of a National Insurance number. */
 const FIGURES = /^[#(]?(?:(?=[A-Za-z/.-]*\d)[A-Za-z\d]+(?:[/.-][A-Za-z\d]+)*|[A-Z]{1,4})[/-]?[),.;:]?$/;
+/** What the next thing on its line is called, where a number is over: "NHS No: 943 476 5919 DOB: 03/03/1950", "TEL 0300 200 3300". */
+const NEXT = /^\D+:$/, CALLED = /^(?:d\.?o\.?b|tel|fax)\b/i;
 /** What is made of figures and is nobody's number: a date however it is written, a year or a tax year, an amount (its £ is read as a letter now and then), the hours a line is open. */
 const DAY = '(?:0?[1-9]|[12]\\d|3[01])', NTH = '(?:0?[1-9]|1[0-2])', WHOLE = '(?:19|20)\\d\\d', NAMES = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
 const DATE = new RegExp(`^(?:${DAY}([ /.-])${NTH}\\1(?:${WHOLE}|\\d\\d)$|${DAY}(?:st|nd|rd|th)?[ /.-]?${NAMES}|${WHOLE}[/.-]${NTH}[/.-]${DAY}$)`, 'i'), YEAR = /^(?:19|20)\d\d(?:[/-](?:19|20)?\d\d)?$/, AMOUNT = /^[A-Z]?\d+(?:\.\d{3})*\.\d\d?[a-z]{0,2}$/i, HOURS = /^(?:(?:(?:[01]?\d|2[0-4])[.]?[0-5]\d|\d{1,2}(?:[.]\d\d)?(?:am|pm))(?:-(?=.)|$)){1,2}$/i;
-/** A line that says how a firm is to be paid: the sort code and account beside that are the firm's, and whoever pays needs them. */
-const PAID = /transfer|cheque|how (?:to|you(?: can)?) pay|ways to pay|\bpay(?:ing)? (?:us|by|to|into|online)\b|payable|\bbank:|by phone:|online:/i;
+/** A line that is a day or a time, "Monday 14 June 2027", "10.40am", and so no part of an address: a road may be 3 Mayfield Road or in Friday Street. */
+const MONTHS = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const WHEN = new RegExp(`(?:^|[ ,])(?:${DAY}(?:st|nd|rd|th)?(?: of)? ${MONTHS}|${DAY}([/.-])${NTH}\\1(?:${WHOLE}|\\d\\d))[.,]?$|${MONTHS},? ${WHOLE}\\b|^(?:every |on )?(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?s?(?:$|[.,]| (?=\\d|at\\b|to\\b|morning|afternoon|evening))|(?:^| )\\d{1,2}(?:[.:]\\d\\d)? ?(?:[ap]\\.?m\\b|noon|midday)|^(?:at )?\\d{1,2}[.:]\\d\\d\\b`, 'i');
+/** A line that says how a firm is to be paid: the sort code and account under that are the firm's, and whoever pays needs them. */
+const PAID = /transfer|cheque|how (?:to|you(?: can)?) pay|ways to pay|\bpay(?:ing)? (?:us|by|to|into|online)\b|payable|\bbank:|by phone:|online:|\b(?:payment|bank) details\b|\bbacs\b/i;
+/** A Direct Debit is taken from their own account, so a line about one says nothing of the firm's; and a line that says the numbers under it are theirs, "You pay by Direct Debit", "We will pay £20 into your account". */
+const DEBIT = /\bpay(?:ing)?(?: \w+){0,3} by (?:\w+ )?direct debit/i, FROM_THEM = /^(?!.*\b(?:if|never|our bank)\b).*(?:\b(?:you(?:['’]re| are| now| already| currently)*|for) pay(?:ing)?(?: \w+){0,3} by (?:\w+ )?direct debit|\bwe(?:['’]ll| will| shall) (?:pay\b|transfer\b|take (?:it|this|these|the money|your payment|[£A-Z]?\d))|\bwe (?:have )?(?:pay|paid)\b|\bwe are paying\b|\b(?:transferred|paid) (?:in)?to your (?:bank |building society )?account\b|\byour bank (?:account )?details\b|^your (?:monthly )?direct debit\b)/i;
+/** What asks to be paid, under a firm's numbers and not over them; and what does and sends whoever reads it somewhere else, or only says how much and when. */
+const ASKED = /\bwhen (?:you(?:['’]re)? )?pay(?:ing)?\b|\b(?:use|quote|give) (?:your|the|our) invoice\b|\bas (?:the|your|a) (?:payment )?reference\b/i, ELSEWHERE = /\binstead\b|\bsee over|\boverleaf\b|\bto pay by (?=\d)/i;
+/** What stands before the name an account is in; and what is no name there but a kind of account. */
+const HELD_BY = /^(?:account (?:name|holder)|payee)(?: name)?[ :.-]*/i, KIND = /\b(?:account|sav(?:er|ings?)|current|isa|reward|basic|classic|everyday|joint|student)\b/i;
+/** What stands before the number of an account at a bank. */
+const ACCOUNT = /^(?:bank )?a(?:cc(?:oun)?t?|\/c)\b/i;
+/** An email address; and what stands before one that is said to be somebody's, on a line of its own or after "Email:". */
+const EMAIL = /^([\w.+'-]+)@([\w-]+(?:\.[\w-]+)+?)[.,;)]*$/, MAIL = /\be-?mail(?: address:?|:) $/i;
+/** Whom anybody may have their email with; and whose addresses are never a person's own, whatever name is in them. */
+const POST = /^(?:g(?:oogle)?mail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|aol|btinternet|virginmedia|talktalk|protonmail)\./i, PUBLIC = /(?:^|\.)(?:gov|nhs|police|ac|sch|org|mod|parliament)(?:\.|$)/i;
+/** Whether the first part of an email address is one of `names`, or two, with an initial or a number at the most: dilys.pemberton52, dpemberton. Not "billing" for a Bill, nor "grants" for a Grant. */
+const isNamed = (part, names) => {
+  let some = false;
+  return part.toLowerCase().split(/[^a-z]+/).every((word) => { let left = word; for (const name of names) if (left.includes(name)) { left = left.replace(name, ''); some = true; } return left.length < 3 && (left !== 's' || word === left); }) && some;
+};
 /** What rings here, more than one of them, or from abroad; and `text`, as it is written, in America, or a short one to text. */
 const ringsHere = (bare) => /^(?:1800[12])?(?:0[1-9]\d{8,9}|0[58]00\d{4,6})+$|^00[1-9]\d{8,}$|^44\d{9,10}$/.test(bare);
 const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}$/.test(text) || /^[678]\d{4}$/.test(bare);
@@ -262,13 +289,14 @@ const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ 
  * say so it is a long one that stands alone, as on a slip for the bank, or a National Insurance number.
  */
 export function ownNumber(text, said = '') {
-  const all = text.split(' '), birth = BORN.test(said.replace(/[ .,:;#-]+$/, '')), words = [];
+  const all = text.split(' '), birth = isBorn(said), words = [];
   for (const word of all) {
-    if (birth ? !(/^\d/.test(word) || word === '/' || MONTH.test(word)) : !FIGURES.test(word) || (!/\d/.test(word) && /[).,;:]$/.test(words.at(-1) ?? ''))) break;
+    if (birth ? !(/^\d/.test(word) || word === '/' || MONTH.test(word)) || (words.join(' ').match(/\d+|[a-z]{3,}/gi) ?? []).length > 2 : !FIGURES.test(word) || (!/\d/.test(word) && /[).,;:]$/.test(words.at(-1) ?? '')) || CALLED.test(word) || (NEXT.test(word) && words.some((one) => /\d/.test(one)))) break;
     words.push(word);
   }
   const its = words.join(' '), bare = its.replace(/[^A-Za-z\d]/g, ''), digits = bare.replace(/\D/g, '').length, short = words.map((word) => word.replace(/^[#(]|[),.;:]$/g, ''));
   if (birth) return digits >= 4 ? its.length : 0;
+  if (isChi(said, bare)) return its.length;
   if (/sort/i.test(said)) return /^\d\d([ -]?)\d\d\1\d\d(?!\d)/.test(its) ? its.length : 0;
   if (DATE.test(its) || short.some((word) => DATE.test(word) || AMOUNT.test(word)) || short.every((word) => YEAR.test(word)) || short.every((word) => HOURS.test(word))) return 0;
   if (/^[A-Z]{2}\d{6}[A-D]$/i.test(bare)) return its.length;
@@ -297,8 +325,14 @@ export function whoseOf(lines, to = null) {
   /** The line straight over `line`, as tall as it, that begins where it does, or has its middle over its middle. */
   const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && (Math.abs(one.left - line.left) < line.em * 0.9 || Math.abs(one.left + one.right - line.left - line.right) < line.em) && one.em / line.em > 0.66 && one.em / line.em < 1.5; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
   const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word)))));
-  const taken = new Set(dear.map(({ line }) => line)), address = [];
-  const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); address.push(line); } };
+  const taken = new Set(dear.map(({ line }) => line)), address = [], names = new Set(called);
+  const take = (block) => { if (!/^\W*\d/.test(block[0].text) && !TO_SOMEBODY.test(block[0].text)) for (const word of block[0].text.split(',')[0].match(/[A-Z][\w'-]+/g) ?? []) if (!/^(?:m(?:r|rs|s|x|iss|essrs)|dr|prof(?:essor)?|revd?|sir|dame|lady|lord|cllr)$/.test(plain(word))) names.add(plain(word)); for (const line of block) if (!taken.has(line)) { taken.add(line); address.push(line); } };
+  /** Whether a name and address with a school or a bank in its road is whoever the letter was sent to: whoever sent it stands over it on the page, and nothing of an office's, or of their name, is right over it or under it. */
+  const sentTo = (own) => {
+    const [top] = own, end = own.at(-1), words = top.text.split(' ').map(plain).filter((word) => word.length > 3), others = read.filter((line) => !own.includes(line)), before = others.filter((line) => line.bottom < top.bottom - top.em * 0.7);
+    return isName(top.text) && before.some(({ text }) => OFFICE.test(text) || endsInCode(text)) && !before.some(({ text }) => text.split(' ').some((word) => words.includes(plain(word))))
+      && !others.some((line) => OFFICE.test(line.text) && line.bottom > top.bottom - top.em * 4 && line.bottom < end.bottom + end.em * 2.2 && line.left < end.right + end.em && line.right > top.left);
+  };
   const maybe = [], foot = Math.max(0, ...read.map(({ bottom }) => bottom));
   for (const end of read) {
     if (!endsInCode(end.text) || OFFICE.test(end.text)) continue;
@@ -308,7 +342,7 @@ export function whoseOf(lines, to = null) {
     let step = 0;
     for (let up = over(end); up && block.length < 9; up = over(up)) {
       const by = block[0].bottom - up.bottom;
-      if ((step && by > step * 1.4) || greets(up.text) || endsInCode(up.text) || up.right - up.left > up.em * 24) break;
+      if ((step && by > step * 1.4) || greets(up.text) || endsInCode(up.text) || WHEN.test(up.text) || up.right - up.left > up.em * 24) break;
       step ||= by;
       block.unshift(up);
     }
@@ -317,16 +351,16 @@ export function whoseOf(lines, to = null) {
     const own = first >= 0 ? block.slice(first) : block, top = own.find(({ text }) => !HOUSE.test(text)) ?? own[0];
     if (own.length < 2) continue;
     if (name >= 0) take(own);
-    else if (first >= 0 && own[0].bottom < foot / 2 && isName(top.text) && !own.some(({ text }) => OFFICE.test(text) || PLACE.test(text))) maybe.push(own);
+    else if (first >= 0 && own[0].bottom < foot / 2 && isName(top.text) && !own.some((line) => (OFFICE.test(line.text) && !(isLane(line.text) && sentTo(own))) || PLACE.test(line.text))) maybe.push(own);
   }
   // no postcode, or one that could not be read: a name with its title, and the short lines under it
   if (!address.length) for (const top of read) {
     if (!(TITLE.test(top.text) || (isName(top.text) && theirs([top]))) || greets(top.text) || top.right - top.left > top.em * 20) continue;
     const block = [top];
     for (let on = top; block.length < 8;) {
-      let next = read.find((one) => over(one) === on && !greets(one.text) && !NAMED.test(one.text) && one.right - one.left < one.em * 20);
+      let next = read.find((one) => over(one) === on && !greets(one.text) && !NAMED.test(one.text) && !WHEN.test(one.text) && one.right - one.left < one.em * 20);
       // or what is left of one, where a crease goes through it: as wide as the one over it, and as far under it as that is under its own
-      const torn = next ? ((next.sure ?? SURE) < SURE ? next : null) : HOUSE.test(on.text) ? lines.find((one) => one.bottom - on.bottom > on.em * 0.7 && one.bottom - on.bottom < on.em * 2.2 && Math.min(one.right, on.right) - Math.max(one.left, on.left) > on.em && one.right - one.left < on.em * 20 && !greets(one.text ?? '') && !NAMED.test(one.text ?? '')) : null;
+      const torn = next ? ((next.sure ?? SURE) < SURE ? next : null) : HOUSE.test(on.text) ? lines.find((one) => one.bottom - on.bottom > on.em * 0.7 && one.bottom - on.bottom < on.em * 2.2 && Math.min(one.right, on.right) - Math.max(one.left, on.left) > on.em && one.right - one.left < on.em * 20 && !greets(one.text ?? '') && !NAMED.test(one.text ?? '') && !WHEN.test(one.text ?? '')) : null;
       if (torn && on !== top) {
         const step = on.bottom - block.at(-2).bottom;
         taken.add(torn);
@@ -360,16 +394,31 @@ export function whoseOf(lines, to = null) {
     const its = bare(line.text.slice(from, to));
     if (its.length > 5 && /\d{4}/.test(its)) known.add(its);
   };
-  const sorts = all.some(({ text }) => PAID.test(text)) ? all.filter(({ text }) => /sort code/i.test(text)) : [], firms = (line) => sorts.some((one) => { const down = line.bottom - one.bottom; return down > -line.em * 0.7 && down < line.em * 2.6; });
+  // whose a sort code is, by what stands round it in the same part of the page: whom the account is said to be held by; else the nearest line over it that speaks of paying, whose heading may be to its left;
+  // else one that asks to be paid, about three lines under its account. A line anywhere, "To pay by cheque instead, see over", left somebody's own bare (25 Dec 2026)
+  const pays = (text) => PAID.test(text.replace(DEBIT, '')), heldBy = (line) => {
+    const said = HELD_BY.exec(line.text)?.[0], who = said && (line.text.slice(said.length) || (all.filter((one) => Math.abs(one.bottom - line.bottom) < line.em * 0.7 && one.left > line.right).sort((a, b) => a.left - b.left)[0]?.text ?? '')).split(/,|\bsort\b/i)[0];
+    return who && /[A-Z]/.test(who) && !KIND.test(who) ? who : null;
+  };
+  const sorts = all.filter((line) => /sort code/i.test(line.text)).filter((line) => {
+    const near = all.map((one) => ({ one, text: one.text, up: (line.bottom - one.bottom) / line.em, level: one.right > line.left })).filter(({ one }) => one.left < line.right).sort((a, b) => Math.abs(a.up) - Math.abs(b.up));
+    const held = near.filter(({ up }) => Math.abs(up) < 6).map(({ one }) => heldBy(one)).find(Boolean);
+    if (held) return OFFICE.test(held) || !held.split(' ').some((word) => [...names].some((name) => same(name, plain(word))));
+    const over = near.find(({ text, up, level }) => up > -0.7 && up < 12 && (FROM_THEM.test(text) ? level : pays(text)));
+    if (over) return !FROM_THEM.test(over.text);
+    return near.some(({ text, up, level }) => level && up < 0 && up > -6 && (pays(text) || ASKED.test(text)) && !ELSEWHERE.test(text) && !FROM_THEM.test(text));
+  });
+  // its account is under that or beside it, or, where it is as long as a bank's, over it
+  const firms = (line, after) => sorts.some((one) => { const down = line.bottom - one.bottom; return down > -line.em * (/^\d{8}(?!\d)/.test(after) ? 2.6 : 0.7) && down < line.em * 2.6; });
   const rest = all.filter((line) => !taken.has(line)), free = read.filter((line) => !taken.has(line));
   for (const line of rest) {
     for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
-      const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
-      if (!said || (/sort|^[ (]*(?:bank )?account/i.test(said) && firms(line)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
+      const at = from + (line.text[from] === '(' ? 1 : 0), [said = ''] = OWN.exec(line.text.slice(at)) ?? [], to = at + said.length, after = line.text.slice(to);
+      if (!said || ((/sort/i.test(said) || ACCOUNT.test(said)) && firms(line, after)) || (from && ((!COUNTED.test(said) && !isBorn(said) && !(ACCOUNT.test(said) && /sort code/i.test(line.text.slice(0, from)))) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
       const n = ownNumber(after, said);
       if (n) part(line, to, to + n);
       else if (!from && !after) {
-        const its = free.filter((one) => one !== line && ownNumber(one.text, said) === one.text.length && !ringsHere(bare(one.text)) && (/nhs|chi|patient|hospital/i.test(said) || !rings(one.text, '')));
+        const its = free.filter((one) => one !== line && ownNumber(one.text, said) === one.text.length && (!ringsHere(bare(one.text)) || isChi(said, bare(one.text))) && (/nhs|chi|patient|hospital/i.test(said) || !rings(one.text, '')));
         const beside = its.filter((one) => Math.abs(one.bottom - line.bottom) < line.em * 0.7 && one.left > line.right - line.em * 0.5).sort((a, b) => a.left - b.left)[0], between = (one) => read.some((other) => other !== one && Math.abs(other.bottom - line.bottom) < line.em * 0.7 && other.left > line.right && other.right < one.left);
         const under = its.find((one) => { const down = one.bottom - line.bottom; return down > line.em * 0.7 && down < line.em * 2.6 && Math.min(Math.abs(one.left - line.left), Math.abs(one.right - line.right)) < line.em * 1.5; });
         const one = beside && !between(beside) ? beside : under;
@@ -377,6 +426,13 @@ export function whoseOf(lines, to = null) {
       }
     }
     if (free.includes(line) && ownNumber(line.text)) part(line, 0, line.text.length);
+  }
+  // and their own email address, by their name in it: never one at a firm's, whose name is on the page somewhere else too
+  const long = [...names].filter((name) => name.length > 3);
+  for (const line of rest) for (const it of line.text.split(' ')) {
+    const [, who, at] = EMAIL.exec(it) ?? [], from = line.text.indexOf(it);
+    if (!at || !(it === line.text || MAIL.test(line.text.slice(0, from))) || PUBLIC.test(at) || !isNamed(who, long)) continue;
+    if (POST.test(at) || !all.some(({ text }) => bare(text.split(it).join(' ')).includes(bare(at.split('.')[0])))) part(line, from, from + it.length);
   }
   // and whatever of these, or of their address, is said again, or stands in a longer one, as on the slip for the bank
   for (const line of rest) {
