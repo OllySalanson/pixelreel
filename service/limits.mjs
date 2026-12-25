@@ -141,6 +141,11 @@ export function connectionOf(address) {
   return `${whole.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
+/** A connection as what is sent to it is counted: as connectionOf, but an IPv6 one's first three parts (its /48), as a home may be given many a /64. */
+const lineOf = (address) => connectionOf(address).replace(/^([^:]*:[^:]*:[^:]*):.*::\/64$/, '$1::/48');
+
+const GIB = 2 ** 30;
+
 /** True if `address` is in one of `ranges`, each written like 192.0.2.0/24 (or one address). */
 export function inRanges(address, ranges) {
   const ip = ipv4Number(address);
@@ -260,6 +265,48 @@ export class EachDay {
 
   #key(caller) {
     return isIP(String(caller ?? '')) ? connectionOf(caller) : String(caller ?? '');
+  }
+}
+
+/**
+ * How many GiB may be sent to one internet connection in a UTC day: some 8,000 whole visits, where a school of a thousand has two or three GiB. And how many
+ * to everybody before the site's owner is told: ten times an ordinary day (25 Dec 2026).
+ */
+export const SENT_PER_DAY = 20, SENT_TELLS = 30;
+
+/** The largest things here, which a visit needs least: films, the press pack and what reads a PDF. */
+const LARGE = /\.(?:mp4|webm|mov|zip)$|^\/site\/pdf\//;
+
+/**
+ * What has been sent to each connection in a UTC day, in bytes, and whether one has had its share: room(caller, path), and sent(caller, bytes) once an answer has
+ * gone. Google charges for what is sent, so nothing here is sent to one connection without end. The largest things (LARGE) stop at half its share: a whole mobile
+ * network may share an address, and where one phone in it asks for a film all day, everybody else's pages and reels still come. Whoever calls from `ranges` is
+ * never full, as everybody who comes through Claude shares those. Counted in memory: a count is lost only where the copy stops, and one still sending does not.
+ * `perDay` is in GiB, 0 for no limit; `tell` is called once a day with the GiB sent to everybody, once it is `tells`.
+ */
+export class Sent {
+  constructor({ perDay = SENT_PER_DAY, ranges = CLAUDE_ADDRESSES, tells = SENT_TELLS, tell = () => {}, log = () => {}, now = () => Date.now() } = {}) {
+    Object.assign(this, { most: perDay * GIB, ranges, tells: tells * GIB, tell, log, now, day: 0, all: 0, each: new Map() });
+  }
+
+  room(caller, path = '') {
+    this.#today();
+    if (!this.most || inRanges(caller, this.ranges)) return true;
+    return (this.each.get(lineOf(caller)) ?? 0) < (LARGE.test(path) ? this.most / 2 : this.most);
+  }
+
+  sent(caller, bytes) {
+    this.#today();
+    const line = lineOf(caller), had = this.each.get(line) ?? 0, now = had + bytes, before = this.all;
+    this.each.set(line, now);
+    this.all += bytes;
+    if (this.most && !inRanges(caller, this.ranges)) for (const [share, what] of [[this.most / 2, 'no more films'], [this.most, 'nothing more']]) if (had < share && now >= share) this.log(`sent: one connection has been sent ${share / GIB} GiB today, and is sent ${what} until tomorrow`);
+    if (before < this.tells && this.all >= this.tells) this.tell(Math.round(this.all / GIB));
+  }
+
+  #today() {
+    const day = dayStart(this.now());
+    if (day !== this.day) { this.day = day; this.all = 0; this.each.clear(); }
   }
 }
 
