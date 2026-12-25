@@ -36,6 +36,8 @@ COPY vendor vendor
 RUN npm ci --omit=dev --no-audit --no-fund
 
 COPY . .
+# the scripts and styles as they are sent, so that whoever wakes the service does not wait for each to be squeezed (service/static.mjs)
+RUN node scripts/squeeze.mjs
 RUN mkdir -p /data && chown node:node /data
 
 ENV NODE_ENV=production PORT=8787 PIXELREEL_DATA=/data PIXELREEL_TRUST_PROXY=1 THREADS=2

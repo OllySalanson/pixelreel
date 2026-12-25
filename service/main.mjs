@@ -67,6 +67,7 @@ import { loadLibraries } from './libraries.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, Sent, SENT_PER_DAY, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
+import { practise } from './practise.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
 import { createService } from './server.mjs';
 import { Money, moneySaid } from './money.mjs';
@@ -325,6 +326,7 @@ server.listen(port, () => {
 });
 const calm = calmed(server);
 during('its libraries loading', calm.then(loadLibraries)).catch((err) => log(`a library could not be loaded ahead: ${err.message}`));
+if (writer) during('its rules being practised', calm.then(() => practise({ languages, narrators }))).catch((err) => log(`its rules could not be practised: ${err.message}`));
 if (bank) {
   during('its pictures loading', calm.then(makersReady)).then(() => {
     const drawn = bank.size - bank.committed.size;
