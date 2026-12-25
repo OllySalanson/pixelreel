@@ -61,7 +61,7 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
     IntersectionObserver: still, ResizeObserver: still, MutationObserver: still,
     requestAnimationFrame: () => 0, cancelAnimationFrame() {}, addEventListener() {}, removeEventListener() {},
     matchMedia: () => ({ matches: false, addEventListener() {} }), getComputedStyle: () => ({ getPropertyValue: () => '' }),
-    fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); const value = answer(path, body); return { ok: true, status: 200, json: async () => structuredClone(value) }; }
+    fetch: async (path, init) => { const body = init?.body ? JSON.parse(init.body) : null; asked.push([path, body]); const value = answer(path, body); return { ok: true, status: 200, json: async () => structuredClone(value?.then ? await value : value) }; }
   };
   Object.assign(given, browser);
   given.window = given;
