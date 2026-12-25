@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { alsoIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
 import { callsFirst, HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
+import { Moment } from '../site/js/quiet.js';
 import { filmTrouble, tellsOfThem } from '../service/moment.mjs';
 
 const NIGHT = Date.parse('2026-12-25T02:00:00Z'), NOON = Date.parse('2027-01-06T12:00:00Z');
@@ -52,6 +53,13 @@ describe('being made to marry, or to be cut (madeto.js)', () => {
       assert.equal(rings('marry', place, NIGHT)[0], '+44 20 7008 5000', place);
     }
     assert.deepEqual(rings('home', 'PK'), [HELPLINES.anywhere.find], 'and nothing else is given to anybody there that was not');
+  });
+
+  it('keeps its own line first where Claude says no more than that they are hurt at home, and is told by Claude where the rules are not sure', () => {
+    const heard = (said, moment) => { const one = new Moment({ said, rule: troubleIn(said) }); one.hear({ moment, given: '' }); return [one.trouble, one.also]; };
+    assert.deepEqual(heard('my parents are making me marry my cousin', 'home'), ['marry', 'home']);
+    assert.deepEqual(heard('my parents are making me marry my cousin', 'marry'), ['marry', null]);
+    assert.deepEqual(heard('how long can they leave me out there if i refuse him', 'marry')[0], 'marry');
   });
 
   it('is said beside wanting to die, which goes first', () => {
