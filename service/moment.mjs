@@ -138,7 +138,9 @@ export const wasGiven = (status) => Boolean(status?.from) && status.from.what !=
  * asked, so not of one, nor of a link with nothing typed beside it, whose own address may say "heart-attack" (`notes`). A photo's reel made again, simpler or shorter, has no notes of its own, and is still that. Its reel has the
  * emergency's words, and goes on no list, as the same words do with no photo (putsAway).
  */
-export const typedDanger = (moment, status, notes) => moment?.asked === DANGER && ['picture', 'page'].includes(status?.from?.what)
+export const typedDanger = (moment, status, notes) => moment?.asked === DANGER && (status?.typed === true || typedBeside(status, notes));
+/** Whether anything was typed beside the photo or the link that the reel of `status` is made from. One that could not be made has no notes any more, and says so itself (`typed`, Reels.forget). */
+export const typedBeside = (status, notes) => ['picture', 'page'].includes(status?.from?.what)
   && ([notes].flat().some((note) => typeof note === 'string' && !isLink(note)) || (status.from.what === 'picture' && Boolean(status.again)));
 
 /** The gravest of `kinds` of moment, or null where none is known: one whose card opens with 999 first, then a danger, then the rest that have somebody to ring. */

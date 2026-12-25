@@ -12,7 +12,8 @@ import { ONLY } from '../src/library.js';
 import { lastingOf } from '../service/lasting.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
-import { helpOf } from '../service/official.mjs';
+import { typedDanger } from '../service/moment.mjs';
+import { helpOf, helpSent } from '../service/official.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
@@ -850,6 +851,62 @@ describe('the reels service', () => {
     const four = await reels.create(tea, { owned: true });
     await done();
     assert.ok((await kept(four.id)).includes('reel.json'));
+  });
+
+  it('says who to ring just as before on the page of a reel that could not be made, and lets go of all else its status had', async () => {
+    const behind = [], store = freshStore(), told = [], reels = new Reels({ store, record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: () => {}, during: (_, work) => { behind.push(work); } });
+    const unheard = reels.unheard.bind(reels), helps = (status) => [helpOf(status), helpSent(status)];
+    reels.unheard = async (id) => { told.push(helps(await reels.status(id))); return unheard(id); };
+    const checked = { on: '2026-12-25', from: [{ site: 'nhs.uk', url: 'https://www.nhs.uk/x' }] };
+    const left = async (question, topic, more = {}) => {
+      const { id } = await reels.begin('Your reel', { notes: [question], from: { what: 'question' }, made: { way: 'website', place: 'GB' }, owned: true, ...more });
+      await reels.write(id, { ...tea, topic, checked });
+      await reels.idle(); await Promise.all(behind);
+      const status = await reels.status(id);
+      assert.deepEqual(helps(status), told.at(-1), question);
+      return Object.keys(status).filter((name) => !['id', 'title', 'state', 'scenes', 'seconds', 'created', 'video', 'error', 'plain', 'made', 'from'].includes(name)).sort();
+    };
+    assert.deepEqual(await left('why is the bank rate 4 percent', 'money', { end: { name: 'Ann Lee', web: 'annlee.example' } }), [], 'nor a member\'s own ending');
+    assert.ok((await left('I am in debt and cannot pay my rent', 'money')).includes('help'));
+    assert.ok((await left('why do paper cuts hurt so much', 'health')).includes('topic'), 'and what is told to somebody only sent it');
+    // one made again has no notes of its own, and was left whole
+    const { id } = await reels.begin('Tea', { from: { what: 'question' }, again: 'A'.repeat(22), made: { way: 'website', place: 'GB' }, owned: true });
+    await reels.write(id, tea);
+    await reels.idle(); await Promise.all(behind);
+    assert.deepEqual([(await reels.status(id)).title, await store.get(`reels/${id}/reel.json`)], ['Your reel', null]);
+  });
+
+  it('opens on 999 for danger typed beside a photo, also where it is heard after its reel could not be made', async () => {
+    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, log: () => {} });
+    for (const [notes, typed] of [[['my son ate this'], true], [['https://heart-attack.example/x'], false]]) {
+      const { id } = await reels.begin('Your reel', { notes, from: { what: 'picture' }, owned: true }), beside = async () => typedDanger({ asked: 'danger' }, await reels.status(id), await reels.notesOf(id));
+      assert.equal(await beside(), typed);
+      await reels.fail(id, 'That did not work.');
+      await reels.forget(id, await reels.status(id));
+      assert.deepEqual([await reels.notesOf(id), await beside()], [[], typed]);
+    }
+  });
+
+  it('puts nothing back once a reel could not be read aloud, and a new copy takes away what a stopped one had not', async () => {
+    // a picture put right just after the voice failed wrote the whole letter again
+    const store = freshStore(), behind = [], look = Promise.withResolvers?.() ?? (() => { const one = {}; one.promise = new Promise((ok) => { one.resolve = ok; }); return one; })();
+    const reels = new Reels({ store, record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: () => {}, during: (_, work) => { behind.push(work); },
+      critic: async (raw) => { await look.promise; return { raw: { ...raw, title: 'Tea, looked at' } }; } });
+    const one = await reels.begin('Your reel', { notes: ['Dear Ms Okafor'], from: { what: 'writing' }, owned: true });
+    await reels.write(one.id, tea);
+    await reels.idle(); await Promise.all(behind);
+    look.resolve();
+    for (let i = 0; i < 20; i++) await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.equal(await store.get(`reels/${one.id}/reel.json`), null);
+    // stopped between the two: said to have failed, and its letter still there
+    const two = await reels.begin('Your reel', { notes: ['Dear Ms Okafor'], from: { what: 'writing' }, owned: true });
+    reels.forget = () => new Promise(() => {});
+    await reels.fail(two.id, 'That did not work.');
+    assert.notEqual(await store.get(`reels/${two.id}/notes.json`), null);
+    const next = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} });
+    await next.resume();
+    await next.resume();
+    assert.deepEqual([await store.get(`reels/${two.id}/notes.json`), await store.get(`making/${two.id}`)], [null, null]);
   });
 
   it('takes away what a reel that failed was asked with once the store can, where it cannot just then', async () => {
