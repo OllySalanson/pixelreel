@@ -1421,6 +1421,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
   if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
+  if (name === 'offline') Object.assign(links, { offlinetitle: escapeHtml(reelTitle('site-offline')), offlineposter: escapeHtml(posterName(reelTitle('site-offline'), '', 'Under a minute')) });
   if (name === 'claude') Object.assign(links, {
     long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,
     claudefree: 'It is free on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.',
@@ -1460,6 +1461,9 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     first: facts.first ? `<script type="module" src="${escapeHtml(facts.first)}"></script>\n` : '',
     styles: styles.map((style) => `${style}\n`).join(''),
     ahead: ahead.join('\n'),
+    // the owner's note button, but not on the page for no internet: its script is kept by nobody, and where a request hangs, as on wifi whose line is
+    // down, Reelie, his aerial and the picture all waited for it, as scripts run in the order they are named (25 Dec 2026)
+    bottle: name === 'offline' ? '' : '<script src="/bottle/bottle.js" defer></script>\n',
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
     description: escapeHtml(description ?? (facts.description && fill(facts.description, { ...said, ...costs })) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),
