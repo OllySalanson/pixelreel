@@ -96,14 +96,16 @@ export function startTheatre() {
 /** <button data-hear="reel-name">: plays that reel's first line, and stops it if pressed again. */
 export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
-    const audio = new Audio(), label = [...button.childNodes];
-    const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; };
+    const audio = new Audio();
+    let own = null;   // its own words, kept only while it says Stop: pressed before this script had come, what is in it as this begins is boot.js's "One moment.", and it said that for good once the voice was done (25 Dec 2026)
+    const quiet = () => { if (own) button.replaceChildren(...own); own = null; button.style.minWidth = ''; };
     let pressed = 0;   // which press it is on: one still being fetched when another voice is asked for, or this is pressed again, does not talk once it comes (24 Dec 2026)
     const talker = { pause() { pressed++; audio.pause(); audio.currentTime = 0; quiet(); } };
     addTalker(talker);
     for (const over of ['ended', 'pause']) audio.addEventListener(over, quiet);   // paused by the phone too: a call, or the headphones pulled out
     button.addEventListener('click', async () => {
-      if (!audio.paused) { talker.pause(); return; }
+      // by what it says, and not by whether a sound is on: the silence below plays from the press on, and a second press, a second later on a slow line, stopped that and nobody ever talked. Now it asks again
+      if (own) { talker.pause(); return; }
       hush(talker);
       const mine = ++pressed;
       audio.src = SILENCE;   // started in the press itself, as a phone plays nothing that begins once its words have come (unlock, player.js)
@@ -117,6 +119,7 @@ export function startHearing() {
         // Stop is shorter: the button keeps its width while it says it, so nothing beside or under it moves
         // (beside the radio, the button after it came up beside Stop, and all under them 40 pixels with it)
         button.style.minWidth = `${button.getBoundingClientRect().width}px`;
+        own = [...button.childNodes];
         button.textContent = 'Stop';
       } catch {
         quiet();
