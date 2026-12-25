@@ -358,7 +358,7 @@ export class Accounts {
    * where `reel` was given back already, or is not to be (quietly).
    */
   giveBack(id, taken, reel = null) {
-    return this.#change(id, (account) => (this.#quiet(account, reel) ? null : this.#given(account, taken, reel)));
+    return this.#change(id, (account) => (this.#quiet(account, reel)?.as === 'quiet' ? null : this.#given(account, taken, reel)));
   }
 
   /**
@@ -420,11 +420,13 @@ export class Accounts {
     return this.#change(id, (account) => (this.#quiet(account, reel) ? { ...account, quietly: account.quietly.filter((one) => one.reel !== reel) } : null));
   }
 
-  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not. */
+  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not, and was made in the month (or the day) that is for. */
   kept(id, reel, allowance) {
     return this.#change(id, (account) => {
-      if (this.#quiet(account, reel)?.as !== 'quiet') return null;
-      return { ...(allowance && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
+      const was = this.#quiet(account, reel);
+      if (was?.as !== 'quiet') return null;
+      const since = allowance && periodOf(allowance.from ?? this.now(), allowance.period);
+      return { ...(allowance && was.day >= since && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
     });
   }
 

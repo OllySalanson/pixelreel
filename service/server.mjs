@@ -927,11 +927,12 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   // marks it, so that its writer leaves that to them, and the one press that deletes it gives it back: of two at once the first had marked it,
   // the second deleted it, each left it to the other, and nobody was given it back (24 Dec 2026)
   const status = await reels.status(id), admitted = [...writing.values()].find((one) => one.id === id)?.admitted;
-  const stopped = status?.state === 'writing' && (!admitted?.back || admitted.stopping) ? status.counted : null;
+  // written a moment ago and still waiting to be read, it is as good as not: its page asks every second or two, and has Stop on it until it hears (25 Dec 2026)
+  const stopped = ['writing', 'queued'].includes(status?.state) && (!admitted?.back || admitted.stopping) ? status.counted : null;
   if (stopped && admitted) Object.assign(admitted, { taken: null, connection: null, back: true, stopping: true });
   const counted = (await reels.remove(id)) ? stopped : null;
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
-  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) })) ?? {};
+  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) || Boolean(status?.givenBack) })) ?? {};
   door?.over(id);
   sendJson(res, 200, { deleted: true, ...told }, headers);
 }

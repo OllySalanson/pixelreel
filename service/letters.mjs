@@ -5,7 +5,7 @@
 // were opened. Every one but those to sign in and about money has a way to stop them all in one press. Post sends them: what
 // is sent holds up nobody, and one that cannot go is a line in the log, but for one about money, which waits until it can.
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
-import { periodEnds } from '../site/js/given.js';
+import { hourSays, periodEnds, zoneHere } from '../site/js/given.js';
 import { asItIs } from './keep-awake.mjs';
 import { daySays, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 
@@ -66,6 +66,11 @@ ${after.map((line) => p(escape(line), 'font-size:16px;color:#454f68;')).join('\n
 
 /** A day as the pages say it, in the time zone kept with what they pay, or, with none, the UK's. */
 const dayOf = (at, zone) => daySays(at, zone ?? 'Europe/London');
+/** Until when, to its hour, as an email is kept and read on the day itself: "10:13 am on 5 February", where the page says the hour once it is near (untilWhen, given.js). */
+function untilOf(at, zone) {
+  const hour = hourSays(at, zoneHere(zone) ?? 'Europe/London');
+  return hour === 'midnight' ? `the end of ${kept(dayOf(at - 60_000, zone))}` : `${kept(hour)} on ${kept(dayOf(at, zone))}`;
+}
 const every = (allowance) => `every ${allowance.period === 'day' ? 'day' : 'month'}`;
 
 
@@ -96,10 +101,10 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     /** Something new, to whoever ticked New things: `title`, a few `lines` and one `button`. */
     news: ({ title, lines, button, stops }) => letter(baseUrl, { subject: title, before: lines[0], picture: 'news', title, lines, button, why: 'You asked for emails about new things.', stops, tag: 'news' }),
     /** Money taken: `taken` now, for `plan` of `count` reels a month, and `price` again on `next`. Where they pressed Pay for it, with until when they may have it back (`refund`). */
-    paid: ({ plan, taken, price, count, next, refund = null, zone = null }) => letter(baseUrl, {
+    paid: ({ plan, taken, price, count, next, first = true, refund = null, zone = null }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, picture: 'paid', title: 'Thank you.', mark: `${taken} paid.`,
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get your ${taken} back.`] : [])], why: pays, who, tag: 'money'
+      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get your ${taken} back.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
      * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real, nor any that began with
@@ -113,7 +118,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     /** Stopped, by them: what they paid for is theirs `until` then, or, where it was over already (null), nothing is; and until when they may have what they paid back (`refund`, and `back`, the sum), if they still may. */
     stopped: ({ until, refund = null, back = 'money', zone = null }) => letter(baseUrl, {
       subject: 'You have stopped paying', before: 'Nothing more will be taken.', picture: 'stopped', title: 'You have stopped.',
-      lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${kept(dayOf(until, zone))}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
+      lines: ['Nothing more will be taken.', until ? `You keep what you paid for until ${untilOf(until, zone)}. ${afterwards}` : afterwards.replace(/^Then you/, 'You').replace(/^Then your/, 'Your')], button: { words: 'Your account', to: account },
       after: [...(refund ? [`Want your ${back} back? Reply to this email by ${kept(dayOf(refund, zone))} and you get it. Your plan then ends at once.`] : []), 'Changed your mind? Start again there, any time.'], why: paid, who, tag: 'money'
     }),
     /** Ended before the month they paid for was, as when they asked for that money back (docs/deploy.md): nothing came to say that it was done, and their account had gone back to free without a word (25 Dec 2026). */
@@ -164,7 +169,7 @@ const STILL = {
 };
 
 /** Those of which only the last is still so. */
-const TURNS = ['stopped', 'again'];
+const TURNS = ['stopped', 'again', 'returned'];
 
 /** How long one waits before it is tried again, and how long it is kept: after two weeks it is news to nobody. */
 const AGAIN_MS = 10 * 60_000, KEEP_MS = 14 * 86_400_000;

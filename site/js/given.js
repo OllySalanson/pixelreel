@@ -267,6 +267,13 @@ export function backSays(back, at = {}) {
   return when && `More ${when}.`;
 }
 
+/** The hour it is `at`, "4 pm", "10:13 am" or "midnight", in `zone`, their browser's unless given. */
+export function hourSays(at, zone = undefined) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at).map((part) => [part.type, part.value]));
+  const hour = Number(parts.hour), minute = Number(parts.minute);
+  return hour === 0 && minute === 0 ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+}
+
 /**
  * When that is, alone: "on 1 January", "from midnight", "from 11 am tomorrow". Empty for no `back`. An hour is said on the clock in
  * front of them, and a day in `kept`, the time zone a month that is paid for was bought in, as everything else says it (daySays, till.js).
@@ -274,10 +281,7 @@ export function backSays(back, at = {}) {
 export function backWhen(back, { now = Date.now(), zone = undefined, kept = undefined } = {}) {
   if (!Number.isFinite(back)) return '';
   const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(back).map((part) => [part.type, part.value]));
-  const hour = Number(parts.hour), minute = Number(parts.minute);
-  const midnight = hour === 0 && minute === 0;
-  const time = midnight ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+  const time = hourSays(back, zone), midnight = time === 'midnight';
   // midnight is the start of the day after the one it ends, and needs no word for it tonight; any other time on the
   // visitor's next day says tomorrow; past that (a month's end) the date alone, its hour said once it is near: a month paid for
   // at 10:13 pm said "from 10:13 pm on 23 January" for all of that month

@@ -114,6 +114,8 @@ describe('what each email says', () => {
     assert.doesNotMatch(all.stopped.text, / back\?/);
     assert.match(all.returned.text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n.*If you asked for your money back, it goes to the card you paid with\. Banks can take two weeks\./s);
     assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\?/, 'and one kept waiting since before the sum was said');
+    assert.match(letters.stopped({ until: Date.parse('2027-02-05T10:13:00Z') }).text, /You keep what you paid for until 10:13\u00a0am on 5\u00a0February\./, 'read on that morning, the day alone was all of it');
+    assert.match(letters.stopped({ until: Date.parse('2027-02-05T00:00:00Z') }).text, /until the end of 4\u00a0February\./);
     assert.match(letters.stopped({ until: null }).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n/);
   });
 

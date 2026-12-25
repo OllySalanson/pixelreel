@@ -270,7 +270,7 @@
     read.disconnect();
     // what is left, in its places on the page, as showLeft (door.js) puts it there
     for (const [name, words] of Object.entries(left?.says ?? {})) {
-      if (typeof words === 'string' && /^[a-z-]{1,16}$/.test(name)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
+      if (typeof words === 'string' && /^[a-z-]{1,16}$/.test(name)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = left.turns <= Date.now() ? words.replace(' tomorrow', '') : words;
     }
     fit();
   });

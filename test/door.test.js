@@ -1623,7 +1623,7 @@ describe('the website with the front door on', () => {
     // "until 5 February" was read on that morning as all of that day, and it was over at 10:13; and "from 4 pm tomorrow" was drawn from here the next morning (25 Dec 2026)
     const ending = Date.parse('2026-12-21T10:13:00Z'), stopped = (then) => leftHere({ left: 5, most: 20, period: 'paid', back: ending, called: 'Big', then: 3 }, { now: then, zone: 'Europe/London' });
     assert.deepEqual([now - 3 * 86_400_000, now, ending - 3_600_000].map((then) => stopped(then).says['left-says']), ['5 reels left, until 21 December', '5 reels left, until 10:13 am tomorrow', '5 reels left, until 10:13 am']);
-    assert.deepEqual([now, ending - 3_600_000].map((then) => stopped(then).until), [Math.min(ending, new Date(now).setHours(24, 0, 0, 0)), ending], 'and "tomorrow" is kept no longer than today');
+    assert.deepEqual([now, ending - 3_600_000].map((then) => [stopped(then).until, stopped(then).turns]), [[ending, new Date(now).setHours(24, 0, 0, 0)], [ending, undefined]], 'and "tomorrow" is kept no longer than today, though what is left is');
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
     assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 for £1 a month.', true], ['1 free reel left this month', 'Get 20 for £1 a month.', true], ['No free reels left this month', 'Get 20 for £1 a month.', true]], 'and what more costs, where there is more to buy');
     assert.equal(leftHere({ left: 0, most: 3, period: 'month', back }, at).none, true);
@@ -3164,7 +3164,7 @@ describe('a new reel through the front door', () => {
     assert.equal(failed.status, 200);
     await written();
     answers = [];
-    const { id } = await failed.json();
+    const { id, key } = await failed.json();
     assert.equal((await reels.status(id)).givenBack, true);
     // the device's cookie lists every reel it made, the failed one among them, and only the failed one is not counted
     let device = cookieOf(failed, MADE_COOKIE);
@@ -3174,6 +3174,10 @@ describe('a new reel through the front door', () => {
       device = cookieOf(next, MADE_COOKIE);
     }
     assert.equal(device.split('.').length, 4, 'the day and three reels');
+    // deleted, it was a reel that is gone, and those count: told it had not used one up, they were asked to sign in (25 Dec 2026)
+    const tidied = await stop({ id, key }, { ...at, cookie: device });
+    assert.deepEqual([tidied.status, tidied.device.includes(id), tidied.device.split('.').length], [200, false, 3]);
+    device = tidied.device;
     assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that were made do');
     await written();
   });
@@ -3296,6 +3300,22 @@ describe('a new reel through the front door', () => {
     assert.deepEqual((await stop(reel, from)).stopped, { back: true, left: 2 }, 'and this one says so too');
     const now = await door.accounts.find(id);
     assert.deepEqual([door.accounts.made(now, { period: 'day' }), now.stops.count], [1, 1]);
+  });
+
+  // its page asks every second or two, and had Stop on it for a moment after it was written: pressed then, it was one of theirs, and nothing said so (25 Dec 2026)
+  it('gives back a reel stopped as it is written, before its voice has begun on it', async (t) => {
+    const { id } = await door.accounts.signIn(emailOf('justthen@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.207', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    const { record } = reels, reads = [];
+    t.after(() => { reels.record = record; for (const read of reads.splice(0)) read(); });
+    reels.record = (...given) => new Promise((ok) => { reads.push(ok); }).then(() => record(...given));
+    const [first, waits] = [await (await ask({ ...from, 'x-reel-check': token() })).json(), await (await ask({ ...from, 'x-reel-check': token() })).json()];
+    await server.written();
+    assert.equal((await reels.status(waits.id)).state, 'queued', 'behind the first, which is being read');
+    assert.deepEqual((await stop(waits, from)).stopped, { back: true, left: 2 });
+    assert.equal((await stop(first, from)).stopped, undefined, 'and one that is being read is theirs');
+    assert.equal(door.accounts.made(await door.accounts.find(id), { period: 'day' }), 1);
+    reels.record = record; for (const read of reads.splice(0)) read();
+    await written();
   });
 
   it('gives an account back a reel stopped before it was written, three a day, and says how many are left', async (t) => {
