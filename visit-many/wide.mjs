@@ -1,0 +1,20 @@
+// The first screen, and the second, of each page on tablets and folding phones: one sheet a shape, and what is off the side of any
+import { chromium, webkit } from 'playwright';
+import { readFileSync } from 'node:fs';
+const [site, out] = process.argv.slice(2), wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const shapes = [['laptop', 1440, 900], ['monitor', 1920, 1080], ['big-monitor', 2560, 1440], ['very-wide', 3440, 1440]];
+const pages = [['home', '/'], ['wall', '/examples'], ['prices', '/plans'], ['how', '/how'], ['answer', '/watch/why-does-popcorn-pop'], ['claude', '/claude'], ['app', '/app'], ['about', '/about'], ['privacy', '/privacy'], ['press', '/press'], ['gone', '/no-such-page'], ['reel', null]];
+const OFF = () => { const wide = document.documentElement.clientWidth, off = []; for (const el of document.querySelectorAll('body *')) { if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || el.closest('[aria-hidden="true"]') || !el.innerText?.trim() && !['BUTTON', 'IMG', 'CANVAS', 'INPUT', 'TEXTAREA'].includes(el.tagName)) continue; const r = el.getBoundingClientRect(); if (r.width < 3 || r.height < 3) continue; let clip = false; for (let up = el.parentElement; up; up = up.parentElement) if (['auto', 'scroll', 'hidden', 'clip'].includes(getComputedStyle(up).overflowX) && up !== document.body && up !== document.documentElement) { clip = true; break; } if (!clip && (r.right > wide + 1 || r.left < -1)) off.push(`${el.tagName.toLowerCase()}.${el.classList[0] ?? ''} ${Math.round(r.left)} to ${Math.round(r.right)}`); } return { scroll: document.documentElement.scrollWidth - wide, off: off.slice(0, 4), empty: Math.round(document.documentElement.scrollHeight) }; };
+const chrome = await chromium.launch(), safari = await webkit.launch(); let made = null;
+{ const page = await (await chrome.newContext({ serviceWorkers: 'block' })).newPage(); await page.route(/google-analytics|googletagmanager/, (route) => route.abort()); await page.goto(site + '/'); await page.fill('#mynotes-box', 'how does a tent zip close so tightly'); await wait(500); await page.click('#mynotes-make'); await page.waitForURL(/\/r\//); made = new URL(page.url()).pathname; await wait(25000); await page.close(); }
+for (const [name, width, height] of shapes) {
+  const browser = /^laptop/.test(name) ? safari : chrome, context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, locale: 'en-GB', serviceWorkers: 'block', reducedMotion: 'reduce' }); await context.route(/google-analytics|googletagmanager/, (route) => route.abort());
+  const page = await context.newPage(), shots = []; page.setDefaultTimeout(20000);
+  for (const [what, path] of pages) {
+    try { await page.goto(site + (path ?? made)); await page.evaluate(() => document.fonts.ready); await wait(900); const said = await page.evaluate(OFF); if (said.scroll > 0 || said.off.length) console.log('OFF', name, what, JSON.stringify(said)); shots.push([`${name} ${what}`, (await page.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')]); await page.evaluate(() => scrollTo(0, innerHeight * 0.92)); await wait(350); shots.push([`${what}, next screen`, (await page.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')]); } catch (error) { console.log('MISSED', name, what, error.message.split('\n')[0]); }
+  }
+  const across = 3, each = Math.floor(1840 / across) - 8, board = await (await chrome.newContext({ viewport: { width: 1840, height: 900 } })).newPage();
+  await board.setContent(`<body style="margin:0;background:#888;font:700 13px sans-serif;display:flex;flex-wrap:wrap;gap:8px">${shots.map(([says, data]) => `<div style="width:${each}px">${says}<img style="width:100%;display:block" src="data:image/jpeg;base64,${data}"></div>`).join('')}`); await wait(400);
+  await board.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 62, fullPage: true }); await board.close(); await context.close(); console.log('SHEET', name, shots.length);
+}
+await chrome.close(); await safari.close();
