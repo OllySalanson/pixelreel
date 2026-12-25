@@ -1031,9 +1031,10 @@ export class Saved {
    * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
   /**
-   * What `ask` says of typed `question`, which has a reel kept or being written for it, however many press it: the first TIMES_HEARD to press it in a day are each asked about, and told what
-   * was said of theirs, as whoever types anything else is; whoever presses it after them is told the gravest of what was said. So one question in a link that thousands follow never uses up
-   * the day's looks, which are for words nobody has asked before. Where it could not say, that is none of them. With its question mark and without it are two, as only words with none are
+   * What `ask` says of typed `question`, which has a reel kept or being written for it, however many press it: whoever is among the first TIMES_HEARD to press it in a day is asked about, and
+   * told what was said of theirs, as whoever types anything else is; whoever presses it after them is told the gravest of what was said. So one question in a link that thousands follow never
+   * uses up the day's looks, which are for words nobody has asked before. Where just one of them was heard to be anything but fine, that may be one misreading, which everybody would be told all
+   * day, or the one that heard it: then each is asked about as before. Where it could not say, that is none of them. With its question mark and without it are two, as only words with none are
    * asked what they may hint at (mayHint in moment.mjs).
    */
   async once(question, ask) {
@@ -1045,10 +1046,11 @@ export class Saved {
       this.heard.set(key, heard);
       if (this.heard.size > MOST_HEARD) this.heard.delete(this.heard.keys().next().value);
     }
-    if (heard.said.length >= TIMES_HEARD) return gravest(await Promise.all(heard.said)) ?? ask().catch(() => null);
-    const one = ask().catch(() => null).then((said) => { if (!said) heard.said = heard.said.filter((other) => other !== one); return said; });
-    heard.said.push(one);
-    return one;
+    const enough = () => heard.said.length >= TIMES_HEARD;
+    if (enough() && heard.said.filter((kind) => !isFine(kind)).length !== 1) return gravest(heard.said);
+    const said = await ask().catch(() => null);
+    if (said && !enough()) heard.said.push(said);
+    return said;
   }
 
   /** True if a reel written for typed `question` may be given to others who ask it while it is written (lead()): one that would be kept (later()). */

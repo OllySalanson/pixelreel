@@ -685,14 +685,20 @@ describe('the things to try, kept ready', () => {
     says = 'ordinary';
     assert.equal(await told('how do trams work'), 'ordinary');
     assert.equal(asks.length, 3);
-    // the thirty-first is told the gravest of them all, and nobody is asked
+    // the thirty-first is told the gravest of them all, and nobody is asked, unless only one of them was anything but fine: that may be a misreading, so each is asked about still
     const once = (said, words = 'HOW DO TRAMS WORK') => server.saved.once(words, async () => { asks.push(words); if (said instanceof Error) throw said; return said; });
     while (asks.length < 30) assert.equal(await once('ordinary'), 'ordinary');
-    assert.deepEqual([await told('how do trams work'), await told('how do trams work'), asks.length], ['unsure', 'unsure', 30]);
-    assert.equal(await once('ordinary', 'how do trams work?'), 'ordinary', 'with its question mark it is another, as only words with none are asked what they hint at');
-    // where nobody could say, that is none of the thirty, and with thirty who press together and none of them told, each is asked about
-    const lost = await Promise.all(Array.from({ length: 31 }, (_, i) => once(i < 30 ? i % 2 ? null : new Error('away') : 'child', 'why do cats purr')));
-    assert.deepEqual([lost.slice(0, 30).every((said) => said === null), lost[30]], [true, 'child']);
+    assert.deepEqual([await told('how do trams work'), await told('how do trams work'), asks.length], ['ordinary', 'ordinary', 32]);
+    const many = async (words, all) => { const each = await Promise.all(all.map((said) => once(said, words))), before = asks.length; return [each, await once('talk', words), asks.length - before]; };
+    assert.deepEqual(await many('why do cats purr', Array(30).fill('ordinary')), [Array(30).fill('ordinary'), 'ordinary', 0]);
+    assert.deepEqual((await many('why do owls hoot', [...Array(28).fill('ordinary'), 'child', 'unsure'])).slice(1), ['child', 0]);
+    assert.deepEqual((await many('why do owls hoot?', [...Array(29).fill('ordinary'), 'child'])).slice(1), ['talk', 1], 'with its question mark it is another, as only words with none are asked what they hint at');
+    // where nobody could say, that is none of the thirty
+    const lost = Array.from({ length: 30 }, (_, i) => (i % 2 ? null : new Error('away')));
+    assert.deepEqual(await many('why do dogs bark', lost), [Array(30).fill(null), 'talk', 1]);
+    // and nobody waits for somebody else's
+    const late = server.saved.once('why do bees hum', () => new Promise(() => {}));
+    assert.equal(await Promise.race([late, once('ordinary', 'why do bees hum')]), 'ordinary');
     // and the next day they are asked again
     now += 86_400_000;
     assert.equal(await told('how do trams work'), 'ordinary');
