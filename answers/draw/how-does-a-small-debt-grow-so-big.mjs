@@ -4,9 +4,9 @@ export const question = 'How does a small debt grow so big?', title = 'DEBT GROW
 export const says = [
   'A debt grows big because interest adds to itself. Fees pile on, and small payments barely touch the amount owed.',
   'Interest is charged on what you owe. Then you pay interest on that interest too, like a snowball rolling downhill.',
-  'Paying only the minimum covers interest first, not the debt itself. So the balance falls very slowly, month after month.',
+  'Pay only the minimum, and most of it goes on interest, with only a little off the debt. So the balance falls very slowly, month after month.',
   'Miss a payment, and a late fee may be added at once. Another fee can follow if that payment bounces.',
-  'Fall behind, and you may lose a cheap rate. A higher penalty rate then makes every month cost more.',
+  'Fall behind, and you may lose a cheap rate. The card\'s usual rate, often far higher, then makes every month cost more.',
   'Owe one hundred pounds at high interest, with fees added. A year later, you may owe far more than that.',
   'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.'
 ];

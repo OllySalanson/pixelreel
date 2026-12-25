@@ -5,7 +5,7 @@ import { describe, it, mock } from 'node:test';
 import { DOCX_TYPE, GivenError, HOUR_SAYS, NOTE_MAX, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, TEXT_MAX } from '../site/js/given.js';
 import { claimWanted, keepWords, SIGN_IN_KEEP_MS, tabWord, WALL_ASKED, WANTED, wordsAt } from '../site/js/unsent.js';
 import { INSTEAD_LINK } from '../site/js/watch.js';
-import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort, NOTHING_HEARD, heardWords, piecesAreFinal } from '../site/js/notes.js';
+import { ASIDE_SAYS, peekOf, riseOf, standsOver, FINISH_MOST, QUIET_MOST, sentFile, ABOUT_HINT, ASKED_MAX, askedFor, cameBack, canMake, cannotRead, cutShort, failedSays, outdated, KEPT_SAYS, READY_TITLE, FILE_SAYS, fitIn, FILES_SAY, grownTo, keptAs, linkCameIn, linkLook, linkName, loneLink, MORE_MS, moreAbout, MOST_LINES, noteRequest, notesOf, othersFirst, ONE_FILE_SAYS, PAUSED_HREF, pausedLink, READY_LINK, readyHref, readNotes, rememberPassed, rememberTried, sayWithReady, sentFirst, settleAsked, speechHere, startsNote, makesReel, goesOn, askedHere, stopAsked, clearOfKeyboard, KEYBOARD_LEAST, takesKeys, tidyNote, writeNotes, writtenIn, dropWanted, keepWanted, takeWanted, broughtOn, keepShort, NOTHING_HEARD, heardWords, piecesAreFinal } from '../site/js/notes.js';
 import { MORE_SAYS } from '../site/js/given.js';
 import { FORGOTTEN } from '../site/js/unsent.js';
 import { urgentOf } from '../site/js/urgent.js';
@@ -594,6 +594,14 @@ describe('words pasted into the line that do not fit', () => {
   it('says only the start went in, and on a reel where the whole of it can go', () => {
     assert.equal(cutShort(), `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it in the box on the home page.`);
     assert.equal(cutShort(true), 'That is more than 60,000 letters, so only the start of it went in.');
+    // said only while what it is said of is there: it stood under a short question typed in its place
+    for (const first of [true, false]) {
+      const most = first ? 60_000 : NOTE_MAX, said = cutShort(first);
+      assert.ok(!outdated(said, { words: 'x'.repeat(most), link: null, first }) && !outdated(said, { words: 'x'.repeat(most - 9), link: null, first }), 'a word or two taken out, it is still only the start');
+      assert.ok(outdated(said, { words: '', link: null, first }) && outdated(said, { words: 'Why is the sea salty?', link: null, first }));
+    }
+    assert.ok(outdated('Link removed.', { words: '', link: 'https://shopa.example/rota' }) && !outdated('Link removed.', { words: 'Is it mine?', link: null }));
+    assert.ok(!outdated('Photo added. More pages? Add them too.', { words: '', link: 'https://shopa.example/rota' }), 'and nothing else that is said');
   });
 });
 
@@ -1003,6 +1011,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(box.style.height, '24px');
       assert.ok(type(long) > 0, 'and pasted in again, it is measured once');
       assert.equal(box.style.height, `${8 * 24}px`);
+    } finally { page.put(); }
+  });
+
+  // signed in on a laptop it is stretched to the height of the pictures beside it: measured so, an empty one was as tall as they let it be, and a round number of lines, which at 1366 pixels
+  // was 9 more than there was room for (24 Dec 2026)
+  it('is measured by its words, not by the room it is stretched to fill', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome({ words: 'How do bees make honey?' }), box = page.parts['mynotes-box'];
+    Object.defineProperty(box, 'scrollHeight', { get() { return this.style.flex === 'none' ? 24 : 255; } });
+    globalThis.getComputedStyle = () => ({ visibility: 'visible', fontSize: '20px', lineHeight: '24px', paddingTop: '0', paddingBottom: '0', borderTopWidth: '0', borderBottomWidth: '0' });
+    try {
+      startNotes('make', { first: true }).ready();
+      assert.deepEqual([box.style.height, box.style.flex], ['24px', ''], 'and it is stretched again after');
     } finally { page.put(); }
   });
 
@@ -1667,6 +1687,41 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
       page.put();
+    }
+  });
+
+  // six pages of a letter shared from a phone, and four went in; a long one lost its last line, "Reply by Friday". Both were made into a reel at once, and nobody was told (24 Dec 2026)
+  it('makes nothing yet of what a phone shared where not all of it went in, and says so with the rest in the box, ready to make', async () => {
+    const { cutShort, leftOutSays, startNotes } = await import('../site/js/notes.js'), asked = [];
+    for (const had of ['', 'My own question']) {
+      const page = doorHome({ fetch: (to) => { if (String(to) === '/try') asked.push(to); return /reader/.test(to) ? Promise.resolve({ ok: false }) : new Promise(() => {}); } }), { document } = globalThis, make = document.createElement, was = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');   // the pen has no reader here, and leaves the photos as they are
+      const XHR = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest'), clear = printed(), jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+      Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; asked.push('sent'); } open() { /* nowhere */ } setRequestHeader() { /* none needed */ } send() { /* never answered */ } } });
+      Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1100, height: 1500, close() {} }) });
+      document.createElement = (tag) => (tag !== 'canvas' ? make.call(document, tag) : Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage() {}, getImageData: () => clear }), toBlob: (done) => done(new File([new Uint8Array(500)], 'joined.jpg', { type: 'image/jpeg' })) }));
+      const says = () => page.parts['mynotes-says'].textContent, box = page.parts['mynotes-box'], wait = () => new Promise((done) => { setTimeout(done, 40); });
+      try {
+        const notes = startNotes('make', { first: true });
+        notes.ready();
+        box.value = had;
+        await notes.file(jpg('page 1.jpg'), { more: [2, 3, 4, 5, 6].map((n) => jpg(`page ${n}.jpg`)), words: 'What must I do?', andMake: true });
+        await wait();
+        assert.deepEqual([asked, says().startsWith(leftOutSays(['page 5.jpg', 'page 6.jpg'])), box.value, page.parts['mynotes-make'].disabled], [[], true, 'What must I do?', false]);
+        assert.equal(/My own question/.test(JSON.stringify(readNotes(globalThis.sessionStorage, 'make:under'))), Boolean(had), 'what was there waits to one side');
+        const letter = `${'Dear tenant, this is about your rent and your heating. '.repeat(1300)}Reply by Friday.`;
+        notes.add(letter, { andMake: true });
+        await wait();
+        assert.deepEqual([asked, says().startsWith(cutShort(true)), page.parts['mynotes-make'].disabled], [[], true, false]);
+        assert.ok(box.value.length > 50_000 && letter.startsWith(box.value.slice(0, 200)), 'with as much of it as goes in');
+        notes.add('Dear tenant, reply by Friday.', { andMake: true });   // all of a shorter one goes in, and is made at once as ever
+        await wait();
+        assert.deepEqual([asked.length, box.value], [1, 'Dear tenant, reply by Friday.']);
+      } finally {
+        asked.length = 0;
+        document.createElement = make;
+        for (const [name, old] of [['createImageBitmap', was], ['XMLHttpRequest', XHR]]) if (old) Object.defineProperty(globalThis, name, old); else delete globalThis[name];
+        page.put();
+      }
     }
   });
 

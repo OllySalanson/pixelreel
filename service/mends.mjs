@@ -71,8 +71,7 @@ export const MENDS = [
 
   // how do they get the caffeine out of coffee: beans in water already full of flavour lose only caffeine; the gas is squeezed until it flows; and roasting drives off the washing liquid, not the caffeine
   { was: 'Swiss Water passes it through charcoal trapping caffeine, letting flavour through. Beans soak the flavour back up.',
-    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
-    caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.', caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
   { was: 'With carbon dioxide, liquid gas under pressure draws caffeine out instead. Releasing pressure sends the gas, and caffeine, away.',
     say: 'Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.',
     caption: 'Squeezed gas pulls the caffeine out.' },
@@ -375,24 +374,22 @@ export const MENDS = [
   // why does ice cream give you brain freeze: the line says the roof of the mouth, not the throat
   { was: 'Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle.',
     caption: 'Slow down, or press your tongue to the roof of your mouth.' },
+
   // what is the cloud: in the old drawings the computers stood outside the cloud, joined to it; the cloud was for the part nobody needed to see
   { was: 'Early diagrams drew the internet as a cloud, with computers inside. The name stuck, even though the machines are firmly on the ground.',
     say: 'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.' },
 
   // how does insurance make any money: what is left has to pay its running costs first; claiming is rare in a year, not for ever, and only with some kinds of cover; and a premium buys a promise, not a slice of the pot
   { was: 'Insurance makes money because it collects more in premiums than it pays out in claims. The difference is its profit.',
-    say: 'Insurance mostly makes money by collecting more in premiums than it pays out in claims. After its running costs, what is left is profit.' },
+    say: 'An insurer charges everybody a little, pays the few who claim, and invests the rest while it waits. What is left after its costs is profit.', caption: 'Many pay a little. A few claim.' },
   { was: 'In any year, most people never make a claim at all. So the pot grows faster than it shrinks.',
-    say: 'In any year, most people with home or car insurance make no claim at all. So in most years, more goes into the pot than comes out.',
-    caption: 'Most people make no claim in a year.' },
+    say: 'In any year, most people with home or car insurance make no claim at all. So a small payment from everybody covers the few big bills.', title: 'Few people claim', caption: 'Most people make no claim in a year.' },
   { was: 'When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.',
-    caption: 'Claims are paid from the pot.' },
+    say: 'When somebody crashes a car or floods a kitchen, the bill is paid from that shared pot. They pay the first part themselves, called the excess.', caption: 'The pot pays, after the excess.' },
   { was: 'Insurers also invest premiums while they wait, and charge riskier people more. That extra helps top up the pot further.',
     say: 'Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.' },
   { was: 'So your premium is not saving for your claim alone. It buys your share of everyone\'s pot, in case.',
-    say: 'So your premium is not money saved up for you. It buys a promise: if something it covers goes wrong, everyone\'s pot will help you.',
-    title: 'A promise',
-    caption: 'Your premium buys a promise of help.' },
+    say: 'So your premium is not money saved up for you. It buys a promise, but only for what your policy covers, so read what it leaves out.', title: 'A promise', caption: 'A promise, but only for what it covers.' },
 
   // how does a phone charge with no wire: water turns a wheel one way, and this goes back and forth; and the link is not wider than a cable, it loses more on the way
   { was: 'Your phone has a coil too. The changing field, washing over it like water over a wheel, pushes electricity round it.',
@@ -401,9 +398,74 @@ export const MENDS = [
     say: 'That\'s why a wireless pad works through a thin case, but is usually slower than a cable. Some of the power is lost on the way, as heat.',
     caption: 'Through a thin case, but slower than a cable.' },
 
-  // how does a small debt grow so big: whoever cannot pay is not to be told to pay more, and help is free (StepChange, National Debtline)
+  // how do you spot a fake email: hurry is one of five signs; and what to do after a click is to change the password too, and to report it (NCSC, Citizens Advice)
+  { was: 'A fake email rushes you before you check who sent it. That rush is the biggest warning sign.',
+    say: 'A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.' },
+  { was: 'If you already clicked or paid, contact your bank or card provider straight away. Otherwise, delete it, and warn anyone it pretended to be.',
+    say: 'If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it.',
+    caption: 'Clicked or paid? Ring your bank straight away.' },
+
+  // why do you walk in and forget why: most people, now and then; whoever keeps having trouble with their memory is told whom to ask (NHS)
+  { was: 'It\'s normal, and it happens to everyone every day. If you need the errand, say it aloud, or carry something as a cue.',
+    say: 'Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor.',
+    title: 'Most people do it', caption: 'Saying your errand aloud can help.' },
+
+  // why does time speed up as you get older: one idea of several, and none is settled
+  { was: 'Time feels faster as each year becomes a smaller part of your life. At ten it\'s a tenth; at fifty, a fiftieth.',
+    say: 'Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it\'s a tenth; at fifty, a fiftieth.',
+    caption: 'One idea: each year is a smaller part of your life.' },
+  // and its doorway is one idea, which a later study hardly found; going back did not bring it back when the people who found it tested that (the British Psychological Society)
+  { was: 'That\'s why walking back makes it rush back at once. The old room brings the old place, and its story, back with it.',
+    say: 'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.', title: 'Walk back?', caption: 'Going back did not help, when it was tested.' },
+  { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
+    say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
+  { was: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
+    title: 'Short memory', caption: 'Short-term memory holds only a few things.' },
+  // why do you jolt awake as you fall asleep: it comes as you drift off, and nobody says "ignorable"
+  { was: 'Your brain keeps checking those signals, because sudden stillness could mean you\'ve fallen, been knocked over, or lost your balance.',
+    say: 'Nobody is certain why, but one idea is that your brain keeps checking on you, as going suddenly limp could mean you\'ve fallen, or lost your balance.', caption: 'One idea is that your brain checks you are safe.' },
+  { was: 'You jolt awake because your brain may think you\'re falling as you drift off, and orders your muscles to catch you.',
+    caption: 'Your brain may think you are falling as you drift off.' },
+  { was: 'Once you\'re properly asleep, that checking goes quiet, which is why jerks strike only at the edge, not through the night.',
+    say: 'Once you\'re properly asleep, that checking goes quiet, which may be why jerks strike only at the edge, not through the night.', title: 'Only at the edge', caption: 'Deeper sleep may switch the checking off.' },
+  { was: 'An occasional jerk is harmless, so knowing it\'s a false alarm, you can relax and drift back to sleep.',
+    title: 'Nothing to worry about', caption: 'A jolt now and then is harmless.' },
+  // why is space dark: there is a little dust
+  { was: 'In space there\'s next to no air, and no dust hanging about either. So sunlight just travels straight, instead of spreading out.',
+    say: 'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.' },
+  // how did people wake before alarm clocks: a cockerel, as it is told here, and cheap clocks took until the 1940s to put the knockers out of work (Live Science, the BBC)
+  { was: 'Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially roosters, also woke households early.',
+    say: 'Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially cockerels, also woke households early.', title: 'Bells and cockerels' },
+  { was: 'Cheap mechanical alarm clocks arrived in the late eighteen hundreds and spread widely. They rang reliably, without anyone standing by.',
+    say: 'Cheap wind-up alarm clocks came in from the late eighteen hundreds. By the nineteen forties they had put most of the knockers out of work.', caption: 'Cheap alarm clocks came in from the late 1800s.' },
+  // how do vending machines know a coin: a few do look at its picture, one that is the wrong size falls through, and now and then a foreign one of the same size and metal gets by
+  { was: 'It doesn\'t recognise a coin by its picture. Vending machines measure its size and metal, checking them against a genuine coin.',
+    say: 'Most don\'t go by the picture on a coin. They measure its size and metal, and check them against a genuine coin.' },
+  { was: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it is pushed straight back out.',
+    say: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it falls straight through to the tray.' },
+  { was: 'That\'s why a washer or foreign coin is rejected, even when the slot fits. Looking right isn\'t enough; it has to measure right too.',
+    say: 'That\'s why a washer or foreign coin is nearly always turned down, even when the slot fits. Looking right isn\'t enough; it has to measure right too.', caption: 'Most washers and foreign coins fail the test.' },
+  // how does a video call cross the ocean: a very few go by satellite (TeleGeography)
+  { was: 'So you can chat live across the world, with only a tiny delay. It didn\'t fly through the sky; it flashed under the sea.',
+    say: 'So you can chat live across the world, with only a tiny delay. It hardly ever flies through the sky; it flashes under the sea.', caption: 'It flashes under the sea, with a tiny delay.' },
+  // how do banks make money from savings: the gap pays the costs first, and a bank does not hand its savers' money on: it makes new money when it lends (the Bank of England)
+  { was: 'Banks lend savers\' money out for more interest than they pay savers. They keep the difference as profit.',
+    say: 'Banks charge borrowers more interest than they pay savers. That gap pays the bank\'s costs, and what is left is profit.', caption: 'The gap pays the costs. The rest is profit.' },
+  { was: 'Your deposit doesn\'t just sit in a vault. The bank keeps some handy, then lends out most of the rest to earn money.',
+    say: 'Your money doesn\'t just sit in a vault. The bank keeps some handy, and the rest helps it to lend.', caption: 'Savings help the bank to lend.' },
+  // what actually is the cloud: not everybody keeps more than one copy
+  { was: 'It isn\'t saved just once. Firms copy it onto several machines, so if one breaks, another still has it.',
+    say: 'It isn\'t usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it.' },
+  // how does a small debt grow so big: a minimum payment does take a little off it, a penalty rate is American, and help is free (Citizens Advice, StepChange)
+  { was: 'Paying only the minimum covers interest first, not the debt itself. So the balance falls very slowly, month after month.',
+    say: 'Pay only the minimum, and most of it goes on interest, with only a little off the debt. So the balance falls very slowly, month after month.', caption: 'Most of the minimum goes on interest.' },
+  { was: 'Fall behind, and you may lose a cheap rate. A higher penalty rate then makes every month cost more.',
+    say: 'Fall behind, and you may lose a cheap rate. The card\'s usual rate, often far higher, then makes every month cost more.', title: 'A higher rate', caption: 'Fall behind, and the cheap rate can go.' },
   { was: 'Pay more than the minimum, pay on time, and ask early for help. Then the balance falls instead of growing.',
-    say: 'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.', caption: 'Can\'t pay? A debt charity helps for free.' }
+    say: 'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.', caption: 'Can\'t pay? A debt charity helps for free.' },
+  // decaf's third line as it was put right first: somebody's copy of the reel may say it so
+  { was: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

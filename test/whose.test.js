@@ -48,6 +48,17 @@ describe('whose letter it is', () => {
     }
   });
 
+  it('reads no more than a hundred lines of a crowded page, from its top and its foot, where a slip to send back has the name again', async () => {
+    const rows = Array.from({ length: 44 }, (_, i) => i), column = (x, what) => ({ at: [x, 300], lines: rows.map(what), size: 10 }), who = ['Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP'];
+    const page = [LETTER[0], LETTER[1], column(70, (i) => `${1 + (i % 28)} November`), column(230, (i) => ['Bakery', 'Bus fare', 'Chemist', 'Hardware'][i % 4]), column(420, (i) => `Card ${1200 + i}`), column(620, (i) => `£${3 + i}.40`), { at: [70, 1010], lines: who }];
+    const { photo, where } = photographed(page, 0.02);
+    let many = 0;
+    const found = await whoseLetter(photo, (strip) => { many++; return read(strip); }), covered = (x, y) => found.address.some((bar) => inside(where(x, y), bar));
+    assert.ok(many > 60 && many <= 100, `${many} lines read`);
+    assert.ok(covered(110, 197) && covered(110, 1017), 'the name at the top, and on the slip');
+    assert.ok(![[110, 305], [250, 520], [640, 700]].some(([x, y]) => covered(x, y)), 'and nothing in between');
+  });
+
   it('is of nobody on a page that is no letter to somebody: a recipe, or a photo with no print on it', async () => {
     assert.equal(await whoseLetter(photographed([{ at: [70, 60], lines: ['Lentil soup'], size: 34 }, { at: [70, 130], lines: ['200g red lentils', '1 onion', '2 carrots', '1 litre stock'] }, { at: [70, 260], lines: ['Method'], size: 18 }, body(300), body(400), body(500)]).photo, read), null);
     assert.equal(await whoseLetter(photographed([]).photo, read), null);

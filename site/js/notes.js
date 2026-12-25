@@ -918,6 +918,15 @@ export const cutShort = (first = false) => (first
   ? `That is more than ${TEXT_MAX.toLocaleString('en-GB')} letters, so only the start of it went in.`
   : `Here it can be ${NOTE_MAX} letters, so only the start of that went in. To make a reel of all of it, paste it in the box on the home page.`);
 
+/** What the box says once the link in it is taken out. */
+const LINK_GONE = 'Link removed.';
+
+/**
+ * Whether what the box says is done with, by what is in it now: that only the start of something went in, once less than half of what it holds is left, as
+ * that is no longer it; or that the link is gone, once there is one again. The line stood under "Why is the sea salty?", all of which was there (24 Dec 2026).
+ */
+export const outdated = (said, { words, link, first = false }) => (said === cutShort(first) && words.length < (first ? TEXT_MAX : NOTE_MAX) / 2) || (said === LINK_GONE && Boolean(link));
+
 /** And what it says when more is said into the microphone than its `most` letters: it has stopped listening. */
 export const fullSays = (most) => `The box is full, at ${most.toLocaleString('en-GB')} letters. The last of what you said is not in it.`;
 
@@ -1118,6 +1127,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
     if (refused) { if (saidIn(says) !== refused) sayIn(says, refused); } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
+    if (outdated(saidIn(says), { words: box.value, link, first })) says.textContent = '';
     // nor is one opened beside a photo or a document, which is said as soon as both are there
     const shut = clipped && (link || linksAmong(box.value).length) ? unopenedSays(fileKindOf(clipped.type)) : null;
     if (shut && (!says.textContent || (addedNow && saidIn(says) === addedNow))) sayIn(says, shut);
@@ -1163,7 +1173,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     remove.addEventListener('click', () => {
       link = null;
       if (!clipped && !box.value.trim()) putBack();   // nothing is left of what was shared
-      says.textContent = 'Link removed.';
+      sayIn(says, LINK_GONE);
       draw();
       keep();
       box.focus();
@@ -1260,7 +1270,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const wrote = apart && box.value.trim() ? writtenIn(`${box.value.trimEnd()}\n`, String(words ?? ''), { most }) : writtenIn(box.value, String(words ?? ''), { start: box.selectionStart ?? box.value.length, end: box.selectionEnd ?? box.value.length, most });
       box.value = wrote.value;
       box.setSelectionRange?.(wrote.caret, wrote.caret);
-      if (wrote.cut) says.textContent = cutShort(first);
+      if (wrote.cut) sayIn(says, cutShort(first));
       if (box.value.trim()) stepOnce('note_added', { how });
       grow();
       settle();
@@ -1364,9 +1374,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     if (empty) box.value = box.placeholder;
     box.style.height = 'auto';
+    box.style.flex = 'none';   // as tall as its words, not as the room it is stretched to fill beside the pictures (site.css, signed in)
     const tall = grownTo(box.scrollHeight, getComputedStyle(box));
     scrolls = box.scrollHeight > tall;
     box.style.height = `${scrolls ? tall : Math.max(room, tall)}px`;   // the big words' room, but for words that scroll: that is no whole number of lines, and the first was cut by its top edge
+    box.style.flex = '';
     if (empty) box.value = '';
   }
   // writing at the end of its words, it is at its end: a browser brings only the caret into sight, which is shorter than
@@ -1623,20 +1635,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }
 
   // the reel: made from what is in the box, and the photo or PDF with it, with the chain that led here (on the home page, the visitor's first)
+  function holdShared(notes) {
+    if (notes.join('\n') !== given().join('\n')) putAside();
+    ({ link, words: box.value } = keptAs(notes, { first }));
+    clipped = null;
+    keep();
+    draw();
+    grow();
+  }
+
   async function makeFrom(notes, clip = null, how = 'button') {
     const there = clip ? null : reelLinkIn(notes.join('\n'), globalThis.location?.host);
     if (there) { openThere(there, notes); return; }
     // what a phone shared goes in the box, and is kept as typed words are: it was in no box and on no device, and was gone where the phone dropped the
     // page, as it does while somebody fetches their number from an email. What was there is put aside until its reel is made: over other
     // words it was still nowhere, and what those said, not the letter, was listened to for who to ring (24 Dec 2026)
-    if (how === 'shared' && !clip) {
-      if (notes.join('\n') !== given().join('\n')) putAside();
-      ({ link, words: box.value } = keptAs(notes, { first }));
-      clipped = null;
-      keep();
-      draw();
-      grow();
-    }
+    if (how === 'shared' && !clip) holdShared(notes);
     busy = true;
     settle();
     const kind = lookNow();
@@ -1890,14 +1904,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
       }
-      // a blurred photo waits there instead of being sent, with what is said of it, so that no reel is spent on it unasked. The words that came
+      // a blurred photo waits there instead of being sent, with what is said of it, so that no reel is spent on it unasked. So do four photos of six:
+      // the reel was made of those at once, and nobody was told that two pages of their letter were not in it (24 Dec 2026). The words that came
       // with it go with it, and are in the box with it till it has gone: what was there waits to one side
       const beside = andMake ? notesOf({ words }, { first }) : [];
       if (beside.length) put(beside[0]);
-      if (andMake && blurred.length) sayAside();
-      if (andMake && !blurred.length) makeFrom(beside, clipped, 'shared');
+      if (andMake && (blurred.length || left.length)) sayAside();
+      else if (andMake) makeFrom(beside, clipped, 'shared');
     } else {
-      add(held.words, { andMake });
+      add(held.words, { andMake, short: left.length > 0 });
       if (left.length) tell(leftOutSays(left));
     }
   }
@@ -1929,7 +1944,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (pasted?.words && loneLink(pasted.words) && !link && !box.value.trim()) { e.preventDefault(); put(pasted.words); return; }
     // the line keeps as much as it holds and drops the rest without a word: so the page says so
     const room = most - box.value.length + (box.selectionEnd - box.selectionStart);
-    if (pasted?.words && pasted.words.length > room) says.textContent = cutShort(first);
+    if (pasted?.words && pasted.words.length > room) sayIn(says, cutShort(first));
     // a number that stands raised where it was copied is not in the plain words the browser would put in (raisedIn in pagewords.js)
     const plain = e.clipboardData?.getData('text/plain') ?? '', shown = raisedIn(plain, e.clipboardData?.getData('text/html') ?? '');
     if (shown !== plain) { e.preventDefault(); put(shown); }
@@ -2074,15 +2089,22 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
    * which the person has not seen go, is not mixed into it, and stays for another reel. What stands over
    * a link on a line of its own goes with it: pasted, it is seen to go, but a shared text message ("Fracture
    * clinic, Tuesday 9:30", and where to change it) lost its words to a reel of the link (24 Dec 2026).
+   * Where they are more than the box holds, or something shared with them was left out (`short`), they wait there with that said, and Make it is pressed
+   * by whoever shared them: a long letter's last line, the day to reply by, had not gone in, and its reel was made at once.
    */
-  function add(words, { andMake = false } = {}) {
+  function add(words, { andMake = false, short = false } = {}) {
     if (!andMake) { put(words, { apart: true }); return; }
     const lone = loneLink(words), over = lone ? besideLink(words, lone) : words;
     const all = notesOf({ link: lone, words: over }, { first }), [note] = all;
     if (!note) return;
     if (cannotRead(note) || !saysSomething(note)) { put(words); return; }   // nor only marks ("???"), which say nothing: in the line, where Make it says so   // a link that cannot be read (a video, a closed site, a PDF): in the line, where it is said
-    if (String(words ?? '').replace(/\s+/g, ' ').trim().length > most) says.textContent = cutShort(first);
-    makeFrom(all, null, 'shared');
+    const cut = String(words ?? '').replace(/\s+/g, ' ').trim().length > most;
+    if (!cut && !short) { makeFrom(all, null, 'shared'); return; }
+    holdShared(all);
+    lookNow();
+    sayIn(says, cut ? cutShort(first) : '');
+    sayAside();
+    sightOf();
   }
 
   // somebody has signed out here: everything goes from the box too, with what was put aside under a thing to try. Or signed in over

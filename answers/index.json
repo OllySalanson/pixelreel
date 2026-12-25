@@ -1,21 +1,21 @@
 {
  "how-did-people-wake-before-alarm-clocks": {
-  "from": "f76b31928de26197",
+  "from": "f521b4e016ba7c8a",
   "says": [
    "Most people woke with daylight or bells. Or someone was paid to knock on their window.",
    "In summer, daylight came early and work began with it. So light sleepers woke naturally.",
-   "Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially roosters, also woke households early.",
+   "Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially cockerels, also woke households early.",
    "Some used candle clocks or sand glasses to mark the night. These helped only roughly, so mistakes were common.",
    "In factory towns, knocker-uppers walked the streets tapping windows with sticks. Their knocking did the job a phone alarm does.",
-   "Cheap mechanical alarm clocks arrived in the late eighteen hundreds and spread widely. They rang reliably, without anyone standing by.",
+   "Cheap wind-up alarm clocks came in from the late eighteen hundreds. By the nineteen forties they had put most of the knockers out of work.",
    "So waking shifted from daylight and other people to a small machine. But we still wake to someone else's timetable."
   ]
  },
  "how-do-banks-make-money-from-savings": {
-  "from": "b3994aef4a71badf",
+  "from": "8eed44eaab33a509",
   "says": [
-   "Banks lend savers' money out for more interest than they pay savers. They keep the difference as profit.",
-   "Your deposit doesn't just sit in a vault. The bank keeps some handy, then lends out most of the rest to earn money.",
+   "Banks charge borrowers more interest than they pay savers. That gap pays the bank's costs, and what is left is profit.",
+   "Your money doesn't just sit in a vault. The bank keeps some handy, and the rest helps it to lend.",
    "Borrowers pay higher rates than savers earn. The extra covers bad loans and running costs, and what's left is profit.",
    "A shop buys cheap and sells dear, keeping the gap. Banks buy savings cheap and lend dear, keeping theirs too.",
    "Savers take a low rate for safety and easy access. The bank finds borrowers and chases repayments for them.",
@@ -82,11 +82,11 @@
   ]
  },
  "how-do-they-get-the-caffeine-out-of-coffee": {
-  "from": "c762b4d5296cbcf8",
+  "from": "3a6bd794ceb597f9",
   "says": [
    "They wash caffeine out before roasting, while beans are still green. Then they roast them as usual.",
    "First they steam the green beans, then soak them in hot water. Caffeine dissolves out, like colour from tea.",
-   "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.",
+   "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.",
    "Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.",
    "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid.",
    "Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all."
@@ -105,14 +105,14 @@
   ]
  },
  "how-do-vending-machines-know-a-coin": {
-  "from": "5843027f5fede93e",
+  "from": "3c4e7d2191b0cc90",
   "says": [
-   "It doesn't recognise a coin by its picture. Vending machines measure its size and metal, checking them against a genuine coin.",
-   "Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it is pushed straight back out.",
+   "Most don't go by the picture on a coin. They measure its size and metal, and check them against a genuine coin.",
+   "Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it falls straight through to the tray.",
    "Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type.",
    "The machine compares that pattern with its stored pattern for each coin it accepts. A close match means the size and metal are right together.",
    "If they match, it adds the value and unlocks your drink. If they don't, it drops the coin into the return cup below.",
-   "That's why a washer or foreign coin is rejected, even when the slot fits. Looking right isn't enough; it has to measure right too."
+   "That's why a washer or foreign coin is nearly always turned down, even when the slot fits. Looking right isn't enough; it has to measure right too."
   ]
  },
  "how-do-you-keep-cut-flowers-alive-longer": {
@@ -147,6 +147,18 @@
    "Wrap a tea towel round the lid and hold the jar steady. Twist the lid, not the jar, and your grip won't slip.",
    "Still tight? Warm the lid with warm water, then lift one edge gently with a spoon. Air hisses in and pressure equalises.",
    "Once it pops, opening is easy, because pressure is equal inside and out. Never force a bulging lid; throw that jar away safely."
+  ]
+ },
+ "how-do-you-spot-a-fake-email": {
+  "from": "b8dffd11836b392d",
+  "says": [
+   "A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.",
+   "Check the sender's full address, not just the friendly name. Odd letters at the end, like a forged return address, give it away.",
+   "Don't trust the blue words in the email. Hover your mouse over them, and the real destination often looks nothing like the company named.",
+   "Fake emails threaten your account, or promise a prize you never entered. Real companies won't punish you for pausing to check first.",
+   "Watch for a vague greeting, odd spelling, or an attachment you weren't expecting. Never pay, or open it, just because the email says so.",
+   "Don't reply, and don't use any phone number in that email. Go straight to the company's own app or website, and ask them there.",
+   "If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it."
   ]
  },
  "how-do-you-stop-a-door-squeaking": {
@@ -256,13 +268,13 @@
   ]
  },
  "how-does-a-small-debt-grow-so-big": {
-  "from": "1e58ec1dbe682d1b",
+  "from": "8d1d9ee6e076a9a2",
   "says": [
    "A debt grows big because interest adds to itself. Fees pile on, and small payments barely touch the amount owed.",
    "Interest is charged on what you owe. Then you pay interest on that interest too, like a snowball rolling downhill.",
-   "Paying only the minimum covers interest first, not the debt itself. So the balance falls very slowly, month after month.",
+   "Pay only the minimum, and most of it goes on interest, with only a little off the debt. So the balance falls very slowly, month after month.",
    "Miss a payment, and a late fee may be added at once. Another fee can follow if that payment bounces.",
-   "Fall behind, and you may lose a cheap rate. A higher penalty rate then makes every month cost more.",
+   "Fall behind, and you may lose a cheap rate. The card's usual rate, often far higher, then makes every month cost more.",
    "Owe one hundred pounds at high interest, with fees added. A year later, you may owe far more than that.",
    "If you can, pay more than the minimum, and on time. If you can't, a debt charity will help you for free, and the sooner you ask, the easier it is."
   ]
@@ -280,7 +292,7 @@
   ]
  },
  "how-does-a-video-call-cross-the-ocean": {
-  "from": "76ca62b2b0773d98",
+  "from": "c0819439379e5e11",
   "says": [
    "Your call isn't sent as sound. It is turned into tiny pieces of data and sent as light.",
    "Your camera and mic catch your face and voice, and your phone cuts them into packets. Each carries a tiny piece of sound or picture.",
@@ -288,7 +300,7 @@
    "Packets become flashes of light racing through glass, like runners in separate lanes. Light is fast, so crossing takes only moments.",
    "Radio waves fade fast in seawater, so they can't carry a signal along the seabed. Cable ships lay these heavy cables along the seabed.",
    "Far-side computers catch the packets, sort them into order, and rebuild them. Your face and voice appear there, almost as you send them.",
-   "So you can chat live across the world, with only a tiny delay. It didn't fly through the sky; it flashed under the sea."
+   "So you can chat live across the world, with only a tiny delay. It hardly ever flies through the sky; it flashes under the sea."
   ]
  },
  "how-does-a-whole-song-fit-in-a-phone": {
@@ -316,15 +328,15 @@
   ]
  },
  "how-does-insurance-make-any-money": {
-  "from": "1515793969f28e30",
+  "from": "ae0ecee1306d9e07",
   "says": [
-   "Insurance mostly makes money by collecting more in premiums than it pays out in claims. After its running costs, what is left is profit.",
+   "An insurer charges everybody a little, pays the few who claim, and invests the rest while it waits. What is left after its costs is profit.",
    "One house fire could ruin one family, so thousands pay a small premium. Together that makes a big shared pot.",
-   "In any year, most people with home or car insurance make no claim at all. So in most years, more goes into the pot than comes out.",
-   "When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.",
+   "In any year, most people with home or car insurance make no claim at all. So a small payment from everybody covers the few big bills.",
+   "When somebody crashes a car or floods a kitchen, the bill is paid from that shared pot. They pay the first part themselves, called the excess.",
    "Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.",
    "But one bad year, with storms or many big claims, can wipe that profit away. Then insurers lose money.",
-   "So your premium is not money saved up for you. It buys a promise: if something it covers goes wrong, everyone's pot will help you."
+   "So your premium is not money saved up for you. It buys a promise, but only for what your policy covers, so read what it leaves out."
   ]
  },
  "how-does-noise-cancelling-work": {
@@ -410,14 +422,26 @@
    "If hiccups last over two days, or keep coming back, see a doctor. For ordinary ones, just wait, they soon pass."
   ]
  },
+ "what-actually-is-inflation": {
+  "from": "6a3d65bad08ad7a9",
+  "says": [
+   "Inflation is prices generally rising over time. Each coin then buys less than it did before.",
+   "It isn't one bus fare going up. It's most everyday things, food, rent and haircuts, creeping up together.",
+   "It happens when demand chases too few goods. Sellers can charge more, and higher costs push prices up again.",
+   "Think of a market stall with queues at every loaf. When everyone wants the same bread, the price rises.",
+   "People measure it with a basket of everyday goods. If that basket costs more this year, inflation is shown.",
+   "If your pay stays still, you're poorer in real terms. Savings sitting idle shrink in what they can buy.",
+   "So watch whether pay and savings keep up. That's the bit of inflation that touches your kitchen table."
+  ]
+ },
  "what-actually-is-the-cloud": {
-  "from": "2c3ecfc4566f4c18",
+  "from": "729a90ec8a8816a0",
   "says": [
    "The cloud is other people's computers working for you online. Your photos live on their machines, not in the sky.",
    "Early diagrams drew the internet as a cloud, because what went on inside it didn't matter. The name stuck, even though the machines are firmly on the ground.",
    "Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.",
    "Because it's online, you can open it anywhere there's a connection. Phone, laptop, or tablet can all fetch that same file.",
-   "It isn't saved just once. Firms copy it onto several machines, so if one breaks, another still has it.",
+   "It isn't usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it.",
    "Sometimes the cloud does the thinking, not just storing. Streaming and smart apps run remotely, then send you the result.",
    "So remember whose computers hold your things, and keep backups of what matters. Without internet, that cloud is just out of reach."
   ]
@@ -659,6 +683,30 @@
    "Watch the real wheel and it turns forwards all along. Next time one looks backwards, remember the camera only showed you snapshots."
   ]
  },
+ "why-do-you-jolt-awake-as-you-fall-asleep": {
+  "from": "b736e81fb2bb3c35",
+  "says": [
+   "You jolt awake because your brain may think you're falling as you drift off, and orders your muscles to catch you.",
+   "Falling asleep is not a switch, it's a slow loosening, with muscles relaxing, breathing slowing, and thoughts turning dreamy.",
+   "Nobody is certain why, but one idea is that your brain keeps checking on you, as going suddenly limp could mean you've fallen, or lost your balance.",
+   "Sometimes it misjudges that normal loosening as a fall, like a smoke alarm fooled by toast, and fires a quick twitch.",
+   "That twitch is the jolt itself, and your brain often adds a dream of a missed step or falling off something.",
+   "Once you're properly asleep, that checking goes quiet, which may be why jerks strike only at the edge, not through the night.",
+   "Being exhausted, stressed, over-caffeinated or exercising late makes the alarm oversensitive, so jerks happen more often and feel bigger.",
+   "An occasional jerk is harmless, so knowing it's a false alarm, you can relax and drift back to sleep."
+  ]
+ },
+ "why-do-you-walk-in-and-forget-why": {
+  "from": "d8a1cd541d0812f5",
+  "says": [
+   "One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.",
+   "Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first.",
+   "Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.",
+   "It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast.",
+   "So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn't help much at all.",
+   "Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor."
+  ]
+ },
  "why-do-your-feet-get-pins-and-needles": {
   "from": "109439db8ab23ad9",
   "says": [
@@ -776,6 +824,17 @@
    "Repairs reduced the lean slightly and should keep it stable for centuries. It still leans today, but engineers watch it closely."
   ]
  },
+ "why-does-time-speed-up-as-you-get-older": {
+  "from": "3966a87f7a0d54d2",
+  "says": [
+   "Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it's a tenth; at fifty, a fiftieth.",
+   "Your brain keeps new things, not routine days. Adult weeks blur together, so looking back, whole months hold little to stretch them out.",
+   "When you're young, nearly everything is new, so each day is stored in detail. That's why a childhood summer can feel huge, though it lasted weeks.",
+   "You're also paying less attention than you did. A child notices every bus ride, while an adult is lost in thought, so time slips past.",
+   "So time isn't really speeding up in the moment. It drags in a queue, but in memory a routine year can shrink to almost nothing.",
+   "That's why new things make time feel longer again. Travel, learn something, take a different route home, and your brain starts keeping proper notes."
+  ]
+ },
  "why-does-toothpaste-ruin-orange-juice": {
   "from": "93955fa8d9ac72f4",
   "says": [
@@ -857,6 +916,18 @@
    "A central bank keeps watch on how much money there is. Make far too much of it, and people lose faith while prices rise.",
    "Shops take notes because they can pay wages, rent and suppliers with them. Each exchange keeps that shared trust alive.",
    "The note rests on law, need and trust, not gold in a vault. Lose that trust, and its value fades."
+  ]
+ },
+ "why-is-space-dark-if-the-sun-is-so-bright": {
+  "from": "cd4e7eda00a80614",
+  "says": [
+   "Space looks dark even though sunlight passes through it, because there's almost nothing there for light to bounce off. The light itself is bright.",
+   "On Earth, air scatters sunlight in every direction. So the whole sky glows, even where you aren't looking at the Sun.",
+   "In space there's next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.",
+   "A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains.",
+   "On the Moon, with no air at all, the daytime sky stays black. The ground shines where sunlight lands, but the sky itself stays dark.",
+   "Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine.",
+   "So darkness in space doesn't mean there's no sunlight. It just means there's nothing between you and the Sun to scatter that light toward you."
   ]
  },
  "why-is-the-sea-salty": {

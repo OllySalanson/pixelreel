@@ -368,6 +368,8 @@ export class ReelPlayer {
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
+      const first = this.words.firstElementChild;
+      if (first && !first.childElementCount) first.textContent = keepStarts(first.textContent.replaceAll('\u00a0', ' '));   // two of its words are kept together in these letters, or not
       this.paint(performance.now());
       this.wake();
     });
