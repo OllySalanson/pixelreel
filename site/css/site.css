@@ -469,10 +469,14 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .just-paid .till-days span { padding: 0.1rem 0.25rem; font-size: 1.35rem; }
 .just-paid .till-days strong { margin-top: 0.3rem; font-size: 1.6rem; line-height: 1.15; letter-spacing: -0.02em; }
 .just-paid .till-days p { padding-inline: 0.2rem; font-size: 1.0625rem; line-height: 1.3; text-wrap: balance; }
-/* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026) */
-.left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; white-space: nowrap; }
+/* how many new reels are left, beside Make it: in words alone. In a box of its own, "40 left" looked like a key, and did not say of what (23 Dec 2026).
+   Its words may break: they go to a row of their own first, and on the narrowest phone in the biggest letters even that is too short, where the number itself ran out under the box's frame (24 Dec 2026) */
+.left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; }
 .left-tag:empty { display: none; }
 .left-tag:not(:empty) + .mynotes-make { margin-inline-start: 0; }
+/* where the two do not fit in one row Make it has the next to itself, at its end: beside a reel on a laptop it stood at the start of it, on the box's frame (24 Dec 2026) */
+.mynotes-keys:has(> .left-tag:not(:empty)) { justify-content: flex-end; }
+.mynotes-keys:has(> .left-tag:not(:empty)) > :is(.mynotes-key, .mynotes-voice):has(+ .left-tag) { margin-inline-end: auto; }
 /* small moving pictures to press, two by two: the ways to begin, and what to watch until more reels come */
 .starters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin: var(--u); padding: 0; list-style: none; align-content: start; }
 .starters li { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -520,8 +524,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
   .just-paid .till-days { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: none; gap: 0.9rem; }   /* each as wide as the picture under it (.starters) */
   .just-paid[data-leaves] > p { grid-area: 2 / 1; align-self: end; }
   :root[data-account="in"] #make :is(.mynotes-add, .mynotes-box) { flex: 1 0 auto; }
-  :root[data-account="in"] #make .mynotes-box { min-height: 7.5rem; font-size: 1.75rem; }
-  :root[data-account="in"] #make .mynotes-box { min-height: 17rem; }
+  /* it grows to the height of the pictures beside it. At 17rem it was as tall as they are by itself, so with "Ask more about your last reel" under it, or its keys on two rows, its foot
+     was up to 130px below theirs (24 Dec 2026): this is what is left for it where they are shortest, on a tablet on its side */
+  :root[data-account="in"] #make .mynotes-box { min-height: 6.5rem; font-size: 1.75rem; }
   :root[data-account="in"] #make .mynotes-make { min-width: 9rem; }
   /* who reads, in words: a name alone was nobody they knew (all four, twice) */
   .mynotes-voice.in-row { margin-inline-start: var(--u); gap: 0.4em; }
@@ -537,7 +542,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
   :root[data-account="in"] .mynotes-voice.in-row { padding: 0; justify-content: center; background: none; box-shadow: none; }   /* who reads, a picture alone, as the two beside it: its name is read aloud */
   :root[data-account="in"] .mynotes-voice.in-row > :not(.ico) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :root[data-account="in"] #make .mynotes-make { flex: 1 0 auto; min-height: 2.75rem; padding-inline: 0.8rem; white-space: nowrap; }   /* the rest of the keys' row, or a row of its own on the narrowest */
-  :root[data-account="in"] #make .left-tag { margin-inline-end: 0.4rem; padding-inline-start: 0.6rem; font-size: 1rem; }
+  :root[data-account="in"] #make .left-tag { margin-inline-end: 0.4rem; padding: 0.2rem 0 0.2rem 0.6rem; font-size: 1rem; line-height: 1.4; }   /* on two lines, close enough for Make it to be whole on the smallest screen */
   :root[data-account="in"] #make .mynotes-keys > .mynotes-make { max-width: 20rem; margin-inline: calc(var(--u) * 2); }   /* clear of the frame on both sides, on a row of its own */
   :root[data-account="in"][data-paying="yes"] #make > .just-paid { margin-bottom: 0; }
   .just-paid p { line-height: 1.45; }   /* Make it whole on the first screen of the smallest phone */
@@ -960,6 +965,14 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) > .reel-change { justify-content: center; min-width: 2.75rem; min-height: 2.75rem; margin: 0; }
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) > .reel-change > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* the room kept is the tallest scene's, so on an iPhone every scene had Pause and the sound under the foot of its first screen, beneath an empty stretch (24 Dec 2026): there they
+   stand at the screen's foot until their own place is reached. Only where they lie over no scene's words or paper, which is measured (keys-clear, slip.js), and not in letters so big that they are two rows */
+@media (max-width: 61.99rem) and (min-height: 37.5rem) {
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .watch:has(.has-slips.keys-clear) {
+    overflow: clip;   /* `hidden` makes it what they would stay in sight of */
+    & .has-slips.keys-clear:not(.is-full, .is-changing, .is-sorry) > .reel-keys { position: sticky; bottom: 0; background: var(--navy); }
+  }
+}
 .sheet-slip { margin-top: 0.6rem; padding-left: 0.75rem; border-left: 4px solid #b9a57a; font-size: 1rem; line-height: 1.45; }
 .reel-pencil { width: 1.25rem; height: 1.25rem; flex: none; fill: var(--gold); shape-rendering: crispEdges; }
 .reel.is-changing .reel-change-row, .reel.is-changing .reel-keys, .reel.is-changing .reel-words { display: none; }
@@ -1002,6 +1015,9 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
    the biggest OpenDyslexic spaced widest, before its keys are paired), never past its frame */
 .reel .reel-keys button.reel-sound { flex-shrink: 1; white-space: normal; }
 .reel-keys.stacked .reel-sound > span > span { display: block; }   /* Turn, then sound off under it, where that keeps four keys on a row (pairKeys) */
+/* and so from the first on the page of a reel, on a phone, where the four never share a row otherwise: they stood on two until the script had come, and on a slow
+   line all that is under the picture went up 54 pixels under the thumb of whoever made it, five seconds in (24 Dec 2026) */
+@container reel (18.5rem <= width < 26rem) { .watch .reel:not(.is-full) .reel-keys:not(.paired) .reel-sound > span > span { display: block; } }
 .reel-sound .ico { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.125em; fill: currentColor; }
 /* While a reel is made, the steps of the making stand over its buttons, which are switched off and out of sight but keep
    their room, so nothing under the picture moves when it can be played (watch.js; stepsHtml in service/site.mjs): each a
@@ -1081,9 +1097,9 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
   &.is-pressed .reel-keys:not(.as-four) > .reel-play > .on { visibility: hidden; }
   &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting'; content: 'Starting' / ''; grid-area: 1 / 1; }
 }
-/* on a phone the sound key's words are on two lines from the first, as they are as it plays on most (pairKeys, player.js), and on the
+/* on a phone the sound key, its words on two lines from the first (.stacked, over this), is no taller for them, and on the
    narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */
-@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; & > span > span { display: block; } } }
+@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
 @container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
 @media (hover: hover) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
 
@@ -1265,6 +1281,13 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .voicing .voicing-accents { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; padding: calc(var(--u) * 4);
   margin: calc(var(--u) * -3) calc(var(--u) * -3) calc(1.25rem - var(--u) * 3); }
 .voicing .voicing-accents .btn { flex: none; }
+/* on a small phone the three parts of it stand nearer each other, so in the biggest OpenDyslexic letters the first voice is
+   whole on the first screen: its Hear key was cut by the foot of a 320 by 568 one */
+@media (max-width: 22.5rem) and (max-height: 40rem) {
+  .voicing .comfort-in { gap: 0.75rem; }
+  .voicing .comfort-head { margin-bottom: 0; padding-bottom: 0.25rem; }
+  .voicing .voicing-accents { margin-bottom: calc(0.75rem - var(--u) * 3); }
+}
 .voicing-one { display: flex; align-items: stretch; gap: calc(var(--u) * 4); margin: 0; }
 .voicing-one label { position: relative; display: grid; flex: 1 1 0; min-width: 0; cursor: pointer; }
 .voicing-one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -1419,6 +1442,11 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .foot-nav a { padding: 0.4rem 0; font-weight: 500; color: var(--cream); text-decoration: none; }
 .foot-nav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--gold); }
 @media (hover: hover) { .foot-nav a:hover { text-decoration: underline; text-decoration-color: var(--gold); } }
+/* each column as wide as its own longest name: in three of one width "How it works and questions" stood on two lines on a laptop at 1280 and on a tablet, and at 1024 there was room for only
+   two, with one link left over (25 Dec 2026). In bigger or wider letters the row goes to two, or one, as above */
+@media (min-width: 37.5rem) {
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .foot-nav { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+}
 .foot-small { grid-column: 1 / -1; font-size: 1.0625rem; color: var(--mist); max-width: none; }
 
 /* ---------------------------------------------------------------- plain pages: privacy, terms, credits */
@@ -2212,6 +2240,8 @@ dialog { color: var(--ink); }
 .comfort, .send { scroll-padding-top: 9rem; }
 .comfort { overflow-anchor: none; }   /* comfort.js keeps the choice pressed where it was, and the browser's own keeping would add to it */
 .comfort-head[data-under] { box-shadow: 0 var(--u) 0 0 var(--line); }
+/* but not in a window so small that it would take half of it, as a laptop's is at 400% zoom (320 by 180): what is chosen from had two lines left to stand in (25 Dec 2026) */
+@media (max-width: 30rem) and (max-height: 20rem) { .comfort-head { position: static; } .comfort-head[data-under] { box-shadow: none; } .comfort, .send { scroll-padding-top: 1rem; } }
 .comfort-head h2 { font-size: min(2rem, 100cqi / 4); }   /* as big as the panel has room for its longest word in (3.2 to 3.9 of its letters across): on a phone zoomed to 200% with the biggest letters, it held the panel wider than the screen (round P20 on a phone) */
 /* Easier reading's title shares its row with Done at every size and spacing, as big as the room beside Done has for
    "reading" (3.6 to 3.9 of its letters across, 5 in OpenDyslexic), the title being a container no wider than that room: in
@@ -3008,6 +3038,10 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   /* the reel's mark before Make a pixel reel about this and Watch this whole page is drawn in the words' colour as a
      background, which was put out with the button's own, leaving a gap before the words */
   .btn-reel::before { forced-color-adjust: none; background: ButtonText; }
+  .pen-mark { forced-color-adjust: none; color: ButtonText; }   /* and the black pen's, on Black out more, drawn the same way */
+  /* words over a picture stand on a plate here, as tall as their letters, and the next line's stood over the last one's tails: "In goes a letter." lost
+     the tail of its g. In a heading of two lines, whose lines are close, there is room for both (24 Dec 2026) */
+  :root:root :is(h1, h2, #hero-title, #plans-title, .floor-answer, .drop-over-title, .asked-one span, .asked-line, .strip-yours span) { line-height: 1.25; }
   /* what Send will say, kept unseen for its room under a reel: the screen's black behind it stood out on the night's
      drawn sky as an empty strip */
   .watch-sent[data-room]:empty, .foot-says[data-room]::before { forced-color-adjust: none; }

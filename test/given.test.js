@@ -220,6 +220,17 @@ describe('a file, as it will be sent', () => {
     assert.deepEqual(await fileGiven(photo, { shrink }), { type: 'image/jpeg', file: small });
     assert.deepEqual(shrunk, [photo]);
     assert.deepEqual(await fileGiven(new File(['Dear Sam,\nPay up.'], 'letter.txt', { type: 'text/plain' })), { words: 'Dear Sam,\nPay up.' });
+    // saved by an older Notepad, or as its "Unicode", a letter lost every pound sign, or was nonsense from end to end (24 Dec 2026)
+    const rent = 'Your rent goes up by \u00a345 to \u00a3620 from 1 March. That\u2019s 28 days\u2019 notice.', wide = Buffer.from(`\ufeff${rent}`, 'utf16le'), text = (...parts) => new File(parts, 'letter.txt', { type: 'text/plain' });
+    const older = Uint8Array.from([...rent].map((letter) => (letter === '\u2019' ? 0x92 : letter.charCodeAt(0))));
+    for (const [how, given] of [['newer', text(rent)], ['newer, and marked', text(`\ufeff${rent}`)], ['older', text(older)], ['Unicode', text(wide)], ['Unicode, not marked', text(wide.subarray(2))], ['Unicode, the other way round', text(Buffer.from(wide).swap16())]]) {
+      assert.deepEqual(await fileGiven(given), { words: rent }, how);
+    }
+    // a page saved from an older site says in itself what it is written in
+    const saved = new File([Buffer.from('<meta charset="iso-8859-1"><p>You owe \xa345 \x96 or \x8053.</p>', 'latin1')], 'bill.html', { type: 'text/html' }), seen = [];
+    await fileGiven(saved, { parse: (html) => { seen.push(html); throw new Error('no parser here'); } }).catch(() => {});
+    assert.deepEqual(seen, ['<meta charset="iso-8859-1"><p>You owe \u00a345 \u2013 or \u20ac53.</p>']);
+    assert.deepEqual(await fileGiven(text(rent, new Uint8Array([0xff]), rent)), { words: `${rent}\ufffd${rent}` }, 'a byte spoiled in a newer one loses that letter alone');
     for (const [bad, why] of [[file('a.zip', 'application/zip', Buffer.from('PK\u0003\u0004')), /a PDF, a Word document, a photo, or plain writing/], [file('big.pdf', 'application/pdf', PDF, PDF_MAX + 1), /PDF is too big/], [file('big.png', 'image/png', PNG, PICTURE_MAX + 1), /picture is too big/]]) {
       await assert.rejects(fileGiven(bad), (err) => err instanceof GivenError && why.test(err.message));
     }

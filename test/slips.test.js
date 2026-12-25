@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { Reels } from '../service/reels.mjs';
-import { figuresIn, isLetter, quotesFor, sentencesOf, WORDS_MOST } from '../service/slips.mjs';
+import { pageLines } from '../service/pdf.mjs';
+import { figuresIn, isLetter, quotesFor, sentencesOf, TURNED_MOST, WORDS_MOST } from '../service/slips.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { MINE } from '../site/js/mine.js';
 import { keepSlips, keptSlips, slipParts, slipPlace, slipsOf } from '../site/js/slip.js';
@@ -67,12 +68,99 @@ describe('the letter beside its scenes', () => {
 
   it('calls a letter a letter, and a message or a notice what it is', () => {
     for (const one of [LETTER, 'Dear parent,\nTrip on Friday.', 'Please pay.\n\nYours faithfully,\nThe council', 'Our ref: 12/9\nYou owe £3']) assert.equal(isLetter(one), true, one);
+    assert.equal(isLetter('Please pay.\n  Kind regards , \nAnn'), true);
     for (const one of ['hi its dave from the flat, rent is £400 and its due friday, dont be late', 'POOL RULES\nNo running. £5 fine.', '1. The Tenant shall pay £900 a month.', '']) assert.equal(isLetter(one), false, one);
   });
 
   it('cuts a letter into its sentences and its lines', () => {
     const all = sentencesOf('Total to pay: £40\nPay by: 3 May\n\nThis is a long line of a letter that a page has broken in two just as\nit was printed. Then another. Mrs. Jones will call.');
     assert.deepEqual(all.slice(0, 3), ['Total to pay: £40', 'Pay by: 3 May', 'This is a long line of a letter that a page has broken in two just as it was printed.']);
+  });
+});
+
+// shown as what "Your letter says", a line was cut to the words round its figure, and lost the "do not" it began with (24 Dec 2026)
+describe('a line of the letter that is cut', () => {
+  const quote = (paper, caption) => quotesFor([scene(caption)], `Dear Sam,\n\n${paper}\n\nYours sincerely,`)[0]?.said ?? null;
+
+  it('keeps how it begins, and every word that turns it round', () => {
+    for (const [paper, caption, said] of [
+      ['You do not have to pay any of the charges that are listed on the back of this letter, including the late payment fee of £45.', 'A £45 late fee', 'You do not have to pay any of ... including the late payment fee of £45.'],
+      ['If you have not told us by then why you cannot pay, and have not rung us, we will go to court and £85.00 of costs will be added to what you owe.', '£85 of costs', null],
+      ['You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it, unless you are getting Universal Credit, in which case you owe nothing.', '£120 by 14 January',
+        'You must pay £120 by 14 January, and if you do we will ... unless you are getting Universal Credit, in which case you owe nothing.'],
+      ['We have decided to take off all of the charges that were put on your account between May and September of last year, including the £45.', 'The £45', 'We have decided to take off all of ... including the £45.']
+    ]) {
+      const got = quote(paper, caption);
+      if (said) assert.equal(got, said);
+      for (const word of paper.match(/\b(?:not|cannot|if)\b/gi) ?? []) assert.ok(new RegExp(`\\b${word}\\b`).test(got ?? word), `${got}: ${word}`);
+      for (const part of (got ?? '').split('...')) assert.ok(paper.includes(part.trim()), part);
+    }
+    // every figure of a long one, wherever it stands: nothing shown, or nothing lost
+    const long = 'You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it at once, unless you are getting Universal Credit or a pension of less than £240 a week, in which case you owe nothing and need not ring us on 01273 000000 before 3 March.';
+    for (const { said } of figuresIn(long)) {
+      const got = quote(long, `About ${said}`);
+      if (got) for (const word of ['if you do we', 'unless you are getting Universal Credit', 'owe nothing']) assert.ok(got.includes(word), `${said}: ${got}`);
+      assert.ok(!got || got.split(' ').length <= TURNED_MOST + 4, got);
+    }
+  });
+
+  it('is whole where a dot ends no sentence, or a narrow page breaks it', () => {
+    assert.equal(quote('You should not take out more than approx. £50 a week.', '£50 a week'), 'You should not take out more than approx. £50 a week.');
+    assert.equal(quote('Please ring Mrs. Patel on 01273 000000.', 'Ring 01273 000000'), 'Please ring Mrs. Patel on 01273 000000.');
+    assert.equal(quote('You do not have to\npay the £45 fee this\ntime.', 'The £45 fee'), 'You do not have to pay the £45 fee this time.');
+    assert.equal(quote('Is it No. 7? No. You owe £45.', 'You owe £45'), 'You owe £45.');
+  });
+
+  it('stands under the lead of its list where that turns it round, and by itself where it does not', () => {
+    const list = 'You do not need to:\n- pay the £45 fee\n- ring us on 01273 000000\n\nYour rent is still £620 a month.';
+    assert.equal(quote(list, 'The £45 fee'), 'You do not need to: pay the £45 fee');
+    assert.equal(quote(list, 'Ring 01273 000000'), 'You do not need to: ... ring us on 01273 000000');
+    assert.equal(quote(list, 'Rent is £620'), 'Your rent is still £620 a month.', 'and nothing after the list does');
+    assert.equal(quote('To pay, you can:\n- send £45 by post', 'Pay £45'), 'send £45 by post');
+    assert.equal(quote('Unless we hear from you, we may\n\n1. add a fee of £45', 'A £45 fee'), 'Unless we hear from you, we may 1. add a fee of £45');
+  });
+
+  it('is read down the letter, not across into what stands beside it', () => {
+    // "Your new 9:00 to 17:00 monthly payment is £132.50 from 3 May, which Your account number we will take by ..." was shown as what a letter with a panel at its side says (24 Dec 2026)
+    const at = (words, x, y, high = 11) => ({ text: words, x, y, wide: words.length * high * 0.47, high, level: true });
+    const letter = ['We have changed your Council Tax band from', '1 April. You do not have to pay the late fee of', '£45 that we told you about in our last letter,', 'and we are sorry for the mistake. Your new', 'monthly payment is £132.50 from 3 May, which', 'we will take by Direct Debit.'];
+    const panel = ['Contact us', 'Phone 01273 000000', 'Monday to Friday', '9:00 to 17:00', 'Your account number', '4471 2290'];
+    for (const apart of [14, 11.5]) {   // its lines level with the letter's, and set closer than them
+      const paper = pageLines({ width: 595, items: [...letter.map((words, i) => at(words, 50, 200 + i * 14)), ...panel.map((words, i) => at(words, 400, 200 + i * apart, 9))] });
+      assert.equal(quote(paper, 'No £45 late fee'), 'You do not have to pay the late fee of £45 that we told you about in our last letter, ...');
+      assert.equal(quote(paper, '£132.50 a month from 3 May'), 'Your new monthly payment is £132.50 from 3 May, which we will take by Direct Debit.');
+      assert.equal(quote(paper, 'Ring 01273 000000'), 'Phone 01273 000000');
+    }
+    // a table is read across, what it is for beside what it comes to, and a long row of it does not run on into the next
+    const table = 'Less 25% single person discount, 1 November 2026 to 31 March 2027        £201.05\nless payments received, thank you                                        £1,555.20\nleft to pay                                                              £187.75';
+    assert.equal(quote(table, 'Left to pay £187.75'), 'left to pay £187.75');
+    assert.equal(quote(table, '£1,555.20 received'), 'less payments received, thank you £1,555.20');
+    const word = 'What it is for | Amount\nBand C charge, 1 April 2026 to 31 March 2027, for your home | £1,944.00\nLess payments received, thank you | £1,555.20\nLeft to pay | £187.75';
+    assert.equal(quote(word, 'Left to pay £187.75'), 'Left to pay £187.75');
+    assert.equal(quote(word, 'A £1,944 charge'), 'Band C charge, 1 April 2026 to 31 March 2027, for your home £1,944.00');
+  });
+
+  it('is found in a letter in euros or dollars, and in Welsh and the languages a reel may be in', () => {
+    const is = (words) => figuresIn(words).map((one) => [one.is, one.said]);
+    for (const [words, what, how = words] of [['€45', '€4500'], ['45,00 €', '€4500'], ['1 234,50 €', '€123450'], ['€1,234', '€123400'], ['$45.99', '$4599'], ['45 euros', '€4500'], ['30 dollars', '$3000'], ['£1,200.00,', '£120000', '£1,200.00']])
+      assert.deepEqual(is(words), [[what, how]]);
+    // a sum is read whole or not at all: "£45 million" was £4
+    for (const words of ['£45 million', '£1.5 million', '€2bn', '£45k', '$45m']) assert.deepEqual(is(words), [], words);
+    for (const [paper, caption, turned] of [
+      ['Vous ne devez pas payer les frais qui figurent au dos de cette lettre, y compris les frais de retard de 45 €.', '45 € de frais', 'ne devez pas'],
+      ['Sie müssen die Gebühren, die auf der Rückseite dieses Schreibens aufgeführt sind, nicht bezahlen, einschließlich der gesamten Mahngebühr von 45,00 €.', 'Mahngebühr €45', 'nicht'],
+      ["Does dim rhaid i chi dalu unrhyw un o'r taliadau a restrir ar gefn y llythyr hwn, gan gynnwys y ffi hwyr o £45.", 'Ffi o £45', 'dim rhaid']
+    ]) assert.ok(quote(paper, caption)?.includes(turned), `${paper}: ${quote(paper, caption)}`);
+  });
+
+  it('is found in a paper of any kind without holding up everybody else', () => {
+    const most = 60_000, fill = (words) => words.repeat(Math.ceil(most / words.length)).slice(0, most);
+    for (const paper of [...['£45 ', '1,', '£45 not a ', 'Mr. A ', 'to\n', 'not:\n- £45\n', 'a. A', '\n', '\n\t'].map(fill), `yours${fill(' ')}.`]) {
+      const from = performance.now();
+      quotesFor([scene('Pay £45')], paper);
+      isLetter(paper);
+      assert.ok(performance.now() - from < 2500, JSON.stringify(paper.slice(0, 12)));   // a fifteenth of a second here; ten, for a bank's list of payments
+    }
   });
 });
 
@@ -202,6 +290,50 @@ describe('the slip on the page', () => {
     assert.match(css, /\n\.reel-cap \{[^}]*align-items: baseline;/);
     assert.match(css, /\n\.has-slips > \.reel-cap > \.reel-words \{ grid-row: 2; align-self: start; \}/);
     assert.match(css, /\n\.slips\[data-at="words"\] \{ grid-area: 2 \/ 1 \/ 3 \/ -1; align-self: start;/);
+  });
+
+  it('leaves the keys in sight on a phone, whatever room its tallest scene takes', () => {
+    // on an iPhone Pause and Turn sound off were under the foot of the first screen, beneath an empty stretch (24 Dec 2026)
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    const rule = /\n@media \(max-width: 61\.99rem\) and \(min-height: 37\.5rem\) \{\n([^\n]*) \.watch:has\(\.has-slips\.keys-clear\) \{\n([\s\S]*?)\n {2}\}/.exec(css);
+    assert.match(rule?.[1] ?? '', /:not\(\[data-size="2"\], \[data-size="3"\]/, 'not in letters so big that two rows of keys would lie over the paper');
+    assert.match(rule[2], /& \.has-slips\.keys-clear:not\(\.is-full, \.is-changing, \.is-sorry\) > \.reel-keys \{ position: sticky; bottom: 0; background: var\(--navy\); \}/);
+    assert.match(rule[2], /overflow: clip;/, 'or they stay in sight of .watch, which hides what is past its edge, and not of the screen');
+  });
+
+  it('and never over a scene\'s words or its paper, whatever stands over the reel and however long the letter\'s line is', () => {
+    const all = [], long = { ...slip, said: Array.from({ length: TURNED_MOST }, (_, i) => `word${i}`).join(' ') };
+    class Sized { constructor(work) { Object.assign(this, { work, on: new Set() }); all.push(this); } observe(part) { this.on.add(part); } disconnect() { this.on.clear(); } }
+    return watching({ id, answer: () => play('ready', { slips: [slip, long] }), ...mine, browser: { ResizeObserver: Sized, innerWidth: 390, innerHeight: 664, scrollY: 0 } }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      const papers = [...page.root.querySelector('.slips').children], keys = page.root.querySelector('.reel-keys'), whole = page.root.closest('.watch-in');
+      assert.ok(all.some((one) => one.on.has(whole)), 'told as a line comes over the picture, which moves all of it down');
+      Object.assign(keys, { offsetHeight: 64 });
+      let over = 0, up = 0;   // what stands over the picture, and how far down the page somebody is
+      const at = (bottom) => () => ({ top: 0, height: bottom ? 40 : 0, bottom: bottom ? bottom + over - up : 0 });
+      page.lines.forEach((line) => { line.getBoundingClientRect = at(460); });
+      const clear = (screen, papersEnd) => {
+        Object.assign(globalThis, { innerWidth: screen[0], innerHeight: screen[1], scrollY: up });
+        papers.forEach((paper, i) => { paper.getBoundingClientRect = at(papersEnd[i]); });
+        for (const one of all) if (one.on.has(whole)) one.work();
+        return page.root.classList.contains('keys-clear');
+      };
+      assert.equal(clear([390, 664], [500, 560]), true);
+      over = 60;   // the official page's line
+      assert.equal(clear([390, 664], [500, 560]), false, 'the longest of them, whichever is up now');
+      assert.equal(clear([390, 664], [500, 520]), true);
+      [over, up] = [0, 300];
+      assert.equal(clear([390, 664], [500, 560]), true, 'the same from further down the page');
+      assert.equal(clear([390, 664], [500, 595]), false);
+      up = 0;
+      assert.equal(clear([390, 745], [500, 600]), false, 'nor as a phone puts its own bars away: they come back');
+      assert.equal(clear([412, 745], [500, 600]), true, 'a phone turned, or another');
+      for (const screen of [[360, 640], [375, 667], [390, 664], [393, 659]]) assert.equal(clear(screen, [500, screen[1] - 40]), false);
+      assert.equal(clear([390, 664], [0, 0]), true, 'and by its words where it has no paper');
+      page.lines.forEach((line) => { line.getBoundingClientRect = at(0); });
+      assert.equal(clear([390, 664], [0, 0]), false, 'where nothing is drawn nothing is known');
+    });
   });
 
   it('leaves the page of a reel with none as it was', () => watching({ id, answer: () => play('ready'), ...mine }, async ({ page, pass }) => {
