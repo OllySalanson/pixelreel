@@ -17,3 +17,20 @@ export function inOurLetters(name) {
   const kept = noPictures(name);
   return OURS.test(kept) && /[\p{L}\p{N}]/u.test(kept) ? kept : 'A pixel reel';
 }
+
+/** Words in an alphabet there are no letters for, with the gaps and marks between them. */
+const STRANGE = /(?:[^\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Armenian}\p{Script=Georgian}\p{Script=Common}\p{Script=Inherited}][\p{M}\u3000-\u303f\uff00-\uffef ]*)+/gu;
+
+/**
+ * `createCanvas` for canvases that write only what there are letters for, wherever in a picture it is said: "Nan \u{1F382}" under a house was an empty box in the film
+ * though her page had it whole (25 Dec 2026). A little picture is left out; words in an alphabet there are no letters for are "...", as a sentence that lost its first
+ * words unseen would say something else. It is measured as it is written, so all stays in the middle.
+ */
+export const lettered = (createCanvas) => (...size) => {
+  const canvas = createCanvas(...size), g = canvas.getContext('2d');
+  for (const name of ['fillText', 'strokeText', 'measureText']) {
+    const was = g[name].bind(g);
+    g[name] = (text, ...where) => was(noPictures(text).replace(STRANGE, (words) => (words.endsWith(' ') ? '... ' : '...')), ...where);
+  }
+  return canvas;
+};
