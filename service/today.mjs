@@ -38,11 +38,30 @@ export const askedOn = (day, on = 0) => DAYS[(((Date.parse(day) / DAY_MS - FIRST
 /** What is asked of somebody, until they have pressed one. */
 const ASKS = 'Have a guess: which one?';
 
+/** And what is said over the same question under the box on a phone: that it is the day's, and what a press leads to (all of the first four readers of it could not tell). */
+const GUESSES_FIRST = 'Today\'s question. Guess, then watch why.';
+
 /** What nobody can see yet: its shape, all in the dark. */
 const SHADE = '#060a13';
 
 /** Yesterday's question, today's and tomorrow's: the three over the wall, which has the rest under them (examples.mjs). */
 export const threeOf = (day) => [-1, 0, 1].map((n) => askedOn(day, n));
+
+/**
+ * Today's question again, small, among the things to try under the box on a phone (notesHtml, site.mjs): over the wall it is three screens down there, and nobody new came to it. It stands in
+ * the place of the two questions under the letter until the arrow round is pressed, and the one over the wall is out of the way meanwhile (today.css).
+ */
+export function firstGuessHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {}) {
+  const now = askedOn(day), up = lineUpOf(now, bank), seconds = lasts?.get(now), says = [GUESSES_FIRST, ...up.of.map((_, i) => `${saidOf(up, i)} ${up.it}`)];
+  const three = up.of.map(({ is, label }, i) => { const { rows, colours = {} } = drawingOf(is, up.drawings); return `<button class="first-who" type="button" data-says="${escapeHtml(saidOf(up, i))}"${i === up.did ? ' data-did' : ''}>${spriteSvg(rows, { colours, scale: 2 })}<span>${escapeHtml(label)}</span></button>`; }).join('');
+  return `<div class="first-guess" data-day="${day}">
+      <div class="first-now">
+        <p class="first-says" data-room="${escapeHtml(says.sort((a, b) => b.length - a.length)[0])}"><span role="status">${escapeHtml(GUESSES_FIRST)}</span></p>
+        <p class="first-asks" id="first-asks">${escapeHtml(now)}</p>
+        <div class="first-three" role="group" aria-labelledby="first-asks">${three}<a class="btn btn-gold first-why" href="${lastingAt(now)}" data-still="${filmOf(now).name}" data-it="${escapeHtml(up.it)}">Watch why${seconds > 0 ? ` <span class="today-long">${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}</span>` : ''}</a></div>
+      </div>
+    </div>`;
+}
 
 /**
  * Today's question for {{today}}, with yesterday's and tomorrow's; or `alone`, on the front page, where the three of them were crammed and tomorrow's took for a picture that

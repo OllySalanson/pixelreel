@@ -91,3 +91,45 @@
 @media (forced-colors: active) { .today-who > span { border: 1px solid; } }
 /* on paper nobody can press one, and tomorrow's says nothing: yesterday's, answered, goes with the rest */
 @media print { .asked-wall > :is(.today-now, .today-next) { display: none; } }
+/* The same question small, under the box on a phone, in the place of the two that stand under the letter (firstGuessHtml, today.mjs): it is three screens down there. In their own room and as
+   tall as whichever is taller, so that the arrow round, which has them back, moves nothing. A letter's key stands over it, for whoever came with one: four of eight readers with it first
+   could not find the letter (25 Dec 2026) */
+.first-guess { display: none; container-type: inline-size; }
+@container hero not (min-width: 34rem) {
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .first-guess { display: block; }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .mynotes-try > .munch-ask { grid-row: 2; }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .mynotes-try > :is(.first-guess, .mynotes-try-list) { grid-area: 3 / 1; }
+  :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed]) .mynotes-try:not([data-turned]):has(> .first-guess) > .mynotes-try-list, .mynotes-try[data-turned] > .first-guess { visibility: hidden; }
+}
+.first-now { --longest: 6; --say: 0.9375rem; display: grid; gap: 0.35rem; padding: 0.55rem 0.6rem 0.75rem; color: var(--box-ink); background: var(--box-chip); box-shadow: inset 0 0 0 calc(var(--u) / 2) var(--box-chip-line); }
+:root[data-font="opendyslexic"] .first-now { --longest: 7.7; --say: min(0.9375rem, 4.4cqi); }
+.first-now > p { max-width: none; margin: 0; }
+.first-says { display: grid; font-size: var(--say); font-weight: 600; line-height: 1.25; }
+/* room for the longest it may say of who did it, so that saying it moves nothing */
+.first-says > span, .first-says::after { grid-area: 1 / 1; }
+.first-says::after { content: attr(data-room); content: attr(data-room) / ''; visibility: hidden; }
+.first-asks { font-size: 1.1875rem; font-weight: 800; line-height: 1.2; text-wrap: balance; }
+.first-three { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.2rem; }
+.first-who { display: grid; grid-template-rows: minmax(2.75rem, 1fr) auto; justify-items: center; align-items: end; gap: 0.3rem; min-width: 0; min-height: 5rem; margin: 0; padding: 0.4rem 0.2rem; border: 0; color: #141b2d; background: #fffcf2; box-shadow: 0 0 0 2px #141b2d, 0 4px 0 2px #141b2d;
+  font: 700 min(1rem, (100cqi / 3 - 1.4rem) / (var(--longest) + var(--airy)))/1.1 var(--font); letter-spacing: var(--tracking); text-align: center; cursor: pointer; }
+.first-now { --airy: 0; } :root[data-space="2"] .first-now { --airy: 0.6; } :root[data-space="3"] .first-now { --airy: 1.1; }
+.first-who > .px { max-width: 100%; height: auto; }
+.first-who:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 0 0 2px #141b2d, 0 2px 0 2px #141b2d; }
+.first-who:focus-visible { outline: 4px solid var(--box-ink); outline-offset: 3px; }
+.first-who:disabled { cursor: default; }
+@media (hover: hover) { .first-who:not(:disabled):hover { background: #ffcc4d; } }
+/* the lamp goes along them and stops at whoever did it, and the way to hear why is where their names were */
+.first-now[data-lamp] .first-who.is-lit { background: #ffcc4d; }
+.first-now[data-lamp] .first-who:not(.is-lit) { background: #b9c3d0; }
+.first-now[data-said] .first-who > span { visibility: hidden; }
+.first-now[data-said] .first-who:not([data-did]) > .px { opacity: 0.35; }
+.first-now[data-said] .first-who:not([data-did]) { box-shadow: none; }
+.first-why { position: absolute; inset: auto 50% -0.1rem auto; translate: 50% 0; width: max-content; max-width: calc(100% - 1rem); min-height: 2.75rem; padding-block: 0.2rem; white-space: nowrap; visibility: hidden; }
+.first-now[data-said] .first-why { visibility: visible; }
+/* where three in a row would leave their names too small to read, one under another */
+@container (max-width: 17rem) { .first-three { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; } .first-who { grid-template: auto / 4.5rem minmax(0, 1fr); align-items: center; min-height: 3.25rem; font-size: 1.125rem; } .first-why { inset: 50% 0.5rem auto auto; translate: 0 -50%; max-width: calc(100% - 5.5rem); } }
+@container (max-width: 32rem) { :root:is([data-font="opendyslexic"], [data-space="3"]) .first-three { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; } :root:is([data-font="opendyslexic"], [data-space="3"]) .first-who { grid-template: auto / 4.5rem minmax(0, 1fr); align-items: center; min-height: 3.25rem; font-size: 1.125rem; } :root:is([data-font="opendyslexic"], [data-space="3"]) .first-why { inset: 50% 0.5rem auto auto; translate: 0 -50%; max-width: calc(100% - 5.5rem); } }
+/* asked there, it is not asked again under it, nor is anybody sent down to it */
+@media (max-width: 35rem) {
+  :root[data-scripts]:not([data-account="in"]):has(#make[data-here="on"] > .mynotes:not([data-closed]) > .mynotes-try:not([data-turned]) > .first-guess) :is(.asked-cut > .today, .promise-today) { display: none; }
+}

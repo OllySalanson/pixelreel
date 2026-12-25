@@ -1909,6 +1909,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       return;
     }
     offering = true;
+    trying.dataset.turned = '';   // they are what is offered now, and not the day's question, which stands in their place on a phone
     offerOnly(ready);
     says.textContent = line;
     sayAside();
@@ -2125,7 +2126,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // and the pictures of the next few are fetched, before the arrow round brings them up: out of sight, none is until it is asked for (site.css)
   const nextFilms = () => {
     const items = [...trying.querySelectorAll('.mynotes-try-list > li')], seen = items.filter(inSight).length;
-    for (const li of items.slice(seen, seen * 2)) li.querySelector?.('.film > img')?.setAttribute('loading', 'eager');
+    for (const li of items.slice(seen, seen * 2 || 2)) li.querySelector?.('.film > img')?.setAttribute('loading', 'eager');
   };
   for (const near of ['pointerenter', 'touchstart', 'focusin']) turn?.addEventListener(near, nextFilms, { passive: true });
   for (const one of tries) {
@@ -2199,8 +2200,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     const list = trying.querySelector('.mynotes-try-list'), items = [...list.children];
     const shown = () => [...list.children].filter(inSight);
     const wordsIn = (some) => some.map((li) => asks(li.firstElementChild));
-    rememberPassed(storage, wordsIn(shown()), wordsIn(items));   // and it goes on from here at the next visit (boot.js)
-    list.append(...othersFirst(items, shown()));
+    const guess = trying.querySelector('.first-guess');
+    if (guess && inSight(guess)) trying.dataset.turned = '';   // the day's question stands in their place on a phone (today.mjs), and goes first: none of them has been on the screen yet
+    else {
+      rememberPassed(storage, wordsIn(shown()), wordsIn(items));   // and it goes on from here at the next visit (boot.js)
+      list.append(...othersFirst(items, shown()));
+    }
     if (turnSays) turnSays.textContent = wordsIn(shown()).join(' ');
     nextFilms();
     if (!calm()) {

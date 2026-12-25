@@ -27,9 +27,9 @@ export function saysWhen(wall, at = {}) {
   if (words && /^from (?!midnight)/.test(comes)) words.data = ` Come back ${comes}.`;
 }
 
-/** Wakes the three of `wall`, the list they stand in. Gives `press`, which says who did it once somebody has pressed the one at `at`. */
+/** Wakes the three of `wall`, the list they stand in, or of the small one under the box on a phone. Gives `press`, which says who did it once somebody has pressed the one at `at`. */
 export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
-  const { day } = wall.dataset, stage = wall.querySelector('.today-now'), three = [...stage.querySelectorAll('.today-who')], says = stage.querySelector('#today-says'), why = stage.querySelector('.asked-why'), did = three.findIndex((one) => 'did' in one.dataset);
+  const { day } = wall.dataset, stage = wall.querySelector('.today-now, .first-now'), three = [...stage.querySelectorAll('.today-who, .first-who')], says = stage.querySelector('[role="status"]'), why = stage.querySelector('.asked-why, .first-why'), did = three.findIndex((one) => 'did' in one.dataset);
   let pressed = false;
   const lamp = (at) => { stage.dataset.lamp = ''; three.forEach((one, i) => one.classList.toggle('is-lit', i === at)); };
   const press = async (at, { again = false } = {}) => {
@@ -84,8 +84,8 @@ export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again
  * The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. The day's own question is not
  * on the wall under it, where another stands for it: that one goes with it, or on some days the new question stood twice.
  */
-export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html') } = {}) {
-  const res = await ask('/').catch(() => null), now = res?.ok ? read(await res.text()).querySelector('.asked-wall.today') : null;
+export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html'), first = document.querySelector('.first-guess') } = {}) {
+  const res = await ask('/').catch(() => null), page = res?.ok ? read(await res.text()) : null, now = page?.querySelector('.asked-wall.today') ?? null, small = page?.querySelector('.first-guess');
   if (!now || now.dataset.day === wall.dataset.day) return false;
   const under = [...now.nextElementSibling?.children ?? []], asked = (li) => li.querySelector('[data-asked]')?.dataset.asked;
   [...wall.nextElementSibling?.children ?? []].forEach((li, i) => { if (under[i] && asked(li) !== asked(under[i])) li.replaceWith(under[i]); });
@@ -93,12 +93,19 @@ export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-
   wall.dataset.day = now.dataset.day;
   startToday(wall);
   saysWhen(wall);
+  if (first && small) {
+    first.replaceChildren(...small.children);
+    first.dataset.day = small.dataset.day;
+    startToday(first);
+  }
   return true;
 }
 
 const wall = globalThis.document?.querySelector('.asked-wall.today');
 if (wall) {
   startToday(wall);
+  const first = document.querySelector('.first-guess');
+  if (first) startToday(first);
   saysWhen(wall);
   // the front page is not loaded again, so when it last asked is kept for as long as it is open: in the tab's own place it was the examples page's too, and a browser that keeps nothing never asked
   const asks = new Map();
