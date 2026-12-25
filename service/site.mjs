@@ -748,7 +748,7 @@ const personHtml = (path) => `
       <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in" hidden data-styled>${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in" hidden data-styled>${PANEL_SAYS.in}: signed in</span></a>
       <div class="person-menu" id="person-menu" hidden>
         <p class="person-left"><strong data-left-says></strong> <span data-left-more></span></p>
-        <p class="person-whose" data-whose></p>
+        <p class="person-whose"></p>
         <ul role="list">
           ${markHere(['/yours">Your reels', '/you">Your plan', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
           <li><button type="button" data-open="comfort" aria-haspopup="dialog">Easier reading</button></li>
@@ -933,7 +933,7 @@ const payTerms = (till) => `
   you stop it. **Stop any time,** in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. **If you change your mind,** email
   [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
-  that money back. It is the same each time you press Pay, for a bigger plan too. **You pay**
+  that money back, and your plan ends. It is the same each time you press Pay, for a bigger plan too. **You pay**
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
   **If your reels end with your own name,** only give a name and a logo that are yours to use.` : ''}`;
 

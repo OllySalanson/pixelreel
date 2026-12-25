@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
-import { ACCOUNT_SEEN, afreshForOthers, DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
+import { ACCOUNT_SEEN, afreshForOthers, DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS, startDoor } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
 import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS, UNSHOWN_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
@@ -1159,6 +1159,21 @@ describe('where an account is deleted', () => {
     assert.match(sitePage('delete', 'https://reels.example', { listed: true, values: { here: 'on' }, door: OFF }), /<meta name="robots" content="noindex, nofollow">/);
     assert.doesNotMatch(page('delete', OFF), /\{\{|undefined/);   // the rest of it: leaving.test.js
     assert.match(page('privacy', OFF), /<a href="\/account\/delete">Delete it any time<\/a>/, 'and the privacy page leads to it');
+  });
+});
+
+describe('whose account it is', () => {
+  // on the credits page, whose people keep a word of the same name, the address was nearly written over every one of them (25 Dec 2026)
+  it('is said in the menu under the little person, and nowhere else on any page', async () => {
+    for (const name of ['credits', 'home', 'how', 'plans', 'yours']) await onPage(page(name), { address: name === 'home' ? '/' : `/${name}`, stored: { [ACCOUNT_SEEN]: 'in' }, answer: (path) => Response.json(path === '/account' ? JO : path === '/account/plans' ? { signedIn: true, plans: [small, big], seller: SELLER } : {}) }, async ({ document }) => {
+      const words = () => document.querySelector('main').textContent, before = words();
+      const front = startDoor();
+      await front.now({ fresh: true }); await settle();
+      const whose = document.querySelectorAll('.person-whose');
+      assert.deepEqual(whose.map((el) => el.textContent), ['jo@example.org'], name);
+      assert.ok(!words().includes('jo@example.org'), name);
+      if (name === 'credits') assert.equal(words(), before);
+    });
   });
 });
 

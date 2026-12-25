@@ -103,9 +103,17 @@ const ASK_AGAIN_MS = 3 * 60_000;
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
 
+/** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
+export function addressBits(email) {
+  const at = email.lastIndexOf('@') + 1, where = document.createElement('span');
+  const parts = (words) => (words.match(/\.?[^.]+|\./g) ?? []).flatMap((bit, n) => (n ? [document.createElement('wbr'), bit] : [bit]));
+  where.className = 'whole'; where.append(...parts(email.slice(at)));
+  return [...parts(email.slice(0, at)), where];
+}
+
 /** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, `data-more` where they pay for nothing and could buy more, `data-nomore` where there is nothing more to buy: on the biggest plan, or where none is sold, and `data-late` where their payment did not go through. */
 export function markLeft(root, here) {
-  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes'], ['late', here?.late && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
+  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes'], ['unpaid', here?.late && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
 }
 
 /** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
@@ -825,7 +833,7 @@ export function startDoor() {
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     putLeft(here);
-    for (const el of document.querySelectorAll('[data-whose]')) el.textContent = now.signedIn ? now.email ?? '' : '';   // whose account it is, for whoever is in another of theirs, and wonders where their reels are; never kept on the device
+    for (const el of document.querySelectorAll('.person-whose')) el.replaceChildren(...(now.signedIn && now.email ? addressBits(now.email) : []));   // whose account it is, for whoever is in another of theirs, and wonders where their reels are; never kept on the device
     if (here?.none && !here.paid) mention('last_free');
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };

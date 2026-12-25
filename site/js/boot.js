@@ -205,7 +205,7 @@
       if (left?.paid) root.dataset.paid = 'yes';
       if (left?.more) root.dataset.more = 'yes';   // there is more to buy, and they pay for nothing (markLeft, door.js)
       if (left?.nomore) root.dataset.nomore = 'yes';   // or there is nothing more to buy, so nothing here offers it
-      if (left?.late) root.dataset.late = 'yes';   // their card did not pay: said in the place of how many are left
+      if (left?.late) root.dataset.unpaid = 'yes';   // their card did not pay: said in the place of how many are left
       // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
       if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
     } catch {
