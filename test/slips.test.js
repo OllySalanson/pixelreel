@@ -158,6 +158,19 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote('Already paid:\nMonday 5 January £75\n£50 on 1 July', 'You paid £50 on 1 July'), 'Already paid: ... £50 on 1 July', 'a day and a sum, however it is put');
   });
 
+  it('never loses the "not" over its list, nor has the "not" of another', () => {
+    // a list in a sentence, full stop and all: its last line was shown by itself, as if the £12 had to be paid (25 Dec 2026)
+    assert.equal(quote('You do not have to pay:\nthe late fee of £45,\nthe interest of £12.', 'Interest is £12'), 'You do not have to pay: ... the interest of £12.');
+    for (const letter of ['Late fee £45\nInterest £12', 'The late fee\n£45\nThe interest\n£12', '- Late fee £45\n- Interest £12']) assert.match(quote(`You do not have to pay:\n${letter}`, 'Interest is £12'), /^You do not have to pay: \.\.\. (?:Interest )?£12$/);
+    // and what is not of it: a February that was paid was shown as "Not paid: ... February £75" (a tester, the same day). Where that cannot be told, nothing is shown
+    for (const not of ['Not paid:', 'Not yet paid:', 'You have not paid:', 'We have not received:']) {
+      for (const paid of ['Paid:', 'Paid', 'Already paid:']) assert.match(quote(`${not}\nJanuary £80\n${paid}\nFebruary £75`, 'February: £75'), /^(?:Paid|Already paid)(?:: | \.\.\. )February £75$/, `${not} ${paid}`);
+      for (const next of ['This month\nFebruary £75', 'This month:\n- February £75', 'Next payment £75 in February', 'Total for February £75', 'Your bill for\nFebruary £75']) assert.equal(quote(`${not}\nJanuary £80\n${next}`, 'February: £75'), null, `${not} ${next}`);
+      assert.equal(quote(`${not}\nJanuary £80\nFebruary £75\nThis month\nMarch £90`, 'February: £75'), `${not} ... February £75`);
+    }
+    assert.equal(quote('You do not need to:\n- pay the £45 fee\n- ring us\nMarch £80', 'March: £80'), null, 'nor a line with no mark, under a list that has them');
+  });
+
   it('is read down the letter, not across into what stands beside it', () => {
     // "Your new 9:00 to 17:00 monthly payment is £132.50 from 3 May, which Your account number we will take by ..." was shown as what a letter with a panel at its side says (24 Dec 2026)
     const at = (words, x, y, high = 11) => ({ text: words, x, y, wide: words.length * high * 0.47, high, level: true });
@@ -194,10 +207,10 @@ describe('a line of the letter that is cut', () => {
   it('is found in a paper of any kind without holding up everybody else', () => {
     const most = 60_000, fill = (words) => words.repeat(Math.ceil(most / words.length)).slice(0, most);
     for (const paper of [...['£45 ', '1,', '£45 not a ', 'Mr. A ', 'to\n', 'not:\n- £45\n', 'a. A', '\n', '\n\t'].map(fill), `yours${fill(' ')}.`]) {
-      const from = performance.now();
+      const from = process.cpuUsage();   // the processor's own time: a busy computer's clock ran on while others had it
       quotesFor([scene('Pay £45')], paper);
       isLetter(paper);
-      assert.ok(performance.now() - from < 2500, JSON.stringify(paper.slice(0, 12)));   // a fifteenth of a second here; ten, for a bank's list of payments
+      assert.ok(process.cpuUsage(from).user / 1000 < 2500, JSON.stringify(paper.slice(0, 12)));   // a fifteenth of a second here; ten, for a bank's list of payments
     }
   });
 });

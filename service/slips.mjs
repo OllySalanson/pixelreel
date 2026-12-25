@@ -73,6 +73,10 @@ const CALLED_MOST = 40;
  * and March's £80, still owed, was shown as "Already paid: ... March £80" (25 Dec 2026).
  */
 const dayAndSum = (line) => (String(line).toLowerCase().replace(/\d(?:st|nd|rd|th)\b/g, ' ').match(/\p{L}+/gu) ?? []).every((word) => DAYS.has(word) || /^(?:on|of|the|and)$/.test(word));
+/** A line that says only how the sums under it stand: a list of its own, whatever stands over it. "Not paid: January £80, Paid: February £75" was shown as "Not paid: ... Paid: February £75" (25 Dec 2026). */
+const ONLY_STANDS = /^(?:already |now |still )?(?:paid|to pay|due|overdue|owed|owing|outstanding|refunded|credited|waived|cancelled|written off)(?: (?:already|now|so far|to date|this (?:month|year)))?:?$/i;
+/** What begins a line about what comes next, and not about the list over it: "This month", "Next payment £75". */
+const ANEW = /^(?:(?:your|the|our) )?(?:next|new|this|coming|now|from|please)\b/i;
 /** What only leads into its lines and is no name of them: "To pay, you can:". */
 const LEADS_IN = /\b(?:can|could|may|might|must|should|will|would|to|is|are|have|has|by|if|or|and):?$/i;
 
@@ -132,12 +136,19 @@ export function sentencesOf(paper) {
   }
   const all = [];
   let lead = null, under = 0, called = false;   // what a list stands under, how many of its lines have been, and whether that is only what it is called
+  let first = null, unsure = false;   // of a list under what turns it round, its first line, and whether the last may be another list's: "Not paid: ... February £75" stood beside a February that was paid
   for (const [i, { pieces, end, item, row, apart }] of lines.entries()) {
     const said = split(pieces.join(' ').replace(/^[•▪·*\-–] /, '')).map((one) => one.trim()).filter(Boolean);
     if (!said.length) continue;
-    if (lead && !(item || !under || (!apart && !/[.!?]$/.test(end)))) lead = null;
+    if (lead && !(item || !under || (!apart && (!/[.!?]$/.test(end) || (!called && !first.item && /^\p{Ll}/u.test(said[0])))))) lead = null;   // "the late fee of £45, / the interest of £12." is one list, full stop and all
     const own = said.at(-1), next = lines[i + 1], ends = /[.!?]$/.test(end), states = said.length === 1 && STANDS.test(own);
     if (called && lead && !item && (states || ends || end.endsWith(':') || !dayAndSum(own))) lead = null;
+    if (lead && !called && under && !item) {
+      if (said.length === 1 && ONLY_STANDS.test(own)) lead = null;
+      else unsure ||= first.item || states || ANEW.test(own) || (/[£€$]/.test(first.own) && !/[£€$]/.test(own) && /[£€$]/.test(next?.pieces[0])) || (dayAndSum(first.own) && !dayAndSum(own));
+    }
+    if (lead && !under) { first = { own, item }; unsure = false; }
+    if (lead && !called && unsure) continue;   // neither with "not" over it nor without: none is shown
     if (lead && !(called && (states || ends || (!lead.endsWith(':') && !/[£€$]/.test(own))))) said[0] = `${lead} ${under++ || (called && !lead.endsWith(':')) ? '... ' : ''}${said[0]}`;
     if (!lead || lead.length <= LEAD_MOST) all.push(...said);
     if (item) continue;
