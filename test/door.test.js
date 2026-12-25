@@ -1023,6 +1023,26 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
     old.reels.stopped = false;
     assert.deepEqual([(await fresh.reels.status(begun.id)).state, await made()], ['failed', 0]);
   });
+
+  it('gives it back, once, where the copy writing it ended without a word, and says so only where it could be', async () => {
+    // "Pixel Reel was restarted while it was being written. Make it again.", with one reel fewer to make it with (25 Dec 2026)
+    const day = { most: 3, period: 'day' }, accounts = new Accounts({ db, now: () => DAY }), { id } = await accounts.signIn(emailOf('cy@example.org'), 'email');
+    const made = async () => accounts.made(await accounts.find(id), day), counted = { account: id, taken: { period: 'day' } };
+    await accounts.take(id, day);
+    const begun = await old.reels.begin('Tea', { owned: true, counted });
+    await fresh.reels.resume();
+    const status = await fresh.reels.status(begun.id);
+    assert.deepEqual([status.state, status.givenBack, status.counted, await made()], ['failed', true, undefined, 0]);
+    await accounts.take(id, day);
+    await fresh.reels.resume();
+    assert.equal(await made(), 1, 'and never the next one too');
+    const back = fresh.reels.giveBack;
+    fresh.reels.giveBack = async () => false;   // the accounts could not be reached
+    const other = await old.reels.begin('Tea', { owned: true, counted });
+    await fresh.reels.resume();
+    fresh.reels.giveBack = back;
+    assert.deepEqual([(await fresh.reels.status(other.id)).state, (await fresh.reels.status(other.id)).givenBack], ['failed', undefined]);
+  });
 });
 
 describe('a reel given back across midnight', () => {
@@ -2780,6 +2800,17 @@ describe('a new reel through the front door', () => {
     assert.equal(device.split('.').length, 4, 'the day and three reels');
     assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 401, 'the two that were made do');
     await written();
+  });
+
+  it('gives back a reel lost to a fault of the service\'s own', async () => {
+    // the store could not take it as it was written: "Something went wrong", and somebody without an account was asked to sign in for another (25 Dec 2026)
+    const at = { 'x-forwarded-for': '192.0.2.78' };
+    answers = [new Error('the store cannot be reached')];
+    const failed = await ask({ ...at, 'x-reel-check': token() });
+    await written();
+    answers = [];
+    const status = await reels.status((await failed.json()).id);
+    assert.deepEqual([status.state, status.givenBack], ['failed', true]);
   });
 
   /** Stop, on a reel's page: whoever has `key` deletes reel `id`. */
