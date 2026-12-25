@@ -1615,7 +1615,7 @@ export function lastingPage(name, baseUrl, { listed = false, counting = null, do
       reeltitle: escapeHtml(question), theplayer: player, long: seconds ? `A ${seconds}-second cartoon` : 'A short cartoon',
       strip: scenes.map(({ caption, say }, i) => `<li><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488" loading="lazy" decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
-      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}.</p>` : '',
+      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
       others: moreAsked(question, { lasts })
     }
   });

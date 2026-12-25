@@ -678,14 +678,14 @@ export function draw(scene, t, px) {
   for (let x = 13; x < 107; x += 20) px.rect(x, 0, 1, 61, "#bfdad3");
   for (let y = 10; y < 61; y += 20) px.rect(0, y, 107, 1, "#bfdad3");
 
-  // clock: eight, half past eight, nine; each wait fills in as a slice
-  const ck = K([[0, 0], [0.13, 0], [0.27, 1], [0.44, 1], [0.68, 2]]);
+  // clock: eight, nine, a quarter past; the hour the line says goes once round it before the brush, and the little while after that fills in as a slice
+  const ck = K([[0, 0], [0.13, 0], [0.27, 2], [0.44, 2], [0.68, 2.5]]);
   const QX = 13, QY = 14;
   px.outlined(() => {
     px.ellipse(QX, QY, 11, 11, "#3f7f9e");
     px.ellipse(QX, QY, 9, 9, W);
   });
-  const a0 = t < 0.44 ? 0 : Math.PI, a1 = ck * Math.PI;
+  const a0 = t < 0.44 ? 0 : 2 * Math.PI, a1 = ck * Math.PI;
   if (a1 - a0 > 0.08) {
     const pie = [[QX, QY]];
     for (let i = 0; i <= 14; i++) {

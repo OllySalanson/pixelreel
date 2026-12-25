@@ -70,8 +70,15 @@ for (const root of document.querySelectorAll('main .reel[data-reel]')) {
   // read first, then drawn, and between the two whatever was pressed is answered: in one go they held a slow phone for a quarter of a second (24 Dec 2026)
   loadReel(reel).then(breath, () => { /* asked for again as it is loaded, which says what went wrong */ }).then(() => player.load(reel)).then(() => player.playPressed(), (err) => console.error(err));
 }
-// On paper a closed question has no answer: open them all for the printing, and close again the ones that were.
+// A picture lost as the signal went, on the Examples' wall or in an answer's comic, is asked for again as it comes back: a browser never does by itself,
+// and it was an empty frame until the page was loaded again (25 Dec 2026)
+addEventListener('online', () => {
+  for (const image of document.images) if (image.complete && !image.naturalWidth && image.currentSrc) image.setAttribute('src', image.getAttribute('src'));
+});
+// On paper a closed question has no answer: open them all for the printing, and close again the ones that were. And a picture nobody has come to yet is
+// fetched there and then: Safari printed an empty square for it.
 addEventListener('beforeprint', () => {
+  for (const image of document.querySelectorAll('img[loading="lazy"]')) image.loading = 'eager';
   for (const closed of document.querySelectorAll('details:not([open])')) { closed.open = true; closed.dataset.forPaper = ''; }
 });
 addEventListener('afterprint', () => {

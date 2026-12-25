@@ -52,8 +52,8 @@ describe('a guess before a reel somebody was sent', () => {
   it('says "probably" where the page itself only thinks so', () => {
     // "Not the mirror. It was the flies.", and then the page: "Zebras may have stripes to keep biting flies off" (25 Dec 2026)
     const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
-    const wonders = pages.filter(({ question, scenes: [[, , first]] }) => GUESSES[question] && /^(?:\S+ ){0,3}(?:may|might|probably)\b|\bscientists think\b/i.test(first)).map(({ question }) => question);
-    assert.deepEqual(wonders.sort(), ['Why do flamingos stand on one leg?', 'Why do zebras have stripes?']);
+    const wonders = pages.filter(({ question, scenes: [[, , first]] }) => GUESSES[question] && /^(?:\S+ ){0,3}(?:may|might|probably)\b|\bscientists think\b|\bone idea is\b/i.test(first)).map(({ question }) => question);
+    assert.deepEqual(wonders.sort(), ['Why do flamingos stand on one leg?', 'Why do you walk in and forget why?', 'Why do zebras have stripes?']);
     for (const question of wonders) assert.match(GUESSES[question].it, /\bprobably\b/, question);
   });
 
@@ -70,7 +70,7 @@ describe('a guess before a reel somebody was sent', () => {
     assert.equal(guessFor(POPCORN, reelOf('Water inside turns to steam.', 'That steam is trapped.', 'It splits.', 'Pop.')), null, 'a second line that leans on the first, which it would no longer follow');
     assert.equal(guessFor(POPCORN, reelOf('Water inside turns to steam.', 'A kernel has a shell.', 'It splits.')), null, 'too short a reel to keep anything back in');
     assert.equal(guessFor(POPCORN, null), null);
-    for (const line of ['So it splits.', 'It pops.', 'Those grapes are seedless.', 'In there is a chemical.']) assert.match(line, LEANS);
+    for (const line of ['The driver behind brakes harder.', 'So it splits.', 'It pops.', 'Those grapes are seedless.', 'In there is a chemical.']) assert.match(line, LEANS);
     for (const line of ['Items cost more.', 'A kernel has a shell.', 'Heat moves.', 'Theirs is a small one.']) assert.doesNotMatch(line, LEANS);
   });
 

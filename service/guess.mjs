@@ -64,7 +64,7 @@ export const GUESSES = {
   'How does a plane stay up?': { about: 'plane', of: [['jet engine', 'Just the engines', 'just the engines'], ['balloons', 'It is full of gas', 'gas'], ['wing', 'Air on the wings', 'air on the wings']], did: 2, proof: /wings/i },
   'Why is the sea salty?': { about: 'sea-wave', of: [['whale', 'Whales crying', 'the whales'], ['river', 'The rivers', 'the rivers'], ['crisps', 'Dropped crisps', 'the crisps']], did: 1, proof: /rivers/i },
   'How do woodpeckers avoid headaches?': { about: 'woodpecker', of: [['brain', 'A small brain', 'a small brain'], ['helmet', 'A tiny helmet', 'a helmet'], ['tree', 'Soft trees', 'soft trees']], did: 0, proof: /brain/i },
-  'Why do you walk in and forget why?': { about: 'light switch', of: [['slippers', 'Your slippers', 'your slippers'], ['clock', 'The time of day', 'the time'], ['door', 'The doorway', 'the doorway']], did: 2, proof: /doorway/i },
+  'Why do you walk in and forget why?': { about: 'light switch', of: [['slippers', 'Your slippers', 'your slippers'], ['clock', 'The time of day', 'the time'], ['door', 'The doorway', 'the doorway']], did: 2, it: 'It was probably the doorway.', proof: /doorway/i },
   'Why does an hour have 60 minutes?': { about: 'clock', of: [['roman helmet', 'The Romans', 'the Romans'], ['clay tablet', 'The Babylonians', 'the Babylonians'], ['grandfather-clock', 'A clockmaker', 'a clockmaker']], did: 1, proof: /babylon/i },
   'Why do floorboards creak at night?': { about: 'moon', of: [['snowflake', 'The cooling house', 'the cooling house'], ['ghost', 'A ghost', 'a ghost'], ['mouse', 'A mouse', 'a mouse']], did: 0, proof: /cool/i },
   "Why don't satellites fall down?": { about: 'satellite', of: [['feather', 'No gravity there', 'Gravity is there.'], ['string', 'Hidden strings', 'strings'], ['speedometer', 'Their speed', 'their speed']], did: 2, proof: /\bfast\b/i },
@@ -117,7 +117,7 @@ const STARS = {
 };
 
 /** A line that leans on the one before it, so it cannot be a reel's first: "That gas is squeezed into the cola". */
-export const LEANS = /^(so|but|and|then|because|that|those|these|this|it|its|it's|they|their|he|she|in there|there|here|in it|both|each time|now)\b/i;
+export const LEANS = /^(so|but|and|then|because|that|those|these|this|it|its|it's|they|their|he|she|in there|there|here|in it|both|each time|now|the driver behind)\b/i;
 
 let bank = null;
 const ASKED = new Map(Object.keys(GUESSES).map((question) => [asWritten(question), question]));
