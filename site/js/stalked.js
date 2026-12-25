@@ -24,3 +24,9 @@ const OF_IT = /stalk|follow|outside|track|air ?tag|gps|spyware|hidden camera|whe
 
 /** Whether somebody will not leave whoever typed `said` (mended) alone. */
 export const isStalked = (said) => OF_IT.test(said) && STALKED.some((one) => one.test(said)) && (!NOBODY.test(said) || (PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said)));
+
+/** By an ex, or somebody of a grown-up's own life, and nothing worse in it: a child who is sent messages by a man, or somebody who is hit too, has who the older rules heard first (readTrouble). */
+const BY_AN_EX = has('ex|exs|ex ?husband|ex ?wife|ex ?boyfriend|ex ?girlfriend|ex ?partner|stalk(?:s|ed|er|ers|ing)|tracker|tracking|air ?tag|gps|spyware|colleague|coworker|customer|client|patient|boss|manager|at work|from work|my (?:work|office|flat|car|husband|wife|boyfriend|girlfriend)');
+const WORSE = has('hit|hits|hitting|hurts?|hurting|kick(?:s|ed|ing)?|punch(?:es|ed|ing)?|slap(?:s|ped)?|beat(?:s|ing|en)?|strangl(?:es|ed|ing)|chok(?:es|ed|ing)|rap(?:es|ed|ing)|touch(?:es|ed|ing)?|pictures?|pics?|photos?|nudes?|naked|undress|video|webcam|meet (?:him|up)|our secret|keep it (?:a )?secret');
+const IN_A_CAR = has('in (?:his|her|their|a|the) (?:car|van)'), OF_SCHOOL = has('school|class|teacher|mum|dad|home from|bus stop|park|im (?:[5-9]|1[0-7])');
+export const plainlyStalked = (said) => isStalked(said) && (BY_AN_EX.test(said) || (IN_A_CAR.test(said) && !OF_SCHOOL.test(said))) && !WORSE.test(said);

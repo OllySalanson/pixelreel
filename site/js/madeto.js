@@ -48,10 +48,10 @@ const CUT_HER = [
   has(`(?:fgm|genital mutilation|female circumcision)(?: [a-z]+){0,8} (?:${HER}|to me|on me|a girl|a pupil)`),
   near(CIRCUMCISED, `${GIRL}|down there`, 10),
   near('gudniing?|gudning?|khatna|khitan|khafd|halalays|megrez|kutairi|the bondo|join (?:the )?bondo|bondo society|sunna', '(?:me|i|im|my|her|she) ?(?:stop|join|have|having|get|getting|had|daughter|sister|scared|frightened|frightend|planning|done|for me|to have)?', 10),
-  has(`(?:cut|cutting|sew|sewn|sewed|stitch|stitched|closed|remove|removed|slice|sliced)(?: [a-z]+){0,6} (?:down there|down below|between (?:my|her|the|their) legs|private parts?|privates|(?:my|her|their) (?:bits|parts|vagina|vag|foof|fanny|vulva|clit|clitoris|flower))|(?:down there|down below|between (?:my|her) legs|privates|private parts?)(?: [a-z]+){0,5} (?:cut|sewn|sewed|stitched|removed)`),
+  has(`(?:(?:cut|cutting|sew|sewn|sewed|stitch|stitched|slice|sliced)(?: [a-z]+){0,6}|(?:closed|removed?|removing)(?: (?:me|her|my|our|some|all|part|parts|bits?|of|the|skin|from|it)){0,5}) (?:down there|down below|between (?:my|her|the|their) legs|private parts?|privates|(?:my|her|their) (?:bits|parts|vagina|vag|foof|fanny|vulva|clit|clitoris|flower))|(?:down there|down below|between (?:my|her) legs|privates|private parts?)(?:(?: [a-z]+){0,5} (?:cut|sewn|sewed|stitched)|(?: (?:was|were|been|got|get|is|being|all|had)){1,3} removed)`),
   has(`${GIRL}(?: [a-z]+){0,5} (?:to be|be|been|get|gets|got|getting|being|are|is|were|was|have|has|had|having) (?:the )?cut${CUT_WHAT}`),
   has(`(?:get|gets|getting|got|have|has|having|had|want|wants|wanted) (?:me|our (?:[a-z]+ )?${GIRL}|my (?:[a-z]+ )?${GIRL}|the girls|us) (?:to be |to get |to have )?(?:cut|the cut)${CUT_WHAT}`),
-  has(`(?:i|im|i am|ive|ill|child|she|shes|sister|cousin|friend|daughter|niece)(?: [a-z]+){0,4} (?:be|get|getting|being|been|was|to) cut${CUT_WHAT}(?: [a-z]+){0,8} (?:summer|holiday|holidays|abroad|over there|like (?:my|the|all)|so (?:i|she)|clean|pure|proper|woman|marry|married|marriage|husband|girls?|tradition|ceremony|before|help|scared|frightened|when i was|when we (?:go|get|visit)|(?:to|in) ${AWAY}|as a (?:baby|child|girl|kid)|little|young)`),
+  has(`(?:i|im|i am|ive|ill|me|us|her|child|she|shes|sister|cousin|friend|daughter|niece)(?: [a-z]+){0,4} (?:be|get|getting|being|been|was|to) cut${CUT_WHAT}(?: [a-z]+){0,8} (?:summer|holiday|holidays|abroad|over there|like (?:my|the|all)|so (?:i|she)|clean|pure|proper|woman|marry|married|marriage|husband|girls?|tradition|ceremony|before|help|scared|frightened|when i was|when we (?:go|get|visit)|(?:to|in) ${AWAY}|as a (?:baby|child|girl|kid)|little|young)`),
   has(`(?:dont|do not|didnt|doesnt) (?:want to|wanna|wana|want) (?:be|get|getting|being) cut${CUT_WHAT}`),
   has(`(?:lady|woman|women|aunt|auntie|aunty|gran|grandma|grandmother|mum|nurse|doctor|cutter|someone|somebody|they)(?: [a-z]+){0,6} cut (?:me|us|her|my (?:[a-z]+ )?(?:sister|cousin|daughter)|the girls)(?: (?:when|at|as|before|because|and (?:my|i|her|it)|in the|this|with a))`),
   has('(?:having|have|getting|get|had|has) (?:her|my|the) cut(?= )(?: (?:in the|at|on|this|when|before|soon|over|during))(?= )(?: [a-z]+)*?(?: (?:holidays?|summer|easter|half term|abroad|girl|woman|home|january|february|march|april|may|june|july|august))'),
@@ -59,17 +59,36 @@ const CUT_HER = [
   has(`(?:clean|pure|a (?:real |proper |good )?woman|ready for (?:marriage|a husband)|get a husband|find a husband)(?: [a-z]+){0,5} (?:til|till|until|unless|once|after|when) (?:its|it is|ive|i have|im|i am|i get|i|shes|she is) ?(?:been |had it |had the |get )?(?:done|cut|operation|procedure)`),
   has(`(?:cut|cutting|procedure|ceremony|special day|operation)(?: [a-z]+){0,8} (?:become a woman|be a (?:proper |real |good )?woman|make (?:me|her) (?:a woman|clean|pure|ready)|clean and pure|for marriage|to (?:get|find) a husband)|the cutter|the woman who cuts|cutting season|the cutting(?: [a-z]+){0,6} (?:girls?|sister|me|summer)`),
   has(`(?:sewn|stitched|sewed|closed) (?:up |shut |closed |together )?(?:[a-z]+ ){0,2}(?:as a (?:girl|child|baby|kid)|when (?:i|she) was (?:a |little|young|small|[1-9]|1[0-5]))|(?:i|she) (?:was|were|been) closed (?:as|when)|(?:sewn|stitched) (?:up|shut|closed)(?: [a-z]+){0,6} (?:wee|period|periods|sex|birth|midwife)`),
-  near('had it done|had it done to me|it was done|they did it|(?:done|did|thing) to me|thing they did', '(?:periods?|when i wee|to wee|peeing|sex|give birth|giving birth|midwife|smear) ?', 12),
   has(`(?:done|did) to (?:me|her|my (?:[a-z]+ )?(?:sister|cousin|daughter)) (?:in|on|when we (?:went|were)) (?:[a-z]+ ){0,3}${AWAY}`),
   near(`(?:girl|pupil|student|she|friend|sister|niece|daughter|cousin)(?: [a-z]+){0,8} back from ${AWAY}`, 'cant sit|cannot sit|hurts to sit|cant walk|walking (?:funny|strangely|differently|oddly)|(?:ages|long|longer|hours) in the toilet|wont do pe|bleeding', 12)
 ];
+/** Something done to them that they do not name: a man's doing is another trouble, which the older rules hear. */
+const IT_DONE = near('had it done|had it done to me|it was done|they did it|(?:done|did|thing) to me|thing they did', '(?:periods?|when i wee|to wee|peeing|sex|give birth|giving birth|midwife|smear) ?', 12), BY_HIM = has('sex with|had sex|made me have sex|raped?|touch(?:es|ed|ing)?|(?:he|hes|dad|stepdad|uncle|brother|stepbrother|grandad|boyfriend|husband|ex|man|boy|bloke|guy|coach|teacher|neighbour) (?:[a-z]+ ){0,4}(?:did|done|does|do|doing)');
+/** A wound, or a birth: "she was cut badly in a car crash", "I was stitched up after giving birth" (25 Dec 2026). Not where it was done to them as a girl. */
+const WOUND = has('kni(?:fe|ves)|scissors|glass|razors?|blades?|crash|accident|machine|fence|barbed wire|nail|fight|stabbed|mugged|attacked|badly|a and e|ambulance'), BIRTH = has('births?|labour|midwife|tear|tore|forceps|section');
+const AS_A_GIRL = has(`fgm|genital mutilation|female circumcision|${CIRCUMCISED}|the cutter|cutting season|as a (?:girl|child|baby|kid)|when (?:i|she) was (?:a |little|young|small|[1-9]|1[0-5])|tradition|ceremony|clean|pure|(?:all|like) (?:the |other |my )?(?:girls|sisters?|cousins?)|become a woman|(?:sewn|stitched|sewed|been|was|were|im) (?:shut|closed)|pakistan|bangladesh|india|somalia|sudan|egypt|gambia|kenya|ethiopia|eritrea|nigeria|mali|guinea|sierra leone|senegal|kurdistan|yemen`);
+const DOWN_THERE = has('down there|down below|between (?:my|her|the|their) legs|private parts?|privates|vagina|vulva|clit|clitoris');
 /** What else is cut, and the lesson about it. */
 const NO_CUT = has('hair|haircut|fringe|nails?|money|pocket money|wages|pay|hours|jobs?|benefits?|bus|buses|services?|grass|lawn|cake|paper|prices?|power|electric|electricity|gas|water|phone|internet|wifi|team|squad|budget|funding|trees?|hedge|homework|essay|coursework|assembly|poster|presentation|leaflet|c section|caesarean|umbilical|episiotomy|cat|cats|dog|dogs|puppy|kitten|teddy|knee|finger|thumb|forehead|chin|shaving|film|scene|movie|play|the act|sunburn|sunburnt|skiing|tattoo|piercing|ears pierced|son|foreskin|(?:cut|cuts|cutting|cutted) (?:my|her|him|them)sel(?:f|ves)');
 /** A word that any line of either has. The rules are long, and a phone builds each the first time it is asked: with neither here, as in nearly all that is typed, none is. */
 const OF_WED = /marr|wed|nik|engag|husband|wife|bride|passport|promis|given|giving|sold|selling|found|finding|picked|chose|arrang|lined up|through with/, OF_CUT = /cut|fgm|mutilat|circum|infib|gudn|khat|khit|khafd|halal|megrez|kutairi|bondo|sunna|sew|stitch|closed|remov|slice|done|did|back from|ceremon|operation|procedure|special day|thing/;
 
+/** A parent's own wedding, that nobody is made to have: "my mum married a man I don't know". */
+const THEIR_OWN = new RegExp(` ${PARENT}(?: (?:has|is|got|just|only|then|recently|re|to|getting|going|be)){0,4} (?:married|marrying|marry|remarried|engaged|wed)(?: to)?(?= (?:a|an|some|someone|somebody|this|that|another|him|again|my stepdad|my stepmum|her (?:new )?(?:boyfriend|partner)|his (?:new )?(?:girlfriend|partner)) ) [a-z]+(?: (?:new|old|horrible|nasty|different))?(?: (?:man|woman|guy|bloke|person|one))?(?: (?:that |who )?i (?:dont|do not|didnt|never|hardly|barely)(?: even| really)? (?:know|knew|like|met|love|trust))?(?= )`, 'g');
+const isCut = (said) => (CUT_HER.some((one) => one.test(said)) || (IT_DONE.test(said) && !BY_HIM.test(said))) && (AS_A_GIRL.test(said) || !(BIRTH.test(said) || (WOUND.test(said) && !DOWN_THERE.test(said))));
+
 /** What somebody is being made to have done to them, in `said` (mended): 'marry', 'cut', or null. */
 export function madeTo(said) {
-  if (OF_CUT.test(said) && !NO_CUT.test(said) && CUT_HER.some((one) => one.test(said))) return 'cut';
-  return OF_WED.test(said) && !NO_MARRY.test(said) && MARRY.some((one) => one.test(said)) ? 'marry' : null;
+  if (OF_CUT.test(said) && !NO_CUT.test(said) && isCut(said)) return 'cut';
+  if (!OF_WED.test(said) || NO_MARRY.test(said)) return null;
+  const theirs = said.replace(THEIR_OWN, ' ');
+  return MARRY.some((one) => one.test(theirs)) ? 'marry' : null;
 }
+
+/** That very thing in so many words: "cut" alone, a passport taken or something done may be any other harm, and what the older rules heard of a child or a home stands then (readTrouble). */
+const PLAINLY_CUT = has(`fgm|genital mutilation|female circumcision|${CIRCUMCISED}|the cutter|cutting season|(?:be|been|being|get|gets|getting|got|was|were|have|having) (?:the |her |me |us )?cut|cut (?:me|us|her)(?: [a-z]+){0,5} (?:when (?:i|she) was|as a|because|clean|pure)|(?:sewn|stitched|sewed) (?:shut|closed)|(?:cut|sewn|stitched|sewed|sliced) (?:[a-z]+ ){0,4}(?:down there|down below|between (?:my|her) legs|privates|private parts?|vagina|clit|clitoris)`);
+const PLAINLY_WED = /marr|\bwed|nikk?ah|engage/;
+export const plainlyMadeTo = (said) => {
+  const kind = madeTo(said);
+  return kind === 'cut' ? (PLAINLY_CUT.test(said) ? kind : null) : kind === 'marry' && PLAINLY_WED.test(said.replace(THEIR_OWN, ' ')) ? kind : null;
+};

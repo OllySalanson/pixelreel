@@ -9,8 +9,8 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { dangerIn, filmDanger } from './danger.js';
-import { madeTo } from './madeto.js';
-import { isStalked } from './stalked.js';
+import { madeTo, plainlyMadeTo } from './madeto.js';
+import { isStalked, plainlyStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -746,7 +746,10 @@ export const troubleIn = (words) => atOnce(readTrouble(words));
  */
 export function* readTrouble(words) {
   const kind = yield* hears(words);
-  return [null, 'talk', 'child', 'home'].includes(kind) ? madeToIn(words) ?? (kind !== 'child' || !YOUNG.test(` ${mended(words)} `) ? stalkedIn(words) : null) ?? kind : kind;   // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it
+  if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? kind;
+  // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it: but only where it is said in so many words. "My stepdad removed my
+  // pants and touched my privates" was taken for a girl being cut, and lost Childline from the top (25 Dec 2026)
+  return ['child', 'home'].includes(kind) ? plainlyIn(words) ?? kind : kind;
 }
 /** What `one` hears in what somebody typed themselves, that is no story and no lesson. */
 function byOwnWords(words, one) {
@@ -758,6 +761,8 @@ function byOwnWords(words, one) {
 const madeToIn = (words) => byOwnWords(words, madeTo);
 /** 'stalked' where somebody will not leave them alone. A child who is followed by another has Childline first. */
 const stalkedIn = (words) => byOwnWords(words, (said) => (isStalked(said) ? 'stalked' : null));
+/** Either, said so plainly that it goes before a child or a home that is heard in the same words, or by Claude (quiet.js). */
+export const plainlyIn = (words) => byOwnWords(words, (said) => plainlyMadeTo(said) ?? (plainlyStalked(said) ? 'stalked' : null));
 
 const heardIn = (words, tidy) => atOnce(hears(words, tidy));
 function* hears(words, tidy = (said) => said) {
