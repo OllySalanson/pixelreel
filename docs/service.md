@@ -363,6 +363,8 @@ video and the picture for link previews all play the same thing.
   over. A reel's own page (`site/`) has its own words, in English.
 - What it is doing is said aloud to someone using a screen reader, once for each thing
   that happens (recording, waiting its turn, could not be made), not again for every line.
+  A reel's own page does the same as it waits, and says where it has got to every half a
+  minute (`say` in `site/js/watch.js`), while its words in sight go on by the second.
 - While it waits it says how far Peter has got ("Peter has read 3 of 7 lines"), with a
   square for each line, lit as it is read. `play.json` carries the count (`recorded`,
   `lines`) while a reel is being recorded, for any page that wants to show it.

@@ -746,6 +746,8 @@ export class ReelPlayer {
   markScenes() {
     const { line } = this.show;
     this.seek.setAttribute('aria-valuemax', String(Math.round(line.total / 1000)));
+    this.seek.tabIndex = 0;   // there is a reel to move along: a wait's bar is no stop for the keyboard
+    this.seek.removeAttribute('aria-disabled');
     // and on the Play key, how long a press on it takes, where that key is the one Play (site.css). Not a guess, of a reel still being read
     if (this.coming) delete this.playKey.firstElementChild.dataset.long; else this.playKey.firstElementChild.dataset.long = lengthSaid(line.total);
     for (const tick of this.seek.querySelectorAll('.tick')) tick.remove();
@@ -932,6 +934,12 @@ export class ReelPlayer {
     const ended = state.ended && !this.turn ? (this.endLine ? this.lines.indexOf(this.endLine) : -1) : null;
     const on = this.intro ? 0 : ended ?? waits ?? state.index + 1;
     this.lines.forEach((p, i) => p.classList.toggle('on', i === on));
+    // they are said by the voice, and at the end by the live line, so a screen reader is not given them; but a key among them (fitEnd) is one a keyboard stops at, and it had no name there
+    const named = Boolean(ended >= 0 && on === ended && this.show.end?.own);
+    if (named === Boolean(this.endNamed)) return;
+    this.endNamed = named;
+    if (named) this.words.removeAttribute('aria-hidden');
+    else this.words.setAttribute('aria-hidden', 'true');
   }
 
   /**

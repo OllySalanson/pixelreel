@@ -530,10 +530,14 @@ export function startWatching() {
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
   const stopShown = (state) => {
     if (!stop) return;
+    const held = document.activeElement === stop;
     // its room is kept once it goes, so nothing under the picture moves as a reel starts (.reel-stop in site.css); but one
     // that could not be made brings nothing into it, and it stood as a blank band under the sorry (flow round, 16 Dec 2026)
     if (state === 'failed' || state === 'gone') stop.remove();
     else stop.hidden = !(stoppable && state === 'writing');
+    if (!held || (stop.isConnected && !stop.hidden)) return;
+    heading.tabIndex = -1;   // it goes from under the keyboard as the reel is written, which was on nothing then
+    heading.focus({ preventScroll: true });
   };
   stopShown(holder.dataset.state);
   stop?.addEventListener('click', async () => {
@@ -861,10 +865,15 @@ export function startWatching() {
     p.style.position = p.style.width = '';
     return tall;
   };
-  // said aloud to a screen reader only when it changes, not every time the service is asked
-  let told = '';
-  const say = (text, plain = text) => {
-    if (told !== text) says.textContent = told = text;
+  // said aloud to a screen reader only when it changes, not every time the service is asked; and of what a wait is `doing`, once as it begins, then where it has
+  // got to every half a minute: each scene and every five seconds of the count were said whole, 13 times in 46 seconds, over whoever was reading who to ring (25 Dec 2026)
+  let told = '', did = null, toldAt = 0;
+  const say = (text, plain = text, doing = null) => {
+    if (told !== text && (!doing || doing !== did || performance.now() - toldAt >= 30_000)) {
+      says.textContent = told = text;
+      did = doing;
+      toldAt = performance.now();
+    }
     // each sentence kept whole where it fits, as the page was drawn with them (wholeSentences)
     const show = (line) => words.replaceChildren(...wholeSentences(line).flatMap((sentence, i) => [...(i ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: sentence })]));
     show(text);
@@ -1043,6 +1052,7 @@ export function startWatching() {
     player.dropPress();   // nor what a press on Play waits for
     waiting = false;
     sorry = sign;
+    player.canvas.setAttribute('aria-label', sign);   // the picture is of that alone
     big.hidden = true;   // and the big Play over the picture, on a page drawn ready to play
     root.classList.remove('big-shown');
     root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
@@ -1216,7 +1226,7 @@ export function startWatching() {
       readyIn = steady.kept;
       const wait = waitingFor({ ...play, readyIn: steady.readyIn }, 0, draws.length);
       if (stop?.hidden === false && stopSays) say(stopSays);
-      else say(wait.words, wait.plain);
+      else say(wait.words, wait.plain, wait.sign);
     }
     // twice as often until there is something of theirs to show: the pictures picked for it come within a second or two
     if (play.state !== news.state) news = { state: play.state, since: performance.now() };
