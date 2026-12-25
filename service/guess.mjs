@@ -135,7 +135,13 @@ export function starsFor(questions, from = bank ??= createBank()) {
 /** The line-up for what was `asked`, one of the site's own questions, over its `reel` as written, its drawings from the bank with it; null where there is none, or the reel does not bear it out. */
 export function guessFor(asked, reel, from = bank ??= createBank()) {
   const question = ASKED.get(asWritten(asked)), guess = GUESSES[question], scenes = reel?.scenes ?? [];
-  if (!guess || scenes.length < 4 || !guess.proof.test(scenes[0].say) || LEANS.test(scenes[1].say)) return null;
+  return guess && scenes.length >= 4 && guess.proof.test(scenes[0].say) && !LEANS.test(scenes[1].say) ? lineUpOf(question, from) : null;
+}
+
+/** The three that might have done it, for `question` as it is written above, and its drawings from the bank with it; null where there is none. */
+export function lineUpOf(question, from = bank ??= createBank()) {
+  const guess = GUESSES[question];
+  if (!guess) return null;
   // the player draws its own things by name: the page is sent the bank's
   const drawings = {}, name = (asked) => {
     if (isThingName(asked)) return asked;

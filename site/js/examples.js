@@ -90,7 +90,7 @@ export function startLooking(small) {
 
 const page = globalThis.document?.querySelector('.asked');
 if (page) {
-  startWall(page.querySelector('.asked-wall'));
+  for (const wall of page.querySelectorAll('.asked-wall')) startWall(wall);   // and the day's three over it (today.js)
   const reelie = page.querySelector('.asked-reelie');   // on top of the whole wall, and not of the front page's cut of it
   if (reelie) startLooking(reelie);
 }
