@@ -305,6 +305,17 @@ describe('sign-in links', () => {
     await assert.rejects(signIns.byLink(code), { message: EMAIL_SAYS.used }, 'once, and used again it says so');
   });
 
+  it('sign in the address they were sent to and no other, whatever is put together out of two of them', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now });
+    const old = (await signIns.ask(emailOf('jo@example.org'))).code;
+    assert.equal(await signIns.byLink(old), 'jo@example.org');
+    now += 86_400_000;
+    const { code } = await signIns.ask(emailOf('eve@example.org')), [id, secret] = code.split('.');
+    assert.equal(await signIns.byLink([id, secret, old.split('.')[2]].join('.')), null, 'one link with the address of another');
+    assert.equal(await signIns.byLink(code), 'eve@example.org', 'and as it was sent it works');
+  });
+
   it('work only as sent, for half an hour, and the number five tries at most', async () => {
     let now = DAY;
     const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now });
@@ -3192,6 +3203,22 @@ describe('a new reel through the front door', () => {
     assert.equal(cookieOf(proved, PENDING_COOKIE), `${PENDING_COOKIE}=`, 'and who was asking is forgotten');
     const again = await byFacebook({ id: '502', email: 'gus@example.org' }, { at });
     assert.deepEqual([again.to, (await whoIs(again.account)).email], ['/r/abc#in=facebook', 'gus@example.org'], 'one press from then on');
+  });
+
+  it('gives a company\'s sign-in left half way to nobody who signs in with their email after, and forgets it as somebody signs out', async () => {
+    // a computer two people use: one stopped at "prove it is yours", and the other signed in with a link of their own
+    const at = { 'x-forwarded-for': '192.0.2.118' };
+    await door.accounts.signIn(emailOf('hal@example.org'), 'email');
+    const left = await byFacebook({ id: '508', email: 'hal@example.org' }, { at });
+    assert.ok(left.pending);
+    mails.length = 0;
+    await post('/account/email', { email: 'hal@example.org', check: token('email') }, at);
+    const signed = await post('/account/in', { email: 'hal@example.org', number: /\b(\d{6})\b/.exec(mails[0].text)[1] }, { ...at, cookie: left.pending });
+    assert.equal(signed.status, 200);
+    assert.equal((await db.get(`accounts/${wayIdOf('facebook', '508')}`))?.data.to, undefined, 'whoever pressed Facebook has no way in to it');
+    assert.equal((await byFacebook({ id: '508', email: 'hal@example.org' }, { at })).account, null, 'and is asked to prove it again');
+    const out = await post('/account/out', {}, { ...at, cookie: `${cookieOf(signed, 'pixelreel_account')}; ${left.pending}` });
+    assert.equal(cookieOf(out, PENDING_COOKIE), `${PENDING_COOKIE}=`);
   });
 
   it('has an address a company gave proved from the account\'s own page, and no emails or prices until it is', async () => {
