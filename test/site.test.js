@@ -1418,7 +1418,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(2 * longest <= ROOM.length, 'a line free under the longest of them, in the room a scene\'s longest caption keeps');
     const siteCss = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(siteCss, /\n\.reel-stop \{ grid-column: 1 \/ -1; justify-self: start; max-width: 100%; margin-top: calc\(var\(--u\) \* 3 - 1\.375rem \* 1\.45\);/, 'tucked into the last line of the words\' room');
-    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel\.is-waiting:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
     assert.match(siteCss, /\n\.reel-words \{ grid-column: 1 \/ -1; display: grid; margin-top: 0\.3rem; font-size: 1\.375rem; line-height: 1\.45; \}/, 'the line Stop tucks into');
     // a name on two lines, come while it is written, keeps more room under it: over Stop, so the key is not a line lower as somebody goes to press it (24 December 2026)
     assert.match(siteCss, /\n\.reel\.is-waiting \.reel-cap:has\(> \.reel-stop\) \{ grid-template-rows: auto 1fr auto; \}/);
