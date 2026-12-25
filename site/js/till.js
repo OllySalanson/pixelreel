@@ -329,8 +329,8 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
   // asked at once where the page came signed in, and not after who they are: the page is still until this is in it (you.js)
   let early = document.documentElement.dataset.account === 'in' ? tillNow() : null;
   const show = async (of = null) => {
-    if (of !== theirs) {   // somebody else is in now: what the last one pays is not theirs
-      if (shown) { turn++; await paint({ plans: [] }); shown = null; }
+    if (of !== theirs) {   // somebody else is in now: what the last one pays, and was told of it, is not theirs
+      if (shown) { turn++; paint({ plans: [] })?.catch(() => {}); shown = null; says.textContent = ''; }
       theirs = of;
     }
     return look();
