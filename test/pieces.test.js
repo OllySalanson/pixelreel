@@ -167,6 +167,7 @@ describe('a line read in pieces', () => {
       ['Call 999 for a fire and ring 999 for a stolen bike.', 'Call 999 for a fire and ring 101 for a stolen bike.', { 'Fire? Ring 999': 'Fire? Ring 999', 'Stolen bike: ring 999': 'Stolen bike: ring 101' }],
       // a short hour is either's, and so is a day of the month
       ['Take one at 8am and one at 8pm.', 'Take one at 9am and one at 8pm.', { 'Night pill at 8': 'Night pill at 8', '8am': '9am', '8pm': '8pm' }],
+      ['Your appointment is at 10am on 2 March, in room 10.', 'Your appointment is at 2.30pm on 2 March, in room 10.', { '10am': '2.30pm', 'Room 10': 'Room 10', 'At 10 in room 10': 'At 2.30pm in room 10' }],
       ['Rent is due on the 5th and your jab is on 5 June.', 'Rent is due on the 6th and your jab is on 5 June.', { 'Jab: 5 June': 'Jab: 5 June' }],
       // two on the picture in the other order, and somebody who is "she" the second time
       ['Have 10 units before breakfast and 10 units before tea.', 'Have 10 units before breakfast and 14 units before tea.', { 'Evening 10, morning 10': 'Evening 10, morning 10', 'Tea 10, breakfast 10': 'Tea 14, breakfast 10' }],

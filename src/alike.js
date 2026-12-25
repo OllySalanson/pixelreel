@@ -152,12 +152,12 @@ export function meant(by, text, shown, found, alike = found) {
     const places = by.all.filter((place) => { for (let n = from; n < to; n++) { const here = place + n - at; if ((!inside(n, at) && !same(shown[n], by.line[here])) || (n > from && by.line[here - 1] && ENDED.test(by.text.slice(by.line[here - 1].end, by.line[here].at)))) return false; } return true; });
     return onlyBefore && places[0] === by.all[0] ? [] : places;   // "Take 10 units" may lead into them all
   };
-  // 8pm is no 8am, "at 8" no 8 tablets, and "7 weeks" no 7 days, whatever else is said
+  // 8pm is no 8am, "at 8" no 8 tablets and no room 8, and "7 weeks" no 7 days, whatever else is said
   const clock = (pieces, n) => pieces[n].kind === 'time' || (/^(?:at|by|until|till)$/.test(pieces[n - 1]?.key) && !isCounted(pieces[n + 1]?.key ?? ''));
   const thing = (pieces, n, words) => (pieces[n].kind === 'number' && pieces[n + 1]?.kind === 'word' && !SMALL.has(pieces[n + 1].key) && /^\s?$/.test(words.slice(pieces[n].end, pieces[n + 1].at)) ? nameOf(pieces[n + 1].key) : null);
   const differ = (place, at) => {
     const [a, b] = [by.line[place], shown[at]], [one, two] = [thing(by.line, place, by.text), thing(shown, at, text)];
-    return Boolean((dayHalf(a) && dayHalf(b) && dayHalf(a) !== dayHalf(b)) || (one && two && one !== two && isCounted(by.line[place + 1].key) && isCounted(shown[at + 1].key)) || (clock(shown, at) && one) || ((clock(by.line, place) || a.nth) && two && isCounted(shown[at + 1].key)));
+    return Boolean((dayHalf(a) && dayHalf(b) && dayHalf(a) !== dayHalf(b)) || (one && two && one !== two && isCounted(by.line[place + 1].key) && isCounted(shown[at + 1].key)) || (clock(shown, at) && (one || (a.kind === 'number' && (NAMED.has(nameOf(by.line[place - 1]?.key ?? '')) || isMonth(by.line[place + 1]) || isMonth(by.line[place - 1]))))) || ((clock(by.line, place) || a.nth) && two && isCounted(shown[at + 1].key)));
   };
   return found.filter((at) => {
     const n = alike.indexOf(at), quote = quoted(at), only = by.size > 1 ? [] : by.all.filter((place) => !differ(place, at));
