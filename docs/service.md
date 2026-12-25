@@ -4025,7 +4025,7 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 **Three looks, the soonest first.** Any of them may say it is trouble, and then who to ring stays (`Moment` in `site/js/quiet.js`).
 
 1. *Plain rules, on the page itself* (`troubleIn` in `site/js/trouble.js`), in the box as somebody stops typing and over the reel from its first
-   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then twelve kinds are told apart
+   moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then fourteen kinds are told apart
    (`KINDS`), each with its own numbers. Where they speak, who to ring stands open over the reel.
 2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure`,
    `everyday` (their own day, nothing wrong) or `ordinary` (a thing anybody might wonder), as a list of words always misses somebody ("the scan
@@ -4050,6 +4050,10 @@ it is about would type it ("your uncle" as "my uncle", `asTyped`), for somebody 
 may be lost but on purpose.** A list of only what counts was tried first: it called no ordinary film trouble, and heard three in fourteen of a tester's films of real trouble, where the rules heard nine, as a film says "when someone keeps coming into your
 room", and seldom "your dad hits you". So a change is tried on films of both kinds, beside the version before it. And on films nobody
 has read: longer lists, written while reading 24 films, heard 23 of those, and 3 of 10 new ones, as many as without them.
+
+**Being made to marry, or to be cut** (25 Dec 2026) are kinds of their own (`marry`, `cut`; the plain rules in `site/js/madeto.js`), as each has somebody to ring who knows about just that: the
+Forced Marriage Unit, with the number that answers at this hour (`shutToo` in `site/js/trouble-lines.js`), and from abroad the one to ring from there wherever the visitor's clock says they are (`else`), and the
+NSPCC's own line for female genital mutilation. NUMBERS
 
 **Where nobody is sure.** Over words that may mean whoever typed them, or somebody at home (`personal`), one calm line leads to who to ring:
 "Is this happening to you, or somebody you know?" It stands over the reel where Claude has not said within two and a half seconds
@@ -4080,7 +4084,7 @@ device takes it off again). Delete it stands beside that and asks once (`startAw
 reel there to be rid of it.
 
 **Leave now** (`site/js/leave.js`, 24 Dec 2026) stands beside who to ring where whoever hurts somebody may come into the room, or have the phone next (`LEAVES` in
-`site/js/trouble-lines.js`: a child, home, somebody cared for, rape, somebody whose boss keeps their passport, somebody who cannot say, and beside "die" or an emergency where they say who hurts them too: `alsoIn` in `site/js/trouble.js`, and `sayUrgentToo`, which leaves the emergency's own words as they are and puts who to ring under them). Closing the tab left the reel in the browser's history, to be opened and watched by
+`site/js/trouble-lines.js`: a child, home, somebody cared for, rape, somebody whose boss keeps their passport, somebody being made to marry or to be cut, somebody who cannot say, and beside "die" or an emergency where they say who hurts them too: `alsoIn` in `site/js/trouble.js`, and `sayUrgentToo`, which leaves the emergency's own words as they are and puts who to ring under them). Closing the tab left the reel in the browser's history, to be opened and watched by
 whoever looked there. One press, or Shift three times, as on the government's own services: the page is blank before anything else is done, the sound stops, what was
 typed goes from every tab, the reel made here is deleted with its key by an asking that outlives the page (`keepalive`), and the weather takes its place in the tab, so
 Back does not come to it. What it does is said under it, as it deletes. It opens nothing of the BBC's before it is pressed, and sends no word of where it came from. Not
