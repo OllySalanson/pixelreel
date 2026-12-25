@@ -98,6 +98,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 /* Reelie, in its place */
 .home-gap .home-name { color: #ffcc4d; }
 .home-app.is-gone .home-name { visibility: hidden; }
+.home-gap .home-name { white-space: nowrap; }
 .home-gap .home-tile { background: #ffcc4d; }
 .home-gap .home-tile .px { max-width: 92%; max-height: 92%; animation: fone-lands 0.5s steps(6, end); }
 .home-gap .home-tile::after { display: none; }   /* it never sends one */
@@ -120,7 +121,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
     linear-gradient(#ffcc4d 0 0) 0 100% / 2rem 6px, linear-gradient(#ffcc4d 0 0) 0 100% / 6px 2rem, linear-gradient(#ffcc4d 0 0) 100% 100% / 2rem 6px, linear-gradient(#ffcc4d 0 0) 100% 100% / 6px 2rem; background-repeat: no-repeat; }
 @keyframes fone-aims { from { scale: 1.5; } }
 .fone[data-story="photo"] .fone-screen::after { content: ''; position: absolute; z-index: 5; inset: 0; background: #fffcf2; opacity: 0; animation: fone-flash 0.4s steps(3, end) 1.4s; }
-@keyframes fone-flash { 30% { opacity: 1; } }
+@keyframes fone-flash { 30% { opacity: 0.85; } }
 /* over the home screen, which stays where it is, and so does whoever goes round it by keyboard */
 .fone-reel { position: absolute; z-index: 6; inset: 2.5rem 0 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2rem; padding: 1rem 0.75rem; background: #8fd0f5; color: #141b2d; text-align: center; }
 .fone-reel[hidden] { display: none; }

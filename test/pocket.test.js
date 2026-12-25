@@ -126,8 +126,8 @@ describe('the phone that pesters', () => {
 
   it('asks nothing until a press is heard, waits for whoever looked away, and prints none of it', () => {
     assert.match(css, /\.fone-over \{ visibility: hidden;/);
-    assert.match(script, /above\.classList\.toggle\('is-awake', !root\.dataset\.app\);/);
-    assert.match(script, /while \(alone && \(!seen \|\| document\.hidden\)\)/);
+    assert.match(script, /above\.classList\.add\('is-awake'\);/);
+    assert.match(script, /const here = \(\) => !waits \|\| \(seen && !document\.hidden\);/);
     assert.match(css, /@media print \{ \.fone-side, \.pocket-go, \.pocket-way \{ display: none !important; \} \}/);
     assert.match(css, /html:not\(\[data-app\]\):is\([^)]*\) \.pocket-go/, 'no button to a way in that the installed app hides');
   });

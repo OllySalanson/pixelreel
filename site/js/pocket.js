@@ -42,6 +42,8 @@ export function stepTo(key, at, all) {
   return by === undefined || at + by < 0 || at + by >= all ? at : at + by;
 }
 
+/** How often a part of the story looks whether somebody is there, and how soon after it began a press is still the one before, pressed twice. */
+const TICK = 100, TWICE = 400;
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 export function startPocket() {
@@ -50,8 +52,8 @@ export function startPocket() {
   const above = document.querySelector('.fone-over'), waits = above.querySelector('.fone-waits'), over = above.querySelector('[data-fone-asks]');
   const nameOf = (app) => app.querySelector('.home-name').textContent;
   const root = document.documentElement, banner = phone.querySelector('.fone-says'), aloud = phone.querySelector('[data-fone-said]'), apps = [...phone.querySelectorAll('.home-app')], gym = apps.find((app) => nameOf(app) === 'Gym');
-  /** `gap`: the place Pixel Reel has, or would take. `going`: one is on its way out, because somebody `asked` or by itself. `story`: which telling is going on, so that one that was stopped goes no further; `goOn`: its next part, for a press. */
-  let gap = gym, going = false, asked = false, goOn = null, story = 0, trying = null, n = 0, quietUntil = 0, seen = true, turn = 0;
+  /** `gap`: the place Pixel Reel has, or would take. `going`: one is on its way out, or its story is being told, because somebody `asked` or by itself. `story`: which telling is going on, so that one that was stopped goes no further; `goOn`: its next part, for a press; `letter`: the one it is at. */
+  let gap = gym, going = false, asked = false, goOn = null, letter = null, story = 0, trying = null, n = 0, quietUntil = 0, seen = true, turn = 0;
 
   /** Puts a class that moves something on again, from the start. */
   const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
@@ -105,7 +107,7 @@ export function startPocket() {
   const stop = () => {
     story++;
     going = false;
-    goOn = null;
+    goOn = letter = null;
     delete phone.dataset.story;
     play(-1);
     for (const app of apps) app.classList.remove('is-leaving', 'is-gone');
@@ -115,22 +117,26 @@ export function startPocket() {
     stop();
     quietUntil = Infinity;   // nobody pesters any more
     const mine = story;
-    for (const [does, ms, { alone = false, presses = false } = {}] of scenes) {
-      while (alone && (!seen || document.hidden)) { await wait(300); if (mine !== story) return; }
+    for (const [does, ms, { waits = false, presses = false } = {}] of scenes) {
+      let left = ms, pressed = false;
+      const here = () => !waits || (seen && !document.hidden);
+      goOn = () => { pressed = true; };   // whoever presses is there, however little of the phone they see
+      while (!here() && !pressed) { await wait(TICK); if (mine !== story) return; }
+      pressed = false;
+      goOn = presses ? () => { if (ms - left > TWICE) pressed = true; } : null;
       does();
-      await Promise.race([wait(ms), new Promise((done) => { goOn = presses ? done : null; })]);
-      if (mine !== story) return;
+      while (left > 0 && !pressed) { await wait(TICK); if (mine !== story) return; if (here()) left -= TICK; }
     }
-    goOn = null;
+    goOn = letter = null;
   };
-  /** `alone`: it waits until somebody is there to see it. `presses`: a press on the phone goes straight on to the next. */
-  const lands = (letter, i, told) => [
-    [() => { show('home'); phone.dataset.story = 'letter'; say(''); notify('The doormat', letter.lands); if (told) aloud.textContent = letter.says; }, BEATS.lands, { alone: true, presses: true }],
-    [() => { phone.dataset.story = 'photo'; banner.classList.add('is-empty'); say('Take its photo.'); }, BEATS.photo, { alone: true, presses: true }],
-    [() => { phone.dataset.story = 'reel'; play(i); say('Watch what it says.'); }, BEATS.reel, { alone: true }],
-    [() => { delete phone.dataset.story; play(-1); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : 'Now put it on yours.'); }, BEATS.rests, { presses: i < LETTERS.length - 1 }]
+  /** `waits`: it goes on only while somebody is there to see it. `presses`: a press on the phone goes straight on to the next. */
+  const lands = (one, i) => [
+    [() => { letter = one; show('home'); phone.dataset.story = 'letter'; say(''); notify('The doormat', one.lands); if (asked) aloud.textContent = one.says; }, BEATS.lands, { waits: true, presses: true }],
+    [() => { phone.dataset.story = 'photo'; banner.classList.add('is-empty'); say('Take its photo.'); }, BEATS.photo, { waits: true, presses: true }],
+    [() => { phone.dataset.story = 'reel'; play(i); say('Watch what it says.'); }, BEATS.reel, { waits: true }],
+    [() => { delete phone.dataset.story; play(-1); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : root.dataset.app ? '' : 'Now put it on yours.'); }, BEATS.rests, { waits: true, presses: i < LETTERS.length - 1 }]
   ];
-  const letters = (told) => LETTERS.flatMap((letter, i) => lands(letter, i, told));
+  const letters = LETTERS.flatMap(lands);
   /** App `app` says `words` and falls off the phone; Pixel Reel, who was waiting by it, has its place; and the letters begin. */
   const throwOut = (app, words, pressed) => tell([
     [() => { going = true; asked = pressed; gap = app; say(''); notify(nameOf(app), words, { asked }); app.classList.add('is-leaving'); }, BEATS.last],
@@ -142,7 +148,7 @@ export function startPocket() {
       phone.classList.add('has-it');
       notify(nameOf(gap), THANKS, { ours: true, asked });
     }, BEATS.thanks, { presses: true }],
-    ...letters(pressed)
+    ...letters
   ]);
   const land = (words, byKey) => {
     stop();
@@ -160,10 +166,12 @@ export function startPocket() {
   phone.addEventListener('click', (e) => {
     const byKey = e.detail === 0, app = e.target.closest('.home-app');
     if (going && asked) return;   // but where one was leaving by itself, whoever presses has the choosing after all
+    if (letter && !asked) aloud.textContent = letter.says;   // it was telling itself, and now somebody has pressed: they may be listening
+    if (app || goOn) asked = true;
     if (goOn) { goOn(); return; }
     if (phone.dataset.story === 'reel') return;
     if (app && !phone.classList.contains('has-it')) { throwOut(app, app.dataset.last, true); return; }
-    if (app === gap) { tell(letters(true)); return; }
+    if (app === gap) { tell(letters); return; }
     if (app) { sends(app, true); return; }
     if (!trying) return;
     if (!e.target.closest('.is-next')) { again(phone, 'is-not-that'); return; }
@@ -189,11 +197,10 @@ export function startPocket() {
   addEventListener('appinstalled', () => { root.dataset.added = 'yes'; land("I'm in. And I'll never send you one of these again."); });
 
   phone.querySelector('.fone-clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  // the question is there once a press on the phone is heard, and never on a phone that has it
-  above.classList.toggle('is-awake', !root.dataset.app);
+  above.classList.add('is-awake');   // the question is there once a press on the phone is heard
   // where one button does it, that is what to come to first, by keyboard and for whoever listens, as it is to look at (pocket.css)
   if (root.dataset.phone === 'android' && root.dataset.way !== 'fox' && !('inside' in root.dataset)) document.querySelector('.pocket-way').after(above.parentElement);
-  if (root.dataset.app) { moveIn(); phone.classList.add('has-it'); notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
+  if (root.dataset.app) { over.textContent = ''; moveIn(); phone.classList.add('has-it'); notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
   // its story waits until half of it is there to be seen, or as much as fills half the window
   if ('IntersectionObserver' in globalThis) {
     new IntersectionObserver((entries) => {
