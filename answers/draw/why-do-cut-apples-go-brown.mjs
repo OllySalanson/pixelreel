@@ -3,12 +3,12 @@ export const question = 'Why do cut apples go brown?', title = 'BROWN APPLE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch.',
-  'Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.',
+  'Inside a whole apple, every tiny cell is shut, and the things that make brown are kept apart. So the flesh stays pale and crisp.',
   'Your knife breaks open thousands of tiny cells inside the apple. Things that were kept apart are suddenly mixed together.',
   'Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment.',
   'It is a bit like an iron nail left out in the rain turning rusty brown. In both, oxygen in the air helps make the new colour.',
   'Lemon juice slows the enzymes down, and covering the apple keeps air away. Eating it soon works best of all.',
-  'So brown flesh is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer.'
+  'So this browning is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer.'
 ];
 export const seconds = [7.4, 8.1, 6.6, 7.8, 7.8, 6.6, 7.3];
 
@@ -44,7 +44,7 @@ export function draw(scene, t, px) {
     table(56); px.outlined(() => px.line(31, 15, 34, 6, PIP, 2)); px.outlined(() => px.poly(EDGE.map(([u, v]) => [31 + u * 1.7, 34 + v * 1.7]), SKIN)); px.poly([[48, 20], [54, 30], [52, 44], [44, 53], [38, 55], [46, 44], [50, 32]], '#b8362d'); px.ellipse(20, 25, 5, 7, '#ee7a6a'); px.ellipse(19, 23, 2, 3, '#ffd0c4'); leaf(35, 9, 1.1);
     const X = 80, Y = 27, Z = 23; px.outlined(() => px.line(X + 15, Y + 18, X + 24, Y + 29, TAB, 3)); px.outlined(() => px.ellipse(X, Y, Z + 2, Z + 2, ST)); const old = []; for (let v = -Z - 19; v <= Z + 19; v++) for (let u = -Z - 19; u <= Z + 19; u++) if (u * u + v * v > Z * Z) old.push([X + u, Y + v, px.get(X + u, Y + v)]);
     px.rect(X - Z, Y - Z, 2 * Z, 2 * Z + 1, BACK); px.rect(X - Z, Y - Z, Z + 2, 2 * Z + 1, PALE); for (let r = 0; r < 6; r++) for (let c = 0; c < 2; c++) room(X - Z + 1 + c * 11 - (r % 2) * 3, Y - Z - 1 + r * 9, 11, 9, 0); px.rect(X - 1, Y - Z, 6, 2 * Z + 1, SKIN); px.rect(X - 1, Y - Z, 1, 2 * Z + 1, '#b8362d'); px.rect(X + 5, Y - Z, 1, 2 * Z + 1, K); for (let i = 0; i < 3; i++) { const f = (sec * 0.5 + i * 0.37) % 1, d = Math.abs(f - 0.5) * 2; oxygen(X + 11 + 5 * d, Y - 12 + i * 11, 1); } for (const [x, y, c] of old) if (c && x < 107 && y >= 0) px.set(x, y, c);
-    for (let i = 0; i < 2; i++) oxygen([5, 52][i], [12, 8][i] + 3 * Math.sin(sec + i * 2), 1); if (t > 0.2) px.label('skin', X + 2, 55); if (t > 0.45) px.label('cells shut', 57, 55); return;
+    for (let i = 0; i < 2; i++) oxygen([5, 52][i], [12, 8][i] + 3 * Math.sin(sec + i * 2), 1); if (t > 0.2) px.label('cells shut', 57, 55); return;
   }
   if (scene === 2) {
     // a knife through an apple; and in the round glass, how it looks to the tiny rooms: a great wedge that tears them open
