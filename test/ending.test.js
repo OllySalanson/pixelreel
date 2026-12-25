@@ -263,11 +263,12 @@ describe('a video, and a reel somebody else is having made', () => {
     for (const title of ['in hand', 'one', 'waiting', 'two']) await write(ids[title], title);
     await reels.begin('beside one nobody pays for', { beside: ids.one });
     for (const title of ['waiting', 'being written']) await reels.begin('a member\'s', { beside: ids[title], own: { first: true } });
-    for (const by = Date.now() + 5000; Date.now() < by && !((await reels.status(ids.waiting)).first && (await reels.status(ids['being written'])).first);) await new Promise((ok) => { setTimeout(ok, 5); });
+    for (const by = Date.now() + 5000; Date.now() < by && !((await reels.status(ids.waiting)).first && reels.writing.get(ids['being written']).first);) await new Promise((ok) => { setTimeout(ok, 5); });
     await write(ids['being written'], 'being written');
     go();
     await reels.idle();
     assert.deepEqual(read, ['in hand', 'waiting', 'being written', 'one', 'two']);
+    assert.equal((await reels.status(ids['being written'])).first, true, 'and its video too, by its status');
   });
 });
 

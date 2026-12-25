@@ -2692,9 +2692,9 @@ export class Reels {
   /** Has reel `id`, not read yet, made first from here on: a member whose plan says so waits for it too, beside whoever it was begun for (`beside`, begin()). */
   async goFirst(id) {
     const being = this.writing.get(id);
-    if (being) being.first = true;   // one whose words are being kept at this moment is lined up so (write())
+    if (being) { being.first = true; return; }   // its words are to be kept yet, and it is lined up so as they are (write()): its status is left to that, as two changing it at once could each undo the other
     const status = await this.status(id);
-    if (!status || status.first || !['writing', 'queued'].includes(status.state)) return;
+    if (!status || status.first || status.state !== 'queued') return;
     await this.update(id, { first: true });
     const job = this.queue.find((each) => each.id === id && each.kind === 'voice' && !each.first);
     if (!job) return;
