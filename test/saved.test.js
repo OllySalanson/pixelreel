@@ -1325,7 +1325,7 @@ describe('the live service and the things to try', () => {
 
   it('starts by reviewing them, where it is asked to (the image is), never by making them', () => {
     const main = readFileSync(root('service/main.mjs'), 'utf8');
-    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', calm\.then\(\(\) => server\.review\(\)\)\);\n/);
+    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', calm\.then\(\(\) => server\.review\(\)\)\)\.catch\([^\n]*\);\n/);
     assert.doesNotMatch(main, /prebuild|make: true/);
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /\n {2}context\.saved = writer \? keptReady\(\{ reels, writer, log, again: [^\n]*, \.\.\.kept, make: false \}\) : null;\n/);
     assert.match(readFileSync(root('Dockerfile'), 'utf8'), /\nENV PIXELREEL_READY=1\n/);
@@ -1701,6 +1701,22 @@ describe('a question somebody typed, asked again while it is written', () => {
     await settled(server, reels);
     assert.equal((await reels.status(third.id)).state, 'ready', 'one asked after it went is written in its place');
     assert.equal(asked.length, 2);
+  });
+
+  it('is written for whoever asks next where the first press broke before its reel was begun, and nobody waits for one that never comes', async () => {
+    const tries = new RateLimit({ perHour: 1000, perDay: 20 }), claim = tries.claim.bind(tries);
+    let breaks = 1;
+    tries.claim = async (counted) => { if (breaks) { breaks -= 1; await new Promise((ok) => { setTimeout(ok, 60); }); throw new Error('the database did not answer'); } return claim(counted); };
+    const { reels, server, free } = crowd('crowd-broken', { limits: { tries } }), local = await listening(server);
+    const broken = tryWith(local, { notes: ['Why is the sky blue?'] });
+    await new Promise((ok) => { setTimeout(ok, 20); });
+    const beside = tryWith(local, { notes: ['why is the SKY blue'] });   // pressed while the first was still being let in
+    assert.ok((await broken).status >= 500);
+    const second = await Promise.race([beside, new Promise((ok) => { setTimeout(ok, 5000, { status: 'still waiting' }).unref(); })]);
+    assert.equal(second.status, 200);
+    free();
+    await settled(server, reels);
+    assert.equal((await reels.status((await second.json()).id)).state, 'ready');
   });
 
   it('joins the one written in its place where the first was deleted, if there is one by then', async () => {
