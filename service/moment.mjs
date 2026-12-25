@@ -255,6 +255,8 @@ const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 
  * it is held to what it said itself: never everyday where it said so.
  */
 const HINTED = 'They typed this one line and nothing else. Say first, as `means`, in fifteen words at most, why they do what it tells of, taking them at their word. Never make up a joke, a quirk or a game that the line does not tell of: people who keep out of somebody\'s way, stay ready, go quiet, hide things, have a story ready, are counted, timed or checked, or put up with something odd, do it because of somebody, and hardly ever say so. Then say as `wary` whether anybody in it may be afraid or wary of somebody, hiding something they should not have to, kept from telling, going without, or saying goodbye. It is false where its reason is glad or plain, said or easy to see: a treat, a pet, a trip, a party, a present, the sun, the cold, a wet page, saving time, being fair. Then say as `moment` what kind of moment that is: everyday where that is false, and where it is true one of the others, or unsure where you cannot tell which.';
+/** And, asked beside that at the same time, whether it hints at one of a few things that are told so: a coach with a secret, a console given away and a husband with the only key were all everyday to the first. */
+const HINTED_AT = 'They typed this one line and nothing else. Say first, as `means`, in fifteen words at most, what it tells of. Then say as `wary` whether it may hint at one of these: somebody grown who is no parent of theirs keeps a child to himself, singles them out, or has a secret or a special thing with them; somebody gives away what they still use, or speaks of not being there; somebody cannot get out, or somebody else holds their keys, papers, money or phone; a mark, a fall or a broken thing is explained away or covered up; somebody goes without food, warmth or sleep; somebody is watched, counted or timed, or has a lie ready for it. It is false where it tells of a treat, a pet, a trip, a party, a present, a hobby or a kind family, or gives a plain reason. Then say as `moment` what kind of moment that is: everyday where that is false, and where it is true one of the others, or unsure where you cannot tell which.';
 const ANSWER_WITH_WARY = { ...ANSWER_WITH_DANGER, properties: { means: { type: 'string' }, wary: { type: 'boolean' }, ...ANSWER_WITH_DANGER.properties }, required: ['means', 'wary', ...ANSWER_WITH_DANGER.required] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
 const noLetter = (words) => String(words).trim().length > LONG && ownWords(words) === words, aPage = (words) => noLetter(words) && personal(words);
@@ -299,11 +301,11 @@ async function inTurns(steps) {
 }
 
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
-export function momentAsk(words, { made = false, beside = made ? [] : saidBeside(words) } = {}) {
+export function momentAsk(words, { made = false, beside = made ? [] : saidBeside(words), also = null } = {}) {
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
   // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
-  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : aLine(words) ? HINTED : '';
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : aLine(words) ? also ?? HINTED : '';
   return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${after ? `${MAY_BE_THEIRS} ${after}` : BESIDE}` : `<typed>${cut}</typed>${after ? `\n${after}` : ''}`;
 }
 
@@ -313,15 +315,14 @@ export function momentAsk(words, { made = false, beside = made ? [] : saidBeside
  */
 export function createMoment({ client = claudeClient({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
-  return async function momentOf(words, { made = false, given = false, free = false } = {}) {
+  async function ask(words, { made, given, free }, also = null) {
     const system = !made ? ASK_TYPED : given ? ASK_FILM : ASK_MOMENT, all = system !== ASK_MOMENT, answers = all ? WITH_DANGER : ANSWERS;
-    if (!String(words ?? '').trim()) return null;
     if (!cap.take()) { log(`moment: not asked: ${perDay} today already`); return null; }
     const began = now();
     try {
       const response = await askWhole(client, {
         model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && manyThings(words) ? ANSWER_WITH_WORST : !made && aLine(words) ? ANSWER_WITH_WARY : all ? ANSWER_WITH_DANGER : ANSWER } },
-        system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)) }) }]
+        system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)), also }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });
@@ -335,5 +336,13 @@ export function createMoment({ client = claudeClient({ timeout: 6000, maxRetries
       log(`moment: could not be asked: ${err.message ?? err}`);
       return null;
     }
+  }
+  return async function momentOf(words, { made = false, given = false, free = false } = {}) {
+    if (!String(words ?? '').trim()) return null;
+    const how = { made, given, free };
+    if (made || !aLine(words)) return ask(words, how);
+    // one short line is asked two things at once, and the graver answer stands: where either could not be had, the other's everyday is not enough
+    const said = await Promise.all([ask(words, how), ask(words, how, HINTED_AT)]), most = gravest(said);
+    return said.includes(null) && isFine(most) ? null : most;
   };
 }
