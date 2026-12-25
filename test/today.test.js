@@ -254,6 +254,9 @@ describe('the front page', () => {
     // crammed, said five readers of eight, and tomorrow's black square "looks broken" (25 Dec 2026)
     assert.match(cut, /<p class="today-when">Today's question <span>A new one every day\.<\/span><\/p>/);
     assert.doesNotMatch(cut, /today-was|today-next|Yesterday|Tomorrow/);
+    // alone in it, on a laptop it left the second of the three's two rows empty under it
+    const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
+    assert.ok(css.indexOf('\n  .asked-cut > .today { grid-template-rows: auto; }') > css.indexOf('\n  .today { grid-template-rows: repeat(2, minmax(0, 1fr)); }'));
     assert.deepEqual(cutBesides([]), ON_FRONT);
     assert.doesNotMatch(cutHtml(), /today/);
   });
