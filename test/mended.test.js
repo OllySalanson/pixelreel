@@ -168,7 +168,7 @@ describe('a reel\'s own page', () => {
       await pass(20_000);
       const shown = page.words.children.filter((line) => line.classList.contains('on')).map((line) => line.textContent);
       assert.deepEqual(shown, ['This reel has gone: whoever made it has deleted it.']);
-      assert.equal(page.player.playing, false);
+      assert.equal(page.player, null, 'and nothing plays it');
     });
   });
 });

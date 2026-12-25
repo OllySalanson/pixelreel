@@ -1032,6 +1032,7 @@ export class ReelPlayer {
   /** Stops for good: another reel is on its way, or this one has gone. Left there, Play played the last one under "Sorry, that one will not play", and never asked for the next again (25 Dec 2026). */
   drop() {
     this.stop();
+    this.leavePhone();   // nor from the lock screen
     this.player = null;
   }
 

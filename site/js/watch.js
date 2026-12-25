@@ -907,9 +907,8 @@ export function startWatching() {
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // whoever was sent one of the site's own questions is asked it, and hears its answer last (guess.js), unless Play has been pressed for it already
     if (play.guess && moment.plays && play.taught && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
-      const asks = askFirst({ player, id, source: play.reel, clips, show, guess: play.guess });
-      turned = Boolean(asks);
-      Object.assign(show, asks);
+      Object.assign(show, askFirst({ player, id, source: play.reel, clips, show, guess: play.guess }));
+      turned = Boolean(show.before);
     }
     opened = play;
     Object.assign(show, endFor(play, show));
@@ -995,10 +994,21 @@ export function startWatching() {
     if (maker) notes?.gone();   // nor anything to follow: whoever was sent it keeps the box, which makes one of their own
     requestAnimationFrame(draw);
     for (const send of sends) send.hidden = true;   // nothing to pass on
-    noList?.querySelector('button')?.setAttribute('hidden', '');   // nor to keep: Keep it put a reel there is not in Your reels. Delete it stays, for what was asked
     for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
+    const keep = noList?.querySelector('button');
+    if (keep) keep.hidden = true;   // nor to keep: Keep it put a reel there is not in Your reels. Delete it stays, for what was asked
     say(words);
     if (started) player.setWords([words], 0);   // the lines under the picture are the player's by now: deleted as a friend watched, it said "Ready. Press Play" with no Play to press (24 Dec 2026)
+  };
+
+  /** Whoever made it has deleted it, and somebody was watching: the page says so, and nothing under it goes on offering it. */
+  const deleted = () => {
+    unmade = started = true;
+    sayAbove();
+    forgetMine(mine, id);
+    if (stage) tab('');
+    for (const its of document.querySelectorAll('#watch-keep, #watch-kept, #watch-again, #watch-checked, #sheet')) its.hidden = true;
+    nothingToPlay('THIS REEL HAS GONE', GONE_SAYS);
   };
 
   // Whoever made a reel may change a line of it while somebody watches it (line.js). They hear it out as it began, every line of
@@ -1022,7 +1032,7 @@ export function startWatching() {
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       // deleted as somebody watched it, its lines went by in silence to an end that offered to send it on (25 Dec 2026)
-      if (play.state === 'gone') { started = true; nothingToPlay('THIS REEL HAS GONE', GONE_SAYS); return; }
+      if (play.state === 'gone') { deleted(); return; }
       // a friend who guessed hears the answer last (askFirst): the reel in its own order said one line twice, and never the answer (25 Dec 2026)
       if (turned && play.clips) player.takeClips(local(play.clips), false, play.guesses);
       else if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
