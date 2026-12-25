@@ -3155,6 +3155,24 @@ describe('a new reel through the front door', () => {
     assert.deepEqual([status.state, status.givenBack], ['failed', true]);
   });
 
+  it('gives back a reel once the account can be reached again, where it could not be just as the reel failed', async (t) => {
+    // the fault that ended the reel is often the one that keeps its account out of reach, and it was asked once: a member stayed a reel short (25 Dec 2026)
+    const { id } = await door.accounts.signIn(emailOf('later@example.org'), 'email'), from = { 'x-forwarded-for': '198.51.100.205', cookie: door.sessions.cookie(id, 0).split(';')[0] };
+    const { giveBack } = door.accounts, { againMs, record } = reels, made = async () => door.accounts.made(await door.accounts.find(id), { period: 'day' });
+    t.after(() => { delete door.accounts.giveBack; Object.assign(reels, { againMs, record }); });
+    reels.againMs = 5;
+    for (const [why, breaks] of [['its writer', () => { answers = [new Error('the line went quiet')]; }], ['its voice', () => { answers = []; reels.record = async () => { throw new Error('the voice broke'); }; }]]) {
+      let away = 3;
+      door.accounts.giveBack = (...given) => (away-- > 0 ? Promise.reject(new Error('the accounts are away')) : giveBack.apply(door.accounts, given));
+      breaks();
+      const reel = await (await ask({ ...from, 'x-reel-check': token() })).json();
+      await written();
+      for (let i = 0; i < 400 && !(await reels.status(reel.id)).givenBack; i++) await new Promise((ok) => { setTimeout(ok, 5); });
+      const { state, givenBack } = await reels.status(reel.id);
+      assert.deepEqual([state, givenBack, away, await made()], ['failed', true, -1, 0], why);
+    }
+  });
+
   /** Stop, on a reel's page: whoever has `key` deletes reel `id`. */
   const stop = async ({ id, key }, headers = {}) => {
     const res = await fetch(`${local}/r/${id}`, { method: 'DELETE', headers: { origin: BASE, 'x-reel-key': key, ...headers } });
