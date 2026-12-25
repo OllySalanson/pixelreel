@@ -15,7 +15,7 @@ export const londonDay = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', 
 
 /** Wakes the three of `wall`, the list they stand in. Gives `press`, which says who did it once somebody has pressed the one at `at`. */
 export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
-  const { day } = wall.dataset, stage = wall.querySelector('.today-now'), three = [...stage.querySelectorAll('.today-who')], says = stage.querySelector('.today-says'), why = stage.querySelector('.asked-why'), did = three.findIndex((one) => 'did' in one.dataset);
+  const { day } = wall.dataset, stage = wall.querySelector('.today-now'), three = [...stage.querySelectorAll('.today-who')], says = stage.querySelector('#today-says'), why = stage.querySelector('.asked-why'), did = three.findIndex((one) => 'did' in one.dataset);
   let pressed = false;
   const lamp = (at) => { stage.dataset.lamp = ''; three.forEach((one, i) => one.classList.toggle('is-lit', i === at)); };
   const press = async (at, { again = false } = {}) => {

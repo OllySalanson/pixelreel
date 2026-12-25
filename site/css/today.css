@@ -10,7 +10,10 @@
 .today-about .px { width: auto; max-width: 100%; height: auto; max-height: 100%; }
 .today-when { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; color: #ffcc4d; }
 .today-board h2 { max-width: none; font: min(3.5rem, 9.5cqi)/0.95 var(--pixel); letter-spacing: 0; text-wrap: balance; }
-.today-says { max-width: none; min-height: 2.6em; margin: 0.6rem 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }   /* room for who did it, so that saying it moves nothing */
+.today-says { display: grid; max-width: none; margin: 0.6rem 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
+/* room for the longest it may say of who did it, in any letters, so that saying it moves nothing */
+.today-says > span, .today-says::after { grid-area: 1 / 1; }
+.today-says::after { content: attr(data-room); content: attr(data-room) / ''; visibility: hidden; }
 /* the wall behind them, with its lines, and the floor their names stand on */
 .today-three { --floor: 4.5rem; position: relative; display: grid; grid-template-columns: var(--three, repeat(3, minmax(0, 1fr))); padding-inline: 0.25rem;
   background: linear-gradient(to top, #4a5b6d calc(var(--floor) - 4px), #34424f 0 var(--floor), transparent 0), repeating-linear-gradient(#7389a0 0 4px, transparent 0 44px); }
@@ -22,15 +25,15 @@
 .today-now { --longest: 6; }
 :root[data-font="opendyslexic"] .today-now { --longest: 7.7; }
 /* and where three in a row would leave the names too small to read, each stands on a line of its own, its name beside it */
-@container asked (max-width: 21.5rem) { .today-now { --three: minmax(0, 1fr); --each: minmax(4.75rem, auto) / 6.5rem minmax(0, 1fr); --beam: none; --floor: 0rem; --why: auto 0.75rem auto 7rem; --why-by: 0 0; --name: 1.125rem; } }
-@container asked (max-width: 32rem) { :root:is([data-font="opendyslexic"], [data-space="3"]) .today-now { --three: minmax(0, 1fr); --each: minmax(4.75rem, auto) / 6.5rem minmax(0, 1fr); --beam: none; --floor: 0rem; --why: auto 0.75rem auto 7rem; --why-by: 0 0; --name: 1.125rem; } }
+@container asked (max-width: 21.5rem) { .today-now { --three: minmax(0, 1fr); --each: minmax(4.75rem, auto) / 6.5rem minmax(0, 1fr); --beam: none; --floor: 0rem; --why: auto 0.75rem auto 7rem; --why-by: 0 0; --why-wide: auto; --why-wraps: normal; --name: 1.125rem; } }
+@container asked (max-width: 32rem) { :root:is([data-font="opendyslexic"], [data-space="3"]) .today-now { --three: minmax(0, 1fr); --each: minmax(4.75rem, auto) / 6.5rem minmax(0, 1fr); --beam: none; --floor: 0rem; --why: auto 0.75rem auto 7rem; --why-by: 0 0; --why-wide: auto; --why-wraps: normal; --name: 1.125rem; } }
 @media (hover: hover) { .today-who:not(:disabled):hover > span { background: #ffcc4d; box-shadow: 0 4px 0 0 #c98a12; } }
 .today-who:focus-visible { z-index: 1; outline: 4px solid #141b2d; outline-offset: -4px; }
 .today-who:disabled { cursor: default; }
 /* the lamp goes along them, and stops at whoever did it: nobody else is lit */
 .today-now[data-lamp] .today-who:not(.is-lit) > .px { filter: brightness(0.45); }
 /* then the others are free to go, and the way to hear why is where their names were */
-.asked-why { position: absolute; inset: var(--why, auto auto calc((var(--floor) - 3.25rem) / 2) 50%); align-self: center; width: max-content; margin-inline: auto; max-width: calc(100% - 1.5rem); translate: var(--why-by, -50% 0); white-space: nowrap; visibility: hidden; }
+.asked-why { position: absolute; inset: var(--why, auto auto calc((var(--floor) - 3.25rem) / 2) 50%); align-self: center; width: var(--why-wide, max-content); margin-inline: auto; max-width: calc(100% - 1.5rem); translate: var(--why-by, -50% 0); white-space: var(--why-wraps, nowrap); visibility: hidden; }
 .today-long { margin-left: 0.35rem; font: 1.25rem/1 var(--pixel); }
 /* their keys go with their names: heard, each was a key with nothing to say it */
 .today-now[data-said] .today-who { visibility: hidden; }
@@ -65,7 +68,6 @@
   .today-board h2 { font-size: min(3.5rem, 7cqi); }
   .today-about { width: auto; height: auto; min-height: 8.5rem; margin-top: 0.25rem; }
   .today-about .px { scale: 1.5; transform-origin: 50% 100%; }
-  .today-says { min-height: 1.3em; }
   .today-now { --each: minmax(12rem, 1fr) var(--floor) / minmax(0, 1fr); }
   .today-who > .px { scale: 1.5; transform-origin: 50% 100%; }
 }

@@ -45,12 +45,13 @@ export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {})
   const dark = (guess) => { const { rows } = drawingOf(guess.about, guess.drawings); return spriteSvg(rows, { colours: Object.fromEntries([...new Set(rows.join(''))].map((ch) => [ch, SHADE])), scale: 4 }); };
   const long = (words) => { const seconds = lasts?.get(words); return seconds > 0 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : ''; };
   const film = (words) => `data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((one) => one.words === words)}"`;
+  const room = up.of.map((_, i) => `${saidOf(up, i)} ${up.it}`).sort((a, b) => b.length - a.length)[0];
   const three = up.of.map(({ is, label }, i) => `<button class="today-who" type="button" data-says="${escapeHtml(saidOf(up, i))}"${i === up.did ? ' data-did' : ''}>${picture(up, is)}<span>${escapeHtml(label)}</span></button>`).join('');
   return `<ul class="asked-wall today" data-day="${day}">
     <li class="today-now">
       <div class="today-board">
         <span class="today-about">${picture(up, up.about)}</span>
-        <div><p class="today-when">Today's question</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" id="today-says" role="status">Which one is it?</p></div>
+        <div><p class="today-when">Today's question</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" data-room="${escapeHtml(room)}"><span id="today-says" role="status">Which one is it?</span></p></div>
       </div>
       <div class="today-three" role="group" aria-labelledby="today-asks">${three}<a class="btn btn-gold asked-why" href="${lastingAt(now)}" aria-describedby="today-says" ${film(now)} data-it="${escapeHtml(up.it)}">Watch why${long(now) ? ` <span class="today-long">${long(now)}</span>` : ''}</a></div>
     </li>
