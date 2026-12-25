@@ -2908,6 +2908,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .storyboard .step h3, .storyboard .step p { color: #000; }
   .sheet-made { display: block; margin-top: 0.5rem; font-size: 1.125rem; color: #000; }   /* under the words beside the square */
   .sheet-official > span { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+  .sheet-official > .sheet-ring { font-weight: 700; }
   .sheet-official > .sheet-page { font-size: 0.9375rem; }   /* an address to type, small enough that seven scenes are still one sheet */
   /* the reel's own code, always there on paper: point a phone at the fridge, and it is read out */
   .sheet-scan:has(.qr) { display: flex; flex-wrap: nowrap; margin-top: 1rem; break-inside: avoid; }

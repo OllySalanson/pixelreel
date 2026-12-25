@@ -369,6 +369,19 @@ describe('a line of a reel changed by whoever made it', () => {
     for (const text of [CAFE.scenes[0].say, CAFE.scenes[2].say]) assert.equal(now.clips.find((c) => c.text === text).file, was.clips.find((c) => c.text === text).file, 'the other lines are the recordings they were');
   });
 
+  it('is printed from there at once with the word that nobody has checked it, where it is about somebody\'s health', async () => {
+    // changed and printed from the open page, "four tablets" stood over the NHS's address with no word that nobody had checked it, which a friend with the link was told (25 Dec 2026)
+    const { id, key } = await made();
+    await reels.update(id, { from: { what: 'question' }, topic: 'health', facts: 'passed' });
+    const before = (await play(id)).paper;
+    assert.deepEqual([before.unchecked, Boolean(before.page.url)], [false, true]);
+    const answer = await (await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY })).json();
+    assert.deepEqual([answer.paper.unchecked, answer.paper.page], [true, before.page], 'in the answer to the change itself');
+    assert.deepEqual((await play(id)).paper, answer.paper, 'as anybody sent it is told');
+    const plain = await made();
+    assert.equal((await (await change(plain.id, plain.key, { scene: 2, say: TUESDAY, was: MONDAY })).json()).paper, null, 'and nothing of an ordinary one');
+  });
+
   it('is changed too in a scene that shows a picture from the bank, which the reel carries as a drawing of its own', async () => {
     // on 23 Dec 2026 the live site said "We cannot change it just now" to every line of such a scene, as it was read without its drawing
     const things = [{ id: 'cold', is: 'freezer', spot: 'left', label: 'Freezer' }];

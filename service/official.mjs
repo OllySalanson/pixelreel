@@ -292,11 +292,11 @@ export function helpKept(asked, reel) {
   return { ...(help ? { help } : {}), ...(reads ? { reads } : {}) };
 }
 
-/** What it says over the player at `at`: who to ring, by place, as LINES has it, and when a line that is shut opens. Null where there is nobody to name. */
+/** What it says over the player at `at`: who to ring, by place, as LINES has it, and when a line that is shut opens, or no word of that where `at` is null. Null where there is nobody to name. */
 function saysFor(entry, now, place, at) {
   const line = LINES[ofPlace(entry?.line, place)];
   if (line && (entry.now || !now)) {
-    const shut = shutSays(line, at);
+    const shut = at === null ? '' : shutSays(line, at);
     return shut ? line.after ?? `${line.says} ${shut}` : line.says;
   }
   if (!now && !entry?.now && (!entry?.care || entry.ring === 'page')) return null;
@@ -344,12 +344,14 @@ export function helpOf(status, draft = null, at = Date.now()) {
 export const helpSent = (status, draft = null, at = Date.now()) => (status ? helpOf({ ...status, help: status.reads }, draft, at) : null);
 
 /**
- * What a printed sheet of it says beside its square, { page, unchecked }, or null: what somebody with only its link is told, whoever prints it, as paper
- * goes to others. A reel about boiled eggs, printed for a fridge, would have said where to get help about a husband who hits her.
+ * What a printed sheet of it says beside its square, or null: { says, page, unchecked }, as helpSent has them, and `moment`, the danger or the trouble the reel itself tells
+ * of (`made`, reelsMoment in moment.mjs), `quietly` where it was made from something given. It is what somebody with only its link is told, whoever prints it, as paper goes to others: a reel
+ * about boiled eggs, printed for a fridge, would have said where to get help about a husband who hits her. When a line opens is left out, as "Opens 9am on Monday" is not so on Tuesday.
  */
-export function paperOf(status, draft = null, at = Date.now()) {
-  const help = helpSent(status, draft, at);
-  return help && { page: help.page, unchecked: Boolean(help.unchecked) };
+export function paperOf(status, draft = null, { made = null, quietly = false } = {}) {
+  const help = helpSent(status, draft, null);
+  if (!help && !made) return null;
+  return { says: help?.unchecked ? help.says : null, page: help?.page ?? null, unchecked: Boolean(help?.unchecked), ...(made ? { moment: made } : {}), ...(made && quietly ? { quietly } : {}) };
 }
 
 /** Every address here, each with the numbers it must show and the words it says its hours in: what `npm run official` opens. */

@@ -4320,7 +4320,8 @@ and says none of it (`passing`). A new word goes past `test/official.test.js` fi
 What it is about is kept in the reel's status, twice (`helpKept`), as what somebody typed is theirs: `help`, by what was typed and by the
 reel, for whoever made it, and `reads`, by the reel alone, for anybody else. A friend sent a reel about boiled eggs is never told that its
 asker's husband hits them. `helpOf` and `helpSent` make of the two what the page says ({ `says`, `page`, `unchecked` }), for the place the
-reel was made for:
+reel was made for. A printed sheet (`paper` in `play.json`, `paperOf`, its lines `site/js/onpaper.js`) says what somebody with only its link is told, whoever prints
+it: who to ring by the reel alone, with no word of when a line opens, that nobody has checked it, and the official page's address written out. A line changed on the open page brings it afresh.
 
 - **Whoever asked** is told in the answer to their press (`help` in `/try`'s answer), which their own tab keeps for the reel's page
   (`keepHelp`, with the words they typed, and gone as they sign out), so it is there from the page's first moment; and by `help` in

@@ -237,8 +237,6 @@ async function handleReel(req, res, id, rest, context) {
     // and one about somebody's health, money, rights or safety: who to ring, the official page, and whether its facts are checked yet
     const help = (mine ? helpOf : helpSent)(status, reels.draftOf(id));
     if (help) play.help = help;
-    const paper = paperOf(status, reels.draftOf(id));   // and on paper: never by what was typed, even for whoever typed it
-    if (paper) play.paper = paper;
     // whether it is a moment to play (moment.mjs): said only where it clearly is, so that a page told nothing is quiet. What kind of
     // trouble it is, by what was typed, is said to nobody but its maker; by what the reel says itself, to anybody watching it
     if (status.state === 'ready') reels.judgeLate(status);   // one from before anybody was asked: its page asks again while it plays
@@ -246,6 +244,8 @@ async function handleReel(req, res, id, rest, context) {
     if (await isPlayful(reels, id, status, notes)) play.playful = true;
     if (await isOurOwn(reels, id, status, notes) || nameable(reels, status)) play.named = true;   // what Send it may say of it, as the link's own picture does (sendit.js)
     if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
+    const paper = onPaper(reels, id, status);
+    if (paper) play.paper = paper;
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
@@ -946,6 +946,12 @@ const LINE_MAX_BYTES = 16 * 1024;
  * reel and its recordings as play.json gives them, or { error } in words for the page. Its words are read for harm and it is read aloud
  * again, both paid for, so what it may cost is held against the day's safety stop where there is one (money.mjs).
  */
+/** What reel `id`'s printed sheet says of its facts and who to ring (paperOf), or null: never by what was typed, even for whoever typed it. */
+function onPaper(reels, id, status) {
+  const made = reelsMoment(reels.moment(status).made);
+  return paperOf(status, reels.draftOf(id), { made, quietly: Boolean(made) && wasGiven(status) && KINDS.includes(made) && !goesAway(made, true) });
+}
+
 async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustProxy, log }) {
   if (req.headers.origin !== new URL(baseUrl).origin) { req.resume(); sendJson(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
   const text = await readBody(req, LINE_MAX_BYTES);
@@ -961,7 +967,7 @@ async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustPr
   if (held?.refused) { sendJson(res, 503, { error: NOT_NOW }); return; }
   try {
     const { clips, ...now } = await reels.change(id, asked);
-    sendJson(res, 200, { ...now, clips: clips.map(clipsOf(baseUrl, id)) });
+    sendJson(res, 200, { ...now, clips: clips.map(clipsOf(baseUrl, id)), paper: onPaper(reels, id, await reels.status(id)) });   // the sheet they print next says that nobody has checked their words
   } catch (err) {
     if (!(err instanceof LineError)) throw err;
     log(`${id}: scene ${asked.scene} was not changed: ${err.kind ?? err.message}`);
