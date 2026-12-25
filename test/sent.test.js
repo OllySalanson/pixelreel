@@ -43,6 +43,24 @@ describe('what is sent to one internet connection in a day', () => {
     assert.equal(told.filter(({ one }) => one).length, 1, 'once a day');
   });
 
+  it('counts what is sent and no more, whatever the size of each answer', () => {
+    for (const size of [2 ** 21, 2 ** 28, 6 * MB, 1_234_567]) {
+      const sent = new Sent({ now: () => noon });
+      let bytes = 0;
+      while (sent.room(NET, PAGE)) { sent.sent(NET, PAGE, size); bytes += size; }
+      assert.ok(bytes >= SENT_PER_DAY * GIB && bytes < SENT_PER_DAY * GIB + size, `${size} at a time: ${bytes / GIB} GiB`);
+    }
+  });
+
+  it('tells its owner where two copies fill a share between them', () => {
+    const told = [], times = new Map(), shared = { counter: (name) => { if (!times.has(name)) { const all = []; times.set(name, { add: (key = '') => all.push([key, noon]), since: (from, key = '') => all.filter(([one, at]) => one === key && at > from).length }); } return times.get(name); } };
+    const [one, other] = [0, 1].map(() => new Sent({ tally: shared, now: () => noon, tell: (what) => told.push(what) }));
+    for (let i = 0; i < 11; i++) { one.sent(NET, PAGE, GIB); other.each.add(NET); other.each.add(NET); other.each.add(NET); other.each.add(NET); }
+    assert.ok(!one.room(NET, PAGE) && !other.room(NET, PAGE));
+    other.sent(NET, PAGE, 1000);
+    assert.deepEqual(told, [{ one: true }]);
+  });
+
   it('begins again at midnight, takes a home on IPv6 as one, and leaves out whoever asks through Claude', () => {
     let now = noon;
     const sent = new Sent({ now: () => now });
@@ -97,6 +115,10 @@ describe('what is sent to one internet connection in a day', () => {
     second.sent.sent(NET, PAGE, GIB);
     assert.equal(told.length, 1, 'nor is its owner told again');
     await second.tally.stop();
+    const raised = new Tally({ store, now: () => noon, writeMs: 1 });
+    await raised.load();
+    assert.ok(new Sent({ perDay: 200, tally: raised, now: () => noon }).room(NET, PAGE), 'and a bigger number, set in a hurry, holds at once');
+    await raised.stop();
   });
 });
 

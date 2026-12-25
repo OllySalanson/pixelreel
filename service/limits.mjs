@@ -290,13 +290,13 @@ const isSomebodys = (address) => isIP(address) > 0 && !inRanges(address, NOBODYS
  * network may share an address, and where one phone in it asks for a film all day, everybody else's pages and reels still come. Nobody who asks through Claude
  * (/mcp, from `ranges`) is refused, as they all share a few addresses, nor anybody whose address is not one of the internet's, as then everybody would seem one.
  *
- * Counted in `tally`, so that a release does not clear it, or in memory. `perDay` is in GiB, 0 for no limit. `tell` is called with what its owner should know, once
+ * Counted in `tally`, so that a release does not clear it, though a changed setting begins again, or in memory. `perDay` is in GiB, 0 for no limit. `tell` is called with what its owner should know, once
  * a day for each: { many } GiB sent to everybody, once it is `tells`, or { one } true, where a connection has had all of its share.
  */
 export class Sent {
   constructor({ perDay = SENT_PER_DAY, ranges = CLAUDE_ADDRESSES, tells = SENT_TELLS, tally = null, tell = () => {}, log = () => {}, now = () => Date.now() } = {}) {
     Object.assign(this, { perDay, part: (perDay || SENT_PER_DAY) * GIB / PARTS, ranges, tells, tell, log, now, day: 0, over: 0, left: new Map() });
-    Object.assign(this, { each: counterOf(tally, 'sent', DAY, now), all: counterOf(tally, 'sent-all', DAY, now), told: counterOf(tally, 'sent-told', DAY, now) });
+    Object.assign(this, { each: counterOf(tally, `sent-${perDay}`, DAY, now), all: counterOf(tally, 'sent-all', DAY, now), told: counterOf(tally, 'sent-told', DAY, now) });
   }
 
   room(caller, path = '') {
@@ -312,10 +312,11 @@ export class Sent {
     const line = lineOf(caller), had = this.each.since(today, line);
     let left = (this.left.get(line) ?? 0) + bytes, parts = had;
     for (; left >= this.part; left -= this.part, parts++) this.each.add(line);
-    if (left) this.left.set(line, left);
+    this.left.set(line, left);
     if (!this.perDay) return;
     if (had < PARTS / 2 && parts >= PARTS / 2) this.log(`sent: one connection has been sent ${this.perDay / 2} GiB today, and is sent no more films until tomorrow`);
-    if (had < PARTS && parts >= PARTS) { this.log(`sent: one connection has been sent ${this.perDay} GiB today, and is sent nothing more until tomorrow`); this.#once('one', { one: true }); }
+    if (had < PARTS && parts >= PARTS) this.log(`sent: one connection has been sent ${this.perDay} GiB today, and is sent nothing more until tomorrow`);
+    if (parts >= PARTS) this.#once('one', { one: true });   // however it was filled: by two copies between them, as one takes the other's place
   }
 
   #counted(caller, path) {
