@@ -977,7 +977,7 @@ How far the writing has got is kept in memory only (`Reels.note`).
 A reel that was still being written when the service restarted is marked `failed`, since
 nothing would ever finish it: by the copy that was writing it, if it is told to stop (it waits
 8 seconds for it, then gives its visitor their go back), else by the next, once that copy has
-surely gone (`Reels.wake`).
+surely gone (`Reels.wake`), which gives their go back too.
 
 Once it is written, `play.json` also says what its end shows under its last picture (`endOf`
 in `site/js/reels.js`, written by `fitEnd` in `site/js/player.js`), in place of "That is your

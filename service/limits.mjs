@@ -381,7 +381,7 @@ export class RateLimit {
     const mine = this.hours.times(at - HOUR, key);
     if (hourly && most <= 0) return dayFullSays(at);   // set to none: no hour from now is any better
     if (hourly && mine.length >= most) {
-      const minutes = Math.ceil((mine[0] + HOUR - at) / 60000);
+      const minutes = Math.ceil((mine.at(-most) + HOUR - at) / 60000);   // more than `most` may be in it, as those whom the hour does not hold are counted too
       const wait = `Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
       return together ? `People using Claude have made ${most} in the last hour between them, which is as many as Pixel Reel can make. ${wait}`
         : `That is ${most} in the last hour from here. ${wait}`;

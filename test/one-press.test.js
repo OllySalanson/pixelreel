@@ -258,6 +258,17 @@ describe('one press of Make it', () => {
     assert.equal(live.door.connections.count(`203.0.113.${people}`), 1, 'and it is one of their connection\'s, not two');
   });
 
+  it('counts nothing where the one they were given was ready, however its answer was lost', async () => {
+    // a ready question tapped on a bad signal took a stranger's one free reel, and their first own question was asked to sign in (25 Dec 2026)
+    const first = await live.reels.begin('Tea', { owned: true });
+    await live.reels.write(first.id, tea);
+    await written();
+    const given = { owned: true, as: await live.reels.pressed('0123456789ab'.repeat(4)) };
+    const ready = await live.reels.adopt('saved/ready/1', await live.reels.lend(first.id, 'saved/ready/1'), given);
+    assert.deepEqual(await live.door.again({ headers: {} }, ready.id), { headers: {}, told: {} });
+    assert.ok((await live.door.again({ headers: {} }, first.id)).headers['set-cookie'].startsWith(`${MADE_COOKIE}=`), 'as one written for them is');
+  });
+
   /** Your reels on their device, newest first, as the pages read them. */
   const shelf = (jo) => readMine({ getItem: (key) => jo.stored[key] ?? null });
 
