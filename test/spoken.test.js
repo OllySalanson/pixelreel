@@ -52,15 +52,15 @@ describe('a film on the wall whose lines were put right', () => {
   const clips = (lines, who, loud) => lines.map((text) => ({ text, file: clipFile(text, who, ...(loud ? [] : [null])), seconds: 3 }));
 
   /** The film kept as `own` read it, with what else has been `read` of it as it is now, and what Peter has read of it `here`. */
-  async function onTheWall(name, { own = PETER, read = [], here = now.slice(1, 2), usual = 'imogen' } = {}) {
-    const store = new DiskStore(join(tmp, name)), key = keyOf(question), at = `saved/${key}/1`, mended = mends([{ was: was[1], say: now[1] }]), mark = mended.mark(film(was)), said = [], recorded = [], louder = [];
+  async function onTheWall(name, { own = PETER, read = [], here = now.slice(1, 2), usual = 'imogen', as = was } = {}) {
+    const store = new DiskStore(join(tmp, name)), key = keyOf(question), at = `saved/${key}/1`, mended = mends([{ was: was[1], say: now[1] }]), mark = mended.mark(film(as)), said = [], recorded = [], louder = [];
     const put = async (to, lines, who, loud) => {
       const reel = film(lines), list = clips(lines, who, loud);
       await store.put(`${to}/reel.json`, JSON.stringify(reel));
       for (const { file, text } of list) await store.put(`${to}/audio/${file}`, `${who.voice}${loud ? '' : ', quiet'}: ${text}`);
       await store.put(`${to}/audio/manifest.json`, JSON.stringify({ ...who, clips: list }));
     };
-    await put(at, was, own, false);
+    await put(at, as, own, false);
     for (const who of read) { await put(`${at}${mark}.${readerOf(who)}`, now, who, true); await store.put(`${at}${mark}.${readerOf(who)}/reading.json`, JSON.stringify({ title: 'Blue sky', scenes: 3, seconds: 9 })); }
     await store.put(`saved/${key}/entry.json`, JSON.stringify({ key, at: '1', print: 'p', example: true, question, title: 'Blue sky', scenes: 3, seconds: 9, topic: 'science', facts: 'passed' }));
     const ours = { manifest: { ...PETER, clips: clips(here, PETER, true) }, sound: async (file) => { const clip = ours.manifest.clips.find((one) => one.file === file); return clip ? Buffer.from(`kept here: ${clip.text}`) : null; } };
@@ -118,6 +118,40 @@ describe('a film on the wall whose lines were put right', () => {
     await reels.idle();
     await saved.settled();
     assert.equal(recorded.length, 1);
+  });
+
+  it('is as loud as the rest where none of its lines was put right too: it was handed out for good a third as loud as its own page plays it', async () => {
+    const whole = now.map((line) => `peter_yearsley: ${line}`), { store, saved, heard, recorded, louder, at } = await onTheWall('whole', { as: now, here: [] });
+    const given = await saved.give(question, { chosen: false }), his = await saved.give(question, { narrator: 'peter' });
+    assert.deepEqual([given.state, given.narrator, await heard(given.id), await heard(his.id), recorded, louder.length], ['ready', undefined, whole, whole, [], 3], 'and each line is made louder once');
+    assert.ok(await store.get(`${at}.peter/reading.json`));
+
+    // where it cannot be made louder just now it is given as it was: nobody waits, and nothing is read for it, which is paid for
+    const cannot = await onTheWall('whole-cannot', { as: now, here: [] });
+    cannot.saved.even = async () => { throw new Error('no ffmpeg'); };
+    const quiet = await cannot.saved.give(question, { chosen: false });
+    assert.deepEqual([quiet.state, await cannot.heard(quiet.id), cannot.recorded], ['ready', now.map((line) => `peter_yearsley, quiet: ${line}`), []]);
+  });
+
+  it('is played by a page that was open as its voice changed, under the names that page has for it', async () => {
+    const { saved } = await onTheWall('open', { own: IMOGEN, here: now }), voice = await saved.voiceSoFar(question, now);
+    assert.equal(voice.who, 'peter');
+    const [old, wrong] = [now[0], was[1]].map((line) => clipFile(line, IMOGEN, null));
+    assert.deepEqual([await saved.soundBefore(question, old), await saved.soundBefore(question, wrong)].map(String), [now[0], was[1]].map((line) => `${IMOGEN.voice}: ${line}`), 'the reader it had then, and the line as that page shows it');
+    // and Peter's own by its name of before he was as loud as the rest, kept in the store or, since, with the drawings
+    const his = await onTheWall('open-his', { here: now.slice(0, 1) });
+    assert.deepEqual([String(await his.saved.soundBefore(question, clipFile(now[0], PETER, null))), String(await his.saved.soundBefore(question, clipFile(now[2], PETER, null)))], [`kept here: ${now[0]}`, `peter_yearsley: ${now[2]}`]);
+    // nor is a line with a number in it lost, which Peter was given in figures then (as-read.mjs)
+    const line = 'Popcorn bursts at 180 degrees.', figures = await onTheWall('open-figures', { as: now.with(0, line), here: [line] });
+    assert.equal(String(await figures.saved.soundBefore(question, clipFile(line, PETER, undefined, false))), `kept here: ${line}`);
+    assert.deepEqual([await his.saved.soundBefore(question, '0123456789abcdef.mp3'), await his.saved.soundBefore('What nobody asked?', old)], [null, null]);
+  });
+
+  it('is read afresh, and never written again, where it cannot be kept as it is put together: a new reel for one of our own films is paid for', async () => {
+    const { store, saved, said } = await onTheWall('unkept'), put = store.put.bind(store);
+    store.put = async (key, ...rest) => { if (key.includes('.peter/')) throw new Error('the store is away'); return put(key, ...rest); };
+    assert.equal((await saved.give(question, { chosen: false })).state, 'queued');
+    assert.match(said.join('\n'), /could not be put together: the store is away/);
   });
 
   it('is as quiet as it was, and never lost, where it cannot be made louder', async () => {
