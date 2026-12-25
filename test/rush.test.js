@@ -63,10 +63,13 @@ describe('a rush of visitors', () => {
     await soon(async () => (await reels.status(away.id)).stoodFor);
     assert.deepEqual(await who(away), ['recording', undefined, 'harper'], 'while it is read');
     assert.deepEqual(await who(well), ['recording', 'harper', undefined]);
+    const beside = await reels.begin('Writing it', { notes: ['why is tea brown'], narrator: 'harper', beside: away.id });
     read('Away', 'Well');
     draw('Away', 'Well');
     await reels.idle();
     assert.deepEqual([await who(away), await who(well)], [['ready', undefined, 'harper'], ['ready', 'harper', undefined]]);
+    await reels.asKept(beside.id, `reels/${away.id}`);
+    assert.deepEqual(await who(beside), ['ready', undefined, 'harper'], 'and one that somebody else asked for just then, given the same reading');
   });
 
   it('has a reel\'s video lined up before anyone can read that the reel is ready', async () => {
