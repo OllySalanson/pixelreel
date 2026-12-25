@@ -61,7 +61,7 @@ const GAP = 96;
  * turn it round and round (24 Dec 2026). Until this has looked, the pages that begin with one (home and Your reels) have it out of sight.
  */
 export function startMakeKey(page = document) {
-  const root = page.documentElement, ways = page.querySelectorAll('main .mynotes, main .used-now, main a.btn[href="/#make"]');
+  const root = page.documentElement, ways = page.querySelectorAll('main .mynotes, main .used-now, main a.btn[href="/#make"], main a.btn[href="#mynotes-box"]');
   if (!ways.length || !globalThis.IntersectionObserver) { root.dataset.make = 'bar'; return; }
   const seen = new Set(), near = new Set(), bar = Math.round(page.querySelector('header.top')?.getBoundingClientRect().height ?? 0);
   const look = (which, rootMargin) => {

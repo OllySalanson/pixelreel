@@ -1141,8 +1141,9 @@ describe('making a reel starts on the home page', () => {
   it('brings the box into sight with the keyboard in it from a link to it on the home page, closing whatever lies over the page', () => {
     // Make your own as a reel ends (over the page, or the one to watch first, in a full screen too), Make a reel in the bar
     const notes = readFileSync(root('site/js/notes.js'), 'utf8');
-    assert.match(notes, /if \(to\.origin !== location\.origin \|\| to\.pathname !== location\.pathname \|\| to\.hash !== '#make'\) return;\n {4}e\.preventDefault\(\);\n {4}const back = link\.closest\('\.reel'\)\?\.pixelreel\?\.leaveFull\(\) \?\? Promise\.resolve\(\);\n {4}link\.closest\('dialog'\)\?\.close\(\);\n {4}back\.then\(\(\) => notes\.focus\(\)\);/);
+    assert.match(notes, /if \(to\.origin !== location\.origin \|\| to\.pathname !== location\.pathname \|\| to\.hash !== place\) return;\n {4}e\.preventDefault\(\);\n {4}const back = link\.closest\('\.reel'\)\?\.pixelreel\?\.leaveFull\(\) \?\? Promise\.resolve\(\);\n {4}link\.closest\('dialog'\)\?\.close\(\);\n {4}back\.then\(\(\) => notes\.focus\(\)\);/);
     assert.match(notes, /e\.button !== 0 \|\| e\.metaKey \|\| e\.ctrlKey \|\| e\.shiftKey \|\| e\.altKey\) return;/, 'not one opened in a new tab');
+    assert.match(notes, /\n {2}bringsBack\(notes, '#make'\);[\s\S]*\n {2}bringsBack\(notes, '#mynotes-box'\);/, 'on the home page, and beside or under a reel');
     assert.match(notes, /\n {4}focus\(\) \{\n {6}box\.focus\(\{ preventScroll: true \}\);[\s\S]*?panel\.scrollIntoView\(\{ block: 'start', behavior: calm\(\) \? 'auto' : 'smooth' \}\);\n {4}\},/, 'all of it, Make it too, where it is not in sight already (test/notes.test.js)');
   });
 

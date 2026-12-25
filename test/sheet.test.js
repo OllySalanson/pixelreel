@@ -52,16 +52,9 @@ describe('the comic under a reel, filled in', () => {
       assert.deepEqual(shows(), ['One.', 'Two.', 'Three.', 'yours']);
     }
   });
-  it('leads from the square to the box beside the reel, and not by the page\'s address', () => {
-    // a link copied from the browser's bar after that opened at the box and not at the reel
-    let stopped = 0;
-    yours.link.heard.click({ preventDefault: () => { stopped++; } });
-    assert.deepEqual([stopped, page.box.on, page.box.seen], [1, true, true]);
-    yours.link.heard.click({ ctrlKey: true, preventDefault: () => { stopped++; } });
-    assert.equal(stopped, 1, 'a new tab is the browser\'s own');
-  });
   it('is read out as it stands: what only its paper says is not said', () => {
     const word = (data) => ({ nodeType: 3, data }), part = (tagName, childNodes, ...classes) => ({ nodeType: 1, tagName, childNodes, classList: { contains: (name) => classes.includes(name) } });
     assert.equal(wordsOf(part('H2', [part('SPAN', [word('Or read it.')], 'on-screen'), part('SPAN', [word('How a volcano works')], 'on-paper')])), 'Or read it.');
+    assert.equal(wordsOf(part('LI', [part('H2', [word('What have you always wondered?')]), part('A', [word('See what it is')], 'strip-still')])), 'What have you always wondered?', 'nor what is there for a browser that runs no scripts');
   });
 });

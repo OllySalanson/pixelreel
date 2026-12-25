@@ -110,6 +110,9 @@ describe('a lasting page', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../site/js/main.js', import.meta.url), 'utf8');
     assert.match(main, /if \(document\.querySelector\('\.strip-box > #mynotes:not\(\[hidden\]\)'\)\) wake\(startOwn\);/, 'and it is awake there');
     assert.match(notes, /export function startOwn\(\) \{[\s\S]{0,500}bringsBack\(notes, '#mynotes-box'\);/, 'out of a full screen, with the keyboard in it');
+    assert.match(notes, /const page = panel\.closest\('\.strip-box, section'\);/, 'what is dropped on that square goes in it, and not a picture dragged a little anywhere in the comic');
+    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /querySelector\('\.mynotes\[data-first\] #mynotes-make, \.strip-box #mynotes-make'\)/, 'and Make it waits for the box to wake there too, and does not say nothing');
+    assert.match(readFileSync(new URL('../site/js/menu.js', import.meta.url), 'utf8'), /main a\.btn\[href="#mynotes-box"\]/, 'nor does the bar say Make a reel beside Ask your own');
     assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /@media print \{\s*\.page-answer main > :not\(\.strip-part\), \.strip-yours > :is\(a, \.mynotes\) \{ display: none !important; \}/, 'and not on paper');
   });
 
@@ -332,6 +335,7 @@ describe('the lasting pages, served', () => {
     const page = await ask(`/watch/${NAME}`), html = await page.text();
     assert.deepEqual([page.status, page.headers.get('x-robots-tag')], [200, null]);
     assert.match(html, /<span class="on" data-room="[^"]+">Play/, `and has room for it once it is known: ${html.match(/data-room="[^"]*"/g)}`);
+    assert.ok(html.includes('data-here="on"') && html.split('id="mynotes-box"').length === 2, 'with the box in its last square, as reels are made here');
     const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
     assert.deepEqual(clips.map(({ text }) => text), said);
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
