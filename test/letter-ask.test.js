@@ -22,9 +22,9 @@ async function onThePage({ calm = false, hidden = false, lost = false, writing =
     querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => false, scrollIntoView: (how) => { did.push(`scrolled ${how.block} ${how.behavior}`); },
     hasAttribute: (mark) => marks.has(mark), toggleAttribute: (mark, on) => { marks[on ? 'add' : 'delete'](mark); }
   });
-  const ask = Object.assign(node('ask'), { lastElementChild: { textContent: 'What does this letter want?' }, replaceWith: (other) => { did.push(`${other.name} in the place of ask`); } });
+  const ask = Object.defineProperties(node('ask'), Object.getOwnPropertyDescriptors({ replaceChildren(...now) { this.childNodes = now; }, get lastElementChild() { return this.childNodes.findLast((one) => typeof one !== 'string') ?? null; }, childNodes: [{ textContent: 'What does this letter want?' }], replaceWith: (other) => { did.push(`${other.name} in the place of ask`); } }));
   const yours = node('yours');
-  const box = { 'mynotes-files': Object.assign(node('photos'), { click: () => { did.push('photos asked for'); } }), 'munch-ask': ask, 'mynotes-box': node('box') };
+  const box = { 'mynotes-files': Object.assign(node('photos'), { click: () => { did.push('photos asked for'); } }), 'munch-ask': ask, 'mynotes-box': node('box'), 'mynotes-try-says': Object.assign(node('says'), { textContent: '' }) };
   const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
   const set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
   const answer = node('answer');
@@ -40,7 +40,7 @@ async function onThePage({ calm = false, hidden = false, lost = false, writing =
   startLetter(holder, feeds ?? (async () => ({ startFeed: () => ({ hold: (clip) => { did.push(`he holds ${clip.type}`); } }) })));
   await new Promise(setImmediate);
   const gives = (clip) => { const e = new CustomEvent('boxfile', { detail: clip, cancelable: true }); doc.dispatchEvent(e); return e; };
-  return { did, holder, gives, ask, hero: holder.parentElement, page: parts['.munch-page'], answer, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
+  return { did, holder, gives, ask, says: box['mynotes-try-says'], hero: holder.parentElement, page: parts['.munch-page'], answer, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
 }
 
 describe('the letter among the things to try, on a phone', () => {
@@ -84,11 +84,11 @@ describe('the letter among the things to try, on a phone', () => {
       assert.deepEqual(page.did, [], 'nothing has moved');
       page.press('answer', 'error');
       await pressed;
-      assert.deepEqual([page.did, page.ask.lastElementChild.textContent], [[], 'That did not come. Try again.']);
+      assert.deepEqual([page.did, page.ask.lastElementChild.textContent, page.says.textContent], [[], 'That did not come. Try again.', 'That did not come. Try again.']);
       Object.assign(page.page, { src: '', naturalWidth: 704 }); Object.assign(page.answer, { src: '', naturalWidth: 704 });
       await page.press('ask');
       assert.equal(page.answer.src, '/site/art/letter-answer.png', 'asked for again');
-      assert.equal(page.did[0], 'letter in the place of ask');
+      assert.deepEqual([page.did[0], page.says.textContent], ['letter in the place of ask', ''], 'and nothing says any longer that it did not come');
     } finally { page.back(); }
     t.mock.timers.enable({ apis: ['setTimeout'] });
     const never = await onThePage({ hidden: true, lost: true });

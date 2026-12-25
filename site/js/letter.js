@@ -270,8 +270,9 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
   // on a phone, where it is the first of the things to try (letterKeyHtml): the letter comes there in place of its key, with the keyboard
   // on it, and he eats it. The key gives way only to a letter in hand, and says One moment. until then: it went at once, and on a line that
   // dropped it left a hole there, with nothing in it to press and nothing said, until the page was loaded again (25 Dec 2026)
-  const ask = document.getElementById('munch-ask'), hero = holder.parentElement;
+  const ask = document.getElementById('munch-ask'), hero = holder.parentElement, asks = ask?.lastElementChild, says = document.getElementById('mynotes-try-says');
   if (ask) hears(ask, () => fetched().then(() => {
+    if (says?.textContent === LOST_SAYS) says.textContent = '';
     ask.replaceWith(holder);
     if (!document.activeElement?.matches?.('input, textarea')) {   // gone on to write meanwhile, they keep the keyboard, and the page stays
       press.focus({ preventScroll: true });
@@ -279,8 +280,7 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
     }
     feed();
   }, () => {
-    queueMicrotask(() => { ask.lastElementChild.textContent = LOST_SAYS; });   // once the key has its own words back (waits)
-    const says = document.getElementById('mynotes-try-says');
+    asks.textContent = LOST_SAYS;   // the words it has back in a moment (waits)
     if (says) says.textContent = LOST_SAYS;
   }));
   // Their own: a photo or a PDF of it, by the box's own key for one. It waits in the box as any does, and Reelie holds it up, to be fed to him (feed.js,
