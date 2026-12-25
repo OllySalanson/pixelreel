@@ -1059,11 +1059,12 @@ describe('the writer', () => {
     await assert.rejects(createWriter({ client: fakeClient(locked) })(pdf), isLocked);
   });
 
-  it('says a PDF nobody can open will not open, and one of too many pages is too long, and never "try again"', async () => {
+  it('says it cannot open a PDF that nobody can, and that one of too many pages is too long, and never "try again"', async () => {
     const pdf = { kind: 'pdf', data: Buffer.from('%PDF-1.4 half of a').toString('base64') };
-    for (const [said, says] of [['The PDF specified was not valid.', BROKEN_PDF_SAYS], ['A maximum of 100 PDF pages may be provided.', LONG_PDF_SAYS]]) {
+    // the other writer, which reads a PDF's words here, may yet read one that Claude cannot: only of the long one is Claude's the last word
+    for (const [said, says, final] of [['The PDF specified was not valid.', BROKEN_PDF_SAYS, false], ['A maximum of 100 PDF pages may be provided.', LONG_PDF_SAYS, true]]) {
       const refused = Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: `400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.0.content.0.pdf.source.base64.data: ${said}"}}` });
-      const told = (err) => err instanceof TryError && err.free && err.final && err.message === says;
+      const told = (err) => err instanceof TryError && err.free && Boolean(err.final) === final && err.message === says;
       const counting = fakeClient();
       counting.size = refused;
       await assert.rejects(createWriter({ client: counting }).fits(pdf), told, said);

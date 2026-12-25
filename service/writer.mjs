@@ -696,7 +696,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         // a file nobody can open is said so, and never "try again", which can never work (odd-data hunt F3, 18 Dec 2026)
         if (err.status === 400 && /PDF specified is password protected/i.test(err.message)) throw new TryError(LOCKED_PDF_SAYS, { free: true, final: true });
         // a damaged one, and one of more pages than it takes, were told to try again in a minute, for ever (25 Dec 2026)
-        if (err.status === 400 && /PDF specified was not valid/i.test(err.message)) throw new TryError(BROKEN_PDF_SAYS, { free: true, final: true });
+        if (err.status === 400 && /PDF specified was not valid/i.test(err.message)) throw new TryError(BROKEN_PDF_SAYS, { free: true });   // not final: the other writer reads a PDF's words here, and may yet
         if (err.status === 400 && /maximum of \d+ PDF pages/i.test(err.message)) throw new TryError(LONG_PDF_SAYS, { free: true, final: true });
         // a picture too long for Claude to take, which one cut to be read never is (picture.mjs): said so, and how to give it
         if (err.status === 400 && /image_dimensions_too_large|image dimensions exceed/i.test(err.message)) throw new TryError(LONG_PICTURE_SAYS, { free: true, final: true });
