@@ -6523,7 +6523,7 @@ describe('a reel\'s next voice', () => {
     try {
       const r = Object.assign(Object.create(ReelPlayer.prototype), {
         show: { reel: { title: 'Three scenes', intro: '', scenes }, clipFor: (scene) => clips[scene.say] },
-        shown: -1, intro: true, played: false, wasEnded: false, begun: new Map(), owed: new Set(), late: new Map(), warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
+        shown: -1, intro: true, played: false, wasEnded: false, begun: new Map(), owed: new Set(), late: new Map(), righting: null, warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
         live: { textContent: '' }, playKey: { children: [] }, nextKey: { setAttribute: quiet, removeAttribute: quiet }, big: { hidden: false, lastElementChild: {} },
         root: { dataset: {}, classList: { toggle: quiet } }, title: {}, end: null,
         tell: quiet, tellScene: quiet, showTurn: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet,
@@ -6677,7 +6677,7 @@ describe('a press on the picture that pauses a reel or plays it on', () => {
     const was = [globalThis.matchMedia, globalThis.document];
     globalThis.matchMedia = () => ({ matches: still });
     globalThis.document = { documentElement: { dataset: {} } };
-    const r = Object.assign(Object.create(ReelPlayer.prototype), {
+    const r = Object.assign(Object.create(ReelPlayer.prototype), { begun: new Map(), owed: new Set(),
       shown: [], intro, player: { playing, ended, pause() { this.playing = false; } },
       start() { this.intro = false; this.player.playing = true; this.player.ended = false; }, pulse(mark) { this.shown.push(mark); }
     });
