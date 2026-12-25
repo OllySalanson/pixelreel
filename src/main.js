@@ -227,7 +227,8 @@ async function start() {
     return holds() ? durations[player.index] / 1000 : player.elapsedMs / 1000;
   }
   // Whether the picture is one held still, so a move that is plain only part of the way through is drawn there (px.still in kit.js).
-  function holds() { return calm.matches || !(player.playing || player.ended || player.held); }
+  // One that waits for its line is held as it ends: at its first instant it was more often than not an empty place (14 of 24 looked at, 25 Dec 2026).
+  function holds() { return calm.matches || !(player.playing || player.ended || player.held) || (player.playing && narrator.lastSource === 'waiting'); }
 
   function render(state) {
     const now = performance.now();
@@ -383,7 +384,7 @@ async function start() {
     drop: () => {
       const { resume } = scrubbing;
       scrubbing = null;
-      if (resume) player.play();
+      if (resume) { putRight(); player.play(); }
     }
   });
   seek.addEventListener('keydown', (e) => {
@@ -394,11 +395,28 @@ async function start() {
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
     if (held(e, true)) return;
     leaveIntro();
-    asking(() => player.seek(to));
+    asking(() => seekTo(to));
   });
 
   // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
-  const play = (e) => { if (e?.detail > 1) return; leaveIntro(); player.toggle(); };
+  const play = (e) => { if (e?.detail > 1) return; leaveIntro(); putRight(); player.toggle(); };
+  /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
+  function seekTo(ms) {
+    const again = player.playing && isOld();
+    if (again) player.pause();
+    player.seek(ms);
+    if (again) { putRight(); player.play(); }
+  }
+  /** Whether the line of the scene that is on has been put right since the player had it. */
+  function isOld() { return Boolean(now) && now[player.index].say !== scenes[player.index].say; }
+  /** Paused in the middle of a line that was wrong, and has been put right since: Play says it from its top, as it is now, and so do the bar and its keys. */
+  function putRight() {
+    if (player.ended || !isOld()) return;
+    player.goTo(player.index);
+    catchUp({ held: [fade?.from] });
+    retime();
+    fitCaption();
+  }
   // A press on the picture itself, or Space, shows what it did in the middle of the picture for a moment, as on the
   // website and as a video's page does: paused so, the picture simply stopped, with nothing on it to say why
   // (pulseFor, touch.js). The Play key under the picture says what it did where it is pressed.
@@ -494,6 +512,7 @@ async function start() {
   window.pixelreel = {
     reel, player,
     get source() { return narrator.lastSource; },
+    sceneTime,
     clipFor: (i) => clipNow(scenes[i])
   };
   document.body.dataset.ready = 'true';
