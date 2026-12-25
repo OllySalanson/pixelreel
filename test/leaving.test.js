@@ -64,7 +64,9 @@ describe('the page an account is deleted on', () => {
     });
     await onPage(page(), { address: '/account/delete', stored: made(0), answer: () => Response.json({}) }, async ({ $ }) => {
       await woken(doorWith());
-      assert.deepEqual([$('leave-reels').hidden, $('leave-reel').hidden], [true, true], 'and with none, nothing of them');
+      assert.deepEqual([$('leave-reels').hidden, $('leave-which').textContent, $('leave-named').textContent, $('leave-sure').textContent], [false, 'Delete any reels I made here too', 'Any reels you made', 'Delete your account?'], 'with none listed it is asked all the same, as one that showed who to ring is on no list');
+      await $('leave-too').press();
+      assert.deepEqual([$('leave-sure').textContent, $('leave-reel').parentElement.id], ['Delete your account and your reels?', 'leave-goes']);
     });
     assert.deepEqual([many(1), staySays(1, false), sureSays(1, true)], ['reel', 'Not ticked, it stays up: anybody with its link can still watch.', 'Delete your account and your reel?']);
   });
@@ -104,6 +106,27 @@ describe('the page an account is deleted on', () => {
       assert.deepEqual(kept(), [id('sent')], 'and the one they were sent is let be');
       assert.equal($('leave-lead').textContent, 'Your email address and the list of your reels are deleted. Your 6 reels are deleted too. Their links no longer work. Our spare copy goes in 7 days.');
     });
+  });
+
+  it('deletes with them any on no list, as it showed who to ring, and says the same whether there is one or not', async () => {
+    const secret = { id: id('away'), key: 'its-key', made: 5 }, seen = [];
+    for (const [listed, off, went] of [[2, [secret], 3], [2, [], 2], [0, [secret], 1], [0, [], 0]]) {
+      const asked = [], said = [];
+      await onPage(page(), { address: '/account/delete', stored: { ...made(listed), 'pixelreel-mine-away': JSON.stringify(off) }, answer: () => Response.json({}) }, async ({ $ }) => {
+        await woken(doorWith(), { ask: async (path, { headers }) => { asked.push([path, headers['x-reel-key']]); return Response.json({ deleted: true }); } });
+        said.push($('leave-which').textContent, $('leave-stay').textContent);
+        await $('leave-too').press();
+        said.push($('leave-stay').textContent, $('leave-sure').textContent);
+        await $('leave-go').press(); await $('leave-yes').press(); await settle();
+        said.push($('leave-title').textContent, $('leave-lead').textContent);
+        assert.deepEqual([asked.length, JSON.parse(localStorage.getItem('pixelreel-mine-away'))], [went, []]);
+        assert.equal(asked.some(([path, key]) => path.includes(secret.id) && key === secret.key), off.length > 0, 'it stayed up, and nothing said so (25 Dec 2026)');
+      });
+      seen.push(said);
+    }
+    assert.deepEqual([seen[0], seen[2]], [seen[1], seen[3]], 'or whoever deletes it on the family tablet would be told that somebody made one');
+    assert.match(seen[0][2], /any made here that are not in Your reels/);
+    assert.match(seen[2][5], /Any reels you made here are deleted too/);
   });
 
   it('keeps the account where a reel would not go, says so, and has the rest gone at the next press', async () => {

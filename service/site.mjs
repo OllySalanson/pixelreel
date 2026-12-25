@@ -1411,7 +1411,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
   Object.assign(links, links.here === 'on' ? { examples: '/examples', ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
-  if (name === 'owner') Object.assign(links, { ownerrange: rangeHtml(), ownernumbers: numbersHtml(), ownerall: ownerHtml() });
+  if (name === 'owner') Object.assign(links, { ownerrange: rangeHtml(), ownernumbers: numbersHtml({ mails: doorOn?.mails }), ownerall: ownerHtml() });
   // what the pages say of accounts and signing up, as the front door is (doorWords), as the privacy page's own words are
   const said = doorWords(doorOn), costs = tillWords(doorOn?.till ?? null);
   Object.assign(links, said, costs);

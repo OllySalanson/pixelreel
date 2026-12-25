@@ -80,6 +80,8 @@ describe('the front door\'s settings', () => {
     const set = doorSettings(on);
     assert.deepEqual({ without: set.without, plans: set.plans, pot: set.pot, stop: set.stop, google: set.google }, { without: null, plans: { free: null }, pot: null, stop: null, google: null });
     assert.equal(set.perConnection, 40);
+    assert.deepEqual([set.mails, doorSettings({ ...on, PIXELREEL_MAILS_A_DAY: ' 1000 ' }).mails], [undefined, 1000], 'and as many emails a day as Resend sends for nothing, till another number is set');
+    for (const wrong of ['0', '-5', 'lots', '1,000', '50000000']) assert.throws(() => doorSettings({ ...on, PIXELREEL_MAILS_A_DAY: wrong }), /PIXELREEL_MAILS_A_DAY must be a whole number/);
   });
 
   it('say what is missing or wrong, so the service can stay off and say why', () => {
@@ -541,7 +543,7 @@ describe('Resend\'s free hundred emails a day', () => {
     assert.deepEqual(went, [60, 20, 15, 5]);
     assert.deepEqual([await budget.room('money'), await budget.take('money')], [false, false], 'and none is ever over the hundred');
     const sent = [];
-    await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today \(Resend's free 100 a day, the last 40 kept for what matters more\)/);
+    await assert.rejects(budget.wrap(async (m) => sent.push(m), 'other')({ to: 'x' }), /no more emails today \(of 100 a day, the last 40 kept for what matters more\)/);
     assert.equal(sent.length, 0);
   });
 
@@ -559,6 +561,13 @@ describe('Resend\'s free hundred emails a day', () => {
     for (let i = 0; i < 60; i++) await one.take('sign-in');
     await new Promise((ok) => setImmediate(ok));
     assert.deepEqual(told.at(-1), ['one', 60], 'and again on another day');
+  });
+
+  it('are as many as a bigger plan sends, once it is set, each kind having the same part of them', async () => {
+    const told = [], budget = new MailBudget({ db: new MemoryDb(), perDay: 1000, near: (many, more) => { told.push([many, more]); }, now: () => DAY }), went = [];
+    for (const kind of ['other', 'welcome', 'sign-in', 'money']) { let sent = 0; for (let i = 0; i < 1001; i++) if (await budget.take(kind)) sent++; went.push(sent); }
+    await new Promise((ok) => setImmediate(ok));
+    assert.deepEqual([went, told], [[600, 200, 150, 50], [[600, { of: 1000, last: false }], [900, { of: 1000, last: true }]]], 'the hundred was in the code, so buying more changed nothing (25 Dec 2026)');
   });
 
   it('always leave room for those about money, however many sign in', async () => {

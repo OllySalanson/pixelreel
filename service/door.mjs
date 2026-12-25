@@ -75,6 +75,13 @@ export function poundsOf(value, name) {
   return Math.round(Number(said) * 100);
 }
 
+/** How many emails may go in a day, as set; undefined where it is not, as on Resend's free plan. Throws for anything else. */
+const mailsOf = (value) => {
+  const said = String(value ?? '').trim();
+  if (said && !/^[1-9]\d{1,5}$/.test(said)) throw new Error(`PIXELREEL_MAILS_A_DAY must be a whole number of emails, such as 1000, not "${said}"`);
+  return said ? Number(said) : undefined;
+};
+
 /**
  * The front door's settings, from `env`: null where it is off. Throws an Error that says what is missing or wrong, for
  * the service to say in its log, where it is switched on but cannot work: then it stays off, as live is now.
@@ -110,6 +117,7 @@ export function doorSettings(env) {
     facebook: env.PIXELREEL_FACEBOOK_APP_ID || env.PIXELREEL_FACEBOOK_SECRET ? { appId: need('PIXELREEL_FACEBOOK_APP_ID'), appSecret: need('PIXELREEL_FACEBOOK_SECRET') } : null,
     microsoft: env.PIXELREEL_MICROSOFT_CLIENT_ID || env.PIXELREEL_MICROSOFT_SECRET ? { clientId: need('PIXELREEL_MICROSOFT_CLIENT_ID'), clientSecret: need('PIXELREEL_MICROSOFT_SECRET') } : null,
     mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
+    mails: mailsOf(env.PIXELREEL_MAILS_A_DAY),
     without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
     plans,
     perConnection: connection ? Number(connection) : PER_CONNECTION,
@@ -202,10 +210,10 @@ export class Door {
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, the companies to sign in with (`ways`), and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
-   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs); and the till's own (`till`, Till.page), where it is on.
+   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs), and how many emails a day there may be, where it is set (`mails`); and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
+    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true, ...(this.settings.mails ? { mails: this.settings.mails } : {}) } : {}), ...(this.till ? { till: this.till.page } : {}) };
   }
 
   /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`), and the time zone its days are said in (`zone`). */

@@ -762,8 +762,10 @@ export function cookiesOf(req) {
 /** A Set-Cookie line: only the site's own pages can read or send it (HttpOnly, SameSite=Lax), kept for `days` (0 takes it away). */
 export const cookieLine = (name, value, { days, secure = true, path = '/' }) => `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${Math.round(days * 86400)}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 
-/** How many emails Resend's free plan sends in a UTC day, those that arrive counted too, and how many of them have gone when the site's owner is told (MailBudget's `near`). */
+/** How many emails Resend's free plan sends in a UTC day, those that arrive counted too, where PIXELREEL_MAILS_A_DAY says no other number; and how much of them has gone, in hundredths, when the site's owner is told (MailBudget's `near`). */
 export const MAILS_A_DAY = 100, MAILS_NEAR = [60, 90];
+/** How many of `perDay` have gone when they are told. */
+export const mailsNear = (perDay = MAILS_A_DAY) => MAILS_NEAR.map((part) => Math.ceil(perDay * part / 100));
 
 /** How much of a day's emails may have gone before each kind stops: what matters most goes on longest. The last few are for those about money alone, as whoever paid is owed a word of it; signing in goes on until then, but for the many who ask from one connection (`crowd`, EMAILS_ALWAYS in door.mjs). */
 const ROOM = { money: 1, 'sign-in': 0.95, welcome: 0.8, crowd: 0.6, other: 0.6 };
@@ -778,7 +780,7 @@ const ROOM = { money: 1, 'sign-in': 0.95, welcome: 0.8, crowd: 0.6, other: 0.6 }
  */
 export class MailBudget {
   constructor({ db = null, perDay = MAILS_A_DAY, near = () => {}, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { db, perDay, near, now, log });
+    Object.assign(this, { db, perDay, near, now, log, nears: mailsNear(perDay) });
     this.days = new Map();
   }
 
@@ -826,12 +828,12 @@ export class MailBudget {
   }
 
   async #tellNear(day, counts) {
-    const many = MAILS_NEAR.findLast((one) => counts.mails >= one);
+    const many = this.nears.findLast((one) => counts.mails >= one);
     if (!many || counts.told >= many) return;
     counts.told = many;
     // marked by adding one, so of any that mark it at once only one is told it came to one
     const marked = await this.db?.add(`days/${day}`, { [`mails_${many}`]: 1 });
-    if (!(marked?.[`mails_${many}`] > 1)) await this.near(many);
+    if (!(marked?.[`mails_${many}`] > 1)) await this.near(many, { of: this.perDay, last: many === this.nears.at(-1) });
   }
 
   /**
@@ -858,7 +860,7 @@ export class MailBudget {
   /** `mail` (as message-in-a-bottle/mail's resend() makes) held to this budget as `kind`: past it, it throws, and nothing is sent. */
   wrap(mail, kind = 'other') {
     return async (message) => {
-      if (!(await this.take(kind))) throw new Error(`no more emails today (Resend's free ${this.perDay} a day, the last ${Math.round(this.perDay * (1 - ROOM[kind]))} kept for what matters more)`);
+      if (!(await this.take(kind))) throw new Error(`no more emails today (of ${this.perDay} a day, the last ${Math.round(this.perDay * (1 - ROOM[kind]))} kept for what matters more)`);
       return mail(message);
     };
   }
