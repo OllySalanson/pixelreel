@@ -106,6 +106,22 @@ describe('a lasting page', () => {
     assert.match(html, /<div class="on-paper strip-paper"><p>In your own words: why does popcorn pop\?<\/p><p class="strip-line"><\/p>[\s\S]*?<p>What would you ask next\?<\/p><p class="strip-line"><\/p>[\s\S]*?<svg/);
   });
 
+  it('leaves no gap in a row of its comic on a laptop, however many squares it has', () => {
+    // the terms, six squares where there is nothing to pay for, stood two, three and one alone beside nothing (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), wide = css.slice(css.indexOf('min-width: 60rem'));
+    const rules = [...wide.matchAll(/^ {2}\.strip:has\(> :last-child:nth-child\(3n \+ (\d)\)\) > li:is\(([^{]*)\):nth-child\(n\) \{ grid-column: span 3; \}$/gm)];
+    assert.equal(rules.length, 2);
+    const picks = (which, i, n) => [...which.matchAll(/:nth-(last-)?child\((?:-n \+ )?(\d)\)/g)].some(([one, last, at]) => { const place = last ? n - i + 1 : i; return one.includes('-n') ? place <= Number(at) : place === Number(at); });
+    for (let n = 4; n <= 13; n++) {
+      let row = 0;
+      for (let i = 1; i <= n; i++) {
+        const span = rules.some(([, left, which]) => n % 3 === Number(left) && picks(which, i, n)) ? 3 : 2;
+        assert.ok(row + span <= 6, `${n} squares: a gap before number ${i}`);
+        row = (row + span) % 6;
+      }
+      assert.equal(row, 0, `${n} squares: a gap in the last row`);
+    }
+  });
   it('has its last words no wider than a phone, where somebody has their browser\'s own letters doubled', () => {
     // "wondered?" is one word, in letters that grew with theirs: the whole page went 82 pixels off the side at 320, and 12 at 390 (25 Dec 2026)
     const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8');
