@@ -5,7 +5,7 @@ export const says = [
   'Inflation is prices generally rising over time. Each coin then buys less than it did before.',
   'It isn\'t one bus fare going up. It\'s most everyday things, food, rent and haircuts, creeping up together.',
   'It happens when demand chases too few goods. Sellers can charge more, and higher costs push prices up again.',
-  'Think of a market stall with queues at every loaf. When everyone wants the same bread, the price rises.',
+  'Think of a market where every stall has a queue like this one. When everyone tries to buy more than there is, prices rise all round.',
   'People measure it with a basket of everyday goods. If that basket costs more this year, inflation is shown.',
   'If your pay stays still, you\'re poorer in real terms. Savings sitting idle shrink in what they can buy.',
   'So watch whether pay and savings keep up. That\'s the bit of inflation that touches your kitchen table.'

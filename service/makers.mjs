@@ -125,10 +125,10 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
   const searchesPerDay = limitSet(env, 'PIXELREEL_SEARCHES_PER_DAY', 100, log);
   if (env.PIXELREEL_TRY === '1') {
     try {
-      const { createWriter, eitherWriter } = await import('./writer.mjs');
+      const { createWriter, eitherWriter } = await import('./writer.mjs'), { ownName } = await import('./pages.mjs');
       const searches = searchesPerDay ? new SearchAllowance({ perDay: searchesPerDay, counter: counter('searches') }) : null;
       hints = banked ? await writerHints(env, { bank: banked, asks, spend, counter, log }) : null;
-      writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, draws: Boolean(drawer), log, searches, hints, onKept: (told) => refresh?.used(told) });
+      writer = createWriter({ ...asks('writer'), own: ownName(env.PIXELREEL_URL), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, draws: Boolean(drawer), log, searches, hints, onKept: (told) => refresh?.used(told) });
       const claude = writer;
       // PIXELREEL_WRITER=openrouter:<model> has another writer, through OpenRouter, write what it may, and Claude the rest
       // and whatever it gives up (eitherWriter): only with PIXELREEL_OPENROUTER_KEY. Unset (or "claude"), Claude writes all.
@@ -250,12 +250,12 @@ export async function otherWriter(env, { createWriter, pictures, draws = false, 
   const links = env.PIXELREEL_LINKS !== 'claude';
   if (links) log(`links are read here for ${model} (pages.mjs), and by Claude where that cannot be done (PIXELREEL_LINKS=claude gives them all to Claude)`);
   else log('Claude reads and writes every link (PIXELREEL_LINKS=claude)');
-  const { readPage } = links ? await import('./pages.mjs') : {};
+  const pages = await import('./pages.mjs'), own = pages.ownName(env.PIXELREEL_URL), readHere = (address, options) => pages.readPage(address, { ...options, own }), readPage = links ? readHere : undefined;
   // PIXELREEL_NOW=claude gives every question about today or lately back to Claude, which searches for itself; otherwise it is looked up here for the other writer (lookup.mjs)
   const latest = Boolean(searches) && env.PIXELREEL_NOW !== 'claude';
   if (latest) log(`a question about now is looked up here for ${model} (lookup.mjs), within the day's web searches, and by Claude where that cannot be done (PIXELREEL_NOW=claude gives them all to Claude)`);
   else log(`Claude writes every question about now (${searches ? 'PIXELREEL_NOW=claude' : 'no web searches'})`);
-  const lookUp = latest ? (await import('./lookup.mjs')).createLookup({ key: env.PIXELREEL_OPENROUTER_KEY, model, fetch, readPage: (await import('./pages.mjs')).readPage, log }) : null;
+  const lookUp = latest ? (await import('./lookup.mjs')).createLookup({ key: env.PIXELREEL_OPENROUTER_KEY, model, fetch, readPage: readHere, log }) : null;
   // PIXELREEL_FILES=claude gives every file back to Claude; otherwise the other writer has photos as they are, and the words of a document, a PDF's read here (pdf.mjs)
   const files = env.PIXELREEL_FILES !== 'claude';
   if (files) log(`photos and documents go to ${model}, a PDF as its words, read here (pdf.mjs), and to Claude where that cannot be done (PIXELREEL_FILES=claude gives them all to Claude)`);

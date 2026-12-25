@@ -7570,6 +7570,7 @@ function nearestThing(name, drawn = {}) {
   if (plain.length < 4) return null;
   let best = null, bestDistance = plain.length < 7 ? 2 : 3;
   for (const known of names) {
+    if (Math.abs(plain.length - known.length) >= bestDistance) continue;   // two names are at least as far apart as one is longer
     const distance = editDistance(plain, known);
     if (distance < bestDistance) { best = known; bestDistance = distance; }
   }
@@ -7659,26 +7660,31 @@ function calendarAt(day) {
   return open;
 }
 
-const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], PAST = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25 };
-const HOUR = `(1[0-9]|2[0-3]|0?[0-9]|${HOURS.join('|')})`, ALONE = '(?:^|[^\\w£$€.,:])';
+const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], PAST = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25, 5: 5, 10: 10, 20: 20, 25: 25 };
+const THEN = { fifteen: 15, thirty: 30, 'forty five': 45, 'forty-five': 45 }, WORDED = `(${HOURS.join('|')})`, HOUR = `(1[0-9]|2[0-3]|0?[0-9]|${HOURS.join('|')})`, ALONE = '(?:^|[^\\w\u00a3$\u20ac.,:])', BY = '\\b(?:at|by|from|until|till|before|after|opens|shuts|closes|starts|ends)';
 /** The ways a time is said, each with its hour and its minutes in what it finds. */
 const TIMES = [
   [`\\b(half|quarter|five|ten|twenty(?:[ -]five)?) (past|to) ${HOUR}\\b`, ([, some, way, next]) => [next, (way === 'to' ? -1 : 1) * PAST[some]]],
+  [`${ALONE}(5|10|20|25) past ${HOUR}\\b`, ([, some, next]) => [next, PAST[some]]],
   [`${ALONE}(\\d{1,2}):([0-5]\\d)(?![\\d:])`, ([, h, m]) => [h, m]],
   [`${ALONE}(\\d{1,2})\\.([0-5]\\d) ?[ap]\\.?m\\b`, ([, h, m]) => [h, m]],
-  [`${ALONE}${HOUR}(?: ?[ap]\\.?m\\b| ?o'clock\\b)`, ([, h]) => [h, 0]],
-  [`\\b(?:at|by|from|until|till|before|opens|shuts|closes|starts|ends) ${HOUR}(?=[,;!?]|\\.?$)`, ([, h]) => [h, 0]],
-  ['\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
+  [`${BY} (\\d{1,2})\\.([0-5]\\d)(?![\\d.%])`, ([, h, m]) => [h, m]],
+  [`\\b${WORDED} (fifteen|thirty|forty[ -]five)\\b`, ([, h, m]) => [h, THEN[m]]],
+  [`${ALONE}${HOUR}(?: ?[ap]\\.?m\\b| ?o'clock\\b| in the (?:morning|afternoon|evening)\\b| at night\\b)`, ([, h]) => [h, 0]],
+  [`${BY} (?:${WORDED}|(1[0-2]|0?[0-9]))(?=[,;!?]|\\.?$| (?:today|tonight|tomorrow|sharp|every|each|daily|on)\\b)`, ([, said, h]) => [said ?? h, 0]],
+  ['(?:\\b(?:12|twelve) )?\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
 ].map(([says, read]) => [new RegExp(says), read]);
+/** What a number beside these is no time of day: how long something takes, how many there are, odds, and the first of a span ("five to ten minutes", "ratio 1:10", "nine till five"). */
+const NO_TIME = new RegExp(`\\b(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|pages?|lasts?|takes?|ratio|odds|scale|score|chance|aged?|cut|up|down)\\b(?! (?:of|on)\\b)|\\b${WORDED} ?(?:to |past |by |till |until |and |or |- ?)?,|, ?(?:to|till|until|and|or|by|-) ?${WORDED}\\b`);
 
 /** The one time of day a label names ("7am", "At seven", "Quarter to nine", "19:30"), as minutes past twelve on the clock's face, or null: "4 hours" and "Up to a day" name none, "9am to 5pm" more than one. */
 function timeNamed(label) {
-  const text = String(label ?? '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  const text = String(label ?? '').toLowerCase().replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim();
   for (const [says, read] of TIMES) {
     const found = says.exec(text);
     if (!found) continue;
-    const rest = text.replace(found[0], ' , '), [h, m] = read(found);
-    if (/\d/.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
+    const rest = text.replace(found[0], ' , ').replace(/\b(?:each|every|same|next) (?:day|week|month)\b/g, ' ').replace(/\s+/g, ' '), [h, m] = read(found);
+    if (/\d/.test(rest) || NO_TIME.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
     const at = (/^\d/.test(h) || h === 0 ? Number(h) : HOURS.indexOf(h)) * 60 + Number(m);
     return at < 24 * 60 ? (at + 720) % 720 : null;
   }
@@ -7732,7 +7738,10 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
     } else if (isPlaceName(th.is, drawn) && !isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is a place, not a thing to stand on a stage: make it the stage's place`);
-    else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    else if (!isThingName(th.is, drawn)) {
+      const near = nearestThing(th.is, drawn);
+      problems.push(`${where}: "${th.is.slice(0, 60)}" is not something the stage can draw${near ? ` (did you mean "${near}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    }
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);

@@ -4,7 +4,7 @@ export const question = 'What actually is the cloud?', title = 'THE CLOUD';
 export const says = [
   'The cloud is other people\'s computers working for you online. Your photos live on their machines, not in the sky.',
   'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.',
-  'Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.',
+  'Saving a photo to the cloud sends it over the internet to a server room. Powerful computers there store it safely, day or night.',
   'Because it\'s online, you can open it anywhere there\'s a connection. Phone, laptop, or tablet can all fetch that same file.',
   'It isn\'t usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it.',
   'Sometimes the cloud does the thinking, not just storing. Streaming and smart apps run remotely, then send you the result.',
