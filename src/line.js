@@ -4,7 +4,7 @@
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
 import { alikeAs, limit, meant, SMALL, strange, toldBy } from './alike.js';
-import { asOne, countsSomething, endsOf, isDose, isThe, keyOf, oneOf, piecesOf, roleOf, shortAs, slashedAs, surely, twoOf, writtenAs } from './pieces.js';
+import { another, asOne, countsSomething, endsOf, isThe, keyOf, oneOf, piecesOf, roleOf, shortAs, slashedAs, surely, twoOf, writtenAs } from './pieces.js';
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
@@ -196,12 +196,18 @@ export function swapped(text, swaps, { strictly = false } = {}) { return follow(
 /** Whether `text` has a figure that one of `swaps` put right in one place of the line and not in another, and does not say which it is: "10 units", of "10 units before breakfast and 10 units before tea". */
 export const inDoubt = (text, swaps) => follow(text, swaps).doubt;
 
-/** Whether a dose is shown that the line had and has no longer, though nothing says it is the one that was put right: "2 tablets at bedtime", of "take 2 before bed" where it is 1 now. */
-const undone = (swaps, shown, places) => swaps.some(({ went, now }) => went.some((piece) => piece.kind === 'number' && !now.some((one) => one.kind === 'number' && one.amount === piece.amount)
-  && shown.some((there, at) => there.kind === 'number' && there.amount === piece.amount && isDose(shown, at) && !places.some((one) => there.at < one.end && there.end > one.at))));
+/** How much a figure is, whatever it is of: 94 and 94%, 9 and 9am. */
+const much = (piece) => (piece.kind === 'word' || (piece.kind === 'time' && piece.minute) ? undefined : piece.kind === 'time' ? piece.hour : piece.amount);
+/** Whether a figure is shown that the line had, in one place or not any longer, and nothing says that it is of something else: "2 tablets at bedtime", of "take 2 before bed" where it is 1 now. */
+const undone = (swaps, shown, places) => swaps.some(({ went, line, i, now }) => went.some((piece, n) => much(piece) !== undefined
+  && shown.some((there, at) => much(there) === much(piece) && (!now.some((one) => much(one) === much(piece)) || (there.kind === 'percent' && piece.kind === 'number' && line.filter((one) => much(one) === much(piece)).length === 1)) && !another(line, i + n, shown, at) && !places.some((one) => there.at < one.end && there.end > one.at))));
 /** Whether figures of `words` were put right at `places` and another there still says what the line no longer does: "Breakfast 8, tea 10, total 20", the total being 18 now. */
 const stale = (swaps, words, shown, places) => swaps.some(({ went, line, i, now }) => went.some((piece, n) => piece.kind === 'number' && !now.some((one) => one.kind === piece.kind && one.amount === piece.amount)
   && shown.some((there, at) => there.kind === 'number' && !places.some((one) => there.at < one.end && there.end > one.at) && isThe(line, i + n, shown, at))));
+
+/** What a figure on a picture counts where the line has another word for it, one of it and more. */
+const MORE_OF = new Map([['person', 'people'], ['child', 'children'], ['patch', 'patches'], ['glass', 'glasses'], ...['tablet', 'capsule', 'pill', 'puff', 'drop', 'unit', 'dose', 'sachet', 'spray', 'injection', 'teaspoon', 'spoonful', 'scoop', 'cup', 'slice', 'minute', 'hour', 'day', 'week', 'month', 'year', 'time', 'ticket', 'bottle'].map((one) => [one, `${one}s`])]);
+const ONE_OF = new Map([...MORE_OF].map(([one, more]) => [more, one]));
 
 function follow(text, swaps, strictly = false) {
   const words = String(text ?? ''), places = [], shown = swaps.length ? piecesOf(words) : [];
@@ -211,6 +217,8 @@ function follow(text, swaps, strictly = false) {
     const begins = shown[from].at, { end } = shown[last - 1];
     if (places.some((one) => begins < one.end && end > one.at)) return;
     const written = lettersOf(words.slice(begins, end), figure && /^\p{Ll}/u.test(words[begins]) ? to.charAt(0).toLowerCase() + to.slice(1) : to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins)), loud), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
+    const counted = figure && last - from === 1 && shown[last]?.kind === 'word' && shown[last].at - end === 1 && (/^(?:1|one)$/i.test(written) ? ONE_OF : /^(?:1|one)$/i.test(words.slice(begins, end)) ? MORE_OF : null)?.get(shown[last].text);
+    if (counted) { places.push({ at: begins, end: shown[last].end, to: `${written}${words[end]}${counted}` }); return; }   // "2 tablets" of "take 2 paracetamol" is 1 tablet
     places.push({ at: begins, end: whose ? end + 1 : end, to: whose ? `${written}${words[end]}s` : written });   // "James' book" is "Peter's book"
   };
   const find = (swap) => {
@@ -225,7 +233,9 @@ function follow(text, swaps, strictly = false) {
       if ((piece.kind === there.kind && piece.kind !== 'number') || surely(line, i + n, shown, at + n)) return true;
       // nor is one that stands once in the line and is said by nobody by chance: 3.45, 2,900
       const role = roleOf(shown, at + n), known = alone && (piece.amount >= 100 || !Number.isInteger(piece.amount)) && !role.name && !role.counts;
-      return Boolean(piece.said) === Boolean(there.said) && !(alone && !known && strange(alone, words, shown, at));
+      if (!alone || known || !strange(alone, words, shown, at)) return Boolean(piece.said) === Boolean(there.said);
+      doubt ||= !another(line, i + n, shown, at + n);
+      return false;
     });
     for (const [lo, hi] of swap.windows) {
       for (let at = 0; at + hi - lo <= shown.length; at++) {
@@ -265,6 +275,15 @@ function follow(text, swaps, strictly = false) {
     // and where all of it stands once, each of its figures wherever else it does
     swap.parts?.forEach((part) => { if (!any || part.went.some(({ kind }) => kind !== 'word')) find(part); });
   };
+  // a blood pressure is written with a slash: 150/90, for "the top number was 150 and the bottom number was 90"
+  const became = new Map(swaps.flatMap((swap) => [swap, ...(swap.parts ?? [])]).flatMap(({ went, came, i }) => (went.length === came.length ? went.map((_, n) => [i + n, came[n]]) : [])));
+  const said = (num, from = 0) => swaps[0]?.line.findIndex((one, n) => n >= from && one.kind === 'number' && one.num === num) ?? -1;
+  shown.forEach((piece, at) => {
+    const [, top, low] = piece.kind === 'raw' ? /^(\d{2,3})\/(\d{2,3})$/.exec(piece.num) ?? [] : [];
+    if (!top || Number(low) < 30 || Number(top) <= Number(low)) return;
+    const places = [said(top), said(low, said(top) + 1)], is = places.map((n, turn) => became.get(n)?.num ?? [top, low][turn]);
+    if (places.includes(-1)) doubt ||= places.some((n) => became.has(n)); else if (is.join('/') !== piece.num) put(at, at + 1, is.join('/'));
+  });
   swaps.forEach(find);
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }

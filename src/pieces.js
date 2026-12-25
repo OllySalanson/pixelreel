@@ -231,7 +231,7 @@ export function roleOf(pieces, i) {
   const counts = !address && nouns.length > 0 && (nouns.some((noun) => COUNTED.has(noun)) || isCounted(pieces[after].key) || (nouns[0] !== 'of' && /[^su]s$/.test(pieces[after].key)) || nouns[0] === 'of');
   const lead = word(start - 1) && (close(start) || (pieces[start - 1].key === 'no' && pieces[start].at - pieces[start - 1].end < 3)) ? oneOf(pieces[start - 1].key) : null, measured = nouns.some((noun) => COUNTED.has(noun)), name = lead && NAMED.has(lead) && !measured && !month ? lead : null;
   const nth = Boolean(one.nth || (end > i && pieces[end].nth)), half = pieces[i - 1]?.key === 'half' && close(i) && !nouns.length, date = Boolean(month) || (day && nth && !nouns.length);
-  return { nouns, counts: counts && !name && !(nth && nouns.length), name, address, date, month: month ? MONTH.exec(month.key)[1] : null, nth, ordinal: nth && nouns.length && !address ? nouns : null, clock: one.kind === 'time' || (!nouns.length && !name && !date && (anHour(pieces, start) || half)), half, rate, span: end !== start, lead };
+  return { nouns, counts: counts && !name && !(nth && nouns.length), name, address, date, month: month ? MONTH.exec(month.key)[1] : null, nth, ordinal: nth && nouns.length && !address ? nouns : null, clock: one.kind === 'time' || (!nouns.length && !name && !date && ((anHour(pieces, start) && (one.amount <= 24 || one.kind !== 'number')) || half)), half, rate, span: end !== start, lead };
 }
 
 /** Whether the same word that is numbered stands right before both: "Year 4 visits the museum" beside "Year 4 are off to it". */
@@ -243,6 +243,7 @@ function agree(line, i, shown, j) {
   if (sameLead(line, i, shown, j)) return true;
   if (a.half !== b.half || (b.address && !a.address) || (a.address && (b.counts || b.date || b.ordinal))) return false;
   if (a.address || b.address) return true;
+  if (a.counts && b.lead === 'at' && !b.nouns.length && !a.nouns.includes('degree')) return false;   // "Oven at 200" is no 200 grams
   if (b.name) {
     if (a.name) return a.name === b.name || ANY.has(a.name) || ANY.has(b.name) || (AGED.has(a.name) && AGED.has(b.name) && ![a.name, b.name].every((one) => /^(?:under|over)$/.test(one)));
     if (a.ordinal) return a.ordinal.includes(b.name);
@@ -269,6 +270,15 @@ const paired = (line, i, shown, j) => [-1, 1].some((step) => shown[j + step]?.ke
 export function surely(line, i, shown, j) {
   const [a, b] = [roleOf(line, i), roleOf(shown, j)];
   return sameLead(line, i, shown, j) || paired(line, i, shown, j) || theSame(a.nouns, b.nouns) || Boolean(a.name && a.name === b.name) || (a.date && b.date) || (a.clock && b.clock) || (a.address && b.address) || (/^(?:1\d|20)\d\d$/.test(line[i].num) && !b.counts && !b.name);
+}
+
+/** Whether they surely are not, though they are the same number: "Step 2", "Type 2", "2 High Street", "2 June" and "2 kg", of "2 tablets". Anything else, "2 friends", may be. */
+export function another(line, i, shown, j) {
+  if (surely(line, i, shown, j)) return false;
+  const [a, b] = [roleOf(line, i), roleOf(shown, j)], plain = !a.counts && !a.name && !a.date && !a.clock, units = (one) => one.nouns.some((noun) => MEASURES.has(noun) || DOSED.has(noun));
+  if (line[i].kind !== shown[j].kind && a.counts && ['sum', 'percent'].includes(shown[j].kind)) return true;   // 20% is no 20 minutes
+  if (b.name) return !(plain && AGED.has(b.name)) && !a.nouns.includes(b.name) && !ANY.has(a.name);
+  return (b.address && !a.address) || (b.date && !a.date && !plain) || Boolean(b.ordinal && !a.ordinal) || (a.date && b.counts) || (units(a) && units(b)) || (a.clock && units(b)) || (b.clock && units(a) && shown[j].kind === 'time');
 }
 
 /** Whether piece `j` of `shown` is what piece `i` of `line` says. `strictly`, a number is one only of the same thing. */

@@ -245,6 +245,17 @@ describe('a line read in pieces', () => {
     assert.equal(sum.caption, '8 units at breakfast and 10 units at tea is 18 units a day.');
   });
 
+  // a third reader, of a hundred scenes: "Morning: 10" stayed without a word, over a voice that said 12
+  it('never leaves an old figure in silence: where nothing says what it is of, its label goes and the line is shown', () => {
+    const after = (say, now, ...labels) => { const { scene } = withLine({ title: 'A card', caption: 'Keep this', say, picture: { type: 'stage', things: labels.map((label, i) => ({ id: `card-${i}`, is: 'card', label })) } }, now); return [scene.caption, ...scene.picture.things.map(({ label }) => label)]; };
+    const [units, more] = ['Take 10 units before breakfast and 14 units before tea.', 'Take 12 units before breakfast and 16 units before tea.'];
+    for (const label of ['Morning: 10', 'AM 10, PM 14', 'B 10, T 14', 'Dial to 10', '1st jab 10, 2nd jab 14']) assert.deepEqual(after(units, more, label, 'Room 10', '10 High Street', '10 June', '10 minutes to rest'), [more, undefined, 'Room 10', '10 High Street', '10 June', '10 minutes to rest'], label);
+    const [small, less] = ['The small one is 8 milligrams, the middle one 16 and the large one 32.', 'The small one is 4 milligrams, the middle one 8 and the large one 16.'];
+    assert.deepEqual(after(small, less, 'S 8, M 16, L 32'), [less, undefined]);
+    assert.deepEqual(after('Take the antibiotic for 7 days.', 'Take the antibiotic for 10 days.', '7 friends', '7% off'), ['Take the antibiotic for 10 days.', undefined, '7% off']);
+    assert.deepEqual(after('His oxygen was 92 percent, and we want it above 94.', 'His oxygen was 94 percent, and we want it above 96.', '92% now, above 94% is the aim'), ['His oxygen was 94 percent, and we want it above 96.', undefined]);
+  });
+
   // two readers of two hundred and seventy lines and a hundred and fifty scenes, 25 Dec 2026: "25th" under a bill became 35 when £25 was put right to £35, and LEEDS 4 HULL 2 half changed
   it('knows a day and a time from a sum, and follows a figure in short, by its age, its year or the word before it', () => {
     for (const [was, now, shown] of [
@@ -261,6 +272,9 @@ describe('a line read in pieces', () => {
       ['The coach is home at 3.45.', 'The coach is home at 3.50.', { 'Back about 3.45': 'Back about 3.50', '3.45 kg': '3.45 kg' }],
       ['It is a walk of 10 minutes.', 'It is a walk of 15 minutes.', { '10 MINUTE WALK': '15 MINUTE WALK' }],
       ['Each half is 45 minutes.', 'Each half is 40 minutes.', { 'First half: 45 minutes': 'First half: 40 minutes' }],
+      ['The top number was 150 and the bottom number was 90.', 'The top number was 140 and the bottom number was 80.', { 'Your reading: 150/90': 'Your reading: 140/80', '24/7': '24/7' }],
+      ['Take 2 paracetamol when it hurts.', 'Take 1 paracetamol when it hurts.', { '2 tablets': '1 tablet', '2 tablets, 4 times a day': '1 tablet, 4 times a day' }],
+      ['Add 200 grams of flour.', 'Add 250 grams of flour.', { '200 g': '250 g', 'Oven at 200': 'Oven at 200' }],
       ['Never take more than 8 in a day.', 'Never take more than 6 in a day.', { 'MAX 8': 'MAX 6', '8 a day at most': '6 a day at most' }],
       ['Otwarte od 9 do 17.', 'Otwarte od 8 do 18.', { '9-17': '8-18', 'OD 9 DO 17': 'OD 8 DO 18' }],
       ['We open at 10:00.', 'We open at 09:00.', { 'OPENS 10:00': 'OPENS 09:00' }],
