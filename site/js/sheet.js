@@ -61,14 +61,6 @@ export function startSheet() {
     if (!asks()) yours?.remove(); else if (!yours.isConnected) list.append(yours);
     part.hidden = false;
   };
-  // from the square to the box beside the reel, and not by its address: a link copied from the bar after that opened at the box and not at the reel
-  yours?.querySelector('a[href="#mynotes-box"]')?.addEventListener('click', (e) => {
-    const box = document.getElementById('mynotes-box');
-    if (!box || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    box.focus({ preventScroll: true });
-    box.closest('#mynotes').scrollIntoView({ block: 'center' });
-  });
   document.addEventListener('reelopen', (e) => { if (e.target === holder) fill(); });
   document.addEventListener('reelslips', () => { shown = null; fill(); });   // the lines of a letter beside its scenes (slip.js)
   document.addEventListener('reelline', () => { shown = null; fill(); });   // a line of it was changed (line.js)

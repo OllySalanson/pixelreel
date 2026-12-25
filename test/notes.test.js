@@ -1367,7 +1367,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     assert.equal(leftOutSays(['b.pdf', 'c.pdf', 'd.pdf']), 'One document for a reel, or up to 4 photos. The other 3 were not added.');
     assert.equal(leftOutSays(['']), 'One document for a reel, or up to 4 photos. The other was not added.', 'one with no name');
     const page = doorHome(), section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } };
-    page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    page.parts.mynotes.closest = (what) => (what.split(', ').includes('section') ? section : null);
     // a browser's pictures: each 1500 by 2000, and what is drawn of them, and how big the picture they are drawn on is
     const drawn = [], canvases = [], { document } = globalThis, make = document.createElement, had = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
     Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1500, height: 2000, close() {} }) });
@@ -1448,7 +1448,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const { startNotes } = await import('../site/js/notes.js'), asked = [];
     const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); throw new TypeError('Failed to fetch'); } });
     const section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } }, list = page.parts['mynotes-list'], box = page.parts['mynotes-box'];
-    page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    page.parts.mynotes.closest = (what) => (what.split(', ').includes('section') ? section : null);
     page.parts['mynotes-link'].content.firstElementChild.cloneNode = () => ({});
     let items = [];
     list.replaceChildren = (...now) => { items = now; };
