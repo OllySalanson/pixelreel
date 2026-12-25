@@ -12,7 +12,7 @@ import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
 import { noHurry, onlyAsks } from './only-asks.js';
-import { isStalked, plainlyStalked } from './stalked.js';
+import { plainlyStalked, whoStalks } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -535,6 +535,8 @@ const mayTalk = (line, letter = false) => { if (!SAYS_FEAR.test(line.replace(/[\
 const GOES_ON = / (?:stalk[a-z]*|ex|every (?:single )?(?:day|morning|night|evening|week|time i (?:go|leave|finish))|for (?:days|weeks|months|years)|weeks|months|keeps (?:standing|sitting|waiting|turning|coming|showing|parking|driving)) /;
 /** The rules where somebody is hurt by a person who may be in the room. */
 const BY_SOMEBODY = ['touch', 'hit', 'held'];
+/** Somebody of theirs who has hit another: "my dad hit our baby and she isnt moving" had 999 alone, where who may want to talk was said before (25 Dec 2026). */
+const HIT_THEIRS = has('(?:my (?:[a-z]+ )?(?:mum|mam|mom|dad|mother|father|husband|wife|partner|boyfriend|girlfriend|ex|stepdad|stepmum|step dad|step mum|uncle|aunt|auntie|brother|sister|son|daughter|grandad|cousin)|he|she|they|mum|dad|someone|somebody|a (?:man|boy|lad|bloke|woman|girl))(?: (?:just|has|have))* (?:hit|punched|hurt|kicked|beat|pushed|strangled) (?:my|our) [a-z]+');
 /**
  * Who hurts somebody who wants to die, or who is hurt now, where they say that too ("my husband hits me and I want to die"): a kind to go second, or null. Wanting to die is heard first, whatever stands
  * beside it, and so their card had neither the domestic abuse line nor the way out beside it (Leave now), though he may come in all the same (25 Dec 2026).
@@ -543,6 +545,7 @@ export function alsoIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const first = troubleIn(words);
   if (first === 'stalked') return GOES_ON.test(mended(ownWords(words))) ? first : null;
+  if (first === 'talk' && HIT_THEIRS.test(mended(ownWords(words)))) return 'home';
   if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
   const made = madeToIn(words) ?? stalkedIn(words);
   if (made) return made;
@@ -763,8 +766,8 @@ function byOwnWords(words, one) {
 }
 /** What somebody is being made to have done to them (madeTo): 'marry', 'cut', or null. */
 const madeToIn = (words) => byOwnWords(words, madeTo);
-/** 'stalked' where somebody will not leave them alone. A child who is followed by another has Childline first. */
-const stalkedIn = (words) => byOwnWords(words, (said) => (isStalked(said) ? 'stalked' : null));
+/** 'stalked' where somebody will not leave them alone. A child who is followed by another has Childline first, and so has one who is only called names (whoStalks). */
+const stalkedIn = (words) => byOwnWords(words, whoStalks);
 /** Either, said so plainly that it goes before a child or a home that is heard in the same words, or by Claude (quiet.js). */
 export const plainlyIn = (words) => byOwnWords(words, (said) => plainlyMadeTo(said) ?? (plainlyStalked(said) ? 'stalked' : null));
 
