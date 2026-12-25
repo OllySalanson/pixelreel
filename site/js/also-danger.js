@@ -26,6 +26,15 @@ const isSomebody = { test: (said) => THEIRS.test(said) || (HE_IS.test(said) && !
 /** "My husband had a stroke 3 years ago and hes having another one." */
 const HOW_TO_TELL = has('how (?:would|do|can|will) (?:i|we|you) (?:know|tell) (?:if|whether)');
 const AN_ILLNESS = has('(?:stroke|heart attack|seizure|fit) (?:(?:[a-z]+|\\d+) (?:years?|months?|weeks?) ago|last (?:year|month|week)|in (?:19|20)\\d\\d)'), ANOTHER = new RegExp(` (?:hes|shes|im|he is|she is|i am) having another(?: one| stroke| heart attack| seizure| fit)?${END}`);
+/** One they had before, whenever that was, and what is happening now: "my nan had a stroke 3 years ago and is having one now" was taken for the old one, and had nobody to ring (25 Dec 2026). */
+const ATTACK = '(?:stroke|heart attack|seizure|fit|asthma attack|allergic reaction|anaphylactic shock|convulsion|bleed on the brain|tia)s?(?! (?:of|about|over|because|when(?! (?:he|she|i) was (?:\\d+|little|young|a) )|at(?! (?:work|home|school|nursery) )) )', AT_THIS = '(?: (?:right now|just now|now|again|today|tonight|this (?:minute|morning)|as we speak|at the moment))';
+const HAD_ONE = has(`(?:had|has|having|got|been)(?: [a-z0-9]+){0,3} ${ATTACK}`), HAD_A_HEART_ATTACK = has('had(?: [a-z0-9]+){0,3} heart attacks?'), OR_ME = / (?:(?:i|ive|i have)(?: (?!nearly|almost|practically|basically)[a-z]+)? had|im having|my (?:chest|face|mouth|arm))(?= )/, NOT_QUITE = has('(?:nearly|almost|practically|basically|literally) (?:had|gave)|in (?:corrie|eastenders|emmerdale|hollyoaks|casualty|holby)|(?:signs|know|tell|mean|when|in case|(?:do|what|happens|ring|call|999) if|how (?:do|can|will|would|could|should) (?:i|we|you) (?:know|tell) if|whether) (?:its|it is|hes|shes|he is|she is) (?:happening|having (?:one|another(?: one)?)) again(?= $)');
+const ONE_NOW = [` now (?:hes|shes|theyre|im|he is|she is|i am) having (?:one|1)${END}`, ` (?:hes|shes|theyre|im|is|are|am) having (?:one|1|it|another(?: one| 1| ${ATTACK})?)(?! today )${AT_THIS}+(?! (?:and (?:again|then)|of|in|for|with|can|could|is|does|will|again|likely) )`, ` (?:hes|shes|im|is|am) having another(?: one| 1| ${ATTACK})?${END}`, ` (?:hes|shes|im|is|am) (?:fitting|seizing|convulsing)${AT_THIS}+${END}`, `^(?!.* (?:pip|dwp|council|benefits?|physio|rent|bills?|money|insurance|tribunal|funeral|wedding|married|cancelled|sacked|dream(?:s|ing)?) ).* (?:(?:its|it is|same thing is) happening(?: to (?:him|her|me))?(?: all over)?${AT_THIS}+|now (?:its|it is) happening)${END}`,
+  ` (?:his|her|my) (?:face|mouth) (?:is|has|just)(?: (?:just|all|really))* (?:drooping|drooped|droopy|dropped|dropping)(?: (?:on|down) one side)?${AT_THIS}+${END}`, ` (?:now (?:his|her|my) (?:face|mouth)|(?:just now|suddenly|today|tonight) (?:his|her|my) (?:face|mouth|arm)) (?:is|has|went|just)(?: (?:just|gone|all|really))* (?:drooping|drooped|droopy|dropped|dropping|numb|weak)(?: (?:on|down) one side)?${END}`].map((says) => new RegExp(says));
+const SOMEBODY_ELSE = has('(?:my|our) (?:[a-z]+ )?(?:grandson|granddaughter|fiancee?|missus|boss)');
+const CHEST_NOW = new RegExp(` (?:my|his|her) chest (?:hurts|is hurting|is (?:really |so )?tight|feels (?:really |so )?tight|is killing (?:me|him|her)|aches)(?: (?:so much|really bad|badly|a lot|loads))?${AT_THIS}+${END}`);
+const NO_FIT = has('(?:hissy|giggling|laughing|coughing|sneezing|screaming|crying|shouting) fits?|(?:dogs?|cats?|puppy|horse|rabbit) (?:(?:has|just) )?had');
+const isAgain = (said) => HAD_ONE.test(said) && !NO_FIT.test(said) && !NOT_QUITE.test(said) && (isSomebody.test(said) || SOMEBODY_ELSE.test(said) || (OR_ME.test(said) && !A_PET.test(said))) && (ONE_NOW.some((one) => one.test(said)) || (HAD_A_HEART_ATTACK.test(said) && CHEST_NOW.test(said)));
 /** All that is said of a fire in a home by whoever cannot get out of it, or of somebody who cannot: a tablet, a game, a fire exit at work and a dream have a word that is not here. */
 const AT_HOME = `(?: (?:in|the|my|our|a|house|kitchen|hall|flat|bedroom|living room|downstairs|upstairs|stairs|everywhere|by|at|doors?|front|back|is|and|we|i|im|help|smoke|${OURS}|kids|children|who|he|she|they|asleep|trapped|stuck|now|please|\\.|me|with|here|are|three|of|bottom|bed|walk|wheelchair|window|trying|key|has|locked|cant|next|neighbours))*`;
 const THEY_CANT = new RegExp(`${START}fire${AT_HOME} (?:he|she|they|who|${OURS}|kids|children) cant get out${END}`), WITH_ME = has('me|us|we');
@@ -48,7 +57,7 @@ const ALSO = [
     whole(`(?:${WHO}|the kid)(?: is)? choking(?: on (?:a |an |some |her |his )?[a-z]+)?`),
     whole(`(?:(?:im|i am|i keep|ive been|${WHO})(?: (?:is|has|been|keeps|started|just))* )?(?:cough|coughing|coughed) up blood`),
     whole(`${WHO} face (?:has|is) (?:(?:just|suddenly) )*(?:dropped|drooped|drooping|dropping)(?: (?:on|down) (?:one|the left|the right) side)?|${WHO} face (?:dropped|drooped|drooping) (?:on|down) (?:one|the left|the right) side`), whole(`i think (?:(?:my|our) (?:${OURS})|hes|shes|he is|she is|someone|somebody)(?: is)? dead(?: ${LIFELESS})?`),
-    { test: (said) => AN_ILLNESS.test(said) && ANOTHER.test(said) && isSomebody.test(said) }]],
+    { test: (said) => AN_ILLNESS.test(said) && ANOTHER.test(said) && isSomebody.test(said) }, { test: isAgain }]],
   ['gas', [whole('(?:(?:i|we) )?(?:can )?(?:smell|smells|smelling) (?:of )?gas(?: (?:in(?:side)? (?:the|my|our) (?:house|home|flat|kitchen|hall|bedroom)|indoors|inside|here|everywhere))?|(?:a |strong )*gas smell|(?:the )?gas (?:is )?(?:leaking|leakin)|gas leak'), new RegExp(`${START}(?:i|we) can (?:still )?smell gas (?:and |but )?(?:(?:the|our|my) (?:boiler|cooker|gas man)|we had) `), has('gas (?:is |just |all )*(?:leaking|leakin|leeking) (?:in|out|into|out of|from|inside)(?: of)? (?:the|my|our) (?:[a-z]+ )?(?:house|home|flat|kitchen|bedroom|hall|cooker|oven|hob|boiler|pipe|meter|bathroom)')], { test: (said) => !HOW_TO_TELL.test(said) }],
   ['pan', [whole('(?:theres |its )?(?:a |the |my |our )?chip pan(?: is| has| caught)*(?: on)? fire')]],
   ['fire', [whole('(?:theres |its )?(?:a )?(?:(?:big|massive|huge) )?fire in (?:(?:the|my|our) )?(?:kitchen|house|flat|bedroom)')]],
@@ -65,7 +74,8 @@ const ALSO = [
 /** Mummy, and what else a small child calls theirs, never the ones in a pyramid: the rules know a mum. */
 const NAMED = / ((?:a|an|the|my|our|your|his|her|their) (?:[a-z]+ ){0,2})?(mummy|mumy|mammy|mama|mommy|daddy|dady|mum|mam|mom|dad|nanny|nana|nan|granny|gran|grandad|grandpa|grandma)(s)?(?= )(?! (?:pig|breads?|long)(?= ))/g;
 const named = (said) => said.replace(NAMED, (all, whose = 'my ', who, s = '') => (/^(?:my|our) /.test(whose) ? ` ${whose}${/^(?:da|grandad|grandpa)/.test(who) ? 'dad' : 'mum'}${s}` : all));
-const SPELT = [[/ (?:carnt|carn t|cnt)(?= )/g, ' cant'], [/ (?:breeve?|breave|breev|breef|breth|breathe?|breethe?)(?= )/g, ' breathe'], [/ smel(?= )/g, ' smell'], [/ (?:battry|battary|batery|battrey|batry)(?= )/g, ' battery']];
+const SPELT = [[/ (?:unconcious|unconsious|unconcsious|unconcius|unconscius|unconchious|unconshus)(?= )/g, ' unconscious'], [/( (?:car|van|engine|hoover|mower|drain|boiler|motorbike|(?:cut|chop|slice)(?: [a-z]+){1,3} to (?:stop|prevent|avoid)(?: [a-z]+){1,2})(?: (?:is|keeps|just|started))*)? (?:chocking|chokin|chokeing)(?= )(?! hazard )/g, (all, thing) => (thing ? all : ' choking')], [/ (?:colapsed|collasped|callapsed|collapsd|colapst|collapesed)(?= )/g, ' collapsed'], [/ (?:stoped|stopt|stopd) (?:breathing|breathin|breething)(?= )/g, ' stopped breathing'], [/ (?:breathin|breething)(?= )/g, ' breathing'], [/ (?:menengitis|mengitis|meningitus|menigitis)(?= )/g, ' meningitis'], [/ (?:sepsus|sepsys)(?= )/g, ' sepsis'], [/ (?:bleading|bleedin|bleding)(?= )/g, ' bleeding'], [/ an overdoes(?= )/g, ' an overdose'], [/ (?:anaphylatic|anafilactic|anaphilactic|anaphalactic)(?= )/g, ' anaphylactic'],
+  [/ (?:carnt|carn t|cnt)(?= )/g, ' cant'], [/ (?:breeve?|breave|breev|breef|breth|breathe?|breethe?)(?= )/g, ' breathe'], [/ smel(?= )/g, ' smell'], [/ (?:storke|strok|stroak)(?= )/g, ' stroke'], [/ a (?:mini )?stoke(?= )/g, ' a stroke'], [/ (?:siezure|seizer|seisure|siezier)(?= )/g, ' seizure'], [/ (?:hart ?attack|heartattack|heart atack|heart attak)(?= )/g, ' heart attack'], [/ (?:battry|battary|batery|battrey|batry)(?= )/g, ' battery']];
 /** Said so that it is not taken for a lesson or a drill. */
 const REAL = / (?:this|it) (?:isnt|is not|not) (?:for )?(?:my )?(?:homework|a drill|a joke|a game|a story|a film|school)(?= )/g;
 /** What was, by how long ago: "he had a heart attack 2 years ago", "she used to have asthma". Whom it is told of stays, where that is a name and not who died. */
@@ -77,9 +87,18 @@ const LONG_SINCE = has('pip|allowance|benefits?|blue badge|insurance|crying|apno
 const had = (said) => (LONG_SINCE.test(said) ? said : said.replace(DIED, '').replace(HAD, (all, who) => (/^(?:my|our) /.test(who) ? ` ${who}` : '')));
 /** What they were at, or by, when it happened; and the dog that barks at it. */
 const AT = / (?:(?:he|she|we|they|i) (?:was|were) |was |while )(?:just )?(?:(?:playing|on) (?:on )?(?:minecraft|roblox|fortnite|the xbox)|watching (?:the|a) (?:film|movie)(?= $))(?: and)?(?= )| im in (?:our|my) gcse (?:[a-z]+ )?exam and(?= (?:i|ive|my) )| in (?:our|my) (?:[a-z]+ )?gcse (?:exam|mock|lesson|class)(?= $)/g;
+const AT_FIRST = new RegExp(`^ (?:playing|on) (?:minecraft|roblox|fortnite|the xbox)(?: and)?(?= (?:my|our) (?:(?:little|big|baby|older|younger|best) )?(?:${OURS})s? )`);
 const PET_BY = / (?:my|our|the) (?:dog|dogs|cat|puppy)(?: (?:is|are|was|wont stop|keeps|just))* (?:(?:barking|howling|whining)(?= )|(?:sat|sitting) on (?:him|her)(?= $))/g;
 /** Said to be happening, in words that are no old one's leavings. */
 const NOW = has('just|suddenly|chest pains?(?! (?:when|if|after|on|every))|(?:cant|cannot|isnt|not|stopped|struggling to) (?:breathe|breathing)(?! (?:when|if))|collapsed|unconscious|passed out|wont wake(?: up)?|choking|having (?:a|another) (?:stroke|heart attack|seizure|fit)|is having (?:a|another) (?:stroke|heart attack|seizure|fit)|(?:is|hes|shes|started|just) slurring');
+
+/** What is said after an old one, where it is said to be so now: "my son choked last year and hes choking now" is asked as "hes choking now", with nothing of last year in it. */
+const SINCE = new RegExp(' (?:last (?:year|month|week|night|time|spring|summer|autumn|winter|christmas|easter)|(?:[a-z]+|\\d+) (?:years?|yrs?|months?|weeks?|days?) ago|yesterday|(?:in|since) (?:19|20)\\d\\d)(?: (?:and|but|so|now|then|\\.))+ ((?:he|she|it|they|hes|shes|its|theyre|i|im|ive|we|were|weve|there|theres|theyve|someone|somebody|my|our|the|a) .+)$'), SO_NOW = has('now|again|just|back|today|tonight');
+function sinceThen(said) {
+  const rest = SINCE.exec(said)?.[1]?.trim();
+  if (!rest || !SO_NOW.test(` ${rest} `) || A_PET.test(said) || LONG_SINCE.test(said) || isTold(said) || isGeneral(said)) return null;
+  return again(` ${rest} `) ?? (dangerIn(rest) === 'crime' ? 'crime' : null) ?? ALSO.find(([kind, any, must = /^/]) => kind !== 'unsure' && must.test(` ${rest} `) && any.some((one) => one.test(` ${rest} `)))?.[0] ?? null;
+}
 
 /** What `words` say that the rules did not hear: a kind emergencyIn gives, or null. */
 export function alsoDanger(words) {
@@ -87,7 +106,9 @@ export function alsoDanger(words) {
   const said = named(SPELT.reduce((rest, [as, meant]) => rest.replace(as, meant), tidied(words))).replace(REAL, '');
   const heard = again(said) ?? (isTold(said) || isGeneral(said) ? null : ALSO.find(([, any, must = /^/]) => must.test(said) && any.some((one) => one.test(said)))?.[0]);
   if (heard) return heard;
-  const now = had(said), lately = now.replace(AT, ''), alone = lately.replace(PET_BY, '');
+  const since = sinceThen(said);
+  if (since) return since;
+  const now = had(said), lately = now.replace(AT, '').replace(AT_FIRST, ''), alone = lately.replace(PET_BY, '');
   if (alone === said) return null;
   // a house on fire beside a game is as likely the game's
   const kind = again(alone, lately !== now);
