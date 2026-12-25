@@ -78,16 +78,8 @@ const PROMISE = /^(?:here(?:'s| is| are)|this reel|in this reel|let(?:'s| us)|we
 /** The sentences of a line. */
 const sentences = (say) => say.replace(/[’‘]/g, "'").split(/(?<=[.!?])\s+/).map((one) => one.trim()).filter(Boolean);
 
-/**
- * But a number to ring, which is worth saying wherever it is needed, and another time as long as the first ("another 14 days to post it"): a reel that said "tell 999" twice went back to
- * its writer for it, and came out without the second (25 Dec 2026).
- */
-const OTHERS = /\b999\b|\b0\d{2,4}(?:[\s-]\d{2,6}){1,3}\b|\b116\s?\d{3}\b|\b(?:another|a further|an extra)\s+\d[\d,.]*/gi;
-/** Three figures or a few are one of those too where the line is about ringing, or using, them: "NHS 111 online", "text SHOUT to 85258", and never "101 rooms". */
-const RUNG = /\b(?:112|911|111|101|105|119|159|988|7726|\d{5})\b/g, RINGS = /\b(?:call|calls|called|calling|ring|ringing|phone|phoning|dial|tell|text|texts|contact|report|forward|nhs|police|helpline|hotline)\b/i;
-
 /** The numbers in a line worth hearing once only: two figures or more, or with a point, as they are said ("384,400" is 384400). */
-const numbersIn = (say) => ((RINGS.test(say) ? say.replace(OTHERS, '').replace(RUNG, '') : say.replace(OTHERS, '')).match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, '')).filter((n) => n.length > 1);
+const numbersIn = (say) => (say.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, '')).filter((n) => n.length > 1);
 
 /**
  * What a reel its writer gave (raw) says that wastes the viewer's time, as the guide says it must not (QUESTION in prompts.mjs),
