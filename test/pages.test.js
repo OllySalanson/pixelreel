@@ -219,6 +219,47 @@ describe('the words of a page', () => {
     assert.equal(table(row(`<table>${row('a', 'b')}</table>`, 'c')), 'a | b\nc');
   });
 
+  /** What is read of a table, from the cells of each of its rows. */
+  const tabled = (...rows) => wordsOfPage(page(`<table>${rows.map((one) => `<tr>${one}</tr>`).join('')}</table>`)).text;
+
+  // £85 for the heating stood under what was already paid (25 Dec 2026)
+  it('are read from a table with each sum under its own heading, whatever cells are merged', () => {
+    assert.equal(tabled('<th colspan="3">Your bill</th>', '<th>Bill</th><th>Already paid</th><th>Still to pay</th>', '<td>Rent</td><td>£640</td><td></td>', '<td colspan="2">Heating</td><td>£85</td>'), 'Your bill\nBill | Already paid | Still to pay\nRent | £640 |\nHeating | | £85');
+    assert.equal(tabled('<th rowspan="2">Charge</th><th colspan="2">2026</th><th colspan="2">2027</th>', '<th>Gas</th><th>Water</th><th>Gas</th><th>Water</th>', '<td>Due</td><td>£1</td><td>£2</td><td>£3</td><td>£4</td>'), 'Charge | 2026 | | 2027\n| Gas | Water | Gas | Water\nDue | £1 | £2 | £3 | £4');
+    assert.equal(tabled('<td rowspan="2">Monday</td><td>9:00</td><td>Ward 4</td>', '<td>10:00</td><td>Ward 5</td>', '<td>Friday</td><td rowspan="2">11:00</td><td>Ward 6</td>', '<td>Sunday</td><td>Ward 7</td>'), 'Monday | 9:00 | Ward 4\n| 10:00 | Ward 5\nFriday | 11:00 | Ward 6\nSunday | | Ward 7', 'what stands over several rows is said once, and keeps its place in the rest');
+    // a table made to be slow to read is not
+    const from = process.cpuUsage(), many = '<tr><td colspan="99999">a<td>b';
+    for (const slow of [many.repeat(60_000), `<tr>${'<td rowspan="65534">a'.repeat(1_000)}${'<tr><td>b'.repeat(60_000)}`, `<tr><td>${'a<br>'.repeat(60_000)}b<td>${'a<br><br>'.repeat(30_000)}b${'<td>'.repeat(60_000)}`]) wordsOfPage(`<table><tr>${'<td>c'.repeat(60)}${slow}`);
+    const { user, system } = process.cpuUsage(from);
+    assert.ok(user + system < 8_000_000, `${Math.round((user + system) / 1000)} ms`);
+  });
+
+  it('are read from a table with a credit as one, as a minus is a list\'s dash only where it is one', () => {
+    assert.equal(tabled('<td>Refund</td><td>- £20.00</td>', '<td>Fee</td><td><ul><li>£5</li></ul></td>', '<td>Bring</td><td>- a pen<br>- 2 photos</td>'), 'Refund | -£20.00\nFee | £5\nBring | a pen; 2 photos');
+    assert.equal(tabled('<td>Band C</td><td>£1,760.00</td>', '<td>Single person discount</td><td>- £440.00</td>', '<td>Paid in April</td><td>- £100.00</td>', '<td>Child passport</td><td>- £61.50</td>', '<td>To be paid</td><td>- £5.00</td>'), 'Band C | £1,760.00\nSingle person discount | -£440.00\nPaid in April | -£100.00\nChild passport | £61.50\nTo be paid | £5.00', 'whatever else its column holds');
+    assert.equal(tabled('<th>Date</th><th>What</th><th>Money out</th>', '<td>1 May</td><td>Rent</td><td>- £640.00</td>'), 'Date | What | Money out\n1 May | Rent | -£640.00');
+  });
+
+  // a blank line there for a long name's second line, addresses, and lists of sums were read worse than they had been (25 Dec 2026)
+  it('are read from a table as it stands where a blank line or a dash in it may be there for something else', () => {
+    for (const gap of ['<br><br>', '<br>&nbsp;<br>', '</p><p>&nbsp;</p><p>']) assert.equal(tabled(`<td><p>Rent<br>Water, included<br>Heating</td><td><p>£640${gap}£85</td>`), 'Rent; Water, included; Heating | £640; £85', gap);
+    const club = 'After-school club, Monday to Thursday, with tea', ada = 'Ada Moss (deposit paid by card on 3 May)';
+    assert.equal(tabled(`<td><p>${club}</p><p>Swimming</p><p>Trip</p><p>&nbsp;</p></td><td><p>£40</p><p>&nbsp;</p><p>£12</p><p>£15</p></td>`, `<td>${ada}<br>Ben Lee<br>Cara Shah<br><br></td><td>£20.00<br><br>£35.00<br>£40.00</td>`), `${club}; Swimming; Trip | £40; £12; £15\n${ada}; Ben Lee; Cara Shah | £20.00; £35.00; £40.00`);
+    assert.equal(tabled('<td>Blue coat<br>Size 12<br>Colour: blue</td><td>£45.00<br><br>£4.50 post</td>', '<td>Flat 2<br>14 Elm Road<br>Leeds LS6 2AB</td><td>Unit 9<br><br>LS1 1AA</td>', '<td>Billing address<br>J Cole<br><br>14 Elm Road</td><td>Delivery address<br>J Cole<br>c/o Moss<br>3 Oak Street</td>'),
+      'Blue coat; Size 12; Colour: blue | £45.00; £4.50 post\nFlat 2; 14 Elm Road; Leeds LS6 2AB | Unit 9; LS1 1AA\nBilling address; J Cole; 14 Elm Road | Delivery address; J Cole; c/o Moss; 3 Oak Street');
+    assert.equal(tabled('<td><p>Every gift helps. These are what most choose:</p>- £10<br>- £25<br>-<br>- £50<p>Thank you</p></td>'), 'Every gift helps. These are what most choose:\n- £10\n- £25\n- £50\nThank you');
+    assert.equal(tabled('<td>9.00</td><td>- 10.30</td><td>Maths</td>', '<td>Adults</td><td>- £12</td><td>Hall</td>', '<td>Children</td><td>- £6</td><td>Hall</td>'), '9.00 | 10.30 | Maths\nAdults | £12 | Hall\nChildren | £6 | Hall');
+    assert.equal(tabled('<td rowspan="3">Logo</td><td>Dear Ada<br>Your rent is £640</td>', '<td><ul><li>Bring a coat</li><li>£5</li></ul></td>', '<td>- By 3 June</td>'), 'Logo | Dear Ada; Your rent is £640\n- Bring a coat\n- £5\n- By 3 June', 'a list beside a picture is a list still');
+  });
+
+  // "Knives | \u2717" lost its cross, and read as if nothing were said of them (25 Dec 2026)
+  it('are read from a table with a cell that holds only a tick, a cross or a dash, and nothing for an ornament', () => {
+    assert.equal(tabled('<td>Knives</td><td>\u2717</td>', '<td>Food</td><td><b>\u2714\ufe0f</b></td>', '<td>Pets</td><td>x</td>', '<td>Fee</td><td>-</td>', '<td>Tax</td><td>\u2013</td>', '<td>Paid</td><td>\u2611</td>'), 'Knives | \u2717\nFood | \u2714\ufe0f\nPets | x\nFee | -\nTax | \u2013\nPaid | \u2611');
+    assert.equal(tabled('<td>\u2022</td><td>Bring a pen</td>', '<td>Rent</td><td>|</td>', '<td>\u25a0</td><td>***</td>'), '| Bring a pen\nRent |');
+    assert.equal(tabled('<td>Rent<br>Water<br>Heating</td><td>\u00a3640<br>-<br>\u00a385</td>'), 'Rent; Water; Heating | \u00a3640; -; \u00a385');
+    assert.equal(tabled('<td><a href="/1">One</a></td><td>-</td>', '<td><a href="/2">Two</a></td><td>-</td>', '<td><a href="/3">Three</a></td><td>-</td>', '<td>It is shut.</td><td></td>'), 'It is shut. |', 'a menu with dashes in it is one still');
+  });
+
   it('are read from what is set out by hand as it is set out, and without the marks nobody sees', () => {
     assert.equal(wordsOfPage(page('<pre>Hull   9:10\nLeeds  10:05</pre><p>By\nbus</p>')).text, 'Hull 9:10\nLeeds 10:05\nBy bus');
     assert.equal(wordsOfPage(page('<p>Kranken\u00adversicherung, a super\u200bmarket</p>')).text, 'Krankenversicherung, a supermarket');
