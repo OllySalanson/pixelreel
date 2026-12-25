@@ -11,6 +11,7 @@
 // memory, and nothing it names is fetched or run. Nothing of it is kept, and the log says only why one was not read.
 import { Worker } from 'node:worker_threads';
 import { fractions, LOOKED_AT, loweredAfter, raisedAfter } from '../site/js/pagewords.js';
+import { opened } from './opened.mjs';
 
 /** The longest reading one may take, in ms: the visitor is waiting for a first scene (FIRST_SCENE_MS in writer.mjs). */
 export const PDF_MS = 5_000;
@@ -139,7 +140,7 @@ function readInThread(bytes, { timeout, signal }) {
  * one; or a PdfError where they cannot all be read here (above).
  */
 export async function readPdf(bytes, { timeout = PDF_MS, signal = null } = {}) {
-  const { pages, filled } = await readInThread(bytes, { timeout, signal });
+  const { pages, filled } = await opened(() => readInThread(bytes, { timeout, signal }), signal);   // its time runs from when it is opened, not while it waits
   if (filled) throw new PdfError('it is a form that has been filled in, or written on');
   const texts = pages.map((page) => pageLines(page));
   for (const [i, page] of pages.entries()) {

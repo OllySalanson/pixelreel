@@ -1022,6 +1022,12 @@ export const SCENE_GAP_MS = 15_000;
 /** And how long once something is being looked up for it, from then: the search, reading the pages found, and the first scene, in ms. */
 export const LOOKED_UP_MS = 20_000;
 
+/**
+ * And how long for the words of a PDF, which are read here before anything is written from them, in ms: it may wait in line behind others' (opened.mjs), and its
+ * first scene is waited for from when they are read. Counted against that, the last of a class with one PDF had no time left to be written (25 Dec 2026).
+ */
+export const PDF_WORDS_MS = 30_000;
+
 /** How long another writer rests after OpenRouter turned its key away (refused, or its spending limit reached), in ms. */
 export const REST_MS = 15 * 60_000;
 
@@ -1081,7 +1087,7 @@ export function otherMay(source, { reads = false, files = false } = {}) {
  * then kept to hand for an hour after each (cached.mjs), not five minutes, as it must be for Claude to write every reel at a price that can be paid:
  * by the live service's own gaps between reels it is wanted afresh one time in seven, not one in two (docs/service.md).
  */
-export function eitherWriter({ other, claude, first = null, firstWithin = FIRST_SCENE_MS, gapWithin = SCENE_GAP_MS, lookedUpWithin = LOOKED_UP_MS, awayFor = AWAY_MS, log = () => {}, now = () => Date.now() }) {
+export function eitherWriter({ other, claude, first = null, firstWithin = FIRST_SCENE_MS, gapWithin = SCENE_GAP_MS, lookedUpWithin = LOOKED_UP_MS, wordsWithin = PDF_WORDS_MS, awayFor = AWAY_MS, log = () => {}, now = () => Date.now() }) {
   let restUntil = 0, awayUntil = 0;
   const claudeFirst = first === 'claude';
   /**
@@ -1100,8 +1106,10 @@ export function eitherWriter({ other, claude, first = null, firstWithin = FIRST_
   const timed = async (source, opts = {}) => {
     const stop = new AbortController();
     const within = (ms, what = 'first scene') => setTimeout(() => stop.abort(new HandOver(`no ${what} in ${ms / 1000} s`, { slow: true })), ms);
-    let timer = within(firstWithin), whole = 0;
+    const inPdf = !opts.before && (source.kind === 'pdf' || source.file?.kind === 'pdf');
+    let timer = inPdf ? within(wordsWithin, 'words of a PDF') : within(firstWithin), whole = 0;
     const onLookUp = () => { clearTimeout(timer); timer = within(lookedUpWithin); };
+    const onPaper = (words) => { clearTimeout(timer); timer = within(firstWithin); opts.onPaper?.(words); };
     const onProgress = (so) => {
       // each whole scene starts the wait for the next afresh: one that never comes hands the reel on, as a first scene that never comes does
       if (so.done.length !== whole) {
@@ -1112,7 +1120,7 @@ export function eitherWriter({ other, claude, first = null, firstWithin = FIRST_
       opts.onProgress?.(so);
     };
     try {
-      return await other(source, { ...opts, onProgress, onLookUp, signal: stop.signal });
+      return await other(source, { ...opts, onProgress, onLookUp, onPaper, signal: stop.signal });
     } catch (err) {
       if (stop.signal.aborted && stop.signal.reason instanceof HandOver) throw stop.signal.reason;
       if (err instanceof OpenRouterError && err.turnedAway) {
