@@ -938,19 +938,35 @@ describe('the page of plans', () => {
     });
   });
 
+  it('keeps the plan they stopped in its own seat until what they paid for is over, and says until when', async () => {
+    const seat = ($) => [$('plans-now').hidden, $('plans-now').dataset.seat, ...['plans-now-price', 'plans-now-each', 'plans-now-have'].map((id) => $(id).textContent)];
+    for (const [now, says] of [
+      [{ ...paying('on'), plans: [big] }, [false, 'adult', '£1', 'a month', 'You have this now.']],
+      [{ ...paying('ends'), plans: [big] }, [false, 'adult', 'Stopped', '', 'Yours until 23 January.']],
+      [{ ...paying('ends', { until: Date.now() - 1000 }), plans: [big] }, [true]],
+      [{ ...paying('late'), plans: [] }, [true]]
+    ]) await open(now, async ({ $ }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual(seat($).slice(0, says.length), says, `${now.pay.state}`);
+      assert.equal($('plans-mine').hidden, false);
+    });
+  });
+
   it('has what somebody has now in the seat of whoever it is for, at what they pay, and the whole front of the sofa for a card that did not pay', async () => {
     for (const [now, seat, price, late] of [
       [{ signedIn: true, plans: [small, big] }, 'cat', 'Free every month', false],
       [{ ...paying('on', { reels: small.reels }), plans: [big] }, 'adult', '£1 a month', false],
       [{ ...paying('on', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', '£4 a month', false],
       [{ ...paying('late', { reels: small.reels }), plans: [] }, 'adult', null, true],
-      [{ ...paying('ends', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', null, false]
+      [{ ...paying('ends', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', 'Stopped', false],
+      [{ ...paying('over', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', null, false]
     ]) await open(now, async ({ $ }) => {
       startPlans(doorWith(JO));
       await settle();
       assert.deepEqual([$('plans-now').dataset.seat, $('plans-pick').dataset.mine, $('plans-pick').hasAttribute('data-late')], [seat, seat, late]);
-      assert.equal($('plans-pick').hasAttribute('data-alone'), !price, 'and so for the way to the account of somebody who has stopped the biggest');
-      if (price) assert.equal(`${$('plans-now-price').textContent} ${$('plans-now-each').textContent}`, price);
+      assert.equal($('plans-pick').hasAttribute('data-alone'), !price, 'and so for the way to the account of somebody whose biggest is over');
+      if (price) assert.equal(`${$('plans-now-price').textContent} ${$('plans-now-each').textContent}`.trim(), price);
     });
   });
 

@@ -388,14 +388,20 @@ export function startPlans(door) {
     $('plans-mine').hidden = !pay;
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
-    $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
+    // what they have, said of a plan that goes on, and of one they stopped until what they paid for is over: its seat was empty, as if they had never had it (25 Dec 2026)
+    const lasts = pay?.state === 'ends' && pay.until > Date.now();
+    $('plans-now').hidden = Boolean(pay) && pay.state !== 'on' && !lasts;
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
     // whose seat on the sofa what they have is, the one it is sold from, or the first for the free ones. A month not paid has the whole front to itself
     pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('[data-choose]').textContent === `Get ${pay.reels}`)?.dataset.seat ?? 'cat';
     pick.toggleAttribute('data-late', late);
     // with nothing to buy and no plan going on, the keys left have the middle of the sofa: by itself in the cat's seat, the way to their account looked lost
     pick.toggleAttribute('data-alone', late || (Boolean(pay) && $('plans-now').hidden && cards.every((one) => one.hidden)));
-    if (pay) { $('plans-now-price').textContent = pay.price; $('plans-now-each').textContent = 'a month'; }
+    if (pay) {
+      $('plans-now-price').textContent = lasts ? 'Stopped' : pay.price;
+      $('plans-now-each').textContent = lasts ? '' : 'a month';
+      $('plans-now-have').textContent = lasts ? `Yours until ${daySays(pay.until, pay.zone)}.` : 'You have this now.';
+    }
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)

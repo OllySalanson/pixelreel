@@ -94,6 +94,9 @@ function beam(g, x, y, to, lit) {
   }
 }
 
+/** Whether somebody at `x` stands under what is said in `box`, clear of its corners: on a laptop it is by the big words, far to his left, and its tail lay by itself on his head (25 Dec 2026). */
+export const under = (box, x) => x - 6 >= box.x && x + 6 <= box.r;
+
 /** From what Reelie says, which is the page's own words (their box ends at `from`), down to his head at `to`. */
 function tail(g, x, from, to) {
   const top = Math.floor(from) - 2, h = Math.max(4, Math.round(to) - top);
@@ -225,7 +228,7 @@ export async function startSofa(room) {
     g.clearRect(0, 0, W, L.H); g.drawImage(back, 0, 0);
     if (light) beam(g, reelie.x - (thin ? 0 : 9), reelie.feet - (thin ? 27 : 17), L.screen, light * L.lit);
     if (!there.includes('reelie')) { who('reelie', reelie.x, reelie.feet, mouth, eyes); g.drawImage(back, 0, top + 2, W, 40, 0, top + 2, W, 40); }
-    if (L.says) tail(g, reelie.x, L.says.b, reelie.feet - 30);
+    if (L.says && under(L.says, reelie.x)) tail(g, reelie.x, L.says.b, reelie.feet - 30);
     for (const one of people) { who(...one); if (one[3] === 'sleep' && !up[one[0]]) for (let i = 0; i <= zs; i++) zed(g, one[1] + (one[0] === 'cat' ? 8 : 20) + i * 7, one[2] - (one[0] === 'adult' ? 74 : one[0] === 'cat' ? 34 : 48) - i * 9, i > 1 ? 2 : 1); }
   };
 
