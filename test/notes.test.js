@@ -865,7 +865,7 @@ describe('asking more about the reel just made, in the box on the home page', ()
   // two readers of the code, 25 Dec 2026: the tick undid itself at every press, on a page left open past the ten minutes
   it('ticks for the reel it offers, though its ten minutes ran out as it stood there, and has gone once the page is come back to', () => {
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /offered = about;\n\s+moreSet\.hidden = !about;/);
+    assert.match(js, /offered = about;\n\s+moreTick\.checked = Boolean\(more\);[^\n]*\n\s+moreSet\.hidden = !about;/);
     assert.match(js, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) \?\? offered : null;/);
     assert.match(js, /addEventListener\('visibilitychange', \(\) => \{ if \(document\.visibilityState === 'visible' && !more\) offerMore\(\); \}\);/);
   });
