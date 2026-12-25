@@ -742,7 +742,7 @@ export function startWatching() {
     if (sorry) {
       px.sky('#0b1220', '#24476b');
       px.stars(t);
-      px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, t, { still }));
+      if (!moment.cares) px.zoom(3, W / 2, 64, () => reelie(px, W / 2 - 13, 50, t, { still }));   // nobody bobs over somebody's own trouble
       px.sign(sorry, W / 2, 136, 16, '#ebeac5');
       return;
     }
@@ -866,7 +866,7 @@ export function startWatching() {
         // the day's reels all made, the visitor's hour used up, or none just now: never a dead end, as the box beside it says too (offerReady)
         if (err.full) sayWithReady(remakeSays, err.message, document, readyHref(err));
         else sayIn(remakeSays, err instanceof TypeError ? unreached(navigator.onLine) : err.message);
-        if (err.account) sayPlans(remakeSays);
+        if (err.account && !moment.trouble && !urgent) sayPlans(remakeSays);   // nothing is sold under who to ring
         joining = false;
         if (err.signUp && door) {
           keepWanted(deviceStorage(), wantedAs(button), { own: tabKeeps });
