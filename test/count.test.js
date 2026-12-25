@@ -122,7 +122,7 @@ describe('a page that counts', () => {
 
   it('is off in every tab they have open, and on a page Back brings back, and says so', async () => {
     // the other tab went on telling Google what was pressed, and its own switch said On (25 Dec 2026)
-    for (const comes of [(tell) => tell('storage', null, { key: COUNT_OFF }), (tell) => tell('storage', null, { key: null }), (tell) => tell('pageshow', null, { persisted: true })]) {
+    for (const comes of [(tell) => tell('storage', null, { key: COUNT_OFF }), (tell) => tell('pageshow', null, { persisted: true })]) {
       const kept = {};
       await counting(kept, ({ tell, ticked, told, cookies }) => {
         assert.deepEqual(ticked(), ['on']);
@@ -134,11 +134,17 @@ describe('a page that counts', () => {
         assert.deepEqual([ticked(), globalThis[`ga-disable-${ID}`]], [['on'], false]);
       });
     }
+    // everything kept here cleared, as a browser does with its history: the page that was told Off is not to start counting there and then
+    const no = { [COUNT_OFF]: 'off' };
+    await counting(no, ({ tell, ticked, told }) => {
+      ticked(); delete no[COUNT_OFF]; tell('storage', null, { key: null });
+      assert.deepEqual([ticked(), told()], [[], []], 'its switch is where it was, and Google is told nothing');
+    });
     // and one whose browser keeps nothing stays off on the page it was chosen on, whatever is heard: there is nothing new to read
     await counting({}, async ({ tell, count: press }) => {
       const { setItem } = localStorage;
       localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
-      try { await press('off'); tell('pageshow', null, { persisted: true }); tell('storage', null, { key: null }); assert.equal(globalThis[`ga-disable-${ID}`], true); } finally { localStorage.setItem = setItem; }
+      try { await press('off'); tell('pageshow', null, { persisted: true }); assert.equal(globalThis[`ga-disable-${ID}`], true); } finally { localStorage.setItem = setItem; }
     });
   });
 

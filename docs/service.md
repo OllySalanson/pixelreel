@@ -2934,7 +2934,7 @@ Cloudflare's test keys, stand-ins for all three companies (each gives any addres
 
 The way in is always in the bar, in words ("Sign in"), and once signed in a person with a tick, its name read aloud "Your
 account" (`personHtml` in `service/site.mjs`). `boot.js` sets which before the page is drawn (`data-account`), so nothing
-moves. Signed in, it opens the site's one menu (`startPerson`, `site/js/menu.js`): how many reels are left, Your reels, Your plan, How it
+moves. Signed in, it opens the site's one menu (`startPerson`, `site/js/menu.js`): how many reels are left, Your reels, Your account, How it
 works and questions, Easier reading, and Sign out. Without a script it is a link to `/you`.
 
 **What else is in the bar is by who is looking** (Version 422 in `docs/site/README.md`), told by what is on `<html>`, before the page is drawn:

@@ -224,7 +224,7 @@ function startSwitch(id) {
   });
   // only what has changed since it was last read here: a browser that keeps nothing has nothing to say, and would have been counted again
   const follow = () => { if (countedOff() === kept) return; kept = !kept; tick(kept); stops(kept); };
-  addEventListener('storage', (e) => { if (e.key === COUNT_OFF || e.key === null) follow(); });
+  addEventListener('storage', (e) => { if (e.key === COUNT_OFF) follow(); });   // never as everything kept here is cleared, with no name: a page that was told Off stays off until it is loaded again
   addEventListener('pageshow', (e) => { if (e.persisted) follow(); });
 }
 

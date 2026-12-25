@@ -1230,6 +1230,9 @@ describe('the pages, with the till off and on', () => {
     }
     // "Email us" alone did nothing at all where a computer has no mail program, and did not say where to write (25 Dec 2026)
     assert.ok(foot(page('how', on)).some(([, href, , words]) => href === 'mailto:hello@pixelreel.pro' && words.replaceAll('<wbr>', '') === 'hello@pixelreel.pro'));
+    // under the longest name of them all, the second of the first row, so that no column is any wider for it: at the head of a row it had that name on two lines at 1024
+    const at = foot(page('how', on)).filter(([, , only]) => !only.includes('data-in-app')).map(([, href]) => href);
+    assert.deepEqual([at.indexOf('/how') % 3, at.indexOf('mailto:hello@pixelreel.pro') % 3], [1, 1]);
     // the menu called it "Your plan", where the page, the foot and every email say "Your account"
     assert.deepEqual([...new Set([...page('how', on).matchAll(/<a href="\/you">([^<]+)<\/a>/g)].map(([, words]) => words))], ['Your account']);
     assert.deepEqual(foot(page('plans', on)).filter(([, , more]) => more.includes('aria-current')).map(([, href]) => href), ['/plans']);
