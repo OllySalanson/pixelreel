@@ -11899,8 +11899,12 @@ const LABELLED = {
   woman: /\b(?:mums?|mummy|mam|mother|wife|widow|daughter|sister|niece|aunt(?:ie|y)?|gran(?:ny|dma|dmother|ddaughter)?|nan(?:a|na|ny)?|girl(?:friend)?|lady|woman|bride|queen|princess|nun|mrs|miss|ms)\b/i,
   man: /\b(?:dads?|daddy|father|husband|widower|son|brother|nephew|uncle|grand(?:ad|dad|pa|father|son)|boy(?:friend)?|lad|man|groom|bridegroom|king|prince|monk|mr)\b/i
 };
+/** What `label` calls somebody, without whose they are: "teacher", of "Your son's teacher". */
+const ownWord = (label) => String(label ?? '').replace(/^.*['\u2019]s?\s+(?=\S)/u, '');
+/** The labels of a child: "Your child", "Pupil", "Sam, aged 7", but no "Child benefit officer". */
+const A_CHILD = /\b(?:child|kid|toddler|little one|girl|boy|pupil|school(?:child|girl|boy|kid))(?=$|[,.!?(]| (?:in|with|at|on|after|before|aged?|asleep|awake|feels|gets|has|is|who)\b)|\baged? (?:[2-9]|1[0-2])\b(?! (?:months?|weeks?))/i;
 /** Which of LABELLED `label` is, or null; "Your son's teacher" is no son. */
-const labelledAs = (label) => { const own = String(label ?? '').replace(/^.*['\u2019]s?\s+(?=\S)/u, ''), [is, more] = Object.keys(LABELLED).filter((kind) => LABELLED[kind].test(own)); return is && !more ? is : null; };
+const labelledAs = (label) => { const own = ownWord(label), [is, more] = Object.keys(LABELLED).filter((kind) => LABELLED[kind].test(own)); return is && !more ? is : null; };
 /** What a letter to somebody is about that tells which they are: "You", in a gown for a smear test, was drawn as a man (25 Dec 2026). Never where it is about somebody of theirs. */
 const ABOUT = { woman: /\b(?:cervical|cervix|smear tests?|mammograms?|breast (?:screening|clinic)|pregnant|pregnancy|maternity|antenatal|postnatal|midwi(?:fe|ves)|womb|ovar(?:y|ies|ian)|menopaus\w+|gynaecolog\w+|endometriosis)\b/i, man: /\b(?:prostate|testic\w+|vasectomy)\b/i };
 const OF_THEIRS = /\b(?:your|my|his|her|their) (?:wife|partner|husband|girlfriend|boyfriend|mum|dad|mother|father|daughter|son|sister|brother|friend)\b/i;
@@ -11937,6 +11941,7 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
  * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as their label says ("Your dad"), or as `says` has them, what is said
  * in each scene ("she", "his"; for whoever is watching, what it is about: a smear test), or else as often the one as the other, by who they are, and the same all through the reel.
+ * A child is a girl or a boy: "Your child", in a school uniform, was a grown man in one (25 Dec 2026).
  *
  * The person called You, in any scene, or known as `you`, is whoever is watching, in every scene, its words and whatever is under them there aside. Where they have said how they look, `you` draws them, dressed as a scene has them:
  * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
@@ -11966,6 +11971,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      if (A_CHILD.test(ownWord(th.label)) || (th.wears === 'school-uniform' && PEOPLE[th.is].outline)) who.child = true;
       who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       who.told ??= labelledAs(th.label) ?? undefined;
@@ -11997,8 +12003,8 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const seenAs = who.told ?? (who.you || /^(?:the )?patient$/i.test(who.as) ? about : who.called.size === 1 ? called : null);   // what a line says of "she" is of somebody else than whoever is watching
-      const somebody = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man');
-      const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
+      const adult = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man'), somebody = !who.child ? adult : adult === 'woman' ? 'girl' : 'boy';
+      const seen = outline && who.named && who.kinds.size === 1 && (GROWN.has(kind) || (who.dressed && ['girl', 'boy'].includes(kind))) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
