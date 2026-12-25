@@ -3122,7 +3122,7 @@ describe('the service over HTTP', async () => {
     assert.equal(bareJs('a(); /* never closed'), 'a();');
   });
 
-  it('sends every script it serves as the very same program, word for word', () => {
+  it('sends every script it serves as the very same program, word for word', async () => {
     const linter = new Linter(), read = (js) => { linter.verify(js, []); return linter.getSourceCode().ast; }, said = ({ type, value, loc }) => `${loc.start.line} ${type} ${value}`;
     let all = 0;
     for (const folder of ['site/js', 'src']) for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url)).filter((name) => name.endsWith('.js'))) {
@@ -3130,6 +3130,7 @@ describe('the service over HTTP', async () => {
       const was = read(whole), is = read(sent);
       assert.deepEqual([is.tokens.map(said), is.comments.length], [was.tokens.map(said), 0], `${folder}/${name}: bareJs (service/static.mjs) took a / for the wrong thing`);
       all++;
+      await new Promise((go) => setImmediate(go));   // a breath: six seconds without one, and the service shut its quiet line just as the next test asked on it ("fetch failed", 25 Dec 2026)
     }
     assert.ok(all > 90, `${all} scripts`);
   });
