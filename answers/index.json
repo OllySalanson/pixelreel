@@ -46,13 +46,13 @@
   ]
  },
  "how-do-pigeons-find-their-way-home": {
-  "from": "6b9669b79a17572b",
+  "from": "85f4b90d75c364be",
   "says": [
    "Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.",
    "They also use the Sun as a compass, allowing for the time of day. That tells them where north is.",
    "They sense Earth's magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead.",
    "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies.",
-   "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one.",
+   "Young birds learn smells carried home on the wind. Add sun, magnetism and sight, and they rarely rely on just one.",
    "That's why birds carried miles away in baskets could still find their way home. Messages were even tied to them in wartime.",
    "So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about."
   ]
@@ -82,11 +82,11 @@
   ]
  },
  "how-do-they-get-the-caffeine-out-of-coffee": {
-  "from": "0b65b6cf6015c6c7",
+  "from": "8b00fc95430e80bf",
   "says": [
    "They wash caffeine out before roasting, while beans are still green. Then they roast them as usual.",
    "First they wet the green beans with steam or hot water. In a long hot soak, caffeine dissolves out, like colour from tea.",
-   "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.",
+   "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in that water lose little but their caffeine.",
    "Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.",
    "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid.",
    "Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all."
@@ -127,15 +127,15 @@
   ]
  },
  "how-do-you-make-a-strong-password": {
-  "from": "0ae68b4c6572ec03",
+  "from": "6532c1a025ed23f6",
   "says": [
    "Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.",
    "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.",
-   "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name.",
+   "Random words beat clever patterns, because nobody can guess them from your birthday or your pet's name.",
    "Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters.",
    "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else.",
    "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you.",
-   "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."
+   "Reuse a password, and a leak from a forgotten old forum can still explain a break-in months later. So give every account its own."
   ]
  },
  "how-do-you-open-a-stuck-jar": {
@@ -174,15 +174,15 @@
   ]
  },
  "how-does-a-compass-know-where-north-is": {
-  "from": "b38f8e337e2cc902",
+  "from": "0b627a24d71820de",
   "says": [
    "Its needle feels Earth's magnetic field and swings to line up with it. The red end points roughly north.",
    "The needle is a tiny magnet, balanced so it can spin freely. Earth's field twists it round, without touching it at all.",
-   "Deep below us, hot liquid iron swirls in Earth's core as the planet turns. That moving iron creates the magnetic field we feel.",
-   "So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles.",
+   "Deep below us, hot liquid iron swirls in Earth's core as the planet turns. That moving iron creates the magnetic field your needle feels.",
+   "So Earth acts as if a huge magnet were buried deep inside it. Its field spreads out near one pole and comes back in near the other.",
    "Put a small magnet near a big one and it twists to match, as dropped iron filings swing into lines. Your needle does the same thing.",
    "It points to magnetic north, which sits near, but not exactly at, the top of the Earth. So maps need a small correction for the difference.",
-   "That's why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map."
+   "Iron and steel nearby pull the needle too, so a bridge or a car can send it wrong. Use a compass away from metal, with a map."
   ]
  },
  "how-does-a-fridge-keep-cold": {
@@ -280,14 +280,14 @@
   ]
  },
  "how-does-a-toilet-flush-with-no-power": {
-  "from": "cda5d00cff748132",
+  "from": "751e64bb5438bc76",
   "says": [
    "Most toilets flush without power because water high in the tank falls by gravity. No motor or electricity is needed.",
    "In many toilets, pressing the handle lifts a flap at the tank's bottom, like pulling a bath plug. In older British ones, it heaves the water up and over into a pipe instead.",
    "Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.",
    "In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through.",
    "When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.",
-   "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.",
+   "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the right level.",
    "So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won't work, so leave it until the power is back."
   ]
  },
@@ -304,15 +304,15 @@
   ]
  },
  "how-does-a-whole-song-fit-in-a-phone": {
-  "from": "78e9b9b343a5b1e4",
+  "from": "dd2c354f45ec3006",
   "says": [
    "A song becomes numbers, squeezed very small, and saved in your phone. Pressing play turns those numbers back into sound again.",
    "When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment.",
    "Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off.",
-   "Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.",
+   "Then the file is squeezed, dropping sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.",
    "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy.",
    "When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song.",
-   "So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears."
+   "So a three-minute song may take only a few million bytes. Thousands of songs can fit in a phone, and each still sounds whole to your ears."
   ]
  },
  "how-does-autocorrect-guess-your-word": {
@@ -387,11 +387,11 @@
   ]
  },
  "how-does-wi-fi-get-through-walls": {
-  "from": "a71b5b87ca151648",
+  "from": "cf677f6e9076989d",
   "says": [
    "Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls.",
    "Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass.",
-   "Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less.",
+   "Some energy is lost in the wall as waves pass through. Thin hollow walls let most through, solid brick far less.",
    "Metal is the big blocker, because it reflects and absorbs the waves. Foil-backed walls and steel cabinets can stop them.",
    "Waves bounce off floors and furniture, reaching round corners. That is why signals vary in stronger and weaker spots.",
    "Each wall takes a bite, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.",
@@ -423,23 +423,23 @@
   ]
  },
  "what-actually-is-inflation": {
-  "from": "6a3d65bad08ad7a9",
+  "from": "f7c584bab6ce2c4d",
   "says": [
    "Inflation is prices generally rising over time. Each coin then buys less than it did before.",
    "It isn't one bus fare going up. It's most everyday things, food, rent and haircuts, creeping up together.",
    "It happens when demand chases too few goods. Sellers can charge more, and higher costs push prices up again.",
-   "Think of a market stall with queues at every loaf. When everyone wants the same bread, the price rises.",
+   "Think of a market where every stall has a queue like this one. When everyone tries to buy more than there is, prices rise all round.",
    "People measure it with a basket of everyday goods. If that basket costs more this year, inflation is shown.",
    "If your pay stays still, you're poorer in real terms. Savings sitting idle shrink in what they can buy.",
    "So watch whether pay and savings keep up. That's the bit of inflation that touches your kitchen table."
   ]
  },
  "what-actually-is-the-cloud": {
-  "from": "729a90ec8a8816a0",
+  "from": "5111a30e5b252573",
   "says": [
    "The cloud is other people's computers working for you online. Your photos live on their machines, not in the sky.",
    "Early diagrams drew the internet as a cloud, because what went on inside it didn't matter. The name stuck, even though the machines are firmly on the ground.",
-   "Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.",
+   "Saving a photo to the cloud sends it over the internet to a server room. Powerful computers there store it safely, day or night.",
    "Because it's online, you can open it anywhere there's a connection. Phone, laptop, or tablet can all fetch that same file.",
    "It isn't usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it.",
    "Sometimes the cloud does the thinking, not just storing. Streaming and smart apps run remotely, then send you the result.",
