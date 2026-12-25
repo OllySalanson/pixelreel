@@ -16,3 +16,4 @@
 - **Before**: 4. 19 px at 390 and 430, 17 with every word shown.
 - **After**: 5. 22 px, 20 at 360, and 19 with every word shown. As the reel comes on, the player is as tall as the wait was at every width. Opened again later it is 13 px taller, with its keys on the first screen
   still.
+  Eight of eight would rather read the bigger words, each a little sure; shown the same picture twice, all eight said so.
