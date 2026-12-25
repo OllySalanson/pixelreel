@@ -9,6 +9,7 @@ import { createKit } from '../src/kit.js';
 import { STAND_IN, plainCards } from '../service/bank.mjs';
 import { createCritic } from '../service/critic.mjs';
 import { createDrawer } from '../service/drawer.mjs';
+import { widthOf } from '../service/namewidth.mjs';
 import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs';
 import { Money } from '../service/money.mjs';
 import { BusyError, HANDED, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
@@ -204,7 +205,7 @@ describe('a reel made from a kept copy', () => {
     const status = await reels.status(mine.id);
     assert.deepEqual([status.state, status.title, status.scenes, status.seconds, status.video, status.topic], ['ready', 'Why is the sky blue', 2, 14, 'ready', 'science']);
     // the longest of its scenes' names, whose room its page keeps before its script is there: of the copy's own as it was made, and of one handed out
-    assert.deepEqual([status.longest, (await reels.status(first.id)).longest], Array(2).fill((await reels.reel(first.id)).scenes.map((scene, i) => `${i + 1}. ${scene.title}`).sort((a, b) => b.length - a.length)[0]));
+    assert.deepEqual([status.longest, (await reels.status(first.id)).longest], Array(2).fill((await reels.reel(first.id)).scenes.map((scene, i) => `${i + 1}. ${scene.title}`).sort((a, b) => widthOf(b) - widthOf(a))[0]));
     assert.match(status.longest, /^[12]\. \S/);
     assert.equal('expires' in status, false, 'kept as any reel is, until whoever was given it deletes it');
     assert.deepEqual(await reels.reel(mine.id), await reels.reel(first.id));
