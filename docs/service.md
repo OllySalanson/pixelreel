@@ -134,7 +134,8 @@ has everything needed to list it there: Anthropic's rules and where Pixel Reel s
 Ask for something like *"Make me a pixel reel explaining how to read my gas meter."*, or
 paste in a letter and ask for a reel of it. Claude writes the scenes and gives you a link to
 the reel. It can be played within seconds, in the chat or at its link, while the rest of the
-voice is recorded.
+voice is recorded. In another language that is about half a minute, and with other reels before it,
+once its turn comes: Claude is told which.
 
 ## The tools
 
