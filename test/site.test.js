@@ -1498,7 +1498,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(script, /for \(const send of sends\) send\.hidden = true;[^\n]*\n {4}for \(const coming of document\.querySelectorAll\('\.watch-foot \[data-coming\], #watch-again\[data-coming\]'\)\) \{ coming\.hidden = true; delete coming\.dataset\.coming; \}/);
     assert.match(keeping, /show\(\);\n {4}button\.hidden = false;\n {4}delete button\.dataset\.coming;/);
     // Send it, out of sight but keeping its room (.watch-foot button[data-send][hidden]), comes as the reel can be played
-    assert.match(script, /const soon = \['queued', 'writing'\]\.includes\(play\.state\) \|\| \(play\.state === 'recording' && !started && !play\.playable\);\n {4}\/\/ but Put it on my website comes with Save[^\n]*\n {4}for \(const send of sends\) send\.hidden = soon \|\| \(play\.state === 'recording' && 'website' in send\.dataset\);\n {4}if \(started\) \{/);
+    assert.match(script, /const soon = \['queued', 'writing'\]\.includes\(play\.state\) \|\| \(play\.state === 'recording' && !started && !play\.playable\);\n {4}\/\/ but Put it on my website comes with Save[^\n]*\n[^\n]*\n {4}if \(play\.state !== 'unreachable'\) for \(const send of sends\) send\.hidden = soon \|\| \(play\.state === 'recording' && 'website' in send\.dataset\);\n {4}if \(started\) \{/);
     // a service that does not write reels says the same
     assert.match(foot({ reelstate: 'ready', here: 'off' }), /<p class="watch-kept" id="watch-kept">/);
     assert.equal(again({ reelstate: 'ready', here: 'off' }), '<div class="mynotes-again" id="watch-again" hidden>');
@@ -6324,6 +6324,26 @@ describe('Play, pressed before its reel has come', () => {
       r.start();
       await new Promise((done) => setTimeout(done, 20));
       assert.equal(r.player?.plays, 1, 'and it plays as it comes');
+    } finally { [globalThis.fetch, console.error] = was; }
+  });
+
+  // two readers of the code, 25 Dec 2026: the test above began with no reel in the player, and the theatre has one player for every reel on its page
+  it('and so is the second reel opened in the same player: Play never plays the first in its place', async () => {
+    const was = [globalThis.fetch, console.error], { r, says } = waiting();
+    let asked = 0;
+    globalThis.fetch = async () => { asked++; throw new TypeError('Failed to fetch'); };
+    console.error = () => {};
+    r.come();   // the first, played and closed
+    const first = r.player;
+    try {
+      const coming = r.load('the-second');
+      r.start();
+      assert.deepEqual([first.plays, says()], [0, [PRESSED.button, true]], 'pressed while it is on its way, it is kept for it');
+      await assert.rejects(coming, TypeError);
+      const had = asked;
+      r.start();
+      await new Promise((done) => setImmediate(done));
+      assert.deepEqual([first.plays, asked > had], [0, true], 'and pressed under the sorry, it is asked for again');
     } finally { [globalThis.fetch, console.error] = was; }
   });
 });

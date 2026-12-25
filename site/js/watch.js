@@ -44,6 +44,7 @@ const HEARS_MS = [2500, 9000, 20_000, 30_000, 45_000, 60_000, 90_000];   // and,
 const DONE_MS = 1400;    // how long the bar under the picture shows the making done, filled to its end, before it goes
 /** Who can watch a reel and how long it stays, as whoever made it is told; anybody else reads what reel.html says. */
 const MINE_KEPT = ['Only people you send its link to can watch.', 'It stays until you delete it.'];
+const GONE_SAYS = 'This reel has gone: whoever made it has deleted it.';
 const GONE_MS = 1500;    // how long a reel's page says it is deleted before it gives way to the front one
 const GOING_MS = 600;    // and how long it takes to go (site.css)
 const SKIM_MS = 1200;    // how long the end has to have been there before Next goes on from it
@@ -335,7 +336,7 @@ export function startWatching() {
   if (maker) document.documentElement.dataset.made = 'yes';
   else delete document.documentElement.dataset.made;
   // and the small print under it is said to them: "this link" was no link anybody could see, and "whoever made it" was whoever was reading (24 Dec 2026)
-  if (maker) MINE_KEPT.forEach((words, at) => document.getElementById('watch-kept')?.children[at]?.replaceChildren(words));
+  if (maker) document.getElementById('watch-kept')?.replaceChildren(...MINE_KEPT.flatMap((words, at) => [...(at ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: words })]));
   // the box, beside the reel, where the service can write a reel itself: for whoever made it, the next reel, from what they
   // ask about it; for whoever was sent it, one of their own, which the end's Make your own leads to, here
   const notes = holder.dataset.here !== 'on' ? null : maker ? startNotes(id) : startOwn();
@@ -717,6 +718,8 @@ export function startWatching() {
     if (scenes) draws = drawersOf(scenes, youAs(name));
     if (waiting) requestAnimationFrame(draw);
   };
+  // and the sorry again as its picture changes size, which empties it: a phone turned had an empty dark box over the words (25 Dec 2026)
+  new ResizeObserver(() => { if (sorry) requestAnimationFrame(draw); }).observe(canvas);
   // the steps of the making under the picture (stepsHtml in service/site.mjs): those done lit, and the one it is at
   const steps = [...root.querySelectorAll('.reel-steps li')];
   let step = steps.findIndex((li) => li.hasAttribute('aria-current'));
@@ -902,7 +905,9 @@ export function startWatching() {
     if (waited && !itself && show.reel.intro === INTRO) show.reel.intro = readySaid;   // a reel's own words before Play are its own
     // whoever was sent one of the site's own questions is asked it, and hears its answer last (guess.js), unless Play has been pressed for it already
     if (play.guess && moment.plays && play.taught && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
-      Object.assign(show, askFirst({ player, id, source: play.reel, clips, show, guess: play.guess }));
+      const asks = askFirst({ player, id, source: play.reel, clips, show, guess: play.guess });
+      turned = Boolean(asks);
+      Object.assign(show, asks);
     }
     opened = play;
     Object.assign(show, endFor(play, show));
@@ -976,7 +981,7 @@ export function startWatching() {
 
   // nothing to play, for good: Reelie under `sign`, and `words` under the picture. Nothing is offered to pass on, or to come
   const nothingToPlay = (sign, words) => {
-    if (started) player.stop();   // the rest of it is not coming
+    player.drop();   // the rest of it is not coming, and nothing plays it: one that failed as it played went on behind the sorry, by the space bar (25 Dec 2026)
     player.dropPress();   // nor what a press on Play waits for
     waiting = false;
     sorry = sign;
@@ -988,6 +993,7 @@ export function startWatching() {
     if (maker) notes?.gone();   // nor anything to follow: whoever was sent it keeps the box, which makes one of their own
     requestAnimationFrame(draw);
     for (const send of sends) send.hidden = true;   // nothing to pass on
+    noList?.querySelector('button')?.setAttribute('hidden', '');   // nor to keep: Keep it put a reel there is not in Your reels. Delete it stays, for what was asked
     for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
     say(words);
     if (started) player.setWords([words], 0);   // the lines under the picture are the player's by now: deleted as a friend watched, it said "Ready. Press Play" with no Play to press (24 Dec 2026)
@@ -995,11 +1001,11 @@ export function startWatching() {
 
   // Whoever made a reel may change a line of it while somebody watches it (line.js). They hear it out as it began, every line of
   // it, and as it ends the page asks for it once more, so that Play again has the new line. Whoever made it has it already.
-  let changes = 0;
+  let changes = 0, turned = false;   // and whether it plays with its answer last (askFirst), so no scene of it is where it was
   root.addEventListener('reelend', async () => {
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
-      if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
+      if (turned || play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
       player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
       heed(play);
@@ -1013,7 +1019,11 @@ export function startWatching() {
     if (detail.how !== 'asked') { tellUnheard(id, detail); return; }
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
-      if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
+      // deleted as somebody watched it, its lines went by in silence to an end that offered to send it on (25 Dec 2026)
+      if (play.state === 'gone') { started = true; nothingToPlay('THIS REEL HAS GONE', GONE_SAYS); return; }
+      // a friend who guessed hears the answer last (askFirst): the reel in its own order said one line twice, and never the answer (25 Dec 2026)
+      if (turned && play.clips) player.takeClips(local(play.clips), false, play.guesses);
+      else if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
     } catch { /* the narrator looks again for what it had */ }
   });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });
@@ -1037,7 +1047,9 @@ export function startWatching() {
     called(play.title);
     leadBack(play.follows);
     sayChecked(play.checked);
-    heed(play);
+    // an ask that reached nobody says nothing of it: heard as an answer, a letter's reel was made of "a question alone", so who to ring jumped over it, it left Your reels, and the
+    // words it was asked with went from the tab (25 Dec 2026)
+    if (play.state !== 'unreachable') heed(play);
     sayHelp(play.help);
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');
@@ -1090,7 +1102,7 @@ export function startWatching() {
       // it can have failed before Claude had read what was typed: asked on, as while one plays, so that who to ring still comes (24 Dec 2026)
       if (play.state === 'failed' && !moment.known) for (const ms of [1000, ...HEARS_MS]) setTimeout(() => hearAgain(), ms);
       if (stage) tab(play.state === 'failed' ? 'Not made: ' : '');
-      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? 'This reel has gone: whoever made it has deleted it.' : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true }));
+      nothingToPlay(play.state === 'gone' ? 'THIS REEL HAS GONE' : 'NO REEL THIS TIME', play.state === 'gone' ? GONE_SAYS : failedSays(play.error, { paused: play.paused === true, kept: back.length > 0, givenBack: play.givenBack === true }));
       if (play.givenBack) oneMore();
       if (play.state === 'failed') {
         // no reel could be made for anyone just then (no credit left): something else would fail too. Where a reel kept
@@ -1109,7 +1121,8 @@ export function startWatching() {
     // do but wait (flow round 1216d, Tia). Its link is good as soon as it is written, so it comes as the reel can be played
     const soon = ['queued', 'writing'].includes(play.state) || (play.state === 'recording' && !started && !play.playable);
     // but Put it on my website comes with Save, once every line is read: until then it stood by itself at the right of the room Save keeps (24 Dec 2026)
-    for (const send of sends) send.hidden = soon || (play.state === 'recording' && 'website' in send.dataset);
+    // An ask that reached nobody leaves them as they were: over a reel not yet made they came, gold, for as long as the line was down (25 Dec 2026)
+    if (play.state !== 'unreachable') for (const send of sends) send.hidden = soon || (play.state === 'recording' && 'website' in send.dataset);
     if (started) {
       if (play.state === 'recording' && play.clips) {
         player.takeReel(play.reel, local(play.clips), true, play.guesses);   // the lines read since, and any words or picture put right
