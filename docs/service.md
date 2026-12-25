@@ -571,15 +571,17 @@ A reel used to wait for its last line before anything played. Now:
 - **If the player does get to a line that has not come** (someone presses Next, or Peter
   slows down), it waits for it, saying "This line is still being recorded", rather than
   read it in the browser's own voice; the scene then starts from the top with his. Its picture
-  waits with it (25 Dec 2026).
+  waits with it, whole, as before Play (25 Dec 2026).
 - **What a scene says, shows and is heard in changes together** (`src/late.js`). The fact check
   may put a line right before it is recorded, or after, and a recording is found by its line's
   words: a player given the new recordings and not the new words read the old ones in the
   device's own voice (23 December 2026). So each look brings the whole reel as it is by then
   (`takeReel` in `site/js/player.js`). The scene being said is heard out as it began, picture
-  and all, and is the new one when it is played again, or played on after a pause in the middle of it.
+  and all, and is the new one when it is played again, or played on after a pause in the middle of it, or gone back into
+  by the bar (`isOld` in both players).
 - **What the fact check finds is put in before the critic is waited for** (25 Dec 2026): in a voice
-  faster than the check, a line that had been known to be wrong for 12 seconds was still said.
+  faster than the check, a line that had been known to be wrong for 12 seconds was still said. Each picture put right goes in as it
+  is ready too, and one that the words as they are by then will not play with stays out (`keepPictures`).
 - **A line with no recording to play is told to the log**, by the reel's id and the scene's
   number, never its words: `unheard: <id> scene 5 of 6 ...`, and then `had no recording to play
   until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the

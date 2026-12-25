@@ -39,6 +39,7 @@ describe('a line still being recorded', () => {
       await pass(8500);
       assert.deepEqual([page.player.index, page.narrator.lastSource], [1, 'waiting']);
       assert.ok(page.player.elapsedMs < 100, `${page.player.elapsedMs} ms into a picture with nobody saying a word`);
+      assert.ok(page.sceneTime() >= 3, 'and whole, not the empty place it begins with');
       now = { state: 'ready', title: 'Tea', reel: reelOf(FOUR), clips: clipsOf(FOUR) };
       await pass(4000);
       assert.equal(page.narrator.lastSource, 'clip');
@@ -69,6 +70,44 @@ describe('a line still being recorded', () => {
       await pass(1000);
       page.toggle();
       assert.ok(at > 500 && page.player.elapsedMs >= at);
+    });
+  });
+
+  it('that is put right after it was heard is never said again as it was, where somebody goes back in it with a key of the bar', () => {
+    const wrong = [FOUR[0], 'You have fourteen days to pay.', ...FOUR.slice(2)], right = wrong.with(1, 'You have twenty eight days to pay.');
+    let now = { state: 'recording', title: 'Tea', reel: reelOf(wrong), clips: clipsOf(wrong, 4).map((clip) => ({ ...clip, seconds: 9 })), playable: true, lines: 4, recorded: 4, guesses: [] };
+    return watching({ id, answer: () => now, seconds: () => 9 }, async ({ page, said, pass }) => {
+      page.start();
+      await pass(500);
+      page.onward();
+      await pass(4000);
+      now = { state: 'ready', title: 'Tea', reel: reelOf(right), clips: now.clips.with(1, { text: right[1], file: `${BASE}/r/${id}/audio/s9.mp3`, seconds: 9 }) };
+      await pass(3500);
+      for (const does of page.seek.heard.keydown) does({ key: 'ArrowLeft', target: page.seek, preventDefault() {} });
+      await pass(1000);
+      assert.deepEqual([page.player.index, page.player.playing, /s9/.test(said.at(-1).by)], [1, true, true]);
+    });
+  });
+
+  it('that is put right after it was heard is never said again as it was, where somebody drags back to it', () => {
+    const wrong = [FOUR[0], 'You have fourteen days to pay.', ...FOUR.slice(2)], right = wrong.with(1, 'You have twenty eight days to pay.');
+    let now = { state: 'recording', title: 'Tea', reel: reelOf(wrong), clips: clipsOf(wrong, 4), playable: true, lines: 4, recorded: 4, guesses: [] };
+    return watching({ id, answer: () => now }, async ({ page, said, pass }) => {
+      page.start();
+      await pass(500);
+      page.onward();
+      await pass(500);
+      now = { state: 'ready', title: 'Tea', reel: reelOf(right), clips: clipsOf(right).with(1, { text: right[1], file: `${BASE}/r/${id}/audio/s9.mp3`, seconds: 4 }) };
+      await pass(2500);
+      assert.equal(page.player.index, 1);
+      page.seek.setPointerCapture = () => {};
+      const bar = page.seek.getBoundingClientRect;
+      page.seek.getBoundingClientRect = () => ({ left: 0, width: 1000, top: 0, height: 10 });
+      const { total } = page.timeline ?? { total: 16000 }, at = { clientX: (4100 / total) * 1000, clientY: 5, pointerId: 1, button: 0, preventDefault() {} };
+      for (const name of ['pointerdown', 'pointerup']) page.seek.dispatchEvent(Object.assign(new Event(name), at));
+      page.seek.getBoundingClientRect = bar;
+      await pass(1000);
+      assert.deepEqual([page.player.index, /s9/.test(said.at(-1).by)], [1, true]);
     });
   });
 

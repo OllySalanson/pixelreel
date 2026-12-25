@@ -2881,7 +2881,20 @@ export class Reels {
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // a reel with its pictures put right is kept with the words as they are: the fact check may have mended those since it was looked at
-        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(asPictured(raw, looksAt, facts.words, this.bank), facts.words) : raw));
+        const keepPictures = (raw) => {
+          let now = raw;
+          // its words as they were put right may not go on a picture put right since (a sum nobody knows, on a number that counts up to it): then the pictures give way, as no reel may be lost to them
+          if (facts) {
+            now = withWords(asPictured(raw, looksAt, facts.words, this.bank), facts.words);
+            if (status.checked) now = withChecked(now, status.checked, status.language ?? 'english');
+            try { this.check(now); } catch (err) {
+              if (!(err instanceof ReelError)) throw err;
+              this.log(`${id}: its words as they were put right do not go on its new pictures, so those stay out: ${err.problems.join('; ')}`);
+              now = facts.raw;
+            }
+          }
+          return this.put(id, 'reel.json', JSON.stringify(now));
+        };
         // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
         // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
         // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
@@ -2897,7 +2910,9 @@ export class Reels {
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
             if (!this.critic) return righted;
             const looked = await this.critic(raw, { id });
-            return { written, looked: { ...looked, raw: keptStill(raw, looked.raw) } };
+            const seenAs = keptStill(raw, looked.raw);   // and so are these, though the fact check may still be out
+            if (seenAs !== raw) inTurn(() => (dropped ? null : keepPictures(seenAs)), 'put its pictures right');
+            return { written, looked: { ...looked, raw: seenAs } };
           }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;
@@ -3016,7 +3031,10 @@ export class Reels {
                 }, 'note a line read again');
               });
               if (!(await this.status(id))) return;   // deleted meanwhile
-              await this.put(id, 'reel.json', JSON.stringify(facts.raw));
+              // in its turn, and with the pictures put right meanwhile: a right one went back to the wrong one until the critic had answered (25 Dec 2026)
+              let lost = null;
+              await inTurn(() => (righted && righted.looked.raw !== righted.written ? keepPictures(righted.looked.raw) : this.put(id, 'reel.json', JSON.stringify(facts.raw))).catch((err) => { lost = err; }), 'put its facts right');
+              if (lost) throw lost;
               await keepVoice();
             }
           }
