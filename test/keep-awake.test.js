@@ -38,6 +38,15 @@ const within = async (most, look) => { for (const by = Date.now() + most; Date.n
  */
 const until = (look, most = 8000) => within(5 * most, look);
 
+/**
+ * Ends every copy started here however this file ends, a runner that is killed too: a copy whose processor is stopped cannot tell that nobody is there any more, and about a hundred
+ * of them, each left by a run cut off, filled a computer's memory on 25 December 2026. It is told of each as it starts and as it goes, down a pipe that shuts with this process.
+ */
+const warden = spawn('sh', ['-c', 'all=" "; while read -r how pid; do case $how in on) all="$all$pid ";; off) all="${all%% $pid *} ${all#* $pid }";; esac; done; for pid in $all; do kill -9 "-$pid"; done 2>/dev/null'], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] });
+warden.stdin.on('error', () => {});
+warden.unref();
+warden.stdin.unref?.();
+
 /** The host: one address, whichever copy has the traffic, and each copy's processor stopped `idle` ms after its last request ends. */
 async function host({ idle = 40 } = {}) {
   const front = { copies: [], now: null, passed: [] };
@@ -64,11 +73,12 @@ async function host({ idle = 40 } = {}) {
   front.start = async (file, env, { answers = 'answering', args = [], release = front.copies.length + 1, traffic = true, always = false } = {}) => {
     const port = await freePort(), kept = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^(PIXELREEL|ANTHROPIC|NODE_TEST)/.test(name)));
     const child = spawn(process.execPath, [...args, file], { cwd: new URL('..', import.meta.url), detached: true, env: { ...kept, ...env, COPY_PORT: String(port), PORT: String(port), COPY_URL: front.url, PIXELREEL_URL: front.url, K_REVISION: `copy-${String(release).padStart(5, '0')}-abc` } });
+    warden.stdin.write(`on ${child.pid}\n`);
     const signal = (name) => { try { process.kill(-child.pid, name); } catch { /* gone */ } };   // its own children too, such as the voice
     const copy = {
-      port, open: 0, stopped: false, over: false, said: [], stops: 0,
+      port, open: 0, stopped: false, over: false, said: [], stops: 0, bare: 0,
       goOn() { copy.stopped = false; signal('SIGCONT'); },
-      rest() { if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
+      rest() { if (!copy.open) copy.bare++; if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
       // as it lies: let go on for a moment first, one with an email due sent it before it was gone, and the next copy had none to send (25 Dec 2026)
       kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGKILL'); },
       /** As a release does once another copy has the traffic: it is told to stop when its last request is over, and given a processor for ten seconds. */
@@ -87,7 +97,7 @@ async function host({ idle = 40 } = {}) {
       /** Whether it has not said `what` in `ms`. */
       silent: async (what, ms) => !(await within(ms, () => copy.said.join('').includes(what)))
     };
-    copy.gone = new Promise((ok) => { child.on('exit', () => { copy.over = true; ok(); }); });
+    copy.gone = new Promise((ok) => { child.on('exit', () => { copy.over = true; warden.stdin.write(`off ${child.pid}\n`); ok(); }); });
     for (const out of [child.stdout, child.stderr]) out.on('data', (words) => copy.said.push(String(words)));
     front.copies.push(copy);
     front.now ??= copy;
@@ -123,7 +133,8 @@ async function host({ idle = 40 } = {}) {
   return front;
 }
 
-describe('a service whose processor stops between requests', { concurrency: true }, () => {
+// each starts real copies, two or three at a time: all at once on GitHub's own machine, and two at once on anybody's
+describe('a service whose processor stops between requests', { concurrency: process.env.CI ? true : 2 }, () => {
   it('leaves a reel half made when its page is shut, as it was', async () => {
     const front = await host(), copy = await front.copy({ KEEP: '0' });
     const id = await front.ask();
@@ -319,6 +330,12 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), JSON.stringify(await front.status(id)));
     assert.equal(bad.said.join('').includes('reads'), false, 'made there');
     assert.ok(back.said.join('').includes('reads'));
+  });
+
+  it('has one of its requests open all along, where work lets nothing else have a turn for longer than any of them is held', async () => {
+    const front = await host(), copy = await front.copy({ RENEW: '500', WRITES: '300', BLOCKS: '1700' }), id = await front.ask(), { bare } = copy;
+    assert.ok(await until(async () => (await front.status(id)).state === 'ready', 5000), `${JSON.stringify(await front.status(id))}\n${copy.said.join('')}`);
+    assert.equal(copy.bare, bare, 'a moment with none open is one it can be stopped in, as it was two or three times a day in these tests (25 Dec 2026)');
   });
 
   it('makes reels again where the traffic comes back to it before the host has stopped it', async () => {

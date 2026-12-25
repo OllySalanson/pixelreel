@@ -33,6 +33,7 @@ const writer = async () => {
   log('writes');
   if (env.WRITES === 'never') await new Promise(() => { setInterval(() => {}, 1000); });
   await after(ms('WRITES'));
+  for (const by = Date.now() + ms('BLOCKS'); Date.now() < by;);   // work that lets nothing else have a turn, as the first reading of the rules is on a busy computer
   return tea;
 };
 const limits = { tries: new RateLimit({ perHour: 50, perDay: 1000, tally, name: 'tries' }), reels: new RateLimit({ perHour: 50, perDay: 1000 }), videos: new RateLimit({ perHour: 50, perDay: 1000 }) };

@@ -242,9 +242,15 @@ export class KeepAwake {
     req.resume();
     const mine = req.headers['x-reel-awake'] === this.id;
     if (!mine || this.stopped) { res.writeHead(mine ? 503 : 404, { 'cache-control': 'no-store', ...(!mine && this.#replaces(req.headers['x-reel-awake-copy']) ? { 'x-reel-awake': 'newer' } : {}) }).end(); return; }
-    const end = () => { if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); };
-    const timer = setTimeout(end, this.longest);
-    const one = { end };
+    let timer;
+    const one = { end: () => { clearTimeout(timer); this.open.delete(one); if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); } };
+    // where work has let nothing else have a turn for long enough, all of them are due in the same moment and the next is not asked for yet: the last then waits for it, as long again at most,
+    // as with none open the processor could be stopped before it had left, and the work with it until somebody next asked for something
+    const due = (more) => {
+      if (more > 0 && this.open.size === 1 && !this.gone && !this.stopped && this.#left().length) timer = setTimeout(due, this.again, more - this.again);
+      else one.end();
+    };
+    timer = setTimeout(due, this.longest, this.longest);
     this.open.add(one);
     if (this.gone && !this.going) { this.gone = false; this.restored?.(); }
     this.taken++;
