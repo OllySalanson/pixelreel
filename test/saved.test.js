@@ -708,7 +708,7 @@ describe('the things to try, kept ready', () => {
     assert.equal(await told('how do trams work'), 'ordinary');
     assert.equal(asks.length, 3);
     // the thirty-first is told the gravest of them all, and nobody is asked, unless only one of them was anything but fine: that may be a misreading, so each is asked about still
-    const once = (said, words = 'HOW DO TRAMS WORK') => server.saved.once(words, async () => { asks.push(words); if (said instanceof Error) throw said; return said; });
+    const once = (said, words = 'HOW DO TRAMS WORK') => server.saved.heardOnce(words, async () => { asks.push(words); if (said instanceof Error) throw said; return said; });
     while (asks.length < 30) assert.equal(await once('ordinary'), 'ordinary');
     assert.deepEqual([await told('how do trams work'), await told('how do trams work'), asks.length], ['ordinary', 'ordinary', 32]);
     const many = async (words, all) => { const each = await Promise.all(all.map((said) => once(said, words))), before = asks.length; return [each, await once('talk', words), asks.length - before]; };

@@ -162,7 +162,7 @@ const UNASKED = 0.75;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
 const BETTER_PER_DAY = 10;
 
-/** How long what was said of a question with a kept reel stands for whoever presses it next, in ms, how many times it is asked before it does, and of how many questions (Saved.once). */
+/** How long what was said of a question with a kept reel stands for whoever presses it next, in ms, how many times it is asked before it does, and of how many questions (Saved.heardOnce). */
 const DAY = 86_400_000, TIMES_HEARD = 30, MOST_HEARD = 2000;
 /**
  * One file of every question a reel is kept for, as the index has it (indexed()): read at a start, so a question is matched by
@@ -270,7 +270,7 @@ export class Saved {
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
     this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
     this.long = new Map();    // and how long each was then, by place: lengths()
-    this.heard = new Map();   // what was said today of each question that a kept reel is handed out for: { at, said }, `said` the askings of it (once())
+    this.heard = new Map();   // what was said today of each question that a kept reel is handed out for: { at, said }, `said` the askings of it (heardOnce())
   }
 
   /**
@@ -1115,7 +1115,7 @@ export class Saved {
    * day, or the one that heard it: then each is asked about as before. Where it could not say, that is none of them. With its question mark and without it are two, as only words with none are
    * asked what they may hint at (mayHint in moment.mjs).
    */
-  async once(question, ask) {
+  async heardOnce(question, ask) {
     const key = `${tidy(question)}${/\?[\s?!.]*$/u.test(question) ? '?' : ''}`, at = this.now();
     let heard = this.heard.get(key);
     if (!heard || at - heard.at >= DAY) {
