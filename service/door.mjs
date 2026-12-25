@@ -445,6 +445,8 @@ export class Door {
         const { ids, period } = await this.#device(req, this.settings.without.period);
         if (ids.includes(id)) return { headers: this.#lists(ids.filter((one) => one !== id), period), told: {} };
       }
+      const theirs = counted?.account ?? (await this.who(req))?.id;
+      if (theirs) await this.accounts.forgetQuiet(theirs, id);
       if (!counted) return nothing;
       const account = counted.account ? null : await this.who(req);
       if (counted.account) {
@@ -556,6 +558,7 @@ export class Door {
     const given = await this.body(req, REELS_BYTES);
     if (!given || typeof given !== 'object') { json(res, 400, { error: DOOR_LOST_SAYS }); return; }
     const list = await this.lists.add(account.id, given);
+    for (const { id } of Array.isArray(given.gone) ? given.gone : []) if (account.quietly?.some((one) => one.reel === id)) await this.accounts.forgetQuiet(account.id, id);   // deleted on a device that was signed out
     // one that showed who to ring, and so was not counted, is once whoever made it presses Keep it
     for (const reel of Array.isArray(given.reels) ? given.reels : []) {
       if (reel?.kept && account.quietly?.some((one) => one.reel === reel.id && one.as === 'quiet')) await this.accounts.kept(account.id, reel.id, this.allowanceOf(account));

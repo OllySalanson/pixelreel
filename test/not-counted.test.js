@@ -296,4 +296,24 @@ describe('the count an account keeps', () => {
     assert.equal(await accounts.stopped(id, { ...taken, at }, 'r2'), 'back');
     assert.equal((await db.get(`accounts/${id}`)).data.made.count, 0);
   });
+
+  // deleted, it was gone everywhere but beside their account, which went on naming it as one that showed who to ring (25 Dec 2026)
+  it('says nothing more of one once it is deleted, gives it back no second time, and counts it as one of the day\'s all the same', async () => {
+    let at = Date.parse('2027-01-31T12:00:00Z');
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => at }), id = 'a'.repeat(32), taken = { most: 9, period: 'month', at }, has = async () => (await db.get(`accounts/${id}`)).data;
+    await db.put(`accounts/${id}`, { email: 'jo@example.org', plan: 'free', joined: '2027-01-01', made: { period: '2027-01', count: 5 } });
+    for (const reel of ['r1', 'r2', 'r3']) assert.equal(await accounts.quietly(id, { reel, taken }), true);
+    await accounts.forgetQuiet(id, 'r1');
+    await accounts.forgetQuiet(id, 'r1');
+    await accounts.forgetQuiet(id, 'other');
+    const now = await has();
+    assert.deepEqual([now.quietly, now.given, now.made.count], [[{ reel: 'r3', day: '2027-01-31', as: 'quiet' }, { reel: 'r2', day: '2027-01-31', as: 'quiet' }, { day: '2027-01-31', as: 'quiet' }], ['r1'], 2]);
+    assert.equal(await accounts.stopped(id, taken, 'r1'), 'back');
+    assert.ok(!(await accounts.giveBack(id, taken, 'r1')) && !(await accounts.quietly(id, { reel: 'r1', taken })));
+    assert.equal((await has()).made.count, 2, 'given back once');
+    assert.equal(await accounts.quietly(id, { reel: 'r4', taken }), false, 'a fourth in a day counts, though one is deleted');
+    at += 86_400_000;
+    await accounts.forgetQuiet(id, 'r2');
+    assert.deepEqual((await has()).quietly.map(({ reel }) => reel), ['r4', 'r3'], 'and nothing at all of a day before');
+  });
 });
