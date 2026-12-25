@@ -4180,6 +4180,11 @@ above), nothing else is said over it (`callsNow` in `site/js/official.js`): to a
 999, would tell somebody there was time, and under it "Nobody has checked this reel yet." made people with a pain in the chest
 doubt the 999 (five of eight fresh readers, 24 December 2026).
 
+**Beside the gentle cards it stands first** (25 Dec 2026). "You can ring just to talk", and the cards for food and a roof, say nothing of what was asked: over "my baby
+hasnt kicked today" the card for talking took "Ring your midwife or maternity unit now" off the page, over "my son is missing" the police, and over
+bailiffs the debt line. So beside those four (`ringsAll` in `site/js/quiet.js`) the service's own line stays, over the card, unless the card has its numbers already (`rungAlready`).
+Beside every other card who to ring is the card's alone.
+
 **After a changed line.** Whoever made a reel can change a line of it ([A line changed](#a-line-changed)), and nobody checks
 their words. So its page says who to ring and that nobody has checked it again, though its facts stood before
 (`changed` in its status, `helpOf`). A page already open says so the next time it is opened.
