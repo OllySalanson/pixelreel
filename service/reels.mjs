@@ -1430,7 +1430,7 @@ export class Reels {
       // one of the site's own questions, and its reel, are known to be no trouble of anybody's. Claude was asked of each at every press, and an afternoon of one school's presses
       // could use up its day: nobody in trouble was heard by it from then till midnight (25 Dec 2026)
       if (await this.playful(this, status.id, status, () => kept)) {
-        for (const by of ['asked', 'made']) if (!known[by]) await this.tellMoment(status.id, by, ORDINARY);
+        for (const by of ['asked', 'made']) if (!known[by]) await this.askOnce(status.id, by, () => this.tellMoment(status.id, by, ORDINARY));   // never over what a line its maker changed meanwhile was heard to say
         return;
       }
       const notes = known.asked ? [] : kept, reel = known.made ? null : await this.written(status.id);

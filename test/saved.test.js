@@ -890,6 +890,21 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual([asks, typed.momentAsked, typed.momentMade], [['how do trams work', 'its reel'], 'ordinary', 'ordinary'], 'and what anybody types themselves is');
   });
 
+  it('writes nothing over what a line its maker changed was heard to say, while it was being found to be one of the site\'s own', async () => {
+    const { reels, makeReady, server } = service('our-own-changed', { general: () => false }), local = await listening(server);
+    await makeReady();
+    const { id } = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json();
+    await server.written();
+    await reels.idle();
+    const status = await reels.status(id);
+    reels.momentOf = async () => 'ordinary';
+    reels.playful = async () => { reels.moments.set(id, { made: 'home' }); return true; };   // heard this very moment
+    reels.judged.delete(id);
+    reels.judgeLate(status);
+    await reels.judged.get(id);
+    assert.deepEqual([reels.moment(await reels.status(id)).made, reels.moments.get(id).made], ['home', 'home']);
+  });
+
   it('is asked about once, though its page was being opened as the answer came', async () => {
     let asks = 0, known;
     const answer = new Promise((done) => { known = done; }), { reels, server } = service('opened', { general: () => false, momentOf: async (_words, { made } = {}) => { asks++; if (made) await answer; return 'ordinary'; } }), local = await listening(server);
