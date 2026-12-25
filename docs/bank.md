@@ -821,6 +821,10 @@ Anyone can play with the bank and look through it at `/bank` on the website (the
 at the foot of every page). The box to find a picture is first, and what it finds takes the
 place of the rest of the page.
 
+The box finds what has all of what was typed, together; then, of several words, what is any of them ("cats and dogs"); and it
+reads a word nothing is found by as the nearest that something is ("elefant", "fone", "icecream"), by its letters or its sound,
+saying so: "Did you mean elephant?" (`searchIn` in `site/js/bank.js`; 25 Dec 2026). Where nothing is near it guesses at nothing.
+
 Then the cartoon machine (`site/js/daft.js`): a sentence cut in four like a child's flap book
 ("A penguin / eats / a double-decker bus / on Mars"), and the player acting it out. Any line
 pressed turns over. Who, what and where are on its lists (`site/js/daft-list.js`), each a
@@ -839,7 +843,9 @@ every one to be drawn. It is the same for everybody, and knows nothing of what a
 Under it is every picture drawn so far, on shelves, one a group, slid along sideways or opened
 out, under names a visitor reads ("Birds,
 bugs and sea life" is `animals-air-water`: `GROUP_TITLES` in `service/shelf.mjs`, which a test
-holds to have every group), found by any word that finds it, and shown large with a press. It
+holds to have every group), found by any word that finds it, and shown large with a press. The
+player's own drawings, which no bank file has (a dog, the sun, a house), stand among them
+(`OWN_SHELVES`; 25 Dec 2026): a new one needs a shelf there, as a test says. It
 shows nothing a visitor need not see: no names still to draw, none given up on, nobody who
 drew a picture and nothing a reader took it for. `npm run bank -- browse` is for that (above).
 

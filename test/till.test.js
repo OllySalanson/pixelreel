@@ -249,7 +249,7 @@ describe('the till, as a visitor pays at it', () => {
     // 600 watched in an hour at one school, and a member there with ten left was told "No more reels just now" (24 Dec 2026)
     const kept = new RateLimit({ perHour: 2, perDay: Infinity }), writer = async (_source, { onCost } = {}) => { onCost?.(1); return tea; };
     writer.made = { told: 'as it is told now' };
-    const school = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }), kept }, writer, trustProxy: true, door, money, kept: { examples: ['Why do stars twinkle?'], every: 2, patience: 5000 }, log: (line) => logged.push(line) });
+    const school = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }), kept }, writer, trustProxy: true, door, money, kept: { examples: ['Why do stars twinkle?'], every: 2, patience: 60_000 }, log: (line) => logged.push(line) });
     await new Promise((ok) => { school.listen(0, '127.0.0.1', ok); });
     try {
       const { jo } = await member(), had = await jo.left(), ask = (question) => fetch(`http://127.0.0.1:${school.address().port}/try`, { method: 'POST', headers: { ...jo.headers, 'x-reel-check': `good:make:${Math.random()}` }, body: JSON.stringify({ notes: [question] }) });
@@ -1376,7 +1376,8 @@ describe('the pages, with the till off and on', () => {
   it('has a page of plans only while it is on, each with its name, price, reels and what it gives, to choose', () => {
     assert.deepEqual([null, off, on].map((door) => [pagesAt(door)['/you'], pagesAt(door)['/plans']]), [[undefined, undefined], ['you', undefined], ['you', 'plans']]);
     assert.deepEqual([null, off, on].map((door) => sitemapXml(BASE, door).includes('/plans<')), [false, false, true]);
-    assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
+    assert.ok(!sitemapXml(BASE, on).includes('/you<') && !sitemapXml(BASE, on).includes('/yours<'), 'and somebody\'s account, and the reels on their device, are nobody\'s to find');
+    assert.match(page('plans', on), /<meta name="description" content="It is free to try\. You only pay if you want more new reels: from £1 or \$2 a month\. Stop in one press\.">/, 'what somebody who looks up its price wants to know');
     const html = page('plans', on), seats = html.split('<li class="seat').slice(1).map((seat) => seat.split('</li>')[0]), cards = seats.filter((seat) => seat.includes(' data-plan="'));
     assert.deepEqual(cards.map((card) => [/data-plan="([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => [card.includes('Ends with your logo. First in the queue.'), card.includes('Stop any time.')]), [[false, true], [true, false]], 'what the big one gives, on it alone, and one short line on each');

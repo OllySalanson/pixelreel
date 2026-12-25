@@ -5,7 +5,7 @@ export const says = [
   'Turning it off and on again clears the stuck state. Everything starts fresh, like a first switch-on.',
   'As you use a device, programs leave bits in its temporary memory. Bits clash, settings drift, and it slows or freezes.',
   'Think of that memory as a desk never cleared for weeks. Papers pile up, useful things get buried, and nothing\'s easy to find.',
-  'Switching off cuts the power, so that temporary memory empties at once. When it starts again, programs rebuild it from scratch, cleanly.',
+  'Switching off clears that temporary memory, though it can take a few seconds. On a Windows computer, choose Restart instead, because Shut down can keep some of the old muddle.',
   'Your saved photos and documents live on proper storage, not that temporary memory. So restarting wipes the mess without wiping your files away.',
   'It also reloads the bits that talk to the screen, sound and network. Timers reset, connections remake, and a fresh start often unfreezes things.',
   'That\'s why it\'s worth trying first, after saving your work. If the same fault returns, it may need an update or a repair.'
