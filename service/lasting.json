@@ -69,7 +69,7 @@
   ["Two-step checks", "A stolen password alone isn't enough.", "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you."],
   ["Why leaks matter", "Old leaks explain later break-ins.", "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."]
  ] },
- "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/"]], "scenes": [
+ "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/", "aside"]], "scenes": [
   ["Stuck jar", "Tap, grip, twist, and let air in.", "Tap the lid edge, towel grip it, then twist. Warm water or a spoon lift helps air in."],
   ["Why it sticks", "As the food cools, outside air presses the lid tight.", "As food cools, air inside shrinks, leaving lower pressure than outside. That outside air presses the lid down tight."],
   ["Break the seal", "A tap on the edge lets air hiss in.", "Tap the lid rim round with a spoon. That cracks the seal, like a suction cup peeling off glass, letting air in."],
@@ -648,7 +648,7 @@
   ["Carefully limited", "Too much money can push prices up.", "A central bank keeps watch on how much money there is. Make far too much of it, and people lose faith while prices rise."],
   ["Trust passes round", "Shops can spend notes onwards.", "Shops take notes because they can pay wages, rent and suppliers with them. Each exchange keeps that shared trust alive."],
   ["Remember this", "Law, need and trust do it.", "The note rests on law, need and trust, not gold in a vault. Lose that trust, and its value fades."]] },
- "how-do-banks-make-money-from-savings": { "question": "How do banks make money from savings?", "from": [["the Bank of England, on how money is made","https://www.bankofengland.co.uk/explainers/how-is-money-created"],["Economics Help","https://www.economicshelp.org/blog/glossary/banks/"]], "scenes": [
+ "how-do-banks-make-money-from-savings": { "question": "How do banks make money from savings?", "from": [["the Bank of England, on how money is made","https://www.bankofengland.co.uk/explainers/how-is-money-created", "aside"],["Economics Help","https://www.economicshelp.org/blog/glossary/banks/"]], "scenes": [
   ["The answer", "The gap pays the costs. The rest is profit.", "Banks charge borrowers more interest than they pay savers. That gap pays the bank's costs, and what is left is profit."],
   ["Your deposit", "Savings help the bank to lend.", "Your money doesn't just sit in a vault. The bank keeps some handy, and the rest helps it to lend."],
   ["Borrowers pay more", "Higher borrowing rates cover costs and profit.", "Borrowers pay higher rates than savers earn. The extra covers bad loans and running costs, and what's left is profit."],
@@ -671,7 +671,7 @@
   ["A higher rate", "Fall behind, and the cheap rate can go.", "Fall behind, and you may lose a cheap rate. The card's usual rate, often far higher, then makes every month cost more."],
   ["One hundred grows", "Fees and interest can leave far more owed.", "Owe one hundred pounds at high interest, with fees added. A year later, you may owe far more than that."],
   ["Stop the snowball", "Can't pay? A debt charity helps for free.", "If you can, pay more than the minimum, and on time. If you can't, a debt charity will help you for free, and the sooner you ask, the easier it is."]] },
- "how-does-insurance-make-any-money": { "question": "How does insurance make any money?", "search": "How do insurance companies make money?", "from": [["the Financial Conduct Authority, on how much is paid out","https://www.fca.org.uk/data/general-insurance-value-measures-data-2025"],["The Motley Fool, on how insurers earn","https://www.fool.com/investing/stock-market/market-sectors/financials/insurance-stocks/how-insurance-companies-make-money/"]], "scenes": [
+ "how-does-insurance-make-any-money": { "question": "How does insurance make any money?", "search": "How do insurance companies make money?", "from": [["the Financial Conduct Authority, on how much is paid out","https://www.fca.org.uk/data/general-insurance-value-measures-data-2025", "aside"],["The Motley Fool, on how insurers earn","https://www.fool.com/investing/stock-market/market-sectors/financials/insurance-stocks/how-insurance-companies-make-money/"]], "scenes": [
   ["The answer", "Many pay a little. A few claim.", "An insurer charges everybody a little, pays the few who claim, and invests the rest while it waits. What is left after its costs is profit."],
   ["A shared pot", "Thousands pay a little each.", "One house fire could ruin one family, so thousands pay a small premium. Together that makes a big shared pot."],
   ["Few people claim", "Most people make no claim in a year.", "In any year, most people with home or car insurance make no claim at all. So a small payment from everybody covers the few big bills."],

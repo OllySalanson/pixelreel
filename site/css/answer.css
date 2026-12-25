@@ -4,6 +4,15 @@
 .reel-still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .answer .reel-screen canvas { position: relative; }
 
+/* the question, its answer in a sentence and who says so, over the cartoon: eight strangers in eight wanted it there, and changed to it where they had met the other first (25 Dec 2026) */
+.answer-head { margin-bottom: 1rem; }
+.answer-head h1 { max-width: none; margin: 0; font-size: clamp(1.875rem, 3.2vw, 2.75rem); line-height: 1.1; }
+.answer-says { max-width: 46rem; margin: 0.4rem 0 0; font-size: 1.25rem; line-height: calc(var(--leading) - 0.15); }
+.answer-from { margin: 0.25rem 0 0; font-size: 1rem; }
+.answer-from a { color: inherit; }
+.watch.answer { padding-top: 0.75rem; }
+html[data-short] .answer .watch-in { --over: 21.5rem; }   /* what is over and under the picture (site.css), and the answer */
+
 /* the strip: a page of a comic, black round every picture and its words in a cream box under it; the last is empty. Its squares are a screen's: on
    paper an answer's page says them again below, and the cards under any other reel print as they always did (site.css) */
 .strip-part { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--paper); }
@@ -11,6 +20,7 @@
 @media screen {
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
 .strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; background: #fffcf2; color: #1a1a1a; }
+.strip > li.on-paper { display: none; }   /* an answer's first square is its answer, which stands over the cartoon: read twice on one page, six strangers in eight said so */
 .strip > li > p { margin: 0; padding: 0.75rem 1rem 1rem; font-size: 1.125rem; line-height: calc(var(--leading) - 0.15); max-width: none; }
 }
 .strip-shows { position: relative; border-bottom: var(--u) solid #0b1322; }
@@ -22,13 +32,13 @@
 .strip-yours > a { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 14rem; padding: 1.5rem min(1.5rem, 5vw); color: inherit; text-decoration: none; }
 .strip-yours > a > span { font: min(2.75rem, 17vw)/1 var(--pixel); text-align: center; }   /* no wider than a phone holds "wondered?", where somebody has their browser's own letters doubled: the page was 82px too wide on the narrowest (25 Dec 2026) */
 .strip-yours > a > span::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
-@media screen and (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .strip > li:last-child:nth-child(odd) { grid-column: span 2; } }
+@media screen and (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .strip > li:last-child:nth-child(odd of :not(.on-paper)) { grid-column: span 2; } }
 @media screen and (min-width: 60rem) {
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   /* three to a row, and one row or two of only two, whichever leaves no gap: seven stand 2, 3 and 2, and eight 3, 2 and 3 */
-  .strip > li, .strip > li:last-child:nth-child(odd) { grid-column: span 2; }
-  .strip:has(> :last-child:nth-child(3n + 1)) > li:is(:nth-child(-n + 2), :nth-last-child(-n + 2)):nth-child(n) { grid-column: span 3; }
-  .strip:has(> :last-child:nth-child(3n + 2)) > li:is(:nth-child(4), :nth-child(5)):nth-child(n) { grid-column: span 3; }
+  .strip > li, .strip > li:last-child:nth-child(odd of :not(.on-paper)) { grid-column: span 2; }
+  .strip:has(> :last-child:nth-child(3n + 1 of :not(.on-paper))) > li:is(:nth-child(-n + 2 of :not(.on-paper)), :nth-last-child(-n + 2)):nth-child(n) { grid-column: span 3; }
+  .strip:has(> :last-child:nth-child(3n + 2 of :not(.on-paper))) > li:is(:nth-child(4 of :not(.on-paper)), :nth-child(5 of :not(.on-paper))):nth-child(n) { grid-column: span 3; }
 }
 /* eight small ones and one big, which stands where it leaves no gap in rows of four and of six; on a phone it is last, in a row of its own */
 @container asked (min-width: 36rem) { .asked-next .asked-rest { grid-area: 2 / 3 / span 2 / span 2; } }

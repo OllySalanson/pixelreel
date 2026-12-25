@@ -15,13 +15,13 @@ const WORDS = JSON.parse(readFileSync(new URL('./lasting.json', import.meta.url)
 export const LASTING = Object.keys(WORDS);
 
 /**
- * Page `name`'s question, its scenes, each { title, caption, say }, and the pages its words were held to, each { name, url }; or null where there is no
+ * Page `name`'s question, its scenes, each { title, caption, say }, and the pages its words were held to, each { name, url }, and `aside` for one that bears out something else on the page than the answer; or null where there is no
  * such page. `search` is the question as people type it, for the page's title, where its own is in words of ours ("How does a key know its own lock?").
  */
 export function lastingOf(name) {
   if (!Object.hasOwn(WORDS, name)) return null;
   const { question, search = question, scenes, from = [] } = WORDS[name];
-  return { question, search, from: from.map(([name, url]) => ({ name, url })), scenes: scenes.map(([title, caption, say]) => ({ title, caption, say })) };
+  return { question, search, from: from.map(([name, url, aside]) => ({ name, url, ...(aside ? { aside: true } : {}) })), scenes: scenes.map(([title, caption, say]) => ({ title, caption, say })) };
 }
 
 const byQuestion = new Map(LASTING.map((name) => [WORDS[name].question, name]));
@@ -30,13 +30,13 @@ export const lastingAt = (question) => (byQuestion.has(question) ? `/watch/${byQ
 
 let answers = null;
 /**
- * Page `name`'s reel (reel.json), its pictures timed to the recordings in `manifest` where there are some. Before Play its words are the answer itself,
- * its first line: eight in eight who had searched for the question wanted a sentence, and met a film that said "Sound will start."
+ * Page `name`'s reel (reel.json), its pictures timed to the recordings in `manifest` where there are some. Before Play it says what it is: the answer
+ * itself, its first line, stands over it on the page.
  */
 export function lastingReel(name, manifest = null) {
   answers ??= drawnAnswers();
   const { question, scenes } = lastingOf(name);
-  return answers.over({ format: 'pixelreel/1', title: question, intro: scenes[0].say, scenes: scenes.map((scene) => ({ ...scene, picture: { type: 'title', text: question } })) }, manifest);
+  return answers.over({ format: 'pixelreel/1', title: question, intro: 'Read aloud, with the words on the screen.', scenes: scenes.map((scene) => ({ ...scene, picture: { type: 'title', text: question } })) }, manifest);
 }
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

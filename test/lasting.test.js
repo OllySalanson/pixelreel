@@ -69,14 +69,12 @@ describe('the words of the lasting pages', () => {
 describe('a lasting page', () => {
   const html = lastingPage(NAME, BASE, { listed: true, lasts: new Map([[QUESTION, 42]]) }), { scenes } = lastingOf(NAME);
 
-  it('is the question, its cartoon first, and one Play, with its first picture there before any script is', () => {
-    assert.match(html, /<h1 class="reel-title" id="watch-title">Why does popcorn pop\?<\/h1>/);
-    assert.equal(html.match(/<h1/g).length, 1);
+  it('is its cartoon first of its pictures, and one Play, with its first picture there before any script is', () => {
     assert.equal(html.match(/<section class="watch[\s\S]*?<\/section>/)[0].match(/btn-gold|class="reel-big"/g).length, 2, 'Play, and at its end Ask your own: nothing else is gold');
     assert.match(html, /<div class="reel-screen">\s*<img class="reel-still" src="\/watch\/why-does-popcorn-pop\/1\.png"[^>]*><canvas/);
     assert.ok(html.indexOf('reel-still') < html.indexOf('class="strip"'));
-    assert.match(html, /A 42-second cartoon, read aloud\./);
-    assert.match(lastingPage(NAME, BASE), /A short cartoon, read aloud\./, 'and no length it does not know');
+    assert.match(html, /<span class="on" data-room="42 seconds">Play<\/span>/, 'with room for how long it is, which the script puts there');
+    assert.doesNotMatch(lastingPage(NAME, BASE), /data-room="[^"]*seconds/, 'and none for a length it does not know');
   });
 
   it('has a title in the words people search with, where its question is in words of our own', () => {
@@ -116,7 +114,7 @@ describe('a lasting page', () => {
   });
 
   it('is one sheet of a comic on paper, called by its question, with a line to write another on and the way back to it', () => {
-    assert.match(html, /<h2 id="strip-title"><span class="on-screen">Or read it\.<\/span><span class="on-paper">Why does popcorn pop\?<\/span><\/h2>/);
+    assert.match(html, /<h2 id="strip-title"><span class="on-screen">Or read it all\.<\/span><span class="on-paper">Why does popcorn pop\?<\/span><\/h2>/);
     assert.match(html, /<button class="btn btn-paper" type="button" id="strip-print">Print it<\/button>/);
     assert.match(html, /<div class="on-paper strip-paper"><p>In your own words: why does popcorn pop\?<\/p><p class="strip-line"><\/p>[\s\S]*?<p>What would you ask next\?<\/p><p class="strip-line"><\/p>[\s\S]*?<svg/);
   });
@@ -129,11 +127,25 @@ describe('a lasting page', () => {
     assert.match(css, /\.strip-yours > a \{[^}]*padding: 1\.5rem min\(1\.5rem, 5vw\);/);
   });
 
-  it('has the answer itself in writing under the question, before anybody presses Play', () => {
-    // eight in eight who had searched for a question wanted a sentence, and met "Sound will start." and a film (24 Dec 2026)
-    const first = lastingOf('why-does-popcorn-pop').scenes[0].say;
-    assert.ok(html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${first}</p>`), 'before any script');
-    assert.equal(lastingReel('why-does-popcorn-pop').intro, first, 'and as the player has it');
+  it('has the question, its answer in a sentence and who says so over the cartoon, and says that there is a cartoon', () => {
+    // eight in eight who had searched for a question wanted a sentence; met with it under the picture or over it, eight in eight chose over it (25 Dec 2026)
+    const first = lastingOf('why-does-popcorn-pop').scenes[0].say, top = html.slice(html.indexOf('<div class="answer-head">'), html.indexOf('class="reel '));
+    assert.match(top, /<h1 id="watch-title">Why does popcorn pop\?<\/h1>/);
+    assert.ok(unescaped(top).includes(`<p class="answer-says">${first}</p>`));
+    assert.match(top, /<p class="answer-from">From <a href="https:\/\/www\.popcorn\.org\/[^"]+">the Popcorn Board<\/a>\.<\/p>/);
+    assert.equal(html.match(/<h1/g).length, 1);
+    const says = 'Read aloud, with the words on the screen.';
+    assert.ok(html.includes(`<p class="reel-title">Or watch it</p>`) && html.includes(`<div class="reel-words" aria-hidden="true"><p class="on">${says}</p>`), 'before any script');
+    assert.match(html, /<div data-asks="Or watch it" class="reel big-shown"/, 'and as the player calls it, until it plays');
+    assert.equal(lastingReel('why-does-popcorn-pop').intro, says);
+    assert.match(html, /<html [^>]*data-beside/, "its words and keys beside its picture on a computer (boot.js)");
+  });
+
+  it('names over the cartoon only a page that says what the answer says', () => {
+    // the NHS's page on botulism is there for the jar whose lid is domed, not for how to open one
+    assert.doesNotMatch(lastingPage('how-do-you-open-a-stuck-jar', BASE), /answer-from/);
+    assert.match(lastingPage('how-does-insurance-make-any-money', BASE), /<p class="answer-from">From <a href="[^"]+">The Motley Fool, on how insurers earn<\/a>\.<\/p>/);
+    assert.match(lastingPage('how-do-you-open-a-stuck-jar', BASE), /See for yourself: <a [^>]+>the NHS, on botulism<\/a>/, 'where every page is');
   });
 
   it('says where its facts can be looked up, on the page and on paper', () => {
@@ -314,12 +326,12 @@ describe('the lasting pages, served', () => {
     // nobody who comes from a search waits to be told how long it is: a store that never answers is asked, and the page is there
     const { lengths } = server.saved;
     server.saved.lengths = () => new Promise(() => {});
-    assert.match(await (await ask(`/watch/${NAME}`)).text(), /A short cartoon, read aloud\./);
+    assert.doesNotMatch(await (await ask(`/watch/${NAME}`)).text(), /data-room="\d\d seconds"/);
     server.saved.lengths = lengths;
     await server.saved.lengths();
     const page = await ask(`/watch/${NAME}`), html = await page.text();
     assert.deepEqual([page.status, page.headers.get('x-robots-tag')], [200, null]);
-    assert.match(html, /A \d\d-second cartoon, read aloud\./, 'and it says so once it is known');
+    assert.match(html, /data-room="\d\d seconds"/, 'and has room for it once it is known');
     const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
     assert.deepEqual(clips.map(({ text }) => text), said);
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
