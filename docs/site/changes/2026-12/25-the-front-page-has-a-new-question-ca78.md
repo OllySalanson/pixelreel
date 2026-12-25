@@ -2,11 +2,11 @@
 
 - **Whoever has a reel here, or has signed in, has the day's question over the wall on the front page**, as it stands on the examples page: three in a line-up, one of them did it,
   yesterday's answered beside it and tomorrow's in the dark. They had the same page every time they came back, and nothing on it was new.
-- **"Today's question" stands under the box for them, with a calendar**, in the place of "No card or sign-up to start", which is no news to them. Seven of eight readers said they
+- **"Today's question" stands under the box for whoever has made a reel here, with a calendar**, in the place of "No card or sign-up to start", which is no news to them. Seven of eight readers said they
   would never have scrolled as far as the question.
 - **Whoever has signed in has it straight under the hills.** They were still offered one to "watch first", a pension letter, alone on its own screen of cream.
-- **Somebody new has the page they had**, and waits for no script of it.
-- **As midnight goes by the new question comes by itself**, without the page being loaded again: there may be a letter in the box.
+- **Somebody new has the page they had**, and waits for no script of it. Whoever was only sent a reel still hears that no sign-up is wanted to start.
+- **Left open overnight, the page has the new question as somebody comes back to it**, without being loaded again: there may be a letter in the box.
 
 | The front page of somebody with reels here, on a laptop and a phone: before, then now |
 | --- |

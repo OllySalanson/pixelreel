@@ -538,8 +538,10 @@ export function startMineHere() {
   if (!document.getElementById('make')) return;
   const storage = mineStorage(), plays = new Map(), { dataset } = document.documentElement;
   const look = () => {
-    if (readMine(storage).length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
+    const reels = readMine(storage);
+    if (reels.length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
     else delete dataset.mine;
+    if (reels.some((reel) => reel.key || reel.made)) dataset.begun = 'yes'; else delete dataset.begun;   // one made here, not only sent
   };
   // those the service says have gone come off the list
   const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) look(); });

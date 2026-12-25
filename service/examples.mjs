@@ -89,7 +89,7 @@ export function cutHtml({ lasts = null, today = '', besides = [] } = {}) {
   return `<section class="asked asked-cut" id="examples" aria-labelledby="examples-title">
   <link rel="stylesheet" href="/site/css/examples.css">
   <div class="asked-head"><h2 id="examples-title">Somebody had to ask.</h2></div>${today && `
-  <link rel="stylesheet" href="/site/css/today.css">
+  <link rel="stylesheet" href="/site/css/today.css"><link rel="later" href="/site/js/today.js">
   ${today}`}
   <ul class="asked-wall">
     ${films.join('\n    ')}

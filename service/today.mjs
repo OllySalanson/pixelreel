@@ -18,7 +18,7 @@ const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
  * you walk in and forget why, whose page says only that it is one idea, where this says who did it.
  */
 export const DAYS = [
-  'Why do cables tangle themselves?', 'Why is the sea salty?', 'Why do songs get stuck in your head?', 'How do the holes get into Swiss cheese?', 'Why do zebras have stripes?', "Why don't satellites fall down?", 'Why do onions make you cry?',
+  'Why do cables tangle themselves?', 'Why is the sea salty?', 'How do the holes get into Swiss cheese?', 'Why do zebras have stripes?', "Why don't satellites fall down?", 'Why do onions make you cry?',
   'How does a heavy ship float?', 'How does a compass know where north is?', 'How does Wi-Fi get through walls?', 'Why do cut apples go brown?', 'Why do wheels spin backwards in films?', 'How do touchscreens feel your finger?',
   'How do bees make honey?', 'Why do traffic jams come from nowhere?', 'How does noise-cancelling work?', 'Why does chilli feel hot?', 'How does a toilet flush with no power?', 'Why do stars twinkle?', "How does a phone know it's your face?",
   'How does non-stick stick to the pan?', 'Why do flamingos stand on one leg?', "Why don't microwaves heat the plate?", "Why can't you tickle yourself?", 'Why do kettles go quiet before they boil?', 'How does a plane stay up?', 'How does a video call cross the ocean?',

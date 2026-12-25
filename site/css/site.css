@@ -2134,7 +2134,7 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 .promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
 :root[data-last]:not([data-account="in"]) .promise-start, .promises li[hidden] { display: none; }   /* No sign-up to start: not once it has asked for one (LAST, door.js) */
 :root[data-account="in"] .promises { display: none; }   /* nor any of them to whoever has signed in, who may pay every month: they stood beside each reel of theirs (25 Dec 2026) */
-:root:not([data-mine]) .promise-today, :root[data-mine] #make :is(.promise-start, .promise-new) { display: none; }
+:root:not([data-begun]) .promise-today, :root[data-begun] #make :is(.promise-start, .promise-new) { display: none; }   /* data-begun: a reel made here, not only one a friend sent */
 .promise-today a { color: inherit; }
 .promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
 .promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */

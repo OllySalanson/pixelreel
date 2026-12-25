@@ -88,6 +88,18 @@ export function startLooking(small) {
   setTimeout(blink, 2000);
 }
 
+/**
+ * Asks for the script of `today`, the day's three, once they are in sight: at once, or as somebody stops being new while the page is open. They signed in by email, or came
+ * Back from their first reel, and pressed one of three keys that nothing had woken (25 Dec 2026). Where it does not come they go again: a lost script had the page loaded afresh,
+ * and a photo just put in the box with it.
+ */
+export function wakesToday(today, { root = document.documentElement, shown = () => getComputedStyle(today).display !== 'none', get = () => import('./today.js'), Watch = MutationObserver } = {}) {
+  let asked = false;
+  const wake = () => { if (asked || !shown()) return; asked = true; seen.disconnect(); return get().catch(() => { today.hidden = true; }); }, seen = new Watch(wake);
+  seen.observe(root, { attributes: true, attributeFilter: ['data-mine', 'data-account'] });
+  return wake();
+}
+
 const page = globalThis.document?.querySelector('.asked');
 if (page) {
   for (const wall of page.querySelectorAll('.asked-wall')) startWall(wall);   // and the day's three over it (today.js)
@@ -95,5 +107,5 @@ if (page) {
   if (reelie) startLooking(reelie);
   // over the front page's cut, the day's question is only for whoever has been here before (today.css): nobody new waits for its script
   const today = page.querySelector('.asked-cut > .today');
-  if (today && getComputedStyle(today).display !== 'none') import('./today.js');
+  if (today) wakesToday(today);
 }

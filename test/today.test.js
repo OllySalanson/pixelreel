@@ -10,7 +10,7 @@ import { GUESSES, lineUpOf } from '../service/guess.mjs';
 import { lastingAt, lastingReel } from '../service/lasting.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
-import { sitePage } from '../service/site.mjs';
+import { sitePage, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { askedOn, dayIn, DAYS, threeOf, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
@@ -94,7 +94,7 @@ describe('a question a day', () => {
     for (const more of [{}, { door: { sitekey: 'k', signUp: true, free: { most: 3, period: 'month' }, ways: [] } }]) assert.match(page(more), /<li class="promise-(?:new|start)"><svg[\s\S]{0,4000}?<\/li>\n {4}<li class="promise-today"><svg[\s\S]{0,4000}?<\/svg><a href="#examples">Today's question<\/a><\/li>\n {2}<\/ul>/);
     assert.match(page({}), /<section class="asked asked-cut" id="examples"/);
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: {} }), /promise-today/, 'and not where there is none');
-    assert.match(css, /\n:root:not\(\[data-mine\]\) \.promise-today, :root\[data-mine\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
+    assert.match(css, /\n:root:not\(\[data-begun\]\) \.promise-today, :root\[data-begun\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
   });
   it('is asked of nobody who cannot answer it: with no scripts, or on paper, which has yesterday\'s', () => {
     const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
@@ -248,15 +248,42 @@ describe('the front page, for whoever has been here before', () => {
       assert.equal(new Set([...cut, ...three]).size, cut.length + 3, day);
       for (const [i, words] of ON_FRONT.entries()) if (three.includes(words)) assert.ok(Math.abs(cut[i].length - words.length) <= 6, `${words}: ${cut[i]} fills its place`); else assert.equal(cut[i], words);
     }
-    assert.match(cutOn('2026-12-27'), /<h2 id="examples-title">Somebody had to ask\.<\/h2><\/div>\s*<link rel="stylesheet" href="\/site\/css\/today\.css">\s*<ul class="asked-wall today" data-day="2026-12-27">[\s\S]*<ul class="asked-wall">/);
+    assert.match(cutOn('2026-12-27'), /<h2 id="examples-title">Somebody had to ask\.<\/h2><\/div>\s*<link rel="stylesheet" href="\/site\/css\/today\.css"><link rel="later" href="\/site\/js\/today\.js">\s*<ul class="asked-wall today" data-day="2026-12-27">[\s\S]*<ul class="asked-wall">/);
     assert.deepEqual(cutBesides([]), ON_FRONT);
     assert.doesNotMatch(cutHtml(), /today/);
   });
 
   it('is out of sight for whoever is new, and its script is not asked for', () => {
-    assert.match(readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8'), /\n:root:not\(\[data-mine\], \[data-account="in"\]\) \.asked-cut > \.today \{ display: none; \}\n/);
+    assert.match(readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8'), /\n:root:not\(\[data-mine\], \[data-account="in"\]\) \.asked-cut > \.today, \.asked-cut > \.today\[hidden\] \{ display: none; \}\n/);
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', today: todayHtml({ day: '2026-12-27' }), besides: threeOf('2026-12-27') } }), /<script[^>]*today\.js|modulepreload[^>]*today\.js/);
-    assert.match(readFileSync(new URL('../site/js/examples.js', import.meta.url), 'utf8'), /if \(today && getComputedStyle\(today\)\.display !== 'none'\) import\('\.\/today\.js'\);/);
+  });
+
+  it('wakes as somebody stops being new while the page is open, and goes where its script is lost', async () => {
+    const { wakesToday } = await import('../site/js/examples.js');
+    const stand = (sees, get = async () => {}) => {
+      const of = { asked: 0, left: 0, today: {}, sees };
+      class Watch { constructor(run) { of.tells = run; } observe(root, options) { of.watched = options.attributeFilter; } disconnect() { of.left += 1; } }
+      of.done = wakesToday(of.today, { root: {}, shown: () => of.sees, get: () => { of.asked += 1; return get(); }, Watch });
+      return of;
+    };
+    // signed in by email, or Back from a first reel: the three came into sight with nothing awake to hear a press
+    const late = stand(false);
+    late.tells();
+    assert.deepEqual([late.asked, late.watched], [0, ['data-mine', 'data-account']], 'nobody new waits for it');
+    late.sees = true; late.tells(); late.tells();
+    assert.deepEqual([late.asked, late.left], [1, 1]);
+    assert.equal(stand(true).asked, 1, 'and at once for whoever has been before');
+    const lost = stand(true, async () => { throw new TypeError('no line'); });
+    await lost.done;
+    assert.equal(lost.today.hidden, true, 'and the page is not loaded again for it, which took a photo out of the box');
+  });
+
+  it('is told of under the box to whoever has made a reel, and to nobody who was only sent one', () => {
+    const boot = readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
+    assert.match(boot, /if \(kept\.some\(\(reel\) => reel\.key \|\| reel\.made\)\) root\.dataset\.begun = 'yes';/);
+    assert.match(mine, /if \(reels\.some\(\(reel\) => reel\.key \|\| reel\.made\)\) dataset\.begun = 'yes'; else delete dataset\.begun;/);
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root:not\(\[data-begun\]\) \.promise-today, :root\[data-begun\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
+    assert.ok(!DAYS.some((question) => TRY_ONE.includes(question)), 'and none is one of the four that always stand by the box');
   });
 
   it('puts the next day\'s in its place without loading the page again, as somebody may have a letter in the box', async () => {
@@ -290,10 +317,10 @@ describe('the examples page, as it is served', () => {
     // four of eight readers met today's again a screen further down (25 Dec 2026): each question is on the page once, and tomorrow's nowhere
     const all = [...(await page()).html.matchAll(/data-asked="([^"]+)"/g)].map(([, words]) => words);
     assert.equal(new Set(all).size, all.length);
-    assert.ok(all.includes('Why is the sea salty?') && !all.includes('Why do songs get stuck in your head?'));
+    assert.ok(all.includes('Why is the sea salty?') && !all.includes(DAYS[2]));
     mock.timers.setTime(Date.UTC(2026, 11, 28, 0, 1));
     const after12 = await asked();
-    assert.equal(after12[1], 'Why do songs get stuck in your head?');
+    assert.equal(after12[1], DAYS[2]);
     assert.notEqual(after12[2], tag);
   });
 });
