@@ -58,6 +58,104 @@ export function fits(name, hay, forms) {
   return way < 0 ? ways.length : way;
 }
 
+/** Words that say nothing of what is looked for: "cats and dogs", "a dog with a hat". */
+const SMALL = new Set('a an the and or of in on at to with some my your our any for from is are picture pictures drawing'.split(' '));
+
+/** A word as it is said, near enough, so that "elefant" and "elephant" are one word: only for telling how near two spellings are. */
+const HEARD = [[/sch/g, 'sk'], [/ph/g, 'f'], [/gh/g, 'g'], [/ck/g, 'k'], [/c(?=[eiy])/g, 's'], [/qu/g, 'kw'], [/[cq]/g, 'k'], [/x/g, 'ks'], [/wh/g, 'w'], [/au/g, 'o'], [/ai/g, 'a'], [/ey\b/g, 'i'], [/y/g, 'i'], [/(.)\1+/g, '$1'], [/(?<=..)e\b/g, '']];
+export const sound = (word) => HEARD.reduce((said, [letters, as]) => said.replace(letters, as), word);
+
+/** How many letters have to be changed, put in, left out or swapped with the next to make one word the other, or more than `most`. */
+export function apart(a, b, most) {
+  if (Math.abs(a.length - b.length) > most) return most + 1;
+  let before = [], row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], before[j - 2] + 1);
+    }
+    if (Math.min(...next) > most) return most + 1;
+    [before, row] = [row, next];
+  }
+  return row[b.length];
+}
+
+/** How far from what was typed a word may be and still be what was meant, by how long the word typed is: a short one is near too many. */
+const mostOff = ({ length }) => (length < 4 ? 0 : length < 5 ? 0.5 : length < 9 ? 1 : length < 11 ? 1.5 : 2);
+
+/**
+ * The word somebody meant by one that finds nothing, or null: the nearest by its letters, or by its sound, of all the words that find
+ * a picture, one in a picture's name before any other, and then the one that finds more. `words` is wordsIn(things).
+ */
+export function meantBy(word, words) {
+  const most = mostOff(word), heard = sound(word), far = Math.ceil(most);
+  let best = null;
+  for (const [other, at] of words) {
+    if (Math.abs(other.length - word.length) > far + 1) continue;
+    const { times, named } = at, as = at.as ??= sound(other), off = Math.min(apart(word, other, far), apart(heard, as, far) + 0.5) + (as[0] === heard[0] ? 0 : 0.7), rank = off + (named ? 0 : 0.3);
+    if (off <= most && (!best || rank < best.rank || (rank === best.rank && times > best.times))) best = { rank, times, other };
+  }
+  return best?.other ?? null;
+}
+
+/** Every word that finds a picture, as a Map of each to how many it finds (`times`), and whether it is in one's name. */
+export function wordsIn(things) {
+  const words = new Map();
+  for (const [name, hay] of things) {
+    const its = new Set(plain(name.replace(/-/g, ' ')).split(' '));
+    for (const word of new Set(hay.trim().split(' '))) {
+      if (word.length < 3) continue;
+      const at = words.get(word) ?? { times: 0, named: false };
+      at.times++;
+      at.named ||= its.has(word);
+      words.set(word, at);
+    }
+  }
+  return words;
+}
+
+/** What two or three words written as one are when they are not ("icecream", "trex"), as they stand in a picture's words, or null. */
+export function asWords(word, things) {
+  if (word.length < 4) return null;
+  const spaced = new RegExp(` (${[...word].join(' ?')}) `);
+  for (const [, hay] of things) { const at = spaced.exec(hay); if (at) return at[1]; }
+  return null;
+}
+
+/** What fits() says at most of a word that is in a picture's name, and what a picture that has nothing of a word counts as here: more than any way it can fit one. */
+const IN_NAME = 5, NOTHING = 9;
+
+/**
+ * What a search finds among `things` ([name, hay], hay as hayOf makes it), the best first: { hits, meant }. What has all that was
+ * typed, together; then, of several words, what is any of them ("cats and dogs", "a red bus"), those nearest to them all first. Where
+ * a word finds nothing it is read as the nearest that does ("elefant"), and `meant` is what was then looked for. Until 25 Dec 2026 a
+ * search for two things, or one spelt by ear, was told that nobody had drawn it. `words` is wordsIn(things), asked for only if it is wanted.
+ */
+export function searchIn(query, things, words = () => wordsIn(things)) {
+  const inOrder = (all) => all.sort((a, b) => a.fit - b.fit || a.name.length - b.name.length || (a.name < b.name ? -1 : 1)).map(({ name }) => name);
+  const forms = searchForms(query);
+  if (!forms.length) return { hits: [], meant: null };
+  const whole = inOrder(things.map(([name, hay]) => ({ name, fit: fits(name, hay, forms) })).filter(({ fit }) => fit !== null));
+  const typed = [...new Set(forms[0].split(' '))].filter((word) => !SMALL.has(word) && !/^[a-z0-9]$/.test(word));
+  if (!typed.length || (whole.length && typed.length < 2)) return { hits: whole, meant: null };
+  let guessed = false;
+  const read = typed.map((word) => {
+    const its = searchForms(word);
+    if (things.some(([, hay]) => found(hay, its))) return word;
+    const meant = asWords(word, things) ?? meantBy(word, words());
+    guessed ||= meant !== null;
+    return meant;
+  }).filter((word) => word !== null).map(searchForms);
+  const rest = things.map(([name, hay]) => {
+    const each = read.map((one) => fits(name, hay, one)), has = each.filter((fit) => fit !== null);
+    // one that only mentions one of several words is left out: "blue" is said of 400 pictures
+    return { name, is: has.length > 0 && (has.length === read.length || Math.min(...has) <= IN_NAME), fit: each.reduce((sum, fit) => sum + (fit ?? NOTHING), 0) };
+  }).filter(({ name, is }) => is && !whole.includes(name));
+  const hits = [...whole, ...inOrder(rest)];
+  return { hits, meant: guessed && hits.length ? read.map(([word]) => word).join(' ') : null };
+}
+
 /** Whether a word is too long for a tile in its usual letters: it gets smaller ones, as no word is ever cut in two, and three tiles still go across a phone (chromosome). */
 const long = (said) => said.split(' ').some((word) => word.length > 9);
 
@@ -122,6 +220,7 @@ export function startBank() {
   const number = (n) => n.toLocaleString('en-GB');
   const machine = startDaft();
   let finding = null, sought = false, missed = false;   // the words that find each picture, as a promise, whether they have come (or could not), and whether they could not
+  let known = null;   // every word that finds a picture (wordsIn), worked out the first time a search finds nothing by itself
 
   /** A group's pictures, asked for once. */
   const picturesOf = (group) => {
@@ -215,6 +314,7 @@ export function startBank() {
     const name = look.dataset.name;
     opener = null;
     look.close();
+    if ($('bank-q').value) { $('bank-q').value = ''; filter(); }   // what a search found stands in the cartoon's place
     $('daft').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
     machine.put(partFor(name), name);
     $('daft').querySelector(`[data-part="${partFor(name)}"]`).focus({ preventScroll: true });
@@ -300,6 +400,7 @@ export function startBank() {
       }
     }).then(() => { missed = false; }, () => { finding = null; missed = true; }).finally(() => {
       sought = true;
+      known = null;
       if ($('bank-q').value.trim()) filter();
     });
     return finding;
@@ -308,21 +409,23 @@ export function startBank() {
   /** Shows the pictures the search finds, the best first, in the place of the cartoon and the shelves, and says how many, or that there are none, once it has every word to look in. */
   const results = $('bank-results');
   const filter = () => {
-    const query = $('bank-q').value.trim(), forms = searchForms(query);
+    const query = $('bank-q').value.trim(), asked = searchForms(query).length > 0;
     // a picture is found by the name on the page too: a browser that translates the page has written another there
     for (const tile of album.querySelectorAll('.bank-tile')) {
       const thing = things.get(tile.dataset.name), shown = plain(tile.textContent);
-      if (!thing.hay.includes(` ${shown} `)) thing.hay += `${shown} `;
+      if (!thing.hay.includes(` ${shown} `)) { thing.hay += `${shown} `; known = null; }
     }
-    const hits = forms.length ? [...things].map(([name, { hay }]) => ({ name, fit: fits(name, hay, forms) })).filter(({ fit }) => fit !== null)
-      .sort((a, b) => a.fit - b.fit || a.name.length - b.name.length || (a.name < b.name ? -1 : 1)).map(({ name }) => name) : [];
-    const looking = forms.length > 0 && !hits.length && !sought;   // none by its name, and the other words are still coming
-    $('bank-browse').hidden = forms.length > 0;
+    const all = [...things].map(([name, { hay }]) => [name, hay]);
+    // a word is read as another only once every word is here to look in: until then the one typed may be one of them
+    const { hits, meant } = searchIn(query, all, () => (sought ? known ??= wordsIn(all) : new Map()));
+    const looking = asked && !hits.length && !sought;   // none by its name, and the other words are still coming
+    $('bank-browse').hidden = asked;
     results.hidden = !hits.length;
-    $('bank-found').textContent = hits.length ? (hits.length === 1 ? '1 picture' : `${number(hits.length)} pictures`) : looking ? 'Looking' : '';
-    $('bank-none').hidden = !forms.length || hits.length > 0 || looking;
-    // with the other words not come, it is not known that nobody has drawn it: "drone bee" finds the bee (24 Dec 2026)
-    if (forms.length && !hits.length) $('bank-none-says').textContent = missed ? unreached(navigator.onLine) : `Nobody has drawn "${query}" yet.`;
+    const many = hits.length === 1 ? '1 picture' : `${number(hits.length)} pictures`;
+    $('bank-found').textContent = hits.length ? (meant ? `Did you mean ${meant}? ${many}` : many) : looking ? 'Looking' : '';
+    $('bank-none').hidden = !asked || hits.length > 0 || looking;
+    // with the other words not come, it is not known that there is none: "drone bee" finds the bee (24 Dec 2026)
+    if (asked && !hits.length) $('bank-none-says').textContent = missed ? unreached(navigator.onLine) : `No picture of "${query}" here.`;
     results.replaceChildren();
     if (!hits.length) return;
     rows.set(results, { names: hits, given: 0 });
@@ -382,7 +485,7 @@ export function startBank() {
   let typing = 0;
   box.addEventListener('focus', () => { if (built) wordsOf(); });
   box.addEventListener('input', () => {
-    if (!built) return;
+    if (!built) { begin(); waits(); return; }
     wordsOf();
     clearTimeout(typing);
     typing = setTimeout(filter, 120);
@@ -390,20 +493,34 @@ export function startBank() {
   $('bank-none-all').addEventListener('click', () => { box.value = ''; filter(); box.focus(); });
   wake(results, []);
 
-  fetch('/bank/names.json').then((answer) => {
-    if (!answer.ok) throw new Error(`${answer.status}`);
-    return answer.json();
-  }).then((index) => {
-    build(index);
-    built = true;
-    if (was) { putBack().finally(() => { back = true; }); return; }
-    if (location.hash.startsWith('#group-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
-    if (box.value || document.activeElement === box) wordsOf();
-    if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came
-  }).catch(() => {
-    $('bank-loading').textContent = navigator.onLine === false ? unreached(false) : 'The pictures could not be fetched. Try again in a while.';
-  });
-  addEventListener('online', () => { if (missed && box.value.trim()) wordsOf(); });
+  /** What is said under the box while the names are not here to look in: that it is looking, or why it cannot. */
+  let asking = false;
+  const waits = () => { $('bank-found').textContent = !box.value.trim() ? '' : asking ? 'Looking' : unreached(navigator.onLine); };
+  /**
+   * The names, asked for as the page opens, and again when somebody types or the internet comes back if they did not come. They were
+   * asked for once, so that a phone that lost its signal for a moment was told it was not online until the page was loaded again, and
+   * its search box did nothing (25 Dec 2026).
+   */
+  const begin = () => {
+    if (built || asking) return;
+    asking = true;
+    if ($('bank-loading')) $('bank-loading').textContent = 'Getting the pictures';
+    fetch('/bank/names.json').then((answer) => {
+      if (!answer.ok) throw new Error(`${answer.status}`);
+      return answer.json();
+    }).then((index) => {
+      build(index);
+      built = true;
+      if (was) { putBack().finally(() => { back = true; }); return; }
+      if (location.hash.startsWith('#group-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      if (box.value || document.activeElement === box) wordsOf();
+      if (box.value) filter();   // words the browser kept in the box from before, or typed while the names came
+    }).catch(() => {
+      if (!built) $('bank-loading').textContent = navigator.onLine === false ? unreached(false) : 'The pictures could not be fetched. Try again in a while.';
+    }).finally(() => { asking = false; if (!built) waits(); });
+  };
+  begin();
+  addEventListener('online', () => { begin(); if (missed && box.value.trim()) wordsOf(); });
 }
 
 if (globalThis.document?.getElementById('bank-album')) startBank();

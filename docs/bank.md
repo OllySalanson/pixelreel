@@ -820,6 +820,10 @@ Anyone can play with the bank and look through it at `/bank` on the website (the
 at the foot of every page). The box to find a picture is first, and what it finds takes the
 place of the rest of the page.
 
+The box finds what has all of what was typed, together; then, of several words, what is any of them ("cats and dogs"); and it
+reads a word nothing is found by as the nearest that something is ("elefant", "fone", "icecream"), by its letters or its sound,
+saying so: "Did you mean elephant?" (`searchIn` in `site/js/bank.js`; 25 Dec 2026). Where nothing is near it guesses at nothing.
+
 Then the cartoon machine (`site/js/daft.js`): a sentence cut in four like a child's flap book
 ("A penguin / eats / a double-decker bus / on Mars"), and the player acting it out. Any line
 pressed turns over. Who, what and where are on its lists (`site/js/daft-list.js`), each a
