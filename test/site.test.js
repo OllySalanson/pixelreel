@@ -1249,9 +1249,14 @@ describe('making a reel starts on the home page', () => {
 
   it('says what is free, and for whom, where more are sold: never as if nobody had to sign in, nor as if they had to first', () => {
     const cost = (door) => { const { rooms, room } = building({ values: { here: 'on' }, door }); return [rooms.find(({ id }) => id === 'cost').says, /<p>([^<]*)/.exec(room('cost').split('floor-answer')[1])[1].trim()]; };
-    const door = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' }, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£2'], plans: [] } };
-    assert.deepEqual(cost(door), ['3 free every month.', 'That is with a free account. No sign-up to start. Want more? From £2 a month.']);
-    assert.deepEqual(cost({ ...door, free: null })[1], 'Want more? From £2 a month.');
+    const door = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' }, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£2', '$3'], least: { reels: 40, prices: { GB: '£2', US: '$3' } }, plans: [] } };
+    assert.deepEqual(cost(door), ['3 free every month.', 'That is with a free account. No sign-up to start.']);
+    assert.equal(cost({ ...door, free: null })[1], '');
+    // how many more, and for what: "From £2 or $3 a month" said neither what it buys nor which of the two is anybody's. In its own span, which goes by where they are (data-costs)
+    const more = building({ values: { here: 'on' }, door }).room('cost');
+    assert.equal(/<span data-costs="[^"]*">(.*)<\/span><\/p>/.exec(more)[1].replace(/<[^>]+>/g, '').trim(), 'Want more? 40 for £2 a month. See the prices');
+    assert.match(more, /data-costs="[^"]*US[^"]*\$3/, 'and theirs is there to put in its place');
+    assert.match(building({ values: { here: 'on' }, door: { ...door, till: { ...door.till, least: null } } }).room('cost'), /<a href="\/plans">See the prices<\/a>/, 'and the way to the prices where no plan is by the reel');
     assert.doesNotMatch(cost({ ...door, signUp: false }).join(' '), /every month/, 'where nobody is ever asked to sign in, no number of them is so');
   });
 
@@ -3423,7 +3428,10 @@ describe('who reads', () => {
     const cards = sitePage('how', 'https://reels.example', { ...offered, values: { here: 'on' } });
     for (const page of [home, cards]) assert.equal(page.match(/id="voices"/g).length, 1);
     assert.match(panel, /id="voices" data-usual="imogen"/);
-    assert.ok(!cards.includes('id="voicing"') && !cards.includes('data-reader'));
+    assert.ok(!cards.includes('id="voicing"'));
+    // and over the cards one key says hello as whoever will read theirs, which voice.js keeps to whoever they choose, out of that one's own card
+    assert.deepEqual([...cards.matchAll(/<button[^>]*data-hear="([a-z-]+)" data-hear-mine>Hear <span data-reader>([^<]+)</g)].map(([, ...said]) => said), [['voice-imogen', 'Imogen']]);
+    for (const card of cards.split('<li class="voice').slice(1)) assert.match(card.split('</li>')[0], /type="radio"[^]*data-hear="|data-hear="[^]*type="radio"/, 'where a narrator is chosen is where their hello is');
     // and neither where there is nobody to choose, or no box to make a reel in; nor a placeholder left behind
     const alone = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), connector = sitePage('home', 'https://reels.example', offered);
     for (const page of [alone, connector]) assert.ok(!page.includes('id="voicing"'));
