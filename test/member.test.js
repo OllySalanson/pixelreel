@@ -7,9 +7,9 @@ import { runInNewContext } from 'node:vm';
 import { WHY } from '../service/numbers.mjs';
 import { pagesAt, sitemapXml, sitePage } from '../service/site.mjs';
 import { onCounted } from '../site/js/count.js';
-import { DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
+import { ACCOUNT_SEEN, afreshForOthers, DOOR_LOST_SAYS, ELSEWHERE_SAYS, SIGNED_SAYS } from '../site/js/door.js';
 import { startSending } from '../site/js/send.js';
-import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS } from '../site/js/till.js';
+import { ASKS_SAYS, LATE_SAYS, LOOK_MS, PAID_SAYS, restless, startPlan, startPlans, startThanks, sureSays, thanksSays, TILL_SAYS, UNSHOWN_SAYS } from '../site/js/till.js';
 import { ANSWER_MS } from '../site/js/older.js';
 import { hears } from '../site/js/onepress.js';
 import { OWN_END_SAYS } from '../site/js/ownend.js';   // the page fetches it as it needs it: read already here, or a busy machine takes longer over it than a test waits
@@ -258,6 +258,145 @@ describe('an account\'s own page', () => {
         assert.deepEqual([$('till-says').textContent, door.asked.some(([what]) => what === 'signUp')], [TILL_SAYS.out, false]);
       });
     });
+  });
+
+  // Signed out on another device, then in again on this page: what they pay had been asked for while nobody was in, and there was no plan on it, no price and no Stop paying (25 Dec 2026)
+  describe('where what they pay did not come at first', () => {
+    const sam = { ...JO, of: 'sams-mark' }, was = (document) => document.documentElement.dataset;
+    /** The page as its own device remembers it, signed in and paying, with `is.now` signed in and `is.plans()` answering for the plan. */
+    const opened = (is, work, stored = {}, address = '/you') => onPage(page('you'), { address, stored, answer: (path) => {
+      if (path === '/account/plan/stop') { is.stops = (is.stops ?? 0) + 1; is.plans = () => Response.json(paying('ends')); }
+      if (path === '/account/plan/keep') is.plans = () => Response.json(paying('on'));
+      return is.plans();
+    } }, async (at) => {
+      Object.assign(was(at.document), { account: 'in', paid: '1' });
+      startYou(doorWith(null, { now: async () => is.now }));
+      await settle();
+      await work(at);
+    });
+    const down = () => Response.json({}, { status: 503 }), nobody = () => Response.json({ signedIn: false, plans: [small, big], seller: SELLER });
+
+    it('has their plan and Stop paying on it as they sign in again, with no need to load it again', async () => {
+      const is = { now: { signedIn: false, elsewhere: true }, plans: nobody };
+      await opened(is, async ({ $, tell }) => {
+        Object.assign(is, { now: sam, plans: () => Response.json(paying('on')) });
+        tell('pixelreel-account', { signedIn: true, here: true });
+        await settle();
+        assert.equal($('till-stop').hidden, false);
+        assert.match($('you-plan').textContent, /£1 a month/);
+      });
+    });
+
+    it('says that it did not load, to whoever pays and to nobody else, and shows it as the signal comes back', async () => {
+      const is = { now: sam, plans: down };
+      await opened(is, async ({ $, tell }) => {
+        assert.deepEqual([$('till-says').textContent, $('till-stop').hidden], [UNSHOWN_SAYS, true]);
+        is.plans = () => Response.json(paying('on'));
+        tell('online');
+        await settle();
+        assert.deepEqual([$('till-says').textContent, $('till-stop').hidden], ['', false]);
+      });
+      await onPage(page('you'), { address: '/you', answer: down }, async ({ $ }) => { startYou(doorWith(sam)); await settle(); assert.equal($('till-says').textContent, ''); });
+    });
+
+    it('keeps their wish to stop until it is done, says so, and never stops what they have started again', async () => {
+      const stored = { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) }, is = { now: sam, plans: down };
+      await opened(is, async ({ $ }) => { assert.deepEqual([is.stops, $('you-lost').textContent], [undefined, TO_STOP_SAYS.still]); }, stored);
+      assert.ok(stored['pixelreel-to-stop'], 'kept for the next page');
+      is.plans = () => Response.json(paying('on'));
+      await opened(is, async ({ $ }) => { assert.deepEqual([is.stops, $('you-stands').textContent], [1, 'You have stopped.']); }, stored);
+      assert.equal(stored['pixelreel-to-stop'], undefined);
+      Object.assign(is, { stops: 0, plans: down });
+      Object.assign(stored, { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) });
+      await opened(is, async ({ $, tell }) => {
+        is.plans = () => Response.json(paying('ends'));
+        tell('online');
+        await settle();
+        await $('till-keep').press();
+        await settle();
+      }, stored);
+      is.plans = () => Response.json(paying('on'));
+      await opened(is, async () => { assert.equal(is.stops, 0, 'stopped by hand, and started again'); }, stored);
+    });
+
+    // back from Google the page is drawn as it opens, and again as it hears that they are in, while the stop is on its way
+    it('stops once, and says nothing else, where the page is drawn twice meanwhile', async () => {
+      const stored = { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) }, is = { now: sam, plans: () => Response.json(paying('on')) };
+      const held = Promise.withResolvers();
+      let stops = 0;
+      await onPage(page('you'), { address: '/you#in=google', stored, answer: async (path) => {
+        if (path !== '/account/plan/stop') return is.plans();
+        stops++;
+        await held.promise;
+        return Response.json(paying('ends'));
+      } }, async ({ document, $, tell }) => {
+        Object.assign(was(document), { account: 'in', paid: '1' });
+        startYou(doorWith(sam));
+        await settle();
+        tell('pixelreel-account', { signedIn: true, here: true });
+        await settle();
+        assert.deepEqual([stops, $('you-lost').textContent], [1, '']);
+        held.resolve();
+        await settle();
+        assert.deepEqual([stops, $('you-stands').textContent, $('you-lost').textContent, stored['pixelreel-to-stop']], [1, 'You have stopped.', '', undefined]);
+      });
+    });
+
+    it('says no more that they have not stopped once they have, by hand', async () => {
+      const stored = { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) };
+      let fails = true;
+      await onPage(page('you'), { address: '/you', stored, answer: async (path) => (path !== '/account/plan/stop' ? Response.json(paying('on')) : fails ? Response.json({ error: 'Try again.' }, { status: 503 }) : Response.json(paying('ends'))) }, async ({ document, $ }) => {
+        Object.assign(was(document), { account: 'in', paid: '1' });
+        startYou(doorWith(sam));
+        await settle();
+        assert.equal($('you-lost').textContent, TO_STOP_SAYS.still);
+        fails = false;
+        await $('till-stop').press();
+        await settle();
+        assert.deepEqual([$('you-stands').textContent, $('you-lost').textContent, stored['pixelreel-to-stop']], ['You have stopped.', '', undefined]);
+      });
+    });
+
+    it('shows nobody what the last one in pays, and keeps the wish of somebody else', async () => {
+      const wish = JSON.stringify({ of: 'jos-mark', at: Date.now() }), stored = { 'pixelreel-to-stop': wish }, is = { now: sam, plans: () => Response.json(paying('on')) };
+      await opened(is, async ({ $, tell }) => {
+        await $('till-stop').press();
+        await settle();
+        assert.equal(stored['pixelreel-to-stop'], wish, 'Jo has not stopped yet');
+        Object.assign(is, { now: { ...JO, of: 'jos-mark' }, plans: down });
+        tell('pixelreel-account', { signedIn: true, here: true });
+        await settle();
+        assert.deepEqual([$('you-plan').hidden, $('till-stop').hidden, $('till-keep').hidden, $('you-stands').hidden], [true, true, true, true]);
+        assert.deepEqual([is.stops, stored['pixelreel-to-stop'], $('you-lost').textContent], [1, wish, TO_STOP_SAYS.still]);
+      }, stored);
+    });
+
+    it('says that a payment is through once the plan is there, and has them sign in to see one where nobody is', async () => {
+      const is = { now: sam, plans: () => Response.json(paying('on')) };
+      await opened(is, async ({ $ }) => { assert.equal($('till-says').textContent, PAID_SAYS.yes); }, {}, '/you#paid=wait');
+      Object.assign(is, { plans: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) });
+      await opened(is, async ({ $ }) => { assert.equal($('till-says').textContent, PAID_SAYS.wait); }, {}, '/you#paid=wait');
+      for (const [address, said] of [['/you#paid=wait', 'Your payment is on its way. Sign in to see it.'], ['/you', '']]) await opened({ now: { signedIn: false }, plans: nobody }, async ({ $ }) => { assert.match($('you-out-says').textContent, said ? new RegExp(`^${said}$`) : /^(?!.*payment)/); }, {}, address);
+    });
+  });
+
+  // signed out on another page of ours, and Back pressed by whoever sat down next: their address, their reels' names and what they pay were on the screen (25 Dec 2026)
+  it('is opened afresh where Back brings it back to anybody but the one it was left by', async () => {
+    const mine = 'pixelreel-mine-with', of = (mark) => JSON.stringify({ of: mark, ids: [], gone: [], at: 1 }), tried = {};
+    for (const [who, now] of Object.entries({ theirs: {}, nobody: { [ACCOUNT_SEEN]: 'out', [mine]: of('') }, another: { [mine]: of('kims-mark') } })) {
+      await onPage(page('you'), { address: '/you', stored: { [ACCOUNT_SEEN]: 'in', [mine]: of('sams-mark') } }, async ({ document, tell }) => {
+        let afresh = 0;
+        globalThis.location.reload = () => { afresh += 1; };
+        document.documentElement ??= { style: {} };
+        afreshForOthers();
+        tell('pageshow', undefined, { persisted: false });
+        tell('pagehide');
+        for (const [name, value] of Object.entries(now)) localStorage.setItem(name, value);
+        tell('pageshow', undefined, { persisted: true });
+        tried[who] = [afresh, document.documentElement.style.visibility];
+      });
+    }
+    assert.deepEqual(tried, { theirs: [0, undefined], nobody: [1, 'hidden'], another: [1, 'hidden'] });
   });
 
   it('has the way to the name they gave their reels once the plan for it has ended, to see it and take it off', async () => {

@@ -36,17 +36,20 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
 - **Somebody we have drawn by hand is shown so instead**, as something made of them long ago (`src/busts.js`: Julius Caesar is a marble
   bust in his wreath). One goes in there only from what was made of them in their own time or soon after, with where it is said
   beside it, once it has been looked at big: nobody living, and never the Prophet Muhammad.
-- **A reel may say both itself**: `real` lists the labels in it that name somebody real, and `tone` is `plain`, `calm` or `grave`. What it
-  says goes before the rules here, but for an atrocity, which is grave whatever it says (`moods`, `namesOf`).
+- **A reel may say both itself**: `real` lists the labels in it that name somebody real (an empty list: everybody in it is somebody's own, and nobody famous), and `tone` is `plain`, `calm` or `grave`. What it
+  says goes before the rules here, but for an atrocity, which is grave whatever it says (`moods`, `namesOf`). Where it says it is calm, only
+  a scene where somebody was killed in living memory goes dark: what to do when your dad dies keeps its register office, and why we wear
+  poppies keeps its red ones.
 - **A reel is grave, calm or as it is** (`moods`), scene by scene, by what its words tell of and how long ago it was:
   - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930
     (`REMEMBERED`), the dead of the world wars too. It has one dark backdrop and still pictures that only fade in (a candle,
     names, a date, a map, a railway line, a thing or a building of any faith: `QUIET`), people as grey figures, anything else as its
-    words alone; so a later look at its pictures (the swapper, the critic) never takes a still one out of it (`stillKept`). Where a reel
+    words alone; so a later look at its pictures (the swapper, the critic) never takes a still one out of it (`stillKept`). A number the scene counts
+    stands over whoever it counts, each side's the same size, and nobody with a name is left out for it (`quietPicture`). Where a reel
     about something else tells of one real person's death, that scene is their name beside a candle (`mourned`).
   - **Calm** is older history (Henry VIII, the Black Death, the Titanic), and Nelson Mandela and the Blitz: its own scenery and
     drawings, with nothing ticked or crossed, nobody cheering, no confetti, no Reelie, and nothing bursting but a volcano
-    (`calmPicture`). Slavery is calm where it is part of somebody's life story, or of the ancient world's.
+    (`calmPicture`), no smiling face or party thing (`JOLLY`), and no "zzz" or "ha ha" in a bubble. Slavery is calm where it is part of somebody's life story, or of the ancient world's.
   - The whole reel is so where its name or two scenes tell of it, or it opens on the death of whoever it is named for; else only the scene that does, and the
     rest of it is calm: nobody cheers either side of the dead. Every word
     said stays as it is. `HARMLESS` is what sounds so and is not (a flame dies, soap kills germs): add to it only what was

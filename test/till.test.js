@@ -561,6 +561,36 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(await jo.back('card=1'), '/you#paid=seen', 'and a page kept open does nothing more');
   });
 
+  /** A member whose card did not pay for the month, just back from giving Stripe one that `pays`. */
+  async function backWithACard() {
+    const one = await member(), customer = stripe.customers.get(one.sub.customer);
+    customer.card = 'refused';
+    now = Date.parse('2027-01-18T13:00:30Z');
+    await stripe.monthEnds(one.sub); await stripe.monthPaid(one.sub);
+    await one.jo.post('card');
+    customer.card = 'pays';
+    return one;
+  }
+
+  // Stripe gave up on the month and ended the plan as they typed the new card: it was charged for that month, with no plan to go with it (25 Dec 2026)
+  it('never charges a new card for a plan that has ended, though no message has come of that', async () => {
+    const { jo, sub } = await backWithACard();
+    stripe.hook = null;
+    Object.assign(sub, { status: 'canceled', ended_at: now / 1000 });
+    assert.equal(await jo.back('card=1'), '/you#paid=seen');
+    assert.deepEqual([stripe.charges.length, stripe.invoices.get(sub.latest_invoice).status], [1, 'void']);
+  });
+
+  it('says that a payment is on its way only of a page that was paid on', async () => {
+    const { jo } = await backWithACard();
+    stripe.fail = ({ what }) => (what === 'POST invoices/:id/pay' ? 'down' : null);
+    assert.equal(await jo.back('card=1'), '/you#paid=lost', 'no answer came about the card: nothing is known to have been paid');
+    assert.equal(stripe.charges.length, 1);
+    stripe.fail = () => null;
+    const out = (query) => fetch(`${local}/account/plan/back?${query}`, { redirect: 'manual' }).then((res) => res.headers.get('location'));
+    assert.deepEqual([await out('no=1'), await out('card=1'), await out('session=cs_1')], ['/plans#paid=no', '/you#paid=seen', '/you#paid=wait'], 'signed out meanwhile');
+  });
+
   it('comes to an end a week after a card that never paid, with what a free account has', async () => {
     const { jo, sub } = await member();
     stripe.customers.get(sub.customer).card = 'refused';
@@ -866,6 +896,69 @@ describe('the till, as a visitor pays at it', () => {
         assert.equal((await jo.post('stop')).pay, undefined, step);
         assert.equal(sub.status, 'canceled', step);
         assert.equal(await later(sub), before, step);
+      }
+    });
+
+    it('keeps it too where the card pays as its bill is being let go of', async () => {
+      const { jo, sub } = await hour();
+      let paid = null;
+      stripe.fail = ({ what }) => { if (what !== 'POST invoices/:id/void') return null; paid ??= stripe.monthPaid(sub); return { status: 400, body: { error: { type: 'invalid_request_error', message: 'This invoice is paid.' } } }; };
+      const { pay } = await jo.post('stop');
+      stripe.fail = () => null;
+      await paid;
+      await settled();
+      assert.deepEqual([pay.state, sub.status, sub.cancel_at_period_end, stripe.charges.length], ['ends', 'active', true, 2]);
+    });
+
+    /** Somebody whose card is being asked in this very moment: Stripe lets go of no such bill. */
+    const asked = async () => {
+      const one = await hour();
+      stripe.invoices.get(one.sub.latest_invoice).status = 'open';
+      stripe.fail = ({ what }) => (what === 'POST invoices/:id/void' ? { status: 400, body: { error: { type: 'invalid_request_error', message: 'This invoice has a payment under way.' } } } : null);
+      return one;
+    };
+    it('never says it has stopped while the card is being asked, and takes no other month whatever that card answers', async () => {
+      const { jo, sub } = await asked(), about = mails.length;
+      assert.deepEqual([await jo.post('stop'), await jo.close()], [{ status: 409, error: TILL_SAYS.lost }, 503]);
+      await settled();
+      assert.deepEqual([sub.status, sub.cancel_at_period_end, (await jo.plans()).pay.state, mails.length], ['active', true, 'on', about], 'nor by its email, or on the page');
+      stripe.fail = () => null;
+      assert.equal(await later(sub), 2, 'it paid');
+      assert.deepEqual([(await jo.post('stop')).pay.state, sub.status], ['ends', 'active'], 'and they have the month they paid for');
+      assert.match(mails.slice(about).findLast((mail) => mail.subject === 'You have stopped paying').text, /You keep what you paid for until 18\u00a0February\./);
+
+      const refused = await asked();
+      assert.equal((await refused.jo.post('stop')).status, 409);
+      stripe.fail = () => null;
+      stripe.customers.get(refused.sub.customer).card = 'refused';
+      const before = stripe.charges.length;
+      await later(refused.sub);
+      assert.deepEqual([refused.sub.status, stripe.invoices.get(refused.sub.latest_invoice).status, stripe.charges.length], ['canceled', 'void', before], 'refused, it is asked no more, with no other press');
+    });
+
+    it('lets go of the month of whoever was set to end by other hands with it not paid, and leaves one to end on a later day', async () => {
+      for (const [how, status, taken] of [[{ cancel_at_period_end: true }, 'canceled', 0], [{ cancel_at: Date.parse('2027-06-01T00:00:00Z') / 1000 }, 'active', 1]]) {
+        const { sub } = await hour(), before = stripe.charges.length;
+        await stripe.tell('customer.subscription.updated', Object.assign(sub, how));
+        await settled();
+        assert.deepEqual([sub.status, await later(sub) - before], [status, taken]);
+        if (!taken) continue;
+        // and its last month, months on, is paid for like the rest, with no word of having stopped or begun again
+        sub.cancel_at = Date.parse('2027-03-10T00:00:00Z') / 1000;
+        now = Date.parse('2027-02-18T12:30:00Z');
+        const said = mails.length;
+        await stripe.monthEnds(sub);
+        await settled();
+        assert.deepEqual([sub.status, await later(sub) - before, mails.slice(said).map(({ subject }) => subject)], ['active', 2, []]);
+        // and where the card for that month is refused, however often Stripe says so, they are told, and have until then to put it right
+        sub.cancel_at = Date.parse('2027-04-10T00:00:00Z') / 1000;
+        now = Date.parse('2027-03-18T12:30:00Z');
+        stripe.customers.get(sub.customer).card = 'refused';
+        await stripe.monthEnds(sub);
+        await later(sub);
+        await stripe.tell('customer.subscription.updated', sub);
+        await settled();
+        assert.deepEqual([sub.status, mails.slice(said).map(({ subject }) => subject)], ['past_due', ['Your card did not pay']]);
       }
     });
 
@@ -1365,8 +1458,9 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([phone(sold), phone({ ...sold, signUp: false }), phone(off)], ['No app shop, and it is still free to try.', 'No app shop, no sign-up, and it is still free to try.', 'No app shop, and it is still free.']);
     // the terms' own reel counts their rules aloud, "There are six", and a plan that ends its reels with its payer's name had made a seventh (24 Dec 2026)
     const terms = page('terms', { ...sold, till: { ...sold.till, own: true } }), told = JSON.parse(readFileSync(new URL('../reels/site-terms-till/reel.json', import.meta.url), 'utf8')).scenes[0].say;
-    const rules = [...terms.slice(terms.indexOf('<main'), terms.indexOf('</main')).matchAll(/<li>\s*(?:<p>)?\s*<strong>[^<]+<\/strong>/g)].length;
-    assert.deepEqual([rules, told], [6, 'These are the terms. There are six, and they are short.']);
+    // each has its picture too: one put in by a till without one would be the only square with none
+    const squares = [...terms.slice(terms.indexOf('<main'), terms.indexOf('</main')).matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, square]) => square), pictured = squares.filter((square) => /^<img class="rule-art" src="[^"]*\/site\/art\/terms-\w+\.png" width="107" height="61" alt="[^"]+"><h2>[^<]+<\/h2><p>/.test(square));
+    assert.deepEqual([squares.length, pictured.length, told], [6, 6, 'These are the terms. There are six, and they are short.']);
     assert.match(terms, /only give a name and a logo that are yours to use\./);
     // off, or with no plan on sale, the three words it had
     for (const door of [off, { ...on, till: { ...on.till, from: null, plans: [] } }]) assert.equal(said(door)[2], 'Delete any time');
@@ -1411,7 +1505,11 @@ describe('the pages, with the till off and on', () => {
     for (const said of ['A Seller', 'in one press', '14 days']) assert.ok(terms.includes(said), said);
     // where to write for your money back can be pressed, and breaks after its @ at the biggest letters, not in the middle of a word
     assert.match(terms, /<a href="mailto:help@example\.org">help@<wbr>example\.org<\/a> within\s+14\s+days\s+of\s+pressing\s+Pay,\s+and\s+you\s+get\s+that\s+money\s+back/);
-    assert.match(terms, /14 days[\s\S]*<\/ul>\s*<h2>Questions<\/h2>\s*<p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
+    // what is paid is the longest rule: in short pieces, each from its words in bold, and how to stop starts one of them
+    const paid = /<h2>If you pay\.<\/h2>([\s\S]*?)<\/li>/.exec(terms)[1];
+    assert.deepEqual([...paid.matchAll(/<p><strong>([^<]+)<\/strong>/g)].map(([, starts]) => starts), ['You pay by the month,', 'Stop any time,', 'If you change your mind,', 'You pay']);
+    assert.equal(paid.match(/<p>/g).length, 4, 'nothing outside them');
+    assert.match(terms, /14 days[\s\S]*<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
     assert.match(page('how', on), /From £1 or \$2 a month/);
     assert.ok(page('home', on).includes('data-till'));
