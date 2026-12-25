@@ -43,6 +43,17 @@ describe('a line as the voice is given it', () => {
     ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],
     ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
   ]));
+  it('has whose dollars they are, and the pence of an old bill after a dash', () => reads([
+    ['It costs C$180.', 'It costs one hundred and eighty Canadian dollars.'],
+    ['HK$250 and S$12.40, or A$1.', 'two hundred and fifty Hong Kong dollars and twelve Singapore dollars forty, or one Australian dollar.'],
+    ['NZ$20-NZ$30, US$3 million, a CA$60 fine.', 'twenty New Zealand dollars to thirty New Zealand dollars, three million US dollars, a sixty Canadian dollar fine.'],
+    ['It costs $180.', 'It costs one hundred and eighty dollars.'],
+    ['You owe £1,204-36.', 'You owe one thousand two hundred and four pounds thirty-six.'],
+    ['It was £1,204.36, and is £120-14 days to pay it.', 'It was one thousand two hundred and four pounds thirty-six, and is one hundred and twenty pounds-14 days to pay it.'],
+    ['Tickets are £12-15, or £100-150 for a box.', 'Tickets are twelve pounds to fifteen pounds, or one hundred pounds to one hundred and fifty pounds for a box.'],
+    ['Quote ref 0455217789.', 'Quote ref oh four five five two, one seven seven, eight nine.']
+  ]));
+
   it('has a helpline as its own number, whatever number comes after it', () => reads([
     ['Childline is 0800 1111 24 hours a day.', 'Childline is oh eight hundred, one one one one, 24 hours a day.'], ['Ring 0800 1111 9am to 3am.', 'Ring oh eight hundred, one one one one, 9am to 3am.'],
     ['Ring 0800 111 999 24 hours a day.', 'Ring oh eight hundred, one one one, nine nine nine, 24 hours a day.'], ['Ring 0300 123 6600 8am to 8pm.', 'Ring oh three hundred, one two three, six six oh oh, 8am to 8pm.'],

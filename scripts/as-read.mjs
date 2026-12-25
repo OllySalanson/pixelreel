@@ -22,12 +22,15 @@ const POWERS = { '²': 'squared', '³': 'cubed' };
 const LOW = '₀₁₂₃₄₅₆₇₈₉', RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 const COINS = { '£': ['pound', 'pence'], $: ['dollar', 'cents'], '€': ['euro', 'cents'] };
+/** Whose dollars, where it is written: "C$180" was read "Cone hundred and eighty dollars" (25 Dec 2026). */
+const WHOSE = { US: 'US', C: 'Canadian', CA: 'Canadian', A: 'Australian', AU: 'Australian', NZ: 'New Zealand', HK: 'Hong Kong', S: 'Singapore', SG: 'Singapore' };
+const THEIRS = `(?<![\\p{L}\\d$])(?:${Object.keys(WHOSE).join('|')})(?=\\$)`;
 const SIZES = { k: 'thousand', m: 'million', bn: 'billion', tn: 'trillion' };
 /** What is so many pounds: a £60 penalty is "a sixty pound penalty". */
 const COSTS = 'bill|cap|charge|coin|deposit|discount|fee|fine|gift|grant|limit|loan|note|payment|penalty|prize|refund|reward|ticket|voucher';
 /** A sum of money as it is said: "two hundred and twelve pounds forty", "two point three million pounds". */
-function money(sign, whole, part, size, of) {
-  const [one, small] = COINS[sign], n = Number(whole.replace(/,/g, ''));
+function money(whose, sign, whole, part, size, of) {
+  const [coin, small] = COINS[sign], one = whose ? `${WHOSE[whose]} ${coin}` : coin, n = Number(whole.replace(/,/g, ''));
   if (size || (part && part.length !== 2)) return `${figuresSaid(whole)}${part ? ` point ${[...part].map((d) => inWords(Number(d))).join(' ')}` : ''}${size ? ` ${SIZES[size.toLowerCase()] ?? size}` : ''} ${one}s`;
   if (n === 0 && part) return `${inWords(Number(part))} ${small}`;
   const pence = part && part !== '00' ? ` ${part.startsWith('0') ? `and ${inWords(Number(part))} ${small}` : inWords(Number(part))}` : '';
@@ -89,10 +92,11 @@ export function asRead(say, { plain = true } = {}) {
     .replace(/(?<![\d.,£$€])(0800 ?1111(?!\d)|(?:\+44 ?(?:\(0\) ?)?|0)\d(?:[ -]?\d){6,9}(?![\d%]|[.:]\d| ?[ap]\.?m\b))( (?=\d))?/g, (_, number, more) => `${number.startsWith('+44') ? `plus four four, ${rung(number.replace(/^\+44 ?(?:\(0\) ?)?/, ''))}` : rung(number)}${more ? ', ' : ''}`)
     .replace(RUNG, (_, before, number) => `${before}${rung(number)}`)
     .replace(new RegExp(`(?<![\\d.,£$€-])\\b(999|111|911|112)\\b(?![\\d%]|[.,-]\\d)(?:${ENDS})`, 'g'), rung)
-    // money
-    .replace(/([£$€]\d[\d,.]*(?:k|m|bn)?) ?[-–] ?(?=[£$€]\d)/g, '$1 to ')
+    // money, the pence of an old bill or a scam's after a dash: "£1,204-36" was one thousand two hundred and four pounds to thirty-six pounds (25 Dec 2026)
+    .replace(new RegExp(`(?<=£(?:\\d{1,3}(?:,\\d{3})+|\\d{3,9}))-(?=\\d\\d(?![\\d\\p{L}-]|[.,]\\d)${NOT_COUNTED})`, 'gu'), '.')
+    .replace(new RegExp(`([£$€]\\d[\\d,.]*(?:k|m|bn)?) ?[-–] ?(?=(?:${THEIRS})?[£$€]\\d)`, 'gu'), '$1 to ')
     .replace(new RegExp(`([£$€])(\\d[\\d,.]*(?:k|m|bn)?)(?: ?[-–] ?| to )(?=\\d[\\d,.]*(?:k|m|bn)?\\b(?![.,]?\\d)${NOT_COUNTED})`, 'g'), '$1$2 to $1')
-    .replace(new RegExp(`([£$€])(\\d{1,3}(?:,\\d{3})+|\\d{1,12})(?:\\.(\\d+))?(?: ?(k|m|bn|tn|thousand|million|billion|trillion)\\b)?(?![\\d\\p{L}])(?=( (?:(?!(?:an?|and|as|by|each|every|for|if|in|no|of|on|or|per|the|to|with|your)\\b)[a-z]+ )?(?:${COSTS})\\b)?)`, 'gu'), (_, sign, whole, part, size, of) => money(sign, whole, part, size, of))
+    .replace(new RegExp(`(${THEIRS})?([£$€])(\\d{1,3}(?:,\\d{3})+|\\d{1,12})(?:\\.(\\d+))?(?: ?(k|m|bn|tn|thousand|million|billion|trillion)\\b)?(?![\\d\\p{L}])(?=( (?:(?!(?:an?|and|as|by|each|every|for|if|in|no|of|on|or|per|the|to|with|your)\\b)[a-z]+ )?(?:${COSTS})\\b)?)`, 'gu'), (_, whose, sign, whole, part, size, of) => money(whose, sign, whole, part, size, of))
     // times: 10:05 always is one, and 8.45 where the words round it say so
     // and from one to another, "9am-5:30pm" and "10:00 - 16:00", but never a dash that is a breath or a minus: "It leaves at 10:05 - 10:20 is the next"
     .replace(/(?<![\d.,:£$€])((?:[01]?\d|2[0-3])(?:[:.][0-5]\d(?: ?[ap]\.?m\b\.?)?| ?[ap]\.?m\b\.?))(?:[-–]| [-–] )(?=(?:[01]?\d|2[0-3])(?:[:.][0-5]\d)? ?[ap]\.?m\b)/gi, '$1 to ')
