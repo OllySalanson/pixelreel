@@ -465,6 +465,8 @@ const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|pare
 const OF_THEIRS = /\b(?:i|i['\u2019]?m|im|my|me|we|us|he|she|they|what|how|help)\b/i;
 const MINE = /\b(?:i|i['\u2019]?m|im|i['\u2019]?ve|ive|my|me|myself)\b/gi, YOURS = /\b(?:you|your|yours|we|our|us)\b/gi;
 const SIGNED = /(?:^|\n)[ \t]*(?:yours (?:sincerely|faithfully)|(?:kind|best|many|warm) regards)[^\n]*\n/i;
+/** What an office's own "I" and "me" say in its letter: "I give you notice that", "I have decided that I cannot award you", "please call me on". Read with "i cant pay this im scared" over it, a landlord's was a child's (25 Dec 2026). */
+const OFFICE_SAYS = /\bi (?:am writing to (?:ask|tell you (?:of|that|about)|confirm|inform|advise|invite|let you)|am sorry to (?:confirm|tell|inform|advise)|have (?:looked at|considered|reviewed|enclosed|attached)|(?:have )?decided (?:that (?:i cannot|you|the)|you|to (?:dismiss|suspend|exclude|refuse|award|uphold|reject))|would like to (?:visit|meet|invite|offer|discuss)|give (?:you )?notice|scored|enclose|attach|confirm|can confirm|must (?:inform|advise|remind)|regret|look forward|refer to)\b|\b(?:call|contact|ring|phone|email|write to|tell|let) me (?:on|at|by|know)\b/i;
 /**
  * The words that are somebody's own in what they typed or pasted: all of them, but of a letter from an office only what stands before its greeting and
  * after its end, and whatever in it says I, me or my. The rules here are for how somebody types what is happening to them, and read a pasted letter
@@ -473,11 +475,31 @@ const SIGNED = /(?:^|\n)[ \t]*(?:yours (?:sincerely|faithfully)|(?:kind|best|man
  */
 export function ownWords(words) {
   if (!isLetter(words)) return words;
+  if (!isMarked(words)) return atItsEnds(words);
   const { greets, signs, over, under } = partsOf(words);
-  return [...`${greets ? over : ''}\n${signs ? under : ''}`.split('\n').filter((line) => OF_THEIRS.test(line)), ...words.slice(greets?.index ?? 0, signs ? words.length - under.length : words.length).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0)].map((said) => said.trim()).join('\n');
+  return [...`${greets ? over : ''}\n${signs ? under : ''}`.split('\n').filter((line) => OF_THEIRS.test(line)), ...words.slice(greets?.index ?? 0, signs ? words.length - under.length : words.length).split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0 && !OFFICE_SAYS.test(said))].map((said) => said.trim()).join('\n');
 }
+/** A letter by its marks: how it greets, how it ends and the number it knows somebody by. */
+const isMarked = (words) => words.length >= 200 && LETTER_MARKS.filter((mark) => mark.test(words)).length >= 2 && (words.match(MINE) ?? []).length <= (words.match(YOURS) ?? []).length;
+/**
+ * What an office's writing has where nothing else marks it: long, "you" again and again, a number to ring or the name of a firm, and next to no "I". "Dear Kelly Marsh" is no greeting LETTER_MARKS knows,
+ * and a letter whose line breaks were lost as it was copied has neither head nor foot: a warrant to change a meter said "Go outside now", and a scan's letter to call 999 (25 Dec 2026).
+ */
+const ON_ONE_LINE = /\b(?:dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|customer|tenant|resident|patient|parent|registered keeper)|yours (?:sincerely|faithfully)|(?:under|by) section \d+)\b/i;
+const LONG_PAPER = 400, YOU_LEAST = 5, MINE_MOST = 3, TO_YOU = /\b(?:you|your|yours)\b/gi;
+const isOffices = (words) => words.length >= LONG_PAPER && (words.match(TO_YOU) ?? []).length >= YOU_LEAST && [...LETTER_MARKS, ON_ONE_LINE].some((mark) => mark.test(words)) && (words.match(MINE) ?? []).length <= (words.match(TO_YOU) ?? []).length
+  && words.split(/[.!?\n]+/).filter((said) => said.search(MINE) >= 0).length <= MINE_MOST;
 /** Whether `words` are an office's letter to somebody, and not their own of one. */
-const isLetter = (words) => typeof words === 'string' && words.length >= 200 && LETTER_MARKS.filter((mark) => mark.test(words)).length >= 2 && (words.match(MINE) ?? []).length <= (words.match(YOURS) ?? []).length;
+const isLetter = (words) => typeof words === 'string' && (isMarked(words) || isOffices(words));
+/**
+ * What is somebody's own in a letter with no head or foot to go by: whatever says I, me or my, as in any, and at either end all that speaks to nobody. "Dad is hitting mum" was typed in front of one, and
+ * has none of those three words.
+ */
+const AT_ENDS = 6, A_LINE_TO_RING = /\b0[38]\d{2}\b/;
+function atItsEnds(words) {
+  const said = words.split(/[.!?\n]+|\byours (?:sincerely|faithfully)\b|\b(?:kind|best|many|warm) regards\b/i).map((one) => one.trim()).filter(Boolean);
+  return said.filter((one, at) => (one.search(MINE) >= 0 ? !OFFICE_SAYS.test(one) : (at < AT_ENDS || at >= said.length - AT_ENDS) && one.search(YOURS) < 0 && !A_LINE_TO_RING.test(one))).join('\n');
+}
 /** What stands over a letter's greeting and under its end: its first line and its last where it has neither. */
 function partsOf(words) {
   const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words);
