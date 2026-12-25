@@ -23,6 +23,7 @@ import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { startSlips } from './slip.js';
 import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
+import { lastStrip } from './laststrip.js';
 import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
 import { pictureFor } from './nextup.js';
@@ -267,6 +268,13 @@ export function startWatching() {
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
+  let strip = null;   // whether the film its end stands on may stay (endFor), while there is one
+  /** And it goes as soon as it may not, whatever is heard of the reel, though it has ended. */
+  const stripStays = () => {
+    if (!strip || strip()) return;
+    strip = null;
+    if (player.player?.ended) player.dropAfter(); else player.takeEnd(endFor(opened, player.show));
+  };
   let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
   const sayAbove = () => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgentToo(above, urgent, also, currentPlace());
@@ -288,6 +296,8 @@ export function startWatching() {
     const unasked = Boolean(moment.cares || moment.quietly || moment.danger) || !above.hidden;
     document.querySelector('.watch-in')?.toggleAttribute('data-unasked', unasked);
     if (unasked) document.querySelector('.strip-yours')?.remove();
+
+    stripStays();
     if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || moment.urgent });
@@ -340,6 +350,7 @@ export function startWatching() {
     if (!on && ring && player.player?.ended) return;   // nor does it go from the end while somebody reads it there
     if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
+    player.dropAfter();   // nor the reel's pictures behind who to ring
     document.getElementById('own')?.setAttribute('hidden', '');
     if (!ring) {
       ring = Object.assign(document.createElement('div'), { className: 'urgent' });
@@ -450,6 +461,7 @@ export function startWatching() {
     helpNow = help;
     helped = now;
     talks?.hush();   // nobody jokes over who to ring
+    stripStays();
     if (help.page) {
       official.replaceChildren(...officialParts(help.page));
       official.hidden = false;
@@ -985,17 +997,26 @@ export function startWatching() {
     if (now.moment) heed({ moment: now.moment, given: moment.given || undefined });   // what they wrote in it may be somebody's own trouble: who to ring comes over it
     endAs(now);
   };
+  /**
+   * Whether its end may be its own pictures, large words over them: a question that is known to be an ordinary one, told of nothing sad, on a page with nobody to ring. What is not known is plain. Kept
+   * off only where a film is grave, it stood over the Titanic, over "Why did my dog die?", and under "Is this happening to you?" (a reader of it, 25 Dec 2026).
+   */
+  const ordinary = (play) => moment.named && moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
+    && !root.querySelector('.reel-end .reel-by') && !sad(`${said} ${play.reel.title} ${play.taught ?? ''}`);
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show, label = null) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
     const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
-    root.dataset.after = holding && taught ? 'next' : taught ? 'answer' : 'cast';
+    root.dataset.after = holding && taught ? 'next' : taught && !play.changed ? 'answer' : 'cast';
     const sky = holding && taught && label && label !== end.label ? `${label} ${taught}` : taught;   // "Not the oil. Water inside turns to steam and bursts it."
     if (end && label) end.label = label;
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any
-    // that is not known to be an ordinary question the end is plain too: nobody takes a bow, and nobody answers back.
+    // that is not known to be an ordinary question nobody takes a bow, and nobody answers back: the reel's own pictures stand on their film instead (laststrip.js),
+    // where what was asked is known to be ordinary, and there is nothing sad in it: anything else is plain.
+    const film = (!moment.plays || play.changed) && ordinary(play);
+    strip = film ? () => ordinary(play) : null;
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
@@ -1003,8 +1024,8 @@ export function startWatching() {
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
-    const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
-    if (taught && !theirs) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
+    const after = theirs ? (film ? lastStrip({ player, show, words: play.changed ? '' : sky }) : undefined) : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
+    if (taught && (!theirs || (film && !play.changed))) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
     if (end?.over && holding) end.own = { says: 'Ask your own', press: () => holder.querySelector('.reel-end [data-own]')?.click() };   // said before it, to press
     return { end, after };
   }
