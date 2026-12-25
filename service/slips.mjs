@@ -124,7 +124,7 @@ function rowsOf(lines) {
   // a row on two lines or more, "Penalty charge for Mill Lane / 9 November £65.00 Cancelled", has nothing alike in the line next to it: the figures come round again further down, and each time something new begins
   for (const [end, anew] of [['last', (i) => /^[\p{Lu}\d]/u.test(lines[i + 1] ?? 'A')], ['first', (i) => i === 0 || !(RUNS_ON.test(lines[i - 1]) || /day$/i.test(lines[i - 1]))]]) for (const kind of ['£', 'day']) {
     const those = shapes.flatMap((shape, i) => (shape[end] === kind && !kinds[i] && anew(i) ? [i] : []));
-    if (those.length > 1) for (let i = those[0]; i <= those.at(-1); i++) kinds[i] ||= 'doubt';
+    if (those.length > 1) for (const i of those) kinds[i] ||= end === 'last' ? 'ends' : 'begins';   // nothing is shown of what would run on past it (linesOf)
   }
   return kinds;
 }
@@ -220,7 +220,7 @@ function linesOf(paper) {
       if (counts) number++;
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
       const goesOn = last && kinds[i] !== 'row' && kinds[i - 1] !== 'row' && !item && !row && !last.row && !/[.!?:]$/.test(last.end) && (((last.long > 55 || last.last >= 30) && !stopsAt(last, small(line), page, { listed, prose })) || (RUNS_ON.test(last.end) && !last.heads) || (/^[a-z]/.test(line) && (last.item || last.bare || (!listed && last.turned && !last.heads && !stopsAt(last, small(line), page, { listed, prose })))));
-      if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, wide: Math.max(last.wide, line.length), last: line.length, end, turned: last.turned || turns(line), bare: isBare(line), doubt: last.doubt || kinds[i] === 'doubt' }); }
+      if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, wide: Math.max(last.wide, line.length), last: line.length, end, turned: last.turned || turns(line), bare: isBare(line), doubt: last.doubt || kinds[i] === 'doubt' || kinds[i] === 'begins' || kinds[i - 1] === 'ends' }); }
       else lines.push({ ...(row ? columnsIn(one) : {}), pieces: [line], long: line.length, wide: line.length, last: line.length, end, turned: turns(line), doubt: kinds[i] === 'doubt', item, row, apart: !i, heads: !i && HEAD.test(line) });
       if (end.endsWith(':') || lines.at(-1).heads) listed = true;
     }
