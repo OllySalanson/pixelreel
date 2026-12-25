@@ -21,10 +21,11 @@ export function pressOf(way, n) {
   return { press, screen: SCREEN[press], count: `${n + 1} of ${presses.length}`, says: press === 'yes' && way === 'more' ? 'Press Install.' : SAYS[press] };
 }
 
-/** The apps' own order to pester in, by their places on the phone: never two beside each other, and Pixel Reel, which never does, now and again. */
-export const PESTER = [7, 1, 0, 6, 2, 10, 5, 1, 8, 4, 9, 11, 3];
+/** The apps' own order to pester in, by their places on the phone: never two beside each other. */
+export const PESTER = [7, 1, 6, 2, 10, 5, 0, 8, 4, 9, 11, 3];
 const PESTER_MS = 3400, QUIET_MS = 7000;   // one after another; and how long they wait once somebody has pressed one
-const DONE = "I'm in. Now do the same on yours.";
+const DONE = "I'm in. Now do the same on yours.", QUIET = 'I will never send you one of these.';
+const LAST_MS = 2100, FALLS_MS = 700;   // how long an app's last words are up before it goes, and how long it falls
 
 /** Where an arrow key goes from app `at`, of `all`, three to a row. */
 export function stepTo(key, at, all) {
@@ -32,11 +33,16 @@ export function stepTo(key, at, all) {
   return by === undefined || at + by < 0 || at + by >= all ? at : at + by;
 }
 
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
 export function startPocket() {
   const phone = document.querySelector('.fone');
   if (!phone) return;
-  const root = document.documentElement, banner = phone.querySelector('.fone-says'), aloud = phone.querySelector('[data-fone-said]'), apps = [...phone.querySelectorAll('.home-app')], gap = phone.querySelector('.home-gap .home-app');
   const nameOf = (app) => app.querySelector('.home-name').textContent;
+  const root = document.documentElement, banner = phone.querySelector('.fone-says'), aloud = phone.querySelector('[data-fone-said]'), apps = [...phone.querySelectorAll('.home-app')];
+  const waits = phone.querySelector('.fone-waits'), asks = phone.querySelector('[data-fone-asks]');
+  /** The place Pixel Reel has, or would take: the one thrown out, or the one nobody opens. */
+  let gap = apps.find((app) => nameOf(app) === 'Gym'), going = false;
   let trying = null, n = 0, quietUntil = 0, seen = true, turn = 0;
 
   /** Puts a class that moves something on again, from the start. */
@@ -70,10 +76,34 @@ export function startPocket() {
     const { top, bottom } = phone.getBoundingClientRect();
     if (top < 0 || bottom > innerHeight) phone.scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });
   };
+  /** Pixel Reel in the gap, and quiet on the phone from then on. */
+  const moveIn = () => {
+    gap.parentElement.classList.add('home-gap');
+    gap.querySelector('.home-tile').replaceChildren(waits.firstElementChild ?? '');
+    gap.querySelector('.home-name').textContent = 'Pixel Reel';
+    gap.dataset.sends = 'Room for a little one? I never send these.';
+  };
+  /** App `app` says its last words and falls off the phone; and Pixel Reel, who was waiting by it, has its place. */
+  const throwOut = async (app, byKey) => {
+    going = true;
+    quietUntil = Infinity;
+    gap = app;
+    notify(nameOf(app), app.dataset.last, { asked: true });
+    app.classList.add('is-leaving');
+    await wait(LAST_MS);
+    app.classList.add('is-gone');
+    await wait(calm() ? 0 : FALLS_MS);
+    app.classList.remove('is-leaving', 'is-gone');
+    moveIn();
+    going = false;
+    land(QUIET, byKey);
+    asks.textContent = 'Now do it on yours.';
+  };
   const land = (words, byKey) => {
     trying = null;
     quietUntil = Infinity;   // nobody else speaks after that
     show('home');
+    if (!gap.closest('.home-gap')) moveIn();
     phone.classList.remove('is-trying');
     phone.classList.add('has-it');
     notify(nameOf(gap), words, { ours: true, asked: true });
@@ -82,7 +112,8 @@ export function startPocket() {
 
   phone.addEventListener('click', (e) => {
     const byKey = e.detail === 0, app = e.target.closest('.home-app');
-    if (app === gap && !phone.classList.contains('has-it') && !root.dataset.app) { practise(root.dataset.way, byKey); return; }
+    if (going) return;
+    if (app && !phone.classList.contains('has-it') && !root.dataset.app) { throwOut(app, byKey); return; }
     if (app) { quietUntil = Date.now() + QUIET_MS; sends(app, true); return; }
     if (!trying) return;
     if (!e.target.closest('.is-next')) { again(phone, 'is-not-that'); return; }
@@ -108,7 +139,7 @@ export function startPocket() {
   addEventListener('appinstalled', () => { root.dataset.added = 'yes'; land("I'm in. And I'll never send you one of these again."); });
 
   phone.querySelector('.fone-clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  if (root.dataset.app) { quietUntil = Infinity; notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
+  if (root.dataset.app) { quietUntil = Infinity; moveIn(); notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
   if ('IntersectionObserver' in globalThis) new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(phone);
-  setInterval(() => { if (seen && !trying && !document.hidden && !calm() && Date.now() > quietUntil) sends(apps[PESTER[turn++ % PESTER.length]]); }, PESTER_MS);
+  setInterval(() => { if (seen && !trying && !going && !document.hidden && !calm() && Date.now() > quietUntil) sends(apps[PESTER[turn++ % PESTER.length]]); }, PESTER_MS);
 }
