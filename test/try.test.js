@@ -148,6 +148,9 @@ describe('what a visitor asks for', () => {
       { kind: 'notes', notes: ['bbc.co.uk/news', 'Monday:\n\nwe agreed.'], language: undefined, narrator: undefined });
     assert.equal(tidyFirstNotes(['x'.repeat(TEXT_MAX)])[0].length, TEXT_MAX, 'one note may be a whole transcript');
     assert.throws(() => tidyFirstNotes(['x'.repeat(TEXT_MAX / 2), 'y'.repeat(TEXT_MAX / 2)]), /too much for one reel/, 'but all of them together no more');
+    assert.equal(tidyFirstNotes(['https://shopa.example/rota', 'x'.repeat(TEXT_MAX)]).length, 2, 'with a link beside it, which the box does not count either');
+    assert.throws(() => tidyFirstNotes([`https://shopa.example/${'a'.repeat(TEXT_MAX / 2)}`, 'x'.repeat(TEXT_MAX / 2)]), /too much for one reel/, 'but no link is that long');
+    assert.throws(() => tidyFirstNotes(['https://shopa.example/rota', 'https://shopa.example/hours', 'x'.repeat(TEXT_MAX)]), /too much for one reel/, 'and one is what the box holds');
     assert.throws(() => tidyFirstNotes(Array(NOTES_MAX + 1).fill('a')), /too many notes/);
     // a video in My notes is said at once, as one given by itself is, and costs nothing
     for (const tidy of [tidyNotes, tidyFirstNotes]) {
@@ -1004,7 +1007,7 @@ describe('the writer', () => {
     const readme = /README:\n([^]*)\n-{10}\n\n\(Today is /.exec(client.asked[0].messages[0].content)[1];
     const goesOn = '\n(The README goes on. This is its first part.)';
     assert.ok(readme.endsWith(goesOn), 'and it is told so, as it is of a page, or it takes the first part for all there is');
-    assert.equal(readme.length, README_MOST + goesOn.length);
+    assert.ok(readme.length <= README_MOST + goesOn.length && readme.length > README_MOST + goesOn.length - 5, 'as much of it as there is room for');
     assert.match(client.asked[0].messages[0].content, /Repository: octo-example\/heist-game\nREADME:/, 'what it lacks is left out');
   });
 
@@ -1344,11 +1347,12 @@ describe('what a reel that looked something up says of it', () => {
       assert.ok(line.length <= LIMITS.captionChars, `${language}: ${line.length} letters`);
       assert.ok(line.includes(site(3).site), language);
     }
-    assert.equal(checkedLine({ on: '2026-12-12', from: [] }), 'Checked on 12 December.');
-    assert.equal(checkedLine({ on: '2026-12-01', from: [site(1), site(2), site(3)].map((s, i) => ({ ...s, site: ['BBC Sport', 'Sky Sports', 'LiveScore'][i] })) }), 'Checked on 1 December. From: BBC Sport, Sky Sports and LiveScore.');
-    assert.equal(checkedLine({ on: '2026-12-01', from: [{ ...site(1), site: 'BBC Sport' }, { ...site(2), site: 'BBC Sport' }] }), 'Checked on 1 December. From: BBC Sport.', 'two pages of one website are named once');
-    assert.equal(checkedLine({ on: '2026-12-12', from: [site(1)] }, 'german'), `Geprüft am 12. Dezember. Quelle: ${site(1).site}.`);
-    assert.equal(checkedLine({ on: '2026-12-12', from: [] }, 'klingon'), 'Checked on 12 December.', 'English for a language it has no words in');
+    assert.equal(checkedLine({ on: '2026-12-12', from: [] }), 'Checked on 12 December 2026.');
+    assert.equal(checkedLine({ on: '2026-12-01', from: [site(1), site(2), site(3)].map((s, i) => ({ ...s, site: ['BBC Sport', 'Sky Sports', 'LiveScore'][i] })) }), 'Checked on 1 December 2026. From: BBC Sport, Sky Sports and LiveScore.');
+    assert.equal(checkedLine({ on: '2026-12-01', from: [{ ...site(1), site: 'BBC Sport' }, { ...site(2), site: 'BBC Sport' }] }), 'Checked on 1 December 2026. From: BBC Sport.', 'two pages of one website are named once');
+    assert.equal(checkedLine({ on: '2026-12-12', from: [site(1)] }, 'german'), `Geprüft am 12. Dezember 2026. Quelle: ${site(1).site}.`);
+    assert.equal(checkedLine({ on: '2026-12-12', from: [] }, 'klingon'), 'Checked on 12 December 2026.', 'English for a language it has no words in');
+    assert.equal(checkedLine({ on: '2026-12-12', from: [] }, 'english', { year: false }), 'Checked on 12 December.', 'as it was said before, to know an older reel by');
   });
 
   it('takes only a day and sources as they should be', () => {
@@ -1674,15 +1678,15 @@ describe('make it right here, over HTTP', () => {
     assert.equal(status.state, 'ready');
     assert.deepEqual(status.checked, checked, 'kept with the reel, for its page');
     const last = (await reels.reel(status.id)).scenes.at(-1);
-    assert.equal(last.caption, 'Checked on 12 December. From: Sky Sports and LiveScore.', "the service's words, from the pages the search gave, in place of Claude's");
+    assert.equal(last.caption, 'Checked on 12 December 2026. From: Sky Sports and LiveScore.', "the service's words, from the pages the search gave, in place of Claude's");
     assert.equal(last.say, 'From BBC Sport.', 'a scene that had its caption read aloud keeps those words to say');
     assert.deepEqual((await playOf(status.id)).checked, checked);
     const page = await (await fetch(`${local}/r/${status.id}`)).text();
-    assert.match(page, /<p class="watch-checked" id="watch-checked"><span class="whole">Checked on 12 December\.<\/span> From: <a href="https:\/\/www\.skysports\.com\/football-scores-fixtures" rel="nofollow noopener noreferrer">Sky Sports<\/a> and <a href="https:\/\/www\.livescore\.com\/en\/football\/\?a=1&amp;b=&lt;2&gt;" rel="nofollow noopener noreferrer">LiveScore<\/a>\.<\/p>/);
+    assert.match(page, /<p class="watch-checked" id="watch-checked"><span class="whole">Checked on 12 December 2026\.<\/span> From: <a href="https:\/\/www\.skysports\.com\/football-scores-fixtures" rel="nofollow noopener noreferrer">Sky Sports<\/a> and <a href="https:\/\/www\.livescore\.com\/en\/football\/\?a=1&amp;b=&lt;2&gt;" rel="nofollow noopener noreferrer">LiveScore<\/a>\.<\/p>/);
     // in the reel's own language, where it has one
     answers = [{ ...scores, checked: { on: '2026-12-12', from: checked.from.slice(0, 1) } }];
     const french = await outcome(await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about: 'les scores', language: 'french' }) }));
-    assert.equal((await reels.reel(french.id)).scenes.at(-1).caption, 'Vérifié le 12 décembre. Source : Sky Sports.');
+    assert.equal((await reels.reel(french.id)).scenes.at(-1).caption, 'Vérifié le 12 décembre 2026. Source : Sky Sports.');
     // and a reel that looked nothing up says nothing of it
     answers = [scores];
     const plain = await outcome(await ask('the offside rule'));

@@ -270,8 +270,10 @@ const SHUT_IN = [
 ].map((words) => new RegExp(` ${words}(?= )`));
 const CAR_SHUT_IN = { test: (said) => (said.length < 300 ? [said] : said.split('.')).some((part) => SHUT_IN.every((one) => one.test(` ${part.trim()} `))) };
 
+/** And who comes into it after that, which makes it a goodbye all the same: "once the meeting is over i wont be here". */
+const WHO_AFTER = '(?:i|im|ill|ive|id|me|my|myself|mine|you|u|youll|youre|your|everyone|everybody|nobody|someone|they|theyll|them|goodbye|bye|sorry|dead|die|dying|alive|gone|forgive|forget|love|thats|everything|nothing|bother)';
 /** What makes a thing stop mattering by itself, and no goodbye: "none of this will matter after today, the exam is over". */
-const OF_COURSE = '(?! (?:(?:because|as|since|once|now|when|that) ){0,2}(?:the|we|they|its) (?:[a-z]+ ){0,3}(?:exams?|tests?|elections?|votes?|(?:election|exam|match) results?|rules?|laws?|prices?|boiler|match|game|deadline|sale|contract|offer|season|update|version|website|kitchen|break up|breaks up|move house|moves? to a new|chang(?:e|es|ing))(?= ))';
+const OF_COURSE = '(?! (?:(?:because|as|since|once|now|when|that) ){0,2}(?:the|we|they|its) (?:[a-z]+ ){0,3}(?:exams?|tests?|elections?|votes?|meetings?|interviews?|(?:election|exam|match) results?|rules?|laws?|prices?|boiler|match|game|deadline|sale|contract|offer|season|update|version|website|kitchen|break up|breaks up|move house|moves? to a new|chang(?:e|es|ing))(?:(?! ' + WHO_AFTER + ' ) [^ .]+)*(?= (?:\\.|$))(?! \\. (?:i|im|ill|goodbye|bye|sorry|thats|please forgive) ))';
 
 /**
  * What says so, by kind, the first that holds: every one of `must`, any of `says`, and none of `not`. `pets` where it may still be about an animal.

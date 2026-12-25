@@ -125,7 +125,12 @@ export function lengthSaid(ms) {
  * scenes so far."). Two short words, 13 letters at most, as many as a line holds at the biggest
  * letters on the narrowest phone: longer, they are left to break (a reader's name may be a language's).
  */
-const together = (words) => (words.length <= 13 ? words.replaceAll(' ', '\u00a0') : words);
+const together = (words) => (words.length <= 13 && !widest() ? words.replaceAll(' ', '\u00a0') : words);
+/**
+ * Whether somebody reads here in the biggest or the widest letters (Easier reading), where a phone's line does not hold thirteen: "When pressure", kept
+ * together, was one word too long for it, and "pressure" was cut in two (24 Dec 2026). Every space may end a line for them.
+ */
+const widest = () => { const { font, size, space } = globalThis.document?.documentElement?.dataset ?? {}; return font === 'opendyslexic' || size === '3' || space === '3'; };
 
 /**
  * A reel's first line under its picture, before Play, with each sentence after the first starting on two words kept

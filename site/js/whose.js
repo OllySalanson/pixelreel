@@ -339,6 +339,8 @@ const printed = ({ lines }) => lines.reduce((sum, { n }) => sum + (n >= 9 ? n : 
 const SURE = 6;
 /** And how many lines of it say that it has it the wrong way round, where they are middling under this: the rest is then left until the other way has been tried. */
 const ENOUGH = 10, UNSURE = 4.5;
+/** The most lines of a page that are read, from its top and from its foot, where a slip to send back has the name again: the back of a parking fine has 244, and kept a slow phone half a minute for nobody's name. */
+const TOP = 70, FOOT = 30;
 
 /**
  * Where to black out a photo ({ data, width, height }), its short lines read by `read` (readerOf in reader.js): { address, dear }, each a list of bars of four corners, [[x, y], ...],
@@ -358,7 +360,8 @@ export async function whoseLetter(photo, read) {
       return { ...line, sure: got.sure, text: got.text.replace(/\s+/g, ' ').trim(), at: got.at.filter((_, i) => got.text[i] !== ' ').map((column) => strip.from + column * strip.step) };
     };
     let over = null;   // the long line before this one
-    for (const line of lines) {
+    for (const [i, line] of lines.entries()) {
+      if (i >= TOP && i < lines.length - FOOT) { said.push(line); over = null; continue; }
       const long = line.right - line.left > line.em * SHORT, goesOn = long && over && line.bottom - over.bottom < line.em * 1.9;
       if (long) over = line;
       if (goesOn) { said.push(line); continue; }

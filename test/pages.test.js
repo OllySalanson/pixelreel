@@ -128,8 +128,13 @@ describe('fetching a page', () => {
     for (const type of ['application/pdf', 'image/png', 'application/json', 'application/octet-stream', '']) assert.equal(await why(get({ headers: { 'content-type': type } })), 'not a page of words', type);
     for (const status of [401, 403, 404, 429, 500, 503]) assert.equal(await why(get({ status })), `answered ${status}`);
     assert.equal(await why(fetchPage('https://nowhere.example/', { lookup: async () => { throw Object.assign(new Error('x'), { code: 'ENOTFOUND' }); } })), 'no such website');
-    const latin = await get({ headers: { 'content-type': 'text/html; charset=windows-1252' }, body: Readable.from([Buffer.from('caf\xe9', 'latin1')]) });
-    assert.equal(latin.words, 'café');
+    const latin = await get({ headers: { 'content-type': 'text/html; charset=windows-1252' }, body: Readable.from([Buffer.from('caf\xe9, \x805 \x96 that\x92s all', 'latin1')]) });
+    assert.equal(latin.words, 'café, €5 – that’s all');
+    // one that does not say what letters it is in is read in those it is in: "£" was lost from it (24 Dec 2026)
+    for (const [said, bytes, words = 'café £5'] of [['', Buffer.from('caf\xe9 \xa35', 'latin1')], ['', Buffer.from('café £5')], ['<meta charset="iso-8859-2">', Buffer.from('caf\xe9 \xa35', 'latin1'), 'café Ł5'], ['<meta charset="no-such">', Buffer.from('café £5')]]) {
+      const page = await get({ headers: { 'content-type': 'text/html' }, body: Readable.from([Buffer.from(said), bytes]) });
+      assert.equal(page.words, `${said}${words}`);
+    }
   });
 });
 
@@ -198,6 +203,32 @@ describe('the words of a page', () => {
     assert.equal(text, `Loading\n${story.trim()}\nRead more`);
   });
 
+  it('are read from a table a row to a line, whatever its cells are written in', () => {
+    // a page pasted from Word has a paragraph in every cell: a table of what may be taken on a plane was read as "Knives", "Not allowed", "Food", "Allowed", a line each (24 Dec 2026)
+    const read = (html) => wordsOfPage(page(html)).text, row = (...cells) => `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`, table = (...rows) => read(`<table>${rows.join('')}</table>`);
+    assert.equal(table(row('<p>Knives</p>', '<p>Not allowed</p>'), row('<p>Food</p>', '<div>Allowed</div>')), 'Knives | Not allowed\nFood | Allowed');
+    assert.equal(table(row('', 'Adult', 'Child'), row('Mon<br>Tue', '£5', ''), row('Wed', '', '£2')), '| Adult | Child\nMon; Tue | £5 |\nWed | | £2', 'an empty corner keeps every column under its own name');
+    assert.equal(table(row('Bring', '<ul><li>a passport</li><li>this letter.</li><li>a pen</li></ul>')), 'Bring | a passport; this letter. a pen');
+    // a tick that is a picture is all its cell says; beside words it is only a picture
+    assert.equal(table(row('Knives', '<img src="x.png" alt="No">'), row('Food', '<svg role="img" aria-label="Yes"><path/></svg>'), row('Drinks', '<img alt="a cup">Under 100 ml'), row('Pets', '<img hidden alt="No">')),
+      'Knives | No\nFood | Yes\nDrinks | Under 100 ml\nPets |');
+    // what an old page is laid out in is no table: its headings and its paragraphs stay a line each
+    const long = 'A long paragraph of a story. '.repeat(20).trim();
+    assert.equal(table(row('<h2>News</h2><p>One.</p><p>Two.</p>', '<p>Beside it.</p>')), '# News\nOne.\nTwo.\nBeside it.');
+    assert.equal(table(row(`<p>${long}</p><p>Two.</p>`, '<p>Beside it.</p>')), `${long}\nTwo.\nBeside it.`);
+    assert.equal(table(row(`<table>${row('a', 'b')}</table>`, 'c')), 'a | b\nc');
+  });
+
+  it('are read from what is set out by hand as it is set out, and without the marks nobody sees', () => {
+    assert.equal(wordsOfPage(page('<pre>Hull   9:10\nLeeds  10:05</pre><p>By\nbus</p>')).text, 'Hull 9:10\nLeeds 10:05\nBy bus');
+    assert.equal(wordsOfPage(page('<p>Kranken\u00adversicherung, a super\u200bmarket</p>')).text, 'Krankenversicherung, a supermarket');
+  });
+
+  it('are read from a page that ends inside a tag, cut off on its way or with a quote left open', () => {
+    // it failed the reader itself, which read the page a second time and then left it to Claude (24 Dec 2026)
+    for (const cut of ['<p>You must pay £45.</p><a href="/pay', '<p><a href="/a">You must</a> pay £45.</p><p>See <a href="/pay>this</a> page']) assert.match(wordsOfPage(cut).text, /^You must pay £45\./);
+  });
+
   it('are read from a page written badly, and one made to be slow to read is given up at once', () => {
     assert.match(wordsOfPage('<p>One<p>Two<li>Three<b>four').text, /One\nTwo\n- Threefour/);
     // by the processor's time, not the clock's: these take it 2 to 4 seconds, 3 on the clock was too few on a busy computer (24 Dec 2026), and reading
@@ -220,7 +251,9 @@ describe('the words of a page', () => {
     const read = await get(page(`<main><p>${story}</p></main>`, '<meta property="og:title" content="Bridge to open">'));
     assert.deepEqual(read, { link: 'https://www.example.com/a', site: 'example.com', title: 'Bridge to open', text: story.trim(), more: false });
     const long = await get(page(`<p>${'word '.repeat(PAGE_MOST)}</p>`));
-    assert.equal(long.text.length, PAGE_MOST);
+    assert.ok(long.text.length <= PAGE_MOST && long.text.length > PAGE_MOST - 5 && long.text.endsWith(' word'), 'as much as there is room for, and no part of a word');
+    const fares = Array.from({ length: 2000 }, (_, i) => `Day ${i}: a train costs £1,${1000 + i}.50 with no refunds.`), cut = await get(fares.join('\n'), { 'content-type': 'text/plain' });
+    assert.ok(cut.more && fares.includes(cut.text.split('\n').at(-1)), 'and its last line is whole, or a price is another price (24 Dec 2026)');
     assert.ok(long.more && pageText(long).includes('The page goes on.'));
     assert.equal(await why(get(page('<div id="root"></div><noscript>You need to enable JavaScript to run this app.</noscript>'))), 'too few words');
     assert.equal(await why(get(page(`<p>${'word '.repeat(WORDS_LEAST - 1)}</p>`))), 'too few words');

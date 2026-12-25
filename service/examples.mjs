@@ -18,9 +18,13 @@ export function fullWall(all) {
   return { asked: all.slice(0, n), big };
 }
 
-/** Which of them are the big ones, spread evenly: of each stretch of the wall, the one with the fewest words to read, as its words are as big as a poster's. */
+/**
+ * Which of them are the big ones, spread evenly: of each stretch of the wall, the one with the fewest words to read, as its words are as big as a poster's.
+ * None is among the last SMALL_LAST: a big one near the end leaves room beside it that nothing after it is left to fill, and the wall has a hole in it.
+ */
+const SMALL_LAST = 8;
 export function bigOnes(asked, big) {
-  const from = (k) => Math.round((k * asked.length) / big);
+  const from = (k) => Math.round((k * (asked.length - SMALL_LAST)) / big);
   return Array.from({ length: big }, (_, k) => asked.slice(from(k), from(k + 1)).reduce((best, one) => (one.length < best.length ? one : best)));
 }
 

@@ -78,11 +78,18 @@ describe('the wall of questions', () => {
       assert.ok(n - up.length < 3 && big > 0 && big < up.length / 3, `${n}: ${up.length} up, ${big} big`);
       assert.equal((up.length + 3 * big + 4) % 24, 0, `${n}`);
       assert.equal(new Set(bigOnes(up, big)).size, big, `${n}`);
+      // whichever of them have the fewest words, and so are the big ones
+      for (const turn of [3, 5, 7, 11]) {
+        const said = up.map((_, i) => `${i} ${'?'.repeat((i * turn) % 13)}`), isBig = new Set(bigOnes(said, big)), them = said.map((words) => isBig.has(words));
+        them.splice(3, 0, true);   // the empty frame
+        for (const across of [4, 6, 8]) assert.equal(gaps(them, across), 0, `${n}, ${across} across`);
+      }
     }
   });
 
   it('draws the shortest big, as their words are as big as a poster', () => {
-    assert.deepEqual(bigOnes(['Why does rain smell so good?', 'Why is it?', 'How do ants all find your picnic?', 'Who?'], 2), ['Why is it?', 'Who?']);
+    const last = Array.from({ length: 8 }, (_, i) => `${i}?`);   // the last eight are always small, however short
+    assert.deepEqual(bigOnes(['Why does rain smell so good?', 'Why is it?', 'How do ants all find your picnic?', 'Who?', ...last], 2), ['Why is it?', 'Who?']);
   });
 });
 
@@ -115,6 +122,12 @@ describe('the cut of the wall on the front page', () => {
     const page = sitePage('examples', 'https://reels.example', { values: { here: 'on' } }), title = /<h2 id="examples-title">([^<]+)</.exec(html)[1];
     assert.match(page, new RegExp(`<h1 id="asked-title">${onWall()} things somebody had to ask\\.</h1>`));
     assert.doesNotMatch(page, new RegExp(`<h1[^>]*>${title}`), 'and says that it is the lot');
+  });
+
+  it('has its headings a little smaller on a phone, so another number at the head of one makes no third line of it', () => {
+    // "80 things / somebody / had to ask." at 384 to 393, where "62 things" had taken two lines (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8');
+    for (const [head, most] of [['h1', '3.875rem'], ['h2', '3.25rem']]) assert.ok(new RegExp(`\\.asked-head ${head} \\{[^}]*font-size: clamp\\(1\\.5rem, max\\(5vw, min\\(6\\.75vw, 1\\.75rem\\)\\), ${most.replace('.', '\\.')}\\);`).test(css), head);
   });
 
   it('is of links to each one\'s own page: one that led to the box would only bring the box on this page into sight', () => {
