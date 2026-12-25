@@ -2041,11 +2041,12 @@ Somebody told "They have charged you £100" by a cartoon cannot tell where the �
 sentence of it that says so, with the sum, the day or the number marked (`service/slips.mjs`, `site/js/slip.js`). Its rules:
 
 - **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
-  letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
-- **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
-  goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
+  letter does not have gets no slip. Only a whole figure is marked, never the "£45" of "£450", and of two alike the one that stands with the scene's other words (`at`, `placesOf`). A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
+- **It still says what it said** (24 Dec 2026). A line of a list goes with the lead that turns it round ("You do not need to:"), and a "not" is never lost: where a dot may be a shortened word's ("Barton Homes
+  Ltd. £245.00 for the work", "9.15 a.m. Monday"), the sentence goes on (`cutsShort`), as a longer slip is right and a shorter one may say the opposite.
 - **A line goes with what its list is called** (25 Dec 2026): "January £75" under "Already paid:" was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is
-  shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it. Any
+  shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it
+  (`brokenIn`: two lines of a paragraph that both end in a day are no rows of a table), and so is one with any other number, month or day of the week ("before 03/06"). Any
   other that is cut ends in its dots, and nothing is put back after them. Cut to the words round its sum, rent still owed was shown as "you still owe £845.00 in rent ... has been paid."
 - **Where a line could mislead, nothing is shown** (25 Dec 2026), and never the next best line: one that may be under another list's "not"; a row of a table that only the heads of its columns explain; a scene
   that says something is paid, or is not so, beside a line of the same figure that does not. What somebody asked for goes with the answer after it, and "That date has
