@@ -70,6 +70,7 @@ html:not([data-scripts]) #strip-print { display: none; }
   .strip.storyboard > .step > .step-n { display: none; }
   .strip.storyboard > .step > h3 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* only heard, to go from one square to the next by */
   .strip.storyboard > .step > p.on-screen { margin: 0; font-size: 1.125rem; }
+  .strip.storyboard > .step > p.strip-shown { margin-top: 0.5rem; font-weight: 700; }   /* the number to ring, where all that is said is that it is on the screen */
   .strip.storyboard > .step > .sheet-slip { margin: 0 1rem 1rem; padding: 0 0 0 0.75rem; font-size: 1rem; line-height: inherit; }
   .strip.storyboard .sheet-line { padding: 0; }
   .sheet-part .strip-head { margin-bottom: 1.25rem; }
@@ -84,6 +85,8 @@ html:not([data-scripts]) #strip-print { display: none; }
   .strip-box .promises { justify-content: center; }
   :root[data-ring] .strip-box .mynotes-title { display: none; }   /* over who to ring, nobody is asked what they have always wondered */
   .strip-box .mynotes-title::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
+  /* who to ring is open on the page: nothing there asks what they have always wondered (25 Dec 2026) */
+  :root[data-ring] .strip-box .mynotes-title, :root[data-ring] .strip-yours:not(.strip-box) { display: none; }
 }
 @media (max-width: 40rem) {
   .strip-head #sheet-print { display: none; }   /* a phone's paper is seldom near, and its browser prints */
