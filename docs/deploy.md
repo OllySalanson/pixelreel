@@ -40,7 +40,8 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 - **A reel still being written then goes to the new copy**, which writes it from the start under the
   same id (`service/handover.mjs`, 23 Dec 2026): the page waiting on it still says "Writing it", and is
   told nothing. In the log, the old copy says `stopping: ... handed to the copy that takes over`, and
-  the new one `try: <id> taken over from the copy that is stopping`. What was asked goes in one request to the
+  the new one `try: <id> taken over from the copy that is stopping`. What was asked, and what Claude had said of it
+  (`asked`, for somebody's own trouble to be told to nobody by the new copy either), goes in one request to the
   site's own address (`PIXELREEL_URL`), signed with the reel store's secret (`PIXELREEL_S3_SECRET`), and is
   never put in the store or the log, as it may be somebody's photo or letter. It costs the writing begun
   by the old copy, a few pence at most. The visitor's go is counted once.
@@ -146,7 +147,9 @@ wrong:
    passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
    GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
-2. It waits for any other build of the service to finish, so two deploys never overlap.
+2. It waits for any other build of the service to finish. Two deploys can still be on their way at once, one building as
+   the other goes live, so it asks live once more just before step 4, and stops where live has a commit that main did not
+   have when this one began: else the older of the two could land on top of the newer.
 3. It starts building the site's image ("The image, in two", below). While that builds it backs up
    Message in a Bottle's notes, and stops if one is already lost ("Keeping the notes safe", below).
 4. It runs `gcloud run deploy pixelreel --image <what was built> --region europe-west1
@@ -218,7 +221,9 @@ When something goes wrong:
   `gcloud builds describe <id> --region europe-west1 --format="value(results.images[0].name,results.images[0].digest)"`,
   then `gcloud run deploy pixelreel --image <name>@<digest> --region europe-west1 --project pixelreel-515501 --quiet`
   and `npm run live-check -- --commit <sha>`. That keeps every setting too.
-- **The live check fails**: the earlier revision is still there, and the deploy names it. Put it
+- **The live check fails**, or a check could not be made: the earlier revision is still there, and the deploy's last line
+  names it, whatever it was that went wrong. Look at the site first: where only the connection of whoever deploys died, it
+  is live and well, and `npm run live-check` says so. Else put the earlier one
   back with `npm run rollback -- <earlier revision>` (`scripts/rollback.mjs`; `npm run rollback`
   alone lists the latest revisions, the one serving and those too old). A deploy after a rollback
   gets no traffic until `npm run rollback -- --latest` sends it there, so put main right, deploy,
@@ -518,7 +523,7 @@ each step changing nothing a visitor sees until the last:
    ```
 
    Nothing there needs a rule that deletes by age: an account is deleted by closing it, a day's sums (`days/`) are a
-   few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes and the day's sending times.
+   few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes, the day's sending times, and when an email there last came back (`SignIns.became`).
 3. **Google sign-in** (optional; without it there is email only): in Google Cloud, APIs and Services, the OAuth
    consent screen (External, app name Pixel Reel, scopes `openid` and `email` only, the privacy page's address), then
    an OAuth client of type Web application with the redirect URI `https://pixelreel.pro/account/google/back`. Keep its

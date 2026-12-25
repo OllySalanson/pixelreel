@@ -15,6 +15,7 @@ import { showOf } from '../site/js/reels.js';
 import { createKit } from '../src/kit.js';
 import { drawingOf } from '../src/stage.js';
 import { pageOf } from './small-page.js';
+import { watching } from './watched.js';
 
 const POPCORN = 'Why does popcorn pop?';
 const reelOf = (...says) => ({ format: 'pixelreel/1', title: 'It', scenes: says.map((say) => ({ title: 'One', caption: say, say, picture: { type: 'title', text: 'It' } })) });
@@ -23,7 +24,7 @@ const popcorn = () => reelOf('Popcorn pops because water inside turns to steam.'
 const proving = (question) => {
   const words = ['water', 'brain', 'brake', 'sweet', 'second sound', 'air', 'gas', 'copies', 'loose end', 'warm', 'earth', 'fresh', 'bacteria', 'room', 'dry', 'diaphragm', 'electric', 'no water', 'lend', 'rough', 'map',
     'spin', 'size', 'alarm', 'computers', 'paper', 'protein', 'light', 'wash', 'radio', 'bubbles', 'numbers', 'trust', 'magnetic', 'sensors', 'soil', 'pressure', 'nine', 'skull', 'wings', 'rivers', 'doorway', 'babylon', 'cool', 'fast',
-    'moving heat', 'pushes', 'meaning', 'cuts', 'ground', 'scent', 'camera', 'flies', 'left'];
+    'moving heat', 'pushes', 'meaning', 'cuts', 'ground', 'scent', 'camera', 'flies', 'left', 'chains', 'spare clues'];
   return reelOf(words.find((word) => GUESSES[question].proof.test(word)), 'One.', 'Two.', 'Three.');
 };
 
@@ -47,6 +48,19 @@ describe('a guess before a reel somebody was sent', () => {
       places[did]++;
     }
     assert.ok(Math.max(...places) < Object.keys(GUESSES).length / 2, 'whoever always presses the first is not always right');
+  });
+
+  it('says "probably" where the page itself only thinks so', () => {
+    // "Not the mirror. It was the flies.", and then the page: "Zebras may have stripes to keep biting flies off" (25 Dec 2026)
+    const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
+    const wonders = pages.filter(({ question, scenes: [[, , first]] }) => GUESSES[question] && /^(?:\S+ ){0,3}(?:may|might|probably)\b|\bscientists think\b/i.test(first)).map(({ question }) => question);
+    assert.deepEqual(wonders.sort(), ['Why do flamingos stand on one leg?', 'Why do zebras have stripes?']);
+    for (const question of wonders) assert.match(GUESSES[question].it, /\bprobably\b/, question);
+  });
+
+  it('has each answer borne out by the first words of its own page, as they are now', () => {
+    const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
+    for (const { question, scenes: [[, , first]] } of pages) if (GUESSES[question]) assert.match(first, GUESSES[question].proof, question);
   });
 
   it('is there only where the reel\'s own words bear it out', () => {
@@ -114,7 +128,7 @@ describe('a guess before a reel somebody was sent', () => {
     const document = pageOf('<html><body><div class="reel"><div class="reel-screen"></div></div></body></html>'), root = document.querySelector('.reel'), make = document.createElement;
     Object.assign(document.querySelector('.reel-screen'), { offsetHeight: 200 });
     document.createElement = (tag) => Object.assign(make(tag), { scrollWidth: 80, clientWidth: 80, offsetHeight: tall });
-    Object.assign(globalThis, { document, matchMedia: () => ({ matches: false }), ResizeObserver: class { observe() {} disconnect() {} } });
+    Object.assign(globalThis, { document, matchMedia: () => ({ matches: false, addEventListener() {} }), ResizeObserver: class { observe() {} disconnect() {} } });
     const source = popcorn(), show = showOf('A', source, { clips: [] }), started = [];
     const player = {
       root, playKey: make('button'), show: null, intro: true, open(what) { this.show = what; this.intro = true; }, takeEnd(what) { Object.assign(this.show, what); },
@@ -214,5 +228,24 @@ describe('a guess before a reel somebody was sent', () => {
     assert.ok(STAYS <= 1000, 'whoever pressed one waits no longer than it takes to see it was heard');
     // Play is still the one gold thing to press: to three of eight a gold key under each of them was a quiz, and they went elsewhere
     assert.match(css, /\n\.guess-key > span \{[^}]*background: #fffdf2;/);
+  });
+
+  // a reader of the code, 25 Dec 2026: the reel went back to its first order with a guess asked, said one line twice and never the one that answers it
+  it('is answered though a recording of it would not load', async () => {
+    const id = 'guessedwithonelinelost', scenes = popcorn().scenes, reel = popcorn(), sized = { scrollWidth: () => 80, clientWidth: () => 80, offsetHeight() { return this.classList?.contains?.('reel-screen') ? 200 : 40; } };
+    const now = { state: 'ready', title: 'Popcorn', reel, taught: 'Steam bursts it.', playful: true, guess: guessFor(POPCORN, reel), clips: scenes.map(({ say }, i) => ({ text: say, file: `https://reels.example/r/${id}/audio/c${i}.mp3`, seconds: 4 })) };
+    for (const [name, get] of Object.entries(sized)) Object.defineProperty(Object.prototype, name, { configurable: true, get, set(value) { Object.defineProperty(this, name, { value, writable: true, configurable: true }); } });
+    try {
+      await watching({ id, state: 'ready', answer: (path) => (path.includes('play.json') ? now : {}), seconds: (src) => (src.endsWith('/c2.mp3') ? null : 4) }, async ({ page, said, pass }) => {
+        await pass(500);
+        assert.ok(page.root.classList.contains('is-guessing'));
+        page.start();
+        await pass(45_000);
+        const lines = said.map(({ under }) => under);
+        assert.deepEqual([lines.at(-1), lines.length, new Set(lines).size, page.player.ended], [scenes[0].caption, 3, 3, true], 'every line that can be heard, once');
+      });
+    } finally {
+      for (const name of Object.keys(sized)) delete Object.prototype[name];
+    }
   });
 });

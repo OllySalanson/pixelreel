@@ -84,7 +84,7 @@ describe('Send it', () => {
     // the video is had before the press (the phone below shows when): a phone opens its way only straight after one
     assert.match(sendit, /if \(share && sharesFiles\(\)\) \{/);
     // on a phone, the phone's own way first, and the panel only if it fails; on a computer, the link copied, then the panel
-    assert.match(sendit, /if \(share\) \{\n[\s\S]*? {8}const how = await shareReel\(title\(\), url\(\), \{ share, file \}\);[\s\S]*?if \(how !== 'failed'\) return;\n {6}\}\n {6}const how = \(await copyText\(url\(\)\)\) \? 'copied' : 'failed';/);
+    assert.match(sendit, /if \(share\) \{\n[\s\S]*? {8}const how = await shareReel\(title\(\), url\(\), \{ share, file: unsure \? null : file \}\);[\s\S]*?if \(how !== 'failed'\) return;\n {6}\}\n {6}const how = \(await copyText\(url\(\)\)\) \? 'copied' : 'failed';/);
   });
 
   it('is the menu\'s panel, from the same side, its rows the menu\'s, its words never in gold on its paper', () => {
@@ -100,7 +100,7 @@ describe('Send it', () => {
     // A made reel's page on a phone, with nothing pressed on it: the reel plays by itself, and its video is made after
     // its voice. `videoFrom` is the answer of play.json that first names the video, and `uprightFrom` the one made for a phone held upright:
     // with neither `agent` nor that it is a tablet, which is handed the wide one.
-    function phone({ videoFrom, uprightFrom = null, agent = '' }) {
+    function phone({ videoFrom, uprightFrom = null, agent = '', first = 'none' }) {
       const was = { document: globalThis.document, navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator'), matchMedia: globalThis.matchMedia,
         fetch: globalThis.fetch, location: globalThis.location, addEventListener: globalThis.addEventListener };
       const win = new EventTarget(), page = new EventTarget(), shared = [], asked = [];
@@ -112,15 +112,17 @@ describe('Send it', () => {
       globalThis.matchMedia = () => ({ matches: true });
       globalThis.location = new URL('https://pixelreel.pro/r/AbCd');
       globalThis.addEventListener = win.addEventListener.bind(win);
-      let plays = 0;
+      let plays = 0, film = 'https://pixelreel.pro/r/AbCd/video.mp4', reached = true;
       globalThis.fetch = async (url, { method = 'GET' } = {}) => {
         asked.push(method === 'GET' ? url : `${method} ${url}`);
         if (url === '/r/AbCd/play.json') {
+          if (!reached) throw new TypeError('no signal');
           plays += 1;
-          const upright = uprightFrom === null ? {} : plays >= uprightFrom && (videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead')) ? { upright: 'https://pixelreel.pro/r/AbCd/upright.mp4' } : { uprightState: videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead') ? 'queued' : 'none' };
-          return Response.json({ state: 'ready', ...(videoFrom !== null && plays >= videoFrom ? { video: 'https://pixelreel.pro/r/AbCd/video.mp4' } : { videoState: videoFrom === null ? 'none' : 'queued' }), ...upright });
+          const upright = uprightFrom === null ? {} : plays >= uprightFrom && (videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead')) ? { upright: 'https://pixelreel.pro/r/AbCd/upright.mp4' } : { uprightState: videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead') ? 'queued' : first };
+          return Response.json({ state: 'ready', ...(film && videoFrom !== null && plays >= videoFrom ? { video: film } : { videoState: videoFrom === null ? 'none' : 'queued' }), ...upright });
         }
         if (url === '/r/AbCd/video.mp4') return new Response('an mp4');
+        if (url === '/r/AbCd/video.mp4?v=2') return new Response('a new mp4');
         if (url === '/r/AbCd/upright.mp4') return new Response('an upright mp4');
         return new Response('', { status: 404 });
       };
@@ -130,6 +132,9 @@ describe('Send it', () => {
       startSendIt(holder);
       const settle = () => new Promise((done) => setImmediate(done));
       return {
+        filmed: () => 'filmed' in holder.dataset,   // whether the page knows that its video has gone to somebody (line.js)
+        reach: (on) => { reached = on; },
+        film: (now) => { film = now; },   // where the film is, or null while it is made again with a line changed
         wanted: () => asked.filter((url) => url === 'POST /r/AbCd/video').length,
         asked: () => asked.filter((url) => url.endsWith('play.json')).length,
         every: () => asked.filter((url) => !url.endsWith('play.json')),
@@ -137,6 +142,7 @@ describe('Send it', () => {
         wait: async (ms) => { for (let gone = 0; gone < ms; gone += 1000) { mock.timers.tick(1000); await settle(); await settle(); } },
         hide: async (hidden) => { page.hidden = hidden; page.dispatchEvent(new Event('visibilitychange')); await settle(); await settle(); },
         // pressed by a finger, it is a click; with no pointerdown before it, nothing pressed has fetched the video
+        names: (...marks) => { for (const mark of ['named', 'care']) if (marks.includes(mark)) holder.dataset[mark] = ''; else delete holder.dataset[mark]; },
         sendIt: async () => { button.dispatchEvent(new Event('click')); await settle(); await settle(); return shared.at(-1); },
         done: () => {
           mock.timers.reset();
@@ -145,6 +151,19 @@ describe('Send it', () => {
         }
       };
     }
+
+    it('says a reel\'s name in the message only where the service says that it may be named, as the link\'s own picture does', async () => {
+      const page = phone({ videoFrom: null });
+      try {
+        await page.tell('reelready');
+        const said = async (...marks) => { page.names(...marks); const { title, text } = await page.sendIt(); return [title, text.replace(/ https:.*/, '')]; };
+        assert.deepEqual(await said(), ['Pixel Reel', 'A pixel reel. Press Play.'], 'an eviction letter\'s, a worry, and any that nobody has judged yet');
+        assert.deepEqual(await said('named'), ['Tea', 'Tea, as a pixel reel. Press Play.']);
+        assert.deepEqual(await said('named', 'care'), ['Pixel Reel', 'A pixel reel. Press Play.'], 'nor one whose page has said who to ring');
+      } finally {
+        page.done();
+      }
+    });
 
     it('hands over the video at the first Send it after a reel that played by itself, its video made after its voice', async () => {
       const page = phone({ videoFrom: 2 });
@@ -178,6 +197,48 @@ describe('Send it', () => {
         await page.tell('reelend');
         assert.equal(page.asked(), 3, 'and at the end, at once');
         assert.equal((await page.sendIt()).files?.length, 1);
+      } finally {
+        page.done();
+      }
+    });
+
+    // a reader of the code, 25 Dec 2026: they put a wrong time right on their computer, and the phone went on sending the film it had, wrong time and all
+    it('drops the film it has where a line was changed on another device while the page was out of view, and sends the new one once it is made', async () => {
+      const page = phone({ videoFrom: 1 });
+      try {
+        await page.tell('reelplay');
+        await page.tell('reelready');
+        assert.equal(page.filmed(), false);
+        assert.equal((await page.sendIt()).files?.length, 1);
+        assert.equal(page.filmed(), true);
+        await page.hide(true);
+        await page.hide(false);
+        assert.deepEqual([page.asked(), (await page.sendIt()).files?.length, page.every().length], [2, 1, 1], 'the same film is asked about, and not had again');
+        await page.hide(true);
+        page.film(null);
+        await page.hide(false);
+        assert.deepEqual([(await page.sendIt()).files, (await page.sendIt()).url], [undefined, 'https://pixelreel.pro/r/AbCd'], 'the link, which has the new words');
+        page.film('https://pixelreel.pro/r/AbCd/video.mp4?v=2');
+        await page.wait(20000);
+        assert.equal(await (await page.sendIt()).files[0].text(), 'a new mp4');
+      } finally {
+        page.done();
+      }
+    });
+
+    it('sends the link while it cannot say yet whether the film it has is from before a line was changed, and asks again', async () => {
+      const page = phone({ videoFrom: 1 });
+      try {
+        await page.tell('reelplay');
+        await page.tell('reelready');
+        await page.hide(true);
+        page.reach(false);
+        await page.hide(false);
+        assert.equal((await page.sendIt()).url, 'https://pixelreel.pro/r/AbCd');
+        page.reach(true);
+        await page.wait(20000);
+        assert.equal((await page.sendIt()).files?.length, 1, 'the same film, as nothing was changed');
+        assert.equal(page.every().filter((url) => url.endsWith('.mp4')).length, 1, 'not had again');
       } finally {
         page.done();
       }
@@ -235,6 +296,19 @@ describe('Send it', () => {
       }
     });
 
+    // one that failed was never asked for again, on any page: the link went alone for good (25 Dec 2026)
+    it('has one that failed made again, once', async () => {
+      const page = phone({ videoFrom: 1, uprightFrom: 3, agent: IPHONE, first: 'failed' });
+      try {
+        await page.tell('reelready');
+        await page.tell('reelplay');
+        await page.wait(30000);
+        assert.deepEqual(page.every(), ['POST /r/AbCd/upright?ahead', '/r/AbCd/upright.mp4']);
+      } finally {
+        page.done();
+      }
+    });
+
     it('sends the wide one where the reel ends before that is drawn, and the upright one as soon as it is', async () => {
       const page = phone({ videoFrom: 1, uprightFrom: 4, agent: IPHONE });
       try {
@@ -260,6 +334,7 @@ describe('Send it', () => {
         await page.tell('reelready');
         await page.wait(15 * 60000);
         assert.equal(page.asked(), 40);
+        page.names('named');
         assert.deepEqual(await page.sendIt(), { title: 'Tea', text: 'Tea, as a pixel reel. Press Play.', url: 'https://pixelreel.pro/r/AbCd' });
       } finally {
         page.done();

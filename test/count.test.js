@@ -53,6 +53,7 @@ describe('what Google is told', () => {
     assert.deepEqual(pressOf(add, add), ['add_to_claude', { step: 'add' }]);
     assert.deepEqual(pressOf('/add', add), ['add_to_claude', { step: 'add' }]);
     assert.deepEqual(pressOf('/make', add), ['make_button', {}]);
+    assert.deepEqual(pressOf('#mynotes-box', add), ['make_button', {}], "to the box in the last square of an answer's own page, which was on the home page");
     assert.equal(pressOf('/privacy', add), null);
     assert.equal(pressOf(null, add), null);
   });
