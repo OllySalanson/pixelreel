@@ -1,5 +1,6 @@
-// The phone drawn on the app page (site/pages/app.html). Left alone, its apps pester, one after another, as apps do, round a gap
-// that Pixel Reel would fit. Asked to, it is a phone to try the presses on: its own notification says each one, and the button to
+// The phone drawn on the app page (site/pages/app.html). Its apps pester, one after another, as apps do, until somebody presses the
+// one they never open: it says its last words and falls off, and Pixel Reel, who was waiting on top, has its place. Then a letter
+// lands, its photo is taken, and what it says is played (25 Dec 2026). Asked to, it is a phone to try the presses on: its own notification says each one, and the button to
 // press has a gold ring round it. Nothing pressed on it does anything to a real phone. Which device the page is on, and which
 // button opens the way in there, is whichphone.js's, said before the page was drawn. Nothing here touches the page until it is
 // asked to, so Node can test it.
@@ -23,9 +24,17 @@ export function pressOf(way, n) {
 
 /** The apps' own order to pester in, by their places on the phone: never two beside each other. */
 export const PESTER = [7, 1, 6, 2, 10, 5, 0, 8, 4, 9, 11, 3];
-const PESTER_MS = 3400, QUIET_MS = 7000;   // one after another; and how long they wait once somebody has pressed one
-const DONE = "I'm in. Now do the same on yours.", QUIET = 'I will never send you one of these.';
-const LAST_MS = 2100, FALLS_MS = 700;   // how long an app's last words are up before it goes, and how long it falls
+const PESTER_MS = 2600, QUIET_MS = 7000;   // one after another; and how long they wait once somebody has pressed one
+const DONE = "I'm in. Now do the same on yours.";
+/** How many of them pester before the gym, which nobody presses either, sees itself out. */
+const HINTS = 6, HINT = 'All right. I can take a hint.', THANKS = 'Thank you. You will not hear from me again.';
+/** The letters that land once Pixel Reel is there, each with a screen of its own (`reel-0`, `reel-1`: app.html), and what is said of it to whoever listens. */
+export const LETTERS = [
+  { lands: 'A letter. Four pages.', says: 'A letter lands. You take its photo, and a short cartoon plays: Your bin day moves to Friday. That is all it says.' },
+  { lands: 'A letter. From the council.', says: 'Another lands. It wants £84 by 14 January. That is all it says.' }
+];
+/** How long each part of that is up, in ms. */
+const BEATS = { last: 2100, falls: 700, thanks: 3000, lands: 2300, photo: 2000, reel: 5600, rests: 4200 };
 
 /** Where an arrow key goes from app `at`, of `all`, three to a row. */
 export function stepTo(key, at, all) {
@@ -38,12 +47,11 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 export function startPocket() {
   const phone = document.querySelector('.fone');
   if (!phone) return;
+  const waits = phone.querySelector('.fone-waits'), over = phone.querySelector('[data-fone-asks]');
   const nameOf = (app) => app.querySelector('.home-name').textContent;
-  const root = document.documentElement, banner = phone.querySelector('.fone-says'), aloud = phone.querySelector('[data-fone-said]'), apps = [...phone.querySelectorAll('.home-app')];
-  const waits = phone.querySelector('.fone-waits'), asks = phone.querySelector('[data-fone-asks]');
-  /** The place Pixel Reel has, or would take: the one thrown out, or the one nobody opens. */
-  let gap = apps.find((app) => nameOf(app) === 'Gym'), going = false;
-  let trying = null, n = 0, quietUntil = 0, seen = true, turn = 0;
+  const root = document.documentElement, banner = phone.querySelector('.fone-says'), aloud = phone.querySelector('[data-fone-said]'), apps = [...phone.querySelectorAll('.home-app')], gym = apps.find((app) => nameOf(app) === 'Gym');
+  /** `gap`: the place Pixel Reel has, or would take. `story`: which telling is going on, so that one that was stopped goes no further. */
+  let gap = gym, going = false, story = 0, trying = null, n = 0, quietUntil = 0, seen = true, turn = 0;
 
   /** Puts a class that moves something on again, from the start. */
   const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
@@ -52,6 +60,8 @@ export function startPocket() {
     banner.querySelector('b').textContent = who;
     banner.querySelector('span').textContent = words;
     banner.classList.toggle('is-ours', ours);
+    banner.classList.remove('is-empty');
+    banner.dataset.pile = 0;
     again(banner, 'is-new');
     if (asked) aloud.textContent = `${who}: ${words}`;
   };
@@ -66,6 +76,8 @@ export function startPocket() {
     if (byKey) phone.querySelector('.is-next')?.focus({ preventScroll: true });   // what was pressed is gone from the screen: whoever goes by keyboard is put on the next
   };
   const practise = (way, byKey) => {
+    stop();
+    say('Press what has the gold ring.');
     trying = PRESSES[way] ? way : 'lines';
     n = 0;
     phone.dataset.way = trying;
@@ -83,23 +95,49 @@ export function startPocket() {
     gap.querySelector('.home-name').textContent = 'Pixel Reel';
     gap.dataset.sends = 'Room for a little one? I never send these.';
   };
-  /** App `app` says its last words and falls off the phone; and Pixel Reel, who was waiting by it, has its place. */
-  const throwOut = async (app, byKey) => {
-    going = true;
-    quietUntil = Infinity;
-    gap = app;
-    notify(nameOf(app), app.dataset.last, { asked: true });
-    app.classList.add('is-leaving');
-    await wait(LAST_MS);
-    app.classList.add('is-gone');
-    await wait(calm() ? 0 : FALLS_MS);
-    app.classList.remove('is-leaving', 'is-gone');
-    moveIn();
+  /** The words over the phone: what to press, or what is happening. */
+  const say = (words) => { over.textContent = words; };
+  const stop = () => {
+    story++;
     going = false;
-    land(QUIET, byKey);
-    asks.textContent = 'Now do it on yours.';
+    delete phone.dataset.story;
+    for (const app of apps) app.classList.remove('is-leaving', 'is-gone');
   };
+  /** Tells `scenes`, a part at a time, unless something else is asked for in the middle of it. */
+  const tell = async (scenes) => {
+    stop();
+    quietUntil = Infinity;   // nobody pesters any more
+    const mine = story;
+    for (const [does, ms] of scenes) {
+      does();
+      await wait(ms);
+      if (mine !== story) return;
+    }
+    delete phone.dataset.story;
+  };
+  const lands = (letter, i, asked) => [
+    [() => { show('home'); phone.dataset.story = 'letter'; say(''); notify('The doormat', letter.lands); if (asked) aloud.textContent = letter.says; }, BEATS.lands],
+    [() => { phone.dataset.story = 'photo'; banner.classList.add('is-empty'); say('Take its photo.'); }, BEATS.photo],
+    [() => { phone.dataset.story = 'reel'; show(`reel-${i}`); say('Watch what it says.'); }, BEATS.reel],
+    [() => { delete phone.dataset.story; show('home'); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : 'Now put it on yours.'); }, BEATS.rests]
+  ];
+  const letters = (asked) => LETTERS.flatMap((letter, i) => lands(letter, i, asked));
+  /** App `app` says `words` and falls off the phone; Pixel Reel, who was waiting by it, has its place; and the letters begin. */
+  const throwOut = (app, words, { byKey = false, asked = false } = {}) => tell([
+    [() => { going = true; gap = app; say(''); notify(nameOf(app), words, { asked }); app.classList.add('is-leaving'); }, BEATS.last],
+    [() => { app.classList.remove('is-leaving'); app.classList.add('is-gone'); }, calm() ? 0 : BEATS.falls],
+    [() => {
+      app.classList.remove('is-gone');
+      going = false;
+      moveIn();
+      phone.classList.add('has-it');
+      notify(nameOf(gap), THANKS, { ours: true, asked });
+      if (byKey) gap.focus({ preventScroll: true });
+    }, BEATS.thanks],
+    ...letters(asked)
+  ]);
   const land = (words, byKey) => {
+    stop();
     trying = null;
     quietUntil = Infinity;   // nobody else speaks after that
     show('home');
@@ -107,14 +145,16 @@ export function startPocket() {
     phone.classList.remove('is-trying');
     phone.classList.add('has-it');
     notify(nameOf(gap), words, { ours: true, asked: true });
+    say('Now put it on yours.');
     if (byKey) gap.focus({ preventScroll: true });
   };
 
   phone.addEventListener('click', (e) => {
     const byKey = e.detail === 0, app = e.target.closest('.home-app');
     if (going) return;
-    if (app && !phone.classList.contains('has-it') && !root.dataset.app) { throwOut(app, byKey); return; }
-    if (app) { quietUntil = Date.now() + QUIET_MS; sends(app, true); return; }
+    if (app && !phone.classList.contains('has-it') && !root.dataset.app) { throwOut(app, app.dataset.last, { byKey, asked: true }); return; }
+    if (app && app === gap && !root.dataset.app) { tell(letters(true)); return; }
+    if (app) { stop(); show('home'); quietUntil = Date.now() + QUIET_MS; sends(app, true); return; }
     if (!trying) return;
     if (!e.target.closest('.is-next')) { again(phone, 'is-not-that'); return; }
     if (++n < PRESSES[trying].length) ask(byKey); else land(DONE, byKey);
@@ -140,6 +180,12 @@ export function startPocket() {
 
   phone.querySelector('.fone-clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   if (root.dataset.app) { quietUntil = Infinity; moveIn(); notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
-  if ('IntersectionObserver' in globalThis) new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(phone);
-  setInterval(() => { if (seen && !trying && !going && !document.hidden && !calm() && Date.now() > quietUntil) sends(apps[PESTER[turn++ % PESTER.length]]); }, PESTER_MS);
+  // its story waits until half of it is there to be seen
+  if ('IntersectionObserver' in globalThis) new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, { threshold: 0.5 }).observe(phone);
+  setInterval(() => {
+    if (!seen || trying || document.hidden || calm() || phone.classList.contains('has-it') || Date.now() <= quietUntil) return;
+    if (turn >= HINTS) { throwOut(gym, HINT); return; }
+    sends(apps[PESTER[turn++ % PESTER.length]]);
+    banner.dataset.pile = Math.min(3, turn - 1);
+  }, PESTER_MS);
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { deviceOf } from '../site/js/app.js';
-import { PESTER, PRESSES, pressOf, stepTo } from '../site/js/pocket.js';
+import { LETTERS, PESTER, PRESSES, pressOf, stepTo } from '../site/js/pocket.js';
 import { APPS, FIRST } from '../service/pocket.mjs';
 import { sitePage } from '../service/site.mjs';
 
@@ -92,19 +92,36 @@ describe('the presses', () => {
 });
 
 describe('the phone that pesters', () => {
-  it('has the bank\'s picture on every app, and a gap between the weather and the bank', () => {
-    const names = APPS.map(([, name]) => name), at = names.indexOf('Pixel Reel');
-    assert.deepEqual([names[at - 1], names[at + 1]], ['Weather', 'Bank']);
-    assert.equal(at % 3, 1, 'all three in one row');
-    assert.equal((page.match(/<li(?: class="home-gap")?><button class="home-app"[^>]*><span class="home-tile"><svg /g) ?? []).length, 12);
+  const script = read('site/js/pocket.js');
+
+  it('has the bank\'s picture on every app, and the gym speaking as the page opens', () => {
+    assert.equal(APPS.length, 12);
+    assert.equal((page.match(/<li><button class="home-app"[^>]*><span class="home-tile"><svg /g) ?? []).length, 12);
     assert.match(page, /<p class="fone-says" aria-hidden="true"><b>Gym<\/b><span>You last opened this on 2 January\.<\/span><\/p>/);
     assert.equal(APPS[FIRST][1], 'Gym');
   });
 
-  it('has each pester in turn, Pixel Reel only to say that it does not', () => {
-    assert.deepEqual([...new Set(PESTER)].sort((a, b) => a - b), APPS.map((_, i) => i), 'everybody has a go');
-    PESTER.forEach((one, i) => assert.notEqual(one, PESTER[(i + 1) % PESTER.length], 'nobody twice running'));
-    assert.match(APPS.find(([, name]) => name === 'Pixel Reel')[2], /I never send these\./);
+  it('has each pester in turn, and gives each its last words, for whichever is thrown out', () => {
+    assert.deepEqual([...PESTER].sort((a, b) => a - b), APPS.map((_, i) => i), 'everybody has a go');
+    PESTER.forEach((one, i) => assert.ok(Math.abs(one - PESTER[(i + 1) % PESTER.length]) > 1, 'nobody beside the one before'));
+    for (const [, name, sends, last] of APPS) {
+      assert.ok(last && last !== sends, name);
+      assert.ok(page.includes(`data-last="${last.replace(/"/g, '&quot;')}"`), name);
+    }
+  });
+
+  it('has two letters land, each with a screen of its own that says no more than is said of it', () => {
+    assert.equal(LETTERS.length, 2);
+    LETTERS.forEach(({ says }, i) => {
+      const screen = page.match(new RegExp(`data-at="reel-${i}"[^>]*>[\\s\\S]*?<strong>([^]*?)</strong>`))[1].replace('<br>', ' ');
+      assert.ok(says.endsWith(screen), `${says} / ${screen}`);
+    });
+  });
+
+  it('says why before how on a phone that takes a few presses, with a button down to them', () => {
+    assert.ok(page.indexOf('class="fone"') < page.indexOf('id="do"'));
+    assert.match(page, /<p class="pocket-go" data-not-app><a class="btn btn-gold" href="#do">Put it on this phone<\/a><\/p>/);
+    assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-inside\]\) \.pocket \.fone \{ order: 3; \}/, 'where one button does it, the button is first');
   });
 
   it('is one stop for Tab, and the arrow keys go round it', () => {
@@ -114,9 +131,8 @@ describe('the phone that pesters', () => {
   });
 
   it('says nothing by itself to whoever listens, and keeps still where stillness is asked for', () => {
-    const script = read('site/js/pocket.js');
     assert.match(script, /if \(asked\) aloud\.textContent = /);
-    assert.match(script, /setInterval\(\(\) => \{ if \(seen && !trying && !document\.hidden && !calm\(\) && /);
-    assert.match(css, /html\[data-motion="off"\] \.fone \* \{ animation: none; \}\n@media \(prefers-reduced-motion: reduce\) \{ \.fone \* \{ animation: none; \} \}/);
+    assert.match(script, /if \(!seen \|\| trying \|\| document\.hidden \|\| calm\(\) \|\| phone\.classList\.contains\('has-it'\) \|\| /);
+    assert.match(css, /html\[data-motion="off"\] \.fone \*, html\[data-motion="off"\] \.fone \*::before, html\[data-motion="off"\] \.fone \*::after \{ animation: none; \}\n@media \(prefers-reduced-motion: reduce\) \{ \.fone \*, \.fone \*::before, \.fone \*::after \{ animation: none; \} \}/);
   });
 });

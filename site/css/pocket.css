@@ -1,10 +1,12 @@
 /* Adding Pixel Reel to a phone (site/pages/app.html). What the page shows first is the device's own (`data-phone`, `data-way`: whichphone.js) */
 .pocket { padding-top: 3.25rem; }
-.pocket .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 21.5rem); align-items: start; gap: 2.5rem 5rem; }
+.pocket .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 21.5rem); grid-template-rows: auto 1fr; align-items: start; gap: 0 5rem; }
+.pocket .fone { grid-column: 2; grid-row: 1 / span 2; }
+.pocket-go { display: none; }   /* on a phone the way in is under the drawn one, which says why first: this goes down to it */
 .pocket .head { margin-bottom: 0; }
 .pocket .lead { max-width: 33rem; }
 .pocket .lead strong { color: var(--ink); }
-.pocket-way { margin-top: 1.75rem; }
+.pocket-way { margin-top: 1.75rem; scroll-margin-top: calc(var(--u) * 6); }
 .pocket-have { margin-top: 1.5rem; font-size: 1.375rem; font-weight: 700; }
 .pocket .said { margin-top: 0.75rem; }
 .pocket .said:empty { min-height: 0; margin: 0; }   /* no room kept for what it has not yet said */
@@ -58,7 +60,7 @@ html[data-way="more"][data-inside] :is(.pocket-android, .in-safari, .tap-more, .
 .fone { position: relative; box-sizing: border-box; width: min(100% - var(--u) * 4, 21.5rem); margin: 0 auto; padding: 0.7rem 0.7rem 1rem; background: #141b2d; color: #f8f7dd; scroll-margin-top: calc(var(--u) * 2);
   box-shadow: 0 calc(var(--u) * -1) 0 0 #141b2d, 0 var(--u) 0 0 #141b2d, calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16); }
 html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-offset: var(--u); }   /* nearly black on Dark paper: without an edge only its screen shows */
-.fone-screen { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 35.5rem; background: #24476b; }
+.fone-screen { position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 33.5rem; background: #24476b; }
 .fone-top { display: flex; justify-content: space-between; align-items: center; height: 2.1rem; padding: 0 0.9rem; font: 1.25rem/1 var(--pixel); letter-spacing: 0.04em; }
 .fone-power { box-sizing: border-box; width: 1.9rem; height: 0.95rem; border: 2px solid #f8f7dd; background: linear-gradient(90deg, #ff6b5e 22%, transparent 22%); }
 .fone-says { z-index: 2; box-sizing: border-box; min-height: 5.4rem; margin: 0.2rem 0.6rem 0; padding: 0.55rem 0.8rem 0.65rem; background: #fffcf2; color: #141b2d; box-shadow: 0 0 0 3px #0b1220, 4px 6px 0 3px rgba(11, 18, 32, 0.45); }
@@ -82,7 +84,8 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 @keyframes fone-shakes { 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
 /* what to do with it, over the phone; and Reelie, who sits on its top edge until there is room */
 .fone-ask-first { position: absolute; left: 0; right: 6.5rem; bottom: calc(100% + var(--u) * 2.5); margin: 0; color: var(--ink); font-size: 1.1875rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
-.fone { margin-top: 5.25rem; }
+.pocket .fone { margin-top: 4.75rem; }
+.fone.has-it .fone-ask-first { right: 0; }
 .fone-waits { position: absolute; right: 1rem; bottom: calc(100% + var(--u)); }
 .fone-waits .px { display: block; width: 4.5rem; height: auto; animation: fone-hopes 2.4s steps(1, end) infinite; }
 @keyframes fone-hopes { 80% { translate: 0 -6px; } 90% { translate: 0 0; } }
@@ -97,10 +100,40 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 .home-gap .home-tile { background: rgba(11, 18, 32, 0.45); box-shadow: none; outline: 3px dashed #ffcc4d; }
 .home-gap .home-tile .px { max-width: 92%; max-height: 92%; opacity: 0.55; }
 .home-gap .home-app.is-new .home-tile::after { content: none; }   /* it never sends one */
+.home-app.is-gone .home-name { visibility: hidden; }
 .fone.has-it .home-gap .home-tile, html[data-app] .home-gap .home-tile { background: #ffcc4d; outline: 0; box-shadow: 0 0 0 3px #0b1220; }
 .fone.has-it .home-gap .home-tile .px, html[data-app] .home-gap .home-tile .px { opacity: 1; }
 .fone.has-it .home-gap .home-tile .px { animation: fone-lands 0.5s steps(6, end); }
 @keyframes fone-lands { from { translate: 0 -9rem; } }
+
+/* the pile they make, one on another; the letter that lands, and its photo taken; and what it says, played */
+.fone-says.is-empty { visibility: hidden; }
+.fone-says[data-pile="1"] { box-shadow: 0 0 0 3px #0b1220, 7px 7px 0 -1px #fffcf2, 7px 7px 0 2px #0b1220; }
+.fone-says[data-pile="2"] { box-shadow: 0 0 0 3px #0b1220, 7px 7px 0 -1px #fffcf2, 7px 7px 0 2px #0b1220, -7px 14px 0 -1px #fffcf2, -7px 14px 0 2px #0b1220; }
+.fone-says[data-pile="3"] { box-shadow: 0 0 0 3px #0b1220, 7px 7px 0 -1px #fffcf2, 7px 7px 0 2px #0b1220, -7px 14px 0 -1px #fffcf2, -7px 14px 0 2px #0b1220, 5px 21px 0 -1px #fffcf2, 5px 21px 0 2px #0b1220; }
+.fone:is([data-story="letter"], [data-story="photo"]) .home { opacity: 0.3; }
+.fone-letter { display: none; position: absolute; z-index: 4; left: 50%; top: 15.5rem; margin-left: -4.5rem; }
+.fone-letter .px { display: block; width: 9rem; height: auto; rotate: -7deg; }
+.fone:is([data-story="letter"], [data-story="photo"]) .fone-letter { display: block; }
+.fone[data-story="letter"] .fone-letter { animation: fone-lands 0.5s steps(6, end); }
+/* the corners a camera draws round what it is looking at, and one flash */
+.fone[data-story="photo"] .fone-letter::before { content: ''; position: absolute; inset: -2.2rem -1.9rem; animation: fone-aims 0.5s steps(4, end);
+  background: linear-gradient(#ffcc4d 0 0) 0 0 / 2rem 6px, linear-gradient(#ffcc4d 0 0) 0 0 / 6px 2rem, linear-gradient(#ffcc4d 0 0) 100% 0 / 2rem 6px, linear-gradient(#ffcc4d 0 0) 100% 0 / 6px 2rem,
+    linear-gradient(#ffcc4d 0 0) 0 100% / 2rem 6px, linear-gradient(#ffcc4d 0 0) 0 100% / 6px 2rem, linear-gradient(#ffcc4d 0 0) 100% 100% / 2rem 6px, linear-gradient(#ffcc4d 0 0) 100% 100% / 6px 2rem; background-repeat: no-repeat; }
+@keyframes fone-aims { from { scale: 1.5; } }
+.fone[data-story="photo"] .fone-screen::after { content: ''; position: absolute; z-index: 5; inset: 0; background: #fffcf2; opacity: 0; animation: fone-flash 0.4s steps(3, end) 1.4s; }
+@keyframes fone-flash { 30% { opacity: 1; } }
+.fone-reel { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2rem; margin-top: 0.4rem; padding: 1rem 0.75rem; background: #8fd0f5; color: #141b2d; text-align: center; }
+.fone-reel[hidden], .fone[data-story="reel"] .fone-says { display: none; }
+.fone-reel strong { font-size: 1.4375rem; font-weight: 800; line-height: 1.3; animation: fone-told 0.1s steps(1, end) 2.1s backwards; }
+@keyframes fone-told { from { opacity: 0; } }
+.fone-set { display: flex; align-items: flex-end; gap: 1.5rem; }
+.fone-set > .px { width: 7rem; height: auto; animation: fone-rolls 1.4s steps(8, end) backwards; }
+@keyframes fone-rolls { from { translate: -14rem; } }
+.fone-day { position: relative; display: block; box-sizing: border-box; width: 7.25rem; height: 7.25rem; background: #fffcf2; border-top: 1.6rem solid #c4453d; box-shadow: 0 0 0 4px #141b2d; font: 2.4rem/5.4rem var(--pixel); }
+.fone-day i { position: absolute; inset: 0; font-style: normal; }
+.fone-day i + i { background: #fffcf2; animation: fone-flips 0.3s steps(4, end) 1.7s backwards; }
+@keyframes fone-flips { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 
 /* its browser, for trying the presses on */
 .fone-page { position: relative; flex: 1; display: flex; flex-direction: column; margin-top: 1rem; }
@@ -125,7 +158,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 .fone-ask > * { width: auto; border: 0; }
 .fone-ask .asks-what { flex: 1; justify-content: flex-start; padding: 0.4rem; color: #141b2d; }
 /* no taller than the window while it is tried, so what it says and the button to press, at its foot, are both seen */
-.fone.is-trying .fone-screen { height: min(35.5rem, 100svh - var(--bar-tall) - 4.25rem); min-height: 27rem; }
+.fone.is-trying .fone-screen { height: min(33.5rem, 100svh - var(--bar-tall) - 4.25rem); min-height: 27rem; }
 .fone.is-trying :is(.fone-page, .fone-web) { flex: 1 1 0; min-height: 0; }   /* the page drawn on it gives way first */
 .fone.is-trying .fone-web { overflow: hidden; }
 @media (max-height: 700px) { .fone-web .px { width: 3.75rem; } .fone-web i + i { display: none; } }
@@ -148,14 +181,19 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 @media (max-width: 900px) {
   .pocket { padding-top: 2.25rem; }
   .pocket .duo { grid-template-columns: minmax(0, 1fr); }
+  .pocket .fone { grid-column: 1; grid-row: auto; }
+  html:is([data-phone="iphone"], [data-way="fox"], [data-inside]) .pocket-go { display: block; margin-top: 1.25rem; }
+  /* one button does it on an Android phone, so there it comes first */
+  html[data-phone="android"]:not([data-way="fox"], [data-inside]) .pocket .fone { order: 3; }
 }
 @media (max-width: 700px) {
   .written > div { grid-template-columns: minmax(0, 1fr); }
   .pocket-asks { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
   .asks { max-width: 17rem; margin: 0 3px; }
 }
-html[data-motion="off"] .fone * { animation: none; }
-@media (prefers-reduced-motion: reduce) { .fone * { animation: none; } }
+html[data-motion="off"] .fone *, html[data-motion="off"] .fone *::before, html[data-motion="off"] .fone *::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .fone *, .fone *::before, .fone *::after { animation: none; } }
 @media (forced-colors: active) { :is(.tap-key, .fone-key) > .px { background: #fffefa; } }   /* drawn in dark lines for paper: on a dark theme's black what to press could not be seen */
+html[data-app] :is(.fone-ask-first, .fone-waits) { display: none; }
 @media (forced-colors: active) { .home-tile, .fone-says, .fone-list, .asks, .tap-key { border: 1px solid; } .fone-key.is-next { outline: 4px solid Highlight; } }
 @media print { .fone, .pocket-way { display: none !important; } }
