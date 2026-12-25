@@ -383,15 +383,15 @@ const URGENT_MS = 900;
 const READ_MS = 20;
 /** Resolves once the page has had a turn of its own, or as it is put away or come back to. */
 const turnOver = () => new Promise((done) => {
-  if (hears !== document) {
-    hears = document;
+  if (toldBy !== document) {
+    toldBy = document;
     document.addEventListener('visibilitychange', () => { for (const over of [...turns]) over(); });
   }
   const over = () => { clearTimeout(due); turns.delete(over); done(); }, due = setTimeout(over, 0);
   turns.add(over);
 });
 const turns = new Set();   // those waited for now
-let hears = null;   // the page that says when it is put away
+let toldBy = null;   // the page that says when it is put away
 /** What the rules hear in `words`, a line at a time (readTrouble): an emergency (`kind`), or else trouble of their own (`heard`), and whether that is no more than an office's `promise`. */
 function* hearing(words) {
   const kind = yield* readEmergency(words), heard = callsNow(kind) ? null : yield* readTrouble(words);
