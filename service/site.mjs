@@ -20,7 +20,7 @@ import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
 import { PALETTE } from '../src/palette.js';
 import { BANK_DIR } from './bank.mjs';
-import { chatHtml } from './chat.mjs';
+import { ASKED, LONG_MINUTES, longHtml, shownHtml } from './chat.mjs';
 import { PLAINLY } from './openrouter.mjs';
 import { byAccent } from './reels.mjs';
 import { frontSideHtml, frontTitleHtml, justJoinedHtml, justPaidHtml } from './front.mjs';
@@ -1395,7 +1395,12 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ? { pressabout: `${costs.freeabout} Give it a letter, an article or a plan, on its website or by asking Claude, and ${reelIs}` }
     : { pressabout: `Pixel Reel is a free add-on for Claude. Ask Claude to explain something, such as a letter, an article or a plan, and ${reelIs}` });
   if (name === 'how') Object.assign(links, houseSays({ here: links.here === 'on', door: doorOn, narrators, usual }));
-  if (name === 'claude') Object.assign(links, { chat: chatHtml(reelTitle, escapeHtml), claudefree: doorOn ? 'Free on every Claude plan. It does not use up your free reels here. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.' : 'Free, on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.', noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '' });
+  if (name === 'claude') Object.assign(links, {
+    long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,
+    claudefree: 'It is free on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.',
+    noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '',
+    nocomputer: links.here === 'on' ? '<p class="add-none">No computer? <a href="/#make">Make a reel right here</a>.</p>' : ''
+  });
   const heading = /^# (.+)$/m.exec(body)?.[1];
   title ??= facts.title ?? (heading && heading !== 'Pixel Reel' ? `${heading} - Pixel Reel` : 'Pixel Reel');
   // a plain page that has a reel of itself offers it straight under its heading
