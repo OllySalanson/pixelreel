@@ -470,6 +470,29 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.deepEqual(troubleWords('child', 'FR', NOON).lines.map(({ find }) => find), ['https://findahelpline.com/'], 'and where no number is known, never one that would not answer them');
   });
 
+  it('gives the other nations their own number beside England\'s, where nobody has said which they are in', () => {
+    // a browser's clock says the UK and no more: "my husband hits me" from Glasgow, Cardiff or Belfast had England's number, and no word that it was (25 Dec 2026)
+    const others = (kind, place = 'GB', now = NOON) => troubleWords(kind, place, now).lines.flatMap(({ who, others: own }) => (own ? [[who, own.asks, ...own.lines.map((one) => [one.who, one.ring, one.about].filter(Boolean).join(' '))]] : []));
+    assert.deepEqual(others('home'), [['National Domestic Abuse Helpline', 'Not in England?', 'Scotland 0800 027 1234', 'Wales 0808 80 10 800', 'Northern Ireland 0808 802 1414']]);
+    assert.deepEqual(others('rape', 'GB', Date.parse('2027-02-02T19:00:00Z')), [['Rape and Sexual Abuse Support Line', 'Not in England or Wales?', 'Scotland 08088 01 03 02', 'Northern Ireland 0808 802 1414']]);
+    assert.match(others('rape', 'GB', Date.parse('2027-02-02T12:00:00Z'))[0][2], /^Scotland 08088 01 03 02 Shut now\. Opens 5pm/, 'and when it opens, where it is shut');
+    assert.deepEqual(others('street'), [['Shelter', 'Not in England?', 'Scotland 0800 028 1456', 'Wales 0800 702 2020', 'Northern Ireland 03448 920 908']]);
+    assert.deepEqual(others('food'), [['Shelter', 'Not in England?', 'Scotland 0800 028 1456', 'Wales 0800 702 2020', 'Northern Ireland 0800 915 4604']]);
+    for (const place of ['GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR', 'IE', 'US', 'FR', ANYWHERE]) for (const kind of KINDS) assert.deepEqual(others(kind, place), [], `${kind} in ${place}: it is known`);
+    for (const kind of ['child', 'die', 'baby', 'low', 'talk']) assert.deepEqual(others(kind), [], `${kind}: one line for all of them, or a card that is only gentle`);
+    const holder = page(), end = page();
+    sayTrouble(holder, 'home', 'GB', NOON);
+    assert.match(wordsOf(holder), /0808 2000 247.*Not in England\? *Scotland *0800 027 1234 *Wales *0808 80 10 800 *Northern Ireland *0808 802 1414/);
+    sayTrouble(end, 'home', 'GB', NOON, { brief: true });
+    assert.deepEqual(all(end, 'a').map(({ href }) => href), ['tel:08082000247'], 'and one number still at the end of its reel, which has the card over it');
+  });
+
+  it('sends nobody in Northern Ireland to a council for a roof, as it is the Housing Executive that helps', () => {
+    const lines = troubleWords('street', 'GB-NIR', NOON).lines;
+    assert.ok(!lines.some(({ who }) => /council/i.test(who)));
+    assert.deepEqual(lines.slice(0, 2).map(({ who, ring, find }) => [who, ring ?? find]), [['The Housing Executive helps: how to ask', 'https://www.nihe.gov.uk/article/1376/If-you-are-homeless-or-at-risk-of-homelessness'], ['Housing Executive, at night', '03448 920 908']]);
+  });
+
   it('gives a child their own line first in every country that has one, and never only the line for suicide', () => {
     // "my uncle keeps coming into my room" from America had 988 and nobody else (24 Dec 2026)
     for (const [place, ring] of [['GB-ENG', '0800 1111'], ['GB-SCT', '0800 1111'], ['GB-WLS', '0800 1111'], ['GB-NIR', '0800 1111'], ['GB', '0800 1111'], ['IE', '1800 66 66 66'], ['US', '1-800-422-4453'], ['CA', '1-800-668-6868'], ['AU', '1800 55 1800'], ['NZ', '0800 376 633']]) {

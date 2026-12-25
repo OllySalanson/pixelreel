@@ -1801,6 +1801,9 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .helplines a { padding-block: 0.25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .helplines a:not([href^="tel:"]) { font-size: 1.125rem; }
 .helpline-about { font-size: 1rem; }
+.helpline-others { margin-top: 0.25rem; }   /* the other nations' numbers, a line each, smaller than the one they stand under */
+.helpline-others > span { display: block; }
+.helplines .helpline-others a { font-size: 1.125rem; white-space: nowrap; }
 /* and where nobody can say whose trouble it is: one line, with the way to who to ring */
 .urgent[data-kind="own-maybe"] { padding: 0.375rem 1rem; box-shadow: none; }
 .urgent-maybe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 1.0625rem; line-height: 1.35; }
