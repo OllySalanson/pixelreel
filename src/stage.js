@@ -2637,11 +2637,13 @@ function shotAt(t, px, stage, look, drawn, still) {
 /** What a bar does where its words say so: "its temperature falls", "goes down", "cut by half". But not "writes it down", "drops of water" or "falls asleep". */
 const FALLS = /\b(?:(?:falls?|falling|fallen|fell)(?! (?:asleep|behind|in|into|on|over|under|term)\b)|drops?(?! (?:of|in|into)\b)|dropp(?:ed|ing)|(?:(?:go|goes|going|went|gone|come|comes|coming|came|brings?|bringing|brought|cuts?|cutting|turns?|turned|turning) (?:[\w']+ ){0,3}|(?:is|are) )down\b(?! to the\b)|cut (?:by|in|to)|lower(?:s|ed|ing)?|(?:reduc|decreas|declin|dwindl|halv)(?:e|es|ed|ing)|plummet(?:s|ed)?|drain(?:s|ed|ing)?|(?:runs?|ran|running) (?:out|low)|empt(?:ies|ied|ying)|shr[aiu]nks?|shrinking|loses?|losing|lost|s[aiu]nks?(?! in\b)|sinking|fades?|fading|(?:used|uses|using) up|wears? o(?:ff|ut)|nearly gone|cools?|cooled|cooling)\b/i;
 /** And words that say it fills, or that it does not fall: "the rain falls and the barrel fills", "it does not go down". */
-const NO_FALL = /\b(?:fill(?:s|ed|ing)?|ris(?:es?|ing)|charg(?:es?|ing)|never|not|nobody|(?:rain|snow|night) falls|eye drops)\b|n['\u2019]t\b/i;
+const NO_FALL = /\b(?:fill(?:s|ed|ing)?|ris(?:es?|ing)|charg(?:es?|ing)|grow(?:s|n|ing)?|climb(?:s|ed|ing)?|(?:go|goes|going|went|come|comes|coming|came) up|returns?|never|not|nobody|without|cool,? dark|(?:rain|snow|night) falls|eye drops)\b|n['\u2019]t\b/i;
+/** A bar told to stop above half has more often filled that far than fallen that far ("eighty per cent is used up"), but for a cue that ends on the fall itself: "its temperature falls". */
+const goesDown = ({ to = 1, cue = '' }) => to < 1 && FALLS.test(cue) && !NO_FALL.test(cue) && (to <= 0.5 || /\b(?:falls|falling|fell|fallen|drops|dropping|dropped|(?:goes|going|gone|went|comes|coming|came) down|cools|cooling)[.!?]?$/i.test(cue.trim()));
 /** How full the bar of move `i` is as it begins: as the one before it on the same thing left it, all of it where its own words say that it falls or it ends with nothing, or not at all. It always filled up from nothing: "its temperature falls" was a bar going up. */
 function fullBefore(moves, times, i) {
   const before = moves.filter((m, j) => m.do === 'meter' && m.on === moves[i].on && (times[j] < times[i] || (times[j] === times[i] && j < i))).at(-1);
-  return before ? before.to ?? 1 : moves[i].to === 0 || ((moves[i].to ?? 1) < 1 && FALLS.test(moves[i].cue ?? '') && !NO_FALL.test(moves[i].cue)) ? 1 : 0;
+  return before ? before.to ?? 1 : moves[i].to === 0 || goesDown(moves[i]) ? 1 : 0;
 }
 
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
