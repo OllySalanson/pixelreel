@@ -30,7 +30,7 @@ export const DAYS = [
 const DAY_MS = 86_400_000, FIRST = Date.UTC(2026, 11, 26) / DAY_MS;
 
 /** The day it is in London, as "2026-12-26". */
-export const dayIn = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/London' }).format(now);
+export const dayIn = (now = Date.UTC(2026, 11, 25, 12)) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/London' }).format(now);
 
 /** Which question `day` has, or the one `on` days after it. */
 export const askedOn = (day, on = 0) => DAYS[(((Date.parse(day) / DAY_MS - FIRST + on) % DAYS.length) + DAYS.length) % DAYS.length];
