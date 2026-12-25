@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
-import { brokenOffCents, centsOf, unansweredCents } from '../service/costs.mjs';
+import { askWhole, brokenOffCents, centsOf, unansweredCents } from '../service/costs.mjs';
 import { createFactCheck } from '../service/facts.mjs';
 import { createLookup } from '../service/lookup.mjs';
 import { Money, penceOf } from '../service/money.mjs';
@@ -215,6 +215,22 @@ describe('a reel whose voice breaks off', () => {
 });
 
 describe('a question nobody answered in time', () => {
+  // the client's own time limit ends once an answer begins, and Node gives up on a connection that says nothing after five minutes: a reel waited that long (25 Dec 2026)
+  it('is waited for no longer where the answer begins and stops, and is counted', async () => {
+    const server = createServer((_req, res) => { res.writeHead(200, { 'content-type': 'application/json' }); res.write('{"id":'); });
+    await new Promise((ok) => server.listen(0, ok));
+    try {
+      const client = new Anthropic({ apiKey: 'none', baseURL: `http://localhost:${server.address().port}`, timeout: 300, maxRetries: 0 }), spent = [], began = Date.now();
+      const asked = { model: SONNET, max_tokens: 10, messages: [{ role: 'user', content: 'Which of these shows a kettle?' }] };
+      await assert.rejects(askWhole(client, asked, (cents) => spent.push(cents)), Anthropic.APIConnectionTimeoutError);
+      assert.ok(Date.now() - began < 5000);
+      assert.equal(spent.length, 1);
+    } finally {
+      server.closeAllConnections();
+      server.close();
+    }
+  });
+
   it('is counted as what was sent, for each time it was sent, and is nothing where it was turned away', async () => {
     const spent = [], check = (options) => createFactCheck({ client: claude(options), spend: (cents, about) => spent.push([cents, about]) })(three, { id: 'r1', asked: 'How do I make tea?' });
     how = 'unanswered'; asked = 0;

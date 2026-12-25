@@ -1918,7 +1918,7 @@ function namedCard(px, th, room) {
   do { lines = px.wrap(name, most, size); } while ((lines.length > 2 || lines.some((line) => px.textW(line, size) > most)) && (size -= 2) > 10);
   if (size < 12) { size = 10; lines = px.wrap(name, most, size); }
   const w = Math.max(th.w, ...lines.map((line) => px.textW(line, size) + 14)), h = Math.max(th.h, lines.length * size + 12);
-  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = th.top + th.h - h + th.pose.dy;
+  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = Math.max(LABEL_MARGIN, th.top + th.h - h + th.pose.dy);   // one that flies between two things in the sky had its name cut off at the top
   // in the size of pixel it is drawn in, as everything beside it is
   const left = Math.round(x - w / 2), sc = th.sc;
   px.rect(INK, left + sc, y, w - 2 * sc, h);
@@ -2492,7 +2492,9 @@ function flying(t, px, m, a, b, at, rests, wall, drawn) {
   // it arcs over them, less high between things up in the sky, so it stays in the picture and off their labels
   const arc = Math.max(0, Math.min(30, Math.min(a.cy, b.cy) - h / 2 - 2));
   const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * arc;
-  px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
+  // nobody has a picture of it: its name goes across, as it stands on a card that stays (a blank white square flew over, 25 Dec 2026)
+  if (isBlankCard({ drawing })) namedCard(px, { is: m.what, label: m.label, x, top: y - h / 2, w, h, sc: 2, pose: { dx: 0, dy: 0 } }, SPOT_WIDTH);
+  else px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
 /** How far over a thing the middle of a wave passes, in picture pixels, so that its tallest bar is clear of it. */
