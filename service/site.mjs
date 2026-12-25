@@ -1322,7 +1322,7 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
  * as reading the whole bank holds every visitor up for a second or two.
  */
 const BANKED = {
-  photo: 'school-art', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home',
+  photo: 'school-art', 'wheelie-bin': 'home', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home',
   // the apps on the drawn phone (service/pocket.mjs)
   'storm-cloud': 'weather-earth', 'bank-book': 'money-work', dumbbell: 'sport-play', 'alarm-clock': 'home', salad: 'food-made', shoe: 'clothes', croissant: 'food-made', torch: 'travel-outdoors', 'film-camera': 'music-stage', compass: 'science',
   // what goes and what stays as an account is deleted (service/leave.mjs)

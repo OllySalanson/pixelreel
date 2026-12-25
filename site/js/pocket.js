@@ -22,9 +22,12 @@ export function pressOf(way, n) {
 }
 
 /** The apps' own order to pester in, by their places on the phone: never two beside each other, and Pixel Reel, which never does, now and again. */
-export const PESTER = [7, 1, 0, 6, 2, 10, 5, 1, 8, 4, 9, 11, 3];
-const PESTER_MS = 3400, QUIET_MS = 7000;   // one after another; and how long they wait once somebody has pressed one
+export const PESTER = [7, 0, 6, 2, 10, 5, 8, 4, 9, 11, 3];
+const PESTER_MS = 1150, QUIET_MS = 7000;   // one after another; and how long they wait once somebody has pressed one
 const DONE = "I'm in. Now do the same on yours.";
+
+/** What happens on it, over and over: the apps pester and pester, a letter lands, and the one that never does says what it is. [after ms, what] */
+export const STORY = [[6 * PESTER_MS, 'letter'], [2300, 'ask'], [1900, 'reel'], [5200, 'done'], [3600, 'quiet']];
 
 /** Where an arrow key goes from app `at`, of `all`, three to a row. */
 export function stepTo(key, at, all) {
@@ -110,5 +113,18 @@ export function startPocket() {
   phone.querySelector('.fone-clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   if (root.dataset.app) { quietUntil = Infinity; notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
   if ('IntersectionObserver' in globalThis) new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }).observe(phone);
-  setInterval(() => { if (seen && !trying && !document.hidden && !calm() && Date.now() > quietUntil) sends(apps[PESTER[turn++ % PESTER.length]]); }, PESTER_MS);
+  let at = 0, since = Date.now(), pile = 0;
+  const stop = () => { delete phone.dataset.story; pile = 0; banner.dataset.pile = 0; at = 0; since = Date.now(); if (!trying) show('home'); };
+  const scenes = {
+    letter: () => { phone.dataset.story = 'letter'; banner.dataset.pile = 0; notify('The doormat', 'A letter. Four pages.'); },
+    ask: () => { phone.dataset.story = 'ask'; notify(nameOf(gap), 'Let me see.', { ours: true }); },
+    reel: () => { phone.dataset.story = 'reel'; show('reel'); notify('Now playing', 'What the letter says', { ours: true }); },
+    done: () => { phone.dataset.story = 'done'; show('home'); notify(nameOf(gap), 'That was it. I will be quiet now.', { ours: true }); },
+    quiet: stop
+  };
+  setInterval(() => {
+    if (!seen || trying || document.hidden || calm() || Date.now() <= quietUntil) { if (phone.dataset.story && !trying) stop(); since = Date.now(); at = 0; return; }
+    if (at === 0 && Date.now() - since < STORY[0][0]) { banner.dataset.pile = Math.min(4, pile++); sends(apps[PESTER[turn++ % PESTER.length]]); return; }
+    if (at < STORY.length && Date.now() - since >= STORY[at][0]) { scenes[STORY[at][1]](); if (STORY[at][1] !== 'quiet') { at++; since = Date.now(); } }
+  }, PESTER_MS);
 }

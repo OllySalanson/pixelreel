@@ -90,6 +90,31 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 .fone.has-it .home-gap .home-tile .px { animation: fone-lands 0.5s steps(6, end); }
 @keyframes fone-lands { from { translate: 0 -9rem; } }
 
+/* the pile they make, one on another; the letter that lands on it all; and what it says, played */
+.fone-says[data-pile="1"] { box-shadow: 0 0 0 3px #0b1220, 7px 7px 0 -1px #fffcf2, 7px 7px 0 2px #0b1220; }
+.fone-says[data-pile="2"] { box-shadow: 0 0 0 3px #0b1220, 7px 7px 0 -1px #fffcf2, 7px 7px 0 2px #0b1220, -7px 14px 0 -1px #fffcf2, -7px 14px 0 2px #0b1220; }
+.fone-says:is([data-pile="3"], [data-pile="4"]) { box-shadow: 0 0 0 3px #0b1220, 7px 7px 0 -1px #fffcf2, 7px 7px 0 2px #0b1220, -7px 14px 0 -1px #fffcf2, -7px 14px 0 2px #0b1220, 5px 21px 0 -1px #fffcf2, 5px 21px 0 2px #0b1220; }
+.fone-letter { display: none; position: absolute; z-index: 4; left: 50%; top: 17rem; margin-left: -4.5rem; }
+.fone-letter .px { display: block; width: 9rem; height: auto; }
+.fone[data-story="letter"] .fone-letter { display: block; rotate: -7deg; animation: fone-lands 0.5s steps(6, end); }
+.fone[data-story="letter"] .fone-screen { animation: fone-shakes 0.3s steps(4, end) 0.45s; }
+.fone[data-story="ask"] .fone-letter { display: block; animation: fone-taken 1.5s steps(9, end) 0.5s both; }
+@keyframes fone-taken { from { rotate: -7deg; } to { translate: 0 -6.2rem; scale: 0.12; } }
+.fone:is([data-story="ask"], [data-story="done"]) .home-gap .home-tile { background: #ffcc4d; outline: 0; box-shadow: 0 0 0 3px #0b1220; }
+.fone:is([data-story="ask"], [data-story="done"]) .home-gap .home-tile .px { opacity: 1; }
+.fone:is([data-story="letter"], [data-story="ask"], [data-story="done"]) .home li:not(.home-gap) { opacity: 0.35; }
+.fone-reel { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.5rem; margin-top: 1rem; padding: 1rem; background: #8fd0f5; color: #141b2d; text-align: center; }
+.fone-reel[hidden] { display: none; }
+.fone-reel p { margin: 0; font: 2rem/1 var(--pixel); }
+.fone-reel strong { font-size: 1.4375rem; font-weight: 800; line-height: 1.3; }
+.fone-set { display: flex; align-items: flex-end; gap: 1.5rem; }
+.fone-set > .px { width: 6.5rem; height: auto; animation: fone-rolls 1.6s steps(8, end) both; }
+@keyframes fone-rolls { from { translate: -10rem; } }
+.fone-day { position: relative; display: block; width: 7rem; height: 7rem; background: #fffcf2; border-top: 1.6rem solid #c4453d; box-sizing: border-box; box-shadow: 0 0 0 4px #141b2d; font: 2.6rem/5.2rem var(--pixel); }
+.fone-day i { position: absolute; inset: 0; font-style: normal; }
+.fone-day i + i { background: #fffcf2; animation: fone-flips 0.3s steps(4, end) 1.9s both; }
+@keyframes fone-flips { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
 /* its browser, for trying the presses on */
 .fone-page { position: relative; flex: 1; display: flex; flex-direction: column; margin-top: 1rem; }
 .fone-web { flex: 1; padding: 1.4rem 1.1rem; background: #8fd0f5; color: #141b2d; text-align: center; }
