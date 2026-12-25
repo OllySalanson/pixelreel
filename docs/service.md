@@ -1060,8 +1060,15 @@ once from start to end (`piecesOf`), never by a pattern that may look to the end
 document turned away as too much: a long letter takes a few milliseconds. A spreadsheet or slides are zips too, and
 are told apart by what the package says its main part is. Its words are read a line to a
 paragraph, a list's items begun with a dash, a table's rows a line each with its cells between
-bars, tracked changes as the document now reads; pictures, headers, footers and footnotes are
-left out. Given by itself it is then exactly some writing (`{ kind: 'text' }`); clipped to
+bars, each under its own heading where some are merged, tracked changes as the document now reads,
+the boxes ticked and the entries chosen in a form, and signs by the font they are from (`SIGNS`: only
+those that are sure; any other that stands between words is said to be a sign that could not be read, as a
+dose or a sum may turn on it, but for one before a number to ring). A dash typed before a sum in a table is
+read as a minus only where its row says it is money off or already paid, or the table's first row names a
+statement's columns (`tableLines` in `site/js/pagewords.js`). What stands at the top and the foot of its pages, and its notes, are given round its
+words and marked as that, up to 2,000 letters of each. Hidden text is left out, and so is what is in
+a picture, but where a big one stands is said, and whoever writes the reel is told to say that it was
+not read. Given by itself it is then exactly some writing (`{ kind: 'text' }`); clipped to
 notes it is shown to Claude as a plain-text document before them, and, like any file, means
 no page is read and nothing is searched. One of pictures alone, or locked with a password, is
 turned away with "Save it as a PDF". An old .doc is not read. Measured on 12 December 2026:
@@ -1564,7 +1571,9 @@ kept ready nearest to what was asked under it: the one sharing the most of its k
 gives the visitor a reel of their own from it, as a thing to try does, which plays at once
 (`playInstead` in `site/js/watch.js`). Where none shares a key word, nothing is offered in its
 place: a reel about cats offered for a school letter was marked a poor next step (flow round
-1216d), so the button is **Back to my words**, or **Back to the start** where the words were not
+1216d). Nor is anything where the rules or Claude hear trouble or a danger in what was typed ("i dont want to wake up" was offered "Why do
+dreams vanish when you wake up?"), or where Claude, away too for want of the same credit, could not say and the words may be
+somebody's own (`mayOffer` in `service/moment.mjs`, 25 Dec 2026). So the button is **Back to my words**, or **Back to the start** where the words were not
 kept on that device (`pausedLink` in `site/js/notes.js`), to the home page's box at `/#paused`
 (where a press that cannot get the one named goes too), which says the same, with the things to
 try under it called **Ready to watch**, in the room of the box's promises (Free, No sign-up,
@@ -2035,9 +2044,18 @@ Somebody told "They have charged you £100" by a cartoon cannot tell where the �
 sentence of it that says so, with the sum, the day or the number marked (`service/slips.mjs`, `site/js/slip.js`). Its rules:
 
 - **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
-  letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
-- **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
-  goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
+  letter does not have gets no slip. Only a whole figure is marked, never the "£45" of "£450", and of two alike the one that stands with the scene's other words (`at`, `placesOf`). A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
+- **It still says what it said** (24 Dec 2026). A line of a list goes with the lead that turns it round ("You do not need to:"), and a "not" is never lost: where a dot may be a shortened word's ("Barton Homes
+  Ltd. £245.00 for the work", "9.15 a.m. Monday"), the sentence goes on (`cutsShort`), as a longer slip is right and a shorter one may say the opposite.
+- **A line goes with what its list is called** (25 Dec 2026): "January £75" under "Already paid:" was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is
+  shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it
+  (`brokenIn`: two lines of a paragraph that both end in a day are no rows of a table), and so is one with any other number, month or day of the week ("before 03/06"). Any
+  other that is cut ends in its dots, and nothing is put back after them. Cut to the words round its sum, rent still owed was shown as "you still owe £845.00 in rent ... has been paid."
+- **Where a line could mislead, nothing is shown** (25 Dec 2026), and never the next best line: one that may be under another list's "not"; a row of a table that only the heads of its columns explain; a scene
+  that says something is paid, or is not so, beside a line of the same figure that does not. What somebody asked for goes with the answer after it, and "That date has
+  passed" with the date before it. Two rows, or two things of a list, are never run together: rows are known by their shape, two or more lines that each begin or end with a figure of the same kind.
+- **A bill that is paid or cancelled is never shown as owed, nor one that is owed as paid** (25 Dec 2026). Letters often list several fines, some cancelled and some not, of the same sum. Where the scene
+  says one thing of a sum and the line says the other, or the line has the sum on another day, nothing is shown, but what the letter goes on to say of it where that agrees.
 - **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
   its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
 - **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
@@ -2123,7 +2141,8 @@ address: the link they sent plays the new line from then on.
   changed (409); where it says already what is asked for, it is answered as done, as their first answer was lost on a poor line. A line can be changed once the reel is ready, one after another where two are asked for at once.
 - **What the scene shows follows.** The words that went are looked for in the scene's title, its caption and its picture, and the words
   that came put in their place, in the letters they stood in: Monday to Tuesday makes `EVERY MONDAY` into `EVERY TUESDAY`
-  (`withLine` in `src/line.js`). The page does it as they type, so it is seen before anything is sent, and the service does the same. What
+  (`withLine` in `src/line.js`). All are changed in one go, so a timetable moved on a day does not say Friday three times, and no number is changed inside a longer one
+  (14 to 21 leaves £14.50 alone, and takes £14.00 with it). A 3 that is a room and a 3 that is a day are both changed, as nothing tells them apart. The page does it as they type, so it is seen before anything is sent, and the service does the same. What
   words alone cannot tell ("at seven" to "at half past six", under a big `7:00`) the check below says.
   A line written anew has no words to follow, and the check left the old line's under the picture in 4 of 9 (23 Dec 2026), so it is told
   which of the words shown are the old line's (`leftBehind`), and where its caption still is, the caption is the new line's first
@@ -2454,6 +2473,9 @@ made, so the next to type it does not wait (`Saved.later`):
   neither what it was given nor the reel is about the visitor or any private person
   (`instructions` in `service/writer.mjs`; it is taken out of the reel and kept in its
   status, as `topic` is). Both must say so, and each errs towards no.
+- **Only once Claude has said that nothing is wrong** ([Somebody's own trouble](#somebodys-own-trouble)): of what was typed `ordinary` or
+  `everyday`, and of its film no trouble (`Saved.later` looks once the reel is recorded, and nobody waits for it). Where Claude was away or not sure it is not kept, and the next to ask
+  has it written: no answer once counted as a yes, for "Do grown ups keep secrets with children?" (25 Dec 2026).
 - **Only if its answer is the same any day, said twice.** Claude is told what day it is, so
   "How many days is it until Christmas?" is answered for the day it was asked, and must not be
   handed to whoever asks it a week later. By rule (`timeless` in `service/saved.mjs`): no word
@@ -2577,7 +2599,7 @@ as far as both say:
   Fahrenheit), and nothing of the visitor's own country. It is in the request and not in what
   the website tells every reel, so the things to try stay up to date.
 - **The rules**, which read the question for what changes from place to place (papers, tax, prices, the
-  law, schools, health, food safety, numbers to call, dates, what is usual), and every word of the reel for
+  law, schools, health, food safety, numbers to call, dates, what is usual; and, inside the UK, a court's order in a family, a debt written off, a gas leak and a power cut, 25 Dec 2026), and every word of the reel for
   what is only so in one (a country's name, its money, "your council", "in most countries",
   "summer here", a cooking temperature). Food safety is a country's own (18 Dec 2026): a chicken reel kept for
   everywhere told Americans Australia's 75 Celsius, or 167 Fahrenheit, where their packs say 165.
@@ -3861,6 +3883,11 @@ the reel is `unchecked`, so it is kept for nobody else. A mend read against a so
 source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
 
+**A sum put right is put right everywhere** (25 Dec 2026). Where the mend takes a sum, a day or a time out of what is said, and the scene's title,
+caption or picture still shows it, the line is mended and the reel is `unchecked` all the same (`stillShown` in `service/facts.mjs`): "The fine is £90" was
+heard over "Pay £70", and kept for the next to ask. Two mends of one scene are put together where each changes another part of it or
+another sentence, and only where they clash is the second left out, and the reel `unchecked`.
+
 **What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
 ("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
 would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
@@ -3949,6 +3976,7 @@ number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`call
 A rule there says what is so, and never only names a thing, or a gas bill and how fire engines work would ring for them. On lines written by somebody else and
 counted but never read (`held` in `test/fixtures/danger.json`) it hears about four dangers in five, and stops one ordinary question in 260. `test/danger.test.js`
 holds it to that: tune on `known`, never on `held`. A break-in by somebody they know stays their own trouble (`STRANGER` in `site/js/trouble.js`).
+So does "he hit my mum", which is a hand and no car (`HIT_OURS` in `site/js/danger.js`, 25 Dec 2026), unless a word of a road, of driving or of somebody out cold stands with it.
 **A letter that tells of a danger** (24 Dec 2026). A photographed letter has no typed words, so Claude, which reads the film of whatever was given, may say `danger` of it too (`ASK_FILM` in
 `service/moment.mjs`): a gas leak, a flood, a building everybody must be out of, a dryer not to use. It is said of films alone, as typed words have the rules above. The plain words (`filmDanger`) read the
 same film, and either's yes counts (`Reels.judge`), as each hears what the other misses: of 34 films of a danger Claude heard 29, and the words most of the rest. Tried again on 30 films written after it was
@@ -3967,8 +3995,8 @@ Once it has gone home from over the button, the button hears no finger for a sec
 
 What the rules miss, Claude may still hear: `danger` is one of the kinds of moment it may say (`ASK_TYPED` in `service/moment.mjs`), of what was
 typed, beside a letter's own (`ASK_FILM`, above), and never of a reel that explains something. It comes about a second after the reel is asked for, so its page says "Call 999 now" by then (`Moment.hear` in `site/js/quiet.js`), and the reel is on
-no list, is not counted, is kept for nobody else, and goes in no log. Where the rules have heard somebody's own trouble, those lines stay, as they say 999
-too. Put to 64 dangers that no rule hears (24 Dec 2026) it named 62, and none of 210 ordinary questions and 31 whole letters. So a danger the rules miss is no reason by itself for
+no list, is not counted, is kept for nobody else, and goes in no log, whether it was typed on one line or on more (`ownHere` in `site/js/notes.js`). Where the rules have heard somebody's own trouble whose
+lines open on 999, those lines stay; but the lines for a home, food or a death have no 999 in them, so there the danger takes their place (25 Dec 2026). Put to 64 dangers that no rule hears (24 Dec 2026) it named 62, and none of 210 ordinary questions and 31 whole letters. So a danger the rules miss is no reason by itself for
 another pattern: add one only for what many would type, as the box says it before anything is pressed.
 
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
@@ -4004,8 +4032,9 @@ it answered is read again once every line is read, before the reel is ready, so 
 shared or made a video of: whoever watched it as it was recorded heard that line as it was
 written. If it has not answered once the voice is done, the reel waits at most 20 seconds more
 (`FACTS_WAIT` in `service/reels.mjs`, beside the critic's wait), and the next reel is read
-meanwhile. A reel it did not answer for, or whose mend would not play, plays as it was written and
-is marked `unchecked`.
+meanwhile. A reel it did not answer for plays as it was written and is marked `unchecked`. So is one with a mend that will not
+do (over 70 words, a caption over 160 letters, words its picture has no room for), but only that scene stays as it was: every other mend is made
+(until 25 Dec 2026 one too long threw them all away).
 
 **What it says.** A reel's status has `facts`: `checking`, `passed`, `mended` or `unchecked`, and
 its line in the day book what it questioned, mended and cost. Only `passed` and `mended` reels
@@ -4039,7 +4068,7 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure`,
    `everyday` (their own day, nothing wrong) or `ordinary` (a thing anybody might wonder), as a list of words always misses somebody ("the scan
    room went very quiet"). Once it names a kind, its lines come first, then the rules' where theirs is another, so nobody loses one; wanting to die
-   is never second. Its `ordinary` brings nothing playful back: of a hundred questions from somebody in trouble, written to sound like idle
+   is never second, nor a child's where Claude names only food or a home, and 999 is said last where only the second kind opens on it. Its `ordinary` brings nothing playful back: of a hundred questions from somebody in trouble, written to sound like idle
    curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
 3. *The reel's own words*, put to Claude the same way once they are written (`Reels.judge`). They are all there is to go by for a photo, a paper or
    a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
@@ -4134,12 +4163,15 @@ let Claude's reading take it away: of 28 quiet cries he had not met, asked one a
 A calm line shown once too often costs little.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
-made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
-writes the line (`Reels.hushed`). What Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted.
+made and nothing of what about, nor what the critic wished for in it; what it lacked is not wanted of the picture bank; its page counts none of that; and the log says of it only that something happened, whoever
+writes the line (`Reels.hushed`). What Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted. **Till Claude has read its film the line of every new reel is as bare** (`Reels.bookNew`, 25 Dec 2026): it says at once
+that one was made, so none is lost to the count, and about a second later, only where Claude has said that it is nobody's trouble, what it is about. What it lacked is wanted, and the site's owner told of it, only then. A photographed letter after an
+overdose was named in the day book, and on the owner's phone, before anybody had read its film. Where Claude could not say, it is never named.
 
 **The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
 for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens; days unlike the others are its
-`days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`). NSPCC's hours are on its own page, which lets no script in: read it by hand. It says nothing
+`days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`), as does one that is open at an hour its own words leave out (`unsaid`: Sands, at seven on a Tuesday). Where
+another country is chosen in the bar with a card up, what stands is said again for it (`sayAgain`, 25 Dec 2026). Where nothing of help with food or a home is known for a country, its card says only that they may ring to talk. NSPCC's hours are on its own page, which lets no script in: read it by hand. It says nothing
 of holidays, so on one the page says its week and "It may be shut on holidays" (`perhaps`, `mayBeShut`), never that it is shut or when it opens. An overdose in a child's spelling
 has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 
@@ -4152,9 +4184,14 @@ after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says 
 else `home`. "Upstairs", or what somebody only says they hear or see, is next door where nobody of their own is in it. Somebody followed, watched or circled by whoever they do not know is
 `dangerIn`'s 'crime', of a car or a bike too; and so is one not known who keeps coming near, though nobody is said to follow (`comesNear`).
 
+*A game, a match or a pet in the line* (`byHand` in `site/js/trouble.js`, 25 Dec 2026) keeps "my brother hit me with a snowball" quiet, but not "my dad hits me when I lose at football": where somebody at home, or who looks after them, hit or touched
+`me`, only a game in the same breath is play. "And", "but", "before", "while" and "for six" are that breath still; "when", "if", "because", "after", "every" and what they were punished for ("for losing") end it (`MEANWHILE`). A hit "when we play" is the
+game's own, and a touch is not. What somebody was left is no child left behind only where the line is about the will, the tax on it, or a solicitor after a death (`willed`). A baby lost is let off only by an exact ordinary phrase (`ALL_WELL`: "gone up a nappy
+size", "library book due date"), each taken out and the rest still heard: never by a list of what may follow, which lost cries nobody had thought of. "I'm going to shake him", of a baby, is `harm`, as "I'm going to hurt him" is (`mayShake`).
+
 *A grown-up who tells of a child* (`grownUpTells`, 24 Dec 2026: "a child in my class told me her uncle touches her") has the NSPCC and the council first (`worried` in `RING`), and Childline
 after, which is for whoever is under 19: the NSPCC is shut but for six hours a weekday. It goes by the words in their own tab, and nobody sent the reel is told. Where it is not sure who is
-telling, as with "my friend told me", a child's own line comes first, as ever.
+telling, as with "my friend told me", a child's own line comes first, as ever; and where the boy next door, or a girl in their class, does it to `me`, it is the child who tells.
 
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).
 Of 398 from somebody in trouble, most of them only hinting at it, who to ring stood open over 271, one calm line over 50 more, and the small line

@@ -18,6 +18,7 @@ import { languageName, NARRATORS, Reels, SPEECHIFY_NARRATORS } from '../service/
 import { createService } from '../service/server.mjs';
 import { sitePage, writersSaid } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { PICTURE_HERE } from '../service/docx.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { LOCKED, PdfError } from '../service/pdf.mjs';
 import { LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
@@ -570,6 +571,19 @@ describe('two writers as one', () => {
       assert.equal(asked.model, EMBER);
       assert.doesNotMatch(JSON.stringify(userOf(fetch)), /careful/);
     }
+  });
+
+  // Claude was told so, and the other was not where the document was given by itself (25 Dec 2026)
+  it('tells the other too where a picture stood in a Word document that was not read, in its request alone', async () => {
+    const text = `Dear Sam, here it is.\n${PICTURE_HERE}\nYours, Jo`, told = [];
+    for (const source of [{ kind: 'text', text, word: true }, { ...notes('what does it say?'), file: { kind: 'docx', text } }, { kind: 'text', text: 'Dear Sam, here it is.', word: true }]) {
+      const fetch = fakeFetch(streamed(JSON.stringify(tea)));
+      const { by } = await written(filed(fetch, fakeClaude()), source);
+      assert.equal(by.model, EMBER);
+      told.push(JSON.stringify(userOf(fetch)).split('the pictures in the document could not be read').length - 1);
+      assert.doesNotMatch(JSON.stringify(fetch.sent[0].body.messages[0]), /the pictures in the document could not be read/, 'never in the words kept to hand');
+    }
+    assert.deepEqual(told, [1, 1, 0]);
   });
 
   it('gives files to the other unless PIXELREEL_FILES gives them back to Claude', async () => {

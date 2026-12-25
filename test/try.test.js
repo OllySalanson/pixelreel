@@ -1870,7 +1870,7 @@ describe('make it right here, over HTTP', () => {
       return { id, key };
     };
     const { id, key } = await made({ notes: [letter] });
-    assert.deepEqual((await playOf(id, '', key)).slips, [{ said: line, marks: ['£100'], letter: true }, null]);
+    assert.deepEqual((await playOf(id, '', key)).slips, [{ said: `We have not received your tax return. ${line}`, marks: ['£100'], letter: true }, null]);
     assert.equal((await playOf(id)).slips, undefined, 'a link tells nobody else what the letter says');
     assert.equal((await playOf(id, '', 'a guess')).slips, undefined);
     const inStore = spawnSync('grep', ['-rl', 'we have charged you a penalty', join(tmp, 'store')], { encoding: 'utf8' }).stdout.trim().split('\n');
@@ -2674,6 +2674,29 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       assert.ok(!/hedge/.test(everything.replace(/"notes?".*/g, '')), 'what they gave was never put in the store on the way');
     } finally {
       closeAll(copies);
+    }
+  });
+
+  it('hands over what was heard of a reel with it, so that somebody\'s own trouble is told to nobody by the new copy either', async () => {
+    // the new copy knew nothing of it: its maker was told nobody to ring, and it was named in the day book and to the site's owner (25 Dec 2026)
+    for (const [words, heard, kind] of [['the scan room went very quiet', 'baby', 'baby'], ['my dad hits me', null, undefined], ['how do submarines dive', 'ordinary', 'ordinary']]) {
+      const copies = await twoCopies(null, { handover: handingTo(() => copies[1].local), writers: [() => new Promise(() => {}), async () => tea] });
+      const [old, fresh] = copies;
+      try {
+        for (const [{ reels }, typed] of [[old, heard], [fresh, null]]) reels.momentOf = async (_words, { made = false } = {}) => (made ? 'ordinary' : typed);   // it is asked once, by the copy that let it in
+        const { id } = await (await fetch(`${old.local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' }, body: JSON.stringify({ notes: [words] }) })).json();
+        for (let n = 0; n < 200 && old.reels.judging.size; n++) await new Promise((ok) => setTimeout(ok, 5));
+        old.reels.stop();
+        assert.equal(await old.server.finish(20, 4000), 0);
+        await fresh.server.written();
+        await fresh.reels.idle();
+        for (let n = 0; n < 200 && fresh.reels.judging.size; n++) await new Promise((ok) => setTimeout(ok, 5));
+        const status = await fresh.reels.status(id), store = fresh.reels.store, line = async () => JSON.parse(await store.get((await store.list('daybook')).find((key) => key.includes(id))));
+        for (let n = 0; n < 200 && kind === 'ordinary' && !(await line()).title; n++) await new Promise((ok) => setTimeout(ok, 5));
+        assert.deepEqual([status.state, status.momentAsked, fresh.reels.private.has(id), (await line()).title], ['ready', kind, kind !== 'ordinary', kind === 'ordinary' ? 'Tea' : ''], words);
+      } finally {
+        closeAll(copies);
+      }
     }
   });
 
