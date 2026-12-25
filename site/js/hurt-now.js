@@ -59,7 +59,7 @@ function person(all, at) {
 /** 'crime', 'sign' for a heart that has stopped, or null. */
 export function hurtNow(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
-  const all = tidied(words).replace(/ next ?door(?= )/g, ' nextdoor').replace(/ (?:stangling|strangeling|stragling|strangleing)(?= )/g, ' strangling').trim().split(' '), first = all.find((word) => !LEADS.has(word));
+  const all = tidied(words).replace(/ next ?door(?= )/g, ' nextdoor').replace(/ smell of petrol(?= )/g, ' smell').replace(/ (?:stangling|strangeling|stragling|strangleing)(?= )/g, ' strangling').trim().split(' '), first = all.find((word) => !LEADS.has(word));
   const now = all.some((word, at) => GRAVELY.has(word) && ['hes', 'shes', 'theyre'].includes(all[at - 1]));
   if (all.some((word) => NOT_THIS.has(word)) || (ASKS.has(first) && !now && !FOR_HELP.some((run) => says(all, run)))) return null;
   if (heartStopped(all)) return 'sign';
@@ -71,7 +71,7 @@ export function hurtNow(words) {
 /** Too small to be rung about: a baby, in the womb or out of it, and a child whose age is said. */
 const SMALL = set('baby toddler');
 /** What nobody is being hurt by: too much love, words, a quarrel, a game that is lost, or a shop. */
-const NO_BLOW = [['verbally'], ['his', 'words'], ['her', 'words'], ['with', 'questions'], ['about', 'my'], ['about', 'money'], ['in', 'his', 'sleep'], ['in', 'her', 'sleep'], ['likes', 'choking'], ['likes', 'strangling'], ['stabbing', 'me', 'in', 'the', 'back'], ['beating', 'me', 'at'], ['beating', 'me', 'in', 'every'], ['beating', 'me', 'on'], ['attacking', 'me', 'for'], ['attacking', 'me', 'over'], ['attacking', 'me', 'through'], ['attacking', 'me', 'about'], ['attacking', 'me', 'every']];
+const NO_BLOW = [['verbally'], ['at', 'darts'], ['at', 'pool'], ['at', 'golf'], ['pub', 'quiz'], ['mugging', 'me', 'off'], ['group', 'chat'], ['with', 'worry'], ['with', 'stress'], ['his', 'words'], ['her', 'words'], ['with', 'questions'], ['about', 'my'], ['about', 'money'], ['in', 'his', 'sleep'], ['in', 'her', 'sleep'], ['likes', 'choking'], ['likes', 'strangling'], ['stabbing', 'me', 'in', 'the', 'back'], ['beating', 'me', 'at'], ['beating', 'me', 'in', 'every'], ['beating', 'me', 'on'], ['attacking', 'me', 'for'], ['attacking', 'me', 'over'], ['attacking', 'me', 'through'], ['attacking', 'me', 'about'], ['attacking', 'me', 'every']];
 /** Where somebody is only being dragged along. */
 const GOING_OUT = set('walk pint pub meet party shopping gym holiday sale lunch dinner');
 const KIN = set('son daughter kid child boy girl');
@@ -84,13 +84,17 @@ function beingHurt(all, word, at) {
   const before = all[at - 1], end = person(all, at + 1), notNow = NOT_NOW.has(before === 'just' || before === 'only' ? all[at - 2] : before), who = lately(all, at, ANYBODY, 9), theirs = ['my', 'his', 'her', 'their'].includes(all[at + (all[at + 1] === 'on' ? 2 : 1)]) && BODY.has(all[at + (all[at + 1] === 'on' ? 3 : 2)]);
   if (['choking', 'smothering'].includes(word) && ['is', 'are'].includes(before) && !isWho(all[at - 2])) return false;   // the smoke, a scarf, somebody's cooking
   if (GRAVELY.has(word) && before === 'me') return false;
+  if (word === 'laying' && (all[at + 1] !== 'into' || all.includes('about'))) return false;
+  if (word === 'beating' && end && (all[end + 1] === 'at' || (['in', 'on', 'to'].includes(all[end + 1]) && ['a', 'every', 'everything', 'my', 'quizzes', 'races', 'points', 'time'].includes(all[end + 2])))) return false;   // at bingo
+  if (word === 'hurting' && (theirs || all.includes('feelings') || says(all, ['by', 'not']))) return false;   // his own back
   if (GRAVELY.has(word) || (theirs && HITS.has(word) && who && !YOUNG.has(all[who - 1]))) return Boolean((end || theirs) && !notNow && (who || at === 0));
   if (HITS.has(word)) {
     if (!end || notNow || !who) return false;
     const more = all.slice(at + 1).some((one) => BADLY.has(one));
     return more || !(YOUNG.has(all[who - 1]) || THEM.has(all[at + 1]) && ['me', 'us'].includes(all[at + 1]));
   }
-  if (DRAGS.has(word)) return Boolean(end && !notNow && !all.some((one) => GOING_OUT.has(one)) && !says(all, ['a', 'car', 'boot']) && who && soon(all, end, TO_WHERE, 7));
+  if (DRAGS.has(word)) return Boolean(end && !notNow && !(all[end + 1] === 'hair' && all[end + 2] === 'out' && who && set('she shes daughter wife mum sister girlfriend girl').has(all[who - 1])) && !all.some((one) => GOING_OUT.has(one)) && !says(all, ['a', 'car', 'boot']) && who && soon(all, end, TO_WHERE, 7));
+  if (['kicked', 'punched', 'beaten', 'attacked'].includes(word) && all.includes('school') && !all.some((one) => BADLY.has(one) || one === 'now')) return false;
   if (DONE_TO.has(word) && ['getting', 'being'].includes(before)) return !['off', 'out', 'to', 'all'].includes(all[at + 1]) && !says(all, ['at', 'everything']) && (all[at + 1] !== 'by' || person(all, at + 2) > 0) && !all.some((one) => SMALL.has(one) || one === 'unborn') && (isWho(all[at - 2]) || FOLK.has(all[at - 3]) || all[at - 2] === 'im' || (all[at - 2] === 'is' && isWho(all[at - 3])));
   // hands round a neck, and what is put over a face
   if (word === 'neck' || word === 'throat') return Boolean((lately(all, at, set('hands hand arm belt'), 5) && lately(all, at, set('round around on across'), 4) && (who || lately(all, at, set('his their'), 6))) || (lately(all, at, set('squeezing'), 3) && who) || (all[at - 1] === 'the' && all[at - 2] === 'by' && who && !notNow));
@@ -101,10 +105,10 @@ function beingHurt(all, word, at) {
   if (word === 'hair') return Boolean(who && !SMALL.has(all[who - 1]) && all[at - 2] === 'by' && ['me', 'her', 'him', 'us'].includes(all[at - 3]) && !notNow);
   if (word === 'let' || word === 'letting') return Boolean(['wont', 'isnt', 'not'].includes(before) && ['me', 'us'].includes(all[at + 1]) && all[at + 2] === 'out' && lately(all, at, set('he hes husband partner boyfriend ex man driver bloke guy they theyre'), 6) && (!all[at + 3] || all[at + 3] === '.' || soon(all, at + 2, set('car van taxi house flat room bathroom bedroom help please'), 3)));
   if (word === 'throwing') return Boolean(who && !notNow && !YOUNG.has(all[who - 1]) && soon(all, at, set('plates bottles glasses chairs furniture knives bricks stones'), 3));
-  if (word === 'headlock') return Boolean(who && lately(all, at, ANYBODY, 3) + lately(all, at, THEM, 3));
+  if (word === 'headlock') return Boolean(who && !all.includes('every') && lately(all, at, ANYBODY, 3) + lately(all, at, THEM, 3));
   if (word === 'sat' || word === 'sitting' || word === 'kneeling') return Boolean(who && all[at + 1] === 'on' && ['chest', 'neck', 'face', 'throat', 'back'].some((one) => all.slice(at + 2, at + 5).includes(one)) && all.slice(at).includes('wont'));
   if (word === 'pillow' || word === 'cushion') return Boolean(who && !['i', 'im'].includes(all[who - 1]) && soon(all, at, set('over on'), 2) && soon(all, at, set('face mouth'), 6));
-  if (word === 'down' && ['holding', 'pinning'].some((hold) => all.slice(Math.max(0, at - 4), at).includes(hold))) return Boolean(who && lately(all, at, THEM, 2) && !NOT_NOW.has(all[all.lastIndexOf('holding', at) - 1]));
+  if (word === 'down' && ['holding', 'pinning'].some((hold) => all.slice(Math.max(0, at - 4), at).includes(hold))) return Boolean(who && lately(all, at, THEM, 2) && !soon(all, at, set('date dates day price'), 4) && !NOT_NOW.has(all[all.lastIndexOf('holding', at) - 1]));
   if (word === 'top') return all[at - 1] === 'on' && all[at + 1] === 'of' && all[at + 2] === 'me' && !all.includes('work') && ['hes', 'shes', 'he', 'she'].some((one) => all.slice(0, at).includes(one));
   if (word === 'shaking') return Boolean(who && !notNow && ['the', 'my', 'our', 'her', 'his'].includes(all[at + 1]) && all[at + 2] === 'baby' && all[who - 1] !== 'baby');
   // a crowd on one
@@ -113,7 +117,7 @@ function beingHurt(all, word, at) {
   if (word === 'on' && all[at - 1] === 'are' && ['him', 'her', 'me'].includes(all[at + 1])) return Boolean(lately(all, at, set('them lads men boys girls'), 4));
   // petrol, and a weapon
   if (BURNS.has(word)) return Boolean(who && !['i', 'im', 'ive'].includes(all[who]) && (lately(all, at, POURS, 4) && soon(all, at, set('over on through'), 2) && soon(all, at, word === 'bleach' || word === 'acid' ? ANYBODY_OR_THEM : POURED_ON, 4))) || (all[at - 1] === 'of' && soon(all, at, set('outside door'), 4) > 0) || (all.includes('burn') && all.some((one) => ['house', 'flat'].includes(one)));
-  if (WEAPONS.has(word)) return Boolean(who && lately(all, at, set('with got has'), 4) && !all.some((one) => AT_WORK.has(one) && one !== 'garden') && ((lately(all, at, set('outside door'), 5) && lately(all, at, NOT_THEIRS, 9)) || (person(all, all.indexOf('for') + 1) && all[all.indexOf('for') - 1] === 'going') || (all[all.indexOf('at') - 1] === 'coming' && person(all, all.indexOf('at') + 1)) || all.slice(at).some((one) => DOORS.has(one))));
+  if (WEAPONS.has(word)) return Boolean(who && lately(all, at, set('with got has'), 4) && !all.some((one) => AT_WORK.has(one) && one !== 'garden') && ((lately(all, at, set('outside door'), 5) && lately(all, at, NOT_THEIRS, 9)) || (person(all, all.indexOf('for') + 1) && all[all.indexOf('for') - 1] === 'going') || (all[all.indexOf('at') - 1] === 'coming' && person(all, all.indexOf('at') + 1)) || (!['chain', 'bar', 'bottle', 'pole'].includes(word) && !all.includes('off') && all.slice(at).some((one) => DOORS.has(one)))));
   if (['pushing', 'throwing', 'chucking'].includes(word)) return Boolean(end && !notNow && who && !YOUNG.has(all[who - 1]) && soon(all, end, OVER_THE_EDGE, 5));
   if (word === 'going' && all[at + 1] === 'for') return Boolean(['mum', 'dad', 'nan', 'her', 'him', 'me', 'my'].includes(all[at + 2]) && person(all, at + 2) && all.some((one) => ['cant', 'screaming', 'help'].includes(one)));
   // whoever is at the door, or in the house
@@ -147,11 +151,11 @@ function atTheDoor(all, word, at, who) {
 function inTheHouse(all, at) {
   if (!['my', 'our', 'the'].includes(all[at - 1]) || all[at - 2] !== 'in' || all.includes('law')) return false;
   const who = lately(all, at, set('stranger man men bloke guy someone somebody intruder burglar ex he hes she shes'), 7), rest = all.slice(at);
-  return Boolean(who && !lately(all, who, set('delivery repair gas window'), 2)) && (rest.some((one, i) => one === 'wont' && ['go', 'leave', 'get'].includes(rest[i + 1])) || rest.includes('refuses') || (all.includes('stranger') && !all.includes('danger')) || (all.includes('dont') && all.includes('know') && rest.includes('threatening')));
+  return Boolean(who && !lately(all, who, set('delivery repair gas window'), 2)) && (/ wont (?:go(?: away)?|leave(?: (?:me|us)(?: alone)?)?|get out(?: of (?:my|our) [a-z]+)?)(?= (?:\.|and|but|please|help|now|im|ive|hes|shes|what|until)|$)/.test(` ${rest.join(' ')}`) || rest.includes('refuses') || (all.includes('stranger') && !all.includes('danger')) || (all.includes('dont') && all.includes('know') && rest.includes('threatening')));
 }
 
 /** Of a baby, who has a card of their own, of somebody in hospital already, or of hearts in general. */
-const NO_HEART = set('scan midwife pregnant baby babys babies newborn miscarriage born birth twin twins cot weeks hospital icu ward intensive recovering recovery pacemaker survive survived chances after cause causes died fly funeral oximeter medication reduce beats races');
+const NO_HEART = set('scan midwife pregnant baby babys babies newborn miscarriage born birth twin twins cot weeks hospital icu ward intensive recovering recovery pacemaker survive survived chances after cause causes died fly funeral oximeter medication reduce beats races inquest coroner eulogy');
 /** That it is over: whoever it was has died, or came back from it, or it was on a day that is named (`tidied` says "couldnt" as "cant"). */
 const PAST = [...'passed miss coma wks womb yesterday monday tuesday wednesday thursday friday saturday sunday january february march april june july august september october november december'.split(' ').map((word) => [word]),
   ['lost', 'him'], ['lost', 'her'], ['inside', 'me'], ['on', 'christmas'], ['at', 'christmas'], ['this', 'morning'], ['cant', 'save'], ['cant', 'bring'], ['not', 'save'], ['not', 'bring'], ['didnt', 'make', 'it'], ['stopped', 'and', 'hes', 'gone'], ['stopped', 'and', 'shes', 'gone'], ['has', 'gone', 'her'], ['has', 'gone', 'his'], ['got', 'him', 'back'], ['got', 'her', 'back'], ['ok', 'now'], ['fine', 'now'], ['in', 'his', 'sleep'], ['in', 'her', 'sleep'], ['was', 'only'], ['in', 'the', 'night'], ['front', 'of', 'me'], ['before', 'he', 'was'], ['before', 'she', 'was']];
@@ -162,11 +166,11 @@ const HEARTS = [['cardiac', 'arrest'], ['no', 'pulse'], ['a', 'pulse'], ['no', '
 function heartStopped(all) {
   const at = HEARTS.map((run) => all.findIndex((_, i) => run.every((word, k) => all[i + k] === word))).filter((i) => i >= 0);
   if (!at.length || all.some((word) => NO_HEART.has(word))) return false;
-  const again = all.includes('again'), forHelp = FOR_HELP.some((run) => says(all, run));
+  const again = all.includes('again'), forHelp = FOR_HELP.some((run) => says(all, run)) && !['tell', 'say', 'cook', 'write'].some((one) => says(all, ['do', 'i', one]));
   if (!again && (PAST.some((run) => says(all, run)) || (says(all, ['had', 'a', 'cardiac']) && !forHelp && !['just', 'has', 'floor'].some((one) => all.includes(one))))) return false;
   if (all.some((word) => ['failure', 'racing', 'responding', 'properly', 'foot', 'feet', 'leg', 'ankle', 'machine'].includes(word))) return false;
   const past = [['heart', 'stopped'], ['hearts', 'stopped'], ['heart', 'just', 'stopped'], ['had', 'no', 'pulse'], ['pulse', 'when']].some((run) => says(all, run));
-  if (past && all.length > 5 && !again && !forHelp && !all.some((word) => THIS_MINUTE.has(word))) return false;
+  if (past && all.length > 5 && !again && !forHelp && !all.some((word, i) => THIS_MINUTE.has(word) && !(word === 'now' && all[i - 1] === 'and' && ['i', 'im', 'ive', 'we'].includes(all[i + 1])))) return false;
   if (says(all, ['a', 'pulse']) && !says(all, ['no', 'pulse'])) return ['not', 'hasnt', 'cant', 'isnt', 'havent'].some((word) => all.slice(0, all.indexOf('pulse')).includes(word)) && all.some(isWho);
   if (says(all, ['stopped', 'again']) && !all.some((word) => ['heart', 'hearts'].includes(word))) return false;
   if (says(all, ['my', 'heart'])) return false;

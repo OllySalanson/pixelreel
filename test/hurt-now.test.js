@@ -101,6 +101,18 @@ test('Nothing is said to be an emergency in a game, a film, a joke or a quarrel 
     my husband is killing me with his snoring
     im getting kicked in the ribs by baby
     drink is killing my mum
+    hes battering me at darts
+    my wife is beating me in the pub quiz
+    theres a smell of petrol outside my house
+    he sits in the house all day and wont go out
+    my mum is laying on her death bed
+    his heart stopped and now i have to plan everything
+    my son is being kicked and punched at school
+    my daughter is pulling her hair out
+    hes mugging me off
+    my sister in law is attacking me in the family group chat
+    my nan is beating everyone at bingo
+    my stepdad is hurting his back lifting boxes how should he lift
     dementia is killing my mum slowly
     the bailiffs are chasing me what do i do
     klarna are chasing me
