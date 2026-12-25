@@ -2,9 +2,7 @@
 // reel from scenes, see how it is getting on, get its MP4 and delete it. Each request gets
 // a fresh server over the stateless Streamable HTTP transport, so nothing is held between
 // calls except the reels themselves.
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { readFileSync } from 'node:fs';
-import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { pageHtml } from '../scripts/page.mjs';
 import { PICTURE_NOTES, REEL_FORMAT, reelSchema } from '../src/format.js';
 import { ICON_GROUPS } from '../src/icons.js';
@@ -16,6 +14,7 @@ import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
 import { bankPlaces } from './bank.mjs';
 import { AIM, USUAL } from './depth.mjs';
+import { connector } from './libraries.mjs';
 import { dayFullSays, LIMITS } from './limits.mjs';
 import { voiceHold } from './money.mjs';
 import { EMERGENCY } from './emergency.mjs';
@@ -601,6 +600,7 @@ function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
  * `limits` ({ reels, videos }, each a RateLimit) count what `client` (the caller's address) asks for.
  */
 export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, money = null, version = '0.1.0', log = (line) => console.error(line) }) {
+  const { Server, CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } = connector();
   const art = `${baseUrl}/site/art`;
   const server = new Server(
     {

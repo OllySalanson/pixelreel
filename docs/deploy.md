@@ -21,9 +21,11 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   the log has a line starting `callers:` that says how many addresses arrived and whether
   that matches. If it does not, fix the setting: with it too low everyone looks like one
   caller and shares one allowance.
-- `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
-  voice loads (a few seconds) while it already answers, and the log's `answering ... seconds
-  after starting` line says how soon.
+- `GET /health` answers `ok` once it is up. The log's `answering ... seconds after starting` line
+  says how soon. Whoever wakes a service that sleeps is waiting, so what can wait (its spare voice,
+  the picture bank, the look over the reels it has kept) begins once they have their page and all it
+  asks for, or after ten seconds (`calmed` in [`service/calm.mjs`](../service/calm.mjs)): anything new
+  that is slow as it starts goes there too.
   It is answered before anything else and sets nothing going: no count, no look at whether the owner
   is to be told something or Claude's words are to be read again. So where the service is paid for only
   while a request is open, asking for it is paid for as long as the answer takes and no longer.
