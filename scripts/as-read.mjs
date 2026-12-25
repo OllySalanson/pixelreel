@@ -53,12 +53,21 @@ const TIME_WORD = '(?:by|until|till|before|after|about|around)';
 
 /** What a sum is paid by, as a letter writes it: "£73.90pw" was read as seventy-three pounds and then point ninety p w (25 Dec 2026). "pm" only where it stands on the sum, as "£5 pm" may be a time. */
 const EVERY = { pw: 'a week', 'p/w': 'a week', pcm: 'a month', pm: 'a month', 'p/m': 'a month', ph: 'an hour', 'p/h': 'an hour', pa: 'a year', 'p.a.': 'a year', 'p/a': 'a year' };
+/** What says that the figure before it is how hot something is, so it is no year: 1538 Celsius. */
+const HOT = /^ ?(?:°|degrees\b|Celsius|Fahrenheit|Kelvin|centigrade)/i;
+/**
+ * A plain number from a hundred up, a year among them. Given figures, Peter had 14 of 40 lines wrong, most of them the same way at every reading: "Only 180 are left" was "Only ATR left",
+ * "190 degrees" 90, "206 bones" 26, "1,665." one, "born in 1809." cut short at eighteen; given words he had all 40 right, twice, to two listeners (25 Dec 2026). Never one that is rung (999,
+ * 111, 159 and the like are said above where the words show it), one that is a name and said figure by figure (a code, the end of an account's number, a room, a PO box), one beside another (1800 555 0190), or one with a short word for a measure on it.
+ */
+const PLAIN = new RegExp('(?<![\\d.,:/£$€\\p{L}-]|\\d |\\b(?:account|box|bus|channel|code|ending|ends in(?! (?:19|20)\\d\\d\\b)|error|extension|flat|flight|form|model|number|numbered|platform|quote|quoting|reference|ref|room|route|text|type|PIN|No\\.|(?:code|number|PIN|reference|extension) is) )'
+  + '(?!(?:999|911|1(?:01|05|11|12|16|59))\\b)([1-9]\\d{0,2}(?:,\\d{3})+|[1-9]\\d{2,3})(?![\\d%£$€\\p{L}/-]|[.,:]\\d| \\d| (?:mg|mcg|g|m|l|lb|lbs|oz|ft|W|kW|V|Hz|MB|GB|TB)\\b)', 'giu');
 const MONTH_NAMES = MONTHS.split('|');
 /** A day written 31/12, or 31/12/2026: only one past the twelfth, as 3/4 is the third of April to one reader, the fourth of March to an American, and three quarters of a cup (25 Dec 2026). */
 const SLASHED_DAY = new RegExp(`(?<![\\d/.])(?:(1[3-9]|2\\d|3[01])\\/(0?[1-9]|1[0-2])\\/((?:19|20)?\\d\\d)|(?<=\\b(?:due|on|by|until|till|before|since|from) )(?!24\\/7)(1[3-9]|2\\d|3[01])\\/(0?[1-9]|1[0-2]))(?![\\d/%])`, 'giu');
 
-/** `say` with what the voice stumbles over in words. A line with no figures in it comes back as it is. */
-export function asRead(say) {
+/** `say` with what the voice stumbles over in words: every plain number too, unless not `plain`, as for Kokoro, which nobody has heard stumble over one. A line with no figures in it comes back as it is. */
+export function asRead(say, { plain = true } = {}) {
   if (!/[\p{N}]/u.test(say)) return say;
   return say
     .replace(/([£$€]\d[\d,]*(?:\.\d+)?)(?: ?(pw|p\/w|pcm|ph|p\/h|pa|p\/a|p\.a\.)|(pm|p\/m))(?![\p{L}\d])/gu, (_, sum, how, glued) => `${sum} ${EVERY[how ?? glued]}`)
@@ -98,6 +107,9 @@ export function asRead(say) {
     .replace(/(\d)(⁻?)([⁰¹²³⁴-⁹]+)/g, (_, base, minus, power) => `${base} to the ${minus && 'minus '}${figuresSaid([...power].map((d) => RAISED.indexOf(d)).join(''))}`)
     // and the day of a month
     .replace(new RegExp(`(?<!\\d (?:and|to|or) |[-–/.\\d])(\\b[Tt]he )?\\b(\\d{1,2})(?:st|nd|rd|th)? (${MONTHS})\\b`, 'g'), (all, the, day, month) => (day > 0 && day < 32 ? `${the ?? 'the '}${nth(Number(day))} of ${month}` : all))
+    // and every plain number that is left, from a hundred up
+    .replace(PLAIN, (n, _, at, all) => (!plain ? n : HOT.test(all.slice(at + n.length)) ? inWords(Number(n.replace(/,/g, ''))) : /^10[1-9]\d$/.test(n) ? `ten ${inWords(Number(n.slice(2)))}` : figuresSaid(n)))
+    .replace(/(?<=\p{L}) ?°([CF]\b)?/gu, (_, by) => ` degrees${by ? { C: ' Celsius', F: ' Fahrenheit' }[by] : ''}`)   // with the sign for how hot it is, which stood on its figures
     .replace(/ {2,}/g, ' ').replace(/ (?=[.,!?])/g, '');
 }
 
