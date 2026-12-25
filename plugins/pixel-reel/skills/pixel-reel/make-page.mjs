@@ -10134,14 +10134,15 @@ const THEIRS = /^(?:your|my|our|his|her|their|another|other|some)\s/i;
  * somebody's own letter (LETTER) is.
  */
 function namesOf(raw) {
+  // (a word beside a name is read by its last 40 letters: no name is longer)
   const small = new Set((raw?.scenes ?? []).flatMap((scene) => words(wordsOf(scene))).filter((word) => /^\p{Ll}/u.test(word)).map(plain));
   // said as a name is, with its capital in the middle of a sentence: "so King led a boycott", but "the King" is only what he was
-  const said = new Set((raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption]).flatMap((text) => [...String(text ?? '').matchAll(/([\p{L}\p{M}'\u2019-]+),? (?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)]).filter(([, before]) => !/^(?:the|a|an|old|new|our|your)$/i.test(before)).map(([, , name]) => plain(name)));
+  const said = new Set((raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption]).flatMap((text) => [...String(text ?? '').matchAll(/([\p{L}\p{M}'\u2019-]{1,40}),? (?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)]).filter(([, before]) => !/^(?:the|a|an|old|new|our|your)$/i.test(before)).map(([, , name]) => plain(name)));
   // what somebody does is no name either: a sneezer sneezes, and a cheesemaker makes
   const does = (word) => /(?:maker|holder|keeper|worker|owner|seller|man|woman|men|women)s?$/.test(word) || [...small].some((one) => one.length > 3 && [`${one}r`, `${one}er`, `${one}rs`, `${one}ers`, `${one.replace(/e$/, '')}ing`].includes(word));
   const known = (word) => (!said.has(word) || PEOPLES.has(word)) && (ANYBODY.has(word) || small.has(word) || does(word) || [word.replace(/s$/, ''), word.replace(/es$/, ''), `${word}s`].some((one) => ANYBODY.has(one) || small.has(one)));
   /** Each word of `text` that stands beside another name or a title: Alexander Graham Bell, King Harold. */
-  const pairs = (text) => [...text.matchAll(/(\p{Lu}[\p{L}\p{M}'\u2019-]+|\p{Lu}\.?) (?:(?:of|the|de|van|von|da|bin|al) )?(?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)].map(([, one, two]) => [plain(one), plain(two)])
+  const pairs = (text) => [...text.matchAll(/(\p{Lu}[\p{L}\p{M}'\u2019-]{1,40}|\p{Lu}\.?) (?:(?:of|the|de|van|von|da|bin|al) )?(?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)].map(([, one, two]) => [plain(one), plain(two)])
     .filter(([one, two]) => !OFFICES.test(two) && !BESIDE.has(one) && !BESIDE.has(two) && !known(two) && (TITLES.has(one) || !known(one))).flat();
   const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
   const full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !FAMILY.test(whole) && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
@@ -10195,11 +10196,11 @@ const EVENT = /^what happened\b(?! in (?:the )?\d)|\bday the music died\b|\b(?:d
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
-  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]*,\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
+  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]{0,20},\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
   '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
   `\\b(?:people|men|women|children|fans|workers|crew|passengers|pupils|families|them|\\d{2,}|${NUMBERS})\\b[^.!?]{0,50}\\b(?:(?:never|not|didn't|n't) (?:make it|made it|come|came|get|got|go|went|returned?|reach(?:ed)?)\\b[^.!?]{0,20}(?:home|back|out|shore|returned?|again)|never (?:returned|came home))\\b|\\b(?:\\d{2,}|${NUMBERS}) (?:people |children )?were crushed(?=[.!?,;]|$| to death)`,
   `\\b(?:lives were lost|(?:${NUMBERS}|all|both|everyone|everybody)\\b[^.!?]{0,30}\\bwere (?:all |both )?(?:lost|killed))\\b|\\b(?:${NUMBERS}) (?:[a-z]+ ){0,3}(?:died|perished)\\b`,
-  '\\bkill(?:s|ed|ing) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another|an estimated) )?\\d[\\d,]*(?![\\d%]|[.,]\\d)(?: (?:million|thousand|hundred))?(?=[.!?,;]|$| (?:in(?! (?:every|each|an? hundred|a thousand)\\b)|on|and|that|when|here|there)\\b)',
+  '\\bkill(?:s|ed|ing) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another|an estimated) )?\\d[\\d,]{0,20}(?![\\d%]|[.,]\\d)(?: (?:million|thousand|hundred))?(?=[.!?,;]|$| (?:in(?! (?:every|each|an? hundred|a thousand)\\b)|on|and|that|when|here|there)\\b)',
   '\\bwere (?:\\w+ly |all |both )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
   '\\bshot dead (?:\\w+[ -]){0,2}(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|\\w+ty(?:-\\w+)?|dozens|hundreds|of them)\\b',
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
