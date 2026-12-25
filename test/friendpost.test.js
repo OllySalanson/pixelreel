@@ -22,20 +22,20 @@ describe('a reel somebody was sent', () => {
   it('comes as a letter with its own name on it, what it is and how long, and its first picture as the stamp', () => {
     const { words, at } = posted({ name: 'Why the sky is blue' });
     assert.equal(words.map((one) => one.words).join(' '), 'A cartoon, 42 seconds Why the sky is blue');
-    assert.deepEqual(at, [[198, 30, 90, 51]]);
+    assert.deepEqual(at, [[189, 27, 90, 51]]);
   });
 
   it('keeps a long name inside the letter, whole', () => {
     const name = 'What the council wants you to do about the tree at the end of the garden before the spring', { words } = posted({ name });
     const said = words.slice(2);
     assert.equal(said.map((one) => one.words).join(' '), name);
-    for (const { y } of said) assert.ok(y > 85 && y < 158, `${y} is on the letter`);
+    for (const { y } of said) assert.ok(y > 80 && y < 143, `${y} is on the letter`);
   });
 
   it('grows its stamp into the whole picture', () => {
     assert.deepEqual(posted({ name: 'One', grown: 1 }).at, [[0, 0, 320, 180]]);
     const [[x, , w]] = posted({ name: 'One', grown: 0.5 }).at;
-    assert.ok(x > 0 && x < 198 && w > 90 && w < 320);
+    assert.ok(x > 0 && x < 189 && w > 90 && w < 320);
   });
 
   it('is gone once the stamp has grown, and at once where the reel is paused or another scene is asked for', () => {

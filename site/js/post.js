@@ -7,8 +7,8 @@ import { calm } from './calm.js';
 import { lengthSaid } from './reels.js';
 
 const W = 320, H = 180;
-/** The letter, its edge and its stamp (x, y, wide, tall), and where its name goes. */
-const LETTER = [16, 13, 288, 150], EDGE = 5, STAMP = [198, 30, 90, 51], NAME = [34, 90, 252, 58];
+/** The letter, its edge and its stamp (x, y, wide, tall), and where its name goes: clear of the key in the picture's corner that fills the screen with it. */
+const LETTER = [13, 10, 281, 143], EDGE = 5, STAMP = [189, 27, 90, 51], NAME = [31, 87, 246, 54];
 const DESK = '#2c4a6e', GRAIN = '#294568', PAPER = '#fdf6e3', INK = '#141b2d', PALE = '#4b5672', RED = '#c8443c', BLUE = '#2f62b5', MARK = 'rgba(20,27,45,0.55)';
 /** How long the stamp takes to grow, in ms: as the reel begins, so nothing waits for it. */
 export const GROWS = 700;
@@ -31,7 +31,7 @@ export function paintPost(px, { name, says = [], picture, grown = 0 }) {
   px.rect('rgba(8,14,28,0.45)', lx + 5, ly + 6, lw, lh);
   px.rect(PAPER, lx, ly, lw, lh);
   edge(px, LETTER);
-  says.forEach((line, i) => px.text(line, NAME[0], 30 + i * 19, 20, PALE, 'left'));
+  says.forEach((line, i) => px.text(line, NAME[0], STAMP[1] + i * 19, 20, PALE, 'left'));
   const { size, lines } = skyWords(px, name, NAME[2], NAME[3]), top = NAME[1] + Math.round((NAME[3] - lines.length * (size - 1)) / 2);
   lines.forEach((line, i) => px.text(line, NAME[0], top + i * (size - 1), size, INK, 'left'));
   const [x, y, w, h] = STAMP.map((from, i) => Math.round(from + ([0, 0, W, H][i] - from) * grown)), rim = Math.round(5 * (1 - grown));
@@ -42,7 +42,7 @@ export function paintPost(px, { name, says = [], picture, grown = 0 }) {
     for (let j = y - rim; j < y + h + rim; j += 6) { px.rect(PAPER, x - rim, j, 2, 3); px.rect(PAPER, x + w + rim - 2, j, 2, 3); }
   }
   picture(x, y, w, h);
-  if (!grown) for (let line = 0; line < 4; line++) for (let i = 0; i < 26; i++) px.rect(MARK, 142 + i * 3, 38 + line * 9 + [0, 1, 2, 1][(i >> 1) % 4], 3, 1);
+  if (!grown) for (let line = 0; line < 4; line++) for (let i = 0; i < 26; i++) px.rect(MARK, STAMP[0] - 56 + i * 3, STAMP[1] + 8 + line * 9 + [0, 1, 2, 1][(i >> 1) % 4], 3, 1);
 }
 
 /** Slow, quick, slow, from 0 to 1. */
