@@ -185,10 +185,15 @@ describe('the examples page, as it is served', () => {
     const server = createService({ reels: new Reels({ store: new DiskStore(tmp) }), writer, log: () => {}, listed: true, baseUrl: 'https://reels.example' });
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     after(() => { server.close(); server.closeAllConnections(); mock.timers.reset(); rmSync(tmp, { recursive: true, force: true }); });
-    const asked = async () => { const res = await fetch(`http://127.0.0.1:${server.address().port}/examples`); return [res.status, /<h2 id="today-asks">([^<]*)</.exec(await res.text())?.[1], res.headers.get('etag')]; };
+    const page = async () => { const res = await fetch(`http://127.0.0.1:${server.address().port}/examples`); return { res, html: await res.text() }; };
+    const asked = async () => { const { res, html } = await page(); return [res.status, /<h2 id="today-asks">([^<]*)</.exec(html)?.[1], res.headers.get('etag')]; };
     const [status, now, tag] = await asked();
     assert.deepEqual([status, now], [200, 'Why is the sea salty?']);
     assert.deepEqual(await asked(), [200, now, tag], 'the same all day');
+    // four of eight readers met today's again a screen further down (25 Dec 2026): each question is on the page once, and tomorrow's nowhere
+    const all = [...(await page()).html.matchAll(/data-asked="([^"]+)"/g)].map(([, words]) => words);
+    assert.equal(new Set(all).size, all.length);
+    assert.ok(all.includes('Why is the sea salty?') && !all.includes('Why do songs get stuck in your head?'));
     mock.timers.setTime(Date.UTC(2026, 11, 28, 0, 1));
     const after12 = await asked();
     assert.equal(after12[1], 'Why do songs get stuck in your head?');

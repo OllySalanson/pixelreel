@@ -41,9 +41,12 @@ const ASKS = 'Have a guess: which one?';
 /** What nobody can see yet: its shape, all in the dark. */
 const SHADE = '#060a13';
 
+/** Yesterday's question, today's and tomorrow's: the three over the wall, which has the rest under them (examples.mjs). */
+export const threeOf = (day) => [-1, 0, 1].map((n) => askedOn(day, n));
+
 /** Today's question for {{today}}, with yesterday's and tomorrow's. `lasts` is how many seconds each question's reel is, where that is known, and `bank` where its pictures are found. */
 export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {}) {
-  const now = askedOn(day), was = askedOn(day, -1), next = askedOn(day, 1), up = lineUpOf(now, bank), before = lineUpOf(was, bank);
+  const [was, now, next] = threeOf(day), up = lineUpOf(now, bank), before = lineUpOf(was, bank);
   const picture = (guess, name) => { const { rows, colours = {} } = drawingOf(name, guess.drawings); return spriteSvg(rows, { colours, scale: 4 }); };
   const dark = (guess) => { const { rows } = drawingOf(guess.about, guess.drawings); return spriteSvg(rows, { colours: Object.fromEntries([...new Set(rows.join(''))].map((ch) => [ch, SHADE])), scale: 4 }); };
   const long = (words) => { const seconds = lasts?.get(words); return seconds > 0 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : ''; };

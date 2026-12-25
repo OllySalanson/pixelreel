@@ -6,6 +6,7 @@ import { bigOnes, cutHtml, fullWall, ON_FRONT, onWall, wallHtml } from '../servi
 import { createService } from '../service/server.mjs';
 import { sitePage, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
+import { dayIn, DAYS, threeOf } from '../service/today.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { WALL } from '../service/wall.mjs';
 import { startWall } from '../site/js/examples.js';
@@ -84,6 +85,15 @@ describe('the wall of questions', () => {
         them.splice(3, 0, true);   // the empty frame
         for (const across of [4, 6, 8]) assert.equal(gaps(them, across), 0, `${n}, ${across} across`);
       }
+    }
+  });
+
+  it('leaves out the three over it, whichever day it is, and is as full without them', () => {
+    for (let n = 0; n < DAYS.length; n++) {
+      const three = threeOf(dayIn(Date.UTC(2026, 11, 26 + n, 12))), wall = wallHtml({ besides: three }), up = wall.match(/<li[\s\S]*?<\/li>/g), words = [...wall.matchAll(/data-asked="([^"]+)"/g)].map(([, one]) => one.replace(/&#39;/g, "'"));
+      assert.equal(new Set([...three, ...words]).size, onWall(), `${three[1]}: every one of them is on the page, once`);
+      assert.equal(words.length, onWall() - 3, three[1]);
+      for (const across of [4, 6, 8]) assert.equal(gaps(up.map((one) => one.includes('asked-big')), across), 0, `${three[1]} ${across} across`);
     }
   });
 
