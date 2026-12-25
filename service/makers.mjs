@@ -218,7 +218,8 @@ export async function writerHints(env, { bank, asks = () => ({}), spend = () => 
   // how long a writer waits for Claude Haiku, which its visitor waits too: the command that makes the reels kept ready, which nobody waits for, waits longer (scripts/ready.mjs)
   const wait = Number(env.PIXELREEL_HINTS_WAIT_MS) || undefined;
   const hints = createHints({ lookUp, choose, wait }), { ahead } = hints;
-  // begun ahead only once the pictures are read: reading them holds everybody up, and whoever asks first after the service woke is answered before that, not after it
+  // begun ahead only once the pictures are read: reading them holds everybody up, and whoever asks first after the service woke is answered before that, not after it.
+  // Their writer may then be told about twelve pictures that fit and not fifteen, where Claude Haiku is slow (measured 25 Dec 2026)
   return Object.assign(hints, { ready: () => { looker(); }, ahead: (source) => (made ? ahead(source) : undefined) });
 }
 

@@ -3,7 +3,7 @@
 // nothing else in the project can be asked for. Text is sent compressed, and everything
 // carries a tag, so a browser that already has a file is told so instead of sent it again.
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -264,7 +264,11 @@ class Squeezed {
 export function keptSqueezed(folder = squeezedIn.folder) {
   mkdirSync(folder, { recursive: true });
   const paths = codePaths().filter((path) => 'br' in staticFile(path));
-  for (const path of paths) for (const way of ['br', 'gzip']) writeFileSync(join(folder, squeezedName(staticFile(path).tag, way)), staticFile(path)[way]);
+  for (const path of paths) for (const way of ['br', 'gzip']) {
+    const file = join(folder, squeezedName(staticFile(path).tag, way));
+    writeFileSync(`${file}.part`, staticFile(path)[way]);
+    renameSync(`${file}.part`, file);   // whole or not at all: half of one, had this been stopped, was sent as it was
+  }
   return paths.length;
 }
 
