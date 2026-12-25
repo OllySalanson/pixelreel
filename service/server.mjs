@@ -19,6 +19,7 @@ import { LineError, NOT_NOW } from './line.mjs';
 import { HOLD, voiceHold, websiteHold } from './money.mjs';
 import { unpacedPicture } from './pacing.mjs';
 import { lengthSaid } from '../site/js/reels.js';
+import { clockTime } from '../src/timing.js';
 import { WRITING_TITLE } from '../site/js/mine.js';   // what a reel is called while Claude writes it: the same on the page of your reels
 import { readBody, readBytes } from './body.mjs';
 import { createMcpServer } from './mcp.mjs';
@@ -125,6 +126,9 @@ export function callerOf(req, hops) {
   return chain.at(-hops) ?? chain[0] ?? req.socket.remoteAddress ?? 'unknown';
 }
 
+/** The most requests the connector takes in one, as a list: Claude sends one. */
+const ASKS_AT_ONCE = 5;
+
 async function handleMcp(req, res, context) {
   const { reels, baseUrl, log, limits, trustProxy, money } = context;
   // the connector's address opened in a browser (it is shown large on /claude, to copy into Claude): the page that says what to do with it
@@ -147,6 +151,7 @@ async function handleMcp(req, res, context) {
   if (raw === null) { rpcError(res, 413, -32600, `A request may carry at most ${MAX_BODY / 1024} KB.`); return; }
   let body;
   try { body = JSON.parse(raw); } catch { rpcError(res, 400, -32700, 'The request is not valid JSON.'); return; }
+  if (Array.isArray(body) && body.length > ASKS_AT_ONCE) { rpcError(res, 400, -32600, `Send at most ${ASKS_AT_ONCE} requests at once.`); return; }
   const server = createMcpServer({ reels, baseUrl, limits, money, client: callerOf(req, trustProxy), log });
   const transport = new (connector().StreamableHTTPServerTransport)({ sessionIdGenerator: undefined, enableJsonResponse: true });
   res.on('close', () => { transport.close(); server.close(); });
@@ -184,7 +189,7 @@ async function handleReel(req, res, id, rest, context) {
     // is drawn with its name and its picture in the message where nothing says that it is anybody's trouble (mayName), and else as Pixel Reel's own
     const ours = await isOurOwn(reels, id, status, notes), named = ours || mayName(reels.moment(status), { typed: wasTyped(status) });
     const page = sitePage('reel', baseUrl, {
-      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reellong: status.seconds ? lengthSaid(status.seconds * 1000) : null, reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
+      values: { reelid: id, reelstate: escapeHtml(status.state ?? ''), reelplayful: (await isPlayful(reels, id, status, notes) ? ' data-playful' : '') + (ours ? ' data-ours' : '') + (ownPaper(status) ? ' data-own-paper' : ''), reeltitle: escapeHtml(status.title), reellong: status.seconds ? lengthSaid(status.seconds * 1000) : null, reellongest: status.seconds && status.longest ? { name: status.longest, time: `${clockTime(status.seconds * 1000)} / ${clockTime(status.seconds * 1000)}` } : null, reelwho: status.narrator ? languageName(status.narrator) : '', reellang: LANG_CODES[status.language] && status.language !== 'english' ? ` lang="${LANG_CODES[status.language]}"` : '', here: context.writer ? 'on' : 'off', mic: context.hearing ? 'on' : 'off', reelchecked: checkedHtml(status.checked), reelhelp: helpHtml(help), reelofficial: officialHtml(help) }, title: ours ? `${status.title} - Pixel Reel` : 'Pixel Reel', shared: named ? `${status.title} - Pixel Reel` : 'Pixel Reel', path: `/r/${id}`, counting: context.counting, door: context.door?.page ?? null,
       // a visitor made it here, so somebody with no key to it was sent it (came.js). Whoever made one in Claude has none either, and the owner's own are not counted
       theirs: ['website', 'browser button'].includes(status.made?.way) && !status.made.ours,
       end: status.end ?? null,
@@ -236,15 +241,14 @@ async function handleReel(req, res, id, rest, context) {
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
-    // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js). Of a photo, a
-    // paper or a page only the reel itself can say, whatever was typed beside it
-    if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) {
+    // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js)
+    if (mine && !play.playful && isUnsaid(reels, status, moment)) {
       play.unsaid = true;
       const fine = reels.fineSoFar(id);
       if (fine) play.fineSoFar = fine;   // but for its first scenes, which somebody has: how many the page it is being made on may show (feed.js)
     }
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
-    else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await notes(), moment, status)) play.listed = true;
+    else if (mine && reels.momentOf && status.state === 'ready' && !await putsAway(await notes(), moment, status)) play.listed = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs, wishIn in wishes.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
@@ -399,7 +403,10 @@ async function handleTry(req, res, context) {
   // Asked with ?pressed, it says what became of a press nobody heard back from: its reel, as the lost answer had it, or {} (lookIn in site/js/door.js).
   if (req.method === 'GET') {
     if (new URL(req.url, baseUrl).searchParams.has('pressed')) {
-      const press = pressIn(req), begun = press ? await inTurn(context.presses, press, async () => begunBy(req, context, await context.reels.pressed(press))) : null;
+      const press = pressIn(req), begun = press ? await inTurn(context.presses, press, async () => {
+        const found = await context.reels.pressed(press), told = await begunBy(req, context, found);
+        return told && { ...told, answer: { ...told.answer, ...await tellable(context.reels, found) } };
+      }) : null;
       sendJson(res, 200, begun?.answer ?? {}, begun?.headers);
       return;
     }
@@ -467,6 +474,24 @@ async function begunBy(req, { door }, asPressed, button = null) {
   if (!asPressed?.status) return null;
   const { id, key, status } = asPressed, { headers, told } = door && !button ? await door.again(req, id) : {};
   return { answer: { id, watch: `/r/${id}`, title: status.title, key, ...helpTold(status), ...told }, headers };
+}
+
+/**
+ * Whether reel `id`, found for a press nobody heard back from, may be said to whoever opens the site there next: { away } for one that goes on no list, { unsaid } where
+ * nobody has said yet what kind of moment it is, or {}. The page knows only what its own rules hear, and "I am scared to go home tonight" is heard by Claude (25 Dec 2026).
+ */
+async function tellable(reels, { id, status }) {
+  const moment = reels.moment(status);
+  if (await putsAway(await reels.notesOf(id), moment, status)) return { away: true };
+  if (!isUnsaid(reels, status, moment)) return {};
+  if (status.state === 'ready') reels.judgeLate(status);   // Claude was away as it was made: asked now
+  return { unsaid: true };
+}
+
+/** Whether nobody has said yet what kind of moment reel `status` is, and somebody will. Of a photo, a paper or a page only the reel itself can say, whatever was typed beside it. */
+function isUnsaid(reels, status, moment) {
+  const said = makersMoment(moment, status);
+  return Boolean(reels.momentOf) && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made);
 }
 
 /** Does `work`, after whatever is being done for the same `word` now (`turns` holds them), so that one press sent twice at once is never begun twice. */
@@ -659,7 +684,7 @@ async function letIn(req, res, context, { source, button, press }) {
   let admitted = null;
   if (context.door) {
     // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
-    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }), quiet: asPressed && putsAway(wordsGiven(source), {}, { from }) ? asPressed.id : null });
+    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }), quiet: asPressed && await putsAway(wordsGiven(source), {}, { from }) ? asPressed.id : null });
     if (asked.refused) { await away(asked.refused.status, asked.refused.body); return; }
     admitted = asked.admitted;
   }
@@ -755,7 +780,7 @@ function askedMoment({ reels, during }, source, { free = false } = {}) {
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
   const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
-  const away = async (id) => { if (putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(given, { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
+  const away = async (id) => { if (await putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway([], { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };   // the rules have read them, and heard nothing
   return Object.assign(note, { away });
 }
 
@@ -1099,7 +1124,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // what was typed may be ordinary, and the reel be about somebody being hurt: then it comes off its account's list too, and so off every device
     // that has it from there, and is not counted. Its own page takes it off the device it is open on, and one that was shut never heard (24 Dec 2026)
     if (written && admitted) {
-      const known = Promise.resolve(admitted.known).catch(() => {}).then(() => reels.judgedOnce(id)).then((moment) => (putsAway(wordsGiven(source), moment, written) ? door.unlisted(admitted, id) : null));
+      const known = Promise.resolve(admitted.known).catch(() => {}).then(() => reels.judgedOnce(id)).then(async (moment) => (await putsAway(wordsGiven(source), moment, written) ? door.unlisted(admitted, id) : null));
       context.during('a reel taken off its account\'s list', known);
       door?.written(admitted, { id, ...source.where, counted: !source.uncounted, known: known.catch(() => {}) });
     }
@@ -1413,7 +1438,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     reels.saidLate = async (id) => {
       const status = await reels.status(id);
       if (!status?.counted) return;
-      const away = putsAway(await reels.notesOf(id), reels.moment(status), status);
+      const away = await putsAway(await reels.notesOf(id), reels.moment(status), status);
       if (away) await context.door.unlisted(status.counted, id);
       if (away || status.momentMade) await reels.update(id, { counted: undefined });   // said once, either way
     };

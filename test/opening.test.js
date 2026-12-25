@@ -64,6 +64,23 @@ describe('what a reel opens on', () => {
     assert.equal(showOf('spring', raw, null).opening.over.place, 'street', 'and the player stands Play under where they end');
   });
 
+  it('is seen from further off where something is so tall that the words would lie across it', () => {
+    // "A country?" was printed over the map of the country, and could hardly be read (25 Dec 2026)
+    const map = { rows: Array(26).fill('t'.repeat(17)) }, long = 'Built after 1967';
+    const at = (spot, { is = 'map-here', sub = long, more = [] } = {}) => {
+      const raw = { ...reelOf({ ...street, things: [{ id: 'it', is, spot, ...(is === 'woman' ? {} : { size: 'big' }) }, ...more], moves: [{ do: 'pulse', on: 'it' }] }), drawings: { 'map-here': map } };
+      raw.scenes[0] = scene({ type: 'title', text: 'TOWNS', sub });
+      const g = drawn(raw), px = createKit(fakeContext(), {}), sizes = g.transforms.filter(([what, k]) => what === 'scale' && k < 1).map(([, k]) => k);
+      return { size: sizes[0] ?? 1, foot: titleFoot(px, openingOf(raw)) };
+    };
+    const { size, foot } = at('middle'), top = GROUND - 26 * 4 * size;
+    assert.ok(size < 1 && top >= foot - 4, `the words end at row ${foot}, and the map begins at row ${top}`);
+    assert.ok(size > 0.6, 'and is no smaller than it need be');
+    assert.equal(at('middle', { more: [{ id: 'mum', is: 'woman', spot: 'left' }] }).size, size, 'whoever stands by it is as big beside it as ever');
+    assert.equal(at('far-left').size, 1, 'the words are nowhere near it there');
+    for (const spot of ['left', 'middle', 'right']) assert.equal(at(spot, { is: 'woman' }).size, 1, 'nobody is made smaller: a head is clear of the words');
+  });
+
   it('never stands still for long while its line is said, and holds still for whoever asks for less motion', () => {
     // a mum on a phone took it for stuck: 4 to 6 seconds of nothing in ten reels of twelve (23 Dec 2026)
     const alone = reelOf({ ...street, place: 'home', things: [{ id: 'cup', is: 'mug', spot: 'middle' }], moves: [{ do: 'pulse', on: 'cup' }] });

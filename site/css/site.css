@@ -733,7 +733,7 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
 @media (hover: hover) { .reel-stop:hover { background: #2f5d8a; } }
 .reel-stop:disabled { opacity: 0.6; cursor: default; }
 .reel-stop[hidden], html:not([data-scripts]) .reel-stop { display: none; }
-html[data-scripts][data-made] #watch[data-state="writing"] .reel:not(.is-full) .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden] */
+html[data-scripts][data-made] #watch[data-state="writing"] .reel.is-waiting:not(.is-full) .reel-stop[hidden] { display: block !important; visibility: hidden; }   /* its room: over the page's [hidden]. Once there is a reel its words have it (holdCaption, player.js) */
 /* a finger drawn across the picture moves a scene (player.js): sideways is the reel's, up and down still moves the page, and two
    fingers make it bigger, as they do every other part of the page and every photo: on the picture they did nothing (24 Dec 2026).
    Made bigger, a finger moves about in it, every way (player.js marks the page) */
@@ -878,7 +878,7 @@ html.reel-filling { overflow: hidden; }
    the player, and the page of one being made changes shape anyway: no room there for that one. But on the page of a reel that is ready
    everything under the picture went down as the script came, five seconds in on a slow phone, under the thumb of whoever was sent it (25 Dec 2026) */
 @media (min-width: 62rem) { .reel-words:has(> [data-held]) { min-height: 2lh; } }
-@media (max-width: 61.99rem) { #watch:not([data-state="ready"]) .reel-words > [data-held] { display: none; } }
+@media (max-width: 61.99rem) { :is(#watch:not([data-state="ready"]), .embed-in) .reel-words > [data-held] { display: none; } }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
@@ -893,6 +893,18 @@ html.reel-filling { overflow: hidden; }
 .reel-cap { display: grid; grid-template-columns: 1fr auto; align-content: start; align-items: baseline; column-gap: 1rem; padding: calc(0.9rem - var(--snug, 0px) / 6) 1.25rem calc(1.1rem - var(--snug, 0px) / 3); }   /* start: the room it keeps for its tallest name (holdCaption, player.js) is after its words */
 .reel-title { font: calc(2.125rem - var(--less, 0rem))/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--gold); max-width: none; overflow-wrap: anywhere; text-wrap: balance; }   /* balanced, not "Your pension letter, in / plain words" on a phone (round P4); anywhere: a link it is named by while it is written must not widen the player */
 .reel-time { min-width: 4ch; font: 1.5rem/1.1 var(--pixel); color: #9cafc7; text-align: right; white-space: nowrap; }   /* room for the reel's length (0:39) before the script writes it, so the title beside it wraps the same before and after */
+/* on a made reel's page, before its script is there, the room the tallest scene's name takes beside its time (holdCaption measures it after, and takes
+   this away): the reel's own name took one line and a scene's two, and the keys went down 31 pixels, six seconds in, on a slow phone. It lies over
+   all the caption, so its words stay where they are and the room is after them */
+.reel-cap.has-room { grid-template-rows: auto 1fr; }
+.has-room > .reel-title { grid-area: 1 / 1; }
+.has-room > .reel-time { grid-area: 1 / 2; }
+.has-room > .reel-words { grid-row: 2; }
+.cap-room { grid-area: 1 / 1 / 3 / -1; align-self: start; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 1rem; visibility: hidden; pointer-events: none; }
+.cap-name { font: calc(2.125rem - var(--less, 0rem))/1.1 var(--pixel); letter-spacing: 0.01em; overflow-wrap: anywhere; text-wrap: balance; }
+.cap-time { font: 1.5rem/1.1 var(--pixel); white-space: nowrap; }
+.cap-words { grid-column: 1 / -1; margin-top: 0.3rem; font-size: 1.375rem; line-height: 1.45; text-wrap: balance; }
+.reel.is-full .cap-room { display: none; }
 /* a name that would take three lines beside its time has the whole width, the time under it (holdCaption, player.js) */
 .reel-cap.time-under { grid-template-columns: minmax(0, 1fr); }
 .reel-cap.time-under .reel-time { text-align: left; }
@@ -1103,6 +1115,9 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
    narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */
 @container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
 @container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
+/* and narrower still, where the four will take two rows (pairKeys, player.js), its two stand one over the other until the script has measured them: on a phone 320
+   wide, and in the biggest letters, all under them went down a row, five seconds in, on a slow phone (25 Dec 2026) */
+@container reel (width < 18.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, [style]) { grid-template-columns: minmax(0, 1fr); } }
 @media (hover: hover) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
 
 /* and one of the site's own questions, sent on, is asked first (guess.js): three in a line-up, each a key as tall as it stands, its name a
@@ -1801,6 +1816,31 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .helplines a { padding-block: 0.25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .helplines a:not([href^="tel:"]) { font-size: 1.125rem; }
 .helpline-about { font-size: 1rem; }
+/* Leave now (leave.js): the top of the card, what it does beside it, and further down the page the key alone at the top of the screen. Solid, as nothing else in the card
+   is. On a phone it is a row of its own, so every number has the card's whole width; with room, it is in the corner, beside the first line */
+.leave { display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
+.leave-key { min-height: 2.75rem; padding: 0.25rem 0.75rem; border: 0; background: #141b2d; color: #fffcf2; font: inherit; font-weight: 700; font-size: 1.125rem; line-height: 1.2; cursor: pointer; }
+.leave-says { flex: 1 1 5.5rem; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
+.leave-shift { display: none; }
+.leave-after { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.35; }
+@media (hover: hover) { .leave-shift { display: inline; } .leave-key:hover { background: #2a3657; } }
+@media (min-width: 48rem) {
+  .urgent:not([hidden]):has(> .leave) { display: grid; grid-template-columns: auto 1fr; gap: 0 2rem; }
+  .urgent:has(> .leave) > .helplines, .urgent:has(> .leave) > .urgent-then { grid-column: 1 / -1; }
+  .urgent > .leave-after { grid-column: 1 / -1; }
+  .urgent:has(> .leave) > .urgent-first { grid-area: 1 / 1; align-self: center; }
+  .urgent > .leave { grid-area: 1 / 2; margin: 0; }
+  .leave > .leave-says { text-align: end; }
+}
+/* over a phone's keyboard (raise in notes.js), the key alone, in the corner beside 999 */
+.is-up > .leave { float: right; margin: 0 0 0.25rem 0.75rem; }
+.is-up > .leave > .leave-says, .is-up > .leave-after { display: none; }
+.is-up > .leave ~ .helplines { clear: both; }
+.leave.is-off { min-height: 2.75rem; }
+.leave.is-off > .leave-key { position: fixed; z-index: 40; top: calc(var(--bar-tall) + 0.5rem); right: 0.5rem; box-shadow: 0 0 0 var(--u) #fffcf2; }
+/* a mark of its own: data-left says how many reels somebody has, and with none left every page of theirs would be white */
+html[data-leaving], html[data-leaving] body { background: #fff; }
+html[data-leaving] body > * { visibility: hidden !important; }
 /* and where nobody can say whose trouble it is: one line, with the way to who to ring */
 .urgent[data-kind="own-maybe"] { padding: 0.375rem 1rem; box-shadow: none; }
 .urgent-maybe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 1.0625rem; line-height: 1.35; }
@@ -2496,7 +2536,13 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   [data-late] .sofa > #plans-title#plans-title { font-size: 4.6cqi; }
 }
 @media (max-height: 47rem) { @container plans (width >= 1000px) { .sofa { --cell: 3px; --tall: 80; padding-top: 1rem; } .seat { padding-top: 1.75rem; } } }
-@media (min-height: 60rem) { @container plans (width >= 1500px) {
+/* a tablet on its side: the four-year-old and what they ask are drawn smaller, so that the big words stand clear of both */
+@container plans (1000px <= width < 1112px) {
+  .sofa { --cell: 3px; --tall: 80; }
+  #plans-title { font-size: 4.3cqi; }
+  .sofa-lead { font-size: 1.25rem; }
+}
+@media (min-height: 60rem) { @container plans (width >= 1760px) {   /* any narrower, and the words run into what is drawn this big */
   .sofa { --cell: 5px; --film: 5px; --ends: 6rem; }
   .sofa-lead { font-size: 2rem; }
   .seat-many { font-size: 1.75rem; }
@@ -2514,6 +2560,18 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .sofa:has(> #plans-says:not(:empty)) > :is(#plans-title, .sofa-lead, #plans-says) { grid-column: 1 / -1; }
   .seats { grid-column: 1 / -1; }
   .seat { padding-top: 1rem; }
+} }
+/* a folding phone opened and held sideways: the words beside the screen, so that the prices are on the first screen */
+@media (min-height: 30.01rem) and (max-height: 53rem) { @container plans (820px <= width < 1000px) {
+  .sofa { --cell: 3px; --film: 2px; --tall: 80; grid-template-columns: auto minmax(0, 1fr); padding-top: 0.75rem; }
+  :is(#plans-title, .sofa-lead) { grid-column: 2; margin-left: 2.6cqi; }
+  #plans-title { font-size: 4.3cqi; }
+  .sofa-lead { font-size: 1.0625rem; }
+  .sofa-screen { grid-area: 1 / 1 / 5 / 2; margin-top: 0; margin-bottom: calc(var(--cell) * 49); }
+  .sofa:has(> #plans-says:not(:empty)) > :is(#plans-title, .sofa-lead) { margin-left: 0; }
+  .sofa:has(> #plans-says:not(:empty)) > :is(#plans-title, .sofa-lead, #plans-says) { grid-column: 1 / -1; }
+  .seats { grid-column: 1 / -1; }
+  .seat { padding-top: 1.5rem; }
 } }
 /* the biggest letters on a phone, or a browser at 200%: a seat over a seat, each as wide as the sofa */
 @container plans (width < 19.5rem) {
@@ -2923,10 +2981,14 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .tile .px { width: 3rem; height: auto; }
   .reel-cap { padding: 0.7rem 0.9rem 0.8rem; }
   .reel-cap { --under: 0.8rem; }
-  .reel-title { font-size: 1.75rem; }
-  .reel-time { font-size: 1.25rem; }
-  .reel-words { font-size: 1.1875rem; }
+  .reel-title, .cap-name { font-size: 1.75rem; }
+  .reel-time, .cap-time { font-size: 1.25rem; }
+  .reel-words, .cap-words { font-size: 1.1875rem; }
   .reel.all-words .reel-words { font-size: 1.0625rem; }
+  /* a reel's own words are as big as on a computer, where a phone is wide enough: small ones stood over a patch of empty night as tall
+     as they were (24 Dec 2026). The wait's stay as they are, as they are longer and have Stop under them */
+  :is(.watch, .theatre) .reel:not(.is-waiting, .is-full) .reel-words > p:not([data-wait], [data-aside]) { font-size: clamp(1em, 5.65vw, 1.375rem); }
+  :is(.watch, .theatre) .reel.all-words:not(.is-waiting, .is-full) .reel-words > p:not([data-wait], [data-aside]) { font-size: clamp(1em, 4.9vw, 1.1875rem); }
   .reel { margin: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 3) calc(var(--u) * 2);
     box-shadow: 0 0 0 var(--u) var(--frame), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 3) calc(var(--u) * 3) 0 0 var(--cast); }
   /* on a reel's page, alone or with the box, room at its right and foot for a shadow of 3 pixels, as the home page's

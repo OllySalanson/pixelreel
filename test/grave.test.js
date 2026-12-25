@@ -92,9 +92,10 @@ describe('a grave subject', () => {
   });
 
   it('is never a flame that dies, a dead battery or germs that are killed', () => {
-    for (const say of ['The phone died in the cold.', 'Cut off the air and the flame dies.', 'Your battery is dead by noon.', 'Soap kills most germs on your hands.', 'A dead end on the map.', 'A group of them is a murder of crows.', 'The Dead Sea is very salty.', 'It runs, or executes a program.', 'Dead skin cells fall off.', 'Killer whales are dolphins.', 'It killed the engine.', 'The noise is drowned out.', 'It costs about 100 pounds.', 'He was 168 centimetres, as measured when he died.']) {
+    for (const say of ['The phone died in the cold.', 'Cut off the air and the flame dies.', 'Your battery is dead by noon.', 'Soap kills most germs on your hands.', 'A dead end on the map.', 'A group of them is a murder of crows.', 'The Dead Sea is very salty.', 'It runs, or executes a program.', 'Dead skin cells fall off.', 'Killer whales are dolphins.', 'It killed the engine.', 'The noise is drowned out.', 'It costs about 100 pounds.', 'He was 168 centimetres, as measured when he died.', 'You start losing baby teeth at about six.', 'Losing baby weight takes time.', 'She lost her baby hair in a month.']) {
       assert.deepEqual(graveScenes(reel('How does it work?', scene('One', say), scene('Two', say))), [false, false], say);
     }
+    for (const say of ['She lost her baby.', 'Losing a baby is nobody\'s fault.', 'Losing your mum hurts.']) assert.deepEqual(graveScenes(reel('How does it work?', scene('One', say), scene('Two', say))), [true, true], say);
   });
 });
 
