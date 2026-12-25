@@ -1307,7 +1307,7 @@ describe('a kept reel on its page', () => {
     // any state that has something to say of the reel: waiting its turn, being recorded, or ready from the first look
     assert.match(watch, /\n {4}if \(play\.about && maker && firstTime\(id\)\) count\('reel_made', aboutReel\(\{ name: id, \.\.\.play\.about \}\)\);/);
     const server = readFileSync(root('service/server.mjs'), 'utf8');
-    assert.match(server, /if \(status\.state !== 'writing' && status\.state !== 'failed'\) play\.about = /, 'which play.json has of a reel once it is written');
+    assert.match(server, /if \(status\.state !== 'writing' && status\.state !== 'failed' && !reels\.judging\.has\(`\$\{id\} made`\)\) play\.about = /, 'which play.json has of a reel once it is written, and is known to be nobody\'s own trouble or theirs');
   });
 });
 
