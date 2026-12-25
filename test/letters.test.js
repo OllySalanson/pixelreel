@@ -296,6 +296,22 @@ describe('who is sent which', () => {
     now += 11 * 60_000;
     await post.look();
     assert.deepEqual([went, await db.having('waiting', 'at')], [['You have stopped paying', 'You have started paying again', 'You have stopped paying'], []]);
+    // done three times while none could go, only the last is told once they can: two of the same came together
+    const { mail } = post;
+    went.length = 0;
+    post.mail = async () => { throw new Error('Resend did not answer in 10 s'); };
+    await post.money(jo, 'paid', { plan: 'Small', taken: '£1', price: '£1', count: 10, next: until });
+    await post.money(jo, 'stopped', { until });
+    await post.kept(jo, { price: '£1', count: 10, next: until });
+    await post.money(jo, 'stopped', { until });
+    post.mail = mail;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual(went.sort(), ['Thank you. You paid £1', 'You have stopped paying']);
+    // and what the owner is told is the same however many copies say it
+    went.length = 0;
+    for (let copy = 0; copy < 2; copy++) await post.owner('owner@example.org', { title: 'A plan was ended', lines: ['Look in Stripe.'] }, { now: true });
+    assert.deepEqual(went, ['A plan was ended']);
   });
 
   it('about money that Resend would not take is tried again in ten minutes, and never says what is so no longer', async () => {

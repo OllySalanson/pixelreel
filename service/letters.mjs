@@ -156,6 +156,9 @@ const STILL = {
   paid: () => true, failed: ({ pay }) => pay?.state === 'late', stopped: ({ pay }) => !['on', 'late'].includes(pay?.state), again: ({ pay }) => pay?.state === 'on', ended: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state)
 };
 
+/** Those of which only the last is still so. */
+const TURNS = ['stopped', 'again'];
+
 /** How long one waits before it is tried again, and how long it is kept: after two weeks it is news to nobody. */
 const AGAIN_MS = 10 * 60_000, KEEP_MS = 14 * 86_400_000;
 
@@ -247,9 +250,9 @@ export class Post {
     return this.#send(to, { ...this.letters.news({ ...given, stops: 'nobody' }), tag: null }, 'other', 'a trial of something new');
   }
 
-  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that, and waits once all have. */
+  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that, and waits once all have; and the same said twice in a day, as by two copies of the service, goes once. */
   owner(to, given, { now = false } = {}) {
-    return now ? this.#surely({ to, which: 'owner', given }) : this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
+    return now ? this.#surely({ to, which: 'owner', given }, '') : this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
   }
 
   /** Whoever pays had stopped, and started again (Till.keep): told when the next is taken (`given`, letters.again), and counted for the owner, who is not told of it. */
@@ -265,7 +268,16 @@ export class Post {
   }
 
   #pays(account, which, given) {
-    return this.#surely({ to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, ...given } });
+    const one = { to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, ...given } };
+    return TURNS.includes(which) ? this.during('an email being sent', this.#overtake(account.id).then(() => this.#surely(one))) : this.#surely(one);
+  }
+
+  /** Lets go of what still waits to say that account `id` has stopped, or started again: they have done the other since, and are told of that. */
+  async #overtake(id) {
+    const { db } = this.accounts;
+    try {
+      for (const { id: one, data } of await db.having('waiting', 'at', ['account', 'which'])) if (data.account === id && TURNS.includes(data.which)) await db.remove(`waiting/${one}`);
+    } catch (err) { this.log(`post: whether an email waits could not be read: ${err.message}`); }
   }
 
   /** To somebody who paid, whose `account` is closed now: its address is in no list any more, so this is not kept to go later, and the page says the same (closedSays, site/js/till.js). */
