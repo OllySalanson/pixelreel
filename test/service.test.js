@@ -909,6 +909,51 @@ describe('the reels service', () => {
     assert.deepEqual([await store.get(`reels/${two.id}/notes.json`), await store.get(`making/${two.id}`)], [null, null]);
   });
 
+  it('keeps no film of a reel that failed after its film was lined up', async () => {
+    const store = freshStore(), behind = [], put = store.put.bind(store);
+    let refuses = 1;
+    store.put = async (key, bytes) => { if (key.endsWith('status.json') && /"state": "ready"/.test(String(bytes)) && refuses-- > 0) throw new Error('store away'); return put(key, bytes); };
+    const film = async (dir, out) => { await new Promise((ok) => { setTimeout(ok, 60); }); writeFileSync(out, 'a film of the letter'); };
+    const reels = new Reels({ store, record: fakeRecord, video: film, log: () => {}, during: (_, work) => { behind.push(work); } });
+    const { id } = await reels.begin('Your reel', { notes: ['Dear Ms Okafor'], from: { what: 'writing' }, owned: true });
+    await reels.write(id, tea);
+    await reels.idle(); await Promise.all(behind); await reels.idle();
+    const { state, video } = await reels.status(id);
+    assert.deepEqual([state, video, await store.get(`reels/${id}/video.mp4`), await store.get(`making/${id}`)], ['failed', 'none', null, null]);
+  });
+
+  it('goes on with the others at a start where the store will not do one of them, and tries that one again', async () => {
+    const store = freshStore(), old = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} });
+    await store.put('making/since.json', '{}');   // not its first start ever: it goes by the marks
+    old.forget = async () => {};
+    old.enqueue = () => {};
+    const stuck = await old.begin('Your reel', { notes: ['Dear Ms Okafor'], from: { what: 'writing' }, owned: true });
+    await old.fail(stuck.id, 'That did not work.');
+    const waiting = await old.begin('Tea', { owned: true });
+    await old.write(waiting.id, tea);
+    const next = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} }), forget = next.forget.bind(next);
+    next.forget = async () => { throw new Error('store away'); };
+    await assert.rejects(next.resume(), /store away/);
+    await next.idle();
+    assert.equal((await next.status(waiting.id)).state, 'ready');
+    next.forget = forget;
+    await next.resume();
+    assert.equal(await store.get(`reels/${stuck.id}/notes.json`), null);
+  });
+
+  it('leaves the line of a reel that failed nameless in the day book, though it was to be named', async () => {
+    const store = freshStore(), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} });
+    const { id } = await reels.begin('Your reel', { notes: ['Dear Ms Okafor'], from: { what: 'writing' }, owned: true }), entry = { title: 'Your tenancy ends', topic: 'law', things: ['house'], own: [], wishes: [], how: 'website' };
+    reels.momentOf = async () => null;
+    reels.bookable = async () => true;
+    const name = await reels.bookNew(id, entry, {});
+    reels.forget = async () => {};
+    reels.want = () => reels.fail(id, 'That did not work.');   // it fails as the pictures it lacked are noted
+    await name();
+    const [line] = await store.list('daybook');
+    assert.deepEqual((({ title, topic, things }) => ({ title, topic, things }))(JSON.parse(await store.get(line))), { title: '', topic: 'other', things: [] });
+  });
+
   it('takes away what a reel that failed was asked with once the store can, where it cannot just then', async () => {
     const store = freshStore(), remove = store.remove.bind(store), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} });
     const { id } = await reels.begin('Your reel', { notes: ['my own letter'] });

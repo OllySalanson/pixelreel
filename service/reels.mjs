@@ -139,6 +139,16 @@ const OWNER = 'owner.txt';
 /** The file, beside a reel made from notes, that holds the notes it was made from (begin() and chain()). */
 const NOTES = 'notes.json';
 
+/** The notes in a reel's notes.json, `bytes`, each cut to a note's length: none where it has none, or they cannot be read. */
+function notesIn(bytes) {
+  try {
+    const kept = JSON.parse(bytes ?? '[]');
+    return Array.isArray(kept) ? kept.filter((note) => typeof note === 'string').map(cutNote) : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * What the status of a reel that could not be made keeps (forget()), and nothing else, so that a thing added to a status later is not kept for good by mistake. `typed` is whether anything was typed beside the photo or
  * the page it was made from (typedBeside), as its notes are gone, and danger typed there opens the page on 999 whenever it is heard; `follows` and `again` are the reel before it, for its page to go back to.
@@ -262,7 +272,7 @@ const AGAIN_MS = 2000, AGAIN_MOST_MS = 60_000, AGAIN_FOR_MS = 10 * 60_000;
 /** Written once every unfinished reel has its mark: until then a start looks at every reel, as builds before the marks left none (resume()). */
 const MAKING_SINCE = `${MAKING}/since.json`;
 /** True if reel `status` is not finished: a start must pick it up (resume()). One the service makes for itself is, until it is deleted. */
-export const unfinished = (status) => Boolean(status) && (status.quiet === true || ['writing', 'queued', 'recording'].includes(status.state) || FILM_KINDS.some((kind) => inTheMaking(status, kind)));
+export const unfinished = (status) => Boolean(status) && (status.quiet === true || ['writing', 'queued', 'recording'].includes(status.state) || (status.state !== 'failed' && FILM_KINDS.some((kind) => inTheMaking(status, kind))));   // one that failed has no film to wait for
 
 /** Too many jobs are waiting: the reel is not made, and the person should try again soon. */
 export class BusyError extends Error {
@@ -1613,7 +1623,9 @@ export class Reels {
       if (!named) return;
       await this.want(lacked);
       const { title, topic, things, own, wishes, writer } = entry;
-      await this.bookMore(id, 'what it is about', (line) => Object.assign(line, { title, topic, things, own, wishes }, writer ? { writer } : {}));
+      await this.bookMore(id, 'what it is about', (line, status) => {
+        if (status?.state !== 'failed') Object.assign(line, { title, topic, things, own, wishes }, writer ? { writer } : {});   // or it has failed since, and its line was left nameless (forget)
+      });
     };
   }
 
@@ -1717,7 +1729,7 @@ export class Reels {
       try {
         const status = await this.status(id), key = `${DAYBOOK}/${dayOf(Date.parse(status?.created ?? '') || this.now())}/${id}.json`;
         const entry = JSON.parse(await this.store.get(key));
-        change(entry);
+        change(entry, status);
         await this.store.put(key, JSON.stringify(entry));
         return entry;
       } catch (err) {
@@ -1732,12 +1744,7 @@ export class Reels {
   /** What reel `id` was asked for with, as kept (begin()): its notes, each cut to a note's length, or none. Private: never told, nor anything worked out from them, to anybody without its key. */
   async notesOf(id) {
     if (this.asked.has(id)) return this.asked.get(id);
-    try {
-      const kept = JSON.parse(await this.store.get(`reels/${id}/${NOTES}`) ?? '[]');
-      return Array.isArray(kept) ? kept.filter((note) => typeof note === 'string').map(cutNote) : [];
-    } catch {
-      return [];
-    }
+    return notesIn(await this.store.get(`reels/${id}/${NOTES}`).catch(() => null));
   }
 
   /**
@@ -2365,10 +2372,11 @@ export class Reels {
    * is another number in another country. Its line in the day book is left with nothing of it but that one was asked for. Its mark goes last, so that a copy stopped half way leaves the rest to the next (resume()).
    */
   async forget(id, status) {
+    if (status?.quiet) return;   // the service's own: whoever began it takes it away, or the next copy does (resume)
     if (status?.made?.way !== 'connector') {
       const { paused = false } = status ?? {}, from = status?.from?.what ? { what: status.from.what } : null;
       // asked of the store itself: notesOf takes one that does not answer for no notes. A paper by itself has none, and its scenes say what it said
-      const asked = await this.store.get(`reels/${id}/${NOTES}`) !== null ? await this.notesOf(id) : [];
+      const asked = notesIn(await this.store.get(`reels/${id}/${NOTES}`));
       if (paused && asked.length) {   // its page offers the reel kept ready that is nearest to them (server.mjs), for as long as this copy runs
         this.asked.set(id, asked);
         if (this.asked.size > ASKED_KEPT) this.asked.delete(this.asked.keys().next().value);
@@ -2378,7 +2386,7 @@ export class Reels {
         const told = helpOf(now) ?? helpSent(now), keeps = told ? [...FAILED_KEEPS, ...HELP_KEEPS] : FAILED_KEEPS;
         await this.update(id, {
           ...Object.fromEntries(Object.keys(now).filter((name) => !keeps.includes(name)).map((name) => [name, undefined])),
-          title: WRITING_TITLE, ...(from ? { from } : {}), made: madeOf({ ...now.made, ...(told ? {} : { place: null }) }), ...(now.typed || typedBeside(now, asked) ? { typed: true } : {}),
+          title: WRITING_TITLE, video: 'none', ...(from ? { from } : {}), made: madeOf({ ...now.made, ...(told ? {} : { place: null }) }), ...(now.typed || typedBeside(now, asked) ? { typed: true } : {}),
           ...(told && now.copy && !now.facts ? { facts: 'passed' } : {})   // as one kept before copies said so stands (helpOf)
         });
         if (now.scenes) await this.bookMore(id, 'that it could not be made', (line) => Object.assign(line, unnamed(line), { place: 'unknown' }));
@@ -2457,27 +2465,34 @@ export class Reels {
     let queued = 0, failed = 0;
     const every = !(await this.store.get(MAKING_SINCE));
     const ids = every ? await this.store.folders('reels') : (await this.store.list(MAKING)).map((key) => key.slice(MAKING.length + 1)).filter(isId);
+    let trouble = null;   // one that the store will not do now keeps no other waiting: they are gone on with, and then it is tried again (goOn)
     for (const id of ids) {
-      if (this.made.has(id)) continue;
-      if (!every && !this.marked.has(id)) this.marked.set(id, Promise.resolve());   // its mark is there: taken away once it is done
-      const status = await this.status(id);
-      // done, or gone: nothing to pick up, and its mark, if it has one, is left over from a copy stopped between the two
-      if (!unfinished(status)) {
-        if (!every) await (status?.state === 'failed' ? this.forget(id, status) : this.unmark(id));   // or it failed, and what it was asked with is there still
-        continue;
+      try {
+        if (this.made.has(id)) continue;
+        if (!every && !this.marked.has(id)) this.marked.set(id, Promise.resolve());   // its mark is there: taken away once it is done
+        const status = await this.status(id);
+        // done, or gone: nothing to pick up, and its mark, if it has one, is left over from a copy stopped between the two
+        if (!unfinished(status)) {
+          if (!every) await (status?.state === 'failed' ? this.forget(id, status) : this.unmark(id));   // or it failed, and what it was asked with is there still
+          continue;
+        }
+        // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again
+        if (status.quiet) { await this.remove(id); continue; }
+        if (status.state === 'writing') {
+          // the copy that was writing it ended without a word, which was no doing of its maker's: given back as in unheard(), and only once
+          const { counted = null } = status, back = Boolean(counted && (await this.update(id, { counted: undefined })) && (await this.giveBack(counted, id)));
+          await this.fail(id, RESTARTED_SAYS, { givenBack: back });
+          failed++;
+          continue;
+        }
+        await this.goOnWith(status);
+        queued++;
+      } catch (err) {
+        trouble ??= err;
+        this.log(`${id}: could not be gone on with just now: ${err.stack ?? err}`);
       }
-      // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again
-      if (status.quiet) { await this.remove(id); continue; }
-      if (status.state === 'writing') {
-        // the copy that was writing it ended without a word, which was no doing of its maker's: given back as in unheard(), and only once
-        const { counted = null } = status, back = Boolean(counted && (await this.update(id, { counted: undefined })) && (await this.giveBack(counted, id)));
-        await this.fail(id, RESTARTED_SAYS, { givenBack: back });
-        failed++;
-        continue;
-      }
-      await this.goOnWith(status);
-      queued++;
     }
+    if (trouble) throw trouble;
     if (every) await this.store.put(MAKING_SINCE, JSON.stringify({ since: new Date(this.now()).toISOString() }));
     return { queued, failed };
   }
@@ -3178,6 +3193,10 @@ export class Reels {
           }
           const now = await this.status(id);
           if (!now) return;   // deleted as it was drawn, by this copy of the service or another
+          if (now.state === 'failed') {   // or it failed after all, as the store would not have it said that it was ready: its film would say the letter that has gone
+            await this.update(id, { [kind]: 'none', [drawnPart]: undefined, [asked]: undefined });
+            return;
+          }
           if (now.changed !== status.changed) {   // a line of it was changed as it was drawn: what was drawn says the old one
             job.again = true;
             await this.update(id, { [kind]: 'queued', [drawnPart]: undefined });
@@ -3185,7 +3204,10 @@ export class Reels {
           }
           await this.put(id, file, await readFile(out));
           const done = await this.update(id, { [kind]: 'ready', [drawnPart]: undefined, [asked]: undefined });
-          if (done && done.changed !== status.changed) {   // or as it was put there: it was ready, saying the old line for good (25 Dec 2026)
+          if (done?.state === 'failed') {   // or it failed as it was put there
+            await this.store.remove(`reels/${id}/${file}`);
+            await this.update(id, { [kind]: 'none' });
+          } else if (done && done.changed !== status.changed) {   // or as it was put there: it was ready, saying the old line for good (25 Dec 2026)
             job.again = true;
             await this.update(id, { [kind]: 'queued' });
             await this.store.remove(`reels/${id}/${file}`);
