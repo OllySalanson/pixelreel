@@ -11,7 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, Records, toFields } from '../service/db.mjs';
-import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
+import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf, UNREAD_A_DAY, UNREAD_PER_CONNECTION } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { Handover } from '../service/handover.mjs';
 import { EachDay, RateLimit, triesPerDay } from '../service/limits.mjs';
@@ -27,7 +27,8 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { starters as drawnStarters } from '../scripts/starters-art.mjs';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -303,6 +304,17 @@ describe('sign-in links', () => {
     assert.doesNotMatch(JSON.stringify([...db.docs.values()]), /example\.org|Jo@/i);
     assert.equal(await signIns.byLink(code), 'jo@example.org');
     await assert.rejects(signIns.byLink(code), { message: EMAIL_SAYS.used }, 'once, and used again it says so');
+  });
+
+  it('sign in the address they were sent to and no other, whatever is put together out of two of them', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now });
+    const old = (await signIns.ask(emailOf('jo@example.org'))).code;
+    assert.equal(await signIns.byLink(old), 'jo@example.org');
+    now += 86_400_000;
+    const { code } = await signIns.ask(emailOf('eve@example.org')), [id, secret] = code.split('.');
+    assert.equal(await signIns.byLink([id, secret, old.split('.')[2]].join('.')), null, 'one link with the address of another');
+    assert.equal(await signIns.byLink(code), 'eve@example.org', 'and as it was sent it works');
   });
 
   it('work only as sent, for half an hour, and the number five tries at most', async () => {
@@ -995,7 +1007,7 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
       write = async () => { await held; return writes; };
       const { id } = await (await post('/try', { about: 'tea' }, cookie)).json();
       assert.equal(await made(), count + (state === 'failed' ? 1 : 0));
-      assert.equal(await old.server.finish(20, 4000), 0);
+      assert.equal(await old.server.finish(20, 30_000), 0);   // over as soon as it is taken: on a busy computer four seconds were too few, twice in five (25 Dec 2026)
       assert.deepEqual([old.money.reels.has(id), fresh.money.reels.has(id)], [false, true], 'the copy that writes it holds what it may cost');
       go();
       await fresh.server.written();
@@ -1022,6 +1034,26 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
     fresh.reels.record = record;
     old.reels.stopped = false;
     assert.deepEqual([(await fresh.reels.status(begun.id)).state, await made()], ['failed', 0]);
+  });
+
+  it('gives it back, once, where the copy writing it ended without a word, and says so only where it could be', async () => {
+    // "Pixel Reel was restarted while it was being written. Make it again.", with one reel fewer to make it with (25 Dec 2026)
+    const day = { most: 3, period: 'day' }, accounts = new Accounts({ db, now: () => DAY }), { id } = await accounts.signIn(emailOf('cy@example.org'), 'email');
+    const made = async () => accounts.made(await accounts.find(id), day), counted = { account: id, taken: { period: 'day' } };
+    await accounts.take(id, day);
+    const begun = await old.reels.begin('Tea', { owned: true, counted });
+    await fresh.reels.resume();
+    const status = await fresh.reels.status(begun.id);
+    assert.deepEqual([status.state, status.givenBack, status.counted, await made()], ['failed', true, undefined, 0]);
+    await accounts.take(id, day);
+    await fresh.reels.resume();
+    assert.equal(await made(), 1, 'and never the next one too');
+    const back = fresh.reels.giveBack;
+    fresh.reels.giveBack = async () => false;   // the accounts could not be reached
+    const other = await old.reels.begin('Tea', { owned: true, counted });
+    await fresh.reels.resume();
+    fresh.reels.giveBack = back;
+    assert.deepEqual([(await fresh.reels.status(other.id)).state, (await fresh.reels.status(other.id)).givenBack], ['failed', undefined]);
   });
 });
 
@@ -1217,6 +1249,7 @@ describe('the website with the front door on', () => {
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));
     assert.equal(JSON.parse(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8')).scenes.length, STARTERS.length);
+    assert.ok(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8') === drawnStarters(), 'each as its program draws it: npm run starters-art');
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\] #make > \.front-watch \{ display: grid; \}/);
     const watch = /<ul class="starters front-watch"[\s\S]*?<\/ul>/.exec(home)[0];
@@ -1367,9 +1400,9 @@ describe('the website with the front door on', () => {
     const companies = [...html.matchAll(/ id="(account-[a-z]+)" data-way="([a-z]+)"/g)].map(([, id, way]) => Object.assign(elements.get(id), { dataset: { way } }));
     const stored = new Map(seen ? [[ACCOUNT_SEEN, seen]] : []);
     const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'sessionStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
-    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }), looks = [], shows = [];
     set('document', {
-      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body, addEventListener() {}, dispatchEvent() {},
+      documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body, addEventListener: (type, handler) => { if (type === 'visibilitychange') looks.push(handler); }, dispatchEvent() {},
       querySelectorAll: (selector) => (selector === '[data-open="account"]' ? keys : selector === 'a[data-way]' ? companies : []),
       // Cloudflare's script, where it is not loaded yet (`cloudflare` false), is refused, as with no signal
       createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
@@ -1382,7 +1415,7 @@ describe('the website with the front door on', () => {
     let settings = null;
     set('turnstile', cloudflare ? { render: (container, given) => { settings = given; return 1; }, reset() {}, execute() { settings.callback('token'); } } : undefined);
     set('dispatchEvent', (event) => { if (event.type !== WORDS_FORGOTTEN) fired.push(event.detail); return true; });
-    set('addEventListener', (type, handler) => { handlers.set(`window ${type}`, handler); });
+    set('addEventListener', (type, handler) => { handlers.set(`window ${type}`, handler); if (type === 'pageshow') shows.push(handler); });
     set('localStorage', { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, String(value)), removeItem: (key) => stored.delete(key), key: (i) => [...stored.keys()][i] ?? null, get length() { return stored.size; } });
     // this tab's own, which a reload keeps: give the same `session` to the page reloaded
     set('sessionStorage', { getItem: (key) => session.get(key) ?? null, setItem: (key, value) => session.set(key, String(value)), removeItem: (key) => session.delete(key), key: (i) => [...session.keys()][i] ?? null, get length() { return session.size; } });
@@ -1408,8 +1441,14 @@ describe('the website with the front door on', () => {
     };
     const shownIn = () => globalThis.document.documentElement.dataset.account;
     // something another tab did: `key` changed in localStorage, as the browser tells every other tab
-    const elsewhere = async (key) => { handlers.get('window storage')?.({ key }); await new Promise((done) => setTimeout(done, 10)); };
-    return { brought, elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, addresses, handles: (what) => handlers.has(what), elsewhere, says: elements.get('account-says') };
+    const elsewhere = async (key) => { handlers.get('window storage')?.({ key, newValue: stored.get(key) ?? null }); await new Promise((done) => setTimeout(done, 10)); };
+    // come back to, from another tab or another app (`how` 'seen'), or by the browser's Back, which kept it whole ('back')
+    const comeBack = async (how) => {
+      globalThis.document.visibilityState = 'visible';
+      for (const handler of how === 'back' ? shows : looks) handler({ persisted: true });
+      await new Promise((done) => setTimeout(done, 10));
+    };
+    return { brought, elements, keys, asked, bodies, fired, press, put, body, shownIn, stored, session, addresses, handles: (what) => handlers.has(what), elsewhere, comeBack, says: elements.get('account-says') };
   }
   const signedInAnswer = (path) => {
     if (path === '/account/in') return Response.json({ signedIn: true, email: 'jo@example.org' });
@@ -1748,9 +1787,87 @@ describe('the website with the front door on', () => {
     });
   });
 
+  // The line dropped just as Yes, delete it was pressed: the account went, and its page said "Your account is still here." and lost the list of every reel they had left up (25 Dec 2026)
+  describe('an account deleted, whose answer never came', () => {
+    const soon = () => new Promise((done) => { setTimeout(done, 60); }), reel = { id: 'abcdefghijklmnopqrstuv', title: 'Why the sky is blue', name: '', key: 'its-key', made: 1000, seen: 0 };
+    /** The page of somebody signed in with one reel: what comes of `work`, where /account answers as `later` says once closing was asked for, and that as `close` does. */
+    const after = async ({ later, close = () => { throw new TypeError('Failed to fetch'); }, marked = null, seen = 'in', work = (front) => front.leave({ closing: true }) }) => {
+      let asked = Boolean(marked);
+      const page = accountPage((path) => { if (path === '/account/close') { asked = true; return close(); } return path === '/account' && asked ? later() : signedInAnswer(path); }, { seen });
+      try {
+        page.stored.set('pixelreel-mine', JSON.stringify([reel]));
+        page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [reel.id], gone: [], at: Date.now() }));
+        if (marked) page.stored.set('pixelreel-to-close', JSON.stringify({ of: marked, at: Date.now() }));
+        const front = startDoor();
+        await soon();
+        const said = await work(front);
+        await soon();
+        return { said, reels: JSON.parse(page.stored.get('pixelreel-mine')).length, shown: page.shownIn(), marked: page.stored.has('pixelreel-to-close') };
+      } finally {
+        page.put();
+      }
+    };
+    const closed = () => Response.json({ signedIn: false, closed: 'jo' }), out = () => Response.json({ signedIn: false }), lost = () => { throw new TypeError('Failed to fetch'); };
+    const deleted = { said: { out: true, closed: true, unheard: true, said: OUT_SAYS.close }, reels: 1, shown: 'out', marked: false };
+
+    it('is said to be deleted, and leaves their reels on the device, once the service says so', async () => {
+      assert.deepEqual(await after({ later: closed }), deleted);
+      assert.deepEqual(await after({ later: closed, close: () => new Response('<p>Blocked</p>') }), deleted, 'nor a page of somebody else\'s, in the place of the answer');
+    });
+
+    it('is never said to be there, or gone, where nobody can say which', async () => {
+      for (const later of [lost, out]) {
+        const { said, reels, marked } = await after({ later });
+        assert.deepEqual([said, reels, marked], [{ out: false, said: UNSURE_SAYS }, 1, true]);
+      }
+    });
+
+    it('is said to be deleted where Yes is pressed again, and not to somebody who never pressed it here', async () => {
+      const again = { close: () => Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false, closed: 'jo' }, { status: 401 }), later: () => signedInAnswer('/account') };
+      assert.deepEqual(await after({ ...again, marked: 'jo' }), deleted);
+      const { said, reels } = await after(again);
+      assert.deepEqual([said, reels], [{ out: true, said: CLOSE_NOT_IN_SAYS }, 0]);
+    });
+
+    it('leaves the reels on the device Yes was pressed on as another page finds it out, and takes them off any other', async () => {
+      const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', MIN = 60_000;
+      const opened = async (answer, ago, { of = 'jo', userAgent = '' } = {}) => {
+        const page = accountPage(answer, { seen: 'in', userAgent });
+        try {
+          page.stored.set('pixelreel-mine', JSON.stringify([reel]));
+          page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [reel.id], gone: [], at: Date.now() }));
+          if (ago !== null) page.stored.set('pixelreel-to-close', JSON.stringify({ of, at: Date.now() - ago }));
+          startDoor();
+          await soon();
+          return JSON.parse(page.stored.get('pixelreel-mine')).filter(({ key }) => key).length;
+        } finally {
+          page.put();
+        }
+      };
+      assert.deepEqual([await opened(closed, MIN), await opened(closed, 20 * 60 * MIN, { userAgent: phone })], [1, 1], 'a moment ago, or on their own phone, the next day');
+      assert.equal(await opened(closed, null), 0, 'a library\'s computer, left signed in');
+      assert.equal(await opened(closed, 11 * MIN), 0, 'or one where Yes came to nothing, and they deleted it at home: whoever sits down next has no key to a reel of theirs');
+      assert.equal(await opened(closed, MIN, { of: 'another' }), 0, 'nor by a press of somebody else\'s');
+      assert.equal(await opened(() => Response.json({ signedIn: false, elsewhere: true }), MIN), 0, 'signed out on another device is not deleted');
+      assert.equal(await opened(out, 2 * MIN), 0, 'nor is signed out');
+    });
+
+    it('forgets a Yes that came to nothing, once the account is seen to be there long after', async () => {
+      const page = accountPage(signedInAnswer, { seen: 'in' });
+      try {
+        page.stored.set('pixelreel-to-close', JSON.stringify({ of: 'jo', at: Date.now() - 11 * 60_000 }));
+        startDoor();
+        await soon();
+        assert.equal(page.stored.has('pixelreel-to-close'), false);
+      } finally {
+        page.put();
+      }
+    });
+  });
+
   // phones hunt F2, 18 Dec 2026: Sign out pressed with no signal said nothing went wrong, and the account stayed signed in on
   // that phone for the next person to use. Deleting the account was the same (delete.js)
-  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still here.']]) {
+  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is not deleted yet. Try again in a minute.']]) {
     const what = closing ? 'Yes, delete it' : 'Sign out';
     for (const [why, online, answer, first] of [
       ['with no signal', false, () => { throw new TypeError('Failed to fetch'); }, 'You are not online.'],
@@ -1897,6 +2014,23 @@ describe('the website with the front door on', () => {
     });
   }
 
+  // on a shared computer the panel shut on a used link as if it had worked, and what its owner made next went to whoever was signed in there (25 Dec 2026)
+  for (const [what, id, type, says, ...how] of [['number was used', 'account-number', 'submit', EMAIL_SAYS.used, { error: EMAIL_SAYS.used, other: true }, { status: 422 }], ['link was used', 'account-link', 'click', EMAIL_SAYS.used, { error: EMAIL_SAYS.used, other: true }, { status: 422 }],
+    ['number, a good one, could not be taken', 'account-number', 'submit', SIGNED_SAYS.many, { error: SIGNED_SAYS.many }, { status: 429 }]]) {
+    it(`says that a ${what} where it is somebody else who is signed in`, async () => {
+      const page = accountPage((path) => (path === '/account/in' ? Response.json(...how) : signedInAnswer(path)));
+      try {
+        startDoor();
+        await new Promise((done) => { setTimeout(done, 10); });
+        await page.press(id, type);
+        assert.equal([page.says.textContent, page.elements.get('account-digits-says').textContent].filter(Boolean).join(), says);
+        assert.deepEqual(page.fired.filter((one) => one?.here), [], 'nobody is told that they are in');
+      } finally {
+        page.put();
+      }
+    });
+  }
+
   it('says a refused number as the service says it where this browser is not signed in', async () => {
     const page = accountPage((path) => (path === '/account/in' ? Response.json({ error: EMAIL_SAYS.used }, { status: 422 }) : Response.json({ signedIn: false })));
     try {
@@ -1907,6 +2041,22 @@ describe('the website with the front door on', () => {
       assert.deepEqual([page.shownIn(), page.elements.get('account').open], ['out', true]);
     } finally {
       page.put();
+    }
+  });
+
+  // from another reader of the site, 25 Dec 2026: "why does my back hurt" is kept nowhere as its page goes, and whoever pressed Google came back to an empty box
+  it('says which way in keeps what is in the box, where it goes with its page', () => {
+    for (const goes of [true, false]) {
+      const page = accountPage(() => Response.json({ signedIn: false }));
+      try {
+        const front = startDoor();
+        front.leaves(() => goes);
+        front.signUp(SIGN_UP_SAYS.more);
+        assert.equal(page.elements.get('account-says').textContent.endsWith(` ${GOES_SAYS}`), goes);
+        assert.ok(page.elements.get('account-says').textContent.startsWith('Sign in to make more'));
+      } finally {
+        page.put();
+      }
     }
   });
 
@@ -1928,6 +2078,120 @@ describe('the website with the front door on', () => {
       assert.equal(page.shownIn(), 'out', 'and signed out');
       assert.deepEqual(page.fired, [{ signedIn: true, here: false }, { signedIn: false, here: false }]);
     } finally {
+      page.put();
+    }
+  });
+
+  it('tells a page opened signed in of a sign-out in another tab, and of one while Back kept it, once each', async () => {
+    for (const how of ['tab', 'back']) {
+      let signedInHere = true;
+      const page = accountPage((path) => (signedInHere ? signedInAnswer(path) : Response.json({ signedIn: false })), { seen: 'in' });
+      try {
+        startDoor();
+        await tick();
+        page.fired.length = 0;
+        await page.comeBack('back');
+        assert.deepEqual([page.shownIn(), page.fired], ['in', []], 'still in, nothing is said');
+        signedInHere = false;
+        page.stored.set(ACCOUNT_SEEN, 'out');
+        page.elements.get('account-address').value = 'jo@example.org';
+        await (how === 'tab' ? page.elsewhere(ACCOUNT_SEEN) : page.comeBack('back'));
+        assert.deepEqual([page.shownIn(), page.fired.length, page.fired[0]?.signedIn, page.elements.get('account-address').value], ['out', 1, false, ''], how);
+      } finally {
+        page.put();
+      }
+    }
+  });
+
+  it('leaves somebody waiting for their number as they are, as they come back from their email and this page finds out that they were signed out elsewhere', async () => {
+    let signedInHere = true;
+    const page = accountPage((path) => (path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : signedInHere ? signedInAnswer(path) : Response.json({ signedIn: false })), { seen: 'in' }), { now } = Date;
+    try {
+      const front = startDoor();
+      await tick();
+      signedInHere = false;
+      front.signUp(SIGN_UP_SAYS.more);
+      page.elements.get('account-address').value = 'jo@example.org';
+      await page.press('account-email', 'submit');
+      Date.now = () => now() + 4 * 60_000;
+      await page.comeBack('seen');
+      signedInHere = true;
+      page.elements.get('account-digits').value = '123456';
+      await page.press('account-number', 'submit');
+      assert.deepEqual(page.bodies.find(([path]) => path === '/account/in')?.[1], { email: 'jo@example.org', number: '123456' });
+      assert.equal(page.shownIn(), 'in');
+    } finally {
+      Date.now = now;
+      page.put();
+    }
+  });
+
+  it('waits for no number once they are back from Google, signed in there by another address', async () => {
+    const session = new Map([['pixelreel-sign-in', JSON.stringify({ to: 'old@example.org', at: Date.now(), open: true })]]);
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: 'jo@gmail.com', of: 'jos', left: 2, period: 'month' }) : signedInAnswer(path)), { seen: 'in', hash: '#in=google', session });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual([page.elements.get('account').open, session.has('pixelreel-sign-in'), page.shownIn()], [false, false, 'in']);
+    } finally { page.put(); }
+  });
+
+  it('tells a page of one person signed in for another, once', async () => {
+    let of = 'anns';
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: `${of}@example.org`, of, left: 2, period: 'month' }) : signedInAnswer(path)), { seen: 'in' }), { now } = Date;
+    try {
+      startDoor();
+      await tick();
+      page.fired.length = 0;
+      await page.comeBack('back');
+      assert.deepEqual(page.fired, [], 'the same one');
+      of = 'bobs';
+      Date.now = () => now() + 4 * 60_000;
+      await page.comeBack('seen');
+      await page.comeBack('back');
+      assert.deepEqual(page.fired, [{ signedIn: true, here: false }]);
+    } finally {
+      Date.now = now;
+      page.put();
+    }
+  });
+
+  it('leaves nobody\'s address in the box once they are in, for whoever signs in there next', async () => {
+    const page = accountPage((path) => (path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : signedInAnswer(path)));
+    try {
+      const front = startDoor();
+      front.signUp(SIGN_UP_SAYS.more);
+      page.elements.get('account-address').value = 'jo@example.org';
+      await page.press('account-email', 'submit');
+      page.elements.get('account-digits').value = '123456';
+      await page.press('account-number', 'submit');
+      assert.equal(page.shownIn(), 'in');
+      assert.deepEqual(['account-address', 'account-digits'].map((id) => page.elements.get(id).value), ['', '']);
+    } finally {
+      page.put();
+    }
+  });
+
+  it('asks again as it is come back to once more reels have come, or a while after, and shows what another tab says is left without writing it again', async () => {
+    let asks = 0;
+    const page = accountPage((path) => { asks += Number(path === '/account'); return signedInAnswer(path); }, { seen: 'in' }), { now } = Date;
+    try {
+      startDoor();
+      await tick();
+      const before = asks, kept = page.stored.get(REELS_LEFT);
+      await page.comeBack('seen');
+      assert.equal(asks, before, 'a moment later: nothing is asked');
+      Date.now = () => now() + 4 * 60_000;
+      await page.comeBack('seen');
+      assert.equal(asks, before + 1, 'a while later it is');
+      const none = JSON.stringify({ ...JSON.parse(kept), none: true, until: Date.now() - 1 });
+      page.stored.set(REELS_LEFT, none);
+      await page.elsewhere(REELS_LEFT);
+      assert.deepEqual([globalThis.document.documentElement.dataset.left, page.stored.get(REELS_LEFT)], ['none', none], 'shown, and not written again');
+      await page.comeBack('seen');
+      assert.deepEqual([asks, globalThis.document.documentElement.dataset.left], [before + 2, undefined], 'more have come: asked at once');
+    } finally {
+      Date.now = now;
       page.put();
     }
   });
@@ -1967,6 +2231,49 @@ describe('the website with the front door on', () => {
       assert.deepEqual([...session.keys()], [WANTED], 'and nothing is kept once signed in, but the tab\'s own word');
     } finally {
       reloaded.put();
+    }
+  });
+
+  it('has the other ways in beside the number where the email may never come, and says so after a reload too, until the address is changed', async () => {
+    const session = new Map(), answer = emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org', back: true })), says = /^Our last email to jo@example\.org came back, so this one may not come\./;
+    const at = (page) => [page.elements.get('account-companies').hidden, page.elements.get('account-number').hidden, says.test(page.says.textContent)];
+    const first = accountPage(answer, { session });
+    try {
+      startDoor().signUp();
+      await first.press('account-email', 'submit');
+      assert.deepEqual(at(first), [false, false, true]);
+    } finally {
+      first.put();
+    }
+    const reloaded = accountPage(answer, { session });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual(at(reloaded), [false, false, true]);
+      await reloaded.press('account-other');
+      assert.deepEqual([...session.keys()], [WANTED], 'and forgets the one sent to');
+    } finally {
+      reloaded.put();
+    }
+  });
+
+  // from a reader of the code, 25 Dec 2026: with an address the company spells another way, it stood over every page they opened till they closed it
+  it('does not stand again over somebody who took one of those other ways and is in, whatever address that has', async () => {
+    const session = new Map(), first = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org', back: true })), { session });
+    try {
+      startDoor().signUp();
+      await first.press('account-email', 'submit');
+      assert.ok(session.has(SIGN_IN_KEPT), [...session.keys()].join());
+    } finally {
+      first.put();
+    }
+    const back = accountPage(() => Response.json({ signedIn: true, email: 'jo.bloggs@example.com', of: 'jos-mark' }), { session, seen: 'out', hash: '#in=google' });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual([back.elements.get('account').open ?? false, session.has(SIGN_IN_KEPT)], [false, false]);
+    } finally {
+      back.put();
     }
   });
 
@@ -2585,6 +2892,61 @@ describe('sign-in emails while Resend has trouble', () => {
     assert.notEqual(keys[0], one);
   });
 
+  it('says where an email there came back before, as Resend takes the next and sends it to nobody', async () => {
+    // marked as spam once, or sent back for good, an address was told "Sent" at every press, and nothing ever came (25 Dec 2026)
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    const ask = async (at, email) => { const res = await fetch(`${local}/account/email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': `203.0.113.${at}` }, body: JSON.stringify({ check: 'token', email }) }); return said(res); };
+    const later = async (key) => { const doc = `signins/${accountIdOf(key)}`, { data, version } = await db.get(doc); await db.put(doc, { ...data, sent: data.sent.map((time) => time - 3_700_000) }, { version }); };   // more than an hour on, as an address is sent only so many
+    const plain = (to) => [200, { sent: true, to }], back = (to) => [200, { sent: true, to, back: true }];
+    assert.deepEqual(await ask(30, 'ned@example.org'), plain('ned@example.org'));
+    await door.signIns.became('Ned@example.org', true);
+    await later('ned@example.org');
+    assert.deepEqual(await ask(30, 'ned@example.org'), back('ned@example.org'));
+    assert.deepEqual(await ask(30, 'ned@example.org'), [422, { error: EMAIL_SAYS.often, sent: true, to: 'ned@example.org', back: true }], 'a second press says so too');
+    // refused, that one is taken back, and what is known of the address is not
+    await later('ned@example.org');
+    answer = async () => Response.json({ message: 'down' }, { status: 500 });
+    assert.equal((await ask(30, 'ned@example.org'))[0], 503);
+    assert.equal((await db.get(`signins/${accountIdOf('ned@example.org')}`)).data.sent.length, 2, 'the refused one is taken back');
+    answer = async ({ body }) => { take(body); return Response.json({ id: 'ok' }); };
+    assert.deepEqual(await ask(30, 'ned@example.org'), back('ned@example.org'));
+    // one came after all, or somebody signed in by it
+    await door.signIns.became('ned@example.org', false);
+    await later('ned@example.org');
+    assert.deepEqual(await ask(30, 'ned@example.org'), plain('ned@example.org'));
+    await door.signIns.became('ned@example.org', true);
+    const number = /^(\d{6}) is your/.exec(delivered.at(-1).subject)[1];
+    assert.equal((await post('/account/in', { email: 'ned@example.org', number }, '203.0.113.30')).status, 200);
+    assert.equal((await db.get(`signins/${accountIdOf('ned@example.org')}`)).data.back, undefined);
+    // nothing is kept of an address nobody has asked to sign in with, nor said of for ever
+    await door.signIns.became('kit@example.org', true);
+    assert.equal(await db.get(`signins/${accountIdOf('kit@example.org')}`), null);
+    let at = DAY;
+    const signIns = new SignIns({ db: new MemoryDb(), secret: SECRET, now: () => at }), kit = emailOf('kit@example.org');
+    await signIns.ask(kit);
+    // one asked for by somebody else, to an address like theirs that nobody has, says nothing of theirs
+    await signIns.became('kit+shop@example.org', true);
+    at += 86_400_000;
+    assert.deepEqual([(await signIns.ask(kit)).back, (at += 86_400_000, await signIns.ask(emailOf('kit+shop@example.org'))).back], [false, true]);
+    await signIns.became('kit+shop@example.org', false);
+    await signIns.became(kit.to, true);
+    await signIns.became('kit+shop@example.org', false);
+    at += 89 * 86_400_000;
+    assert.equal((await signIns.ask(kit)).back, true);
+    await signIns.became(kit.to, true);   // and held back again: from then
+    at += 2 * 86_400_000;
+    assert.equal((await signIns.ask(kit)).back, true);
+    at += 90 * 86_400_000;
+    assert.equal((await signIns.ask(kit)).back, false);
+    // told of while the next is asked for, it is no reason to send none
+    const { get } = signIns.db;
+    let told = false;
+    at += 86_400_000;
+    signIns.db.get = async (doc) => { const found = structuredClone(await get.call(signIns.db, doc)); if (!told) { told = true; await signIns.became(kit.to, true); } return found; };
+    assert.equal((await signIns.ask(kit)).back, true);
+    for (const [google, way] of [[true, /Continue with Google, or write to hello@/], [false, /\. Write to hello@/]]) assert.match(cameBackSays('ned@example.org', google), way);
+  });
+
   it('takes back what an email Resend refused counted, so a refusal costs nobody an email', async () => {
     // outside hunt F6, 18 Dec 2026: 19 refused emails from one school's connection left a new address "too many emails"
     const from = '203.0.113.12', mails = async () => (await db.get(`days/${new Date(DAY).toISOString().slice(0, 10)}`)).data.mails;
@@ -2785,6 +3147,17 @@ describe('a new reel through the front door', () => {
     await written();
   });
 
+  it('gives back a reel lost to a fault of the service\'s own', async () => {
+    // the store could not take it as it was written: "Something went wrong", and somebody without an account was asked to sign in for another (25 Dec 2026)
+    const at = { 'x-forwarded-for': '192.0.2.78' };
+    answers = [new Error('the store cannot be reached')];
+    const failed = await ask({ ...at, 'x-reel-check': token() });
+    await written();
+    answers = [];
+    const status = await reels.status((await failed.json()).id);
+    assert.deepEqual([status.state, status.givenBack], ['failed', true]);
+  });
+
   /** Stop, on a reel's page: whoever has `key` deletes reel `id`. */
   const stop = async ({ id, key }, headers = {}) => {
     const res = await fetch(`${local}/r/${id}`, { method: 'DELETE', headers: { origin: BASE, 'x-reel-key': key, ...headers } });
@@ -2925,8 +3298,8 @@ describe('a new reel through the front door', () => {
       assert.equal(lost.status, 200, 'more than their device has, or their connection, as none counts');
       device = cookieOf(lost, MADE_COOKIE);
       await written();
-      const { state, givenBack, counted } = await reels.status((await lost.json()).id);
-      assert.deepEqual([state, givenBack, counted], ['failed', true, undefined]);
+      const { state, givenBack, counted, unread } = await reels.status((await lost.json()).id);
+      assert.deepEqual([state, givenBack, counted, unread], ['failed', true, undefined, undefined]);
     }
     reels.record = record;
     for (let i = 0; i < 2; i++) {
@@ -2957,6 +3330,15 @@ describe('a new reel through the front door', () => {
     assert.equal((await reels.status((await refused.json()).id)).givenBack, undefined);
   });
 
+  it('gives back a link whose website was too busy just now, and says nothing against the link', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.84' };
+    answers = [new TryError('Try again later, or paste its words here.', { unread: true, again: true })];
+    const busy = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/busy' });
+    await written();
+    const { state, givenBack, unread } = await reels.status((await busy.json()).id);
+    assert.deepEqual([state, givenBack, unread], ['failed', true, undefined], 'not one of their reels, and the link stays in the box');
+  });
+
   it('gives back a link whose page would not open, to the device, the connection and the account, but not the hour', async () => {
     // 23 Dec 2026: a stranger whose first try was such a link was told "Sign in to make more." for their second, having had none
     const at = { 'x-forwarded-for': '192.0.2.81' }, shut = () => new TryError('That page could not be read. Paste its words here instead.', { unread: true });
@@ -2964,7 +3346,7 @@ describe('a new reel through the front door', () => {
     const failed = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/members-only' });
     await written();
     const { id } = await failed.json();
-    assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack], ['failed', true]);
+    assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack, (await reels.status(id)).unread], ['failed', true, true], 'and its maker\'s box says it of the link (settleAsked)');
     const device = cookieOf(failed, MADE_COOKIE), spent = (await money.sums()).spent;
     assert.ok(spent > 0, 'what trying it cost stays counted');
     for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
@@ -2995,6 +3377,31 @@ describe('a new reel through the front door', () => {
       hourly.closeAllConnections();
       answers = [];
     }
+  });
+
+  it('gives a whole class on one connection theirs back where one link its teacher gave could not be read, an account so many a day, and counts any more', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.83' }, shut = () => new TryError('That page could not be read.', { unread: true }), dark = () => new TryError('It is too dark to read.', { blank: true, wont: true });
+    const back = async (why) => {
+      answers = [why];
+      const asked = await ask({ ...at, 'x-reel-check': token() });
+      assert.equal(asked.status, 200);
+      await written();
+      return (await reels.status((await asked.json()).id)).givenBack === true;
+    };
+    assert.ok(UNREAD_PER_CONNECTION >= 35, 'a class, and a few more');
+    // the first and the last of the class through the door itself, and the others asked for alone: forty reels here spent the day's money of the tests after this one
+    for (let i = 0; i < UNREAD_PER_CONNECTION; i++) assert.equal(i < 4 || i > UNREAD_PER_CONNECTION - 3 ? await back(i % 2 ? shut() : dark()) : door.mayGoBack({ caller: at['x-forwarded-for'] }), true, `${i}`);
+    assert.equal(await back(dark()), false);
+    assert.equal(await back(shut()), false, 'links and photos together');
+    assert.equal(await back(new TryError('Try again.', { blank: true })), true, 'one that failed through no doing of theirs still goes back');
+    answers = [dark()];
+    const other = await ask({ 'x-forwarded-for': '192.0.2.84', 'x-reel-check': token() });
+    await written();
+    assert.equal((await reels.status((await other.json()).id)).givenBack, true, 'and nobody else is held to it');
+    // an account has its own, whoever else is on its connection, and wherever it goes
+    const mine = { account: 'a'.repeat(32), caller: '192.0.2.83' };
+    for (let i = 0; i < UNREAD_A_DAY; i++) assert.equal(door.mayGoBack(i % 2 ? mine : { ...mine, caller: '192.0.2.85' }), true, `${i}`);
+    assert.deepEqual([mine, { ...mine, caller: '192.0.2.86' }, { ...mine, account: 'b'.repeat(32) }].map((one) => door.mayGoBack(one)), [false, false, true]);
   });
 
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
@@ -3044,6 +3451,11 @@ describe('a new reel through the front door', () => {
     const sameBrowser = await post('/account/in', { email: 'kit@example.org', number: kimNumber }, { ...at, cookie: cookieOf(elsewhere, 'pixelreel_account') });
     assert.deepEqual([sameBrowser.status, await sameBrowser.json()], [200, { signedIn: true, email: 'kit@example.org' }], 'and in a tab of the browser it signed in, that it is signed in');
     assert.equal(sameBrowser.headers.get('set-cookie'), null);
+    // but in one where somebody else is signed in, whose account it is not is said too (25 Dec 2026)
+    for (const body of [{ email: 'kit@example.org', number: kimNumber }, { code: /#signin=([\w.-]+)/.exec(kimMail.text)[1] }]) {
+      const theirs = await post('/account/in', body, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
+      assert.deepEqual([theirs.status, await theirs.json()], [422, { error: EMAIL_SAYS.used, other: true }], 'Jo is in, and it is Kit\'s');
+    }
     // a visit to a page a day on renews the cookie, a visit the same day does not
     assert.equal((await fetch(`${local}/`, { headers: { cookie: cookieOf(signed, 'pixelreel_account') } })).headers.get('set-cookie'), null, 'the same day');
     const older = new Sessions({ secret: SECRET, now: () => DAY - 3 * 86_400_000 }).cookie('a'.repeat(32), 0).split(';')[0];
@@ -3053,7 +3465,7 @@ describe('a new reel through the front door', () => {
       assert.equal(visit.headers.get('cache-control'), 'private, no-cache');
     }
     const others = await post('/account/in', { code: `${code[0] === 'A' ? 'B' : 'A'}${code.slice(1)}` }, { ...at, cookie: cookieOf(signed, 'pixelreel_account') });
-    assert.deepEqual([others.status, await others.json()], [422, { error: EMAIL_SAYS.gone }], 'another account\'s link is not taken for this one');
+    assert.deepEqual([others.status, await others.json()], [422, { error: EMAIL_SAYS.gone, other: true }], 'another account\'s link is not taken for this one');
   });
 
   it('asks search engines to keep nothing an account address answers', async () => {
@@ -3195,6 +3607,22 @@ describe('a new reel through the front door', () => {
     assert.equal(cookieOf(proved, PENDING_COOKIE), `${PENDING_COOKIE}=`, 'and who was asking is forgotten');
     const again = await byFacebook({ id: '502', email: 'gus@example.org' }, { at });
     assert.deepEqual([again.to, (await whoIs(again.account)).email], ['/r/abc#in=facebook', 'gus@example.org'], 'one press from then on');
+  });
+
+  it('gives a company\'s sign-in left half way to nobody who signs in with their email after, and forgets it as somebody signs out', async () => {
+    // a computer two people use: one stopped at "prove it is yours", and the other signed in with a link of their own
+    const at = { 'x-forwarded-for': '192.0.2.118' };
+    await door.accounts.signIn(emailOf('wren@example.org'), 'email');
+    const left = await byFacebook({ id: '508', email: 'wren@example.org' }, { at });
+    assert.ok(left.pending);
+    mails.length = 0;
+    await post('/account/email', { email: 'wren@example.org', check: token('email') }, at);
+    const signed = await post('/account/in', { email: 'wren@example.org', number: /\b(\d{6})\b/.exec(mails[0].text)[1] }, { ...at, cookie: left.pending });
+    assert.equal(signed.status, 200);
+    assert.equal((await db.get(`accounts/${wayIdOf('facebook', '508')}`))?.data.to, undefined, 'whoever pressed Facebook has no way in to it');
+    assert.equal((await byFacebook({ id: '508', email: 'wren@example.org' }, { at })).account, null, 'and is asked to prove it again');
+    const out = await post('/account/out', {}, { ...at, cookie: `${cookieOf(signed, 'pixelreel_account')}; ${left.pending}` });
+    assert.equal(cookieOf(out, PENDING_COOKIE), `${PENDING_COOKIE}=`);
   });
 
   it('has an address a company gave proved from the account\'s own page, and no emails or prices until it is', async () => {
@@ -3375,12 +3803,16 @@ describe('a new reel through the front door', () => {
     await post('/account/email', { email: 'max@example.org', check: token('email') }, at);
     const signed = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at);
     const account = cookieOf(signed, 'pixelreel_account');
+    const { of: mark } = await (await fetch(`${local}/account`, { headers: { cookie: account } })).json();
+    assert.match(mark, /^[0-9a-f]{16}$/);
     const closed = await post('/account/close', {}, { ...at, cookie: account });
     assert.equal(closed.status, 200);
     // tabs hunt F4, 18 Dec 2026: pressed in a tab signed out elsewhere, it answered as if it had closed the account, and kept it
     for (const cookie of [account, undefined]) {
       const again = await post('/account/close', {}, { ...at, ...(cookie ? { cookie } : {}) });
-      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }], 'with no account signed in, it is refused');
+      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false, ...(cookie ? { closed: mark } : {}) }], 'with no account signed in, it is refused; and whoever was in as it went is told that it has, as its answer may never have come');
+      const seen = await (await fetch(`${local}/account`, { headers: cookie ? { cookie } : {} })).json();
+      assert.deepEqual([seen.signedIn, seen.closed], [false, cookie ? mark : undefined]);
     }
     const out = await post('/account/out', {}, { ...at, cookie: account });
     assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);

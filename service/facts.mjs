@@ -12,13 +12,15 @@ import { isDeepStrictEqual } from 'node:util';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { recued, reworded, shownOn } from '../src/line.js';
 import { ReelError } from '../src/reel.js';
+import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
 import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
 import { claudeClient } from './libraries.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
+import { figuresIn } from './slips.mjs';
 import { replyJson } from './try.mjs';
-import { DayCap } from './limits.mjs';
+import { DayCap, limitProblems } from './limits.mjs';
 import { warningsLost } from './warnings.mjs';
 
 export { shownOn };
@@ -211,7 +213,6 @@ const wordsOf = (raw, { shows = false } = {}) => `The reel, "${raw.title}":\n${r
 
 const textOf = (response) => response.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
 
-const sentences = (text) => text.match(/[^.!?]+(?:[.!?]+["')\]]*|$)/g)?.map((s) => s.trim()).filter(Boolean) ?? [];
 const plain = (text) => text.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
 /** How alike two sentences are: the share of their words they have in common. */
 function alike(a, b) {
@@ -227,7 +228,7 @@ function alike(a, b) {
  * In one of a letter somebody was `sent`, words that are like none of the line are what it had left out (SENT_THERE), and go after it.
  */
 export function wholeLine(was, mended, { own = false, sent = false } = {}) {
-  const before = sentences(was), after = sentences(mended);
+  const before = sentencesOf(was), after = sentencesOf(mended);
   if (sent && alike(was, mended) < 0.2) return `${was} ${mended}`;
   if (after.length >= before.length || plain(mended).length >= plain(was).length * 0.75) return mended;
   const had = before.map((sentence) => plain(sentence).join(' '));
@@ -235,40 +236,75 @@ export function wholeLine(was, mended, { own = false, sent = false } = {}) {
   if (after.length !== 1) return null;   // neither the whole nor one sentence of it: which it stands for cannot be told
   const likeness = before.map((sentence) => alike(sentence, mended)), best = likeness.indexOf(Math.max(...likeness));
   if (own && likeness[best] < 0.2) return mended;
-  return before.map((sentence, i) => (i === best ? mended : sentence)).join(' ');
+  return before.map((sentence, i) => (i === best ? mended + /\s*$/.exec(sentence)[0] : sentence)).join('');
 }
 
 /**
  * The words that put reel `raw` right, from the wrong `lines` of a reply ({ scene, say, title, caption }): { words, refused }. `words` is one
  * { scene, title, caption, say, shows } for each scene that changes, with only what changes in it (`shows` by the words seen on its picture); `refused` the scenes whose mend
- * would not do (empty, too long for the player, or not to be placed), which still have a line said to be wrong. Unless the reel was `held` to a
+ * would not do (empty, too long for the player, or not to be placed), which still have a line said to be wrong. Two mends of one scene are put together where they do not clash. Unless the reel was `held` to a
  * source, neither will one do that loses a warning (warningsLost), and `warnings` has each it would have lost: but for one that sends somebody to
  * 999 or A&E where its line did not, or that still does in an `emergency` (its opening sentence: emergency.mjs), as all else gives way to that.
  * So does a caption or a title that now sends somebody there as its line does: one said "ring 111" where its line said to call 999, and could
- * not be put right, as "ring 111" was lost (23 Dec 2026).
+ * not be put right, as "ring 111" was lost (23 Dec 2026). A scene whose line is put right while what it shows still gives the old sum, day or time
+ * (stillShown) is in both: the line is mended, and the reel is not taken as checked.
  */
 export function mendsOf(raw, lines, { held = false, own = false, sent = false, emergency = '' } = {}) {
   const words = [], refused = [], warnings = [];
   for (const line of lines) {
-    const was = raw.scenes[line.scene - 1], mend = {};
+    const was = raw.scenes[line.scene - 1], given = {};
     for (const part of ['title', 'caption', 'say']) {
-      const given = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
-      if (!given || given === was[part]) continue;
-      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', given, { own, sent }) : given;
-      if (whole && whole !== was[part]) mend[part] = whole;
+      const gave = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
+      if (!gave || gave === was[part]) continue;
+      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', gave, { own, sent }) : gave;
+      if (whole && whole !== was[part]) given[part] = whole;
     }
-    const seen = shownOn(was.picture), shows = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
+    const seen = shownOn(was.picture), shown = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
+    if (shown.length) given.shows = Object.fromEntries(shown.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()]));
+    const had = words.find(({ scene }) => scene === line.scene), one = had ? together(was, had, given) : given;
+    if (had && isDeepStrictEqual(had, { scene: line.scene, ...given })) continue;   // two questions of one line, answered alike
+    if (!one || !Object.keys(given).length) { refused.push(line.scene); continue; }
+    const { shows = {}, ...mend } = one;
+    delete mend.scene;
     const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
     const joins = (part) => part !== 'say' && sends(after) && sends(mend[part]) && !sends(was[part]);
-    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...shows].flatMap(([old, now]) => warningsLost(old, now));
+    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...Object.entries(shows)].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
-    const one = { scene: line.scene, ...mend, ...(shows.length ? { shows: Object.fromEntries(shows.map(([old, now]) => [old, now.replaceAll('\u2014', '-').trim()])) } : {}) };
-    const had = words.find(({ scene }) => scene === line.scene);
-    if (had && isDeepStrictEqual(had, one)) continue;   // two questions of one line, answered alike
-    if (lost.length || !(Object.keys(mend).length || shows.length) || had || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
-    else words.push(one);
+    if (lost.length || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
+    else if (had) Object.assign(had, one);
+    else words.push({ scene: line.scene, ...one });
   }
+  for (const one of words) if (one.say && !refused.includes(one.scene) && stillShown(raw.scenes[one.scene - 1], withWords(raw, [one]).scenes[one.scene - 1])) refused.push(one.scene);
   return { words, refused, warnings };
+}
+
+/**
+ * Two mends of scene `was` as one, where they put right different parts of it, or different sentences of its line; or null where they clash, or which sentence
+ * stands for which cannot be told. The second was thrown away until 25 Dec 2026, whatever it put right.
+ */
+function together(was, one, two) {
+  const clash = (a = {}, b = {}) => Object.keys(a).some((key) => Object.hasOwn(b, key) && a[key] !== b[key]), { say: first, shows, ...rest } = one, { say: second, shows: more, ...others } = two;
+  if (clash(rest, others) || clash(shows, more)) return null;
+  const say = first && second ? bothSaid(was.say ?? was.caption ?? '', first, second) : first ?? second;
+  return say === null ? null : { ...rest, ...others, ...(say ? { say } : {}), ...(shows || more ? { shows: { ...shows, ...more } } : {}) };
+}
+
+/** Line `was` with the sentences that `one` changed, or put after it, and those that `two` did; or null. */
+function bothSaid(was, one, two) {
+  const [had, a, b] = [was, one, two].map((line) => sentencesOf(line).map((sentence) => sentence.trim())), most = had.length;
+  if (one === two) return one;
+  if (Math.min(a.length, b.length) !== most) return null;   // one took a sentence out, or both put one in
+  const all = had.map((said, i) => (a[i] === said || a[i] === b[i] ? b[i] : b[i] === said ? a[i] : null));
+  return all.includes(null) ? null : [...all, ...a.slice(most), ...b.slice(most)].join(' ');
+}
+
+/** The sums, days and times in `words`, by what each comes to, but for a number to ring: that is shown and never read out (SENT_THERE). */
+const figures = (words) => [...figuresIn(words).map(({ is }) => is).filter((is) => !is.startsWith('ring ')), ...(words.toLowerCase().match(/\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/g) ?? [])];
+
+/** Whether scene `now`, mended, still shows a sum, a day or a time that scene `was` said and it no longer does: "The fine is £90" was heard over "Pay £70" (25 Dec 2026). */
+function stillShown(was, now) {
+  const said = new Set(figures(now.say)), left = new Set(figures(was.say ?? was.caption ?? '').filter((is) => !said.has(is)));
+  return [now.title ?? '', now.caption ?? '', ...shownOn(now.picture)].some((words) => figures(words).some((is) => left.has(is)));
 }
 
 /**
@@ -280,18 +316,18 @@ export function openingOn(emergency, raw, words) {
   if (sendsThere(now.say, emergency) && sendsThere(now.caption, emergency)) return words;
   if (!sendsThere(now.caption, emergency)) mend.caption = emergency;
   if (!sendsThere(now.say, emergency)) {
-    const after = sentences(now.say);
-    while (after.length && !plays({ title: now.title, caption: mend.caption ?? now.caption, say: [emergency, ...after].join(' ') })) after.pop();
-    mend.say = [emergency, ...after].join(' ');
+    const after = sentencesOf(now.say), opening = () => `${emergency} ${after.join('')}`.trim();
+    while (after.length && !plays({ title: now.title, caption: mend.caption ?? now.caption, say: opening() })) after.pop();
+    mend.say = opening();
   }
   return [mend, ...words.filter((one) => one.scene !== 1)];
 }
 
-/** Whether the player takes a scene of these words: its picture is none of the fact check's business. */
+/** Whether the player takes a scene of these words, and the service (limits.mjs): its picture is none of the fact check's business. */
 function plays({ say, ...scene }) {
+  const raw = { format: REEL_FORMAT, title: 'Words', scenes: [{ ...scene, ...(say ? { say } : {}) }] };
   try {
-    reelFromData({ format: REEL_FORMAT, title: 'Words', scenes: [{ ...scene, ...(say ? { say } : {}) }] });
-    return true;
+    return !limitProblems(reelFromData(raw), raw).length;
   } catch (err) {
     if (!(err instanceof ReelError)) throw err;
     return false;

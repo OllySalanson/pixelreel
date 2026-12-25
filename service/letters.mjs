@@ -156,6 +156,9 @@ const STILL = {
   paid: () => true, failed: ({ pay }) => pay?.state === 'late', stopped: ({ pay }) => !['on', 'late'].includes(pay?.state), again: ({ pay }) => pay?.state === 'on', ended: ({ pay }) => !['on', 'late', 'ends'].includes(pay?.state)
 };
 
+/** Those of which only the last is still so. */
+const TURNS = ['stopped', 'again'];
+
 /** How long one waits before it is tried again, and how long it is kept: after two weeks it is news to nobody. */
 const AGAIN_MS = 10 * 60_000, KEEP_MS = 14 * 86_400_000;
 
@@ -165,7 +168,7 @@ const AGAIN_MS = 10 * 60_000, KEEP_MS = 14 * 86_400_000;
  * is told of a new account and of what became of a payment, as these are where each is known. Each of its own calls is over when the email has gone, or cannot, and none ever throws.
  *
  * One about money that cannot go, as the day's emails have gone or Resend would not take it, is kept in the database (waiting/<id>: { at, account,
- * which, given, held }, and never an address) and sent as soon as it can be (look): on a busy day whoever paid, stopped or had a card refused was told nothing,
+ * once, which, given, held }, and never an address) and sent as soon as it can be (look): on a busy day whoever paid, stopped or had a card refused was told nothing,
  * then or later (24 Dec 2026). So is one to the owner about something that needs them (`account` null).
  */
 export class Post {
@@ -247,9 +250,9 @@ export class Post {
     return this.#send(to, { ...this.letters.news({ ...given, stops: 'nobody' }), tag: null }, 'other', 'a trial of something new');
   }
 
-  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that, and waits once all have. */
+  /** To the site's owner, at `to`: what they asked to be told (`given`, what letters.owner says). What needs them (`now`) goes on while most emails have stopped, as it may be of that, and waits once all have; and the same said twice in a day, as by two copies of the service, goes once. */
   owner(to, given, { now = false } = {}) {
-    return now ? this.#surely({ to, which: 'owner', given }) : this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
+    return now ? this.#surely({ to, which: 'owner', given }, '') : this.#send(to, this.letters.owner(given), 'other', 'what the owner asked to be told');
   }
 
   /** Whoever pays had stopped, and started again (Till.keep): told when the next is taken (`given`, letters.again), and counted for the owner, who is not told of it. */
@@ -265,7 +268,16 @@ export class Post {
   }
 
   #pays(account, which, given) {
-    return this.#surely({ to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, ...given } });
+    const one = { to: account.email, account: account.id, which, given: { zone: account.pay?.zone ?? null, ...given } };
+    return TURNS.includes(which) ? this.during('an email being sent', this.#overtake(account.id).then(() => this.#surely(one))) : this.#surely(one);
+  }
+
+  /** Lets go of what still waits to say that account `id` has stopped, or started again: they have done the other since, and are told of that. */
+  async #overtake(id) {
+    try {
+      const { db } = this.accounts;
+      for (const { id: one, data } of await db.having('waiting', 'at', ['account', 'which'])) if (data.account === id && TURNS.includes(data.which)) await db.remove(`waiting/${one}`);
+    } catch (err) { this.log(`post: whether an email waits could not be read: ${err.message}`); }
   }
 
   /** To somebody who paid, whose `account` is closed now: its address is in no list any more, so this is not kept to go later, and the page says the same (closedSays, site/js/till.js). */
@@ -273,15 +285,18 @@ export class Post {
     return this.#send(account.email, this.letters.closed({ zone: account.pay?.zone, ...given }), 'money', 'that a plan ended with its account');
   }
 
-  /** Sends one of the emails that must arrive, or keeps it to go later. */
-  #surely(one) {
-    return this.during('an email being sent', this.#sent(one.to, this.letters[one.which](one.given), 'money', SURELY[one.which]).then((went) => went || this.#keep(one)));
+  /**
+   * Sends one of the emails that must arrive, or keeps it to go later. `once` is this one's own, whatever it says, and goes with it however often it is tried: somebody who stopped, started again and stopped again within
+   * a day was never told of the last, as it said the very words of the first, and Resend sends the same email only once a day (25 Dec 2026).
+   */
+  #surely(one, once = randomUUID()) {
+    return this.during('an email being sent', this.#sent(one.to, { ...this.letters[one.which](one.given), once }, 'money', SURELY[one.which]).then((went) => went || this.#keep({ ...one, once })));
   }
 
-  async #keep({ account = null, which, given: { card: _card, ...given } }) {   // a card's numbers are kept nowhere: one that goes later does without
+  async #keep({ account = null, once, which, given: { card: _card, ...given } }) {   // a card's numbers are kept nowhere: one that goes later does without
     try {
       const now = this.now();
-      await this.accounts.db.create(`waiting/${randomUUID()}`, { at: now, account, which, given, held: now + AGAIN_MS });
+      await this.accounts.db.create(`waiting/${randomUUID()}`, { at: now, account, once, which, given, held: now + AGAIN_MS });
       this.log(`post: ${SURELY[which]} waits, and goes as soon as it can`);
       const day = new Date(now).toISOString().slice(0, 10);
       if (account && this.toldOf !== day && !(await this.budget.room('money'))) {
@@ -313,9 +328,9 @@ export class Post {
       const doc = `waiting/${id}`, found = await db.get(doc), now = this.now();
       // one copy of the service sends each: whichever marks it first
       if (!found || found.data.held > now || !(await db.put(doc, { ...found.data, held: now + AGAIN_MS }, { version: found.version }))) continue;
-      const { at, account, which, given } = found.data, payer = account && await this.#payer(account), to = account ? payer?.email : this.tells?.to;
+      const { at, account, once, which, given } = found.data, payer = account && await this.#payer(account), to = account ? payer?.email : this.tells?.to;
       if (to && now - at < KEEP_MS && (!account || STILL[which](payer))) {
-        if (!(await this.#sent(to, this.letters[which](given), 'money', SURELY[which]))) return;   // and the rest wait too
+        if (!(await this.#sent(to, { ...this.letters[which](given), once }, 'money', SURELY[which]))) return;   // and the rest wait too
       }
       await db.remove(doc);
     }

@@ -103,6 +103,9 @@ export function entryOf(raw, { how = 'connector', wishes = [], topic = null, sea
   };
 }
 
+/** Line `entry` with nothing of what its reel is about, only that one was made: all that is kept of somebody's own trouble, or of what nobody has said yet is not (Reels.bookNew); a release's own check is still known as one (isOurs). */
+export const unnamed = (entry) => ({ ...entry, title: entry.title === CHECK_TITLE ? CHECK_TITLE : '', topic: 'other', things: [], own: [], wishes: [], ...(entry.critic ? { critic: { ...entry.critic, wishes: [] } } : {}) });
+
 /** A model's name, as the day book keeps one: its own id, letters, digits and . / - only. Null for anything else. */
 const modelOf = (model) => (typeof model === 'string' && /^[a-z0-9][a-z0-9./-]{0,60}$/i.test(model) ? model : null);
 

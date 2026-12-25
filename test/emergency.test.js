@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CALL_999, EMERGENCY, openingFrom, sendsThere } from '../service/emergency.mjs';
 import { createFactCheck, mendsOf, openingOn } from '../service/facts.mjs';
+import { LIMITS } from '../service/limits.mjs';
 import { formatGuide } from '../service/mcp.mjs';
 import { instructions } from '../service/writer.mjs';
 
@@ -84,11 +85,20 @@ describe('a question that is itself an emergency', () => {
     assert.deepEqual(mendsOf(raw, [{ scene: 4, say: raw.scenes[3].say, shows: { TODAY: 'NOW' } }], { emergency: NOW }), { words: [{ scene: 4, shows: { TODAY: 'NOW' } }], refused: [], warnings: [] });
   });
 
+  // "Give 2.5 ml" was heard as "Give 2. 5 ml", five, straight after the 999 (25 Dec 2026)
+  it('keeps a dose in what scene 1 said whole', () => {
+    const dose = lips();
+    dose.scenes[0].say = 'Give 2.5 ml of the medicine. Then keep them sitting up.';
+    assert.equal(openingOn(NOW, dose, [])[0].say, `${NOW} Give 2.5 ml of the medicine. Then keep them sitting up.`);
+  });
+
   it('opens with as much of what scene 1 said as the player takes, and in another country on its own number', () => {
     const long = lips();
     long.scenes[0].say = Array.from({ length: 12 }, (_, i) => `This is sentence number ${i + 1} of a very long scene that goes on and on for a while.`).join(' ');
     const [first] = openingOn(NOW, long, []);
     assert.ok(first.say.startsWith(`${NOW} This is sentence number 1 `));
+    // held to the 70 words a scene may say, or the whole mend was thrown away, and the 999 with it (25 Dec 2026)
+    assert.ok(first.say.split(' ').length <= LIMITS.sayWords && first.say.endsWith(' a while.'), first.say);
     const there = openingFrom('Ring 144 or go to hospital now.');
     assert.equal(openingOn(there, lips(), [])[0].caption, there);
     assert.ok(sendsThere('Ring 144 now', there) && !sendsThere('Ring 144 now'));

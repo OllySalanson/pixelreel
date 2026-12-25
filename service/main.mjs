@@ -62,6 +62,7 @@ import { Hearing } from './hear.mjs';
 import { calmed } from './calm.mjs';
 import { KeepAwake } from './keep-awake.mjs';
 import { leaving } from './leaving.mjs';
+import { netUnder } from './net-under.mjs';
 import { loadLibraries } from './libraries.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
@@ -84,6 +85,7 @@ const baseUrl = process.env.PIXELREEL_URL || `http://localhost:${port}`;
 const data = process.env.PIXELREEL_DATA || join(process.cwd(), '.service-data');
 let reels = null;   // once they are woken, below: they know whose words are said nowhere (Reels.hushed)
 const log = (line) => console.log(`${new Date().toISOString()} ${reels?.hushed(line) ?? line}`);
+netUnder(process, log);
 
 // Where the host stops the processor between requests (docs/deploy.md, "Paid for only while it works"), what is still going on once
 // everybody has been answered keeps a request open to itself until it is done (keep-awake.mjs): off, and nothing here, unless PIXELREEL_KEEP_AWAKE=1
@@ -297,7 +299,10 @@ if (hello) log(`what is written to ${helloSet.address} is passed on, at most ${H
 let mailed = null;
 if (process.env.PIXELREEL_MAILED_HOOK && owner) {
   try {
-    mailed = createMailed({ hook: process.env.PIXELREEL_MAILED_HOOK.trim(), tell: (kind, became, to) => owner.mailed(kind, became, to) });
+    mailed = createMailed({ hook: process.env.PIXELREEL_MAILED_HOOK.trim(), tell: (kind, became, to, held) => {
+      owner.mailed(kind, became, to);
+      if (held || became === 'here') door?.signIns.became(to, held).catch((err) => log(`door: what became of an email could not be kept: ${err.message}`));
+    } });
     log('what becomes of each email sent is counted');
   } catch (err) {
     log(`what becomes of the emails sent is not counted: ${err.message}`);
@@ -320,9 +325,9 @@ if (bank) {
   during('its pictures loading', calm.then(makersReady)).then(() => {
     const drawn = bank.size - bank.committed.size;
     log(`the picture bank has ${bank.size} pictures${drawn > 0 ? `, ${drawn} of them drawn here and kept` : ''}`);
-  });
+  }).catch((err) => log(`its pictures could not all be loaded ahead: ${err.stack ?? err}`));
 }
-if (voice) during('the voice loading', calm.then(() => voice.start()));
+if (voice) during('the voice loading', calm.then(() => voice.start())).catch((err) => log(`the voice could not be loaded ahead: ${err.stack ?? err}`));
 // what the copy before left, counted, so the log shows when a restart or a deploy really did cut something short
 const jobs = (n) => `${n} job${n === 1 ? '' : 's'}`;
 const cutShort = (r) => {
@@ -337,7 +342,7 @@ log(`awake: ${((performance.now() - answering) / 1000).toFixed(1)} seconds after
 // with `npm run ready -- make` (scripts/ready.mjs), and a kept one is handed out wherever there is one. At each start, where
 // they are kept (PIXELREEL_READY=1, which the image has), the log says which were made by the reel maker as it was, and
 // saved reels that are faulty are taken away, and no others (Saved.review, older.mjs).
-if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review()));
+if (writer && process.env.PIXELREEL_READY === '1') during('what is kept being looked at', calm.then(() => server.review())).catch((err) => log(`what is kept could not be looked at: ${err.stack ?? err}`));
 
 // A deploy wakes this copy before the one it replaces is told to stop, and that one goes on writing and recording until it
 // has (ten seconds on Cloud Run): what it leaves, a reel written as it stopped but not recorded, or one cut short, is picked
