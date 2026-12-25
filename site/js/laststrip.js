@@ -39,6 +39,6 @@ export function paintLastStrip(px, { t = 0, n, picture, words = '', still = fals
 /** The end of `show` in `player`, on a page, with `words` over it or none, as the player takes it (show.after). */
 export function lastStrip({ player, show, words = '' }) {
   const n = show.reel.scenes.length, blank = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
-  const picture = filmOf(player.g, { reel: show.reel, durations: show.durations, blank, sharp: () => player.canvas.width / W });
+  const picture = filmOf(player.g, { reel: show.reel, get durations() { return show.durations; }, blank, sharp: () => player.canvas.width / W });
   return { lasts: IN_S + n * EVERY_S, room: words ? 0.28 : 0.34, draw: (t, px, still) => paintLastStrip(px, { t, n, picture, words, still }) };
 }

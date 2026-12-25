@@ -253,6 +253,13 @@ export function startWatching() {
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
+  let strip = null;   // whether the film its end stands on may stay (endFor), while there is one
+  /** And it goes as soon as it may not, whatever is heard of the reel, though it has ended. */
+  const stripStays = () => {
+    if (!strip || strip()) return;
+    strip = null;
+    if (player.player?.ended) player.dropAfter(); else player.takeEnd(endFor(opened, player.show));
+  };
   let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
   const sayAbove = () => {
     if (own999 || (unmade && urgent && !moment.trouble)) sayUrgent(above, urgent, currentPlace());
@@ -270,6 +277,7 @@ export function startWatching() {
     // opened the phone's own list of whom to send it to (24 Dec 2026). So where they are not there yet, and the words may be about somebody, this goes first, and stays where it is
     if (maybe && !maybe.hidden && moment.ringsFirst && maybe.previousElementSibling && !maybe.parentElement.querySelector('.row')?.getClientRects().length) maybe.parentElement.prepend(maybe);
     quieten(moment.cares);
+    stripStays();
     if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || moment.urgent });
@@ -425,6 +433,7 @@ export function startWatching() {
     if (now === helped) return;
     helped = now;
     talks?.hush();   // nobody jokes over who to ring
+    stripStays();
     if (help.page) {
       official.replaceChildren(...officialParts(help.page));
       official.hidden = false;
@@ -952,6 +961,12 @@ export function startWatching() {
     if (now.moment) heed({ moment: now.moment, given: moment.given || undefined });   // what they wrote in it may be somebody's own trouble: who to ring comes over it
     endAs(now);
   };
+  /**
+   * Whether its end may be its own pictures, large words over them: a question that is known to be an ordinary one, told of nothing sad, on a page with nobody to ring. What is not known is plain. Kept
+   * off only where a film is grave, it stood over the Titanic, over "Why did my dog die?", and under "Is this happening to you?" (a reader of it, 25 Dec 2026).
+   */
+  const ordinary = (play) => moment.named && moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
+    && !root.querySelector('.reel-end .reel-by') && !sad(`${said} ${play.reel.title} ${play.taught ?? ''}`);
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show, label = null) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
@@ -963,8 +978,9 @@ export function startWatching() {
     if (end && label) end.label = label;
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any
     // that is not known to be an ordinary question nobody takes a bow, and nobody answers back: the reel's own pictures stand on their film instead (laststrip.js),
-    // but not over somebody's own trouble, nor where people died: there it is plain.
-    const film = (!moment.plays || play.changed) && !root.querySelector('.reel-end .reel-by') && !moment.rung && !(moment.trouble && !moment.quietly) && !moment.danger && !urgent && !helped && helpBox?.hidden !== false && moment.told !== 'grave';
+    // where what was asked is known to be ordinary, and there is nothing sad in it: anything else is plain.
+    const film = (!moment.plays || play.changed) && ordinary(play);
+    strip = film ? () => ordinary(play) : null;
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
