@@ -1036,7 +1036,9 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
-  if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}<a class="strip-still" href="/how"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a></li>` : '';   // in the last square of a comic
+  // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
+  if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
+  if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}<a class="strip-still" href="/how"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make');
   if (kind === 'mynotes') return notesHtml(name === 'first', { asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -1047,7 +1049,7 @@ function art(kind, name, scale, values = {}) {
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
  * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, and the box where it
- * says {{mynotes:next}} ({{mynotes:first}} on the home page, {{mynotes:yours}} in the last square of a comic). A name with no value is left as it
+ * says {{mynotes:next}} ({{mynotes:first}} on the home page, {{mynotes:yours}} and {{mynotes:square}} in the last square of a comic). A name with no value is left as it
  * is, to be noticed.
  */
 const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
@@ -1556,8 +1558,11 @@ function sheetStepsHtml(name) {
 /** What the empty square asks, at the end of every comic on the site: the last picture of a reel is whoever is reading. */
 const YOURS_ASKS = 'What have you always wondered?';
 
-/** The comic's last square under a reel somebody was sent: the way back up to the box beside it. Under one of our own it is the box itself ({{mynotes:yours}}). In English whatever the reel is in (watch.js names the list's language). */
-const YOURS = `<li class="strip-yours" lang="en"><a href="#mynotes-box"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">Ask your own</strong></a></li>`;
+/** What stands in that square where the box itself does not: the way `to` it. */
+function yoursLink(to) { return `<a href="${to}"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">Ask your own</strong></a>`; }
+
+/** The comic's last square under a reel somebody was sent: the way back up to the box beside it. Under one of our own it is the box itself ({{mynotes:yours}}). */
+const YOURS = `<li class="strip-yours" lang="en">${yoursLink('#mynotes-box')}</li>`;
 
 /** Whether `title` ends a sentence itself, as a question does ("Why do cats purr?"), so nothing is put after it but a space. */
 const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim());
@@ -1606,9 +1611,9 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
 
 /**
  * The lasting page of drawn answer `name` (lasting.mjs): its cartoon, one press to play, then every word of it as a comic strip whose last picture is
- * empty, for whoever is reading, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
+ * empty, for whoever is reading, with the box that makes one in it, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
  */
-export function lastingPage(name, baseUrl, { listed = false, counting = null, door = null, lasts = null } = {}) {
+export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
   const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
   const player = playerHtml(name, { reel: { title: question, intro: says, scenes } })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
@@ -1625,7 +1630,8 @@ export function lastingPage(name, baseUrl, { listed = false, counting = null, do
     imagealt: scenes[0].caption,
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
-      here: 'on',
+      here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, and whether it hears
+      boxed: here ? ' strip-box' : '', askhref: here ? '#mynotes-box' : '/#make',
       reeltitle: escapeHtml(question), theplayer: player, long: seconds ? `A ${seconds}-second cartoon` : 'A short cartoon',
       strip: scenes.map(({ caption, say }, i) => `<li><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488" loading="lazy" decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),

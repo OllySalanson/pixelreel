@@ -2023,7 +2023,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
   wakes(make);   // after it, so that one pressed before too waits for the photo
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
-  const page = panel.closest('section');
+  const page = panel.closest('.strip-box, section');   // in the last square of a comic, that square: a picture of the comic dragged a little went in the box
   page?.addEventListener('dragover', (e) => e.preventDefault());
   page?.addEventListener('drop', (e) => {
     const dropped = givenFrom(e.dataTransfer);
@@ -2384,20 +2384,26 @@ export function startMaking() {
     try { history.replaceState(null, '', `${location.pathname}${location.search}#make`); } catch { /* it is said again if the page is opened again */ }
     notes.offer(READY_SAYS[sentHere](Date.now()), { paused: sentHere === PAUSED_HREF.slice(1), hour: sentHere === HOUR_HREF.slice(1), open: sentHere === CHECK_HREF.slice(1) });
   }
-  // A link to the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar)
-  // brings it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
-  // its place alone, the theatre stayed open over it, and the keyboard was wherever it had been
+  bringsBack(notes, '#make');
+  return notes;
+}
+
+/**
+ * Has a link to `place`, the box on this page (Make your own as the example or a reel over the page ends, Make a reel in the bar),
+ * bring it into sight with the keyboard in it, and whatever lay over the page closes, a full screen too: as a jump to
+ * its place alone, the theatre stayed open over it, and the keyboard was wherever it had been.
+ */
+function bringsBack(notes, place) {
   document.addEventListener('click', (e) => {
     const link = e.target.closest?.('a[href]');
     if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const to = new URL(link.href, location.href);
-    if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash !== '#make') return;
+    if (to.origin !== location.origin || to.pathname !== location.pathname || to.hash !== place) return;
     e.preventDefault();
     const back = link.closest('.reel')?.pixelreel?.leaveFull() ?? Promise.resolve();
     link.closest('dialog')?.close();
     back.then(() => notes.focus());
   });
-  return notes;
 }
 
 /**
@@ -2413,6 +2419,7 @@ export function startOwn() {
   box.maxLength = TEXT_MAX;
   const notes = startNotes('make', { first: true, from: 'own' });
   notes.ready();
+  bringsBack(notes, '#mynotes-box');   // Ask your own, as an answer ends and in the last square of the comic under a reel somebody was sent
   return notes;
 }
 
