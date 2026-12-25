@@ -4209,6 +4209,10 @@ describe('before the page is drawn', () => {
     assert.deepEqual([answer(390, 664), answer(844, 390), answer(820, 1180)], [[undefined, ''], [undefined, ''], [undefined, '']]);
     assert.deepEqual([answer(1366, 650), answer(1280, 800)], [['', undefined], ['', undefined]], 'and on a computer it is the gold key');
     assert.equal(boot({ screen: { width: 390, height: 664 } }).page.html.dataset.low, undefined, 'nor on any other reel\'s page');
+    // and for whoever was sent a reel, on any computer: beside the box its picture was small, and the box asked for the next before they had seen this one (25 Dec 2026)
+    const reel = 'abcdefghijklmnopqrstuv', opens = (width, height, mine = null) => boot({ screen: { width, height }, at: `/r/${reel}`, mine }).page.html.dataset.short;
+    assert.deepEqual([opens(1280, 800), opens(1920, 1080), opens(390, 844), opens(820, 1180)], ['', '', undefined, undefined]);
+    assert.equal(opens(1280, 800, JSON.stringify([{ id: reel, key: 'k' }])), undefined, 'whoever made it asks for more of it, with the box beside it');
     // and again when the window or the letters change
     const { page } = boot({ screen: { width: 1366, height: 800 } });
     assert.equal(page.html.dataset.short, undefined);

@@ -318,11 +318,14 @@
   // Whoever made the reel has Change the words under its words too (--row, site.css), which the room round them can give with the
   // usual letters, or OpenDyslexic, but not where the lines are further apart as well (ROW_REM).
   // The page of an answer (data-beside) has the answer over its player, so there they stand beside its picture on every such screen: under it, there was room for a picture of 200 pixels.
+  // So do they for whoever was sent a reel: beside the box, the picture was small, and five made-up readers of eight said that they were being sold something before they had seen
+  // anything (25 Dec 2026). The box is under it, as on a phone.
   const SHORT_REM = 40, WAIT_REM = 5, NAME_REM = 1.65, ROW_REM = 0.9;
+  const sent = () => !root.dataset.made && /^\/r\/./.test(globalThis.location?.pathname ?? '');
   const short = () => {
     const rem = parseFloat(globalThis.getComputedStyle?.(root).fontSize) || 16;
     const room = SHORT_REM + (root.dataset.opened === 'making' ? WAIT_REM : 0) + (root.dataset.named === 'long' ? NAME_REM : 0) + (root.dataset.made && root.dataset.space > 1 ? ROW_REM : 0) + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);
-    if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && (root.dataset.beside !== undefined || innerHeight < room * rem)) root.dataset.short = '';
+    if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && (root.dataset.beside !== undefined || sent() || innerHeight < room * rem)) root.dataset.short = '';
     else delete root.dataset.short;
     // on a phone that answer pushes the key under the picture off the first screen, so Play is over the picture, as on every other page, and from the first (data-low, site.css):
     // it came with the player's own script, five seconds later on a slow line, with nothing until then to say the picture plays (25 Dec 2026)
