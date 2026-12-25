@@ -719,6 +719,7 @@ export function startDoor() {
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
   try { sayElsewhere(seen() === 'out' && localStorage.getItem(OUT_ELSEWHERE) !== null); } catch { /* not said */ }
+  let whose = null;   // the account this page was last told it is, by the service's own mark for it (GET /account's `of`)
   let askedAt = 0, holds = Infinity;   // when it was last asked, and until when what this page says is left holds good (leftHere's `until`)
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
@@ -737,6 +738,7 @@ export function startDoor() {
       bringBack(mineStorage(), now.made);   // before an account's list is put with it: it joins that
       mark(now.signedIn);
       showLeft(now);
+      whose = now.of ?? null;
       if (now.signedIn) together(now.of);
       else if (had && now.signedIn === false) await theyLeft(now);
       return now;
@@ -878,9 +880,11 @@ export function startDoor() {
   };
   // signed in or out in another tab: the keys say so, and an open panel too, and the box's "Sign in to make more" goes. One opened signed in is told of it as well (25 Dec 2026)
   const follow = () => {
-    const was = root.dataset.account === 'in', before = wentOut;
+    const was = root.dataset.account === 'in', before = wentOut, last = whose;
     look().then((now) => {
-      if (!now || now.signedIn === was) return;
+      // the same as it was: not where one person is in for another, whose address and plan would stand over the new one's reels
+      if (!now || now.signedIn === was && !(last && now.of && now.of !== last)) return;
+      if (!now.signedIn && waiting()) return;   // part way through signing in: what they typed is theirs, and its number is on its way (theyLeft)
       if (now.signedIn && dialog.open) { signedIn(now, { here: false }); return; }
       step = now.signedIn ? 'in' : null;
       if (!now.signedIn) {

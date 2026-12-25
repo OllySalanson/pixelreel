@@ -1993,6 +1993,49 @@ describe('the website with the front door on', () => {
     }
   });
 
+  it('leaves somebody waiting for their number as they are, as they come back from their email and this page finds out that they were signed out elsewhere', async () => {
+    let signedInHere = true;
+    const page = accountPage((path) => (path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : signedInHere ? signedInAnswer(path) : Response.json({ signedIn: false })), { seen: 'in' }), { now } = Date;
+    try {
+      const front = startDoor();
+      await tick();
+      signedInHere = false;
+      front.signUp(SIGN_UP_SAYS.more);
+      page.elements.get('account-address').value = 'jo@example.org';
+      await page.press('account-email', 'submit');
+      Date.now = () => now() + 4 * 60_000;
+      await page.comeBack('seen');
+      signedInHere = true;
+      page.elements.get('account-digits').value = '123456';
+      await page.press('account-number', 'submit');
+      assert.deepEqual(page.bodies.find(([path]) => path === '/account/in')?.[1], { email: 'jo@example.org', number: '123456' });
+      assert.equal(page.shownIn(), 'in');
+    } finally {
+      Date.now = now;
+      page.put();
+    }
+  });
+
+  it('tells a page of one person signed in for another, once', async () => {
+    let of = 'anns';
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: `${of}@example.org`, of, left: 2, period: 'month' }) : signedInAnswer(path)), { seen: 'in' }), { now } = Date;
+    try {
+      startDoor();
+      await tick();
+      page.fired.length = 0;
+      await page.comeBack('back');
+      assert.deepEqual(page.fired, [], 'the same one');
+      of = 'bobs';
+      Date.now = () => now() + 4 * 60_000;
+      await page.comeBack('seen');
+      await page.comeBack('back');
+      assert.deepEqual(page.fired, [{ signedIn: true, here: false }]);
+    } finally {
+      Date.now = now;
+      page.put();
+    }
+  });
+
   it('leaves nobody\'s address in the box once they are in, for whoever signs in there next', async () => {
     const page = accountPage((path) => (path === '/account/email' ? Response.json({ sent: true, to: 'jo@example.org' }) : signedInAnswer(path)));
     try {
