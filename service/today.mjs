@@ -38,8 +38,8 @@ export const askedOn = (day, on = 0) => DAYS[(((Date.parse(day) / DAY_MS - FIRST
 /** What is asked of somebody, until they have pressed one. */
 const ASKS = 'Have a guess: which one?';
 
-/** And what is said over the same question under the box on a phone: that it is the day's, and what a press leads to (all of the first four readers of it could not tell). */
-const FIRST_SAYS = 'Today\'s question. <span>Guess, then watch why.</span>';
+/** And what is said over the same question under the box on a phone: that it is the day's, and what a press leads to (all of the first four readers of it could not tell), and once there has been one, that there is a reason to come again. */
+const FIRST_SAYS = 'Today\'s question. <span class="first-does"><span>Guess, then watch why.</span><span>A new one every day.</span></span>';
 
 /** What nobody can see yet: its shape, all in the dark. */
 const SHADE = '#060a13';
@@ -53,7 +53,7 @@ export const threeOf = (day) => [-1, 0, 1].map((n) => askedOn(day, n));
  */
 export function firstGuessHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {}) {
   const now = askedOn(day), up = lineUpOf(now, bank), seconds = lasts?.get(now), longest = up.of.map((_, i) => `${saidOf(up, i)} ${up.it}`).sort((a, b) => b.length - a.length)[0];
-  const three = up.of.map(({ is, label }, i) => { const { rows, colours = {} } = drawingOf(is, up.drawings); return `<button class="first-who" type="button" data-says="${escapeHtml(saidOf(up, i))}"${i === up.did ? ' data-did' : ''}>${spriteSvg(rows, { colours, scale: 2 })}<span>${escapeHtml(label)}</span></button>`; }).join('');
+  const three = up.of.map(({ is, label }, i) => { const { rows, colours = {} } = drawingOf(is, up.drawings); return `<button class="first-who" type="button" data-says="${escapeHtml(saidOf(up, i))}"${i === up.did ? ' data-did' : ''}>${spriteSvg(rows, { colours, scale: 3 })}<span>${escapeHtml(label)}</span></button>`; }).join('');
   return `<div class="first-guess" data-day="${day}">
       <div class="first-now">
         <p class="first-when">${FIRST_SAYS}</p>

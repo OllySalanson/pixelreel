@@ -104,7 +104,7 @@ describe('a question a day', () => {
     const day = '2026-12-27', guess = firstGuessHtml({ day, lasts: new Map([['Why is the sea salty?', 52]]) }), css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
     const page = sitePage('home', 'https://reels.example', { values: { here: 'on', guess, today: todayHtml({ day, alone: true }) } });
     assert.match(page, /id="munch-ask"[\s\S]{0,900}?<\/button>\n {4}<div class="first-guess" data-day="2026-12-27">[\s\S]*?\n {4}<\/div>\n {4}<ul class="mynotes-try-list"/);
-    assert.match(guess, /<p class="first-when">Today's question\. <span>Guess, then watch why\.<\/span><\/p>\s*<p class="first-asks" id="first-asks">Why is the sea salty\?<\/p>/);
+    assert.match(guess, /<p class="first-when">Today's question\. <span class="first-does"><span>Guess, then watch why\.<\/span><span>A new one every day\.<\/span><\/span><\/p>\s*<p class="first-asks" id="first-asks">Why is the sea salty\?<\/p>/);
     assert.match(guess, /<a class="btn btn-gold first-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="first-says" data-still="[a-z-]+" data-it="[^"]+">Watch why <span class="today-long">0:52<\/span><\/a>/, 'which whoever has the keyboard is taken to, and is read what was said with it');
     for (let n = 0; n < DAYS.length; n++) {
       const all = firstGuessHtml({ day: dayIn(Date.UTC(2026, 11, 26 + n, 12)) });
