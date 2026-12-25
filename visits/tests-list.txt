@@ -1,0 +1,11 @@
+test/backchat.test.js
+test/bow.test.js
+test/ending.test.js
+test/failed-moment.test.js
+test/grave.test.js
+test/laststrip.test.js
+test/moment.test.js
+test/windup.test.js
+test/site.test.js
+test/hygiene.test.js
+test/changes.test.js
