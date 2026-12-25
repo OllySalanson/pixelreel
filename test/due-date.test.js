@@ -26,7 +26,7 @@ test('Nor is a plain question by somebody whose baby is coming', () => {
     my due date is in march what should i pack
     how do they work out your due date
     can we fly to spain a month before my due date
-    my due date is 4 june when do i tell my boss
+    what happens if i go past my due date
     due date is the 12th when should i start my maternity leave
   `)) assert.equal(troubleIn(words), null, words);
 });
@@ -46,5 +46,15 @@ test('Whoever has lost a baby is heard, however little they say, and beside what
     my due date is the day my rent comes out and i cant face either
     the pram bill came and the due date is friday he never came home
     it would have been the due date
+    paid the council tax did the washing tried not to think about the due date
+    today should have been the due date and im sat here doing my council tax
+    its my due date on the 14th and so is my rent i cant face either
+    how do i tell work the pregnancy is over my due date is 3 june
+    what do i pack to be induced at 21 weeks my due date is october
+    can i get maternity pay if baby is born still before the due date
+    today should have been the due date and the rent is due
+    it was gone at 9 weeks the due date is friday same day as the rent
+    how many babies dont get to the due date
+    we have to let the baby go before the due date can i take paternity leave
   `)) assert.equal(troubleIn(words), 'baby', words);
 });
