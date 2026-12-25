@@ -8,6 +8,8 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Tally } from '../service/tally.mjs';
+import { refusalSays } from '../site/js/given.js';
+import { FAILED_SAYS } from '../site/js/notes.js';
 
 const GIB = 2 ** 30, MB = 1e6, DAY = 86_400_000, noon = Date.UTC(2026, 11, 25, 12);
 const FILM = '/site/art/what-is-pixel-reel.mp4';
@@ -142,6 +144,12 @@ describe('the service, and what it has sent', () => {
     assert.deepEqual([full.status, full.again], [429, '3600']);
     assert.ok(full.bytes < 2_000, `${full.bytes} bytes`);
     assert.equal((await ask('/health', '203.0.113.7')).status, 200, 'whether it is up is always said');
+    assert.equal((await ask('/version', '203.0.113.7')).status, 200);
+    assert.notEqual((await ask('/account', '203.0.113.7')).status, 429, 'and who is signed in, and what a payment service has to say of them');
+    assert.equal((await ask('/account/delete', '203.0.113.7')).status, 429, 'but not a whole page');
+    const made = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.7', 'x-forwarded-proto': 'https' }, body: '{"notes":["why is the sky blue"]}' });
+    assert.equal(made.status, 429);
+    assert.match(refusalSays(await made.json(), FAILED_SAYS), /until tomorrow\.$/, 'the box says when, and not to try again in a minute');
     assert.equal((await ask('/', '203.0.113.8')).status, 200);
   });
 });

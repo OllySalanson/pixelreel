@@ -89,7 +89,7 @@
 .munch[data-own] > :not(canvas, .munch-own, .munch-own-answer, .munch-not) { display: none !important; }
 .munch[data-own] > canvas { height: 100% !important; }
 #make[data-feeding]:not([data-feeding="out"]) .mynotes-try > :not(.munch) { visibility: hidden; }
-#make[data-feeding] #mynotes-list { display: none; }
+#make[data-feeding]:not([data-feeding="chewing"]) #mynotes-list { display: none; }   /* a second one, given as he chews the first, is the box's (letter.js) */
 .munch[data-film] > .munch-own { right: 1.75rem; }
 #make[data-feeding] .mynotes-make:disabled { --bg: var(--gold); --lip: var(--gold-lip); --fg: #141b2d; --edge: #141b2d; opacity: 1; }
 .munch[data-own="chewing"]:not([data-film]) { filter: none; }   /* what goes up over him as he reads had a shadow each, and was read as two */

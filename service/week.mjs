@@ -27,23 +27,26 @@ const A_FEW = 3;
 /** A wait for a reel longer than this, for the slowest tenth, is one to look at, in seconds; and of how many waits a tenth says anything. */
 const LONG_WAIT = 60, WAITS = 30;
 
+/** How many started paying in a week, those who had stopped before and came back among them. */
+const startedIn = ({ buyers, returned = 0 }) => buyers + returned;
+
 /**
  * The one thing to look at in `last` week (`before` is the week before it, or null): what loses somebody who pays, then what keeps people from a reel, then what
  * keeps them from the site, and with none of those, the step that most people stop before. A line, never empty.
  */
 export function lookAt(last, before) {
-  const { plans, buyers, failed, wrong, letters, waits } = last, all = (list, of) => list.reduce((sum, one) => sum + of(one), 0);
-  if (plans.stopped > buyers) return `more people stopped paying than started. ${manySays(plans.stopped)} stopped, and ${buyers ? manySays(buyers) : 'nobody'} started.`;
+  const { plans, failed, wrong, letters, waits } = last, started = startedIn(last), all = (list, of) => list.reduce((sum, one) => sum + of(one), 0);
+  if (plans.stopped > started) return `more people stopped paying than started. ${manySays(plans.stopped)} stopped, and ${started ? manySays(started) : 'nobody'} started.`;
   if (plans.failed >= A_FEW) return `${manySays(plans.failed)} cards did not pay.`;
   const lost = all(failed, ({ many }) => many);
   if (lost >= A_FEW && lost * 10 >= last.pressed) return `${manySays(lost)} times, somebody who wanted a reel got none. Most of all: ${failed[0].name[0].toLowerCase()}${failed[0].name.slice(1)}.`;
   const [worst] = wrong, met = worst ? worst.phone + worst.computer : 0;
-  if (met >= A_FEW) return `something broke for ${manySays(met)} people. It is under What broke.`;
+  if (met >= A_FEW) return `something broke ${manySays(met)} times. It is under What broke.`;
   const sent = all(letters, (one) => one.sent), back = all(letters, (one) => one.back);
   if (back >= A_FEW && back * 10 >= sent) return `${manySays(back)} of ${manySays(sent)} emails came back.`;
   if (waits.all.many >= WAITS && waits.all.slow > LONG_WAIT) return `some people wait long for a reel. One in ten waited ${secondsSays(waits.all.slow)}${waits.all.slow > 300 ? '' : ' or longer'}.`;
   if (before && before.came >= WAITS && last.came * 2 <= before.came) return `far fewer people came. ${manySays(last.came)}, and ${manySays(before.came)} the week before.`;
-  const way = wayOf(Object.fromEntries(Object.keys(STEPS).map((step) => [step, last[step]]))), stop = way.findIndex((step) => step.stop);
+  const way = wayOf({ ...Object.fromEntries(Object.keys(STEPS).map((step) => [step, last[step]])), buyers: started }), stop = way.findIndex((step) => step.stop);
   if (stop < 0) return 'nothing stands out this week.';
   const [had, got] = [way[stop - 1], way[stop]];
   return `most people stop before ${STEPS[got.name][1]}. ${manySays(had.many)} ${STEPS[had.name][0]}, and ${got.many ? manySays(got.many) : 'nobody'} ${STEPS[got.name][0]}.`;
@@ -60,7 +63,7 @@ export function weekSays({ from, to, earlier, since, unread, paying, last, befor
       unread ? `${manySays(last.reels)} or more reels were made. Some days could not be read just now.` : `${count(last.reels, 'reel was', 'reels were')} made${beside(last.reels, before.reels)}.`,
       `${count(last.joined, 'new account', 'new accounts')}${beside(last.joined, before.joined)}.`,
       `${last.taken ? moneySays(last.taken) : 'No money'} came in. Reels cost ${moneySays(last.spent)}.`,
-      `${count(paying, 'person pays', 'people pay', 'Nobody pays')} now. ${last.buyers ? manySays(last.buyers) : 'None'} started, and ${last.plans.stopped ? manySays(last.plans.stopped) : 'none'} stopped.`
+      `${count(paying, 'person pays', 'people pay', 'Nobody pays')} now. ${startedIn(last) ? manySays(startedIn(last)) : 'None'} started, and ${last.plans.stopped ? manySays(last.plans.stopped) : 'none'} stopped.`
     ]
   };
 }

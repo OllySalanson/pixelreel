@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
 import { emergencyIn, troubleIn } from '../site/js/trouble.js';
-import { grownOf, noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { grownOf, noteUrgent, plainly, numberLink, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 // All made up for this: nobody typed any of it. `held` was never looked at while the rules were made, so it is the fair measure
@@ -33,6 +33,12 @@ describe('an emergency, told by plain rules before any reel', () => {
     for (const words of ['mummy has collapsed', 'mummys collapsed in the kitchin', 'mummy is choking on a grape', 'daddy is unconscious', 'why wont daddy wake up', 'why wont mum wake up', 'mummy wont wake up', 'daddy is having a fit on the floor', 'nanny has collapsed', 'why isnt grandad waking up', 'my mam has collapsed', 'i am seven and my mummy is asleep on the floor and wont get up']) assert.equal(emergencyIn(words), 'sign', words);
     for (const words of ['why did egyptians wrap a mummy', 'how do you make a mummy ks2', 'what happened when the mummy woke up in the film', 'the mummy is unconscious in scooby doo what happens next', 'why is mummy tired all the time', 'how do i wake daddy up with a nice breakfast',
       'why does daddy snore so loud', 'my mummy is having a baby', 'why is daddy pig always falling over', 'daddy pig has collapsed', 'why is nan bread soft', 'why wont mum let me have a phone']) assert.equal(emergencyIn(words), null, words);
+  });
+
+  // "my nan had a stroke 3 years ago and is having one now" had nobody to ring, as the old one quietened the line (25 Dec 2026)
+  it('hears one that is happening now, though they had one before', () => {
+    for (const words of ['my nan had a stroke 3 years ago and is having one now', 'my dad had a heart attack at work and hes having one now what do i do', 'my nan had a stroke last year and is having one now what if she dies', 'my dad had a stroke last year how do i know if hes having another one now his face has dropped', 'my nan had a storke last year now shes having one', 'my mum had a stroke last year and shes having 1 now pls help', 'my dad had a hart attack last year and his chest hurts now', 'my missus had a fit last year and its happening to her again now', 'my nan had a stroke 3 years ago. she is having one now.', 'my dad had a heart attack in 2019 and is having one now what do i do', 'i had a heart attack last year im having one now', 'had a heart attack in 2019 and my chest hurts now', 'my son had a fit last year and is fitting now', 'she had an asthma attack last week and is having one now', 'my mum had a stroke last year and its happening again', 'my mum had a stroke 2 years ago now her face is drooping', 'my nan had a stroke 3 years ago and just now her arm went numb', 'my dad had two strokes and is having one now', 'grandad had a stroke years ago hes having one now help']) assert.equal(emergencyIn(words), 'sign', words);
+    for (const words of ['my nan had a stroke 3 years ago can she get pip now', 'my mum had a stroke last year they stopped her benefits and its happening again', 'my daughter had a hissy fit yesterday and is having another one', 'my nan had a stroke last year she has a scan every 6 months and is having one today', 'my dad had a heart attack last year what are the signs its happening again', 'in corrie she had a stroke last year and is having one now', 'my nan had a stroke 3 years ago and is having physio now', 'my nan had a stroke 3 years ago and is having a scan now', 'my friend had a baby last year and is having one now', 'my dad had an operation last year and is having one now', 'my mate had a stroke of luck last year and is having one now', 'my dog had a seizure last week and is having one now', 'i nearly had a heart attack last year at the price of my gas bill and its happening again now', 'my nan had a blue badge 3 years ago and is having one again', 'my mum had a stroke 2 years ago and her face is still drooping', 'my dad had a stroke last year now his arm is weak', 'i had an allergic reaction last year and im having my jab now', 'in eastenders phil had a heart attack last year and is having one now']) assert.ok([null, 'unsure'].includes(emergencyIn(words)), words);
   });
 
   it('reads what is happening beside what is long over, a game, a film or a pet, and nothing where that is all there is', () => {
@@ -170,6 +176,21 @@ describe('what is said of an emergency', () => {
     sayUrgent(holder, null);
     assert.deepEqual([holder.hidden, holder.children.length, holder.dataset.kind], [true, 0, undefined]);
     sayUrgent(null, 'sign');
+  });
+
+  // read through a browser's translator in Arabic, "116 123" stood as "123 116" (25 Dec 2026)
+  it('keeps the order of a number in more than one piece, and out of a translator\'s hands', () => {
+    const make = (tag) => ({ tag, children: [], append(...parts) { this.children.push(...parts); } }), doc = { createElement: make };
+    const free = numberLink(doc, 'tel:116123', 'call Samaritans free on 116 123'), [words, number] = free.children;
+    assert.deepEqual([free.href, words, number.tag, number.textContent, number.dir, number.translate], ['tel:116123', 'call Samaritans free on ', 'span', '116 123', 'ltr', false]);
+    const alone = numberLink(doc, 'tel:08001111', '0800 1111');
+    assert.deepEqual([alone.textContent, alone.dir, alone.translate, alone.children], ['0800 1111', 'ltr', false, []]);
+    assert.deepEqual([numberLink(doc, 'tel:999', 'Call 999').textContent, numberLink(doc, 'tel:999', 'Call 999').dir], ['Call 999', undefined], 'one piece has no order to lose');
+    const holder = { dataset: {}, ownerDocument: doc, replaceChildren(...parts) { this.children = parts; } }, spans = (el) => (typeof el === 'string' ? [] : [...(el.tag === 'span' ? [el.textContent] : []), ...el.children.flatMap(spans)]);
+    sayUrgent(holder, 'harm', 'GB-ENG');
+    assert.deepEqual(spans(holder), ['116 123']);
+    sayUrgent(holder, 'gas', 'GB-ENG');
+    assert.deepEqual(spans(holder), ['0800 111 999']);
   });
 
   it('goes with the reel to its own page as its id and the kind alone, in the tab, and to no other reel', () => {
