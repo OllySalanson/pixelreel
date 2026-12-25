@@ -2787,7 +2787,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    A reel that showed who to ring and so is on no list (`putsAway`, `service/moment.mjs`) is not counted, as a number one lower told a whole
    family that somebody had made one (`Door.unlisted`, `Accounts.quietly`): not even as it is begun where the plain rules know it, with none
    left too; and where only Claude or the reel itself says so, it is given back then, once. Three a day (`QUIET_A_DAY`), for an account or, without one, a
-   connection, and any more count. The account keeps what became of its last twelve (`quietly`), until each is deleted (`forgetQuiet`), and Keep it counts one. The email that
+   connection, and any more count. The account keeps what became of its last twelve (`quietly`), until each is deleted (`forgetQuiet`; on a device that is signed out, from the next day, as whoever made it opens a page), and Keep it counts one. The email that
    says a month's are all made waits until it is known. The day's money and the hour's limit count every one.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
    out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
