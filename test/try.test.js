@@ -950,7 +950,7 @@ describe('the writer', () => {
   it('says so in plain words when Claude will not, or cannot', async () => {
     const write = (...replies) => createWriter({ client: fakeClient(...replies) })(words('something'));
     await assert.rejects(write(reply('', { stop_reason: 'refusal', content: [] })), (err) => err instanceof TryError && !err.free && /would not write/.test(err.message));
-    await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message));
+    await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message) && err.blank, 'and it is not one of the reels they may make');
     await assert.rejects(write(reply('{"cannot": "That page  would not\\nload."}')), (err) => err instanceof TryError && err.message === 'That page would not load.');
     // a photo too dark to read, or a scan, by itself or beside a question: nothing was made of it, so it is not one of theirs (writeReel). A question it will not answer is
     const photo = { kind: 'picture', type: 'image/jpeg', data: '/9j/4AAQ' }, paper = { kind: 'text', text: 'x', word: true }, said = async (source) => {

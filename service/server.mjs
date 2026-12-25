@@ -1212,7 +1212,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // Their hour keeps that, so that nobody can have links tried all day.
     // So is one lost to a fault of the service's own (the store failing as it was kept, say), whose hour is kept too.
     // And only so many of those a day (Door.mayGoBack).
-    const unread = err instanceof TryError && !(err.free || err.ours) && (err.unread || (err.blank && err.wont)), full = Boolean(unread && door && admitted && !door.mayGoBack(admitted));
+    const paidFor = err instanceof ReelError || (err instanceof TryError && !err.free && (err.ours || err.unread || err.blank)), full = Boolean(paidFor && door && admitted && !door.mayGoBack(admitted));
     const theirs = full || (err instanceof TryError && !(err.free || err.unread || err.ours || err.blank)), givenBack = !theirs && await door?.giveBack(admitted, id);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
