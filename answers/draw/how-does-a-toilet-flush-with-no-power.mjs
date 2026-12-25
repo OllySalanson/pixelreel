@@ -2,13 +2,13 @@
 export const question = 'How does a toilet flush with no power?', title = 'NO POWER';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed.',
-  'Pressing the handle lifts a flap at the tank\'s bottom. It\'s like pulling the plug from a full bath.',
+  'Most toilets flush without power because water high in the tank falls by gravity. No motor or electricity is needed.',
+  'In many toilets, pressing the handle lifts a flap at the tank\'s bottom, like pulling a bath plug. In older British ones, it heaves the water up and over into a pipe instead.',
   'Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.',
   'In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through.',
   'When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.',
-  'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.',
-  'So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank.'
+  'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the right level.',
+  'So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won\'t work, so leave it until the power is back.'
 ];
 export const seconds = [7, 5.2, 6.4, 7, 7.5, 6.9, 6.4];
 
