@@ -1166,7 +1166,7 @@ describe('the website with the front door off', () => {
     const md = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8');
     const off = privacyDoor(null);
     const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies|keyscookie)\}\}/g, (all, key) => off[key]);
-    assert.ok(filled.includes(`- **Nothing that says who you are:** there are no accounts, so no names or email addresses.
+    assert.ok(filled.includes(`- **It never asks who you are:** there are no accounts, so no names or email addresses.
 - **A count, to stop misuse:** your internet address is counted for up to a day. It is never
   written down.
 - **A short note about each reel,**`));

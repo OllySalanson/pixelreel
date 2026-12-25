@@ -50,7 +50,7 @@ describe('email to hello@', () => {
 
   it('is said on the privacy page to go through the email company, where it does', () => {
     const door = { sitekey: 'x', ways: [] };
-    assert.match(privacyDoor({ ...door, hello: true }).doorwho, /What you write to hello@pixelreel\.pro goes through it too\./);
+    assert.match(privacyDoor({ ...door, hello: true }).doorwho, /What you write to hello@pixelreel\.pro goes through it too, and it keeps a copy\./);
     assert.doesNotMatch(privacyDoor(door).doorwho, /goes through it too/);
   });
 

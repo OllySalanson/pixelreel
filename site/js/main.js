@@ -11,7 +11,7 @@ import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
-import { startPlace } from './place.js';
+import { askFirst, startPlace } from './place.js';
 import { startPocket } from './pocket.js';
 import { startMaking } from './notes.js';
 import { ReelPlayer } from './player.js';
@@ -33,7 +33,7 @@ import { startWatching } from './watch.js';
 const wake = (part, ...given) => { try { return part(...given); } catch (fault) { setTimeout(() => { throw fault; }); } };
 
 wake(startOnePress);   // before anything hears a click: the second of a double-click on a button is let go
-wake(startCounting);   // first, so that it hears every reel played
+wake(startCounting, askFirst);   // first, so that it hears every reel played
 const link = /^#sign(in|ed)=/.test(location.hash);   // before the front door takes it out of the address
 if (document.documentElement.dataset.came !== undefined) import('./came.js').then(({ startCame }) => startCame({ link }), () => { /* this page is not counted */ });   // the owner's own count, where they have a page
 wake(startComfort);

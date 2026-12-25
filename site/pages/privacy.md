@@ -11,13 +11,13 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
 ## What it keeps
 
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for, the
-  name of a website it was made from, and the words you typed or pasted, or the start of them. That
-  can be the first lines of a letter, with your name.
+  website it was made from (its whole address, if you put that in the box), and the words you typed or
+  pasted, or the start of them. That can be the first lines of a letter, with your name.
 - {{nobody}}
 - {{counted}}
-- **A short note about each reel,** to improve the pictures: the first few words of its title, its
-  topic, what it showed, its country, and how, when and for how much it was made. The note stays
-  after the reel is gone.
+- **A short note about each reel,** to improve the pictures, and to see what is made and what it costs us: the
+  first few words of its title, its topic, what it showed, its country, the end of its link, when and how
+  it was made, and what that cost us. The note stays after the reel is gone.
 - **Some reels, to share:** ask a short question that says nothing about you, such as "Why is
   the sky blue?", and a copy of the question, its reel and the country may be kept, and given to
   others who ask the same. Never who asked. Never a reel made from a link, a photo or a file.
@@ -27,8 +27,9 @@ A photo, a file, a recording of you speaking and a page you link to are never ke
 ## How long, and how to delete
 
 A reel is kept until you delete it. Do that under Your reels, on the device it
-{{deletehere}}, or ask Claude in the chat where it was made. Some
-reels are on no list. Delete those on their own page, on the device they were made on.
+{{deletehere}}, or ask Claude in the chat where it was made. A few
+reels are on no list. Open the reel's own page, on the device it was made on, and delete it there. If
+you cannot, write to us with its link.
 
 A deleted reel's link stops working at once, and our spare copy goes 7 days later. A copy kept to
 share stays, and so does a video that somebody saved. If you change a line, the old one is kept
@@ -48,7 +49,8 @@ Reel or Anthropic opens the page. That website is not told who you are.
   deletes that
   [within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
   unless it breaks Anthropic's rules or the law says to keep it. Claude also says whether what you send sounds like somebody in trouble, so that who
-  to ring can come first. That is kept only with your reel. If you ask about something in the
+  to ring can come first. That is kept with your reel, and with your
+  account if you have one. If you ask about something in the
   news, a few words may go to the search company it uses.
 {{writers}}{{voice}}{{doorwho}}- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** runs the computers
   Pixel Reel is on, in Europe, and stores what Pixel Reel keeps.

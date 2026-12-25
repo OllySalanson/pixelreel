@@ -3516,7 +3516,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 - **Consent mode:** nothing is ever kept for adverts (`ad_storage`, `ad_user_data` and
   `ad_personalization` are denied, Google signals off). Analytics cookies are allowed, except
   in the EEA and Switzerland (`ASK_FIRST`), where the site asks nobody, so Google gets
-  cookieless pings only. A browser with Do Not Track or Global Privacy Control is not counted
+  cookieless pings only: by the internet address, as Google sees it, and by the device's own clock and the country chosen on it, as the site
+  does (`askFirst`, `site/js/place.js`; a browser that hides its clock is taken to be there). Nothing is kept on such a device only for counting, and what was goes. A browser with Do Not Track or Global Privacy Control is not counted
   at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device): nothing more is
   sent, and Google's cookies are taken off their device. There is no banner, as nobody is asked: every visit from the EEA and Switzerland tells Google no,
   so a settings page of Google's that says it finds no consent there is to be expected.

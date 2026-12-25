@@ -347,12 +347,14 @@ describe('a visitor\'s own device', () => {
 
   it('tells nothing, and keeps nothing, where the law wants somebody asked first: by where they are, whatever country they chose for their reels, or by the one they chose', async () => {
     // 25 Dec 2026: somebody in Berlin who had chosen the US was counted, as the choice hid where they are
-    for (const [zone, place] of [['Europe/Berlin', 'US'], ['Europe/Berlin', 'ANY'], ['Indian/Reunion', 'GB'], ['Europe/London', 'FR']]) {
-      const kept = { 'pixelreel-place': place };
+    for (const [zone, place] of [['Europe/Berlin', 'US'], ['Europe/Berlin', 'ANY'], ['Indian/Reunion', 'GB'], ['Europe/London', 'FR'], ['UTC', 'ANY'], ['Etc/GMT', 'ANY']]) {
+      const kept = { 'pixelreel-place': place, [CAME]: JSON.stringify({ opened: '2027-02-10' }) };   // and what was kept before anybody knew goes
+     
       await there(({ told, press }) => { press('pointerdown'); assert.deepEqual(told, [], `${zone}, ${place}`); }, { kept, zone });
       assert.equal(kept[CAME], undefined, `${zone}, ${place}`);
     }
     await there(({ told, press }) => { press('pointerdown'); assert.equal(told.length, 2); }, { kept: { 'pixelreel-place': 'US' }, zone: 'Europe/Kiev' });
+    await there(({ told, press }) => { press('pointerdown'); assert.equal(told.length, 2, 'a browser that will not say where it is, and somebody who has said'); }, { kept: { 'pixelreel-place': 'GB' }, zone: 'UTC' });
   });
 
   it('tells of somebody once they do something, and once a day', async () => {
@@ -521,8 +523,8 @@ describe('a visitor\'s own device', () => {
   it('is told all of this on the privacy page, where it is done, and nothing where it is not', () => {
     const door = { sitekey: 'x', ways: [] };
     for (const counting of ['G-ABCD1234', null]) {
-      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*pressed\s+Make it, watched, sent or opened a reel, used their last free one, or pressed the button in an email of ours;[^]*nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. In the EU, Iceland, Liechtenstein, Norway and Switzerland,\s+your device keeps nothing for this, and we do not count you/);
-      assert.equal(/Google is told of each too/.test(quietOf(counting, { ...door, counts: true }).website), Boolean(counting), 'and that Google is told the same, where it is');
+      assert.match(quietOf(counting, { ...door, counts: true }).website, /a count of its own[^]*pressed\s+Make it, watched, sent or opened a reel, used their last free one, or pressed the button in an email of ours;[^]*nothing that says who you are\.[^]*where you first came from[^]*which link of ours you pressed\. If your device says it is in the EU,\s+Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it\./);
+      assert.equal(/Google is told that each of these happened, and no more/.test(quietOf(counting, { ...door, counts: true }).website), Boolean(counting), 'and that Google is told the same, where it is');
       assert.match(quietOf(counting, { ...door, counts: true }).website, /choose Off under Count my\s+visits/);
       assert.doesNotMatch(quietOf(counting, door).website, /count of its own/);
     }

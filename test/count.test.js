@@ -67,7 +67,7 @@ describe('what Google is told', () => {
 });
 
 /** Counting begun on a page of the site, before Google's script is there: `work({ told, cookies, count })`, what was put by for Google, the cookies then, and count(value), a press on the switch. */
-const counting = (stored, work) => onPage(sitePage('how', AT, { counting: ID }), { stored }, async ({ document }) => {
+const counting = (stored, work, ask) => onPage(sitePage('how', AT, { counting: ID }), { stored }, async ({ document }) => {
   // Google's as it keeps them, for the whole of the site's domain, and one of the site's own
   let jar = [['_ga', 'pixelreel.pro'], ['_ga_MJV7K1QL78', 'pixelreel.pro'], ['pixelreel_who', '']];
   Object.defineProperty(document, 'cookie', { get: () => jar.map(([name]) => `${name}=1`).join('; '), set: (one) => { const [, name, domain = ''] = /^([^=]+)=; path=\/; max-age=0(?:; domain=(.+))?$/.exec(one); jar = jar.filter(([kept, of]) => kept !== name || of !== domain); } });
@@ -75,7 +75,7 @@ const counting = (stored, work) => onPage(sitePage('how', AT, { counting: ID }),
   Object.assign(globalThis.location, { href: `${AT}/how`, origin: AT, hostname: 'pixelreel.pro' });
   globalThis.window = globalThis;
   try {
-    startCounting();
+    startCounting(ask);
     const part = document.querySelector('[data-needs-count]');
     await work({ told: () => (globalThis.dataLayer ?? []).map((one) => (one.length === undefined ? one : [...one])), cookies: () => jar.map(([name]) => name), count: (value) => part.tell('change', { target: { name: 'count', value } }) });
   } finally { for (const name of ['window', 'dataLayer', `ga-disable-${ID}`]) delete globalThis[name]; }
@@ -117,6 +117,18 @@ describe('a page that counts', () => {
     await counting({ [COUNT_OFF]: 'off' }, ({ told, cookies }) => assert.deepEqual([told(), cookies()], [[], ['pixelreel_who']]));
   });
 
+  it('keeps no cookie, and nothing of its own, on a device that is where the law wants somebody asked first, whatever line it is on', async () => {
+    // Google goes by the internet address alone: a laptop in Berlin on its office's line in London had the cookie, and somebody from here on holiday kept theirs (25 Dec 2026)
+    const { firstTime } = await import('../site/js/count.js'), stored = {};
+    await counting(stored, ({ told, cookies }) => {
+      const says = told().slice(1).filter(([what]) => what === 'consent').map(([, , one]) => one.analytics_storage);
+      assert.deepEqual([says, cookies()], [['denied', 'denied'], ['pixelreel_who']]);
+      assert.deepEqual([firstTime('A'.repeat(22)), stored['pixelreel-counted']], [false, undefined]);
+    }, () => true);
+    await counting({ [COUNT_OFF]: 'off' }, () => assert.equal(firstTime('B'.repeat(22)), false, 'nor for whoever has said no'));
+    await counting({}, () => assert.equal(firstTime('C'.repeat(22)), true));
+  });
+
   it('only where the service is given a measurement ID', () => {
     assert.equal(measurementOf(` ${ID} `), ID);
     assert.equal(measurementOf('UA-1234-1'), null);
@@ -144,8 +156,8 @@ describe('a page that counts', () => {
     const privacy = sitePage('privacy', AT, { counting: ID });
     assert.match(privacy, /It counts its visits with Google Analytics/);
     assert.match(privacy, /never\s+sent anything you wrote or said/);
-    assert.match(privacy, /which pages are opened, which of our buttons are pressed, which reels are played, sent and made,\s+and why one could not be made\./);
-    assert.match(privacy, /In the EU, Iceland, Liechtenstein, Norway and Switzerland, there is no cookie\./);
+    assert.match(privacy, /which pages are opened and how far down people go, which of our buttons are pressed, when a reel is\s+played, sent or made \(and which, if it is one of our own\), and why one could not be made\./);
+    assert.match(privacy, /In the EU, Iceland, Liechtenstein, Norway and Switzerland, it counts with no cookie\./);
     assert.match(privacy, /choose Off under Count my visits, in Easier reading\. That takes\s+its cookie off your device too\./);
     assert.match(sitePage('privacy', AT), /It uses no cookies, no trackers and no adverts/);
   });
