@@ -1409,7 +1409,7 @@ describe('the pages, with the till off and on', () => {
       if (!['you', 'plans'].includes(name)) assert.deepEqual(foot(page(name, off)), foot(page(name, null)), name);
     }
     assert.deepEqual(foot(page('plans', on)).filter(([, , more]) => more.includes('aria-current')).map(([, href]) => href), ['/plans']);
-    assert.match(page('how', on), /a month\. <a href="\/plans">See the prices<\/a><\/p>/);
+    assert.match(page('how', on), /a month\.<\/span> <a href="\/plans">See the prices<\/a><\/span><\/p>/);
     assert.doesNotMatch(page('how', off), /\/plans/);
   });
 
@@ -1512,7 +1512,7 @@ describe('the pages, with the till off and on', () => {
     assert.match(terms, /14 days[\s\S]*<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
     assert.match(privacyDoor(on).nobody, /If you pay: which plan, until when, what you\s+paid and when, Stripe's numbers for you, and your time zone/);
-    assert.match(page('how', on), /From £1 or \$2 a month/);
+    assert.match(page('how', on), /<span class="whole">Want more\?<\/span> <span class="whole">3 for <span data-cost>£1<\/span> a month\.<\/span>/, 'what it buys, and one country\'s price');
     assert.ok(page('home', on).includes('data-till'));
   });
 
