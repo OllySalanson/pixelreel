@@ -175,16 +175,17 @@ export const isOurs = (asked) => asked.length <= LISTED_MOST && LISTED.has(asWri
  * child's own words had thirty-six cartoon faces under them, and a bow at the end (24 Dec 2026). So a reel is quiet, unless it is known to be light,
  * and Claude's word that it is ordinary is not enough (moment.mjs). Its page says so to anybody with the link, and tells them nothing else of what was typed.
  */
-export const isPlayful = (reels, id, status) => isOurOwn(reels, id, status);
+export const isPlayful = (reels, id, status, notes) => isOurOwn(reels, id, status, notes);
 
 /**
  * Whether reel `id` is one of the site's own questions, word for word, and unchanged since. Only then is it called by its name outside its page,
  * where anybody may read it with nobody's leave: a phone's lock screen, the browser's tabs and history, a file saved. A child who asked about
  * their uncle put the phone down, and its lock screen said "When someone keeps coming into your room" (24 Dec 2026). Every other is "Pixel Reel" there.
+ * `notes` gives what it was asked with, for whoever has it to hand.
  */
-export async function isOurOwn(reels, id, status) {
+export async function isOurOwn(reels, id, status, notes = () => reels.notesOf(id)) {
   if (status.changed || reels.private.has(id)) return false;
-  return status.from?.what === 'question' && !status.follows && isOurs((await reels.notesOf(id)).join('\n'));
+  return status.from?.what === 'question' && !status.follows && isOurs((await notes()).join('\n'));
 }
 
 /**

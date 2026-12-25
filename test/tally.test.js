@@ -437,6 +437,13 @@ describe('counts that outlast the service', () => {
     await new Promise((ok) => setTimeout(ok, 60));
     assert.ok(lists > looked, 'it goes on looking');
     assert.equal(held.length, counted, 'and holds nothing for it');
+    const said = () => JSON.parse(store.files.get('counts/copy-a.json')).at;
+    for (let i = 0; i < 3; i++) {
+      now.at += 6 * 60_000;
+      await new Promise((ok) => setTimeout(ok, 40));
+      assert.equal(said(), now.at, 'it says every five minutes that it is still running, for another copy to see');
+    }
+    assert.equal(held.length, counted, 'and holds nothing for that');
     alone = true;
     await new Promise((ok) => setTimeout(ok, 20));
     const before = lists;

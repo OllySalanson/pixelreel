@@ -4,7 +4,7 @@ export const question = 'How do they get the caffeine out of coffee?', title = '
 export const says = [
   'They wash caffeine out before roasting, while beans are still green. Then they roast them as usual.',
   'First they steam the green beans, then soak them in hot water. Caffeine dissolves out, like colour from tea.',
-  'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
+  'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.',
   'Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.',
   'Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid.',
   'Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all.'

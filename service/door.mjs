@@ -170,6 +170,7 @@ export class Door {
     this.making = new Map();   // the reels of each account still being made here, and the email that waits for the last of them (under, over)
     this.post = post;
     this.paused = () => false;   // whether no reel can be written just now, which the service knows (createService)
+    this.tries = null;           // and the day's number of reels, where there is one (RateLimit, limits.mjs)
     if (owner) owner.post = post;
     this.endings = new Endings({ db, fit, log });   // what members whose plan gives it have at the end of their reels
     this.signIns = new SignIns({ db, secret: settings.secret, now });
@@ -249,6 +250,13 @@ export class Door {
    */
   async admit(req, { caller, button = false, hold = HOLD.question, quiet = null }) {
     const refuse = (status, body) => ({ refused: { status, body } });
+    const none = {
+      stop: () => refuse(503, { error: FULL_SAYS, full: true, back: dayEnds(this.now()) }),
+      paused: () => refuse(503, { error: PAUSED_SAYS, full: true, paused: true })
+    };
+    // asked to sign in only where that would get them one: told "Sign in to make more." on a day whose reels were all made,
+    // somebody did, and was told there were none (24 Dec 2026)
+    const signUp = async (error) => none[await this.noneNow()]?.() ?? refuse(401, { error, signup: true });
     if (!button) {
       // A page that has the robot check always says so (throughDoor in site/js/door.js), with an empty one for a thing to try. One
       // that says nothing was opened while the door was off: a tab left open as the door was switched on, or an app a phone kept.
@@ -284,19 +292,19 @@ export class Door {
         const { most, period } = this.settings.without;
         if (!button) {
           admitted.device = await this.#device(req, period);
-          if (admitted.device.counted >= most) return refuse(401, { error: SIGN_UP_SAYS.more, signup: true });
+          if (admitted.device.counted >= most) return await signUp(SIGN_UP_SAYS.more);
         }
-        if (this.connections.count(caller) >= this.settings.perConnection) return refuse(401, { error: admitted.device?.counted ? SIGN_UP_SAYS.more : SIGN_UP_SAYS.one, signup: true });
+        if (this.connections.count(caller) >= this.settings.perConnection) return await signUp(admitted.device?.counted ? SIGN_UP_SAYS.more : SIGN_UP_SAYS.one);
         admitted.connection = this.connections.add(caller);
       }
       if (this.money) {
         const held = await this.money.hold(hold, { free: !account });
         if (held.refused) {
           this.release(admitted);
-          if (held.refused === 'pot') return refuse(401, { error: SIGN_UP_SAYS.one, signup: true });
-          if (held.refused === 'stop') return refuse(503, { error: FULL_SAYS, full: true, back: dayEnds(this.now()) });
+          if (held.refused === 'pot') return await signUp(SIGN_UP_SAYS.one);
+          if (held.refused === 'stop') return none.stop();
           if (held.refused === 'busy') return refuse(503, { error: BUSY_SAYS, full: true, busy: true });   // with the ready reels offered (notes.js)
-          return refuse(503, { error: PAUSED_SAYS, full: true, paused: true });
+          return none.paused();
         }
         admitted.ticket = held.ticket;
       }
@@ -308,10 +316,11 @@ export class Door {
     }
   }
 
-  /** Why nobody can have a new reel made just now, whatever they pay: 'stop' with the day's money spent, 'paused' while none can be written, or null. The step before Pay says it. */
+  /** Why nobody can have a new reel made just now, whatever they pay: 'stop' with the day's money spent or its reels all made, 'paused' while none can be written, or null. The step before Pay says it, and whoever would be asked to sign in for one. */
   async noneNow() {
     if (this.paused()) return 'paused';
-    return (await this.money?.full(HOLD.question).catch(() => false)) ? 'stop' : null;
+    const [day, spent] = await Promise.all([this.tries?.none(), this.money?.full(HOLD.question).catch(() => false)]);
+    return day ?? (spent ? 'stop' : null);
   }
 
   /** The reel `admitted` was let in for is begun, as `id`: the headers to answer with (the device's cookie, with it listed). */

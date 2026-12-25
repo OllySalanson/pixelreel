@@ -21,6 +21,7 @@ import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
+import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
@@ -183,7 +184,7 @@ const LETTER_MS = 30 * 60_000, HANDED_MS = 60_000;
 /** How many of them are kept: more than anybody changes at a sitting. */
 const LINES_KEPT = 60;
 /** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on; a link whole (noteFits), as a part of one leads nowhere. */
-const cutNote = (note) => (typeof note === 'string' && !noteFits(note) ? `${note.slice(0, NOTE_MAX)}...` : note);
+const cutNote = (note) => (typeof note === 'string' && !noteFits(note) ? `${firstPart(note, NOTE_MAX)}...` : note);
 
 /** What a reel's status says when its voice could not be recorded, or its video made: the waiting page then says so. */
 const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', plain: true, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
@@ -233,6 +234,11 @@ export const MAKING = 'making';
 export const GOING = 'going';
 /** How long until what the store would not give up is asked for again. */
 export const GOING_AGAIN_MS = 10 * 60_000;
+/**
+ * How long until the store is told again how a reel ended, in ms, where it could not take it: twice as long after each time, a minute at the most,
+ * and for ten minutes (untilTaken()).
+ */
+const AGAIN_MS = 2000, AGAIN_MOST_MS = 60_000, AGAIN_FOR_MS = 10 * 60_000;
 /** Written once every unfinished reel has its mark: until then a start looks at every reel, as builds before the marks left none (resume()). */
 const MAKING_SINCE = `${MAKING}/since.json`;
 /** True if reel `status` is not finished: a start must pick it up (resume()). One the service makes for itself is, until it is deleted. */
@@ -501,7 +507,7 @@ export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs',
 
 /**
  * A reel that looked something up, with what it looked up said in its last caption, in its own
- * language (checkedLine in site/js/checked.js): "Checked on 12 December. From: Sky Sports." That
+ * language (checkedLine in site/js/checked.js): "Checked on 12 December 2026. From: Sky Sports." That
  * caption is the service's, made from the pages the search really gave, never Claude's. A last
  * scene with no words to say had its caption read aloud, so it keeps those words to say.
  */
@@ -519,7 +525,7 @@ function withChecked(raw, checked, language) {
  */
 function unchecked(raw, checked, language) {
   const last = raw.scenes.at(-1);
-  if (!checked || last.caption !== checkedLine(checked, language)) return raw;
+  if (!checked || ![true, false].some((year) => last.caption === checkedLine(checked, language, { year }))) return raw;   // with the year, or as a reel made before 25 December 2026 has it
   const first = sentencesOf(last.say ?? '')[0]?.trim();
   return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, caption: first && first.length <= LIMITS.captionChars ? first : last.title }] };
 }
@@ -618,11 +624,11 @@ export class Reels {
    *   story wound back on to its reel (isPlayful in next.mjs): none may, unless this says so
    * @param {string} [options.pictures]   'stage', or 'cards' to take only the cards, as before the stage (PIXELREEL_PICTURES; PICTURE_MODES in mcp.mjs)
    */
-  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), mended = mends(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {} }) {
+  constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), mended = mends(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, during = asItIs, log = () => {}, againMs = AGAIN_MS }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
     // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing'), for the site's owner (owner.mjs)
-    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, mended, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during });
+    Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, mended, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, log, during, againMs });
     this.settled = () => {};   // told of each reel as it can be watched, or has failed: the front door's too (Door.over)
     this.saidLate = async () => {};   // told of a reel whose kind of moment was said only as it was watched (judgeLate). The front door's too
     this.giveBack = async () => false;   // gives back what a reel was counted against (`counted`, begin()): true once it is. The front door's, where there is one (createService)
@@ -877,11 +883,21 @@ export class Reels {
    * has gone, or could not be recorded.
    */
   async borrow(from, to, lines) {
-    const manifest = (await this.status(from))?.state === 'ready' ? await this.manifest(from) : null;
+    return this.#carry((await this.status(from))?.state === 'ready' ? await this.manifest(from) : null, (name) => this.file(from, name), to, lines);
+  }
+
+  /** borrow() from a reading kept at `at` in the store (Saved.readings), which is of `to`'s own reader. */
+  async borrowKept(at, to, lines) {
+    const manifest = await this.store.get(`${at}/audio/manifest.json`);
+    return this.#carry(manifest && JSON.parse(manifest), (name) => this.store.get(`${at}/${name}`), to, lines);
+  }
+
+  /** borrow()'s work: the recordings of `lines` that `manifest` lists, each had by `fileOf(name)`, put in reel `to`. How many. */
+  async #carry(manifest, fileOf, to, lines) {
     const wanted = new Set(lines), kept = [];
     for (const clip of manifest?.clips ?? []) {
       if (!wanted.has(clip?.text) || !MADE_CLIP.test(clip.file)) continue;
-      const bytes = await this.file(from, `audio/${clip.file}`);
+      const bytes = await fileOf(`audio/${clip.file}`);
       if (!bytes) continue;
       await this.put(to, `audio/${clip.file}`, bytes);
       kept.push(clip);
@@ -1042,9 +1058,11 @@ export class Reels {
    * With `alongside`, the same scenes are being read by that reader for another reel already: this one is not lined up to be
    * read, costs nothing and keeps nobody out, and is given that reading as it comes (follow()).
    * With `words`, the copy's reel.json with lines of it put right (mends.mjs), it is that that is read, and is its own.
+   * With `had`, a folder in the store with what that reader has read of it before, those lines are taken from there, and only the rest are read.
+   * With `lasting` it is read for one of the answers' own pages, which plays it itself (Saved.readRest): nobody's reel, so it has no line in the day book, and no film.
    * `as` is what pressed() gave for the press it is handed out for: its id, and its key, as for begin().
    */
-  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null } = {}) {
+  async adopt(from, of, { notes = null, owned = false, kept = null, made = null, reader = null, spare = false, alongside = false, words = null, own = null, as = null, had = null, lasting = false } = {}) {
     if (reader && !alongside) this.mayWait(reader, own?.first === true);
     const there = (await this.store.list(from)).map((key) => key.slice(from.length + 1));
     if (!there.includes('reel.json') || !there.includes('audio/manifest.json')) return null;
@@ -1064,6 +1082,8 @@ export class Reels {
     }
     await this.#theirs(status, own);
     if (made?.phone) status.tall = true;
+    if (lasting) status.lasting = true;
+    if (reader && !alongside && had) status.had = had;   // fetched when its turn comes (run)
     const played = await this.#playedFrom(from, raw, (name) => there.includes(name), Boolean(status.end));
     status.copy = { from, voice: !reader, ...played.copy, ...(words ? { card: false } : {}) };
     if (words) await this.put(id, 'reel.json', JSON.stringify(words));
@@ -1088,7 +1108,7 @@ export class Reels {
     Object.assign(status, helpKept(notes ? helpAsked(notes.at(-1)) : null, { ...raw, topic: status.topic }));
     await this.save(status);
     const key = owned ? await this.keyFor(id, as?.key) : null;
-    await this.book(id, noted);
+    if (!lasting) await this.book(id, noted);
     if (reader && !alongside) this.enqueue(this.voiceJob(status));
     else if (status[ownFilm(status)] === 'queued') this.enqueue({ id, kind: ownFilm(status) });
     return key ? { ...status, key } : status;
@@ -1448,7 +1468,8 @@ export class Reels {
     const held = this.private.has(id) ? null : this.letters.get(id);
     if (!held) return null;
     const as = JSON.stringify(scenes.map(({ title, caption, say }) => [title, caption, say]));
-    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(isLetter(held.words) ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
+    const letter = held.scenes !== as && isLetter(held.words);
+    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(letter ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
     return held.slips;   // none by now is said too, so that a page takes away what it had
   }
 
@@ -1587,7 +1608,41 @@ export class Reels {
     this.checks.delete(id);
     this.website.delete(id);
     if (this.handed.has(id)) return;
-    if ((await this.status(id))?.state === 'writing') await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
+    await this.tell(id, async () => {
+      if (this.writing.has(id) || this.beside.has(id) || (await this.status(id))?.state !== 'writing') return;   // the same press may have begun it again meanwhile
+      await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}) });
+    });
+  }
+
+  /**
+   * Has the store keep how reel `id` ended, as `say` writes it. Where the store cannot take it just then, it is told again behind, until it can: it was
+   * told once, so a reel that failed while the store was in trouble said for good that it was being made, and whoever waited at its page waited for
+   * nothing, till another copy of the service woke (24 Dec 2026).
+   */
+  async tell(id, say) {
+    try {
+      await say();
+    } catch (err) {
+      if (this.stopped) throw err;
+      this.log(`${id}: the store could not take how it ended, and is told again until it can: ${err.message}`);
+      this.during('how a reel ended', this.untilTaken(say, this.againMs)).then(() => this.log(`${id}: the store has how it ended now`),
+        (last) => this.log(`${id}: the store was not told how it ended: ${last.stack ?? last}`));
+    }
+  }
+
+  /**
+   * Does `work`, which the store has a part in, again and again until it is done, first after `ms`: the store may be out of reach for minutes. What is
+   * still not done after AGAIN_FOR_MS, or as this copy stops, is left to the next (resume()), and so is what no wait can mend: something kept that cannot be read.
+   */
+  async untilTaken(work, ms = 0) {
+    for (const from = this.now(); ; ms = Math.min(ms * 2 || this.againMs, AGAIN_MOST_MS)) {
+      if (ms) await new Promise((ok) => { setTimeout(ok, ms).unref(); });
+      try {
+        return await work();
+      } catch (err) {
+        if (this.stopped || err instanceof SyntaxError || this.now() - from > AGAIN_FOR_MS) throw err;
+      }
+    }
   }
 
   /**
@@ -1742,9 +1797,9 @@ export class Reels {
    * It shows too the pictures it was made wanting that the bank has since (shown()), and each scene in the weather it is about (inWeather());
    * and words under a picture that were put right since are right in it (mends.mjs).
    */
-  async written(id) {
-    const bytes = await this.file(id, 'reel.json');
-    return bytes ? laidOut(this.inWeather(id, await this.shown(id, this.mended.captioned(JSON.parse(bytes))))).raw : null;
+  async written(id, status = undefined) {
+    const bytes = await this.file(id, 'reel.json', status);
+    return bytes ? laidOut(this.inWeather(id, await this.shown(id, this.mended.captioned(JSON.parse(bytes)), status))).raw : null;
   }
 
   /** The mark of the drawn answers that reel.json `raw` is watched with (answers.mjs), or null where it has none. */
@@ -1758,8 +1813,12 @@ export class Reels {
    */
   async reel(id) {
     const raw = await this.written(id);
+    return this.#drawnOver(id, raw, () => this.manifest(id));
+  }
+
+  async #drawnOver(id, raw, manifest) {
     try {
-      return raw && this.drawnMark(raw) !== null ? this.answers.over(raw, await this.manifest(id)) : raw;
+      return raw && this.drawnMark(raw) !== null ? this.answers.over(raw, await manifest()) : raw;
     } catch (err) {
       this.log(`${id}: its drawn answers could not be put in: ${err.message}`);
       return raw;
@@ -1767,11 +1826,23 @@ export class Reels {
   }
 
   /**
+   * All that whoever watches reel `id` is sent of it, `status` its own: `raw`, as written() has it; `reel`, as reel() does; its `manifest`, and its `cast`.
+   * Each file is asked of the store once, and both together: one after another, and some twice, a reel that was ready took thirteen asks to begin (24 Dec 2026).
+   */
+  async watched(id, status) {
+    const [raw, manifest] = await Promise.all([this.written(id, status), this.manifest(id, status)]);
+    return { raw, manifest, reel: await this.#drawnOver(id, raw, () => manifest), cast: this.#castOf(raw) };
+  }
+
+  /**
    * Who and what was in reel `id` before its scenes were drawn again, for the bow at its end (bow.js): a drawn answer is one big picture, with
    * nobody in it to come back on. Null for a reel with none, whose own scenes say so.
    */
-  async cast(id) {
-    const raw = await this.written(id);
+  async cast(id, status = undefined) {
+    return this.#castOf(await this.written(id, status));
+  }
+
+  #castOf(raw) {
     if (!raw || this.drawnMark(raw) === null) return null;
     return { scenes: raw.scenes.map(({ say, caption, picture }) => ({ say, caption, picture })), ...(raw.drawings ? { drawings: raw.drawings } : {}) };
   }
@@ -1796,7 +1867,7 @@ export class Reels {
    * reel made before the service handed reels the bank's pictures has, a person labelled "Bee". A card for somebody ("police") shows
    * them, as a reel written now does. A country's flag is the bank's own of today (flagsNow). Where anything fails, the rest as it is.
    */
-  async shown(id, made) {
+  async shown(id, made, status = undefined) {
     if (!this.bank?.find || this.pictures === 'cards') return made;
     let raw = made;
     try {
@@ -1807,7 +1878,7 @@ export class Reels {
       for (const scene of Array.isArray(raw?.scenes) ? raw.scenes : []) {
         for (const th of scene?.picture?.type === 'stage' && Array.isArray(scene.picture.things) ? scene.picture.things : []) if (typeof th?.label === 'string') labels.push(th.label, th.label.trim().split(/\s+/).at(-1));   // a label names a thing by its last word too (wishedFor)
       }
-      const wished = labels.length ? (await this.status(id))?.missing ?? [] : [];
+      const wished = labels.length ? (status === undefined ? await this.status(id) : status)?.missing ?? [] : [];
       if (!cards.length && !wished.length) return raw;
       const found = new Map();
       for (const text of new Set([...cards, ...labels, ...wished].filter((text) => typeof text === 'string'))) found.set(text, await this.bank.find(text));
@@ -1830,10 +1901,13 @@ export class Reels {
    */
   async file(id, name, status = undefined) {
     if (!isId(id) || this.removed.has(id)) return null;
-    const own = await this.store.get(`reels/${id}/${name}`);
-    if (own) return own;
-    const copy = (status === undefined ? await this.status(id) : status)?.copy;
-    return fromCopy(copy, name) ? this.store.get(`${copy.from}/${name}`) : null;
+    const its = this.store.get(`reels/${id}/${name}`);
+    // the copy's is asked for beside it where it is known to have one: a reel handed out from a copy has few files of its own, so each was waited for twice
+    const copied = async (of) => (fromCopy(of?.copy, name) ? this.store.get(`${of.copy.from}/${name}`) : null);
+    if (status === undefined) return (await its) ?? copied(await this.status(id));
+    const theirs = copied(status);
+    theirs.catch(() => {});   // it matters only where there is none of its own
+    return (await its) ?? theirs;
   }
 
   /** Every file reel `id` plays from, by name, with the key it is kept under: its own, and those of the copy it was handed out from that it has none of its own of (file()). */
@@ -2156,7 +2230,7 @@ export class Reels {
     const going = await this.store.list(GOING).catch((err) => { this.log(`could not see which reels were being deleted: ${err.stack ?? err}`); return []; });
     for (const id of going.map((key) => key.slice(GOING.length + 1)).filter(isId)) this.removed.add(id);
     for (const id of this.removed) await this.clear(id);
-    return this.resume();
+    return this.untilTaken(() => this.resume());   // the store may be in trouble at this very moment, and nothing else picks them up
   }
 
   /**
@@ -2615,9 +2689,12 @@ export class Reels {
       await this.work(job);
     } catch (err) {
       this.log(`job ${job.kind} ${job.id} failed: ${err.stack ?? err}`);
-      const status = await this.status(job.id);
-      if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.unheard(job.id);
-      else if (inTheMaking(status, job.kind)) await this.update(job.id, filmFailed(job.kind));
+      await this.tell(job.id, async () => {
+        if ([...this.queue, ...this.active].some((one) => one !== job && one.id === job.id && one.kind === job.kind)) return;   // begun again meanwhile
+        const status = await this.status(job.id);
+        if (job.kind === 'voice' && ['queued', 'recording'].includes(status?.state)) await this.unheard(job.id);
+        else if (inTheMaking(status, job.kind)) await this.update(job.id, filmFailed(job.kind));
+      });
     } finally {
       await this.afterDeleted(job.id);
     }
@@ -2632,6 +2709,10 @@ export class Reels {
       const lines = reelFromData(await this.reel(id)).scenes.map((scene) => scene.say);
       const kept = await this.borrow(status.improves, id, lines);
       await this.update(id, { improves: undefined, kept: kept || undefined });
+    }
+    if (kind === 'voice' && status.had) {
+      const kept = await this.borrowKept(status.had, id, reelFromData(await this.reel(id)).scenes.map((scene) => scene.say)).catch((err) => { this.log(`${id}: what was read before could not be had, so all of it is read: ${err.message}`); return 0; });
+      await this.update(id, { had: undefined, kept: kept || undefined });
     }
     // its facts are checked as it waits its turn: what was wrong and is known by now is put right before a word is read
     const check = kind === 'voice' && status.facts === 'checking' ? this.checks.get(id) ?? { back: true, found: null } : null;   // none: the service started again since
@@ -2804,7 +2885,7 @@ export class Reels {
           const reel = reelFromData(raw), clipFor = clipLookup(manifest);
           const seconds = Math.round(timeline(reel.scenes.map((s) => narrationMs(s, clipFor(s)))).total / 1000);
           // and its video straight after, for whoever wants to send it as a file, or paste its link where a video is shown
-          const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && ['none', 'failed', undefined].includes(then?.[film]);
+          const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && !then?.lasting && ['none', 'failed', undefined].includes(then?.[film]);
           // its video is lined up before anyone can read that it is ready, so that whoever asks for it then finds it waiting
           // (requestVideo); the video's own changes to the status still come after this one, as a reel's are made in turn (update)
           const ready = this.update(id, { ...VOICE_DONE, seconds, longest: longestName(raw), ...(video ? { [film]: 'queued' } : {}) });
