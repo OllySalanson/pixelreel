@@ -7,7 +7,7 @@ import { GAP_MS } from '../src/timing.js';
 
 /** The recorder is taken to be this much slower than it has been so far, to be on the safe side. */
 export const MARGIN = 1.25;
-/** How long a line that is ready may be on its way to whoever plays it, in seconds: their page asks every two (WATCH_MS, site/js/watch.js). */
+/** How long a line that is ready may be on its way to whoever plays it, in seconds: their page asks every two (askAgainIn, site/js/reels.js). */
 export const TOLD_S = 2;
 /** How long a player is at a line, in seconds: the line, and the pause after it. A short one is over as soon as it has been said: counted as the 4 seconds a scene with no voice lasts, one reel in ten that Peter reads stopped for its next line (25 Dec 2026). */
 const played = ({ seconds }) => seconds + GAP_MS / 1000;
@@ -17,8 +17,7 @@ const played = ({ seconds }) => seconds + GAP_MS / 1000;
  * lines in order: { seconds, ready }, the length real for a line that is recorded and a guess
  * for one that is not. `pace` is how long the recorder has been taking over a second of
  * speech, and `spent` how long it has been at the line in hand, in seconds. The player
- * reaches a scene after every scene before it (its line, or the least a scene lasts, and the
- * pause after); the recorder has a line ready after the unrecorded lines up to and including
+ * reaches a scene after every scene before it (its line, and the pause after); the recorder has a line ready after the unrecorded lines up to and including
  * it. A recorder that is overdue with the line in hand is not keeping to its pace, so
  * nothing is promised on it.
  */

@@ -32,6 +32,46 @@ describe('a line still being recorded', () => {
     });
   });
 
+  it('keeps its picture still until it comes', () => {
+    let now = { state: 'recording', title: 'Tea', reel: reelOf(FOUR), clips: clipsOf(FOUR, 1), playable: true, lines: 4, recorded: 1, guesses: [] };
+    return watching({ id, answer: () => now }, async ({ page, pass }) => {
+      page.start();
+      await pass(8500);
+      assert.deepEqual([page.player.index, page.narrator.lastSource], [1, 'waiting']);
+      assert.ok(page.player.elapsedMs < 100, `${page.player.elapsedMs} ms into a picture with nobody saying a word`);
+      now = { state: 'ready', title: 'Tea', reel: reelOf(FOUR), clips: clipsOf(FOUR) };
+      await pass(4000);
+      assert.equal(page.narrator.lastSource, 'clip');
+      assert.ok(page.player.elapsedMs > 500, 'and goes on with it');
+    });
+  });
+
+  it('that is put right while it is paused in the middle is said again from its top, as it is now', () => {
+    const wrong = [FOUR[0], 'You have fourteen days to pay.', ...FOUR.slice(2)], right = wrong.with(1, 'You have twenty eight days to pay.');
+    let now = { state: 'recording', title: 'Tea', reel: reelOf(wrong), clips: clipsOf(wrong, 4), playable: true, lines: 4, recorded: 4, guesses: [] };
+    return watching({ id, answer: () => now }, async ({ page, said, pass }) => {
+      page.start();
+      await pass(500);
+      page.onward();
+      await pass(1500);
+      page.toggle();
+      now = { state: 'ready', title: 'Tea', reel: reelOf(right), clips: clipsOf(right).with(1, { text: right[1], file: `${BASE}/r/${id}/audio/s9.mp3`, seconds: 4 }) };
+      await pass(6000);
+      page.toggle();
+      await pass(500);
+      assert.deepEqual([page.player.index, page.show.reel.scenes[1].say], [1, right[1]]);
+      assert.ok(page.player.elapsedMs <= 600, 'from its top');
+      await pass(9000);
+      assert.deepEqual(said.map(({ by }) => /s\d/.exec(by)[0]).slice(0, 4), ['s1', 's2', 's9', 's3']);
+      // and one that nobody has touched goes on from where it was
+      page.toggle();
+      const at = page.player.elapsedMs;
+      await pass(1000);
+      page.toggle();
+      assert.ok(at > 500 && page.player.elapsedMs >= at);
+    });
+  });
+
   for (const [what, press] of [['a pause', (p) => { p.pause(); p.play(); }], ['the sound switched off', (p) => p.setMuted(true)]]) {
     it(`goes on from the top of its scene after ${what}`, (t) => {
       t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 0 });
