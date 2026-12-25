@@ -1235,7 +1235,7 @@ async function lengthsSoon({ saved }, most) {
 function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = null, lasts = null } = {}) {
   const { baseUrl, fresh, pages, counting, door } = context;
   // a link to one of the picture bank's cartoons says it, and shows it, wherever it is sent (daft.mjs); there are millions, so none is kept
-  const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon) } : {};
+  const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon), link: `${baseUrl}/bank?cartoon=${addressOf(cartoon)}` } : {};
   // the wall says how long each of its reels is, so it is made again where one of them has changed
   const said = lasts ? JSON.stringify([...lasts]) : '';
   let page = fresh || cartoon ? null : pages.get(name);
@@ -1286,6 +1286,9 @@ function sendPressPack(req, res, context) {
  * (/watch/<name>/card.png): drawn once, the way a made reel's is, and the site's own card if
  * it cannot be.
  */
+/** What stands on the picture of a link to one of the site's own reels (`things`, drawCard), where nothing in it says what it is about: somebody in a red shirt was the offside rule. */
+const WATCH_THINGS = { 'offside-rule': ['football'], 'time-slows-down': ['stopwatch', 'twin-ship'] };
+
 async function sendWatchCard(req, res, name, { reels, cards, fresh, log }, { given = null, ...how } = {}) {
   if (fresh || !cards.has(name)) {
     try {
@@ -1521,7 +1524,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (lasting && LASTING.includes(lasting[2])) { await sendLasting(req, res, lasting.slice(1), context); return; }
       const watch = /^\/watch\/([a-z0-9-]+)(\/card\.png|\/play\.json|\/embed)?$/.exec(path);
       if (reading && watch && WATCH.includes(watch[1])) {
-        if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context);
+        if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context, { things: WATCH_THINGS[watch[1]] ?? null });
         else if (watch[2] === '/embed') sendExampleEmbed(req, res, watch[1], context);
         else if (watch[2]) sendExamplePlay(res, watch[1], context);
         else sendSitePage(req, res, 200, `watch/${watch[1]}`, context);
