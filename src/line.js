@@ -3,7 +3,7 @@
 // say Tuesday too. The reel's page does it as the words are typed (site/js/line.js), so the picture is right before
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
-import { countsSomething, endsOf, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, twoOf, writtenAs } from './pieces.js';
+import { MONTH, countsSomething, endsOf, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, twoOf, writtenAs } from './pieces.js';
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
@@ -77,6 +77,8 @@ const bare = (word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, '');
 
 /** The most words of a swap that is looked for in what the scene shows: a longer one is a sentence written anew, not a word put right. */
 const SWAP_MOST = 6;
+/** The most places a line is changed in for what its scene shows to be looked through: more is a line written anew, or one made to take half a minute (25 Dec 2026). */
+const CHANGES_MOST = 20;
 /** As many pieces beside one that stands twice in the line are looked at to tell which it is: "9 to 5" of "9 to 5, or 9 to 1". */
 const BESIDE_MOST = 3;
 /** Two changes with no more words than this between them are one: "under the stairs" became "in the cellar", not "under" "in" and "stairs" "cellar". */
@@ -99,11 +101,12 @@ function toldBy(text, line, i, all) {
   const beside = (at, step) => {
     const said = [];
     let n = at + step;
-    for (; line[n]?.kind === 'word' && !/[.,;:!?]/.test(step > 0 ? text.slice(line[n - 1].end, line[n].at) : text.slice(line[n].end, line[n + 1].at)); n += step) if (!SMALL.has(line[n].key) && line[n].key !== 'to') said.push(oneOf(line[n].key));
+    for (; line[n]?.kind === 'word' && !/[.,;:!?]/.test(step > 0 ? text.slice(line[n - 1].end, line[n].at) : text.slice(line[n].end, line[n + 1].at)); n += step) if (step > 0 && /^(?:and|or|but|then|while)$/.test(line[n].key)) break; else if (!SMALL.has(line[n].key) && line[n].key !== 'to') said.push(oneOf(line[n].key));
+    if (step > 0 && !said.length && line[n] && line[n].kind !== 'word' && line[n + 1] && MONTH.test(line[n + 1].key)) said.push(oneOf(line[n + 1].key));   // "£50 on 1 May": the one in May
     if (step > 0 && line[n] && line[n].kind !== 'word' && said.at(-1) === oneOf(line[n - 1].key ?? '')) said.pop();   // "from stop 5": the stop is the next number's
     return said;
   };
-  const of = (at) => { const after = beside(at, 1); return after.length ? [...after, ...(line[at - 1]?.kind === 'word' && !SMALL.has(line[at - 1].key) ? [oneOf(line[at - 1].key)] : [])] : beside(at, -1); };
+  const of = (at) => { const after = beside(at, 1), unit = countsSomething(line, at) && after.length === 1; if (unit) return [...after, ...beside(at, -1)]; return after.length ? [...after, ...(line[at - 1]?.kind === 'word' && !SMALL.has(line[at - 1].key) ? [oneOf(line[at - 1].key)] : [])] : beside(at, -1); };
   const own = of(i), other = all.filter((at) => at !== i).flatMap(of);
   return { own: own.filter((word) => !other.includes(word)), other: other.filter((word) => !own.includes(word)) };
 }
@@ -131,6 +134,7 @@ export function swapsIn(was, now) {
     here[1] = i;
     here[3] = j;
   }
+  if (changes.length > CHANGES_MOST) return [];
   // each is of whole words, but for whose a thing is: "Anna's" for "Ben's" is Anna for Ben
   const whose = ([i, k, j, l]) => k > i && l > j && keys[k] === "'s" && news[l] === "'s" && !IS_SHORT.has(keys[k - 1]);
   for (const one of changes) {
@@ -201,7 +205,7 @@ export function swapped(text, swaps, { strictly = false } = {}) {
   const put = (from, last, to) => {
     const begins = shown[from].at, { end } = shown[last - 1];
     if (places.some((one) => begins < one.end && end > one.at)) return;
-    const written = lettersOf(words.slice(begins, end), to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
+    const written = lettersOf(words.slice(begins, end), shown[from].kind !== 'word' && /^\p{Ll}/u.test(words[begins]) ? to.charAt(0).toLowerCase() + to.slice(1) : to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
     places.push({ at: begins, end: whose ? end + 1 : end, to: whose ? `${written}${words[end]}s` : written });   // "James' book" is "Peter's book"
   };
   const find = (swap) => {
@@ -220,7 +224,8 @@ export function swapped(text, swaps, { strictly = false } = {}) {
     }
     // two numbers with a slash between them: 24/12 for "24 December", 1/4 for "1 in 4"
     const [was, is] = [twoOf(line, i), twoOf(now, j)];
-    if (was && is && was.day === is.day) shown.forEach((piece, at) => { const to = piece.num !== went[0].num && slashedAs(piece, was, is); if (to) { any = true; put(at, at + 1, to); } });
+    const twice = was && line.some((_, n) => { const one = twoOf(line, n); return one && one.from !== was.from && one.of.join() === was.of.join(); }) || (was?.day && /\b(?:half|quarter|third)/i.test(before)), measured = (at) => was.day && (shown[at].num === '24/7' || (shown[at + 1]?.kind === 'word' && shown[at + 1].at - shown[at].end <= 1 && /^(?:cups?|tsps?|tbsps?|teaspoons?|tablespoons?|spoons?|tablets?|pills?|pints?|an?|of|full|off|price|lbs?|kg|miles?|hours?|hrs?)$/.test(shown[at + 1].key)));
+    if (was && is && was.day === is.day && !twice) shown.forEach((piece, at) => { const to = piece.num !== went[0].num && !measured(at) && slashedAs(piece, was, is); if (to) { any = true; put(at, at + 1, to); } });
     // the end of a number to ring by itself: 960124 of 01632 960124
     if (went.length === 1 && came.length === 1 && [went[0], came[0]].every(({ kind }) => kind === 'digits') && went[0].num.length === came[0].num.length) for (const [from, last] of endsOf(shown, went[0].num)) {
       const found = words.slice(shown[from].at, shown[last].end), all = came[0].num.slice(-found.replace(/\D/g, '').length);

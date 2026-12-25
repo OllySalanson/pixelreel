@@ -86,10 +86,48 @@ describe('a line read in pieces', () => {
     ]) assert.equal(swapped(shown, swapsIn(was, now)), is, `${was} ${now}`);
   });
 
+  // and 186 more changes by somebody else, who had not seen the rules either: 106 of 661 were wrong, and now 84, all but four of them left as they were (25 Dec 2026)
+  it('changes the one that was meant, of two that are the same', () => {
+    for (const [was, now, shown, is] of [
+      ['Iron is 5 mg and zinc is 5 mg.', 'Iron is 8 mg and zinc is 5 mg.', 'Iron 5 mg, Zinc 5 mg', 'Iron 8 mg, Zinc 5 mg'],
+      ['The rent is £600 and the deposit is £600 to start with.', 'The rent is £650 and the deposit is £600 to start with.', 'Deposit £600', 'Deposit £600'],
+      ['We take £50 on 1 May and £50 on 1 June.', 'We take £50 on 1 May and £60 on 1 June.', '1 May: £50', '1 May: £50'],
+      ['We take £50 on 1 May and £50 on 1 June.', 'We take £50 on 1 May and £60 on 1 June.', '£50 on 1 June', '£60 on 1 June'],
+      // a day and its month with a slash between them, and no dose, no score and no 24/7
+      ['Take half a tablet from 1 February.', 'Take half a tablet from 3 February.', '1/2 tablet', '1/2 tablet'],
+      ['The helpline is open 24/7 until 24 July.', 'The helpline is open 24/7 until 25 July.', 'OPEN 24/7', 'OPEN 24/7'],
+      ['Your score of 7 out of 10 came on 7 October.', 'Your score of 7 out of 10 came on 8 October.', '7/10', '7/10'],
+      ['The deadline is 5 April 2026.', 'The deadline is 6 May 2027.', '05/04/2026, 5/4/26', '06/05/2027, 6/5/27'],
+      ['The deadline is 5 April 2026.', 'The deadline is 5 April 2027.', '05/04/2026', '05/04/2027'],
+      // a time and a year, said in words
+      ['Your appointment is at two fifteen.', 'Your appointment is at two thirty.', '2:15. Come 15 minutes early', '2:30. Come 15 minutes early'],
+      ['It opened in nineteen eighty-four.', 'It opened in nineteen ninety-four.', '1984: 84 pupils', '1994: 84 pupils'],
+      // the month is no "may", nor Bill a bill
+      ['The exam is in May.', 'The exam is in June.', 'You may bring a pen. May', 'You may bring a pen. June'],
+      ['Ring Bill about it.', 'Ring Ann about it.', 'Your bill. Bill', 'Your bill. Ann'],
+      // which one it is, and how many there are
+      ['Your payment comes on the 28th.', 'Your payment comes on the 25th.', 'Within 28 days', 'Within 28 days'],
+      ['Take the number 30 bus.', 'Take the number 35 bus.', 'Every 30 mins', 'Every 30 mins'],
+      ['Go to Ward 12.', 'Go to Ward 14.', 'Ward 12, 12 weeks', 'Ward 14, 12 weeks'],
+      ['Come at 10.', 'Come at 11.', '10 children', '10 children'],
+      ['It takes two or three weeks.', 'It takes five or six weeks.', '2-3 weeks', '5-6 weeks'],
+      ['Ages 5 and 6 go first.', 'Ages 7 and 8 go first.', 'Ages 5-6', 'Ages 7-8'],
+      // as it was written
+      ['It costs 2 pounds 50 plus a tip.', 'It costs 3 pounds 50 plus a tip.', '£2.50', '£3.50'],
+      ['It takes 2 million pounds.', 'It takes 3 million pounds.', '2 million', '3 million'],
+      ['Six people have the key.', 'Seven people have the key.', 'Only six people', 'Only seven people'],
+      ['We sold ten thousand cakes.', 'We sold twenty thousand cakes.', '10,000 cakes', '20,000 cakes'],
+      ['Your scan is at 9.15am.', 'Your scan is at 10am.', '9:15', '10:00']
+    ]) assert.equal(swapped(shown, swapsIn(was, now)), is, `${was} ${now}`);
+  });
+
   it('is read in no time, whatever is typed', () => {
     const began = performance.now();
     for (const one of ['1234 ', 'a-1.', 'a', 'a-', '£5 to ', "'s", '1/', '(1) ', '+0 ']) piecesOf(one.repeat(8000 / one.length));
     for (const one of ['1 ', '1-', 'May 5 ']) { const line = one.repeat(600 / one.length); swapped(line, swapsIn(line, `${line}9`)); }
+    // one word of 95 fives, every third put right, beside a page of them: half a minute, until so many changes were taken for a line written anew
+    const fives = Array(95).fill('5'), other = fives.map((five, i) => (i % 3 ? five : '6'));
+    swapped(`${fives.join('-')} `.repeat(16), swapsIn(`A ${fives.join('-')}`, `A ${other.join('-')}`));
     assert.ok(performance.now() - began < 3000, `${Math.round(performance.now() - began)} ms`);
   });
 });
