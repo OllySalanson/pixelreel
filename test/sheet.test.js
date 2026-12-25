@@ -72,6 +72,9 @@ describe('the comic under a reel, filled in', () => {
   });
   it('is read out as it stands: what only its paper says is not said', () => {
     const word = (data) => ({ nodeType: 3, data }), part = (tagName, childNodes, ...classes) => ({ nodeType: 1, tagName, childNodes, classList: { contains: (name) => classes.includes(name) } });
-    assert.equal(wordsOf(part('H2', [part('SPAN', [word('Or read it.')], 'on-screen'), part('SPAN', [word('How a volcano works')], 'on-paper')])), 'Or read it.');
+    globalThis.getComputedStyle = ({ classList }) => ({ display: classList.contains('on-paper') ? 'none' : 'inline' });   // as site.css has it on a screen
+    try {
+      assert.equal(wordsOf(part('H2', [part('SPAN', [word('Or read it.')], 'on-screen'), part('SPAN', [word('How a volcano works')], 'on-paper')])), 'Or read it.');
+    } finally { delete globalThis.getComputedStyle; }
   });
 });

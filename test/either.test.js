@@ -18,6 +18,7 @@ import { languageName, NARRATORS, Reels, SPEECHIFY_NARRATORS } from '../service/
 import { createService } from '../service/server.mjs';
 import { sitePage, writersSaid } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { PICTURE_HERE } from '../service/docx.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { LOCKED, PdfError } from '../service/pdf.mjs';
 import { LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
@@ -572,6 +573,19 @@ describe('two writers as one', () => {
     }
   });
 
+  // Claude was told so, and the other was not where the document was given by itself (25 Dec 2026)
+  it('tells the other too where a picture stood in a Word document that was not read, in its request alone', async () => {
+    const text = `Dear Sam, here it is.\n${PICTURE_HERE}\nYours, Jo`, told = [];
+    for (const source of [{ kind: 'text', text, word: true }, { ...notes('what does it say?'), file: { kind: 'docx', text } }, { kind: 'text', text: 'Dear Sam, here it is.', word: true }]) {
+      const fetch = fakeFetch(streamed(JSON.stringify(tea)));
+      const { by } = await written(filed(fetch, fakeClaude()), source);
+      assert.equal(by.model, EMBER);
+      told.push(JSON.stringify(userOf(fetch)).split('the pictures in the document could not be read').length - 1);
+      assert.doesNotMatch(JSON.stringify(fetch.sent[0].body.messages[0]), /the pictures in the document could not be read/, 'never in the words kept to hand');
+    }
+    assert.deepEqual(told, [1, 1, 0]);
+  });
+
   it('gives files to the other unless PIXELREEL_FILES gives them back to Claude', async () => {
     const env = { PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY }, logged = [], log = (line) => logged.push(line);
     const on = await otherWriter(env, { createWriter, pictures: 'stage', log }), off = await otherWriter({ ...env, PIXELREEL_FILES: 'claude' }, { createWriter, pictures: 'stage', log });
@@ -840,6 +854,18 @@ describe('Claude writing first (PIXELREEL_FIRST)', () => {
     await writeChecked(writer, source, { check: async (reel, by) => { const problems = wrong.shift(); if (problems) throw new ReelError(problems); Object.assign(out, { reel, by }); }, onHandOver: (over) => out.over.push(over) });
     return out;
   }
+
+  it('is told to say so where a page was too long to be read whole, and of no other page', async () => {
+    const asked = async (more) => {
+      const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' })));
+      await wrote(eitherWriter({ other: ember(fetch, { readPage: async (address) => ({ link: address, site: 'example.com', title: 'Tea', text: 'How tea is made. '.repeat(20), more }) }), claude: sonnet(fakeClaude()) }), notes('https://example.com/tea'));
+      return fetch.sent.map(({ body }) => JSON.stringify(body.messages)).join('');
+    };
+    const [long, whole] = [await asked(true), await asked(false)];
+    assert.match(long, /The page goes on\. This is its first part\./);
+    assert.match(long, /say so plainly in the last scene: this is from the first part of the page/);
+    assert.doesNotMatch(whole, /first part/);
+  });
 
   it('is one setting: unset, the other writes first as before, and nothing either is sent, nor the print of the reel maker, is any different', async () => {
     const env = { PIXELREEL_TRY: '1', PIXELREEL_CRITIC: '0', PIXELREEL_MATCH: '0', PIXELREEL_HINTS: 'lookup', PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY };

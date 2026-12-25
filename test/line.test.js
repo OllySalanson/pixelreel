@@ -128,6 +128,112 @@ describe('the words that changed', () => {
     assert.equal(swapped('Davenport', swaps), 'Davenport', 'never inside another word');
   });
 
+  // a timetable moved on a day was shown as Friday, Friday, Friday: what one change had put there the next one changed again (25 Dec 2026)
+  it('are changed once each, where one day becomes another that is changed too', () => {
+    const say = 'Swimming on Tuesday, art club on Wednesday, football on Thursday.', now = 'Swimming on Wednesday, art club on Thursday, football on Friday.';
+    const { scene } = withLine({ title: 'Clubs', caption: 'Swimming Tuesday, art club Wednesday, football Thursday.', say, picture: { type: 'table', rows: [['TUESDAY', 'Swimming'], ['WEDNESDAY', 'Art club'], ['THURSDAY', 'Football']] } }, now);
+    assert.equal(scene.caption, 'Swimming Wednesday, art club Thursday, football Friday.');
+    assert.deepEqual(scene.picture.rows.map(([day]) => day), ['WEDNESDAY', 'THURSDAY', 'FRIDAY']);
+    const bins = 'Red bin Monday. Green bin Tuesday.', round = 'Red bin Tuesday. Green bin Monday.';
+    assert.equal(swapped(bins, swapsIn(bins, round)), round, 'two that change places');
+    assert.equal(swapped('Bus 14, and bus 14 days a month', [{ from: '14', to: '9' }, { from: '14 days', to: '20 days' }]), 'Bus 9, and bus 20 days a month', 'the longest first');
+  });
+
+  // 14 days put right to 21 made the £14.50 beside it £21.50, and ten o'clock to nine made half past ten half past nine (25 Dec 2026)
+  it('are never changed inside a longer number, but for one with only noughts after it, which says the same', () => {
+    const as = (from, to) => (text) => swapped(text, swapsIn(`It is ${from} there now.`, `It is ${to} there now.`));
+    for (const [change, was, is] of [
+      [as('14', '21'), 'You have 14 days to pay £14.50.', 'You have 21 days to pay £14.50.'],
+      [as('10', '9'), '10.30 or 10:30, not 10', '10.30 or 10:30, not 9'],
+      [as('£14', '£21'), '£14, £14.00 and 14 days.', '£21, £21.00 and 14 days.'],
+      [as('10', '9'), 'From 10:00am, 10:00.', 'From 9:00am, 9:00.'],
+      [as('£14', '£14.50'), '£14.00, or £14', '£14.50, or £14.50'],
+      [as('£900', '£1,200'), '£900.00', '£1,200.00'],
+      [as('10', 'half past nine'), 'At 10, 10:00am', 'At half past nine, 10:00am'],
+      [as('50', '60'), '£14.50, 1,050 and 0.50, and 50', '£14.50, 1,050 and 0.50, and 60'],
+      [as('14', '21'), '14,000 people, 1,014 of them on 14', '14,000 people, 1,014 of them on 21'],
+      [as('£14.50', '£15.25'), '£14.50, or £14.50.', '£15.25, or £15.25.']
+    ]) assert.equal(change(was), is);
+  });
+
+  it('follow a sum, a day or a time however it is shown beside the line: said twice, in a pair, in words, after a date, or in groups', () => {
+    // each stayed as it was over a line put right, once a number was looked for only by itself (25 Dec 2026)
+    for (const [say, now, shown, is] of [
+      ['Your fine is £70. It is £70 for 28 days.', 'Your fine is £60. It is £60 for 28 days.', 'The fine is £70', 'The fine is £60'],
+      ['Come on Monday at 2pm. The clinic on Monday is on floor 3.', 'Come on Tuesday at 2pm. The clinic on Tuesday is on floor 3.', 'Monday, 2pm', 'Tuesday, 2pm'],
+      ['The fine is between £35 and £70.', 'The fine is between £40 and £80.', '£35-£70, £35\u2013£70 or £70/£35', '£40-£80, £40\u2013£80 or £80/£40'],
+      ['You owe 45 pounds.', 'You owe 54 pounds.', '£45', '£54'],
+      ['It goes up by 8 per cent.', 'It goes up by 9 per cent.', 'Up 8%', 'Up 9%'],
+      ['Pay £125.05 on 1 April.', 'Pay £130.05 on 1 April.', '1 April 2027 £125.05', '1 April 2027 £130.05'],
+      ['Come at 1.30pm on 18 July.', 'Come at 2.30pm on 18 July.', '18 July 2027 1.30pm', '18 July 2027 2.30pm'],
+      ['Ring 0300 123 1234 today.', 'Ring 0300 123 1235 today.', '0300 123 1234', '0300 123 1235'],
+      ['It is 150 over 95 today.', 'It is 140 over 95 today.', '150/95', '140/95'],
+      ['Open 9 to 5 on Friday.', 'Open 9 to 4 on Friday.', 'Fri 9-5', 'Fri 9-4'],
+      ['Come at 10:30 on 3 June.', 'Come at 11:30 on 3 June.', '10:30-11:00', '11:30-11:00'],
+      ['Pay by 03/06 at the latest.', 'Pay by 04/06 at the latest.', '03/06/2027', '04/06/2027'],
+      ['You owe £45.12 for it.', 'You owe £54.12 for it.', '45.12', '54.12'],
+      ['Your room is Room 5, on 5 June, at 5pm.', 'Your room is Room 6, on 5 June, at 5pm.', 'Room 5, 5 June', 'Room 6, 5 June'],
+      // and a day is no pair, nor is a number of another's
+      ['Wait 5 days from 1 May.', 'Wait 6 days from 1 May.', '1/5', '1/5'],
+      ['Wait 12 days, then ring.', 'Wait 15 days, then ring.', '0300 12 34 56', '0300 12 34 56']
+    ]) assert.equal(swapped(shown, swapsIn(say, now)), is, `${now} ${shown}`);
+  });
+
+  it('move both ends of a range or neither: £15-20 for "£15 to £20" is never £25-20', () => {
+    for (const [was, now, shown] of [
+      ['Bills rise by £15 to £20 a month.', 'Bills rise by £25 to £30 a month.', { '£15-20 a month': '£25-30 a month', '£15-£20': '£25-£30', '£15 to £20': '£25 to £30' }],
+      ['You can pay between 5 and 10 pounds a week.', 'You can pay between 6 and 12 pounds a week.', { '£5 to £10': '£6 to £12', '£5-10': '£6-12', '5 to 10 pounds': '6 to 12 pounds', 'From £5': 'From £6' }],
+      ['The rate is between 5 and 10 per cent.', 'The rate is between 6 and 12 per cent.', { '5% to 10%': '6% to 12%', '5-10%': '6-12%' }],
+      ['Rates rise from 5% to 10%.', 'Rates rise from 6% to 12%.', { '5-10%': '6-12%' }],
+      ['It costs between 2 and 3 million pounds.', 'It costs between 4 and 5 million pounds.', { '£2-3 million': '£4-5 million', '£2 million to £3 million': '£4 million to £5 million' }],
+      ['We open from half past 9 to 5.', 'We open from half past 8 to 4.', { '9:30-5:00': '8:30-4:00', '9.30am, 5pm': '8.30am, 4pm' }],
+      ['Lunch is from 12 to 1.', 'Lunch is from 12 to 2.', { '12-1': '12-2' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('put right a number to ring, however short, and keep how it is written', () => {
+    for (const [was, now, shown] of [
+      ['Ring Childline on 0800 1112.', 'Ring Childline on 0800 1111.', { '0800 1112': '0800 1111', 'Childline: 0800 1112': 'Childline: 0800 1111' }],
+      ['Ring 116 132, day or night.', 'Ring 116 123, day or night.', { '116 132': '116 123' }],
+      ['Ring 0300 123 1234, 24 hours a day.', 'Ring 0300 123 1235, 24 hours a day.', { '0300 123 1234': '0300 123 1235', '24 hours a day': '24 hours a day' }],
+      ['Ring (020) 7946 0018 for help.', 'Ring (020) 7946 0081 for help.', { '(020) 7946 0018': '(020) 7946 0081', '7946 0018': '7946 0081' }],
+      ['Your number is 943 476 5919.', 'Your number is 943 476 5920.', { '943-476-5919': '943-476-5920' }],
+      ['The numbers are 101, 102, 103 and 104.', 'The numbers are 101, 102, 103 and 105.', { '101, 102, 103, 104': '101, 102, 103, 105', '104': '105' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('tell two numbers of one line apart by what is said beside each: 5 mg of iron is not the zinc', () => {
+    for (const [was, now, shown] of [
+      ['Take 5 mg of iron and 5 mg of zinc.', 'Take 10 mg of iron and 5 mg of zinc.', { '5 mg of iron': '10 mg of iron', '5 mg of zinc': '5 mg of zinc', 'Iron 5 mg': 'Iron 10 mg', 'Zinc 5 mg': 'Zinc 5 mg', '5 mg': '5 mg' }],
+      ['Take 50 mg of iron and 10 mg of zinc.', 'Take 50 micrograms of iron and 10 mg of zinc.', { '10 mg of zinc': '10 mg of zinc', '50 mg of iron': '50 micrograms of iron' }],
+      ['You get £500 in April and £500 in May.', 'You get £500 in April and £550 in May.', { 'May: £500': 'May: £550', 'April: £500': 'April: £500' }],
+      ['It is 5 per cent for 5 years.', 'It is 6 per cent for 5 years.', { '5%': '6%', '5 years': '5 years' }],
+      ['A £12.30 ticket is for the 12.30 train.', 'A £12.50 ticket is for the 12.30 train.', { 'The 12.30 train': 'The 12.30 train', '£12.30': '£12.50' }],
+      ['On 1 May they won 2-1.', 'On 3 May they won 2-1.', { 'Won 2-1': 'Won 2-1', '1 May': '3 May' }],
+      ['Bus 10 leaves at 10:00.', 'Bus 12 leaves at 10:00.', { 'Bus 10, 10:00': 'Bus 12, 10:00' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('follow a sum said in words, and its money', () => {
+    for (const [was, now, shown] of [
+      ['The bridge cost 5 million pounds.', 'The bridge cost 6 million pounds.', { '£5 million': '£6 million', '£5,000,000': '£6,000,000', '£5 a head': '£6 a head' }],
+      ['It costs 5 pounds 50.', 'It costs 6 pounds 50.', { '£5.50': '£6.50' }],
+      ['It is 5 pounds 50.', 'It is 6 pounds 20.', { '£5.50': '£5.50' }],
+      ['We shut at half past 5.', 'We shut at half past 6.', { '5:30': '6:30', '5.30pm': '6.30pm' }],
+      ['Das kostet 5 Prozent mehr.', 'Das kostet 6 Prozent mehr.', { '+5 %': '+6 %', '5%': '6%' }],
+      ['A coffee is $5 there.', 'A coffee is £4 there.', { '$5': '£4' }],
+      ['A stamp costs 95p now.', 'A stamp costs £1.05 now.', { '95p': '£1.05' }],
+      ['Entry is £5 today.', 'Entry is free today.', { 'Entry £5': 'Entry free' }],
+      ['Come on 24 December.', 'Come on 27 December.', { '24/12': '27/12', '24 Dec': '27 Dec' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('are no part of a word, and a month is none that may be', () => {
+    assert.equal(swapped('Twenty-five days', swapsIn('Take five a day for twenty-five days.', 'Take six a day for twenty-five days.')), 'Twenty-five days');
+    assert.equal(swapped('Don\'t wait, ask Don', swapsIn('Ask Don at the desk.', 'Ask Dan at the desk.')), 'Don\'t wait, ask Dan');
+    assert.equal(swapped('From 3 May', swapsIn('You may lose your money.', 'You will lose your money.')), 'From 3 May');
+  });
+
   it('are tidied as they are read: one line, single spaces', () => {
     assert.equal(tidyLine('  Come in\n at  eight. '), 'Come in at eight.');
   });

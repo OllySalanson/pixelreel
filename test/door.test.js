@@ -11,7 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, Records, toFields } from '../service/db.mjs';
-import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
+import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf, UNREAD_A_DAY } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { Handover } from '../service/handover.mjs';
 import { EachDay, RateLimit, triesPerDay } from '../service/limits.mjs';
@@ -27,6 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
+import { starters as drawnStarters } from '../scripts/starters-art.mjs';
 import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
@@ -1006,7 +1007,7 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
       write = async () => { await held; return writes; };
       const { id } = await (await post('/try', { about: 'tea' }, cookie)).json();
       assert.equal(await made(), count + (state === 'failed' ? 1 : 0));
-      assert.equal(await old.server.finish(20, 4000), 0);
+      assert.equal(await old.server.finish(20, 30_000), 0);   // over as soon as it is taken: on a busy computer four seconds were too few, twice in five (25 Dec 2026)
       assert.deepEqual([old.money.reels.has(id), fresh.money.reels.has(id)], [false, true], 'the copy that writes it holds what it may cost');
       go();
       await fresh.server.written();
@@ -1248,6 +1249,7 @@ describe('the website with the front door on', () => {
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));
     assert.equal(JSON.parse(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8')).scenes.length, STARTERS.length);
+    assert.ok(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8') === drawnStarters(), 'each as its program draws it: npm run starters-art');
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\] #make > \.front-watch \{ display: grid; \}/);
     const watch = /<ul class="starters front-watch"[\s\S]*?<\/ul>/.exec(home)[0];
@@ -3112,6 +3114,25 @@ describe('a new reel through the front door', () => {
       hourly.closeAllConnections();
       answers = [];
     }
+  });
+
+  it('gives back so many a day from one connection whose page, photo or paper could not be read, and counts any more', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.83' }, shut = () => new TryError('That page could not be read.', { unread: true }), dark = () => new TryError('It is too dark to read.', { blank: true, wont: true });
+    const back = async (why) => {
+      answers = [why];
+      const asked = await ask({ ...at, 'x-reel-check': token() });
+      assert.equal(asked.status, 200);
+      await written();
+      return (await reels.status((await asked.json()).id)).givenBack === true;
+    };
+    for (let i = 0; i < UNREAD_A_DAY; i++) assert.equal(await back(i % 2 ? shut() : dark()), true, `${i}`);
+    assert.equal(await back(dark()), false);
+    assert.equal(await back(shut()), false, 'links and photos together');
+    assert.equal(await back(new TryError('Try again.', { blank: true })), true, 'one that failed through no doing of theirs still goes back');
+    answers = [dark()];
+    const other = await ask({ 'x-forwarded-for': '192.0.2.84', 'x-reel-check': token() });
+    await written();
+    assert.equal((await reels.status((await other.json()).id)).givenBack, true, 'and nobody else is held to it');
   });
 
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
