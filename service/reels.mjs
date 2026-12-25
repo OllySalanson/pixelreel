@@ -2993,18 +2993,11 @@ export class Reels {
           const checked = taken ? null : Promise.race([check.answer, this.wait(FACTS_WAIT * 1000)]);
           // the critic has had the whole recording to look; a slow answer is not waited for long, and is dropped when it comes
           const late = {};
-          const answer = looking && (await Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]));
-          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
-          dropped = answer === late;
-          if (dropped) this.during('a check that came too late', looking);   // what it cost is counted all the same
-          await progress;
-          const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
-          if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
-          if (looked && looked.raw !== written) await keepPictures(looked.raw);
-          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
+          const seen = looking && Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]);
           // what the fact check found wrong once every line was read is put right now, and only those lines are read again,
           // before the reel is ready: so before it is kept for anybody, or made a video of. Whoever watched it as it was
-          // recorded heard them as they were written.
+          // recorded heard them as they were written. And before the pictures are waited for: a reel played while it is made said a sum
+          // that had been known to be wrong for 12 seconds (25 Dec 2026). Pictures that come after are given the words as they are by then (keepPictures).
           if (checked) {
             await checked;
             if (!check.back) this.during('a check that came too late', check.answer);
@@ -3025,6 +3018,15 @@ export class Reels {
               await keepVoice();
             }
           }
+          const answer = seen && (await seen);
+          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
+          dropped = answer === late;
+          if (dropped) this.during('a check that came too late', looking);   // what it cost is counted all the same
+          await progress;
+          const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
+          if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
+          if (looked && looked.raw !== written) await keepPictures(looked.raw);
+          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
           // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
           // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
           const manifest = await this.manifest(id), raw = paceReel(this.fitted(id, await this.written(id), drawn.pictures), manifest);

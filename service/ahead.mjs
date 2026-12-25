@@ -3,10 +3,14 @@
 // recorder reads about as fast as the player plays. So a player may start early, as long as
 // the recorder will have each later line ready before the player gets to it. Pure: no files,
 // no clock.
-import { GAP_MS, MIN_SCENE_MS } from '../src/timing.js';
+import { GAP_MS } from '../src/timing.js';
 
 /** The recorder is taken to be this much slower than it has been so far, to be on the safe side. */
 export const MARGIN = 1.25;
+/** How long a line that is ready may be on its way to whoever plays it, in seconds: their page asks every two (WATCH_MS, site/js/watch.js). */
+export const TOLD_S = 2;
+/** How long a player is at a line, in seconds: the line, and the pause after it. A short one is over as soon as it has been said: counted as the 4 seconds a scene with no voice lasts, one reel in ten that Peter reads stopped for its next line (25 Dec 2026). */
+const played = ({ seconds }) => seconds + GAP_MS / 1000;
 
 /**
  * True if a player that starts now will not catch the recorder up. `lines` are the scenes'
@@ -27,9 +31,9 @@ export function staysAhead(lines, pace, { spent = 0, margin = MARGIN } = {}) {
     if (!line.ready) {
       readyAt += line.seconds * pace * margin;
       if (readyAt < 0) return false;   // it should have been done by now
-      if (readyAt > playAt) return false;
+      if (readyAt + TOLD_S > playAt) return false;
     }
-    playAt += (Math.max(MIN_SCENE_MS, line.seconds * 1000) + GAP_MS) / 1000;
+    playAt += played(line);
   }
   return true;
 }
@@ -50,9 +54,9 @@ export function secondsToStart(lines, pace, { spent = 0, margin = MARGIN } = {})
     if (!line.ready) {
       readyAt += line.seconds * pace * margin;
       if (readyAt < 0) return null;   // it should have been done by now
-      most = Math.max(most, readyAt - playAt);
+      most = Math.max(most, readyAt + TOLD_S - playAt);
     }
-    playAt += (Math.max(MIN_SCENE_MS, line.seconds * 1000) + GAP_MS) / 1000;
+    playAt += played(line);
   }
   return most;
 }

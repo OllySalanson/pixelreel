@@ -972,6 +972,9 @@ export class ReelPlayer {
     hush(this);
     const first = this.intro;
     this.intro = false;
+    // paused in the middle of a line that has been put right since: it is said again from its top, never on from the middle of what was wrong (25 Dec 2026)
+    const at = this.player.index;
+    if (this.player.held && this.now && this.now[at].say !== this.show.reel.scenes[at].say) { this.player.goTo(at); this.catchUp({ held: [this.fade?.from] }); this.retime(); }
     this.player.play();
     if (first) this.tellScene(this.player.state);   // the first scene, told nothing while it waited for Play: its words, with the sound off
   }
