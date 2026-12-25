@@ -132,10 +132,13 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       'Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
       ...(plan.own ? OWN_FACTS : []),
-      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back${pay?.refund > now ? `, and by ${daySays(pay.refund, zone).replace(' ', '\u00a0')} your first ${pay.back} too` : ''}.${pay ? PLAN_ENDS : ''}`
+      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${backTogether(today || !pay ? `your ${today ?? plan.price}` : 'what you pay today', daySays(now + MIND_MS, zone), pay?.refund > now ? { sum: pay.back, day: daySays(pay.refund, zone) } : null)}.${pay ? PLAN_ENDS : ''}`
     ]
   };
 }
+
+/** What somebody may have back `by` a day, `sum`, with what they paid `before` that and may still have back too, by a day of its own ({ sum, day }): after "you get", in the step before Pay and its email. */
+export const backTogether = (sum, by, before) => (!before ? `${sum} back` : before.day === by ? `back ${sum} and the ${before.sum} you paid before` : `${sum} back, and by ${before.day.replace(' ', '\u00a0')} the ${before.sum} you paid before too`);
 
 /**
  * What the tick on the step to a dearer `plan` says yes to: [the words, the card]. `today` is what is taken now, where that is not a whole

@@ -7,7 +7,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { hourSays, periodEnds, zoneHere } from '../site/js/given.js';
 import { asItIs } from './keep-awake.mjs';
-import { daySays, WHO_AT, WHO_SAYS } from '../site/js/till.js';
+import { backTogether, daySays, WHO_AT, WHO_SAYS } from '../site/js/till.js';
 
 const escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const FONT = "font-family:Lexend,Verdana,Tahoma,sans-serif;";
@@ -105,7 +105,7 @@ export function createLetters({ baseUrl, free = null, seller = null, who = false
     paid: ({ plan, taken, price, count, next, first = true, own = false, refund = null, too = {}, zone = null }) => letter(baseUrl, {
       subject: `Thank you. You paid ${taken}`, before: `${plan}: ${reels(count)} a month.`, picture: 'paid', title: 'Thank you.', mark: `${taken} paid.`,
       lines: [`${plan}: ${reels(count)} a month.`, ...(next ? [`The next ${price} is on ${kept(dayOf(next, zone))}.`] : []), ...(own ? ['Your reels can end with your own name and logo. Add them in your account.'] : [])], button: { words: 'Make a reel', to: make },
-      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get your ${taken} back${too.refund ? `, and by ${kept(dayOf(too.refund, zone))} your first ${too.back} too` : ''}.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
+      after: ['Stop any time, in one press, in your account.', ...(refund ? [`Changed your mind? Reply to this email by ${kept(dayOf(refund, zone))} and you get ${backTogether(`your ${taken}`, dayOf(refund, zone), too.refund ? { sum: too.back, day: dayOf(too.refund, zone) } : null)}.${first ? '' : ' Your plan then ends at once.'}`] : [])], why: pays, who, tag: 'money'
     }),
     /** A card that did not pay for the next month, whose payer has `left` of the last one's reels to make until `holds`, and `count` once it pays; or a bank that `asks` first whether it is them, when there is no card to change.
      * It says which `card` that was (its last four numbers), and that they can go there themselves: with neither, nobody of eight took it for real, nor any that began with

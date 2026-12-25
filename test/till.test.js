@@ -758,7 +758,7 @@ describe('the till, as a visitor pays at it', () => {
     await jo.big({ sure: true, at }); await settled();
     const pence = Math.round(Number(today.slice(1)) * 100), both = `£${((100 + pence) / 100).toFixed(2)}`, second = now;
     const [by, sooner] = [second, first].map((at) => daySays(at + MIND_MS, 'Europe/London'));
-    assert.ok(mails.at(-1).text.replaceAll('\u00a0', ' ').includes(`by ${by} and you get your ${today} back, and by ${sooner} your first £1 too. Your plan then ends at once.`), mails.at(-1).text);
+    assert.ok(mails.at(-1).text.replaceAll('\u00a0', ' ').includes(`by ${by} and you get your ${today} back, and by ${sooner} the £1 you paid before too. Your plan then ends at once.`), mails.at(-1).text);
     let { pay } = await jo.plans();
     assert.deepEqual([pay.back, pay.refund - first < 15 * DAY], [both, true]);
     now = first + 15 * DAY;
@@ -1392,7 +1392,9 @@ describe('the till\'s words', () => {
     assert.equal(moving.lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get what you pay today back. Your plan then ends at once.');
     assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get your £1.65 back. Your plan then ends at once.', 'from this payment, however long they have paid');
     // moving up within the first days: what they paid before comes back too, till its own day, as their account says (25 Dec 2026)
-    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', refund: at + 4 * 86_400_000, back: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), `Changed your mind? Email us by 14\u00a0February and you get your £1.65 back, and by ${daySays(at + 4 * 86_400_000, 'Europe/London').replace(' ', '\u00a0')} your first £1 too. Your plan then ends at once.`);
+    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', refund: at + 4 * 86_400_000, back: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), `Changed your mind? Email us by 14\u00a0February and you get your £1.65 back, and by ${daySays(at + 4 * 86_400_000, 'Europe/London').replace(' ', '\u00a0')} the £1 you paid before too. Your plan then ends at once.`);
+    // moved up on the day they first paid: one day, said once
+    assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', refund: at + MIND_MS - 1000, back: '£1' }, { ...when, today: '£1.10' }).lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get back your £1.10 and the £1 you paid before. Your plan then ends at once.');
     assert.deepEqual(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.40' }).days[0], { on: 'Today', price: '£1.40', gets: '£2, less what is left of your £1' }, 'the sum itself, once it is known');
     assert.equal(daySays(monthOn(Date.parse('2026-12-18T12:00:00Z')), 'UTC'), '18 January');
     for (const [from, to] of [['2027-01-31T01:30:05.250Z', '2027-02-28T01:30:05.250Z'], ['2028-01-31T23:59:59.000Z', '2028-02-29T23:59:59.000Z'], ['2026-12-31T00:00:00.000Z', '2027-01-31T00:00:00.000Z']]) assert.equal(new Date(monthOn(Date.parse(from))).toISOString(), to, 'the very moment Stripe takes it');
