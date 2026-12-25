@@ -127,9 +127,9 @@
   ]
  },
  "how-do-you-make-a-strong-password": {
-  "from": "99e7056ce9948276",
+  "from": "79351c6f53c3a7ab",
   "says": [
-   "Make it long, and different everywhere. Three random words joined together are strong enough for many uses, and a password manager can remember them all.",
+   "Make it long, and different everywhere. Three or more random words joined together are strong enough for many uses, and a password manager can remember them all.",
    "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.",
    "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name.",
    "Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.",
@@ -531,21 +531,21 @@
   ]
  },
  "why-do-cables-tangle-themselves": {
-  "from": "5195fded3cc086e9",
+  "from": "bbebcdf7f62b91c5",
   "says": [
-   "Cables tangle because shaking makes coils, and a loose end weaves over and under them. That weaving makes a knot.",
+   "Cables tangle because shaking makes messy coils, and a loose end weaves over and under them. That weaving makes a knot.",
    "Most cables are long, thin and bendy, so they fold easily. Pick one up and the ends swing about freely.",
    "Cables remember bends from how they were coiled. Twisting one end stores a twist, waiting to spring out as a loop.",
    "A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over.",
-   "Shake it again, and another end may pass through another loop. Friction grips each crossing, so the knot will not simply fall open.",
+   "Shake it again, and the other end may weave through too. Friction grips each crossing, so the knot will not simply fall open.",
    "Longer cables tangle more because they have more chances to loop and cross. Short cords have less slack to loop.",
    "Wind a cable into neat coils, and keep the ends together. Less shaking and fewer loose loops means fewer tangles later."
   ]
  },
  "why-do-cut-apples-go-brown": {
-  "from": "e04aad88310b50c7",
+  "from": "d4470d48b02b6cc4",
   "says": [
-   "A cut apple turns brown because air reaches the pale flesh inside. It is harmless, though the apple may lose some of its crunch.",
+   "A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch.",
    "Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.",
    "Your knife breaks open thousands of tiny cells inside the apple. Things that were kept apart are suddenly mixed together.",
    "Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment.",
@@ -660,7 +660,7 @@
   ]
  },
  "why-do-traffic-jams-come-from-nowhere": {
-  "from": "cb0618cad50e4190",
+  "from": "254cd5c9b8424592",
   "says": [
    "On a busy road, one driver braking too hard can be enough to start a whole traffic jam.",
    "The driver behind takes a moment to notice. By then they're closer, so they have to brake harder.",
@@ -719,15 +719,15 @@
   ]
  },
  "why-do-zebras-have-stripes": {
-  "from": "1be9b6dc1a8a8f9b",
+  "from": "92f9d235e1869835",
   "says": [
    "Zebras may have stripes to keep biting flies off. The pattern makes it hard for flies to land.",
    "Biting flies are a real trouble in warm grasslands. They bite for blood, and can spread sickness between animals.",
    "Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled.",
    "Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.",
    "When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.",
-   "So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.",
-   "That may be why stripes are boldest where biting flies are worst. Their coats aren't decoration. They're quiet, daily protection."
+   "So the stripes may help in more than one small way. Blurring in a herd may be one extra benefit.",
+   "That may be why stripes are boldest where biting flies are worst. Their coats may be more than decoration: quiet, daily protection."
   ]
  },
  "why-does-chilli-feel-hot": {
@@ -743,15 +743,15 @@
   ]
  },
  "why-does-cling-film-cling": {
-  "from": "2ed0b6126e2d6844",
+  "from": "889029b111caf4d6",
   "says": [
    "Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too.",
    "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.",
    "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.",
-   "Stretching can also leave the surface electrically charged. Not everybody agrees how much that helps it stick.",
-   "Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.",
+   "Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps.",
+   "Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off.",
    "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.",
-   "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance."
+   "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance."
   ]
  },
  "why-does-honey-never-go-off": {
@@ -767,9 +767,9 @@
   ]
  },
  "why-does-ice-cream-give-you-brain-freeze": {
-  "from": "2fb00007d52070a9",
+  "from": "685171fce1dafbb9",
   "says": [
-   "Brain freeze starts when something cold hits the roof of your mouth or your throat. Scientists think blood vessels there squeeze tight, then spring open again.",
+   "Brain freeze starts when something cold hits the roof of your mouth or the back of your throat. Scientists think blood vessels there squeeze tight, then spring open again.",
    "A big gulp of ice cream slides to the back of your throat. Nerves there notice the sudden chill at once and sound the alarm.",
    "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
    "Then the cold passes, and the vessels spring open again. Warm blood rushes back in, just as fast as it was held back.",
@@ -802,10 +802,10 @@
   ]
  },
  "why-does-shaken-cola-explode": {
-  "from": "9f98d3dcaba7fe51",
+  "from": "ecaee76ac2db1966",
   "says": [
    "Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast.",
-   "That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible.",
+   "Cola has gas squeezed into it under high pressure. A sealed can keeps it dissolved, almost invisible.",
    "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather.",
    "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket.",
    "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam.",
@@ -836,13 +836,13 @@
   ]
  },
  "why-does-toothpaste-ruin-orange-juice": {
-  "from": "e82f7de438fd4752",
+  "from": "b485931ec45d3ea3",
   "says": [
    "Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one.",
    "Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while.",
    "That ingredient also strips your tongue's protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.",
    "Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over.",
-   "Saliva rinses it away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back.",
+   "Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back.",
    "So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth."
   ]
  },
@@ -907,9 +907,9 @@
   ]
  },
  "why-is-a-banknote-worth-anything": {
-  "from": "393da66860b75d00",
+  "from": "fc3046256482af96",
   "says": [
-   "A banknote works because everyone trusts that others will accept it. It is a central bank's job to look after that trust.",
+   "A banknote works because everyone trusts that others will accept it. It is the job of a country's central bank to look after that trust.",
    "Long ago, notes could be swapped for gold at a bank. That promise made them easy to trust and spend.",
    "Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.",
    "Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it.",

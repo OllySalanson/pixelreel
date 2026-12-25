@@ -78,13 +78,13 @@ export const GUESSES = {
   'Why do wheels spin backwards in films?': { about: 'wheel', of: [['film camera', 'The camera', 'the camera'], ['road', 'The road', 'the road'], ['eye', 'Tired eyes', 'tired eyes']], did: 0, proof: /camera/i },
   'How does a toilet flush with no power?': { about: 'toilet', of: [['coiled-spring', 'A big spring', 'a spring'], ['battery', 'A hidden battery', 'a battery'], ['water drop', 'Falling water', 'falling water']], did: 2, proof: /water/i },
   'Why do cut apples go brown?': { about: 'apple', of: [['sun', 'Sunburn', 'sunburn'], ['wind', 'The air', 'the air'], ['worm', 'A worm', 'a worm']], did: 1, proof: /\bair\b/i },
-  'Why do zebras have stripes?': { about: 'zebra', of: [['fly', 'Biting flies', 'the flies'], ['zebra crossing', 'Road safety', 'road safety'], ['mirror', 'Showing off', 'showing off']], did: 0, proof: /flies/i },
   'Why is February so short?': { about: 'calendar', of: [['crown', 'A greedy emperor', 'a greedy emperor'], ['snowflake', 'The cold', 'the cold'], ['cardboard-box', 'Leftover days', 'leftover days']], did: 2, proof: /left/i },
   'Why does cling film cling?': { about: 'cling film', of: [['hook', 'Little hooks', 'hooks'], ['chain', 'Tiny chains', 'tiny chains'], ['water drop', 'Damp hands', 'damp hands']], did: 1, proof: /chains/i }
 };
 
 /** What the site's other questions are about, each by the bank's name for its picture: it stands on the key to that question, at the end of a reel somebody was sent (starsFor). */
 const STARS = {
+  'Why do zebras have stripes?': 'zebra',
   'How do fireflies glow?': 'firefly',
   "Why don't spiders stick to their own webs?": 'spider',
   'How do pigeons find their way home?': 'pigeon',

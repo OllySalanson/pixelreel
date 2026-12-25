@@ -5,10 +5,10 @@ export const says = [
   'Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too.',
   'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.',
   'All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.',
-  'Stretching can also leave the surface electrically charged. Not everybody agrees how much that helps it stick.',
-  'Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.',
+  'Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps.',
+  'Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off.',
   'Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.',
-  'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance.'
+  'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance.'
 ];
 export const seconds = [6.6, 7.8, 7.8, 6.6, 6.8, 7.4, 7.2];
 
