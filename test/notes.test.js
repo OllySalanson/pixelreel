@@ -1091,6 +1091,47 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  // a reader of those mends, the same night: what they typed or gave since is theirs, and Back leaves it as it was
+  it('and only then: not for the same question asked again, nor over a photo given since, and says that a photo sent with no words was not kept', async () => {
+    const { addedSays, droppedFile, settleAsked, startNotes, readNotes } = await import('../site/js/notes.js'), words = 'What does this letter mean?', id = 'r'.repeat(22);
+    const jpg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], 'letter.jpg', { type: 'image/jpeg' });
+    for (const made of [true, false]) {
+      const page = answered(words);
+      try {
+        const notes = startNotes('make', { first: true });
+        notes.ready();
+        await page.press();
+        await until(() => page.went.length);
+        page.tell('pagehide');
+        if (made) settleAsked(globalThis.sessionStorage, id, true);
+        page.tell('pageshow', { persisted: true });   // back here, with its reel made, or still being written
+        await notes.file(jpg());
+        assert.equal(page.parts['mynotes-says'].textContent, addedSays('picture', 'letter.jpg'));
+        if (made) { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); }
+        if (!made) settleAsked(globalThis.sessionStorage, id, false);
+        page.tell('pageshow', { persisted: true });
+        assert.deepEqual([page.again(), page.parts['mynotes-box'].value, readNotes(globalThis.sessionStorage, 'make')], [0, words, [words]], String(made));
+        await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
+      } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
+    }
+    const page = answered(''), had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    /** What sends a photo, so that the box can say how much of it has gone (sendWatched): answered as every other ask here is. */
+    const sends = class { upload = {}; abort() {} open(method, url) { this.url = url; } setRequestHeader() {} getResponseHeader() { return 'application/json'; } async send(body) { const answer = await fetch(this.url, { method: 'POST', body }); Object.assign(this, { status: answer.status, responseText: await answer.text() }); this.onload(); } };
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, value: sends });
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file(jpg());
+      await page.press();
+      await until(() => page.went.length);
+      page.tell('pagehide');
+      settleAsked(globalThis.sessionStorage, id, false);
+      page.tell('pageshow', { persisted: true });
+      assert.deepEqual([page.again(), droppedFile(globalThis.sessionStorage, 'make')], [1, 'picture'], 'it begins again, and says so there');
+      await new Promise((done) => { setTimeout(done, 100); });
+    } finally { if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest; page.put(); globalThis.sessionStorage?.clear?.(); }
+  });
+
   it('says that a photo did not come back with the words that were about it, and spends no reel on them alone', async () => {
     const { askedHere, droppedFile, droppedSays, settleAsked, sentBeside, sentFirst, startNotes, stopAsked } = await import('../site/js/notes.js'), words = 'what does this want from me?';
     const stopped = [(tab) => { sentBeside(tab, 'r1', [words], 'the-first', [], 'picture'); stopAsked(tab, 'r1', { back: true, left: 4 }); return 'the-first'; }, `Stopped. You still have 4\u00a0reels left. ${droppedSays('picture')}`];
@@ -3047,6 +3088,9 @@ describe('something shared from a phone over other words in the box', () => {
       assert.equal(box.value, link);
       assert.ok(cannotRead(link) && says.textContent.includes(cannotRead(link)), says.textContent);
       assert.equal($('mynotes-make').getAttribute('aria-disabled'), 'true');
+      await type('');   // the link deleted by hand, and not by the key that puts back what was there
+      assert.ok(back(), 'which is still offered: it went with what was said of the link, and their question was gone');
+      await type(link);
       await back().tell('click');
       assert.equal(box.value, OLD);
       assert.equal(says.textContent.includes(cannotRead(link)), false);
