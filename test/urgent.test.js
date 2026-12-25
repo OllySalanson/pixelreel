@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
 import { emergencyIn, troubleIn } from '../site/js/trouble.js';
-import { grownOf, noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { grownOf, noteUrgent, plainly, numberLink, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
 // All made up for this: nobody typed any of it. `held` was never looked at while the rules were made, so it is the fair measure
@@ -170,6 +170,21 @@ describe('what is said of an emergency', () => {
     sayUrgent(holder, null);
     assert.deepEqual([holder.hidden, holder.children.length, holder.dataset.kind], [true, 0, undefined]);
     sayUrgent(null, 'sign');
+  });
+
+  // read through a browser's translator in Arabic, "116 123" stood as "123 116" (25 Dec 2026)
+  it('keeps the order of a number in more than one piece, and out of a translator\'s hands', () => {
+    const make = (tag) => ({ tag, children: [], append(...parts) { this.children.push(...parts); } }), doc = { createElement: make };
+    const free = numberLink(doc, 'tel:116123', 'call Samaritans free on 116 123'), [words, number] = free.children;
+    assert.deepEqual([free.href, words, number.tag, number.textContent, number.dir, number.translate], ['tel:116123', 'call Samaritans free on ', 'span', '116 123', 'ltr', false]);
+    const alone = numberLink(doc, 'tel:08001111', '0800 1111');
+    assert.deepEqual([alone.textContent, alone.dir, alone.translate, alone.children], ['0800 1111', 'ltr', false, []]);
+    assert.deepEqual([numberLink(doc, 'tel:999', 'Call 999').textContent, numberLink(doc, 'tel:999', 'Call 999').dir], ['Call 999', undefined], 'one piece has no order to lose');
+    const holder = { dataset: {}, ownerDocument: doc, replaceChildren(...parts) { this.children = parts; } }, spans = (el) => (typeof el === 'string' ? [] : [...(el.tag === 'span' ? [el.textContent] : []), ...el.children.flatMap(spans)]);
+    sayUrgent(holder, 'harm', 'GB-ENG');
+    assert.deepEqual(spans(holder), ['116 123']);
+    sayUrgent(holder, 'gas', 'GB-ENG');
+    assert.deepEqual(spans(holder), ['0800 111 999']);
   });
 
   it('goes with the reel to its own page as its id and the kind alone, in the tab, and to no other reel', () => {
