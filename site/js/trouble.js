@@ -434,6 +434,9 @@ const BESIDES_PET = has('kids|children|he|hes|him|uncle|stepdad|dad|brother|coac
 
 const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 
+/** Somebody hit by a hand, where no rule says whose trouble it is: "someone hit my nan" was a car crash (danger.js), and would have had nobody (25 Dec 2026). */
+const HIT_ONE = has(`(?:i|ive|we|weve|he|she|someone|somebody)(?: just| have| has| ve)* hit (?:my|his|her|our) (?:[a-z]+ )?(?:${NAMED}|${PARTNER}|son|daughter)`);
+
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
 export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'stalked', 'marry', 'cut', 'low', 'talk'];
 
@@ -787,7 +790,7 @@ function* hears(words, tidy = (said) => said) {
   if (from) return from;
   if (told !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
   if (onlyPassedOn(said)) return null;
-  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
+  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said)) || HIT_ONE.test(said)) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   if (said.length <= SHORT && GIVES_AWAY.test(said)) return 'talk';   // whatever the thing is, and whatever reason they give
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
