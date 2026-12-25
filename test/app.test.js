@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
+import { appManifest, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage } from '../service/site.mjs';
 import { bareJs, staticFile } from '../service/static.mjs';
 import { fuzzOver, scenesOn, tunedTo } from '../site/js/aerial.js';
 import { BACK_MS, deviceName, deviceOf, pagesAmong, startBack } from '../site/js/app.js';
@@ -1099,6 +1099,10 @@ describe('adding Pixel Reel to a phone', () => {
     assert.ok(existsSync(root('reels/site-offline/audio/manifest.json')), 'recorded');
     // and says its three things in writing too, for whoever has not got a minute
     assert.equal([.../<ol class="offline-try">([\s\S]*?)<\/ol>/.exec(offline)[1].matchAll(/<li>/g)].length, reel.scenes.filter(({ title }) => /^\d\. /.test(title)).length);
+  });
+
+  it('names every script its aerial needs, so that all are kept on the device with it', () => {
+    for (const path of siteModules('/site/js/aerial.js')) assert.ok(offline.includes(`${path}"`), path);
   });
 
   it('has an aerial on top of its picture that finds what else is on, and hides nothing from whoever leaves it be', () => {
