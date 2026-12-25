@@ -526,7 +526,14 @@ export const MENDS = [
   { was: 'Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.',
     say: 'Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off.', caption: 'The sound becomes a long list of numbers.' },
   { was: 'When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song.',
-    say: 'When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song.' }
+    say: 'When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song.' },
+  // and three more, the same way
+  { was: 'Think of a market stall with queues at every loaf. When everyone wants the same bread, the price rises.',
+    say: 'Think of a market where every stall has a queue like this one. When everyone tries to buy more than there is, prices rise all round.', title: 'Queues at every stall', caption: 'Too many buyers for too few things push prices up.' },
+  { was: 'Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.',
+    say: 'Saving a photo to the cloud sends it over the internet to a server room. Powerful computers there store it safely, day or night.' },
+  { was: 'Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less.',
+    say: 'Some energy is lost in the wall as waves pass through. Thin hollow walls let most through, solid brick far less.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

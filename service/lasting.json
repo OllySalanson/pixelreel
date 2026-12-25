@@ -213,7 +213,7 @@
  "how-does-wi-fi-get-through-walls": { "question": "How does Wi-Fi get through walls?", "from": [["CHOICE, an Australian consumer group", "https://www.choice.com.au/electronics-and-technology/internet/connecting-to-the-internet/articles/the-best-place-to-put-your-wi-fi-router"], ["Wikipedia, on wi-fi", "https://en.wikipedia.org/wiki/Wi-Fi"]], "scenes": [
   ["Through walls", "Radio waves pass through, but weaker.", "Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls."],
   ["From the router", "The router sends waves everywhere.", "Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass."],
-  ["Inside a wall", "Some signal is lost inside.", "Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less."],
+  ["Inside a wall", "Some signal is lost inside.", "Some energy is lost in the wall as waves pass through. Thin hollow walls let most through, solid brick far less."],
   ["Metal blocks it", "Metal reflects and absorbs Wi-Fi.", "Metal is the big blocker, because it reflects and absorbs the waves. Foil-backed walls and steel cabinets can stop them."],
   ["Round corners", "Reflections help signals reach round.", "Waves bounce off floors and furniture, reaching round corners. That is why signals vary in stronger and weaker spots."],
   ["Farther means weaker", "Distance and walls thin the signal.", "Each wall takes a bite, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder."],
@@ -590,7 +590,7 @@
   ["Inflation, plainly", "Prices rise generally, so money buys less.", "Inflation is prices generally rising over time. Each coin then buys less than it did before."],
   ["Not just one thing", "Most everyday prices creep up together.", "It isn't one bus fare going up. It's most everyday things, food, rent and haircuts, creeping up together."],
   ["Too much chasing", "Demand chases too few goods and services.", "It happens when demand chases too few goods. Sellers can charge more, and higher costs push prices up again."],
-  ["The bread queue", "A queue for few loaves pushes price up.", "Think of a market stall with queues at every loaf. When everyone wants the same bread, the price rises."],
+  ["Queues at every stall", "Too many buyers for too few things push prices up.", "Think of a market where every stall has a queue like this one. When everyone tries to buy more than there is, prices rise all round."],
   ["How it's measured", "A basket of everyday goods is compared yearly.", "People measure it with a basket of everyday goods. If that basket costs more this year, inflation is shown."],
   ["Why it matters", "Pay and savings may no longer stretch as far.", "If your pay stays still, you're poorer in real terms. Savings sitting idle shrink in what they can buy."],
   ["What to watch", "Check whether pay and savings keep up.", "So watch whether pay and savings keep up. That's the bit of inflation that touches your kitchen table."]] },
@@ -658,7 +658,7 @@
  "what-actually-is-the-cloud": { "question": "What actually is the cloud?", "search": "What is the cloud?", "from": [["Microsoft","https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-the-cloud"],["Explain That Stuff","https://www.explainthatstuff.com/cloud-computing-introduction.html"]], "scenes": [
   ["The cloud", "Other people's computers, working for you online.", "The cloud is other people's computers working for you online. Your photos live on their machines, not in the sky."],
   ["The name", "Early diagrams drew a cloud.", "Early diagrams drew the internet as a cloud, because what went on inside it didn't matter. The name stuck, even though the machines are firmly on the ground."],
-  ["Saving a photo", "It travels to a server room.", "Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night."],
+  ["Saving a photo", "It travels to a server room.", "Saving a photo to the cloud sends it over the internet to a server room. Powerful computers there store it safely, day or night."],
   ["Open it anywhere", "Any device can fetch it.", "Because it's online, you can open it anywhere there's a connection. Phone, laptop, or tablet can all fetch that same file."],
   ["Several copies", "Saved on several machines.", "It isn't usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it."],
   ["Doing the work", "Apps run on distant computers.", "Sometimes the cloud does the thinking, not just storing. Streaming and smart apps run remotely, then send you the result."],
