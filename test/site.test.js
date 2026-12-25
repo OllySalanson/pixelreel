@@ -5551,6 +5551,16 @@ describe('press words to hear them', () => {
     assert.deepEqual(pressed(target({ block: question })), { block: details, words: '' });
   });
 
+  it('reads a question with the answer that always stands under it, where the page marks the two as one, as in How it works', () => {
+    const room = el('DIV', [el('H2', ['Who sees my letter?']), el('P', ['We do not keep it.'])]);
+    const asks = block('H2', 'Who sees my letter?', { matches: (selector) => selector === 'h2', closest: (selector) => (selector === '[data-read-together]' ? room : null) });
+    assert.deepEqual(pressed(target({ block: asks })), { block: room, words: 'Who sees my letter? We do not keep it.' });
+    const own = block('P', 'We do not keep it.', { closest: (selector) => (selector === '[data-read-together]' ? room : null) });
+    assert.equal(pressed(target({ block: own })).words, 'We do not keep it.', 'and the answer by itself, where that is pressed');
+    const page = readFileSync(root('site/pages/how.html'), 'utf8'), rooms = [...page.matchAll(/<div data-read-together>\n +<h2 id="[a-z]+-title">[^<]+<\/h2>\n +<p class="floor-answer">/g)];
+    assert.equal(rooms.length, [...page.matchAll(/<section class="floor /g)].length, 'every room of it');
+  });
+
   it('reads a line that opens choices, without the choices it opens', () => {
     const choice = (name) => el('LABEL', [el('INPUT'), el('SPAN', [name])]);
     const details = { ...el('DETAILS', [
