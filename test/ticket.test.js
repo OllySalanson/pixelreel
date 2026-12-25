@@ -16,6 +16,10 @@ describe('the ticket for what they are buying', () => {
     assert.deepEqual(ticketOf(document.querySelector('li')).querySelectorAll('p').map((p) => [p.textContent, p.querySelector('b').textContent]), [['40 reels', '40'], ['£3 a month', '£3']]);
   }));
 
+  it('says the price once where a browser has put the page into a language that has it last', () => onPage(PAGE.replace('<strong><span>£3</span></strong> a month', 'ayda <strong><span>£3</span></strong>'), {}, ({ document }) => {
+    assert.deepEqual(ticketOf(document.querySelector('li')).querySelectorAll('p').map((p) => p.textContent), ['40 reels', 'ayda £3']);
+  }));
+
   it('is torn down its left edge, has ink all round it, and a gold end behind a row of holes', () => {
     const w = 114, h = 30, at = cells((px) => paper(px, w, h, 37)), left = Array.from({ length: h - 2 }, (_, y) => Array.from({ length: w }, (__, x) => x).find((x) => at.has(`${x},${y + 1}`)));
     assert.deepEqual([...new Set(left)].sort(), [0, 1, 2], 'teeth, and no straight cut');

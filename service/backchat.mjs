@@ -59,7 +59,7 @@ export const BACKCHAT = {
   'How do vending machines know a coin?': { 'coin vending-machine token': "You can't fool the machine with a button. People try. Ask me." },
   'Why does chilli feel hot?': { 'chilli pepper': "I'm as cool as a cucumber. Ask me why you're crying." },
   'What actually is the cloud?': { 'server filing-cabinet cabinet': 'They call it the cloud. It lives in a shed. Shall I explain?' },
-  "Why don't microwaves heat the plate?": { 'microwave microwave-oven oven cooker': 'Hot dinner, cold plate. Ask me how a microwave does that.' },
+  "Why don't microwaves heat the plate?": { 'microwave microwave-oven oven cooker': 'I heat the dinner and not the plate. Ask me how.' },
   'Why do old books smell so good?': { 'book books library': "Old books smell wonderful. Old socks don't. Ask me why." },
   'Why do eggs go hard when you boil them?': { 'egg': 'Boil a carrot and it goes soft. Boil me. Ask me why not.' },
   'How does a video call cross the ocean?': { 'video-call webcam': 'Wave, and Gran in Australia waves back. Ask me how.' },

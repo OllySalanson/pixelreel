@@ -1,6 +1,6 @@
 /* The examples page: a wall of questions with their films, side to side of the screen (service/examples.mjs). Its paper is the dark of a
    cinema whatever paper somebody reads on, as a reel's own is. */
-.asked { --side: max(var(--gutter), (100% - var(--page)) / 2); container: asked / inline-size; overflow: hidden; background: #0b1322; }
+.asked { --side: max(var(--gutter), (100% - var(--page)) / 2); container: asked / inline-size; overflow: hidden; --focus: #ffffff; background: #0b1322; }
 .asked-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.5rem var(--side) 0; background: var(--sky); color: var(--ink); }
 html[data-paper="night"] .asked-head { background: var(--night); }
 /* a little smaller on a phone: with another number at its head, "80 things / somebody / had to ask." was three lines at 390 (25 Dec 2026) */

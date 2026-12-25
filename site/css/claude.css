@@ -2,7 +2,8 @@
 .chatty { position: static; padding-top: 2.25rem; }   /* so that the long answer goes past its end */
 .chatty .head { margin-bottom: 0; }
 .chatty h1 { font-size: 3.4rem; }
-.chatty .btn-big { margin-top: 1.25rem; }
+.add-now { display: flex; flex-flow: row wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.25rem; }
+.add-now p { flex: 1 1 14rem; max-width: 20rem; margin: 0; font-size: 1.125rem; }
 .add-small { margin-top: 1rem; max-width: 31rem; font-size: 1.125rem; }
 .add-none { margin-top: 1rem; max-width: 31rem; font-size: 1.125rem; }
 
@@ -57,7 +58,8 @@
   .chatty { padding-top: 1rem; }
   .chatty h1 { font-size: 2.6rem; }
   .chatty .lead { margin-top: 0.5rem; font-size: 1.25rem; }
-  .chatty .btn-big { margin-top: 0.9rem; min-height: 0; padding-block: 0.7rem; }
+  .add-now { margin-top: 0.9rem; }
+  .chatty .btn-big { min-height: 0; padding-block: 0.7rem; }
   .shorter { margin-top: 1.1rem; }
   .shorter-reel { max-width: 19rem; }
 }
@@ -86,3 +88,4 @@
   .cue-key { flex: none; min-width: 9.5rem; text-align: center; padding-inline: 0.5rem; }
 }
 @media print { .long-page .section > .wrap > .long { display: none; } .long-page .section > .wrap > * { max-width: none; } }
+@media print { .chat-you { background: none; color: #000; } }

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { askGitHub, changedSettings, notOver, servedCommit, settingsOf, wayBack } from '../scripts/deploy.mjs';
 import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
-import { keptNote, liveCheck, logErrors, openPage, steady, wwwFault } from '../scripts/live-check.mjs';
+import { keptNote, liveCheck, logErrors, openPage, steady, unreadNote, wwwFault } from '../scripts/live-check.mjs';
 import { createService, properHome } from '../service/server.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -121,6 +121,14 @@ describe('the live check', () => {
     assert.deepEqual(asked, ['2026-12-11T00:00:00Z']);
     const made = /made reel ([A-Za-z0-9_-]+)/.exec(said.join('\n'))[1];
     assert.equal(await reels.status(made), null, 'the check leaves no reel behind');
+  });
+
+  it('names the films on the wall with a line nobody has read, and only asks', async () => {
+    const asked = [], fetch = (more) => async (url, how) => { asked.push(`${how?.method ?? 'GET'} ${url}`); return { json: async () => ({ clips: [], ...(more.some((name) => url.includes(`/${name}/`)) ? { more: true } : {}) }) }; };
+    assert.equal(await unreadNote('https://site.example', { fetch: fetch([]), names: ['a', 'b'] }), null);
+    assert.deepEqual(asked.sort(), ['a', 'b'].map((name) => `GET https://site.example/reels/${name}/audio/manifest.json`));
+    assert.match(await unreadNote('https://site.example', { fetch: fetch(['b']), names: ['a', 'b'] }), /^note: 1 of the 2 films on the wall has a line nobody has read, .*: b$/);
+    assert.match(await unreadNote('https://site.example', { fetch: fetch([...'abcdefg']), names: [...'abcdefg'] }), /^note: 7 of the 7 .* have .*: a, b, c, d, e and more$/);
   });
 
   it('says how many of the things to try are kept ready, where any are, and never fails for it', () => {

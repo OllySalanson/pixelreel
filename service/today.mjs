@@ -65,6 +65,6 @@ export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf(), alone 
       <div class="today-three" role="group" aria-labelledby="today-asks">${three}<a class="btn btn-gold asked-why" href="${lastingAt(now)}" aria-describedby="today-says" ${film(now)} data-it="${escapeHtml(up.it)}">Watch why${long(now) ? ` <span class="today-long">${long(now)}</span>` : ''}</a></div>
     </li>${alone ? '' : `
     <li class="today-was"><a class="asked-one" href="${lastingAt(was)}" ${film(was)}><img src="/site/art/film-${filmOf(was).name}.png" width="107" height="61" alt=""><span><b class="today-when">Yesterday</b> ${escapeHtml(was)} <em>${escapeHtml(before.it)}</em></span></a></li>
-    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}<b aria-hidden="true">?</b></div><span><b class="today-when">Tomorrow</b> Come back for this one.</span></div></li>`}
+    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}<b aria-hidden="true">?</b></div><span><b class="today-when">Tomorrow</b> <span data-comes>Come back for this one.</span></span></div></li>`}
   </ul>`;
 }

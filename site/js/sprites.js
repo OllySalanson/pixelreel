@@ -464,6 +464,27 @@ export const SPRITES = {
       '................'
     ]
   },
+  // and Samsung's, whose last line is as long as the others
+  threelines: {
+    rows: [
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
+      '................'
+    ]
+  },
   // a link (two links of a chain), drawn in ink alone to sit on a coloured tile, and a clipboard, for a button that pastes
   link: {
     rows: [

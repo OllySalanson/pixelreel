@@ -13,9 +13,28 @@
       "seconds": 5.2
     },
     {
-      "text": "It keeps nothing that says who you are. There are no accounts, so no names, and no email addresses.",
-      "file": "8d8c0b67437fc0ec.mp3",
-      "seconds": 5.92
+      "text": "It never asks who you are. There are no accounts, so no names, and no email addresses.",
+      "file": "d98e6cc61dc2aa8a.mp3",
+      "seconds": 5.52,
+      "said": [
+        0.3,
+        0.45,
+        0.78,
+        1.04,
+        1.25,
+        1.46,
+        2.15,
+        2.43,
+        2.62,
+        2.75,
+        3.37,
+        3.5,
+        3.63,
+        4.09,
+        4.28,
+        4.41,
+        4.69
+      ]
     },
     {
       "text": "One small thing. To stop misuse, your internet address is counted for up to a day. It is never written down.",
