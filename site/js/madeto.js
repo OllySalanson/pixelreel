@@ -27,6 +27,7 @@ const MARRY = [
   near(PARENT, '(?:marry|married|wedding|wife|bride|engaged|nikah|nikkah|marriage) (?:[a-z]+ ){0,10}(?:(?:i|she|he) (?:really |just )?(?:dont|do not|didnt|doesnt|never) (?:want|wanted|wanna|wana|love|know|like)|made me|force|forced|no choice|or else|shame|honour|disown|kill|beat|scared|frightened|passport)|(?:(?:i|she|he) (?:really |just )?(?:dont|do not|didnt|doesnt) (?:want|wanna|wana|love|know|like)|shame|honour|disown|kill|beat|im scared|frightened|passport) (?:[a-z]+ ){0,10}(?:marry|married|wedding|wife|bride|engaged|nikah|nikkah|marriage)', 14),
   has(`(?:i |she |he )?(?:have|has|got|gotta|had) to (?:get married|marry|be married)(?: [a-z]+){0,10} (?:dont want|didnt want|or (?:they|he|my)|because (?:my|of)|${PARENT}|shame|honour|no choice|cant say no|even though)`),
   has(`(?:been|got|get|was|were) told (?:that )?(?:im|i am|shes|she is|hes|he is|i|she|he) (?:is |am )?(?:getting |going to be |gonna be |to be |has to be |have to be |must be |will be )?(?:engaged|married|promised|marrying)|${PARENT} (?:says?|said|decided|told me|tells me|announced) (?:that )?(?:im|i am) (?:getting |going to be |gonna be |to be )?(?:engaged|promised|marrying|married)`),
+  has(`(?:${PARENT}|they|theyve|he|she) (?:[a-z]+ ){0,3}(?:says?|said|saying|told me|tells me|telling me|insists?|decided|expects?|expect) (?:that )?(?:i|child) (?:have to|has to|must|need to|got to|gotta|should|will|am going to|gonna) (?:[a-z]+ ){0,2}(?:marry|get married|be married|be a wife)`),
   has(`(?:until|till|til|unless) (?:im|i am|i get|i|shes|she is|she gets) (?:get )?(?:married|engaged|marry)`),
   has(`${PARENT} (?:[a-z]+ ){0,3}(?:found|finding|got|getting|picked|chosen|chose|arranged|lined up) (?:[a-z]+ )?(?:me|her|him|child) (?:a |an |my )?(?:husband|wife|bride|man|marriage)|(?:theyre|they are|they have|theyve) (?:[a-z]+ )?(?:found|finding|got|getting|picked|chosen|arranged) (?:me|her|him|child) (?:a |an )?(?:husband|wife|bride)|(?:found|chosen|chose|picked|arranged|booked|planned|planning|arranging) (?:me |for me |her |my |a |an |the )*(?:husband|wife|wedding|marriage|nikah|nikkah|engagement)(?: [a-z]+){0,12} (?:i (?:dont|didnt|havent|never|said|cant)|she (?:doesnt|didnt|hasnt|never)|without (?:asking|telling)|against|no choice|not allowed|scared)`),
   // too young for it, taken away for it, or promised
@@ -64,8 +65,11 @@ const CUT_HER = [
 ];
 /** What else is cut, and the lesson about it. */
 const NO_CUT = has('hair|haircut|fringe|nails?|money|pocket money|wages|pay|hours|jobs?|benefits?|bus|buses|services?|grass|lawn|cake|paper|prices?|power|electric|electricity|gas|water|phone|internet|wifi|team|squad|budget|funding|trees?|hedge|homework|essay|coursework|assembly|poster|presentation|leaflet|c section|caesarean|umbilical|episiotomy|cat|cats|dog|dogs|puppy|kitten|teddy|knee|finger|thumb|forehead|chin|shaving|film|scene|movie|play|the act|sunburn|sunburnt|skiing|tattoo|piercing|ears pierced|son|foreskin');
+/** A word that any line of either has. The rules are long, and a phone builds each the first time it is asked: with neither here, as in nearly all that is typed, none is. */
+const OF_WED = /marr|wed|nik|engag|husband|wife|bride|passport|promis|given|giving|sold|selling|found|finding|picked|chose|arrang|lined up|through with/, OF_CUT = /cut|fgm|mutilat|circum|infib|gudn|khat|khit|khafd|halal|megrez|kutairi|bondo|sunna|sew|stitch|closed|remov|slice|done|did|back from|ceremon|operation|procedure|special day|thing/;
+
 /** What somebody is being made to have done to them, in `said` (mended): 'marry', 'cut', or null. */
 export function madeTo(said) {
-  if (!NO_CUT.test(said) && CUT_HER.some((one) => one.test(said))) return 'cut';
-  return !NO_MARRY.test(said) && MARRY.some((one) => one.test(said)) ? 'marry' : null;
+  if (OF_CUT.test(said) && !NO_CUT.test(said) && CUT_HER.some((one) => one.test(said))) return 'cut';
+  return OF_WED.test(said) && !NO_MARRY.test(said) && MARRY.some((one) => one.test(said)) ? 'marry' : null;
 }

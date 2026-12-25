@@ -79,7 +79,7 @@ export const HELPLINES = {
   fmuAway: { who: 'Forced Marriage Unit in London', for: 'if you are British', ring: '+44 20 7008 0151', when: '9am to 5pm on weekdays, London time', seen: 'https://www.gov.uk/stop-forced-marriage', open: WEEKDAYS('09:00', '17:00'), hours: 'Monday to Friday, 9am to 5pm', perhaps: EW, shutToo: 'fmuAwayShut' },
   fmuAwayShut: { who: 'Forced Marriage Unit in London', for: 'if you are British', ring: '+44 20 7008 5000', when: 'at night, at weekends and on holidays', seen: 'https://www.gov.uk/stop-forced-marriage' },
   fgm: { who: 'NSPCC', for: 'about being cut, or a girl who may be', ring: '0800 028 3550', when: 'free, but it may be shut at night and on holidays', seen: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/' },
-  fgmClinics: { who: 'NHS clinics for women who have been cut', find: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/national-fgm-support-clinics/', seen: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/national-fgm-support-clinics/' },
+  fgmClinics: { who: 'NHS clinics in England for women who have been cut', find: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/national-fgm-support-clinics/', seen: 'https://www.nhs.uk/conditions/female-genital-mutilation-fgm/national-fgm-support-clinics/' },
   // anywhere else
   anywhere: { who: 'Find a helpline where you are', find: 'https://findahelpline.com/', seen: 'https://findahelpline.com/' }
 };
@@ -108,7 +108,7 @@ const RING = {
   held: [{ GB: ['slavery'] }, ANYBODY],
   stalked: [{ GB: ['stalking'] }, HOME, CHILD, ANYBODY],
   marry: [{ GB: ['fmu'], 'GB-SCT': ['homeScotland', 'fmu'], else: ['fmuAway', 'anywhere'] }, HOME, CHILD, ANYBODY],
-  cut: [CHILD, { GB: ['fgm'], 'GB-ENG': ['fgm', 'fgmClinics'] }, ANYBODY],
+  cut: [CHILD, { GB: ['fgm', 'fgmClinics'], 'GB-SCT': ['fgm'], 'GB-WLS': ['fgm'], 'GB-NIR': ['fgm'] }, ANYBODY],
   low: [ANYBODY, YOUNG],
   talk: [YOUNG, ANYBODY, HOME]
 };
