@@ -27,8 +27,8 @@ export function saysWhen(wall, at = {}) {
   if (words && /^from (?!midnight)/.test(comes)) words.data = ` Come back ${comes}.`;
 }
 
-/** Wakes the three of `wall`, the list they stand in, or of the small one under the box on a phone. Gives `press`, which says who did it once somebody has pressed the one at `at`. */
-export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
+/** Wakes the three of `wall`, the list they stand in, or of the small one under the box on a phone. Gives `press`, which says who did it once somebody has pressed the one at `at`, and tells `tells` which. */
+export function startToday(wall, { storage = tabStorage(), tells = null, wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); }) } = {}) {
   const { day } = wall.dataset, stage = wall.querySelector('.today-now, .first-now'), three = [...stage.querySelectorAll('.today-who, .first-who')], says = stage.querySelector('[role="status"]'), why = stage.querySelector('.asked-why, .first-why'), did = three.findIndex((one) => 'did' in one.dataset);
   let pressed = false;
   const lamp = (at) => { stage.dataset.lamp = ''; three.forEach((one, i) => one.classList.toggle('is-lit', i === at)); };
@@ -38,7 +38,7 @@ export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Pr
     const held = stage.contains(document.activeElement);
     if (again || calm()) stage.dataset.still = '';
     for (const one of three) one.disabled = true;
-    if (!again) { try { storage?.setItem(TODAY, `${day} ${at}`); } catch { /* it is asked again */ } }
+    if (!again) { try { storage?.setItem(TODAY, `${day} ${at}`); } catch { /* it is asked again */ } tells?.(at); }
     if (!('still' in stage.dataset)) for (let i = 0; i < three.length; i++) { lamp(i); await wait(SWEEP_MS); }
     lamp(did);
     // the key that had the keyboard is gone; and where they have moved it on themselves meanwhile, it stays there
@@ -55,6 +55,12 @@ export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Pr
   if (kept?.[0] === day && three[kept[1]]) press(Number(kept[1]), { again: true });
   for (const one of three) wakes(one);
   return { press };
+}
+
+/** Wakes the wall's three, and the same three under the box where the page has them (`first`): a guess at either is a guess at both, as the arrow round may bring the other up. */
+export function startBoth(wall, first, more = {}) {
+  const both = [wall, ...first ? [first] : []].map((one, i) => startToday(one, { ...more, tells: (at) => both[1 - i]?.press(at, { again: true }) }));
+  return both;
 }
 
 /**
@@ -91,21 +97,18 @@ export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-
   [...wall.nextElementSibling?.children ?? []].forEach((li, i) => { if (under[i] && asked(li) !== asked(under[i])) li.replaceWith(under[i]); });
   wall.replaceChildren(...now.children);
   wall.dataset.day = now.dataset.day;
-  startToday(wall);
-  saysWhen(wall);
   if (first && small) {
     first.replaceChildren(...small.children);
     first.dataset.day = small.dataset.day;
-    startToday(first);
   }
+  startBoth(wall, small ? first : null);
+  saysWhen(wall);
   return true;
 }
 
 const wall = globalThis.document?.querySelector('.asked-wall.today');
 if (wall) {
-  startToday(wall);
-  const first = document.querySelector('.first-guess');
-  if (first) startToday(first);
+  startBoth(wall, document.querySelector('.first-guess'));
   saysWhen(wall);
   // the front page is not loaded again, so when it last asked is kept for as long as it is open: in the tab's own place it was the examples page's too, and a browser that keeps nothing never asked
   const asks = new Map();

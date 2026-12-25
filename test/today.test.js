@@ -14,7 +14,7 @@ import { sitePage, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { askedOn, dayIn, DAYS, firstGuessHtml, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
-import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, saysWhen, startToday, TODAY } from '../site/js/today.js';
+import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, saysWhen, startBoth, startToday, TODAY } from '../site/js/today.js';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -104,14 +104,16 @@ describe('a question a day', () => {
     const day = '2026-12-27', guess = firstGuessHtml({ day, lasts: new Map([['Why is the sea salty?', 52]]) }), css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
     const page = sitePage('home', 'https://reels.example', { values: { here: 'on', guess, today: todayHtml({ day, alone: true }) } });
     assert.match(page, /id="munch-ask"[\s\S]{0,900}?<\/button>\n {4}<div class="first-guess" data-day="2026-12-27">[\s\S]*?\n {4}<\/div>\n {4}<ul class="mynotes-try-list"/);
-    assert.match(guess, /<span role="status">Today's question\. Guess, then watch why\.<\/span><\/p>\s*<p class="first-asks" id="first-asks">Why is the sea salty\?<\/p>/);
-    assert.match(guess, /<a class="btn btn-gold first-why" href="\/watch\/why-is-the-sea-salty" data-still="[a-z-]+" data-it="[^"]+">Watch why <span class="today-long">0:52<\/span><\/a>/);
+    assert.match(guess, /<p class="first-when">Today's question\. <span>Guess, then watch why\.<\/span><\/p>\s*<p class="first-asks" id="first-asks">Why is the sea salty\?<\/p>/);
+    assert.match(guess, /<a class="btn btn-gold first-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="first-says" data-still="[a-z-]+" data-it="[^"]+">Watch why <span class="today-long">0:52<\/span><\/a>/, 'which whoever has the keyboard is taken to, and is read what was said with it');
     for (let n = 0; n < DAYS.length; n++) {
       const all = firstGuessHtml({ day: dayIn(Date.UTC(2026, 11, 26 + n, 12)) });
       assert.deepEqual([all.match(/<button class="first-who"/g).length, all.match(/ data-did>/g).length, all.match(/<svg/g).length], [3, 1, 3], DAYS[n]);
       assert.doesNotMatch(all, /undefined|null|NaN/, DAYS[n]);
     }
     assert.equal((page.match(/id="([^"]+)"/g) ?? []).length, new Set(page.match(/id="([^"]+)"/g)).size, 'no two of anything on the page by one name');
+    // what a press left there is not on the screen, nor to be pressed, behind the two the arrow brings up
+    assert.ok(css.indexOf('\n.mynotes-try[data-turned] > .first-guess * { visibility: hidden; }') > css.lastIndexOf('visibility: visible'));
     // the same question is not on the page twice for whoever sees this one, and it is seen by whoever the letter's key is
     assert.match(css, /\n@media \(max-width: 35rem\) \{\n[^\n]*:has\([^\n]*> \.mynotes-try:not\(\[data-turned\]\) > \.first-guess\) :is\(\.asked-cut > \.today, \.promise-today\) \{ display: none; \}/);
     const letter = /\n@container hero not \(min-width: 34rem\) \{\n {2}(\S+ \S+ > \S+) \.munch-ask \{ display: flex; \}/.exec(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'))[1];
@@ -299,6 +301,19 @@ describe('the front page', () => {
     assert.match(mine, /if \(reels\.some\(\(reel\) => reel\.key \|\| reel\.made\)\) dataset\.begun = 'yes'; else delete dataset\.begun;/);
     assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root:not\(\[data-begun\]\) \.promise-today, :root\[data-begun\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
     assert.ok(!DAYS.some((question) => TRY_ONE.includes(question)), 'and none is one of the four that always stand by the box');
+  });
+
+  it('answers both places on the front page that ask it, as the arrow round brings the other up under the box', async () => {
+    calmly(true);
+    for (const which of [0, 1]) {
+      const both = [stand(), stand()], storage = storageOf();
+      await startBoth(both[0].wall, both[1].wall, { storage })[which].press(2);
+      assert.deepEqual(both.map(({ says }) => says.textContent), ['Not c. It was b.', 'Not c. It was b.']);
+      assert.deepEqual(storage.kept, { [TODAY]: '2026-12-27 2' });
+    }
+    const alone = stand();
+    await startBoth(alone.wall, null, { storage: storageOf() })[0].press(1);
+    assert.equal(alone.says.textContent, 'You got it. It was b.');
   });
 
   it('puts the next day\'s in its place without loading the page again, as somebody may have a letter in the box', async () => {
