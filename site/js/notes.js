@@ -7,12 +7,13 @@
 import { calm } from './calm.js';
 import { count } from './count.js';
 import { askToPlay, endAtWord } from './reels.js';
+import { leftMeanwhile } from './leave.js';
 import { awayMine, calledMine, keyHeaders, mineStorage, readMine, rememberMine, MINE_LEARNT, unreached, WRITING_TITLE } from './mine.js';
 import { ABOUT_MAX, backSays, base64Of, BOX_ASKS, BUSY_SAYS, dayEnds, DOCX_TYPE, fewWords, fileGiven, FULL_SAYS, GivenError, givenFrom, HOUR_SAYS, isLink, linksAmong, linkSays, linkWithTitle, NOTE_MAX, noteFits, NOTES_MAX, NOTHING_SAYS, PAUSED_SAYS, PHOTOS_MOST, PICTURE_MAX, reelLinkIn, refusalSays, saysSomething, TEXT_MAX, UNREAD_SAYS } from './given.js';
 import { isBlurred } from './blur.js';
 import { hears, wakes } from './onepress.js';
 import { joinPictures, shrinkPicture } from './maker.js';
-import { raisedIn } from './pagewords.js';
+import { asCopied } from './pagewords.js';
 import { pagesOf } from './pages.js';
 import { blackOut, penKey, penReady, spotsOn } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
@@ -24,8 +25,8 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { alsoIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
-import { sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
+import { alsoIn, goesAway, grownUpTells, KINDS as TROUBLES, ownWords, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
+import { sayAgain, sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
 import { noteUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
@@ -214,12 +215,20 @@ export function helpHere(tab, id) {
   } catch { return null; }
 }
 
-/** What reel `id` was asked, for the panel beside it while it is made: from this tab, else as the home page's box kept it; or '' as askedFor is. */
-export function saidFor(tab, id) {
+/** What reel `id` was asked with, in this tab, else as the home page's box kept it: its notes, or none. */
+function askedWith(tab, id) {
   let said;
   try { said = JSON.parse(tab?.getItem(SAID) ?? 'null'); } catch { said = null; }
-  if (said?.id === id) return inWords(said.notes, SAID_MAX);
-  return inWords(wordsAt(tab, askedKey(id)), SAID_MAX);
+  return said?.id === id ? said.notes : wordsAt(tab, askedKey(id));
+}
+
+/** What reel `id` was asked, for the panel beside it while it is made; or '' as askedFor is. */
+export const saidFor = (tab, id) => inWords(askedWith(tab, id), SAID_MAX);
+
+/** Whether all that reel `id` was asked with in this tab is somebody's own words, of any number of lines, and no letter's (ownWords): saidFor has none of what is typed on two (quiet.js). */
+export function ownHere(tab, id) {
+  const notes = askedWith(tab, id);
+  return Array.isArray(notes) && notes.length > 0 && notes.every((note) => typeof note === 'string' && ownWords(note) === note);
 }
 
 /**
@@ -1072,6 +1081,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
     return own ? told : kind;
   }
+  addEventListener('place', () => sayAgain(urgent, currentPlace(storage)));   // another country was chosen in the bar
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
   let listening = null;   // the microphone, while it is on
   let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop
@@ -1761,6 +1771,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const away = callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)));
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
       const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, away, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
+      if (leftMeanwhile(answer)) return;   // before anything of it is kept, or gone to
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
       if (away) awayMine(mineStorage(), answer);
@@ -1791,6 +1802,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
         grow();
       };
       await step('reel_begun');   // before the page is left, or it is lost
+      if (leftMeanwhile(answer)) return;
       if (joining) sayJoined(answer.id);
       try { askToPlay(sessionStorage, answer.id); } catch { /* a browser that keeps nothing: it waits for Play */ }   // Make it asked to see it: it plays as it comes (watch.js)
       // on the home page Reelie may have it, and chews while it is made (feed.js): the page stays, and the box is ready for something else
@@ -1814,7 +1826,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (err.full) offerReady(err.message, err);
       else sayIn(says, err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS);   // never a browser's own words, which are in computer talk
       if (err.account) {
-        sayPlans(says);
+        if (!unkept()) sayPlans(says);   // nothing is sold under who to ring
         if (!first) keepShort(tab, id);
       }
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
@@ -2041,8 +2053,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // the line keeps as much as it holds and drops the rest without a word: so the page says so
     const room = most - box.value.length + (box.selectionEnd - box.selectionStart);
     if (pasted?.words && pasted.words.length > room) sayIn(says, cutShort(first));
-    // a number that stands raised where it was copied is not in the plain words the browser would put in (raisedIn in pagewords.js)
-    const plain = e.clipboardData?.getData('text/plain') ?? '', shown = raisedIn(plain, e.clipboardData?.getData('text/html') ?? '');
+    // a number that stands raised where it was copied, and what is crossed out there, are not so in the plain words the browser would put in (asCopied in pagewords.js)
+    const plain = e.clipboardData?.getData('text/plain') ?? '', shown = asCopied(plain, e.clipboardData?.getData('text/html') ?? '');
     if (shown !== plain) { e.preventDefault(); put(shown); }
   });
   // Typed or pasted with the keyboard anywhere on the page, not in the line: it goes to the line

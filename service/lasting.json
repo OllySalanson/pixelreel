@@ -36,19 +36,19 @@
  ] },
  "how-do-the-holes-get-into-swiss-cheese": { "question": "How do the holes get into Swiss cheese?", "from": [["Swissinfo", "https://www.swissinfo.ch/eng/sci-tech/hay-particles-responsible-for-holes-in-swiss-cheese/41457054"], ["Wikipedia, on Swiss cheese", "https://en.wikipedia.org/wiki/Swiss_cheese_(North_America)"]], "scenes": [
   ["Bubbles of gas", "Friendly bacteria make the holes as cheese ages.", "The holes are bubbles of gas made by friendly bacteria inside ageing cheese. Nobody drills or pokes them in afterwards."],
-  ["Pressed into wheels", "Bacteria are mixed through the milk.", "When cheese is made, soft curds are pressed into a big wheel. Tiny bacteria are already mixed through the milk."],
-  ["Gas is made", "The bacteria give off carbon dioxide gas.", "Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. That gas has nowhere to go."],
-  ["Trapped pockets", "Firm cheese traps tiny gas pockets.", "Small pockets of gas form, like bubbles rising in bread dough. Inside the firm wheel, they cannot drift away."],
+  ["Pressed into wheels", "Bacteria were mixed into the milk.", "When cheese is made, soft curds are pressed into a big wheel. Tiny bacteria were mixed into the milk before that."],
+  ["Gas is made", "The bacteria give off carbon dioxide gas.", "Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. Some of it leaks out, but a lot stays inside."],
+  ["Tiny specks", "Gas gathers around tiny specks from the milk.", "Small pockets of gas grow around tiny specks left from the milk, such as hay dust. More specks make more holes."],
   ["Slowly swelling", "Warm weeks let the pockets swell.", "The wheels rest in a warm room for weeks. The gas pockets swell, and each becomes a round hole."],
   ["Big and small", "Bigger bubbles leave bigger holes.", "Big bubbles make big holes, while many tiny ones stay small. So one piece can look much holier than another."],
-  ["Flavour forming", "The holes come with a nutty taste.", "Those bacteria also give Swiss cheese its nutty taste. So the holes show flavour being made inside, not just gaps."]
+  ["Flavour forming", "The holes come with a nutty taste.", "The bacteria that made the gas also give Swiss cheese its nutty taste. So the holes aren't just gaps: they show flavour was made inside."]
  ] },
  "how-do-touchscreens-feel-your-finger": { "question": "How do touchscreens feel your finger?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/touchscreens.html"]], "scenes": [
   ["The answer", "Your body completes a tiny electric circuit.", "Touchscreens feel your finger because your body completes a tiny electric circuit. The screen notices where that circuit changes."],
-  ["Under the glass", "A faint charge sits under the glass.", "Just under the glass, a layer holds a faint charge spread evenly across the screen. Nothing moves until you arrive."],
+  ["Under the glass", "A grid of wires sits under the glass.", "Just under the glass, a grid of see-through wires holds a faint charge. The phone checks it again and again, many times a second."],
   ["Getting close", "The charge feels your finger coming.", "Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull."],
   ["A tiny pull", "Your finger pulls on the charge through the glass.", "Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly."],
-  ["Pinpointed", "Wires pinpoint exactly where you touched.", "Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched."],
+  ["Pinpointed", "A chip pinpoints exactly where you touched.", "A tiny chip reads that dip across the grid and pinpoints the spot. So the phone knows exactly where you touched."],
   ["Gloves in the way", "Thick gloves hold your finger too far away.", "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does."],
   ["Every tap", "Every tap pulls on a tiny charge at one spot.", "So every tap pulls on a tiny charge at one spot. The screen simply reports where that was."]
  ] },
@@ -573,12 +573,12 @@
   ["Nothing to scatter it", "Darkness means nothing there scatters the light.", "So darkness in space doesn't mean there's no sunlight. It just means there's nothing between you and the Sun to scatter that light toward you."]] },
  "how-do-you-spot-a-fake-email": { "question": "How do you spot a fake email?", "from": [["the National Cyber Security Centre","https://www.ncsc.gov.uk/collection/phishing-scams/spot-scams"],["Citizens Advice","https://www.citizensadvice.org.uk/consumer/scams/what-to-do-if-youve-been-scammed/"]], "scenes": [
   ["Fake emails rush you", "Fake emails rush you so you don't check.", "A fake email rushes you before you check who sent it. That rush is one of the surest warning signs."],
-  ["Check the sender", "The friendly name can hide the real address.", "Check the sender's full address, not just the friendly name. Odd letters at the end, like a forged return address, give it away."],
+  ["Check the sender", "The friendly name can hide the real address.", "Check the sender's full address, not just the friendly name. Odd letters at the end are a bad sign, but even an address that looks right can be faked."],
   ["Check the links", "Blue words can lead somewhere else entirely.", "Don't trust the blue words in the email. Hover your mouse over them, and the real destination often looks nothing like the company named."],
   ["Rush and threats", "Threats and surprise prizes mean stop and think.", "Fake emails threaten your account, or promise a prize you never entered. Real companies won't punish you for pausing to check first."],
   ["Odd details", "Vague greetings and surprise attachments are clues.", "Watch for a vague greeting, odd spelling, or an attachment you weren't expecting. Never pay, or open it, just because the email says so."],
   ["Check independently", "Go to the company yourself, not via the email.", "Don't reply, and don't use any phone number in that email. Go straight to the company's own app or website, and ask them there."],
-  ["If you clicked", "Clicked or paid? Ring your bank straight away.", "If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it."]] },
+  ["If it caught you", "Paid or gave details? Ring your bank.", "If you already paid or typed in your details, ring your bank straight away, change any password you typed, and report it. If not, still report it, then delete it."]] },
  "why-do-you-walk-in-and-forget-why": { "question": "Why do you walk in and forget why?", "search": "Why do you forget why you walked into a room?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-walking-through-doorway-makes-you-forget/"],["the NHS, on memory loss","https://www.nhs.uk/symptoms/memory-loss-amnesia/"]], "scenes": [
   ["The doorway", "A doorway may close the last errand.", "One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room."],
   ["Brain sorts places", "Your brain sorts life by place and event.", "Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first."],
@@ -626,11 +626,11 @@
   ["Solvent wash", "Washing grabs the caffeine, and steam cleans the beans.", "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid."],
   ["Nearly none", "Decaf is low caffeine, not none at all.", "Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all."]] },
  "how-do-vending-machines-know-a-coin": { "question": "How do vending machines know a coin?", "search": "How do vending machines recognise coins?", "from": [["the London Bullion Market Association, on telling false coins","https://www.lbma.org.uk/alchemist/issue-78/how-the-battle-against-counterfeiting-in-the-coin-industry-has-driven-innovation-in-security-and-validation"],["Wikipedia, on currency detectors","https://en.wikipedia.org/wiki/Currency_detector"]], "scenes": [
-  ["Measuring the coin", "It checks the coin, not its picture.", "Most don't go by the picture on a coin. They measure its size and metal, and check them against a genuine coin."],
-  ["Through the slot", "Narrow guides check its size first.", "Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it falls straight through to the tray."],
+  ["Measuring the coin", "It checks the coin, not its picture.", "Most machines don't go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin."],
+  ["Through the slot", "Its size is checked first.", "A coin too wide or too thick won't fit the slot, and one too small can drop straight to the return cup. The right size rolls on."],
   ["Past the sensor", "Its metal makes tiny electrical currents.", "Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type."],
-  ["Comparing the pattern", "The machine compares it with genuine coins.", "The machine compares that pattern with its stored pattern for each coin it accepts. A close match means the size and metal are right together."],
-  ["Accepted or returned", "A match gives credit; a mismatch returns it.", "If they match, it adds the value and unlocks your drink. If they don't, it drops the coin into the return cup below."],
+  ["Comparing the pattern", "The machine compares it with genuine coins.", "The machine compares those currents with the pattern it has stored for each coin it accepts. A close match means the size and metal are right together."],
+  ["Accepted or returned", "A good coin counts; a bad one comes back.", "If all is right, it adds the coin's value towards your drink. If not, it drops the coin into the return cup below."],
   ["Looking right isn't enough", "Most washers and foreign coins fail the test.", "That's why a washer or foreign coin is nearly always turned down, even when the slot fits. Looking right isn't enough; it has to measure right too."]] },
  "how-does-a-video-call-cross-the-ocean": { "question": "How does a video call cross the ocean?", "from": [["TeleGeography, who map the cables","https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions"],["Explain That Stuff, on calls over the internet","https://www.explainthatstuff.com/how-voip-works.html"]], "scenes": [
   ["Not through air", "Your call travels as light, not sound.", "Your call isn't sent as sound. It is turned into tiny pieces of data and sent as light."],

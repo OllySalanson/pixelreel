@@ -654,7 +654,7 @@ export class ReelPlayer {
 
   /** Loads the reel called `name` and shows its first scene, ready to play. */
   async load(name) {
-    this.stop();
+    this.drop();
     this.loading = name;
     this.missing = null;
     let show;
@@ -715,8 +715,8 @@ export class ReelPlayer {
       only: () => reel.scenes.some((scene) => clipFor(scene)),   // a reel that has recordings is never read by the device between them
       onMissing: (index, how) => this.unheard(index, how),
       onArrive: () => this.player?.resync(),
-      onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
-      onGoOn: () => this.player?.play(),   // and gave it back (the call has ended)
+      onWait: () => { this.player?.stall(); if (this.player) this.showWords(); }, onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
+      onGoOn: () => this.start(),   // and gave it back (the call has ended)
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
     this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
@@ -790,6 +790,7 @@ export class ReelPlayer {
     if (wordless) this.unsaid.add(index); else this.unsaid.delete(index);
     this.allWords = null;
     this.changed(this.player.state);
+    if (wordless && index === this.player.index) this.tellScene(this.player.state);
   }
 
   /** Holds the reel still while a line of it is typed (line.js), or lets it go: a stray thumb on the picture or the strip, or a key, played it on behind the box. */
@@ -1045,6 +1046,13 @@ export class ReelPlayer {
 
   pause() { this.dropPress(); this.player?.pause(); }
 
+  /** Stops for good: another reel is on its way, or this one has gone. Left there, Play played the last one under "Sorry, that one will not play", and never asked for the next again (25 Dec 2026). */
+  drop() {
+    this.stop();
+    this.leavePhone();   // nor from the lock screen
+    this.player = null;
+  }
+
   /** Stops, and forgets how far it had got. */
   stop() {
     this.loading = null;
@@ -1059,7 +1067,7 @@ export class ReelPlayer {
   /** Tells a screen reader of the scene now showing, as sceneNews says: nothing as it plays on with Peter saying it. */
   tellScene(state) {
     const { scenes } = this.show.reel, s = scenes[state.index];
-    this.live.textContent = sceneNews({ heading: `Scene ${state.index + 1} of ${scenes.length}`, title: s.title, caption: s.caption, saying: state.playing && !state.muted, asked: this.asked });
+    this.live.textContent = sceneNews({ heading: `Scene ${state.index + 1} of ${scenes.length}`, title: s.title, caption: this.unsaid.has(state.index) ? s.say : s.caption, saying: state.playing && !state.muted && !this.unsaid.has(state.index), asked: this.asked });
   }
 
   changed(state) {

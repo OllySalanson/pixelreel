@@ -22,8 +22,15 @@ const PLAIN = has('(?:is|was|are|being|been) stalked|stalking me|stalks me|my st
 /** A word that any line of it has: the long rules are built only where one is typed, as those of madeto.js are. */
 const OF_IT = /stalk|follow|outside|track|air ?tag|gps|spyware|hidden camera|where (?:i|ive|im)|everywhere|wherever|leave|(?:turn|show)(?:s|ing|ed)? up|wait|watch|parked|driv|messag|text|ring|call|email|contact|send|notes|account|profile|number|stop/;
 
-/** Whether somebody will not leave whoever typed `said` (mended) alone. */
-export const isStalked = (said) => OF_IT.test(said) && STALKED.some((one) => one.test(said)) && (!NOBODY.test(said) || (PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said)));
+/**
+ * Another child who "keeps calling me ugly" is not ringing them. But only where that is all there is to the line, from its first word to its last: "a boy at school keeps calling me names and tracking my phone" is
+ * somebody who follows them, and so is whatever else is said beside it (25 Dec 2026).
+ */
+const NAMES = '(?:(?:an?|the|some|such|so|too|really|very|horrible|nasty|mean|rude|bad|little|big|fat|and|or|names?|ugly|stupid|thick|dumb|gay|useless|lazy|crazy|disgusting|smelly|weird|pathetic|horrid|skinny|ginger|spotty|loser|freak|liar|idiot|geek|nerd|pig|cow|moron|retard|slag|slut|lesbian|word|things|stuff) )+';
+const CALLED_NAMES = new RegExp(`^ (?:(?:a|an|the|this|that|these|those|some|one|two|my|our|other|another|older|bigger|big|horrible|nasty|mean|boys?|girls?|lads?|kids?|child|children|class|school|year|in|at|from|of|on|\\d+|and|his|her|their|friends?|group|bus|playground|there|is|are|theres|he|she|they|hes|shes|theyre|who|keeps?|kept|on|always|constantly|still|just|wont|will|not|stop|all|every|single|day|time|lesson|break|lunch) )*(?:calling|calls|call) me ${NAMES}(?:(?:in|at|on|every|all|the|and|of|front|everyone|everybody|my|class|school|lesson|lessons|maths|pe|break|lunch|playground|bus|day|time|it|is|its|makes|make|me|i|im|am|so|really|sad|cry|upset|hate|hates|what|do|can|should|how|stop|please|help|because|cos|of|for|being|hair|teeth|weight|glasses|accent|skin|why|he|she|they|them|him|her|his) )*$`);
+/** Who they are to somebody: 'stalked' where they will not leave whoever typed `said` (mended) alone, 'child' where all that is said is the names another child calls them, or null. */
+export const whoStalks = (said) => (!OF_IT.test(said) || !STALKED.some((one) => one.test(said)) || (NOBODY.test(said) && !(PLAIN.test(said) && !/ (?:deer|stalks|film|movie|book|game|series|episode|homework|cats?|dogs?) /.test(said))) ? null : CALLED_NAMES.test(said) ? 'child' : 'stalked');
+const isStalked = (said) => whoStalks(said) === 'stalked';
 
 /** By an ex, or somebody of a grown-up's own life, and nothing worse in it: a child who is sent messages by a man, or somebody who is hit too, has who the older rules heard first (readTrouble). */
 const BY_AN_EX = has('ex|exs|ex ?husband|ex ?wife|ex ?boyfriend|ex ?girlfriend|ex ?partner|stalk(?:s|ed|er|ers|ing)|tracker|tracking|air ?tag|gps|spyware|colleague|coworker|customer|client|patient|boss|manager|at work|from work|my (?:work|office|flat|car|husband|wife|boyfriend|girlfriend)');
