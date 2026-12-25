@@ -2290,6 +2290,28 @@ dialog { color: var(--ink); }
   .theatre-foot p { flex: 1 1 0; min-width: min-content; }   /* beside the button, in two lines if it must, and under it only where its longest word has no room */
   .theatre-foot .btn { flex: none; min-height: 2.75rem; padding-block: 0.3rem; font-size: 1.0625rem; white-space: nowrap; }
 }
+/* And on a laptop its words and buttons go beside its picture, as they do on a reel's own page there (data-short): one part under another, the picture was 496 pixels across a
+   screen of 1366, and the way to make one was under the foot of it. The picture is as tall as leaves its name over it and the foot under it (--around), and no wider than on a
+   bigger screen. (.theatre twice, to have the last word over what the end of a reel says of its columns) */
+@media (min-width: 70rem) and (max-height: 60rem), (min-width: 62rem) and (max-height: 46rem) {
+  .theatre { --around: 14.25rem; --beside: 22rem; width: min(100vw - 1.5rem, min(60rem, (100dvh - var(--around)) * 16 / 9) + var(--beside) + 3.5rem); }
+  html .theatre.theatre .reel:not(.is-full) { display: grid; grid-template-columns: minmax(0, 1fr) var(--beside); grid-template-rows: auto minmax(0, 1fr) auto; }
+  html .theatre.theatre .reel:not(.is-full) > .reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2; background: var(--night); }
+  html .theatre.theatre .reel:not(.is-full) > .reel-seek { grid-area: 3 / 1; }
+  html .theatre.theatre .reel:not(.is-full) > :is(.reel-cap, .reel-keys, .reel-turn) { grid-column: 2; border-left: var(--u) solid var(--frame); }
+  html .theatre.theatre .reel:not(.is-full) > .reel-cap { grid-row: 1; }
+  html .theatre.theatre .reel:not(.is-full) > :is(.reel-keys, .reel-turn) { grid-row: 2 / 4; align-content: end; }
+  html .theatre.theatre .reel.is-sorry:not(.is-full) > .reel-cap { grid-row: 1 / 4; }   /* with nothing to play there are no buttons */
+  /* and there is room there for words that can be read from further back, and for the way to one's own */
+  html .theatre.theatre .reel:not(.is-full, .all-words) .reel-words { font-size: max(1.375rem, 28px); line-height: 1.35; }
+  /* Back, Pause and Next in the order they are pressed, and the sound across under them: two and two, Next was under Back and the sound's words were on two lines. In bigger letters
+     three do not go side by side, and they are two and two still */
+  html:not([data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .theatre.theatre .reel:not(.is-full) > .reel-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html:not([data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .theatre.theatre .reel:not(.is-full) > .reel-keys > button { min-width: 0; }
+  html:not([data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .theatre.theatre .reel:not(.is-full) > .reel-keys > .reel-sound { grid-column: 1 / -1; white-space: nowrap; }
+  html .theatre.theatre .reel:not(.is-full) > .reel-turn > :is(button, .btn) { flex: 1 0 100%; }
+  html .theatre.theatre .reel:not(.is-full) > .reel-turn > .btn { min-height: 4rem; font-size: max(1.125rem, 22px); }
+}
 
 /* ---------------------------------------------------------------- easier reading */
 /* a panel at the right, over the page, with a line at its left between the two (the menu's is the same). Where it fills the
