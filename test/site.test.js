@@ -3442,7 +3442,7 @@ describe('who reads', () => {
   it('says who reads in the home page\'s box, on a key that opens everyone to hear and choose', () => {
     const offered = { narrators: ['imogen', 'hugh', 'wren'], usual: 'imogen' };
     const home = sitePage('home', 'https://reels.example', { ...offered, values: { here: 'on' } });
-    assert.match(home, /<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice"><svg[^]*?<\/svg><span class="sr-only">Read by <\/span><span data-reader>Imogen<\/span><\/button><\/div>\s*<form class="mynotes-add"/, 'beside the box\'s name, over the box');
+    assert.match(home, /<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice"><svg[^]*?<\/svg><span class="sr-only">Voice: <\/span><span data-reader>Imogen<\/span><\/button><\/div>\s*<form class="mynotes-add"/, 'beside the box\'s name, over the box');
     const panel = /<dialog class="comfort voicing"[^]*?<\/dialog>/.exec(home)[0];
     assert.deepEqual([...panel.matchAll(/name="narrator-british" value="([a-z]+)"( checked)?/g)].map(([, name, on]) => `${name}${on ? '*' : ''}`), ['imogen*', 'hugh', 'wren', 'peter']);
     assert.deepEqual([...panel.matchAll(/data-hear="([a-z-]+)"/g)].map(([, hello]) => hello), ['voice-imogen', 'voice-hugh', 'voice-wren', 'site-peter']);
@@ -3461,7 +3461,7 @@ describe('who reads', () => {
     for (const page of [alone, connector]) assert.ok(!page.includes('id="voicing"'));
     assert.ok(!alone.includes('mynotes-voice') && !alone.includes('{{voice'));
     // and in the keys' own row, where the box is the big words (24 Dec 2026): the same words, on a key that opens the same panel, its id only once
-    assert.match(home, /<button class="mynotes-key mynotes-voice in-row" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice"><svg[^]*?<\/svg><span class="sr-only">Read by <\/span><span data-reader>Imogen<\/span><\/button>\s*<button class="btn btn-gold mynotes-make"/);
+    assert.match(home, /<button class="mynotes-key mynotes-voice in-row" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice"><svg[^]*?<\/svg><span class="sr-only">Voice: <\/span><span data-reader>Imogen<\/span><\/button>\s*<button class="btn btn-gold mynotes-make"/);
     // a reel asked more about from that box is read by whoever it names; beside a reel, by whoever read that one
     assert.deepEqual(noteRequest('abc', ['Why?'], { narrator: 'hugh' }), { next: 'abc', notes: ['Why?'], narrator: 'hugh' });
     assert.deepEqual(noteRequest('abc', ['Why?']), { next: 'abc', notes: ['Why?'] });
@@ -5384,7 +5384,7 @@ describe('the box', () => {
   it('has things to try under the box on the home page, each put in the box with a press, ticked where it is, and not made', () => {
     const tries = /<div class="mynotes-try" id="mynotes-try">([\s\S]*?)\n {2}<\/div>/.exec(html.home)?.[1];
     assert.ok(tries, 'the home page has them');
-    assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<button class="mynotes-try-one has-film munch-ask"[\s\S]*?<\/button>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
+    assert.match(tries, /^\s*<div class="mynotes-try-head"[^>]*>\s*<p class="mynotes-try-title" id="mynotes-try-title">Try one<\/p>\s*<button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others"><svg class="ico" [^>]*aria-hidden="true"[^>]*><path d="[^"]+"\/><\/svg><span>More<\/span><\/button>\s*<button class="mynotes-comfort"[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>\s*<\/div>\s*<button class="mynotes-try-one has-film munch-ask"[\s\S]*?<\/button>\s*<ul class="mynotes-try-list" aria-labelledby="mynotes-try-title">/, 'Try one, and beside the arrow round, named and with no words beside it');
     assert.match(tries, /<\/ul>\s*<p class="sr-only" id="mynotes-try-says" role="status"><\/p>$/, 'what it shows is said to a screen reader, out of sight');
     const ones = [...tries.matchAll(/<li><button class="mynotes-try-one(?: has-film)?" type="button" data-try-note="[^"]+"(?: data-x="\d" data-y="\d")?>(?:<span class="film"><img [^>]+><\/span>)?([^<]+)<\/button><\/li>/g)].map(([, words]) => words);
     assert.deepEqual([ones.slice(0, TRY_ONE.length), [...ones].sort()], [TRY_ONE, [...TRY_ONE, ...TRY_MORE].sort()], 'each is a button of its own, the words it puts in');

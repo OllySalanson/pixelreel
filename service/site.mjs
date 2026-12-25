@@ -354,7 +354,7 @@ ${names.map((narrator) => card(narrator, accent)).join('\n')}
  */
 export function voiceKeyHtml(narrators = [], usual = 'peter') {
   const [first] = readers(narrators, usual);
-  return first ? `<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice">${keyIcon(NOTE_KEYS.voice)}<span class="sr-only">Read by </span><span data-reader>${named(first)}</span></button>` : '';
+  return first ? `<button class="mynotes-key mynotes-voice" id="mynotes-voice" type="button" data-open="voicing" aria-haspopup="dialog" title="Choose the voice">${keyIcon(NOTE_KEYS.voice)}<span class="sr-only">Voice: </span><span data-reader>${named(first)}</span></button>` : '';
 }
 
 /**
@@ -1030,7 +1030,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
   <div class="mynotes-try" id="mynotes-try">
     <div class="mynotes-try-head" data-quiet>
       <p class="mynotes-try-title" id="mynotes-try-title">Try one</p>
-      <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}</button>
+      <button class="mynotes-key mynotes-turn" id="mynotes-turn" type="button" title="Show others">${keyIcon(NOTE_KEYS.turn)}<span>More</span></button>
       <button class="mynotes-comfort" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa</span><span>Easier reading</span></button>
     </div>
     ${letterKeyHtml(filmHtml('letter'))}

@@ -434,7 +434,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
   & > .mynotes:not([data-closed]) > .mynotes-try[hidden] { display: grid !important; visibility: hidden; order: 4; }
   & .mynotes-says:not(:empty) { margin: 0 var(--u); padding: 0.6rem 0.9rem; background: var(--box); box-shadow: 0 0 0 var(--u) var(--box-line); }
 }
-/* "Read by Imogen", but on the smallest phone, or in the biggest letters on any, where the row has room only for the name */
+/* "Voice: Imogen", but on the smallest phone, or in the biggest letters on any, where the row has room only for the name */
 @container hero (min-width: 22rem) { :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] .mynotes-voice.in-row > .sr-only { position: static; width: auto; height: auto; margin: 0; clip-path: none; overflow: visible; } }
 @container hero (min-width: 72rem) {
   :root[data-scripts]:not([data-account="in"]) #make[data-here="on"] { grid-template-rows: auto 1fr; }
@@ -2017,6 +2017,12 @@ html[data-paper="night"] .mynotes { --box: var(--navy); --box-ink: var(--cream);
    reaches over the gaps above and below its row, so the row is no taller than its words */
 .mynotes-try-head { display: flex; align-items: center; justify-content: space-between; gap: var(--u); }
 .mynotes-turn { margin-block: -0.6rem; margin-inline-end: -0.25rem; }
+/* the arrow alone was taken for the browser's own, which would lose what is typed: it says More where the row has room for a word */
+.mynotes-turn > span { display: none; }
+@container hero (min-width: 22rem) {
+  .mynotes-turn { display: inline-flex; align-items: center; width: auto; padding-inline-end: 0.25rem; font: 700 1.0625rem/1.2 var(--font); letter-spacing: var(--tracking); }
+  .mynotes-turn > span { display: inline; text-decoration: underline; text-decoration-thickness: calc(var(--u) / 2); text-underline-offset: 0.25em; }
+}
 /* Easier reading, at the end of the same row, for somebody who has just met all these words: the box is where they look first, and the
    account's menu, which has it too, is not theirs yet. No taller than the row either */
 .mynotes-try-head { flex-wrap: wrap; justify-content: flex-start; }
