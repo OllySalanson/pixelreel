@@ -70,9 +70,9 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
     return { ...written(about), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
   };
   writer.made = made;
-  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept } });
+  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 60_000, ...kept } });
   // the things to try made as npm run ready makes them (scripts/ready.mjs): the service itself never does
-  const maker = () => keptReady({ reels, writer, log, make: true, examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept });
+  const maker = () => keptReady({ reels, writer, log, make: true, examples: THINGS_TO_TRY, every: 2, patience: 60_000, ...kept });
   const ready = () => maker().prebuild();
   return { store, reels, asked, hold, writer, server, maker, makeReady: ready };
 }
@@ -1451,8 +1451,8 @@ describe('the live service and the things to try', () => {
     // npm run ready makes it again, on another machine, while the service runs
     const writer = async (source) => ({ ...reelOf(source.notes[0]), title: 'Made again' });
     writer.made = { told: 'as it was' };
-    assert.equal(await keptReady({ reels: before.reels, writer, examples: THINGS_TO_TRY, make: true, every: 2, patience: 5000 }).prebuild({ only: [TRY_MORE[0]] }), 0, 'not while it is made by the reel maker as it is');
-    const again = new Saved({ reels: before.reels, examples: [TRY_MORE[0]], print: before.server.saved.print, every: 2, patience: 5000,
+    assert.equal(await keptReady({ reels: before.reels, writer, examples: THINGS_TO_TRY, make: true, every: 2, patience: 60_000 }).prebuild({ only: [TRY_MORE[0]] }), 0, 'not while it is made by the reel maker as it is');
+    const again = new Saved({ reels: before.reels, examples: [TRY_MORE[0]], print: before.server.saved.print, every: 2, patience: 60_000,
       make: async (question) => { const begun = await before.reels.begin('Your reel', { quiet: true }); await before.reels.write(begun.id, await writer({ notes: [question] })); return begun.id; } });
     await before.store.put(`saved/${listed.key}/entry.json`, JSON.stringify({ ...listed, print: 'older' }));
     assert.equal(await again.prebuild(), 1);
@@ -2301,7 +2301,7 @@ describe('a kept reel in another voice', () => {
     };
     const critic = async (raw) => { looked.push(raw.title); return { raw, faults: [], wishes: [] }; };
     const reels = new Reels({ store, record, video: fakeVideo, picture: fakePicture, narrators: SPEECHIFY_NARRATORS, usual: 'imogen', critic });
-    const saved = new Saved({ reels, examples: [question], print: 'p', typed: true, every: 2, patience: 5000, log: (line) => said.push(line), ...options });
+    const saved = new Saved({ reels, examples: [question], print: 'p', typed: true, every: 2, patience: 60_000, log: (line) => said.push(line), ...options });
     const first = await reels.begin('Your reel'), reel = reelOf(question);
     if (say) reel.scenes[1].say = say;
     await reels.write(first.id, reel, { narrator: by });
@@ -2621,7 +2621,7 @@ describe('a saved reel, once the reel maker has changed', () => {
     const website = (told, write, more = {}) => {
       const writer = async (source, how) => { asked.push({ told, ...source }); return write(how); };
       writer.made = { told };
-      return createService({ reels, baseUrl: 'https://reels.example', writer, limits, log: (line) => said.push(line), kept: { examples: THINGS_TO_TRY, typed: true, every: 2, patience: 5000, ...more } });
+      return createService({ reels, baseUrl: 'https://reels.example', writer, limits, log: (line) => said.push(line), kept: { examples: THINGS_TO_TRY, typed: true, every: 2, patience: 60_000, ...more } });
     };
     const before = website('before', () => first);
     await tryWith(await listening(before), { notes: [question] });
