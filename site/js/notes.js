@@ -24,8 +24,8 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { alsoIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
-import { sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
+import { alsoIn, goesAway, grownUpTells, KINDS as TROUBLES, ownWords, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
+import { sayAgain, sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
 import { noteUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
@@ -211,12 +211,20 @@ export function helpHere(tab, id) {
   } catch { return null; }
 }
 
-/** What reel `id` was asked, for the panel beside it while it is made: from this tab, else as the home page's box kept it; or '' as askedFor is. */
-export function saidFor(tab, id) {
+/** What reel `id` was asked with, in this tab, else as the home page's box kept it: its notes, or none. */
+function askedWith(tab, id) {
   let said;
   try { said = JSON.parse(tab?.getItem(SAID) ?? 'null'); } catch { said = null; }
-  if (said?.id === id) return inWords(said.notes, SAID_MAX);
-  return inWords(wordsAt(tab, askedKey(id)), SAID_MAX);
+  return said?.id === id ? said.notes : wordsAt(tab, askedKey(id));
+}
+
+/** What reel `id` was asked, for the panel beside it while it is made; or '' as askedFor is. */
+export const saidFor = (tab, id) => inWords(askedWith(tab, id), SAID_MAX);
+
+/** Whether all that reel `id` was asked with in this tab is somebody's own words, of any number of lines, and no letter's (ownWords): saidFor has none of what is typed on two (quiet.js). */
+export function ownHere(tab, id) {
+  const notes = askedWith(tab, id);
+  return Array.isArray(notes) && notes.length > 0 && notes.every((note) => typeof note === 'string' && ownWords(note) === note);
 }
 
 /**
@@ -1066,6 +1074,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
     return own ? told : kind;
   }
+  addEventListener('place', () => sayAgain(urgent, currentPlace(storage)));   // another country was chosen in the bar
   let sending = null;     // while it is on its way with a reel asked for: stopped by its X (an AbortController)
   let listening = null;   // the microphone, while it is on
   let finishing = false;  // while the last words said are written down, after the microphone was pressed to stop

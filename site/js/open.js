@@ -51,14 +51,14 @@ export function nextOpen({ open, off = null, days = {}, shut = [] }, now = Date.
 
 /**
  * "open until midday today" for a line that is open and shuts sooner today than its week says, as over Christmas, or ''. Its hours said "10am to
- * 3pm on weekdays" all through a morning on which it shut at midday.
+ * 3pm on weekdays" all through a morning on which it shut at midday. And in the one of its spells that its own words leave out, if any (`unsaid`: which of `open`).
  */
-export function untilSays({ open, days = {}, shut = [] }, now = Date.now()) {
+export function untilSays({ open, days = {}, shut = [] }, now = Date.now(), unsaid = null) {
   if (!open || !nextOpen({ open, days, shut }, now).open) return '';
   const at = wall(now), date = at.slice(0, 10), spans = days[date] ? [[1, 7, ...days[date]]] : open;
   const to = spans.find(([first, last, from, until]) => weekday(date) >= first && weekday(date) <= last && at >= `${date}T${from}` && at < `${date}T${until}`)[3];
   const ends = [`${date}T${to}`, ...shut.map(([since]) => since).filter((since) => since > at)].sort()[0].slice(11);
-  const usual = open.some(([first, last, , until]) => weekday(date) >= first && weekday(date) <= last && until === ends);
+  const usual = open.some(([first, last, , until], spell) => spell !== unsaid && weekday(date) >= first && weekday(date) <= last && until === ends);
   return usual ? '' : `open until ${timeSaid(ends)} today`;
 }
 

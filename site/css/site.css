@@ -1816,6 +1816,9 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .helplines a { padding-block: 0.25rem; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .helplines a:not([href^="tel:"]) { font-size: 1.125rem; }
 .helpline-about { font-size: 1rem; }
+.helpline-others { margin-top: 0.25rem; }   /* the other nations' numbers, a line each, smaller than the one they stand under */
+.helpline-others > span { display: block; }
+.helplines .helpline-others a { font-size: 1.125rem; white-space: nowrap; }
 /* Leave now (leave.js): the top of the card, what it does beside it, and further down the page the key alone at the top of the screen. Solid, as nothing else in the card
    is. On a phone it is a row of its own, so every number has the card's whole width; with room, it is in the corner, beside the first line */
 .leave { display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }

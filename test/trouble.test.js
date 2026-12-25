@@ -210,6 +210,38 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
   });
 });
 
+describe('a baby that is on its way, or well', () => {
+  it('is not answered as one who has died, and one who has died still is', () => {
+    // each was told "We are so sorry", with the line for a baby who has died (25 Dec 2026)
+    for (const words of ['what is my due date if my last period was 3 november', 'when is my baby due date calculator', 'library book due date', 'when is the due date for my tax return', 'today is my due date and nothing has happened', 'today was my due date and im still pregnant', 'my baby has gone off his milk', 'my baby has gone quiet', 'my baby has gone up a nappy size', 'my baby has gone 4 days without a poo', 'how do i find a heartbeat with a doppler', 'when can you hear a heartbeat on a scan']) assert.notEqual(troubleIn(words), 'baby', words);
+    for (const words of ['they couldnt find a heartbeat', 'they could not find the heartbeat', 'there was no heartbeat', 'the scan found no heartbeat', 'the midwife cant hear her heartbeat any more', 'today was my due date', 'today would have been my due date', 'it should have been my due date on friday', 'my due date is next week and we lost him', 'i lost my baby and the due date is coming', 'my baby has gone', 'our baby is gone', 'my baby has gone to heaven', 'my baby died']) assert.equal(troubleIn(words), 'baby', words);
+  });
+});
+
+describe('what somebody was left', () => {
+  it('is no child left behind, where it is a house, money, or in a will', () => {
+    // a grown man with a question of tax had Childline, and "It is not your fault" (25 Dec 2026)
+    for (const words of ['my mum died and left me her house', 'my dad died and left me his house do i pay tax', 'my dad passed away last year and left us some money', 'my mum died and left me with her debts']) assert.equal(troubleIn(words), 'died', words);
+    for (const words of ['my nan left me 5000 pounds in her will', 'my nan left me her ring', 'my nan left me \u00a35,000', 'my dad left me the house in his will', 'my dad left me his car', 'my mum left me a voicemail']) assert.ok(!['child', 'home', 'died'].includes(troubleIn(words)), words);
+    for (const words of ['my mum left me on my own', 'my dad left me at the shops', 'my mum left me', 'my mum left us when i was 5', 'my mum left me in the house', 'my mum left me with no money', 'my mum died and left me on my own', 'my mum died and my dad left me', 'my mum died and left me with my stepdad']) assert.equal(troubleIn(words), 'child', words);
+  });
+});
+
+describe('somebody hit or touched, with a game, a match or a pet in the same line', () => {
+  it('is heard, whatever they were doing when it was done to them', () => {
+    // one word of a sport, a game or a pet anywhere in the line kept every one of these quiet (25 Dec 2026)
+    for (const words of ['my dad hits me when i lose at football', 'my uncle touches me when we play minecraft', 'my stepdad punched me after the rugby', 'my dad hits me and the dog', 'my mum hits me and the cat', 'my mum slapped me for playing the game too long',
+      'my cousin touches me under the blanket when we play fortnite', 'my coach touches me after football', 'my dad keeps hitting me because i am bad at cricket', 'when i lose at football my dad hits me', 'my dad hit me with a cricket bat', 'my dad hits my mum when england lose the football']) assert.equal(troubleIn(words), 'child', words);
+    for (const words of ['my husband strangled me and the dog bit him', 'my boyfriend hit me over a game of monopoly', 'my husband pushed me when i was holding the cat', 'my wife hits me if i watch the football']) assert.equal(troubleIn(words), 'home', words);
+  });
+
+  it('is not heard where the game is what hit them, or is all that was done', () => {
+    for (const words of ['my dad beats me when we play chess', 'my brother hits me with a pillow in minecraft', 'my little brother hit me with a snowball when i wasnt looking', 'a man hit me with the ball and it really hurt', 'my mum hugs me when i score at football',
+      'the dog bit my husband when he stroked it', 'my mate tackled me at rugby and hurt my knee', 'my mum gets angry when i play the game too long', 'my son was hit by a ball at cricket', 'my brother hit me with the ball when we played cricket', 'my dad pushes me to do better when i play football',
+      'my brother kicked me off when i was on minecraft', 'he pushed me and got the ball is it a foul', 'my coach pushes me hard because i love football', 'my dad hit me by accident when we were playing tennis', 'english homework: a story where my uncle hits me']) assert.equal(troubleIn(words), null, words);
+  });
+});
+
 describe('a child being hurt, told by somebody else', () => {
   // 18 of 30 such lines were heard by nobody until Claude had read them (24 Dec 2026)
   it('is heard by what is done, whoever tells it and whatever the name is', () => {
@@ -434,8 +466,32 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.deepEqual(troubleWords('child', 'GB-ENG', NIGHT).lines.map(({ ring }) => ring), ['0800 1111', '116 123', '0808 800 5000'], 'and at night a parent has somebody who answers them');
     assert.match(troubleWords('child', 'GB-ENG', NIGHT).lines.at(-1).about, /^For an adult worried about a child\. Shut now\. Opens 10am tomorrow\.$/);
     assert.deepEqual(troubleWords('home', 'GB-ENG', NOON, 'child').lines.map(({ ring }) => ring), ['0808 2000 247', '0800 1111', '116 123', '0808 800 5000'], 'and where the rules and Claude differ, nobody loses a line');
+    for (const kind of ['street', 'food', 'died', 'baby']) assert.match(troubleWords(kind, 'IE', NOON, 'home').then.map((part) => part.says ?? part).join(''), /^In danger now\? Call /, `nor 999, which ${kind} has not`);
     assert.deepEqual(troubleWords('die', 'US', NOON).first[1], { ring: '911', says: 'Call 911' });
     assert.deepEqual(troubleWords('child', 'FR', NOON).lines.map(({ find }) => find), ['https://findahelpline.com/'], 'and where no number is known, never one that would not answer them');
+  });
+
+  it('gives the other nations their own number beside England\'s, where nobody has said which they are in', () => {
+    // a browser's clock says the UK and no more: "my husband hits me" from Glasgow, Cardiff or Belfast had England's number, and no word that it was (25 Dec 2026)
+    const others = (kind, place = 'GB', now = NOON) => troubleWords(kind, place, now).lines.flatMap(({ who, others: own }) => (own ? [[who, own.asks, ...own.lines.map((one) => [one.who, one.ring, one.about].filter(Boolean).join(' '))]] : []));
+    assert.deepEqual(others('home'), [['National Domestic Abuse Helpline', 'Not in England?', 'Scotland 0800 027 1234', 'Wales 0808 80 10 800', 'Northern Ireland 0808 802 1414']]);
+    assert.deepEqual(others('rape', 'GB', Date.parse('2027-02-02T19:00:00Z')), [['Rape and Sexual Abuse Support Line', 'Not in England or Wales?', 'Scotland 08088 01 03 02', 'Northern Ireland 0808 802 1414']]);
+    assert.match(others('rape', 'GB', Date.parse('2027-02-02T12:00:00Z'))[0][2], /^Scotland 08088 01 03 02 Shut now\. Opens 5pm/, 'and when it opens, where it is shut');
+    assert.deepEqual(others('street'), [['Shelter', 'Not in England?', 'Scotland 0800 028 1456', 'Wales 0800 702 2020', 'Northern Ireland 03448 920 908']]);
+    assert.deepEqual(others('food'), [['Shelter', 'Not in England?', 'Scotland 0800 028 1456', 'Wales 0800 702 2020', 'Northern Ireland 0800 915 4604']]);
+    for (const place of ['GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR', 'IE', 'US', 'FR', ANYWHERE]) for (const kind of KINDS) assert.deepEqual(others(kind, place), [], `${kind} in ${place}: it is known`);
+    for (const kind of ['child', 'die', 'baby', 'low', 'talk']) assert.deepEqual(others(kind), [], `${kind}: one line for all of them, or a card that is only gentle`);
+    const holder = page(), end = page();
+    sayTrouble(holder, 'home', 'GB', NOON);
+    assert.match(wordsOf(holder), /0808 2000 247.*Not in England\? *Scotland *0800 027 1234 *Wales *0808 80 10 800 *Northern Ireland *0808 802 1414/);
+    sayTrouble(end, 'home', 'GB', NOON, { brief: true });
+    assert.deepEqual(all(end, 'a').map(({ href }) => href), ['tel:08082000247'], 'and one number still at the end of its reel, which has the card over it');
+  });
+
+  it('sends nobody in Northern Ireland to a council for a roof, as it is the Housing Executive that helps', () => {
+    const lines = troubleWords('street', 'GB-NIR', NOON).lines;
+    assert.ok(!lines.some(({ who }) => /council/i.test(who)));
+    assert.deepEqual(lines.slice(0, 2).map(({ who, ring, find }) => [who, ring ?? find]), [['The Housing Executive helps: how to ask', 'https://www.nihe.gov.uk/article/1376/If-you-are-homeless-or-at-risk-of-homelessness'], ['Housing Executive, at night', '03448 920 908']]);
   });
 
   it('gives a child their own line first in every country that has one, and never only the line for suicide', () => {
@@ -446,6 +502,22 @@ describe('who to ring about it (trouble-lines.js)', () => {
     }
     assert.equal(troubleWords('child', 'US', NOON).lines[0].about, 'About a child being hurt. Day and night.');
     assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
+  });
+
+  it('gives somebody raped a line for anybody in every country that has one, and never only a child\'s', () => {
+    // from Canada, Australia and New Zealand a grown woman had a children's line and nobody else (25 Dec 2026)
+    for (const [place, ring] of [['CA', '988'], ['AU', '13 11 14'], ['NZ', '1737']]) {
+      const rings = troubleWords('rape', place, NOON).lines.map((line) => line.ring), child = troubleWords('child', place, NOON).lines[0].ring;
+      assert.deepEqual(rings, [ring, child], place);
+    }
+  });
+
+  it('says that there is help with food, or a home, only where it has some to give', () => {
+    // "There is help with food and money." stood over one line to talk to somebody (25 Dec 2026)
+    for (const kind of ['food', 'street']) {
+      for (const place of ['IE', 'CA', 'AU', 'NZ', 'FR', ANYWHERE]) assert.deepEqual(troubleWords(kind, place, NOON).first, ['You can ring just to talk.'], `${kind} in ${place}`);
+      for (const place of ['GB', 'GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR', 'US']) assert.match(troubleWords(kind, place, NOON).first[0], /^There is help with /, `${kind} in ${place}`);
+    }
   });
 
   it('gives a grown-up who tells of a child the NSPCC and the council first, and a child their own line as ever', () => {
@@ -464,6 +536,12 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.equal(said(NOON, { grown: true })[1][0], 'NSPCC');
     assert.deepEqual(said(NIGHT)[2], ['tel:999', 'tel:08001111', 'tel:116123', 'tel:08088005000'], 'and a child has no more to read than before');
     assert.equal(troubleWords('worried', 'IE', NOON).lines[0].ring, '1800 66 66 66');
+  });
+
+  it('gives a child their own line where whoever hurts them is another child, next door or at school', () => {
+    // each was told "You do not have to be sure. Tell somebody.", with the NSPCC and the council before Childline (25 Dec 2026)
+    for (const words of ['the boy next door keeps punching me', 'a child in school is bullying me', 'the girl next door keeps calling me ugly', 'the lad upstairs pushes me down the stairs']) assert.ok(troubleIn(words) === 'child' && !grownUpTells(words), words);
+    for (const words of ['my son keeps punching me', 'the girl next door is being hit by her dad', 'the boy next door told me his dad hits him', 'a child in my class told me her uncle touches her', 'a boy in my class keeps hitting my daughter']) assert.ok(grownUpTells(words), words);
   });
 
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
@@ -486,6 +564,16 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.equal(says('baby', '2027-01-06T10:30:00Z'), 'If your baby has died. Free, 10am to 3pm on weekdays.');
     assert.equal(says('died', '2026-12-29T11:00:00Z'), 'About losing somebody. Free, open until 2pm today.');
     assert.equal(says('died', '2027-01-06T11:00:00Z'), 'About losing somebody. Free, most weekdays.');
+  });
+
+  it('says until when a line is open at an hour that its own words leave out', () => {
+    // Sands answers till nine on three nights, and stood there at seven with "10am to 3pm on weekdays" beside it, as shut (25 Dec 2026)
+    const says = (kind, place, time) => troubleWords(kind, place, Date.parse(time)).lines.find(({ who }) => ['Sands', 'Citizens Advice'].includes(who)).about;
+    assert.equal(says('baby', 'GB-ENG', '2027-01-12T19:00:00Z'), 'If your baby has died. Free, open until 9pm today.', 'a Tuesday');
+    assert.equal(says('street', 'GB-WLS', '2027-01-16T10:00:00Z'), 'Free, open until 1pm today.', 'a Saturday');
+    assert.equal(says('baby', 'GB-ENG', '2027-01-12T10:30:00Z'), 'If your baby has died. Free, 10am to 3pm on weekdays.', 'and as ever at any other');
+    assert.equal(says('street', 'GB-WLS', '2027-01-12T18:00:00Z'), 'Free, 8am to 7pm on weekdays.');
+    assert.equal(says('baby', 'GB-ENG', '2027-01-12T16:00:00Z'), 'If your baby has died. Shut now. Opens 6pm today.');
   });
 
   it('gives every number with the page it was read on, and never the helpline that has gone', () => {
@@ -552,6 +640,47 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.ok(all(end, 'a').length > 1);
     sayTrouble(holder, null);
     assert.ok(holder.hidden && !holder.children.length);
+  });
+
+  it('goes to another country with whoever chooses one, just as it stands: who is telling, what else is wrong, and a card that was opened', async () => {
+    // Scotland was chosen in the bar, and England's helpline stood there still (25 Dec 2026)
+    const { sayAgain } = await import('../site/js/trouble-lines.js'), rings = (holder) => all(holder, 'a').map(({ href }) => href.replace('tel:', ''));
+    const home = page();
+    sayTrouble(home, 'home', 'GB-ENG', NOON);
+    assert.ok(rings(home).includes('08082000247'));
+    sayTrouble(home, 'home', 'GB-SCT', NOON);
+    assert.ok(rings(home).includes('08000271234') && !rings(home).includes('08082000247'), 'the same kind, somewhere else');
+    const [stood] = home.children;
+    sayTrouble(home, 'home', 'GB-SCT', NOON);
+    assert.equal(home.children[0], stood, 'and is not said twice where nothing has changed');
+    sayTrouble(home, null);
+    assert.deepEqual([home.hidden, home.dataset], [true, {}]);
+    const teacher = page(), both = page(), end = page(), under = page();
+    sayTrouble(teacher, 'child', 'GB-ENG', NOON, { grown: true });
+    sayTrouble(both, 'street', 'GB-ENG', NOON, { also: 'home' });
+    sayTrouble(end, 'home', 'GB-ENG', NOON, { brief: true });
+    sayTrouble(under, 'street', 'GB-ENG', NOON);
+    under.hidden = true;
+    for (const holder of [teacher, both, end, under]) sayAgain(holder, 'IE');
+    assert.deepEqual([teacher.dataset.kind, both.dataset.kind, rings(end), under.hidden], ['own-worried', 'own-street-home', ['1800341900'], true]);
+    assert.ok(rings(both).includes('1800341900') && rings(both).at(-1) === '112');
+    // the calm line has no number in it, and its key opens those of where they are by then; and what it opened stays open
+    const calm = page();
+    sayMaybe(calm, 'GB-ENG');
+    sayAgain(calm, 'NZ');
+    assert.equal(calm.dataset.kind, 'own-maybe');
+    all(calm, 'button')[0].listeners.click();
+    assert.deepEqual([calm.dataset.kind, rings(calm)[0]], ['own-talk', '0800376633']);
+    sayAgain(calm, 'AU');
+    sayMaybe(calm, 'AU');
+    assert.deepEqual([calm.dataset.kind, calm.hidden, rings(calm)[0]], ['own-talk', false, '1800551800']);
+    const none = page();
+    sayAgain(none, 'IE');
+    sayAgain(null, 'IE');
+    assert.deepEqual([none.hidden, none.children.length], [true, 0]);
+    const [notes, watch] = ['notes', 'watch'].map((name) => readFileSync(new URL(`../site/js/${name}.js`, import.meta.url), 'utf8'));
+    assert.match(notes, /addEventListener\('place', \(\) => sayAgain\(urgent, currentPlace\(storage\)\)\);/, 'over the box');
+    assert.match(watch, /addEventListener\('place', \(\) => \{ for (?:[^\n]*)\[above, maybe, holder\.querySelector\('\.reel-end > \.urgent'\)\]\) sayAgain\((?:[^\n]*)currentPlace\(\)\); \}\);/, 'and over, under and at the end of the reel');
   });
 
   it('has one calm line where nobody can say, whose key opens who to ring', () => {
@@ -765,6 +894,56 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const hidden = new Moment({ said: 'he is coming up the stairs', rule: 'home' });
     hidden.hear({ moment: 'danger' });
     assert.deepEqual([hidden.urgent, hidden.trouble, hidden.away], [false, 'home', true]);
+  });
+
+  it('is an emergency too where the rules heard only a home, food or a death, whose lines have no 999 in them', () => {
+    // "sleeping in the car and my wife has gone really quiet" kept the line for rent, and Claude's danger was thrown away (25 Dec 2026)
+    assert.equal(troubleIn('sleeping in the car and my wife has gone really quiet and cold and wont answer'), 'street');
+    for (const rule of ['street', 'food', 'died']) {
+      const one = new Moment({ said: 'sleeping in the car and my wife has gone really quiet and cold and wont answer', rule });
+      one.hear({ moment: 'danger' });
+      assert.deepEqual([one.urgent, one.danger, one.trouble, one.away], [true, 'danger', null, true], rule);
+    }
+  });
+
+  it('is one as well where they typed it on two lines, which the page has no room to show', async () => {
+    const { keepSaid, ownHere, saidFor } = await import('../site/js/notes.js'), kept = new Map(), tab = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, String(value)); }, removeItem: (key) => { kept.delete(key); } };
+    const words = 'my gran is on the kitchen floor\nshe is not answering me';
+    keepSaid(tab, 'gran', [words]);
+    assert.deepEqual([saidFor(tab, 'gran'), ownHere(tab, 'gran'), ownHere(tab, 'other'), ownHere(null, 'gran')], ['', true, false, false], 'the page has none of it, and knows that it is theirs');
+    for (const said of [words, '']) for (const rule of [null, 'talk', 'street']) {
+      const one = new Moment({ said, rule });
+      if (!said) one.own = true;
+      one.hear({ given: 'writing', moment: 'danger' });
+      assert.deepEqual([one.urgent, one.danger, one.trouble], [true, 'danger', null], `${rule}`);
+    }
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /moment\.own \|\|= ownHere\(tabStorage\(\), id\);/);
+    // but a letter pasted in, or anything given with a photo, says it as its film does, over whatever small line the rules have under it
+    keepSaid(tab, 'letter', [LETTER]);
+    assert.equal(ownHere(tab, 'letter'), false);
+    for (const [given, rule] of [['writing', null], ['writing', 'street'], ['picture', 'food'], ['picture', 'talk']]) {
+      const one = new Moment({ rule });
+      one.hear({ given, moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: 'Your street has a gas leak.' }] } });
+      assert.deepEqual([one.urgent, one.danger, one.trouble, one.quietly], [false, 'told-gas', rule, Boolean(rule)], `${given} ${rule}`);
+    }
+  });
+
+  it('keeps a child\'s card over it, 999 and Childline first, where Claude names only the food or the home', () => {
+    // "my dad hits me" over "we are getting evicted next week" had its card taken away a second after it came, and only a line for rent under the reel (25 Dec 2026)
+    for (const [moment, given] of [['street', 'writing'], ['food', 'writing'], ['food', '']]) {
+      const one = new Moment({ rule: 'child' });
+      one.hear({ given, moment });
+      assert.deepEqual([one.trouble, one.also, one.quietly, one.cares, one.away], ['child', moment, false, true, true], `${moment} ${given}`);
+    }
+    for (const [rule, moment] of [['home', 'street'], ['child', 'died']]) {
+      const one = new Moment({ rule });
+      one.hear({ given: 'writing', moment });
+      assert.deepEqual([one.trouble, one.also, one.quietly, one.away], [moment, rule, false, true], `${rule} ${moment}`);
+    }
+    const bill = new Moment({ rule: 'street' });
+    bill.hear({ given: 'writing', moment: 'food' });
+    assert.deepEqual([bill.quietly, bill.away], [true, false], 'while two that are only of money stay under it');
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /if \(moment\.quietly\) sayTrouble\(maybe, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ also: moment\.also, grown \}\);/, 'and there both are said');
   });
 
   it('has one small line under it to who to ring, wherever it may mean them, and wherever it is not known to play', () => {
