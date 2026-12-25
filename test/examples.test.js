@@ -124,6 +124,12 @@ describe('the cut of the wall on the front page', () => {
     assert.doesNotMatch(page, new RegExp(`<h1[^>]*>${title}`), 'and says that it is the lot');
   });
 
+  it('has its headings a little smaller on a phone, so another number at the head of one makes no third line of it', () => {
+    // "80 things / somebody / had to ask." at 384 to 393, where "62 things" had taken two lines (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/examples.css', import.meta.url), 'utf8');
+    for (const [head, most] of [['h1', '3.875rem'], ['h2', '3.25rem']]) assert.ok(new RegExp(`\\.asked-head ${head} \\{[^}]*font-size: clamp\\(1\\.5rem, max\\(5vw, min\\(6\\.75vw, 1\\.75rem\\)\\), ${most.replace('.', '\\.')}\\);`).test(css), head);
+  });
+
   it('is of links to each one\'s own page: one that led to the box would only bring the box on this page into sight', () => {
     for (const one of frames.slice(0, -1)) assert.match(one, /<a class="asked-one" href="\/watch\/([a-z0-9-]+)" data-asked="[^"]+" data-still="\1"/);
   });

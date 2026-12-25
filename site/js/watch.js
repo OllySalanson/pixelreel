@@ -14,7 +14,7 @@ import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, thr
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
-import { asker } from './older.js';
+import { asker, reach } from './older.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { grownOf, noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
@@ -455,7 +455,7 @@ export function startWatching() {
     const code = LANG_CODES[language];
     if (!code || code === spoken) return;
     spoken = code;
-    for (const words of [heading, name, document.getElementById('sheet-title'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
+    for (const words of [heading, name, document.getElementById('sheet-name'), document.getElementById('sheet-list')]) words?.setAttribute('lang', code);   // and the player its lines (show.lang)
   };
   const keys = root.querySelectorAll('.reel-keys button, .reel-full');   // and the button to fill the screen, which a phone's player shows under the picture while it waits
   // nothing to play yet: the buttons say so by being switched off, and the words keep room for two lines. The page comes
@@ -602,8 +602,8 @@ export function startWatching() {
       if (asking || offers) return;
       asking = true;
       try {
-        const res = await fetch(`/r/${id}/next.json`, { cache: 'no-store', headers: placeHeaders() });
-        if (res.ok) { const sent = await res.json(); offers = nextOf(sent.next, triedHere(mine)); stars = sent.stars ?? {}; }
+        const { ok, answer: sent } = await reach(`/r/${id}/next.json`, { cache: 'no-store', headers: placeHeaders() });   // given up in time: one that never came back was the last asked, and its end had no question ever after (25 Dec 2026)
+        if (ok && sent) { offers = nextOf(sent.next, triedHere(mine)); stars = sent.stars ?? {}; }
       } catch { /* not reached: asked for again the next time it plays */ }
       asking = false;
       put();
@@ -638,9 +638,9 @@ export function startWatching() {
     } finally { castGoing = false; }
   };
   const askCast = async () => {
-    const res = await fetch(`/r/${id}/cast.json`, { cache: 'no-store', headers: placeHeaders() });
-    if (!res.ok) throw new Error(`the cast had nothing to say: ${res.status}`);
-    return (await res.json()).says;
+    const { ok, status, answer } = await reach(`/r/${id}/cast.json`, { cache: 'no-store', headers: placeHeaders() });
+    if (!ok || !answer) throw new Error(`the cast had nothing to say: ${status}`);
+    return answer.says;
   };
 
   const playInstead = (retry, question) => {

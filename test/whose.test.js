@@ -4,14 +4,14 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { createCanvas } from '@napi-rs/canvas';
 import { readerOf } from '../site/js/reader.js';
-import { endsInCode, turnedBy, whoseLetter, whoseOf } from '../site/js/whose.js';
+import { endsInCode, OWN, ownNumber, turnedBy, whoseLetter, whoseOf, whoseSeen } from '../site/js/whose.js';
 import { body, LETTER, photographed } from './letter-photo.js';
 
 const numbers = readFileSync(new URL('../site/art/reader.bin', import.meta.url)), read = readerOf(numbers.buffer.slice(numbers.byteOffset, numbers.byteOffset + numbers.length));
 /** Lines of a page as they are read, each `[x, y, words]` in letters 20 tall: what is blacked out of them, by its words. */
 function blacked(...page) {
   const lines = page.map(([left, y, text]) => ({ left, right: left + text.length * 10, top: y - 15, bottom: y, em: 20, text, at: [...text].flatMap((one, i) => (one === ' ' ? [] : [left + i * 10])) }));
-  const whose = whoseOf(lines), bars = whose ? [...whose.address, ...whose.dear] : [];
+  const whose = whoseOf(lines), bars = whose ? [...whose.address, ...whose.dear, ...whose.numbers] : [];
   return lines.flatMap(({ left, right, bottom, text }) => { const bar = bars.find((one) => one.bottom > bottom && one.top < bottom - 5 && one.left < right && one.right > left); return bar ? [[...text].filter((_, i) => left + i * 10 + 5 > bar.left && left + i * 10 + 5 < bar.right).join('').trim()] : []; });
 }
 const under = (x, y, ...lines) => lines.map((text, i) => [x, y + i * 26, text]);
@@ -60,7 +60,9 @@ describe('whose letter it is', () => {
   });
 
   it('is of nobody on a page that is no letter to somebody: a recipe, or a photo with no print on it', async () => {
-    assert.equal(await whoseLetter(photographed([{ at: [70, 60], lines: ['Lentil soup'], size: 34 }, { at: [70, 130], lines: ['200g red lentils', '1 onion', '2 carrots', '1 litre stock'] }, { at: [70, 260], lines: ['Method'], size: 18 }, body(300), body(400), body(500)]).photo, read), null);
+    const { seen, ...none } = await whoseLetter(photographed([{ at: [70, 60], lines: ['Lentil soup'], size: 34 }, { at: [70, 130], lines: ['200g red lentils', '1 onion', '2 carrots', '1 litre stock'] }, { at: [70, 260], lines: ['Method'], size: 18 }, body(300), body(400), body(500)]).photo, read);
+    assert.deepEqual(none, { address: [], dear: [], numbers: [] });
+    assert.deepEqual(whoseSeen(seen, { called: ['pemberton'], known: [], homes: [] }), none, 'nor after a letter to somebody');
     assert.equal(await whoseLetter(photographed([]).photo, read), null);
     const cat = createCanvas(600, 400), g = cat.getContext('2d');
     for (let i = 0; i < 300; i++) { g.fillStyle = `rgb(${(i * 37) % 255}, ${(i * 91) % 255}, ${(i * 13) % 255})`; g.fillRect((i * 53) % 600, (i * 29) % 400, 40, 30); }
@@ -122,9 +124,80 @@ describe('whose letter it is', () => {
     }
   });
 
+  it('knows somebody\u2019s own number by what says so before it, and leaves an amount, a date, a year and a phone number', () => {
+    const its = (text) => { const said = OWN.exec(text)?.[0] ?? '', n = ownNumber(text.slice(said.length), said); return text.slice(said.length, said.length + n); };
+    for (const [text, number] of [['Account number 7004418236', '7004418236'], ['Customer No: 0123 4567 89', '0123 4567 89'], ['Our reference QZ 48 21 07 C', 'QZ 48 21 07 C'], ['Cyf / Ref: GYB/3310/RhD', 'GYB/3310/RhD'], ['Your ref: AB/2214', 'AB/2214'],
+      ['Vehicle KX21 ZRB', 'KX21 ZRB'], ['Registration P123 ABC', 'P123 ABC'], ['Number NB40228816', 'NB40228816'], ['Policy 88120934', '88120934'], ['Your account 20-44-81 63019427 did not have enough', '20-44-81 63019427'], ['Sort code 20-12-16', '20-12-16'],
+      ['Date of birth: 2 May 1952', '2 May 1952'], ['Date of birth: 22 / 06 / 1951', '22 / 06 / 1951'], ['Supporter no. 20418', '20418'], ['Council\u2019s reference DK7730418B', 'DK7730418B'], ['Gas meter G4K00982651', 'G4K00982651'], ['Your number: 07700 900461', '07700 900461'], ['Please quote 7730164 whenever', '7730164'], ['DOB 02.05.52', '02.05.52'], ['NHS No. 943 476 5919', '943 476 5919'], ['QQ 12 34 56 A', 'QQ 12 34 56 A'], ['8263 5540 1192 7', '8263 5540 1192 7']]) assert.equal(its(text), number, text);
+    for (const text of ['Council tax bill 2026 to 2027', 'Council tax 2026/27', 'Bill date 2 December 2026', 'Payment 1', 'Payment 128.40', 'Payment 10 January 2027', 'Account balance £350.62', 'Order 2 chairs', 'Case 14 of 20', 'NHS 111', 'Customer services 0345 835 1111',
+      'Booking 0300 123 1234', '0345 835 1111', '01632 960 118', '+44 1632 960118', '(555) 014-2200', '555-014-2200', '10 11 12 13 14 15 16', '2023 2024 2025 2026', '128.40 128.00 128.00', '12/11/2026 12/12/2026', 'Number 10 Downing Street', 'Registered charity number 1234567', 'Company number 09876543', 'VAT number 123 4567 89', 'Number: 0300 200 3300', 'Contact number 01632 960 118', 'Form number 40417', 'There is no 2026 increase',
+      'Meter reading 45213', 'Plan 5 GB', 'Rent £850', 'Pension 241.30', 'Notice of 28 days', '']) assert.equal(its(text), '', text);
+  });
+
+  it('goes over their numbers on a letter to them, on the line that says so, beside it and under it, and over their address said again', () => {
+    const to = under(70, 100, 'Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP');
+    assert.deepEqual(blacked(...to, [70, 260, 'Account number'], [420, 260, '7004 4182 36'], [70, 290, 'Property'], [420, 290, '14 Larkspur Close'], [70, 320, 'To pay'], [420, 320, '£1,051.86']), [...under(0, 0, 'Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP').map(([, , text]) => text), '7004 4182 36', '14 Larkspur Close']);
+    assert.deepEqual(blacked(...to, ...under(480, 100, 'National Insurance number', 'QQ 12 34 56 A', 'Phone', '0300 200 3300')).slice(4), ['QQ 12 34 56 A'], 'under it');
+    assert.deepEqual(blacked(...to, [70, 260, 'Notice number'], [300, 260, 'Date of travel'], [70, 286, 'SR 5081 7743'], [300, 286, '28 November 2026'], [70, 500, 'Please write SR50817743 on it'], [70, 900, 'SR50817743/R1/0026614']).slice(4), ['SR 5081 7743', 'SR50817743', 'SR50817743/R1/0026614'], 'under it in a table, and wherever it is said again');
+    assert.deepEqual(blacked(...to, [70, 260, 'Pay to account'], [300, 260, 'Phone'], [420, 260, '0300 200 3300'], [70, 300, 'About Dilys, date of birth: 14/02/1948, NHS number: 999 310 5528']).slice(4), ['14/02/1948,'], 'more than one on a line, though only one is told here');
+    assert.deepEqual(blacked([70, 100, 'Account number 7004418236'], [70, 140, 'Winter fuel'], [70, 180, 'Read this first'], [70, 220, 'It is on page 2']), [], 'on a page that is to nobody, nothing');
+  });
+
+  it('leaves the sort code and the account a firm is to be paid at, and goes over their own', () => {
+    const to = under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW');
+    for (const pay of [['How to pay', 'Bank: sort code 20-44-81', 'Account 63019427', 'Quote 7004418236'], ['Please pay by bank transfer to Ogden Water,', 'sort code 20-44-81, account number 63019427.', 'Give 7004418236 as the reference'], ['By cheque or bank transfer.', 'Sort code 20-44-81, account 63019427.', 'Quote 7004418236.']]) {
+      assert.deepEqual(blacked(...to, [70, 300, 'Customer number 7004418236'], ...under(70, 400, ...pay)).slice(3).map((one) => one.replace(/\D/g, '')), ['7004418236', '7004418236'], pay[1]);
+    }
+    assert.deepEqual(blacked(...to, [70, 300, 'Your statement'], [70, 340, 'Sort code 20-44-81'], [70, 366, 'Account number 63019427']).slice(3), ['20-44-81', '63019427']);
+  });
+
+  it('never goes over what the letter is about: a number to ring, a day, a sum or an hour, however it is written and whatever stands before it', () => {
+    const about = ['0300 200 3300', '03002003300', '(01632) 960118', '020 7946 0018', '0800 1111', '08001111', '+44 (0)1632 960118', '0044 1632 960118', '0300 200 3300 0300 200 3310', '18001 0345 300 3949', '07700 900123', '105', '1-800-555-0123',
+      '14 January 2027', '14th Jan 27', '14/01/2027', '14.1.27', '14 01 2027', '2027-01-14', '14JAN2027', '1st April', '28 days', '2026/27', '2026 to 2027', '£1,051.86', '1051.86', 'E96.14', '96.14DR', '12,570', '3 x £35.00', '24.9%',
+      '8.30am to 5pm', '09:00 - 17:00', '0900-1700', '0900 1700', '10.40am', 'Mon-Fri 0900-1700', '24 hours'];
+    const before = ['Tel', 'Telephone number', 'Our phone number is', 'Customer service number', 'Customer services', 'Account enquiries', 'Booking number', 'Out of hours number', 'Claims number', 'Payment number', 'Pay by', 'Payment due', 'Bill date', 'Invoice',
+      'Penalty charge', 'Council tax number', 'Contract ends', 'Number to call', 'Text number', 'Case worker number', 'Officer’s number', 'School number', 'Ref', 'Amount due', 'Lines open', 'Appeal by', 'Vehicle', 'Card', ''];
+    // Under or beside a box for a number of theirs that is empty, too.
+    const theirs = ['Account number', 'Customer number', 'National Insurance number', 'Your reference', 'Policy number', 'Penalty charge number'];
+    const to = under(70, 100, 'Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP'), wrong = [];
+    for (const it of about) for (const word of [...before, ...theirs]) for (const [how, ...more] of [['on its line', [70, 400, `${word} ${it}`.trim()]], ['beside it', [70, 400, word || 'Us'], [420, 400, it]], ['under it', [70, 400, word || 'Us'], [70, 426, it]]]) {
+      if (how === 'on its line' && theirs.includes(word)) continue;
+      const got = blacked(...to, ...more); if (got.length !== 4) wrong.push(`${word} ${it}, ${how}: ${got.slice(4)}`);
+    }
+    assert.deepEqual(wrong, []);
+  });
+
   it('goes over the name wherever else a short line says it, and over nothing for a name with nothing in it', () => {
     assert.deepEqual(blacked(...under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW'), [70, 300, 'Dear Mr Ogilvie,'], [70, 800, 'Name: Mr Kenneth Ogilvie'], [70, 850, 'If you pay by the month'], [70, 900, "Mr Ogilvie's meter"]), ['Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW', 'Mr Ogilvie,', 'Mr Kenneth Ogilvie', "Mr Ogilvie's"]);
     assert.deepEqual(blacked(...under(70, 100, 'Dear Parent or Carer,', 'If you pay by the month', '- and -', '12 / 14')), []);
+  });
+
+  // found by the testers on 24 Dec 2026: the back of a bill, with only their name in its corner, was left as it was
+  it('goes over their name and numbers on a page that says nothing of whose it is, once another page of the letter has', () => {
+    const lined = (...page) => page.map(([left, y, text]) => ({ left, right: left + text.length * 10, top: y - 15, bottom: y, em: 20, text, at: [...text].flatMap((one, i) => (one === ' ' ? [] : [left + i * 10])) }));
+    const front = whoseOf(lined(...under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW'), [70, 300, 'Account number 7004418236'], [70, 340, 'To pay £96.14 by 14 January 2027']));
+    const back = [[70, 60, 'Kenneth Ogilvie'], [600, 60, 'Page 2 of 2'], [70, 140, 'How to pay'], [70, 180, 'Ring 0345 835 1111 and quote 7004418236'], [70, 220, 'Meter number G4K00982651'], [70, 900, 'Ogden Water, 9 Marsh Lane'], [70, 926, 'Harrowdene'], [70, 952, 'HD3 9LP']];
+    assert.equal(whoseOf(lined(...back)), null);
+    const { address, dear, numbers } = whoseOf(lined(...back), front.to), at = (bars) => bars.map(({ left, bottom }) => [Math.round((left + 5) / 10) * 10, Math.round(bottom) - 6]);
+    assert.deepEqual([at(address), dear, at(numbers)], [[[70, 60]], [], [[360, 180], [200, 220]]], 'his name, his account and his meter: never the number to ring, or where the firm is');
+  });
+
+  // found on 25 Dec 2026: what is owed, and when to be at the hospital, stood under the name on page two and went black as if it were the address
+  it('goes over the name alone on another page, and over what stands under it only from a house or a postcode on', () => {
+    const lined = (...page) => page.map(([left, y, text]) => ({ left, right: left + text.length * 10, top: y - 15, bottom: y, em: 20, text, at: [...text].flatMap((one, i) => (one === ' ' ? [] : [left + i * 10])) }));
+    const front = whoseOf(lined(...under(70, 100, 'Mrs A Holloway', '5 Elm Row', 'Harrowdene', 'HD3 9LP'), [70, 300, 'Account number 7004418236']));
+    const black = (...page) => {
+      const lines = lined(...under(70, 60, ...page), [70, 500, 'How to pay']), { address, dear, numbers } = whoseOf(lines, front.to), bars = [...address, ...dear, ...numbers];
+      return lines.filter(({ left, right, bottom }) => bars.some((bar) => bar.bottom > bottom && bar.top < bottom - 5 && bar.left < right && bar.right > left)).map(({ text }) => text);
+    };
+    const NAME = 'Mrs A Holloway';
+    assert.deepEqual(black(NAME, 'Account 7004418236', 'Amount due £142.60', 'Pay by 19 January 2027'), [NAME, 'Account 7004418236']);
+    for (const under of [
+      ['Tuesday 12 January 2027', '8.30am', 'Ward 12', 'Ring 0113 496 0000'], ['Room 4', 'Ward 12', '9 am'], ['Appointment', 'Eye clinic', 'Tuesday'], ['8 nights', 'Seaview Hotel', 'Paid'],
+      ['2 Tablets a day', 'With food'], ['Amount due £142.60', 'Pay by 19 January 2027', 'Elm House', 'HD3 9LP']
+    ]) assert.deepEqual(black(NAME, ...under), [NAME], under.join(', '));
+    assert.deepEqual(black(NAME, '14 Mill Lane', 'Thornbury', 'Amount due £142.60', 'Pay by 19 January'), [NAME, '14 Mill Lane', 'Thornbury']);
+    for (const home of [['Flat 2', '14 Mill Lane', 'Newcastle upon Tyne'], ['The Old Rectory', '3 Church Lane', 'Ashby'], ['14 Mill Lane', 'Thornbury', 'BS35 2AB']]) assert.deepEqual(black(NAME, ...home), [NAME, ...home]);
   });
 
   it('is told on the device: nothing here is asked for or sent', () => {

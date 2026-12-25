@@ -70,7 +70,7 @@ const HEAD = /^[^\p{Ll}]*\p{Lu}{2}[^\p{Ll}]* (?:IF|WHEN|TO|UNTIL|UNLESS|FOR)$/u;
 function isProse(block) {
   const lines = block.split('\n').map((line) => line.trim()).filter(Boolean), most = Math.max(0, ...lines.map((line) => line.length)), rest = lines.slice(1);
   if (rest.some((line, i) => /[.!?]["'’”)]?$/.test(lines[i]) || (/^\p{Ll}/u.test(line) && /[.!?]["'’”)]? +\p{Lu}/u.test(lines[i])))) return true;
-  return most >= 30 && /[.!?]/.test(block) && (rest.length < 2 || rest.some((line) => /^\p{Ll}/u.test(line))) && rest.every((line, i) => lines[i].length + 1 + line.split(' ', 1)[0].length > most);
+  return most >= 30 && /[.!?]/.test(block) && (rest.length < 2 || rest.some((line, i) => /^\p{Ll}/u.test(line) || RUNS_ON.test(lines[i]))) && rest.every((line, i) => lines[i].length + 1 + line.split(' ', 1)[0].length > most);
 }
 /**
  * Whether line `last` of a paper is over, though it ends with no mark, and `line` is another thing: the first word of `line` had room beside it, on a `page` so wide. "dental treatment, but only
@@ -250,6 +250,8 @@ function meant(words) {
 }
 /** The months and the days of the week in `words`: of "January £75" and "February £75" they tell which. */
 const daysIn = (words) => new Set(String(words).toLowerCase().match(/[a-z]{3,}/g)?.filter((word) => DAYS.has(word)).map((word) => word.slice(0, 3)) ?? []);   // "Mar" is March
+/** A scene that says something is not so. */
+const SAYS_NO = /\b(?:not|no|never|nor|neither|none|nothing|nobody|cannot|without)\b|n['’]t\b/i;
 /** What somebody asked for, or was told before: not yet what the paper says of it. */
 const ASKED = /^(?:[^,.]{0,40} )?(?:you|we|i)(?: have| had)? (?:asked|told|said|wrote|applied|wanted)\b/i;
 /** A scene that says something is paid, and a line that says something is not. */
@@ -272,7 +274,7 @@ export function quotesFor(scenes, paper) {
   for (const { figures } of all) for (const is of new Set(figures.map((one) => one.is))) said.set(is, (said.get(is) ?? 0) + 1);
   return scenes.map(({ title = '', caption = '', say = '' }) => {
     const shown = new Set(figuresIn(`${title}. ${caption}`).map((one) => one.is)), heard = new Set(figuresIn(say || '').map((one) => one.is)), words = meant(`${title} ${caption} ${say}`), days = daysIn(`${title} ${caption} ${say}`);
-    const flat = caption.replace(/[^.!?]*\?|yes or no/gi, ''), denied = turns(flat) || DENIES.test(flat), sums = [...shown].filter((is) => '£€$'.includes(is[0]) && said.has(is));
+    const flat = caption.replace(/[^.!?]*\?|yes or no/gi, ''), denied = SAYS_NO.test(flat) || DENIES.test(flat), sums = [...shown].filter((is) => '£€$'.includes(is[0]) && said.has(is));
     let best = null;
     for (const one of all) {
       // a line with the scene's day and none of its sums, where the paper says one of them, is about something else: "Pay in full by 3 December" beside "Pay £449.53 by 3 December to settle for less"

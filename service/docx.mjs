@@ -12,7 +12,8 @@
 // 16 s, 18 Dec 2026), and a document that takes longer than READ_MS to read is turned away as
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
-import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter } from '../site/js/pagewords.js';
+import { firstPart } from './first-part.mjs';
+import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter, rowOf } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -270,14 +271,15 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
         else lines.push(line);
       } else if (name === 'tc' && tables.length) {
         const table = tables.at(-1);
-        table.cells.push(table.cell.filter(Boolean).join(' '));
+        table.cells.push(table.cell.flatMap((line) => line.split('\n')).map((line) => line.trim()).filter(Boolean));
         table.cell = [];
       } else if (name === 'tr' && tables.length) {
-        const table = tables.at(-1), row = table.cells.join(' | ').trim();
+        // a letter may be laid out in a table, whole in a cell of it with who to ring in the next: a line to each of its lines, and not one for all of it (24 Dec 2026)
+        const table = tables.at(-1), { cells } = table, row = rowOf(cells), read = row === null ? cells.filter((cell) => cell.length).flatMap((cell, i) => (i ? ['', ...cell] : cell)) : [row];
         table.cells = [];
-        if (!row.replace(/[\s|]/g, '')) continue;
-        if (tables.length > 1) tables.at(-2).cell.push(row);   // a table in a table's cell
-        else lines.push(row);
+        if (!cells.some((cell) => cell.length)) continue;
+        if (tables.length > 1) tables.at(-2).cell.push(...read);   // a table in a table's cell
+        else lines.push(...read);
       } else if (name === 'tbl') tables.pop();
       continue;
     }
@@ -364,8 +366,8 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
     return (all.match(/[\p{L}\p{N}]+/gu) ?? []).length >= LETTER_LEAST ? all : words;
   }
   const beside = (kind, called) => {
-    const said = linesIn(kind, BESIDE_MOST, ' | ');
-    return said.length ? [`(${called}: ${said.join(' | ').slice(0, BESIDE_MOST)})`] : [];
+    const all = linesIn(kind, BESIDE_MOST, ' | ').join(' | ');
+    return all ? [`(${called}: ${firstPart(all, BESIDE_MOST)}${all.length > BESIDE_MOST ? ' ...' : ''})`] : [];
   };
   return [...beside(/^header\d*\.xml$/, 'At the top of its pages'), words, ...beside(/^footer\d*\.xml$/, 'At the foot of its pages'), ...beside(/^(?:footnotes|endnotes)\.xml$/, 'Its notes')].join('\n');
 }

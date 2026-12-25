@@ -14,6 +14,8 @@ code or install on their side. It is a small Node server with two faces:
   once its length is known). A chat shows it about 270 pixels wide, so look at it that
   small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
   and a big Play key, with nothing of what it is about.
+  What is drawn here has only the letters the image has, so a little picture in a name is left
+  out, there and in the video, and a name in Chinese or Hindi is "A pixel reel" (`scripts/letters.mjs`).
 
 It also serves the website: what Pixel Reel is (`/`), how to add it to Claude (`/claude`, with
 its own address filled in), a page for each of its own example reels to be sent by
@@ -1247,7 +1249,9 @@ link back to Claude, exactly as before.
 
 **What is taken from it** (`wordsOfPage`): the page's own main part where it says which that is, with its
 headings, lists and tables, and without its menus, footer, adverts' frames, scripts, or anything hidden from
-people looking at it; the first 60,000 letters, as much as may be pasted in. Up to three pages a reel,
+people looking at it; the first 60,000 letters, as much as may be pasted in, to the end of a line or a sentence
+(`service/first-part.mjs`, as for everything that is cut before it is read: a price cut in half is another price),
+and its writer is told that it goes on. Up to three pages a reel,
 as [below](#several-links). The rules are `pageReader` in `site/js/pagewords.js`, which the website uses too: a page
 saved as a file and given to the box goes in as these words, read by the browser's own parser, never as its code
 (`pageWords` in `site/js/given.js`).
@@ -1351,6 +1355,15 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
 - **Where they are** (`site/js/whose.js`): the lines of print are found by their shapes, and the short ones are read. A name begins with Mrs, or is the line over a road; an address ends in a
   postcode; the two on a letter agree with the name after "Dear". Shapes alone found the address on 68 of 100 letters nobody here had seen, so it reads. Wherever it is not sure it draws
   nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
+- **And the numbers that are theirs** (`OWN` and `ownNumber` there), once it is a letter to somebody: what stands after "Account", "Vehicle" or "Date of birth", or after anything that ends in number,
+  no. or reference, on that line, beside it in a table or under it; a long number alone, as on a slip for the bank; and any of them, or their address, said again. An amount, a date, a year, a
+  charity's number, the hours a line is open and a number to ring are nobody's, and the film needs them; nor is the sort code and account a firm is to be paid at. A number to ring and an
+  account number look alike, so `test/whose.test.js` tries each kind, however it is written, after every word a letter puts before one. On 110 letters by others (25 December 2026) stood 207
+  numbers to ring, 938 sums, 558 days and 181 hours, and none was covered but three dates of birth; 135 numbers were, all theirs but a plumber's own for a quote and two planning applications'.
+- **What the writer is told of the black** (`UNDER_BLACK` in `service/writer.mjs`): never to speak of it, show it or guess what is under it, and where they will need such a number, to pay
+  or to ring, what the letter calls it and where on the letter to look.
+- **Its other pages** (`to`, `whoseSeen` and, in `site/js/pen.js`, `toWhom`): the back of a bill has only a name in its corner and the account number, and by itself is to nobody. So a page
+  that says nothing of whose it is waits for one that does, whichever is read first, or takes it from the page photographed before it, and is gone over by that name. Held in memory, on the device.
 - **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
   of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
   `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.
@@ -1714,7 +1727,7 @@ added on 12 December 2026, after a question about today's football scores.
   site's own address where that will not do. Anything Claude says was checked is never taken.
   The reel keeps them, and the day in Britain, as `checked` in its status (`{ on, from }`,
   `site/js/checked.js`), and says them twice: in place of its last scene's caption, in its
-  own language ("Checked on 12 December. From: Sky Sports and LiveScore.", `Reels.write`;
+  own language ("Checked on 12 December 2026. From: Sky Sports and LiveScore.", with its year, as reels are kept for good, `Reels.write`;
   a last scene that had its caption read aloud keeps those words to say), and under the
   player on its page, each site a link to its page (`checkedHtml` in `service/site.mjs`, and
   `play.json`'s `checked` for a page opened while it was written, `watch.js`). A reel that
@@ -2022,8 +2035,11 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
   letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
 - **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
   goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
-- **What became of a thing goes with it, and what a list is called** (25 Dec 2026). A long sentence cut before "has been refused" left whoever read it to guess, and "January £75" under "Already paid:"
-  was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is shown.
+- **A line goes with what its list is called** (25 Dec 2026): "January £75" under "Already paid:" was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is
+  shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it. Any
+  other that is cut ends in its dots, and nothing is put back after them. Cut to the words round its sum, rent still owed was shown as "you still owe £845.00 in rent ... has been paid."
+- **Where a line could mislead, nothing is shown** (25 Dec 2026), and never the next best line: one that may be under another list's "not"; a row of a table that only the heads of its columns explain; a scene
+  that says something is paid, or is not so, beside a line of the same figure that does not. What somebody asked for goes with the answer after it. Two rows, or two things of a list, are never run together.
 - **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
   its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
 - **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
@@ -2450,7 +2466,13 @@ made, so the next to type it does not wait (`Saved.later`):
   nothing the reel says depends on what day it is. And by the reel's own words (`countsFromNow` in
   `service/older.mjs`): none that counts from the day it was made, such as "137 years old", "12 days ago" or
   "turns 139 this March" (18 Dec 2026: "how old is the Eiffel Tower?" was kept saying 137 years, and handed out
-  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year. A reel that searched the web, or could not
+  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year.
+  Nor is a reel kept whose answer is only this year's (25 Dec 2026), by its question (`yearly` in `service/saved.mjs`: what a rate or a price is,
+  a day that falls on another date each year, who holds a post: "How much is the minimum wage?", "When is Easter?") or by its own words (`ofItsYear`: it names
+  the year it was made in or one to come, or a day of the week with its date, says "this year", or says a price, a wage or a rate with no year gone by beside it:
+  "A first class stamp costs £1.80". A sum made up to show how a thing works, "say you put £100 in", is nobody's price). One kept before that rule is taken away as it is next asked for, and
+  still plays for whoever has it. How such a thing works is kept ("How does council tax work?"),
+  and any of them asked again while it is written is joined, as it is the same that minute. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
 - **Only once its facts are checked**: a reel the fact check could not read, or whose mend would
@@ -4132,6 +4154,8 @@ middle of a page of ordinary things was cut out before it was read (24 Dec 2026)
 copies out the worst line of it, and says what that most likely means where it stands, before it says what kind of moment it is (`worst` and `means`, first in `ANSWER_WITH_WORST`; kept nowhere, logged nowhere). Of twenty cries in the middle
 of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. It is asked the same way of two or three sentences (`manyThings`: more than one, or over 100 letters): of 28 cries that no rule hears, each
 between two ordinary sentences, it called three ordinary as it was asked before, and none so, twice over; of eighteen calm ones it was wrong of seven, from eight. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
+Of one short line that tells of somebody's own day, and asks nothing (`aLine`), it says first why they do it (`means`) and whether anybody in it may be `wary` of somebody (`HINTED`, `ANSWER_WITH_WARY`), and where it says so it is never taken for everyday
+(25 Dec 2026): of 14 such lines that hint ("we have a code word for when its a bad day and we go to next doors") it called six everyday as it was asked before, and of 15 none so; of 15 calm ones made of the same things it was wrong of two.
 One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring

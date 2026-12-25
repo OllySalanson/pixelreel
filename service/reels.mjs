@@ -21,6 +21,7 @@ import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
+import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
@@ -183,7 +184,7 @@ const LETTER_MS = 30 * 60_000, HANDED_MS = 60_000;
 /** How many of them are kept: more than anybody changes at a sitting. */
 const LINES_KEPT = 60;
 /** A note as far as a reel after it is told it: NOTE_MAX letters, and "..." where it goes on; a link whole (noteFits), as a part of one leads nowhere. */
-const cutNote = (note) => (typeof note === 'string' && !noteFits(note) ? `${note.slice(0, NOTE_MAX)}...` : note);
+const cutNote = (note) => (typeof note === 'string' && !noteFits(note) ? `${firstPart(note, NOTE_MAX)}...` : note);
 
 /** What a reel's status says when its voice could not be recorded, or its video made: the waiting page then says so. */
 const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded. Try again in a while.', plain: true, drawing: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
@@ -504,7 +505,7 @@ export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs',
 
 /**
  * A reel that looked something up, with what it looked up said in its last caption, in its own
- * language (checkedLine in site/js/checked.js): "Checked on 12 December. From: Sky Sports." That
+ * language (checkedLine in site/js/checked.js): "Checked on 12 December 2026. From: Sky Sports." That
  * caption is the service's, made from the pages the search really gave, never Claude's. A last
  * scene with no words to say had its caption read aloud, so it keeps those words to say.
  */
@@ -522,7 +523,7 @@ function withChecked(raw, checked, language) {
  */
 function unchecked(raw, checked, language) {
   const last = raw.scenes.at(-1);
-  if (!checked || last.caption !== checkedLine(checked, language)) return raw;
+  if (!checked || ![true, false].some((year) => last.caption === checkedLine(checked, language, { year }))) return raw;   // with the year, or as a reel made before 25 December 2026 has it
   const first = sentencesOf(last.say ?? '')[0]?.trim();
   return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, caption: first && first.length <= LIMITS.captionChars ? first : last.title }] };
 }

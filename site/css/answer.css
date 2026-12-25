@@ -16,8 +16,8 @@
 .strip-shows text:not(.strip-name) { font-size: 20px; }
 .strip-shows .strip-name { fill: #ffcc4d; stroke-width: 5px; }
 .strip p { margin: 0; padding: 0.75rem 1rem 1rem; font-size: 1.125rem; line-height: 1.45; max-width: none; }
-.strip-yours > a { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 14rem; padding: 1.5rem; color: inherit; text-decoration: none; }
-.strip-yours span { font: 2.75rem/1 var(--pixel); text-align: center; }
+.strip-yours > a { flex: 1; display: grid; align-content: center; justify-items: center; gap: 1.25rem; min-height: 14rem; padding: 1.5rem min(1.5rem, 5vw); color: inherit; text-decoration: none; }
+.strip-yours span { font: min(2.75rem, 17vw)/1 var(--pixel); text-align: center; }   /* no wider than a phone holds "wondered?", where somebody has their browser's own letters doubled: the page was 82px too wide on the narrowest (25 Dec 2026) */
 .strip-yours span::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
 @media (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .strip > li:last-child:nth-child(odd) { grid-column: span 2; } }
 @media (min-width: 60rem) {

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { Reels } from '../service/reels.mjs';
 import { pageLines } from '../service/pdf.mjs';
-import { figuresIn, isLetter, quotesFor, sentencesOf, WHOLE_MOST } from '../service/slips.mjs';
+import { figuresIn, isLetter, quotesFor, sentencesOf, WHOLE_MOST, WORDS_MOST } from '../service/slips.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { MINE } from '../site/js/mine.js';
 import { keepSlips, keptSlips, slipParts, slipPlace, slipsOf } from '../site/js/slip.js';
@@ -51,9 +51,8 @@ describe('the letter beside its scenes', () => {
     assert.deepEqual(ring.marks, ['0800 496 0142']);
     const plain = LETTER.replace(/\s+/g, ' ');
     for (const { said, marks } of [sum, day, ring]) {
-      for (const part of said.split('...')) assert.ok(plain.includes(part.trim()), part);
+      assert.ok(plain.includes(said), said);
       for (const mark of marks) assert.ok(said.includes(mark));
-      assert.ok(said.split(' ').length <= WHOLE_MOST, said);
     }
   });
 
@@ -82,23 +81,32 @@ describe('the letter beside its scenes', () => {
 describe('a line of the letter that is cut', () => {
   const quote = (paper, caption) => quotesFor([scene(caption)], `Dear Sam,\n\n${paper}\n\nYours sincerely,`)[0]?.said ?? null;
 
-  // with its middle left out and an end put after the dots, "You must pay the £80 for March, even though the £75 for February has now been paid" said that the £80 was paid (25 Dec 2026)
-  it('is never cut where it has a sum or a day in it, or a word that turns it round, and else ends in its dots', () => {
+  // cut to the words round its figures, rent still owed was shown as "you still owe £845.00 in rent ... has been paid." (found on 25 Dec 2026)
+  it('is never one with a sum, a day or a word that turns it round: that is whole, however long', () => {
     for (const [paper, caption] of [
       ['You do not have to pay any of the charges that are listed on the back of this letter, including the late payment fee of £45.', 'A £45 late fee'],
       ['If you have not told us by then why you cannot pay, and have not rung us, we will go to court and £85.00 of costs will be added to what you owe.', '£85 of costs'],
       ['You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it, unless you are getting Universal Credit, in which case you owe nothing.', '£120 by 14 January'],
-      ['You must pay the £80 that you owe us for the month of March by the end of this week, even though the £75 that you owed us for the month of February has now been paid.', 'You must pay £80'],
-      ['Your rent of £640 for the flat, the garage and the shared garden at the back of the building in which you live should have been paid to our office at the top of this page by Friday 5 June.', 'Your rent is £640'],
-      ['Your claim for Personal Independence Payment which we received on 12 March and which you asked us to look at again in your letter to our Leeds office was unsuccessful.', 'They had it on 12 March'],
-      ['You can come back to see any of the nurses at the health centre on the high street in the next 14 days with your letter and the names of what you take, unless your temperature goes up in that time.', 'Come back in 14 days']
-    ]) {
-      assert.equal(quote(paper, caption), paper);
-      assert.equal(quote(paper.replace(/(.{1,39})(?: |$)/g, '$1\n').trim(), caption), paper, 'and as a narrow page breaks it');
+      ['Your rent of £640.00 for the flat at 14 Mill Lane for the month of December, which we wrote to you about on two occasions in the last few weeks, should have been paid by Friday.', 'Rent of £640'],
+      ['Our records show that you still owe £845.00 in rent for the flat at 14 Mill Lane for the months of October and November, although the service charge for the same period has been paid.', 'You owe £845'],
+      ['Although the service charge for the flat at 14 Mill Lane has been paid in full for the months of October and November this year, the rent for the same two months is still owed and comes to £845.00.', 'You owe £845'],
+      ['The penalty charge of £130 for parking in the bay outside the library on the morning of 3 November still stands and must be paid within 28 days, but the other one we sent you has been cancelled.', 'A £130 penalty'],
+      ['Your claim for Personal Independence Payment which we received on 12 March and which you asked us to look at again in your letter to our Leeds office has been refused.', 'They had it on 12 March'],
+      ['Ring our Northfold office on 01273 000000 at any time in the day or night, whoever you are and wherever you live in the county, unless you have had a letter from the court.', 'Ring 01273 000000']
+    ]) for (const wide of [Infinity, 72, 40]) {   // and however narrow the page it was read from
+      const lines = [''];
+      for (const word of paper.split(' ')) if (lines.at(-1) && `${lines.at(-1)} ${word}`.length > wide) lines.push(word); else lines.push(`${lines.pop()} ${word}`.trim());
+      assert.equal(quote(lines.join('\n'), caption), paper, `${wide} wide`);
     }
-    const long = 'Your nurse will see you every 14 days at the health centre on the high street, where there is a lift at the side door and a place to leave a pram, and will weigh you, take your blood pressure and ask how you are.';
-    const got = quote(long, 'See your nurse every 14 days');
-    assert.ok(got.endsWith(' ...') && long.startsWith(got.slice(0, -4)) && got.split(' ').length <= WHOLE_MOST, got);
+    const long = 'You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it at once, unless you are getting Universal Credit or a pension of less than £240 a week, in which case you owe nothing and need not ring us on 01273 000000 before 3 March.';
+    for (const { said } of figuresIn(long)) assert.equal(quote(long, `About ${said}`), long, said);
+    assert.equal(quote(`You must pay £120 ${'and this and that '.repeat(WHOLE_MOST / 4)}by Friday.`, 'Pay £120'), null, 'a page read as one sentence is none');
+  });
+
+  it('is one with nothing in it but a number to ring, which ends in its dots, and nothing is ever put back after them', () => {
+    const got = quote('Ring our Northfold office on 01273 000000 at any time in the day or night, whoever you are and wherever you live in the county, and one of our team will talk it over with you.', 'Ring 01273 000000');
+    assert.equal(got, 'Ring our Northfold office on 01273 000000 at any time in the day or night, whoever you are and wherever ...');
+    assert.equal(got.split(' ').length, WORDS_MOST + 1);
   });
 
   it('is whole where a dot ends no sentence, or a narrow page breaks it', () => {
@@ -213,7 +221,7 @@ describe('a line of the letter that is cut', () => {
     const test = 'Your test on 19 January is not going ahead.\n\n• Stop taking omeprazole two weeks\n  before the test. The last one to take\n  is on 19 January.';
     assert.doesNotMatch(quote(test, 'Do not go on 19 January. That one is cancelled.') ?? '', /last one to take/);
     const now = 'Medicine         Until 17 January            From 18 January\nAtorvastatin     none                        20mg every night\n\n✓ Carry on with your old tablets, just as you take them now, up to and including Sunday 17 January.';
-    assert.equal(quote(now, 'Keep taking your old tablets until 17 January'), '✓ Carry on with your old tablets, just as you take them now, up to and including Sunday 17 January.'.slice(2), 'and not the last row of the table with it');
+    assert.equal(quote(now, 'Keep taking your old tablets until 17 January'), '✓ Carry on with your old tablets, just as you take them now, up to and including Sunday 17 January.', 'and not the last row of the table with it');
     assert.equal(quote(now, 'The new one starts on 18 January'), null, 'the heads of a table are no line of it');
     assert.equal(quote('                  Now        New       Change\nService charge    £9.85      £8.20     - £1.65', 'The service charge drops to £8.20 a week'), null, 'or it reads as a sum');
     assert.equal(quote('In our letter of 4 January we told you that it was going up to £104. Please take no notice of that letter: the figure should have been £89.', 'Ignore the letter that said £104'),
@@ -397,10 +405,45 @@ describe('the slip on the page', () => {
   it('leaves the keys in sight on a phone, whatever room its tallest scene takes', () => {
     // on an iPhone Pause and Turn sound off were under the foot of the first screen, beneath an empty stretch (24 Dec 2026)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    const rule = /\n@media \(max-width: 61\.99rem\) and \(min-height: 37\.5rem\) \{\n([^\n]*) \.watch:has\(\.has-slips\) \{\n([\s\S]*?)\n {2}\}/.exec(css);
+    const rule = /\n@media \(max-width: 61\.99rem\) and \(min-height: 37\.5rem\) \{\n([^\n]*) \.watch:has\(\.has-slips\.keys-clear\) \{\n([\s\S]*?)\n {2}\}/.exec(css);
     assert.match(rule?.[1] ?? '', /:not\(\[data-size="2"\], \[data-size="3"\]/, 'not in letters so big that two rows of keys would lie over the paper');
-    assert.match(rule[2], /& \.has-slips:not\(\.is-full, \.is-changing, \.is-sorry\) > \.reel-keys \{ position: sticky; bottom: 0; background: var\(--navy\); \}/);
+    assert.match(rule[2], /& \.has-slips\.keys-clear:not\(\.is-full, \.is-changing, \.is-sorry\) > \.reel-keys \{ position: sticky; bottom: 0; background: var\(--navy\); \}/);
     assert.match(rule[2], /overflow: clip;/, 'or they stay in sight of .watch, which hides what is past its edge, and not of the screen');
+  });
+
+  it('and never over a scene\'s words or its paper, whatever stands over the reel and however long the letter\'s line is', () => {
+    const all = [], long = { ...slip, said: Array.from({ length: WHOLE_MOST }, (_, i) => `word${i}`).join(' ') };
+    class Sized { constructor(work) { Object.assign(this, { work, on: new Set() }); all.push(this); } observe(part) { this.on.add(part); } disconnect() { this.on.clear(); } }
+    return watching({ id, answer: () => play('ready', { slips: [slip, long] }), ...mine, browser: { ResizeObserver: Sized, innerWidth: 390, innerHeight: 664, scrollY: 0 } }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      const papers = [...page.root.querySelector('.slips').children], keys = page.root.querySelector('.reel-keys'), whole = page.root.closest('.watch-in');
+      assert.ok(all.some((one) => one.on.has(whole)), 'told as a line comes over the picture, which moves all of it down');
+      Object.assign(keys, { offsetHeight: 64 });
+      let over = 0, up = 0;   // what stands over the picture, and how far down the page somebody is
+      const at = (bottom) => () => ({ top: 0, height: bottom ? 40 : 0, bottom: bottom ? bottom + over - up : 0 });
+      page.lines.forEach((line) => { line.getBoundingClientRect = at(460); });
+      const clear = (screen, papersEnd) => {
+        Object.assign(globalThis, { innerWidth: screen[0], innerHeight: screen[1], scrollY: up });
+        papers.forEach((paper, i) => { paper.getBoundingClientRect = at(papersEnd[i]); });
+        for (const one of all) if (one.on.has(whole)) one.work();
+        return page.root.classList.contains('keys-clear');
+      };
+      assert.equal(clear([390, 664], [500, 560]), true);
+      over = 60;   // the official page's line
+      assert.equal(clear([390, 664], [500, 560]), false, 'the longest of them, whichever is up now');
+      assert.equal(clear([390, 664], [500, 520]), true);
+      [over, up] = [0, 300];
+      assert.equal(clear([390, 664], [500, 560]), true, 'the same from further down the page');
+      assert.equal(clear([390, 664], [500, 595]), false);
+      up = 0;
+      assert.equal(clear([390, 745], [500, 600]), false, 'nor as a phone puts its own bars away: they come back');
+      assert.equal(clear([412, 745], [500, 600]), true, 'a phone turned, or another');
+      for (const screen of [[360, 640], [375, 667], [390, 664], [393, 659]]) assert.equal(clear(screen, [500, screen[1] - 40]), false);
+      assert.equal(clear([390, 664], [0, 0]), true, 'and by its words where it has no paper');
+      page.lines.forEach((line) => { line.getBoundingClientRect = at(0); });
+      assert.equal(clear([390, 664], [0, 0]), false, 'where nothing is drawn nothing is known');
+    });
   });
 
   it('leaves the page of a reel with none as it was', () => watching({ id, answer: () => play('ready'), ...mine }, async ({ page, pass }) => {

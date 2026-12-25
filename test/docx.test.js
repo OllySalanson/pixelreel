@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { DocxError, isZip, LIST_MAX, PICTURE_HERE, READ_MS, UNPACKED_MAX, wordsOfDocx, wordsOfXml } from '../service/docx.mjs';
 import { doc, docx, para, RELS, TYPES, zipOf } from './word.js';
+import { workOf } from './work-of.js';
 
 // A letter saved by Word: python-docx's template (made in Word, with its styles, theme and
 // thumbnail) with a document.xml written as Word writes one: runs split mid-sentence, a
@@ -86,6 +87,10 @@ describe('a Word document', () => {
     assert.equal(read('<w:p><w:pPr><w:pPrChange><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr></w:pPr></w:pPrChange></w:pPr><w:r><w:t>Plain now</w:t></w:r></w:p>'), 'Plain now');
     // a table in a table's cell
     assert.equal(read(`<w:tbl><w:tr><w:tc>${para('Due')}</w:tc><w:tc><w:tbl><w:tr><w:tc>${para('£5')}</w:tc><w:tc>${para('Friday')}</w:tc></w:tr></w:tbl></w:tc></w:tr></w:tbl>${para('After')}`), 'Due | £5 | Friday\nAfter');
+    // a letter laid out in a table, whole in a cell with who to ring in the next, was one line: "What to do now Ring us by 2 January if you cannot come Yours sincerely Ann Lee | Contact us" (24 Dec 2026)
+    const cell = (...lines) => `<w:tc>${lines.map(para).join('')}</w:tc>`, letter = ['Dear Sam', 'We have booked you in to see Dr Patel on 6 January at 9:30 in Ward 4. Please bring this letter and a list of your medicines.', 'What to do now', 'Ring us by 2 January if you cannot come', 'Yours sincerely'];
+    assert.equal(read(`<w:tbl><w:tr>${cell(...letter)}${cell('Contact us', '01273 000000')}</w:tr></w:tbl>`), [...letter, '', 'Contact us', '01273 000000'].join('\n'));
+    assert.equal(read(`<w:tbl><w:tr>${cell('Bring', 'or post')}${cell('Your passport', 'This letter.', 'A pen')}</w:tr></w:tbl>`), 'Bring; or post | Your passport; This letter. A pen', 'and a row of a table is still a line, what is in a cell apart');
     // an empty row is left out; empty paragraphs keep the gaps between parts
     assert.equal(read(`<w:tbl><w:tr><w:tc><w:p/></w:tc><w:tc><w:p></w:p></w:tc></w:tr></w:tbl>${para('A')}<w:p/>${para('B')}`), 'A\n\nB');
     // comments, and a prefix other than w:
@@ -102,27 +107,27 @@ describe('a Word document', () => {
     const timed = (files) => {
       const file = zipOf({ '[Content_Types].xml': TYPES(), '_rels/.rels': RELS, 'word/document.xml': doc(para('Hello')), ...files });
       assert.ok(file.length < 5_000, `a small file (${file.length} bytes)`);
-      const start = performance.now();
+      const start = process.cpuUsage();   // the processor's time, not the clock's: on a busy computer 200 ms on the clock was too few (24 Dec 2026). The square of its length is 7 seconds
       try { wordsOfDocx(file); } catch (err) { if (!(err instanceof DocxError)) throw err; }
-      return performance.now() - start;
+      const { user, system } = process.cpuUsage(start);
+      return (user + system) / 1000;
     };
     for (const part of ['word/document.xml', '_rels/.rels', '[Content_Types].xml']) {
       const took = timed({ [part]: unclosed });
-      assert.ok(took < 200, `${part} of tags never closed read in ${took.toFixed(0)} ms`);
+      assert.ok(took < 1000, `${part} of tags never closed read in ${took.toFixed(0)} ms`);
     }
     // a comment, a declaration or a CDATA section never ended, and a "<" in a tag, cost no more, and the words around them are read
     for (const bit of ['<!--', '<?', '<![CDATA[', '<w:p <w:t>']) {
       const took = timed({ 'word/document.xml': doc(`${para('Before')}${bit.repeat(40_000)}`) });
-      assert.ok(took < 200, `${JSON.stringify(bit)} read in ${took.toFixed(0)} ms`);
+      assert.ok(took < 1000, `${JSON.stringify(bit)} read in ${took.toFixed(0)} ms`);
     }
     assert.equal(wordsOfXml(doc(`${para('Before')}<!-- never ended${para('After')}`)), 'Before\nAfter');
     assert.equal(wordsOfXml(doc(`${para('Before')}<w:x <w:y>${para('After')}`)), 'Before\nAfter');
     // a package's lists are a few kilobytes: more than LIST_MAX is not read at all
     assert.throws(() => wordsOfDocx(docx(para('Hello'), { '_rels/.rels': ' '.repeat(LIST_MAX + 1) })), (err) => err instanceof DocxError && err.why === 'big');
     // and a document that is all tags, as much as may be unpacked, is turned away once it has taken READ_MS
-    const start = performance.now();
-    assert.throws(() => wordsOfDocx(docx('<w:p>'.repeat(UNPACKED_MAX / 5 - 100))), (err) => err instanceof DocxError && err.why === 'big');
-    const took = performance.now() - start;
+    const big = docx('<w:p>'.repeat(UNPACKED_MAX / 5 - 100));
+    const took = workOf(() => assert.throws(() => wordsOfDocx(big), (err) => err instanceof DocxError && err.why === 'big'));
     assert.ok(took < READ_MS * 3, `turned away in ${took.toFixed(0)} ms`);
   });
 

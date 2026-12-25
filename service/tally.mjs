@@ -262,22 +262,23 @@ export class Tally {
     if (written) await saving;
   }
 
-  /** Reads the other copies' counts again, and says that this one is still running, if it has not for a while. */
+  /**
+   * Reads the other copies' counts again, and says that this one is still running, if it has not for a while. The service is not kept awake for either:
+   * it has counted nothing new, and what is cut short is done at the next look. Held for, saying so every five minutes was most of what a quiet
+   * site was paid for (25 Dec 2026).
+   */
   async #look() {
     this.looking = null;
     if (this.closed) return;
-    const quiet = () => this.now() - this.written > LIVE_MS / 3;
-    if (!this.alone()) await (quiet() ? this.during('counts to save', this.#lookNow(quiet)) : this.#lookNow(quiet));
-    this.#later(() => this.#look(), this.lookMs);
-  }
-
-  async #lookNow(quiet) {
-    try {
-      await within(this.#read(), this.readMs);
-    } catch {
-      // what was known stays counted, and the next look tries again
+    if (!this.alone()) {
+      try {
+        await within(this.#read(), this.readMs);
+      } catch {
+        // what was known stays counted, and the next look tries again
+      }
+      if (this.now() - this.written > LIVE_MS / 3) { this.dirty = true; await this.flush(); }   // still running, for the others to see
     }
-    if (quiet()) { this.dirty = true; await this.flush(); }   // still running, for the others to see
+    this.#later(() => this.#look(), this.lookMs);
   }
 
   #later(job, ms) {
