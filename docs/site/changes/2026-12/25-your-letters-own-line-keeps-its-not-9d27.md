@@ -12,5 +12,11 @@
 - **A row of a table that only the heads of its columns explain is not shown**: "28 December 15 mg 3" is three tablets, not three times a day, and "Service charge £9.85 £8.20 - £1.65" read as a sum.
 - **A line about something else with the same day or sum is not shown**: "You have paid £80" stood over "The payments, £80 altogether, have not been received", and "Do not go on 19 January" over the last day of a medicine.
 - **What somebody asked for goes with the answer**: "You asked for £640. We cannot pay this." And what was said before goes with what takes it back: "It was going up to £104. Please take no notice of that letter."
-- Tried on 41 lists and seven whole letters by a tester made to break it: 20 of 74 lines were wrong on the site, and none is now, seven showing nothing. Then on 60 letters by five who had not seen this, 360 scenes. Fresh
-  readers found eight wrong lines in the first 36 and four in the next 24; each is mended and in the tests, and 45 of the 360 show nothing now. On 110 more, every line that changed is a whole sentence that was half of one.
+- **Rows of a table are never run together**: a list of fines whose rows had no mark at their ends was read as one sentence, so one fine had the next one's "Cancelled". Rows are known by their shape now.
+- **A bill that is cancelled is never shown as owed, nor the other way.** Beside "The £15 for the missed visit is taken off" stood the row of the table that said "£15.00 Still to pay", which the letter takes back
+  further down; and beside November's rent the row for October, "Paid". Where the scene and the line disagree, nothing is shown, or the line goes with the sentence that puts it right: "... we put a £75.00 fee on your
+  account ... so we have cancelled the fee."
+- **"It" and "That date" go with what they are**: "That date has passed, but we will still take £35" by itself read as too late.
+- Tried on 41 lists, seven whole letters, 1,080 rows of tables and 19 joins by a tester made to break it: 20 of the first 74 lines were wrong on the site, and none of any is now. Then on 88 letters by six who had not
+  seen this, 528 scenes, 111 of which show nothing. Fresh readers found wrong lines in every set but the last; each is mended and in the tests. The last two sets, 14 letters full of traps and 14 with tables of
+  several fines or bills, some cancelled and some not, were read again by two who had seen none of it: no line was wrong. On 110 more, every line that changed is a whole sentence that was half of one.

@@ -45,7 +45,7 @@ describe('the letter beside its scenes', () => {
 
   it('shows the sentence that says a scene\'s sum, day or number, cut out of the letter as it stands, with the figure marked', () => {
     const [sum, day, ring] = saysOf(scene('HMRC has charged you £100.'), scene('Send it by 30 April.'), scene('Pay on 0800 496 0142.'));
-    assert.deepEqual(sum, { said: 'It was due by 31 January 2026, so we have charged you a penalty of £100.', marks: ['£100'] });
+    assert.deepEqual(sum, { said: 'We have not received your Self Assessment tax return for the year ended 5 April 2025. It was due by 31 January 2026, so we have charged you a penalty of £100.', marks: ['£100'] }, 'with what "it" is');
     assert.match(day.said, /^If you do not send it by 30 April 2026 we will charge you/);
     assert.deepEqual(day.marks, ['30 April 2026']);
     assert.deepEqual(ring.marks, ['0800 496 0142']);
@@ -173,7 +173,7 @@ describe('a line of the letter that is cut', () => {
     const cover = 'Covered\nFire £900\nNot covered\nFlood £500';
     assert.equal(quote(cover, 'Flood: £500'), 'Not covered ... Flood £500');
     assert.equal(quote(cover, 'Fire: £900'), 'Fire £900');
-    assert.equal(quote('Flood\nNot included\n£250', 'You pay £250'), '£250', 'nor is what a table says of one thing the name of the next');
+    assert.equal(quote('Flood\nNot included\n£250', 'You pay £250'), null, 'and a sum with nothing beside it says nothing');
     // an insurer's sheet, with its crosses; a head that is a sentence, or has no colon; and a "Do not:" after another, whose driver was to be paid by the line that was next best
     assert.equal(quote('What is insured\n✓ Theft up to £50,000\nWhat is not insured\n✗ Wear and tear\n✗ Bicycles over £350', 'Bicycles over £350'), 'What is not insured ... ✗ Bicycles over £350');
     assert.equal(quote('We have not received these payments.\n1 June 2026 £146.00\n1 July 2026 £152.00', '1 July: £152'), 'We have not received these payments. ... 1 July 2026 £152.00');
@@ -228,6 +228,33 @@ describe('a line of the letter that is cut', () => {
       'In our letter of 4 January we told you that it was going up to £104. Please take no notice of that letter: the figure should have been £89.');
     const excuse = 'You can appeal within 30 days if you had a reasonable excuse, for example\nserious illness\na bereavement close to the deadline\nfailure of our online service\nLack of money is not a reasonable excuse for filing late.';
     assert.doesNotMatch(quote(excuse, 'Appeal within 30 days if you had good reason') ?? '', /\.\.\. (?:money )?is not/);
+  });
+
+  it('shows of a table of bills the row that the scene is about and no other, and never one that says it is owed where the scene says it is paid', () => {
+    // from fourteen made-up letters that list several fines or bills, some cancelled and some not (25 Dec 2026)
+    const fees = 'Date | What for | Amount | Status\n4 July 2026 | Monthly plan | £18.00 | Paid\n11 July 2026 | Unpaid Direct Debit fee | £12.00 | Cancelled\n4 August 2026 | Monthly plan | £18.00 | Still to pay\n11 August 2026 | Cancelled Direct Debit fee | £12.00 | Still to pay';
+    const leaving = `${fees}\n\nThat does not include the plan for September. We will take that from your bank on 18 September.\n\nIf you leave before then, you will pay £18.00 for each month that is left.`;
+    assert.equal(quote(leaving, 'The £12.00 fee from 11 July is cancelled'), '11 July 2026 Unpaid Direct Debit fee £12.00 Cancelled');
+    assert.equal(quote(leaving, 'You still have to pay the £12.00 fee from 11 August'), '11 August 2026 Cancelled Direct Debit fee £12.00 Still to pay');
+    assert.equal(quote(leaving, 'They will take £18.00 for September on 18 September'), null, 'and not July, which is paid, nor what leaving costs');
+    const rent = 'Charge   For   Amount   Status\nRent   5 October to 1 November   £486.00   Paid\nMissed visit, gas engineer   22 September   £15.00   Still to pay\n\nWe have taken the charge for the missed visit off your account.';
+    assert.equal(quote(rent, 'The £486.00 rent for October is paid'), 'Rent 5 October to 1 November £486.00 Paid');
+    assert.equal(quote(rent, 'Your next rent of £486.00 is due on 9 November'), null, 'the row says "Paid"');
+    assert.equal(quote(rent, 'The £15.00 for the missed visit is taken off'), null, 'the row says "Still to pay"');
+    assert.equal(quote('Dr Lindqvist has asked to see you again in May. That visit will cost £195.00, and your insurer will not pay for it.', 'Your insurer paid £195.00 for your first visit'), null);
+    assert.equal(quote('On 3 July 2026 we put a £75.00 enforcement fee on your account, because you had not answered our letter. That letter went to your old address, so we have cancelled the fee.', 'The £75.00 fee from 3 July is cancelled'),
+      'On 3 July 2026 we put a £75.00 enforcement fee on your account, because you had not answered our letter. That letter went to your old address, so we have cancelled the fee.', 'with the sentence that says so');
+    // a table whose cells were broken over two lines: "Still to" and "pay" under it
+    for (const row of ['Library book, £8.50 Still to\npay by Friday', '20 May 2026 Fine, no car tax £80.00 Still to pay, by\n3 July 2026']) assert.doesNotMatch(quote(row, `You still have to pay ${row.match(/£[\d.]+/)[0]}`) ?? '', /(?:Still to|by)$/);
+  });
+
+  it('shows what turns a rule round with the rule, and what "this" means with what it was', () => {
+    assert.equal(quote('Our letter of 9 December told you that a late fee of £25.00 had been added. This was our mistake. The fee has been taken off and you do not have to pay it.', 'You do not have to pay the £25.00 late fee'),
+      'Our letter of 9 December told you that a late fee of £25.00 had been added. This was our mistake. The fee has been taken off and you do not have to pay it.');
+    assert.equal(quote('You will get £600 on 3 February unless:\n• you have moved\n• you have told us not to pay', 'You get £600 on 3 February'), null, 'and never "unless:" with nothing after it');
+    assert.equal(quote('You could have paid less until 4 June 2026. That date has passed, but because you wrote to us in time we will still take £35 if it reaches us by 25 June 2026.', 'Pay £35 by 25 June 2026'),
+      'You could have paid less until 4 June 2026. That date has passed, but because you wrote to us in time we will still take £35 if it reaches us by 25 June 2026.');
+    assert.equal(quote('Notice   Place   Fine   Result\nMG4410402   Cooper Street   £60   Not upheld', 'The £60 fine for Cooper Street still has to be paid'), null, 'it was the complaint that was not upheld');
   });
 
   it('is read down the letter, not across into what stands beside it', () => {

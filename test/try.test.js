@@ -1864,7 +1864,7 @@ describe('make it right here, over HTTP', () => {
       return { id, key };
     };
     const { id, key } = await made({ notes: [letter] });
-    assert.deepEqual((await playOf(id, '', key)).slips, [{ said: line, marks: ['£100'], letter: true }, null]);
+    assert.deepEqual((await playOf(id, '', key)).slips, [{ said: `We have not received your tax return. ${line}`, marks: ['£100'], letter: true }, null]);
     assert.equal((await playOf(id)).slips, undefined, 'a link tells nobody else what the letter says');
     assert.equal((await playOf(id, '', 'a guess')).slips, undefined);
     const inStore = spawnSync('grep', ['-rl', 'we have charged you a penalty', join(tmp, 'store')], { encoding: 'utf8' }).stdout.trim().split('\n');

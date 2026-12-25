@@ -2039,7 +2039,10 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
   shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it. Any
   other that is cut ends in its dots, and nothing is put back after them. Cut to the words round its sum, rent still owed was shown as "you still owe £845.00 in rent ... has been paid."
 - **Where a line could mislead, nothing is shown** (25 Dec 2026), and never the next best line: one that may be under another list's "not"; a row of a table that only the heads of its columns explain; a scene
-  that says something is paid, or is not so, beside a line of the same figure that does not. What somebody asked for goes with the answer after it. Two rows, or two things of a list, are never run together.
+  that says something is paid, or is not so, beside a line of the same figure that does not. What somebody asked for goes with the answer after it, and "That date has
+  passed" with the date before it. Two rows, or two things of a list, are never run together: rows are known by their shape, two or more lines that each begin or end with a figure of the same kind.
+- **A bill that is paid or cancelled is never shown as owed, nor one that is owed as paid** (25 Dec 2026). Letters often list several fines, some cancelled and some not, of the same sum. Where the scene
+  says one thing of a sum and the line says the other, or the line has the sum on another day, nothing is shown, but what the letter goes on to say of it where that agrees.
 - **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
   its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
 - **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
