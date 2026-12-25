@@ -8,6 +8,13 @@ const OWED = new RegExp(` (?:(?:cant|cannot|can not|couldnt|could not|wont be ab
 /** A child who is frightened for their parents has Childline first, as before: a line about bills is none that they can ring. */
 const MY_PARENTS = / my (?:mum|mam|mom|mummy|dad|daddy|parents?|mums|dads|stepdad|stepmum) /;
 
+/** Somewhere to live, which is what whoever may lose it asks about first, whatever they owe. */
+const A_HOME = / (?:rent|landlords?|landlady|evict[a-z]*|homeless|repossess[a-z]*|mortgage|nowhere|sleep[a-z]*|shelter|(?:lose|losing|lost|out of|leave) (?:my|our|the) (?:home|house|flat|room)|section 21|kick(?:ed|ing)? (?:me |us )?out) /;
+
+/** What goes with the kind of card somebody has who owes money (`also` in trouble-lines.js): 'bailiffs' where the debt is all they say, so that who helps with one is first, else 'debt'. */
+export const DEBTS = ['debt', 'bailiffs'];
+export const debtBeside = (kind, words) => (!owes(words) ? null : kind === 'street' && !A_HOME.test(` ${tidied(words).trim()} `) ? 'bailiffs' : 'debt');
+
 /** Whether `words` say, or the letter in them says, that whoever typed them owes money. */
 export function owes(words) {
   if (typeof words !== 'string' || words.length > 40000) return false;
