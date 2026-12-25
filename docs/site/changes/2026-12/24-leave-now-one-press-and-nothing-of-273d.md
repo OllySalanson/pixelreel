@@ -5,6 +5,8 @@
   *Leave now* is at the top of the card. One press: the page is blank, its sound stops, the reel is deleted, what they typed is forgotten and the weather opens in its place.
 - **Back does not come to it, and its old link says there is no reel.** Nothing on the device has its number any more, in the list, the tab or what is kept for no internet.
 - **It says what it does.** "Deletes this and opens the weather." for whoever made the reel; "Opens the weather." where there is nothing of theirs to delete.
+- **And it says what a page cannot do**: "Your history shows Pixel Reel, but not what you asked." The first three readers all pressed it, and none could tell whether the page was still in the phone's history. It is at the
+  foot of the card, so no number moves down.
 - **Further down the page it stays at the top of the screen**, and where there is a keyboard, Shift pressed three times does the same, as on the government's own services.
 - Only where whoever hurts somebody may come in or have the phone next: a child, home, somebody cared for, rape, somebody whose boss keeps their passport. Not beside the Samaritans' number for somebody who
   wants to die: nobody should be hurried away from that one.

@@ -1775,19 +1775,20 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
    is. On a phone it is a row of its own, so every number has the card's whole width; with room, it is in the corner, beside the first line */
 .leave { display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
 .leave-key { min-height: 2.75rem; padding: 0.25rem 0.75rem; border: 0; background: #141b2d; color: #fffcf2; font: inherit; font-weight: 700; font-size: 1.125rem; line-height: 1.2; cursor: pointer; }
-.leave-key:hover { background: #2a3657; }
 .leave-says { flex: 1 1 5.5rem; font-size: 1rem; line-height: 1.3; text-wrap: balance; }
-@media (hover: hover) { .leave-says::after { content: ' Or press Shift three times.'; } }
+.leave-shift { display: none; }
+.leave-after { margin: 0.5rem 0 0; font-size: 1rem; line-height: 1.35; }
+@media (hover: hover) { .leave-shift { display: inline; } .leave-key:hover { background: #2a3657; } }
 @media (min-width: 48rem) {
   .urgent:not([hidden]):has(> .leave) { display: grid; grid-template-columns: auto 1fr; gap: 0 2rem; }
-  .urgent:has(> .leave) > * { grid-column: 1 / -1; }
+  .urgent:has(> .leave) > .helplines, .urgent:has(> .leave) > .urgent-then, .urgent > .leave-after { grid-column: 1 / -1; }
   .urgent:has(> .leave) > .urgent-first { grid-area: 1 / 1; align-self: center; }
   .urgent > .leave { grid-area: 1 / 2; margin: 0; }
   .leave > .leave-says { text-align: end; }
 }
 /* over a phone's keyboard (raise in notes.js), the key alone, in the corner beside 999 */
 .is-up > .leave { float: right; margin: 0 0 0.25rem 0.75rem; }
-.is-up > .leave > .leave-says { display: none; }
+.is-up > .leave > .leave-says, .is-up > .leave-after { display: none; }
 .is-up > .leave ~ .helplines { clear: both; }
 .leave.is-off { min-height: 2.75rem; }
 .leave.is-off > .leave-key { position: fixed; z-index: 40; top: calc(var(--bar-tall) + 0.5rem); right: 0.5rem; box-shadow: 0 0 0 var(--u) #fffcf2; }

@@ -163,16 +163,19 @@ export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), 
     ...(ring ? [make('span', 'helpline-who', who), ' ', link(`tel:${digits(ring)}`, ring)] : [Object.assign(link(find, who), { rel: 'noopener noreferrer' })]),
     ...(about ? [' ', make('span', 'helpline-about', about)] : []))));
   list.setAttribute('role', 'list');
-  // what the key does is said beside it, as a reel made here goes with the page
-  let leave = null;
+  // what the key does is said beside it, as a reel made here goes with the page; and last what it cannot do, as each of three readers who pressed it asked: a page cannot take itself out of the browser's
+  // history, where a made reel is only "Pixel Reel" (isOurOwn)
+  let leave = null, after = null;
+  const made = 'made' in (doc.documentElement?.dataset ?? {});
   if (!brief && LEAVES.includes(kind)) {
     const key = Object.assign(make('button', 'leave-key', 'Leave now'), { type: 'button' });
     key.setAttribute('data-leave', '');
-    leave = make('div', 'leave', key, make('span', 'leave-says', 'made' in (doc.documentElement?.dataset ?? {}) ? 'Deletes this and opens the weather.' : 'Opens the weather.'));
+    leave = make('div', 'leave', key, make('span', 'leave-says', made ? 'Deletes this and opens the weather.' : 'Opens the weather.', make('span', 'leave-shift', ' Or press Shift three times.')));
+    if (made) after = make('p', 'leave-after', 'Your history shows Pixel Reel, but not what you asked.');
   }
   holder.dataset.kind = mark;
   holder.hidden = false;
-  holder.replaceChildren(...[leave, first && said(first, 'urgent-first'), list, then && said(then, 'urgent-then')].filter(Boolean));
+  holder.replaceChildren(...[leave, first && said(first, 'urgent-first'), list, then && said(then, 'urgent-then'), after].filter(Boolean));
 }
 
 /** What stands over a reel nobody is sure about, where its asker may mean themselves: one calm line, and a key that opens who to ring in its place. */

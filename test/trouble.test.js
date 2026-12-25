@@ -496,6 +496,18 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.doesNotMatch(JSON.stringify(HELPLINES), /0800 068 41 ?41/);
   });
 
+  // three readers of three pressed Leave now, and none could tell whether the page was still in the phone's history (25 Dec 2026)
+  it('has a way out beside the number where whoever hurts them may come in, and says what it does and what is still in the history', () => {
+    const says = (kind, dataset = {}) => { const holder = page(); holder.ownerDocument.documentElement = { dataset }; sayTrouble(holder, kind, 'GB-ENG', NOON); return wordsOf(holder); };
+    for (const kind of ['child', 'home', 'rape', 'cared', 'held']) {
+      assert.match(says(kind, { made: '' }), /^Leave nowDeletes this and opens the weather\. Or press Shift three times\./, kind);
+      assert.match(says(kind, { made: '' }), /Your history shows Pixel Reel, but not what you asked\.$/, kind);
+      assert.match(says(kind), /^Leave nowOpens the weather\./, 'where nothing of theirs is there to delete');
+      assert.doesNotMatch(says(kind), /history/);
+    }
+    for (const kind of ['die', 'low']) assert.doesNotMatch(says(kind, { made: '' }), /Leave now|history/, 'nobody is hurried away from that one');
+  });
+
   it('draws each as something to press, and takes nothing typed into the page', () => {
     const holder = page();
     sayTrouble(holder, 'child', 'GB-ENG', NOON);
