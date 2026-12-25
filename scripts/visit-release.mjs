@@ -11,7 +11,7 @@ const [site, out] = process.argv.slice(2), base = site.replace(/\/$/, '');
 const here = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
 const FIT = here('site-fit.js'), PRESS = here('site-press.js');
 const map = await (await fetch(`${base}/sitemap.xml`)).text();
-const PAGES = [...new Set([...[...map.matchAll(/<loc>([^<]+)/g)].map(([, at]) => new URL(at).pathname), '/terms', '/you', '/stop', '/offline', '/account/delete', '/no-such-page', '/r/aaaaaaaaaaaaaaaaaaaaaa'])];
+const PAGES = [...new Set([...[...map.matchAll(/<loc>([^<]+)/g)].map(([, at]) => new URL(at).pathname), '/you', '/stop', '/offline', '/account/delete', '/no-such-page', '/r/aaaaaaaaaaaaaaaaaaaaaa'])].filter((path) => path !== '/terms');   // never opened here: it ends with who sells
 const day = 24 * 60 * 60_000, until = Date.now() + 30 * day, plan = { name: 'Small', price: '£3', taken: '£3', state: 'on', until, reels: 40, left: 40 };
 const ACCOUNT = { signedIn: true, email: 'jo@example.org', via: 'google', plan: 'small', called: 'Small', emails: { used: true, news: false }, left: 40, most: 40, period: 'paid', back: until };
 /** What a page is with somebody signed in, or just back from paying: the service's answers stood in for, on this browser only. */
