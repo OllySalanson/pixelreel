@@ -10,6 +10,7 @@
 {"words":"bracket","picture":"shelf-bracket","other":"a bracket in writing or in maths"}
 {"words":"brackets","picture":"shelf-bracket","other":"brackets in writing or in maths"}
 {"words":"breaker","picture":"pneumatic-drill","other":"a circuit breaker"}
+{"words":"breathing tube","picture":"air-hose","other":"a tube that helps a patient breathe"}
 {"words":"bug","picture":"germ","other":"an insect, or a bug in a computer program"}
 {"words":"cancer sign","picture":"cancer-star-sign","other":"a sign of the illness cancer","was":"cancer-sign"}
 {"words":"canine","picture":"canine-tooth","other":"a dog"}
@@ -20,6 +21,7 @@
 {"words":"clothes","picture":"cleaning-cloth","other":"clothes to wear"}
 {"words":"clothing","picture":"cleaning-cloth","other":"clothes to wear"}
 {"words":"club","picture":"wooden-club","other":"a club people belong to, or a golf club","was":"club"}
+{"words":"coil","picture":"wire-coil","other":"a contraceptive coil, or a coil of rope"}
 {"words":"color mixing","picture":"light-colour-mixing","other":"mixing paints, which mix the other way"}
 {"words":"colour mixing","picture":"light-colour-mixing","other":"mixing paints, which mix the other way","was":"colour-mixing"}
 {"words":"column","picture":"pillar","other":"a column of air or water, or the spinal column"}
@@ -71,6 +73,7 @@
 {"words":"picture","picture":"painting","other":"any picture or photo"}
 {"words":"pitch","picture":"football-pitch","other":"the pitch of a sound"}
 {"words":"plume","picture":"feather","other":"a plume of smoke, ash or gas"}
+{"words":"polyp","picture":"coral-polyp","other":"a small growth in the bowel, the nose or the womb"}
 {"words":"pounds","picture":"pound-sign","other":"pounds of weight"}
 {"words":"python","picture":"python-snake","other":"Python, the programming language","was":"python"}
 {"words":"radiation","picture":"radiation-sign","other":"radiation itself, such as light or heat from the Sun"}
@@ -89,6 +92,7 @@
 {"words":"stage","picture":"concert-stage","other":"a stage of a process or of a rocket"}
 {"words":"station","picture":"railway-station","other":"a space, power or weather station"}
 {"words":"stocks","picture":"wooden-stocks","other":"stocks and shares","was":"stocks"}
+{"words":"stoma","picture":"leaf-pore","other":"an opening made in the tummy, with a bag over it","was":"stoma"}
 {"words":"tablet","picture":"tablet-computer","other":"a tablet of medicine","was":"tablet"}
 {"words":"tank","picture":"army-tank","other":"a water, fuel or fish tank"}
 {"words":"test","picture":"exam-paper","other":"a medical or science test"}

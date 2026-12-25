@@ -48,6 +48,6 @@ const BUSTS = {
 
 /** The drawing of the real person a label names, { rows, colours }, or null where we have drawn none. */
 export function bustOf(label) {
-  const name = String(label ?? '').trim(), bust = BUSTS[name.split(/\s+/).at(-1).toLowerCase()];
+  const name = String(label ?? '').trim(), key = name.split(/\s+/).at(-1).toLowerCase(), bust = Object.hasOwn(BUSTS, key) ? BUSTS[key] : null;
   return bust && bust.is.test(name) ? { rows: bust.rows, colours: bust.colours } : null;
 }

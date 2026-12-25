@@ -105,13 +105,14 @@ export function passedOn(mail, { address, to, files = [], left = [], last = 0 })
     last ? `That is ${last} from them today. Any more will be at Resend, under Emails, Receiving.` : null
   ].filter(Boolean);
   const html = typeof mail.html === 'string' && mail.html.trim() ? mail.html : null, text = typeof mail.text === 'string' ? mail.text : '';
+  const body = html?.slice(0, 100_000).search(/<body\b/i) ?? -1, under = body < 0 ? 0 : html.indexOf('>', body) + 1;   // where its first tag that shows ends
   const above = notes.map((note) => `<p><strong>${escaped(note)}</strong></p>`).join('');
   const thread = [head.references, mail.message_id ?? head['message-id']].map((one) => oneLine(one, 2000)).filter(Boolean).join(' ').slice(-2000);
   return {
     from: `"${nameOf(head.from ?? mail.from, from)}" <${sender(address)}>`, to: [to],
     ...(back.length ? { reply_to: back.slice(0, 5) } : from.includes('@') ? { reply_to: [from] } : {}),
     subject: oneLine(mail.subject, 900) || '(no subject)',
-    ...(html ? { html: /<body[^>]{0,2000}>/i.test(html) ? html.replace(/<body[^>]{0,2000}>/i, (body) => `${body}${above}`) : `${above}${html}` } : {}),
+    ...(html ? { html: under > 0 ? `${html.slice(0, under)}${above}${html.slice(under)}` : `${above}${html}` } : {}),
     text: [...notes, text.trim() ? text : html ? '' : '(There were no words in this email.)'].filter(Boolean).join('\n\n'),
     headers: { [ROUND]: address, ...(thread ? { References: thread } : {}) },
     ...(files.length ? { attachments: files } : {})

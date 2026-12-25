@@ -101,10 +101,10 @@ export function askOf(raw, says) {
  * Whether the narrator names picture `is` in a scene, so that it is right whatever its label says it stands for: "The post office
  * sorts the letters", with a post office labelled "Router". Or its own `label` does, whatever the line is about: a glitterball trophy labelled
  * "Glitterball" became a sledge as the line went on to her other medal, and kept its label (24 Dec 2026). Never against a more exact picture of the same name, a cricket bat for a
- * bat, nor against another thing its name means (`senses`): a factory for "the plant", said over a leafy one.
+ * bat, nor against another thing its name or its label means (`senses`): a factory for "the plant", said over a leafy one, or pills for "Tablets" on a tablet computer.
  * In a card's row every picture stands for its own label, so what the line says of rain does not make a cloud right for a raincoat.
  */
-const named = (scene, { is, label, card }, to, senses) => ((!card && saysName(scene.say ?? scene.caption, is)) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && !senses(is).includes(to);
+const named = (scene, { is, label, card }, to, senses) => ((!card && saysName(scene.say ?? scene.caption, is)) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && ![is, ...(label ? [label] : [])].some((name) => senses(name).includes(to));
 
 /** Which way picture `is` faces as it is drawn, 'left' or 'right', or null for what has no front: the player's own vehicles face right, and the bank's animals and vehicles left (`front(name)`). */
 const facing = (is, front) => (GOES.has(is) ? 'right' : front(is));
@@ -227,10 +227,12 @@ export async function broughtOn(raw, adds, filled) {
   return { raw: so, made };
 }
 
-/** Reel `raw` without the drawings no stage of it names any more, so that a swap never fills the room a reel has for them. */
-function tidied(raw) {
+/** Reel `raw` without the drawings no picture of it names any more, so that a swap never fills the room a reel has for them. */
+export function tidied(raw) {
   if (!raw.drawings) return raw;
-  const named = new Set(raw.scenes.flatMap(({ picture: p }) => (p?.type === 'stage' ? [p.place, ...(p.things ?? []).map((thing) => thing?.is), ...(p.moves ?? []).map((move) => move?.what)] : itemsOf(p).map((item) => item.icon))));
+  // wherever a picture names one: a slant's gondola (its `ways`) was left out, and the reel could not be recorded at all (25 Dec 2026)
+  const named = new Set(), look = (at) => { if (typeof at === 'string') named.add(at); else if (at && typeof at === 'object') Object.values(at).forEach(look); };
+  raw.scenes.forEach(({ picture: p }) => look(p?.type === 'stage' ? [p.place, ...(p.things ?? []).map((thing) => thing?.is), ...(p.moves ?? []).map((move) => move?.what)] : p));
   const left = { ...raw, drawings: Object.fromEntries(Object.entries(raw.drawings).filter(([name]) => named.has(name))) };
   if (!Object.keys(left.drawings).length) delete left.drawings;
   return left;
@@ -271,15 +273,15 @@ export async function swapped(raw, swaps, filled, front = () => null) {
 }
 
 /**
- * The look (see above): swap(raw, { id }) resolves to { raw, swaps }, the reel with its wrong pictures put
- * right and what its lines name brought on, or as it was, and what was changed (`swaps`, [{ scene, picture, from, to }], and `adds`, [{ scene, name, says, label, up, small }]). `names()` is every picture's
+ * The look (see above): swap(raw, { id, troubled }) resolves to { raw, swaps }, the reel with its wrong pictures put
+ * right and what its lines name brought on, or as it was, and what was changed (`swaps`, [{ scene, picture, from, to }], and `adds`, [{ scene, name, says, label, up, small }]). Nothing is brought on in a reel about somebody's own trouble (`troubled()`, asked once it has looked, as that may be heard meanwhile): what a line only names was to stand there beside them, a rope and a razor blade too (25 Dec 2026). `names()` is every picture's
  * name (chooserNames in hints.mjs), the same to the byte while the bank is, `says(name)` what one shows, `senses(name)`
  * the other pictures its name may mean, `front(name)` which way it faces, if it has a front (bank.mjs), and `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
  * is told what each cost. Never throws.
  */
 export function createSwapper({ client = claudeClient({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], meanings = () => undefined, front = () => null, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
-  async function swap(raw, { id = '' } = {}) {
+  async function swap(raw, { id = '', troubled = () => false } = {}) {
     try {
       const cards = plainCards(raw);
       if (!raw.scenes.some((scene) => scene.picture?.type === 'stage' || picturesOf(scene, cards).length)) return { raw, swaps: [] };
@@ -294,7 +296,7 @@ export function createSwapper({ client = claudeClient({ timeout: SWAP_WITHIN_MS,
       spend(cents, { reel: id || null });
       const reply = replyJson(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''));
       const known = new Set(there), asked = swapsIn(reply, raw, known, senses, front), { raw: right, made } = await swapped(raw, asked, filled, front);
-      const wanted = addsIn(reply, right, known, meanings(right)), { raw: full, made: added } = await broughtOn(right, wanted, filled);
+      const wanted = await troubled() ? [] : addsIn(reply, right, known, meanings(right)), { raw: full, made: added } = await broughtOn(right, wanted, filled);
       log(`swap: ${id} ${made.length} ${made.length === 1 ? 'picture' : 'pictures'} put right${made.length ? ` (${made.map(({ scene, from, to }) => `scene ${scene + 1}: ${from} to ${to}`).join(', ')})` : ''}${made.length < asked.length ? `, ${asked.length - made.length} more would not play` : ''}${wanted.length ? `, ${added.length} of ${wanted.length} brought on${added.length ? ` (${added.map(({ scene, name }) => `scene ${scene + 1}: ${name}`).join(', ')})` : ''}` : ''}, ${now() - started} ms, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}, ${cents} cents`);
       return { raw: full, swaps: made, adds: added };
     } catch (err) {
