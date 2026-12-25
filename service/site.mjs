@@ -1218,7 +1218,7 @@ export const SPARE_EXAMPLE = 'how-chatgpt-talks';
  * or, where no reels are made here (`here` off), the posters of the site's own reels. To someone coming back they are something new; to someone new, more after
  * the first (site.css).
  */
-const moreHtml = ({ here, lasts }) => (here === 'on' ? cutHtml({ lasts }) : `<section class="section night cinema" id="examples" aria-labelledby="examples-title">
+const moreHtml = ({ here, lasts, today, besides }) => (here === 'on' ? cutHtml({ lasts, today, besides }) : `<section class="section night cinema" id="examples" aria-labelledby="examples-title">
   <canvas class="scene" data-scene="cinema" aria-hidden="true"></canvas>
   <div class="wrap">
     <div class="head" data-quiet>

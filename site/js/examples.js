@@ -93,4 +93,7 @@ if (page) {
   for (const wall of page.querySelectorAll('.asked-wall')) startWall(wall);   // and the day's three over it (today.js)
   const reelie = page.querySelector('.asked-reelie');   // on top of the whole wall, and not of the front page's cut of it
   if (reelie) startLooking(reelie);
+  // over the front page's cut, the day's question is only for whoever has been here before (today.css): nobody new waits for its script
+  const today = page.querySelector('.asked-cut > .today');
+  if (today && getComputedStyle(today).display !== 'none') import('./today.js');
 }

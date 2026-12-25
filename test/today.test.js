@@ -5,15 +5,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, describe, it, mock } from 'node:test';
 import { aFewOf, createBank } from '../service/bank.mjs';
+import { cutBesides, cutHtml, ON_FRONT } from '../service/examples.mjs';
 import { GUESSES, lineUpOf } from '../service/guess.mjs';
 import { lastingAt, lastingReel } from '../service/lasting.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { askedOn, dayIn, DAYS, todayHtml } from '../service/today.mjs';
+import { askedOn, dayIn, DAYS, threeOf, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
-import { ASKS_AGAIN_MS, keepsToday, londonDay, startToday, TODAY } from '../site/js/today.js';
+import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, startToday, TODAY } from '../site/js/today.js';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -173,6 +174,41 @@ describe('a page with another day\'s question on it', () => {
     off.heard.online();
     assert.equal(off.did, 1);
     for (const how of [{ hidden: true }, { kept: null }]) { const page = open(how); keepsToday(wallOf('2026-12-27'), page.how); assert.equal(page.did, 0, JSON.stringify(how)); }
+  });
+});
+
+describe('the front page, for whoever has been here before', () => {
+  const cutOn = (day) => cutHtml({ today: todayHtml({ day }), besides: threeOf(day) });
+
+  it('has the day\'s question over its cut of the wall, and none of the three in the cut again, whichever day it is', () => {
+    for (let n = 0; n < DAYS.length; n++) {
+      const day = dayIn(Date.UTC(2026, 11, 26 + n, 12)), three = threeOf(day), cut = cutBesides(three);
+      assert.equal(cut.length, ON_FRONT.length);
+      assert.equal(new Set([...cut, ...three]).size, cut.length + 3, day);
+      for (const [i, words] of ON_FRONT.entries()) if (three.includes(words)) assert.ok(Math.abs(cut[i].length - words.length) <= 6, `${words}: ${cut[i]} fills its place`); else assert.equal(cut[i], words);
+    }
+    assert.match(cutOn('2026-12-27'), /<h2 id="examples-title">Somebody had to ask\.<\/h2><\/div>\s*<link rel="stylesheet" href="\/site\/css\/today\.css">\s*<ul class="asked-wall today" data-day="2026-12-27">[\s\S]*<ul class="asked-wall">/);
+    assert.deepEqual(cutBesides([]), ON_FRONT);
+    assert.doesNotMatch(cutHtml(), /today/);
+  });
+
+  it('is out of sight for whoever is new, and its script is not asked for', () => {
+    assert.match(readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8'), /\n:root:not\(\[data-mine\], \[data-account="in"\]\) \.asked-cut > \.today \{ display: none; \}\n/);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', today: todayHtml({ day: '2026-12-27' }), besides: threeOf('2026-12-27') } }), /<script[^>]*today\.js|modulepreload[^>]*today\.js/);
+    assert.match(readFileSync(new URL('../site/js/examples.js', import.meta.url), 'utf8'), /if \(today && getComputedStyle\(today\)\.display !== 'none'\) import\('\.\/today\.js'\);/);
+  });
+
+  it('puts the next day\'s in its place without loading the page again, as somebody may have a letter in the box', async () => {
+    calmly(true);
+    const { wall } = stand(), next = stand(2).wall, put = [];
+    next.dataset.day = '2026-12-28'; next.children = ['the next three'];
+    Object.assign(wall, { replaceChildren: (...what) => { put.push(...what); wall.querySelector = next.querySelector; } });
+    const read = () => ({ querySelector: () => next }), ask = async (url) => { put.push(url); return { ok: true, text: async () => 'the page' }; };
+    assert.equal(await freshToday(wall, { ask, read }), true);
+    assert.deepEqual([put, wall.dataset.day], [['/', 'the next three'], '2026-12-28']);
+    assert.equal(await freshToday(wall, { ask, read }), false, 'the same day is left as it is');
+    assert.equal(await freshToday(wall, { ask: async () => { throw new Error('no line'); }, read }), false);
+    assert.match(readFileSync(new URL('../site/js/today.js', import.meta.url), 'utf8'), /keepsToday\(wall, wall\.closest\('\.asked-cut'\) \? \{ again: \(\) => freshToday\(wall\) \} : \{\}\);/);
   });
 });
 

@@ -60,8 +60,18 @@ export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again
   look();
 }
 
+/** The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. */
+export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html') } = {}) {
+  const res = await ask('/').catch(() => null), now = res?.ok ? read(await res.text()).querySelector('.asked-wall.today') : null;
+  if (!now || now.dataset.day === wall.dataset.day) return false;
+  wall.replaceChildren(...now.children);
+  wall.dataset.day = now.dataset.day;
+  startToday(wall);
+  return true;
+}
+
 const wall = globalThis.document?.querySelector('.asked-wall.today');
 if (wall) {
   startToday(wall);
-  keepsToday(wall);
+  keepsToday(wall, wall.closest('.asked-cut') ? { again: () => freshToday(wall) } : {});
 }

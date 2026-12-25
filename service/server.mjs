@@ -1201,7 +1201,7 @@ function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = n
   const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon) } : {};
   // the wall says how long each of its reels is, so it is made again where one of them has changed
   // and it has a question for the day (today.mjs), so it is made again each midnight too
-  const day = name === 'examples' ? dayIn() : '', said = (lasts ? JSON.stringify([...lasts]) : '') + day;
+  const day = name === 'examples' || name === 'home' ? dayIn() : '', said = (lasts ? JSON.stringify([...lasts]) : '') + day;
   let page = fresh || cartoon ? null : pages.get(name);
   if (!page || (page.said ?? '') !== said) {
     const html = pageHtml(name, context, cartoon ? { cartoon } : lasts || day ? { lasts, ...(day ? { today: todayHtml({ day, lasts }), besides: threeOf(day) } : {}) } : {}, own);
