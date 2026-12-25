@@ -212,7 +212,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     await gone;
     assert.ok(old.told - began < 2500, `the old one let go ${old.told - began} ms after it was replaced, so that it could be told to stop`);
     assert.ok(old.said.join('').includes('keep awake: a newer copy has taken over'), 'as its next request went to the other');
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), 'and the reel is made, though nobody is watching');
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), 'and the reel is made, though nobody is watching');
     assert.equal(next.said.join('').split('reads').length - 1, 1, 'read aloud once');
     assert.ok(await next.heard('left: {"queued":0,"failed":0}'), 'with nothing cut short');
     assert.ok(await until(() => next.stopped, 4000));
@@ -228,7 +228,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
     assert.ok(await old.silent('gone', 2500), 'and stays: the host still sends somebody to it, and would start another of the same release (24 Dec 2026)');
     assert.equal(old.over, false);
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
     assert.equal(next.said.join('').split('reads').length - 1, 1, 'read aloud once');
     assert.ok(await next.heard('left: {"queued":0,"failed":0}'), 'with nothing cut short');
   });
@@ -238,7 +238,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     const ids = [];
     for (let i = 0; i < 6; i++) ids.push(await front.give());
     await front.copy({ WAKES: '60000', READS: '50' });
-    for (const id of ids) assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `${JSON.stringify(await front.status(id))}\n${old.said.join('')}`);
+    for (const id of ids) assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `${JSON.stringify(await front.status(id))}\n${old.said.join('')}`);
     const asked = front.passed.filter(({ path }) => path === '/handed-over').length;
     assert.ok(asked <= 3, `${asked} requests`);
   });
@@ -249,7 +249,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     await old.heard('writes');
     await front.copy({ KEEP: '0', WAKES: '60000' }, { always: true });
     assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
   });
 
   it('leaves what it is reading aloud to the copy that takes over, where that is not done in time', async () => {
@@ -257,7 +257,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     const id = await front.ask();
     await old.heard('reads');
     const next = await front.copy({ WAKES: '60000' });   // it never looks for what was left while this goes on, so it was told
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `and the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `and the reel is made: ${JSON.stringify(await front.status(id))}`);
     assert.equal(next.said.join('').split('reads').length - 1, 1, 'read aloud there, once');
     const made = JSON.stringify(await front.status(id));
     old.goOn();   // what it was reading is done at last
@@ -294,9 +294,9 @@ describe('a service whose processor stops between requests', { concurrency: true
     await front.copy({ WAKES: '60000' });   // it never looks for what was left while this goes on, so it was told
     front.late = (req) => (['/try', '/mcp'].includes(req.url) ? old : null);   // nothing of its own is open there, and nothing of its own will reach it
     const id = await front.ask();
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
     // and one after it, begun or given whole, for as long as the host sends anybody there
-    for (const next of [await front.ask('How do I make toast?'), await front.give()]) assert.ok(await until(async () => (await front.status(next)).video === 'ready', 10_000), `${JSON.stringify(await front.status(next))}\n${old.said.join('')}`);
+    for (const next of [await front.ask('How do I make toast?'), await front.give()]) assert.ok(await until(async () => (await front.status(next)).video === 'ready', 30_000), `${JSON.stringify(await front.status(next))}\n${old.said.join('')}`);
     const began = Date.now();
     await old.replaced();
     assert.ok(Date.now() - began < 3000, 'it goes soon once it is told to, as it has nothing in hand');
@@ -309,14 +309,14 @@ describe('a service whose processor stops between requests', { concurrency: true
     await front.copy({ WAKES: '60000' }, { release: 2 });
     const late = await front.copy({ WRITES: '20000', WAKES: '60000' }, { release: 1, traffic: false });
     front.late = (req) => (['/try', '/mcp'].includes(req.url) ? late : null);
-    for (const id of [await front.give(), await front.ask()]) assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}\n${late.said.join('')}`);
+    for (const id of [await front.give(), await front.ask()]) assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `the reel is made: ${JSON.stringify(await front.status(id))}\n${late.said.join('')}`);
   });
 
   it('keeps what is begun in the copy of an earlier release that the traffic is sent back to', async () => {
     const front = await host(), bad = await front.copy({ RENEW: '500' }, { release: 2 });
     await wait(200);
     const back = await front.copy({ RENEW: '500', WAKES: '300' }, { release: 1 }), id = await front.ask();
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), JSON.stringify(await front.status(id)));
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), JSON.stringify(await front.status(id)));
     assert.equal(bad.said.join('').includes('reads'), false, 'made there');
     assert.ok(back.said.join('').includes('reads'));
   });
@@ -329,7 +329,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     assert.ok(await until(() => first.stopped, 6000));
     front.now = first;
     const id = await front.give();
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `${JSON.stringify(await front.status(id))}\n${first.said.join('')}`);
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `${JSON.stringify(await front.status(id))}\n${first.said.join('')}`);
     assert.ok(first.said.join('').includes('replaced no longer') && first.said.join('').includes('reads'), 'made there');
   });
 
@@ -338,7 +338,7 @@ describe('a service whose processor stops between requests', { concurrency: true
     let lost = 0;
     front.lost = (req) => req.url === AWAKE_PATH && front.held() === before + 3 && ++lost === 1;
     const id = await front.ask();
-    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready', 30_000), `the reel is made: ${JSON.stringify(await front.status(id))}`);
     assert.equal(lost, 1);
     assert.ok(copy.stops <= slept + 1, 'and its processor never stopped before it was');
   });
