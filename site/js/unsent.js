@@ -93,7 +93,7 @@ const BOXED = { box: TAB_WORDS_AT.box, asked: TAB_WORDS_AT.asked, early: TAB_WOR
 
 /** As a page opens: what is a day old, or was let go of while this tab slept, goes from it; and from the device what waited too long for a sign-in, with all that was kept there before 24 December 2026. */
 export function dropOldWords(tab = tabStorage(), now = Date.now(), device = deviceStorage()) {
-  try { for (const key of keysOf(tab, { ...BOXED, slip: TAB_WORDS_AT.slip })) if (!keptAt(tab, key, now)) tab.removeItem(key); } catch { /* nothing is kept here */ }
+  try { for (const key of keysOf(tab, { ...BOXED, slip: TAB_WORDS_AT.slip, short: TAB_WORDS_AT.short })) if (!keptAt(tab, key, now)) tab.removeItem(key); } catch { /* nothing is kept here */ }
   try {
     for (const key of keysOf(device, { ...BOXED, unmade: TAB_WORDS_AT.unmade })) device.removeItem(key);
     if (!(now - JSON.parse(device.getItem(WANTED))?.at <= SIGN_IN_KEEP_MS)) device.removeItem(WANTED);

@@ -385,7 +385,7 @@ describe('the box', () => {
     assert.equal(linkCameIn('', long, { held: true }), null, 'a link already held keeps the line for words');
     assert.equal(linkCameIn('', 'https://youtu.be/abc'), null, 'a video stays in the line');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /addEventListener\('beforeinput', \(\) => \{ wasIn = box\.value; \}\)/, 'what the line held is taken before each change, where the browser says');
+    assert.match(notes, /addEventListener\('beforeinput', \(e\) => \{\n {4}wasIn = box\.value;/, 'what the line held is taken before each change, where the browser says');
     assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(all\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
   });
 
@@ -473,7 +473,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted, still: /);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, away, wanted, still: /);
   });
 
   it('brings the reel\'s key with a question about it, so that its writer may be told what was typed for it, and none with a first reel', () => {
@@ -916,7 +916,7 @@ describe('words typed before the page\'s scripts arrive', () => {
     const parts = {}, said = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener() {}
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files']) parts[id] = part(id);
@@ -983,7 +983,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
@@ -2156,6 +2156,192 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  it('reads a long page for who to ring a little at a time, and reads nothing twice as Make it is pressed', async () => {
+    // read all at once, 60,000 letters of a diary left a phone deaf for seconds, as they stopped typing and again as they pressed (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), { setTimeout: later } = globalThis, { normalize } = String.prototype;
+    const WHO = ['my mum', 'he', 'she', 'my boss', 'our neighbour', 'my nan'], DID = ['forgot', 'bought', 'found', 'fixed', 'paid for'], WHAT = ['the car', 'dinner', 'the bus', 'some bread', 'the keys', 'a coat', 'a cake'];
+    const chat = Array.from({ length: 800 }, (_, i) => `Me: ${WHO[i % 6]} ${DID[i % 5]} ${WHAT[i % 7]} at ${1 + (i % 12)} and I was tired${i % 11 ? '' : ' again'}`), hurt = [...chat.slice(0, 700), 'my dad hits me', ...chat.slice(700)].join('\n');
+    let turns = 0, lines = 0;
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'];
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) turns += 1; return later(does, ms, ...rest); };
+      String.prototype.normalize = function (...how) { lines += 1; return normalize.apply(this, how); };   // each line is made plain first (urgent.js)
+      const type = (words) => { box.value = words; turns = lines = 0; for (const fn of page.heard['mynotes-box:input']) fn({}); };
+      const until = async (so) => { for (let i = 0; i < 1500 && !so(); i += 1) await new Promise((done) => { later(done, 10); }); return so(); };
+      type(hurt);
+      assert.ok(await until(() => !over.hidden), 'who to ring is there for a line in the middle of it');
+      assert.equal(over.dataset.kind, 'own-child');
+      assert.ok(turns >= 2, `the page had ${turns} turns of its own meanwhile`);
+      assert.ok(lines > 200, `${lines} lines made plain`);
+      globalThis.fetch = async (path, asked) => (path === '/try' && asked?.body ? Response.json({ id: 'bbbbbbbbbbbb', key: 'k', watch: '/r/bbbbbbbbbbbb' }) : Response.json({ ready: [] }));
+      globalThis.location.assign = () => {};
+      lines = 0;
+      await page.press();
+      assert.ok(await until(() => urgentOf(globalThis.sessionStorage, 'bbbbbbbbbbbb')), 'its reel\'s page is told');
+      assert.ok(lines < 60, `${lines} lines made plain again`);
+    } finally {
+      globalThis.setTimeout = later;
+      String.prototype.normalize = normalize;
+      page.put();
+    }
+  });
+
+  it('has read all of a long page before the service is asked, where Make it is pressed the moment it is pasted, and is alive meanwhile', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), { setTimeout: later } = globalThis, order = [];
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'];
+      box.value = `${Array.from({ length: 900 }, (_, i) => `Me: she fixed ${i} cars and I was tired`).join('\n')}\nmy dad hits me`;
+      for (const fn of page.heard['mynotes-box:input']) fn({});
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) order.push(page.parts['mynotes-says'].textContent); return later(does, ms, ...rest); };
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { order.push(`asked, ${over.dataset.kind}`); return Response.json({ id: 'cccccccccccc', key: 'k', watch: '/r/cccccccccccc' }); } return Response.json({ ready: [] }); };
+      globalThis.location.assign = () => {};
+      await page.press();
+      for (let i = 0; i < 1500 && !urgentOf(globalThis.sessionStorage, 'cccccccccccc'); i += 1) await new Promise((done) => { later(done, 10); });
+      assert.equal(urgentOf(globalThis.sessionStorage, 'cccccccccccc'), 'own-child', 'its reel\'s page is told');
+      const asked = order.findIndex((one) => one.startsWith('asked'));
+      assert.equal(order[asked], 'asked, own-child', 'who to ring is there first');
+      assert.ok(asked >= 3 && order.slice(1, 3).every((said) => said === 'One moment.'), JSON.stringify(order.slice(0, 6)));
+    } finally {
+      globalThis.setTimeout = later;
+      page.put();
+    }
+  });
+
+  /** A home page whose box has a long chat in it, with a line of somebody's own trouble at its foot, told of as typed: { page, over, box, words, turns(), until }. */
+  const longBox = async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), words = `${Array.from({ length: 1500 }, (_, i) => `Me: she fixed ${i} cars and I was tired`).join('\n')}\nmy dad hits me`;
+    const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+    const notes = startNotes('make', { first: true }), box = page.parts['mynotes-box'], until = async (so) => { for (let i = 0; i < 1500 && !so(); i += 1) await new Promise((done) => { setTimeout(done, 10); }); return so(); };
+    notes.ready();
+    globalThis.location.assign = () => {};
+    return { page, notes, over, box, words, until, type: () => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); } };
+  };
+
+  it('lets nobody type over a long page while it is read as Make it is pressed, so what is read is what is sent', async () => {
+    // cleared as it said "One moment.", the page was sent and the empty box was listened to: nobody was told who to ring (a second reader, 25 Dec 2026)
+    const { page, over, box, words, until, type } = await longBox(), { setTimeout: later } = globalThis, shut = [];
+    try {
+      type();
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) later(() => shut.push(box.readOnly), 0); return later(does, ms, ...rest); };
+      let sent = null;
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = [box.readOnly, over.dataset.kind, asked.body.includes(JSON.stringify(words).slice(1, -1).slice(-200))]; return Response.json({ id: 'dddddddddddd', key: 'k', watch: '/r/dddddddddddd' }); } return Response.json({ ready: [] }); };
+      await page.press();
+      assert.ok(await until(() => sent));
+      assert.equal(shut[0], true, 'nobody types in it as it is read');
+      assert.deepEqual(sent.slice(0, 2), [false, 'own-child'], 'nor is it shut a moment longer');
+    } finally { globalThis.setTimeout = later; page.put(); }
+  });
+
+  it('reads the rest of a long page at once where the page is put away as it is read, and asks for its reel', async () => {
+    // a page out of sight has about one turn a second: pressed, and the phone put down, the reel was asked for a minute later or never (a second reader, 25 Dec 2026)
+    const { page, over, box, until, type } = await longBox(), { setTimeout: later } = globalThis, away = [];
+    try {
+      const { addEventListener: hears } = globalThis.document;
+      globalThis.document.addEventListener = (what, does, ...how) => { if (what === 'visibilitychange') away.push(does); else hears?.(what, does, ...how); };
+      type();
+      globalThis.setTimeout = (does, ms, ...rest) => (ms === 0 ? later(() => {}, 0) : later(does, ms, ...rest));   // no turn comes by itself
+      let sent = null;
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = [over.dataset.kind, box.readOnly]; return Response.json({ id: 'eeeeeeeeeeee', key: 'k', watch: '/r/eeeeeeeeeeee' }); } return Response.json({ ready: [] }); };
+      const pressed = page.press();
+      assert.ok(await until(() => away.length));
+      assert.equal(sent, null);
+      globalThis.document.hidden = true;
+      globalThis.setTimeout = later;
+      for (const does of [...away]) does();
+      await pressed;
+      assert.ok(await until(() => sent));
+      assert.deepEqual([sent, away.length], [['own-child', false], 1], 'told once, however many turns it took');
+    } finally { globalThis.setTimeout = later; page.put(); }
+  });
+
+  it('keeps nothing of a long page left before it was read to its end, where it shows who to ring', async () => {
+    const { page, box, words, type } = await longBox();
+    try {
+      type();
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [words], 'kept as it is typed');
+      for (const fn of page.heard['window:pagehide'] ?? []) fn({ persisted: true });
+      assert.deepEqual([readNotes(globalThis.sessionStorage, 'make'), box.value], [[], '']);
+    } finally { page.put(); }
+  });
+
+  it('makes no reel of a photo or a PDF whose X is pressed while the long page beside it is read', async () => {
+    const { page, notes, until, type } = await longBox(), had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    let asked = 0;
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; asked += 1; } open() {} setRequestHeader() {} send() {} abort() { this.onabort?.(); } } });
+    try {
+      await notes.file(new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(12_000)], 'letter.pdf', { type: 'application/pdf' }), {});
+      type();
+      const says = page.parts['mynotes-says'], pressed = page.press();
+      assert.ok(await until(() => says.textContent === 'One moment.'));
+      for (const press of page.heard['button:click']) press();   // its X
+      await pressed;
+      assert.ok(await until(() => !page.parts['mynotes-make'].disabled), 'and Make it is there again');
+      assert.deepEqual([asked, says.textContent], [0, 'PDF removed.']);
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+      page.put();
+    }
+  });
+
+  it('looks once at a page a keyboard puts in line by line, and not at every line of it', async () => {
+    // a phone's own clipboard key: one change before, of all of it, and then two for each line. A thousand lines were looked at two thousand times, and held a slow phone for 23 seconds (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], beat = () => new Promise((done) => { setTimeout(done, 5); });
+      let looks = 0, stopped = false;
+      Object.defineProperty(box, 'scrollHeight', { get() { looks += 1; return 24; } });
+      globalThis.getComputedStyle = () => ({ visibility: 'visible', fontSize: '20px', lineHeight: '24px', paddingTop: '0', paddingBottom: '0', borderTopWidth: '0', borderBottomWidth: '0' });
+      const tell = (type, more = {}) => { stopped = false; for (const fn of page.heard[`mynotes-box:${type}`] ?? []) { if (!stopped) fn({ ...more, stopImmediatePropagation() { stopped = true; }, preventDefault() {} }); } };
+      box.dispatchEvent = (e) => { tell(e.type); return true; };
+      const byKeyboard = (words) => { tell('beforeinput', { inputType: 'insertText', data: words }); for (const line of words.split('\n')) { box.value += box.value ? `\n${line}` : line; tell('input', { inputType: 'insertText', data: line }); } };
+      tell('beforeinput', { inputType: 'insertText', data: 'H' });
+      box.value = 'H';
+      tell('input', { inputType: 'insertText', data: 'H' });
+      const one = looks;
+      assert.ok(one > 0, 'a letter typed is looked at as it comes');
+      box.value = '';
+      looks = 0;
+      const words = Array.from({ length: 300 }, (_, i) => `Me: my mum bought ${i} cakes`).join('\n');
+      byKeyboard(words);
+      assert.equal(looks, 0);
+      await beat();
+      assert.ok(looks > 0 && looks <= one * 2, `${looks} looks, where one letter takes ${one}`);
+      assert.deepEqual([box.value, readNotes(globalThis.sessionStorage, 'make')], [words, [words]], 'and all of it is there and kept');
+      // and where the browser lets it be, it is put in at once, as a paste is: over what is marked, and no more than there is room for
+      let put = null, kept = false;
+      Object.assign(box, { maxLength: 60, value: 'Is this true: that?', selectionStart: 14, selectionEnd: 18, setRangeText(said, from, to) { put = said; this.value = this.value.slice(0, from) + said + this.value.slice(to); } });
+      for (const fn of page.heard['mynotes-box:beforeinput']) fn({ inputType: 'insertText', data: 'one line\nand another'.repeat(9), cancelable: true, preventDefault() { kept = true; } });
+      assert.deepEqual([kept, put.length, box.value.length, box.value.slice(0, 23), box.value.at(-1)], [true, 45, 60, 'Is this true: one line\n', '?']);
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [box.value], 'told of at once');
+      box.value = words;
+      looks = 0;
+      tell('beforeinput', { inputType: 'insertText', data: '!' });
+      box.value += '!';
+      tell('input', { inputType: 'insertText', data: '!' });
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [`${words}!`], 'and the next letter is looked at as it comes again');
+    } finally { page.put(); }
+  });
+
+  it('lets go of a long page it is reading as soon as something else is in the box', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    const long = `${Array.from({ length: 900 }, (_, i) => `Me: my mum bought ${i} cakes and I was tired`).join('\n')}\nmy dad hits me`;
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const type = (words) => { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); };
+      type(long);
+      await new Promise((done) => { setTimeout(done, 905); });
+      type('How do trams work');
+      await new Promise((done) => { setTimeout(done, 1700); });
+      assert.deepEqual([over.hidden, over.dataset.kind], [true, undefined], 'who to ring is never over the question after');
+    } finally { page.put(); }
+  });
+
   it('keeps nothing typed under a reel that is on no list, whatever the words are, till its maker puts it on one', async () => {
     // what a child typed under such a reel was there for whoever opened it next from the history (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
@@ -2232,7 +2418,7 @@ describe('Ready to watch', () => {
     const parts = {}, asked = [], heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn']) parts[id] = part(id);
@@ -2255,7 +2441,8 @@ describe('Ready to watch', () => {
     });
     const put = () => { for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } };
     const offered = () => items.filter((li) => li.there).map((li) => li.text);
-    return { parts, asked, offered, put };
+    const press = (at) => { for (const run of heard['try:click'].slice(at, at + 1)) run({ detail: 1, preventDefault() {} }); };
+    return { parts, asked, offered, press, put };
   }
   const SIX = ['Why do cats knead blankets?', 'Why do songs get stuck in your head?', 'How does noise-cancelling work?', 'How does a plane stay up?', 'Why is the sea salty?', 'How do bees make honey?'];
 
@@ -2313,6 +2500,52 @@ describe('Ready to watch', () => {
       page.put();
     }
   });
+
+  // found by reading, 25 Dec 2026: the ask was kept for good, so where a line died half way every thing to try pressed after it was only put in the box, and none played
+  it('plays one pressed after a line died before the service had said which are kept', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX), answers = globalThis.fetch, { setTimeout: later, clearTimeout: never } = globalThis;
+    const make = page.parts['mynotes-make'], asks = () => page.asked.filter(({ url }) => url === '/try?ready').length;
+    const settled = async () => { for (let i = 0; i < 4; i++) await new Promise((done) => { setImmediate(done); }); };
+    // a clock of its own, moved on by hand: node's loses count at a timer with no time named, as a press sets
+    let now = 0, timers = [], dead = true, played = 0;
+    const pass = async (ms) => {
+      const until = now + ms;
+      for (let next; (next = timers.filter(({ at }) => at <= until).sort((one, other) => one.at - other.at)[0]);) {
+        timers = timers.filter((one) => one !== next);
+        now = next.at;
+        next.run();
+        await settled();
+      }
+      now = until;
+      await settled();
+    };
+    const press = (at) => { page.press(at); return pass(1); };
+    Object.assign(globalThis, {
+      setTimeout: (run, ms = 0) => { const one = { run, at: now + ms }; timers.push(one); return one; },
+      clearTimeout: (one) => { timers = timers.filter((other) => other !== one); },
+      fetch: (url, options = {}) => {
+        const answer = answers(url, options);
+        return dead ? new Promise((_, no) => { options.signal?.addEventListener('abort', () => no(Object.assign(new Error('stopped'), { name: 'AbortError' }))); }) : answer;
+      }
+    });
+    make.click = () => { played++; };
+    try {
+      startNotes('make', { first: true }).ready();
+      page.asked.length = 0;
+      await press(0);
+      dead = false;
+      await pass(19_000);
+      await press(2);
+      assert.deepEqual([asks(), played], [1, 0], 'it may only be slow, so it is waited for');
+      await pass(1_000);
+      await press(3);
+      assert.deepEqual([asks(), page.parts['mynotes-box'].value, played], [2, SIX[3], 1], 'then asked again, and the one pressed plays');
+    } finally {
+      Object.assign(globalThis, { setTimeout: later, clearTimeout: never });
+      page.put();
+    }
+  });
 });
 
 describe('the box beside a reel still being made', () => {
@@ -2321,7 +2554,7 @@ describe('the box beside a reel still being made', () => {
     const heard = new Map();
     const part = (id, more = {}) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       ...holdsWords, append() {}, focus() {}, select() {}, scrollIntoView() {},
       addEventListener(type, run) {   // every listener, as a page keeps them, run in turn
         const key = `${id}:${type}`, had = heard.get(key);
@@ -3026,6 +3259,9 @@ describe('Make it, pressed beside a reel by somebody whose new reels are all mad
     assert.deepEqual([broughtOn(own, 'make', 2000), readNotes(own, 'make')], [{ id: REEL, notes: ASKED }, ASKED]);
     keepShort(own, 'make', 1000);
     assert.equal(broughtOn(own, 'make', 2000), null, 'nor of any other question');
+    keepShort(own, 'make', 1000, REEL);
+    writeNotes(own, 'make', ['Why is the sea salty?']);
+    assert.equal(broughtOn(own, 'make', 2000), null, 'typed since, and never asked');
   });
 });
 

@@ -15,8 +15,8 @@ import { createRobotCheck } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { lookIn, PRESS_KEEP_MS, PRESSES, pressOf, startLookingIn, throughDoor } from '../site/js/door.js';
-import { openedMine, readMine } from '../site/js/mine.js';
+import { forgetPresses, lookIn, PRESS_KEEP_MS, PRESSES, pressOf, startLookingIn, throughDoor } from '../site/js/door.js';
+import { openedMine, readAway, readMine, WRITING_TITLE } from '../site/js/mine.js';
 import { FOUND_SAYS, startNotes } from '../site/js/notes.js';
 import { keepTogether } from '../site/js/together.js';
 import { claimWanted } from '../site/js/unsent.js';
@@ -258,6 +258,17 @@ describe('one press of Make it', () => {
     assert.equal(live.door.connections.count(`203.0.113.${people}`), 1, 'and it is one of their connection\'s, not two');
   });
 
+  it('counts nothing where the one they were given was ready, however its answer was lost', async () => {
+    // a ready question tapped on a bad signal took a stranger's one free reel, and their first own question was asked to sign in (25 Dec 2026)
+    const first = await live.reels.begin('Tea', { owned: true });
+    await live.reels.write(first.id, tea);
+    await written();
+    const given = { owned: true, as: await live.reels.pressed('0123456789ab'.repeat(4)) };
+    const ready = await live.reels.adopt('saved/ready/1', await live.reels.lend(first.id, 'saved/ready/1'), given);
+    assert.deepEqual(await live.door.again({ headers: {} }, ready.id), { headers: {}, told: {} });
+    assert.ok((await live.door.again({ headers: {} }, first.id)).headers['set-cookie'].startsWith(`${MADE_COOKIE}=`), 'as one written for them is');
+  });
+
   /** Your reels on their device, newest first, as the pages read them. */
   const shelf = (jo) => readMine({ getItem: (key) => jo.stored[key] ?? null });
 
@@ -287,6 +298,75 @@ describe('one press of Make it', () => {
       if (signedIn) assert.equal(await jo.left(), 2, 'and one is counted');
       else assert.match(jo.jar.get(MADE_COOKIE), new RegExp(`\\.${jo.got[0]}$`), 'their device has it listed, as it would have been');
     }
+  });
+
+  it('is on no list, and nothing says it was made, where its words were somebody’s own trouble', async () => {
+    const jo = await person();
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => {
+      await press('my husband hits me');
+      for (let i = 0; i < 1000 && !jo.got.length; i++) await settle(5);   // on a slow machine the press is still on its way
+    });
+    assert.equal(jo.got.length, 1, 'the reel was begun, and they never heard so');
+    await written();
+    assert.doesNotMatch(jo.stored[PRESSES], /husband|hits/, 'no word of it is kept');
+    jo.line = 'fine';
+    await jo.open(async ({ says }) => {   // whoever opens it there next
+      assert.equal(await lookIn(), null);
+      assert.doesNotMatch(says(), /made after all/);
+    });
+    assert.deepEqual(shelf(jo), []);
+    const [away] = readAway({ getItem: (key) => jo.stored[key] ?? null });
+    assert.equal(away?.id, jo.got[0], 'its key is kept where every such reel’s is, so its own page can still delete it');
+  });
+
+  it('is found by nobody once the page was left by Leave now', async () => {
+    const jo = await person();
+    jo.line = 'lost';
+    await jo.open(async ({ press }) => { await press(MINE); for (let i = 0; i < 1000 && !jo.got.length; i++) await settle(5); forgetPresses(); });
+    await written();
+    assert.doesNotMatch(jo.stored[PRESSES] ?? '', /word/);
+    jo.line = 'fine';
+    await jo.open(async () => { assert.equal(await lookIn(), null); });
+    assert.deepEqual(shelf(jo), []);
+  });
+
+  /** Presses Make it on `words` down a line that loses the answer, and shuts the page: on a slow machine the press is still on its way as it is shut. */
+  const lose = async (who, words) => {
+    who.line = 'lost';
+    await who.open(async ({ press }) => { await press(words); for (let i = 0; i < 1000 && !who.got.length; i++) await settle(5); });
+    assert.equal(who.got.length, 1, 'the reel was begun, and they never heard so');
+    who.line = 'fine';
+  };
+  /** What the next page to open there finds of it: the reel, or null, where nothing is said of one either. */
+  const next = async (who) => {
+    let found;
+    await who.open(async ({ says }) => { found = await lookIn(); if (!found) assert.doesNotMatch(says(), /made after all/); });
+    return found;
+  };
+  const keptAway = (who) => readAway({ getItem: (key) => who.stored[key] ?? null }).map(({ id }) => id);
+
+  it('is the same where only Claude hears it: till it has, nothing is said of anybody\u2019s, and it is asked again as the next page opens', async () => {
+    let tell;
+    const said = new Promise((ok) => { tell = ok; });
+    live.reels.momentOf = async (words) => { await said; return /upstairs/.test(words) ? 'child' : 'ordinary'; };   // a line no rule hears
+    try {
+      const jo = await person(), sam = await person(), ali = await person();
+      await lose(jo, 'The door at the top of the stairs upstairs is open again');
+      assert.doesNotMatch(jo.stored[PRESSES], /away/, 'the page heard nothing in it');
+      for (const who of [sam, ali]) await lose(who, MINE);
+      for (const who of [jo, sam]) assert.deepEqual([await next(who), shelf(who), keptAway(who)], [null, [], []], 'nobody has said yet');
+      ali.stored[PRESSES] = JSON.stringify(JSON.parse(ali.stored[PRESSES]).map((one) => ({ ...one, at: one.at - PRESS_KEEP_MS })));
+      assert.equal(await next(ali), null);
+      assert.deepEqual(shelf(ali).map(({ id, title }) => [id, title]), [[ali.got[0], WRITING_TITLE]], 'hours on it is in Your reels all the same, with no name');
+      tell();
+      await written();
+      await Promise.all([jo, sam].map((who) => live.reels.judgedOnce(who.got[0])));
+      assert.equal(await next(jo), null);
+      assert.deepEqual([shelf(jo), keptAway(jo)], [[], jo.got]);
+      assert.equal((await next(sam))?.id, sam.got[0], 'an everyday one is found, and said');
+      assert.deepEqual(shelf(sam).map(({ id }) => id), sam.got);
+    } finally { tell(); live.reels.momentOf = null; }
   });
 
   it('is found on a page left open as the internet comes back, which says one fewer is left', async () => {

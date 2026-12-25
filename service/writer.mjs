@@ -925,7 +925,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       if (failed.length && failed.length === fetched.length) {
         const why = failed[0].content.error_code;
         log(`try: the page could not be read: ${why}`);
-        throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other, { unread: true });
+        throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other, { unread: !['too_many_requests', 'unavailable'].includes(why) });   // told to try it again later, they have the link still
       }
       // with today's web searches used up, a question about now it could not answer is Pixel Reel's doing, not the visitor's: given back (server.mjs),
       // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty)

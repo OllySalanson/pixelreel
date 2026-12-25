@@ -32,13 +32,15 @@ export class TryError extends Error {
    * is, but the day's limit keeps it, as what it cost was paid. `unread`: a page they gave would not open, or had nothing in it, so
    * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
    * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it. `wont`: its writer read what was asked, and
-   * would not, or could not, make a reel of it: its answer, not a slip.
+   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, so it is not one of
+   * theirs either, but their hour and the day keep it as they keep `unread`.
    */
-  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false } = {}) {
+  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false } = {}) {
     super(message);
     this.free = free;
     this.ours = ours;
     this.unread = unread;
+    this.blank = blank;
     this.paused = paused;
     this.final = final;
     this.wont = wont;
@@ -458,6 +460,6 @@ export function replyJson(text) {
     try { objects.push(JSON.parse(braced)); } catch { /* not JSON: some words in braces */ }
   }
   const reel = objects.findLast((object) => Array.isArray(object?.scenes) || typeof object?.cannot === 'string') ?? objects.at(-1);
-  if (reel === undefined) throw new TryError('Claude did not write a reel that time. Try again.');
+  if (reel === undefined) throw new TryError('Claude did not write a reel that time. Try again.', { blank: true });
   return reel;
 }

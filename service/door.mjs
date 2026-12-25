@@ -352,7 +352,9 @@ export class Door {
    * account was lost with that answer. Nothing is counted: it was, as the reel was begun.
    */
   async again(req, id) {
-    if (!this.settings.without || await this.who(req).catch(() => null) || this.reels.isUncounted(await this.reels.status(id))) return { headers: {}, told: {} };
+    if (!this.settings.without || await this.who(req).catch(() => null)) return { headers: {}, told: {} };
+    const status = await this.reels.status(id);
+    if (status?.copy || this.reels.isUncounted(status)) return { headers: {}, told: {} };   // `copy`, one that was ready: it was never counted
     const { ids, counted, period } = await this.#device(req, this.settings.without.period), listed = ids.includes(id);   // it had come, and only the rest was cut off
     const admitted = { device: { ids: ids.filter((one) => one !== id), counted: counted - (listed ? 1 : 0), period } };
     return { headers: this.begun(admitted, id), told: this.told(admitted) };
