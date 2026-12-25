@@ -75,7 +75,7 @@ export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again
     again();
   };
   document.addEventListener('visibilitychange', look);
-  addEventListener('pageshow', look);
+  addEventListener('pageshow', (e) => { if (e.persisted) look(); });   // brought back whole, with Back: it comes after every other opening too
   addEventListener('online', look);
   if (came !== 'reload') look();
 }
