@@ -160,6 +160,8 @@ export const TAKES = new Set(['leave', 'shrink', 'launch']);
 export const takenBy = (m) => (m.do === 'eat' ? m.what : TAKES.has(m.do) ? m.who : undefined);
 /** Whether move `i` of `moves`, begun at their `times`, brings back a thing that has been on the stage and gone from it: the nurse who goes at noon and is back at six. */
 export const isBack = (moves, times, i) => BRINGS.has(moves[i].do) && moves.some((m, j) => takenBy(m) === moves[i].who && (times[j] < times[i] || (times[j] === times[i] && j < i)));
+/** Whether what move `i` did to somebody went with them: by time `t` they have left and are back, and the goodbye over their head, or the fire under a rocket, is not (isBack). */
+const wentWith = (moves, times, t, i) => { const id = moves[i].on ?? moves[i].who; return id !== undefined && moves.some((m, j) => m.who === id && times[j] <= t && (times[j] > times[i] || (times[j] === times[i] && j > i)) && isBack(moves, times, j)); };
 /** The id of the thing that leaves its own spot free once move `m` is done, other than by a walk: one that is gone (takenBy), or put on another. */
 export const leftBy = (m) => (m.do === 'put' ? m.what : takenBy(m));
 /** What falls as the weather does, drawn as the weather is rather than as a picture: rain, snow and confetti, by the names a reel may give them. */
@@ -1108,6 +1110,7 @@ function layout(t, p, times, drawn, still = false) {
     if (isBack(p.moves, times, i)) {
       // there until it goes, and again from when it is back, with nothing left on it of how it went: it was not seen at all, before or after (25 Dec 2026)
       if (t < at) return;
+      if (th.put) th.x = th.put.x;   // at their own place, and not in the bed they were put to
       Object.assign(th, { gone: Infinity, events: [], walking: false });
       delete th.put;
       delete th.orbits;
@@ -2035,7 +2038,7 @@ const AROUND = ['glow', 'rise', 'burn', 'fall'];
 function drawEvents(t, px, p, times, things, behind, drawn, still) {
   p.moves.forEach((m, i) => {
     const at = times[i], since = still && t >= at && !m.over ? HELD[m.do] ?? t - at : t - at, rests = still ? Infinity : restsAt(p, times, i);
-    if (since < 0) return;
+    if (since < 0 || wentWith(p.moves, times, t, i)) return;
     const th = things.get(m.on ?? m.who);
     // nothing goes on round a thing that has gone: a fire burnt on where a log had been (25 Dec 2026)
     if (th && AROUND.includes(m.do) && (t >= th.gone + 0.3 || (th.pose.shown === false && t >= th.from))) return;
@@ -2627,12 +2630,14 @@ function shotAt(t, px, stage, look, drawn, still) {
   return kept.glides ? towards(from, shot, t) : shot;
 }
 
-/** What a bar does where its words say so: "its temperature falls", "turning the heating down". */
-const FALLS = /\b(?:falls?|falling|fell|drops?|dropp(?:ed|ing)|down|lower(?:s|ed|ing)?|drain(?:s|ed|ing)?|runs? (?:out|low)|empt(?:y|ies|ied)|shrinks?|loses?|sinks?|fades?)\b/i;
-/** How full the bar of move `i` is as it begins: as the one before it on the same thing left it, all of it where its own words say that it falls, or not at all. It always filled up from nothing: "its temperature falls" was a bar going up. */
+/** What a bar does where its words say so: "its temperature falls", "goes down", "cut by half". But not "writes it down", "drops of water" or "falls asleep". */
+const FALLS = /\b(?:(?:falls?|falling|fallen|fell)(?! (?:asleep|behind|in|into|on|over|under|term)\b)|drops?(?! (?:of|in|into)\b)|dropp(?:ed|ing)|(?:(?:go|goes|going|went|gone|come|comes|coming|came|brings?|bringing|brought|cuts?|cutting|turns?|turned|turning) (?:[\w']+ ){0,3}|(?:is|are) )down\b(?! to the\b)|cut (?:by|in|to)|lower(?:s|ed|ing)?|(?:reduc|decreas|declin|dwindl|halv)(?:e|es|ed|ing)|plummet(?:s|ed)?|drain(?:s|ed|ing)?|(?:runs?|ran|running) (?:out|low)|empt(?:ies|ied|ying)|shr[aiu]nks?|shrinking|loses?|losing|lost|s[aiu]nks?(?! in\b)|sinking|fades?|fading|(?:used|uses|using) up|wears? o(?:ff|ut)|nearly gone|cools?|cooled|cooling)\b/i;
+/** And words that say it fills, or that it does not fall: "the rain falls and the barrel fills", "it does not go down". */
+const NO_FALL = /\b(?:fill(?:s|ed|ing)?|ris(?:es?|ing)|charg(?:es?|ing)|never|not|nobody|(?:rain|snow|night) falls|eye drops)\b|n['\u2019]t\b/i;
+/** How full the bar of move `i` is as it begins: as the one before it on the same thing left it, all of it where its own words say that it falls or it ends with nothing, or not at all. It always filled up from nothing: "its temperature falls" was a bar going up. */
 function fullBefore(moves, times, i) {
   const before = moves.filter((m, j) => m.do === 'meter' && m.on === moves[i].on && (times[j] < times[i] || (times[j] === times[i] && j < i))).at(-1);
-  return before ? before.to ?? 1 : (moves[i].to ?? 1) < 1 && FALLS.test(moves[i].cue ?? '') ? 1 : 0;
+  return before ? before.to ?? 1 : moves[i].to === 0 || ((moves[i].to ?? 1) < 1 && FALLS.test(moves[i].cue ?? '') && !NO_FALL.test(moves[i].cue)) ? 1 : 0;
 }
 
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
@@ -2643,7 +2648,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
 
   // behind the things: streams and waves
   px.around(() => p.moves.forEach((m, i) => {
-    if (!live(i)) return;
+    if (!live(i) || wentWith(p.moves, times, t, i)) return;
     const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
       // rings that spread and fade, from just outside it, down as far as the ground it stands on: one no bigger than
@@ -2716,7 +2721,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
 
   // in front of the things: what flies, rises, piles up and is said
   p.moves.forEach((m, i) => {
-    if (!live(i)) return;
+    if (!live(i) || wentWith(p.moves, times, t, i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
     if (m.do === 'send' && a && b) {
       // held still, each is half way, in the widest gap there is between what stands there, and the last of those between the same two has it

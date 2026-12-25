@@ -757,6 +757,9 @@ describe('what happens on a stage: the events', () => {
     assert.deepEqual(bars([{ to: 0.8, cue: 'half of it is done', at: 1 }], [1.05, 2, 4]), [0, 0.4, 0.8]);
     assert.deepEqual(bars([{ to: 0.2, cue: 'its temperature falls', at: 1 }], [1.05, 2, 4]), [1, 0.6, 0.2]);
     assert.deepEqual(bars([{ to: 1, cue: 'you slow down', at: 1 }], [1.05, 4]), [0, 1], 'one that ends full has filled');
+    for (const cue of ['break the sugars down', 'writes it all down', 'you calm down', 'down to the last page', 'drops of water', 'the rain falls and the barrel fills', 'it does not go down']) assert.equal(full([{ to: 0.5, cue, at: 1 }], 1.05), 0, cue);
+    for (const cue of ['turning the heating down', 'your pressure comes down', 'the battery runs low', 'cut by half', 'the fever cools']) assert.equal(full([{ to: 0.5, cue, at: 1 }], 1.05), 1, cue);
+    assert.equal(full([{ to: 0, cue: 'if there was no food', at: 1 }], 1.05), 1, 'one that ends with nothing had something');
     assert.deepEqual(bars([{ to: 1, cue: 'the sea rises', at: 1 }, { to: 0.2, cue: 'and falls', at: 4 }], [3.5, 4.05, 5, 7]), [1, 1, 0.6, 0.2]);
     assert.deepEqual(bars([{ to: 0.3, cue: 'a third', at: 1 }, { to: 0.9, cue: 'nearly done', at: 4 }], [3.5, 4.05, 7]), [0.3, 0.3, 0.9], 'it goes on from a third');
   });
