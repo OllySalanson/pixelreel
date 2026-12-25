@@ -29,7 +29,7 @@ describe('the lines for another website', () => {
   it('are a frame that plays the reel from the service, as wide as its column and as tall as the player', () => {
     const code = embedCode('https://pixelreel.pro', 'abcdefghijklmnopqrstuv', 'Tea');
     // with no width of its own it was 0 wide in a column that centres what it holds; and without the wake lock a phone's screen went dark in the middle of a reel (25 Dec 2026)
-    assert.equal(code, '<div style="width:100%;min-width:220px;max-width:720px;container-type:inline-size">' +
+    assert.equal(code, '<div style="box-sizing:border-box;width:100%;max-width:720px;container-type:inline-size;contain-intrinsic-width:260px">' +
       '<iframe src="https://pixelreel.pro/r/abcdefghijklmnopqrstuv/embed" title="Tea, a pixel reel" width="720" height="656" ' +
       'style="display:block;width:100%;height:max(56.25cqw + 251px, 31.25cqw + 380px, 640px - 55cqw);border:0" allow="autoplay; fullscreen; screen-wake-lock" loading="lazy"></iframe></div>');
     assert.equal(EMBED_WIDTH, 720);
@@ -121,7 +121,9 @@ describe('a reel in another website\'s frame', () => {
   it('says before Play that nobody has checked it, where its own page says so, and tells a screen reader why one does not play', () => {
     assert.equal(saysFirst({ help: { unchecked: true, says: null, page: null } }), 'Nobody has checked this reel yet.');
     for (const play of [{}, { help: { unchecked: false, page: { name: 'the NHS' } } }]) assert.equal(saysFirst(play), '');
-    const code = readFileSync(new URL('../site/js/embed.js', import.meta.url), 'utf8');
+    const code = readFileSync(new URL('../site/js/embed.js', import.meta.url), 'utf8'), css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /html\[data-scripts\] \.embed-in > \.reel:not\(:has\(> \.reel-screen > \.reel-full\)\) > \.reel-seek \{ height: calc\(2\.75rem - 2 \* var\(--u\)\); \}/, 'with that key gone the bar was 26 pixels tall for a finger, and the words jumped 18 as the page woke');
+    assert.match(embedState({ state: 'gone' }).words, /this reel/, 'heard by itself, in the middle of another page');
     assert.match(code, /if \(live && live\.textContent !== now\.words\) live\.textContent = now\.words;/, 'said once, however often it is asked');
     assert.match(code, /if \(!document\.fullscreenEnabled\) root\.querySelector\('\.reel-full'\)\?\.remove\(\);[^\n]*\n {2}const player = new ReelPlayer\(root\);/, 'gone before the player asks for it');
   });

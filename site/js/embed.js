@@ -28,7 +28,7 @@ export function embedState(play, last = false) {
 
 function stateOf(play) {
   if (play?.state === 'ready' && play.reel !== undefined) return readable(play.reel) ? { state: 'ready' } : { state: 'broken', ...CANNOT_PLAY };
-  if (play?.state === 'gone') return { state: 'gone', sign: 'THIS REEL HAS GONE', words: 'Whoever made it has deleted it.' };
+  if (play?.state === 'gone') return { state: 'gone', sign: 'THIS REEL HAS GONE', words: 'Whoever made this reel has deleted it.' };
   if (play?.state === 'failed') return { state: 'failed', sign: 'NO REEL THIS TIME', words: 'This reel could not be made.' };
   if (play?.state === 'unreachable') return { state: 'making', sign: 'ONE MOMENT', words: 'Pixel Reel cannot be reached just now. It will try again.' };
   return { state: 'making', sign: 'BEING MADE', words: 'This reel is still being made. It plays here once it is.' };
@@ -56,7 +56,7 @@ export function startEmbed() {
   const holder = document.getElementById('embed');
   if (!holder) return;
   const { embed: id, at = `/r/${encodeURIComponent(id)}` } = holder.dataset, root = holder.querySelector('.reel');
-  if (!document.fullscreenEnabled) root.querySelector('.reel-full')?.remove();   // an iPhone, or a website that does not allow it: it filled its own frame, no bigger, and said "Leave full screen"
+  if (!document.fullscreenEnabled) root.querySelector('.reel-full')?.remove();   // an iPhone, or a website that does not allow it: it filled the frame it was in already, and said "Leave full screen"
   const player = new ReelPlayer(root);
   if (!('ours' in holder.dataset)) player.hush();   // the phone's lock screen is told nothing of a reel somebody asked for
   takeTurns(player);
@@ -98,6 +98,7 @@ export function startEmbed() {
 
   root.addEventListener('reelmissing', ({ detail }) => { if (detail.how !== 'asked') tellUnheard(id, detail); });   // a line with no recording to play
   const play = (said) => {
+    const waited = held !== null;
     held = null;
     root.classList.remove('is-sorry', 'is-waiting');
     for (const key of keys) key.disabled = false;
@@ -108,7 +109,7 @@ export function startEmbed() {
     const show = Object.assign(showOf(id, said.reel, { clips }, '', said.playful === true), { about: said.about ?? {}, lang });
     const first = saysFirst(said);
     if (first) show.reel = { ...show.reel, intro: first };
-    if (live) live.textContent = first;
+    if (live) live.textContent = [waited ? 'This reel is ready.' : '', first].filter(Boolean).join(' ');   // they were told "It plays here once it is.", and then nothing
     player.open(show);
   };
 

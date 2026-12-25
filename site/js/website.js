@@ -23,8 +23,11 @@ export const EMBED_WIDTH = 720;
  */
 export const EMBED_HEIGHT = 'max(56.25cqw + 251px, 31.25cqw + 380px, 640px - 55cqw)';
 
-/** The narrowest its height was measured at. */
-const LEAST = 220;
+/**
+ * How wide it is in a box that is as wide as what is in it, inside a column that centres that box: where its height is worked out from its width a browser takes
+ * it to be empty, and it was nothing. Never a least width, which stuck out of a thin column at the side of a page.
+ */
+const LEAST = 260;
 
 /** And its height in a browser that cannot work it out from its width (one older than 2023): a reel at its widest. */
 const FIXED_HEIGHT = Math.round((EMBED_WIDTH * 9) / 16) + 251;
@@ -41,7 +44,7 @@ const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
  */
 export function embedCode(origin, id, title, at = `/r/${encodeURIComponent(id)}`) {
   const src = `${origin}${at}/embed`;
-  return `<div style="width:100%;min-width:${LEAST}px;max-width:${EMBED_WIDTH}px;container-type:inline-size">` +
+  return `<div style="box-sizing:border-box;width:100%;max-width:${EMBED_WIDTH}px;container-type:inline-size;contain-intrinsic-width:${LEAST}px">` +
     `<iframe src="${escapeAttr(src)}" title="${escapeAttr(`${title}, a pixel reel`)}" width="${EMBED_WIDTH}" height="${FIXED_HEIGHT}" ` +
     `style="display:block;width:100%;height:${EMBED_HEIGHT};border:0" allow="autoplay; fullscreen; screen-wake-lock" loading="lazy"></iframe></div>`;
 }

@@ -725,9 +725,10 @@ and a visitor who made her reel for her business's website looked for it there (
   as wide as the page's column up to 720 pixels. No script, which many website editors will
   not take: its height is worked out in CSS from its width (`container-type: inline-size`
   and `cqw`, `EMBED_HEIGHT`), as tall as the player at that width at the usual letters, from
-  measurements at 220 to 720 across. A browser older than 2023 uses its `height` attribute.
-  The `<div>` has a width of its own (`width:100%`, and `min-width`): in a column that centres
-  what it holds it was 0 wide, over a gap 640 pixels tall. It allows `autoplay`, `fullscreen` and
+  measurements at 260 to 720 across. A browser older than 2023 uses its `height` attribute.
+  The `<div>` has a width of its own (`width:100%`, and `contain-intrinsic-width` for a box that
+  is as wide as what is in it): in a column that centres what it holds it was 0 wide, over a gap
+  640 pixels tall. Never a least width, which sticks out of a thin column. It allows `autoplay`, `fullscreen` and
   `screen-wake-lock` (a phone's screen went dark in the middle of a reel), and is `loading="lazy"`.
   Lines already pasted stay as they were, so think of every browser before changing them.
 - **The page in the frame** (`/r/<id>/embed`: `embedPage` in `service/site.mjs`,
