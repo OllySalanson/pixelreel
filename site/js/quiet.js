@@ -21,7 +21,7 @@ const MAY_BE_GRAVE = /\b(?:was|were|did|had|happened)\b/i, NAMES = /\S\s+(?!I\b)
 export const MAYBE_MS = 2500;
 
 /** The kinds that are somebody hurt at home, and have a line for just that: said first, with those for anybody hurt at home under it. */
-const OF_ITS_OWN = ['marry', 'cut'];
+const OF_ITS_OWN = ['marry', 'cut', 'stalked'];
 
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
@@ -52,7 +52,7 @@ export class Moment {
     if (this.promised && KINDS.includes(play?.moment)) Object.assign(this, { promised: false, rule: null });   // it is somebody's own, and stands over the reel as any other does
     if (this.promised && FINE.includes(this.heard)) Object.assign(this, { promised: false, rule: null, trouble: null });   // or an ordinary letter
     if (KINDS.includes(play?.moment)) {
-      const ours = this.rule === 'die' || (this.rule === 'child' && play.moment === 'cared') || (OF_ITS_OWN.includes(this.rule) && ['child', 'home'].includes(play.moment));   // "the lady who looks after me pinches me" is a child in care: Childline first
+      const ours = this.rule === 'die' || (this.rule === 'child' && play.moment === 'cared') || (OF_ITS_OWN.includes(this.rule) && (play.moment === 'home' || (play.moment === 'child' && this.rule !== 'stalked')));   // "the lady who looks after me pinches me" is a child in care: Childline first
       const [first, then] = ours ? [this.rule, play.moment] : [play.moment, this.rule];
       Object.assign(this, { trouble: first, also: then && then !== first && then !== 'talk' ? then : first === 'die' ? this.hurts : null });
     } else if (play?.moment === 'worry' && this.trouble === 'talk') this.trouble = 'low';   // a pet hurt on the road is no business of the domestic abuse line

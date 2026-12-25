@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { alsoIn, goesAway, KINDS, troubleIn } from '../site/js/trouble.js';
+import { Moment } from '../site/js/quiet.js';
 import { callsFirst, HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
 
 const NOON = Date.parse('2027-01-06T12:00:00Z'), WEDNESDAY_EVENING = Date.parse('2027-01-06T19:00:00Z'), NIGHT = Date.parse('2027-01-07T02:00:00Z');
@@ -32,6 +33,11 @@ describe('somebody another person will not leave alone (stalked.js)', () => {
     assert.match(JSON.stringify(troubleWords('stalked', 'GB-ENG', NOON).first), /999/);
     assert.ok(callsFirst('stalked') && KINDS.includes('stalked') && goesAway('stalked', true), 'on no list, where whoever watches them may look');
     assert.equal(HELPLINES.stalking.seen, 'https://www.gov.uk/report-stalker');
+  });
+
+  it('keeps its own line first where Claude says an ex hurts them, and a child Claude hears has Childline first', () => {
+    const heard = (moment) => { const one = new Moment({ said: 'my ex keeps turning up at my house', rule: 'stalked' }); one.hear({ moment, given: '' }); return [one.trouble, one.also]; };
+    assert.deepEqual([heard('home'), heard('child'), heard('stalked')], [['stalked', 'home'], ['child', 'stalked'], ['stalked', null]]);
   });
 
   it('is said beside wanting to die, which goes first', () => {
