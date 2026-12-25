@@ -289,7 +289,7 @@ processor stops between requests, so a reel begun by somebody who then shut the 
 `PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
 service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
 to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most 17 seconds, with
-the next begun five seconds in, and the last one ends a second after the work does. So:
+the next begun five seconds in, or as long again where the next is late because the service is too busy to have asked for it, and the last one ends a second after the work does. So:
 
 - **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
   second at the most whatever happens.
