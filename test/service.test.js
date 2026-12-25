@@ -814,6 +814,11 @@ describe('the reels service', () => {
     await reels.fail(three.id, 'No more reels just now.', { paused: true });
     await done();
     assert.deepEqual([await kept(three.id), await reels.notesOf(three.id)], [['owner.txt', 'status.json'], [letter]]);
+    // a paper by itself, with nothing typed beside it: no notes, and its scenes say what it said
+    const paper = await reels.begin('Your reel', { from: { what: 'document' }, owned: true });
+    await reels.write(paper.id, tea);
+    await done();
+    assert.deepEqual([(await reels.status(paper.id)).state, await kept(paper.id)], ['failed', ['owner.txt', 'status.json']]);
     // one Claude sent is as it was: whoever asked for it there has its key still, and its words to send again
     const four = await reels.create(tea, { owned: true });
     await done();
@@ -829,6 +834,15 @@ describe('the reels service', () => {
     await reels.fail(id, 'That did not work. Try again in a minute.');
     for (let i = 0; i < 400 && await store.get(`reels/${id}/notes.json`); i++) await new Promise((ok) => { setTimeout(ok, 5); });
     assert.deepEqual([await store.get(`reels/${id}/notes.json`), times], [null, 3]);
+    // stopped half way, and not able to say whether there are notes at all: the scenes go too
+    const two = await reels.begin('Your reel', { notes: ['my own letter'] }), get = store.get.bind(store);
+    await store.put(`reels/${two.id}/reel.json`, JSON.stringify(tea));
+    let gone = 0, asks = 0;
+    store.remove = async (key) => { if (key.endsWith('/reel.json') && gone++ < 1) throw new Error('503'); return remove(key); };
+    store.get = async (key) => { if (key.endsWith(`${two.id}/notes.json`) && asks++ < 1) throw new Error('503'); return get(key); };
+    await reels.fail(two.id, 'That did not work. Try again in a minute.');
+    for (let i = 0; i < 400 && (await store.list(`reels/${two.id}`)).length > 1; i++) await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.deepEqual((await store.list(`reels/${two.id}`)).map((key) => key.split('/').at(-1)), ['status.json']);
   });
 
   it('says the reel failed when the store fails as its job begins, rather than leaving it waiting for ever', async () => {
