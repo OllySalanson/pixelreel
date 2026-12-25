@@ -545,6 +545,19 @@ describe('an account\'s own page', () => {
     });
   });
 
+  it('takes away a plan that is over as Stop is pressed again, and says so', async () => {
+    let now = paying('on');
+    await onPage(page('you'), { address: '/you', answer: (path) => (path.endsWith('/stop') ? Response.json({ error: TILL_SAYS.none }, { status: 409 }) : Response.json(now)) }, async ({ $, document }) => {
+      await startPlan().show();
+      await settle();
+      now = { signedIn: true, plans: [small], seller: SELLER };
+      await $('till-stop').press();
+      await settle();
+      assert.deepEqual([$('till-says').textContent, $('you-plan').hidden, $('till-stop').hidden], [TILL_SAYS.none, true, true]);
+      assert.equal(document.activeElement, $('till-says'), 'and the keyboard is on that');
+    });
+  });
+
   it('leads to the plans from a free account', async () => {
     await onPage(page('you'), { address: '/you', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $ }) => {
       const plan = startPlan();

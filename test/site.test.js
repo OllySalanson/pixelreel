@@ -18,7 +18,7 @@ import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, 
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
 import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
-import { markNear, addTalker, fitEnd, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+import { markNear, addTalker, fitEnd, hushUnseen, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -6854,6 +6854,18 @@ describe('the sound switched off, kept for the next reel', () => {
     addTalker(come); addTalker(coming);
     return { come, coming, shows: (r) => r.soundKey.children.find((span) => span.on).textContent };
   };
+
+  it('pauses a reel that the page puts away as somebody signs in, and no other', () => {
+    const were = globalThis.addEventListener, hears = [];
+    globalThis.addEventListener = (type, hear) => hears.push([type, hear]);
+    try {
+      const paused = [];
+      for (const [name, seen] of [['the letter', []], ['one in sight', [{}]]]) hushUnseen({ root: { getClientRects: () => seen }, pause: () => paused.push(name) });
+      for (const [type, hear] of hears) { assert.equal(type, 'pixelreel-account'); hear({}); }
+      assert.deepEqual(paused, ['the letter']);
+    } finally { globalThis.addEventListener = were; }
+    assert.match(readFileSync(root('site/js/main.js'), 'utf8'), /new ReelPlayer\(root\);\n {2}hushUnseen\(player\);/);
+  });
 
   it('is switched for every reel on the page at once, kept, and marked on the page', () => {
     const was = [globalThis.document, globalThis.localStorage], storage = store();

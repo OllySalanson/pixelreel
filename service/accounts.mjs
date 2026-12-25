@@ -579,11 +579,11 @@ export class SignIns {
     if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.became(address, held, false);   // it changed as it was read
   }
 
-  /** Account `id` is closed: that emails to it were held back goes with it. When it was sent some stays, so that closing one is no way to have more sent. */
+  /** Account `id` is closed: that emails to it were held back goes with it, and so does any way in that was sent and not used. When some were sent stays, so that closing one is no way to have more sent. */
   async closed(id, again = true) {
     const doc = `signins/${id}`, found = await this.db.get(doc);
-    if (!found?.data.back) return;
-    const data = { ...found.data };
+    if (!found || (!found.data.back && !this.#live(found).length)) return;
+    const data = { ...found.data, live: [] };
     delete data.back;
     if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.closed(id, false);
   }

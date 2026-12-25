@@ -15,7 +15,7 @@ import { startOnePress } from './onepress.js';
 import { startPlace } from './place.js';
 import { startPocket } from './pocket.js';
 import { startMaking, startOwn } from './notes.js';
-import { ReelPlayer } from './player.js';
+import { hushUnseen, ReelPlayer } from './player.js';
 import { loadReel } from './reels.js';
 import { startPosterMeta } from './posters.js';
 import { startRuler } from './ruler.js';
@@ -68,6 +68,7 @@ wake(startLeaving);
 wake(startSignal);
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {
   const player = new ReelPlayer(root);
+  hushUnseen(player);
   if (root.closest('section.watch')) player.takePageKeys();   // an example's own page is that reel's, as a made reel's is
   const { reel } = root.dataset, breath = () => new Promise((go) => setTimeout(go));
   // read first, then drawn, and between the two whatever was pressed is answered: in one go they held a slow phone for a quarter of a second (24 Dec 2026)

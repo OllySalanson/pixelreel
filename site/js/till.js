@@ -269,7 +269,7 @@ function tillKeys(area, says, stale = () => {}, out = async () => false) {
 export function startPlan({ changed = () => {}, out = async () => false } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') };
-  const signIn = (what) => out(what).then((is) => { if (is) says.textContent = ''; return is; }), press = tillKeys(area, says, undefined, signIn);
+  const signIn = (what) => out(what).then((is) => { if (is) says.textContent = ''; return is; }), press = tillKeys(area, says, () => gone(), signIn);
   let shown = null, turn = 0, theirs = null, unshown = false;   // `unshown`: it says that their plan did not load
   // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
   const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
@@ -312,6 +312,8 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
     keys.keep.hidden = !ends;
     return ending?.then((one) => { one.show(Boolean(pay?.own || now.ending), !pay?.own); });   // and to what they gave it, kept once their plan has ended
   };
+  // refused as nothing is paid any more, its card having failed meanwhile: that stood beside the old price, and a Stop paying to press for ever (25 Dec 2026)
+  const gone = () => look().then(() => { if (shown && !shown.pay && says.textContent) { first.append(says); restsOn(says); } });
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
   for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));
   keys.card.addEventListener('click', () => press('card', {}, (answer) => location.assign(answer.go)));

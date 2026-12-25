@@ -69,6 +69,11 @@ export function hush(keep = null) {
   for (const talker of talkers) if (talker !== keep) talker.pause();
 }
 
+/** Has `player` pause where the page puts it away as somebody signs in or out: the front page's letter is for whoever is new, and went on talking with nothing to press (25 Dec 2026). */
+export function hushUnseen(player) {
+  addEventListener('pixelreel-account', () => { if (!player.root.getClientRects().length) player.pause(); });
+}
+
 /** Adds something with a pause() to the things only one of which talks at a time. */
 export function addTalker(talker) { talkers.add(talker); }
 

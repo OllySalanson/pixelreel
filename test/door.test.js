@@ -2935,12 +2935,13 @@ describe('sign-in emails while Resend has trouble', () => {
     await door.signIns.became('ned@example.org', true);
     const [cookie] = (await post('/account/in', { email: 'ned@example.org', number: await numberFor('ned@example.org') }, '203.0.113.30')).headers.getSetCookie().map((one) => one.split(';')[0]), keptOf = async () => (await db.get(`signins/${accountIdOf('ned@example.org')}`)).data;
     await door.signIns.became('ned@example.org', true);
+    await numberFor('ned@example.org');   // sent, and not used
     assert.equal((await fetch(`${local}/account/close`, { method: 'POST', headers: { origin: BASE, cookie } })).status, 200);
     assert.equal((await keptOf()).back, undefined);
-    assert.ok((await keptOf()).sent.length, 'how many it was sent still counts');
+    assert.deepEqual([(await keptOf()).live, (await keptOf()).sent.length > 0], [[], true], 'how many it was sent still counts');
     await door.signIns.became('ned@example.org', true);
     assert.equal((await keptOf()).back, undefined, 'they are asking for nothing');
-    await later('ned@example.org');
+    for (let hour = 0; hour < 24; hour++) await later('ned@example.org');
     assert.deepEqual(await ask(30, 'ned@example.org'), plain('ned@example.org'));
     await door.signIns.became('ned@example.org', true);
     assert.ok((await keptOf()).back);
