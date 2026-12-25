@@ -1983,7 +1983,8 @@ describe('Ready to watch', () => {
     });
     const put = () => { for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } };
     const offered = () => items.filter((li) => li.there).map((li) => li.text);
-    return { parts, asked, offered, put };
+    const press = (at) => { for (const run of heard['try:click'].slice(at, at + 1)) run({ detail: 1, preventDefault() {} }); };
+    return { parts, asked, offered, press, put };
   }
   const SIX = ['Why do cats knead blankets?', 'Why do songs get stuck in your head?', 'How does noise-cancelling work?', 'How does a plane stay up?', 'Why is the sea salty?', 'How do bees make honey?'];
 
@@ -2038,6 +2039,52 @@ describe('Ready to watch', () => {
       notes.offer('That is all the new reels for today.', { still: true });
       assert.equal(page.asked.length, 1, 'asked once');
     } finally {
+      page.put();
+    }
+  });
+
+  // found by reading, 25 Dec 2026: the ask was kept for good, so where a line died half way every thing to try pressed after it was only put in the box, and none played
+  it('plays one pressed after a line died before the service had said which are kept', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX), answers = globalThis.fetch, { setTimeout: later, clearTimeout: never } = globalThis;
+    const make = page.parts['mynotes-make'], asks = () => page.asked.filter(({ url }) => url === '/try?ready').length;
+    const settled = async () => { for (let i = 0; i < 4; i++) await new Promise((done) => { setImmediate(done); }); };
+    // a clock of its own, moved on by hand: node's loses count at a timer with no time named, as a press sets
+    let now = 0, timers = [], dead = true, played = 0;
+    const pass = async (ms) => {
+      const until = now + ms;
+      for (let next; (next = timers.filter(({ at }) => at <= until).sort((one, other) => one.at - other.at)[0]);) {
+        timers = timers.filter((one) => one !== next);
+        now = next.at;
+        next.run();
+        await settled();
+      }
+      now = until;
+      await settled();
+    };
+    const press = (at) => { page.press(at); return pass(1); };
+    Object.assign(globalThis, {
+      setTimeout: (run, ms = 0) => { const one = { run, at: now + ms }; timers.push(one); return one; },
+      clearTimeout: (one) => { timers = timers.filter((other) => other !== one); },
+      fetch: (url, options = {}) => {
+        const answer = answers(url, options);
+        return dead ? new Promise((_, no) => { options.signal?.addEventListener('abort', () => no(Object.assign(new Error('stopped'), { name: 'AbortError' }))); }) : answer;
+      }
+    });
+    make.click = () => { played++; };
+    try {
+      startNotes('make', { first: true }).ready();
+      page.asked.length = 0;
+      await press(0);
+      dead = false;
+      await pass(19_000);
+      await press(2);
+      assert.deepEqual([asks(), played], [1, 0], 'it may only be slow, so it is waited for');
+      await pass(1_000);
+      await press(3);
+      assert.deepEqual([asks(), page.parts['mynotes-box'].value, played], [2, SIX[3], 1], 'then asked again, and the one pressed plays');
+    } finally {
+      Object.assign(globalThis, { setTimeout: later, clearTimeout: never });
       page.put();
     }
   });
