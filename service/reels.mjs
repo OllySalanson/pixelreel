@@ -276,7 +276,7 @@ export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((sce
  * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
  * reads them, and what its page says of them. The check of its facts comes along by itself (took()), and what came of it with its reading (asKept()).
  */
-const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
+const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful', 'sent'];
 
 /**
  * True if a reel somebody sent (create()) holds so much more than a reel can that it is not even looked through: more scenes, more on a stage or more words than
@@ -1247,7 +1247,7 @@ export class Reels {
    * now on, while its pictures are found and it is recorded (checkFacts): against what is so, for what was `asked` and in what `place`, or against what it was made from (`given`). Null if the reel has gone, or is
    * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
-   * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
+   * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it, as is `sent`, that somebody was sent it.
    */
   async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null, letter = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
@@ -1319,6 +1319,7 @@ export class Reels {
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
+    if (from?.sent) written.sent = true;   // a letter somebody was sent, for a reel made again from it to be held to it as one (writeChecked in writer.mjs)
     // what it turned out to be about, by its own words: people type what they see, and its writer knows what that is
     if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
     await this.save(written);

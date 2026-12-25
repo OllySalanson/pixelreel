@@ -28,7 +28,7 @@ import { american, REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
 import { rulesLine } from './rules.mjs';
 import { shareable } from './saved.mjs';
-import { AGAIN, bracedIn, called, replyJson, TryError, WONT_SAYS, writtenSoFar } from './try.mjs';
+import { AGAIN, AGAIN_PAPER, bracedIn, called, replyJson, TryError, WONT_SAYS, writtenSoFar } from './try.mjs';
 
 /**
  * Which of Claude's web searches looks up what is happening now: the plain one. The newer one
@@ -526,7 +526,7 @@ function ask(source, read = [], pages = []) {
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
     case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}\n${UNDER_BLACK}` }];
-    case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
+    case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${(source.sent || source.careful ? AGAIN_PAPER : AGAIN)[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
     case 'next': return withFile(source, nextAsk(source, read, pages));
     case 'notes': return withFile(source, firstAsk(source, read, pages));
     default: throw new Error(`nothing to say for a ${source.kind}`);
@@ -1247,7 +1247,8 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     if (reel.careful === true) careful = true;
     delete reel.careful;
     // a letter its writer says somebody was sent is held to it as one is (SENT_THERE in facts.mjs): no surer than it is, and nothing left out that they would be hurt by
-    if (reel.sent === true) given = { ...given, sent: true };
+    // and one made again from such a reel, simpler or shorter, is held to that reel as closely (`sent` in a source: Reels.write)
+    if (reel.sent === true || (source.kind === 'reel' && source.sent)) given = { ...given, sent: true };
     delete reel.sent;
     // words its writer says are somebody's own are a paper from here on: held to what they say (facts.mjs), never sent back to go deeper, and nobody else's
     if (reel.own === true || source.own) {

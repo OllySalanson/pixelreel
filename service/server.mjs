@@ -555,6 +555,8 @@ async function letIn(req, res, context, { source, button, press }) {
       ...(from && from.what !== 'question' ? { held: true } : {}),
       // a careful paper's is Claude's, as the first was (carefulOf)
       ...(first.careful === true ? { careful: true } : {}),
+      // and one of a letter somebody was sent loses nothing they would be hurt by (AGAIN_PAPER)
+      ...(first.sent === true ? { sent: true } : {}),
       // named for what it is, beside the one it was made from (Your reels): "Why leap years? Simpler"
       title: againTitle(reel.title ?? first.title, source.how, { remade: Boolean(first.again) }),
       // it stays in the language it is in, and with whoever read it

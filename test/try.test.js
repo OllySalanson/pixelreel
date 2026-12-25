@@ -658,6 +658,25 @@ describe('the writer', () => {
     assert.deepEqual(twice.map((one) => [one.given.sent, Object.hasOwn(one.reel, 'sent')]), [[true, false], [true, false]], 'sent back once, it is a letter still, and the mark is off it');
     const [question] = await made({ kind: 'notes', notes: ['What is council tax?'] }, { ...tea, sent: true });
     assert.deepEqual([question.given?.sent, Object.hasOwn(question.reel, 'sent')], [undefined, false], 'a question is no letter, whatever its writer says');
+    // made simpler or shorter, there is only the reel it was made from to hold it to, and nothing looked for the day or the way out that had gone (25 Dec 2026)
+    const [again] = await made({ kind: 'reel', how: 'shorter', reel: tea, title: 'Tea: Shorter', held: true, sent: true }, tea);
+    assert.equal(again.given.sent, true, 'nor does one made again lose what its maker would be hurt by');
+    assert.match(again.given.content, /"title":"Tea"/, 'by the reel itself');
+    const [plain] = await made({ kind: 'reel', how: 'shorter', reel: tea, title: 'Tea: Shorter', held: true }, tea);
+    assert.equal(plain.given.sent, undefined);
+  });
+
+  it('tells whoever writes a letter\'s reel again that no day, sum or way out goes: "only the three or four scenes that matter most" let them (25 Dec 2026)', async () => {
+    const client = fakeClient(...Array.from({ length: 5 }, () => reply(JSON.stringify(tea)))), write = createWriter({ client });
+    const asked = async (more) => { await write({ kind: 'reel', reel: tea, ...more }); return client.asked.at(-1).messages[0].content; };
+    for (const its of [{ sent: true }, { careful: true }]) {
+      const shorter = await asked({ how: 'shorter', ...its }), simpler = await asked({ how: 'simpler', ...its });
+      assert.match(shorter, /asked for it again, shorter\. Write it again, shorter, with nothing gone that they would be hurt by/);
+      assert.match(shorter, /every day they must act by; every sum they may have to pay, and whether it is owed or only asked for; every way out of it, .*every right to question it or say no, .*every help it offers, .*what happens if they do nothing/);
+      assert.doesNotMatch(shorter, /three or four scenes/);
+      assert.match(simpler, /in simpler words: .*ten-year-old.*every day, sum, way out, right and help in it stays/);
+    }
+    assert.match(await asked({ how: 'shorter' }), /only the three or four scenes that matter most/, 'any other is as short as ever');
   });
 
   it('names a reel made again for how it was made', () => {
@@ -2160,6 +2179,13 @@ describe('make it right here, over HTTP', () => {
     const twice = await outcome(shorter);
     assert.equal(twice.title, 'Tea, properly: Simpler and shorter');
     assert.equal((await playOf(twice.id, '', twiceKey)).follows.id, id);
+    // and one of a letter somebody was sent is held to it as one, however often it is made again
+    answers = [{ ...tea, title: 'Your reminder', sent: true }, tea, tea];
+    const letter = await outcome(await give('application/json', JSON.stringify({ notes: ['Council Tax reminder. Pay £168.00 within 7 days. If you have paid already, ignore this. If you do not, you may lose the right to pay by instalments, and the council may ask a court for the whole of it.'] })));
+    const second = await outcome(await give('application/json', JSON.stringify({ again: letter.id, how: 'shorter' })));
+    assert.deepEqual([calls.at(-1)[0].kind, calls.at(-1)[0].sent], ['reel', true]);
+    await outcome(await give('application/json', JSON.stringify({ again: second.id, how: 'simpler' })));
+    assert.equal(calls.at(-1)[0].sent, true);
     // only a reel that is there, and ready, can be made again
     const before = calls.length;
     const gone = await give('application/json', JSON.stringify({ again: 'abcdefghijklmnopqrstuv', how: 'shorter' }));

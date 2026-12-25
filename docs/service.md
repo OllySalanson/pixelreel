@@ -857,6 +857,8 @@ reels, and its page leads whoever asked for it back to the first, as a next reel
 `follows`, from its status's `again`, which is never part of a chain of notes). It
 counts as one of the visitor's reels for the hour, and costs about as much as a reel from a
 few words.
+Of a letter somebody was sent, or any careful paper, both are told that no day, sum, way out, right or help goes, however short it is to be
+(`AGAIN_PAPER` in `service/try.mjs`), and the new reel is held to the first as a letter's is to the letter, what is missing looked for too (`sent` in its status; 25 Dec 2026).
 
 **In the reader's own language.** Where Peter can read more than English
 ([Other languages](#other-languages)), a reel made in the box is in the language the
