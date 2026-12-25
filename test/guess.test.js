@@ -49,6 +49,14 @@ describe('a guess before a reel somebody was sent', () => {
     assert.ok(Math.max(...places) < Object.keys(GUESSES).length / 2, 'whoever always presses the first is not always right');
   });
 
+  it('says "probably" where the page itself only thinks so', () => {
+    // "Not the mirror. It was the flies.", and then the page: "Zebras may have stripes to keep biting flies off" (25 Dec 2026)
+    const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
+    const wonders = pages.filter(({ question, scenes: [[, , first]] }) => GUESSES[question] && /^(?:\S+ ){0,3}(?:may|might|probably)\b|\bscientists think\b/i.test(first)).map(({ question }) => question);
+    assert.deepEqual(wonders.sort(), ['Why do flamingos stand on one leg?', 'Why do zebras have stripes?']);
+    for (const question of wonders) assert.match(GUESSES[question].it, /\bprobably\b/, question);
+  });
+
   it('has each answer borne out by the first words of its own page, as they are now', () => {
     const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
     for (const { question, scenes: [[, , first]] } of pages) if (GUESSES[question]) assert.match(first, GUESSES[question].proof, question);
