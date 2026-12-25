@@ -651,7 +651,8 @@ export function dropWanted(storage) {
 export const SHORT = TAB_WORDS_AT.short;
 
 export function keepShort(tab, id, now = Date.now(), more = null) {
-  try { tab.setItem(SHORT, JSON.stringify({ id, at: now, ...(more ? { more, words: readNotes(tab, id) } : {}) })); } catch { /* it stays beside its reel */ }
+  // `words`, though there be none, as the next page to open lets go of what is kept with no list of them (dropOldWords): whoever paid came back to an empty box (25 Dec 2026)
+  try { tab.setItem(SHORT, JSON.stringify({ id, at: now, words: more ? readNotes(tab, id) : [], ...(more ? { more } : {}) })); } catch { /* it stays beside its reel */ }
 }
 
 export function broughtOn(tab, to, now = Date.now()) {
