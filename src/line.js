@@ -118,7 +118,7 @@ export function swapsIn(was, now) {
     // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: a word that stands twice goes with the one beside it, but where both were put right alike
     if (k > i && often(i, k) > 1 && !everywhere([i, k, j, l])) {
       const next = k < a.length && l < b.length && same(a[k], b[l]), last = i > 0 && j > 0 && same(a[i - 1], b[j - 1]);
-      if (next && !(last && !/\p{L}/u.test(a[k]))) { k++; l++; } else if (last) { i--; j--; }   // "Room 5, 5 June": a word beside it, before another number
+      if (next && !(last && (!/\p{L}/u.test(a[k]) || /^(?:on|at|in|by|for|and|or|to|from|is)$/i.test(a[k])))) { k++; l++; } else if (last) { i--; j--; }   // "Room 5, 5 June": a word beside it, before another number or a small word
     }
     // a number to ring is written in groups: one of them put right is all of it put right
     if (k - i === 1 && l - j === 1 && digits(a[i])) {
