@@ -2453,7 +2453,9 @@ made, so the next to type it does not wait (`Saved.later`):
   as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year.
   Nor is a reel kept whose answer is only this year's (25 Dec 2026), by its question (`yearly` in `service/saved.mjs`: what a rate or a price is,
   a day that falls on another date each year, who holds a post: "How much is the minimum wage?", "When is Easter?") or by its own words (`ofItsYear`: it names
-  the year it was made in or one to come, or a day of the week with its date, or says "this year"). How such a thing works is kept ("How does council tax work?"),
+  the year it was made in or one to come, or a day of the week with its date, says "this year", or says a price, a wage or a rate with no year gone by beside it:
+  "A first class stamp costs £1.80". A sum made up to show how a thing works, "say you put £100 in", is nobody's price). One kept before that rule is taken away as it is next asked for, and
+  still plays for whoever has it. How such a thing works is kept ("How does council tax work?"),
   and any of them asked again while it is written is joined, as it is the same that minute. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
