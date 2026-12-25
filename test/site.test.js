@@ -6529,7 +6529,7 @@ describe('a reel\'s next voice', () => {
     try {
       const r = Object.assign(Object.create(ReelPlayer.prototype), {
         show: { reel: { title: 'Three scenes', intro: '', scenes }, clipFor: (scene) => clips[scene.say] },
-        shown: -1, intro: true, played: false, wasEnded: false, warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
+        shown: -1, intro: true, played: false, wasEnded: false, begun: new Map(), owed: new Set(), late: new Map(), righting: null, warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
         live: { textContent: '' }, playKey: { children: [] }, nextKey: { setAttribute: quiet, removeAttribute: quiet }, big: { hidden: false, lastElementChild: {} },
         root: { dataset: {}, classList: { toggle: quiet } }, title: {}, end: null,
         tell: quiet, tellScene: quiet, showTurn: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet,
@@ -6610,7 +6610,7 @@ describe('the keys of a reel', () => {
   // 23 Dec 2026: measured with the box in it, the player stood up to 112 pixels too tall for a tenth of a second as the box went, and a small laptop's page was laid out another way
   it('hold the room round a line still while it is typed, and have it measured once, as the box goes', () => {
     const held = [];
-    const r = { locked: true, player: { state: {} }, show: { reel: { scenes: [{}] } }, takeClips() {}, changed() {}, wake() {}, holdCaption: () => held.push('held') };
+    const r = { locked: true, begun: new Map(), owed: new Set(), player: { state: {} }, show: { reel: { scenes: [{}] } }, takeClips() {}, changed() {}, wake() {}, holdCaption: () => held.push('held') };
     ReelPlayer.prototype.takeScenes.call(r, [{ say: 'Tuesday' }], []);
     assert.deepEqual([held, r.show.reel.scenes], [[], [{ say: 'Tuesday' }]]);
     r.locked = false;
