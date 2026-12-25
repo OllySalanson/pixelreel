@@ -1197,7 +1197,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 @media (hover: hover) {
   .poster:hover { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 var(--cast); }
 }
-.yours .poster { --cast: rgba(20, 27, 45, 0.16); }
+@media print { .yours .poster { --cast: none; } }
 .poster .shot { border-bottom: var(--u) solid var(--frame); }
 /* a small Play in the foot of every poster with a reel to play, at the right, beside what kind of reel it is and how long,
    like the big one on a player: pressing a poster plays it (none on one still being written or gone, which has Reelie in its
@@ -1738,7 +1738,7 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .mine-none[hidden] { display: none; }
 /* and with none, a picture house with nothing on (seats.js): the page goes dark, with room under its words for a row of seats and for
    what Reelie says when pressed. A browser too old to be asked (:has) keeps the page on paper, as paper itself does */
-.yours > canvas { display: none; }   /* with reels there is no sky here to leave without its picture */
+.yours > canvas { display: none; }
 .yours > .wrap { position: relative; }
 @media screen {
   :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) { --focus: #ffffff; display: grid; align-content: start; min-height: calc(100svh - var(--bar, 5.25rem)); padding-block: clamp(1.5rem, 4vw, 3rem) 15rem; background: #0b1220; color: var(--cream); }
@@ -1746,6 +1746,11 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
   .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }
   .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
   .yours .mine-none { gap: 0.75rem; margin-top: 0.75rem; }
+  /* with reels the lights stay down: they hang over the seats, and one more is in a seat for each of them */
+  :root[data-mine] .yours { --ink: #f4f1dc; --ink-soft: #b9c3d8; --line: #ebeac5; --paper: #101a2e; --tint: #0b1322; --card: #19263f; --focus: #ffffff; --hall: 17rem; padding-bottom: calc(var(--hall) + clamp(2rem, 4vw, 3rem)); background: #0b1220; color: var(--cream); color-scheme: dark; }
+  :root[data-mine] .yours > .scene { display: block; inset: auto 0 0; height: var(--hall); }
+  :root[data-mine] .yours .btn { --edge: #05080f; }
+  @media (max-width: 47.99rem) { :root[data-mine] .yours { --hall: 23rem; } }   /* three rows, as only two or three seats stand beside each other on a phone */
   .yours .mine-none p { margin: 0; }
   .yours .mine-none .btn { margin-top: 0.5rem; }
 }
