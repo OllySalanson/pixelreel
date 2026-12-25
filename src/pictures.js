@@ -688,11 +688,12 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
   const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
-  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too. */
+  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
-    if (!grey(cast[i][at]) && !named(move.label)) return move;
+    const who = cast[i][at];
+    if (!grey(who) && (!named(move.label) || (who?.skin && who.hair))) return move;
     return { ...move, what: 'person', wears: undefined, grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {

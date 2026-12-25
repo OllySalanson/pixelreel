@@ -9,6 +9,7 @@ import { ICON_GROUPS } from '../src/icons.js';
 import { HAIRS, PICTURES, SKINS, TABLE_MAX } from '../src/pictures.js';
 import { ONLY, PEOPLE, THING_GROUPS, WEARS } from '../src/library.js';
 import { CAST, LINES, LIQUIDS, MARKS, MOVES, PLACES, SPOTS, STAGE_MAX, STAINS } from '../src/stage.js';
+import { QUIET } from '../src/grave.js';
 import { ReelError } from '../src/reel.js';
 import { APP_WORDS, LANG_CODES, languageNamed } from '../src/words.js';
 import { clockTime } from '../src/timing.js';
@@ -173,6 +174,7 @@ function reelInput(languages = [], narrators = [], pictures = 'stage', usual = '
     : 'A ready-made picture. Give every scene one: a stage for whatever can be seen happening, which is most scenes, and a card only for what a card is for.';
   reel.$defs.picture.oneOf = reel.$defs.picture.oneOf.filter((picture) => !UNTOLD.includes(picture.title));
   for (const picture of reel.$defs.picture.oneOf) for (const key of TIMING) delete picture.properties[key];
+  if (pictures === 'cards') for (const key of ['tone', 'real']) delete reel.properties[key];   // GRAVE_ADVICE is the stage's
   if (pictures === 'cards') for (const picture of reel.$defs.picture.oneOf) {
     const then = AS_CARDS[picture.title];
     if (then) { picture.description = then.says; for (const key of then.since) delete picture.properties[key]; }
@@ -386,6 +388,16 @@ const TOPIC_INPUT = {
   description: 'What the reel is about, broadly: the one of these that fits best, or "other".'
 };
 
+/** How to tell of real people and of deaths: what the reel says of itself (`real`, `tone`), and what the player then shows (src/grave.js). */
+const GRAVE_ADVICE = [
+  'Real people, and deaths:',
+  '- Where somebody in the reel really lives or lived and the world knows them (Rosa Parks, a king, a singer), add "real" to the reel: the labels in it that are their names, such as ["Rosa Parks", "King"]. They are plain grey figures with their name, as nobody real is given a face by guesswork. Only if you are sure of both, give them their own "skin" and "hair", and they are drawn so; then give them "wears" only where one is what they are known in or was worn in their time (Marie Curie in a "period-dress", Malala in a "hijab"), never one that only comes near (a "winter-coat" is a modern parka). Never put in "real" anybody from somebody\'s own letter, family or work, or anybody made up. Where the reel is about people like that and nobody else (a birthday film, a colleague who is leaving, a new baby, a family\'s own story), its "real" is an empty list, [], and they are drawn as people, however long ago they were born.',
+  `- Where the reel is about a genocide, slavery, a massacre, a famine, terror, a disaster, or a death that people living now remember or may be grieving, add "tone": "grave" to it. Then it has still, quiet pictures on one dark backdrop: people as grey figures, and ${[...QUIET].join(', ')}. A place is the map of it by name ("map-of-gaza", "map-of-poland"), as a plain "map" is a pretend one. Put one to three of those in a scene, each with a label that says something: any other thing is shown as its label alone, and no move is shown but a "count", whose number stands large over whoever it counts, so one move a stage is enough. No Reelie, no joke, and a list only of plain names or facts.`,
+  '- Where it tells of older deaths and wrongs that are taught in school (Henry VIII\'s wives, the Black Death, the Titanic), of a life with a great wrong in it that is remembered for what they did all the same (Harriet Tubman, Malala), of a war or a quarrel between peoples that is still going on, or of what to do when somebody has died, add "tone": "calm" to it. It keeps its own pictures, with no tick, cross, cheer, confetti, burst or Reelie in them: use none. Where its words have to name a genocide, a massacre, a war crime or terror, those scenes, and often the whole reel, are shown as a grave one all the same, with no bubble and no flag: so put what each side says in a label ("Israel says: self-defence"), under a "person" for each.',
+  '- Where whoever asks has lost somebody or their pet, or is about to, begin scene 1 with a few kind words to them, which neither suppose that the death has come nor say how they feel, and go straight on to what to do first. Show what they will need as it is, the papers, the phone and who to ring, with a plain "person" for each of them. Nobody smiles in it, nothing in it is a joke, and whoever is dying has no bubble.',
+  '- Any other reel has no "tone", one about a scientist, an inventor, an artist or a thinker too (Darwin, Marie Curie, Confucius), though they died long ago.'
+];
+
 /** How to tell of what people argue over, fairly: from what readers on each side, a complaints editor and a teacher marked down (24 Dec 2026). */
 const ARGUED_ADVICE = [
   'What people argue over (two peoples, a war, faith, politics, what is right):',
@@ -397,7 +409,7 @@ const ARGUED_ADVICE = [
   '- Say outright what is proved. Whose count it is belongs to the number alone ("about 1,200 people, by Israel\'s count"), never to the deed, as if it might not have happened. Where somebody is accused of a crime, say whether experts of neither side agree, or doubt it, not only that the accused deny it.',
   '- Name who did a thing: a government, an army, an armed group, never a whole people or faith, nor an armed group as if it spoke for its people.',
   '- Say how it stands now, not only how it began: who holds the land, who governs, what still goes on, and what each side\'s leaders say today, not what they used to. Use the plain word that courts and most countries use for it ("occupied"), and say who disputes it.',
-  '- Show them alike too: people for both, never people for one and a sign or a building for the other. Stand them on a plain backdrop, or in the place itself as it is or its map, never in sunshine, somewhere cosy, or a scene that says what their people are like. Nobody begs, sulks or is proved wrong in a bubble, and nobody has a tick, a cross or a warning sign on them. A government is its own flag, or its own building, never another country\'s. A claim on a picture says whose it is ("Israel says: self-defence"), as the sound may be off.',
+  '- Show them alike too: people for both, never people for one and a sign or a building for the other. Stand them on a plain backdrop, or in the place itself as it is or its map, never in sunshine, somewhere cosy, or a scene that says what their people are like. Nobody begs, sulks or is proved wrong in a bubble, and nobody has a tick, a cross or a warning sign on them. A government is its own flag, by its name ("flag-israel"), or its own building, never another country\'s. A claim on a picture says whose it is ("Israel says: self-defence"), as the sound may be off.',
   '- No title says who wins it, and the last line asks the same of both sides: never one side\'s own question by itself, nor what whoever watches will conclude.'
 ];
 
@@ -417,8 +429,10 @@ function STAGE_GUIDE(draws) {
     '- One thing does something to another: two sides fight, someone or something eats, water or tea is poured or runs from a tap (pour), a moon or a planet goes round (orbit), or one thing turns into another (change: put only the thing as it was on the stage, not what it becomes as well, and it becomes `what` as Peter says so). Where the question is about a thing that changes, show it change, in the scene that says why: "finger" into "wrinkly fingers", or, where only its colour changes, the same thing by each colour, "green banana" into "brown banana", never into itself.',
     'Use a card only for what a card is for: a title picture to open; a table for what really is a table (a timetable, the lines of a bill, prices, dates); a list for steps in words that nothing can show; a big picture once at most, for the one number the reel turns on.',
     'Keep one cast and one place for the reel where you can: the same people in the same spots from scene to scene, so it reads as one story. Reelie, the film reel who presents Pixel Reel, can stand at the side (far-left or far-right) and say a word or two in some scenes; never let Reelie stand for anything else.',
+    ...GRAVE_ADVICE,
     ...ARGUED_ADVICE,
     `Words on a stage are labels only: ${STAGE_MAX.label} words at most under a thing, ${STAGE_MAX.say} in a bubble. Never a sentence in a picture: Peter says the sentences.`,
+    'In a story of long ago or far away, show only what was there then, places too: a wooden ship, a harbour town of timber houses, a stone mill; never tower blocks, a modern hospital or a car. Confucius teaches by a pagoda, never a Greek temple.',
     'Use a thing only for what it really is: a house is a home, never a computer; a music note is music, never an answer. If the library has nothing that is the thing, name the thing itself: Pixel Reel has thousands more pictures by name, and ' + (draws ? 'draws any it lacks' : 'what it lacks is a plain card with its name') + '. Name it plainly, in one to three words, as a child would ("bee", "honey jar", "wind turbine"), and say what is special about it in its label ("Worker bee"). A label cannot show how a thing is: under a plain grey rock, "Wet stone" reads as a whetstone, and a clean rug labelled "Wine stain" has no wine on it: give the thing its "stain". Where it matters that a thing is wet, hot, broken, burning or lit, show that with a move too: rain falling from it (fall, what rain, on it), steam rising from it, or it breaks, burns or glows. Never a brand or a character, and never a person that way: people are below.',
     'Give every move a "cue": the words Peter says as it happens, copied from "say". The service times the move to them, so the letter flies as Peter says "sends a letter".',
     '',

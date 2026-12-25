@@ -184,6 +184,10 @@ Read what it wrote, how many tries it took, and what it said to the person after
   the picture, from the picture bank or drawn then and there ([bank.md](bank.md)). Before the
   bank Claude was told to draw what the library lacked by hand, which took it longer and
   looked worse, and more often it stood a near thing in: a person labelled "Worker bee".
+- **Who is real, and what is grave.** Claude, who has read the question, says so in the reel: `real` lists the labels that name somebody the
+  world knows, and `tone` is `grave` or `calm` (`GRAVE_ADVICE` in `service/mcp.mjs`). The player's own rules stand behind it, for a reel that
+  says nothing ([library.md](library.md#real-people-and-grave-subjects)). A slip in either is left out, not sent back (`tidySaid`). A build from before
+  24 Dec 2026 cannot read a reel that says them.
 - **No timing to guess.** `make_reel` does not offer the pictures' `start`, `every` and `times`: see below.
 - **A change records only what changed.** Asked to change a reel ("make the last scene
   funnier"), Claude sends the whole reel again with `improves` set to the earlier reel's
