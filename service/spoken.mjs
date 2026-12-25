@@ -1,6 +1,6 @@
 // What Peter has read of the answers' films to be kept here, with their drawings (answers/voice): every line of one that has been put right since it was
 // recorded (mends.mjs), so that nobody who presses it waits for a line to be read. On 25 Dec 2026 the first press of "Why does honey never go off?" stood on
-// "This line is still being recorded" for 15 seconds, and 60 of the 80 films had a line that nobody had read.
+// "This line is still being recorded" for 15 seconds, and 66 of the 117 kept films had a line that nobody had read.
 //
 // A line put right, or a new name in WHOLE, is read by `npm run voices answers/voice`, which reads only what is new and takes away what is said no more
 // (docs/voices.md, "The answers' own lines"). test/spoken.test.js fails until it has been, so no release goes out with a line to wait for.

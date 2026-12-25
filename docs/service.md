@@ -2497,7 +2497,7 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
 - **Peter reads it before the release, and it is kept with the drawings** (`answers/voice`, `service/spoken.mjs`, 25 Dec 2026):
   run `npm run voices answers/voice` after a line is put right, which reads only what is new. `test/spoken.test.js` fails until it has
   been, so no release goes out with a film on the wall that has a line to wait for: the first press of "Why does honey never go off?"
-  once stood on "This line is still being recorded" for 15 seconds, and 60 of the 80 films had such a line. A film first read by somebody
+  once stood on "This line is still being recorded" for 15 seconds, and 66 of the 117 kept films had such a line. A film first read by somebody
   else (`WHOLE` there) is kept whole, as a line of his in the middle of hers would be two voices. `npm run live-check` names any film
   that still has a line nobody has read. His recordings from before every narrator was [as loud as the next](voices.md#how-loud-it-is) are
   brought to the same loudness as they are first asked for, and kept beside themselves so (`Saved.soundOf`).
