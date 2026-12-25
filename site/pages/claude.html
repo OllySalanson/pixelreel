@@ -36,7 +36,7 @@ module: /site/js/chat.js
   <div class="wrap">
     <h2 id="presses-title">What you press</h2>
     <ol class="cue">
-      <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Open Claude</a><p>It opens in a new tab, with Pixel Reel filled in.</p></li>
+      <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Open Claude</a><p>Press <strong>Open Claude</strong>. It opens in a new tab, with Pixel Reel filled in. Sign in first if it asks.</p></li>
       <li><b class="cue-key" aria-hidden="true">Continue</b><p>Press <strong>Continue</strong>.</p></li>
       <li><b class="cue-key" aria-hidden="true">Add</b><p>Press <strong>Add</strong>. You only do this once.</p></li>
     </ol>
@@ -70,7 +70,7 @@ module: /site/js/chat.js
       </details>
       <details id="at-work">
         <summary>I use Claude at work</summary>
-        <p>On a Team or Enterprise plan, only whoever runs Claude for your firm can add it. Send them this page. Once they have added it, press <strong>Connect</strong> beside it in Claude's connectors.</p>
+        <p>On a Team or Enterprise plan, only whoever runs Claude for your firm can add it. Send them this page. Once they have added it, open <strong>Customize</strong> in Claude, then <strong>Connectors</strong>, and press <strong>Connect</strong> beside it.</p>
         <p><button class="btn btn-paper btn-small" type="button" data-send="Add Pixel Reel to Claude" data-words="Please could you add Pixel Reel to our Claude? It answers with a short cartoon, read out loud. This page says how." data-says="#work-sent">Send it to them</button> <span class="said" id="work-sent" role="status"></span></p>
       </details>
       <details id="claude-code">
@@ -82,7 +82,7 @@ module: /site/js/chat.js
       </details>
       <details>
         <summary>Claude did not make a reel</summary>
-        <p>Say "pixel reel" when you ask, and check that Pixel Reel is switched on in Claude. If Claude says "No more reels for now", try again in an hour.</p>
+        <p>Say "pixel reel" when you ask. Still nothing? In Claude, open <strong>Customize</strong>, then <strong>Connectors</strong>, and see that Pixel Reel is there. Then check it is switched on for that chat. If Claude says "No more reels for now", ask it when to try again.</p>
       </details>
     </div>
     <div class="row">

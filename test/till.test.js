@@ -1511,6 +1511,7 @@ describe('the pages, with the till off and on', () => {
     assert.equal(paid.match(/<p>/g).length, 4, 'nothing outside them');
     assert.match(terms, /14 days[\s\S]*<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
+    assert.match(privacyDoor(on).nobody, /If you pay: which plan, until when, what you\s+paid and when, Stripe's numbers for you, and your time zone/);
     assert.match(page('how', on), /From £1 or \$2 a month/);
     assert.ok(page('home', on).includes('data-till'));
   });

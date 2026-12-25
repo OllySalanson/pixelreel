@@ -181,7 +181,7 @@ a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 :is(.btn, .plain-btn).is-pressed { padding-inline: 0; cursor: progress; }   /* it says One moment. in its own place until it is done (waits, onepress.js) */
-:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask, .today-who).is-pressed { animation: starting 1s step-end infinite; }
+:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask, .today-who, .voicing-accents button).is-pressed { animation: starting 1s step-end infinite; }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 /* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
 #watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }
@@ -2803,9 +2803,13 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 /* With it on (Easier reading), words that a press reads show a hand to a mouse, which is also
    what has a phone send the press at all. What is being read has an edge round it until
    the voice has finished. */
-html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:is(a, button, label, .reel, dialog, [aria-hidden="true"]) *, [aria-hidden="true"]) { cursor: pointer; }
+html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption, legend):not(:is(a, button, label, .reel, [aria-hidden="true"]) *, [aria-hidden="true"]) { cursor: pointer; }
 .is-aloud { outline: var(--u) solid var(--gold-lip); outline-offset: calc(var(--u) * 2); }
 .night .is-aloud, html[data-paper="night"] .is-aloud { outline-color: var(--gold); }
+/* the one key that stops a page being read stands at the foot of the screen, over whatever is there; the one that began it keeps its room */
+.stop-reading { position: fixed; z-index: 70; inset-inline: 0; bottom: calc(var(--u) * 4 + env(safe-area-inset-bottom, 0px)); width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 auto; }
+.is-reading { visibility: hidden; }
+@media print { .stop-reading { display: none; } }
 /* and the sentence being said is gold, as it is in a reel's own words */
 ::highlight(aloud) { background-color: var(--gold); color: #141b2d; }
 
@@ -2916,7 +2920,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the bar goes up with the page: stuck to the top it took nearly a fifth of a screen this short */
   .top { position: static; }
   html { scroll-padding-top: 1rem; }
-  section[id] { scroll-margin-top: 0; }
+  section[id], .house-board { scroll-margin-top: 0; }
   .mynotes, .mynotes-says { scroll-margin-top: 0; }
   .first-reel .reel { width: min(100%, calc((100svh - 2.5rem) * 16 / 9)); margin-inline: auto; }
   /* the top of the home page: the big words on one line, and the line under them smaller, so the box and Make it are on
@@ -3106,8 +3110,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 
 /* ---------------------------------------------------------------- less motion, when asked */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html:not([data-motion="on"]) { scroll-behavior: auto; }
+  html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after { animation: none !important; transition: none !important; }
 }
 html[data-motion="off"] { scroll-behavior: auto; }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; }

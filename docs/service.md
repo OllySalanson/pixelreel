@@ -3569,7 +3569,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 - **Consent mode:** nothing is ever kept for adverts (`ad_storage`, `ad_user_data` and
   `ad_personalization` are denied, Google signals off). Analytics cookies are allowed, except
   in the EEA and Switzerland (`ASK_FIRST`), where the site asks nobody, so Google gets
-  cookieless pings only. A browser with Do Not Track or Global Privacy Control is not counted
+  cookieless pings only: by the internet address, as Google sees it, and by the device's own clock and the country chosen on it, as the site
+  does (`askFirst`, `site/js/place.js`; a browser that hides its clock is taken to be there). Nothing is kept on such a device only for counting, and what was goes. A browser with Do Not Track or Global Privacy Control is not counted
   at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device): nothing more is
   sent, and Google's cookies are taken off their device. There is no banner, as nobody is asked: every visit from the EEA and Switzerland tells Google no,
   so a settings page of Google's that says it finds no consent there is to be expected.
@@ -3578,7 +3579,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | Event | When | Params |
 | --- | --- | --- |
 | `reel_played`, `reel_completed` | A reel starts, or plays to its end (each play again counts again) | `reel` (a site reel's name, or `made`), `scenes`, and for a made reel `topic` and `missing` |
-| `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
+| `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device; not from a device of the EEA's or Switzerland's, on which nothing is kept to tell a second time from the first (nor `sign_up`) | `reel: made`, `topic`, `scenes`, `missing` |
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `cartoon_changed`, `cartoon_sent` | In the picture bank, a line of the cartoon turned over, or the cartoon was sent | `part` (`who`, `does`, `what`, `where` or `all`), or `method` (`share` or `copy`) |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |

@@ -1,8 +1,9 @@
 // The theatre: "Make a pixel reel about this" opens it over the page and plays the reel
 // that was made earlier for that part of the page. Any <button data-reel="name"> opens it, or a link so marked.
 // Also "Hear Peter say hello", which plays one line.
+import { wakes } from './onepress.js';
 import { rateOf } from './pace.js';
-import { addTalker, hush, ReelPlayer } from './player.js';
+import { addTalker, hush, ReelPlayer, SILENCE } from './player.js';
 import { loadReel } from './reels.js';
 import { countSent, sendReel, sentWords } from './send.js';
 
@@ -105,6 +106,8 @@ export function startHearing() {
       if (!audio.paused) { talker.pause(); return; }
       hush(talker);
       const mine = ++pressed;
+      audio.src = SILENCE;   // started in the press itself, as a phone plays nothing that begins once its words have come (unlock, player.js)
+      audio.play()?.catch(() => {});
       try {
         const { reel, clipFor } = await loadReel(button.dataset.hear);
         if (mine !== pressed) return;
@@ -119,5 +122,6 @@ export function startHearing() {
         quiet();
       }
     });
+    wakes(button);   // pressed on a slow line before this had come, it did nothing, then or later (25 Dec 2026)
   }
 }
