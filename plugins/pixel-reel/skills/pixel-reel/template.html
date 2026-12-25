@@ -10372,12 +10372,9 @@ const HARMLESS = /\b(?:(?:dying|dyed) (?:(?:her|his|their|my|your|the) )?(?:own 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
 
-/** Somebody else of his name, by the surname after it, in a reel with no more of the faith in it than that they are a Muslim. */
-const SURNAMED = /\bM[ou]hamm?[ae]d (?!(?:Ibn|Bin|Al|The|And|Was|Is|Of|In|At|On|As|Had|Has|Peace|Mustafa|Prophet)\b)\p{Lu}\p{Ll}+/u;
 /** Whether reel `raw` tells of the Prophet Muhammad, whom nobody is to draw, not even as an outline: then there are no people in it at all, only words and things. */
 function drawsNobody(raw) {
   const all = [raw?.title, ...(raw?.scenes ?? []).map(wordsOf)].join('. ');
-  if (SURNAMED.test(all) && !/\b(?:prophet|islam\w*|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina)\b/i.test(all)) return false;
   return new RegExp(`\\b${PROPHET}\\b(?! ali\\b)`, 'i').test(all) && new RegExp(`\\b(?:${FAITH})\\b`, 'i').test(all.replace(/\bm[ou]hamm?[ae]d ali\b[^.]*/gi, ' '));
 }
 

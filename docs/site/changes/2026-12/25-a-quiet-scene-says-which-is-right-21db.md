@@ -7,4 +7,4 @@
 - **And what is no tragedy is not told as one**: "This mistake could cost you hundreds", "claimed by millions of people", a flat battery, a line of code that is executed, a fair die. In German and in Dutch "die" is
   only "the", and turned an ordinary reel about the post dark.
 - **"Your claim was refused" and "Missed payment" had a green tick in a list.** They have a dash.
-- The steps of a list keep their numbers in a quiet scene, a long address in a chat is not cut, a footballer called Mohamed is drawn though he is a Muslim, and "Constructor" stops nothing.
+- The steps of a list keep their numbers in a quiet scene, a long address in a chat is not cut, and "Constructor" stops nothing.
