@@ -1,7 +1,7 @@
 /* Adding Pixel Reel to a phone (site/pages/app.html). What the page shows first is the device's own (`data-phone`, `data-way`: whichphone.js) */
 .pocket { padding-top: 3.25rem; }
 .pocket .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 21.5rem); align-items: start; gap: 2.5rem 5rem; }
-.pocket .head { margin-bottom: 0; }
+.pocket .head { container: pocket / inline-size; margin-bottom: 0; }
 .pocket .lead { max-width: 33rem; }
 .pocket .lead strong { color: var(--ink); }
 .pocket-way { margin-top: 1.75rem; }
@@ -24,13 +24,14 @@ html[data-way="more"][data-inside] .tap-there { display: grid; }
 html[data-way="more"][data-inside] :is(.pocket-android, .in-safari, .tap-more, .tap-shortcut, .tap-install), html:not([data-way="more"]) .in-chrome { display: none; }
 
 /* the presses, on the phone in hand: each with the button itself, as that phone draws it */
-.taps { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; max-width: 30rem; }
+.taps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; max-width: 30rem; }
 .taps > li { grid-template-columns: 4.75rem minmax(0, 1fr); gap: 1rem; align-items: center; font-size: 1.3125rem; line-height: 1.3; }
 .tap-key { display: grid; place-items: center; min-height: 3.25rem; margin: 0 var(--u); background: #fffefa; color: #141b2d; font-size: 1rem; font-weight: 800;
   box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
 .taps > li + li { margin-top: var(--u); }
-/* where the letters are at their biggest on the smallest phone the key stands over its words: beside it "pixelreel.pro/app" was cut in two */
-@container (max-width: 17rem) { .taps > li { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; } .tap-key { justify-self: start; min-width: 4.75rem; } }
+/* where the letters are at their biggest on the smallest phone the key stands over its words: beside it "pixelreel.pro/app" was cut in two. By the room the words have,
+   and not the list's own, which is as wide as what is in it where the button is before it */
+@container pocket (max-width: 17rem) { .taps > li { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; } .tap-key { justify-self: start; min-width: 4.75rem; } }
 .taps-why:empty { display: none; }
 .taps-why { margin: 1.5rem 0 1.25rem; font-size: 1.1875rem; font-weight: 600; }
 .taps small { display: block; margin-top: 0.15rem; font-size: 1.0625rem; color: var(--ink-soft); }

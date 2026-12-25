@@ -77,8 +77,9 @@ describe('the presses', () => {
   });
 
   it('have the key over its words where there is no room beside it, or the address to type is in two pieces', () => {
-    assert.match(css, /\.taps \{ container-type: inline-size;/);
-    assert.match(css, /@container \(max-width: 17rem\) \{ \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
+    assert.match(css, /\.pocket \.head \{ container: pocket \/ inline-size;/);
+    assert.doesNotMatch(css, /\.taps \{[^}]*container/, 'a list as wide as what is in it has no width at all once it is asked how wide it is');
+    assert.match(css, /@container pocket \(max-width: 17rem\) \{ \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
   });
 
   it('can be tried on the drawn phone, which says each, with something there to press', () => {
