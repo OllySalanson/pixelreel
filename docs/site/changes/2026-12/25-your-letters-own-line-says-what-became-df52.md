@@ -7,3 +7,5 @@
 - **Of lines alike but for their month, the right one is shown.** November's rent had October's line beside it, as the sums were the same.
 - **Seen on 110 letters written by others**, with each of their 1,801 figures as a scene, by the rules as they were and as they are. 23 are shown better, none is lost, and no other line changed. Nobody has yet
   watched a reel with one of these beside it.
+- **Only a day and a sum go under such a name.** "This month" stands between what was paid and what is owed in many letters, with no full stop and no figure, and March's £80 was shown as "Already paid: ... March £80"
+  beside "You must pay £80". A tester found it before it went out: 120 of 288 letters of theirs, and none now. "New charges: Late fee £25" is "Late fee £25" again, as before this.
