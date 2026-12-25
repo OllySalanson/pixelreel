@@ -545,7 +545,7 @@ export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
       }
       const alike = [...one.words].filter((word) => words.has(word)).length;
       // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or a line of a list, or be said only once. So must any figure that is only heard
-      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is, said: as }) => shown.has(is) && said.get(is) === 1 && (!/^(?:one|a) /i.test(as) || (WITHIN.test(caption) && WITHIN.test(one.said)))) : alike > 1 || (alike > 0 && different.size > 1));
+      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is, said: as }) => shown.has(is) && said.get(is) === 1 && (!/^(?:one|a) /i.test(as) || (WITHIN.test(caption) && WITHIN.test(one.said) && String(paper).match(new RegExp(`(?<!\\b(?:each|every|per) |\\d a )\\b${/day|week|month|year/i.exec(as)[0]}\\b`, 'gi'))?.length === 1))) : alike > 1 || (alike > 0 && different.size > 1));
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0) + ([...one.days].some((day) => days.has(day)) ? 1.5 : 0) - (amiss ? 0.5 : 0);
       if (best && (worth < best.worth || (worth === best.worth && !one.unsure))) continue;

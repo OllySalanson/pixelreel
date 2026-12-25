@@ -31,6 +31,7 @@ test('It stands beside the scene it is about, and no other', () => {
   assert.doesNotMatch(slip?.said ?? '', /refund/, 'a refund is another month');
   const again = 'You can ask us to look at it again. This is called a Mandatory Reconsideration. You must contact us within one month of the date at the top of this letter. Call 0800 121 4433.';
   assert.equal(beside(again, 'Ask again within one month', 'Ask them to look again within one month of 10 January.')?.said, 'You must contact us within one month of the date at the top of this letter.');
+  assert.equal(beside('You can ask for a mandatory reconsideration. You have up to a month for this. We will pay your arrears within one month.', 'Ask again within one month'), null, 'where the paper has two of them, neither is shown by its month alone');
   assert.equal(beside('Please pay the £45 within one month.\n\nWe are here to help.', 'What to do now', 'Pay the £45 within one month.')?.said, 'Please pay the £45 within one month.');
 });
 
