@@ -97,8 +97,8 @@ const STEER = new RegExp(String.raw`(([,;:]|\s(and|then|also|but|plus))\s*(pleas
  */
 export function impersonal(question) {
   const words = tidy(question);
+  if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;   // first, as it is said at once of a whole page somebody pasted
   if (troubleIn(question)) return false;   // somebody's own trouble goes on no shelf, however it is put
-  if (words.length < 8 || words.length > 120 || /[\n\r]/.test(String(question).trim())) return false;
   if (/[?!.]\s+[\p{L}\p{N}]/u.test(words) || STEER.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(i|i'm|i’m|i've|i’ve|i'd|i’d|i'll|i’ll|me|my|mine|myself)(?![\p{L}\p{N}])/u.test(words)) return false;
   if (/(^|[^\p{L}\p{N}])(we|us|our|ours|ourselves|let['’]?s)(?![\p{L}\p{N}])/u.test(words) && !everyday(words)) return false;

@@ -23,7 +23,7 @@ import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, gravest, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
@@ -42,7 +42,7 @@ import { checkedLine, checkedOf } from '../site/js/checked.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { NOTE_MAX, noteFits } from '../site/js/given.js';
 import { filmDanger } from '../site/js/danger.js';
-import { goesAway, KINDS, promiseOnly, reelTrouble, troubleIn } from '../site/js/trouble.js';
+import { goesAway, KINDS, readPromise, readTrouble, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { callsFirst } from '../site/js/trouble-lines.js';
 import { frameLayout } from '../scripts/video.mjs';
 import { uprightLayout } from '../scripts/upright.mjs';
@@ -937,7 +937,7 @@ export class Reels {
     const help = again ? (await this.status(again))?.[sameMaker ? 'help' : 'reads'] : from?.what === 'question' && notes ? helpAsked(notes.at(-1)) : null;
     if (help) status.help = help;
     if (again && sameMaker) Object.assign(status, momentKept({ asked: (await this.status(again))?.momentAsked }));   // the same thing asked, made simpler or shorter: whoever was only sent that one is told nothing of it
-    if (tellsOfThem(status.momentAsked) || (notes && troubleIn(notes.at(-1)))) this.private.add(status.id);
+    if (tellsOfThem(status.momentAsked) || (notes && await inTurns(readTrouble(notes.at(-1))))) this.private.add(status.id);
     // what it was asked for that no reel can do (cannotDo in try.mjs: 'logo'; its writer may find another: UNDONE), for its page to say to whoever made it
     if (cannot) status.cannot = cannot;
     // a reel made from notes: the ones it was made from, and the reel they were left on (if any), so that the reel after it can be told the whole chain (chain())
@@ -1438,8 +1438,8 @@ export class Reels {
    * unless it is sure that nothing is wrong, so where it is late, away or not sure who to ring is there. `free` as in judge(). Never throws.
    */
   async hearPaper(id, words, { unread = false, free = false } = {}) {
-    const rule = troubleIn(words), heard = rule && rule !== 'talk' && !promiseOnly(words) ? rule : null;
     try {
+      const rule = await inTurns(readTrouble(words)), heard = rule && rule !== 'talk' && !await inTurns(readPromise(words)) ? rule : null;
       const ask = this.momentOf && (heard ? ofNobodysOwn(words) : unread && ownPage(words)), said = ask ? await this.momentOf(words, { free }) : null;
       const kind = heard && !isFine(said) ? heard : said;
       if (!tellsOfThem(kind)) return;

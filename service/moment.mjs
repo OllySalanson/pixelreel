@@ -12,7 +12,7 @@ import { askWhole } from './costs.mjs';
 import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
 import { callsFirst } from '../site/js/trouble-lines.js';
-import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, readBeside, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { goesAway, KINDS, ofNobody, ownWords, personal, readBeside, readEmergency, readPromise, readTrouble, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -171,12 +171,15 @@ export const weighsHeavy = (words) => HEAVY.test(String(words).replaceAll('\u201
 
 /**
  * Whether the reel of `status`, asked for with `notes`, goes on no list, here or with an account, by the plain rules and by what Claude said (`moment`,
- * Reels.moment), or could not: then the rules say it alone, as on a day Claude is down nobody's reels are to be lost.
+ * Reels.moment), or could not: then the rules say it alone, as on a day Claude is down nobody's reels are to be lost. Read in turns with everybody else's (inTurns).
  */
-export const putsAway = (notes, moment, status) => {
+export async function putsAway(notes, moment, status) {
   const given = wasGiven(status), ordinary = isFine(moment?.asked);   // a school's letter that promises nobody is left out is on the list once Claude has said so
-  return [notes].flat().some((words) => callsNow(emergencyIn(words)) || (goesAway(troubleIn(words), given) && !(ordinary && promiseOnly(words)))) || goesAway(makersMoment(moment, status), given);
-};
+  for (const words of [notes].flat()) {
+    if (callsNow(await inTurns(readEmergency(words))) || (goesAway(await inTurns(readTrouble(words)), given) && !(ordinary && await inTurns(readPromise(words))))) return true;
+  }
+  return goesAway(makersMoment(moment, status), given);
+}
 
 /** The kinds that Claude is told by another name: it called a landlord's notice and a gas bill `home`, and a mother's probate `held`. */
 const CALLED = { home: 'abused', cared: 'mistreated', held: 'enslaved' }, MEANT = Object.fromEntries(Object.entries(CALLED).map(([kind, called]) => [called, kind]));
@@ -281,7 +284,7 @@ function within(all, room) {
 
 const nextTurn = globalThis.setImmediate;   // the real one, whatever a test does to the clock
 /** What `steps` come to, with everybody else let in between them every hundredth of a second: the service reads for all its visitors with one hand. */
-async function inTurns(steps) {
+export async function inTurns(steps) {
   for (let since = performance.now(); ;) {
     const { done, value } = steps.next();
     if (done) return value;
