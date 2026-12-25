@@ -22,6 +22,7 @@ import { startWebsite } from './website.js';
 import { startLines } from './line.js';
 import { startSlips } from './slip.js';
 import { BOW_LASTS, castOf, paintBow, reelieHome } from './bow.js';
+import { lastStrip } from './laststrip.js';
 import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
 import { pictureFor } from './nextup.js';
@@ -321,6 +322,7 @@ export function startWatching() {
     if (!on && ring && player.player?.ended) return;   // nor does it go from the end while somebody reads it there
     if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
+    player.dropAfter();   // nor the reel's pictures behind who to ring
     document.getElementById('own')?.setAttribute('hidden', '');
     if (!ring) {
       ring = Object.assign(document.createElement('div'), { className: 'urgent' });
@@ -956,11 +958,13 @@ export function startWatching() {
     const end = endOf(play, maker), cast = castOf(play.cast ?? play.reel, youIn(play.reel, moment.plays)), taught = end?.taught ?? '';
     // and in the picture, that again, large, over everybody who was in it, back on for a bow (bow.js); where a reel says nothing of
     // what it taught, as those from before it did, what its page says over its buttons is over them instead
-    root.dataset.after = holding && taught ? 'next' : taught ? 'answer' : 'cast';
+    root.dataset.after = holding && taught ? 'next' : taught && !play.changed ? 'answer' : 'cast';
     const sky = holding && taught && label && label !== end.label ? `${label} ${taught}` : taught;   // "Not the oil. Water inside turns to steam and bursts it."
     if (end && label) end.label = label;
     // Where its maker has an ending of their own (ending.mjs) that is all there is, on plain dark, as at the end of its video. And on any
-    // that is not known to be an ordinary question the end is plain too: nobody takes a bow, and nobody answers back.
+    // that is not known to be an ordinary question nobody takes a bow, and nobody answers back: the reel's own pictures stand on their film instead (laststrip.js),
+    // but not over somebody's own trouble, nor where people died: there it is plain.
+    const film = (!moment.plays || play.changed) && !root.querySelector('.reel-end .reel-by') && !moment.rung && !(moment.trouble && !moment.quietly) && !moment.danger && !urgent && !helped && helpBox?.hidden !== false && moment.told !== 'grave';
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by'), holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring
     talks = !theirs && maker && taught && holdsCast && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`)
@@ -968,8 +972,8 @@ export function startWatching() {
     // and while they are on their way the story is wound back on to its reel (windup.js), unless it is no moment to play, or the page says who to ring
     const bow = { get lasts() { return talks?.lasts ?? BOW_LASTS; }, room: taught ? 0.28 : 0.34, signs: holding && taught ? 0.285 : 0, draw: (t, px, still, how) => paintBow(px, { t, cast, words: sky, still, talk: talks?.at() ?? null, ...how }) };
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
-    const after = theirs ? undefined : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
-    if (taught && !theirs) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
+    const after = theirs ? (film ? lastStrip({ player, show, words: play.changed ? '' : sky }) : undefined) : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
+    if (taught && (!theirs || (film && !play.changed))) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
     if (end?.over && holding) end.own = { says: 'Ask your own', press: () => holder.querySelector('.reel-end [data-own]')?.click() };   // said before it, to press
     return { end, after };
   }
