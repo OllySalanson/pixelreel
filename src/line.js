@@ -4,7 +4,7 @@
 // anything is asked, and the service does it again, the same way, when they are sent (service/line.mjs). Pure: no page,
 // no files, no model.
 import { alikeAs, limit, meant, SMALL, strange, toldBy } from './alike.js';
-import { asOne, countsSomething, endsOf, isDose, isThe, keyOf, oneOf, piecesOf, shortAs, slashedAs, surely, twoOf, writtenAs } from './pieces.js';
+import { asOne, countsSomething, endsOf, isDose, isThe, keyOf, oneOf, piecesOf, roleOf, shortAs, slashedAs, surely, twoOf, writtenAs } from './pieces.js';
 import { countSays } from './stage.js';
 
 /** The fields of a picture whose words are seen on it (src/pictures.js, src/stage.js): the rest name things, spots and moves. */
@@ -223,7 +223,9 @@ function follow(text, swaps, strictly = false) {
       if (piece.kind === 'word' || !there) return true;
       if (piece.kind === 'number' && limit(alone ?? by, words, shown, at)) { doubt ||= surely(line, i + n, shown, at + n); return false; }
       if ((piece.kind === there.kind && piece.kind !== 'number') || surely(line, i + n, shown, at + n)) return true;
-      return Boolean(piece.said) === Boolean(there.said) && !(alone && strange(alone, words, shown, at));
+      // nor is one that stands once in the line and is said by nobody by chance: 3.45, 2,900
+      const role = roleOf(shown, at + n), known = alone && (piece.amount >= 100 || !Number.isInteger(piece.amount)) && !role.name && !role.counts;
+      return Boolean(piece.said) === Boolean(there.said) && !(alone && !known && strange(alone, words, shown, at));
     });
     for (const [lo, hi] of swap.windows) {
       for (let at = 0; at + hi - lo <= shown.length; at++) {
