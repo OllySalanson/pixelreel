@@ -3348,8 +3348,8 @@ describe('who reads', () => {
   it('moves nothing when Peter is heard: Stop is as wide as what it said', () => {
     // Stop, shorter, let the button after it come up beside it, and the page 40 pixels with it
     const theatre = readFileSync(root('site/js/theatre.js'), 'utf8');
-    assert.match(theatre, /button\.style\.minWidth = `\$\{button\.getBoundingClientRect\(\)\.width\}px`;\n\s+button\.textContent = 'Stop';/);
-    assert.match(theatre, /const quiet = \(\) => \{ button\.replaceChildren\(\.\.\.label\); button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
+    assert.match(theatre, /button\.style\.minWidth = `\$\{button\.getBoundingClientRect\(\)\.width\}px`;\n\s+own = \[\.\.\.button\.childNodes\];\n\s+button\.textContent = 'Stop';/);
+    assert.match(theatre, /const quiet = \(\) => \{ if \(own\) button\.replaceChildren\(\.\.\.own\); own = null; button\.style\.minWidth = '';/, 'and its own width again once it is quiet');
   });
 
   it('offers a card for Peter and for each narrator the service has, each to hear and to choose, Peter chosen', () => {
