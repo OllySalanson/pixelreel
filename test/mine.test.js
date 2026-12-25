@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
+import { watching } from './watched.js';
 import { together } from '../site/js/together.js';
-import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, nameWithSign, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, nameWithSign, openedMine, putAway, readAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -892,5 +893,26 @@ describe('a reel renamed in Your reels', () => {
     assert.equal(newName({ ...reel, name: 'For Mum' }, 'How tides work'), 'How tides work', 'its own title, given back by name');
     const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
     assert.match(mine, /const name = newName\(reel, box\.value\);\n {10}if \(!name\) \{ done\(''\); return; \}[^\n]*\n {10}updateMine\(storage, reel\.id, \{ name \}\);\n {10}done\('Renamed\.'\);/, 'said only of a name that changed');
+  });
+});
+
+describe('a reel made simpler or shorter', () => {
+  it('goes on no list where the one it is made from is on none, and on the list where that is', async () => {
+    // Make a simpler one, under a reel about somebody's own trouble, put it on the family's tablet by its name till its own page took it off again (25 Dec 2026)
+    const first = { id: id(1), title: 'Your reel', key: 'k'.repeat(32) }, next = { id: id(2), watch: `/r/${id(2)}`, title: 'A secret to tell', key: 'n'.repeat(32) };
+    for (const [kind, words, away] of [['child', 'why does he do that', true], ['ordinary', 'my dad hits me', true], ['everyday', 'how do bees make honey', false]]) {
+      const storage = { ...fakeStorage(), removeItem() {} };
+      let gone = null;
+      rememberMine(storage, first, 1_000_000);
+      await watching({ id: first.id, browser: { localStorage: storage, location: { pathname: `/r/${first.id}`, hash: '', search: '', href: `https://reels.example/r/${first.id}`, origin: 'https://reels.example', assign: (to) => { gone = to; } } }, tab: { 'pixelreel-said': JSON.stringify({ id: first.id, notes: [words] }) },
+        answer: (path) => (path.includes('/play.json') ? { state: 'recording', title: 'Your reel', moment: kind, given: '' } : path === '/try' ? next : {}) }, async ({ pass, asked }) => {
+        await pass(500);
+        globalThis.document.querySelector('button[data-remake="simpler"]').click();
+        for (let n = 0; n < 400 && !gone; n++) await new Promise((go) => { setImmediate(go); });   // the press is given a word of its own (pressOf), which takes real time
+        assert.equal(gone, next.watch);
+        assert.deepEqual(asked.filter(([path]) => path === '/try').map(([, body]) => body), [{ again: first.id, how: 'simpler' }]);
+        assert.deepEqual([readMine(storage, 1_000_500), readAway(storage)].map((reels) => reels.some((reel) => reel.id === next.id)), [!away, away], `${words}: ${kind}`);
+      });
+    }
   });
 });

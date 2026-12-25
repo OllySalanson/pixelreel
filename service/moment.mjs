@@ -178,6 +178,12 @@ export const putsAway = (notes, moment, status) => {
   return [notes].flat().some((words) => callsNow(emergencyIn(words)) || (goesAway(troubleIn(words), given) && !(ordinary && promiseOnly(words)))) || goesAway(makersMoment(moment, status), given);
 };
 
+/**
+ * Whether another reel may be offered in the place of one asked for with `notes`, `asked` what Claude said of them: not where Claude or the rules heard anything. "i dont want to wake up" was offered "Why do dreams
+ * vanish when you wake up?" (25 Dec 2026). With no credit left Claude can mostly not say: then only where they are of nobody (personal).
+ */
+export const mayOffer = (notes, asked) => !notes.some((words) => troubleIn(words) || emergencyIn(words)) && (asked ? isFine(asked) : !notes.some(personal));
+
 /** The kinds that Claude is told by another name: it called a landlord's notice and a gas bill `home`, and a mother's probate `held`. */
 const CALLED = { home: 'abused', cared: 'mistreated', held: 'enslaved' }, MEANT = Object.fromEntries(Object.entries(CALLED).map(([kind, called]) => [called, kind]));
 

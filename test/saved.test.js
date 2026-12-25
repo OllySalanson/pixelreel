@@ -455,6 +455,30 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual([other.state, other.paused, other.instead], ['failed', undefined, undefined]);
   });
 
+  it('are offered in the place of nothing that may be somebody\'s own trouble', async () => {
+    // "i dont want to wake up" was offered "Why do dreams vanish when you wake up?" (25 Dec 2026)
+    const DREAMS = 'Why do dreams vanish when you wake up?', pause = new Pause();
+    let away = false, says = null;
+    const { reels, server, makeReady } = service('heard', { kept: { examples: [DREAMS] }, pause, momentOf: async (_words, { made = false } = {}) => (made ? 'ordinary' : says), general: () => { if (away) throw new TryError(PAUSED_SAYS, { free: true, paused: true }); return true; } });
+    await makeReady();
+    away = true;
+    const local = await listening(server);
+    for (const [question, kind, instead] of [
+      ['i dont want to wake up', 'ordinary', undefined], ['i dont want to wake up', null, undefined], ['theres smoke and he wont wake up', 'ordinary', undefined],
+      ['Why do people wake up at night?', 'ordinary', DREAMS], ['Why do people wake up at night?', 'worry', undefined], ['Why do people wake up at night?', 'child', undefined],
+      // with no credit left Claude mostly cannot say either: then what is of nobody has its offer still, and what may be somebody's own has none
+      ['Why do people wake up at night?', null, DREAMS], ['can you ask to not wake him up', null, undefined], ['can you ask to not wake him up', 'everyday', DREAMS]
+    ]) {
+      says = kind;
+      const { id, key } = await (await tryWith(local, { notes: [question] })).json();
+      await server.written();
+      await reels.idle();
+      pause.until = 0;
+      const { state, paused, instead: offered } = await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json();
+      assert.deepEqual([state, paused, offered], ['failed', true, instead], `${question}: ${kind}`);
+    }
+  });
+
   it('are one reel for one press, however often it is sent, as anything made is', async () => {
     const { reels, server, makeReady } = service('pressed');
     const local = await listening(server);
@@ -750,6 +774,22 @@ describe('the things to try, kept ready', () => {
       assert.deepEqual([await says(one), await says(one, false)], [[own, undefined], [own === 'child' ? 'child' : undefined, undefined]], `${words}: ${kind}`);
     }
     assert.equal(asks, 15, 'each asked about once, by what was typed and by what the reel says');
+  });
+
+  it('from a photo is counted by its page with nothing of what it is about till its film has been read, nor ever where it is somebody\'s own trouble', async () => {
+    // the page of a photographed letter told Google its subject and the pictures it lacked a second before anybody had read it (25 Dec 2026)
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64');
+    for (const [kind, topic] of [['baby', 'other'], [null, 'other'], ['worry', 'science'], ['ordinary', 'science']]) {
+      let known;
+      const answer = new Promise((done) => { known = done; }), { reels, server } = service(`counted-${kind}`, { general: () => false, momentOf: async (_words, { made } = {}) => (made ? answer : 'ordinary') }), local = await listening(server);
+      const { id, key } = await (await tryWith(local, { notes: [], file: { name: 'page.png', type: 'image/png', data: png } })).json(), about = async () => (await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json()).about;
+      await server.written();
+      assert.equal(await about(), undefined, 'not yet');
+      known(kind);
+      await reels.idle();
+      await reels.judging.get(`${id} made`);
+      assert.deepEqual(await about(), { topic, scenes: 2, missing: [] }, String(kind));
+    }
   });
 
   it('from a photo is asked about from its first scenes too, while the rest are written, for the page it is being made on to show those and no more', async () => {
@@ -1586,6 +1626,36 @@ describe('a question somebody typed', () => {
     for (const question of ['Why is the sky blue?', 'Why is grass green?', 'Why is snow white?']) { await tryWith(local, { notes: [question] }); await server.kept(); }
     assert.equal(asked.length, 3);
     assert.equal((await store.folders('saved')).filter((name) => name !== 'made').length, 2);
+  });
+});
+
+describe('a question that may be somebody\'s own trouble', () => {
+  it('is kept for the next to ask it only once Claude has said that nothing is wrong, however late that is', async () => {
+    // "Do grown ups keep secrets with children?" was kept for strangers where Claude was away as it was asked: no answer counted as a yes (25 Dec 2026)
+    let kind = null, film = 'ordinary', late = null;
+    const { reels, server } = service('unheard', { kept: { typed: true }, general: () => true, momentOf: async (_words, { made = false } = {}) => { if (made) return film; await late; return kind; } }), local = await listening(server);
+    const asks = async (question, before = () => {}) => {
+      const { id } = await (await tryWith(local, { notes: [question] })).json();
+      await server.written();
+      await reels.idle();
+      before();
+      await server.kept();
+      return [(await reels.status(id)).state, Boolean(await server.saved.kept(question))];
+    };
+    for (const [question, says, does, kept] of [
+      ['Do grown ups keep secrets with children?', null, 'ordinary', false], ['Do grown ups keep secrets with children?', 'unsure', 'ordinary', false], ['Do grown ups keep secrets with children?', 'child', 'ordinary', false],
+      ['Do grown ups keep secrets with children?', 'ordinary', 'child', false], ['Do grown ups keep secrets with children?', 'ordinary', 'ordinary', true],
+      ['How do trams work?', 'everyday', 'worry', true], ['Why is the sea salty?', 'ordinary', null, true]   // a film Claude could not be asked about says nothing against the question
+    ]) {
+      [kind, film] = [says, does];
+      assert.deepEqual(await asks(question), ['ready', kept], `${question} ${says}, ${does}`);
+    }
+    // its reel is ready before Claude has said, and does not wait: it is kept once Claude has
+    for (const [question, says, kept] of [['Why do bees hum?', 'ordinary', true], ['Why do some adults have secrets?', 'child', false]]) {
+      let known;
+      [kind, film, late] = [says, 'ordinary', new Promise((done) => { known = done; })];
+      assert.deepEqual(await asks(question, known), ['ready', kept], question);
+    }
   });
 });
 

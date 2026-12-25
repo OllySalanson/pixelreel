@@ -1561,7 +1561,9 @@ kept ready nearest to what was asked under it: the one sharing the most of its k
 gives the visitor a reel of their own from it, as a thing to try does, which plays at once
 (`playInstead` in `site/js/watch.js`). Where none shares a key word, nothing is offered in its
 place: a reel about cats offered for a school letter was marked a poor next step (flow round
-1216d), so the button is **Back to my words**, or **Back to the start** where the words were not
+1216d). Nor is anything where the rules or Claude hear trouble or a danger in what was typed ("i dont want to wake up" was offered "Why do
+dreams vanish when you wake up?"), or where Claude, away too for want of the same credit, could not say and the words may be
+somebody's own (`mayOffer` in `service/moment.mjs`, 25 Dec 2026). So the button is **Back to my words**, or **Back to the start** where the words were not
 kept on that device (`pausedLink` in `site/js/notes.js`), to the home page's box at `/#paused`
 (where a press that cannot get the one named goes too), which says the same, with the things to
 try under it called **Ready to watch**, in the room of the box's promises (Free, No sign-up,
@@ -2453,6 +2455,9 @@ made, so the next to type it does not wait (`Saved.later`):
   neither what it was given nor the reel is about the visitor or any private person
   (`instructions` in `service/writer.mjs`; it is taken out of the reel and kept in its
   status, as `topic` is). Both must say so, and each errs towards no.
+- **Only once Claude has said that nothing is wrong** ([Somebody's own trouble](#somebodys-own-trouble)): of what was typed `ordinary` or
+  `everyday`, and of its film no trouble (`Saved.later` looks once the reel is recorded, and nobody waits for it). Where Claude was away or not sure it is not kept, and the next to ask
+  has it written: no answer once counted as a yes, for "Do grown ups keep secrets with children?" (25 Dec 2026).
 - **Only if its answer is the same any day, said twice.** Claude is told what day it is, so
   "How many days is it until Christmas?" is answered for the day it was asked, and must not be
   handed to whoever asks it a week later. By rule (`timeless` in `service/saved.mjs`): no word
@@ -2576,7 +2581,7 @@ as far as both say:
   Fahrenheit), and nothing of the visitor's own country. It is in the request and not in what
   the website tells every reel, so the things to try stay up to date.
 - **The rules**, which read the question for what changes from place to place (papers, tax, prices, the
-  law, schools, health, food safety, numbers to call, dates, what is usual), and every word of the reel for
+  law, schools, health, food safety, numbers to call, dates, what is usual; and, inside the UK, a court's order in a family, a debt written off, a gas leak and a power cut, 25 Dec 2026), and every word of the reel for
   what is only so in one (a country's name, its money, "your council", "in most countries",
   "summer here", a cooking temperature). Food safety is a country's own (18 Dec 2026): a chicken reel kept for
   everywhere told Americans Australia's 75 Celsius, or 167 Fahrenheit, where their packs say 165.
@@ -4104,8 +4109,10 @@ let Claude's reading take it away: of 28 quiet cries he had not met, asked one a
 A calm line shown once too often costs little.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
-made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
-writes the line (`Reels.hushed`). What Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted.
+made and nothing of what about, nor what the critic wished for in it; what it lacked is not wanted of the picture bank; its page counts none of that; and the log says of it only that something happened, whoever
+writes the line (`Reels.hushed`). What Claude said is kept in the reel's own status (`momentAsked`, `momentMade`), never logged or counted. **Till Claude has read its film the line of every new reel is as bare** (`Reels.bookNew`, 25 Dec 2026): it says at once
+that one was made, so none is lost to the count, and about a second later, only where Claude has said that it is nobody's trouble, what it is about. What it lacked is wanted, and the site's owner told of it, only then. A photographed letter after an
+overdose was named in the day book, and on the owner's phone, before anybody had read its film. Where Claude could not say, it is never named.
 
 **The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
 for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens; days unlike the others are its

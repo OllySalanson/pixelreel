@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { daySummary, entryOf, madeOf, whereFrom, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryText, topicOf, wantedOver } from '../service/daybook.mjs';
 import { EXAMPLE_REEL, EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
+import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { readWanted } from '../service/wanted.mjs';
 import { addToLibrary, drawingProblems, libraryHas, libraryName, LIBRARY_FILE, recognised } from '../scripts/drawer.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-daybook-'));
@@ -194,5 +196,51 @@ describe('the weekly drawer', () => {
     assert.match(text, /said yes to on the weekly sheet, 2026-11-30\n {2}inhaler: \{\n {4}group: 'Health', says: 'a doctor\\'s inhaler',/);
     const library = await import(`${copy}?v=1`).catch((err) => err);
     assert.ok(library.THINGS?.inhaler ?? /Cannot find module/.test(String(library)), 'the library still reads');
+  });
+});
+
+describe('a reel nobody has said yet what kind of moment it is', () => {
+  /** A reel of a letter, that wishes for a picture the bank lacks and uses one it has. */
+  const film = (title, say) => ({ format: 'pixelreel/1', title, scenes: [
+    { title: 'One', caption: 'The letter.', say, picture: { type: 'stage', place: 'plain', things: [{ id: 'k', is: 'kettle', spot: 'middle' }], moves: [{ do: 'pulse', on: 'k', cue: 'The ward' }] } },
+    { title: 'Two', caption: 'What to do.', say: 'You can ring the ward.', picture: { type: 'big', text: 'RING' } }
+  ] });
+  /** Reels whose film `says()` what Claude says of it, with the line of reel `id`, the pictures wanted, and what the owner was told. */
+  const booking = (says, more = {}) => {
+    const store = new DiskStore(join(tmp, `s${Math.random()}`)), told = [], doing = [];
+    const reels = new Reels({ store, momentOf: says && (async () => says()), booked: (entry) => told.push([entry.title, entry.topic]), during: (_what, job) => { doing.push(job); return job; },
+      bank: { fill: async (raw) => ({ raw, missing: ['hospital-cot'], unplaced: ['ward'], narrowed: [] }) }, ...more });
+    reels.enqueue = () => {};   // none is recorded here
+    const line = async (id) => { const { title, topic, things, wishes, critic, ...rest } = JSON.parse(await store.get(`daybook/${(await reels.status(id)).created.slice(0, 10)}/${id}.json`)); return { line: [title, topic, things, wishes], critic, scenes: rest.scenes }; };
+    return { reels, told, line, wanted: async () => Object.keys(await readWanted(store)), said: () => Promise.all(doing) };
+  };
+  const given = async (reels, raw) => { const { id } = await reels.begin('Your reel', { from: { what: 'picture' } }); await reels.write(id, { ...raw, topic: 'health' }); return id; };
+  const inClaude = async (reels, raw) => (await reels.create(raw, { topic: 'health' })).id;
+
+  it('is a line that one was made, and is named there, in the list of pictures wanted and to its owner only once it is known to be nobody\'s trouble', async () => {
+    // a photographed letter after an overdose stood in the owner's day book by its name, and was on their phone, before anybody had read its film (25 Dec 2026)
+    const NAMED = ['After your scan', 'health', ['kettle'], ['hospital cot', 'ward']], UNNAMED = ['', 'other', [], []];
+    for (const makes of [given, inClaude]) for (const [kind, after] of [['baby', UNNAMED], ['ordinary', NAMED], ['worry', NAMED], [null, UNNAMED]]) {
+      let say;
+      const answer = new Promise((done) => { say = done; }), { reels, told, line, wanted, said } = booking(() => answer), id = await makes(reels, film('After your scan', 'The ward has written to you.'));
+      assert.deepEqual([await line(id), await wanted(), told], [{ line: UNNAMED, critic: undefined, scenes: 2 }, [], []], `${makes.name}, before it is known: a reel was made, and no more is said`);
+      say(kind);
+      await said();
+      assert.deepEqual([(await line(id)).line, await wanted(), told], [after, after === NAMED ? ['hospital-cot', 'ward'] : [], [[after[0], after[1]]]], `${makes.name}: ${kind}`);
+    }
+  });
+
+  it('has what the critic wished for on its line, and among what it was missing, only where it is known to be nobody\'s trouble', async () => {
+    for (const [kind, wishes, missing] of [['baby', [], ['hospital cot', 'ward']], [null, [], ['hospital cot', 'ward']], ['ordinary', ['tiny coffin'], ['hospital cot', 'ward', 'tiny coffin']]]) {
+      const { reels, line, said } = booking(async () => kind), id = await given(reels, film('After your scan', 'The ward has written to you.'));
+      await said();
+      await reels.bookLook(id, { faults: ['scene 1: a kettle'], mended: false, wishes: ['tiny coffin'] });
+      assert.deepEqual([(await line(id)).critic, (await reels.status(id)).missing], [{ faults: 1, mended: false, wishes }, missing], String(kind));
+    }
+  });
+
+  it('is named at once where there is no Claude to ask', async () => {
+    const { reels, told, line, wanted } = booking(null), id = await inClaude(reels, film('After your scan', 'The ward has written to you.'));
+    assert.deepEqual([(await line(id)).line[0], await wanted(), told], ['After your scan', ['hospital-cot', 'ward'], [['After your scan', 'health']]]);
   });
 });
