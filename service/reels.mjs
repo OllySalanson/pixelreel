@@ -20,7 +20,7 @@ import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../s
 import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
-import { withWords } from './facts.mjs';
+import { withPutRight, withWords } from './facts.mjs';
 import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
@@ -2958,6 +2958,7 @@ export class Reels {
             await progress;
           }
         };
+        const hasRead = (line) => sofar.some(({ text }) => text === line);
         const keepVoice = async () => {
           // the list of them last: a recording is there before anybody is told of it
           for (const name of (await readdir(join(dir, 'audio'))).sort((a, b) => (a === 'manifest.json') - (b === 'manifest.json'))) {
@@ -2981,7 +2982,7 @@ export class Reels {
               facts = await this.takeFacts(id, await this.written(id), check, looksAt);
               if (facts) await this.put(id, 'reel.json', JSON.stringify(facts.raw));
             }
-            await writeFile(join(dir, 'reel.json'), JSON.stringify(facts?.raw ?? whole));
+            await writeFile(join(dir, 'reel.json'), JSON.stringify(facts ? withPutRight(facts.raw, whole, hasRead, status.language) : whole));
             await read(heard);
           } else if ((await read(onLine)) === GIVEN) return;   // a kept reel read afresh for somebody who chose nobody, given as it was kept
           this.giveWay(job);   // the voice is free for the next reel: this one waits only for its critic, and perhaps the fact check
@@ -3002,9 +3003,10 @@ export class Reels {
             await checked;
             if (!check.back) this.during('a check that came too late', check.answer);
             if (!check.back) this.log(`${id}: the fact check did not answer within ${FACTS_WAIT}s of the voice, so the reel stands as it was written, and is kept for nobody else`);
+            const was = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
             facts = await this.takeFacts(id, await this.written(id), check, looksAt);
             if (facts) {
-              await writeFile(join(dir, 'reel.json'), JSON.stringify(facts.raw));
+              await writeFile(join(dir, 'reel.json'), JSON.stringify(withPutRight(facts.raw, was, hasRead, status.language)));
               await read((_done, _of, clip = null) => {
                 inTurn(async () => {
                   if (!clip?.file || !(await this.status(id))) return;

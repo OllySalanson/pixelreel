@@ -9,6 +9,7 @@ import { FACTS_WAIT, factsStand, Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { warningsIn, warningsLost } from '../service/warnings.mjs';
 import { reelFromData } from '../src/format.js';
+import { putRight } from '../src/late.js';
 import { ReelError } from '../src/reel.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-facts-'));
@@ -455,9 +456,10 @@ describe('a reel whose facts are checked', () => {
     reels.update = async (id, change) => { if (change.state) states.push([change.state, (await reels.reel(id))?.scenes[2].say]); return update(id, change); };
     const id = await written(reels);
     await reels.idle();
-    assert.deepEqual(said, [...LINES, SUN], 'heard as it was written by whoever watched it then, and read again');
+    assert.deepEqual(said, [...LINES, SUN, putRight(SUN)], 'heard as it was written by whoever watched it then, read again, and read once more to tell them so');
     assert.deepEqual(states.at(-1), ['ready', SUN], 'put right before it is ready: so before it is kept, or made a video of');
-    assert.deepEqual((await reels.manifest(id)).clips.map((clip) => clip.text), [LINES[0], LINES[1], SUN, LINES[3]]);
+    assert.deepEqual((await reels.manifest(id)).clips.map((clip) => clip.text), [LINES[0], LINES[1], SUN, LINES[3], putRight(SUN)]);
+    assert.equal((await reels.reel(id)).scenes.length, LINES.length, 'which is no scene of it');
     assert.equal((await reels.status(id)).facts, 'mended');
   });
 

@@ -10,7 +10,9 @@
 // are at most so many a day, and a reel that could not be checked is never kept for the next to ask.
 import { isDeepStrictEqual } from 'node:util';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
+import { putRight } from '../src/late.js';
 import { recued, reworded, shownOn } from '../src/line.js';
+import { keyOf, piecesOf } from '../src/pieces.js';
 import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
@@ -24,6 +26,20 @@ import { DayCap, limitProblems } from './limits.mjs';
 import { warningsLost } from './warnings.mjs';
 
 export { shownOn };
+
+/** Words that tell nobody anything by themselves: a line with one of them more, or fewer, is the same line said better, and was never wrong. */
+const SAYS_LITTLE = new Set("a an the and so then just also that which who of to in on at by for from with it its is are was were be been being has have had do does did there here this these those your you we our 's".split(' '));
+const factsIn = (line) => piecesOf(line).map(keyOf).filter((key) => !SAYS_LITTLE.has(key)).sort().join(' ');
+/** Whether somebody who heard line `was` has been told something that is not so, now that it is `now`: another figure, name or word that says something, or a "not" more or fewer. */
+export const toldWrong = (was, now) => factsIn(was) !== factsIn(now);
+/**
+ * Reel `raw` to be read aloud, its lines put right since it was `was`, with each of them that somebody may have heard as it was (`read(line)`, whether that had been read) once more after the last, as
+ * it is said to them (putRight). In English alone: nobody has read those words in another language.
+ */
+export function withPutRight(raw, was, read, language = null) {
+  const wrong = language && language !== 'english' ? [] : raw.scenes.filter((scene, i) => scene.say && was.scenes[i]?.say && scene.say !== was.scenes[i].say && read(was.scenes[i].say) && toldWrong(was.scenes[i].say, scene.say));
+  return wrong.length ? { ...raw, scenes: [...raw.scenes, ...wrong.map((scene) => ({ ...scene, say: putRight(scene.say) }))] } : raw;
+}
 
 /** The most of a source a check is given, in characters: what does not fit is said to have been left out. */
 export const SOURCE_MOST = 40_000;
