@@ -823,7 +823,7 @@ describe('the reels service', () => {
     await reels.write(two.id, tea);
     await done();
     assert.equal((await reels.status(two.id)).state, 'failed');
-    assert.deepEqual(await kept(two.id), ['owner.txt', 'status.json']);
+    assert.deepEqual([await kept(two.id), (await reels.status(two.id)).title], [['owner.txt', 'status.json'], 'Your reel'], 'nor is it called what the letter was about');
     // none could be made for anybody: its page still offers the one kept ready that is nearest, though the store has nothing
     const three = await reels.begin('Your reel', { notes: [letter], owned: true });
     await reels.fail(three.id, 'No more reels just now.', { paused: true });
