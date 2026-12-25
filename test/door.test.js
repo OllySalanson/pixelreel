@@ -1912,7 +1912,9 @@ describe('the website with the front door on', () => {
     for (const goes of [true, false]) {
       const page = accountPage(() => Response.json({ signedIn: false }));
       try {
-        startDoor().signUp(SIGN_UP_SAYS.more, { goes });
+        const front = startDoor();
+        front.leaves(() => goes);
+        front.signUp(SIGN_UP_SAYS.more);
         assert.equal(page.elements.get('account-says').textContent.endsWith(` ${GOES_SAYS}`), goes);
         assert.ok(page.elements.get('account-says').textContent.startsWith('Sign in to make more'));
       } finally {

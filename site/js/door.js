@@ -47,7 +47,7 @@ export function offerSays(free) {
 }
 
 /**
- * What the panel adds where what is in the box is kept nowhere as its page goes, as words that bring up who to ring are not (unkept, notes.js; `goes`): whoever pressed Google with "why does
+ * What the panel adds where what is in the box is kept nowhere as its page goes, as words that bring up who to ring are not (unkept, notes.js; `leaves`): whoever pressed Google with "why does
  * my back hurt" typed came back to an empty box, and nothing said (25 Dec 2026).
  */
 export const GOES_SAYS = 'With your email, what you wrote stays here. The other ways leave this page, and it goes.';
@@ -856,9 +856,10 @@ export function startDoor() {
     top.classList.toggle('account-ticket', Boolean(to));
     top.replaceChildren(...(to ? [to] : []), says);
   };
+  let leaves = () => false;   // whether what is in the page's box goes as the page does (GOES_SAYS)
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
-    says.textContent = said;
+    says.textContent = state === 'email' && companies.length && leaves() ? [said, GOES_SAYS].filter(Boolean).join(' ') : said;
     ticket(state === 'email' ? to : null);
     back = opener;
     if (state === 'email') cameBy = null;
@@ -1054,9 +1055,9 @@ export function startDoor() {
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
      * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both, and `to`, what they are signing in to buy (ticket).
      */
-    signUp(why = '', { from: opener = null, said = panelSays(why, offer), to = null, goes = false } = {}) {
+    signUp(why = '', { from: opener = null, said = panelSays(why, offer), to = null } = {}) {
       if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
-      if (!resume(opener)) open({ said: goes && companies.length ? [said, GOES_SAYS].filter(Boolean).join(' ') : said, opener, to });
+      if (!resume(opener)) open({ said, opener, to });
     },
     /** Opens the panel for somebody signed in to prove the address a company gave but has not checked (Door.#prove, service/door.mjs), or says why not. */
     async prove({ from: opener = null } = {}) {
@@ -1070,6 +1071,8 @@ export function startDoor() {
     /** What GET /account says (accountNow), asked for once as the page opens, or again with `fresh`; { signedIn: false } where they were signed out here last. */
     now: ({ fresh = false } = {}) => (fresh ? asked() : first),
     leave,
+    /** Has the panel ask `goes`, the box's, as it opens, however it was opened: the bar's own Sign in is one way. */
+    leaves(goes) { leaves = goes; },
     /** Whether a sign-in by email is under way in this tab, its number or link not used yet. */
     waiting: () => Boolean(waiting())
   };

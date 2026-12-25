@@ -195,8 +195,6 @@ function inWords(notes, most) {
 const SAID = TAB_WORDS_AT.said;
 /** The longest a question is shown there: more of it than a name has room for (ASKED_MAX), in about five lines. */
 export const SAID_MAX = 140;
-/** The longest that is a question and not a letter: whoever sits down next at a library's computer has no business with the whole of a letter somebody pasted there, once its reel is made (25 Dec 2026). */
-const SAID_KEPT = 300;
 
 /** Reel `id` was asked for in this tab with `notes`, on the home page or beside another reel. */
 export function keepSaid(tab, id, notes) {
@@ -265,7 +263,7 @@ export function settleAsked(tab, id, made, { paused = false, fine = false } = {}
   if (made) {
     try {
       const said = JSON.parse(tab.getItem(SAID));
-      if (said?.id === id && said.notes.join(' ').length > SAID_KEPT) tab.removeItem(SAID);
+      if (said?.id === id && !said.notes.every(fewWords)) tab.removeItem(SAID);   // a letter: whoever sits down next at a library's computer has no business with it (25 Dec 2026)
     } catch { /* nothing is kept here */ }
     return [];
   }
@@ -623,7 +621,7 @@ export function dropWanted(storage) {
  * the reel they had left (walked 23 Dec 2026). broughtOn moves it to that box, once, within half an hour, and says whose it was:
  * { id, notes }; or null, as where that box has words of its own. Asked in that very box as more about a reel (`more`), the words are there, and it says which reel.
  */
-export const SHORT = 'pixelreel-short';
+export const SHORT = TAB_WORDS_AT.short;
 
 export function keepShort(tab, id, now = Date.now(), more = null) {
   try { tab.setItem(SHORT, JSON.stringify({ id, at: now, ...(more ? { more } : {}) })); } catch { /* it stays beside its reel */ }
@@ -989,8 +987,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // asked as more about a reel, which a page opened again has forgotten, and which is offered for ten minutes only, where a sign-in may take thirty (25 Dec 2026)
     if (wanted.more) askAbout(wanted.more);
     joining = true;
+    // sent back from Google to the top of a page with the box far down it, they saw nothing of their question, nor that it was being made
+    const { top, bottom } = panel.getBoundingClientRect();
+    if (bottom <= 0 || top >= innerHeight) panel.scrollIntoView({ block: 'center' });
     submit(form);
   });
+  door?.leaves(() => unkept());
   // the panel closed with nobody signed in, and no email on its way: they thought better of it
   if (door) document.getElementById('account')?.addEventListener('close', () => { if (document.documentElement.dataset.account !== 'in' && !door.waiting()) dropWanted(storage); });
   const most = first ? TEXT_MAX : NOTE_MAX;
@@ -1624,7 +1626,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     });
   }
   // where the service will hear, it makes ready to as the page opens: loading it took longer than the words said
-  if (useService && serviceHears) wakeHearing();
+  // (once the box is near the screen: at the end of a long page read by somebody who asks nothing, it held the service's memory for nobody)
+  if (useService && serviceHears) {
+    const near = globalThis.IntersectionObserver && new IntersectionObserver((seen) => { if (seen.some((one) => one.isIntersecting)) { near.disconnect(); wakeHearing(); } }, { rootMargin: '600px' });
+    if (near) near.observe(panel); else wakeHearing();
+  }
 
   // turned to another tab, or the phone put away: nobody is talking to this page now, and it went on listening to the room
   // (24 Dec 2026, Firefox and Brave). What was said until then is written in the line
@@ -1768,7 +1774,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       pressedOver = box.value;
       if (covered && door) {
         if (!unkept() && notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
-        door.signUp(err.message, { from: make, goes: unkept() });
+        door.signUp(err.message, { from: make });
       }
       settle();
       sayAside();
@@ -1814,6 +1820,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       paused = true;
       if ((link || box.value.trim()) && !unkept()) line = `${line} ${KEPT_SAYS}`;   // a photo or PDF waits in the box, but is not kept on the device; nor are words with who to ring over them (keep)
     }
+    // where no reel can be made from the box at all (not a link that did not work, as words still make one), its promises
+    // (Free, No sign-up, Delete any time) give way (site.css): right under the sorry, "Free" clashed with it, and pushed the
+    // reels that are ready, the one thing that still works, down past the foot of a phone (flow round 1216f, Mia and Rachel)
+    panel.toggleAttribute('data-closed', !open);
     if (!trying) {
       if (line) sayWithReady(says, line, document, readyHref({ paused: none, hour, busy: crowded, robot }));   // none at /#check
       settle();
@@ -1821,10 +1831,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     }
     offering = true;
     offerOnly(ready);
-    // where no reel can be made from the box at all (not a link that did not work, as words still make one), its promises
-    // (Free, No sign-up, Delete any time) give way (site.css): right under the sorry, "Free" clashed with it, and pushed the
-    // reels that are ready, the one thing that still works, down past the foot of a phone (flow round 1216f, Mia and Rachel)
-    panel.toggleAttribute('data-closed', !open);
     says.textContent = line;
     sayAside();
     const title = document.getElementById('mynotes-try-title');
@@ -2173,6 +2179,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // somebody has signed out here: everything goes from the box too, with what was put aside under a thing to try. Or signed in over
   // whoever was, whose words alone go: what is kept is their own, and so is a photo just clipped on, or a thing to try just picked
   onForgotten(({ theirs }) => {
+    if (!theirs && more) chooseMore(false);   // it is about a reel of whoever signed out
     if (busy) return;
     if (theirs && picked()) { aside = null; return; }
     if (theirs && (clipped || readNotes(tab, id).length)) return;
@@ -2259,14 +2266,16 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     moreSet.hidden = false;
   }
   if (moreSet) {
-    moreTick.addEventListener('change', () => { chooseMore(moreTick.checked); dropWanted(storage); });   // nor is it what Make it was pressed for, before their email's link came
+    // nor is it what Make it was pressed for, before their email's link came, or they went to pay for more
+    moreTick.addEventListener('change', () => { chooseMore(moreTick.checked); dropWanted(storage); if (!more) try { tab.removeItem(SHORT); } catch { /* nothing is kept here */ } });
     // a thing to try is a reel of its own, kept ready: picked, it is not asked as more about another
     for (const one of tries) one.addEventListener('click', () => { if (more) chooseMore(false); });
     offerMore();
     if (paid) askAbout(paid.id);   // it was asked as more about that reel
     addEventListener('pageshow', (e) => { if (e.persisted) offerMore(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !more) offerMore(); });   // come back to later, it has gone
-    document.addEventListener(MINE_LEARNT, () => { if (!more) offerMore(); });   // as the list comes in after a sign-in, one that is ticked stays so
+    // as the list comes in after a sign-in, one that is ticked stays so, while it is on it: signed out over, the next person's question went as more about a reel of the last one's
+    document.addEventListener(MINE_LEARNT, () => { if (!more || !readMine(mineStorage()).some((reel) => reel.id === more.id)) offerMore(); });
   }
 
   return {

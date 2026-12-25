@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { askedHere, forgetAsked, helpHere, keepFileKind, keepHelp, keepSaid, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
+import { askedHere, forgetAsked, helpHere, keepFileKind, keepHelp, keepSaid, keepShort, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
 import { keepYou } from '../site/js/looks.js';
 import { YOU } from '../site/js/stored.js';
 import { keepTogether } from '../site/js/together.js';
@@ -68,6 +68,7 @@ describe('words typed and never sent', () => {
     sentFirst(tab, 'other', [`${SECRET}, being made`]);
     keepWanted(device, 'make', { notes: [SECRET], own: tab });
     keepSaid(tab, 'other', [SECRET]);
+    keepShort(tab, 'make', Date.now(), 'other');   // what it was about, for once they have paid
     keepFileKind(tab, 'make', 'pdf');
     keepHelp(tab, 'other', { says: SECRET });
     keepWords(tab, `${TAB_WORDS_AT.early}make`, [`${SECRET}, before the box was awake`]);
@@ -111,7 +112,7 @@ describe('words typed and never sent', () => {
 
   // from another reader of the site, 25 Dec 2026: whoever sat down next at a library's computer had the whole of a letter pasted there
   it('go from the tab as the reel of a letter pasted in is made, and a question stays, for its own page to be loaded again', () => {
-    const letter = 'Dear Mrs Okafor, about your tenancy at 12 Elm Row. '.repeat(20);
+    const letter = 'Dear Mrs Okafor,\nAbout your tenancy at 12 Elm Row.\nYours sincerely, A Bell';
     for (const [words, left] of [[letter, ''], ['how do bees make honey', 'how do bees make honey']]) {
       sentFirst(tab, 'mine', [words]);
       keepSaid(tab, 'mine', [words]);

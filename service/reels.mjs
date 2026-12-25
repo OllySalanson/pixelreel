@@ -1594,7 +1594,7 @@ export class Reels {
    * Gives up on a reel started with begin(), saying why in words for whoever is waiting on its page; `paused` if no reel
    * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones;
    * `givenBack` if it is not counted as one of its maker's reels, as it failed through no doing of theirs (door.mjs);
-   * `unread` if the page it was given would not open, or had nothing in it, so its maker's box can say that of the link and of no other (settleAsked, site/js/notes.js);
+   * `unread` if the page it was given would not open, or had nothing in it to make one of, so its maker's box can say that of the link and of no other (settleAsked, site/js/notes.js);
    * `plain` unless `error` is its writer's own words, which may say again what was asked (whyNot()).
    */
   async fail(id, error, { paused = false, givenBack = false, unread = false, plain = true } = {}) {

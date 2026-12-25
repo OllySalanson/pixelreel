@@ -9,7 +9,7 @@ import { deviceStorage, tabStorage, YOU } from './stored.js';
 export const WORDS_KEEP_MS = 24 * 3600_000;
 
 /** Every place in a tab that has somebody's own words in it: in a reel's box (its id after it, `make` for the home page's), asked of a reel still being made (its id), typed before the box was awake (boot.js, its id), come back unmade, what its reel was asked, the file that was in a box, who to ring about what was asked, a line of a reel half changed (its id after it), and the lines of a letter its reel shows (its id). */
-export const TAB_WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', early: 'pixelreel-early:', unmade: 'pixelreel-unmade', said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:', slip: 'pixelreel-slip:' };
+export const TAB_WORDS_AT = { box: 'pixelreel-notes:', asked: 'pixelreel-asked:', early: 'pixelreel-early:', unmade: 'pixelreel-unmade', short: 'pixelreel-short', said: 'pixelreel-said', file: 'pixelreel-file', help: 'pixelreel-help', line: 'pixelreel-line:', slip: 'pixelreel-slip:' };
 
 /** Where one of the site's own questions waits, pressed on the wall of them (examples.js), for the box on the home page to play it. */
 export const WALL_ASKED = `${TAB_WORDS_AT.asked}wall`;

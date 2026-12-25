@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { startNotes } from '../site/js/notes.js';
-import { claimWanted, tabWord } from '../site/js/unsent.js';
+import { MINE_LEARNT } from '../site/js/mine.js';
+import { claimWanted, forgetWords, tabWord, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 import { holdsWords } from './small-page.js';
 
 const REEL = 'thereelitasksmoreabout', MINUTE = 60_000;
@@ -44,6 +45,8 @@ function home({ local, session, hash = '', answers }) {
     press, type(words) { parts['mynotes-box'].value = words; for (const fn of heard['mynotes-box:input'] ?? []) fn({}); },
     tick(on) { parts['mynotes-more-on'].checked = on; for (const fn of heard['mynotes-more-on:change']) fn({}); },
     async signedIn(makes = true) { const asks = sent.length; claimWanted(tabWord(session), local, session); for (const fn of heard['window:pixelreel-account'] ?? []) fn({ detail: { signedIn: true, here: true } }); await (makes ? until(() => sent.length > asks) : wait(200)); await wait(30); },
+    signedOut() { local.removeItem('pixelreel-mine'); forgetWords(local, { tab: session }); for (const fn of heard[`window:${WORDS_FORGOTTEN}`] ?? []) fn({}); },
+    learnt() { for (const fn of heard[`doc:${MINE_LEARNT}`] ?? []) fn({}); },
     asked: () => sent.map(({ next = null, notes }) => [next, ...notes]), more: () => (parts['mynotes-more'].hidden ? 'no tick' : parts['mynotes-more-on'].checked)
   };
 }
@@ -82,6 +85,35 @@ describe('asked as more about a reel, with a sign-in or a payment on the way', (
     const back = home({ local, session, hash: '#paid=yes', answers: [BUSY] });
     await back.press();
     assert.deepEqual(back.asked(), [[null, 'Why is the sea salty?']], 'it was sent as more about the reel of the ask before');
+  });
+
+  it('is about none, paid for, where the tick was taken out and Make it not pressed again', async () => {
+    const page = home({ local, session, answers: [USED_UP] });
+    page.type('And in winter?');
+    page.tick(true);
+    await page.press();
+    page.tick(false);
+    page.type('Why is the sea salty?');
+    const back = home({ local, session, hash: '#paid=yes', answers: [BUSY] });
+    back.type('Why is the sea salty?');
+    await back.press();
+    assert.deepEqual(back.asked(), [[null, 'Why is the sea salty?']]);
+  });
+
+  it('is about none of the last one\'s reels, once they have signed out on the open page, here or in another tab', async () => {
+    for (const leaves of [(page) => page.signedOut(), (page) => { local.removeItem('pixelreel-mine'); page.learnt(); }]) {
+      local.setItem('pixelreel-mine', JSON.stringify([{ id: REEL, title: 'Why leap years?', key: 'k'.repeat(22), made: Date.now() - 2 * MINUTE, seen: Date.now() - MINUTE }]));
+      const page = home({ local, session, answers: [USED_UP] });
+      page.type('And in winter?');
+      page.tick(true);
+      await page.press();
+      leaves(page);
+      page.type('Why is the sea salty?');
+      await page.press();
+      assert.deepEqual(page.asked().at(-1), [null, 'Why is the sea salty?']);
+    }
+    const next = home({ local, session, hash: '#paid=yes', answers: [BUSY] });
+    assert.equal(next.more(), 'no tick', 'nor for whoever pays here next');
   });
 
   it('shows the tick after a sign-in, so that nothing asked next is about a reel nobody can see it is', async () => {
