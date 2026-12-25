@@ -4,7 +4,7 @@
 // pages still give, was in the hands of its charity's administrators that day.
 import { HOLIDAYS, mayBeShut, shutSays, untilSays } from './open.js';
 import { ANYWHERE, countryOf, NATIONS } from './place.js';
-import { emergencyNumber, sayUrgent } from './urgent.js';
+import { emergencyNumber, numberLink, sayUrgent } from './urgent.js';
 
 const EVERY_DAY = (from, to) => [[1, 7, from, to]], WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 const ALWAYS = 'free, day and night';
@@ -181,9 +181,9 @@ const link = (doc, href, words) => Object.assign(doc.createElement('a'), { href,
 const make = (doc, tag, className, ...inside) => { const el = Object.assign(doc.createElement(tag), className ? { className } : {}); el.append(...inside); return el; };
 /** `lines` (linesOf), each to be pressed. */
 function listOf(doc, lines) {
-  const besides = ({ asks, lines: own }) => make(doc, 'span', 'helpline-about helpline-others', asks, ...own.flatMap((one) => [' ', make(doc, 'span', '', `${one.who} `, link(doc, `tel:${digits(one.ring)}`, one.ring), ...(one.about ? [` ${one.about}`] : []))]));
+  const besides = ({ asks, lines: own }) => make(doc, 'span', 'helpline-about helpline-others', asks, ...own.flatMap((one) => [' ', make(doc, 'span', '', `${one.who} `, numberLink(doc, `tel:${digits(one.ring)}`, one.ring), ...(one.about ? [` ${one.about}`] : []))]));
   const list = make(doc, 'ul', 'helplines', ...lines.map(({ who, about, ring, find, others }) => make(doc, 'li', '',
-    ...(ring ? [make(doc, 'span', 'helpline-who', who), ' ', link(doc, `tel:${digits(ring)}`, ring)] : [Object.assign(link(doc, find, who), { rel: 'noopener noreferrer' })]),
+    ...(ring ? [make(doc, 'span', 'helpline-who', who), ' ', numberLink(doc, `tel:${digits(ring)}`, ring)] : [Object.assign(link(doc, find, who), { rel: 'noopener noreferrer' })]),
     ...(about ? [' ', make(doc, 'span', 'helpline-about', about)] : []), ...(others ? [' ', besides(others)] : []))));
   list.setAttribute('role', 'list');
   return list;
@@ -229,7 +229,7 @@ export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), 
   // `brief`: the one number to ring and a kind word, for the end of a reel that has the rest over it
   const doc = holder.ownerDocument, all = troubleWords(kind, place, now, also), plain = (words) => (words?.every((part) => typeof part === 'string') ? words : null);
   const { first, lines, then } = brief ? { first: null, lines: all.lines.slice(0, 1).map((line) => ({ ...line, others: null })), then: plain(all.then) ?? plain(all.first) } : all;
-  const said = (parts, className) => make(doc, 'p', className, ...parts.map((part) => (typeof part === 'string' ? part : link(doc, `tel:${digits(part.ring)}`, part.says))));
+  const said = (parts, className) => make(doc, 'p', className, ...parts.map((part) => (typeof part === 'string' ? part : numberLink(doc, `tel:${digits(part.ring)}`, part.says))));
   const [leave, after] = !brief && (LEAVES.includes(kind) || LEAVES.includes(also)) ? wayOut(doc) : [];
   Object.assign(holder.dataset, { kind: mark, urgentPlace: place });
   AS_SAID.set(holder, [trouble, { brief, also, grown }]);
