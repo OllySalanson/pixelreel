@@ -940,8 +940,7 @@ export function startWatching() {
         if (err.account && !moment.trouble && !urgent) sayPlans(remakeSays);   // nothing is sold under who to ring
         joining = false;
         if (err.signUp && door) {
-          keepWanted(deviceStorage(), wantedAs(button), { own: tabKeeps });
-          door.signUp(err.message, { from: button });
+          door.signUp(err.message, { from: button, asked: keepWanted(deviceStorage(), wantedAs(button), { own: tabKeeps }) ? 'again' : null });
         }
         for (const each of remakes) each.disabled = false;
         // off while it asked, it had let go of the keyboard: back on it, unless the account panel has it (access hunt F2, 18 Dec 2026)
