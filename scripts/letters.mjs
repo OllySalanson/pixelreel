@@ -6,9 +6,12 @@ const PICTURES = /(?:[\p{Emoji_Presentation}\p{Emoji_Modifier}\u{1F000}-\u{1FAFF
 /** What goes with them and is not seen: joiners, and what makes a sign a picture or a key. */
 const UNSEEN = /\u200d|\u20e3|\ufe0f/gu;
 /** Little pictures that say something, and the sign for each that there is: with "no" left out, "\u{1F6AB} Ibuprofen" said to take it (25 Dec 2026). */
-const SIGNS = { '\u2795': '+', '\u2796': '-', '\u2797': '\u00f7', '\u2753': '?', '\u2757': '!', '\u2705': '\u2713', '\u274c': '\u2717', '\u274e': '\u2717', '\u26d4': '\u2717', '\u{1F6AB}': '\u2717', '\u{1F51F}': '10' }, SIGN = new RegExp(Object.keys(SIGNS).join('|'), 'gu');
+const SIGNS = Object.fromEntries(Object.entries({
+  '+': '\u2795', '-': '\u2796', '\u00f7': '\u2797', '=': '\u{1F7F0}', '?': '\u2753\u2754', '!': '\u2757\u2755', '\u2713': '\u2705\u{1F44D}', '\u25b2': '\u{1F53A}\u{1F53C}\u23eb\u{1F4C8}', '\u25bc': '\u{1F53B}\u{1F53D}\u23ec\u{1F4C9}',
+  '\u2717': '\u274c\u274e\u26d4\u{1F6AB}\u{1F6D1}\u{1F6AD}\u{1F6B1}\u{1F6B3}\u{1F6B7}\u{1F4F5}\u{1F44E}'
+}).flatMap(([sign, ones]) => [...ones].map((one) => [one, sign]))), SIGN = new RegExp(Object.keys(SIGNS).join('|'), 'gu');
 /** `said` with those signs, and a gap between a figure on a key and a plain one: "2\ufe0f\u20e3500mg" was "2500mg". */
-const signed = (said) => said.replace(SIGN, (one) => SIGNS[one]).replace(/\u20e3(?=\d(?!\ufe0f?\u20e3))/gu, ' ');
+const signed = (said) => said.replace(SIGN, (one) => SIGNS[one]).replace(/(\d?)\u{1F51F}(?=(\d?))/gu, (_, before, after) => `${before}${before && ' '}10${after && ' '}`).replace(/\u20e3(?=\d(?!\ufe0f?\u20e3))/gu, ' ');
 
 /** The alphabets DejaVu Sans has, as its own list of letters says: none of India's, nor Chinese, Japanese, Korean, Thai or Ethiopic. */
 const OURS = /^[\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Armenian}\p{Script=Georgian}\p{Script=Common}\p{Script=Inherited}]*$/u;
