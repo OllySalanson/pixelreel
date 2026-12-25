@@ -120,6 +120,6 @@ describe('the phone that pesters', () => {
     const script = read('site/js/pocket.js');
     assert.match(script, /if \(asked\) aloud\.textContent = /);
     assert.match(script, /setInterval\(\(\) => \{ if \(seen && !trying && !document\.hidden && !calm\(\) && /);
-    assert.match(css, /html\[data-motion="off"\] \.fone \* \{ animation: none; \}\n@media \(prefers-reduced-motion: reduce\) \{ \.fone \* \{ animation: none; \} \}/);
+    assert.match(css, /html\[data-motion="off"\] \.fone \* \{ animation: none; \}\n@media \(prefers-reduced-motion: reduce\) \{ html:not\(\[data-motion="on"\]\) \.fone \* \{ animation: none; \} \}/, 'unless Moving was chosen');
   });
 });
