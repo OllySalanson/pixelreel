@@ -9,6 +9,8 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { dangerIn, filmDanger } from './danger.js';
+import { madeTo } from './madeto.js';
+import { isStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -433,7 +435,7 @@ const BESIDES_PET = has('kids|children|he|hes|him|uncle|stepdad|dad|brother|coac
 const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
-export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'low', 'talk'];
+export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'stalked', 'marry', 'cut', 'low', 'talk'];
 
 /**
  * Whether a reel whose moment is `kind` goes on no list, as the next to open Pixel Reel on the family's tablet would come across it (putAway in mine.js):
@@ -441,7 +443,7 @@ export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', '
  * a letter from the bank after a death has who to ring over it, and is an ordinary letter too, which whoever it came to comes back for.
  */
 export const goesAway = (kind, given = false) => Boolean(kind) && !['ordinary', 'everyday'].includes(kind) && !(given && !HURT.includes(kind));
-const HURT = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'held', 'low', 'unsure'];
+const HURT = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'held', 'stalked', 'marry', 'cut', 'low', 'unsure'];
 
 // How an office writes to somebody: how it greets them, how it ends, and the number it knows them by
 const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|parents?|carers?|customers?|tenant|resident|occupier|patient|colleagues?|member|client|applicant|juror)\b/i,
@@ -524,6 +526,8 @@ const SAYS_FEAR = new RegExp(`\\b(?:${[
 const DENIES = /\b(?:lies?|liars?|lying|(?:not|never|isn'?t|aint) (?:\w+ )?true|untrue|yeah,? right|as if|(?:they|you|we) (?:never|always) (?:do|are|is)|not (?:for )?(?:me|us|him|her)|(?:but|except|only) (?:me|us|him|her|i|we)|(?:i|we) (?:am|are|was|were|will be|always (?:am|are))(?=[,.!?]| always| every| again|$)|no more)\b/i;
 /** Whether a line beside a paste, or by itself in the middle of one, is of somebody who may want to talk: of themselves, or, beside an office's `letter`, of anybody. Not what is played, or said for fun, nor a line of a story. */
 const mayTalk = (line, letter = false) => { if (!SAYS_FEAR.test(line.replace(/[\u2019\u2018]/g, "'")) || !(letter || OF_THEM.test(line)) || SPEECH.test(line)) return false; const said = mended(line); return !isTold(said) && !PLAYED.test(said) && !FOR_FUN.test(said); };
+/** That somebody has followed them for days, and not only tonight: only then is there anybody to ring but the police. */
+const GOES_ON = / (?:stalk[a-z]*|ex|every (?:single )?(?:day|morning|night|evening|week|time i (?:go|leave|finish))|for (?:days|weeks|months|years)|weeks|months|keeps (?:standing|sitting|waiting|turning|coming|showing|parking|driving)) /;
 /** The rules where somebody is hurt by a person who may be in the room. */
 const BY_SOMEBODY = ['touch', 'hit', 'held'];
 /**
@@ -533,7 +537,10 @@ const BY_SOMEBODY = ['touch', 'hit', 'held'];
 export function alsoIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const first = troubleIn(words);
-  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held'].includes(first) ? first : null;
+  if (first === 'stalked') return GOES_ON.test(mended(ownWords(words))) ? first : null;
+  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
+  const made = madeToIn(words) ?? stalkedIn(words);
+  if (made) return made;
   const own = ownWords(words), told = foodOut(mended(own).replace(AS_JOKE, ' ')), said = soundsOut(told.replace(MINDS_US, ' childminder'));
   if (caredFor(told)) return 'cared';
   const heard = RULES.find(({ kind, must = [], says, not = [] }) => BY_SOMEBODY.includes(kind) && must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said)));
@@ -729,12 +736,25 @@ const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|
  * What kind of trouble of their own `words` tell of, as one of KINDS, or null. 'talk' is somebody telling something, about somebody or
  * somewhere, that none of the rules know: who to ring if something is wrong, and no more.
  */
-export const troubleIn = (words) => heardIn(words);
+export const troubleIn = (words) => atOnce(readTrouble(words));
 /**
  * The same, and emergencyIn and promiseOnly, a line at a time, for whoever has others waiting (inTurns in service/moment.mjs). The service reads for all its visitors with one hand, and
  * while it read one long page of somebody's own every other visitor waited (25 Dec 2026).
  */
-export const readTrouble = (words) => hears(words);
+export function* readTrouble(words) {
+  const kind = yield* hears(words);
+  return [null, 'talk', 'child', 'home'].includes(kind) ? madeToIn(words) ?? (kind !== 'child' || !YOUNG.test(` ${mended(words)} `) ? stalkedIn(words) : null) ?? kind : kind;   // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it
+}
+/** What `one` hears in what somebody typed themselves, that is no story and no lesson. */
+function byOwnWords(words, one) {
+  if (typeof words !== 'string' || words.length > MOST) return null;
+  const said = mended(ownWords(words)).replace(AS_JOKE, ' ');
+  return isTold(said) ? null : one(said);
+}
+/** What somebody is being made to have done to them (madeTo): 'marry', 'cut', or null. */
+const madeToIn = (words) => byOwnWords(words, madeTo);
+/** 'stalked' where somebody will not leave them alone. A child who is followed by another has Childline first. */
+const stalkedIn = (words) => byOwnWords(words, (said) => (isStalked(said) ? 'stalked' : null));
 
 const heardIn = (words, tidy) => atOnce(hears(words, tidy));
 function* hears(words, tidy = (said) => said) {
@@ -826,9 +846,9 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
 export const emergencyIn = (given) => atOnce(readEmergency(given));
 export function* readEmergency(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
-  // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
-  if (danger && !(danger === 'crime' && ![null, 'talk'].includes(yield* hears(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
-  if (kind === 'unsure' && !harm && onlyAThing(words) && !(yield* hears(given))) return null;
+  // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too. Whoever is followed may have them there now, so theirs stays 999, with who to ring under it where it goes on (alsoIn)
+  if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(yield* readTrouble(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
+  if (kind === 'unsure' && !harm && onlyAThing(words) && !(yield* readTrouble(given))) return null;
   return kind !== 'sign' && harm ? 'harm' : kind;
 }
 
