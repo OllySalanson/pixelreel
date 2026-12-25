@@ -4221,6 +4221,14 @@ describe('before the page is drawn', () => {
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\nhtml\[data-short\] \.watch \.reel:not\(\.is-full\) \{ display: grid; grid-template-columns: minmax\(0, max\(12rem, \(100svh - var\(--over\) - var\(--fit, 0px\)\) \* 16 \/ 9\)\) minmax\(calc\(23rem - var\(--u\) \* 4\), 1fr\);/, 'site.css puts its words and buttons beside its picture there');
   });
 
+  it('keeps the lines of a heading apart in OpenDyslexic, whose letters are half as tall again, and leaves the pixel letters as they are', () => {
+    const files = readdirSync(root('site/css')).map((name) => readFileSync(root(`site/css/${name}`), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+    const [, but, lead] = /\nhtml\[data-font="opendyslexic"\] :is\(h1, h2, h3\):not\(([^{\n]+)\),\nhtml\[data-font="opendyslexic"\] :is\(\.asked-one span, \.starter, \.poster-title, \.floor-answer, \.drop-over-title, \.real-list strong\):not\(\.asked-big \*\) \{ line-height: ([\d.]+); \}/.exec(files.join('\n'));
+    assert.ok(lead >= 1.4, 'it stands 1.12 of its size over the line and hangs 0.3 under it');
+    const left = but.split(', '), titled = files.flatMap((css) => [...css.matchAll(/(?:^|\n)\s*([^{}@]+?)\s*\{([^{}]*)\}/g)]).filter(([, , says]) => /var\(--pixel\)/.test(says)).flatMap(([, named]) => named.split(', '));
+    for (const one of titled.filter((named) => /\bh[123]$|-title$/.test(named))) assert.ok(left.some((name) => one.endsWith(name)), `${one} is in the pixel letters, which are not OpenDyslexic's`);
+  });
+
   // 23 Dec 2026: from 641 to 651 tall, a 1366 x 768 laptop's page among them, boot.js said it fits and the player, measured
   // as its reel came, that it does not, and the box dropped from beside the reel to a screen further down
   it('has the player fit wherever that rule says it does, so the page is not drawn one way and then another', () => {

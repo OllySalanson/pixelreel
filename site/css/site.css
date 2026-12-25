@@ -107,6 +107,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.25rem
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
+/* OpenDyslexic stands 1.12 of its size over the line and hangs 0.3 under it, where Lexend is 0.75 and 0.23: in headings as close as Lexend's, each line ran into the
+   next, for just the people who chose those letters (25 Dec 2026). Not the front page's, whose two lines are apart already, nor those in the pixel letters */
+html[data-font="opendyslexic"] :is(h1, h2, h3):not(.hero h1, .reel-title, .mynotes-title, .which-title, .daily-top h1, .rules-ask h2, .today-board h2),
+html[data-font="opendyslexic"] :is(.asked-one span, .starter, .poster-title, .floor-answer, .drop-over-title, .real-list strong):not(.asked-big *) { line-height: 1.4; }   /* and a question under its picture, and what else is said as big */
+@media print { html[data-font="opendyslexic"] :is(#sheet-title, .storyboard .step h3) { line-height: 1.25; } }   /* but for the sheet, which is to be one */
 h1, h2, h3, p, li, dd, summary { overflow-wrap: break-word; }   /* a long word breaks rather than run off a small screen */
 h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-width: min(15em, 100%); }
 h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
@@ -2273,6 +2278,7 @@ dialog { color: var(--ink); }
   .theatre { width: min(100vw - 1.5rem, 62rem, max(34rem, (100dvh - 26rem) * 16 / 9)); min-width: 0; }
   .theatre-in { padding: 0.75rem 1rem 0.9rem; }
   .theatre-head { flex-wrap: nowrap; margin-bottom: 0.6rem; }
+  html[data-font="opendyslexic"] .theatre-head { margin-bottom: 0.15rem; }   /* its name's line is that much taller */
   .theatre-words { min-width: 0; }
   .theatre-head h2 { max-width: none; font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .theatre .reel-words { min-height: 2lh; }
@@ -2383,7 +2389,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-list { margin-top: 1rem; }
 #you-cards:not([data-settled]) :is(.you-list > li:not(.you-top), .who-from) { visibility: hidden; }   /* until each key answers and none moves again (you.js) */
 .you-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding: 0.85rem 0; }
-.you-list h2 { max-width: none; min-height: 1.2em; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }   /* its line is there before its words are */
+.you-list h2 { max-width: none; min-height: 1.2em; min-height: 1lh; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }   /* its line is there before its words are */
 .you-list p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
 .you-list p:empty { display: none; }
 .you-list p a { color: var(--ink); }
