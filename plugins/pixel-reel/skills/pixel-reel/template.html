@@ -7610,6 +7610,8 @@ const BRINGS = new Set(['arrive', 'grow']);
 const TAKES = new Set(['leave', 'shrink', 'launch']);
 /** The id of the thing that is gone once move `m` is done: the one that leaves, or the one that is eaten. Undefined for a move that takes nothing away. */
 const takenBy = (m) => (m.do === 'eat' ? m.what : TAKES.has(m.do) ? m.who : undefined);
+/** Whether move `i` of `moves`, begun at their `times`, brings back a thing that has been on the stage and gone from it: the nurse who goes at noon and is back at six. */
+const isBack = (moves, times, i) => BRINGS.has(moves[i].do) && moves.some((m, j) => takenBy(m) === moves[i].who && (times[j] < times[i] || (times[j] === times[i] && j < i)));
 /** The id of the thing that leaves its own spot free once move `m` is done, other than by a walk: one that is gone (takenBy), or put on another. */
 const leftBy = (m) => (m.do === 'put' ? m.what : takenBy(m));
 /** What falls as the weather does, drawn as the weather is rather than as a picture: rain, snow and confetti, by the names a reel may give them. */
@@ -8008,7 +8010,8 @@ function stillSo(pictures) {
 const NOT_LEFT = new Set(['leave', 'launch', 'shrink', 'break', 'burst', 'change']);
 /** The ids of the things on stage `p` that stand where stage `was`, before it in the same place, left them. */
 function standing(p, was) {
-  const left = was.things.filter((th) => !was.moves.some((m) => (NOT_LEFT.has(m.do) && m.who === th.id) || (m.do === 'eat' && [th.id, th.is].includes(m.what))))
+  const back = (i, id) => was.moves.some((m, j) => j > i && BRINGS.has(m.do) && m.who === id);
+  const left = was.things.filter((th) => !was.moves.some((m, i) => (NOT_LEFT.has(m.do) && m.who === th.id && !(TAKES.has(m.do) && back(i, th.id))) || (m.do === 'eat' && [th.id, th.is].includes(m.what))))
     .map((th) => ({ ...th, spot: was.moves.findLast((m) => m.do === 'walk' && m.who === th.id)?.to ?? th.spot }));
   const same = (a, b) => a.spot === b.spot && (a.up === true) === (b.up === true) && (a.is === b.is || (isSomeone(a) && isSomeone(b))) && (a.id === b.id || (a.label !== undefined && a.label === b.label));
   return p.things.filter((th) => left.some((one) => same(th, one))).map((th) => th.id);
@@ -8463,7 +8466,7 @@ function landings(p, times) {
   let n = 0;
   return p.things.map((th) => {
     if (p.stands?.includes(th.id)) return -1;
-    if (p.moves.some((m) => BRINGS.has(m.do) && m.who === th.id)) return 0;
+    if (p.moves.some((m, i) => BRINGS.has(m.do) && m.who === th.id && !isBack(p.moves, times, i))) return 0;
     const first = Math.min(Infinity, ...times.filter((_, i) => ['who', 'on', 'from', 'to', 'what'].some((key) => p.moves[i][key] === th.id)));
     return Math.max(0, Math.min(LANDS * n++, first - IN_TIME));
   });
@@ -8554,6 +8557,13 @@ function layout(t, p, times, drawn, still = false) {
     if (m.do === 'cheer' && m.who === undefined) { for (const th of things.values()) if (isSomeone(th)) th.events.push({ do: 'cheer', at, rests: rests[i] }); return; }
     const th = things.get(m.who ?? m.on);
     if (!th) return;
+    if (isBack(p.moves, times, i)) {
+      // there until it goes, and again from when it is back, with nothing left on it of how it went: it was not seen at all, before or after (25 Dec 2026)
+      if (t < at) return;
+      Object.assign(th, { gone: Infinity, events: [], walking: false });
+      delete th.put;
+      delete th.orbits;
+    }
     if (m.do === 'arrive') th.from = at;
     if (m.do === 'leave') th.gone = Math.min(th.gone, at);
     if (m.do === 'walk' && t >= at) {
@@ -8617,6 +8627,7 @@ function lastLeft(p, times, things) {
   p.moves.forEach((m, i) => {
     const id = m.do === 'burst' && things.get(m.who)?.up && !m.again ? m.who : takenBy(m);
     if (things.has(id) && !(goes.get(id)?.at <= times[i])) goes.set(id, { at: times[i], by: m.do });
+    if (isBack(p.moves, times, i)) goes.delete(m.who);
   });
   if (!goes.size || goes.size < things.size) return null;
   const [id, { by }] = [...goes].reduce((a, b) => (b[1].at >= a[1].at ? b : a));
@@ -10068,6 +10079,14 @@ function shotAt(t, px, stage, look, drawn, still) {
   return kept.glides ? towards(from, shot, t) : shot;
 }
 
+/** What a bar does where its words say so: "its temperature falls", "turning the heating down". */
+const FALLS = /\b(?:falls?|falling|fell|drops?|dropp(?:ed|ing)|down|lower(?:s|ed|ing)?|drain(?:s|ed|ing)?|runs? (?:out|low)|empt(?:y|ies|ied)|shrinks?|loses?|sinks?|fades?)\b/i;
+/** How full the bar of move `i` is as it begins: as the one before it on the same thing left it, all of it where its own words say that it falls, or not at all. It always filled up from nothing: "its temperature falls" was a bar going up. */
+function fullBefore(moves, times, i) {
+  const before = moves.filter((m, j) => m.do === 'meter' && m.on === moves[i].on && (times[j] < times[i] || (times[j] === times[i] && j < i))).at(-1);
+  return before ? before.to ?? 1 : (moves[i].to ?? 1) < 1 && FALLS.test(moves[i].cue ?? '') ? 1 : 0;
+}
+
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
 function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, drawn, shot = null) {
   const live = (i) => t >= times[i], rests = p.moves.map((_, i) => (still ? Infinity : restsAt(p, times, i)));
@@ -10172,7 +10191,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
     }
     if (m.do === 'meter') {
       const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12, things);
-      const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
+      const k = px.tween(t, at, 2, fullBefore(p.moves, times, i), m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
     // one number over a thing at a time: the next takes the last one's place
@@ -10200,7 +10219,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, isBack, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {

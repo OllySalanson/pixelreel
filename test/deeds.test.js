@@ -48,6 +48,27 @@ describe('a reel written before fight, change, eat, pour and orbit', () => {
   });
 });
 
+describe('what goes and comes back', () => {
+  const seen = (moves, t, still) => at(scene(moves), t, still).of(ONE).n > 0;
+
+  it('is there until it goes, and again from when it is back', () => {
+    // 25 Dec 2026: a nurse who left at noon and was back at six was in no moment of her scene
+    for (const goes of ['leave', 'shrink', 'launch']) for (const comes of ['arrive', 'grow']) {
+      const moves = [{ do: goes, who: 'a', at: 2 }, { do: comes, who: 'a', at: 6 }];
+      assert.deepEqual([1.5, 5.8, 7.5].map((t) => seen(moves, t)), [true, false, true], `${goes}, then ${comes}`);
+      assert.ok(seen(moves, 9, true), 'and in the still picture of it');
+      assert.ok(!seen([moves[0], moves[1], { do: goes, who: 'a', at: 9 }], 12), 'and gone for good when it goes again');
+    }
+    const eaten = [{ do: 'eat', who: 'b', what: 'a', at: 2 }, { do: 'arrive', who: 'a', at: 7 }];
+    assert.deepEqual([1.5, 6.5, 8.5].map((t) => seen(eaten, t)), [true, false, true], 'the plate, filled again');
+  });
+
+  it('is brought once where it was not there before', () => {
+    const moves = [{ do: 'arrive', who: 'a', at: 2 }, { do: 'leave', who: 'a', at: 4 }, { do: 'arrive', who: 'a', at: 7 }];
+    assert.deepEqual([1, 3, 6, 8].map((t) => seen(moves, t)), [false, true, false, true]);
+  });
+});
+
 describe('a fight', () => {
   const moves = [{ do: 'fight', who: 'a', to: 'b', at: 1 }];
 
