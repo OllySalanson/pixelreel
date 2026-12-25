@@ -55,6 +55,9 @@ describe('a line as the voice is given it', () => {
     // the half of the day was run into it, "ten thirtyam" and "ten o'clockam", and 10:00-16:00 was no time from one to another (25 Dec 2026)
     ['Your appointment is at 10:30am, or 7:05 PM.', 'Your appointment is at ten thirty am, or seven oh five PM.'], ['Arrive at 10:00am.', 'Arrive at ten am.'], ['Be there by 9:00 a.m. on Monday.', 'Be there by nine a.m. on Monday.'],
     ['Open 10:00-16:00.', "Open ten o'clock to sixteen hundred."], ['Open 9:00am - 5:30pm, but come between 9:30 and 10:30am.', 'Open nine am to five thirty pm, but come between nine thirty and ten thirty am.'], ['It is 10:30. Amy is late.', 'It is ten thirty. Amy is late.'],
+    ['Open 9am-5:30pm, the club is 6-7:30pm.', 'Open 9am to five thirty pm, the club is 6 to seven thirty pm.'], ['Open 8.30am-6.30pm.', 'Open eight thirty am to six thirty pm.'], ['Your slot is 10:00 – 11:30.', "Your slot is ten o'clock to eleven thirty."],
+    // but a dash that is a breath, or a minus, stays one
+    ['It leaves at 10:05 - 10:20 is the next.', 'It leaves at ten oh five - ten twenty is the next.'], ['Doors 19:00 - 19:30 show.', 'Doors nineteen hundred - nineteen thirty show.'],
     ['Doors open at 6.30pm, 1.12 to 1.24pm is free.', 'Doors open at six thirty pm, one twelve to one twenty-four pm is free.'],
     ['Arrive by 10.25 for a 10.40 appointment.', 'Arrive by ten twenty-five for a ten forty appointment.'],
     ['It grew by 4.25 per cent, to 4.15.'], ['A fever over 101.5 is high.'], ['It is about 3.45 metres long.']
