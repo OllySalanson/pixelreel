@@ -187,13 +187,15 @@ export const isSomebody = (text) => filedUnder(text).some((key) => called.has(ke
 /** The player's own thing a name or word on the bank's lists is another name for (BUILT_IN_WORDS), as written, or null. */
 export const builtInWord = (text) => filedUnder(text).map((key) => builtInWords.get(key)).find(Boolean) ?? null;
 
+/** What several of a thing are with an "es" on the end, and not only an "s": "Rates" was a rat, and "fines" the fin of a fish (25 Dec 2026). */
+const SEVERAL_ES = /(?:s|x|z|ch|sh|o)es$/;
 /** A word as one of a thing, and as several: "tomatoes" may be tomato, "leaves" leaf, "bee" bees. The word as given comes first. */
 function forms(word) {
   const out = [word];
   if (word.length > 3) {
     if (word.endsWith('ies')) out.push(`${word.slice(0, -3)}y`);
     if (word.endsWith('ves')) out.push(`${word.slice(0, -3)}f`, `${word.slice(0, -3)}fe`);
-    if (word.endsWith('es')) out.push(word.slice(0, -2));
+    if (SEVERAL_ES.test(word)) out.push(word.slice(0, -2));
     if (word.endsWith('s') && !word.endsWith('ss')) out.push(word.slice(0, -1));
   }
   out.push(`${word}s`, `${word}es`);
