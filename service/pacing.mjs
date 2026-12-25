@@ -192,7 +192,9 @@ export function pacePicture(picture, say, seconds, words = null) {
   const usual = USUAL[picture.type];
   const asked = { every: picture.every ?? usual, start: picture.start ?? 0.6 };
   if (picture.type === 'chat') return { ...picture, ...fitPace(labels.map(() => null), seconds, { ...asked, quickest: CHAT_QUICKEST }) };
-  const { times: _before, ...rest } = picture;   // a recording's own, which this one's even beat would not write over: its rows came in as the old one said them (25 Dec 2026)
+  // but not a recording's own times, which this one's even beat would not write over: its rows came in as the old one said them (25 Dec 2026)
+  const rest = { ...picture };
+  delete rest.times;
   return { ...rest, ...fitTimes(spokenAt(labels, say, seconds, { said: words }), seconds, asked) };
 }
 
