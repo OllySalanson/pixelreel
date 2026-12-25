@@ -9,6 +9,7 @@ import { Linter } from 'eslint';
 import { createBank, keptBank, shrunk, STAND_IN } from '../service/bank.mjs';
 import { campaignDays, CLAUDE_ADDRESSES, dayFullSays, inRanges, LIMITS, limitProblems, limitSet, peterMs, RateLimit, reelMs, SearchAllowance, slipProblems } from '../service/limits.mjs';
 import { ONLY } from '../src/library.js';
+import { lastingOf } from '../service/lasting.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
@@ -2561,6 +2562,54 @@ describe('the service over HTTP', async () => {
     await client.close();
   });
 
+  it('gives Claude the words of a lasting page to start from, where its link "may have been deleted"', async () => {
+    const client = await connect(), name = 'why-does-popcorn-pop', { question, scenes } = lastingOf(name);
+    const got = await client.callTool({ name: 'get_reel', arguments: { id: `https://reels.example/watch/${name}` } });
+    assert.equal(got.isError, undefined, words(got));
+    assert.ok(words(got).startsWith(`"${question}" is one of Pixel Reel's own examples, at https://reels.example/watch/${name}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves"), and with a picture you choose for each scene that has none here, as its own was drawn for it alone:`), words(got).slice(0, 400));
+    assert.deepEqual([got.structuredContent.example, got.structuredContent.reel.title, got.structuredContent.reel.scenes], [name, question, scenes]);
+    const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
+    assert.equal(made.isError, undefined, words(made));
+    for (const tool of ['get_reel_video', 'delete_reel']) assert.match(words(await client.callTool({ name: tool, arguments: { id: `https://reels.example/watch/${name}`, ...(tool === 'delete_reel' ? { key: 'anything' } : {}) } })), /^"Why does popcorn pop\?" is one of Pixel Reel's own examples/);
+    await reels.idle();
+    await client.close();
+  });
+
+  it('gives Claude the words Pixel Reel\'s own page plays, where there is a till: not that it is free', async () => {
+    const { InMemoryTransport } = await import('@modelcontextprotocol/sdk/inMemory.js');
+    const said = async (till) => {
+      const server = createMcpServer({ reels, baseUrl: 'https://reels.example', till }), client = new Client({ name: 'test', version: '1' }), [ours, theirs] = InMemoryTransport.createLinkedPair();
+      await Promise.all([server.connect(ours), client.connect(theirs)]);
+      const got = await client.callTool({ name: 'get_reel', arguments: { id: 'https://reels.example/watch/pixel-reel' } });
+      await client.close();
+      return got.structuredContent.reel.scenes.map(({ say }) => say).join(' ');
+    };
+    const own = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).scenes.map(({ say }) => say).join(' ');
+    assert.deepEqual([await said(false), await said(true)], [own('pixel-reel'), own('pixel-reel-till')]);
+  });
+
+  it('is over with an answer once its tool is, though whoever asked has hung up: it was held for, and paid for, for twenty minutes', async () => {
+    const work = [], slow = Object.create(reels, { status: { value: async (id) => { await new Promise((done) => { setTimeout(done, 300); }); return reels.status(id); } } });
+    const awake = { on: true, during: (what, job) => job, client: (one) => one, answer: (req, res, answer) => { const one = { over: false }; work.push(one); return Promise.resolve(answer(req, res)).finally(() => { one.over = true; }); }, start() {}, stop() {} };
+    const other = createService({ reels: slow, baseUrl: 'https://reels.example', limits, keepAwake: awake });
+    await new Promise((ok) => { other.listen(0, '127.0.0.1', ok); });
+    try {
+      const ask = (signal) => fetch(`http://127.0.0.1:${other.address().port}/mcp`, { method: 'POST', signal, headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_reel', arguments: { id: 'AAAAAAAAAAAAAAAAAAAAAA' } } }) });
+      assert.match(await (await ask()).text(), /There is no reel with the id/, 'whoever waits has it');
+      await assert.rejects(ask(AbortSignal.timeout(100)), { name: 'TimeoutError' });
+      for (let i = 0; i < 100 && !work.every(({ over }) => over); i++) await new Promise((done) => { setTimeout(done, 50); });
+      assert.deepEqual(work, [{ over: true }, { over: true }]);
+      // and one sent in a list, whatever comes beside it
+      const list = [{ jsonrpc: '2.0', id: 2, method: 'tools/list' }, { jsonrpc: '2.0', method: 'notifications/cancelled', params: { requestId: 2 } }];
+      const res = await fetch(`http://127.0.0.1:${other.address().port}/mcp`, { method: 'POST', signal: AbortSignal.timeout(5000), headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify(list) });
+      assert.match(await res.text(), /"name":"get_reel"/);
+      assert.ok(work.every(({ over }) => over));
+    } finally {
+      other.close();
+      other.closeAllConnections();
+    }
+  });
+
   it('makes a reel of every example as it gives it to Claude, with every picture in it: six of them were plain cards, as only an example had them (24 Dec 2026)', async () => {
     const store = freshStore(), bank = createBank(), mine = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture, bank: keptBank(store, bank), maxQueue: 100 });
     const other = createService({ reels: mine, baseUrl: 'https://reels.example', limits });
@@ -2571,7 +2620,7 @@ describe('the service over HTTP', async () => {
       for (const name of WATCH) {
         const got = await client.callTool({ name: 'get_reel', arguments: { id: `https://reels.example/watch/${name}` } });
         assert.equal(got.structuredContent.reel.drawings, undefined, 'the pictures it carries are not what Claude writes');
-        if (JSON.stringify(got.structuredContent.reel).length > MAX_BODY * 0.9) continue;   // each scene drawn whole, as the hard ones are: more than anybody can send
+        assert.ok(JSON.stringify(got.structuredContent.reel).length < 30_000, `${name}: no more than anybody would write, though each scene is drawn whole, as the hard ones are`);
         const made = await client.callTool({ name: 'make_reel', arguments: got.structuredContent.reel });
         assert.equal(made.isError, undefined, `${name}: ${words(made)}`);
         const { drawings = {} } = await mine.written(made.structuredContent.id), own = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')).drawings ?? {};

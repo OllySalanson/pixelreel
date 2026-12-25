@@ -153,15 +153,19 @@ async function handleMcp(req, res, context) {
   let body;
   try { body = JSON.parse(raw); } catch { rpcError(res, 400, -32700, 'The request is not valid JSON.'); return; }
   if (Array.isArray(body) && body.length > ASKS_AT_ONCE) { rpcError(res, 400, -32600, `Send at most ${ASKS_AT_ONCE} requests at once.`); return; }
-  const server = createMcpServer({ reels, baseUrl, limits, money, client: callerOf(req, trustProxy), log });
+  if (Array.isArray(body)) body = body.filter((one) => one?.method !== 'notifications/cancelled');   // each request here is answered in the one answer, so there is never one to call off
+  const server = createMcpServer({ reels, baseUrl, limits, money, till: Boolean(context.door?.till), client: callerOf(req, trustProxy), log, reads: (name) => readsRest(name, context) });
   const transport = new (connector().StreamableHTTPServerTransport)({ sessionIdGenerator: undefined, enableJsonResponse: true });
-  res.on('close', () => { transport.close(); server.close(); });
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, body);
   } catch (err) {
     log(`mcp: ${err.stack ?? err}`);
     if (!res.headersSent) rpcError(res, 500, -32603, 'Something went wrong. Try again in a while.');
+  } finally {
+    // once it has answered, and never as whoever asked hangs up: closed then, its answer was never over, and the processor was held for it, and paid for, for twenty minutes (keep-awake.mjs)
+    await transport.close();
+    await server.close();
   }
 }
 
@@ -1323,6 +1327,15 @@ async function lastingVoice(name, { saved, voices, log }) {
   return voice;
 }
 
+/** Has the lines of lasting page `name` that nobody has read read, as Claude looks it up to play it in a chat: as Play does on its page (handleLastingVoice). Never throws. */
+async function readsRest(name, context) {
+  try {
+    if (!context.saved || (await lastingVoice(name, context))?.whole) return;
+    await context.saved.readRest(...linesOf(name), { free: Boolean(context.door) });
+    context.voices.delete(name);   // what is known of it is from before
+  } catch (err) { context.log(`${name}: its last lines could not be read: ${err.message}`); }
+}
+
 /**
  * POST /watch/<name>/voice: Play was pressed on lasting page `name`, and some of its lines have never been read aloud. They are read (Saved.readRest), and the
  * page plays as they come, from the list of its recordings: it asked for its question on the home page before, and somebody who had come from a
@@ -1339,7 +1352,7 @@ async function handleLastingVoice(req, res, name, { baseUrl, saved, limits, trus
 }
 
 /**
- * Lasting page `name` (lasting.mjs) and all it asks for: at /watch/<name>, the page, its picture for a link (card.png) and each scene's (1.png); at
+ * Lasting page `name` (lasting.mjs) and all it asks for: at /watch/<name>, the page, its picture for a link (card.png), each scene's (1.png) and what a chat plays (play.json); at
  * /reels/<name>, what a player asks for of any of the site's own reels: its reel.json, and its voice, which is the store's.
  */
 async function sendLasting(req, res, [under, name, file = ''], context) {
@@ -1354,6 +1367,13 @@ async function sendLasting(req, res, [under, name, file = ''], context) {
   }
   const voice = file ? await lastingVoice(name, context) : null, manifest = voice && { clips: voice.clips };
   if (under === 'watch' && file === 'card.png') { await sendWatchCard(req, res, name, context, { given: [lastingReel(name, manifest), manifest], still: filmOf(lastingOf(name).question)?.scene ?? 0 }); return; }   // its still on the wall
+  if (under === 'watch' && file === 'play.json') {   // for the player inside a chat (sendExamplePlay)
+    const clips = (voice?.clips ?? []).map(({ text, file, seconds }) => ({ text, file: `${context.baseUrl}/reels/${name}/audio/${file}`, seconds }));
+    // lines nobody had read are being read, since Claude looked it up (readsRest): the player waits for them, where it passed over them in silence
+    const now = voice?.id && !voice.whole ? { state: 'recording', playable: true } : { state: 'ready' };
+    sendSqueezed(req, res, 200, squeezedNow(req, JSON.stringify({ ...now, title: lastingOf(name).question, watch: `${context.baseUrl}/watch/${name}`, reel: lastingReel(name, manifest), clips })), { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-cache', 'access-control-allow-origin': '*' });
+    return;
+  }
   if (under === 'reels' && file === 'reel.json') {
     // squeezed once for each voice, as it is a tenth of a second's work
     const at = [voice?.at, ...(voice?.clips ?? []).map(({ file }) => file)].join(' ');
