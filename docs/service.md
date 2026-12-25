@@ -4053,7 +4053,9 @@ has read: longer lists, written while reading 24 films, heard 23 of those, and 3
 
 **Being made to marry, or to be cut** (25 Dec 2026) are kinds of their own (`marry`, `cut`; the plain rules in `site/js/madeto.js`), as each has somebody to ring who knows about just that: the
 Forced Marriage Unit, with the number that answers at this hour (`shutToo` in `site/js/trouble-lines.js`), and from abroad the one to ring from there wherever the visitor's clock says they are (`else`), and the
-NSPCC's own line for female genital mutilation. NUMBERS
+NSPCC's own line for female genital mutilation. Most people only hint at either ("shes going to sudan tuesday"), so the lists are the floor and Claude's reading is the measure: of 120 lines nobody
+here had read the lists named 16, and with Claude's reading 66 of 93 had their own line, 18 more another line or 999, and one of 75 ordinary lines had it by mistake. Before, all but a few had somebody to
+ring, and none the one who knows about it. Try a change to `ASK_TYPED` on lines of every kind mixed together: with one kind to a call it named nearly all of them, as each told it what the next was.
 
 **Somebody another person will not leave alone** (25 Dec 2026) is a kind too (`stalked`; `site/js/stalked.js`): an ex who keeps turning up, a man from work who will not stop messaging, a tracker under a car. The National Stalking
 Helpline stands first, with those who answer at night under it. Whoever is behind them as they type is still an emergency first (`site/js/danger.js`), and a child who is followed by another child has Childline. NUMBERS
