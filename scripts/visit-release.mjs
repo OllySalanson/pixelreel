@@ -27,7 +27,7 @@ const COVERED = () => [...document.querySelectorAll('a[href], button, input, tex
   for (let e = hit; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position) && !e.matches('dialog, [role="dialog"]')) return [];   // it is behind the bar, and a scroll away
   return [`"${(key.textContent.trim() || key.getAttribute('aria-label') || key.name || key.tagName).replace(/\s+/g, ' ').slice(0, 30)}" is under ${hit.tagName.toLowerCase()}${hit.id ? `#${hit.id}` : ''}${typeof hit.className === 'string' && hit.className ? `.${hit.className.split(' ')[0]}` : ''}`];
 });
-const browser = keeps(await chromium.launch()), lines = [];
+const browser = keeps(await chromium.launch()), lines = [], slow = [];
 
 async function look(size, name, path, signedIn = false, staged = false) {
   const context = await browser.newContext({ ...LOOKS[size], locale: 'en-GB', timezoneId: 'Europe/London' }), said = [];
@@ -41,6 +41,11 @@ async function look(size, name, path, signedIn = false, staged = false) {
   page.on('pageerror', (fault) => said.push(`FAULT ${fault.message.slice(0, 200)}`));
   page.on('console', (line) => line.type() === 'error' && !/google|ERR_|status of 40[14]/.test(line.text()) && said.push(`console: ${line.text().slice(0, 200)}`));
   page.on('response', (res) => res.status() >= 400 && res.url().startsWith(base) && res.url() !== `${base}${path}` && said.push(`${res.status()} ${new URL(res.url()).pathname}`));
+  // an answer that took over two seconds, by its address: how long until its first byte, which is the site's doing, and how long it was read, which may be this machine's (25 Dec 2026)
+  page.on('requestfinished', (asked) => {
+    const { startTime, requestStart, responseStart, responseEnd } = asked.timing();
+    if (asked.url().startsWith(base) && responseEnd > 2000) slow.push(`${new Date(startTime + responseEnd).toISOString().slice(11, 19)} ${new URL(asked.url()).pathname}: first byte after ${Math.round(responseStart - Math.max(requestStart, 0))} ms, whole after ${Math.round(responseEnd)} ms, on ${size} ${name}`);
+  });
   const answer = await page.goto(`${base}${path}`, { waitUntil: 'load', timeout: 45_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(700);
@@ -81,5 +86,6 @@ const named = (path) => (path === '/' ? 'home' : path.slice(1).replace(/\//g, '-
 const jobs = Object.keys(LOOKS).flatMap((size) => [...PAGES.map((path) => [size, named(path), path]), ...STAGED.map(([name, path, inside]) => [size, name, path, inside, true])]);
 await Promise.all(Array.from({ length: 9 }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await look(...job).catch((fault) => lines.push(`${job[0]} ${job[1]} COULD NOT BE LOOKED AT: ${fault.message.slice(0, 200)}`)); }));
 writeFileSync(`${out}/found.txt`, `${lines.sort().join('\n')}\n`);
+writeFileSync(`${out}/slow.txt`, `${slow.length} answers took over two seconds\n${slow.sort().join('\n')}\n`);
 console.log(lines.join('\n'));
 await browser.close();
