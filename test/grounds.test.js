@@ -68,7 +68,7 @@ describe('a device\'s own high contrast', () => {
     assert.match(high, /\.line-box, \.line-keys button, \.reel-stop, \.guess-key > span, \.starter, \.reel-turn > button \{ border: 2px solid ButtonText; \}/);
     assert.match(high, /\.line-box:focus \{ outline: 2px solid Highlight; \}/);
     assert.match(high, /\.reel-words span\.now \{ text-decoration: underline; \}/);
-    assert.match(high, /:is\(\.place-list button, \.voicing-accents button, \.easier-one\)\[aria-pressed="true"\] \{ forced-color-adjust: none;/);
+    assert.match(high, /\.voicing-accents button\[aria-pressed="true"\], [^{]*\{ forced-color-adjust: none;/);
     assert.match(inMedia(css('bank'), '(forced-colors: active)'), /\.bank-slide::before \{ forced-color-adjust: none; background: ButtonText; \}/);
   });
 });

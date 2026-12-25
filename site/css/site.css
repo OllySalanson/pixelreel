@@ -3131,7 +3131,7 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
   .line-box, .line-keys button, .reel-stop, .guess-key > span, .starter, .reel-turn > button { border: 2px solid ButtonText; }   /* their edges are shadows, which are put out: a line being changed had no box round it */
   .line-box:focus { outline: 2px solid Highlight; }
   .reel-words span.now { text-decoration: underline; }   /* the sentence being said was gold and nothing else */
-  :is(.place-list button, .voicing-accents button, .easier-one)[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .place-list button[aria-pressed="true"], .voicing-accents button[aria-pressed="true"], .easier-one[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .mynotes-try .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { background-color: #a9c3dd; }   /* a picture stays a picture, on the ground it has at night */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }

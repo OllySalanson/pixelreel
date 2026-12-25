@@ -3212,7 +3212,7 @@ describe('the whole reel on one page', () => {
   });
   it('has the empty square in the colours of the page, as the box in it is, so its words show on dark paper too', () => {
     const comic = readFileSync(root('site/css/answer.css'), 'utf8');
-    assert.match(comic, /\.strip > \.strip-box \{ background: var\(--card\); color: var\(--ink\); \}/);
+    assert.match(comic, /\.strip > \.strip-box \{ background: var\(--card\); color: var\(--ink\); --focus: inherit; \}/);
   });
   it('is on the page a reel is watched on, with a button to print it', () => {
     for (const name of ['reel', 'watch/offside-rule']) assert.match(html[name], /<button class="btn btn-paper" type="button" id="sheet-print">Print it<\/button>/, name);
