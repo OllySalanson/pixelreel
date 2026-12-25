@@ -11,7 +11,7 @@ import { backWhen, zoneHere } from './given.js';
 import { keptReels, letGoOf } from './kept.js';
 import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
-import { awayMine, MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
+import { awayMine, MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached, WRITING_TITLE } from './mine.js';
 import { ANSWER_MS, reach } from './older.js';
 import { hears } from './onepress.js';
 import { placeHeaders, uncounted } from './place.js';
@@ -444,11 +444,15 @@ export async function lookIn(ask = globalThis.fetch) {
     if (!reel) break;
     const mine = mineStorage(), others = () => readPresses().filter((one) => one.word !== word), its = readPresses().find((one) => one.word === word);
     if (!its) continue;   // answered meanwhile
-    if (!reel.id) { if (Date.now() - at >= PRESS_KEEP_MS) writePresses(others()); continue; }   // it never got there
+    const late = Date.now() - at >= PRESS_KEEP_MS, listed = readMine(mine).some((one) => one.id === reel.id && one.key);
+    if (!reel.id) { if (late) writePresses(others()); continue; }   // it never got there
+    // whose trouble it is may be known to Claude alone, some seconds on (tellable in service/server.mjs): till then nothing is said, and it is asked again as the next page opens
+    if (reel.unsaid && !(late || listed || its.away)) continue;
     writePresses([...others(), { ...its, id: reel.id }]);
-    if (readMine(mine).some((one) => one.id === reel.id && one.key)) continue;
+    if (listed) continue;
     // who to ring stood over its words: on no list, and nothing says it was made, as whoever opens this device next may be who it is about (25 Dec 2026)
-    if (its.away) { awayMine(mine, reel); continue; }
+    if (its.away || reel.away) { awayMine(mine, reel); continue; }
+    if (reel.unsaid) { rememberMine(mine, { ...reel, title: WRITING_TITLE }); continue; }   // hours on, and Claude is away still: in Your reels with no name, as any such reel is (freshTitles)
     rememberMine(mine, reel);
     found = reel;
   }
