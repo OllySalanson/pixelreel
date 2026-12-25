@@ -1523,8 +1523,8 @@ describe('a question somebody typed', () => {
     assert.equal(asked.length, 3, 'written afresh');
     assert.doesNotMatch(JSON.stringify(after.reel), /two years/);
     const old = (say) => ofAnOldRule({ scenes: [{ say }] });
-    for (const say of ['Unfair dismissal needs two years in the job.', 'Work there for 2 years, and your boss needs a fair reason to sack you.', 'You have three months less a day to go to a tribunal.']) assert.equal(old(say), true, say);
-    for (const say of ['Unfair dismissal needs six months in the job.', 'A puppy is grown up at two years.', 'Wolsey was dismissed in 1529.', 'You have six months less a day to go to a tribunal, and had three months before October 2026.', 'A tribunal may take a year.']) assert.equal(old(say), false, say);
+    for (const say of ['Unfair dismissal needs two years in the job.', 'Work there for 2 years, and your boss needs a fair reason to sack you.', 'You have three months less a day to go to a tribunal.', 'Your boss can fire you for almost any reason in your first two years.', 'They can let you go in the first 24 months.', 'To lose your job unfairly, you need 2+ years there.', 'After two\u00a0years, a boss cannot just get rid of you.']) assert.equal(old(say), true, say);
+    for (const say of ['Unfair dismissal needs six months in the job.', 'A puppy is grown up at two years.', 'Wolsey was dismissed in 1529.', 'You have six months less a day to go to a tribunal, and had three months before October 2026.', 'A tribunal may take a year.', 'Let the dough go cold for two hours.', 'A referee was unfair twice in two matches.']) assert.equal(old(say), false, say);
   });
 
   it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
