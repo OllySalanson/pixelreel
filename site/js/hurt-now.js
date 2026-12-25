@@ -93,6 +93,7 @@ function beingHurt(all, word, at) {
   if (['smothering', 'suffocating'].includes(word) && !all.some((one) => ['cant', 'pillow', 'hand', 'hands', 'face', 'trying', 'now', 'help', 'bag', 'baby'].includes(one)) && all.length > 5) return false;
   const before = all[at - 1], end = person(all, at + 1), notNow = NOT_NOW.has(before === 'just' || before === 'only' ? all[at - 2] : before), who = lately(all, at, ANYBODY, 9), theirs = ['my', 'his', 'her', 'their'].includes(all[at + (all[at + 1] === 'on' ? 2 : 1)]) && BODY.has(all[at + (all[at + 1] === 'on' ? 3 : 2)]);
   if (['choking', 'smothering'].includes(word) && ['is', 'are'].includes(before) && !isWho(all[at - 2])) return false;   // the smoke, a scarf, somebody's cooking
+  if (GRAVELY.has(word) && all.includes('every') && all.includes('school') && !all.includes('now')) return false;
   if (GRAVELY.has(word) && before === 'me') return false;
   if (word === 'laying' && (all[at + 1] !== 'into' || all.includes('about'))) return false;
   if (word === 'beating' && end && (all[end + 1] === 'at' || (['in', 'on', 'to'].includes(all[end + 1]) && ['a', 'every', 'everything', 'my', 'quizzes', 'races', 'points', 'time'].includes(all[end + 2])))) return false;   // at bingo
@@ -177,7 +178,7 @@ function heartStopped(all) {
   const at = HEARTS.map((run) => all.findIndex((_, i) => run.every((word, k) => all[i + k] === word))).filter((i) => i >= 0);
   if (!at.length || all.some((word) => NO_HEART.has(word))) return false;
   const again = all.includes('again'), forHelp = FOR_HELP.some((run) => says(all, run)) && !['tell', 'say', 'cook', 'write'].some((one) => says(all, ['do', 'i', one]));
-  if (!again && (PAST.some((run) => says(all, run)) || (says(all, ['had', 'a', 'cardiac']) && !forHelp && !['just', 'has', 'floor'].some((one) => all.includes(one))))) return false;
+  if (!again && (PAST.some((run) => says(all, run)) || ((says(all, ['had', 'a', 'cardiac']) || (all.length > 6 && says(all, ['went', 'into', 'cardiac']) && !all.some((word) => THIS_MINUTE.has(word)))) && !forHelp && !['just', 'has', 'floor'].some((one) => all.includes(one))))) return false;
   if (all.some((word) => ['failure', 'racing', 'responding', 'properly', 'foot', 'feet', 'leg', 'ankle', 'machine'].includes(word))) return false;
   const past = [['heart', 'stopped'], ['hearts', 'stopped'], ['heart', 'just', 'stopped'], ['had', 'no', 'pulse'], ['pulse', 'when']].some((run) => says(all, run));
   if (past && all.length > 5 && !again && !forHelp && !all.some((word, i) => THIS_MINUTE.has(word) && !(word === 'now' && all[i - 1] === 'and' && ['i', 'im', 'ive', 'we'].includes(all[i + 1])))) return false;
