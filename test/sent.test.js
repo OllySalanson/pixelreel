@@ -146,6 +146,7 @@ describe('the service, and what it has sent', () => {
     assert.equal((await ask('/health', '203.0.113.7')).status, 200, 'whether it is up is always said');
     assert.equal((await ask('/version', '203.0.113.7')).status, 200);
     assert.notEqual((await ask('/account', '203.0.113.7')).status, 429, 'and who is signed in, and what a payment service has to say of them');
+    assert.equal((await ask('/account/delete', '203.0.113.7')).status, 429, 'but not a whole page');
     const made = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.7', 'x-forwarded-proto': 'https' }, body: '{"notes":["why is the sky blue"]}' });
     assert.equal(made.status, 429);
     assert.match(refusalSays(await made.json(), FAILED_SAYS), /until tomorrow\.$/, 'the box says when, and not to try again in a minute');
