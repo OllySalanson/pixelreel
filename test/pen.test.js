@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FIRST_MS, partSays, partsOf, rubbed, spotsOn, STROKE_MS, strokes, TURNED_MS } from '../site/js/pen.js';
+import { blackOut, FIRST_MS, partSays, partsOf, rubbed, spotsOn, STROKE_MS, strokes, TURNED_MS } from '../site/js/pen.js';
 import { BLACKED_SAYS, blackedOut, penFirst, penned, sentFile, startNotes, UNBLACKED_SAYS } from '../site/js/notes.js';
 import { NUMBERS } from '../site/js/reader.js';
 import { fakeContext } from './fake-canvas.js';
@@ -180,6 +180,47 @@ describe('the black pen', () => {
         box.key('Done').fire('click');
         await until(() => box.pen().gone);
         await until(() => box.says() === BLACKED_SAYS);
+      });
+    });
+
+    // a reader of the code, 25 Dec 2026: it opened at "2 of 3", the first page with a name it could read, and page 3 ended on Done. Nobody was shown page 1, or asked about it
+    it('nor until a page before the one it opens over has been', async () => {
+      const bar = { page: 1, bars: [[[0.1, 0.1], [0.4, 0.1], [0.4, 0.15], [0.1, 0.15]]] };
+      for (const way of ['the key', 'a phone\'s Back', 'Undo']) {
+        await boxed((done, make) => done(make()), async (box) => {
+          let sent = 0;
+          const over = blackOut([1, 2, 3].map((at) => new File([new Uint8Array(20)], `${at}.jpg`, { type: 'image/jpeg' })), { spots: [bar], later: [], letGo() {}, keep: async () => { sent += 1; } });
+          await until(() => box.pen()?.open);
+          const at = () => [box.pen().find((one) => one.tag === 'span' && /^\d of \d$/.test(one.textContent ?? '')).textContent, Boolean(box.key('Done'))];
+          const on = async () => { if (way === 'a phone\'s Back') box.pen().fire('cancel'); else box.key('Next page').fire('click'); await settle(TURNED_MS + 30); };
+          assert.deepEqual(at(), ['2 of 3', false]);
+          await on();
+          assert.deepEqual(at(), ['3 of 3', false], 'with one still to look at');
+          await on();
+          assert.deepEqual(at(), ['1 of 3', true], 'and then it is done, with none looked at twice');
+          if (way === 'Undo') {
+            box.key('Undo').fire('click');
+            assert.equal(at()[0], '2 of 3', 'where what it takes back was');
+            assert.match(box.pen().find((one) => one.className === 'pen-says').textContent, /^Is your name on this page too\?/);
+          }
+          box.key('Done').fire('click');
+          await over;
+          assert.equal(sent, way === 'Undo' ? 0 : 1);
+        });
+      }
+    });
+
+    it('goes through the pages again for whoever goes back to them', async () => {
+      await boxed((done, make) => done(make()), async (box) => {
+        const at = () => [box.pen().find((one) => one.tag === 'span' && /^\d of \d$/.test(one.textContent ?? '')).textContent, Boolean(box.key('Done'))];
+        await box.clip('one.jpg', 'two.jpg', 'three.jpg');
+        await box.open();
+        for (let i = 0; i < 2; i++) { box.key('Next page').fire('click'); await settle(TURNED_MS + 30); }
+        assert.deepEqual(at(), ['3 of 3', true]);
+        for (let i = 0; i < 2; i++) box.key('<').fire('click');
+        assert.deepEqual(at(), ['1 of 3', false]);
+        box.key('Next page').fire('click');
+        assert.deepEqual(at(), ['2 of 3', false]);
       });
     });
 
