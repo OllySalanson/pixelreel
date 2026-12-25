@@ -1430,6 +1430,9 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     first: facts.first ? `<script type="module" src="${escapeHtml(facts.first)}"></script>\n` : '',
     styles: styles.map((style) => `${style}\n`).join(''),
     ahead: ahead.join('\n'),
+    // the owner's note button, but not on the page for no internet: its script is kept by nobody, and where a request hangs, as on wifi whose line is
+    // down, Reelie, his aerial and the picture all waited for it, as scripts run in the order they are named (25 Dec 2026)
+    bottle: name === 'offline' ? '' : '<script src="/bottle/bottle.js" defer></script>\n',
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),
     description: escapeHtml(description ?? (facts.description && fill(facts.description, { ...said, ...costs })) ?? `Pixel Reel turns anything wordy into a short cartoon, read to you in a warm voice. ${costs.freehome} anyone who would rather watch than read.`),

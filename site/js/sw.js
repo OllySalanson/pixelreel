@@ -17,7 +17,8 @@ const SOUND = 'pixelreel-sound-1';   // recordings, which never change under the
 const REELS = 'pixelreel-reels-1';   // made reels someone chose to keep: the same name as KEPT in site/js/kept.js
 const SHARED = 'pixelreel-shared-1'; // what a phone has just shared to Pixel Reel, until the page takes it: the same name as in site/js/shared.js
 const OFFLINE = '/offline';          // the page shown in place of one that was never kept
-const CARTOON = '/reels/site-offline/audio/';   // the voice of the cartoon on that page, which has to play with no internet
+const CARTOON = '/reels/site-offline/audio/', SAYS = `${CARTOON}manifest.json`;   // the voice of the cartoon on that page, which has to play with no internet, and its list
+// Once kept, its words, pictures and voice are never asked for again: changed, they go in a folder of a new name (test/app.test.js holds this to it)
 const WAIT_MS = 4000;                // how long a slow connection is given before a kept copy of a page, picture or letters is shown instead
 const MOST_SOUND = 400;              // how many recordings are kept before the oldest are let go
 const MOST_PAGES = 40;               // how many pages one message may ask to have kept
@@ -251,13 +252,18 @@ async function keepPage(path, must = false) {
  */
 async function keepCartoon() {
   if (self.navigator.connection?.saveData) return;
-  const cache = await caches.open(PAGES), list = `${CARTOON}manifest.json`, sounds = await caches.open(SOUND);
+  const cache = await caches.open(PAGES), sounds = await caches.open(SOUND);
   if (!(await cache.match(OFFLINE))) return;   // it is for that page alone
-  const had = await cache.match(list), res = had ?? (await fetch(list));
+  const had = await cache.match(SAYS), res = had ?? (await fetch(SAYS));
   if (res.status !== 200) return;
   const { clips } = await res.clone().json();
-  for (const { file } of clips) if (!(await sounds.match(CARTOON + file))) await sounds.add(CARTOON + file);
-  if (!had) await cache.put(list, res);
+  for (const { file } of clips) {
+    if (await sounds.match(CARTOON + file)) continue;
+    const clip = await fetch(CARTOON + file, { priority: 'low' });   // after the voice of a reel that somebody has just pressed Play on
+    if (clip.status !== 200) throw new Error(`${file} would not come`);
+    await sounds.put(CARTOON + file, clip);
+  }
+  if (!had) await cache.put(SAYS, res);
 }
 
 /**
@@ -310,6 +316,7 @@ self.addEventListener('fetch', (event) => {
   const safely = (answer) => event.respondWith(answer.catch(() => fetch(request)));
   const reel = reelFile(path);
   if (isSound(path)) safely(sound(request, path));
+  else if (path === SAYS) safely(caches.open(PAGES).then((cache) => cache.match(SAYS)).then((kept) => kept ?? fetch(request)));   // kept by keepCartoon alone, once every recording is here
   else if (request.mode === 'navigate') { if (isPage(path)) safely(page(event, path)); }
   else if (reel?.[2] === 'play.json') safely(reelPlay(event, path, reel[1]));
   else if (reel?.[2]) safely(reelSound(request, path));

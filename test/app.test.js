@@ -2,13 +2,14 @@
 // when there is no internet (site/js/sw.js, run here with stand-ins for the browser's
 // parts), what a phone is told about it (the manifest), and the page that shows how to add it.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage } from '../service/site.mjs';
 import { bareJs, staticFile } from '../service/static.mjs';
 import { fuzzOver, scenesOn, tunedTo } from '../site/js/aerial.js';
-import { BACK_MS, deviceName, deviceOf, pagesAmong, startBack } from '../site/js/app.js';
+import { BACK_MS, BACK_WAIT_MS, deviceName, deviceOf, pagesAmong, startBack } from '../site/js/app.js';
 import { CHANNELS, DRAWINGS } from '../site/js/channels.js';
 import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster, startKept } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
@@ -1149,8 +1150,8 @@ describe('adding Pixel Reel to a phone', () => {
       const settle = () => new Promise((done) => setImmediate(done));
       /** The page on a device: `net` is whether anything answers, `open` whether the cartoon is playing. */
       const page = (path = '/examples') => {
-        const heard = {}, all = { net: false, asked: 0, loads: 0, seen: true, heard, theatre: { open: false, addEventListener: (name, run) => { heard[name] = run; } } };
-        startBack({ path, theatre: all.theatre, reload: () => { all.loads += 1; }, on: (name, run) => { heard[name] = run; }, looking: () => all.seen, ask: async () => { all.asked += 1; if (!all.net) throw new TypeError('Failed to fetch'); return { ok: true }; } });
+        const heard = {}, all = { net: false, asked: 0, loads: 0, makes: 0, seen: true, heard, theatre: { open: false, addEventListener: (name, run) => { heard[name] = run; } } };
+        startBack({ path, theatre: all.theatre, reload: () => { all.loads += 1; }, on: (name, run) => { heard[name] = run; }, looking: () => all.seen, ask: async () => { all.asked += 1; if (!all.net) throw new TypeError('Failed to fetch'); return { ok: true }; }, toMake: () => { all.makes += 1; } });
         return all;
       };
       // a phone on its own wifi is told nothing: the box at home came back, and the page finds out by asking
@@ -1163,18 +1164,46 @@ describe('adding Pixel Reel to a phone', () => {
       assert.equal(home.loads, 1);
       // on a train, the phone says so itself, and the cartoon is let finish
       const train = page();
-      train.theatre.open = true;
-      train.heard.online();
+      Object.assign(train, { net: true }); train.theatre.open = true;
+      train.heard.online(); await settle();
       assert.equal(train.loads, 0);
       train.theatre.open = false; train.heard.close();
       assert.equal(train.loads, 1);
+      // a box plugged in again has its wifi before its internet, and the device says it is online: a page that came up again there would be
+      // this one, and stop the cartoon somebody had just begun
+      const box = page();
+      box.heard.online(); await settle();
+      box.theatre.open = true; box.theatre.open = false; box.heard.close();
+      assert.deepEqual([box.asked, box.loads], [1, 0]);
+      box.net = true; mock.timers.tick(BACK_MS); await settle();
+      assert.equal(box.loads, 1, 'and it goes on asking');
       const still = page();
       still.heard.close();
       assert.equal(still.loads, 0, 'closed with no internet yet, it stays');
       assert.deepEqual(page('/offline').heard, {}, 'the page at its own address is nobody\'s lost page');
+      // shown in place of the front page, Make a reel leads to this very address: pressed, it changed the end of it and nothing else
+      const press = (href, more = {}) => ({ target: { closest: () => (href ? { getAttribute: () => href } : null) }, button: 0, preventDefault() { this.stopped = true; }, ...more });
+      const front = page('/'), make = press('/#make'), others = [press('/examples'), press(null), press('/#make', { ctrlKey: true })];
+      for (const one of [make, ...others]) front.heard.click(one);
+      assert.deepEqual([front.makes, make.stopped, others.some(({ stopped }) => stopped)], [1, true, false]);
+      assert.equal(page('/how').heard.click, undefined, 'from any other page it is a link to another page');
     } finally {
       mock.timers.reset();
     }
+  });
+
+  it('asks only for what answers by itself, for no longer than it need, and waits for no script that is not kept with it', () => {
+    const app = readFileSync(root('site/js/app.js'), 'utf8');
+    assert.match(app, /ask: \(\) => fetch\('\/health', \{ cache: 'no-store', signal: AbortSignal\.timeout\?\.\(BACK_WAIT_MS\) \}\)/);
+    assert.ok(BACK_WAIT_MS < BACK_MS);
+    // scripts run in the order they are named: on wifi whose line was down, Reelie and the picture waited for the note button's
+    for (const [, file] of offline.matchAll(/<script[^>]* src="([^"]+)"/g)) assert.match(file, /^\/v\/|^\/site\//, file);
+  });
+
+  it('has a new folder for that cartoon whenever a word of it changes', () => {
+    // whoever has it keeps it for good, voice and all: under its old name they would go on being told the old words beside the new page
+    const { scenes } = JSON.parse(readFileSync(root('reels/site-offline/reel.json'), 'utf8')), said = scenes.map(({ title, caption, say }) => [title, caption, say]);
+    assert.equal(createHash('sha256').update(JSON.stringify(said)).digest('hex').slice(0, 12), '29a555d2c1f7', 'its words changed: put it in a folder of a new name (reels/site-offline-2), and name that in sw.js, offline.html and site.mjs');
   });
 
   it('has a cartoon there to watch, whose words and pictures are kept with the page, and which needs nothing from anywhere', () => {
