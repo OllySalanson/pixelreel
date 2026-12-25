@@ -71,6 +71,14 @@ const wordsIn = (reel) => [reel?.title, ...(Array.isArray(reel?.scenes) ? reel.s
 /** True if anything `reel` (reel.json) says or shows counts from the day it was made (FROM_NOW): such a reel is never kept for anybody else (Saved.later). */
 export const countsFromNow = (reel) => wordsIn(reel).some((words) => FROM_NOW.test(words));
 
+/**
+ * Being sacked, and the two years in a job it took for that to be unfair in Great Britain, which from 1 January 2027 are six months (RULES_WHEN in rules.mjs). Kept
+ * with the two years in it and no date, a reel would tell somebody who may claim that they may not, for good.
+ */
+const SACKED = /\b(?:sack(?:ed|ing|s)?|dismiss(?:al|ed|es|ing)?|fired|firing)\b/i, TWO_YEARS = /\b(?:two|2)(?: full| whole)?[ -]years?\b/i;
+/** True if `reel` tells of being sacked and of two years: never kept for anybody else, and taken away where it was (Saved.later, faultOf). Wide on purpose, as one kept no longer is only written again. */
+export const ofAnOldRule = (reel) => { const said = wordsIn(reel).join('\n'); return SACKED.test(said) && TWO_YEARS.test(said); };
+
 /** A year from 2000 on, in figures, and no sum of money or part of a longer number. */
 const YEAR = /(?<![\p{Sc}\d,.])\b20\d\d\b(?![,.]\d)/gu;
 /** What is said of the time it was made in, with no year named. */
