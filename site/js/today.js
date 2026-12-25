@@ -2,6 +2,7 @@
 // why comes in the place of their names. Which was pressed is kept in this tab alone, so that coming back from the answer it is still answered.
 import { calm } from './calm.js';
 import { backWhen } from './given.js';
+import { within } from './older.js';
 import { wakes } from './onepress.js';
 import { askToPlay } from './reels.js';
 import { tabStorage } from './stored.js';
@@ -61,7 +62,7 @@ export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Pr
  * asking anybody. Once an hour at most, as a device may have its clock wrong and a slow line may bring the kept one again; and only once the service answers (`reach`), as a laptop
  * that wakes says it is on line before it is, and the hour's one go was spent on yesterday's. Not as the page opens where it has just been asked for again.
  */
-export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again = () => location.reload(), reach = () => fetch('/health', { cache: 'no-store', signal: AbortSignal.timeout(4000) }), came = performance.getEntriesByType?.('navigation')[0]?.type } = {}) {
+export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again = () => location.reload(), reach = () => within(4000, (signal) => fetch('/health', { cache: 'no-store', signal })), came = performance.getEntriesByType?.('navigation')[0]?.type } = {}) {
   let asking = false;
   const look = async () => {
     if (asking || document.hidden || navigator.onLine === false || londonDay(now()) === wall.dataset.day) return;
