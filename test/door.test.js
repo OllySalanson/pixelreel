@@ -28,7 +28,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { starters as drawnStarters } from '../scripts/starters-art.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -2123,6 +2123,16 @@ describe('the website with the front door on', () => {
     }
   });
 
+  it('waits for no number once they are back from Google, signed in there by another address', async () => {
+    const session = new Map([['pixelreel-sign-in', JSON.stringify({ to: 'old@example.org', at: Date.now(), open: true })]]);
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: 'jo@gmail.com', of: 'jos', left: 2, period: 'month' }) : signedInAnswer(path)), { seen: 'in', hash: '#in=google', session });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual([page.elements.get('account').open, session.has('pixelreel-sign-in'), page.shownIn()], [false, false, 'in']);
+    } finally { page.put(); }
+  });
+
   it('tells a page of one person signed in for another, once', async () => {
     let of = 'anns';
     const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: `${of}@example.org`, of, left: 2, period: 'month' }) : signedInAnswer(path)), { seen: 'in' }), { now } = Date;
@@ -2241,6 +2251,26 @@ describe('the website with the front door on', () => {
       assert.deepEqual([...session.keys()], [WANTED], 'and forgets the one sent to');
     } finally {
       reloaded.put();
+    }
+  });
+
+  // from a reader of the code, 25 Dec 2026: with an address the company spells another way, it stood over every page they opened till they closed it
+  it('does not stand again over somebody who took one of those other ways and is in, whatever address that has', async () => {
+    const session = new Map(), first = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org', back: true })), { session });
+    try {
+      startDoor().signUp();
+      await first.press('account-email', 'submit');
+      assert.ok(session.has(SIGN_IN_KEPT), [...session.keys()].join());
+    } finally {
+      first.put();
+    }
+    const back = accountPage(() => Response.json({ signedIn: true, email: 'jo.bloggs@example.com', of: 'jos-mark' }), { session, seen: 'out', hash: '#in=google' });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual([back.elements.get('account').open ?? false, session.has(SIGN_IN_KEPT)], [false, false]);
+    } finally {
+      back.put();
     }
   });
 
@@ -3295,6 +3325,15 @@ describe('a new reel through the front door', () => {
     const refused = await ask({ 'x-forwarded-for': '192.0.2.79', 'x-reel-check': token() });
     await written();
     assert.equal((await reels.status((await refused.json()).id)).givenBack, undefined);
+  });
+
+  it('gives back a link whose website was too busy just now, and says nothing against the link', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.84' };
+    answers = [new TryError('Try again later, or paste its words here.', { unread: true, again: true })];
+    const busy = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/busy' });
+    await written();
+    const { state, givenBack, unread } = await reels.status((await busy.json()).id);
+    assert.deepEqual([state, givenBack, unread], ['failed', true, undefined], 'not one of their reels, and the link stays in the box');
   });
 
   it('gives back a link whose page would not open, to the device, the connection and the account, but not the hour', async () => {

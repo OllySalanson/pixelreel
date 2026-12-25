@@ -1182,7 +1182,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     if (paused) pauseFor({ pause, log });
     // `unread`: asked again, the link would do no better, as its page would not open, or its writer would make nothing of it. One turned away for anything of ours stays in the box
     // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
-    await reels.fail(id, why, { paused, givenBack: Boolean(admitted && givenBack), unread: err instanceof TryError && !err.ours && Boolean(err.unread || err.wont), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
+    await reels.fail(id, why, { paused, givenBack: Boolean(admitted && givenBack), unread: err instanceof TryError && !(err.ours || err.again) && Boolean(err.unread || err.wont), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
   }
 }
 

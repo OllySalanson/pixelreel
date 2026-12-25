@@ -1030,7 +1030,7 @@ describe('the writer', () => {
     await assert.rejects(write(failed('url_not_accessible')), (err) => err instanceof TryError && !err.free && err.message === PAGE_FAILED.url_not_accessible);
     assert.match(PAGE_FAILED.url_not_accessible, /private, or need signing in/);
     await assert.rejects(write(failed('url_not_accessible')), (err) => err.unread === true, 'nor is it one of the visitor\'s reels');
-    await assert.rejects(write(failed('too_many_requests')), (err) => err.message === PAGE_FAILED.too_many_requests);
+    await assert.rejects(write(failed('too_many_requests')), (err) => err.message === PAGE_FAILED.too_many_requests && err.unread === true && err.again === true, 'nor is that, though the link may open later');
     await assert.rejects(write(failed('something_new')), (err) => err.message === PAGE_FAILED.other);
     // a fetch that paused the turn, then failed, is still the page that failed
     const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: turnedAway('https://example.com/members-only', 'url_not_allowed'), usage: { input_tokens: 10, output_tokens: 5 } };

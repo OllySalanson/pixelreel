@@ -2945,10 +2945,12 @@ read. Outlook on Windows knows neither a greatest width nor a link's own room, a
 
 **An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
 `service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
-those have gone too, or Resend would not take one, it is kept (`waiting/<id>` in the database: whose it is and what it says, never an address), tried
+those have gone too, or Resend would not take one, it is kept (`waiting/<id>` in the database: whose it is, what it says and its own key, never an address), tried
 again every ten minutes as somebody visits, and sent once it can be, by whichever copy of the service marks it first (`Post.look`). By then it may be so
 no longer, and is let go: nobody is told to change a card that has paid since (`STILL`). The owner is told that some wait, once a day, and what they are told
-that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or had a card refused after about 95 emails was told nothing, then or later.
+that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or had a card refused after about 95 emails was told nothing, then or later. Resend sends the very same email once a day (its
+Idempotency-Key), so each of these to whoever pays has a key of its own (`once`), kept with it as it waits: a second stop that day is told as the first was, and only the last of several that wait. What the
+owner is told has none, so that two copies of the service, or a restart, never say the same twice in a day.
 
 | Email | When | To |
 | --- | --- | --- |
