@@ -41,7 +41,8 @@ const until = (look, most = 8000) => within(5 * most, look);
 /** The host: one address, whichever copy has the traffic, and each copy's processor stopped `idle` ms after its last request ends. */
 async function host({ idle = 40 } = {}) {
   const front = { copies: [], now: null, passed: [] };
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
+    if (front.slow?.(req)) await wait(front.slow(req));   // on its way for so many ms, as on a busy computer
     const copy = front.late?.(req) ?? front.now;   // a release does not move every door at once: one may still send somebody to the copy before
     front.passed.push({ path: req.url, copy, at: Date.now() });
     if (front.lost?.(req)) { res.writeHead(503).end(); return; }   // it never reaches a copy
@@ -243,6 +244,7 @@ describe('a service whose processor stops between requests', { concurrency: true
 
   it('hands over to a copy that has the setting off, whose processor never stops, as where it is put back as it was', async () => {
     const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' }), id = await front.ask();
+    front.slow = (req) => (req.url === '/handed-over' ? 1500 : 0);   // on a slow computer it took longer than the second it had here, and the reel was failed (25 Dec 2026)
     await old.heard('writes');
     await front.copy({ KEEP: '0', WAKES: '60000' }, { always: true });
     assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
