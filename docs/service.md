@@ -3559,7 +3559,9 @@ and Speechify's accounts allow. What a bigger machine costs is in
   of that is built. A reel made before then still has an `expires` in its `status.json`, which
   `Reels.status` drops, so it is kept like any other.
 - Of a reel from the website that could not be made, its status and its key alone (`Reels.forget`): what it was asked with, and any scenes written
-  of it, go as it fails.
+  of it, go as it fails. Its status keeps what `FAILED_KEEPS` in `service/reels.mjs` names and nothing else: the day, the way it was asked for, why it failed, what kind of
+  moment it seemed. Not its title nor any website's name, and the country only where its page says who to ring, as that number depends on it. Its line in the day book says
+  only that one was asked for. A new thing in a reel's status that the page of one that failed needs has to be named there too.
 - Where each reel was made from, since 16 Dec 2026 (`madeOf` in `service/daybook.mjs`): `made` in its
   `status.json` and `way` and `place` in its line in the day book. `way` is `website`, `connector`, `browser button`
   (the toolbar button, `extension/`), `saved` (a better one made in place of a weak saved reel:
