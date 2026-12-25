@@ -260,8 +260,11 @@ export const SPEECHIFY_LANGUAGE = {
     'tikhon', 'aseel', 'ismail', 'zeynep', 'mustafa', 'tsumugi', 'saku', 'yun-seul', 'do-yun', 'thoa', 'trinh', 'mayumi', 'bayani'].map((voice) => [voice, 'en']))
 };
 
-/** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
-const SPEECHIFY_PATIENCE = 30_000;
+/**
+ * How long one line may take Speechify, in ms, before it is asked for once more, and then given up on: it takes about a second. At 30 seconds and
+ * no second asking, one line that never came left whoever was listening in silence for that long, and then Peter began (25 Dec 2026).
+ */
+const SPEECHIFY_PATIENCE = 8_000;
 
 /**
  * How long a whole reel may take Speechify, in ms: SPEECHIFY_LINE_MS a line, and SPEECHIFY_REEL_MS at the least, before it is
@@ -387,7 +390,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       return await res.json();
     } catch (err) {
       const slow = err.name === 'TimeoutError';
-      throw err instanceof SpeechifyError ? err : Object.assign(new SpeechifyError(`Speechify did not answer (${slow ? `nothing in ${patience / 1000} seconds` : err.message})`), { stumbled: !slow });
+      throw err instanceof SpeechifyError ? err : Object.assign(new SpeechifyError(`Speechify did not answer (${slow ? `nothing in ${patience / 1000} seconds` : err.message})`), { stumbled: !slow, slow });
     } finally {
       clearTimeout(timer);
       done(wait ? null : headers, wait);
@@ -398,7 +401,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
     let characters = 0;
     try {
       for (let goes = 1; ; goes++) {
-        let answer, stumbles = 0;
+        let answer, stumbles = 0, slow = 0;
         for (let waited = 0; answer === undefined;) {
           try {
             answer = await ask(text);
@@ -407,6 +410,7 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
               await turns.sleep(SPEECHIFY_AGAIN[stumbles++]);
               continue;
             }
+            if (err.slow && !slow++) continue;
             if (!err.wait || (waited += err.wait) > SPEECHIFY_WAITING) throw err;   // its turn waits as long as it was told
           }
         }
@@ -464,7 +468,7 @@ export function speak(lines, settings, threads, onDone) {
  * for a caller that keeps a voice loaded (service/voice.mjs). `words` shows the start of each line beside its file, for whoever
  * records a reel at a terminal; the service's log never has them, as they are what somebody's letter says.
  */
-export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak, words = false } = {}) {
+export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak, words = false, heard = null } = {}) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -489,6 +493,8 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
   const reel = await readReel(dir);
   mkdirSync(audioDir, { recursive: true });
   const { clips, todo, louder, stale } = planClips(reel.scenes, settings, { manifest, existing: readdirSync(audioDir), all: values.all });
+
+  if (heard) todo.sort((a, b) => heard.has(a.text) - heard.has(b.text));   // somebody else read these, and whoever is listening has had them: what nobody has heard comes first
 
   const save = (list, header = settings) => {
     writeFileSync(manifestPath, JSON.stringify({ ...header, clips: list }, null, 2) + '\n');

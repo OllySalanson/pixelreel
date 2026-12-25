@@ -489,6 +489,18 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
       (err) => err instanceof SpeechifyError && /nothing in 0.02 seconds/.test(err.message), 'a line it takes too long over is given up on');
   });
 
+  // one line that never came was 30 seconds of silence for whoever was listening, and then the whole reel was Peter's (25 Dec 2026)
+  it('asks once more for a line that did not come, and no more than once', async () => {
+    const wav = join(dir, 'late.wav'), never = (signal) => new Promise((ok, fail) => signal.addEventListener('abort', () => fail(signal.reason)));
+    const asked = async (slow) => {
+      let times = 0;
+      const reading = speakSpeechify([{ text: 'Hi.', wav }], ENGINES.speechify, () => {}, { key: 'k3y', patience: 20, fetch: (url, request) => (times++ < slow ? never(request.signal) : speechify()(url, request)) });
+      return [await reading.then(() => 'read', (err) => err.message), times];
+    };
+    assert.deepEqual(await asked(1), ['read', 2]);
+    assert.deepEqual(await asked(9), ['Speechify did not answer (nothing in 0.02 seconds)', 2]);
+  });
+
   it('gives up a reel Speechify reads far slower than it does, though no one line takes too long, for another narrator to read', async () => {
     // outside services hunt F8, 18 Dec 2026: at 20 s a line, under the 30 s a line may take, a 5-line reel took 100 s and never went to Peter.
     // Here, as 200 ms a line for a reel given 60 ms a line and 500 ms at the least: five lines may take 500 ms. (A tenth of
@@ -671,7 +683,7 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual(recorded, { peter: true });
     assert.deepEqual(away, [[{ account: true }, 0]], 'told that the account was turned away before Peter reads a line');
     assert.ok(said.includes('Speechify could not read it (Speechify said 402 (quota_exceeded)), so Peter reads it'), said.join('\n'));
-    assert.deepEqual(peter, [['peter_yearsley', 'Hello there.'], ['peter_yearsley', 'Twenty characters!!!']], 'every line, the one Speechify read too');
+    assert.deepEqual(peter, [['peter_yearsley', 'Twenty characters!!!'], ['peter_yearsley', 'Hello there.']], 'every line, the one Speechify read too, but that one last: whoever is listening has heard it, and waits for the other');
     const m = manifest(reel);
     assert.deepEqual([m.engine, m.voice, m.clips.length], ['pocket', 'peter_yearsley', 2]);
     assert.equal(readdirSync(join(reel, 'audio')).filter((f) => f.endsWith('.mp3')).length, 2, 'Imogen\'s one line is cleared away');

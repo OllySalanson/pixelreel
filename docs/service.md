@@ -461,7 +461,7 @@ Speechify's voices, in twenty-three accents, or Peter, in place of `PIXELREEL_NA
 Peter's.
 
 - **Peter, when Speechify cannot.** No key, a refusal (its allowance used up: the free plan
-  pauses), an error, no answer in 30 seconds for a line, or, since 18 December 2026, a whole reel
+  pauses), an error, no answer in 8 seconds for a line, twice (`SPEECHIFY_PATIENCE`), or, since 18 December 2026, a whole reel
   slower than 6 seconds a line, and 30 seconds at the least (`SPEECHIFY_LINE_MS`, `SPEECHIFY_REEL_MS`;
   live, a line takes 0.8 seconds, and a whole reel at most 1.9 a line), and Peter reads the whole reel
   again, every line, so no reel is silent or in two voices (`recordWith`). The log says

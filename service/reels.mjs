@@ -323,7 +323,8 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  */
 export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false, onAway = () => {} } = {}) => {
   const { main, SpeechifyError } = await import('../scripts/voices.mjs');
-  const run = (choices) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => onLine(done, of, clip, characters), ...(speaker ? { speaker } : {}) });
+  const heard = new Set();   // the lines read, which whoever is waiting has by now
+  const run = (choices, more = {}) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => { heard.add(clip.text); return onLine(done, of, clip, characters); }, ...(speaker ? { speaker } : {}), ...more });
   const lang = language ? ['--lang', language] : [];
   if (voice?.engine !== 'speechify') return run([...lang, ...(voice ? ['--voice', voice.voice] : [])]);
   try {
@@ -336,7 +337,7 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
       return { unread: true };
     }
     log(`Speechify could not read it (${err.message}), so Peter reads it`);
-    await run(['--engine', 'pocket', ...lang]);
+    await run(['--engine', 'pocket', ...lang], { heard: new Set(heard) });   // all of it, in one voice, but first what nobody has heard: they had stood in silence while he said again what she had said
     return { peter: true };
   }
 };
