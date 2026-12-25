@@ -2466,6 +2466,7 @@ export class Reels {
   async letGo() {
     await Promise.all([...this.active].filter((job) => !this.left.has(job.id)).map(async (job) => {
       await this.changing.get(job.id);   // a line of it being changed is changed whole first
+      if (!this.stopped) return;   // and by then the traffic may be here again (goOn): it is made here, as nobody takes back what is left after that
       this.left.add(job.id);
       await this.turns.get(job.id);
       this.pass(job);

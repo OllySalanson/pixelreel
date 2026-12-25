@@ -908,7 +908,7 @@ describe('a reel made simpler or shorter', () => {
         answer: (path) => (path.includes('/play.json') ? { state: 'recording', title: 'Your reel', moment: kind, given: '' } : path === '/try' ? next : {}) }, async ({ pass, asked }) => {
         await pass(500);
         globalThis.document.querySelector('button[data-remake="simpler"]').click();
-        for (let n = 0; n < 400 && !gone; n++) await new Promise((go) => { setImmediate(go); });   // the press is given a word of its own (pressOf), which takes real time
+        for (const until = process.hrtime.bigint() + 10_000_000_000n; !gone && process.hrtime.bigint() < until;) await new Promise((go) => { setImmediate(go); });   // the press is given a word of its own (pressOf), which takes real time
         assert.equal(gone, next.watch);
         assert.deepEqual(asked.filter(([path]) => path === '/try').map(([, body]) => body), [{ again: first.id, how: 'simpler' }]);
         assert.deepEqual([readMine(storage, 1_000_500), readAway(storage)].map((reels) => reels.some((reel) => reel.id === next.id)), [!away, away], `${words}: ${kind}`);
