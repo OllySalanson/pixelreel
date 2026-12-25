@@ -1,6 +1,6 @@
 # A picture held still has in it what is sent
 
-![Fourteen scenes held still, each before and after: a letter on its way from a woman to a house, where there was none; a plane as it lifts off; a firework as it bursts; and a street with no fire in it once the house has gone](25-a-picture-held-still-has-in-it-e1d0.png)
+![Fourteen scenes held still, each before and after: a letter on its way from a woman to a house, where there was none; a plane as it lifts off; a firework as it bursts; and a street with no fire in it once the house has gone](../../log/2026-12-25-a-picture-held-still-has-in-it-e1d0.jpg)
 
 - **A letter that was sent was in no still picture.** Somebody who has asked their phone for less motion sees each scene held still, and so does everybody before they press Play. Two scenes in three send something from one thing to
   another, and none of it was there. It is half way between the two now, clear of what stands between them, and on its own side of a barrier.
