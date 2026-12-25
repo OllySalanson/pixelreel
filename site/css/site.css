@@ -553,9 +553,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 }
 
 /* Under the box: someone's own reels where they have some, or one reel to watch first where they have none, never both
-   (boot.js says which before the page is drawn, so nothing comes late and moves the page); then the examples, more to
+   (boot.js says which before the page is drawn, so nothing comes late and moves the page). Nor for whoever has signed in, who has the day's question there (today.css); then the examples, more to
    watch after the first, or something new to someone coming back */
-:root[data-mine] .home-first { display: none; }
+:root:is([data-mine], [data-account="in"]) .home-first { display: none; }
 /* the reel someone new watches first is not among the rest for them (postersHtml, service/site.mjs) */
 :root:not([data-mine]) .posters > .poster-first, :root[data-mine] .posters > .poster-spare { display: none; }
 .examples-new { display: none; }
@@ -2184,6 +2184,8 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
 .promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
 :root[data-last]:not([data-account="in"]) .promise-start, .promises li[hidden] { display: none; }   /* No sign-up to start: not once it has asked for one (LAST, door.js) */
 :root[data-account="in"] .promises { display: none; }   /* nor any of them to whoever has signed in, who may pay every month: they stood beside each reel of theirs (25 Dec 2026) */
+:root:not([data-begun]) .promise-today, :root[data-begun] #make :is(.promise-start, .promise-new) { display: none; }   /* data-begun: a reel made here, not only one a friend sent */
+.promise-today a { color: inherit; }
 .promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
 .promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */
 /* What the box says is under it, beside the player as under it: the panel grows downwards from its name,

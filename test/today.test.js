@@ -5,15 +5,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, afterEach, describe, it, mock } from 'node:test';
 import { aFewOf, createBank } from '../service/bank.mjs';
+import { cutBesides, cutHtml, ON_FRONT } from '../service/examples.mjs';
 import { GUESSES, lineUpOf } from '../service/guess.mjs';
 import { lastingAt, lastingReel } from '../service/lasting.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
-import { sitePage } from '../service/site.mjs';
+import { sitePage, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { askedOn, dayIn, DAYS, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
-import { ASKS_AGAIN_MS, keepsToday, londonDay, nextAt, saysWhen, startToday, TODAY } from '../site/js/today.js';
+import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, saysWhen, startToday, TODAY } from '../site/js/today.js';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -57,6 +58,8 @@ describe('a question a day', () => {
       g.font = `700 100px ${file}`;
       for (const word of words) assert.ok(g.measureText(word).width / 100 + (file.startsWith('open') ? 0 : 0.012 * word.length) <= room, `"${word}" is longer than ${room} in ${file}: say so in --longest`);
     }
+    // by itself on the front page the three have half its width, not the whole: "Electricity" was cut in two there in the widest letters (25 Dec 2026)
+    assert.match(css, /\.today-now:only-child \.today-who > span \{ font-size: min\(1\.1875rem, \(50cqi \/ 3 - 1\.4rem\) \/ \(var\(--longest\) \+ var\(--airy\)\)\); \}/);
     // three in a row only where the longest is still worth reading, 15 px of it, in what is left beside the gaps (rem, of a page this wide)
     const alone = number(/@container asked \(max-width: ([\d.]+)rem\) \{ \.today-now \{ --three/), wide = number(/@container asked \(max-width: ([\d.]+)rem\) \{ :root:is\(/);
     assert.ok((alone / 3 - 1.4) / 6 >= 0.93 && (wide / 3 - 1.4) / (7.7 + 1.1) >= 0.93);
@@ -77,6 +80,7 @@ describe('a question a day', () => {
     const next = html.slice(html.indexOf('today-next')), about = lineUpOf(DAYS[2]).about;
     assert.doesNotMatch(html, new RegExp(`${DAYS[2].slice(0, 20)}|${about}`, 'i'), 'in no word of it');
     assert.deepEqual([...new Set(next.match(/fill="([^"]+)"/g))], ['fill="#060a13"'], 'one colour, the dark');
+    assert.match(next, /<\/svg><b aria-hidden="true">\?<\/b>/, 'with a question mark over it: all dark, it was taken for a picture that had not come');
   });
   it('says when the next one comes, on the clock of whoever is far from London', () => {
     const comes = (day, zone, now) => { const words = { data: ' Come back for this one.' }; saysWhen({ dataset: { day }, querySelector: () => ({ lastChild: words }) }, { zone, now }); return words.data; }, evening = Date.UTC(2027, 0, 12, 21);
@@ -86,6 +90,14 @@ describe('a question a day', () => {
     assert.equal(comes('2027-01-12', 'Europe/Paris', evening), ' Come back from 1 am tomorrow.');
     assert.deepEqual([nextAt('2027-03-27'), nextAt('2027-03-28'), nextAt('2027-10-31')].map((at) => new Date(at).toISOString()), ['2027-03-28T00:00:00.000Z', '2027-03-28T23:00:00.000Z', '2027-11-01T00:00:00.000Z'], 'over the nights the clocks change');
     assert.doesNotThrow(() => saysWhen({ dataset: { day: '2027-01-12' }, querySelector: () => null }));
+  });
+  it('is told of straight under the box to whoever has been here before, in the place of what they know', () => {
+    // it is a screen down, where seven of eight readers said they would never have scrolled to it (25 Dec 2026)
+    const page = (more) => sitePage('home', 'https://reels.example', { values: { here: 'on', ...more } }), css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    for (const more of [{}, { door: { sitekey: 'k', signUp: true, free: { most: 3, period: 'month' }, ways: [] } }]) assert.match(page(more), /<li class="promise-(?:new|start)"><svg[\s\S]{0,4000}?<\/li>\n {4}<li class="promise-today"><svg[\s\S]{0,4000}?<\/svg><a href="#examples">Today's question<\/a><\/li>\n {2}<\/ul>/);
+    assert.match(page({}), /<section class="asked asked-cut" id="examples"/);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: {} }), /promise-today/, 'and not where there is none');
+    assert.match(css, /\n:root:not\(\[data-begun\]\) \.promise-today, :root\[data-begun\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
   });
   it('is asked of nobody who cannot answer it: with no scripts, or on paper, which has yesterday\'s', () => {
     const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
@@ -229,6 +241,64 @@ describe('a page with another day\'s question on it', () => {
   });
 });
 
+describe('the front page', () => {
+  const aloneOn = (day) => ({ today: todayHtml({ day, alone: true }), besides: [askedOn(day)] });
+
+  it('has the day\'s question over its cut of the wall, by itself, and not in the cut again, whichever day it is', () => {
+    for (let n = 0; n < DAYS.length; n++) {
+      const day = dayIn(Date.UTC(2026, 11, 26 + n, 12)), { besides } = aloneOn(day), cut = cutBesides(besides);
+      assert.equal(cut.length, ON_FRONT.length);
+      assert.equal(new Set([...cut, ...besides]).size, cut.length + 1, day);
+      for (const [i, words] of ON_FRONT.entries()) if (besides.includes(words)) assert.ok(Math.abs(cut[i].length - words.length) <= 6, `${words}: ${cut[i]} fills its place`); else assert.equal(cut[i], words);
+    }
+    const cut = cutHtml(aloneOn('2026-12-27'));
+    assert.match(cut, /<h2 id="examples-title">Somebody had to ask\.<\/h2><\/div>\s*<link rel="stylesheet" href="\/site\/css\/today\.css"><link rel="later" href="\/site\/js\/today\.js">\s*<ul class="asked-wall today" data-day="2026-12-27">[\s\S]*<ul class="asked-wall">/);
+    // crammed, said five readers of eight, and tomorrow's black square "looks broken" (25 Dec 2026)
+    assert.match(cut, /<p class="today-when">Today's question <span>A new one every day\.<\/span><\/p>/);
+    assert.doesNotMatch(cut, /today-was|today-next|Yesterday|Tomorrow/);
+    // alone in it, on a laptop it left the second of the three's two rows empty under it
+    const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
+    assert.ok(css.indexOf('\n  .asked-cut > .today { grid-template-rows: auto; }') > css.indexOf('\n  .today { grid-template-rows: repeat(2, minmax(0, 1fr)); }'));
+    assert.deepEqual(cutBesides([]), ON_FRONT);
+    assert.doesNotMatch(cutHtml(), /today/);
+  });
+
+  it('has it for everybody, whoever is new too, and nothing on the page waits for its script', () => {
+    // all eight readers new to the page chose it with one to guess at, and no job there was harder (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
+    assert.deepEqual([...css.matchAll(/^[^\n]*\{ display: none; \}/gm)].filter(([rule]) => /\.today(?![-\w])/.test(rule)).map(([rule]) => rule), ['.asked-cut > .today[hidden] { display: none; }']);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', ...aloneOn('2026-12-27') } }), /<script[^>]*today\.js|modulepreload[^>]*today\.js/);
+  });
+
+  it('goes without it where its script is lost, and the page is not loaded again for it, which took a photo out of the box', () => {
+    assert.match(readFileSync(new URL('../site/js/examples.js', import.meta.url), 'utf8'), /import\('\.\/today\.js'\)\.catch\(\(\) => \{ today\.hidden = true; document\.querySelector\('\.promise-today'\)\?\.remove\(\); \}\);/);
+  });
+
+  it('is told of under the box to whoever has made a reel, and to nobody who was only sent one', () => {
+    const boot = readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
+    assert.match(boot, /if \(kept\.some\(\(reel\) => reel\.key \|\| reel\.made\)\) root\.dataset\.begun = 'yes';/);
+    assert.match(mine, /if \(reels\.some\(\(reel\) => reel\.key \|\| reel\.made\)\) dataset\.begun = 'yes'; else delete dataset\.begun;/);
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root:not\(\[data-begun\]\) \.promise-today, :root\[data-begun\] #make :is\(\.promise-start, \.promise-new\) \{ display: none; \}/);
+    assert.ok(!DAYS.some((question) => TRY_ONE.includes(question)), 'and none is one of the four that always stand by the box');
+  });
+
+  it('puts the next day\'s in its place without loading the page again, as somebody may have a letter in the box', async () => {
+    calmly(true);
+    const { wall } = stand(), next = stand(2).wall, put = [], swapped = [];
+    // under it a question stands in for the day's own: left as it was, the new day's stood twice on some days (25 Dec 2026)
+    const under = (...asked) => ({ children: asked.map((words) => ({ words, querySelector: () => (words ? { dataset: { asked: words } } : null), replaceWith: (other) => swapped.push([words, other.words]) })) });
+    wall.nextElementSibling = under('a', 'b', null); next.nextElementSibling = under('a', 'c', null);
+    next.dataset.day = '2026-12-28'; next.children = ['the next three'];
+    Object.assign(wall, { replaceChildren: (...what) => { put.push(...what); wall.querySelector = next.querySelector; } });
+    const read = () => ({ querySelector: () => next }), ask = async (url) => { put.push(url); return { ok: true, text: async () => 'the page' }; };
+    assert.equal(await freshToday(wall, { ask, read }), true);
+    assert.deepEqual([put, wall.dataset.day, swapped], [['/', 'the next three'], '2026-12-28', [['b', 'c']]]);
+    assert.equal(await freshToday(wall, { ask, read }), false, 'the same day is left as it is');
+    assert.equal(await freshToday(wall, { ask: async () => { throw new Error('no line'); }, read }), false);
+    assert.match(readFileSync(new URL('../site/js/today.js', import.meta.url), 'utf8'), /keepsToday\(wall, wall\.closest\('\.asked-cut'\) \? \{ storage: \{ getItem: \(name\) => asks\.get\(name\) \?\? null, setItem: \(name, at\) => asks\.set\(name, at\) \}, again: \(\) => freshToday\(wall\) \} : \{\}\);/);
+  });
+});
+
 describe('the examples page, as it is served', () => {
   it('has the day\'s question, and the next day\'s from midnight in London, with another tag', async () => {
     const tmp = mkdtempSync(join(tmpdir(), 'today-'));
@@ -246,10 +316,10 @@ describe('the examples page, as it is served', () => {
     // four of eight readers met today's again a screen further down (25 Dec 2026): each question is on the page once, and tomorrow's nowhere
     const all = [...(await page()).html.matchAll(/data-asked="([^"]+)"/g)].map(([, words]) => words);
     assert.equal(new Set(all).size, all.length);
-    assert.ok(all.includes('Why is the sea salty?') && !all.includes('Why do songs get stuck in your head?'));
+    assert.ok(all.includes('Why is the sea salty?') && !all.includes(DAYS[2]));
     mock.timers.setTime(Date.UTC(2026, 11, 28, 0, 1));
     const after12 = await asked();
-    assert.equal(after12[1], 'Why do songs get stuck in your head?');
+    assert.equal(after12[1], DAYS[2]);
     assert.notEqual(after12[2], tag);
   });
 });
