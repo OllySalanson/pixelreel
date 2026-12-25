@@ -20,7 +20,7 @@ const FILMS = [
   ['Why does toothpaste ruin orange juice?', 5],
   ['Why do bananas ripen everything near them?', 3],
   ['How does autocorrect guess your word?', 2],
-  ['How do you make a strong password?', 1],
+  ['How do you make a strong password?', 2],
   ['Why does cling film cling?', 6],
   ['How does Wi-Fi get through walls?', 1],
   ["Why don't satellites fall down?", 3],

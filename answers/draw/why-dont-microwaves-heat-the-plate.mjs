@@ -1,5 +1,5 @@
 // "Why don't microwaves heat the plate?", each scene one big picture of its answer. What it draws on is answers/grid.mjs; after a change here, npm run answers.
-export const question = 'Why don\'t microwaves heat the plate?', title = 'COOL PLATE';
+export const question = 'Why don\'t microwaves heat the plate?', title = 'HOT FOOD';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.',
@@ -35,7 +35,7 @@ export function draw(scene, t, px) {
     // waves rain down: they stop in the potato, which gets hot, and go straight on through the plate, which does not
     oven(18, true); const w = E(0.08, 0.34), h = E(0.3, 0.7); plate(44, 43, 29); potato(44, 37, 0.95, h);
     for (const x of [19, 68]) wave(x, 24, 24 + 29 * w); for (const x of [34, 53]) wave(x, 24, 24 + 11 * w);
-    if (h > 0.3) for (const x of [40, 48]) steam(x, 28, 5); if (h > 0.8) px.label('hot', 44, 38); if (t > 0.5) px.label('cool plate', 44, 55); px.rect(0, 0, 107, 17, '#4b3a78');
+    if (h > 0.3) for (const x of [40, 48]) steam(x, 28, 5); if (h > 0.8) px.label('hot', 44, 38); if (t > 0.5) px.label('plate', 44, 55); px.rect(0, 0, 107, 17, '#4b3a78');
     return;
   }
   if (scene === 1) {

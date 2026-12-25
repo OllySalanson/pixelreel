@@ -807,5 +807,5 @@ export function draw(scene, t, px) {
     px.outlined(() => px.sprite(FIST, R(hx - 6), R(hy - 6), { b: PA, l: PA2, s: PA0, d: PC }));
   }
   if (t > 0.05 && t < 0.52) px.label("say it", 88, 8);
-  if (t > 0.62) px.label("a cue", 29, 18);
+  if (t > 0.62) px.label("a note", 29, 18);
 }

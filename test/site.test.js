@@ -4383,7 +4383,7 @@ describe('any page on paper', () => {
 
   it('opens closed questions for the printing, and closes them again after', () => {
     const main = readFileSync(root('site/js/main.js'), 'utf8');
-    assert.match(main, /addEventListener\('beforeprint', \(\) => \{\s*for \(const closed of document\.querySelectorAll\('details:not\(\[open\]\)'\)\) \{ closed\.open = true; closed\.dataset\.forPaper = ''; \}/);
+    assert.match(main, /addEventListener\('beforeprint', \(\) => \{\s*for \(const image of document\.querySelectorAll\('img\[loading="lazy"\]'\)\) image\.loading = 'eager';\s*for \(const closed of document\.querySelectorAll\('details:not\(\[open\]\)'\)\) \{ closed\.open = true; closed\.dataset\.forPaper = ''; \}/);
     assert.match(main, /addEventListener\('afterprint', \(\) => \{\s*for \(const opened of document\.querySelectorAll\('details\[data-for-paper\]'\)\) \{ opened\.open = false;/);
   });
 
