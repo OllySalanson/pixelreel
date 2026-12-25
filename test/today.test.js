@@ -185,7 +185,7 @@ describe('a page with another day\'s question on it', () => {
   it('is asked for once an hour at most, and only where there is a line to ask on and somebody to see it', async () => {
     const slow = open();   // the line was slow, and the kept one came again
     keepsToday(wallOf('2026-12-27'), slow.how);
-    slow.heard.pageshow();
+    slow.heard.pageshow({ persisted: true });
     await soon();
     slow.at += ASKS_AGAIN_MS - 1;
     slow.heard.visibilitychange();
@@ -213,13 +213,14 @@ describe('a page with another day\'s question on it', () => {
     assert.equal(page.did, 0);
     page.away = false;
     page.heard.visibilitychange();
-    page.heard.pageshow();
+    page.heard.pageshow({ persisted: true });
     await soon();
     assert.equal(page.did, 1, 'and once, however many ways it is looked at');
   });
   it('is left as it is where it has just been asked for again, as a crawler that keeps nothing would ask for ever', async () => {
     const page = open();
     keepsToday(wallOf('2026-12-27'), { ...page.how, came: 'reload' });
+    page.heard.pageshow({ persisted: false });   // which comes as any page has opened
     await soon();
     assert.equal(page.did, 0);
     page.heard.visibilitychange();
