@@ -842,7 +842,9 @@ every one to be drawn. It is the same for everybody, and knows nothing of what a
 Under it is every picture drawn so far, on shelves, one a group, slid along sideways or opened
 out, under names a visitor reads ("Birds,
 bugs and sea life" is `animals-air-water`: `GROUP_TITLES` in `service/shelf.mjs`, which a test
-holds to have every group), found by any word that finds it, and shown large with a press. It
+holds to have every group), found by any word that finds it, and shown large with a press. The
+player's own drawings, which no bank file has (a dog, the sun, a house), stand among them
+(`OWN_SHELVES`; 25 Dec 2026): a new one needs a shelf there, as a test says. It
 shows nothing a visitor need not see: no names still to draw, none given up on, nobody who
 drew a picture and nothing a reader took it for. `npm run bank -- browse` is for that (above).
 
