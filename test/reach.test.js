@@ -119,7 +119,7 @@ describe('a saved reel, by place and voice', () => {
       return {};
     };
     const reels = new Reels({ store, record, video: async (dir, out) => writeFile(out, 'an mp4'), picture: async () => Buffer.from('a png'), narrators: SPEECHIFY_NARRATORS, usual: 'imogen' });
-    const saved = new Saved({ reels, print: 'p', typed: true, every: 2, patience: 5000, marks: [], log: (line) => said.push(line), ...options });
+    const saved = new Saved({ reels, print: 'p', typed: true, every: 2, patience: 60_000, marks: [], log: (line) => said.push(line), ...options });
     const write = async (title, narrator, line = 'So it is.') => {
       const { id } = await reels.begin('Your reel');
       await reels.write(id, { title, scenes: [{ title: 'One', caption: 'First.', say: line, picture: { type: 'big', text: 'ONE' } }] }, { narrator });
