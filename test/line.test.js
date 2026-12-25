@@ -267,6 +267,12 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await reels.status(id)).longest, `2. ${title}`);
     await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY });
     assert.equal((await reels.status(id)).longest, was, 'and as it was, once it is put back');
+    // and the longest of the words under its pictures, which one made before it was kept has only in the reel
+    const { longestSaid, ...older } = await reels.status(id), said = (await reels.reel(id)).scenes.map((scene) => scene.caption);
+    assert.equal(longestSaid.length, Math.max(...said.map((one) => one.length)));
+    assert.ok(said.includes(longestSaid));
+    assert.equal(await reels.longestSaid(id, older), longestSaid);
+    assert.equal(await reels.longestSaid('0'.repeat(id.length), { ...older, id: '0'.repeat(id.length), copy: undefined }), null);
   });
 
   it('goes on playing for somebody halfway through it', async () => {

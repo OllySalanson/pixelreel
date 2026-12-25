@@ -2983,7 +2983,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .reel-cap { --under: 0.8rem; }
   .reel-title, .cap-name { font-size: 1.75rem; }
   .reel-time, .cap-time { font-size: 1.25rem; }
-  .reel-words, .cap-words { font-size: 1.1875rem; }
+  .reel-words { font-size: 1.1875rem; }
+  .cap-words { font-size: clamp(1.1875rem, 5.65vw, 1.375rem); }   /* as big as the words it keeps room for (below) */
   .reel.all-words .reel-words { font-size: 1.0625rem; }
   /* a reel's own words are as big as on a computer, where a phone is wide enough: small ones stood over a patch of empty night as tall
      as they were (24 Dec 2026). The wait's stay as they are, as they are longer and have Stop under them */

@@ -532,7 +532,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <p class="reel-time" aria-hidden="true"></p>
     <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}${longest?.name ? `
-    <div class="cap-room" aria-hidden="true"><span class="cap-name">${escapeHtml(longest.name)}</span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(ROOM)}</span></div>` : ''}
+    <div class="cap-room" aria-hidden="true"><span class="cap-name">${escapeHtml(longest.name)}</span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(longest.says || ROOM)}</span></div>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys at-first">
@@ -1034,7 +1034,7 @@ function art(kind, name, scale, values = {}) {
   // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [values.reellongest?.says || ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];

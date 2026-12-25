@@ -1672,13 +1672,18 @@ describe('waiting for a reel that is being made', () => {
 
   it('keeps the room of the longest scene\'s name on a made reel\'s page before its script is there, and gives it back', () => {
     const page = (values) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Bees', reelwho: '', here: 'on', mic: 'off', ...values } });
-    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47' };
+    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47', says: 'They huddle & shiver.' };
+    // and of the longest of its words, once for the player and once for this: kept for a sentence of its own, a reel's page jumped 13 pixels on a phone (25 Dec 2026)
+    assert.match(page({ reelstate: 'ready', reellongest }), /<p data-held>They huddle &amp; shiver\.<\/p>[\s\S]*?<span class="cap-words">They huddle &amp; shiver\.<\/span>/);
+    assert.match(page({ reelstate: 'ready', reellongest: { ...reellongest, says: null } }), /<span class="cap-words">\w/);
     assert.match(page({ reelstate: 'ready', reellongest }), /<div class="reel-cap has-room">[\s\S]*?<div class="cap-room" aria-hidden="true"><span class="cap-name">3\. How a &lt;hive&gt; stays warm<\/span><span class="cap-time">0:47 \/ 0:47<\/span>/);
     for (const values of [{ reelstate: 'ready' }, { reelstate: 'recording', reellongest }]) assert.doesNotMatch(page(values), /cap-room|has-room/, 'none where its names are not known, or it is still being made');
     const css = readFileSync(root('site/css/site.css'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8');
     // the letters a name and a time have, at both widths, or it wraps another way
     for (const [real, room] of [['.reel-title', '.cap-name'], ['.reel-time', '.cap-time']]) assert.equal(css.split(`\n${room} { font: `)[1].split(';')[0], css.split(`\n${real} { `)[1].split('font: ')[1].split(';')[0], room);
-    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words, \.cap-words \{ font-size: 1\.1875rem; \}/);
+    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words \{ font-size: 1\.1875rem; \}/);
+    const big = /:is\(\.watch, \.theatre\) \.reel:not\(\.is-waiting, \.is-full\) \.reel-words > p:not\(\[data-wait\], \[data-aside\]\) \{ font-size: clamp\(1em, ([^)]+)\); \}/.exec(css);
+    assert.ok(css.includes(`\n  .cap-words { font-size: clamp(1.1875rem, ${big[1]}); }`), 'and the letters its words have on a phone');
     assert.match(css, /\n\.reel-cap\.has-room \{ grid-template-rows: auto 1fr; \}/, 'after its words, which do not move');
     assert.match(player, /this\.capRoom = find\('cap-room'\);/);
     assert.match(player, /if \(reel && this\.capRoom\) \{ cap\.classList\.remove\('has-room'\); this\.capRoom\.remove\(\); this\.capRoom = null; \}/, 'until the player has measured them all');
