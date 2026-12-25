@@ -24,8 +24,13 @@ describe('the privacy page', () => {
     // put in the middle of the list, it made what somebody paid read as staying, which goes; and with no accounts the page spoke of "your account if you have one" (25 Dec 2026)
     const paying = words(markdownHtml(privacyDoor({ ...door, till: { least: null } }).nobody));
     assert.ok(paying.indexOf('If you pay') < paying.indexOf('a little stays') && /If you paid, Stripe keeps its own record of it\./.test(paying), paying);
-    assert.match(privacyDoor(door).marked, /a mark of it\s+stays there, with the day, until you delete your account/);
+    // only the last few are kept, and one goes once its reel is deleted (Accounts.quietly, forgetQuiet)
+    assert.match(privacyDoor(door).marked, /a mark of it\s+is kept there, with the day\. It goes after you delete the reel, or with your account\./);
     assert.equal(privacyDoor(null).marked, '');
+    // signed in, the list is with the account too (together.js), and Cloudflare, Stripe and Resend are given none of what a reel is made from: both said otherwise until 25 Dec 2026
+    assert.ok(full.includes('These stay on your own device: your list of reels (kept with your account too, if you have one), which things to try'));
+    assert.ok(words(page()).includes('These stay on your own device: your list of reels, which things to try'), 'and no word of accounts where there are none');
+    assert.ok(full.includes('These companies help run Pixel Reel. Your words go to them only to make and store your reel, or to pass on what you write to us.'));
   });
 
   it('says beside the shredder who reads a letter first, and how long they keep it', () => {

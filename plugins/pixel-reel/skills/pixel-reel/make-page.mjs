@@ -7678,8 +7678,13 @@ const TIMES = [
   [`${BY} (?:${WORDED}|(1[0-2]|0?[0-9]))(?=[,;!?]|\\.?$| (?:today|tonight|tomorrow|sharp|every|each|daily|on)\\b)`, ([, said, h]) => [said ?? h, 0]],
   ['(?:\\b(?:12|twelve) )?\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
 ].map(([says, read]) => [new RegExp(says), read]);
-/** What a number beside these is no time of day: how long something takes, how many there are, odds, and the first of a span ("five to ten minutes", "ratio 1:10", "nine till five"). */
-const NO_TIME = new RegExp(`\\b(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|pages?|lasts?|takes?|ratio|odds|scale|score|chance|aged?|cut|up|down)\\b(?! (?:of|on)\\b)|\\b${WORDED} ?(?:to |past |by |till |until |and |or |- ?)?,|, ?(?:to|till|until|and|or|by|-) ?${WORDED}\\b`);
+const LENGTH = '(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|pages?)', SURE = /[ap]\.?m\b|o'clock|noon|midday|midnight/;
+/** With these where a time stood in a label (the comma), it was none: the first of a span ("nine till five"), and a length or a number of things with a word said between ("in two days, at seven"). */
+const SPAN = new RegExp(`\\b${WORDED} ?(?:to |past |by |till |until |and |or |- ?),|, ?(?:to|till|until|and|or|by|-) ?${WORDED}\\b|\\b(?:${WORDED}|an?|half an|working) ${LENGTH}\\b`), SPAN_TOO = new RegExp(`\\b${WORDED} ?,`);
+/** And these, where nothing but the number says it is one: how long something takes, odds, and how much more or less. "Last bus 23:10", "Wake up at 7" and "Second dose at 8pm" are times. */
+const LENGTHS = new RegExp(`, ?(?:working )?${LENGTH}\\b|, (?:left|long|to go|remaining|per|shot|favourite)\\b|\\b(?:ratio|odds|scale|score|chance|aged?|timer)\\b|\\b(?:lasts?|takes?|taking|about|nearly|lost|(?:rest|wait|hold|cook|bake|boil|simmer|soak|walk|run|sleep|leave) (?:it |them )?for) ,$`);
+const BY_SO_MUCH = /\b(?:up|down|cut|late|early|ahead|behind|slow|fast|rose|fell|grew|won|lost) ,/, AWAKE = /\b(?:gets?|wakes?|be|sits?|picks?(?: \w+)?) up ,/;
+const FEW = /^\D*\b(?:[1-4]|one|two|three|four) (?:in the|at night)/;
 
 /** The one time of day a label names ("7am", "At seven", "Quarter to nine", "19:30"), as minutes past twelve on the clock's face, or null: "4 hours" and "Up to a day" name none, "9am to 5pm" more than one. */
 function timeNamed(label) {
@@ -7687,8 +7692,13 @@ function timeNamed(label) {
   for (const [says, read] of TIMES) {
     const found = says.exec(text);
     if (!found) continue;
-    const rest = text.replace(found[0], ' , ').replace(/\b(?:each|every|same|next) (?:day|week|month)\b/g, ' ').replace(/\s+/g, ' '), [h, m] = read(found);
-    if (/\d/.test(rest) || NO_TIME.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
+    const rest = text.replace(found[0], ' , ').replace(/\b(?:each|every|same|next) (?:day|week|month)\b/g, ' ').replace(/\s+/g, ' ').trim(), [h, m] = read(found);
+    if (/\d/.test(rest) || SPAN.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
+    const by = found[0].trim().split(' ')[0];
+    if (by !== 'at' && SPAN_TOO.test(rest)) return null;
+    if (!SURE.test(found[0]) && (LENGTHS.test(rest) || (/^(?:by|from)$/.test(by) && BY_SO_MUCH.test(rest) && !AWAKE.test(rest)))) return null;
+    if (by !== 'at' && !/\bat ,/.test(rest) && FEW.test(found[0])) return null;   // "One at night" is one tablet as likely
+    if (by === 'from' && /\.\d/.test(found[0]) && !/\b(?:open|doors?|start)/.test(rest)) return null;   // "Tickets from 3.50"
     const at = (/^\d/.test(h) || h === 0 ? Number(h) : HOURS.indexOf(h)) * 60 + Number(m);
     return at < 24 * 60 ? (at + 720) % 720 : null;
   }

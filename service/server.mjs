@@ -47,6 +47,7 @@ import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
 import { helpOf, helpSent, paperOf } from './official.mjs';
+import { isMadeClip } from '../scripts/voices.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -1439,7 +1440,7 @@ async function sendLasting(req, res, [under, name, file = ''], context) {
     return;
   }
   if (sound?.[1] === 'manifest.json') { json(squeezed(JSON.stringify({ clips: [], ...manifest, ...(voice?.whole ? {} : { more: true }) }))); return; }   // `more`: not all of it has been read
-  const bytes = sound && AUDIO_FILE.test(sound[1]) && voice?.clips.some((clip) => clip.file === sound[1]) ? await context.saved.soundOf(voice, sound[1]) : null;
+  const bytes = !sound || !voice ? null : voice.clips.some((clip) => clip.file === sound[1]) ? await context.saved.soundOf(voice, sound[1]) : isMadeClip(sound[1]) ? await context.saved.soundBefore(lastingOf(name).question, sound[1]) : null;
   if (!bytes) { sendSitePage(req, res, 404, 'not-found', context); return; }
   sendBytes(req, res, bytes, { ...SAFE, 'content-type': 'audio/mpeg', 'cache-control': keep });
 }

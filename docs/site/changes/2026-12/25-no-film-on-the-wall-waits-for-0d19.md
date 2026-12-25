@@ -4,3 +4,4 @@
 - **Now every line is read before the site is put up.** Peter's recordings of all the lines put right are kept with the drawings, and a test holds a release back until they are there.
 - **One voice from end to end.** Somebody who has not chosen a voice hears a film in the first voice that has every line of it as it stands today. No film has two voices in it.
 - **No line is louder than the next.** Peter's older recordings were about a third as loud as his new ones. Each is brought up as it is first played.
+- **A page left open plays on.** Whoever had a film's page open as its lines were put right, or as another narrator took it over, hears it as that page knew it. It was silent before.
