@@ -238,6 +238,9 @@ export function pageReader() {
    * "Knives", "Not allowed", "Food", "Allowed", a line each (24 Dec 2026). A row of a table a page is laid out in stays the lines it is.
    */
   const asRow = ({ cells }) => {
+    if (cells.length < 2) return;
+    // a cell that holds more than a cell of a row does settles it, and no more of it is looked at than says so
+    if (cells.some(({ at }, i) => { let sum = 0; for (let n = at, end = cells[i + 1]?.at ?? lines.length; n < end; n++) if ((sum += lines[n].text.length) > CELL_MOST) return true; return false; })) return;
     const said = cells.map(({ at }, i) => lines.slice(at, cells[i + 1]?.at)), all = said.flat();
     const text = all.length && !all.some((line) => line.row || line.text.startsWith('# ')) ? rowOf(said.map((cell) => cell.map((line) => line.text))) : null;
     if (text === null) return;
@@ -313,7 +316,7 @@ export function pageReader() {
         const { at, alt } = rows.at(-1)?.cells.at(-1) ?? {};
         if (alt && at === lines.length) lines.push({ text: alt, main: main > 0, link: false });
       }
-      if (name === 'tr') { const row = rows.pop(); if (rows.length < 10) asRow(row); }   // ten tables, each in a cell of the last, is a page laid out in them
+      if (name === 'tr') asRow(rows.pop());
       if (name === 'ol' || name === 'ul') lists.pop();
       if (name === 'li' || /^h[1-6]$/.test(name)) mark = '';
       if (one.main) main--;

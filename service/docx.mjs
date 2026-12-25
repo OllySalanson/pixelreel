@@ -345,11 +345,12 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until });
   // a letter's own heading may say who it is from, and that it is the last notice; one that cannot be read is no reason to turn the letter away
   const folder = part.slice(0, part.lastIndexOf('/') + 1);
+  const besideUntil = performance.now() + READ_MS;
   const linesIn = (kind, letters, between) => {
     const said = new Set();
     for (const [name, one] of entries) {
       if (!name.startsWith(folder) || !kind.test(name.slice(folder.length))) continue;
-      if (performance.now() > until) break;   // as long as a document may take: the letter itself is read
+      if (performance.now() > besideUntil) break;   // as long again as the letter itself may take, for all that stands beside it
       try {
         const lines = wordsOfXml(textOf(unpacked(bytes, one, LIST_MAX)), { most: letters, until }).split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line));
         if (lines.length) said.add(lines.join(between));
