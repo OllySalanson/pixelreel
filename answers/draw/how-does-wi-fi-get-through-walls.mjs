@@ -15,7 +15,7 @@ export const seconds = [8.5, 7.4, 6.5, 6.7, 6.7, 7.4, 6.6];
 export function draw(scene, t, px) {
   const K = '#1a1a24', R = Math.round, E = (a, b) => px.ease(a, b), sec = px.seconds || 0, PI = Math.PI;
   const WALL = '#f3e6c8', FLOOR = '#c98d52', FLOOR1 = '#e3ad70', CUT = '#8a7a70', CUT1 = '#a8988c', BRICK = '#c4614a', BRICK1 = '#dd8a70', MORT = '#e9d3c0', WOOD = '#c49a62';
-  const W = '#0f9a58', W1 = '#4cc98a', BOX = '#ffffff', BOX1 = '#cfd8e4', BOX2 = '#8e9bb0', DARK = '#3a4152', SCR = '#22304f', OFF = '#5d6b88', ON = '#4fe08c', RED = '#e0443f', DROP = '#3f8fd0', DROP1 = '#bfe6fb';
+  const W = '#0f9a58', W1 = '#4cc98a', BOX = '#ffffff', BOX1 = '#cfd8e4', BOX2 = '#8e9bb0', DARK = '#3a4152', SCR = '#22304f', OFF = '#5d6b88', ON = '#4fe08c', RED = '#e0443f';
   const ST = '#aab5c2', ST1 = '#e3e9f0', ST2 = '#76838f', LAMP = '#ffd23e', SOFA = '#7a5fc4', SOFA1 = '#a08be0', BED = '#4f8fd0', BED1 = '#9cc6ee', GREEN = '#5fae5c', SKY = '#bfe3f5';
 
   const rnd = (i) => { const h = Math.sin(i * 127.1 + 3) * 43758.5; return h - Math.floor(h); };
@@ -29,7 +29,6 @@ export function draw(scene, t, px) {
   /** Rings of signal going out from x, y. power(X, Y) from 0 to 1 says how much is left there: a thick line, a thin one, a dotted one, none. */
   function waves(x, y, r0, r1, a0, a1, power, gap = 9, speed = 11) { for (let r = r0 + ((sec * speed) % gap); r < r1; r += gap) { const n = Math.ceil((a1 - a0) * r * 1.3); for (let i = 0; i <= n; i++) { const a = a0 + ((a1 - a0) * i) / n, X = x + r * Math.cos(a), Y = y + r * Math.sin(a), p = power(X, Y); if (p <= 0.06) continue; if (p > 0.6) px.rect(R(X), R(Y), 2, 2, W); else if (p > 0.3) px.rect(R(X), R(Y), 1, 1, W); else if (Math.floor(a * r / 3) % 2 === 0) px.rect(R(X), R(Y), 1, 1, W); } } }
   function bricks(x, y, w, h, C = [BRICK, BRICK1, MORT]) { px.outlined(() => px.rect(x, y, w, h, C[2])); for (let r = 0; r * 5 < h; r++) for (let c = -1; c * 9 < w; c++) { const u = x + c * 9 + (r % 2 ? 4 : 0), a = Math.max(x, u), b = Math.min(x + w, u + 8), v = y + r * 5; if (b > a && v + 4 <= y + h) { px.rect(a, v, b - a, 4, C[0]); px.rect(a, v, b - a, 1, C[1]); } } }
-  function drops(x, y) { for (let i = 0; i < 6; i++) { const X = x + 5 + (i % 3) * 11 + (i > 2 ? 3 : 0), Y = y + (i > 2 ? 22 : 3) + (i % 2) * 2; px.outlined(() => { px.ellipse(X, Y + 1, 1.4, 1.4, DROP); px.set(R(X), R(Y) - 1, DROP); }); px.set(R(X), R(Y), DROP1); } }
 
   if (scene === 0) {
     // strong before the wall, weak after it, and still there
@@ -42,9 +41,9 @@ export function draw(scene, t, px) {
     px.outlined(() => { px.rect(74, 36, 2, 14, '#a9a4aa'); px.rect(70, 50, 10, 2, '#a9a4aa'); px.poly([[72, 24], [78, 24], [82, 36], [68, 36]], g > 0.4 ? '#fffbe0' : '#6f7b9a'); }); px.outlined(() => px.poly([[87, 9], [94, 4], [94, 57], [87, 52]], g > 0.4 ? '#f1ead0' : '#c4d6e6')); for (let y = 6; y < 56; y++) for (let x = 87; x < 95; x++) if (rnd(x * 3 + y * 17) > 0.72 && px.get(x, y) !== K) px.set(x, y, '#ffffff'); px.rect(65, 0, 1, 61, K); px.label('frosted glass', 86, 55); return;
   }
   if (scene === 2) {
-    // one wave through two walls: a dry one takes a little, a damp one takes nearly all
+    // one wave through two walls: a thin hollow one, two boards with a gap between, takes a little; solid brick takes nearly all
     px.rect(0, 0, 107, 61, SKY); px.rect(0, 30, 107, 1, K); const run = (y, w, left, front) => { let last = null; for (let x = 0; x < Math.min(107, front); x++) { const f = Math.min(1, Math.max(0, (x - 36) / w)), A = 9.5 * (1 - (1 - left) * f), v = R(y + A * Math.sin(x * 0.42 - sec * 5)); const lo = last === null ? v : Math.min(v, last), hi = last === null ? v : Math.max(v, last); px.rect(x, lo - 1, 1, hi - lo + 3, K); px.rect(x, lo, 1, hi - lo + 1, left < 0.4 && f >= 1 ? W1 : W); last = v; } };
-    px.rect(0, 31, 107, 30, '#a9bccb'); bricks(36, -5, 34, 34, ['#e0b08a', '#f0cdaa', '#f6ead8']); run(14.5, 34, 0.74, E(0.02, 0.36) * 112); bricks(36, 32, 34, 33, ['#8f4334', '#a85a48', '#b89a88']); run(46, 34, 0.14, E(0.4, 0.78) * 112); drops(36, 33); px.label('dry', 90, 24); px.label('damp', 90, 36); return;
+    px.rect(0, 31, 107, 30, '#a9bccb'); px.outlined(() => px.rect(36, -5, 34, 34, '#d9c7a4')); for (const x of [36, 65]) { px.outlined(() => px.rect(x, -5, 5, 34, '#eef1f5')); px.rect(x, -5, 1, 34, '#ffffff'); } px.rect(41, 0, 24, 3, '#b98d55'); px.rect(41, 0, 24, 1, '#d6ab70'); px.rect(41, 26, 24, 3, '#b98d55'); px.rect(41, 26, 24, 1, '#d6ab70'); run(14.5, 34, 0.74, E(0.02, 0.36) * 112); bricks(36, 32, 34, 33, ['#8f4334', '#a85a48', '#b89a88']); run(46, 34, 0.14, E(0.4, 0.78) * 112); px.label('hollow', 90, 24); px.label('brick', 90, 36); return;
   }
   if (scene === 3) {
     // foil in a wall, a steel cupboard: it comes back off both, and the phone behind has nothing

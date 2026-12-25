@@ -46,14 +46,14 @@
   ]
  },
  "how-do-pigeons-find-their-way-home": {
-  "from": "bb35a51f10c10d7d",
+  "from": "6b9669b79a17572b",
   "says": [
    "Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.",
    "They also use the Sun as a compass, allowing for the time of day. That tells them where north is.",
    "They sense Earth's magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead.",
    "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies.",
    "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one.",
-   "That's why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime.",
+   "That's why birds carried miles away in baskets could still find their way home. Messages were even tied to them in wartime.",
    "So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about."
   ]
  },
@@ -82,10 +82,10 @@
   ]
  },
  "how-do-they-get-the-caffeine-out-of-coffee": {
-  "from": "3a6bd794ceb597f9",
+  "from": "0b65b6cf6015c6c7",
   "says": [
    "They wash caffeine out before roasting, while beans are still green. Then they roast them as usual.",
-   "First they steam the green beans, then soak them in hot water. Caffeine dissolves out, like colour from tea.",
+   "First they wet the green beans with steam or hot water. In a long hot soak, caffeine dissolves out, like colour from tea.",
    "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.",
    "Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.",
    "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid.",
@@ -127,12 +127,12 @@
   ]
  },
  "how-do-you-make-a-strong-password": {
-  "from": "3f21488b3a6f2c95",
+  "from": "0ae68b4c6572ec03",
   "says": [
    "Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.",
    "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.",
    "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name.",
-   "Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.",
+   "Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters.",
    "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else.",
    "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you.",
    "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."
@@ -174,7 +174,7 @@
   ]
  },
  "how-does-a-compass-know-where-north-is": {
-  "from": "6aa9516ca793023b",
+  "from": "b38f8e337e2cc902",
   "says": [
    "Its needle feels Earth's magnetic field and swings to line up with it. The red end points roughly north.",
    "The needle is a tiny magnet, balanced so it can spin freely. Earth's field twists it round, without touching it at all.",
@@ -182,7 +182,7 @@
    "So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles.",
    "Put a small magnet near a big one and it twists to match, as dropped iron filings swing into lines. Your needle does the same thing.",
    "It points to magnetic north, which sits near, but not exactly at, the top of the Earth. So maps need a small correction for the difference.",
-   "That's why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map."
+   "That's why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map."
   ]
  },
  "how-does-a-fridge-keep-cold": {
@@ -198,12 +198,12 @@
   ]
  },
  "how-does-a-heavy-ship-float": {
-  "from": "cc89b02f87309b08",
+  "from": "b71af76216b023a7",
   "says": [
    "A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up.",
    "Steel is heavy, of course. But a ship is mostly empty space, spread wide to push lots of water aside.",
    "Think of pressing a big empty bucket down in a bath. The water pushes back harder the deeper you press.",
-   "The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.",
+   "Water presses harder the further down you go. Under the ship it presses up hard enough to hold its whole weight.",
    "As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight.",
    "That's why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink."
   ]
@@ -232,14 +232,14 @@
   ]
  },
  "how-does-a-phone-know-its-your-face": {
-  "from": "317ccf41efa2febe",
+  "from": "37ab26a80d47501e",
   "says": [
    "Some phones map your face in depth, then check it against the face you saved when you set them up.",
    "At setup, the phone spreads thousands of tiny infrared dots over your face. Together, they show your nose, eyes and chin in depth.",
    "It turns that shape into numbers and saves them as a private template, not a photo. Later, it does the same sum and compares.",
    "When you look at it, the phone flashes those dots again and reads your shape from how they land. It works in the dark too.",
    "Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass.",
-   "A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard.",
+   "Phones with only a plain camera can often be fooled by a printed photo. The dots can't, as a flat photo has no real nose or eye sockets to measure.",
    "If it cannot match you, perhaps because your face is covered, it stays locked. Then your PIN is the backup, and that is why it's there."
   ]
  },
@@ -256,15 +256,15 @@
   ]
  },
  "how-does-a-qr-code-still-work-when-torn": {
-  "from": "14b71a24f34d3090",
+  "from": "39840d208b362264",
   "says": [
    "A torn QR code can still work because it hides spare clues inside. So a scanner can rebuild the bits that are missing.",
    "The information isn't stored in just one place in that square. It's spread out, with spare clues tucked among the black and white blocks.",
    "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged.",
    "The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits.",
    "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.",
-   "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.",
-   "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."
+   "But the spares can't help if too much is gone. Rip off just one big corner, and many scanners can't even find their bearings.",
+   "Still, a torn code is often worth a try, if you're sure who put it there. The spares doing the quiet rebuilding might be exactly enough to save it."
   ]
  },
  "how-does-a-small-debt-grow-so-big": {
@@ -280,15 +280,15 @@
   ]
  },
  "how-does-a-toilet-flush-with-no-power": {
-  "from": "0ba9b33d8a54d638",
+  "from": "cda5d00cff748132",
   "says": [
-   "A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed.",
-   "Pressing the handle lifts a flap at the tank's bottom. It's like pulling the plug from a full bath.",
+   "Most toilets flush without power because water high in the tank falls by gravity. No motor or electricity is needed.",
+   "In many toilets, pressing the handle lifts a flap at the tank's bottom, like pulling a bath plug. In older British ones, it heaves the water up and over into a pipe instead.",
    "Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.",
    "In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through.",
    "When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.",
    "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.",
-   "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."
+   "So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won't work, so leave it until the power is back."
   ]
  },
  "how-does-a-video-call-cross-the-ocean": {
@@ -304,14 +304,14 @@
   ]
  },
  "how-does-a-whole-song-fit-in-a-phone": {
-  "from": "a38b4a0e856b17fe",
+  "from": "78e9b9b343a5b1e4",
   "says": [
    "A song becomes numbers, squeezed very small, and saved in your phone. Pressing play turns those numbers back into sound again.",
-   "When a song is recorded, a microphone listens thousands of times every second. Each time, it notes how loud the sound is then.",
-   "Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.",
+   "When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment.",
+   "Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off.",
    "Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.",
    "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy.",
-   "When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song.",
+   "When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song.",
    "So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears."
   ]
  },
