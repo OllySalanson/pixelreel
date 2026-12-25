@@ -318,15 +318,16 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  * A reel Speechify cannot read (no key, its allowance used up, no answer) is read by Peter
  * instead, every line of it, so a reel is never left silent: it resolves to { peter: true } then,
  * and { characters } with what Speechify billed otherwise. With `spare`, whoever waits has another recording to be given,
- * so Peter reads nothing: it resolves to { unread: true }. `onAway({ account, characters })` is told the moment Speechify could not read it,
+ * so Peter reads nothing: it resolves to { unread: true }. With `part`, the folder has only the start of the reel yet: what another voice read of it
+ * is left for the reading of the whole. `onAway({ account, characters })` is told the moment Speechify could not read it,
  * before Peter begins: `account` where it turned the account itself away (no letters left this month, or its key refused), and `characters` what it billed for the line given up on.
  */
-export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false, onAway = () => {} } = {}) => {
+export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false, part = false, onAway = () => {} } = {}) => {
   const { main, SpeechifyError } = await import('../scripts/voices.mjs');
-  const heard = new Set();   // the lines read, which whoever is waiting has by now
-  const run = (choices, more = {}) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => { heard.add(clip.text); return onLine(done, of, clip, characters); }, ...(speaker ? { speaker } : {}), ...more });
+  const run = (choices, more = {}) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => onLine(done, of, clip, characters), ...(speaker ? { speaker } : {}), ...more });
+  const had = part ? 'left' : 'last';   // what somebody else read of it before they gave up, which whoever is waiting has by now
   const lang = language ? ['--lang', language] : [];
-  if (voice?.engine !== 'speechify') return run([...lang, ...(voice ? ['--voice', voice.voice] : [])]);
+  if (voice?.engine !== 'speechify') return run([...lang, ...(voice ? ['--voice', voice.voice] : [])], { had });
   try {
     return await run(['--engine', 'speechify', '--voice', voice.voice]);
   } catch (err) {
@@ -337,7 +338,7 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
       return { unread: true };
     }
     log(`Speechify could not read it (${err.message}), so Peter reads it`);
-    await run(['--engine', 'pocket', ...lang], { heard: new Set(heard) });   // all of it, in one voice, but first what nobody has heard: they had stood in silence while he said again what she had said
+    await run(['--engine', 'pocket', ...lang], { had });   // all of it, in one voice, but first what nobody has heard: they had stood in silence while he said again what she had said
     return { peter: true };
   }
 };
@@ -2918,7 +2919,7 @@ export class Reels {
           }, `note line ${done}`);
         };
         /** Reads the lines of the folder's reel that have no recording in it yet: `heard` is told of each as onLine is. */
-        const read = async (heard) => {
+        const read = async (heard, part = false) => {
           let letters = 0;   // what Speechify billed: as each line is read, so that it is counted however the reading ends
           try {
             // deleted since its job began: nothing is read for nobody (read as a reel with no reader, Peter once read the whole of it)
@@ -2933,7 +2934,7 @@ export class Reels {
               this.cannotAway(why);
               if (job.slot === 'away' && !status.spare) job.slot = 'here';
             };
-            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
+            const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(part ? { part } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
             const recorded = wait && (await Promise.race([recording, wait])) === late ? { unread: true, late: true } : await recording;
             if (recorded?.unread) {   // nobody chose this reader, so nobody waits for Peter instead: it is given as it was kept
@@ -2972,7 +2973,7 @@ export class Reels {
             const heard = (_done, _of, clip) => onLine(++count, Math.max(count, lines), clip);
             for (let upTo = 1; !check.back && upTo < whole.scenes.length && prefixPlays(whole, upTo); upTo++) {
               await writeFile(join(dir, 'reel.json'), JSON.stringify({ ...whole, scenes: whole.scenes.slice(0, upTo) }));
-              await read(heard);
+              await read(heard, true);
               if (!(await this.status(id))) return;   // deleted while it was recording
             }
             if (check.back) {
