@@ -730,7 +730,7 @@ export function startDoor() {
   };
   const seen = () => { try { return localStorage.getItem(ACCOUNT_SEEN); } catch { return null; } };
   try { sayElsewhere(seen() === 'out' && localStorage.getItem(OUT_ELSEWHERE) !== null); } catch { /* not said */ }
-  let whose = null;   // the account this page was last told it is, by the service's own mark for it (GET /account's `of`)
+  let whose = '';   // the account this page was last told it is, by the service's own mark for it (GET /account's `of`), or '' for nobody's
   let askedAt = 0, holds = Infinity;   // when it was last asked, and until when what this page says is left holds good (leftHere's `until`)
   // what it learnt: GET /account's answer, signed out where it was signed out here last, or null where it could not be asked
   const look = () => {
@@ -742,7 +742,6 @@ export function startDoor() {
     return hasTheirs() ? theyLeft().then(() => now) : Promise.resolve(now);
   };
   const ownDevice = () => deviceName(navigator) !== 'computer' || root.dataset.app === 'on';
-  let whose = '';   // whose account it is that is signed in, by the service's own mark for it
   const asked = () => {
     askedAt = Date.now();
     const had = hasTheirs();   // before it is asked: whoever signs in meanwhile, in another tab, keeps what they bring
@@ -755,7 +754,6 @@ export function startDoor() {
       bringBack(mineStorage(), now.made);   // before an account's list is put with it: it joins that
       mark(now.signedIn);
       showLeft(now);
-      whose = now.of ?? null;
       if (now.signedIn) together(now.of);
       else if (had && now.signedIn === false) await theyLeft(now);
       return now;
