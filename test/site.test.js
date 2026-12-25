@@ -6118,7 +6118,7 @@ describe('the head of Easier reading and of the other panels', () => {
   it('keeps a choice under the finger as its letters come, unless they have moved on in the panel by then', async () => {
     const heard = {}, dataset = {}, saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
     let grown = 0, come;
-    const dialog = { scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; }, querySelector: () => ({ addEventListener() {} }) }, label = { getBoundingClientRect: () => ({ top: 200 + grown - dialog.scrollTop }) };
+    const dialog = { scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; }, querySelector: (one) => (one === '[data-easier]' ? null : { addEventListener() {} }) }, label = { getBoundingClientRect: () => ({ top: 200 + grown - dialog.scrollTop }) };
     try {
       Object.assign(globalThis, {
         document: { documentElement: { dataset }, getElementById: (id) => (id === 'comfort' ? dialog : null), querySelectorAll: () => [], fonts: { get ready() { return new Promise((done) => { come = done; }); } } },
