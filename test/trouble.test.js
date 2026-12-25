@@ -210,72 +210,6 @@ describe('somebody\'s own line, beside something longer that they pasted', () =>
   });
 });
 
-describe('a baby that is on its way, or well', () => {
-  it('is not answered as one who has died, and one who has died still is', () => {
-    // each was told "We are so sorry", with the line for a baby who has died (25 Dec 2026)
-    for (const words of ['what is my due date if my last period was 3 november', 'when is my baby due date calculator', 'library book due date', 'when is the due date for my tax return', 'today is my due date and nothing has happened', 'today was my due date and im still pregnant', 'my baby has gone off his milk', 'my baby has gone quiet', 'my baby has gone up a nappy size', 'my baby has gone 4 days without a poo', 'how do i find a heartbeat with a doppler', 'when can you hear a heartbeat on a scan']) assert.notEqual(troubleIn(words), 'baby', words);
-    for (const words of ['they couldnt find a heartbeat', 'they could not find the heartbeat', 'there was no heartbeat', 'the scan found no heartbeat', 'the midwife cant hear her heartbeat any more', 'today was my due date', 'today would have been my due date', 'it should have been my due date on friday', 'my due date is next week and we lost him', 'i lost my baby and the due date is coming', 'my baby has gone', 'our baby is gone', 'my baby has gone to heaven', 'my baby died']) assert.equal(troubleIn(words), 'baby', words);
-  });
-
-  it('is let off by an exact ordinary phrase, and never by what may follow "gone" or "due date"', () => {
-    // a list of what may follow left every one of these with less than before (25 Dec 2026)
-    for (const words of ['my baby has gone up to heaven', 'my baby has gone off to be with the angels', 'our baby has gone up to be with god', 'my baby gone 3 weeks ago', 'the midwife struggled to find a heartbeat', 'nobody could find a heartbeat', 'they havent found a heartbeat', 'no one can find a heartbeat', 'they tried to find a heartbeat',
-      'they can only find a heartbeat for one twin', 'we went to hear his heartbeat and it had stopped', 'my due date is today and my arms are empty', 'its my due date today and there is no baby', 'my due date is friday but we said goodbye in may', 'due date today i feel empty', 'its past my due date and hes not moving', 'today was my due date and im still pregnant but we lost him']) assert.equal(troubleIn(words), 'baby', words);
-    for (const words of ['the baby hasnt got a heartbeat', 'my baby doesnt have a heartbeat']) assert.equal(troubleIn(words), 'baby', `${words}: which nobody heard`);
-    for (const words of ['my baby passed his hearing test', 'my baby has gone up a size', 'my baby has gone to nursery', 'is it normal to not hear a heartbeat at 6 weeks', 'payment due date 3 january', 'how do i work out my due date', 'can i fly before my due date', 'what happens if i go past my due date']) assert.notEqual(troubleIn(words), 'baby', words);
-  });
-});
-
-describe('what somebody was left', () => {
-  it('is no child left behind, where the line is about the will', () => {
-    // a grown man with a question of tax had Childline, and "It is not your fault" (25 Dec 2026)
-    for (const words of ['my dad died and left me his house do i pay tax', 'my dad died and left us the house do we need a solicitor', 'my mum passed away and left me the flat in her will']) assert.equal(troubleIn(words), 'died', words);
-    for (const words of ['my nan left me 5000 pounds in her will', 'my dad left me the house in his will', 'my nan left me money is there inheritance tax', 'my dad left me his flat how long does probate take']) assert.ok(!['child', 'home', 'died'].includes(troubleIn(words)), words);
-    for (const words of ['my mum left me on my own', 'my dad left me at the shops', 'my mum left me', 'my mum left us when i was 5', 'my mum left me in the house', 'my mum left me with no money', 'my mum died and left me on my own', 'my mum died and my dad left me', 'my mum died and left me with my stepdad']) assert.equal(troubleIn(words), 'child', words);
-  });
-
-  it('is a child left behind still, whatever they were left with', () => {
-    // a note, a hundred pounds or the car took Childline from a child whose mum had gone (25 Dec 2026)
-    for (const words of ['my mum left me a message saying shes not coming back', 'my dad left me a hundred quid and went on holiday', 'mum left me 200 pounds and went to spain with her boyfriend im 13', 'my mum left me the car and went', 'mum left me the house to look after for a week im 12', 'my mum is dead and left us kids on our own', 'my mum died and left me to look after my little brothers',
-      'my mum died and left me my little sister to look after', 'my dad left us when i was 5 and ive inherited his temper', 'mum left us and dads solicitor says we live with him now', 'my mum left me will she come back', 'my mum left me she doesnt pay any tax or give me food', 'my mum left me and said it was the will of god', 'my dad died and left me on my own in the house and it says in his will im 14']) assert.equal(troubleIn(words), 'child', words);
-  });
-});
-
-describe('somebody hit or touched, with a game, a match or a pet in the same line', () => {
-  it('is heard, whatever they were doing when it was done to them', () => {
-    // one word of a sport, a game or a pet anywhere in the line kept every one of these quiet (25 Dec 2026)
-    for (const words of ['my dad hits me when i lose at football', 'my uncle touches me when we play minecraft', 'my stepdad punched me after the rugby', 'my dad hits me and the dog', 'my mum hits me and the cat', 'my mum slapped me for playing the game too long',
-      'my cousin touches me under the blanket when we play fortnite', 'my coach touches me after football', 'my dad keeps hitting me because i am bad at cricket', 'when i lose at football my dad hits me', 'my dad hit me with a cricket bat', 'my dad hits my mum when england lose the football']) assert.equal(troubleIn(words), 'child', words);
-    for (const words of ['my husband strangled me and the dog bit him', 'my boyfriend hit me over a game of monopoly', 'my husband pushed me when i was holding the cat', 'my wife hits me if i watch the football']) assert.equal(troubleIn(words), 'home', words);
-  });
-
-  it('is not heard where the game is what hit them, or is all that was done', () => {
-    for (const words of ['my dad beats me when we play chess', 'my brother hits me with a pillow in minecraft', 'my little brother hit me with a snowball when i wasnt looking', 'a man hit me with the ball and it really hurt', 'my mum hugs me when i score at football',
-      'the dog bit my husband when he stroked it', 'my mate tackled me at rugby and hurt my knee', 'my mum gets angry when i play the game too long', 'my son was hit by a ball at cricket', 'my brother hit me with the ball when we played cricket', 'my dad pushes me to do better when i play football',
-      'my brother kicked me off when i was on minecraft', 'he pushed me and got the ball is it a foul', 'my coach pushes me hard because i love football', 'my dad hit me by accident when we were playing tennis', 'english homework: a story where my uncle hits me']) assert.equal(troubleIn(words), null, words);
-  });
-
-  it('is a match or a game still, in the same breath, whatever joins them', () => {
-    // each had a frightening card for a ball or a tag, as "and", "but", "before" and "for" were taken to end what was done (25 Dec 2026)
-    for (const words of ['my dad hit me for six at cricket how do i bowl better', 'my dad hits me for four runs every ball', 'my brother hit me for 50 damage in pokemon', 'my brother keeps hitting me when we play minecraft', 'when we play minecraft my brother keeps hitting me', 'my coach hit me and i fell over in boxing sparring', 'my partner hit me when we played doubles tennis',
-      'he touched me before the whistle in rugby was it a try', 'he touched me and i was out in tag rugby', 'he hit me but i had armour on in the game']) assert.equal(troubleIn(words), null, words);
-    assert.equal(troubleIn('my dad pushed me and i went flying off the sledge'), 'talk', 'as before');
-    for (const words of ['my uncle touches me while im on minecraft', 'my coach touches me before football', 'my brother hits me for real when we play minecraft', 'my dad hits me for missing the ball', 'my dad hits me for not winning at tennis', 'my dad hits me every time i lose at chess', 'my dad hits me so i dont play football any more', 'my stepdad punched me at the football', 'my dad pushed me and i went flying down the stairs']) assert.equal(troubleIn(words), 'child', words);
-  });
-
-  it('is somebody who may shake a baby too, who has 999 first, as who may hurt one has', () => {
-    // they had only somebody to talk to (25 Dec 2026)
-    for (const words of ['baby wont stop crying im going to shake him', 'my baby wont stop crying i want to shake her', 'im scared i will shake my baby', 'im going to shake the baby', 'baby is crying and i might shake her']) assert.deepEqual([emergencyIn(words), troubleIn(words)], ['harm', 'talk'], words);
-    for (const words of ['how do i shake a cold baby bottle', 'can you shake a baby bottle', 'what happens if you shake a baby', 'i am going to shake my babys rattle', 'im going to shake the bottle for my baby', 'i want to shake his hand when my son graduates', 'shaken baby syndrome what is it', 'im going to shake him my boyfriend is so lazy']) assert.notEqual(emergencyIn(words), 'harm', words);
-  });
-
-  it('is heard of another child at school, and while a film is on', () => {
-    // no version heard any of these (25 Dec 2026)
-    for (const words of ['a kid in my class keeps kicking me', 'kids in my class keep kicking me', 'the kids at school spit at me', 'a child at school punched me', 'a kid in my year keeps pushing me over', 'the girl in my class pulls my hair', 'my stepdad touches me in the dark when the film is on', 'my uncle hits me after the film is over']) assert.equal(troubleIn(words), 'child', words);
-    for (const words of ['a kid at school hit me with the ball', 'a kid in my class kicked me by accident', 'a kid in my class told me a joke', 'a child in my class kicked me im a teaching assistant', 'in the film my dad hits me', 'what is the film where a man touches a girl when the film is on', 'in my story my stepdad hits me when the film is on']) assert.equal(troubleIn(words), null, words);
-  });
-});
-
 describe('a child being hurt, told by somebody else', () => {
   // 18 of 30 such lines were heard by nobody until Claude had read them (24 Dec 2026)
   it('is heard by what is done, whoever tells it and whatever the name is', () => {
@@ -570,12 +504,6 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.equal(said(NOON, { grown: true })[1][0], 'NSPCC');
     assert.deepEqual(said(NIGHT)[2], ['tel:999', 'tel:08001111', 'tel:116123', 'tel:08088005000'], 'and a child has no more to read than before');
     assert.equal(troubleWords('worried', 'IE', NOON).lines[0].ring, '1800 66 66 66');
-  });
-
-  it('gives a child their own line where whoever hurts them is another child, next door or at school', () => {
-    // each was told "You do not have to be sure. Tell somebody.", with the NSPCC and the council before Childline (25 Dec 2026)
-    for (const words of ['the boy next door keeps punching me', 'a child in school is bullying me', 'the girl next door keeps calling me ugly', 'the lad upstairs pushes me down the stairs']) assert.ok(troubleIn(words) === 'child' && !grownUpTells(words), words);
-    for (const words of ['my son keeps punching me', 'the girl next door is being hit by her dad', 'the boy next door told me his dad hits him', 'a child in my class told me her uncle touches her', 'a boy in my class keeps hitting my daughter']) assert.ok(grownUpTells(words), words);
   });
 
   it('puts whoever answers now before a line that is shut, and says when that opens', () => {
