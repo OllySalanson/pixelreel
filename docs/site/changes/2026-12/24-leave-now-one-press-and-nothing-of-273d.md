@@ -14,7 +14,7 @@
 
 | The reel's page: before, then now, further down it, and what is left after one press: Back, and the old link |
 | --- |
-| ![Five pictures of a phone. Who to ring with no way out; the same with a black key, Leave now, and Deletes this and opens the weather beside it; the key alone at the top of the screen over the film; the front page with an empty box; and a page that says No reel here](../../log/2026-12-24-leave-now-one-press-and-nothing-of-273d.jpg) |
+| ![Five pictures of a phone. Who to ring with no way out; the same with a black key, Leave now, and Deletes this and opens the weather beside it, and at its foot Your history shows Pixel Reel, but not what you asked; the key alone at the top of the screen over the film; the front page with an empty box; and a page that says No reel here](../../log/2026-12-24-leave-now-one-press-and-nothing-of-273d.jpg) |
 
 ## Walked
 
@@ -22,4 +22,4 @@
 - **Who and where**: a child asking about an uncle and somebody asking about a partner, on 390 by 664, 360 by 640 and 320 by 568 phones, one in the biggest letters, in Android's and
   the iPhone's engines, and on a 1280 by 800 laptop by the keyboard alone
 - **Before**: the reel in the history, with its words, for anybody who has the phone next
-- **After**: blank in under a tenth of a second, the reel deleted as the page went, an empty box behind Back, and "No reel here" at its old address
+- **After**: blank in under a tenth of a second, the reel deleted as the page went, an empty box behind Back, and "No reel here" at its old address. Real Chrome's own history file then held the front page, and the reel's address as "BBC Weather"
