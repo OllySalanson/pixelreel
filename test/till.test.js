@@ -807,6 +807,72 @@ describe('the till, as a visitor pays at it', () => {
     assert.equal(await jo.left(), 3);
   });
 
+  // Stripe has a month begin an hour before it asks the card. Stopped in that hour, they were told that nothing more is taken, and it was (25 Dec 2026)
+  describe('in the hour after a month begins, before its bill is paid', () => {
+    const hour = async () => {
+      const one = await member();
+      now = Date.parse('2027-01-18T12:30:00Z');
+      await stripe.monthEnds(one.sub);
+      return one;
+    };
+    /** The hour is up: how many payments there have been, in all. */
+    const later = async (sub) => { now += 3_600_000; await stripe.monthPaid(sub); await settled(); return stripe.charges.length; };
+
+    it('is stopped there and then, and nothing more is taken, as it says', async () => {
+      const { jo, sub } = await hour();
+      assert.equal((await jo.post('stop')).pay, undefined);
+      assert.equal(sub.status, 'canceled');
+      assert.equal(await later(sub), 1, 'only what they paid as they began');
+      assert.equal(sentTo(jo).at(-1), 'You have stopped paying');
+      assert.match(mails.at(-1).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\./);
+      assert.equal(await jo.left(), 2);
+    });
+
+    it('keeps the month, stopped, where it was paid in the same moment', async () => {
+      const { jo, sub } = await hour();
+      let paid = null;
+      stripe.fail = ({ what }) => { if (what === 'GET invoices') paid ??= stripe.monthPaid(sub); return null; };
+      const { pay } = await jo.post('stop');
+      stripe.fail = () => null;
+      await paid;
+      await settled();
+      assert.deepEqual([pay.state, pay.left, sub.cancel_at_period_end, stripe.charges.length], ['ends', 3, true, 2]);
+      assert.match(mails.findLast((mail) => mail.subject === 'You have stopped paying').text, /You keep what you paid for until 18\u00a0February\./);
+    });
+
+    it('leaves the month they paid for to whoever stops while their bank is asked about a dearer plan, whose bill is unpaid too', async () => {
+      const { jo, sub } = await member();
+      stripe.customers.get(sub.customer).card = 'asks';
+      assert.ok((await jo.big({ sure: true, at: (await jo.sum()).at })).bank);
+      const { pay } = await jo.post('stop');
+      assert.deepEqual([pay.state, pay.left, sub.status, sub.cancel_at_period_end, stripe.charges.length], ['ends', 3, 'active', true, 1]);
+    });
+
+    it('takes nothing for an account deleted then, or for a plan its seller ended', async () => {
+      const gone = await hour();
+      assert.equal(await gone.jo.close(), 200);
+      assert.equal(await later(gone.sub), 1);
+      const ended = await member();
+      now = Date.parse('2027-02-18T14:00:00Z');
+      await stripe.monthEnds(ended.sub);
+      Object.assign(ended.sub, { status: 'canceled', ended_at: Math.floor(now / 1000) });
+      await stripe.tell('customer.subscription.deleted', ended.sub);
+      await settled();
+      assert.equal(await later(ended.sub), 2);
+    });
+
+    it('moves nobody up until the hour is over, and says so, as they would pay for the old plan as well', async () => {
+      const { jo, sub } = await hour(), at = Math.floor(now / 1000);
+      assert.deepEqual(await jo.sum(), { status: 409, error: TILL_SAYS.soon });
+      assert.deepEqual(await jo.big({ sure: true, at }), { status: 409, error: TILL_SAYS.soon });
+      assert.equal(stripe.charges.length, 1);
+      assert.equal(await later(sub), 2);
+      const { today, at: then } = await jo.sum();
+      assert.deepEqual([today, await jo.big({ sure: true, at: then })], ['£3', { status: 200, paid: true }]);
+      assert.deepEqual(stripe.charges.map(({ amount }) => amount), [100, 100, 300]);
+    });
+  });
+
   // two copies of the service run at every release, and a class's teacher may pay while they press (24 Dec 2026)
   describe('with another copy of the service on the same database', () => {
     const on = (ms) => new Promise((done) => { setTimeout(done, ms); }), month = { most: 9, period: 'paid' };
