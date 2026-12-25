@@ -90,7 +90,7 @@ describe('a lasting page', () => {
   });
 
   it('has every word of it written out under its own picture, and an empty picture last, for whoever is reading', () => {
-    const strip = html.match(/<ol class="strip">[\s\S]*?<\/ol>/)[0], frames = strip.match(/<li[\s\S]*?<\/li>/g);
+    const strip = html.match(/<ol class="strip" data-mic="off">[\s\S]*?<\/ol>/)[0], frames = strip.match(/<li[\s\S]*?<\/li>/g);
     assert.equal(frames.length, scenes.length + 1);
     scenes.forEach(({ caption, say }, i) => {
       assert.equal(unescaped(frames[i].match(/<p>([^<]+)<\/p>/)[1]), say);
@@ -98,6 +98,20 @@ describe('a lasting page', () => {
       assert.ok(frames[i].includes(`src="/watch/${NAME}/${i + 1}.png"`));
     });
     assert.match(frames.at(-1), /href="\/#make"><span>What have you always wondered\?<\/span>/);
+  });
+
+  it('has the box itself in the empty picture, where the service makes reels: it asked, and the box to answer in was on another page', () => {
+    const here = lastingPage(NAME, BASE, { here: true, mic: true }), strip = here.match(/<ol class="strip" data-mic="on">[\s\S]*?<\/ol>\s*(?:<p class="strip-from">|<\/div>)/)[0], last = strip.slice(strip.lastIndexOf('<li class="strip-yours strip-box">'));
+    assert.match(last, /<h2 class="mynotes-title" id="mynotes-title">What have you always wondered\?<\/h2>/);
+    assert.equal(here.split('id="mynotes-box"').length, 2, 'the one box on the page');
+    assert.ok(last.includes('id="mynotes-box"') && last.includes('In your own words: why does popcorn pop?'), 'and a class still has its lines to write on');
+    assert.doesNotMatch(here.match(/<main[\s\S]*<\/main>/)[0].replace(/<section class="asked[\s\S]*/, ''), /href="\/#make"/, 'nothing on it leads away to the box');
+    assert.match(here, /<a class="btn btn-gold" href="#mynotes-box">Ask your own<\/a>/, 'as it ends, down to the box under it');
+    assert.match(html, /<a class="btn btn-gold" href="\/#make">Ask your own<\/a>/, 'and where it makes none, to where one is made');
+    const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8'), main = readFileSync(new URL('../site/js/main.js', import.meta.url), 'utf8');
+    assert.match(main, /if \(document\.querySelector\('\.strip-box > #mynotes:not\(\[hidden\]\)'\)\) wake\(startOwn\);/, 'and it is awake there');
+    assert.match(notes, /export function startOwn\(\) \{[\s\S]{0,500}bringsBack\(notes, '#mynotes-box'\);/, 'out of a full screen, with the keyboard in it');
+    assert.match(readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), /@media print \{\s*\.page-answer main > :not\(\.strip-part\), \.strip-yours > :is\(a, \.mynotes\) \{ display: none !important; \}/, 'and not on paper');
   });
 
   it('is one sheet of a comic on paper, called by its question, with a line to write another on and the way back to it', () => {
@@ -137,7 +151,7 @@ describe('a lasting page', () => {
     assert.equal(overStill({}), '');
     assert.match(over({ title: 'POP!' })[0][1], /font-size="46"/);
     assert.match(over({ title: 'NOISE-CANCELLING' })[0][1], /font-size="42"/, 'a long name is smaller, so it is all there');
-    assert.ok(html.match(/<ol class="strip">[\s\S]*?<\/ol>/)[0].includes('>POP!</text></svg></div>'));
+    assert.ok(html.match(/<ol class="strip" data-mic="off">[\s\S]*?<\/ol>/)[0].includes('>POP!</text></svg></div>'));
   });
 
   it('is called by the question in a search, says its answer under it, and shows its own picture where it is sent', () => {

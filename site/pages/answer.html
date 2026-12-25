@@ -12,7 +12,7 @@ description: A question somebody asked, answered in a short cartoon.
     {{theplayer}}
     <div class="reel-turn" role="group" aria-label="What next" hidden>
       <button type="button" data-again>Again</button>
-      <a class="btn btn-gold" href="/#make">Ask your own</a>
+      <a class="btn btn-gold" href="{{askhref}}">Ask your own</a>
     </div>
     <div class="watch-foot" data-quiet>
       <div class="row">
@@ -31,9 +31,9 @@ description: A question somebody asked, answered in a short cartoon.
       <p class="on-paper strip-who">Name</p>
       <button class="btn btn-paper" type="button" id="strip-print">Print it</button>
     </div>
-    <ol class="strip">
+    <ol class="strip" data-mic="{{mic}}">
       {{strip}}
-      <li class="strip-yours"><a href="/#make"><span>What have you always wondered?</span><strong class="btn btn-gold">Ask your own</strong></a>
+      <li class="strip-yours{{boxed}}">{{mynotes:square}}
         <!-- on paper this frame is as wide as there is room for, with two lines for a class to write on, and the way back to the cartoon and its voice -->
         <div class="on-paper strip-paper"><p>In your own words: {{asks}}</p><p class="strip-line"></p><p class="strip-line"></p><p>What would you ask next?</p><p class="strip-line"></p>{{scanthis}}<p class="strip-scan">Point a phone's camera here to watch it.</p></div></li>
     </ol>
