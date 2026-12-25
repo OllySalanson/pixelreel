@@ -8,8 +8,8 @@ import { filmOf } from './windup.js';
 const FILM = '#0b0f1a', CREAM = '#fdf6e3', INK = '#141b2d', NIGHT = '#0b1220', TO_COME = '#1c2740', GOLD = '#ffcc4d';
 /** How long, in seconds, the last picture takes to go into its place, and how far behind it each before it lights up. */
 const IN_S = 0.7, EVERY_S = 0.07;
-/** The stage under it, where the page's buttons are (.reel-end in site.css), as in the bow; the middle of the strip over that, under the words, and with no words. */
-const STAGE = 128, UNDER = 100, ALONE = 130;
+/** The middle of the strip, under the words and over the page's buttons (.reel-end in site.css, from line 128, as in the bow), and with no words. */
+const UNDER = 100, ALONE = 130;
 /** The widest a frame is, how far apart they are, how far the row stays from the sides, and how much film there is over and under a frame for its holes. */
 const WIDEST = 60, GAP = 4, SIDE = 8, EDGE = 7;
 
@@ -24,7 +24,7 @@ export function paintLastStrip(px, { t = 0, n, picture, words = '', still = fals
   const at = still ? Infinity : t, k = px.EASE.inOut(px.clamp(at / IN_S, 0, 1)), frames = lastFrames(n, words ? UNDER : ALONE), [x, y, w, h] = frames[n - 1], top = y - EDGE, tall = h + 2 * EDGE;
   px.sky(NIGHT, '#24476b');
   px.stars(3);
-  if (words) px.rect(NIGHT, 0, STAGE, W, H - STAGE);
+  if (words) px.rect(NIGHT, 0, top + tall, W, H - top - tall);   // all under the film, with no line of the sky left between them
   px.rect(FILM, 0, top, W, tall);
   for (let hole = 4; hole < W; hole += 10) { px.rect(CREAM, hole, top + 2, 4, 3); px.rect(CREAM, hole, top + tall - 5, 4, 3); }
   // the ones before it light up from the last back, each as the film would have gone by
@@ -50,7 +50,7 @@ export function paintNextFrame(px, { t = 0, n, picture, words = '', still = fals
   const w = RUN_W, h = Math.round(w * 9 / 16), y = Math.round((words ? UNDER : ALONE) - h / 2), top = y - EDGE, tall = h + 2 * EDGE, every = w + RUN_GAP, x0 = Math.round((W - w) / 2), ran = Math.round(on * every);
   px.sky(NIGHT, '#24476b');
   px.stars(3);
-  if (words) px.rect(NIGHT, 0, STAGE, W, H - STAGE);
+  if (words) px.rect(NIGHT, 0, top + tall, W, H - top - tall);   // all under the film, with no line of the sky left between them
   px.rect(FILM, 0, top, W, tall);
   for (let hole = 4 - (ran % 10); hole < W; hole += 10) { px.rect(CREAM, hole, top + 2, 4, 3); px.rect(CREAM, hole, top + tall - 5, 4, 3); }
   // dark and then lit, each time: what is drawn last, a moment before it has all been, is what stays there
