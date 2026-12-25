@@ -756,7 +756,7 @@ describe('the reels service', () => {
     assert.equal(String(await reels.card(id)), 'picture of Tea', 'before the voice is recorded: a link is often sent at once');
     await reels.card(id);
     assert.deepEqual(drawn, [null], 'drawn once, however many ask');
-    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'and that one is not kept with the reel, as it cannot say how long it lasts');
+    assert.equal(await reels.store.get(`reels/${id}/link-2.png`), null, 'and that one is not kept with the reel, as it cannot say how long it lasts');
     letGo();
     await reels.idle();
     await reels.card(id);
@@ -764,7 +764,7 @@ describe('the reels service', () => {
     assert.deepEqual(drawn, [null, (await reels.status(id)).seconds], 'a drawn picture is not drawn again');
     assert.equal(await reels.card('AAAAAAAAAAAAAAAAAAAAAA'), null, 'no reel, no picture');
     await reels.remove(id);
-    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'it goes when the reel does');
+    assert.equal(await reels.store.get(`reels/${id}/link-2.png`), null, 'it goes when the reel does');
     assert.equal(await reels.card(id), null);
   });
 
@@ -774,7 +774,7 @@ describe('the reels service', () => {
     const { id } = await reels.create(tea);
     assert.equal(await reels.card(id), null);
     assert.match(said.join('\n'), /its picture could not be drawn: Error: no canvas/);
-    assert.equal(await reels.store.get(`reels/${id}/link.png`), null);
+    assert.equal(await reels.store.get(`reels/${id}/link-2.png`), null);
   });
 
   it('waits for the voice before making a video', async () => {

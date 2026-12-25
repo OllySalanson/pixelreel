@@ -167,8 +167,11 @@ const ownFilm = (status) => (status?.tall ? 'upright' : 'video');
 /** The logo at the end of a reel that has an ending of its maker's own (`end` in its status, ending.mjs): never part of a copy kept for anybody else. */
 export const LOGO = 'end.png';
 
-/** What a reel's own picture for a link is kept as, and what it was kept as until 24 Dec 2026, when it was another picture: nobody is shown that one again, and a build older than this one draws its own. */
-const CARD = 'link.png', OLD_CARD = 'card.png', CARDS = [CARD, OLD_CARD];
+/**
+ * What a reel's own picture for a link is kept as, and what it was kept as when it was another picture (until 24 Dec 2026), or might have a big empty square in it for a thing nobody had
+ * drawn (until 25 Dec 2026): nobody is shown those again, and a build older than this one draws its own.
+ */
+const CARD = 'link-2.png', OLD_CARDS = ['link.png', 'card.png'], CARDS = [CARD, ...OLD_CARDS];
 /** How many pictures of reels still being recorded are kept to hand, so that a crowd sent one has it drawn once. */
 const EARLY_KEPT = 20;
 
@@ -1048,7 +1051,7 @@ export class Reels {
     await this.card(id);   // its picture for a link, drawn now if nobody has asked for it yet
     const copied = new Map();
     for (const [name, key] of await this.files(id, status)) {
-      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || name === OLD_CARD || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
+      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || OLD_CARDS.includes(name) || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
       const bytes = await this.store.get(key);
       if (!bytes) continue;
       await this.store.put(`${to}/${name}`, bytes);

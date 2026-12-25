@@ -10,7 +10,7 @@ code or install on their side. It is a small Node server with two faces:
   once, and waits with the watcher while the voice is still being recorded. When its link
   is sent in a message, the message shows the reel's own picture (`/r/<id>/card.png`: the one
   thing it is about, enormous (`subjectOf`), beside its name, a Play key and how long it
-  lasts, drawn by `service/card.mjs` the first time it is asked for and kept as `link.png`
+  lasts, drawn by `service/card.mjs` the first time it is asked for and kept as `link-2.png`
   once its length is known). A chat shows it about 270 pixels wide, so look at it that
   small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
   and a big Play key, with nothing of what it is about.

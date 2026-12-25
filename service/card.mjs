@@ -13,7 +13,7 @@ import { calmPicture, drawsNobody, moods, namesOf } from '../src/grave.js';
 import { createKit, H, PALETTE, W } from '../src/kit.js';
 import { PEOPLE, personRows } from '../src/library.js';
 import { personLook, samePeople, stageLook } from '../src/pictures.js';
-import { drawingOf } from '../src/stage.js';
+import { drawingOf, isBlankCard } from '../src/stage.js';
 import { narrationMs } from '../src/timing.js';
 import { builtInFor, createBank, keysOf } from './bank.mjs';
 
@@ -50,15 +50,15 @@ export function phrases(title, most = 4) {
 /** The things on a reel's stages, each as { th, i } with the place of its scene, its people as the reel draws them (samePeople); whoever is nobody in particular (a faceless outline, a real person's grey figure) is left out. */
 function thingsOf(raw) {
   const mood = moods(raw), pictures = samePeople(raw.scenes.map(({ picture }, i) => (mood[i] ? calmPicture(picture) : picture)), raw.scenes.map((scene) => scene.say ?? scene.caption), null, namesOf(raw));
-  return pictures.flatMap((picture, i) => (picture?.type === 'stage' ? picture.things.map((th) => ({ th, i })) : [])).filter(({ th }) => !th.grey && !PEOPLE[th.is]?.outline);
+  return pictures.flatMap((picture, i) => (picture?.type === 'stage' ? picture.things.map((th) => ({ th: { ...th, is: th.is ?? '' }, i })) : [])).filter(({ th }) => !th.grey && !PEOPLE[th.is]?.outline);
 }
 
-/** The rows and colours thing `th` of a stage is drawn in, or null for one that is drawn some other way. */
+/** The rows and colours thing `th` of a stage is drawn in, or null for one that is drawn some other way. Null too for the plain card of a thing nobody has drawn: a reel writes its name on it, and here it was a big empty square beside "Your gas bill" (25 Dec 2026). A real person's marble bust has rows of its own, and no name. */
 function drawingFor(th, drawings) {
   if (Object.hasOwn(PEOPLE, th.is)) return { rows: personRows(th.is, th.wears ?? null), colours: stageLook(th) };
-  const drawing = drawingOf(th.is, drawings);
-  if (!drawing?.rows) return null;
-  const look = Object.hasOwn(drawings, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id });
+  const drawing = th.rows ? th : drawingOf(th.is, drawings);
+  if (!drawing?.rows || isBlankCard({ drawing })) return null;
+  const look = th.rows || Object.hasOwn(drawings, th.is) ? null : personLook({ icon: th.is, label: th.label ?? th.id });
   return { rows: drawing.rows, colours: drawing.colours || look ? { ...drawing.colours, ...look } : null };
 }
 
@@ -121,11 +121,19 @@ export function setWords(words, room, deep, widthOf, { most = LETTERS.most } = {
   }
 }
 
-/** Words set in two lines (setWords), broken where the two are nearest one length: a last word alone under the rest looked left behind. */
-function evened({ size, lines }, widthOf) {
-  if (lines.length !== 2) return { size, lines };
-  const words = lines.join(' ').split(' '), most = ([a, b]) => Math.max(widthOf(a, size), widthOf(b, size));
-  return { size, lines: words.slice(1).map((_, i) => [words.slice(0, i + 1).join(' '), words.slice(i + 1).join(' ')]).reduce((best, two) => (most(two) < most(best) ? two : best)) };
+/** Words set in lines (setWords), broken where they are nearest one length, in as many of them: a last word alone under the rest looked left behind, and "News for", "23", "December" fell apart. */
+export function evened({ size, lines }, widthOf) {
+  if (lines.length < 2 || lines.at(-1).endsWith('...')) return { size, lines };
+  const words = lines.join(' ').split(' '), wide = words.map((_, i) => words.map((__, j) => (j < i ? 0 : widthOf(words.slice(i, j + 1).join(' '), size)))), widest = Math.max(...lines.map((line) => widthOf(line, size)));
+  // the way of breaking them that leaves the least room over at the ends of lines, each line's squared
+  const from = (at, left) => {
+    if (left === 1) return { cost: (widest - wide[at][words.length - 1]) ** 2, ends: [words.length] };
+    let best = { cost: Infinity };
+    for (let end = at + 1; end <= words.length - left + 1; end++) { const over = widest - wide[at][end - 1]; if (over < 0) break; const rest = from(end, left - 1), cost = over ** 2 + rest.cost; if (cost < best.cost) best = { cost, ends: [end, ...rest.ends] }; }
+    return best;
+  };
+  const { ends } = from(0, lines.length);
+  return { size, lines: ends.map((end, i) => words.slice(ends[i - 1] ?? 0, end).join(' ')) };
 }
 
 /** How much of a drawing is all but black, of 1: a music note is all of it. */
@@ -166,14 +174,16 @@ let banked = null;   // the bank, read once, for whoever has none to hand
 /**
  * Draws the card for a reel (reel.json, parsed). Resolves to a PNG. `seconds` is how long it lasts, where that is known, and `bank` where its
  * subject is looked up. `whole` shows its first scene and not one thing out of it: for one whose scene is the joke. `still` is the number of a drawn
- * scene to show, from 0, whatever the bank has: a lasting page's own still (lasting.mjs).
+ * scene to show, from 0, whatever the bank has: a lasting page's own still (lasting.mjs), and else the first of a reel in which nothing stands alone:
+ * its name lay over the top of that, and cut the butterfly's head off (25 Dec 2026).
  */
-export async function drawCard(raw, { seconds = null, bank = (banked ??= createBank()), whole = false, still: shown = null } = {}) {
+export async function drawCard(raw, { seconds = null, bank = (banked ??= createBank()), whole = false, still = null } = {}) {
   const { createCanvas, GlobalFonts } = await import('@napi-rs/canvas');
   GlobalFonts.registerFromPath(join(ROOT, 'fonts', 'orange-kid.woff2'), 'Orange Kid');
   GlobalFonts.registerFromPath(join(ROOT, 'site', 'fonts', 'lexend.woff2'), 'Lexend');
   // a reel made here carries no images of its own (limits.mjs), so there is nothing to load or fetch
-  const name = inOurLetters(raw.title), reel = reelFromData(raw), about = whole || shown !== null ? null : subjectOf(raw, bank), kind = (i) => raw.scenes[i]?.picture?.type;
+  const name = inOurLetters(raw.title), reel = reelFromData(raw), about = whole || still !== null ? null : subjectOf(raw, bank);
+  const drawn = raw.scenes.findIndex(({ picture }) => picture?.type === 'drawn'), shown = still ?? (about || drawn < 0 ? null : drawn);
   const canvas = createCanvas(CARD.width, CARD.height), g = canvas.getContext('2d');
   g.imageSmoothingEnabled = false;
   g.textBaseline = 'alphabetic';
@@ -205,25 +215,6 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
     }
     return canvas.encode('png');
   }
-  const pictured = reel.scenes.find((_, i) => kind(i) === 'drawn');
-  if (!about && pictured) {   // big pictures drawn for one reel: nothing in them stands alone, so the picture itself, its own words left out
-    const { canvas: still } = stillOf(createCanvas, pictured, CARD.width / W, true);
-    g.drawImage(still, 0, Math.round((CARD.height - still.height) / 2));
-    // over the top of it, where a picture has its sky, and what is in it stands clear below
-    const set = setWords(name, CARD.width - 2 * MARGIN, 200, widthOf, { most: 104 });
-    g.fillStyle = COLOURS.ink;
-    g.fillRect(0, 0, CARD.width, Math.round(52 + set.lines.length * set.size * LETTERS.line));
-    write(set, MARGIN, 28, COLOURS.cream);
-    drawKey(g, MARGIN + 6, 512, 84);
-    if (seconds) {
-      g.font = '700 52px Lexend';
-      g.fillStyle = COLOURS.ink;
-      g.fillRect(MARGIN + 104, 520, Math.round(g.measureText(lasting(seconds)).width) + 30, 70);
-      g.fillStyle = COLOURS.cream;
-      g.fillText(lasting(seconds), MARGIN + 118, 573);
-    }
-    return canvas.encode('png');
-  }
 
   // where it stands: the sky and the ground of the scene it is in, or of the first that is set somewhere, going on past the picture's edges
   const set = reel.scenes[about?.i ?? raw.scenes.findIndex(({ picture }) => picture?.type === 'stage' && picture.place !== 'plain')];
@@ -232,7 +223,7 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
   g.fillRect(0, 0, CARD.width, CARD.height);
   const ground = () => { g.fillStyle = under; g.fillRect(0, GROUND, CARD.width, CARD.height - GROUND); };
   let left = 716, said;
-  const wordsBeside = (at) => setWords(name, at - MARGIN - ROOM.beside, GROUND - ROOM.top - ROOM.foot, widthOf);
+  const wordsBeside = (at) => evened(setWords(name, at - MARGIN - ROOM.beside, GROUND - ROOM.top - ROOM.foot, widthOf), widthOf);
   if (about) {
     // as big as it goes, unless its name can then not be read: a drawing gives way to a long word a step at a time
     const cols = Math.max(...about.rows.map((row) => row.length));
