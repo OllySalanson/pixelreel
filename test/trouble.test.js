@@ -8,6 +8,7 @@ import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords 
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import { workOf } from './work-of.js';
 
 const { own, ordinary } = JSON.parse(readFileSync(new URL('./fixtures/trouble.json', import.meta.url), 'utf8'));
 // A scan's appointment: an ordinary letter that says pregnant, tell us, frightened and unwell, none of it about whoever pastes it in
@@ -73,10 +74,8 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 
   it('takes no time over a long paste', () => {
-    const began = performance.now();
-    troubleIn('my mum '.repeat(20_000));
-    troubleIn(`${' '.repeat(100_000)}he`);
-    assert.ok(performance.now() - began < 500);
+    const took = workOf(() => { troubleIn('my mum '.repeat(20_000)); troubleIn(`${' '.repeat(100_000)}he`); });
+    assert.ok(took < 500, `${Math.round(took)} ms`);
   });
 
   it('leaves the words that only sound sad alone', () => {
