@@ -3,7 +3,7 @@ export const question = 'Why do songs get stuck in your head?', title = 'EARWORM
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'A song sticks because your brain learns a catchy bit so well that it keeps replaying it.',
-  'When you hear music, your brain is always guessing the next note, so each tune gets rehearsed.',
+  'When you hear music, your brain keeps guessing the next note. Songs you heard not long ago are more likely to stick.',
   'Simple, bouncy tunes with a little surprise stick best, especially ones you\'ve heard again and again.',
   'Each replay makes the next one easier, just as feet crossing the same grass slowly wear a path.',
   'So the tune often pops up when your mind has little to do, like during the washing up.',

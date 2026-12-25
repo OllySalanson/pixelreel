@@ -7,7 +7,7 @@ export const says = [
   'Think of messages squeezed like water in a hose somebody is standing on. Little gets through, so your brain hears almost nothing.',
   'When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking.',
   'Moving also lets blood flow normally again, which helps the nerve recover. The tingling fades as its signals settle down properly.',
-  'So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice.'
+  'So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles keep happening without pressure, get medical advice.'
 ];
 export const seconds = [8, 8, 6.7, 9.4, 7.6, 7.9];
 

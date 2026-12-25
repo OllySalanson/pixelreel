@@ -109,7 +109,7 @@ export const MENDS = [
 
   // why does cling film cling: it holds another layer, or a bowl; the two sides of one sheet do not hold each other through it
   { was: 'When you pull it, the film stretches very thin. Its two smooth sides then sit close enough to hold each other.',
-    say: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.' },
+    say: 'The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other.' },
 
   // how does a heavy ship float: no water lies on top of a ship to press it down; it is the water round and under it that holds it up, not the water that has gone
   { was: 'A ship floats because the water it pushes aside weighs as much as it does. That water lifts it.',
@@ -221,7 +221,7 @@ export const MENDS = [
     say: 'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
     caption: 'Moving stripes may blur together in a herd.' },
   { was: 'That\'s why zebras thrive where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
-    say: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+    say: 'Stripes are also boldest where biting flies are worst, which fits. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
 
   // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
   { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
@@ -328,7 +328,7 @@ export const MENDS = [
     say: 'Honey hardly ever goes off because it is mostly sugar, with little water. Germs need water to grow, and honey leaves them almost none they can use.',
     title: 'Mostly sugar', caption: 'Honey leaves germs hardly any water to use.' },
   { was: 'That\'s why honey found in old Egyptian tombs had not rotted. Thousands of years old, and still too dry for germs to use.',
-    say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years.',
+    say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years.',
     title: 'Honey in tombs', caption: 'The story of tasty tomb honey has no proof.' },
   { was: 'So keep the lid tight and use a dry spoon. Do that, and your honey will stay good long after you will.',
     say: 'So keep the lid tight and use a dry spoon. One warning: never give honey to a baby under one. It can hold germs that make them very ill.',
@@ -418,6 +418,7 @@ export const MENDS = [
   { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
     say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
   { was: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
+    say: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out.',
     title: 'Short memory', caption: 'Short-term memory holds only a few things.' },
   // why do you jolt awake as you fall asleep: it comes as you drift off, and nobody says "ignorable"
   { was: 'Your brain keeps checking those signals, because sudden stillness could mean you\'ve fallen, been knocked over, or lost your balance.',
@@ -579,7 +580,25 @@ export const MENDS = [
   { was: 'Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass.',
     say: 'Your router sends Wi-Fi out in every direction, not just to one device. It is like a lamp shining through frosted glass.' },
   { was: 'Each wall takes a bite, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.',
-    say: 'Each wall takes a bite out of the signal, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.' }
+    say: 'Each wall takes a bite out of the signal, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.' },
+  // a cut finger, a song and a doorway, read against the web (25 Dec 2026)
+  { was: 'Your fingers feel touch especially well. They pack in far more nerve endings than your back or your legs do.',
+    say: 'Fingertips are among the best places for feeling exactly where a pain is. They also pack in far more touch nerves than your back or legs do.', caption: 'Fingertips pack in many more touch nerves.' },
+  { was: 'When you hear music, your brain is always guessing the next note, so each tune gets rehearsed.',
+    say: 'When you hear music, your brain keeps guessing the next note. Songs you heard not long ago are more likely to stick.' },
+  // a foot, a zebra, cling film and honey, read against the web (25 Dec 2026)
+  { was: 'So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice.',
+    say: 'So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles keep happening without pressure, get medical advice.', caption: 'Stand on it once the feeling is back.' },
+  { was: 'So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.',
+    say: 'Keeping flies off is still the job we have the best proof for. Nobody has shown yet that blurring really saves zebras.', title: 'The best proof', caption: 'Flies have the best proof. Blurring has little.' },
+  { was: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
+    say: 'Stripes are also boldest where biting flies are worst, which fits. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+  { was: 'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.',
+    say: 'The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other.', title: 'Thin and smooth', caption: 'It is made very thin, smooth and bendy.' },
+  { was: 'Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.',
+    say: 'Pulling it off the roll can also leave the surface electrically charged. That charge can help it stick to a clean bowl, or to itself.', caption: 'Unrolling it can leave a helpful charge.' },
+  { was: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years.',
+    say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

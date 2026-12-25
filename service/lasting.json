@@ -364,7 +364,7 @@
  ] },
  "why-do-paper-cuts-hurt-so-much": { "question": "Why do paper cuts hurt so much?", "from": [["Ohio State University", "https://health.osu.edu/health/general-health/why-do-papercuts-hurt"], ["the NHS, on cuts and grazes", "https://www.nhs.uk/conditions/cuts-and-grazes/"]], "scenes": [
   ["Paper cuts hurt", "Paper tears skin, and fingertips are full of nerves.", "Paper cuts hurt so much because paper tears your skin, rather than slicing it cleanly, and your fingertips are full of nerves."],
-  ["Sensitive fingertips", "Fingertips pack in many more nerve endings.", "Your fingers feel touch especially well. They pack in far more nerve endings than your back or your legs do."],
+  ["Sensitive fingertips", "Fingertips pack in many more touch nerves.", "Fingertips are among the best places for feeling exactly where a pain is. They also pack in far more touch nerves than your back or legs do."],
   ["A ragged tear", "Paper drags and frays, leaving a ragged tear.", "A knife slides through softly. Paper drags and frays skin, like a tiny saw through a ripe tomato, leaving a ragged tear."],
   ["Nerves left open", "The open tear exposes the nerves underneath.", "That ragged tear stays open and exposes the nerves underneath. So even a small movement, or dry air, brushes straight against them."],
   ["It keeps reopening", "Bending the finger keeps pulling the cut open.", "And because the cut is shallow, it does not bleed much or seal itself quickly. You keep bending the finger, so it keeps reopening."],
@@ -381,7 +381,7 @@
  ] },
  "why-do-songs-get-stuck-in-your-head": { "question": "Why do songs get stuck in your head?", "from": [["Harvard University", "https://news.harvard.edu/gazette/story/2021/12/harvard-scientist-on-why-that-song-is-stuck-in-your-head/"]], "scenes": [
   ["Earworms", "Your brain learns a catchy bit, then keeps replaying it.", "A song sticks because your brain learns a catchy bit so well that it keeps replaying it."],
-  ["Guessing ahead", "Your brain guesses what comes next.", "When you hear music, your brain is always guessing the next note, so each tune gets rehearsed."],
+  ["Guessing ahead", "Your brain guesses what comes next.", "When you hear music, your brain keeps guessing the next note. Songs you heard not long ago are more likely to stick."],
   ["Catchy bits", "Simple tunes you've heard a lot stick best.", "Simple, bouncy tunes with a little surprise stick best, especially ones you've heard again and again."],
   ["A worn path", "Each replay makes the next one easier.", "Each replay makes the next one easier, just as feet crossing the same grass slowly wear a path."],
   ["Idle moments", "It often starts when your mind is free.", "So the tune often pops up when your mind has little to do, like during the washing up."],
@@ -420,7 +420,7 @@
   ["Like a hose", "Pressure squeezes the messages coming through.", "Think of messages squeezed like water in a hose somebody is standing on. Little gets through, so your brain hears almost nothing."],
   ["Pressure lifts", "Moving releases the nerve, and it misfires.", "When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking."],
   ["Blood returns", "Blood flow returns as you move about.", "Moving also lets blood flow normally again, which helps the nerve recover. The tingling fades as its signals settle down properly."],
-  ["Shake it off", "Move gently; see a doctor if it lingers.", "So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice."]
+  ["Shake it off", "Stand on it once the feeling is back.", "So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles keep happening without pressure, get medical advice."]
  ] },
  "why-do-zebras-have-stripes": { "question": "Why do zebras have stripes?", "from": [["the University of Bristol", "https://www.bristol.ac.uk/news/2019/february/zebra-stripes.html"]], "scenes": [
   ["For the flies", "Stripes help keep biting flies off.", "Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly."],
@@ -428,8 +428,8 @@
   ["Breaking the shape", "Flies look for a solid dark shape.", "Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled."],
   ["The coat test", "Striped coats got far fewer flies.", "Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones."],
   ["A running herd", "Moving stripes may blur together in a herd.", "When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra."],
-  ["More than one help", "Stripes may help in small extra ways.", "So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit."],
-  ["Quiet protection", "A coat that works against bites.", "That may be why stripes are boldest where biting flies are worst. Their coats aren't decoration. They're quiet, daily protection."]
+  ["The best proof", "Flies have the best proof. Blurring has little.", "Keeping flies off is still the job we have the best proof for. Nobody has shown yet that blurring really saves zebras."],
+  ["Quiet protection", "A coat that works against bites.", "Stripes are also boldest where biting flies are worst, which fits. Their coats aren't decoration. They're quiet, daily protection."]
  ] },
  "why-does-chilli-feel-hot": { "question": "Why does chilli feel hot?", "from": [["the Nobel Prize, 2021", "https://www.nobelprize.org/prizes/medicine/2021/press-release/"]], "scenes": [
   ["False alarm", "Chilli heat is a trick, not a burn.", "Chilli feels hot because capsaicin fools your tongue's heat alarm, making burning pain when there is no burn at all."],
@@ -442,9 +442,9 @@
  ] },
  "why-does-cling-film-cling": { "question": "Why does cling film cling?", "from": [["BBC Science Focus", "https://www.sciencefocus.com/science/why-does-clingfilm-cling"], ["Gizmodo, on what is mixed in", "https://gizmodo.com/how-does-cling-wrap-cling-5807661"]], "scenes": [
   ["Why it clings", "Tiny pulls hold smooth plastic to itself.", "Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help."],
-  ["Stretched thin", "Stretching makes it very thin and smooth.", "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other."],
+  ["Thin and smooth", "It is made very thin, smooth and bendy.", "The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other."],
   ["Tiny pulls", "Countless tiny pulls add up together.", "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together."],
-  ["A little charge", "Stretching can leave a helpful charge.", "Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself."],
+  ["A little charge", "Unrolling it can leave a helpful charge.", "Pulling it off the roll can also leave the surface electrically charged. That charge can help it stick to a clean bowl, or to itself."],
   ["When it fails", "Water, grease or crumbs get in the way.", "Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off."],
   ["A tight seal", "Pressed down well, it seals air out.", "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely."],
   ["Make it hold", "Clean, dry rims and pressed edges hold best.", "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance."]
@@ -455,7 +455,7 @@
   ["Sugar locks water", "Sugar grabs the little water left.", "The sugar helps too, because sugar loves water and holds tight to what's left. So even that water is locked away, like water soaked into a dry sponge."],
   ["Slightly sour", "Its acidity puts germs off too.", "Honey is also slightly sour, and germs dislike that acidity. It's another reason mould and bacteria struggle to get started in the jar."],
   ["Keep moisture out", "A sealed jar stops damp air entering.", "Kept sealed, no damp air gets in to feed germs. If honey turns cloudy or grainy, that's just sugar crystallising, not going off."],
-  ["Honey in tombs", "The story of tasty tomb honey has no proof.", "You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years."],
+  ["Honey in tombs", "The story of tasty tomb honey has no proof.", "You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years."],
   ["Not for babies", "Never give honey to a baby under one.", "So keep the lid tight and use a dry spoon. One warning: never give honey to a baby under one. It can hold germs that make them very ill."]
  ] },
  "why-does-ice-cream-give-you-brain-freeze": { "question": "Why does ice cream give you brain freeze?", "from": [["the Cleveland Clinic", "https://my.clevelandclinic.org/health/diseases/21478-brain-freeze"]], "scenes": [
@@ -582,7 +582,7 @@
  "why-do-you-walk-in-and-forget-why": { "question": "Why do you walk in and forget why?", "search": "Why do you forget why you walked into a room?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-walking-through-doorway-makes-you-forget/"],["the NHS, on memory loss","https://www.nhs.uk/symptoms/memory-loss-amnesia/"]], "scenes": [
   ["The doorway", "A doorway may close the last errand.", "One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room."],
   ["Brain sorts places", "Your brain sorts life by place and event.", "Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first."],
-  ["Short memory", "Short-term memory holds only a few things.", "Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out."],
+  ["Short memory", "Short-term memory holds only a few things.", "Your short memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out."],
   ["Turning page", "Like turning a page, the old story closes.", "It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast."],
   ["Walk back?", "Going back did not help, when it was tested.", "So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn't help much at all."],
   ["Most people do it", "Saying your errand aloud can help.", "Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor."]] },

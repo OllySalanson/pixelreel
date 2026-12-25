@@ -7,8 +7,8 @@ export const says = [
   'Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled.',
   'Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.',
   'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
-  'So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.',
-  'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.'
+  'Keeping flies off is still the job we have the best proof for. Nobody has shown yet that blurring really saves zebras.',
+  'Stripes are also boldest where biting flies are worst, which fits. Their coats aren\'t decoration. They\'re quiet, daily protection.'
 ];
 export const seconds = [6.8, 7, 8.2, 7.2, 7.7, 6.6, 8.6];
 
