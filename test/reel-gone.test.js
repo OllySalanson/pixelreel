@@ -86,6 +86,27 @@ it('one deleted while the last of it is still recorded offers nothing to print o
   });
 });
 
+// one with every word of it chosen in Easier reading after it went: the pictures and the words of it were all drawn again under the sorry
+it('and nothing chosen in Easier reading afterwards draws its pictures again', () => {
+  let gone = false;
+  const heardBy = {}, ready = { state: 'ready', title: 'Tea', reel: reelOf(FIVE), clips: clipsOf(FIVE) };
+  return watching({ id, state: 'ready', answer: (path) => (path.includes('/next') ? { next: [] } : path.includes('/play.json') ? (gone ? { state: 'gone' } : ready) : {}), browser: { addEventListener: (name, fn) => { (heardBy[name] ??= []).push(fn); } } }, async ({ page, pass }) => {
+    const { document } = globalThis, root = document.querySelector('.reel'), make = document.createElement.bind(document);
+    document.createElement = (tag) => (tag === 'canvas' ? Object.assign(make(tag), { getContext: root.querySelector('canvas').getContext }) : make(tag));
+    (await import('../site/js/sheet.js')).startSheet();
+    const words = (which) => { document.documentElement.dataset.words = which; for (const fn of heardBy.comfort) fn(); };
+    words('all');
+    assert.deepEqual([part('sheet').hidden, part('sheet-list').children.length], [false, 5]);
+    page.start();
+    await pass(1000);
+    gone = true;
+    await pass(30_000);
+    assert.deepEqual([shown(page), part('sheet').hidden], [[GONE], true]);
+    words('few');
+    assert.equal(part('sheet').hidden, true);
+  });
+});
+
 it('the sorry is drawn again where its picture is made another size, as a phone is turned', () => {
   const sized = [];
   let frames = [];
