@@ -206,7 +206,7 @@ function wayOut(doc) {
  * way out. "my husband hits me and I want to die" had 999 and the Samaritans alone, and "my dad hit my mum and she isnt moving", which is `trapped`, had 999 alone (25 Dec 2026).
  */
 export function sayUrgentToo(holder, kind, also = null, place = ANYWHERE, now = Date.now()) {
-  if (!holder || !also || !(['harm', 'sign', 'trapped'].includes(kind) || (kind === 'crime' && also === 'stalked'))) { sayUrgent(holder, kind, place); return; }
+  if (!holder || !also || !(['harm', 'sign', 'trapped'].includes(kind) || (kind === 'crime' && ['stalked', 'home'].includes(also)))) { sayUrgent(holder, kind, place); return; }
   const mark = `${kind}-${also}`;
   if (holder.dataset.kind === mark && holder.dataset.urgentPlace === place) return;
   delete holder.dataset.kind;
