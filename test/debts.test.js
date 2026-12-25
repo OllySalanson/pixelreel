@@ -39,6 +39,7 @@ test('It stays where Claude reads the letter as a worry, or a home', () => {
   assert.deepEqual([moment.trouble, moment.also], ['talk', 'debt']);
   moment.hear({ given: 'writing', moment: 'worry' });
   assert.deepEqual([moment.trouble, moment.also], ['low', 'debt']);
+  assert.deepEqual(troubleWords('low', 'GB', DAY, 'debt').lines.map((line) => line.who), ['Samaritans', 'Childline', 'National Debtline'], 'a child who owes a dealer has theirs before it');
   const street = of('debt');
   street.hear({ given: 'writing', moment: 'street' });
   assert.deepEqual([street.trouble, street.also], ['street', 'debt']);
