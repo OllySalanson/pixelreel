@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-const FOLDERS = ['site/js', 'service', 'src', 'scripts'], MOST_WAYS = 4000;
+const FOLDERS = ['site/js', 'service', 'src', 'scripts'], MOST_WAYS = 4000, at = (path) => new URL(`../${path}`, import.meta.url);
 
 /** Where the bracket that opens at `from` in `text` shuts, past any inside it, or -1. */
 function shutOf(text, from) {
@@ -57,7 +57,7 @@ export function twiceIn(code) {
 
 describe('a pattern that repeats a group', () => {
   it('has no word in it twice', () => {
-    const wrong = FOLDERS.flatMap((folder) => readdirSync(folder).filter((name) => /\.m?js$/.test(name)).flatMap((name) => twiceIn(readFileSync(`${folder}/${name}`, 'utf8')).map(({ line, words }) => `${folder}/${name}:${line} has ${words.map((word) => `"${word}"`).join(', ')} twice`)));
+    const wrong = FOLDERS.flatMap((folder) => readdirSync(at(folder)).filter((name) => /\.m?js$/.test(name)).flatMap((name) => twiceIn(readFileSync(at(`${folder}/${name}`), 'utf8')).map(({ line, words }) => `${folder}/${name}:${line} has ${words.map((word) => `"${word}"`).join(', ')} twice`)));
     assert.deepEqual(wrong, []);
   });
   it('is seen where it has one, however it is written', () => {
