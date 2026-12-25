@@ -17,6 +17,7 @@
 // and the next reel written for its question takes its place.
 import { reelFromData } from '../src/format.js';
 import { clipLookup, ReelError } from '../src/reel.js';
+import { datesIn } from './dates.mjs';
 import { repeats, spokenWords, THIN_WORDS, thinness } from './depth.mjs';
 
 /**
@@ -64,9 +65,29 @@ export const MARKS = [
  */
 const FROM_NOW = /(?<!\b(?:about|around|over|nearly|almost|roughly|some|than|under|at least|up to|getting on for)\s+)(?<![\d,.])\b\d{1,3}\s+(?:years?\s+(?:old|ago)|(?:months?|weeks?|days?)\s+ago)\b|\b\d{1,3}(?:st|nd|rd|th)\s+(?:birthday|anniversary)\b|\bturns?\s+\d{1,3}\s+(?:this|next|on|in)\b/i;
 
+/** All that `reel` (reel.json) says and shows in words, a line each. */
+const wordsIn = (reel) => [reel?.title, ...(Array.isArray(reel?.scenes) ? reel.scenes.flatMap((scene) => [scene?.title, scene?.caption, scene?.say]) : [])].filter((words) => typeof words === 'string');
+
 /** True if anything `reel` (reel.json) says or shows counts from the day it was made (FROM_NOW): such a reel is never kept for anybody else (Saved.later). */
-export const countsFromNow = (reel) => [reel?.title, ...(Array.isArray(reel?.scenes) ? reel.scenes.flatMap((scene) => [scene?.title, scene?.caption, scene?.say]) : [])]
-  .some((words) => typeof words === 'string' && FROM_NOW.test(words));
+export const countsFromNow = (reel) => wordsIn(reel).some((words) => FROM_NOW.test(words));
+
+/** A year from 2000 on, in figures, and no sum of money or part of a longer number. */
+const YEAR = /(?<![\p{Sc}\d,.])\b20\d\d\b(?![,.]\d)/gu;
+/** What is said of the time it was made in, with no year named. */
+const THESE_DAYS = /\b(this|next|last) (year|month|week|spring|summer|autumn|winter|january|february|april|june|july|august|september|october|november|december)\b|\b(currently|as of)\b/i;
+
+/**
+ * True if what `reel` says is of the year it was made in (`at`, in ms), so that it may be wrong the next: it names that year or one to come ("£12.71 an hour from
+ * April 2026"), says "this year" or "currently", or names a day of the week with its date and no year ("Sunday 28 March"), which is another day a year on.
+ * Such a reel is never kept for anybody else either (Saved.later). One that names a year gone by is history, and as true any year.
+ */
+export function ofItsYear(reel, at) {
+  const year = new Date(at).getUTCFullYear();
+  return wordsIn(reel).flatMap((words) => words.split(/(?<=[.!?])\s+/)).some((words) => {
+    const years = [...words.matchAll(YEAR)].map(([one]) => Number(one));
+    return years.some((one) => one >= year) || THESE_DAYS.test(words) || (!/\b\d{4}\b/.test(words) && datesIn(words).some(({ weekday }) => weekday !== null));
+  });
+}
 
 /** The first of `marks` that is `mark` and for saved `entry`. One with a `when` needs the `reel`: without it, such a mark is not for it yet. */
 export const markFor = (marks, mark, entry, reel = null) => marks.find((one) => one.mark === mark
