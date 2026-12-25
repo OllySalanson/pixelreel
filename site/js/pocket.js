@@ -8,7 +8,7 @@ import { calm } from './calm.js';
 /** What to press on each way in (whichphone.js), in order; and what the phone says at each. */
 export const PRESSES = { lines: ['lines', 'share', 'list', 'yes'], dots: ['dots', 'share', 'list', 'yes'], square: ['square', 'list', 'yes'], more: ['more', 'install', 'yes'], fox: ['fox', 'further', 'app', 'yes'] };
 const SAYS = {
-  lines: 'Press the three lines, left of the address.', dots: 'Press the three dots, right of the address.', more: 'Press the three dots, right of the address.', square: 'Press Share, right of the address.',
+  lines: 'Press the three lines, left of the address.', dots: 'Press the three dots, right of the address.', more: 'Press the three dots, right of the address.', square: 'Press Share.',
   share: 'Press Share.', list: 'Slide the list up. Press Add to Home Screen.', install: 'Press Install and create shortcut.', yes: 'Press Add.',
   fox: 'Press the three dots, beside the address.', further: 'Press More.', app: 'Press Add app to Home screen.'
 };

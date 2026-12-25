@@ -41,6 +41,13 @@ The first three are under the [SIL Open Font License](https://openfontlicense.or
 The licences in full are in the picture bank's
 [notices](https://github.com/OllySalanson/pixelreel/blob/main/bank/notices.md).
 
+## What reads a file, and hears you
+
+- **[PDF.js](https://mozilla.github.io/pdf.js/)** by Mozilla opens a PDF you put in the box, under the
+  [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- **[Whisper](https://github.com/openai/whisper)** by OpenAI writes down what you say, where your browser
+  cannot. It runs on [faster-whisper](https://github.com/SYSTRAN/faster-whisper) by SYSTRAN. Both are under the MIT licence.
+
 ## The letter {#letter}
 
 Count Dracula's letter, on the [home page](/) and in its cartoon, is the government's own sample of a

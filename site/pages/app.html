@@ -12,7 +12,7 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
     <div class="head">
       <h1 id="pocket-title">Room for a little one?</h1>
       <p class="lead"><strong>Put Pixel Reel on your phone.</strong> One press opens it.</p>
-      <p class="pocket-have" data-in-app>You have it. This is Pixel Reel, on your home screen.</p>
+      <p class="pocket-have" data-in-app>You have it. This is Pixel Reel.</p>
 
       <div class="pocket-way" data-not-app>
         <!-- an Android phone: the browser does it, where it has offered to; where it has not, the presses under it (`data-by-hand`) -->
@@ -27,7 +27,7 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
         <p class="taps-why" role="status"></p>
         <!-- the presses, on the phone in hand: pocket.css shows only its own first one -->
         <ol class="taps" aria-label="What to press">
-          <li class="tap-inside"><span class="tap-key">{{sprite:link:2}}</span><span>Open this page in <b class="in-safari">Safari</b><b class="in-chrome">Chrome</b> first</span></li>
+          <li class="tap-inside"><span class="tap-key">{{sprite:link:2}}</span><span>Open <b class="in-safari">Safari</b><b class="in-chrome">Chrome</b>. Type <b class="whole">pixelreel.pro/app</b></span></li>
           <li class="tap-there"><span class="tap-key tap-word" aria-hidden="true">Add</span><span>Then press the big button on it</span></li>
           <li class="tap-lines"><span class="tap-key">{{sprite:pagemenu:2}}</span><span>Press this, to the left of the address <small>Not there? Look for {{sprite:dotsacross:1}} or {{sprite:share:1}}</small></span></li>
           <li class="tap-dots"><span class="tap-key">{{sprite:dotsacross:2}}</span><span>Press this, to the right of the address <small>Not there? Look for {{sprite:share:1}}</small></span></li>
@@ -44,7 +44,7 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
         <button class="pocket-try" type="button" data-practise>Try it on this phone first</button>
         <!-- a computer: the page itself, handed to the phone in the other hand -->
         <div class="pocket-computer">
-          <div class="pocket-aim">{{scan}}<p>Point your phone's camera at this.</p></div>
+          <div class="pocket-aim">{{scan}}<p>Point your phone's camera at this. Then press the link that comes up.</p></div>
           <button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it</button>
           <p class="said" id="app-sent" role="status"></p>
           <p class="pocket-show">See what you will press: <span><button class="btn btn-paper btn-small" type="button" data-practise="lines">on an iPhone</button> <button class="btn btn-paper btn-small" type="button" data-practise="more">on Android</button></span></p>
@@ -75,11 +75,15 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
 
 <section class="section section-tint" id="how" aria-labelledby="how-title">
   <div class="wrap">
-    <h2 id="how-title">Every way, written down</h2>
+    <h2 id="how-title" data-not-app>The same, written down</h2>
     <dl class="written">
       <div data-not-app><dt>iPhone or iPad, in Safari</dt><dd><ol>
         <li>Press {{sprite:pagemenu:1}} to the left of the address. On some, it is {{sprite:dotsacross:1}} to the right.</li>
         <li>Press <b>Share</b>. If you can see {{sprite:share:1}} already, start here.</li>
+        <li>Slide the list up. Press <b>Add to Home Screen</b>.</li>
+        <li>Press <b>Add</b>.</li></ol></dd></div>
+      <div data-not-app><dt>iPhone or iPad, in Chrome</dt><dd><ol>
+        <li>Press {{sprite:share:1}} beside the address.</li>
         <li>Slide the list up. Press <b>Add to Home Screen</b>.</li>
         <li>Press <b>Add</b>.</li></ol></dd></div>
       <div data-not-app><dt>Android phone, in Chrome</dt><dd><ol>
