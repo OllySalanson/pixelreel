@@ -167,7 +167,7 @@ const QUIET = {
     website: `- It has no adverts.
 - It counts its visits with Google Analytics, so that Pixel Reel knows what is used. It counts
   which pages are opened and how far down people go, which of our buttons are pressed, when a reel is
-  played, sent or made (and which, if it is one of our own), and why one could not be made. Google
+  played, played to the end, sent or made (and which, if it is one of our own), and why one could not be made. Google
   also works out roughly where you are, and what kind of device you have.
 - For each reel made, it counts a word or two for what it is about (such as cooking or
   bills), how many scenes it has, and which pictures it was missing.

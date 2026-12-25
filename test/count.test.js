@@ -159,7 +159,7 @@ describe('a page that counts', () => {
     const privacy = sitePage('privacy', AT, { counting: ID });
     assert.match(privacy, /It counts its visits with Google Analytics/);
     assert.match(privacy, /never\s+sent anything you wrote or said/);
-    assert.match(privacy, /which pages are opened and how far down people go, which of our buttons are pressed, when a reel is\s+played, sent or made \(and which, if it is one of our own\), and why one could not be made\./);
+    assert.match(privacy, /which pages are opened and how far down people go, which of our buttons are pressed, when a reel is\s+played, played to the end, sent or made \(and which, if it is one of our own\), and why one could not be made\./);
     assert.match(privacy, /In the EU, Iceland, Liechtenstein, Norway and Switzerland, it counts with no cookie\./);
     assert.match(privacy, /choose Off under Count my visits, in Easier reading\. That takes\s+its cookie off your device too\./);
     assert.match(sitePage('privacy', AT), /It uses no cookies, no trackers and no adverts/);
