@@ -11,6 +11,7 @@ import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
 import { alsoNow } from './also-now.js';
 import { hurtNow } from './hurt-now.js';
+import { beatenNow, rightNow } from './right-now.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
@@ -577,7 +578,7 @@ export function alsoIn(words) {
   // a baby who may have died goes under 999, whatever is said first: "she came early and has no heartbeat" may be of now or of last night, and a parent who grieves is never to have 999 alone (25 Dec 2026)
   if (first === 'baby') return isTended(mended(ownWords(words))) ? null : first;
   // hurt this minute by somebody they may know: the police first, with the helpline and the key that leaves the page, which were there before (25 Dec 2026)
-  if ([null, 'talk'].includes(first) && BY_THEIRS.test(tidied(ownWords(words))) && !STRANGER.test(tidied(ownWords(words))) && hurtNow(ownWords(words)) === 'crime') return 'home';
+  if ([null, 'talk'].includes(first) && BY_THEIRS.test(tidied(ownWords(words))) && !STRANGER.test(tidied(ownWords(words))) && (hurtNow(ownWords(words)) === 'crime' || beatenNow(ownWords(words)))) return 'home';
   if (first === 'talk' && HIT_THEIRS.test(mended(ownWords(words)))) return 'home';
   // a parent of fifteen who may shake their baby: Childline too, under the 999 (`die` has them both, and no way out of the page)
   if (first === 'talk' && AT_THEIR_AGE.test(tidied(ownWords(words))) && emergencyIn(words) === 'harm') return 'die';
@@ -923,7 +924,7 @@ export function* readEmergency(given) {
   const said = mended(ownWords(given)), also = mayBeSaved(said) ? 'sign' : mayShake(said) ? 'harm' : null;
   if (also && MILDER[also].includes(yield* rulesHear(given))) return also;
   // somebody being hurt this minute, or whose heart has stopped. Their own trouble opens on 999 already, and has who to ring about it as well; and whoever has lost a baby, or somebody, has a card of their own
-  const hurt = hurtNow(ownWords(given)) ?? alsoNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
+  const hurt = hurtNow(ownWords(given)) ?? alsoNow(ownWords(given)) ?? rightNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
   return hurt && !(hurt === 'crime' ? callsFirst(trouble) : ['baby', 'died'].includes(trouble)) ? hurt : heard;
 }
 function* readsEmergency(given) {
