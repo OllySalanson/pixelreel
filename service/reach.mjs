@@ -52,7 +52,10 @@ const IN_PARTS = word(String.raw`
   alcohol|drinking age|smok\w+|vap(e|es|ing)|drugs?|cannabis|drink[- ]driv\w+|driving|licen[cs]\w+|speed limits?|speeding|parking|mot|fishing|hunting|wild camping|camping|fireworks?|bonfires?
   water bills?|energy bills?
   (non[- ]?)?molestation|occupation orders?|divorced|custody|debt relief|debts? (be |been |being |get |gets |getting |is |are )?written off|(write|writes|writing) off (a |your |the )?debts?
-  gas leaks?|smells? (of )?gas|power cuts?`);
+  gas leaks?|smells? (of )?gas|power cuts?
+  bail|bailed|bail+iff?s?|sheriff officers?|cautioned|(police|a|the) caution|stop and search|injunctions?|restraining orders?|asbos?|anti-?social behaviour|inquests?|coroners?|tribunals?|small claims?|sue|sued|suing|squatt\w+
+  ccjs?|ivas?|bankrupt\w*|executors?|intesta\w+|prenups?|pre-?nuptial|common[- ]law|child maintenance|leaseholds?|freeholds?|ground rents?|gazump\w*|home reports?|section 21
+  pip|personal independence|disability|universal credit|ofsted|sixth forms?|(11|eleven) ?plus|grammar schools?|ehcps?|send (plan|support)s?|age of consent|(what|which) age (can|could|do|does|is it)|home alone|move out|moving out|record (a |my |the |your )?(phone )?calls?|111|101`);
 
 /** What differs from country to country besides: papers, money, numbers to call, what is sold, and what is usual. */
 const BY_COUNTRY = word(String.raw`
