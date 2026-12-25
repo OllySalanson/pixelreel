@@ -1,6 +1,8 @@
 // Leave now, beside who to ring (site/js/leave.js): one press, and nothing of the page is left for whoever comes into the room, or has the phone next.
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
+import { markLeft } from '../site/js/door.js';
 import { finishGoing, GOING, GOING_DAYS, leaveNow, shiftCount, SHIFTS_MS, WEATHER } from '../site/js/leave.js';
 import { AWAY, MINE } from '../site/js/mine.js';
 import { noteUrgent, urgentOf } from '../site/js/urgent.js';
@@ -16,10 +18,22 @@ function left({ path = `/r/${id}`, storage, tab = kept({}), online = true, statu
 describe('Leave now', () => {
   it('blanks the page, hushes the reel, deletes it with its key, and has the weather in its place, all in the one press', () => {
     const storage = kept({ [AWAY]: [{ id, key, made: Date.now() }, { id: other, key, made: Date.now() }] }), { did, doc } = left({ storage });
-    assert.ok('left' in doc.documentElement.dataset);
+    assert.deepEqual(Object.keys(doc.documentElement.dataset), ['leaving']);
     assert.equal(doc.title, 'Weather');
     assert.deepEqual(did, ['quiet', ['DELETE', `/r/${id}`, key, true], WEATHER], 'the asking outlives the page (keepalive), and nothing is waited for');
     assert.deepEqual(JSON.parse(storage.all.get(AWAY)).map((one) => one.id), [other], 'and no other reel is touched');
+  });
+
+  // it had data-left, which says "none" of somebody whose new reels are all made: every page of theirs was white (25 Dec 2026)
+  it('blanks by a mark nothing else on the site sets', () => {
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), root = { dataset: {} };
+    const blanks = [...css.matchAll(/^(html\S*|:root\S*) body > \* \{ visibility: hidden/gm)].map(([, by]) => by);
+    assert.deepEqual(blanks, ['html[data-leaving]']);
+    markLeft(root, { none: true, paid: true, more: true, nomore: true });
+    assert.deepEqual(Object.keys(root.dataset).sort(), ['left', 'more', 'nomore', 'paid']);
+    for (const file of readdirSync(new URL('../site/js/', import.meta.url)).filter((name) => name.endsWith('.js') && name !== 'leave.js')) {
+      assert.doesNotMatch(readFileSync(new URL(`../site/js/${file}`, import.meta.url), 'utf8'), /dataset\.leaving|data-leaving/, file);
+    }
   });
 
   it('takes one somebody was sent off the list, and never asks for it to be deleted', () => {
