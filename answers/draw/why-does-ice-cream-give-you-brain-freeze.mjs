@@ -2,7 +2,7 @@
 export const question = 'Why does ice cream give you brain freeze?', title = 'BRAIN FREEZE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.',
+  'Brain freeze starts when something cold hits the roof of your mouth or your throat. Scientists think blood vessels there squeeze tight, then spring open again.',
   'A big gulp of ice cream slides to the back of your throat. Nerves there notice the sudden chill at once and sound the alarm.',
   'The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body\'s warmth in.',
   'Then the cold passes, and the vessels spring open again. Warm blood rushes back in, just as fast as it was held back.',

@@ -2,7 +2,7 @@
 export const question = 'How do you spot a fake email?', title = 'FAKE EMAIL';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.',
+  'A fake email often tries to rush you into acting without thinking. That rush is a warning sign.',
   'Check the sender\'s full address, not just the friendly name. Odd letters at the end, like a forged return address, give it away.',
   'Don\'t trust the blue words in the email. Hover your mouse over them, and the real destination often looks nothing like the company named.',
   'Fake emails threaten your account, or promise a prize you never entered. Real companies won\'t punish you for pausing to check first.',

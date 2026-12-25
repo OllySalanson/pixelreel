@@ -35,6 +35,9 @@ export const dayIn = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { ye
 /** Which question `day` has, or the one `on` days after it. */
 export const askedOn = (day, on = 0) => DAYS[(((Date.parse(day) / DAY_MS - FIRST + on) % DAYS.length) + DAYS.length) % DAYS.length];
 
+/** What is asked of somebody, until they have pressed one. */
+const ASKS = 'Have a guess: which one?';
+
 /** What nobody can see yet: its shape, all in the dark. */
 const SHADE = '#060a13';
 
@@ -45,17 +48,17 @@ export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {})
   const dark = (guess) => { const { rows } = drawingOf(guess.about, guess.drawings); return spriteSvg(rows, { colours: Object.fromEntries([...new Set(rows.join(''))].map((ch) => [ch, SHADE])), scale: 4 }); };
   const long = (words) => { const seconds = lasts?.get(words); return seconds > 0 ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : ''; };
   const film = (words) => `data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((one) => one.words === words)}"`;
-  const room = up.of.map((_, i) => `${saidOf(up, i)} ${up.it}`).sort((a, b) => b.length - a.length)[0];
+  const room = [ASKS, ...up.of.map((_, i) => `${saidOf(up, i)} ${up.it}`)].sort((a, b) => b.length - a.length)[0];
   const three = up.of.map(({ is, label }, i) => `<button class="today-who" type="button" data-says="${escapeHtml(saidOf(up, i))}"${i === up.did ? ' data-did' : ''}>${picture(up, is)}<span>${escapeHtml(label)}</span></button>`).join('');
   return `<ul class="asked-wall today" data-day="${day}">
     <li class="today-now">
       <div class="today-board">
         <span class="today-about">${picture(up, up.about)}</span>
-        <div><p class="today-when">Today's question</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" data-room="${escapeHtml(room)}"><span id="today-says" role="status">Which one is it?</span></p></div>
+        <div><p class="today-when">Today's question</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" data-room="${escapeHtml(room)}"><span id="today-says" role="status">${ASKS}</span></p></div>
       </div>
       <div class="today-three" role="group" aria-labelledby="today-asks">${three}<a class="btn btn-gold asked-why" href="${lastingAt(now)}" aria-describedby="today-says" ${film(now)} data-it="${escapeHtml(up.it)}">Watch why${long(now) ? ` <span class="today-long">${long(now)}</span>` : ''}</a></div>
     </li>
     <li class="today-was"><a class="asked-one" href="${lastingAt(was)}" ${film(was)}><img src="/site/art/film-${filmOf(was).name}.png" width="107" height="61" alt=""><span><b class="today-when">Yesterday</b> ${escapeHtml(was)} <em>${escapeHtml(before.of[before.did].label)}.</em></span></a></li>
-    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}</div><span><b class="today-when">Tomorrow</b> Still in the dark.</span></div></li>
+    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}</div><span><b class="today-when">Tomorrow</b> Come back for this one.</span></div></li>
   </ul>`;
 }

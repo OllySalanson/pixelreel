@@ -62,7 +62,7 @@ describe('a question a day', () => {
     assert.equal(new Set(DAYS.map((_, n) => askedOn('2027-02-01', n))).size, DAYS.length);
   });
   it("says yesterday's answer, and of tomorrow's nothing but its shape", () => {
-    assert.match(html, /<h2 id="today-asks">Why is the sea salty\?<\/h2><p class="today-says" data-room="Not the whales\. It was the rivers\."><span id="today-says" role="status">Which one is it\?<\/span><\/p>/);
+    assert.match(html, /<h2 id="today-asks">Why is the sea salty\?<\/h2><p class="today-says" data-room="Not the whales\. It was the rivers\."><span id="today-says" role="status">Have a guess: which one\?<\/span><\/p>/);
     assert.deepEqual([...html.matchAll(/<button class="today-who" type="button" data-says="([^"]+)"( data-did)?>[\s\S]*?<span>([^<]+)<\/span><\/button>/g)].map(([, says, did, name]) => [name, says, Boolean(did)]), [['Whales crying', 'Not the whales.', false], ['The rivers', 'You got it.', true], ['Dropped crisps', 'Not the crisps.', false]]);
     assert.match(html, /<a class="btn btn-gold asked-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="today-says"[^>]* data-it="It was the rivers\.">Watch why<\/a>/);
     assert.match(html, /<li class="today-was"><a class="asked-one" href="\/watch\/why-do-cables-tangle-themselves"[\s\S]*<b class="today-when">Yesterday<\/b> Why do cables tangle themselves\? <em>A loose end\.<\/em>/);
@@ -81,7 +81,7 @@ describe('a question a day', () => {
 /** The stage as its script finds it, of stand-ins: which of the three did it, and what has been put on them. */
 function stand(did = 1) {
   const made = (dataset = {}) => { const on = new Set(), heard = {}; return { dataset, heard, on, classList: { toggle: (name, yes) => (yes ? on.add(name) : on.delete(name)) }, addEventListener: (what, how) => { heard[what] = how; }, focus() { this.focused = true; } }; };
-  const three = [0, 1, 2].map((i) => made({ says: i === did ? 'You got it.' : `Not ${'abc'[i]}.`, ...(i === did ? { did: '' } : {}) })), says = { textContent: 'Which one is it?' }, why = made({ it: 'It was b.', still: 'why-b' }), stage = { dataset: {}, contains: (one) => three.includes(one), querySelectorAll: () => three, querySelector: (one) => ({ '#today-says': says, '.asked-why': why })[one] };
+  const three = [0, 1, 2].map((i) => made({ says: i === did ? 'You got it.' : `Not ${'abc'[i]}.`, ...(i === did ? { did: '' } : {}) })), says = { textContent: 'Have a guess: which one?' }, why = made({ it: 'It was b.', still: 'why-b' }), stage = { dataset: {}, contains: (one) => three.includes(one), querySelectorAll: () => three, querySelector: (one) => ({ '#today-says': says, '.asked-why': why })[one] };
   globalThis.document.activeElement = null;
   return { wall: { dataset: { day: '2026-12-27' }, querySelector: () => stage }, three, says, why, stage };
 }
@@ -96,7 +96,7 @@ describe('a press on one of the three', () => {
     const { press } = startToday(wall, { storage, wait: async () => { lit.push([three.findIndex((one) => one.on.has('is-lit')), says.textContent]); } });
     globalThis.document.activeElement = three[0];
     await press(0);
-    assert.deepEqual(lit, [[0, 'Which one is it?'], [1, 'Which one is it?'], [2, 'Which one is it?']]);
+    assert.deepEqual(lit, [[0, 'Have a guess: which one?'], [1, 'Have a guess: which one?'], [2, 'Have a guess: which one?']]);
     assert.deepEqual([three.map((one) => one.on.has('is-lit')), says.textContent, stage.dataset.said], [[false, true, false], 'Not a. It was b.', '0']);
     assert.ok(three.every((one) => one.disabled) && why.focused, 'the keyboard goes on to why');
     await press(1);
@@ -127,7 +127,7 @@ describe('a press on one of the three', () => {
     assert.deepEqual([back.says.textContent, back.why.focused], ['Not c. It was b.', undefined], 'and the keyboard is where it was');
     const after = stand();
     startToday(after.wall, { storage: storageOf({ [TODAY]: '2026-12-26 2' }) });
-    assert.equal(after.says.textContent, 'Which one is it?');
+    assert.equal(after.says.textContent, 'Have a guess: which one?');
   });
 });
 

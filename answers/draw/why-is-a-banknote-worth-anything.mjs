@@ -2,7 +2,7 @@
 export const question = 'Why is a banknote worth anything?', title = 'BANKNOTE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.',
+  'A banknote works because everyone trusts that others will accept it. It is a central bank\'s job to look after that trust.',
   'Long ago, notes could be swapped for gold at a bank. That promise made them easy to trust and spend.',
   'Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.',
   'Taxes mean everyone needs this money, rather like bus tokens needed for a ride. So people keep earning and spending it.',
@@ -48,17 +48,17 @@ export function draw(scene, t, px) {
   function note(x, y, w, h, fade = 0) { const f = R(fade * 4) / 4, c = mix(N, '#dcdad3', f), c1 = mix(N1, '#eceae4', f), c2 = mix(N2, '#c4c1b8', f), c3 = mix(N3, '#aeaba2', f), X = R(x - w / 2), Y = R(y - h / 2); px.outlined(() => px.rect(X, Y, w, h, c)); if (w < 14) { px.rect(X + 1, Y + 1, w - 2, 1, c1); px.rect(X + R(w / 2) - 1, Y + R(h / 2) - 1, 3, 3, c2); return; }
     px.rect(X + 1, Y + 1, w - 2, h - 2, c1); px.rect(X + 2, Y + 2, w - 4, h - 4, c); const r = h * 0.32; px.ellipse(X + w * 0.68, y, r * 1.1, r * 1.2, c1); if (h > 14) { px.ellipse(X + w * 0.68, y - r * 0.2, r * 0.45, r * 0.55, c3); px.poly([[X + w * 0.68 - r * 0.8, y + r], [X + w * 0.68 - r * 0.4, y + r * 0.35], [X + w * 0.68 + r * 0.4, y + r * 0.35], [X + w * 0.68 + r * 0.8, y + r]], c3); } else px.rect(R(X + w * 0.68) - 1, y - (h > 9 ? 2 : 1), 2, h > 9 ? 4 : 3, c3);
     const s = h > 22 ? 2 : 1, ten = ['#.###', '#.#.#', '#.#.#', '#.#.#', '#.###']; ten.forEach((row, j) => [...row].forEach((q, i) => { if (q === '#') px.rect(X + w * 0.16 + i * s, y - 2.5 * s + j * s, s, s, c3); })); if (h > 14) for (let i = 0; i < w * 0.3; i += 2) { px.set(X + 4 + i, Y + 4, c2); px.set(X + 4 + i, Y + h - 5, c2); } }
-  const bar = (x, y) => { px.outlined(() => px.poly([[x + 2, y], [x + 14, y], [x + 17, y + 6], [x - 1, y + 6]], GO)); px.rect(x + 3, y + 1, 10, 1, GO1); px.rect(x, y + 5, 16, 1, GO2); }, penny = (x, y, c = CU, c1 = CU1, c2 = '#9a4f1f') => { px.outlined(() => px.ellipse(x, y, 3.4, 3.4, c)); px.ellipse(x - 0.4, y - 0.4, 2.2, 2.2, c1); px.rect(R(x), R(y - 1), 1, 3, c2); };
+  const bar = (x, y) => { px.outlined(() => px.poly([[x + 2, y], [x + 14, y], [x + 17, y + 6], [x - 1, y + 6]], GO)); px.rect(x + 3, y + 1, 10, 1, GO1); px.rect(x, y + 5, 16, 1, GO2); };
   const loaf = (x, y, k = 1) => { px.outlined(() => { px.ellipse(x, y - 4 * k, 9 * k, 5 * k, BRD); px.rect(x - 8 * k, y - 4 * k, 16 * k, 6 * k, BRD); }); px.ellipse(x - 2 * k, y - 6 * k, 6 * k, 1.6 * k, BRD1); for (const u of [-4, 0, 4]) px.line(R(x + u * k - 1), R(y - 7 * k), R(x + u * k + 1), R(y - 3 * k), '#a86c28'); };
   const digits = { 0: '####.##.##.####', 1: '.#.##..#..#.###', 2: '###..#####..###', 5: '####..###..####', '£': '.##.#.###.#.####'.slice(0, 15) }, num = (s, x, y, k, c) => [...s].forEach((ch, n) => { const g = digits[ch]; for (let i = 0; i < 15; i++) if (g[i] === '#') px.rect(x + n * 4 * k + (i % 3) * k, y + Math.floor(i / 3) * k, k, k, c); });
   /** An open hand from the side d, palm up or closed on a note's edge at x, y. */
   const grip = (x, y, d, s, s2, c) => { px.outlined(() => { px.poly([[x + d * 9, y - 5], [x + d * 40, y - 5], [x + d * 40, y + 6], [x + d * 9, y + 6]], c); }); px.outlined(() => { px.ellipse(x + d * 6, y + 1, 6, 5.4, s); px.poly([[x + d * 6, y - 4], [x - d * 2, y - 3], [x - d * 3, y - 1], [x + d * 4, y]], s); }); px.line(R(x + d * 1), R(y + 1), R(x + d * 6), R(y + 1), s2); px.line(R(x + d * 2), R(y + 3), R(x + d * 6), R(y + 3), s2); };
 
   if (scene === 0) {
-    // one note goes from hand to hand along a counter, everybody glad of it; and beside it the few pennies it cost to make
+    // one note goes from hand to hand along a counter, everybody glad of it
     px.rect(0, 17, 107, 44, WALL); const go = E(0.04, 0.24) + E(0.28, 0.48) + E(0.5, 0.58) * 0.0, at = [16, 53.5, 91], P = [[SK, SK2, '#c9702a', '#ee9c58', 'crop', '#d8534a', '#f08a7a'], [BR, BR2, '#241a1c', '#46363a', 'afro', '#3f6fb5', '#7aa3dd'], [PA, PA2, '#e2c25a', '#f8e49a', 'long', '#8a5bb5', '#b890dc']];
     P.forEach(([s, s2, h, h1, style, c, c1], i) => { const has = go > i - 0.15 && go < i + 0.4 || (i === 2 && go > 1.8); face(at[i], 33, 0.66, { style, skin: s, shade: s2, hair: h, hair1: h1, top: c, top1: c1, brow: i === 2 ? '#b0913a' : h, look: [go - i > 0.2 ? 1 : go - i < -0.2 ? -1 : 0, 1], mouth: has ? 'grin' : 'smile' }); }); px.outlined(() => px.rect(-2, 49, 111, 14, WD)); px.rect(0, 49, 107, 1, WD1); px.rect(0, 56, 107, 1, WD2);
-    const x = 18 + 35 * go, cost = E(0.6, 0.78), y = 51 - 5 * Math.abs(Math.sin(go * Math.PI)); px.outlined(() => { px.ellipse(x - 14, y + 2, 5, 4, P[Math.floor(Math.min(2, go))][0]); if (go % 1 > 0.05) px.ellipse(x + 14, y + 2, 5, 4, P[Math.min(2, Math.floor(go) + 1)][0]); }); note(x, y, 26, 13); if (cost > 0) { for (let n = 0; n < 8; n++) { const q = Math.max(0, Math.min(1, cost * 2 - n * 0.13)); if (q > 0) penny(43 + (n % 4) * 8 + (n > 3 ? 4 : 0) - 70 * (1 - q), n > 3 ? 47 : 54); } } if (cost > 0.9) px.label('8p to make', 19, 54); px.rect(0, 0, 107, 17, '#1f5a48'); return;
+    const x = 18 + 35 * go, y = 51 - 5 * Math.abs(Math.sin(go * Math.PI)); px.outlined(() => { px.ellipse(x - 14, y + 2, 5, 4, P[Math.floor(Math.min(2, go))][0]); if (go % 1 > 0.05) px.ellipse(x + 14, y + 2, 5, 4, P[Math.min(2, Math.floor(go) + 1)][0]); }); note(x, y, 26, 13); px.rect(0, 0, 107, 17, '#1f5a48'); return;
   }
   if (scene === 1) {
     // the old bank: a note over the counter, and gold back for it
