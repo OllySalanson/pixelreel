@@ -17,7 +17,7 @@ import { pagesOf } from './pages.js';
 import { blackOut, penKey, penReady, spotsOn } from './pen.js';
 import { COMPANIES, ELSEWHERE_SAYS, FOUND, keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { canRecord, recordForService, wakeHearing } from './hearing.js';
-import { submit } from './older.js';
+import { reach, submit } from './older.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { addTalker, hush } from './player.js';
 import { saidAs, saidIn, sayIn } from './says.js';
@@ -1982,8 +1982,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // the same one again takes it out. Offered over something of the visitor's own (offerReady), a press puts that aside, link,
   // words and all, and taking it out puts it back.
   let readyTries = null;
-  const readyNow = () => (readyTries ??= fetch('/try?ready', { cache: 'no-store', headers: placeHeaders() }).then((res) => (res.ok ? res.json() : null))
-    .then((now) => (Array.isArray(now?.ready) ? now.ready : [])).catch(() => { readyTries = null; return []; }));
+  const readyNow = () => (readyTries ??= reach('/try?ready', { cache: 'no-store', headers: placeHeaders() })   // which gives up in the end, to be asked again by the next press: a line that died half way was waited on for good
+    .then(({ ok, answer }) => (ok && Array.isArray(answer?.ready) ? answer.ready : [])).catch(() => { readyTries = null; return []; }));
   for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
   // and the pictures of the next few are fetched, before the arrow round brings them up: out of sight, none is until it is asked for (site.css)
   const nextFilms = () => {
