@@ -22,6 +22,8 @@ export const MAYBE_MS = 2500;
 
 /** The kinds that are somebody hurt at home, and have a line for just that: said first, with those for anybody hurt at home under it. */
 const OF_ITS_OWN = ['marry', 'cut', 'stalked'];
+/** The cards that are not all there is to ring (ringsAll). */
+const LEAVES = ['talk', 'low', 'street', 'food'];
 
 /**
  * What is known, and what follows from it. `said` is what was asked, on the page of whoever asked it; `rule` the kind of trouble its words
@@ -72,6 +74,11 @@ export class Moment {
   get cares() { return Boolean(this.trouble) && !this.quietly && !(this.trouble === this.rule && FINE.includes(this.heard)); }
   /** Whether who to ring is only offered, under the reel: over the reel of a letter about an eviction it would stand in the way of what the letter says, which is what they came for (goesAway). Nor over a school's letter for a promise in it, until Claude has said that it is somebody's own trouble (`promised`). */
   get quietly() { return Boolean(this.trouble) && !this.urgent && (this.promised || (Boolean(this.given) && !goesAway(this.trouble, true))); }
+  /**
+   * Whether what stands over the reel is all there is to ring, so that the service's own line ("Ask a pharmacist") goes from beside it. The gentlest cards, and those for a
+   * roof and food, leave it there: "You can ring just to talk" stood in the place of "Ring your midwife now", over "my baby hasnt kicked today" (25 Dec 2026).
+   */
+  get ringsAll() { return Boolean(this.urgent || this.danger || (this.trouble && !this.quietly && !LEAVES.includes(this.trouble))); }
   /**
    * What its wait shows: 'nobody', the night sky alone, over somebody's own trouble; 'grave', that and what was asked, over the dead; 'alone', its pictures as
    * they are made, with nobody beside them; or 'reelie', beside them. Reelie comes only once it is known that nothing in it is told quietly: a big smile stood

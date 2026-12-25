@@ -13917,7 +13917,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     return () => globalThis.removeEventListener('online', fn);
   };
   const narrator = { lastSource: 'none', speak };
-  let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
+  let loaded = null, held = null;   // the clip the audio element has loaded, so resuming it does not fetch it again, and what the element said it held then
   const silent = new Set();   // the scenes that went on without their sound, by number
 
   function quietly(ms, done) {
@@ -14088,7 +14088,8 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     let asked = 0;
     const begin = (ms) => {
       const ask = ++asked;   // a refusal heard late, of an ask from before the internet went, is not this one's
-      if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
+      // something else may have been put in it since (unlock, site/js/player.js: a silence, to let a phone play): the line it was paused in was then silent, and passed over (25 Dec 2026)
+      if (loaded !== clip.url || audio.src !== held) { audio.src = clip.url; loaded = clip.url; held = audio.src; }
       audio.currentTime = ms / 1000;
       const playing = audio.play();
       if (playing?.catch) {
@@ -14197,6 +14198,9 @@ class Player {
     return this._held ?? 0;
   }
 
+  /** True while the scene's recording is still on its way (narrator.js): nothing of it has been said, however long it has been waited for. */
+  get _waits() { return this._gap === null && this.narrator.lastSource === 'waiting'; }
+
   /** True when paused part of the way through a scene: Play carries on from there. */
   get held() { return this._held !== null; }
 
@@ -14225,7 +14229,7 @@ class Player {
   pause(at) {
     if (!this.playing) return;
     this._one = false;
-    const held = Number.isFinite(at) ? Math.max(0, at) : this.elapsedMs;
+    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this.elapsedMs;
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
@@ -14303,7 +14307,7 @@ class Player {
   setMuted(muted) {
     this.muted = Boolean(muted);
     // carry on from the same moment, so the change is heard (or silenced) at once
-    if (this.playing && this._gap === null) this._narrate(this.elapsedMs);
+    if (this.playing && this._gap === null) this._narrate(this._waits ? 0 : this.elapsedMs);
     else this._changed();
   }
 

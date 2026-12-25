@@ -613,6 +613,9 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.deepEqual([m.engine, m.voice, m.model], ['speechify', 'imogen_32', 'simba-3.5']);
     assert.deepEqual(m.clips.map((c) => [c.text, c.seconds]), [['Hello there.', 0.6], ['Twenty characters!!!', 1]]);
     assert.match(said.at(-1), /of speech\. Speechify billed 32 characters\.$/);
+    // the service's log says which file and how long, never what somebody's reel says
+    assert.deepEqual(said.filter((line) => /\.mp3/.test(line)).map((line) => line.replace(/^ {2}[\da-f]{16}/, '')), ['.mp3  0.6s', '.mp3  1.0s']);
+    assert.doesNotMatch(said.join('\n'), /Hello|Twenty/);
   });
 
   it('has a kept reel read afresh take its turns with the reels being made, so neither gives up in a rush', async () => {

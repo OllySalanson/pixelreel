@@ -2276,14 +2276,17 @@ export class Reels {
    * key. Its page lets go of the key as it says so, and nothing deletes a reel by time, so the first of whatever was pasted was kept for good with nobody
    * left who could delete it (25 Dec 2026). One Claude sent (create()) was made from no notes and is left as it is: whoever asked for it there has its key still.
    */
-  async forget(id, { paused = false } = {}) {
-    const asked = await this.notesOf(id);
-    if (!asked.length) return;
-    if (paused) {   // its page offers the reel kept ready that is nearest to them (server.mjs), for as long as this copy runs
+  async forget(id, { paused = false, from = null } = {}) {
+    // asked of the store itself: notesOf takes one that does not answer for no notes. A paper by itself has none, and its scenes say what it said
+    const noted = await this.store.get(`reels/${id}/${NOTES}`) !== null, asked = noted ? await this.notesOf(id) : [];
+    if (!noted && (!from || from.what === 'question')) return;
+    if (paused && asked.length) {   // its page offers the reel kept ready that is nearest to them (server.mjs), for as long as this copy runs
       this.asked.set(id, asked);
       if (this.asked.size > ASKED_KEPT) this.asked.delete(this.asked.keys().next().value);
     }
-    for (const name of await this.store.list(`reels/${id}`)) if (!['status.json', OWNER].includes(name.slice(`reels/${id}/`.length))) await this.store.remove(name);
+    // its notes last, as they are what says that there is something to take away, should the store stop half way
+    const all = (await this.store.list(`reels/${id}`)).map((key) => key.slice(`reels/${id}/`.length)).filter((name) => !['status.json', OWNER, NOTES].includes(name));
+    for (const name of noted ? [...all, NOTES] : all) await this.store.remove(`reels/${id}/${name}`);
   }
 
   /** Takes all there is of a deleted reel `id` out of the store, its status first, as with no status nobody can open it; what will not go now is asked for again in a while. */

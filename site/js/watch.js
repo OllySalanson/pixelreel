@@ -5,7 +5,7 @@
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
-import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref } from './official.js';
+import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref, rungAlready } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { awayMine, deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
@@ -16,7 +16,7 @@ import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
 import { asker, reach } from './older.js';
 import { deviceStorage, tabStorage } from './stored.js';
-import { alsoOf, grownOf, noteUrgent, sayUrgent, urgentOf } from './urgent.js';
+import { alsoOf, emergencyNumber, grownOf, noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
 import { startWebsite } from './website.js';
 import { startLines } from './line.js';
@@ -409,26 +409,33 @@ export function startWatching() {
   const helpBox = document.getElementById('watch-help'), official = document.getElementById('watch-official');
   // the red line says who to ring: nothing milder is said beside it, nor that nobody has checked the reel, which made people with a
   // pain in the chest doubt the 999 over it
-  const ringsAbove = () => own999 || Boolean((moment.trouble && !moment.quietly) || moment.danger);
+  const ringsAbove = () => moment.ringsAll;
   if (ringsAbove() && helpBox) { helpBox.hidden = true; helpBox.replaceChildren(); }
+  // beside a card that leaves it there (ringsAll) it goes first, as it is about just what was asked, and not at all where the card has its numbers
+  const besideCard = (help) => {
+    if (!helpBox || above.hidden || !moment.trouble) return true;
+    above.before(helpBox);
+    return !rungAlready(help, [...above.querySelectorAll('a')].map((link) => link.getAttribute('href')), emergencyNumber(currentPlace()));
+  };
   const linkTo = (href, words) => Object.assign(document.createElement('a'), { href, textContent: words });
   const officialParts = (page) => {
     const link = linkTo(page.url, officialName(page));
     link.rel = 'noopener noreferrer';
     return [`${OFFICIAL_SAYS} `, link, '.'];
   };
-  let helped = '', talks = null;   // and whoever talks at the end of the reel (cast.js), once it can be played
+  let helped = '', helpNow = null, talks = null;   // and whoever talks at the end of the reel (cast.js), once it can be played
   const sayHelp = (help) => {
     if (!help || !helpBox) return;
     const now = JSON.stringify(help);
     if (now === helped) return;
+    helpNow = help;
     helped = now;
     talks?.hush();   // nobody jokes over who to ring
     if (help.page) {
       official.replaceChildren(...officialParts(help.page));
       official.hidden = false;
     }
-    if (ringsAbove()) return;
+    if (ringsAbove() || !besideCard(help)) return;
     const unchecked = helpBox.querySelector('.watch-unchecked');
     if (!help.unchecked) { unchecked?.classList.add('is-done'); return; }
     const part = ({ text, ring, why, page }) => {
@@ -788,7 +795,7 @@ export function startWatching() {
     if (play.notCounted && counts) { counts = false; oneMore(); }
     if (moment.hear(play)) {
       sayAbove();
-      if (ringsAbove() && helpBox) helpBox.hidden = true;   // it stood there while nobody had said
+      if (helpBox && (ringsAbove() || !besideCard(helpNow))) helpBox.hidden = true;   // it stood there while nobody had said
       if (waiting) requestAnimationFrame(draw);
     }
     askWho();
