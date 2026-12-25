@@ -64,6 +64,7 @@ import { paceReel } from './pacing.mjs';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, lengthOf, READING, readerOf } from './reels.mjs';
 import { evenly, louder, spoken } from './spoken.mjs';
 import { oneQuestion } from './try.mjs';
+import { namesBefore } from '../scripts/voices.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -895,7 +896,7 @@ export class Saved {
     const at = this.now(), memo = this.offers.get(place);
     if (memo && at - memo.at < OFFERED_MS) return memo.list;
     if (this.offers.size >= 300) this.offers.clear();   // one for each place there is, at most
-    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, entry.seconds] : null; })
+    const kept = readEach(this.examples, async (question) => { const entry = await this.offering(question, place); return entry ? [question, entry.lasts?.seconds ?? entry.seconds] : null; })
       .then((all) => all.filter(Boolean))
       .catch((err) => {
         this.log(`saved: the things to try that are kept could not be read: ${err.stack ?? err}`);
@@ -914,6 +915,26 @@ export class Saved {
   async lengths(place = null) {
     const now = this.offered(place).then(() => this.offers.get(place)?.kept).then((all) => { if (all) this.long.set(place, new Map(all)); return all ? this.long.get(place) : null; });
     return this.long.get(place) ?? now;
+  }
+
+  /**
+   * Notes with each thing to try that has had a line put right how long it is as it is given today (`lasts`, under the mark of its lines), in the first voice that hand() would give it in. Its
+   * picture on the wall said 0:50, as it was first recorded, and the film was 0:54 (25 Dec 2026). It looks at what is kept, and writes only where that has changed; what cannot be read is as it was.
+   */
+  async measure() {
+    const { mended, usual } = this.reels;
+    let changed = false;
+    await readEach(this.examples, async (question) => {
+      const entry = await this.offering(question, UK), raw = entry && await this.json(`${SAVED}/${entry.key}/${entry.at}/reel.json`), mark = raw ? mended.mark(raw) : '';
+      if (!raw || (entry.lasts?.mark ?? '') === mark) return;
+      const words = mended.respoken(raw), whole = mark && rested(await this.readings(entry), words.scenes.map(({ say }) => say), [usual, 'peter']).find(({ clips }) => clips.every(Boolean));
+      if (mark && !whole) return;
+      const now = await this.entryAt(entry.key), lasts = mark ? { mark, seconds: lengthOf(paceReel(words, whole), whole) } : undefined;
+      if (now?.at !== entry.at) return;   // another took its place meanwhile
+      await this.store.put(`${SAVED}/${entry.key}/entry.json`, JSON.stringify({ ...now, lasts }));
+      changed = true;
+    });
+    if (changed) this.offers.clear();
   }
 
   /** What is kept of a thing to try, `question`, for `place` (offered()), or null: as found() would look, the reel itself aside. */
@@ -975,10 +996,8 @@ export class Saved {
    * long as it. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
    */
   played(manifest) {
-    return evenly(manifest).map((clip) => {
-      const here = this.ours.manifest.clips.find(({ file }) => file === clip?.file);
-      return here ? { ...here, ...(clip.quiet ? { quiet: clip.quiet } : {}) } : clip;
-    });
+    const same = readerOf(manifest) === readerOf(this.ours.manifest);
+    return evenly(manifest).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
   }
 
   /**
@@ -988,7 +1007,7 @@ export class Saved {
   async soundBefore(question, file) {
     const entry = await this.offering(question, UK);
     for (const one of entry ? await this.readings(entry) : []) {
-      const clip = one.clips.find((clip) => clip && [clip.file, clip.quiet].includes(file)), sound = clip && await this.soundOf(one, clip.file);
+      const clip = one.clips.find((clip) => clip && [clip.file, ...namesBefore(clip.text, one.manifest)].includes(file)), sound = clip && await this.soundOf(one, clip.file);
       if (sound) return sound;
     }
     return null;
@@ -1060,6 +1079,7 @@ export class Saved {
   async review() {
     await this.sweep();
     try {
+      await this.measure();
       const stale = await this.stale();
       if (stale.length) {
         const each = stale.slice(0, NAMED).map((one) => `"${one.question}" (${Saved.why(one)})`);
