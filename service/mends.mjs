@@ -520,7 +520,8 @@ export const MENDS = [
   { was: 'So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank.',
     say: 'So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won\'t work, so leave it until the power is back.' },
   { was: 'When a song is recorded, a microphone listens thousands of times every second. Each time, it notes how loud the sound is then.',
-    say: 'When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment.' },
+    say: 'When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment.',
+    caption: 'A chip measures the sound thousands of times a second.' },
   { was: 'Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.',
     say: 'Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off.', caption: 'The sound becomes a long list of numbers.' },
   { was: 'When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song.',
@@ -569,7 +570,16 @@ export const MENDS = [
   { was: 'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
     say: 'Nobody is certain, but one good idea is that flamingos stand on one leg to keep warm. Tucking one leg up stops heat escaping so quickly.' },
   { was: 'A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over.',
-    say: 'A loop is like one coil of a garden hose. Fling the cable in a drawer, and a loose end can flop over a loop.', title: 'The loose end', caption: 'A loose end can flop over a loop.' }
+    say: 'A loop is like one coil of a garden hose. Fling the cable in a drawer, and a loose end can flop over a loop.', title: 'The loose end', caption: 'A loose end can flop over a loop.' },
+  // and four slips the last reading found
+  { was: 'Shake it again, and another end may pass through another loop. Friction grips each crossing, so the knot will not simply fall open.',
+    say: 'Shake it again, and an end may slip through the loop. Friction grips each crossing, so the knot will not simply fall open.' },
+  { was: 'So brown flesh is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer.',
+    say: 'So this browning is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer.', caption: 'This brown just means air touched it.' },
+  { was: 'Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass.',
+    say: 'Your router sends Wi-Fi out in every direction, not just to one device. It is like a lamp shining through frosted glass.' },
+  { was: 'Each wall takes a bite, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.',
+    say: 'Each wall takes a bite out of the signal, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

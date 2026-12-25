@@ -8,7 +8,7 @@ export const says = [
   'Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment.',
   'It is a bit like an iron nail left out in the rain turning rusty brown. In both, oxygen in the air helps make the new colour.',
   'Lemon juice slows the enzymes down, and covering the apple keeps air away. Eating it soon works best of all.',
-  'So brown flesh is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer.'
+  'So this browning is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer.'
 ];
 export const seconds = [7.4, 8.1, 6.6, 7.8, 7.8, 6.6, 7.3];
 

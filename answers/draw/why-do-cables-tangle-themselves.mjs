@@ -6,7 +6,7 @@ export const says = [
   'Most cables are long, thin and bendy, so they fold easily. Pick one up and the ends swing about freely.',
   'Cables remember bends from how they were coiled. Twisting one end stores a twist, waiting to spring out as a loop.',
   'A loop is like one coil of a garden hose. Fling the cable in a drawer, and a loose end can flop over a loop.',
-  'Shake it again, and another end may pass through another loop. Friction grips each crossing, so the knot will not simply fall open.',
+  'Shake it again, and an end may slip through the loop. Friction grips each crossing, so the knot will not simply fall open.',
   'Longer cables tangle more because they have more chances to loop and cross. Short cords have less slack to loop.',
   'Wind a cable into neat coils, and keep the ends together. Less shaking and fewer loose loops means fewer tangles later.'
 ];

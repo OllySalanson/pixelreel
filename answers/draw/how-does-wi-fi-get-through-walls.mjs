@@ -3,11 +3,11 @@ export const question = 'How does Wi-Fi get through walls?', title = 'WI-FI';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls.',
-  'Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass.',
+  'Your router sends Wi-Fi out in every direction, not just to one device. It is like a lamp shining through frosted glass.',
   'Some energy is lost in the wall as waves pass through. Thin hollow walls let plenty through, solid brick far less.',
   'Metal is the big blocker, because it reflects and absorbs the waves. Foil-backed walls and steel cabinets can stop them.',
   'Waves bounce off floors and furniture, reaching round corners. That is why signals vary in stronger and weaker spots.',
-  'Each wall takes a bite, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.',
+  'Each wall takes a bite out of the signal, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder.',
   'So put the router somewhere open, central and up off the floor. Fewer walls between means a stronger signal.'
 ];
 export const seconds = [8.5, 7.4, 6.5, 6.7, 6.7, 7.4, 6.6];
