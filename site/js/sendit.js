@@ -92,7 +92,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
           }
         }
         waits = state === 'queued' ? kind : null;
-        if (!own && state === 'none' && !wanted) {
+        if (!own && ['none', 'failed'].includes(state) && !wanted) {   // one that failed is asked for once more: it was never asked for again, and the link went alone
           wanted = true;
           await askForVideo(id, { kind, ahead: true });
         }

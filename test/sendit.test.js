@@ -100,7 +100,7 @@ describe('Send it', () => {
     // A made reel's page on a phone, with nothing pressed on it: the reel plays by itself, and its video is made after
     // its voice. `videoFrom` is the answer of play.json that first names the video, and `uprightFrom` the one made for a phone held upright:
     // with neither `agent` nor that it is a tablet, which is handed the wide one.
-    function phone({ videoFrom, uprightFrom = null, agent = '' }) {
+    function phone({ videoFrom, uprightFrom = null, agent = '', first = 'none' }) {
       const was = { document: globalThis.document, navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator'), matchMedia: globalThis.matchMedia,
         fetch: globalThis.fetch, location: globalThis.location, addEventListener: globalThis.addEventListener };
       const win = new EventTarget(), page = new EventTarget(), shared = [], asked = [];
@@ -117,7 +117,7 @@ describe('Send it', () => {
         asked.push(method === 'GET' ? url : `${method} ${url}`);
         if (url === '/r/AbCd/play.json') {
           plays += 1;
-          const upright = uprightFrom === null ? {} : plays >= uprightFrom && (videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead')) ? { upright: 'https://pixelreel.pro/r/AbCd/upright.mp4' } : { uprightState: videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead') ? 'queued' : 'none' };
+          const upright = uprightFrom === null ? {} : plays >= uprightFrom && (videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead')) ? { upright: 'https://pixelreel.pro/r/AbCd/upright.mp4' } : { uprightState: videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead') ? 'queued' : first };
           return Response.json({ state: 'ready', ...(videoFrom !== null && plays >= videoFrom ? { video: 'https://pixelreel.pro/r/AbCd/video.mp4' } : { videoState: videoFrom === null ? 'none' : 'queued' }), ...upright });
         }
         if (url === '/r/AbCd/video.mp4') return new Response('an mp4');
@@ -230,6 +230,19 @@ describe('Send it', () => {
         await page.wait(15000);
         assert.deepEqual(page.every(), ['POST /r/AbCd/upright?ahead', '/r/AbCd/upright.mp4']);
         assert.equal(await (await page.sendIt()).files[0].text(), 'an upright mp4');
+      } finally {
+        page.done();
+      }
+    });
+
+    // one that failed was never asked for again, on any page: the link went alone for good (25 Dec 2026)
+    it('has one that failed made again, once', async () => {
+      const page = phone({ videoFrom: 1, uprightFrom: 3, agent: IPHONE, first: 'failed' });
+      try {
+        await page.tell('reelready');
+        await page.tell('reelplay');
+        await page.wait(30000);
+        assert.deepEqual(page.every(), ['POST /r/AbCd/upright?ahead', '/r/AbCd/upright.mp4']);
       } finally {
         page.done();
       }
