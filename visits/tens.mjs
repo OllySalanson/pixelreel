@@ -1,0 +1,8 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { asRead } from '../scripts/as-read.mjs';
+const { default: reel } = await import('../answers/voice/reel.js'), lines = JSON.parse(readFileSync('visits/tens-lines.json'));
+const words = asRead;
+const pairs = lines.map((say) => [say, words(say)]);
+writeFileSync('tens-pairs.json', JSON.stringify(pairs));
+for (const n of [1, 2]) { mkdirSync(`tens/${n}`, { recursive: true }); writeFileSync(`tens/${n}/reel.js`, 'export default ' + JSON.stringify({ ...reel, scenes: pairs.flat().filter((s, i, all) => all.indexOf(s) === i).map((say, i) => ({ ...reel.scenes[0], title: String(i), say })) }) + ';'); }
+for (const [a, b] of pairs) console.log(a, '->', b);
