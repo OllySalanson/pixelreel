@@ -1125,7 +1125,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // whose page would not open, or had nothing in it: a stranger's one free reel went on one, and they were asked to sign in (23 Dec 2026).
     // Their hour keeps that, so that nobody can have links tried all day.
     // So is one lost to a fault of the service's own (the store failing as it was kept, say), whose hour is kept too.
-    const theirs = err instanceof TryError && !(err.free || err.unread || err.ours), givenBack = !theirs && await door?.giveBack(admitted, id);
+    const theirs = err instanceof TryError && !(err.free || err.unread || err.ours || err.blank), givenBack = !theirs && await door?.giveBack(admitted, id);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
