@@ -330,7 +330,7 @@ export function pageReader() {
   // the parts of the page that a question in a heading opens as it is pressed, by their names: each is read as if it were open. A page of answers that open was read
   // without any of its questions, nor the answers still shut, and nobody was told (25 Dec 2026)
   const opens = new Set();
-  let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
+  let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false, asked = false;   // asked: the line being read is a question that opens
   const to = () => held.at(-1)?.words ?? now, say = (words) => to().add(words);
   const letGo = () => { const { how, words } = held.pop(); say(how(to().takeBack(), words.all())); };
   const end = () => {
@@ -340,10 +340,10 @@ export function pageReader() {
     const text = fractions(tidy(now.all())), cell = rows.at(-1)?.cells.at(-1);
     const said = /[\p{L}\p{N}]/u.test(text), nil = cell && DASHED.test(text);   // a dash between the links of a menu leaves it a menu
     if (said || nil || (cell && TICKED.test(text))) {
-      lines.push({ text: `${mark}${text}`, main: main > 0, link: nil || (mark !== '# ' && linked >= text.replace(/\s/g, '').length), typed: !mark, sign: !said });
+      lines.push({ text: `${mark}${text}`, main: main > 0, link: nil || (mark !== '# ' && linked >= text.replace(/\s/g, '').length), typed: !mark, sign: !said, asked });
       mark = '';   // its first line alone: a list's item may be a paragraph, or several
     }
-    now = writing(); linked = 0;
+    now = writing(); linked = 0; asked = false;
   };
   /**
    * A row of a table is one line, its cells between bars, whatever each is written in: a page pasted from Word has a paragraph in every cell, and was read as
@@ -393,6 +393,7 @@ export function pageReader() {
       if (drop) { if (!dropped && one.line) end(); dropped++; }
       if (dropped) return;
       if (one.line) end();
+      if (asks) asked = true;
       if (name === 'table') tables.push({ said: [], count: 0, hung: new Map() });
       if (name === 'tr') {
         const table = tables.at(-1);
@@ -459,7 +460,8 @@ export function pageReader() {
     done() {
       end();
       const inMain = lines.filter((line) => line.main), all = count(inMain) >= WORDS_LEAST ? inMain : lines;
-      const kept = withoutMenus(all);
+      // a question whose answer the page fetches only as it is pressed is left out: with nothing under it, whoever explains the page might make one up
+      const kept = withoutMenus(all.filter((line, i) => !(line.asked && (all[i + 1]?.text ?? '# ').startsWith('# '))));
       return { title: (named || tidy(heading)).slice(0, 300), text: kept.map((line) => line.text).join('\n'), signIn };
     }
   };
