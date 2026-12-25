@@ -13911,7 +13911,7 @@ const HEARD_MS = 200;
 const STILL_MS = 1000;
 const STILL_TIMES = 4;
 /** How many looks in a row with nothing more of a recording come before it is asked for again: a slow line that still moves is left alone. */
-const DRY_TIMES = 6;
+const DRY_TIMES = 12, DRY_FIRST = 18;
 
 /**
  * @param {object} o
@@ -14083,7 +14083,8 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       const got = audio.buffered?.length ? audio.buffered.end(audio.buffered.length - 1) : 0;
       dry = heard() && !audio.paused && audio.readyState < 3 && got === had ? dry + 1 : 0;
       had = got;
-      if (dry >= DRY_TIMES) { dry = 0; loaded = null; lost(); audio.pause(); }   // nor may it go on by itself while the pictures wait
+      // a slow connection that still works is given time, before its first sound the most, and longer each time it is asked: asked afresh after 7 seconds each time, one that took 8 never spoke
+      if (dry >= (got ? DRY_TIMES : DRY_FIRST) * (1 + Math.min(tries, 3))) { dry = 0; loaded = null; lost(); audio.pause(); }   // nor may it go on by itself while the pictures wait
       if (still < STILL_TIMES) watch = timer.set(look, STILL_MS);
       else unheard();
     };
