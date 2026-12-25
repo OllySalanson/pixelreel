@@ -552,6 +552,9 @@ export function startWatching() {
     say(stopSays);
   });
 
+  // Waits for ever where they have left (Leave now) while `answer` was on its way, or never came: nothing that follows it is done
+  const gone = (answer) => (leftMeanwhile(answer) ? new Promise(() => {}) : null);
+
   // Gives the visitor a reel of their own from the one kept ready for `question`, as a thing to try does, and its page plays it
   // as it comes. Kept ready, it costs nothing, and is given while new ones are limited; no longer kept, it is made from their
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`); and to nothing at
@@ -559,7 +562,6 @@ export function startWatching() {
   async function givenReady(question, still = null) {
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
     const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
-    const gone = (answer) => (leftMeanwhile(answer) ? new Promise(() => {}) : null);
     const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked, signal }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, still, wanted: (on) => (on ? player.leaveFull() : null) }).catch(async (err) => { await gone(null); throw err; });
     await gone(answer);
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
