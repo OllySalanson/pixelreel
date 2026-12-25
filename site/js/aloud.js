@@ -81,14 +81,15 @@ export function sentenceSpans(words) {
  * What a press on `target` reads, or null for a press that is not on words: the nearest
  * heading, paragraph or line round it (`block`) and its `words`. For a question, the block
  * is the question with its answer: both are read by the press that opens it, and the press
- * that closes it has no words.
+ * that closes it has no words. A question whose answer stands under it, always there, is marked (data-read-together), and pressed
+ * is read with it too: "Who sees my letter?" was said, and nothing after (25 Dec 2026).
  */
 export function pressed(target) {
   if (!target?.closest || target.closest(NOT_READ)) return null;
   const block = target.closest(READABLE);
   if (!block || block.closest(NOT_READ)) return null;
-  const details = block.matches('summary') ? block.parentElement : null;
-  return { block: details ?? block, words: details?.open ? '' : wordsOf(details ?? block) };
+  const details = block.matches('summary') ? block.parentElement : null, all = details ?? (block.matches('h2') ? block.closest('[data-read-together]') : null) ?? block;
+  return { block: all, words: details?.open ? '' : wordsOf(all) };
 }
 
 /**

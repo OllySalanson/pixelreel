@@ -3451,7 +3451,8 @@ describe('who reads', () => {
     const group = { dataset: { usual: 'imogen' }, querySelectorAll: (which) => (which.includes('radio') ? cards : []), addEventListener: (type, run) => { heard[type] = run; } };
     const storage = { getItem: (key) => stored[key] ?? null, setItem: (key, value) => { stored[key] = String(value); }, removeItem: (key) => { delete stored[key]; } };
     const given = { localStorage: storage, addEventListener: () => {}, dispatchEvent: () => {},
-      document: { documentElement: { dataset: {} }, getElementById: (id) => (id === 'voices' ? group : null), querySelector: (which) => (which === '[data-hear-mine]' ? mine : null), querySelectorAll: (which) => (which === '[data-reader]' ? [reader] : []) } };
+      document: { documentElement: { dataset: {} }, getElementById: (id) => (id === 'voices' ? group : null), querySelector: (which) => (which === '[data-hear-mine]' ? mine : null), querySelectorAll: (which) => (which === '[data-reader]' ? there : []) } };
+    let there = [reader];
     const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     try {
@@ -3459,6 +3460,9 @@ describe('who reads', () => {
       assert.deepEqual([reader.textContent, mine.dataset.hear], ['Imogen', 'voice-imogen']);
       heard.change({ target: cards[1] });
       assert.deepEqual([reader.textContent, mine.dataset.hear], ['Hugh', 'voice-hugh'], 'it said Hear Hugh, and played Imogen');
+      there = [];   // as it talks its key says Stop, and its own words are out of the page
+      heard.change({ target: cards[0] });
+      assert.equal(reader.textContent, 'Imogen', 'and they are right once they are back');
     } finally {
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
@@ -5551,6 +5555,16 @@ describe('press words to hear them', () => {
     assert.deepEqual(pressed(target({ block: question })), { block: details, words: '' });
   });
 
+  it('reads a question with the answer that always stands under it, where the page marks the two as one, as in How it works', () => {
+    const room = el('DIV', [el('H2', ['Who sees my letter?']), el('P', ['We do not keep it.'])]);
+    const asks = block('H2', 'Who sees my letter?', { matches: (selector) => selector === 'h2', closest: (selector) => (selector === '[data-read-together]' ? room : null) });
+    assert.deepEqual(pressed(target({ block: asks })), { block: room, words: 'Who sees my letter? We do not keep it.' });
+    const own = block('P', 'We do not keep it.', { closest: (selector) => (selector === '[data-read-together]' ? room : null) });
+    assert.equal(pressed(target({ block: own })).words, 'We do not keep it.', 'and the answer by itself, where that is pressed');
+    const page = readFileSync(root('site/pages/how.html'), 'utf8'), rooms = [...page.matchAll(/<div data-read-together>\n +<h2 id="[a-z]+-title">[^<]+<\/h2>\n +<p class="floor-answer">/g)];
+    assert.equal(rooms.length, [...page.matchAll(/<section class="floor /g)].length, 'every room of it');
+  });
+
   it('reads a line that opens choices, without the choices it opens', () => {
     const choice = (name) => el('LABEL', [el('INPUT'), el('SPAN', [name])]);
     const details = { ...el('DETAILS', [
@@ -5875,6 +5889,33 @@ describe('press words to hear them', () => {
       assert.deepEqual([[...talking], slow.textContent, quick.textContent], [['/quick.mp3'], 'Hear', 'Stop']);
       await slow.press();
       assert.deepEqual([[...talking], slow.textContent, quick.textContent], [['/slow.mp3'], 'Stop', 'Hear'], 'and pressed again it is heard');
+    } finally {
+      for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  it('has Hear say its own words again though it was pressed before its script had come, and talk though it is pressed twice as it waits', async () => {
+    const { startHearing } = await import('../site/js/theatre.js'), { haveReel } = await import('../site/js/reels.js');
+    let come;
+    haveReel({ name: 'late-voice', then(ok) { come = () => ok({ reel: { scenes: [{ say: 'Hello.' }] }, clipFor: () => ({ url: '/late.mp3' }) }); } });
+    const key = { dataset: { hear: 'late-voice' }, childNodes: ['One moment.'], style: {}, getBoundingClientRect: () => ({ width: 80 }), get textContent() { return this.childNodes.join(''); }, set textContent(words) { this.childNodes = [words]; }, replaceChildren(...nodes) { this.childNodes = nodes; }, addEventListener: (type, run) => { key.press = run; } };
+    let talking = null;
+    class Audio { constructor() { this.paused = true; } set src(url) { this.paused = true; this.from = url; } addEventListener() { /* nothing stops it here */ } async play() { this.paused = false; talking = this.from; } pause() { this.paused = true; talking = null; } }
+    const given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [key] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      startHearing();
+      key.replaceChildren('Hear ', 'Imogen');   // as boot.js puts them back, once the script is awake
+      const first = key.press();
+      await new Promise((done) => { setImmediate(done); });
+      const comes = come, again = key.press();   // a second later, as nothing had changed: it stopped the silence, and nobody ever talked
+      await new Promise((done) => { setImmediate(done); });
+      comes();
+      come();
+      await Promise.all([first, again]);
+      assert.deepEqual([talking, key.textContent], ['/late.mp3', 'Stop']);
+      await key.press();
+      assert.deepEqual([talking, key.textContent], [null, 'Hear Imogen'], 'it said One moment. for good');
     } finally {
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }

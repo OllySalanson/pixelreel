@@ -72,7 +72,7 @@ export function startVoice() {
   const group = document.getElementById('voices');
   if (!group) return;   // nobody but Peter is offered here
   // How it works says who was chosen in a line under the voices; the home page, on the keys of its box (one for somebody signed in too)
-  const says = document.getElementById('voices-said'), shown = document.querySelectorAll('[data-reader]'), mine = document.querySelector('[data-hear-mine]'), picks = [...group.querySelectorAll('input[type="radio"]')];
+  const says = document.getElementById('voices-said'), shown = new Set(), mine = document.querySelector('[data-hear-mine]'), picks = [...group.querySelectorAll('input[type="radio"]')];
   const usual = group.dataset.usual || 'peter', offered = picks.map((pick) => pick.value);   // who reads unless somebody nearer does, or another is chosen
   const accents = [...group.querySelectorAll('[data-accent]')], voicesOf = (accent) => document.getElementById(accent.dataset.accent);
   /** Puts one accent's voices in sight, under the buttons, and no others. */
@@ -88,6 +88,7 @@ export function startVoice() {
   const say = () => {
     const name = narratorName(readerHere()), words = `${name} will read the reels you make.`;
     if (says && says.textContent !== words) says.textContent = words;
+    for (const key of document.querySelectorAll('[data-reader]')) shown.add(key);   // all it has met, as a key that says Stop, or was pressed before this came, has its own words out of the page meanwhile
     for (const key of shown) if (key.textContent !== name) key.textContent = name;
     if (mine) mine.dataset.hear = picks.find((pick) => pick.value === readerHere())?.closest('li')?.querySelector('[data-hear]')?.dataset.hear ?? mine.dataset.hear;
     for (const pick of picks) pick.checked = pick.value === readerHere();   // each accent's are a set of their own (pickHtml), and only one is chosen
@@ -111,6 +112,7 @@ export function startVoice() {
     dispatchEvent(new Event('voice'));   // the make-one box writes its words for Claude again
   });
   addEventListener('place', look);   // another country was chosen in the bar
+  if (mine?.pixelreelPressed) queueMicrotask(say);   // pressed before this came, its own words are put back only in a moment (wakes, onepress.js), and the name in them is whoever's it was
   // chosen on the other page that offers it, in another tab or before coming back to this one: both always say the same
   addEventListener('storage', (e) => { if (e.key === VOICE || e.key === null || e.key === PLACE) look(); });
   addEventListener('pageshow', (e) => { if (e.persisted) look(); });

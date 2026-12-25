@@ -153,7 +153,7 @@ describe('a press on one of the three', () => {
     startToday(wall, { storage: storageOf(), wait: async () => {} });
     await new Promise((ok) => { setTimeout(ok, 5); });
     assert.deepEqual([let_go, says.textContent], [['awake'], 'Not c. It was b.']);
-    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /closest\?\.\('[^']*#mynotes-make, \.today-who'\)/);
+    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /closest\?\.\('[^']*#mynotes-make, \.today-who[^']*'\)/);
   });
   it('is still answered on the way back in the same tab, and asks afresh the day after', async () => {
     calmly(false);
