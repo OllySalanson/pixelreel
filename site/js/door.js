@@ -156,8 +156,8 @@ export function sayPlans(says, doc = globalThis.document) {
 
 /** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
-/** Of an address that sent an email back before, or marked one as spam: Resend sends it none from then on, and it was told "Sent" each time (25 Dec 2026). */
-export const cameBackSays = (to, google) => `Our last email to ${to} came back, so this one may not come. ${google ? 'Sign in with Google, or write to' : 'Write to'} hello@pixelreel.pro.`;
+/** Of an address that Resend holds every email back from, as one came back for good or was marked as spam: it was told "Sent" each time (25 Dec 2026). */
+export const cameBackSays = (to, google) => `Our last email to ${to} came back, so this one may not come. ${google ? 'Continue with Google, or write to' : 'Write to'} hello@pixelreel.pro.`;
 
 /**
  * What is said when signing out, or deleting the account, was not done: `how` is 'offline' (no signal), 'unreached'
@@ -655,7 +655,7 @@ export function startDoor() {
   // with no signal, or Pixel Reel out of reach (a fetch that threw: `err`, or none given), the panel says so as the rest of
   // the site does (unreached), never "try again" or "this network blocks a check" (phones hunt F5, 18 Dec 2026); null otherwise
   const lostSays = (err = new TypeError('lost')) => (navigator.onLine === false || err instanceof TypeError ? unreached(navigator.onLine) : null);
-  let sentTo = null, code = null, questioned = null;
+  let sentTo = null, code = null, questioned = null, heldBack = false;   // `heldBack`: the email it says it sent may never come (cameBackSays), so the other ways in stand beside its number
   // a sign-in under way in this tab (SIGN_IN_KEPT), as it stands: null where there is none, or it is older than its email's half hour
   const waiting = () => {
     try {
@@ -811,8 +811,8 @@ export function startDoor() {
     // or signed in ('in'), when the panel goes
     step = state;
     addressSays.textContent = digitsSays.textContent = '';
-    for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = !['email', 'company'].includes(state);
-    if (orLine) orLine.hidden = state === 'company';
+    for (const part of [$('account-companies'), $('account-joining')]) if (part) part.hidden = !['email', 'company'].includes(state) && !(state === 'number' && heldBack);
+    if (orLine) orLine.hidden = state !== 'email';
     emailForm.hidden = !['email', 'ask'].includes(state);
     numberForm.hidden = state !== 'number';
     linkButton.hidden = state !== 'link';
@@ -884,12 +884,12 @@ export function startDoor() {
   const resume = (opener = null) => {
     const kept = waiting();
     if (kept?.code) code = kept.code;
-    else if (kept?.to) { sentTo = kept.to; address.value = kept.to; }
+    else if (kept?.to) { sentTo = kept.to; address.value = kept.to; heldBack = Boolean(kept.heldBack); }
     else return false;
     if (news && kept.news) news.checked = true;
     cameBy = kept.way ?? null;
     asker = kept.asker ?? null;
-    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : `Sent to ${kept.to}`, opener });
+    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : heldBack ? cameBackSays(kept.to, Boolean($('account-google'))) : `Sent to ${kept.to}`, opener });
     keep({ open: true });
     return true;
   };
@@ -942,8 +942,9 @@ export function startDoor() {
         return;
       }
       sentTo = sent.answer.to || address.value;
-      keep({ to: sentTo, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, asker: undefined, ...more() });
-      says.textContent = !sent.ok ? sent.answer.error : sent.answer.back ? cameBackSays(sent.answer.to, Boolean($('account-google'))) : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
+      if (sent.ok) heldBack = sent.answer.back === true;
+      keep({ to: sentTo, heldBack: heldBack || undefined, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, asker: undefined, ...more() });
+      says.textContent = !sent.ok ? sent.answer.error : heldBack ? cameBackSays(sent.answer.to, Boolean($('account-google'))) : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();
@@ -960,7 +961,7 @@ export function startDoor() {
   emailForm.addEventListener('submit', (e) => { e.preventDefault(); return send(emailForm.querySelector('button[type="submit"]')); });
   const again = $('account-again');
   again.addEventListener('click', () => send(again, true));
-  $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; keep({ to: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
+  $('account-other').addEventListener('click', () => { says.textContent = ''; sentTo = null; heldBack = false; keep({ to: undefined, heldBack: undefined }); show(cameBy ? 'ask' : 'email'); address.select(); });
   // one sign-in asked at a time, its button off meanwhile: on a slow line a second press of Sign in sent the link again, and
   // its "That link has run out" was put over the panel the first had signed in (tabs hunt F1, 18 Dec 2026)
   const numberButton = numberForm.querySelector('button[type="submit"]');
