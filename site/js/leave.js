@@ -48,7 +48,7 @@ export function finishGoing({ storage = mineStorage(), ask = fetch, now = Date.n
 
 /** Lets go of everything of this page, and leaves it. `path` is the page's own address, for the reel made here, if it is one. */
 export function leaveNow({ doc = document, path = location.pathname, storage = mineStorage(), tab = tabStorage(), ask = fetch, go = (to) => location.replace(to), online = () => navigator.onLine } = {}) {
-  doc.documentElement.dataset.left = '';   // nothing of it is seen while the weather is on its way (site.css)
+  doc.documentElement.dataset.leaving = '';   // nothing of it is seen while the weather is on its way (site.css)
   doc.title = 'Weather';
   for (const reel of doc.querySelectorAll('.reel')) reel.pixelreel?.player?.pause?.();
   globalThis.speechSynthesis?.cancel?.();
