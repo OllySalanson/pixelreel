@@ -195,6 +195,8 @@ function inWords(notes, most) {
 const SAID = TAB_WORDS_AT.said;
 /** The longest a question is shown there: more of it than a name has room for (ASKED_MAX), in about five lines. */
 export const SAID_MAX = 140;
+/** The longest that is a question and not a letter: whoever sits down next at a library's computer has no business with the whole of a letter somebody pasted there, once its reel is made (25 Dec 2026). */
+const SAID_KEPT = 300;
 
 /** Reel `id` was asked for in this tab with `notes`, on the home page or beside another reel. */
 export function keepSaid(tab, id, notes) {
@@ -250,20 +252,27 @@ const UNMADE = TAB_WORDS_AT.unmade;
  * else" to start from, and that box says so once (cameBack); or in the box beside the reel it was asked
  * beside (sentBeside), which says nothing of it, as this page has said why. Nothing happens for a reel that
  * was not asked for in this tab. Not made because no reel could be made for anyone just
- * then (`paused`: no credit left), it goes back as it was, a link too, and the box says nothing
+ * then (`paused`: no credit left), or for anything but a page that would not open (`fine`), it goes back as it was, a link too, and the box says nothing
  * of it: the link was not at fault, and said to have not worked it left the box (flow round of
- * 16 Dec 2026, a shop's link lost). What went back: a list, empty for nothing.
+ * 16 Dec 2026, a shop's link lost; and 25 Dec 2026, one whose reel failed as its voice did). What went back: a list, empty for nothing.
  */
-export function settleAsked(tab, id, made, { paused = false } = {}) {
+export function settleAsked(tab, id, made, { paused = false, fine = false } = {}) {
   const back = wordsAt(tab, askedKey(id)), beside = askedBeside(tab, id), box = beside ?? 'make', [file = null] = wordsAt(tab, askedFileKey(id));
   keepWords(tab, askedKey(id), []);
   keepWords(tab, askedFileKey(id), []);
   keepWords(tab, besideKey(id), []);
   if (!made && file) keepFileKind(tab, box, file);
-  if (made || !back.length) return [];
+  if (made) {
+    try {
+      const said = JSON.parse(tab.getItem(SAID));
+      if (said?.id === id && said.notes.join(' ').length > SAID_KEPT) tab.removeItem(SAID);
+    } catch { /* nothing is kept here */ }
+    return [];
+  }
+  if (!back.length) return [];
   const now = readNotes(tab, box);
   writeNotes(tab, box, [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
-  if (!paused && !beside) try { tab.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
+  if (!paused && !fine && !beside) try { tab.setItem(UNMADE, JSON.stringify(back)); } catch { /* nowhere to keep it: the box says nothing of it */ }
   return back;
 }
 
@@ -1759,7 +1768,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       pressedOver = box.value;
       if (covered && door) {
         if (!unkept() && notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
-        door.signUp(err.message, { from: make });
+        door.signUp(err.message, { from: make, goes: unkept() });
       }
       settle();
       sayAside();

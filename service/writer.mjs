@@ -710,7 +710,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     } catch (err) {
       if (!(err instanceof PageError && err.why === NOT_PUBLIC)) throw err;
       log(`try: ${err.message}`);
-      throw new TryError(PAGE_FAILED.url_not_accessible, { free: true, final: true });
+      throw new TryError(PAGE_FAILED.url_not_accessible, { free: true, unread: true, final: true });
     }
   }
 

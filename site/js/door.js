@@ -47,6 +47,12 @@ export function offerSays(free) {
 }
 
 /**
+ * What the panel adds where what is in the box is kept nowhere as its page goes, as words that bring up who to ring are not (unkept, notes.js; `goes`): whoever pressed Google with "why does
+ * my back hurt" typed came back to an empty box, and nothing said (25 Dec 2026).
+ */
+export const GOES_SAYS = 'With your email, what you wrote stays here. The other ways leave this page, and it goes.';
+
+/**
  * What the panel says as it opens for somebody signed out: why it opened (`why`, what the box said: SIGN_UP_SAYS) and
  * what a free account gives (`offer`, offerSays), in one line: on a phone it covers the box, and the box's words with it
  * (people hunt, 18 Dec 2026). Opened from the menu, only what it gives.
@@ -1048,9 +1054,9 @@ export function startDoor() {
      * Opens the account panel, saying `why` (what the box said: SIGN_UP_SAYS) and what a free account gives, or on the step
      * of a sign-in under way in this tab; closed, the keyboard goes back to `from`, the button pressed. `said`, instead of both, and `to`, what they are signing in to buy (ticket).
      */
-    signUp(why = '', { from: opener = null, said = panelSays(why, offer), to = null } = {}) {
+    signUp(why = '', { from: opener = null, said = panelSays(why, offer), to = null, goes = false } = {}) {
       if (why) for (const one of document.querySelectorAll('.promise-start')) one.hidden = true;   // "No sign-up to start", under a box that asks for one
-      if (!resume(opener)) open({ said, opener, to });
+      if (!resume(opener)) open({ said: goes && companies.length ? [said, GOES_SAYS].filter(Boolean).join(' ') : said, opener, to });
     },
     /** Opens the panel for somebody signed in to prove the address a company gave but has not checked (Door.#prove, service/door.mjs), or says why not. */
     async prove({ from: opener = null } = {}) {

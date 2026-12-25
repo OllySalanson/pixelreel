@@ -246,7 +246,7 @@ describe('the box', () => {
     assert.equal(failedSays('The voice could not be recorded. Try again in a while.', { givenBack: true }), 'Sorry, this reel could not be made. The voice could not be recorded. Try again in a while. It did not use up one of your reels.');
     assert.equal(failedSays(PAUSED_SAYS, { paused: true, kept: true, givenBack: true }), 'Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later.', 'said once, in as few words as can be');
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const back = settled \? settleAsked\(tabStorage\(\), id, play\.state === 'ready', \{ paused: play\.paused === true \}\) : \[\];/);
+    assert.match(watch, /const back = settled \? settleAsked\(tabStorage\(\), id, play\.state === 'ready', \{ paused: play\.paused === true, fine: play\.unread !== true \}\) : \[\];/);
     assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0, givenBack: play\.givenBack === true \}\)/);
     // the box: the line says the words wait, only when there are some of the visitor's own, and Make it is not gold for them,
     // but is for a thing to try picked over them, which still plays; what the things to try are called does not say "now"
@@ -300,7 +300,10 @@ describe('the box', () => {
     assert.deepEqual(settleAsked(s, 'r1', false, { paused: true }), []);
     sentFirst(s, 'r2', ['tides']);
     assert.deepEqual(settleAsked(s, 'r2', true), []);
-    // any other failure is said once, as before
+    // nor is it at fault where the voice failed, or anything else but the page itself (25 Dec 2026)
+    sentFirst(s, 'r0', ['https://petalandstem.example/']);
+    assert.deepEqual([settleAsked(s, 'r0', false, { fine: true }), cameBack(s), readNotes(s, 'make')[0]], [['https://petalandstem.example/'], [], 'https://petalandstem.example/']);
+    // a page that would not open is said once, as before
     sentFirst(s, 'r3', ['https://petalandstem.example/']);
     assert.deepEqual(settleAsked(s, 'r3', false), ['https://petalandstem.example/']);
     assert.deepEqual(cameBack(s), ['https://petalandstem.example/']);

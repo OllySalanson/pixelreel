@@ -5,3 +5,6 @@
   before it was.
 - **A photo with a link beside it goes.** No page is opened beside a photo, which the box says; and a link that cannot be read then had the photo refused for its sake.
 - **What was shared from a phone with a photo that would not open, or that the pen could not go over, is in the box**: "Is this letter real?" went with the photo.
+- **A good link stays in the box when something else went wrong.** The voice failed, or the service was started again, and the box said "That link did not work" and threw the link away. Now it says so only of a page that would not open or had nothing in it.
+- **Whoever is about to lose their words is told first.** "Why does my back hurt?" brings up who to ring, so it is kept nowhere as the page goes. Somebody who then pressed Google to sign in came back to an empty box, and nothing said why. The panel now says that with an email what they wrote stays, and that the other ways leave the page.
+- **A pasted letter goes from the tab once its reel is made.** The whole of it stayed there till the tab was closed, on a library's computer too.

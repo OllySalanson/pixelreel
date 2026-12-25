@@ -109,6 +109,19 @@ describe('words typed and never sent', () => {
     assert.equal(helpHere(tab, 'mine'), null, 'nor kept once the next is asked for');
   });
 
+  // from another reader of the site, 25 Dec 2026: whoever sat down next at a library's computer had the whole of a letter pasted there
+  it('go from the tab as the reel of a letter pasted in is made, and a question stays, for its own page to be loaded again', () => {
+    const letter = 'Dear Mrs Okafor, about your tenancy at 12 Elm Row. '.repeat(20);
+    for (const [words, left] of [[letter, ''], ['how do bees make honey', 'how do bees make honey']]) {
+      sentFirst(tab, 'mine', [words]);
+      keepSaid(tab, 'mine', [words]);
+      settleAsked(tab, 'other', true);
+      assert.ok(words.startsWith(saidFor(tab, 'mine').slice(0, 20)));
+      settleAsked(tab, 'mine', true);
+      assert.equal(saidFor(tab, 'mine'), left);
+    }
+  });
+
   it('go from the tab once the page of a reel that showed who to ring has read them', () => {
     sentFirst(tab, 'mine', [SECRET]);
     keepSaid(tab, 'mine', [SECRET]);

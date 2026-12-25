@@ -27,7 +27,7 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, GOES_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -1907,6 +1907,20 @@ describe('the website with the front door on', () => {
     }
   });
 
+  // from another reader of the site, 25 Dec 2026: "why does my back hurt" is kept nowhere as its page goes, and whoever pressed Google came back to an empty box
+  it('says which way in keeps what is in the box, where it goes with its page', () => {
+    for (const goes of [true, false]) {
+      const page = accountPage(() => Response.json({ signedIn: false }));
+      try {
+        startDoor().signUp(SIGN_UP_SAYS.more, { goes });
+        assert.equal(page.elements.get('account-says').textContent.endsWith(` ${GOES_SAYS}`), goes);
+        assert.ok(page.elements.get('account-says').textContent.startsWith('Sign in to make more'));
+      } finally {
+        page.put();
+      }
+    }
+  });
+
   it('follows a sign-in or sign-out in another tab in the open panel, and tells the box', async () => {
     let signedInHere = false;
     const page = accountPage((path) => (signedInHere ? signedInAnswer(path) : Response.json({ signedIn: false })));
@@ -2922,8 +2936,8 @@ describe('a new reel through the front door', () => {
       assert.equal(lost.status, 200, 'more than their device has, or their connection, as none counts');
       device = cookieOf(lost, MADE_COOKIE);
       await written();
-      const { state, givenBack, counted } = await reels.status((await lost.json()).id);
-      assert.deepEqual([state, givenBack, counted], ['failed', true, undefined]);
+      const { state, givenBack, counted, unread } = await reels.status((await lost.json()).id);
+      assert.deepEqual([state, givenBack, counted, unread], ['failed', true, undefined, undefined]);
     }
     reels.record = record;
     for (let i = 0; i < 2; i++) {
@@ -2961,7 +2975,7 @@ describe('a new reel through the front door', () => {
     const failed = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/members-only' });
     await written();
     const { id } = await failed.json();
-    assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack], ['failed', true]);
+    assert.deepEqual([(await reels.status(id)).state, (await reels.status(id)).givenBack, (await reels.status(id)).unread], ['failed', true, true], 'and its maker\'s box says it of the link (settleAsked)');
     const device = cookieOf(failed, MADE_COOKIE), spent = (await money.sums()).spent;
     assert.ok(spent > 0, 'what trying it cost stays counted');
     for (let i = 0; i < 2; i++) assert.equal((await ask({ ...at, 'x-reel-check': token(), cookie: device })).status, 200, 'it does not count');
