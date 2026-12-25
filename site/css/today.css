@@ -10,7 +10,7 @@
 .today-about .px { width: auto; max-width: 100%; height: auto; max-height: 100%; }
 .today-when { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; color: #ffcc4d; }
 .today-board h2 { max-width: none; font: min(3.5rem, 9.5cqi)/0.95 var(--pixel); letter-spacing: 0; text-wrap: balance; }
-.today-says { max-width: none; min-height: 2.6em; margin: 0.25rem 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }   /* room for who did it, so that saying it moves nothing */
+.today-says { max-width: none; min-height: 2.6em; margin: 0.6rem 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }   /* room for who did it, so that saying it moves nothing */
 /* the wall behind them, with its lines, and the floor their names stand on */
 .today-three { --floor: 4.5rem; position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: 0.25rem;
   background: linear-gradient(to top, #4a5b6d calc(var(--floor) - 4px), #34424f 0 var(--floor), transparent 0), repeating-linear-gradient(#7389a0 0 4px, transparent 0 44px); }
