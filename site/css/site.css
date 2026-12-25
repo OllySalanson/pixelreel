@@ -1838,8 +1838,9 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .is-up > .leave ~ .helplines { clear: both; }
 .leave.is-off { min-height: 2.75rem; }
 .leave.is-off > .leave-key { position: fixed; z-index: 40; top: calc(var(--bar-tall) + 0.5rem); right: 0.5rem; box-shadow: 0 0 0 var(--u) #fffcf2; }
-html[data-left], html[data-left] body { background: #fff; }
-html[data-left] body > * { visibility: hidden !important; }
+/* a mark of its own: data-left says how many reels somebody has, and with none left every page of theirs would be white */
+html[data-leaving], html[data-leaving] body { background: #fff; }
+html[data-leaving] body > * { visibility: hidden !important; }
 /* and where nobody can say whose trouble it is: one line, with the way to who to ring */
 .urgent[data-kind="own-maybe"] { padding: 0.375rem 1rem; box-shadow: none; }
 .urgent-maybe { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; font-size: 1.0625rem; line-height: 1.35; }
