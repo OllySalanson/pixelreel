@@ -284,7 +284,7 @@ const overfull = (raw) => {
     const picture = scene?.picture ?? {};
     for (const text of [scene?.title, scene?.caption, scene?.say, picture.text, picture.sub]) if (typeof text === 'string') letters += text.length;
     const lists = Object.entries(picture).filter(([, list]) => Array.isArray(list));
-    return letters > 20_000 || lists.some(([name, list]) => list.length > (['things', 'moves', 'ways'].includes(name) ? 24 : 200)
+    return letters > 20_000 || lists.some(([name, list]) => list.length > (['things', 'moves', 'ways'].includes(name) ? 12 : 200)
       || list.some((one) => one !== null && typeof one === 'object' && Object.values(one).some((text) => typeof text === 'string' && text.length > 2_000)));
   });
 };
