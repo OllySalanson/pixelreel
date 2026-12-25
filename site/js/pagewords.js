@@ -53,7 +53,7 @@ const NEVER_ROLES = new Set(['navigation', 'banner', 'contentinfo', 'complementa
 const INLINE = new Set(['math', 'a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr']);
 
 /** True for an element nobody looking at the page sees: what it holds is not what the page says (and may be there to be read by a machine alone). */
-const unseen = (attribs) => 'hidden' in attribs || attribs['aria-hidden'] === 'true' || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attribs.style ?? '');
+const unseen = (attribs) => ('hidden' in attribs && attribs.hidden !== 'until-found') || attribs['aria-hidden'] === 'true' || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attribs.style ?? '');
 
 const RAISED = { 0: '\u2070', 1: '\u00b9', 2: '\u00b2', 3: '\u00b3', 4: '\u2074', 5: '\u2075', 6: '\u2076', 7: '\u2077', 8: '\u2078', 9: '\u2079', '+': '\u207a', '-': '\u207b', '\u2212': '\u207b', '\u2013': '\u207b' };
 /**
@@ -219,6 +219,9 @@ export function pageReader() {
   let sum = null;   // the sum being read, if one is
   const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
   const rows = [];   // of the tables being read, each { cells: [{ at, alt }] }, `at` its first line
+  // the parts of the page that a question in a heading opens as it is pressed, by their names: each is read as if it were open. A page of answers that open was read
+  // without any of its questions, nor the answers still shut, and nobody was told (25 Dec 2026)
+  const opens = new Set();
   let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
   const to = () => held.at(-1)?.words ?? now, say = (words) => to().add(words);
   const letGo = () => { const { how, words } = held.pop(); say(how(to().takeBack(), words.all())); };
@@ -262,8 +265,11 @@ export function pageReader() {
       // a tick or a cross that is a picture is all its cell says
       const cell = !dropped && !unseen(attribs) && rows.at(-1)?.cells.at(-1), pictured = cell && (name === 'img' ? attribs.alt : (name === 'svg' || attribs.role === 'img') && attribs['aria-label']);
       if (pictured) cell.alt ||= tidy(pictured);
-      const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
-      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(how, held) };
+      const asks = !dropped && 'aria-expanded' in attribs && opened.some((one) => /^h[1-6]$/.test(one.name)) && !unseen(attribs);
+      if (asks) for (const its of [...(attribs['aria-controls'] ?? '').split(/\s+/), attribs.id]) if (its) opens.add(its);
+      const answer = opens.has(attribs.id) || opens.has(attribs['aria-labelledby']);
+      const drop = (NEVER.has(name) && !(asks && name === 'button')) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && !answer && name !== 'body' && name !== 'html');
+      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name) && !(asks && name === 'button'), held: !drop && !dropped && holds(how, held) };
       opened.push(one);
       if (name === 'input' && attribs.type === 'password') signIn = true;
       if (name === 'meta' && /^(og:title)$/i.test(attribs.property ?? '')) named ||= tidy(attribs.content ?? '');
