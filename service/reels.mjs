@@ -983,8 +983,14 @@ export class Reels {
     const reel = JSON.parse(raw), changes = { ...Object.fromEntries(BESIDE.filter((name) => theirs[name] !== undefined).map((name) => [name, theirs[name]])), ...helpKept(mine.help, { ...reel, topic: theirs.topic }), state: 'queued' };
     const noted = this.noted({ ...mine, ...changes }, reel, { how: 'a kept copy', topic: theirs.topic ?? null, kept: { match: 'same words' } });
     const status = await this.update(id, changes);
-    if (status) await this.book(id, noted);
+    const judged = status ? await this.bookNew(id, noted, {}) : null;
     this.landing.delete(id);
+    // its film is the other's, so what is said of that one is said of it, once it is
+    if (judged) this.during('what kind of moment a reel is', this.askOnce(id, 'made', async () => {
+      await this.judging.get(`${leader} made`);
+      const { made } = this.moment(await this.status(leader) ?? { id: leader });
+      if (made) await this.tellMoment(id, 'made', made);
+    }).then(judged));
     return status;
   }
 

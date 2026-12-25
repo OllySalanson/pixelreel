@@ -3,7 +3,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { daySummary, entryOf, madeOf, whereFrom, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryText, topicOf, wantedOver } from '../service/daybook.mjs';
+import { CHECK_TITLE, daySummary, entryOf, isOurs, madeOf, whereFrom, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryText, topicOf, unnamed, wantedOver } from '../service/daybook.mjs';
 import { EXAMPLE_REEL, EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -237,6 +237,24 @@ describe('a reel nobody has said yet what kind of moment it is', () => {
       await reels.bookLook(id, { faults: ['scene 1: a kettle'], mended: false, wishes: ['tiny coffin'] });
       assert.deepEqual([(await line(id)).critic, (await reels.status(id)).missing], [{ faults: 1, mended: false, wishes }, missing], String(kind));
     }
+  });
+
+  it('is named, where it was given the scenes of one somebody else asked for in the same moment, only once that one\'s film is known to be nobody\'s trouble', async () => {
+    // the second to ask was in the day book by its title, and on the owner's phone, while the first was still being read (25 Dec 2026)
+    for (const [kind, title] of [['child', ''], [null, ''], ['ordinary', 'Secrets']]) {
+      let say;
+      const answer = new Promise((done) => { say = done; }), { reels, told, line, said } = booking(() => answer), first = await given(reels, film('Secrets', 'Some secrets are too heavy to keep.')), { id } = await reels.begin('Your reel');
+      assert.equal((await reels.took(id, first)).state, 'queued');
+      assert.deepEqual([(await line(id)).line[0], reels.judging.has(`${id} made`), told], ['', true, []], 'not yet');
+      say(kind);
+      await said();
+      assert.deepEqual([(await line(id)).line[0], told.map(([name]) => name), reels.private.has(id)], [title, [title, title], kind === 'child'], String(kind));
+    }
+  });
+
+  it('is still known as a release\'s own check, which its owner is not told of', () => {
+    const check = entryOf({ title: CHECK_TITLE, scenes: [] });
+    assert.deepEqual([isOurs(check), isOurs(unnamed(check)), isOurs(unnamed({ ...check, title: 'After your scan' }))], [true, true, false]);
   });
 
   it('is named at once where there is no Claude to ask', async () => {

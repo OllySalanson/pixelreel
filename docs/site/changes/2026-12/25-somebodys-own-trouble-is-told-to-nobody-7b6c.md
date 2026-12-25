@@ -4,6 +4,7 @@ What somebody types or photographs about their own trouble is told to nobody els
 
 - **A photographed letter was named before anybody had read it.** A photo has no words to read at the press, so a reel of a letter after an overdose was named in the day book, and in the owner's alert, a second before
   Claude said what it was. The line of a new reel says only that one was made now, and what it is about comes a second later, only where Claude has said that nothing is wrong.
+  So is the line of a reel made from the one somebody else asked for in the same moment, and what a page counts of a letter nobody could say it of, whoever has it open.
 - **With no reels left, "i dont want to wake up" was offered "Why do dreams vanish when you wake up?"** in its place. Nothing is offered where trouble is heard.
 - **"Do grown ups keep secrets with children?" could be kept for the next to ask** where Claude was away as it was asked. A question is kept only once Claude has said that nothing is wrong.
 - **Simpler and Shorter put a hidden reel back on the list** by its name, until the next page took it off.

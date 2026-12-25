@@ -782,9 +782,19 @@ describe('the things to try, kept ready', () => {
     for (const [kind, topic] of [['baby', 'other'], [null, 'other'], ['worry', 'science'], ['ordinary', 'science']]) {
       let known;
       const answer = new Promise((done) => { known = done; }), { reels, server } = service(`counted-${kind}`, { general: () => false, momentOf: async (_words, { made } = {}) => (made ? answer : 'ordinary') }), local = await listening(server);
-      const { id, key } = await (await tryWith(local, { notes: [], file: { name: 'page.png', type: 'image/png', data: png } })).json(), about = async () => (await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json()).about;
+      const { id, key } = await (await tryWith(local, { notes: [], file: { name: 'page.png', type: 'image/png', data: png } })).json(), about = async () => {
+        const [its, sent] = await Promise.all([{ 'x-reel-key': key }, {}].map(async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).about));
+        assert.deepEqual(sent, its, 'whoever is sent it counts no more of it than its maker');
+        return its;
+      };
       await server.written();
       assert.equal(await about(), undefined, 'not yet');
+      reels.landing.add(id);
+      const asking = reels.judging.get(`${id} made`);
+      reels.judging.delete(`${id} made`);
+      assert.equal(await about(), undefined, 'nor in the moment before Claude is asked, as its scenes are saved');
+      reels.landing.delete(id);
+      reels.judging.set(`${id} made`, asking);
       known(kind);
       await reels.idle();
       await reels.judging.get(`${id} made`);
@@ -1307,7 +1317,7 @@ describe('a kept reel on its page', () => {
     // any state that has something to say of the reel: waiting its turn, being recorded, or ready from the first look
     assert.match(watch, /\n {4}if \(play\.about && maker && firstTime\(id\)\) count\('reel_made', aboutReel\(\{ name: id, \.\.\.play\.about \}\)\);/);
     const server = readFileSync(root('service/server.mjs'), 'utf8');
-    assert.match(server, /if \(status\.state !== 'writing' && status\.state !== 'failed' && !reels\.judging\.has\(`\$\{id\} made`\)\) play\.about = /, 'which play.json has of a reel once it is written, and is known to be nobody\'s own trouble or theirs');
+    assert.match(server, /if \(status\.state !== 'writing' && status\.state !== 'failed' && !unread\) play\.about = untold \? /, 'which play.json has of a reel once it is written, and is known to be nobody\'s own trouble or theirs');
   });
 });
 
