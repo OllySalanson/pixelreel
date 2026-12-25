@@ -13,7 +13,7 @@
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
 import { firstPart } from './first-part.mjs';
-import { crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter, rowOf } from '../site/js/pagewords.js';
+import { crossedOut, dashed, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter, rowOf, spanOf, tableLines, undashed } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -195,11 +195,47 @@ const PASSED_OVER = new Set(['Fallback', 'del', 'moveFrom', 'pPrChange', 'rPrCha
 export const PICTURE_HERE = '[A picture stands here, which could not be read.]';
 /** The least of an A4 page such a picture covers, as in a PDF (PICTURED_MOST in pdf.mjs), in the units Word measures one in, squared: a letter's logo is a fiftieth of one. */
 const PICTURED_LEAST = 0.1 * 7_560_000 * 10_692_000;
-/** The boxes and ticks Word puts in a form as signs of a font, by their number in it (Wingdings), which are no letters. */
-const TICKS = { F0FE: '\u2611', F0FD: '\u2612', F0A8: '\u2610', F06F: '\u2610', F0FC: '\u2713', F0FB: '\u2717' };
+/** Signs that stand one after another in a font, from the number of the first. */
+const inTurn = (from, signs) => [...signs].map((sign, i) => [from + i, sign]);
+/**
+ * What the letters of Word's fonts of signs are, by their number in it: only those that are sure, so none of the last two fonts'. "50 µg" was read as "50 g", and as
+ * "50 mg" where the font was put on an m, "≥ 140" as "140", and a letter's ticks and crosses as nothing (25 Dec 2026).
+ */
+const SIGNS = new Map([
+  ['symbol', new Map([...inTurn(0x21, '!∀#∃%&∋()*+,\ufdd2./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_'), ...inTurn(0x61, 'αβχδεφγηιϕκλ\u00b5νοπθρστυϖωξψζ{|}∼'), ...inTurn(0xa0, '€ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…'), ...inTurn(0xd2, '®©™∏√⋅¬∧∨⇔⇐⇑⇒⇓')])],
+  ['wingdings', new Map([[0x22, '✂'], ...inTurn(0x28, '☎☎✉'), [0x46, '☞'], [0x4a, '☺'], [0x4c, '☹'], [0x6c, '●'], [0x6e, '■'], ...inTurn(0x6f, '☐☐☐☐'), [0x75, '◆'], [0x76, '❖'], [0x78, '☒'], ...inTurn(0x80, '⓪①②③④⑤⑥⑦⑧⑨⑩⓿❶❷❸❹❺❻❼❽❾❿'), [0x9f, '•'], [0xa7, '▪'], [0xa8, '☐'], [0xd8, '➢'], ...inTurn(0xdf, '←→↑↓'), ...inTurn(0xe7, '←→↑↓'), ...inTurn(0xef, '←→↑↓↔'), ...inTurn(0xfb, '✗✓☒☑')])],
+  ['wingdings 2', new Map([...inTurn(0x4f, '✗✓☒☑☒☒'), [0xa3, '☐']])],
+  ['wingdings 3', new Map()], ['webdings', new Map()]
+]);
+/** What stands in some words for a sign nobody here is sure of, and for Symbol's minus, until what is beside them is known (withSigns); and what is said of the first. */
+const UNKNOWN = '\ufdd0', MINUS = '\ufdd2', SIGN_HERE = '[a sign that could not be read]';
+/** The sign with this number in this font: the font's own number, by itself or among the letters kept for that (F0B3 is Symbol's B3), or else the number of a letter every font has. */
+function signOf(font, number) {
+  const signs = SIGNS.get(font), own = number >= 0xf000 && number <= 0xf0ff;
+  if (own || (signs && number < 0x100)) return (number & 0xff) === 0x20 ? ' ' : signs?.get(number & 0xff) ?? UNKNOWN;
+  return number >= 0x20 && !(number >= 0xd800 && number <= 0xf8ff) ? String.fromCharCode(number) : UNKNOWN;
+}
+/** The most letters in one of those fonts that are read as its signs: more in one piece is no sign. */
+const SIGNS_MOST = 1_000;
+/** A word: four letters together that are not all one, as a row of boxes is. */
+const WORD = /([a-z])(?!\1{3})[a-z]{3}/i;
+/** What an unknown sign may stand before that says what it is, a telephone or an envelope: a number to ring, or an address on the web. */
+const REACHED = /\(?(?:0|\+\d)[\d ()-]{6,16}\d|[\w.+-]{1,60}@|www\.|https?:/.source;
+/** An unknown sign with a space each side of it, which may begin what is crossed out; and a line as what stands before its first letter or figure, up to its last, and after it. */
+const SIGNS_THERE = new RegExp(`(crossed out: )?( ?)${UNKNOWN}+( ?)(?=(${REACHED})?)`, 'g'), ENDS = /^([^\p{L}\p{N}]*)(.*[\p{L}\p{N}])?([^]*)$/su;
+/**
+ * Some words with an unknown sign said to be there where it stands between others: "50 g" and "50 [a sign that could not be read] g" are not the same dose. At
+ * either end of a line, or alone in it, it is a bullet or an ornament, and nothing is said. Symbol's minus before a sum that begins a line is a list's dash.
+ */
+const withSigns = (words) => (!words.includes(UNKNOWN) && !words.includes(MINUS) ? words : words.split('\n').map((line) => {
+  const [, before, between = '', after] = ENDS.exec(line.replace(/^(\s*)\ufdd2 ?(?=[£$€] ?\d|\d[\d,]*\.\d\d\b)/, '$1- ').replaceAll(MINUS, '\u2212'));
+  return before.replaceAll(UNKNOWN, '') + between.replace(SIGNS_THERE, (_, out, left, right, reached) => out ?? (reached ? left + right : ` ${SIGN_HERE} `)) + after.replaceAll(UNKNOWN, '');
+}).join('\n'));
 const valueOf = (tag, name) => new RegExp(`(?:^|[\\s:])${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1] ?? null;
 /** True for a style that is switched on: <w:strike/>, and not <w:strike w:val="0"/>. */
 const isOn = (tag) => !/^(?:0|false|off|none)$/i.test(valueOf(tag, 'val') ?? '');
+/** How long a side of an older shape is, from its style ("width:450pt"), in the units a picture is measured in, or 0. */
+const sideOf = (tag, side) => { const [, long = 0, unit] = new RegExp(`[;\\s"']${side}\\s*:\\s*([\\d.]+)(pt|in)`).exec(tag) ?? []; return Number(long) * (unit === 'in' ? 914_400 : 12_700); };
 /** The parts of an equation that are read by what they are to each other: a fraction's top and foot, a power, a root's degree and what is under it. */
 const SUMS = { num: grouped, den: (words) => `/${grouped(words)}`, sup: power, deg: (words) => `${raised(words)}\u221a`, root: grouped };
 
@@ -211,7 +247,7 @@ const SUMS = { num: grouped, den: (words) => `/${grouped(words)}`, sup: power, d
  */
 export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
   const lines = [], paragraphs = [], tables = [], sums = [];   // sums: the parts of an equation being read (SUMS), each with its words so far
-  let passed = 0, inWords = 0, inRun = 0, letters = 0, up = false, down = false, struck = false, size = 0, rooted = false;
+  let passed = 0, inWords = 0, inRun = 0, letters = 0, up = false, down = false, struck = false, hidden = false, font = null, form = null, choice = '', size = 0, rooted = false;
   const put = (words) => {
     if (sums.length) sums.at(-1).words += words;
     else if (paragraphs.length) paragraphs.at(-1).words += words;
@@ -229,11 +265,12 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     settle();
     const paragraph = paragraphs.at(-1);
     if (!paragraph?.struck) return;
-    const words = crossedOut(paragraph.struck);
+    const words = /[^\s\ufdd0]/.test(paragraph.struck) ? crossedOut(paragraph.struck) : paragraph.struck;
     paragraph.struck = '';
     paragraph.words += words;
   };
   const said = (words) => {
+    if (hidden) return;
     const paragraph = paragraphs.at(-1), into = struck ? 'struck' : 'words';
     if (sums.length || !paragraph) { letGo(); put(up ? raised(words) : words); return; }
     if (!up || paragraph.into !== into) settle();
@@ -241,13 +278,44 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     if (up) { paragraph.raised += words; paragraph.into = into; }
     else paragraph[into] = down ? paragraph[into].slice(0, -LOOKED_AT) + loweredAfter(paragraph[into].slice(-LOOKED_AT), words) : paragraph[into] + words;
   };
+  const newRun = () => { up = down = struck = hidden = false; font = null; };
+  // what was chosen in a form: of a list, once its field ends with no words of its own, as another program may write the entry there too
+  const choose = () => { said(choice); letters += choice.length; choice = ''; };
+  const endParagraph = () => {
+    if (choice) choose();
+    letGo();
+    const paragraph = paragraphs.pop(), table = tables.at(-1);
+    sums.length = 0;
+    if (!paragraph) return;
+    const words = withSigns(fractions(paragraph.words)).trimEnd(), line = `${paragraph.listed && words.trim() ? '- ' : ''}${words}`;
+    if (table) table.cell.push(paragraph.listed ? line : dashed(line.trim()));
+    else lines.push(line);
+  };
+  const endCell = () => {
+    const table = tables.at(-1);
+    table.cells.push(table.cell.flatMap((line) => line.split('\n')).map((line) => line.trim()).filter(Boolean));
+    table.at.push(table.from);
+    table.cell = [];
+  };
+  const endRow = () => {
+    const table = tables.at(-1), { cells, at } = table, words = cells.filter((cell) => cell.length), read = rowOf(cells, at);
+    Object.assign(table, { cells: [], at: [], next: 0 });
+    // a letter may be laid out in a table, whole in a cell of it with who to ring in the next: a line to each of its lines, and not one for all of it (24 Dec 2026)
+    if (!words.length) return;
+    table.read.push(read ? { cells: read, at } : { cells: [], at: [], lines: words.flatMap((cell, i) => (i ? ['', ...cell] : cell)).map(undashed) });
+  };
+  const endTable = () => {
+    const { read } = tables.pop(), into = tables.at(-1)?.cell ?? lines;   // a table may be in a table's cell
+    for (const [i, row] of tableLines(read).entries()) for (const line of read[i].lines ?? [row]) into.push(line);
+  };
   for (const { closing, name, alone, cdata, text, start, end } of piecesOf(xml, { until })) {
     if (letters > most) break;
     const words = text ?? cdata;
     if (words !== undefined) {
       if (inWords && !passed) {
         const plain = text === undefined ? words : unescaped(words);
-        said(plain);
+        if (choice && plain.trim()) choice = '';
+        said(font && plain.length <= SIGNS_MOST && !WORD.test(plain) ? plain.replace(/[\x20-\x7e\uf020-\uf0ff]/g, (one) => signOf(font, one.charCodeAt(0))) : plain);
         letters += plain.length;
       }
       continue;
@@ -259,52 +327,66 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     if (passed) continue;
     if (closing) {
       if (name === 't') inWords = Math.max(0, inWords - 1);
-      else if (name === 'r') { inRun = Math.max(0, inRun - 1); up = down = struck = false; }
+      else if (name === 'r') { inRun = Math.max(0, inRun - 1); newRun(); }
+      else if (form && name === form.name) {
+        // a box or a list of an older form (FORMCHECKBOX, FORMDROPDOWN), whose choice is nowhere in its words: ticked and not ticked were both read as so (25 Dec 2026)
+        const set = form.checked ?? form.default;
+        choice = name === 'ddList' ? unescaped(form.entries[Number(valueOf(form.result ?? form.default ?? '', 'val') ?? 0)] ?? '') : set && isOn(set) ? '\u2611' : '\u2610';
+        if (name === 'checkBox') choose();
+        form = null;
+      }
       else if (sums.length && (name === sums.at(-1).name || (name === 'e' && sums.at(-1).name === 'root'))) {
         const { name: what, words: part } = sums.pop();
         put(SUMS[what](part));
         rooted = what === 'deg';
-      } else if (name === 'p') {
-        letGo();
-        const paragraph = paragraphs.pop();
-        sums.length = 0;
-        if (!paragraph) continue;
-        const line = `${paragraph.listed && paragraph.words.trim() ? '- ' : ''}${fractions(paragraph.words.trimEnd())}`;
-        if (tables.length) tables.at(-1).cell.push(line.trim());
-        else lines.push(line);
-      } else if (name === 'tc' && tables.length) {
-        const table = tables.at(-1);
-        table.cells.push(table.cell.flatMap((line) => line.split('\n')).map((line) => line.trim()).filter(Boolean));
-        table.cell = [];
-      } else if (name === 'tr' && tables.length) {
-        // a letter may be laid out in a table, whole in a cell of it with who to ring in the next: a line to each of its lines, and not one for all of it (24 Dec 2026)
-        const table = tables.at(-1), { cells } = table, row = rowOf(cells), read = row === null ? cells.filter((cell) => cell.length).flatMap((cell, i) => (i ? ['', ...cell] : cell)) : [row];
-        table.cells = [];
-        if (!cells.some((cell) => cell.length)) continue;
-        if (tables.length > 1) tables.at(-2).cell.push(...read);   // a table in a table's cell
-        else lines.push(...read);
-      } else if (name === 'tbl') tables.pop();
+      } else if (name === 'p') endParagraph();
+      else if (name === 'tc' && tables.length) endCell();
+      else if (name === 'tr' && tables.length) endRow();
+      else if (name === 'tbl' && tables.length) endTable();
       continue;
     }
-    if (name === 'p' && alone && !tables.length && !paragraphs.length) lines.push('');   // an empty paragraph, which keeps a gap
+    if (name === 'p' && alone) { if (tables.length || !paragraphs.length) (tables.at(-1)?.cell ?? lines).push(''); }   // an empty paragraph, which keeps a gap
     else if (name === 'p' && !alone) paragraphs.push({ words: '', struck: '', raised: '', into: 'words', listed: false });
     else if (name === 'numPr' && paragraphs.length) paragraphs.at(-1).listed = true;
-    else if (name === 'tbl' && !alone) tables.push({ cells: [], cell: [] });
-    else if (name === 'r' && !alone) inRun++;
+    else if (name === 'tbl' && !alone) tables.push({ read: [], cells: [], at: [], cell: [], from: 0, next: 0 });   // read: its rows so far; at: the column each cell of this one begins in
+    else if (name === 'tc' && !alone && tables.length) tables.at(-1).from = tables.at(-1).next++;
+    else if ((name === 'gridSpan' || name === 'gridBefore') && tables.length) tables.at(-1).next += spanOf(valueOf(xml.slice(start, end), 'val')) - (name === 'gridSpan' ? 1 : 0);
+    else if (name === 'r' && !alone) { inRun++; newRun(); }
     else if (name === 't' && !alone) inWords++;
     else if (inRun && (name === 'tab' || name === 'ptab')) said('\t');
     else if (inRun && (name === 'br' || name === 'cr')) said('\n');
     else if (inRun && name === 'noBreakHyphen') said('-');
     else if (inRun && name === 'vertAlign') { const set = valueOf(xml.slice(start, end), 'val'); up = set === 'superscript'; down = set === 'subscript'; }
     else if (inRun && (name === 'strike' || name === 'dstrike')) struck ||= isOn(xml.slice(start, end));
-    else if (inRun && name === 'sym') said(TICKS[(valueOf(xml.slice(start, end), 'char') ?? '').toUpperCase()] ?? '');
+    else if (inRun && name === 'vanish') hidden ||= isOn(xml.slice(start, end));   // hidden text, which nobody who opens it or prints it sees
+    else if (inRun && name === 'rFonts') { font = (valueOf(xml.slice(start, end), 'ascii') ?? '').toLowerCase(); if (!SIGNS.has(font)) font = null; }
+    else if (inRun && name === 'sym') { const tag = xml.slice(start, end); said(signOf((valueOf(tag, 'font') ?? '').toLowerCase(), parseInt(valueOf(tag, 'char'), 16))); letters++; }
+    else if (inRun && (name === 'checkBox' || name === 'ddList') && !alone) form = { name, entries: [] };
+    else if (choice && name === 'fldChar' && valueOf(xml.slice(start, end), 'fldCharType') === 'end') choose();
+    else if (form && name === 'listEntry') form.entries.push(valueOf(xml.slice(start, end), 'val') ?? '');
+    else if (form && (name === 'checked' || name === 'result' || name === 'default')) form[name] = xml.slice(start, end);   // default is said of a box to write in too, whose words are read
     else if (inRun && name === 'extent') { const tag = xml.slice(start, end); size = Number(valueOf(tag, 'cx')) * Number(valueOf(tag, 'cy')); }
+    else if (inRun && (name === 'shape' || name === 'rect')) { const tag = xml.slice(start, end); size = /watermark/i.test(tag) ? 0 : sideOf(tag, 'width') * sideOf(tag, 'height'); }   // an older picture, or a table put in from Excel
     else if (inRun && name === 'pic' && size >= PICTURED_LEAST) { size = 0; if (tables.length || paragraphs.length) { letGo(); put(PICTURE_HERE); } }
+    else if (inRun && name === 'imagedata' && size >= PICTURED_LEAST && paragraphs.length) {   // an older one has a line of its own: it stood against "Dear Ada"
+      size = 0;
+      letGo();
+      const { words: before } = paragraphs.at(-1);
+      put(`${!before || before.endsWith('\n') ? '' : '\n'}${PICTURE_HERE}\n`);
+    }
     else if (name === 'oMath' && !alone) letGo();
     else if (name === 'f' && paragraphs.length && /\d$/.test(sums.length ? sums.at(-1).words : paragraphs.at(-1).words)) put(' ');   // two and a half is 2 1/2, and no 21/2
     else if (name === 'deg' && alone) { put('\u221a'); rooted = true; }
     else if (name === 'e' && rooted && !alone) { sums.push({ name: 'root', words: '' }); rooted = false; }
     else if (!alone && paragraphs.length && Object.hasOwn(SUMS, name) && name !== 'root') sums.push({ name, words: '' });
+  }
+  // what was being read as there was enough of it, or as the file ended
+  while (paragraphs.length) endParagraph();
+  while (tables.length) {
+    if (performance.now() > until) throw new DocxError('big');
+    if (tables.at(-1).cell.length) endCell();
+    endRow();
+    endTable();
   }
   return lines.join('\n');
 }

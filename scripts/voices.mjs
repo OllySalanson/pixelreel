@@ -221,6 +221,30 @@ export class SpeechifyError extends Error {
   }
 }
 
+/** A line read in less than this many seconds a letter was cut short: the fastest whole one of Speechify's took 0.059. A line of a word or two is too short to tell by. */
+const CUT_SHORT = 0.03, TELLS = 20;
+
+/**
+ * What is wrong with the `sound` (a WAV) that came back for `text`, or null where there is a voice in it: no sound at all, silence from end to end, or a line that stops at its beginning.
+ * Any of them was kept as good, and a reel had a line with nobody reading it, or could not be made at all (25 Dec 2026). A WAV of a kind this cannot read is taken as it is.
+ */
+export function noVoiceIn(sound, text) {
+  if (sound.length < 12 || sound.toString('latin1', 0, 4) !== 'RIFF' || sound.toString('latin1', 8, 12) !== 'WAVE') return 'what is no sound';
+  let each = null, bits = 0, format = 0;
+  for (let at = 12; at + 8 <= sound.length;) {
+    const name = sound.toString('latin1', at, at + 4), size = sound.readUInt32LE(at + 4), from = at + 8;
+    if (name === 'fmt ' && from + 16 <= sound.length) { format = sound.readUInt16LE(from); each = sound.readUInt32LE(from + 8); bits = sound.readUInt16LE(from + 14); }
+    if (name === 'data') {
+      const samples = sound.subarray(from, size ? Math.min(sound.length, from + size) : sound.length);   // one sent as it is made says it is as long as can be, or nothing yet
+      if (!each) return null;
+      if (!samples.length || (format === 1 && bits === 16 && samples.every((byte) => byte === 0))) return 'silence';
+      return text.length >= TELLS && samples.length / each < CUT_SHORT * text.length ? 'a line cut short' : null;
+    }
+    at = from + size + (size % 2);
+  }
+  return 'silence';
+}
+
 /** Where Speechify's API reads a line aloud (docs.speechify.ai, "Create speech"). */
 export const SPEECHIFY_SPEECH = 'https://api.sws.speechify.com/v1/audio/speech';
 
@@ -369,22 +393,37 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       done(wait ? null : headers, wait);
     }
   };
-  for (const { text, wav } of lines) {
-    let answer, stumbles = 0;
-    for (let waited = 0; answer === undefined;) {
-      try {
-        answer = await ask(text);
-      } catch (err) {
-        if (err.stumbled && stumbles < SPEECHIFY_AGAIN.length) {
-          await turns.sleep(SPEECHIFY_AGAIN[stumbles++]);
-          continue;
+  /** One line's sound with a voice in it, asked for once more where there was none, and { characters } with all that was billed for it, which a line given up on says too (`billed`). */
+  const voiced = async (text) => {
+    let characters = 0;
+    try {
+      for (let goes = 1; ; goes++) {
+        let answer, stumbles = 0;
+        for (let waited = 0; answer === undefined;) {
+          try {
+            answer = await ask(text);
+          } catch (err) {
+            if (err.stumbled && stumbles < SPEECHIFY_AGAIN.length) {
+              await turns.sleep(SPEECHIFY_AGAIN[stumbles++]);
+              continue;
+            }
+            if (!err.wait || (waited += err.wait) > SPEECHIFY_WAITING) throw err;   // its turn waits as long as it was told
+          }
         }
-        if (!err.wait || (waited += err.wait) > SPEECHIFY_WAITING) throw err;   // its turn waits as long as it was told
+        const none = typeof answer?.audio_data !== 'string' || !answer.audio_data;
+        characters += Number(answer?.billable_characters_count) || (none ? 0 : text.length);
+        const sound = none ? null : Buffer.from(answer.audio_data, 'base64'), wrong = none ? 'no audio' : noVoiceIn(sound, text);
+        if (!wrong) return { sound, characters, marks: answer.speech_marks?.chunks };
+        if (goes === 2) throw new SpeechifyError(`Speechify sent ${wrong}, twice`);
       }
+    } catch (err) {
+      throw Object.assign(err, { billed: characters });
     }
-    if (typeof answer?.audio_data !== 'string' || !answer.audio_data) throw new SpeechifyError('Speechify sent no audio');
-    writeFileSync(wav, Buffer.from(answer.audio_data, 'base64'));
-    await onDone(wav, undefined, { characters: Number(answer.billable_characters_count) || text.length, marks: answer.speech_marks?.chunks });
+  };
+  for (const { text, wav } of lines) {
+    const { sound, characters, marks } = await voiced(text);
+    writeFileSync(wav, sound);
+    await onDone(wav, undefined, { characters, marks });
     read++;
   }
 }
@@ -422,9 +461,10 @@ export function speak(lines, settings, threads, onDone) {
  * `onClip(clip, { done, of })` is told as each clip is recorded: the clip ({ text, file,
  * seconds }), and how many are done of how many there are to record. `speaker(lines,
  * settings, threads, onDone)` does the speaking in place of a Python started for this run,
- * for a caller that keeps a voice loaded (service/voice.mjs).
+ * for a caller that keeps a voice loaded (service/voice.mjs). `words` shows the start of each line beside its file, for whoever
+ * records a reel at a terminal; the service's log never has them, as they are what somebody's letter says.
  */
-export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak } = {}) {
+export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak, words = false } = {}) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -470,7 +510,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
       clip.seconds = seconds ?? await audioSeconds(ffmpeg, wav);
       const said = told ?? heardTimes(clip.text, await listened);
       if (said) clip.said = said;
-      log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"`);
+      log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s${words ? `  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"` : ''}`);
       onClip(clip, { done: ++done, of: todo.length, characters });
     };
     // one line after another, in the order they were spoken, while the next is spoken; a speaker may wait for its line or go on
@@ -516,5 +556,5 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((err) => { console.error(err.message); process.exitCode = 1; });
+  main(undefined, { words: true }).catch((err) => { console.error(err.message); process.exitCode = 1; });
 }

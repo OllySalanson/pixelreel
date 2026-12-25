@@ -132,6 +132,10 @@ const saidOf = (pay) => (pay ? { ...pay, count: null, tries: null, fixing: null,
 
 /** Whether a subscription of Stripe's may still take money. */
 const isLive = (sub) => !['canceled', 'incomplete_expired'].includes(sub.status);
+/** Whether the month `sub` is in is not paid for: its card did not pay, its bill is a draft yet, or was let go of. A dearer plan's bill, which waits on their bank while the month is theirs, is none of these. */
+const isOwed = ({ latest_invoice: bill }) => bill?.billing_reason === 'subscription_cycle' && bill.status !== 'paid';
+/** Whether `sub` was set to end with the month it is in: stopped, not by its seller, months ago, for a day that is in that month now, which an account that has it down as ending already, or as late with that month (`kept`, its `pay`), says. */
+const isEnding = (sub, kept = null) => sub.cancel_at_period_end || Boolean(sub.cancel_at && sub.cancel_at <= sub.items.data[0].current_period_end && !['ends', 'late'].includes(kept?.state));
 const idOf = (thing) => (typeof thing === 'string' ? thing : thing?.id ?? null);
 
 /** The payments whoever pays `pay` pressed Pay for (payOf), a list of its own: one kept from before 24 Dec 2026 says only when the first was. */
@@ -142,14 +146,14 @@ const pressedOf = (pay) => [...pay?.pressed ?? (pay?.began ? [{ at: pay.began, p
  * kept before (`was`): { customer, sub, plan, name, reels, amount, taken, currency, began, pressed, from, until, count, state, tries }. `taken` is what
  * was last paid, which is not `amount` where a plan was changed part way through its month. `began` is when it was first paid for, `pressed` each payment they pressed Pay for, { at, plan, amount }: the first, and each dearer plan, and never a month that came round by itself. `from` and `until` are the month last paid for, and `count` the reels made in it, which starts again only with a month that is paid:
  * as one begins, Stripe has moved the subscription's month on an hour before it asks the card. `state` is 'on', 'ends' (stopped,
- * so the month paid for is its last), 'late' (the card did not pay for the next) or 'over'.
+ * so the month paid for is its last; not while the card is asked for that month, which it may pay yet: Till.#end), 'late' (the card did not pay for the next) or 'over'.
  */
 export function payOf(sub, was = null) {
   const kept = was?.sub === sub.id ? was : null, item = sub.items.data[0], paid = sub.latest_invoice?.status === 'paid';
   const from = paid ? item.current_period_start * 1000 : kept?.from ?? null;
   let until = paid ? item.current_period_end * 1000 : kept?.until ?? null;
   if (!isLive(sub) && until && sub.ended_at) until = Math.min(until, sub.ended_at * 1000);   // ended at once, as by its seller giving the money back
-  const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : sub.cancel_at_period_end || sub.cancel_at ? 'ends' : 'on';
+  const state = !isLive(sub) ? 'over' : !['active', 'trialing'].includes(sub.status) ? 'late' : (sub.cancel_at_period_end || sub.cancel_at) && !(isEnding(sub, kept) && isOwed(sub)) ? 'ends' : 'on';
   const taken = paid ? sub.latest_invoice.amount_paid : kept?.taken, plan = sub.metadata.plan ?? null, pressed = pressedOf(kept);
   if (paid && taken > 0 && pressed.at(-1)?.plan !== plan) pressed.push({ at: from, plan, amount: taken });
   return {
@@ -286,20 +290,37 @@ export class Till {
   /**
    * Lets go of every bill of subscription `id` not paid yet, so that none ever can be. Once its plan has ended Stripe tries the card for one no more, but
    * leaves it open, to be paid on its own page, where Stripe's emails lead and a bank asks its yes (card). Tried on its practice side, 24 Dec 2026.
+   * A month's bill is a draft for the hour after that month begins, and only one made final can be let go of: it is made so without asking the card.
+   * Throws where Stripe did not answer; one it will not let go of, as its card is being asked in that very moment, is left open (#end).
    */
   async #letGo(id) {
     try {
+      const { data: drafts } = await this.stripe('GET', 'invoices', { subscription: id, status: 'draft' });
+      for (const bill of drafts) await this.stripe('POST', `invoices/${bill.id}/finalize`, { auto_advance: false }).catch((err) => { if (err.status !== 400) throw Object.assign(err, { unanswered: true }); });   // 400: final by itself, in the same moment
       const { data: bills } = await this.stripe('GET', 'invoices', { subscription: id, status: 'open' });
       for (const bill of bills) await this.stripe('POST', `invoices/${bill.id}/void`);
     } catch (err) {
-      if (err.unanswered) throw err;
-      this.log(`till: a bill of ${id} was not let go of: ${err.message}`);   // paid in the same moment, or it may not: whoever asked looks again
+      if (err.unanswered || [409, 429].includes(err.status)) throw err;
+      this.log(`till: a bill of ${id} was not let go of: ${err.message}`);   // paid in the same moment, or being asked for: whoever asked looks again
     }
   }
 
-  /** Ends subscription `id` now, so it never takes money again. One that has ended already is as good. */
-  async #end(id) {
+  /**
+   * Ends subscription `id` now, so it never takes money again. One that has ended already is as good. Not where a month's bill is open still, its card being asked: ended then, it paid all the same, and whoever stopped
+   * had been told that nothing more would be taken, or their account was gone (25 Dec 2026). It takes no other month, and is refused, to be asked for again in a minute, once that card has answered.
+   * `keeps`: whoever only stops, and whose month was paid after all, by its card or on the bill's own page a moment ago, has that month, as anybody who stops does.
+   */
+  async #end(id, { keeps = false } = {}) {
     await this.#letGo(id);
+    const sub = await this.#subscription(id);
+    if (keeps && isLive(sub) && sub.latest_invoice?.status === 'paid') {
+      await this.stripe('POST', `subscriptions/${id}`, { cancel_at_period_end: true });
+      return;
+    }
+    if (isLive(sub) && isOwed(sub) && sub.latest_invoice.status === 'open') {
+      if (!isEnding(sub)) await this.stripe('POST', `subscriptions/${id}`, { cancel_at_period_end: true });
+      throw new Refused(409, TILL_SAYS.lost);
+    }
     try {
       await this.stripe('DELETE', `subscriptions/${id}`);
     } catch (err) {
@@ -339,10 +360,16 @@ export class Till {
     let sub = await this.#subscription(subscription);
     const id = sub.metadata?.account;
     if (!/^[A-Za-z0-9_-]{32}$/.test(id ?? '')) { this.log(`till: ${sub.id} is not one of this website's`); return null; }
-    if (!isLive(sub) && sub.latest_invoice?.status === 'open') await this.#letGo(sub.id);   // ended by Stripe itself, once it had tried the card enough, or by its seller there
+    if (!isLive(sub) && ['draft', 'open'].includes(sub.latest_invoice?.status)) await this.#letGo(sub.id);   // ended by Stripe itself, once it had tried the card enough, or by its seller there
     for (let tries = 0; tries < 8; tries++) {
       const found = await this.db.get(`accounts/${id}`), was = found?.data.pay ?? null;
       sub = await this.#subscription(subscription);
+      // stopped, with a month not paid for: before 25 Dec 2026, by Stripe itself, or as its card was being asked, which has refused now (#end). It was asked for days after they had stopped
+      // (one made final not to be paid, `auto_advance`, is one that was not let go of in time: #letGo)
+      if (isLive(sub) && isEnding(sub, was?.sub === sub.id ? was : null) && isOwed(sub) && (sub.latest_invoice.status !== 'open' || sub.latest_invoice.auto_advance === false || sub.status === 'past_due')) {
+        await this.#end(sub.id, { keeps: true });
+        sub = await this.#subscription(subscription);
+      }
       const other = was?.sub && was.sub !== sub.id && was.state !== 'over';
       if (!found || found.data.closed || other) {
         if (isLive(sub) && (!other || isLive(await this.#subscription(was.sub)))) {
@@ -410,7 +437,7 @@ export class Till {
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
       tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count: pay.reels, next: pay.until, first: !before, ...(pay.plan === before?.plan ? {} : this.#refund(pay, pressedOf(pay).slice(-1))) });
-    } else if (pay.state === 'late' && before?.state === 'on') tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count: pay.reels, asks: this.#asks(pay), card });
+    } else if (pay.state === 'late' && ['on', 'ends'].includes(before?.state)) tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count: pay.reels, asks: this.#asks(pay), card });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (before?.state === 'ends' && pay.state === 'on') this.post?.kept(account, { price, count: pay.reels, next: pay.until });
     else if (before?.state !== pay.state && ['on', 'late'].includes(before?.state)) tell('stopped', { until: pay.until > this.now() ? pay.until : null, ...(pay.state === 'ends' ? this.#refund(pay) : {}) });
@@ -516,16 +543,18 @@ export class Till {
     if (!offer) return { today: null, at: null, card: null };
     const card = this.#cardOf(pay.sub);
     const sub = await this.#subscription(pay.sub), at = Math.floor(this.now() / 1000);
+    if (sub.latest_invoice?.status === 'draft') throw new Refused(409, TILL_SAYS.soon);
     return { today: priceSays(offer.amount - leftOf(sub, at), offer.currency), at, card: lastFour(await card) };
   }
 
   /**
    * Moves whoever pays `pay` to the dearer `offer`, now, for the sum worked out `at` (sum) and no other: a new month at its price, less what
-   * is left of the old one, as a line of its own. Stripe would work that out itself, but only for the moment it is asked, and refuses to be told
+   * is left of the old one, as a line of its own, and never in the hour before the old one's own bill is paid, which would be taken as well. Stripe would work that out itself, but only for the moment it is asked, and refuses to be told
    * another where a new month begins (`proration_date`), so a page read for a minute could take a penny more than it said. A card refused leaves all as it was.
    */
   async #dearer(id, pay, offer, at) {
     const sub = await this.#subscription(pay.sub), item = sub.items.data[0], now = Math.floor(this.now() / 1000);
+    if (sub.latest_invoice?.status === 'draft') throw new Refused(409, TILL_SAYS.soon);
     // the sum they said yes to is out of date: a while ago, or in a month that has ended since. Or none was said
     if (!(Number.isInteger(at) && at <= now + 60 && now - at < SUM_S && at >= item.current_period_start)) throw new Refused(409, TILL_SAYS.old, { changed: true });
     const left = leftOf(sub, at), move = {
@@ -568,13 +597,14 @@ export class Till {
     return { bank };
   }
 
-  /** Stops what `account` pays: no more is taken, and the month paid for is kept to its end. A month its card never paid for ends now. */
+  /**
+   * Stops what `account` pays: no more is taken, and the month paid for is kept to its end. A month not paid for ends now: its card never paid, or it began less than an hour ago
+   * and its bill is a draft, which was taken all the same from somebody just told that nothing more would be (25 Dec 2026).
+   */
   async stop(account) {
     if (!this.#paying(account)) throw new Refused(409, TILL_SAYS.none);
-    const { sub, state } = account.pay;
-    if (state === 'late') await this.#letGo(sub);
-    // one whose month was paid after all, on the bill's own page a moment ago, has that month, as anybody who stops does
-    if (state === 'late' && (await this.#subscription(sub)).latest_invoice?.status !== 'paid') await this.#end(sub);
+    const { sub, state } = account.pay, owed = state === 'late' || isOwed(await this.#subscription(sub));
+    if (owed) await this.#end(sub, { keeps: true });
     else await this.stripe('POST', `subscriptions/${sub}`, { cancel_at_period_end: true });
     return this.apply(sub);
   }
@@ -628,11 +658,12 @@ export class Till {
     }
     if (pay?.state !== 'late' || !(pay.fixing > this.now() - FIXING_MS)) return 'seen';
     await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, fixing: 0 } } : null));
-    const { latest_invoice: invoice } = await this.#subscription(pay.sub);
+    const sub = await this.#subscription(pay.sub), invoice = sub.latest_invoice;
     let asks = false;
-    if (invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; asks = BANK_ASKS.includes(err.code); });
+    // never the bill of a plan Stripe has ended, which it leaves open: it would be paid for nothing
+    if (isLive(sub) && invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; asks = BANK_ASKS.includes(err.code); });
     const now = await this.apply(pay.sub);
-    if (now?.pay.state !== 'late') return 'yes';
+    if (now?.pay.state !== 'late') return now && this.accounts.paid(now) ? 'yes' : 'seen';
     // a bank that asks every time was never answered: tried again with nobody there, each new card came to the same, and they lost their plan (24 Dec 2026)
     if (asks && !now.pay.asking) await this.#write(account.id, (kept) => (kept.pay ? { ...kept, pay: { ...kept.pay, asking: this.now() } } : null));
     return asks || this.#asks(now.pay) ? 'bank' : 'card';
@@ -682,11 +713,13 @@ export class Till {
     if (!(req.method === 'POST' && press) && !(req.method === 'GET' && ['/account/plans', '/account/plan/back'].includes(path))) return false;
     if (path === '/account/plan/back') {
       const query = new URL(req.url, this.baseUrl).searchParams, card = query.has('card');   // back from changing a card, not from paying for a plan
-      let how = 'wait';
+      // where nobody is signed in on this browser any more, or it could not be finished: only a page that was paid on has a payment on its way
+      let how = query.has('session') ? 'wait' : query.has('no') ? 'no' : 'seen';
       try {
         const account = await door.who(req);
         if (account) how = await this.back(account, query);
       } catch (err) {
+        if (card && how === 'seen') how = 'lost';
         this.log(`till: a way back from Stripe could not be finished: ${err.message}`);   // its message will finish it
       }
       // paid, to the box they wanted more reels from; else to their account, which shows how it stands; or, having pressed Stripe's own way back, to the plans again

@@ -32,7 +32,13 @@ describe('what became of an email', () => {
   it('is counted by its kind, once however often it is told of', async () => {
     for (const type of ['email.delivered', 'email.bounced', 'email.suppressed', 'email.complained']) assert.equal(await hears(type, { tags: { kind: 'welcome' } }), 200);
     for (let i = 0; i < 2; i++) assert.equal(await hears('email.delivered', { id: 'msg_again' }), 200);
-    assert.deepEqual(told.splice(0), [['welcome', 'here'], ['welcome', 'back'], ['welcome', 'back'], ['welcome', 'spam'], ['signin', 'here']].map((what) => [...what, 'jo@shop.example']));
+    assert.deepEqual(told.splice(0), [['welcome', 'here'], ['welcome', 'back'], ['welcome', 'back'], ['welcome', 'spam'], ['signin', 'here']].map(([kind, became], n) => [kind, became, 'jo@shop.example', n === 2 || n === 3]));
+  });
+
+  it('says that every other is held back from then on only where Resend holds them back: a full inbox is not such a one', async () => {
+    const data = { to: 'jo@shop.example', tags: { kind: 'signin' } };
+    for (const bounce of [{ type: 'Permanent', subType: 'General' }, { type: 'Transient', subType: 'MailboxFull' }, { type: 'Undetermined' }, undefined]) await hears('', { body: JSON.stringify({ type: 'email.bounced', data: { ...data, bounce } }) });
+    assert.deepEqual(told.splice(0).map(([, became, , held]) => [became, held]), [['back', true], ['back', false], ['back', false], ['back', false]]);
   });
 
   it('is nothing where it is of another kind, or of an email of another part of the site', async () => {

@@ -3,12 +3,12 @@ export const question = 'How do the holes get into Swiss cheese?', title = 'CHEE
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'The holes are bubbles of gas made by friendly bacteria inside ageing cheese. Nobody drills or pokes them in afterwards.',
-  'When cheese is made, soft curds are pressed into a big wheel. Tiny bacteria are already mixed through the milk.',
-  'Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. That gas has nowhere to go.',
-  'Small pockets of gas form, like bubbles rising in bread dough. Inside the firm wheel, they cannot drift away.',
+  'When cheese is made, soft curds are pressed into a big wheel. Tiny bacteria were mixed into the milk before that.',
+  'Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. Some of it leaks out, but a lot stays inside.',
+  'Small pockets of gas grow around tiny specks left from the milk, such as hay dust. More specks make more holes.',
   'The wheels rest in a warm room for weeks. The gas pockets swell, and each becomes a round hole.',
   'Big bubbles make big holes, while many tiny ones stay small. So one piece can look much holier than another.',
-  'Those bacteria also give Swiss cheese its nutty taste. So the holes show flavour being made inside, not just gaps.'
+  'The bacteria that made the gas also give Swiss cheese its nutty taste. So the holes aren\'t just gaps: they show flavour was made inside.'
 ];
 export const seconds = [7.4, 7, 6.7, 7, 7.4, 6.6, 7];
 
@@ -318,7 +318,7 @@ export function draw(scene, t, px) {
     return;
   }
 
-  // ---------- scene 3: tiny pockets, stuck fast ----------
+  // ---------- scene 3: tiny pockets, each round a speck of hay ----------
   if (scene === 3) {
     room("#3f6284", 48);
     wheel(53, 20, 45, 10, 34);
@@ -330,7 +330,10 @@ export function draw(scene, t, px) {
         Math.sin(S * 2.4 + i * 1.3) > 0.3 ? 1 : 0;
       if (push) disc(h[0], h[1], size(d), "#edbf50");
       bubble(h[0], h[1] - push, d);
+      const x = Math.round(h[0]), y = Math.round(h[1]) - push;
+      px.rect(x - 1, y, i % 3 ? 3 : 2, 1, "#6b5a1e");
     });
+    if (t < 0.4) px.label("specks", 28, 39);
     return;
   }
 

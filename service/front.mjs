@@ -25,7 +25,7 @@ export const justPaidHtml = () => `<div class="just-paid" id="just-paid" data-le
     </div>`;
 
 /**
- * Four ways to begin, each a small moving picture (a scene of reels/starters): its words, and what the box then asks for. A press
+ * Four ways to begin, each a small moving picture (a scene of reels/starters, drawn by scripts/starters-art.mjs: `npm run starters-art`): its words, and what the box then asks for. A press
  * only puts that in the box's empty line, and the keyboard with it (notes.js): nothing a visitor picks makes a reel by itself.
  */
 export const STARTERS = [
