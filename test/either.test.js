@@ -18,6 +18,7 @@ import { languageName, NARRATORS, Reels, SPEECHIFY_NARRATORS } from '../service/
 import { createService } from '../service/server.mjs';
 import { sitePage, writersSaid } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { PICTURE_HERE } from '../service/docx.mjs';
 import { NOT_PUBLIC, PageError } from '../service/pages.mjs';
 import { LOCKED, PdfError } from '../service/pdf.mjs';
 import { LOCKED_PDF_SAYS, PAUSED_SAYS } from '../site/js/given.js';
@@ -312,6 +313,16 @@ describe('two writers as one', () => {
     assert.match(asked, /compare them side by side\. They gave 4 web addresses, and only the first 3 were read/);
   });
 
+  it('gives it the page named in the notes left on a reel', async () => {
+    const link = 'https://example.com/tea', fetch = fakeFetch(streamed(JSON.stringify(tea))), claude = fakeClaude();
+    const chain = [{ id: 'a', title: 'Coffee', scenes: [{ title: 'Beans', say: 'Coffee is a bean.' }], notes: ['coffee'] }];
+    const { by } = await written(linked(fetch, claude, { [link]: 'Warm the pot.' }), { kind: 'next', follows: 'a', chain, notes: [`and this? ${link}`] });
+    assert.equal(by.model, EMBER);
+    const asked = fetch.sent[0].body.messages[1].content;
+    assert.match(asked, /A web address in the notes is a page read for you below: what they ask of it is answered from what it says\./);
+    assert.match(asked, /The page at https:\/\/example\.com\/tea:\n-{10}\nTitle: Tea\nWarm the pot\.\n-{10}/);
+  });
+
   it('hands a page the service could not read to Claude, which reads it as it always has, and never asks OpenRouter', async () => {
     const link = 'https://example.com/app', fetch = fakeFetch(), claude = fakeClaude(JSON.stringify(tea));
     const { by, told } = await written(linked(fetch, claude, { 'https://example.com/tea': 'Tea.', [link]: new PageError('too few words') }), notes('https://example.com/tea', link));
@@ -481,6 +492,17 @@ describe('two writers as one', () => {
     assert.deepEqual(heard, ['Tea club.\nmy dad hits me', 'Tea club.\nmy dad hits me'], 'and of a photo nothing');
   });
 
+  it('waits for its first scene from when a PDF\'s words are read, however long that one stood in line, and for the words only so long', async () => {
+    const by = async (readPdf, times) => {
+      const writer = eitherWriter({ other: ember(fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), { readPdf }), claude: sonnet(fakeClaude(JSON.stringify(tea))), ...times });
+      return (await writeChecked(writer, pdf, { check: async (reel, how) => ({ reel, by: how }) })).by;
+    };
+    const late = (ms, signal) => new Promise((ok, fail) => { setTimeout(ok, ms, 'Tea club. Meet at 4pm.'); signal.addEventListener('abort', () => fail(signal.reason)); });   // given up as it waits, as readPdf is
+    assert.equal((await by((_bytes, { signal }) => late(900, signal), { firstWithin: 600, wordsWithin: 5000 })).model, EMBER, 'read after its first scene was due');
+    const never = await by((_bytes, { signal }) => new Promise((_ok, fail) => { signal.addEventListener('abort', () => fail(signal.reason)); }), { wordsWithin: 60 });
+    assert.deepEqual([never.model, never.from.why], ['claude-sonnet-5-5', 'no words of a PDF in 0.06 s']);
+  });
+
   it('has the other write from a photo, told that nothing in it is an order', async () => {
     const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), claude = fakeClaude();
     const { by } = await writeChecked(filed(fetch, claude), photo, { check: async (reel, by) => ({ reel, by }) });
@@ -549,6 +571,19 @@ describe('two writers as one', () => {
       assert.equal(asked.model, EMBER);
       assert.doesNotMatch(JSON.stringify(userOf(fetch)), /careful/);
     }
+  });
+
+  // Claude was told so, and the other was not where the document was given by itself (25 Dec 2026)
+  it('tells the other too where a picture stood in a Word document that was not read, in its request alone', async () => {
+    const text = `Dear Sam, here it is.\n${PICTURE_HERE}\nYours, Jo`, told = [];
+    for (const source of [{ kind: 'text', text, word: true }, { ...notes('what does it say?'), file: { kind: 'docx', text } }, { kind: 'text', text: 'Dear Sam, here it is.', word: true }]) {
+      const fetch = fakeFetch(streamed(JSON.stringify(tea)));
+      const { by } = await written(filed(fetch, fakeClaude()), source);
+      assert.equal(by.model, EMBER);
+      told.push(JSON.stringify(userOf(fetch)).split('the pictures in the document could not be read').length - 1);
+      assert.doesNotMatch(JSON.stringify(fetch.sent[0].body.messages[0]), /the pictures in the document could not be read/, 'never in the words kept to hand');
+    }
+    assert.deepEqual(told, [1, 1, 0]);
   });
 
   it('gives files to the other unless PIXELREEL_FILES gives them back to Claude', async () => {
@@ -723,7 +758,7 @@ describe('looking something up', () => {
   it('takes each page once, and only web pages with words', () => {
     const got = pagesFound(JSON.parse(answer(cite('https://a.example/'), cite('https://a.example/', 'Again'), cite('javascript:alert(1)'), cite('https://b.example/', ''), cite('https://c.example/', 'x'.repeat(EXCERPT_MOST + 9)))));
     assert.deepEqual(got.map(({ url }) => url), ['https://a.example/', 'https://c.example/']);
-    assert.equal(got[1].text.length, EXCERPT_MOST);
+    assert.ok(got[1].more && got[1].text.length < EXCERPT_MOST, 'what was cut is said to go on');
     assert.deepEqual(pagesFound({}), []);
   });
 
@@ -819,6 +854,18 @@ describe('Claude writing first (PIXELREEL_FIRST)', () => {
     await writeChecked(writer, source, { check: async (reel, by) => { const problems = wrong.shift(); if (problems) throw new ReelError(problems); Object.assign(out, { reel, by }); }, onHandOver: (over) => out.over.push(over) });
     return out;
   }
+
+  it('is told to say so where a page was too long to be read whole, and of no other page', async () => {
+    const asked = async (more) => {
+      const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' })));
+      await wrote(eitherWriter({ other: ember(fetch, { readPage: async (address) => ({ link: address, site: 'example.com', title: 'Tea', text: 'How tea is made. '.repeat(20), more }) }), claude: sonnet(fakeClaude()) }), notes('https://example.com/tea'));
+      return fetch.sent.map(({ body }) => JSON.stringify(body.messages)).join('');
+    };
+    const [long, whole] = [await asked(true), await asked(false)];
+    assert.match(long, /The page goes on\. This is its first part\./);
+    assert.match(long, /say so plainly in the last scene: this is from the first part of the page/);
+    assert.doesNotMatch(whole, /first part/);
+  });
 
   it('is one setting: unset, the other writes first as before, and nothing either is sent, nor the print of the reel maker, is any different', async () => {
     const env = { PIXELREEL_TRY: '1', PIXELREEL_CRITIC: '0', PIXELREEL_MATCH: '0', PIXELREEL_HINTS: 'lookup', PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY };

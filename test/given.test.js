@@ -84,7 +84,7 @@ describe('what someone gives the page', () => {
       'https://m.facebook.com/x', 'https://www.instagram.com/p/x/', 'https://www.linkedin.com/posts/x', 'HTTPS://WWW.BBC.CO.UK/NEWS']) assert.equal(linkSays(link), closed, link);
     for (const video of ['https://vimeo.com/76979871', 'https://www.tiktok.com/@someone/video/1', 'youtu.be/x']) assert.match(linkSays(video), /cannot watch a video/, video);
     for (const pdf of ['https://example.com/report.pdf', 'https://example.com/Annual%20Report.PDF?download=1#page=2', 'www.gov.uk/x/guide.pdf']) {
-      assert.equal(linkSays(pdf), 'That is a link to a PDF. Download it, then clip it on with the paperclip.', pdf);
+      assert.equal(linkSays(pdf), 'That is a link to a PDF. Download it and add it here, or paste its words.', pdf);
     }
     for (const open of ['https://www.gov.uk/council-tax', 'https://www.bbcgoodfood.com/recipes/x', 'https://notbbc.co.uk/x', 'https://example.com/pdf-guide', 'https://example.com/a.pdf.html',
       'https://github.com/OllySalanson/pixelreel', 'bbc.co.uk/news', 'the bbc', '']) assert.equal(linkSays(open), null, open);
@@ -151,6 +151,21 @@ describe('what someone gives the page', () => {
     assert.deepEqual(givenFrom(transfer({}, pages)), { file: pages[0], more: pages.slice(1, PHOTOS_MOST), left: ['page 5.jpg', 'page 6.jpg'] });
     assert.deepEqual(givenFrom(transfer({}, [letter, pages[0]])), { file: letter, left: ['page 1.jpg'] });
     assert.deepEqual(givenFrom(transfer({}, [pages[0], letter])), { file: pages[0], left: ['letter.pdf'] });
+  });
+
+  // it came in as if it stood, though a page and a Word file say so of it: "500 mg 250 mg" (25 Dec 2026)
+  it('says of pasted words what was crossed out where they were copied', () => {
+    const copied = (html, plain) => givenFrom(transfer({ 'text/html': `<html><body><!--StartFragment-->${html}<!--EndFragment--></body></html>`, 'text/plain': plain }), { words: true })?.words;
+    assert.equal(copied('<p>Take <s>500 mg</s> 250 mg twice a day</p>', 'Take 500 mg 250 mg twice a day'), 'Take (crossed out: 500 mg) 250 mg twice a day');
+    assert.equal(copied('<p>Take <s>50 mg</s> 250 mg, <del>\u00a37</del> \u00a370</p>', 'Take 50 mg 250 mg, \u00a37 \u00a370'), 'Take (crossed out: 50 mg) 250 mg, (crossed out: \u00a37) \u00a370', 'though the same figures are in another number');
+    assert.equal(copied('<span>Take </span><span style="font-size:11pt;text-decoration:line-through;color:#000">50</span><span style="text-decoration:line-through"><b>0\nmg</b></span><span>250 mg</span>', 'Take 500 mg250 mg'), 'Take (crossed out: 500 mg)250 mg', 'as Google Docs marks it, and in one though it is in two');
+    assert.equal(copied('<ul><li><s>Milk<o:p></o:p></s></li><li><strike>Eggs</strike></li><li>Bread</li></ul>', '\u2022 Milk\r\n\u2022 Eggs\r\n\u2022 Bread'), '\u2022 (crossed out: Milk)\r\n\u2022 (crossed out: Eggs)\r\n\u2022 Bread');
+    assert.equal(copied('<p>It is <s>\u00a314<sup>50</sup></s> \u00a312, 10<sup>6</sup> of <del>x<sup>2</sup></del></p>', 'It is \u00a31450 \u00a312, 106 of x2'), 'It is (crossed out: \u00a314.50) \u00a312, 10\u2076 of (crossed out: x\u00b2)');
+    for (const [html, plain] of [['<p><s>\u00a370</s> now, not \u00a370</p>', '\u00a370 now, not \u00a370'], ['<p><s>50 mg</s>3 and 50 mg</p>', '50 mg3 and 50 mg'], ['<p>a<s>5</s>, 5</p>', 'a5, 5'], ['<p><s>gone</s> here</p>', 'here'], ['<p>a <s>-</s> b<s>', 'a - b'], ['<p style="text-decoration: none">Pay \u00a35</p>', 'Pay \u00a35'], ['<p>You owe <a style="text-decoration:none" class="hover:line-through" href="#">\u00a385</a> by June</p>', 'You owe \u00a385 by June'], ['<p>Pay <a style=\'text-decoration:none\' title=\'line-through\'>\u00a35</a></p>', 'Pay \u00a35'], ['<p>Pay <b data-was="text-decoration:line-through">\u00a35</b></p>', 'Pay \u00a35']]) assert.equal(copied(html, plain), plain, html);
+    const began = process.cpuUsage();
+    for (const [html, plain] of [['<s>'.repeat(200_000), 'x'], ['<s>a</s>b '.repeat(50_000), 'ab '.repeat(50_000)], ['<s>a<p>'.repeat(50_000), 'a'.repeat(100_000)], [`<s>${'<'.repeat(200_000)}`, 'x']]) copied(html, plain);
+    const spent = process.cpuUsage(began);
+    assert.ok(spent.user + spent.system < 2_000_000, `and one made to be slow is not: ${(spent.user + spent.system) / 1000} ms`);
   });
 
   it('knows what can be dropped on it', () => {
@@ -220,6 +235,17 @@ describe('a file, as it will be sent', () => {
     assert.deepEqual(await fileGiven(photo, { shrink }), { type: 'image/jpeg', file: small });
     assert.deepEqual(shrunk, [photo]);
     assert.deepEqual(await fileGiven(new File(['Dear Sam,\nPay up.'], 'letter.txt', { type: 'text/plain' })), { words: 'Dear Sam,\nPay up.' });
+    // saved by an older Notepad, or as its "Unicode", a letter lost every pound sign, or was nonsense from end to end (24 Dec 2026)
+    const rent = 'Your rent goes up by \u00a345 to \u00a3620 from 1 March. That\u2019s 28 days\u2019 notice.', wide = Buffer.from(`\ufeff${rent}`, 'utf16le'), text = (...parts) => new File(parts, 'letter.txt', { type: 'text/plain' });
+    const older = Uint8Array.from([...rent].map((letter) => (letter === '\u2019' ? 0x92 : letter.charCodeAt(0))));
+    for (const [how, given] of [['newer', text(rent)], ['newer, and marked', text(`\ufeff${rent}`)], ['older', text(older)], ['Unicode', text(wide)], ['Unicode, not marked', text(wide.subarray(2))], ['Unicode, the other way round', text(Buffer.from(wide).swap16())]]) {
+      assert.deepEqual(await fileGiven(given), { words: rent }, how);
+    }
+    // a page saved from an older site says in itself what it is written in
+    const saved = new File([Buffer.from('<meta charset="iso-8859-1"><p>You owe \xa345 \x96 or \x8053.</p>', 'latin1')], 'bill.html', { type: 'text/html' }), seen = [];
+    await fileGiven(saved, { parse: (html) => { seen.push(html); throw new Error('no parser here'); } }).catch(() => {});
+    assert.deepEqual(seen, ['<meta charset="iso-8859-1"><p>You owe \u00a345 \u2013 or \u20ac53.</p>']);
+    assert.deepEqual(await fileGiven(text(rent, new Uint8Array([0xff]), rent)), { words: `${rent}\ufffd${rent}` }, 'a byte spoiled in a newer one loses that letter alone');
     for (const [bad, why] of [[file('a.zip', 'application/zip', Buffer.from('PK\u0003\u0004')), /a PDF, a Word document, a photo, or plain writing/], [file('big.pdf', 'application/pdf', PDF, PDF_MAX + 1), /PDF is too big/], [file('big.png', 'image/png', PNG, PICTURE_MAX + 1), /picture is too big/]]) {
       await assert.rejects(fileGiven(bad), (err) => err instanceof GivenError && why.test(err.message));
     }

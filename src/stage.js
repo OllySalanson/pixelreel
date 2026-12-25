@@ -271,6 +271,7 @@ export function nearestThing(name, drawn = {}) {
   if (plain.length < 4) return null;
   let best = null, bestDistance = plain.length < 7 ? 2 : 3;
   for (const known of names) {
+    if (Math.abs(plain.length - known.length) >= bestDistance) continue;   // two names are at least as far apart as one is longer
     const distance = editDistance(plain, known);
     if (distance < bestDistance) { best = known; bestDistance = distance; }
   }
@@ -360,11 +361,68 @@ function calendarAt(day) {
   return open;
 }
 
-/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day. */
+const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], PAST = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25, 5: 5, 10: 10, 20: 20, 25: 25 };
+const THEN = { fifteen: 15, thirty: 30, 'forty five': 45, 'forty-five': 45 }, WORDED = `(${HOURS.join('|')})`, HOUR = `(1[0-9]|2[0-3]|0?[0-9]|${HOURS.join('|')})`, ALONE = '(?:^|[^\\w\u00a3$\u20ac.,:])', BY = '\\b(?:at|by|from|until|till|before|after|opens|shuts|closes|starts|ends)';
+/** The ways a time is said, each with its hour and its minutes in what it finds. */
+const TIMES = [
+  [`\\b(half|quarter|five|ten|twenty(?:[ -]five)?) (past|to) ${HOUR}\\b`, ([, some, way, next]) => [next, (way === 'to' ? -1 : 1) * PAST[some]]],
+  [`${ALONE}(5|10|20|25) past ${HOUR}\\b`, ([, some, next]) => [next, PAST[some]]],
+  [`${ALONE}(\\d{1,2}):([0-5]\\d)(?![\\d:])`, ([, h, m]) => [h, m]],
+  [`${ALONE}(\\d{1,2})\\.([0-5]\\d) ?[ap]\\.?m\\b`, ([, h, m]) => [h, m]],
+  [`${BY} (\\d{1,2})\\.([0-5]\\d)(?![\\d.%])`, ([, h, m]) => [h, m]],
+  [`\\b${WORDED} (fifteen|thirty|forty[ -]five)\\b`, ([, h, m]) => [h, THEN[m]]],
+  [`${ALONE}${HOUR}(?: ?[ap]\\.?m\\b| ?o'clock\\b| in the (?:morning|afternoon|evening)\\b| at night\\b)`, ([, h]) => [h, 0]],
+  [`${BY} (?:${WORDED}|(1[0-2]|0?[0-9]))(?=[,;!?]|\\.?$| (?:today|tonight|tomorrow|sharp|every|each|daily|on)\\b)`, ([, said, h]) => [said ?? h, 0]],
+  ['(?:\\b(?:12|twelve) )?\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
+].map(([says, read]) => [new RegExp(says), read]);
+const LENGTH = '(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|pages?)', SURE = /[ap]\.?m\b|o'clock|noon|midday|midnight/;
+/** With these where a time stood in a label (the comma), it was none: the first of a span ("nine till five"), and a length or a number of things with a word said between ("in two days, at seven"). */
+const SPAN = new RegExp(`\\b${WORDED} ?(?:to |past |by |till |until |and |or |- ?),|, ?(?:to|till|until|and|or|by|-) ?${WORDED}\\b|\\b(?:${WORDED}|an?|half an|working) ${LENGTH}\\b`), SPAN_TOO = new RegExp(`\\b${WORDED} ?,`);
+/** And these, where nothing but the number says it is one: how long something takes, odds, and how much more or less. "Last bus 23:10", "Wake up at 7" and "Second dose at 8pm" are times. */
+const LENGTHS = new RegExp(`, ?(?:working )?${LENGTH}\\b|, (?:left|long|to go|remaining|per|shot|favourite)\\b|\\b(?:ratio|odds|scale|score|chance|aged?|timer)\\b|\\b(?:lasts?|takes?|taking|about|nearly|lost|(?:rest|wait|hold|cook|bake|boil|simmer|soak|walk|run|sleep|leave) (?:it |them )?for) ,$`);
+const BY_SO_MUCH = /\b(?:up|down|cut|late|early|ahead|behind|slow|fast|rose|fell|grew|won|lost) ,/, AWAKE = /\b(?:gets?|wakes?|be|sits?|picks?(?: \w+)?) up ,/;
+const FEW = /^\D*\b(?:[1-4]|one|two|three|four) (?:in the|at night)/;
+
+/** The one time of day a label names ("7am", "At seven", "Quarter to nine", "19:30"), as minutes past twelve on the clock's face, or null: "4 hours" and "Up to a day" name none, "9am to 5pm" more than one. */
+export function timeNamed(label) {
+  const text = String(label ?? '').toLowerCase().replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim();
+  for (const [says, read] of TIMES) {
+    const found = says.exec(text);
+    if (!found) continue;
+    const rest = text.replace(found[0], ' , ').replace(/\b(?:each|every|same|next) (?:day|week|month)\b/g, ' ').replace(/\s+/g, ' ').trim(), [h, m] = read(found);
+    if (/\d/.test(rest) || SPAN.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
+    const by = found[0].trim().split(' ')[0];
+    if (by !== 'at' && SPAN_TOO.test(rest)) return null;
+    if (!SURE.test(found[0]) && (LENGTHS.test(rest) || (/^(?:by|from)$/.test(by) && BY_SO_MUCH.test(rest) && !AWAKE.test(rest)))) return null;
+    if (by !== 'at' && !/\bat ,/.test(rest) && FEW.test(found[0])) return null;   // "One at night" is one tablet as likely
+    if (by === 'from' && /\.\d/.test(found[0]) && !/\b(?:open|doors?|start)/.test(rest)) return null;   // "Tickets from 3.50"
+    const at = (/^\d/.test(h) || h === 0 ? Number(h) : HOURS.indexOf(h)) * 60 + Number(m);
+    return at < 24 * 60 ? (at + 720) % 720 : null;
+  }
+  return null;
+}
+
+const CLOCKS = new Map();
+/** A clock's drawing with its hands at `at` minutes past twelve: every clock said three, over "At seven" too. The library's and the icon's, made once for each time. */
+export function clockAt({ rows, colours = null }, at) {
+  const kept = `${rows.length} ${at}`;
+  if (CLOCKS.has(kept)) return CLOCKS.get(kept);
+  const faces = rows.map((row) => row.replace(/^(\.*k+)(.*?)(k+\.*)$/, (_, edge, face, far) => `${edge}${face.replace(/k/g, 'w')}${far}`).split(''));
+  const y0 = Math.floor((rows.length - 1) / 2), x0 = Math.floor((rows[0].length - 1) / 2), long = y0 - 2;
+  for (const [turn, far] of [[(at % 60) / 60, long], [at / 720, long - 0.6]]) {
+    for (let r = 0; r <= far; r += 0.2) faces[Math.round(y0 - r * Math.cos(turn * 2 * Math.PI))][Math.round(x0 + r * Math.sin(turn * 2 * Math.PI))] = 'k';
+  }
+  CLOCKS.set(kept, { colours, rows: faces.map((row) => row.join('')) });
+  return CLOCKS.get(kept);
+}
+
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day, and a clock with a time for its label that time. */
 const thingDrawing = (th, drawn) => {
   if (Array.isArray(th.rows)) return { rows: th.rows, colours: th.colours ?? null };
   const day = th.is === 'calendar' && !th.flip && !Object.hasOwn(drawn ?? {}, 'calendar') ? dayNamed(th.label) : null;
-  return day ? calendarAt(day) : drawingFor(th, drawn);
+  if (day) return calendarAt(day);
+  const at = th.is === 'clock' && !th.flip && !Object.hasOwn(drawn ?? {}, 'clock') ? timeNamed(th.label) : null;
+  return at === null ? drawingFor(th, drawn) : clockAt(THINGS.clock, at);
 };
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
@@ -391,7 +449,10 @@ export function stageProblems(p, looks = () => [], drawn = {}) {
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
     } else if (isPlaceName(th.is, drawn) && !isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is a place, not a thing to stand on a stage: make it the stage's place`);
-    else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    else if (!isThingName(th.is, drawn)) {
+      const near = nearestThing(th.is, drawn);
+      problems.push(`${where}: "${th.is.slice(0, 60)}" is not something the stage can draw${near ? ` (did you mean "${near}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    }
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);
@@ -920,10 +981,10 @@ const RUNS_FROM = POUR.lift + POUR.tip * 0.7, RUNS_TO = POUR.lift + POUR.tip + P
  * while the picture is held still (px.still in kit.js: less motion asked for, or before Play). At the
  * end of its scene a fight may be between two blows, and a meal eaten.
  */
-const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7 };
-/** The moves held at their moment, and what takes a thing away from one (heldStill). */
+const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7, launch: LASTS.rumble + LASTS.climb * 0.5, burst: 0.32 };
 /** The pixel size of the last thing on the stage once it has shrunk, as what falls has: it stays, small, as an empty place shows nothing for the rest of its line (lastLeft). */
 const STAYS = 2;
+/** The moves held at their moment, and what takes a thing away from one (heldStill). */
 const DEEDS = ['fight', 'change', 'eat', 'pour', 'orbit'], OVER = ['walk', 'leave', 'shrink', 'launch', 'break', 'burst', 'crash', 'cheer'];
 /** The moves that end a fight, or an orbit, for the thing that makes them: it does something else with itself from then on. */
 const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'fight', 'orbit', 'cheer', 'eat', 'pour'], orbit: ['walk', 'launch', 'break', 'crash', 'fight', 'orbit', 'pour'] };
@@ -991,7 +1052,8 @@ function heldStill(p) {
     const who = m.who ?? m.on;
     return !OVER.includes(m.do) || who === undefined || taken(who) || !p.moves.some((d, i) => DEEDS.includes(d.do) && after(i, j) && [d.who, d.from, d.to].includes(who));
   });
-  return { p: { ...p, moves: p.moves.filter((_, j) => keeps[j]) }, times: times.filter((_, j) => keeps[j]) };
+  // and one that lifts off is held on its way up, unless somebody else has its place
+  return { p: { ...p, moves: p.moves.flatMap((m, j) => (keeps[j] ? [m.do === 'launch' && taken(m.who) ? { ...m, over: true } : m] : [])) }, times: times.filter((_, j) => keeps[j]) };
 }
 
 /** When whatever move `i` has things `ids` doing is over: the next move (ENDS) in which one of them does something else, or never. */
@@ -1107,12 +1169,13 @@ function layout(t, p, times, drawn, still = false) {
       delete th.put;   // up out of the chair, or the bed
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
+      th.way = [th.x, to];
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
       // on the way left, what has a front of its own turns to face it, and nothing else is turned round: a 2 from the bank
       // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
       if (to < th.x && th.walking) th.flip = !isBrought(th, drawn) && (th.flip === true || isSomeone(th) || GOES.has(th.is));
     }
-    if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, rests: rests[i], into: m.to });
+    if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, rests: rests[i], into: m.to, ...(m.over ? { over: true } : {}) });
     if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
     if (m.do === 'fight' && things.has(m.to) && m.to !== m.who) {
       const until = overAt(p.moves, times, i, [m.who, m.to]);
@@ -1207,7 +1270,7 @@ function pose(t, th, things, drawn, still = false) {
   const out = { dx: 0, dy: 0, k: 1, angle: 0, broken: null, shaking: false, shown: true, labelled: true };
   const f = Math.floor(t * 30), jitter = (amp, salt = 0) => Math.round((noise(f * 7 + th.index * 13 + salt) * 2 - 1) * amp);
   for (const e of th.events) {
-    const since = still && t >= e.at && t < (e.until ?? Infinity) ? HELD[e.do] ?? t - e.at : t - e.at;
+    const since = still && t >= e.at && t < (e.until ?? Infinity) && !e.over ? HELD[e.do] ?? t - e.at : t - e.at;
     if (e.do === 'grow') {
       if (since < 0) { out.shown = false; out.labelled = false; continue; }
       out.k *= easeOut(clamp01(since / LASTS.grow));
@@ -1231,6 +1294,7 @@ function pose(t, th, things, drawn, still = false) {
         out.dy -= Math.round(k * k * (th.feet + 30));
         out.dx += Math.round(dir * k * 90);
       }
+      if (still && !e.over) { const most = 318 - th.w / 2 - th.x, least = 2 + th.w / 2 - th.x; out.dx = Math.round(Math.max(Math.min(least, 0), Math.min(Math.max(most, 0), out.dx))); }   // held on its way, it is all in the picture
       if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
     } else if (e.do === 'break') {
       out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
@@ -1908,7 +1972,7 @@ function labelSize(px, label, room) {
 export const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
 
 /** Whether the plain card `th` stands still and whole at `t`, so that its name is written on it (namedCard) and nothing under it. */
-const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
+const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && t < th.gone && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
 
 /** The plain card `th` with its name written on it, as wide as that needs in `room`: blank, with its name under it, it looked like a picture that had failed to load. */
 function namedCard(px, th, room) {
@@ -1917,7 +1981,7 @@ function namedCard(px, th, room) {
   do { lines = px.wrap(name, most, size); } while ((lines.length > 2 || lines.some((line) => px.textW(line, size) > most)) && (size -= 2) > 10);
   if (size < 12) { size = 10; lines = px.wrap(name, most, size); }
   const w = Math.max(th.w, ...lines.map((line) => px.textW(line, size) + 14)), h = Math.max(th.h, lines.length * size + 12);
-  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = th.top + th.h - h + th.pose.dy;
+  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = Math.max(LABEL_MARGIN, th.top + th.h - h + th.pose.dy);   // one that flies between two things in the sky had its name cut off at the top
   // in the size of pixel it is drawn in, as everything beside it is
   const left = Math.round(x - w / 2), sc = th.sc;
   px.rect(INK, left + sc, y, w - 2 * sc, h);
@@ -2011,6 +2075,8 @@ const LEAST = 24;
 /** How far up something that would go `far` over row `from` may go, `big` itself: all the way in the whole picture, and drawn closer no further than is seen. */
 const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Math.max(LEAST, Math.min(far, from - px.top - big)) : far);
 
+/** What goes on round a thing for as long as it is there. */
+const AROUND = ['glow', 'rise', 'burn', 'fall'];
 /**
  * Draws what happens to thing `th` behind it (`behind`, true) or over it: the moves `on` it
  * whose pictures are not the thing itself (a glow, flames, a burst, puffs rising), and the
@@ -2018,9 +2084,11 @@ const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Ma
  */
 function drawEvents(t, px, p, times, things, behind, drawn, still) {
   p.moves.forEach((m, i) => {
-    const at = times[i], since = t - at, rests = still ? Infinity : restsAt(p, times, i);
+    const at = times[i], since = still && t >= at && !m.over ? HELD[m.do] ?? t - at : t - at, rests = still ? Infinity : restsAt(p, times, i);
     if (since < 0) return;
     const th = things.get(m.on ?? m.who);
+    // nothing goes on round a thing that has gone: a fire burnt on where a log had been (25 Dec 2026)
+    if (th && AROUND.includes(m.do) && (t >= th.gone + 0.3 || (th.pose.shown === false && t >= th.from))) return;
     if (m.do === 'fall' && !behind) { if (th) falling(t, px, m, i, since, th, drawn); else px.unmoved(() => falling(t, px, m, i, since, null, drawn)); }
     if (m.do === 'cheer' && m.who === undefined) {
       if (!behind) for (const one of things.values()) if (isSomeone(one)) cheered(t, px, one, at, rests);
@@ -2481,17 +2549,22 @@ export function countSays(m) {
   return before + (maybeYear(m) || !/^-?\d+(\.\d+)?$/.test(said) ? said : said.replace(/^-?\d+/, (whole) => whole.replace(/\B(?=(\d{3})+$)/g, ','))) + after;
 }
 
-/** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
-function flying(t, px, m, a, b, at, rests, wall, drawn) {
-  const takes = 1.4, since = t - at, k0 = (m.again ? inRound(since, takes + 0.4, rests) : since) / takes;
-  if (k0 < 0 || k0 > 1) return;
+/**
+ * A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. `held`, 0 to 1, is
+ * where on its way it is held while the picture is held still: a letter that was sent was in none of those (25 Dec 2026).
+ */
+function flying(t, px, m, a, b, at, rests, wall, drawn, held = null) {
+  const takes = 1.4, since = t - at, k0 = held ?? (m.again ? inRound(since, takes + 0.4, rests) : since) / takes;
+  if (since < 0 || k0 < 0 || k0 > 1) return;
   let k = k0;
-  if (wall) k = k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
+  if (wall) k = held !== null ? Math.min(0.3, k0) : k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
   const drawing = drawingOf(m.what, drawn), w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
   // it arcs over them, less high between things up in the sky, so it stays in the picture and off their labels
   const arc = Math.max(0, Math.min(30, Math.min(a.cy, b.cy) - h / 2 - 2));
   const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * arc;
-  px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
+  // nobody has a picture of it: its name goes across, as it stands on a card that stays (a blank white square flew over, 25 Dec 2026)
+  if (isBlankCard({ drawing })) namedCard(px, { is: m.what, label: m.label, x, top: y - h / 2, w, h, sc: 2, pose: { dx: 0, dy: 0 } }, SPOT_WIDTH);
+  else px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
 /** How far over a thing the middle of a wave passes, in picture pixels, so that its tallest bar is clear of it. */
@@ -2538,13 +2611,28 @@ function staged(t, px, stage, drawn) {
 /** How far the dark behind a title's words goes on under them, in picture pixels. */
 export const SHADE_UNDER = 7;
 
+/** How big all that stands under a title is drawn where any of it, as big as ever, would stand up behind the words: the biggest that keeps clear of them. */
+const FURTHER = [5, 4, 3].map((n) => n / 6);
+/** How far the tail of a y may hang over the top of a head, in picture pixels: nobody is made smaller for that. */
+const TAIL = 4;
+
+/**
+ * How `things` are seen under a title's `words` (each { foot, x0, x1 }): as they are, unless one is so tall that the words lie across it. "A country?"
+ * was printed over the map of the country, and three of the four who were shown the film could hardly read it (25 Dec 2026).
+ */
+function underWords(things, words, W) {
+  const from = (k) => ({ ...WHOLE, k, x: (W / 2) * (1 - k), y: GROUND * (1 - k) });
+  const clear = ({ k, x, y }) => things.every((th) => words.every(({ foot, x0, x1 }) => (th.feet - th.h) * k + y >= foot - TAIL || (th.x + th.w / 2) * k + x <= x0 || (th.x - th.w / 2) * k + x >= x1));
+  return [WHOLE, ...FURTHER.map(from)].find(clear) ?? from(FURTHER.at(-1));
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, it has no labels, and what stands there keeps clear of the `words`.
  */
 export function drawStage(t, px, stage, look = () => null, drawn = {}) {
-  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
+  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = stage.shade && stage.words ? underWords([...things.values()], stage.words, px.W) : shotAt(t, px, stage, look, drawn, still);
   // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
   const calm = still ? 1 : settled(t, p, things);
   const lift = Math.round(shot.lift);
@@ -2553,7 +2641,7 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   else drawPlace(px, p.place, calm, sky);
   const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
   // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
-  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  const behind = stage.shade && [...things.values()].some((th) => th.top * shot.k + shot.y < stage.shade - SHADE_UNDER);
   if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
   if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
@@ -2607,7 +2695,8 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
         if (k < 0.85 && (gone - k - lag) / 0.8 <= rests[i]) px.ring(GOLD, Math.round(on.x), Math.round(on.cy), r, 2, GROUND);
       }
     }
-    if (!a || !b) return;
+    // nor from or to one that has gone
+    if (!a || !b || [a, b].some((one) => t >= one.gone + 0.3 || (one.pose.shown === false && t >= one.from))) return;
     const since = Math.min(t - times[i], rests[i]);   // at rest, it stands as it is
     if (m.do === 'flow' && !joinOf(p.moves, m, live)) {
       const over = wayOver(a, b, [a.x, a.top + 4], [b.x, b.top + 4], things, t, 6);
@@ -2640,7 +2729,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  const named = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && t < th.gone && th.pose.labelled || isNamedCard(t, th));
+  // one on its way past another goes without its label until it is clear of it: both had to shrink and break onto two
+  // lines as they met, and a girl walking past a giraffe was named "Year Zoo 4" (24 Dec 2026)
+  const level = (th) => th.base ?? th.feet, between = (x, [a, b]) => x > Math.min(a, b) && x < Math.max(a, b);
+  const wide = (th) => (th.label ? px.textW(th.label, labelSize(px, th.label, SPOT_WIDTH * 2 - 6)) : th.w) + 6;
+  const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
+  const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
@@ -2665,7 +2760,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
-    if (m.do === 'send' && a && b) flying(t, px, m, a, b, at, rests[i], blocked(m), drawn);
+    if (m.do === 'send' && a && b) {
+      // held still, each is half way, in the widest gap there is between what stands there, and the last of those between the same two has it
+      const pair = (o) => o.do === 'send' && ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from));
+      if (still && p.moves.some((o, j) => j !== i && pair(o) && live(j) && (times[j] > at || (times[j] === at && j > i)))) return;
+      const over = still && Math.abs(b.x - a.x) > 1 ? clamp01((meeting(a.x + (Math.sign(b.x - a.x) * a.w) / 2, b.x - (Math.sign(b.x - a.x) * b.w) / 2, [...things.values()].filter((o) => o !== a && o !== b && t >= o.from && t < o.gone && o.pose.shown)) - a.x) / (b.x - a.x)) : 0.5;
+      flying(t, px, m, a, b, at, rests[i], blocked(m), drawn, still ? over : null);
+    }
     if (m.do === 'block' && a && b) {
       const x = Math.round((a.x + b.x) / 2), h = Math.round(px.tween(t, at, 0.4, 0, 54, 'back')), top = GROUND - h;
       px.rect(INK, x - 5, top - 1, 10, h + 1); px.rect(RED, x - 4, top, 8, h);

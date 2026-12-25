@@ -180,6 +180,11 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
   picture the reel drew itself are left alone. The service's log says what gave way ("the
   kind the reel means, not a general picture: planet as earth"). A label naming a picture
   that is no kind of the thing changes nothing: "Lift" under a plane is the force, not a lift.
+- **Nothing from after its time** (24 Dec 2026, `service/then.mjs`): in a scene of long ago, what came later gives way to
+  what stood there before, free: our `ship`, a steamer, to the `sailing-ship`, tower blocks to a `village`, and a quay with a
+  container crane, a street with a red bus, a study with a laptop and a ward with screens to places with none of them. The
+  year is the last one the reel said, and goes on only into a scene told in the past; "today", "online" or steam ends it.
+  The table there (`CAME_LATER`) says the year each came: add a thing or a place to it when one is seen too early.
 
 ### Somebody named by what they do
 
@@ -728,7 +733,8 @@ pass are taken, each looked at by eye first:
 **A map labelled with a place the bank has a map of is that place's map** (`kinds` in `service/bank.mjs`):
 the plain `map` is a pretend one with a pin, and it stood for Gaza and Europe alike. A label with more in it,
 such as "Germany, 1933", keeps the plain one, since borders move, and so does a country in a scene that
-tells of a year before 1949. Continents and islands are the same shape in any year.
+tells of a year before 1949. Continents and islands are the same shape in any year. A plain flag with a
+country's whole name under it is that country's flag, unless the scene tells of a year before 1990.
 
 The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
 pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'
@@ -815,6 +821,10 @@ Anyone can play with the bank and look through it at `/bank` on the website (the
 at the foot of every page). The box to find a picture is first, and what it finds takes the
 place of the rest of the page.
 
+The box finds what has all of what was typed, together; then, of several words, what is any of them ("cats and dogs"); and it
+reads a word nothing is found by as the nearest that something is ("elefant", "fone", "icecream"), by its letters or its sound,
+saying so: "Did you mean elephant?" (`searchIn` in `site/js/bank.js`; 25 Dec 2026). Where nothing is near it guesses at nothing.
+
 Then the cartoon machine (`site/js/daft.js`): a sentence cut in four like a child's flap book
 ("A penguin / eats / a double-decker bus / on Mars"), and the player acting it out. Any line
 pressed turns over. Who, what and where are on its lists (`site/js/daft-list.js`), each a
@@ -833,7 +843,9 @@ every one to be drawn. It is the same for everybody, and knows nothing of what a
 Under it is every picture drawn so far, on shelves, one a group, slid along sideways or opened
 out, under names a visitor reads ("Birds,
 bugs and sea life" is `animals-air-water`: `GROUP_TITLES` in `service/shelf.mjs`, which a test
-holds to have every group), found by any word that finds it, and shown large with a press. It
+holds to have every group), found by any word that finds it, and shown large with a press. The
+player's own drawings, which no bank file has (a dog, the sun, a house), stand among them
+(`OWN_SHELVES`; 25 Dec 2026): a new one needs a shelf there, as a test says. It
 shows nothing a visitor need not see: no names still to draw, none given up on, nobody who
 drew a picture and nothing a reader took it for. `npm run bank -- browse` is for that (above).
 

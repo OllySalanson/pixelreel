@@ -4,6 +4,26 @@
 // Reelie is the film reel from the showreel (reels/showreel/reel.js), standing still.
 
 export const SPRITES = {
+  // a reel of film, which stands for a month of them (Your reels)
+  film: {
+    rows: [
+      '.....kkkkkkk.....',
+      '...kkeeeeeeekk...',
+      '..keeeekkkeeeek..',
+      '.keeeekkkkkeeeek.',
+      '.keekeekkkeekeek.',
+      'keekkkeeeeekkkeek',
+      'keekkkeekeekkkeek',
+      'keeeeeekkkeeeeeek',
+      'keekkkeekeekkkeek',
+      'keekkkeeeeekkkeek',
+      '.keekeekkkeekeek.',
+      '.keeeekkkkkeeeek.',
+      '..keeeekkkeeeek..',
+      '...kkeeeeeeekk...',
+      '.....kkkkkkk.....'
+    ]
+  },
   reelie: {
     colours: { m: '#8094ab', l: '#cfdbe7', f: '#aebfd1', d: '#2b3a52', h: '#ffe08a', q: '#46566e' },
     rows: [
@@ -441,6 +461,27 @@ export const SPRITES = {
       '................',
       '.kkkkkkkkk......',
       '.kkkkkkkkk......',
+      '................'
+    ]
+  },
+  // and Samsung's, whose last line is as long as the others
+  threelines: {
+    rows: [
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
+      '................',
+      '................',
+      '................',
+      '.kkkkkkkkkkkkkk.',
+      '.kkkkkkkkkkkkkk.',
       '................'
     ]
   },

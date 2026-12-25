@@ -29,6 +29,7 @@ const TAKES = {
   'GET invoices': ['subscription', 'status'],
   'GET invoices/:id': ['expand*'],
   'POST invoices/:id/pay': [],
+  'POST invoices/:id/finalize': ['auto_advance'],
   'POST invoices/:id/void': []
 };
 
@@ -114,7 +115,8 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     }
     if (what.startsWith('POST billing_portal')) {
       if (!it.customers.has(given.customer)) return refusal(400, 'invalid_request_error', 'resource_missing', 'No such customer');
-      return { status: 200, body: { id: id('bps'), object: 'billing_portal.session', url: `${it.host}/portal/${given.customer}?back=${encodeURIComponent(given.return_url)}`, return_url: given.return_url, flow: given.flow_data ?? null } };
+      const done = given.flow_data?.after_completion?.redirect.return_url;   // where a new card leads back to, by itself
+      return { status: 200, body: { id: id('bps'), object: 'billing_portal.session', url: `${it.host}/portal/${given.customer}?back=${encodeURIComponent(given.return_url)}${done ? `&done=${encodeURIComponent(done)}` : ''}`, return_url: given.return_url, flow: given.flow_data ?? null } };
     }
     if (what === 'GET invoices') return { status: 200, body: { object: 'list', has_more: false, data: [...it.invoices.values()].filter((one) => one.status === given.status && one.parent.subscription_details.subscription === given.subscription) } };
     const found = { checkout: it.sessions, subscriptions: it.subs, invoices: it.invoices }[what.split(/[ /]/)[1]].get(about);
@@ -140,6 +142,12 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
       later(() => tell('customer.subscription.deleted', shown(found)));
       return { status: 200, body: shown(found) };
     }
+    if (what.endsWith('/finalize')) {
+      if (found.status !== 'draft') return refusal(400, 'invalid_request_error', 'invoice_not_editable', 'This invoice is already finalized, you can\'t re-finalize a non-draft invoice.');
+      if (given.auto_advance !== 'false') return refusal(400, 'invalid_request_error', null, 'The stand-in finalizes a bill only where it is not to be paid.');
+      found.status = 'open';
+      return { status: 200, body: found };
+    }
     if (what.endsWith('/void')) {
       if (found.status !== 'open') return refusal(400, 'invalid_request_error', null, 'You can only pass in open invoices. This invoice isn\'t open.');
       found.status = 'void';
@@ -157,7 +165,7 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
           : refusal(402, 'card_error', 'card_declined', 'Your card was declined.', { decline_code: 'generic_decline' });
       }
       Object.assign(found, { status: 'paid', amount_paid: found.amount_due });
-      sub.status = 'active';
+      if (sub.status !== 'canceled') sub.status = 'active';   // one that has ended is not begun again by it
       later(() => tell('invoice.paid', found));
       return { status: 200, body: found };
     }
@@ -282,9 +290,10 @@ export function pretendStripe({ secret = 'whsec_pretend', now = () => Date.now()
     return tell('customer.subscription.updated', shown(sub));
   };
 
-  /** The hour is up: the month's invoice is asked of the card, which pays it or is refused. */
+  /** The hour is up: the month's invoice is asked of the card, which pays it or is refused. One still a draft is asked for whatever became of its plan since; one let go of is not. */
   it.monthPaid = async (sub) => {
     const invoice = it.invoices.get(sub.latest_invoice);
+    if (invoice.status === 'void') return null;
     if (charge(sub.customer, invoice.amount_due, invoice.currency, 'subscription_cycle')) {
       Object.assign(invoice, { status: 'paid', amount_paid: invoice.amount_due });
       return tell('invoice.paid', invoice);
@@ -313,9 +322,9 @@ export function stripePages(it, port) {
       return;
     }
     if (kind === 'portal' && it.customers.has(id)) {
-      const customer = it.customers.get(id), back = asked.searchParams.get('back');
-      if (card) { customer.card = card; go(back); return; }
-      const same = `?back=${encodeURIComponent(back)}`;
+      const customer = it.customers.get(id), back = asked.searchParams.get('back'), done = asked.searchParams.get('done') ?? back;
+      if (card) { customer.card = card; go(done); return; }
+      const same = `?back=${encodeURIComponent(back)}&done=${encodeURIComponent(done)}`;
       page(res, 'Stripe (stand-in): your card', `<p>The card here ${{ pays: 'pays', refused: 'is refused', asks: 'has a bank that asks first', always: 'has a bank that asks every time' }[customer.card]}.</p>${link('pays', `${same}&card=pays`, 'Use a card that pays')}${link('refused-card', `${same}&card=refused`, 'Use a card that is refused')}${link('always', `${same}&card=always`, 'Use a card whose bank asks every time')}${link('back', back, 'Back')}`);
       return;
     }

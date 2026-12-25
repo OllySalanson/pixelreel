@@ -21,9 +21,11 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
   the log has a line starting `callers:` that says how many addresses arrived and whether
   that matches. If it does not, fix the setting: with it too low everyone looks like one
   caller and shares one allowance.
-- `GET /health` answers `ok` once it is up. It is up within a second or so of starting: the
-  voice loads (a few seconds) while it already answers, and the log's `answering ... seconds
-  after starting` line says how soon.
+- `GET /health` answers `ok` once it is up. The log's `answering ... seconds after starting` line
+  says how soon. Whoever wakes a service that sleeps is waiting, so what can wait (its spare voice,
+  the picture bank, the look over the reels it has kept) begins once they have their page and all it
+  asks for, or after ten seconds (`calmed` in [`service/calm.mjs`](../service/calm.mjs)): anything new
+  that is slow as it starts goes there too.
   It is answered before anything else and sets nothing going: no count, no look at whether the owner
   is to be told something or Claude's words are to be read again. So where the service is paid for only
   while a request is open, asking for it is paid for as long as the answer takes and no longer.
@@ -38,7 +40,8 @@ docker run -p 8787:8787 -e PIXELREEL_URL=https://reels.example -v pixelreel-data
 - **A reel still being written then goes to the new copy**, which writes it from the start under the
   same id (`service/handover.mjs`, 23 Dec 2026): the page waiting on it still says "Writing it", and is
   told nothing. In the log, the old copy says `stopping: ... handed to the copy that takes over`, and
-  the new one `try: <id> taken over from the copy that is stopping`. What was asked goes in one request to the
+  the new one `try: <id> taken over from the copy that is stopping`. What was asked, and what Claude had said of it
+  (`asked`, for somebody's own trouble to be told to nobody by the new copy either), goes in one request to the
   site's own address (`PIXELREEL_URL`), signed with the reel store's secret (`PIXELREEL_S3_SECRET`), and is
   never put in the store or the log, as it may be somebody's photo or letter. It costs the writing begun
   by the old copy, a few pence at most. The visitor's go is counted once.
@@ -144,7 +147,9 @@ wrong:
    passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
    GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
-2. It waits for any other build of the service to finish, so two deploys never overlap.
+2. It waits for any other build of the service to finish. Two deploys can still be on their way at once, one building as
+   the other goes live, so it asks live once more just before step 4, and stops where live has a commit that main did not
+   have when this one began: else the older of the two could land on top of the newer.
 3. It starts building the site's image ("The image, in two", below). While that builds it backs up
    Message in a Bottle's notes, and stops if one is already lost ("Keeping the notes safe", below).
 4. It runs `gcloud run deploy pixelreel --image <what was built> --region europe-west1
@@ -216,13 +221,17 @@ When something goes wrong:
   `gcloud builds describe <id> --region europe-west1 --format="value(results.images[0].name,results.images[0].digest)"`,
   then `gcloud run deploy pixelreel --image <name>@<digest> --region europe-west1 --project pixelreel-515501 --quiet`
   and `npm run live-check -- --commit <sha>`. That keeps every setting too.
-- **The live check fails**: the earlier revision is still there, and the deploy names it. Put it
+- **The live check fails**, or a check could not be made: the earlier revision is still there, and the deploy's last line
+  names it, whatever it was that went wrong. Look at the site first: where only the connection of whoever deploys died, it
+  is live and well, and `npm run live-check` says so. Else put the earlier one
   back with `npm run rollback -- <earlier revision>` (`scripts/rollback.mjs`; `npm run rollback`
   alone lists the latest revisions, the one serving and those too old). A deploy after a rollback
   gets no traffic until `npm run rollback -- --latest` sends it there, so put main right, deploy,
   then run that. Never send traffic to a revision with `gcloud run services update-traffic` by hand.
-- **The oldest revision it is safe to roll back to is `pixelreel-00168-lq8`** (18 Dec 2026, commit
-  46541e88). Every revision before it was built before pull 678, and as it starts it deletes every
+- **The oldest revision it is safe to roll back to is `pixelreel-00248-8bw`** (24 Dec 2026, commit
+  7544e505). Every one before it was built before pull 1145, and tells anybody who has a reel's link what
+  somebody typed to make it. And every one before `pixelreel-00168-lq8` (18 Dec 2026, commit
+  46541e88) was built before pull 678, and as it starts it deletes every
   kept reel of a typed question made since (`saved: ... were taken away` in its log), so they are
   written and paid for again. `npm run rollback` refuses those (`TOO_OLD` in `scripts/rollback.mjs`,
   where a later change of the same kind adds its own line) unless given `--force`. If an older
@@ -299,6 +308,9 @@ the next begun five seconds in, and the last one ends a second after the work do
   as somebody's request reaches it: a new copy's first may come before the traffic does.
 - **Nothing is held for ever.** Work still going after 20 minutes is let go of, and so is everything 20 minutes after
   anybody last asked the site for anything. The log says so (`keep awake: let go of ...`). It goes on whenever somebody next asks.
+  Whoever only asks for `/health` is nobody: a timer may call it all day, and each call is paid for as long as its answer takes.
+- **Its counts are looked at once a minute, and nothing is held for that** (`service/tally.mjs`): a look is not work. On 24 December 2026
+  each was, by an oversight, a request held open for a second, every minute until 20 minutes after the last visitor. With nobody there for that long it does not look at all.
 - **One copy at most** (`--max-instances 1`): with more, its request might reach another.
 - **What somebody paid is theirs before Stripe has its answer**, so it never waits for the next visitor; the email that says so
   is work held for, as every email is. Where a page asks Stripe itself and is answered first, as Stripe was slow, the asking is
@@ -461,8 +473,8 @@ pixelreel-claude-key --data-file=-`) and a new revision ("A key that is refused"
 change them. What each reel took is in the logs: look for lines that start `try:`.
 
 To switch it off again: `--update-env-vars PIXELREEL_TRY=0`. To stop new reels in a hurry and keep the box, with the reels
-kept ready still to play: `--update-env-vars PIXELREEL_TRIES_PER_DAY=0`; visitors are told that is all for today. To let
-them in again: `--remove-env-vars PIXELREEL_TRIES_PER_DAY`.
+kept ready still to play: `--update-env-vars PIXELREEL_TRIES_PER_DAY=0`; visitors are told that none can be made
+just now, over the box as they come and in the step before Pay. To let them in again: `--remove-env-vars PIXELREEL_TRIES_PER_DAY`.
 
 ### A key that is refused
 
@@ -511,7 +523,7 @@ each step changing nothing a visitor sees until the last:
    ```
 
    Nothing there needs a rule that deletes by age: an account is deleted by closing it, a day's sums (`days/`) are a
-   few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes and the day's sending times.
+   few numbers, and a sign-in (`signins/<id>`) holds no address, only hashes, the day's sending times, and when an email there last came back (`SignIns.became`).
 3. **Google sign-in** (optional; without it there is email only): in Google Cloud, APIs and Services, the OAuth
    consent screen (External, app name Pixel Reel, scopes `openid` and `email` only, the privacy page's address), then
    an OAuth client of type Web application with the redirect URI `https://pixelreel.pro/account/google/back`. Keep its
@@ -530,7 +542,8 @@ each step changing nothing a visitor sees until the last:
    address taken as unchecked. Keep its client ID and a client secret, which runs out: write down when.
 4. **Resend**: verify the sending domain (its DNS records) and choose the sign-in address, such as
    `Pixel Reel <signin@pixelreel.pro>`. The key is Message in a Bottle's `PIXELREEL_RESEND_KEY`, already a secret
-   where it is set; sign-in emails come first on its free 100 a day.
+   where it is set; sign-in emails come first on its free 100 a day. On a bigger plan, say how many may go in a day with
+   `PIXELREEL_MAILS_A_DAY=<number>`: until 25 Dec 2026 the 100 was in the code, so buying one changed nothing.
 5. **Secrets**, each from a file so that it is never typed or shown (as above): `pixelreel-turnstile-secret`,
    `pixelreel-google-secret`, `pixelreel-facebook-secret` and `pixelreel-microsoft-secret` where those are used, and
    `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
@@ -612,7 +625,7 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 stop. Never only set `PIXELREEL_TILL=0`, or switch off the front door, while anybody pays: Stripe goes on taking their money, and they have
 nowhere to stop it. Cancel every subscription in Stripe first.
 
-**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote (the first plan, or a move to a bigger one;
+**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote, to the end of the day the last of them is said to be (the first plan, or a move to a bigger one;
 their account and our emails name the sum), and cancel the subscription at once. Their plan ends with it.
 
 ### The owner's page
@@ -795,12 +808,17 @@ To make sure:
   backup [--of namehero]` makes one and checks it holds every note; `npm run deploy` makes one of
   Pixel Reel's before every deploy. `npm run bottles-safe -- list [--of namehero]` lists them.
   Make one of NameHero's before changing anything there.
-- **A check that nothing has gone**: every note in the last backup must still be listed by the
-  service. `npm run bottles-safe -- check` says `LOST: ...` for any that is not, with the command
-  that puts it back. `npm run deploy` checks that the new version lists every note the old one
+- **A check that nothing has gone**: every note backed up since 25 December 2026 must still be listed
+  by the service (until then only the last backup was looked at; all 238 of them were gone through that
+  day, and no note had ever gone). They are in `kept.txt` beside the backups (`namehero/kept.txt` for
+  NameHero's), each with the newest whole backup that has it. `npm run bottles-safe -- check` says
+  `LOST: ...` for any that is not listed, with the command that puts it back, and goes on saying so
+  until it is back, however many backups are made meanwhile. Where somebody asks for a note to be
+  deleted, it goes from its place, from every backup (or `restore` would bring it back) and last from
+  `kept.txt`, by hand. `npm run deploy` checks that the new version lists every note the old one
   did, and stops before deploying if a note is already lost.
 - **Once a day**: `npm run bottles-safe -- daily` (run every hour or so by a watch) does both
-  places: a backup when the last is a day old, and the check; it prints only when a note is lost
+  places: a backup when the last whole one is a day old, and the check; it prints only when a note is lost
   or a check could not be made (each place on its own, so one that cannot be reached is said and
   the other still looked at), never nothing when something is wrong. It needs a gcloud signed in
   to the project and the NameHero SFTP key; each gcloud call can take about a minute,
@@ -809,7 +827,7 @@ To make sure:
   compare <site> [<site> ...]` says, for each site, how many notes each place holds and every
   note only one has or whose state differs.
 - **Putting back**: `npm run bottles-safe -- restore <backup> [--of namehero]` copies back every
-  file of that backup the place no longer has; it never replaces or deletes anything there, so a note marked
+  file of that backup the place no longer has (cut off, run it again until it ends well: a picture may still be missing); it never replaces or deletes anything there, so a note marked
   since is kept as it is now. Between backups, the bucket keeps a deleted or replaced file for 7
   days (soft delete): `gcloud storage ls --soft-deleted gs://pixelreel-515501-reels/bottles/<id>/`
   and `gcloud storage restore` bring one back.

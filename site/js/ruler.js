@@ -124,8 +124,8 @@ export function startRuler() {
     x = null;   // the band goes to what the keyboard reached, as it is
     soon();
   });
-  // a press may have started or stopped a reel, and Easier reading may have switched the ruler
+  // a press may have started or stopped a reel, or one started by itself, which the ruler lay over until something was touched (25 Dec 2026), and Easier reading may have switched the ruler
   // and once the page has scrolled under a pointer held still, it lines up with the words now there
-  for (const kind of ['click', 'keyup', 'comfort', 'resize', 'scrollend']) addEventListener(kind, soon);
+  for (const kind of ['click', 'keyup', 'comfort', 'resize', 'scrollend', 'reelplay', 'reelend']) addEventListener(kind, soon);
   place();
 }

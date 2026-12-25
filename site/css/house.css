@@ -15,7 +15,7 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
 .house-pigeon { position: absolute; z-index: 1; top: 0; left: calc(var(--c) * 6); width: calc(var(--c) * 30); height: auto; }
 .house-sheet { height: calc(var(--c) * 17); overflow: hidden; background: #fffefa; color: #54575f; border: 3px solid #141b2d; border-bottom: 0; padding: 0.9rem 1.1rem 0; font-family: Georgia, 'Times New Roman', serif; font-size: 0.78rem; line-height: 1.45; letter-spacing: 0; word-spacing: 0; }
 .house-sheet p { max-width: none; margin: 0 0 0.5rem; }
-.house-board { background: #141b2d; border: 6px solid #c98a12; color: #f8f7dd; padding: 0.6rem 1rem 0.8rem; margin-bottom: calc(var(--c) * -3); position: relative; z-index: 1; scroll-margin-top: 6rem; }
+.house-board { background: #141b2d; border: 6px solid #c98a12; color: #f8f7dd; padding: 0.6rem 1rem 0.8rem; margin-bottom: calc(var(--c) * -3); position: relative; z-index: 1; scroll-margin-top: calc(var(--bar, 6rem - var(--u)) + var(--u) - 6rem); }   /* right under the bar, as section[id] in site.css: the bar's room was kept twice, and on a small phone its last row was off the screen */
 .house-board ol { list-style: none; margin: 0; padding: 0; }
 .house-board li + li { border-top: 2px solid #2b3650; }
 .house-board a { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr) auto; column-gap: 0.9rem; align-items: center; padding: 0.4rem 0.3rem 0.45rem 0; color: #f8f7dd; text-decoration: none; }
@@ -54,9 +54,10 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
 .floor-office { --wall: #e8b84a; --on: #141b2d; --room: url(/site/art/house-office.png); }
 .floor-vault { --wall: #574f64; --on: #f8f7dd; --room: url(/site/art/house-vault.png); }
 .floor-voice .floor-words { padding-bottom: 1rem; }
-.floor-voices { width: max-content; box-sizing: border-box; max-width: calc(100% - 1.6rem); margin: 0 calc(var(--c) * 5) calc(var(--c) * 14); background: #fffcf2; color: #141b2d; border: 3px solid #141b2d; }
+.floor-voices { width: max-content; box-sizing: border-box; max-width: calc(100% - 1.6rem); margin: 0 calc(var(--c) * 5) calc(var(--c) * 14); --focus: var(--ink); background: var(--card); color: var(--ink); border: 3px solid var(--line); }   /* on the paper's own card, as the narrators' own are: on Dark paper their names were dark on dark (25 Dec 2026) */
 .floor-voices[open] { width: auto; }
 .floor-voices summary { padding: 0.8rem 1.1rem; font-weight: 700; cursor: pointer; }
+.floor-voices summary:focus-visible { outline-offset: calc(var(--u) * -2); }   /* on the panel, whose colours it goes by: round it, it lay on the wall */
 .floor-voices .voices { width: auto; padding: 0 1.1rem 1.2rem; margin: 0; }
 #ask { grid-column: 1 / -1; }
 /* the soil, from the foot of the front door down, as wide as the window: it hangs from the first cellar, and is cut off with the page */
@@ -105,9 +106,18 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
   .house-last { padding-inline: 1.25rem; }
 }
 @media (max-width: 370px) { main { --c: 2.5px; } }
+/* on most phones a hair smaller, and "2 free every month." and the rest go on one line. Bigger letters somebody chose stay as big */
+@media (min-width: 375px) and (max-width: 480px) { html:not([data-size="2"], [data-size="3"]) .floor-answer { font-size: clamp(1.65rem, 9cqi, 2rem); } }
 /* the biggest letters on a small phone: the answers keep the arrows' room */
 @container (max-width: 15rem) { .house-board a { grid-template-columns: 2.1rem minmax(0, 1fr); column-gap: 0.7rem; } .house-board a::after { display: none; } .house-board strong { font-size: 1.2rem; } }
 /* OpenDyslexic is a third wider: "companies.", the longest word said big, still goes on one line in the narrowest room and on the board */
 html[data-font="opendyslexic"] .floor-answer { font-size: min(clamp(2rem, 3.3vw, 2.75rem), 11.5cqi); }
 html[data-font="opendyslexic"] .house-board strong { font-size: min(1.32rem, (100cqi - 5.2rem) / 8.8); }
 @container (max-width: 15rem) { html[data-font="opendyslexic"] .house-board strong { font-size: min(1.2rem, (100cqi - 3.1rem) / 9.4); } }
+/* the line round what the keyboard is on goes by the wall it stands on, and not by the paper: blue on brown earth, or gold on a yellow office, was not to be seen */
+main { --focus: #141b2d; }
+.house-board, .house-car, .house-last { --focus: #ffffff; }
+@media (min-width: 960.02px) { .floor:is(.floor-check, .floor-voice, .floor-play, .floor-vault) { --focus: #ffffff; } }
+/* a printer leaves the walls out, and pale words with them. Out they go wherever it is asked to print them, too: black words on them would be no better */
+@media print { .house-board, .house, .floor { background: none; } .house-board :is(a, strong, .board-yes), .floor, .house-last { color: #000; } .floor-voices, .house-ground { display: none; } }
+@media (orientation: landscape) and (max-height: 500px) { .house-board { scroll-margin-top: 0; } }   /* a phone on its side, where the bar goes up with the page (site.css): here, as this file comes after that one */

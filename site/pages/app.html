@@ -4,90 +4,115 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
 -->
 <link rel="stylesheet" href="/site/css/pocket.css">
 <script src="/site/js/whichphone.js"></script>
-<!-- It opens differently on each device (whichphone.js, before anything is drawn): on an iPhone with the presses themselves, as nothing on a page can
+<!-- It opens differently on each device (whichphone.js, before anything is drawn): on an iPhone with what it is for, and then the presses, as nothing on a page can
      do it there; on an Android phone with one button, and what the phone asks back; on a computer with the square to point a phone at. Beside it, a
-     phone that pesters, with a gap on it, and which shows each press to whoever would rather try it there first (pocket.js; 24 Dec 2026) -->
+     phone that pesters, whose worst app gives way to Pixel Reel, and which shows each press to whoever would rather try it there first (pocket.js; 24 Dec 2026) -->
 <section class="section pocket" aria-labelledby="pocket-title">
   <div class="wrap duo">
     <div class="head">
-      <h1 id="pocket-title">Room for a little one?</h1>
-      <p class="lead"><strong>Put Pixel Reel on your phone.</strong> One press opens it.</p>
-      <p class="pocket-have" data-in-app>You have it. This is Pixel Reel, on your home screen.</p>
-
-      <div class="pocket-way" data-not-app>
-        <!-- an Android phone: the browser does it, where it has offered to; where it has not, the presses under it (`data-by-hand`) -->
-        <div class="pocket-android">
-          <a class="btn btn-gold btn-big" href="#how" data-install>Add Pixel Reel to your phone</a>
-          <div class="pocket-asks">
-            <p>Your phone asks you this. Press Install.</p>
-            <div class="asks" aria-hidden="true"><b>Install app?</b><span class="asks-what">{{sprite:reelie:1}}<span>Pixel Reel<br>pixelreel.pro</span></span><span class="asks-keys"><span>Cancel</span><span>Install</span></span></div>
-          </div>
-        </div>
-        <p class="said" role="status" data-install-says></p>
-        <p class="taps-why" role="status"></p>
-        <!-- the presses, on the phone in hand: pocket.css shows only its own first one -->
-        <ol class="taps" aria-label="What to press">
-          <li class="tap-inside"><span class="tap-key">{{sprite:link:2}}</span><span>Open this page in <b class="in-safari">Safari</b><b class="in-chrome">Chrome</b> first</span></li>
-          <li class="tap-there"><span class="tap-key tap-word" aria-hidden="true">Add</span><span>Then press the big button on it</span></li>
-          <li class="tap-lines"><span class="tap-key">{{sprite:pagemenu:2}}</span><span>Press this, to the left of the address <small>Not there? Look for {{sprite:dotsacross:1}} or {{sprite:share:1}}</small></span></li>
-          <li class="tap-dots"><span class="tap-key">{{sprite:dotsacross:2}}</span><span>Press this, to the right of the address <small>Not there? Look for {{sprite:share:1}}</small></span></li>
-          <li class="tap-more"><span class="tap-key">{{sprite:dots:2}}</span><span>Press this, to the right of the address</span></li>
-          <li class="tap-fox"><span class="tap-key">{{sprite:dots:2}}</span><span>Press this, beside the address</span></li>
-          <li class="tap-further"><span class="tap-key tap-word" aria-hidden="true">More</span><span>Press <b>More</b></span></li>
-          <li class="tap-app"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Add app to Home screen</b></span></li>
-          <li class="tap-share"><span class="tap-key">{{sprite:share:2}}</span><span>Press <b>Share</b></span></li>
-          <li class="tap-home"><span class="tap-key">{{sprite:addhome:2}}</span><span>Slide the list up. Press <b>Add to Home Screen</b></span></li>
-          <li class="tap-shortcut"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Install and create shortcut</b></span></li>
-          <li class="tap-add"><span class="tap-key tap-word" aria-hidden="true">Add</span><span>Press <b>Add</b></span></li>
-          <li class="tap-install"><span class="tap-key tap-word" aria-hidden="true">Install</span><span>Press <b>Install</b></span></li>
-        </ol>
-        <button class="pocket-try" type="button" data-practise>Try it on this phone first</button>
-        <!-- a computer: the page itself, handed to the phone in the other hand -->
-        <div class="pocket-computer">
-          <div class="pocket-aim">{{scan}}<p>Point your phone's camera at this.</p></div>
-          <button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it</button>
-          <p class="said" id="app-sent" role="status"></p>
-          <p class="pocket-show">See what you will press: <button class="btn btn-paper btn-small" type="button" data-practise="lines">on an iPhone</button> <button class="btn btn-paper btn-small" type="button" data-practise="more">on Android</button></p>
-        </div>
-      </div>
+      <h1 id="pocket-title"><span class="whole">Every app pesters you.</span> <span class="whole">This one waits.</span></h1>
+      <p class="lead"><strong>Pixel Reel waits for a letter.</strong> Take its photo, and a short cartoon tells you what it says.</p>
+      <p class="pocket-go" data-not-app><a class="btn btn-gold" href="#do">Put it on my home screen</a></p>
+      <p class="pocket-have" data-in-app>You have it. This is Pixel Reel.</p>
     </div>
 
-    <figure class="fone" aria-label="A drawing of a phone. There is a gap on its home screen, and Pixel Reel would fit in it.">
-      <p class="sr-only" role="status" data-fone-said></p>
-      <div class="fone-screen">
-        <div class="fone-top" aria-hidden="true"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
-        <p class="fone-says" aria-hidden="true"><b>{{homefirst}}</b><span>{{homesends}}</span></p>
-        <ul class="home" data-at="home">{{homescreen}}</ul>
-        <div class="fone-page" data-at="menu more share list further app yes" hidden>
-          <div class="fone-web" aria-hidden="true">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
-          <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="fox" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button></div>
-          <div class="fone-list" data-at="share"><button class="fone-key" type="button" data-press="share">Share {{sprite:share:2}}</button><span aria-hidden="true">Bookmarks</span><span aria-hidden="true">Find on page</span></div>
-          <div class="fone-list" data-at="list"><span aria-hidden="true">Copy</span><span aria-hidden="true">Bookmark</span><button class="fone-key" type="button" data-press="list">Add to Home Screen {{sprite:addhome:2}}</button><span aria-hidden="true">Print</span></div>
-          <div class="fone-list" data-at="more"><span aria-hidden="true">New tab</span><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="install">Install and create shortcut</button><span aria-hidden="true">Settings</span></div>
-          <div class="fone-list" data-at="further"><span aria-hidden="true">Bookmark page</span><span aria-hidden="true">Find in page</span><button class="fone-key" type="button" data-press="further">More</button><span aria-hidden="true">Settings</span></div>
-          <div class="fone-list" data-at="app"><span aria-hidden="true">Translate page</span><button class="fone-key" type="button" data-press="app">Add app to Home screen {{sprite:addhome:2}}</button><span aria-hidden="true">Save as PDF</span></div>
-          <div class="fone-list fone-ask" data-at="yes"><span class="asks-what" aria-hidden="true">{{sprite:reelie:1}}<span>Pixel Reel</span></span><button class="fone-key" type="button" data-press="yes">Add</button></div>
+    <div class="fone-side">
+      <div class="fone-over">
+        <p class="fone-ask-first" data-fone-asks>Which one do you never open? <b>Press it.</b></p>
+        <span class="fone-waits" aria-hidden="true">{{sprite:reelie:3}}</span>
+      </div>
+      <figure class="fone" aria-label="A drawing of a phone, full of apps. Press the one you never open, and Pixel Reel takes its place.">
+        <p class="sr-only" role="status" data-fone-said></p>
+        <div class="fone-screen">
+          <div class="fone-top" aria-hidden="true"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
+          <p class="fone-says" aria-hidden="true"><b>{{homefirst}}</b><span>{{homesends}}</span></p>
+          <ul class="home" data-at="home">{{homescreen}}</ul>
+          <!-- two letters land on it, one after the other, and this is what each says -->
+          <div class="fone-reel" data-letter="0" aria-hidden="true" hidden><div class="fone-set">{{banked:wheelie-bin:4}}<span class="fone-day"><i>Thu</i><i>Fri</i></span></div><strong>Your bin day moves to Friday.<br>That is all it says.</strong></div>
+          <div class="fone-reel" data-letter="1" aria-hidden="true" hidden><div class="fone-set">{{icon:money:4}}<span class="fone-day"><i></i><i>14 Jan</i></span></div><strong>It wants £84 by 14&nbsp;January.<br>That is all it says.</strong></div>
+          <span class="fone-letter" aria-hidden="true">{{icon:letter:4}}</span>
+          <div class="fone-page" data-at="menu more share list further app addpage tohome yes" hidden>
+            <div class="fone-web" aria-hidden="true">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
+            <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="fox" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button><button class="fone-key" type="button" data-press="three" aria-label="The three lines">{{sprite:threelines:2}}</button></div>
+            <div class="fone-list" data-at="share"><button class="fone-key" type="button" data-press="share">Share {{sprite:share:2}}</button><span aria-hidden="true">Bookmarks</span><span aria-hidden="true">Find on page</span></div>
+            <div class="fone-list" data-at="list"><span aria-hidden="true">Copy</span><span aria-hidden="true">Bookmark</span><button class="fone-key" type="button" data-press="list">Add to Home Screen {{sprite:addhome:2}}</button><span aria-hidden="true">Print</span></div>
+            <div class="fone-list" data-at="more"><span aria-hidden="true">New tab</span><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="install">Install and create shortcut</button><span aria-hidden="true">Settings</span></div>
+            <div class="fone-list" data-at="further"><span aria-hidden="true">Bookmark page</span><span aria-hidden="true">Find in page</span><button class="fone-key" type="button" data-press="further">More</button><span aria-hidden="true">Settings</span></div>
+            <div class="fone-list" data-at="app"><span aria-hidden="true">Translate page</span><button class="fone-key" type="button" data-press="app">Add app to Home screen {{sprite:addhome:2}}</button><span aria-hidden="true">Save as PDF</span></div>
+            <div class="fone-list" data-at="addpage"><span aria-hidden="true">Downloads</span><button class="fone-key" type="button" data-press="addpage">Add page to {{sprite:addhome:2}}</button><span aria-hidden="true">Settings</span></div>
+            <div class="fone-list" data-at="tohome"><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="tohome">Home screen</button></div>
+            <div class="fone-list fone-ask" data-at="yes"><span class="asks-what" aria-hidden="true">{{sprite:reelie:1}}<span>Pixel Reel</span></span><button class="fone-key" type="button" data-press="yes">Add</button></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <div class="pocket-way" id="do" data-not-app>
+      <!-- an Android phone: the browser does it, where it has offered to; where it has not, the presses under it (`data-by-hand`) -->
+      <div class="pocket-android">
+        <a class="btn btn-gold btn-big" href="#how" data-install>Add Pixel Reel to your phone</a>
+        <div class="pocket-asks">
+          <p>Your phone asks you this. Press Install.</p>
+          <div class="asks" aria-hidden="true"><b>Install app?</b><span class="asks-what">{{sprite:reelie:1}}<span>Pixel Reel<br>pixelreel.pro</span></span><span class="asks-keys"><span>Cancel</span><span>Install</span></span></div>
         </div>
       </div>
-    </figure>
+      <p class="said" role="status" data-install-says></p>
+      <p class="taps-why" role="status"></p>
+      <!-- the presses, on the phone in hand: pocket.css shows only its own first one -->
+      <ol class="taps" aria-label="What to press">
+        <li class="tap-inside"><span class="tap-key">{{sprite:link:2}}</span><span>Open <b class="in-safari">Safari</b><b class="in-chrome">Chrome</b>. Type <b>pixelreel.pro<wbr>/app</b></span></li>
+        <li class="tap-there"><span class="tap-key tap-word" aria-hidden="true">Add</span><span>Then press the big button there</span></li>
+        <li class="tap-lines"><span class="tap-key">{{sprite:pagemenu:2:The three lines.}}</span><span>Press this, to the left of the address. <small>Not there? Look for {{sprite:dotsacross:1:the three dots}} or {{sprite:share:1:the Share key}}</small></span></li>
+        <li class="tap-dots"><span class="tap-key">{{sprite:dotsacross:2:The three dots.}}</span><span>Press this, to the right of the address. <small>Not there? Look for {{sprite:share:1:the Share key}}</small></span></li>
+        <li class="tap-more"><span class="tap-key">{{sprite:dots:2:The three dots.}}</span><span>Press this, to the right of the address</span></li>
+        <li class="tap-fox"><span class="tap-key">{{sprite:dots:2:The three dots.}}</span><span>Press this, beside the address</span></li>
+        <li class="tap-three"><span class="tap-key">{{sprite:threelines:2:The three lines.}}</span><span>Press this, at the bottom right of the screen</span></li>
+        <li class="tap-addpage"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Add page to</b></span></li>
+        <li class="tap-tohome"><span class="tap-key tap-word" aria-hidden="true">Home</span><span>Press <b>Home screen</b></span></li>
+        <li class="tap-further"><span class="tap-key tap-word" aria-hidden="true">More</span><span>Press <b>More</b></span></li>
+        <li class="tap-app"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Add app to Home screen</b></span></li>
+        <li class="tap-share"><span class="tap-key">{{sprite:share:2}}</span><span>Press <b>Share</b></span></li>
+        <li class="tap-home"><span class="tap-key">{{sprite:addhome:2}}</span><span>Slide the list up. Press <b>Add to Home Screen</b></span></li>
+        <li class="tap-shortcut"><span class="tap-key">{{sprite:addhome:2}}</span><span>Press <b>Install and create shortcut</b>. <small>On some, it says <b>Add to Home screen</b></small></span></li>
+        <li class="tap-add"><span class="tap-key tap-word" aria-hidden="true">Add</span><span>Press <b>Add</b></span></li>
+        <li class="tap-install"><span class="tap-key tap-word" aria-hidden="true">Install</span><span>Press <b>Install</b></span></li>
+      </ol>
+      <button class="pocket-try" type="button" data-practise>Practise on the drawn phone first</button>
+      <!-- a computer: the page itself, handed to the phone in the other hand -->
+      <div class="pocket-computer">
+        <div class="pocket-aim">{{scan}}<p>Point your phone's camera at this. Then press the link that comes up.</p></div>
+        <button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link</button>
+        <p class="said" id="app-sent" role="status"></p>
+        <p class="pocket-show">See what you will press: <span><button class="btn btn-paper btn-small" type="button" data-practise="lines">on an iPhone</button> <button class="btn btn-paper btn-small" type="button" data-practise="more">on Android</button></span></p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="section section-tint" id="how" aria-labelledby="how-title">
   <div class="wrap">
-    <h2 id="how-title">Every way, written down</h2>
+    <h2 id="how-title" data-not-app>What to press, written down</h2>
     <dl class="written">
       <div data-not-app><dt>iPhone or iPad, in Safari</dt><dd><ol>
-        <li>Press {{sprite:pagemenu:1}} to the left of the address. On some, it is {{sprite:dotsacross:1}} to the right.</li>
-        <li>Press <b>Share</b>. If you can see {{sprite:share:1}} already, start here.</li>
+        <li>Press {{sprite:pagemenu:1:the three lines}} to the left of the address. On some, it is {{sprite:dotsacross:1:the three dots}} to the right.</li>
+        <li>Press <b>Share</b>. If you can see {{sprite:share:1:the Share key}} already, start here.</li>
+        <li>Slide the list up. Press <b>Add to Home Screen</b>.</li>
+        <li>Press <b>Add</b>.</li></ol></dd></div>
+      <div data-not-app><dt>iPhone or iPad, in Chrome</dt><dd><ol>
+        <li>Press {{sprite:share:1:the Share key}} beside the address.</li>
         <li>Slide the list up. Press <b>Add to Home Screen</b>.</li>
         <li>Press <b>Add</b>.</li></ol></dd></div>
       <div data-not-app><dt>Android phone, in Chrome</dt><dd><ol>
-        <li>Press {{sprite:dots:1}} to the right of the address.</li>
+        <li>Press {{sprite:dots:1:the three dots}} to the right of the address.</li>
         <li>Press <b>Install and create shortcut</b>. On some, it says <b>Add to Home screen</b>.</li>
         <li>Press <b>Install</b>.</li></ol></dd></div>
+      <div data-not-app><dt>Samsung phone, in its own browser</dt><dd><ol>
+        <li>Press {{sprite:threelines:1:the three lines}} at the bottom right of the screen.</li>
+        <li>Press <b>Add page to</b>.</li>
+        <li>Press <b>Home screen</b>.</li>
+        <li>Press <b>Add</b>.</li></ol></dd></div>
       <div data-not-app><dt>Android phone, in Firefox</dt><dd><ol>
-        <li>Press {{sprite:dots:1}} beside the address.</li>
+        <li>Press {{sprite:dots:1:the three dots}} beside the address.</li>
         <li>Press <b>More</b>.</li>
         <li>Press <b>Add app to Home screen</b>.</li>
         <li>Press <b>Add</b>.</li></ol></dd></div>

@@ -2,12 +2,12 @@
 export const question = 'How do vending machines know a coin?', title = 'THE COIN TEST';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'It doesn\'t recognise a coin by its picture. Vending machines measure its size and metal, checking them against a genuine coin.',
-  'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it is pushed straight back out.',
+  'Most machines don\'t go by the picture on a coin. They measure its size and metal, and check that they fit a genuine coin.',
+  'A coin too wide or too thick won\'t fit the slot, and one too small can drop straight to the return cup. The right size rolls on.',
   'Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type.',
-  'The machine compares that pattern with its stored pattern for each coin it accepts. A close match means the size and metal are right together.',
-  'If they match, it adds the value and unlocks your drink. If they don\'t, it drops the coin into the return cup below.',
-  'That\'s why a washer or foreign coin is rejected, even when the slot fits. Looking right isn\'t enough; it has to measure right too.'
+  'The machine compares those currents with the pattern it has stored for each coin it accepts. A close match means the size and metal are right together.',
+  'If all is right, it adds the coin\'s value towards your drink. If not, it drops the coin into the return cup below.',
+  'That\'s why a washer or foreign coin is nearly always turned down, even when the slot fits. Looking right isn\'t enough; it has to measure right too.'
 ];
 export const seconds = [7.2, 7.8, 8.6, 8.2, 7, 7.9];
 

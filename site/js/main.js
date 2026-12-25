@@ -6,15 +6,16 @@ import { startApp } from './app.js';
 import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
+import { startLeaving } from './leave.js';
 import { startDoor, startLookingIn } from './door.js';
 import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
-import { startPlace } from './place.js';
+import { askFirst, startPlace } from './place.js';
 import { startPocket } from './pocket.js';
-import { startMaking } from './notes.js';
-import { ReelPlayer } from './player.js';
+import { startMaking, startOwn } from './notes.js';
+import { hushUnseen, ReelPlayer } from './player.js';
 import { loadReel } from './reels.js';
 import { startPosterMeta } from './posters.js';
 import { startRuler } from './ruler.js';
@@ -33,7 +34,7 @@ import { startWatching } from './watch.js';
 const wake = (part, ...given) => { try { return part(...given); } catch (fault) { setTimeout(() => { throw fault; }); } };
 
 wake(startOnePress);   // before anything hears a click: the second of a double-click on a button is let go
-wake(startCounting);   // first, so that it hears every reel played
+wake(startCounting, askFirst);   // first, so that it hears every reel played
 const link = /^#sign(in|ed)=/.test(location.hash);   // before the front door takes it out of the address
 if (document.documentElement.dataset.came !== undefined) import('./came.js').then(({ startCame }) => startCame({ link }), () => { /* this page is not counted */ });   // the owner's own count, where they have a page
 wake(startComfort);
@@ -54,6 +55,7 @@ wake(startVoice);   // before the box, so that its first words say who was chose
 wake(startDoor);   // before the box too: where the front door is on, the box asks it for a robot check (door.js)
 wake(dropOldWords);   // before the box, which shows what is left
 wake(startShared, wake(startMaking));   // The box on the home page, then what a phone shared to it
+if (document.querySelector('.strip-box > #mynotes:not([hidden])')) wake(startOwn);   // and in the last square of the comic under one of our own reels, to make one of theirs
 wake(startMine);
 wake(startMineHere);
 wake(startLookingIn);   // after the box and the lists, which say what it finds
@@ -62,16 +64,27 @@ wake(startSending);
 wake(startSheet);   // before the players load their reels, so it hears when one is ready
 wake(startKept);   // before the page a reel is watched on asks for its reel, so it hears when that is ready
 wake(startWatching);
+wake(startLeaving);
 wake(startSignal);
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {
   const player = new ReelPlayer(root);
+  hushUnseen(player);
   if (root.closest('section.watch')) player.takePageKeys();   // an example's own page is that reel's, as a made reel's is
   const { reel } = root.dataset, breath = () => new Promise((go) => setTimeout(go));
   // read first, then drawn, and between the two whatever was pressed is answered: in one go they held a slow phone for a quarter of a second (24 Dec 2026)
   loadReel(reel).then(breath, () => { /* asked for again as it is loaded, which says what went wrong */ }).then(() => player.load(reel)).then(() => player.playPressed(), (err) => console.error(err));
 }
-// On paper a closed question has no answer: open them all for the printing, and close again the ones that were.
+// A picture lost as the signal went, on the Examples' wall or in an answer's comic, is asked for again as it comes back: a browser never does by itself,
+// and it was an empty frame until the page was loaded again (25 Dec 2026)
+const looksAgain = () => {
+  for (const image of document.images) if (image.complete && !image.naturalWidth && image.currentSrc) image.setAttribute('src', image.getAttribute('src'));
+};
+addEventListener('online', looksAgain);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) looksAgain(); });   // on wifi that only stopped passing anything, no signal is ever said to be back
+// On paper a closed question has no answer: open them all for the printing, and close again the ones that were. And a picture nobody has come to yet is
+// fetched there and then: Safari printed an empty square for it.
 addEventListener('beforeprint', () => {
+  for (const image of document.querySelectorAll('img[loading="lazy"]')) image.loading = 'eager';
   for (const closed of document.querySelectorAll('details:not([open])')) { closed.open = true; closed.dataset.forPaper = ''; }
 });
 addEventListener('afterprint', () => {

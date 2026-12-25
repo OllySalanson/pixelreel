@@ -188,8 +188,8 @@ describe('the plan that gives it', () => {
     assert.match(page('you', own), /id="own-end-key"/);   // on their account's own page
     assert.doesNotMatch(page('you', own), /\{\{/);
     assert.doesNotMatch(privacyDoor(on).nobody + tillWords(on.till).payterms, /own ending|own name/);
-    assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or delete your account/);
-    assert.match(tillWords(own.till).payterms, /If your reels end with your own name, only give a name and a logo that are yours to use/);
+    assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or\s+delete your account/);
+    assert.match(tillWords(own.till).payterms.replaceAll('**', ''), /If your reels end with your own name, only give a name and a logo that are yours to use/);
   });
 });
 
@@ -227,6 +227,48 @@ describe('first in the queue', () => {
     await assert.rejects(never.begin('a third', { own: { first: true } }), BusyError, 'as many of them may wait as of the others');
     assert.deepEqual(await Promise.all(ids.map(async (id) => (await never.status(id)).first)), [true, true]);
     assert.equal(never.voiceJob(await never.status(ids[0])).first, true, 'as its status says, which is what a restart reads');
+  });
+});
+
+describe('a video, and a reel somebody else is having made', () => {
+  const video = (made, held) => async (dir) => { made.push(JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')).title); await held; };
+
+  it('has a member\'s video made before the others asked for, each in the order they came, and after a restart too', async () => {
+    const store = freshStore(), made = [], record = async (dir) => { await fakeRecord(dir); };
+    let go;
+    const held = new Promise((ok) => { go = ok; }), reels = new Reels({ store, record, video: video(made, held), videoAfterVoice: false });
+    const make = async (title, own = null) => { const { id } = await reels.begin(title, { own }); await reels.write(id, { ...tea, title }); return id; };
+    const ids = [];
+    for (const [title, own] of [['one', null], ['two', null], ['three', null], ['a member', { first: true }], ['another', { first: true }]]) ids.push(await make(title, own));
+    await reels.idle();
+    for (const id of ids) await reels.requestVideo(id);
+    assert.deepEqual(reels.queue.map(({ first }) => first === true), [true, true, false, false], 'one is in hand');
+    go();
+    await reels.idle();
+    assert.deepEqual(made, ['one', 'a member', 'another', 'two', 'three']);
+    // and lined up so again by the next copy, by what its status says
+    const next = new Reels({ store, record, video: () => new Promise(() => {}), videoAfterVoice: false }), asked = { ...await next.status(ids[3]), video: 'queued', videoAsked: true };
+    await next.goOnWith(asked);
+    assert.deepEqual([...next.active, ...next.queue].map(({ kind, first }) => [kind, first]), [['video', true]]);
+  });
+
+  it('is made first from when a member joins it, being written or waiting to be read', async () => {
+    const read = [];
+    let go;
+    const held = new Promise((ok) => { go = ok; });
+    const reels = new Reels({ store: freshStore(), record: async (dir) => { read.push(JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')).title); await held; await fakeRecord(dir); }, video: async () => {}, atOnce: { here: 1 } });
+    const begin = async (title) => (await reels.begin(title)).id, write = (id, title) => reels.write(id, { ...tea, title });
+    const ids = {};
+    for (const title of ['in hand', 'one', 'waiting', 'two', 'being written']) ids[title] = await begin(title);
+    for (const title of ['in hand', 'one', 'waiting', 'two']) await write(ids[title], title);
+    await reels.begin('beside one nobody pays for', { beside: ids.one });
+    for (const title of ['waiting', 'being written']) await reels.begin('a member\'s', { beside: ids[title], own: { first: true } });
+    for (const by = Date.now() + 5000; Date.now() < by && !((await reels.status(ids.waiting)).first && reels.writing.get(ids['being written']).first);) await new Promise((ok) => { setTimeout(ok, 5); });
+    await write(ids['being written'], 'being written');
+    go();
+    await reels.idle();
+    assert.deepEqual(read, ['in hand', 'waiting', 'being written', 'one', 'two']);
+    assert.equal((await reels.status(ids['being written'])).first, true, 'and its video too, by its status');
   });
 });
 

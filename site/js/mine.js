@@ -6,6 +6,7 @@
 // The top half touches no page, so Node can test it.
 import { forgetReel, putRight, reelPoster } from './kept.js';
 import { reelie } from './landscape.js';
+import { ANSWER_MS, reach, within } from './older.js';
 import { restsOn, sameAgain } from './onepress.js';
 import { CANNOT_PLAY, haveReel, showOf, unreached, waitingFor } from './reels.js';
 import { startShots } from './shots.js';
@@ -21,17 +22,18 @@ export const FINE = ['ordinary', 'everyday'];
 /** Where the list is kept, in the browser's own storage. */
 export const MINE = 'pixelreel-mine';
 
-/** The most reels listed that someone was sent: older ones drop off the end (they are still where they were). */
+/** The most reels listed that someone was sent and has not saved: older ones drop off the end (they are still where they were). */
 export const MOST = 30;
 
 /**
  * The list, newest first, with no more than MOST of the reels someone was sent. Every reel they made stays, however many:
  * its key, the only way to delete it, is kept nowhere else, and the thirty-first once pushed the first off with no word
- * said (free to paying, 23 Dec 2026).
+ * said (free to paying, 23 Dec 2026). So does every one they pressed Save to Your reels on, which thirty more opened after it
+ * took off Your reels, untold (24 Dec 2026).
  */
 export function trimMine(reels) {
   let sent = 0;
-  return reels.filter((reel) => reel.key || ++sent <= MOST);
+  return reels.filter((reel) => reel.key || reel.saved || ++sent <= MOST);
 }
 
 /** From how many reels Your reels has a line to find one by its name: fewer are all in sight (boot.js counts the same). */
@@ -48,6 +50,52 @@ const plain = (words) => String(words ?? '').normalize('NFD').replace(/\p{M}/gu,
 export function findsReel(name, words) {
   const called = plain(name);
   return plain(words).split(' ').every((word) => called.includes(word));
+}
+
+/** How well a reel called `name` answers `words`, best first: 0 where each is a word of its name ("cat" for "cats" too), 1 where each begins one, else 2 ("cat" in "catching" came before every cat). */
+export function findRank(name, words) {
+  const said = plain(name).split(/[^\p{L}\p{N}]+/u), sought = plain(words).split(' ').filter(Boolean);
+  if (sought.every((word) => said.some((one) => one === word || one === `${word}s` || `${one}s` === word))) return 0;
+  return sought.every((word) => said.some((one) => one.startsWith(word))) ? 1 : 2;
+}
+
+/** When a reel came to be somebody's: when they made it, or, for one they were sent, last opened it. */
+const cameOf = (reel) => reel.made || reel.seen;
+
+const dayOf = (at) => { const day = new Date(at); return new Date(day.getFullYear(), day.getMonth(), day.getDate()); };
+
+/** When a reel came, as its poster says it: Today, Yesterday, the day of the week for the last week, then its date, with its year where that is another. */
+export function whenWords(at, now = Date.now()) {
+  if (!at) return '';
+  const days = Math.round((dayOf(now) - dayOf(at)) / 86_400_000), day = new Date(at);
+  if (days <= 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return day.toLocaleDateString('en-GB', { weekday: 'long' });
+  return day.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
+}
+
+/** Where a tab keeps which months of Your reels are open. */
+const TINS = 'pixelreel-mine-open';
+
+/**
+ * How many reels are out on the shelf, the newest first, where there are too many for all of them (SHELF_ALL): on a phone one
+ * large and ten small, two across, and on a laptop ten, five across. The rest are put by, each month's in a tin.
+ */
+export const SHELF = 11, SHELF_WIDE = 10, SHELF_ALL = 25;
+
+const monthOf = (reel) => { const day = new Date(cameOf(reel)); return `${day.getFullYear()}-${day.getMonth() + 1}`; };
+
+/** The reels that are put by, by the month they came: [{ month, says, reels }], the latest first. None where all are out. */
+export function tinsOf(reels, shelf = SHELF, now = Date.now()) {
+  if (reels.length <= SHELF_ALL) return [];
+  const tins = [];
+  for (const reel of reels.slice(shelf)) {
+    const month = monthOf(reel), day = new Date(cameOf(reel)), says = day.toLocaleDateString('en-GB', { month: 'long', ...(day.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
+    // the rest of a month whose newest are out says so: "December, 14 reels" was not all of December's
+    if (tins.at(-1)?.month !== month) tins.push({ month, says: month === monthOf(reels[shelf - 1]) ? `Earlier in ${says}` : says, reels: [] });
+    tins.at(-1).reels.push(reel);
+  }
+  return tins;
 }
 
 /** What a screen reader is told as the list is narrowed to `found` of its reels. */
@@ -67,7 +115,9 @@ export function tidyMine(reel) {
     made: Number.isFinite(reel.made) ? reel.made : 0,
     seen: Number.isFinite(reel.seen) ? reel.seen : 0,
     ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {}),
-    ...(reel.kept === true ? { kept: true } : {})
+    ...(reel.kept === true ? { kept: true } : {}),
+    ...(reel.saved === true ? { saved: true } : {}),   // kept to play with no internet (kept.js): never dropped off the end of the list
+    ...(reel.filmed === true ? { filmed: true } : {})   // its video has been sent, or saved (sendit.js), so a line changed since is not in what somebody else has (line.js)
   };
 }
 
@@ -183,7 +233,7 @@ export function forgetMine(storage, id, now = Date.now()) {
   const before = readMine(storage, now), reels = before.filter((reel) => reel.id !== id);
   if (reels.length !== before.length) {
     writeMine(storage, reels);
-    goneMine(storage, before.find((reel) => reel.id === id), now);
+    goneMine(storage, before.find((reel) => reel.id === id), now, { sure: true });   // told of a moment ago, the account may have it and this device not know so: it came back (25 Dec 2026)
   }
   return reels;
 }
@@ -317,9 +367,12 @@ export const mineStorage = () => deviceStorage() ?? NOWHERE;
 export async function deleteMine(storage, reel, { ask = fetch, told = () => {} } = {}) {
   let status, answer = null;
   try {
-    const res = await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key } });
-    status = res.status;
-    if (status === 200) answer = await res.json?.().catch(() => null);
+    // only so long, as anything asked of the service is: on a line that died half way its keys stayed grey for good, before somebody who may be frightened (24 Dec 2026)
+    await within(ANSWER_MS.page, async (signal) => {
+      const res = await ask(`/r/${reel.id}`, { method: 'DELETE', headers: { 'x-reel-key': reel.key }, signal });
+      status = res.status;
+      if (status === 200) answer = await res.json?.().catch(() => null);
+    });
   } catch {
     return 'unreached';
   }
@@ -335,11 +388,13 @@ export async function deleteMine(storage, reel, { ask = fetch, told = () => {} }
  * for good, once they say yes. The only Delete was on a reel's card in Your reels, so whoever was frightened had to keep it there to be
  * rid of it (24 Dec 2026). `kept` says whether it could be put on the list; `gone` lets go of whatever else this browser has of it; and
  * `leave` goes from its page, which would only say there is no reel. No stands where Delete it stood, so two quick taps delete nothing.
+ * Where there is no reel to keep (`there`), as it failed, Keep it is away, and its place is still the one of Yes, delete it. Gives what looks at that again.
  */
-export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch }) {
+export function startAway(line, { storage, reel, kept, gone, leave, there = () => true, ask = fetch }) {
   const says = line.querySelector('[role=status]'), [keep, remove] = line.querySelectorAll('button'), was = says.textContent;
   let sure = false;
-  const put = (words, yes, no) => { says.textContent = words; keep.textContent = yes; remove.textContent = no; };
+  const look = () => { if (!remove.hidden) keep.hidden = !sure && !there(); };
+  const put = (words, yes, no) => { says.textContent = words; keep.textContent = yes; remove.textContent = no; look(); };
   keep.addEventListener('click', async () => {
     if (!sure) {
       if (!kept()) { says.textContent = 'This browser cannot keep it.'; return; }
@@ -365,6 +420,8 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
     if (sure) put('Delete it for good?', 'Yes, delete it', 'No');
     else put(was, 'Keep it', 'Delete it');
   });
+  look();
+  return look;
 }
 
 /**
@@ -375,7 +432,7 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
  */
 export function askPlay(plays, id) {
   if (!plays.has(id)) {
-    const asked = fetch(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then((res) => (res.ok ? res.json() : res.status === 404 ? { state: 'gone' } : null)).catch(() => null);
+    const asked = reach(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then(({ ok, status, answer }) => (ok || (status === 404 && answer?.state === 'gone') ? answer : null)).catch(() => null);
     plays.set(id, asked);
     asked.then((play) => { if ((!play || play.unsaid || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
     asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
@@ -396,6 +453,22 @@ export async function learnNames(storage, plays, draw, waits = SAID_MS) {
 
 /** The states of a reel still being made. */
 const MAKING = ['writing', 'queued', 'recording'];
+
+/** How often Your reels asks again after one still being made, while it is looked at, and how many times: for about six minutes, and a reel takes one or two. */
+export const MADE_MS = 10_000, MADE_ASKS = 36;
+
+/** What each poster is called with nothing drawn on it. */
+const unsigned = new WeakMap();
+
+/**
+ * Calls `poster` by the `sign` on its picture too, before when it came: "How to read your gas meter. Recording. Today". A picture says nothing to a screen reader, so whoever
+ * listens was told of a reel still being made, or gone, or that could not be, as of any other (25 Dec 2026). In small letters, as capitals may be spelled out; with no sign, by its name alone.
+ */
+export function nameWithSign(poster, sign = null) {
+  if (!unsigned.has(poster)) unsigned.set(poster, poster.getAttribute('aria-label') ?? '');
+  const name = unsigned.get(poster), title = poster.querySelector('.poster-title')?.textContent.trim() ?? '', at = name.startsWith(title) ? /^[.?!]?/.exec(name.slice(title.length))[0].length + title.length : name.length;
+  poster.setAttribute('aria-label', sign ? `${name.slice(0, at)} ${sign[0]}${sign.slice(1).toLowerCase()}.${name.slice(at)}` : name);
+}
 
 /** Puts the picture of reel `id` in its poster (reelPoster), from what the service says of it (askPlay). */
 function drawPicture(poster, id, plays) {
@@ -418,8 +491,10 @@ function drawPicture(poster, id, plays) {
       const sign = !play || (hushed && play.state === 'ready') ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
         : play.state === 'ready' ? CANNOT_PLAY.sign : MAKING.includes(play.state) ? waitingFor(play).sign : null;
       if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed', 'ready'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
+      nameWithSign(poster, sign);
       return;
     }
+    nameWithSign(poster);
     canvas.dataset.reel = id;
     startShots(poster);
   });
@@ -427,9 +502,13 @@ function drawPicture(poster, id, plays) {
 
 /** Whose a reel in the list is, in words. One they made that stayed on a phone they are signed out of has no key there (apart, together.js), and is theirs all the same. */
 export const whoseMine = (reel) => (reel.key || reel.made ? 'Made by you' : 'Sent to you');
+/** And as Your reels does: when it came, and whose it is only where it is not theirs; and, on the newest, what it taught (site.css). */
+function shelfPoster(reel) {
+  const poster = reelPoster(reel.id, calledMine(reel), reel.key || reel.made ? '' : whoseMine(reel), whenWords(cameOf(reel)));
+  poster.append(Object.assign(document.createElement('span'), { className: 'poster-taught' }));
+  return poster;
+}
 
-/** A reel's poster as the lists show it: its name, and whose it is. */
-const minePoster = (reel) => reelPoster(reel.id, calledMine(reel), whoseMine(reel), '');
 
 /** How many of someone's reels, the newest, the home page asks after, to take off those that have gone (dropGone). */
 export const HOME_MOST = 4;
@@ -467,8 +546,10 @@ export function startMineHere() {
   if (!document.getElementById('make')) return;
   const storage = mineStorage(), plays = new Map(), { dataset } = document.documentElement;
   const look = () => {
-    if (readMine(storage).length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
+    const reels = readMine(storage);
+    if (reels.length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
     else delete dataset.mine;
+    if (reels.some((reel) => reel.key || reel.made)) dataset.begun = 'yes'; else delete dataset.begun;   // one made here, not only sent
   };
   // those the service says have gone come off the list
   const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) look(); });
@@ -494,7 +575,7 @@ const elsewhere = (e) => e.key === MINE || e.key === null;
 export function startMine() {
   const block = document.getElementById('mine');
   if (!block) return;
-  const list = document.getElementById('mine-list'), said = document.getElementById('mine-said'), storage = mineStorage();
+  const list = document.getElementById('mine-list'), tins = document.getElementById('mine-tins'), edit = document.getElementById('mine-edit'), said = document.getElementById('mine-said'), storage = mineStorage();
   const finder = document.getElementById('mine-find'), findBox = document.getElementById('mine-find-box'), found = document.getElementById('mine-found');
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
   const button = (text, cls = 'plain-btn') => Object.assign(el('button', cls, text), { type: 'button' });
@@ -503,7 +584,30 @@ export function startMine() {
   // before Claude named it): asked once a visit, however often the list is drawn
   const plays = new Map();
   const playOf = (id) => askPlay(plays, id);
-  const picture = (poster, id) => drawPicture(poster, id, plays);
+  const picture = (poster, id) => {
+    drawPicture(poster, id, plays);
+    playOf(id).then((play) => {
+      if (typeof play?.taught === 'string') poster.querySelector('.poster-taught').textContent = play.taught;
+      follow(poster, id, play ? play.state : making.has(id) ? 'recording' : null);   // one ask lost says nothing of it: it is asked after again
+    });
+  };
+  // one still being made is asked after again, till it is ready: whoever left its page to wait here found WRITING on it until they loaded the page again (25 Dec 2026)
+  const making = new Map();
+  const follow = (poster, id, state) => {
+    const { timer, asks = 0 } = making.get(id) ?? {};
+    clearTimeout(timer);
+    if (!MAKING.includes(state)) {
+      if (making.delete(id)) { names(); tidy(); }
+      return;
+    }
+    const later = () => {
+      // out of the list while something else is looked for in it, it is asked after once it is back. Drawn afresh, the new one is as it comes near (clearTimeout, above)
+      if (document.hidden || !block.contains(poster)) { making.set(id, { timer: setTimeout(later, MADE_MS), asks }); return; }
+      making.set(id, { asks: asks + 1 });
+      picture(poster, id);
+    };
+    making.set(id, asks < MADE_ASKS ? { timer: setTimeout(later, MADE_MS), asks } : { asks });
+  };
   // and only as its poster comes near the screen (`looked`): every reel somebody made is listed, and a list of hundreds would
   // ask of them all, and draw all their pictures, before one was looked at. One it says has gone comes off the list then
   const looked = new Set();
@@ -524,40 +628,61 @@ export function startMine() {
   // The page's own status line, out of sight and outside the list, says it to a screen reader;
   // of a reel gone, the place it leaves says it, as it is given the keyboard.
   let told = null;
-  const tell = (reel, words, at = -1) => {
-    told = words ? { id: reel.id, words, gone: at >= 0, at } : null;
+  const tell = (reel, words, at = -1, found = -1) => {   // `at` is its place among them all, and `found` its place among those found by a name
+    told = words ? { id: reel.id, words, gone: at >= 0, at, found, month: monthOf(reel) } : null;
     said.textContent = told?.gone ? '' : words;
   };
   // the button that was pressed has the keyboard back, in its row drawn afresh, and the page stays where it is: the
   // reel's poster had it, and the browser scrolled the page up to the poster's top to show it, 150 pixels at the
   // biggest letters, so the reel jumped down under her (round 138, Maureen)
   // (known by what it does, never by its words, which a browser that translates the page changes)
-  const backTo = (reel, does) => list.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelector(`[data-does="${does}"]`)?.focus({ preventScroll: true });
+  const backTo = (reel, does) => block.querySelector(`a[href="/r/${reel.id}"]`)?.closest('li')?.querySelector(`[data-does="${does}"]`)?.focus({ preventScroll: true });
 
-  // With many reels, one is found by its name: each letter written leaves in the list only the reels whose names have
-  // every word of it, and the rest are out of sight, not gone (overnight round 2: fourteen reels were 3,000 pixels of
-  // posters on a computer and 6,000 on a phone, with nothing to find one by but looking at each). The list is not drawn
-  // again for it, so no picture is. `tells` when someone has just written in the line, for a screen reader.
+  // With many reels, one is found by its name: each letter written leaves in sight only the reels whose names have every word
+  // of it, those whose names say it best first (findRank), out of whatever tin they are in; and with nothing written they are
+  // all back where they were. The posters are moved, never drawn again. `tells` when someone has just written in the line, for
+  // a screen reader.
+  let shelves = [];   // each list on the page and the reels in it, in order: the shelf, then every tin
   function narrow(tells = false) {
-    if (!finder) return;
-    const reels = [...list.children].filter((item) => !item.classList.contains('mine-gone'));
+    const all = shelves.flatMap(({ items }) => items), reels = all.filter((item) => !item.classList.contains('mine-gone'));
     const many = reels.length >= FIND_FROM;
     if (many) document.documentElement.dataset.many = 'yes';
-    else { delete document.documentElement.dataset.many; findBox.value = ''; }
-    let shown = 0;
-    for (const item of reels) {
-      // by its name on the page too, which a browser that translates the page changes
-      item.hidden = ![item.called, item.querySelector('.poster-title')?.textContent].some((name) => findsReel(name, findBox.value));
-      if (!item.hidden) shown++;
-    }
-    found.hidden = shown > 0 || reels.length === 0;
-    if (tells) said.textContent = findBox.value.trim() ? foundWords(shown) : '';
+    else { delete document.documentElement.dataset.many; if (findBox) findBox.value = ''; }
+    // by its name on the page too, which a browser that translates the page changes
+    const sought = findBox?.value.trim() ?? '', names = (item) => [item.called, item.querySelector('.poster-title')?.textContent ?? ''].filter((name) => findsReel(name, sought));
+    const finds = sought ? reels.filter((item) => names(item).length) : [];
+    // one found by its name and deleted says so where it was, till something else is written
+    if (tells && told) told.found = -1;
+    const place = sought && told?.found >= 0 ? all.find((item) => item.classList.contains('mine-gone')) : null;
+    if (sought) {
+      const best = finds.map((item) => ({ item, rank: Math.min(...names(item).map((name) => findRank(name, sought))) })).sort((a, b) => a.rank - b.rank).map(({ item }) => item);
+      if (place) best.splice(told.found, 0, place);
+      list.replaceChildren(...best);
+    } else for (const { into, items } of shelves) into.replaceChildren(...items);
+    for (const item of all) item.classList.toggle('mine-newest', !sought && item === all[0] && !item.classList.contains('mine-gone'));
+    if (tins) tins.hidden = Boolean(sought) || shelves.length < 2;
+    if (found) found.hidden = !sought || finds.length > 0 || Boolean(place);
+    if (tells) said.textContent = sought ? foundWords(finds.length) : '';
   }
+  // Rename and Delete stand under every reel once they are asked for, and until they are done with. The key says both: "Edit" told none of eight readers that
+  // it is where a reel is deleted (25 Dec 2026)
+  const EDITS = 'Rename or delete';
+  edit?.addEventListener('click', () => {
+    const on = block.toggleAttribute('data-edit');
+    edit.firstElementChild.textContent = on ? 'Done' : EDITS;
+  });
   findBox?.addEventListener('input', () => narrow(true));
-  finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel:not([hidden]) a')?.focus(); });   // Enter goes to the first one found
+  finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel a')?.focus(); });   // Enter goes to the first one found
   findBox?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && findBox.value) { findBox.value = ''; narrow(true); } });
 
-  function draw(reels = readMine(storage)) {
+  // the tins that are open, by their months, however often the list is drawn; and in this tab, as a browser that loads the page afresh for Back had shut the one a reel
+  // was played out of (24 Dec 2026)
+  const opened = new Set();
+  try { for (const month of JSON.parse(sessionStorage.getItem(TINS) ?? '[]')) opened.add(month); } catch { /* a browser that keeps nothing: they start shut */ }
+  const keepOpened = () => { try { sessionStorage.setItem(TINS, JSON.stringify([...opened])); } catch { /* nor here */ } };
+  const wide = matchMedia('(min-width: 48rem)');   // as site.css has it
+  function draw() {
+    const reels = readMine(storage).sort((a, b) => cameOf(b) - cameOf(a));   // by when they came, as their posters say
     const gone = told?.gone ? told : null;
     block.hidden = reels.length === 0 && !gone;
     // none after all (boot.js counted one this list does not, or the last has gone): the
@@ -565,13 +690,15 @@ export function startMine() {
     if (block.hidden) delete document.documentElement.dataset.mine;
     const none = document.getElementById('mine-none');
     if (none) none.hidden = !block.hidden;
+    // a few of them are larger on a laptop, and one on its own as large as there is room for (site.css)
+    if (reels.length === 1) block.dataset.few = 'one'; else if (reels.length < 5) block.dataset.few = ''; else delete block.dataset.few;
     near.disconnect();
     const items = reels.map((reel, at) => {
       // one made here is theirs, and can be deleted for good; one only opened here can be taken off the list, and its key
       // says so (round 57: "Remove" under one and "Delete" under the other, with nothing to say why they differ)
       const item = el('li', 'mine-reel');
       item.called = calledMine(reel);   // what it is found by (narrow)
-      const poster = minePoster(reel);
+      const poster = shelfPoster(reel);
       poster.dataset.mine = reel.id;
       if (looked.has(reel.id)) picture(poster, reel.id);
       else near.observe(poster);
@@ -609,7 +736,9 @@ export function startMine() {
           const name = newName(reel, box.value);
           if (!name) { done(''); return; }   // nothing to change: let be, as Cancel does
           updateMine(storage, reel.id, { name });
-          done('Renamed.');
+          // not of one taken off in another tab meanwhile, which has gone from the list by now, nor where the browser reads and will not write
+          const now = readMine(storage).find((one) => one.id === reel.id);
+          done(!now ? '' : now.name === name ? 'Renamed.' : 'This browser cannot keep it.');
         });
         cancel.addEventListener('click', () => done(''));
         box.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(''); });
@@ -630,9 +759,9 @@ export function startMine() {
         };
         // a reel that has gone leaves its place, which is given the keyboard and says so
         const goneFrom = (words) => {
-          tell(reel, words, at);
+          tell(reel, words, at, findBox?.value.trim() ? [...list.children].indexOf(item) : -1);
           draw();
-          list.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
+          block.querySelector('.mine-gone > p')?.focus({ preventScroll: true });
         };
         if (!reel.key) {
           ask('Take it off your list?', 'Yes, remove it', () => {
@@ -653,12 +782,28 @@ export function startMine() {
       });
       return item;
     });
+    // the newest on the shelf, and with many, the rest in a tin for each month, which opens where it stands
+    const put = tinsOf(reels, wide.matches ? SHELF_WIDE : SHELF), out = items.length - put.reduce((sum, tin) => sum + tin.reels.length, 0);
+    shelves = [{ into: list, items: items.slice(0, out) }];
+    let from = out;
+    tins?.replaceChildren(...put.map(({ month, says, reels: inside }) => {
+      const tin = el('details', 'mine-tin'), lid = el('summary', 'mine-lid'), into = el('ul', 'posters mine-list');
+      lid.append(...(document.getElementById('mine-can')?.content.cloneNode(true).childNodes ?? []), el('span', 'mine-month', says), el('span', 'mine-many', `${inside.length} ${inside.length === 1 ? 'reel' : 'reels'}`));
+      into.setAttribute('aria-label', `Your reels of ${says}`);
+      into.setAttribute('role', 'list');
+      tin.open = opened.has(month);
+      tin.addEventListener('toggle', () => { if (tin.open) opened.add(month); else opened.delete(month); keepOpened(); });
+      shelves.push({ into, items: items.slice(from, from += inside.length) });
+      tin.append(lid, into);
+      return tin;
+    }));
     if (gone) {
       const place = el('li', 'mine-reel mine-gone'), words = Object.assign(el('p', null, gone.words), { tabIndex: -1 });
       place.append(words, el('span', 'mine-keys'));   // the room a reel's buttons have under it, so the next is as far away as ever
-      items.splice(Math.min(gone.at, items.length), 0, place);
+      // on the shelf or in its month's tin, once each has its reels: counted as one of them, it moved a reel into the wrong month in every tin before it. The last of its month leaves no tin: then after the shelf
+      const nth = gone.at < out ? 0 : put.findIndex(({ month }) => month === gone.month) + 1, before = shelves.slice(0, nth).reduce((sum, { items: its }) => sum + its.length, 0);
+      shelves[nth].items.splice(gone.at - before, 0, place);
     }
-    list.replaceChildren(...items);
     narrow();
   }
   draw();
@@ -670,13 +815,14 @@ export function startMine() {
   addEventListener('pageshow', (e) => { if (e.persisted) { plays.clear(); looked.clear(); tell(null, ''); draw(); } });
   // a reel made, renamed or taken off in another tab is in the list as soon as it is (elsewhere)
   addEventListener('storage', (e) => { if (elsewhere(e)) redraw(); });
+  wide.addEventListener('change', redraw);   // a tablet turned over, or a window made wider
   // the list as it is now, drawn for something nobody pressed here, but not while a name is being changed or a delete asked
   // about: closing either draws the list as it is by then. The keyboard stays where it was
   function redraw() {
-    if (list.querySelector('.mine-rename, .mine-sure')) return;
-    const was = list.contains(document.activeElement) ? document.activeElement : null, href = was?.closest('li')?.querySelector('a')?.getAttribute('href');
+    if (block.querySelector('.mine-rename, .mine-sure')) return;
+    const was = block.contains(document.activeElement) ? document.activeElement : null, href = was?.closest('li')?.querySelector('a')?.getAttribute('href');
     draw();
-    const item = href ? list.querySelector(`a[href="${href}"]`)?.closest('li') : null;
+    const item = href ? block.querySelector(`a[href="${href}"]`)?.closest('li') : null;
     if (!item) return;
     const again = was.matches('a') ? item.querySelector('a') : item.querySelector(`[data-does="${was.dataset.does}"]`);
     again?.focus({ preventScroll: true });

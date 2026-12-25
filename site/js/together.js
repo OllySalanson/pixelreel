@@ -25,7 +25,7 @@ function asOne(a, b) {
   const [last, other] = lately(b) > lately(a) ? [b, a] : [a, b], named = (b.named ?? 0) > (a.named ?? 0) ? b : a;
   return tidyMine({
     id: a.id, title: last.title === WRITING_TITLE ? other.title : last.title, name: named.name || a.name || b.name, named: named.named,
-    key: a.key || b.key, made: Math.max(a.made, b.made), seen: Math.max(a.seen, b.seen), kept: Boolean(a.kept || b.kept)
+    key: a.key || b.key, made: Math.max(a.made, b.made), seen: Math.max(a.seen, b.seen), kept: Boolean(a.kept || b.kept), saved: Boolean(a.saved || b.saved), filmed: Boolean(a.filmed || b.filmed)
   });
 }
 
@@ -41,7 +41,7 @@ export function together(a, b) {
   for (const reel of kept) gone.delete(reel.id);
   let made = 0;
   return {
-    reels: trimMine(kept).filter((reel) => !reel.key || ++made <= MOST_MADE),
+    reels: trimMine(kept).filter((reel) => !(reel.key || reel.saved) || ++made <= MOST_MADE),
     gone: [...gone].map(([id, at]) => ({ id, at })).sort((x, y) => y.at - x.at || (x.id < y.id ? -1 : 1)).slice(0, MOST_GONE)
   };
 }

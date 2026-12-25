@@ -74,7 +74,7 @@ export const FILM = { wide: 107, high: 61 };
  */
 export const TRY_FILMS = {
   'how-do-bees-make-honey': 1, 'how-do-fireflies-glow': 5, 'how-do-supermarkets-get-you-to-buy-more': 4, 'how-do-the-holes-get-into-swiss-cheese': 4,
-  'how-do-touchscreens-feel-your-finger': 4, 'how-do-you-keep-cut-flowers-alive-longer': 5, 'how-do-you-make-a-strong-password': 1,
+  'how-do-touchscreens-feel-your-finger': 4, 'how-do-you-keep-cut-flowers-alive-longer': 5, 'how-do-you-make-a-strong-password': 2,
   'how-do-you-open-a-stuck-jar': 3, 'how-do-you-stop-a-door-squeaking': 6, 'how-does-a-compass-know-where-north-is': 1,
   'how-does-a-fridge-keep-cold': 4, 'how-does-a-heavy-ship-float': 5, 'how-does-a-key-know-its-own-lock': 2, 'how-does-a-plane-stay-up': 4,
   'how-does-a-qr-code-still-work-when-torn': 6, 'how-does-a-toilet-flush-with-no-power': 2, 'how-does-a-whole-song-fit-in-a-phone': 6,
@@ -91,7 +91,13 @@ export const TRY_FILMS = {
   'why-does-mint-taste-cold': 5, 'why-does-popcorn-pop': 4, 'why-does-shaken-cola-explode': 4, 'why-does-toothpaste-ruin-orange-juice': 5,
   'why-does-turning-it-off-and-on-again-work': 1, 'why-does-your-tummy-rumble': 3, 'why-dont-microwaves-heat-the-plate': 4,
   'how-do-pigeons-find-their-way-home': 5, 'how-does-a-phone-know-its-your-face': 1, 'why-do-boomerangs-come-back': 2,
-  'why-do-wheels-spin-backwards-in-films': 6, 'why-does-the-tower-of-pisa-lean': 6, 'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 6, 'why-is-the-sea-salty': 2
+  'why-do-wheels-spin-backwards-in-films': 6, 'why-does-the-tower-of-pisa-lean': 6, 'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 6, 'why-is-the-sea-salty': 2,
+  'why-is-space-dark-if-the-sun-is-so-bright': 4, 'how-do-you-spot-a-fake-email': 2, 'why-do-you-walk-in-and-forget-why': 4,
+  'what-actually-is-inflation': 1, 'why-do-you-jolt-awake-as-you-fall-asleep': 3, 'why-does-time-speed-up-as-you-get-older': 3,
+  'how-do-banks-make-money-from-savings': 4, 'what-actually-is-the-cloud': 1, 'how-does-a-small-debt-grow-so-big': 1,
+  'how-does-insurance-make-any-money': 1, 'how-does-a-phone-charge-with-no-wire': 2,
+  'how-did-people-wake-before-alarm-clocks': 4, 'how-do-vending-machines-know-a-coin': 4, 'how-do-they-get-the-caffeine-out-of-coffee': 5,
+  'how-does-a-video-call-cross-the-ocean': 6, 'why-is-a-banknote-worth-anything': 4
 };
 
 /** The name a thing to try goes by in answers/. */

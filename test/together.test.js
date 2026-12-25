@@ -74,6 +74,12 @@ describe('two lists of reels put together', () => {
     }
   });
 
+  it('knows on the laptop that its video was sent from the phone, as a line changed there is not in it', () => {
+    const [reel] = together({ ...none, reels: [made(1, { filmed: true })] }, { ...none, reels: [made(1, { seen: T0 + 50 })] }).reels;
+    assert.equal(reel.filmed, true);
+    assert.equal('filmed' in together({ ...none, reels: [made(1)] }, none).reels[0], false);
+  });
+
   it('leaves out a reel taken off on either, unless it was opened again since', () => {
     const list = { reels: [made(1), made(2)], gone: [] };
     assert.deepEqual(together(list, { reels: [], gone: [{ id: id(1), at: T0 + 10 }] }), { reels: [made(2)], gone: [{ id: id(1), at: T0 + 10 }] });
@@ -107,6 +113,18 @@ describe('an account\'s reels on every device', () => {
     assert.equal(await keepTogether(laptop, { ask, now: () => T0 + 2 }), true);
     assert.deepEqual(readMine(laptop), readMine(phone));
     assert.equal(asked.length, 3, 'the laptop had nothing to tell');
+  });
+
+  it('leaves off a reel taken off here while the account was being told of it', async () => {
+    const { ask } = service(), phone = device();
+    rememberMine(phone, { id: id(1), title: 'Reel 1', key: 'k' }, T0);
+    await keepTogether(phone, { ask, now: () => T0 + 1 });
+    rememberMine(phone, { id: id(2), title: 'Reel 2', key: 'k' }, T0 + 5);
+    // told of it, and it is taken off here before the answer comes
+    const cut = async (path, init) => { const answer = await ask(path, init); if (init?.method === 'POST') { await answer.json(); forgetMine(phone, id(2), T0 + 6); throw new TypeError('the page was closed'); } return answer; };
+    await assert.rejects(keepTogether(phone, { ask: cut, now: () => T0 + 6 }));
+    await keepTogether(phone, { ask, now: () => T0 + 7 });
+    assert.deepEqual(readMine(phone).map((reel) => reel.id), [id(1)]);
   });
 
   it('takes a reel deleted, or taken off, on one off the others, and carries a new name', async () => {

@@ -83,10 +83,22 @@ export function currentPlace(storage = deviceStorage()) {
   return chosenPlace(storage) ?? guessPlace({ zone: ownZone(), languages: globalThis.navigator?.languages ?? [] }) ?? ANYWHERE;
 }
 
+/** The clocks of a browser that will not say where it is: that of nowhere in particular. */
+const NOWHERE = /^(?:UTC|UCT|GMT|Zulu|Universal|Greenwich|Etc\/.+)$/;
+
+/**
+ * Whether the law wants whoever has this device asked before they are counted: by where they are, or by where they say they are. A browser that hides where
+ * it is may be anywhere, so it is taken to, unless they have said themselves (25 Dec 2026).
+ */
+export function askFirst(storage = deviceStorage()) {
+  const chosen = chosenPlace(storage), zone = ownZone(), guess = guessPlace({ zone, languages: globalThis.navigator?.languages ?? [] });
+  return [chosen, guess].some((place) => ASK_FIRST.includes(place)) || (!isPlace(chosen) && (guess === null || NOWHERE.test(zone ?? '')));
+}
+
 /** Whether whoever has this device is not to be counted (came.js): they said so, their browser asks every site not to, or the law where they are wants them asked first. */
 export function uncounted(storage = deviceStorage()) {
   const { globalPrivacyControl: gpc, doNotTrack: dnt } = globalThis.navigator ?? {};
-  return countedOff() || !mayCount({ gpc, dnt }) || ASK_FIRST.includes(currentPlace(storage));
+  return countedOff() || !mayCount({ gpc, dnt }) || askFirst(storage);
 }
 
 /**

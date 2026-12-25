@@ -141,6 +141,11 @@ export function connectionOf(address) {
   return `${whole.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
+/** A connection as what is sent to it is counted: as connectionOf, but an IPv6 one's first three parts (its /48), as a home may be given many a /64. A copy, as a part of a header kept keeps all of it. */
+const lineOf = (address) => String(Buffer.from(connectionOf(address).replace(/^([^:]*:[^:]*:[^:]*):.*::\/64$/, '$1::/48')));
+
+const GIB = 2 ** 30;
+
 /** True if `address` is in one of `ranges`, each written like 192.0.2.0/24 (or one address). */
 export function inRanges(address, ranges) {
   const ip = ipv4Number(address);
@@ -264,6 +269,76 @@ export class EachDay {
 }
 
 /**
+ * How many GiB may be sent to one internet connection in a UTC day: some 8,000 whole visits, where a school of a thousand has two or three GiB. And how many
+ * to everybody before the site's owner is told: ten times an ordinary day (25 Dec 2026).
+ */
+export const SENT_PER_DAY = 20, SENT_TELLS = 30;
+
+/** The largest things here, which a visit needs least: films, the press pack and what reads a PDF. */
+const LARGE = /\.(?:mp4|webm|mov|zip)$|^\/site\/pdf\//;
+
+/** A connection's day is kept in so many parts, each counted once it is all sent: no visitor fills one, so nothing is written down for them. */
+const PARTS = 80;
+
+/** Addresses that are nobody's on the internet: a computer's own, a private network's, and what a proxy that says nothing leaves. */
+const NOBODYS = ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16'];
+const isSomebodys = (address) => isIP(address) > 0 && !inRanges(address, NOBODYS) && !/^(?:::1?$|f[cd]|fe[89ab])/i.test(address);
+
+/**
+ * What has been sent to each connection in a UTC day, and whether one has had its share: room(caller, path), and sent(caller, path, bytes) once an answer has gone.
+ * Google charges for what is sent, so nothing here is sent to one connection without end. The largest things (LARGE) stop at half its share: a whole mobile
+ * network may share an address, and where one phone in it asks for a film all day, everybody else's pages and reels still come. Nobody who asks through Claude
+ * (/mcp, from `ranges`) is refused, as they all share a few addresses, nor anybody whose address is not one of the internet's, as then everybody would seem one.
+ *
+ * Counted in `tally`, so that a release does not clear it, though a changed setting begins again, or in memory. `perDay` is in GiB, 0 for no limit. `tell` is called with what its owner should know, once
+ * a day for each: { many } GiB sent to everybody, once it is `tells`, or { one } true, where a connection has had all of its share.
+ */
+export class Sent {
+  constructor({ perDay = SENT_PER_DAY, ranges = CLAUDE_ADDRESSES, tells = SENT_TELLS, tally = null, tell = () => {}, log = () => {}, now = () => Date.now() } = {}) {
+    Object.assign(this, { perDay, part: (perDay || SENT_PER_DAY) * GIB / PARTS, ranges, tells, tell, log, now, day: 0, over: 0, left: new Map() });
+    Object.assign(this, { each: counterOf(tally, `sent-${perDay}`, DAY, now), all: counterOf(tally, 'sent-all', DAY, now), told: counterOf(tally, 'sent-told', DAY, now) });
+  }
+
+  room(caller, path = '') {
+    return !this.perDay || !this.#counted(caller, path) || this.each.since(this.#today(), lineOf(caller)) < (LARGE.test(path) ? PARTS / 2 : PARTS);
+  }
+
+  sent(caller, path, bytes) {
+    const today = this.#today();
+    for (this.over += bytes; this.over >= GIB; this.over -= GIB) this.all.add();
+    const many = this.all.since(today);
+    if (many >= this.tells) this.#once('all', { many }, `${many} GiB to everybody today`);
+    if (!this.#counted(caller, path)) return;
+    const line = lineOf(caller), had = this.each.since(today, line);
+    let left = (this.left.get(line) ?? 0) + bytes, parts = had;
+    for (; left >= this.part; left -= this.part, parts++) this.each.add(line);
+    this.left.set(line, left);
+    if (!this.perDay) return;
+    if (had < PARTS / 2 && parts >= PARTS / 2) this.log(`sent: one connection has been sent ${this.perDay / 2} GiB today, and is sent no more films until tomorrow`);
+    if (had < PARTS && parts >= PARTS) this.log(`sent: one connection has been sent ${this.perDay} GiB today, and is sent nothing more until tomorrow`);
+    if (parts >= PARTS) this.#once('one', { one: true });   // however it was filled: by two copies between them, as one takes the other's place
+  }
+
+  #counted(caller, path) {
+    return isSomebodys(String(caller ?? '')) && !(path === '/mcp' && inRanges(caller, this.ranges));
+  }
+
+  #once(what, says, line = null) {
+    if (this.told.since(this.#today(), what)) return;
+    this.told.add(what);
+    if (line) this.log(`sent: ${line}`);
+    this.tell(says);
+  }
+
+  /** What to count from: the last moment of yesterday. */
+  #today() {
+    const day = dayStart(this.now());
+    if (day !== this.day) { this.day = day; this.over = 0; this.left.clear(); }
+    return day - 1;
+  }
+}
+
+/**
  * Whether Make it right here is paused: the Claude API turned the service itself away (its account out of credit, its
  * key refused: turnedAway in writer.mjs), which no visitor can mend and trying again does not. Once hold() is called,
  * held() is true for `ms`, and /try says so at once (PAUSED_SAYS), asking Claude nothing, so nobody is sent to a reel's
@@ -330,9 +405,32 @@ export class RateLimit {
     return { key: isIP(String(caller ?? '')) ? connectionOf(caller) : caller, most: this.perHour, together: false };
   }
 
-  /** How many everyone may make in the day it is at `at`: the campaign's number on a campaign day. */
+  /** The number set for the day it is at `at`: the campaign's on a campaign day. */
+  #set(at) {
+    return this.campaign?.on(at) ? this.campaign.perDay : this.perDay;
+  }
+
+  /** How many everyone may make in the day it is at `at`. */
   allowance(at = this.now()) {
-    return allowed(this.campaign?.on(at) ? this.campaign.perDay : this.perDay, this.days);
+    return allowed(this.#set(at), this.days);
+  }
+
+  /** True while nobody is to have any (a number of 0): no midnight changes that, so none is promised. */
+  off() {
+    return this.#set(this.now()) <= 0;
+  }
+
+  /**
+   * Why nobody can have one just now, for a page that is about to ask somebody to pay or to sign in for one: 'paused' (off), 'stop' with
+   * the day's all made, by this copy or another (claim), or null. It counts nothing.
+   */
+  async none() {
+    const at = this.now(), most = this.allowance(at);
+    if (this.off()) return 'paused';
+    if (this.full()) return 'stop';
+    if (!this.db || !Number.isFinite(most)) return null;
+    const day = await this.db.get(`days/${new Date(dayStart(at)).toISOString().slice(0, 10)}`).catch(() => null);
+    return (Number(day?.data?.[this.name]) || 0) >= most ? 'stop' : null;
   }
 
   /**
@@ -358,7 +456,7 @@ export class RateLimit {
     const mine = this.hours.times(at - HOUR, key);
     if (hourly && most <= 0) return dayFullSays(at);   // set to none: no hour from now is any better
     if (hourly && mine.length >= most) {
-      const minutes = Math.ceil((mine[0] + HOUR - at) / 60000);
+      const minutes = Math.ceil((mine.at(-most) + HOUR - at) / 60000);   // more than `most` may be in it, as those whom the hour does not hold are counted too
       const wait = `Try again in ${minutes === 1 ? 'a minute' : `${minutes} minutes`}.`;
       return together ? `People using Claude have made ${most} in the last hour between them, which is as many as Pixel Reel can make. ${wait}`
         : `That is ${most} in the last hour from here. ${wait}`;

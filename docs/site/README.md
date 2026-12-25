@@ -179,8 +179,8 @@ any other app (an installable web app). Three things make it one:
   page (which says "Saved. It plays here with no internet."), or by having Pixel Reel on their home screen, where each reel they
   open is kept for them. A kept reel is its page, its `play.json` and its recordings, in a
   store of its own (`KEPT` there, `REELS` in the worker: the same name). The worker still
-  asks the service first, and answers from the kept copy only when the service cannot be
-  reached. The copy stays until it is taken off, or the service says the reel has gone. Once a day, whichever page is open, the
+  asks the service first, and answers from the kept copy when the service cannot be
+  reached, is in trouble, or has not answered in four seconds, as with any page. The copy stays until it is taken off, or the service says the reel has gone. Once a day, whichever page is open, the
   service is asked of every reel kept (`lookOver`), as whoever saved one may not open it again until they are on a train: it goes
   where its maker has deleted it, and is kept afresh where they have changed a line of it (`putRight`). Home and Your reels, which ask of
   the reels they show anyway, do the same there and then. The page shown when there is no internet lists the kept reels, as posters to press.

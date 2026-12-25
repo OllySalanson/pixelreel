@@ -1,6 +1,7 @@
 // The examples page: every drawn question the site has answered, as a wall of films from side to side of the screen, and in the
 // middle of them one frame that is empty, for whoever is looking. A question pressed plays its reel.
 import { WALL } from './wall.mjs';
+import { lastingAt } from './lasting.mjs';
 import { filmOf } from './tries.mjs';
 
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -17,9 +18,13 @@ export function fullWall(all) {
   return { asked: all.slice(0, n), big };
 }
 
-/** Which of them are the big ones, spread evenly: of each stretch of the wall, the one with the fewest words to read, as its words are as big as a poster's. */
+/**
+ * Which of them are the big ones, spread evenly: of each stretch of the wall, the one with the fewest words to read, as its words are as big as a poster's.
+ * None is among the last SMALL_LAST: a big one near the end leaves room beside it that nothing after it is left to fill, and the wall has a hole in it.
+ */
+const SMALL_LAST = 8;
 export function bigOnes(asked, big) {
-  const from = (k) => Math.round((k * asked.length) / big);
+  const from = (k) => Math.round((k * (asked.length - SMALL_LAST)) / big);
   return Array.from({ length: big }, (_, k) => asked.slice(from(k), from(k + 1)).reduce((best, one) => (one.length < best.length ? one : best)));
 }
 
@@ -48,33 +53,64 @@ export const onWall = () => fullWall(DRAWN).asked.length;
 /** How long a reel is, as its picture says it: a play arrow (examples.css) and "0:41". Nothing where none is ready to be played at a press. */
 const lastsHtml = (seconds) => (seconds > 0 ? `<time class="asked-lasts" datetime="PT${seconds}S">${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}</time>` : '');
 
-/** The empty frame stands after this many of them, on the first screen of a laptop and of a phone. */
+/** The empty frame stands after this many of them, on the first screen of a laptop; on a phone, after a dozen (examples.css). */
 const YOURS_AFTER = 3;
 
-/** One question on a wall: its still, how long its reel is, and its words. */
-const oneHtml = (words, { big, late, ask, lasts }) => `<li${big ? ' class="asked-big"' : ''}><a class="asked-one" href="${ask}" data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((film) => film.words === words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${late ? ' loading="lazy"' : ''}>${lastsHtml(lasts?.get(words))}<span>${escapeHtml(words)}</span></a></li>`;
+/** One question on a wall: its still, how long its reel is, and its words. It leads to its lasting page (lasting.mjs), where it has one. */
+const oneHtml = (words, { big, late, ask, lasts }) => `<li${big ? ' class="asked-big"' : ''}><a class="asked-one" href="${lastingAt(words) ?? ask}" data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((film) => film.words === words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${late ? ' loading="lazy"' : ''}>${lastsHtml(lasts?.get(words))}<span>${escapeHtml(words)}</span></a></li>`;
 
-/** The wall, for {{wall}}. `lasts` is how many seconds each question's reel is (Saved.lengths), and `free` what is said under the key of the empty frame. */
-export function wallHtml({ ask = '/#make', lasts = null, free = '' } = {}) {
-  const { asked, big } = fullWall(DRAWN), isBig = new Set(bigOnes(asked, big));
+/**
+ * The wall, for {{wall}}. `lasts` is how many seconds each question's reel is (Saved.lengths), `free` what is said under the key of the empty frame, and `besides` the
+ * questions that stand over it already: the day's three (today.mjs). Three fewer fill its rows as well as all of them, and no question is on the page twice.
+ */
+export function wallHtml({ ask = '/#make', lasts = null, free = '', besides = [] } = {}) {
+  const { asked, big } = fullWall(DRAWN.filter((words) => !besides.includes(words))), isBig = new Set(bigOnes(asked, big));
   const films = asked.map((words, i) => oneHtml(words, { big: isBig.has(words), late: i > 23, ask, lasts }));
   films.splice(YOURS_AFTER, 0, `<li class="asked-big asked-yours"><a href="${ask}"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong>${free}</a></li>`);
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }
 
-/** The front page's part of that wall, for {{more}}: a press of one plays it from there (startMaking, notes.js). */
-export function cutHtml({ lasts = null } = {}) {
-  const films = ON_FRONT.map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: '/#make', lasts }));
+/** The front page's cut without `besides`, the day's question over it: in the place of each, whichever question of the rest has words nearest to it in length, as a big one's are as big as a poster's. */
+export function cutBesides(besides) {
+  const spare = NEW.filter((words) => !besides.includes(words));
+  return ON_FRONT.map((words) => {
+    if (!besides.includes(words)) return words;
+    const near = spare.reduce((best, one) => (Math.abs(one.length - words.length) < Math.abs(best.length - words.length) ? one : best));
+    return spare.splice(spare.indexOf(near), 1)[0];
+  });
+}
+
+/**
+ * The front page's part of that wall, for {{more}}. Each has a page of its own (lasting.mjs): only words that have been read again stand here. Over it is the
+ * day's question (`today`, today.mjs): it was the same page every time somebody came back, and all eight readers who were new to it chose it with one to guess at (25 Dec 2026).
+ */
+export function cutHtml({ lasts = null, today = '', besides = [] } = {}) {
+  const films = cutBesides(besides).map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: '/#make', lasts }));
   return `<section class="asked asked-cut" id="examples" aria-labelledby="examples-title">
   <link rel="stylesheet" href="/site/css/examples.css">
-  <div class="asked-head"><h2 id="examples-title">Somebody had to ask.</h2></div>
+  <div class="asked-head"><h2 id="examples-title">Somebody had to ask.</h2></div>${today && `
+  <link rel="stylesheet" href="/site/css/today.css"><link rel="later" href="/site/js/today.js">
+  ${today}`}
   <ul class="asked-wall">
     ${films.join('\n    ')}
-    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
+    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length - besides.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
   </ul>
   <script type="module" src="/site/js/examples.js"></script>
   <div class="wrap">
     <p class="home-all" data-quiet><a href="/how">How it works and questions<span aria-hidden="true">&gt;</span></a></p>
   </div>
 </section>`;
+}
+
+/** How many other questions stand under the film on a question's own page, beside the way to them all: with it, rows of 4, of 6 and of 2 with none over. */
+const MORE = 8;
+
+/** The part of the wall under question `words`' own page, for {{others}}: the next ones round it, so every one of them is led to from as many others. */
+export function moreAsked(words, { lasts = null } = {}) {
+  const { asked } = fullWall(DRAWN), others = asked.filter((one) => one !== words), from = Math.max(0, asked.indexOf(words));
+  const films = Array.from({ length: MORE }, (_, i) => oneHtml(others[(from + i) % others.length], { big: false, late: true, ask: '/#make', lasts }));
+  return `<ul class="asked-wall">
+    ${films.join('\n    ')}
+    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${others.length - MORE} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
+  </ul>`;
 }

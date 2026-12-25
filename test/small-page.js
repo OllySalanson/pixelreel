@@ -63,6 +63,7 @@ class Part {
   getBoundingClientRect() { return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }; }   // nothing is laid out here
   getClientRects() { return this.hidden ? [] : [{}]; }
   addEventListener(type, handler) { (this.heard[type] ??= []).push(handler); }
+  removeEventListener(type, handler) { this.heard[type] = (this.heard[type] ?? []).filter((one) => one !== handler); }
   focus() { this.doc.activeElement = this; }
   scrollIntoView() {}
   select() {}
@@ -133,11 +134,11 @@ export function pageOf(html) {
  * { $, asked, fired, went, tell }: $(id), what was asked for ([path, body]), its own events, where it was sent, and tell(type, detail, more).
  */
 export async function onPage(html, { address = '/', answer, stored = {}, session = {}, online = true }, work) {
-  const document = pageOf(html), heard = {}, asked = [], fired = [], went = [], { pathname, hash } = new URL(address, 'https://reels.example');
+  const document = pageOf(html), heard = {}, asked = [], fired = [], went = [], { pathname, hash, search } = new URL(address, 'https://reels.example');
   const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = String(value); }, removeItem: (key) => { delete kept[key]; } });
   const given = {
     document, navigator: { onLine: online }, localStorage: store(stored), sessionStorage: store(session),
-    location: { pathname, hash, search: '', assign: (to) => went.push(to) },
+    location: { pathname, hash, search, assign: (to) => went.push(to) },
     history: { state: null, replaceState: (state, title, to) => { given.history.state = state; given.location.hash = new URL(to, 'https://reels.example').hash; } },
     matchMedia: () => ({ matches: false, addEventListener() {} }),   // no special wishes: Node has none, and a page asks it whether to glide or jump
     addEventListener: (type, handler) => { (heard[type] ??= []).push(handler); },

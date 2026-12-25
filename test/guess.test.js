@@ -23,7 +23,7 @@ const popcorn = () => reelOf('Popcorn pops because water inside turns to steam.'
 const proving = (question) => {
   const words = ['water', 'brain', 'brake', 'sweet', 'second sound', 'air', 'gas', 'copies', 'loose end', 'warm', 'earth', 'fresh', 'bacteria', 'room', 'dry', 'diaphragm', 'electric', 'no water', 'lend', 'rough', 'map',
     'spin', 'size', 'alarm', 'computers', 'paper', 'protein', 'light', 'wash', 'radio', 'bubbles', 'numbers', 'trust', 'magnetic', 'sensors', 'soil', 'pressure', 'nine', 'skull', 'wings', 'rivers', 'doorway', 'babylon', 'cool', 'fast',
-    'moving heat', 'pushes', 'meaning', 'cuts', 'ground', 'scent', 'camera', 'flies', 'left'];
+    'moving heat', 'pushes', 'meaning', 'cuts', 'ground', 'scent', 'camera', 'flies', 'left', 'chains', 'spare clues'];
   return reelOf(words.find((word) => GUESSES[question].proof.test(word)), 'One.', 'Two.', 'Three.');
 };
 
@@ -49,6 +49,19 @@ describe('a guess before a reel somebody was sent', () => {
     assert.ok(Math.max(...places) < Object.keys(GUESSES).length / 2, 'whoever always presses the first is not always right');
   });
 
+  it('says "probably" or "may be" where the page itself only thinks so', () => {
+    // "Not the mirror. It was the flies.", and then the page: "Zebras may have stripes to keep biting flies off" (25 Dec 2026)
+    const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
+    const wonders = pages.filter(({ question, scenes: [[, , first]] }) => GUESSES[question] && /^(?:\S+ ){0,8}(?:may|might|probably)\b|\bscientists think\b|\bone idea is\b/i.test(first)).map(({ question }) => question);
+    assert.deepEqual(wonders.sort(), ['Why do flamingos stand on one leg?', 'Why do you jolt awake as you fall asleep?', 'Why do you walk in and forget why?', 'Why do zebras have stripes?']);
+    for (const question of wonders) assert.match(GUESSES[question].it ?? '', /\b(?:may be|probably)\b/, question);
+  });
+
+  it('has each answer borne out by the first words of its own page, as they are now', () => {
+    const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
+    for (const { question, scenes: [[, , first]] } of pages) if (GUESSES[question]) assert.match(first, GUESSES[question].proof, question);
+  });
+
   it('is there only where the reel\'s own words bear it out', () => {
     assert.ok(guessFor(POPCORN, popcorn()));
     assert.ok(guessFor('why does  popcorn pop', popcorn()), 'however its letters were typed');
@@ -57,7 +70,7 @@ describe('a guess before a reel somebody was sent', () => {
     assert.equal(guessFor(POPCORN, reelOf('Water inside turns to steam.', 'That steam is trapped.', 'It splits.', 'Pop.')), null, 'a second line that leans on the first, which it would no longer follow');
     assert.equal(guessFor(POPCORN, reelOf('Water inside turns to steam.', 'A kernel has a shell.', 'It splits.')), null, 'too short a reel to keep anything back in');
     assert.equal(guessFor(POPCORN, null), null);
-    for (const line of ['So it splits.', 'It pops.', 'Those grapes are seedless.', 'In there is a chemical.']) assert.match(line, LEANS);
+    for (const line of ['The driver behind brakes harder.', 'So it splits.', 'It pops.', 'Those grapes are seedless.', 'In there is a chemical.']) assert.match(line, LEANS);
     for (const line of ['Items cost more.', 'A kernel has a shell.', 'Heat moves.', 'Theirs is a small one.']) assert.doesNotMatch(line, LEANS);
   });
 

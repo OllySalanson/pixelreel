@@ -7,7 +7,7 @@
 // 13 pixels high. Nothing here touches the page, so Node can test it.
 import { deviceName } from './app.js';
 
-import { ANSWER_MS, reach } from './older.js';
+import { ANSWER_MS, reach, within } from './older.js';
 
 const AGAIN_MS = 2000;   // how often to ask how far the video has got
 
@@ -42,7 +42,7 @@ export function videoWords(state, part = 0) {
 }
 
 /** Asks the service for reel `id`'s MP4, or its upright one (`kind`), before those that nobody has asked for; or among them, `ahead` of anybody's wanting it. */
-export const askForVideo = (id, { get = fetch, kind = 'video', ahead = false } = {}) => get(`/r/${id}/${kind}${ahead ? '?ahead' : ''}`, { method: 'POST' });
+export const askForVideo = (id, { get = fetch, kind = 'video', ahead = false } = {}) => within(ANSWER_MS.page, (signal) => get(`/r/${id}/${kind}${ahead ? '?ahead' : ''}`, { method: 'POST', signal }));
 
 /** `address` of a reel's video from this page's own address, wherever the service says it lives, and as it says it has changed (asChanged in service/server.mjs). */
 export function onThisPage(address, here = location.href) {

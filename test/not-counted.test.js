@@ -187,6 +187,43 @@ describe('a reel that showed who to ring', () => {
     assert.deepEqual([asked.filter((one) => one.status === 200).length, await dad.left()], [QUIET_A_DAY + 3, 0]);
   });
 
+  it('is named beside no account once it is deleted, on whatever device, and is still there to Keep where it is only put away', async () => {
+    const dad = await person(), marks = async () => (await db.get(`accounts/${dad.id}`)).data.quietly?.map((one) => one.reel ?? null) ?? [];
+    const [one, two, away] = [await make(UNCLE, dad), await make(UNCLE, dad), await make(UNCLE, dad)], gone = (reel, headers) => fetch(`${local}/r/${reel.id}`, { method: 'DELETE', headers: { origin: BASE, 'x-reel-key': reel.key, ...headers } });
+    assert.equal((await gone(one, { cookie: dad.cookie })).status, 200);
+    assert.deepEqual(await marks(), [away.id, two.id, null]);
+    // signed out, nobody said whose it was; and a page says one is gone from its list where it is only put away
+    await gone(two, {});
+    await post('/account/reels', { reels: [], gone: [{ id: away.id, at: now }] }, { cookie: dad.cookie });
+    await done();
+    assert.deepEqual(await marks(), [away.id, two.id, null], 'one of today\'s may not be begun yet');
+    now += 86_400_000;
+    for (const look of [1, 2]) {
+      await dad.listed();
+      for (let i = 0; i < 100 && (await marks()).length > 1; i++) await soon();   // let go of on its own, after the list is given
+      assert.deepEqual(await marks(), [away.id], `${look}`);
+    }
+    const left = await dad.left();
+    await post('/account/reels', { reels: [{ id: away.id, title: 'Tea', key: away.key, made: now, seen: now + 1, kept: true }], gone: [] }, { cookie: dad.cookie });
+    assert.equal(await dad.left(), left - 1);
+  });
+
+  it('is not counted in a month it was not made in, and gives back one past those of a day, if it breaks', async () => {
+    let at = Date.parse('2027-01-31T10:00:00Z');
+    const accounts = new Accounts({ db: new MemoryDb(), now: () => at }), month = { most: 2, period: 'month' }, { id } = await accounts.signIn({ to: 'late@example.org', key: 'late@example.org' }, 'email'), made = async () => accounts.made(await accounts.find(id), month);
+    const taken = { period: 'month', at };
+    for (let i = 0; i <= QUIET_A_DAY; i++) { if (i === QUIET_A_DAY) await accounts.take(id, { ...month, at }); await accounts.quietly(id, { reel: `r${i}`, taken: i === QUIET_A_DAY ? taken : null }); }
+    assert.equal(await made(), 1, 'the last is past those of a day');
+    await accounts.giveBack(id, taken, `r${QUIET_A_DAY}`);
+    assert.equal(await made(), 0);
+    await accounts.giveBack(id, taken, 'r0');
+    await accounts.kept(id, 'r0', month);
+    assert.equal(await made(), 1, 'kept in its own month');
+    at = Date.parse('2027-02-01T10:00:00Z');
+    await accounts.kept(id, 'r1', month);
+    assert.deepEqual([await made(), (await accounts.find(id)).quietly.find((one) => one.reel === 'r1').as], [0, 'kept'], 'January\'s, kept in February');
+  });
+
   it('is counted once whoever made it presses Keep it, and once only', async () => {
     const dad = await person(), reel = await make(UNCLE, dad), kept = { id: reel.id, title: 'Tea', key: reel.key, made: now, seen: now + 1, kept: true };
     for (const nth of [1, 2]) {
@@ -228,6 +265,18 @@ describe('a reel that showed who to ring', () => {
       letGo();
       await done();
       assert.equal(await dad.left(), 2, first);
+    }
+    // stopped before Claude's word that it is an ordinary one: "Your reel" stood on their list, and led nowhere (25 Dec 2026)
+    {
+      let say;
+      says = { asked: new Promise((ok) => { say = () => ok('ordinary'); }) };
+      writes = hold;
+      const had = await dad.listed(), reel = await ask(VAGUE, dad.headers);
+      await fetch(`${local}/r/${reel.id}`, { method: 'DELETE', headers: { origin: BASE, cookie: dad.cookie, 'x-reel-key': reel.key } });
+      say();
+      letGo();
+      await done();
+      assert.deepEqual(await dad.listed(), had);
     }
     // and one that fails
     now = JAN + DAY;
@@ -295,5 +344,25 @@ describe('the count an account keeps', () => {
     for (const again of [() => accounts.quietly(id, { reel: 'r2', taken: { ...taken, at } }), () => accounts.giveBack(id, { ...taken, at }, 'r2')]) assert.ok(!(await again()));
     assert.equal(await accounts.stopped(id, { ...taken, at }, 'r2'), 'back');
     assert.equal((await db.get(`accounts/${id}`)).data.made.count, 0);
+  });
+
+  // deleted, it was gone everywhere but beside their account, which went on naming it as one that showed who to ring (25 Dec 2026)
+  it('says nothing more of one once it is deleted, gives it back no second time, and counts it as one of the day\'s all the same', async () => {
+    let at = Date.parse('2027-01-31T12:00:00Z');
+    const db = new MemoryDb(), accounts = new Accounts({ db, now: () => at }), id = 'a'.repeat(32), taken = { most: 9, period: 'month', at }, has = async () => (await db.get(`accounts/${id}`)).data;
+    await db.put(`accounts/${id}`, { email: 'jo@example.org', plan: 'free', joined: '2027-01-01', made: { period: '2027-01', count: 5 } });
+    for (const reel of ['r1', 'r2', 'r3']) assert.equal(await accounts.quietly(id, { reel, taken }), true);
+    await accounts.forgetQuiet(id, ['r1']);
+    await accounts.forgetQuiet(id, ['r1']);
+    await accounts.forgetQuiet(id, ['other']);
+    const now = await has();
+    assert.deepEqual([now.quietly, now.given, now.made.count], [[{ reel: 'r3', day: '2027-01-31', as: 'quiet' }, { reel: 'r2', day: '2027-01-31', as: 'quiet' }, { day: '2027-01-31', as: 'quiet' }], ['r1'], 2]);
+    assert.equal(await accounts.stopped(id, taken, 'r1'), 'back');
+    assert.ok(!(await accounts.giveBack(id, taken, 'r1')) && !(await accounts.quietly(id, { reel: 'r1', taken })));
+    assert.equal((await has()).made.count, 2, 'given back once');
+    assert.equal(await accounts.quietly(id, { reel: 'r4', taken }), false, 'a fourth in a day counts, though one is deleted');
+    at += 86_400_000;
+    await accounts.forgetQuiet(id, ['r2']);
+    assert.deepEqual((await has()).quietly.map(({ reel }) => reel), ['r4', 'r3'], 'and nothing at all of a day before');
   });
 });

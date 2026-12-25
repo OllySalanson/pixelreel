@@ -103,6 +103,9 @@ export function entryOf(raw, { how = 'connector', wishes = [], topic = null, sea
   };
 }
 
+/** Line `entry` with nothing of what its reel is about, only that one was made: all that is kept of somebody's own trouble, or of what nobody has said yet is not (Reels.bookNew), and not why one writer gave it up either, which says that too; a release's own check is still known as one (isOurs). */
+export const unnamed = (entry) => ({ ...entry, title: entry.title === CHECK_TITLE ? CHECK_TITLE : '', topic: 'other', things: [], own: [], wishes: [], ...(entry.critic ? { critic: { ...entry.critic, wishes: [] } } : {}), ...(entry.writer?.from ? { writer: { ...entry.writer, from: { ...entry.writer.from, why: '' } } } : {}) });
+
 /** A model's name, as the day book keeps one: its own id, letters, digits and . / - only. Null for anything else. */
 const modelOf = (model) => (typeof model === 'string' && /^[a-z0-9][a-z0-9./-]{0,60}$/i.test(model) ? model : null);
 
@@ -251,7 +254,7 @@ function writersLine(s) {
 }
 
 /** Who wrote one reel, for its line: "by Muse Ember, 0.10 cents", and who gave it up. Empty if it does not say. */
-const wroteIt = (e) => (e.writer ? `, written by ${writerName(e.writer.model)}${e.writer.from ? ` after ${writerName(e.writer.from.model)} gave up (${e.writer.from.why})` : ''}, ${writeCost(e.writer.cents)}` : '');
+const wroteIt = (e) => (e.writer ? `, written by ${writerName(e.writer.model)}${e.writer.from ? ` after ${writerName(e.writer.from.model)} gave up${e.writer.from.why ? ` (${e.writer.from.why})` : ''}` : ''}, ${writeCost(e.writer.cents)}` : '');
 
 /** How a day's reels went, in plain words, a line each, naming none of them. */
 export const summaryLines = (s) => (s.reels ? [

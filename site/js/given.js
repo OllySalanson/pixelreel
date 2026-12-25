@@ -1,7 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
-import { raisedIn, wordsOfDocument } from './pagewords.js';
+import { asCopied, wordsOfDocument, wordsSaved } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -103,6 +103,12 @@ export const EMPTY_FILE_SAYS = 'That file is empty. Download it again, then give
 /** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
 export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
 
+/** What is said of a PDF nobody can open, by the service too: one that is damaged, or half of a download that stopped. */
+export const BROKEN_PDF_SAYS = 'Pixel Reel cannot open that PDF. It may be damaged, or only part of it was downloaded. Download it again, or give a photo or a screenshot of the page that matters.';
+
+/** What is said of a PDF of more pages than one reel can be made from, by the service, which counts them. */
+export const LONG_PDF_SAYS = 'That is too long for one reel. Give it a shorter one, or only the pages that matter.';
+
 const SAYS = {
   nothing: NOTHING_SAYS,
   long: 'That is too much for one reel. Give it less: a few pages at most.',
@@ -112,7 +118,7 @@ const SAYS = {
   sheet: 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.',
   video: 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.',
   closed: 'That site does not let Pixel Reel read it. Paste its words here instead.',
-  pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
+  pdfLink: 'That is a link to a PDF. Download it and add it here, or paste its words.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
   bigPicture: BIG_PICTURE_SAYS,
@@ -177,6 +183,17 @@ export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
  * one in a piece of writing, such as a meeting's transcript, is part of the writing.
  */
 export const fewWords = (words) => String(words ?? '').trim().length <= ABOUT_MAX && !String(words ?? '').trim().includes('\n');
+
+/**
+ * Some words as the notes they are: a question, or a few words, with links on lines of their own beside it is that line and each link, as the box sends a link
+ * it was given and what is asked of it; anything else is one note, as it came. With Shift and Enter before the link, "What does this page want from me?" was
+ * taken for a piece of writing, no page was opened, and nobody was told (24 Dec 2026). Two lines or more beside the links are writing: a pasted message,
+ * whose links are part of it.
+ */
+export function apartFromLinks(words) {
+  const lines = String(words ?? '').split('\n').map((line) => line.trim()).filter(Boolean), said = lines.filter((line) => !isLink(line));
+  return said.length < 2 && said.length < lines.length && fewWords(said[0]) ? lines : [words];
+}
 
 /**
  * `link` as it stood in a sentence, without the full stop, comma or bracket that is the sentence's own. A closing bracket the link opened itself
@@ -250,6 +267,13 @@ export function backSays(back, at = {}) {
   return when && `More ${when}.`;
 }
 
+/** The hour it is `at`, "4 pm", "10:13 am" or "midnight", in `zone`, their browser's unless given. */
+export function hourSays(at, zone = undefined) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at).map((part) => [part.type, part.value]));
+  const hour = Number(parts.hour), minute = Number(parts.minute);
+  return hour === 0 && minute === 0 ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+}
+
 /**
  * When that is, alone: "on 1 January", "from midnight", "from 11 am tomorrow". Empty for no `back`. An hour is said on the clock in
  * front of them, and a day in `kept`, the time zone a month that is paid for was bought in, as everything else says it (daySays, till.js).
@@ -257,10 +281,7 @@ export function backSays(back, at = {}) {
 export function backWhen(back, { now = Date.now(), zone = undefined, kept = undefined } = {}) {
   if (!Number.isFinite(back)) return '';
   const day = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ms);
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(back).map((part) => [part.type, part.value]));
-  const hour = Number(parts.hour), minute = Number(parts.minute);
-  const midnight = hour === 0 && minute === 0;
-  const time = midnight ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+  const time = hourSays(back, zone), midnight = time === 'midnight';
   // midnight is the start of the day after the one it ends, and needs no word for it tonight; any other time on the
   // visitor's next day says tomorrow; past that (a month's end) the date alone, its hour said once it is near: a month paid for
   // at 10:13 pm said "from 10:13 pm on 23 January" for all of that month
@@ -268,6 +289,9 @@ export function backWhen(back, { now = Date.now(), zone = undefined, kept = unde
   if (ends === day(now) || (!midnight && ends === day(now + DAY_MS))) return `from ${time}${ends === day(now) ? '' : ' tomorrow'}`;
   return `on ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(kept) ?? zone, day: 'numeric', month: 'long' }).format(back)}`;
 }
+
+/** Until when what they have lasts: its day, and once that is near its hour, "10:13 am", "10:13 am tomorrow". "Until 5 February" was read on that morning as all of that day, and it was over at 10:13 (25 Dec 2026). */
+export const untilWhen = (until, at = {}) => backWhen(until, at).replace(/^(?:from|on) /, '');
 
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */
 export const refusalSays = (answer, fallback, { now = Date.now(), zone = undefined } = {}) => {
@@ -437,7 +461,7 @@ export const isPhoto = (file) => /^image\//.test(file?.type ?? '');
 export function givenFrom(transfer, { words: wordsFirst = false } = {}) {
   const [file, ...rest] = transfer?.files ?? [], photos = Boolean(file) && [file, ...rest].every(isPhoto);
   const link = (transfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'));
-  const words = link ? link.trim() : raisedIn((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
+  const words = link ? link.trim() : asCopied((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
   if (file && !(wordsFirst && words)) {
     const more = photos ? rest.slice(0, PHOTOS_MOST - 1) : [], left = rest.slice(more.length).map((one) => one.name ?? '');
     return { file, ...(more.length ? { more } : {}), ...(left.length ? { left } : {}) };
@@ -536,7 +560,7 @@ export function languageFor(preferred = [], offered = []) {
 export async function fileGiven(file, { shrink = null, parse = undefined } = {}) {
   // an empty file has no first bytes to say what it is: it is told it is empty, never to save a PDF as a PDF (odd-data hunt F7, 18 Dec 2026)
   if (!file.size) throw new GivenError(EMPTY_FILE_SAYS);
-  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head);
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head), saved = async (page) => wordsSaved(new Uint8Array(await file.arrayBuffer()), { page });
   if (kind === 'application/pdf') {
     if (file.size > PDF_MAX) throw new GivenError(SAYS.bigPdf);
     return { type: kind, file };
@@ -557,11 +581,11 @@ export async function fileGiven(file, { shrink = null, parse = undefined } = {})
   if (isPage(file)) {
     // a page saved whole is mostly its styles and scripts: as big as a PDF may be, for the words in it
     if (file.size > PDF_MAX) throw new GivenError(SAYS.long);
-    return { words: pageWords(await file.text(), parse) };
+    return { words: pageWords(await saved(true), parse) };
   }
   if (!isWriting(file)) throw new GivenError(otherSays(file, head));
   if (file.size > TEXT_MAX * 4) throw new GivenError(SAYS.long);
-  return { words: await file.text() };
+  return { words: await saved() };
 }
 
 /** A file's bytes written as base64, which is how a file goes inside JSON (with the notes it is clipped to). */

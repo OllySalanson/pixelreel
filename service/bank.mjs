@@ -22,6 +22,7 @@ import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, l
 import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { STUCK } from './stuck.mjs';
+import { asItWas } from './then.mjs';
 import { colourIn, tinted } from './tint.mjs';
 import { movesInRoom, placeInWeather } from './weather.mjs';
 
@@ -30,6 +31,24 @@ export const BANK_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'ban
 
 /** The fewest letters across and down a picture may have: smaller than this nobody knows what it is. */
 export const PICTURE_MIN = { cols: 6, rows: 6 };
+
+/**
+ * The bank's pictures for a page that shows a few of them, each found by its own name: { find }. The files are looked through for those lines alone. createBank reads all
+ * 6,800 and sorts their names, and everybody else on the site waits for it, a second or more as the service wakes (calm.mjs).
+ */
+export function aFewOf(dir = BANK_DIR) {
+  const at = join(dir, 'pictures'), files = readdirSync(at).filter((file) => file.endsWith('.jsonl') && file !== 'places.jsonl').map((file) => readFileSync(join(at, file), 'utf8'));
+  return {
+    find(name) {
+      const starts = `{"name":"${name.replace(/ /g, '-')}"`;
+      for (const file of files) {
+        const from = file.indexOf(starts);
+        if (from >= 0) return JSON.parse(file.slice(from, file.indexOf('\n', from)));
+      }
+      return null;
+    }
+  };
+}
 
 /** The most other words a picture is found by. */
 export const WORDS_MAX = 8;
@@ -186,15 +205,21 @@ export const isSomebody = (text) => filedUnder(text).some((key) => called.has(ke
 /** The player's own thing a name or word on the bank's lists is another name for (BUILT_IN_WORDS), as written, or null. */
 export const builtInWord = (text) => filedUnder(text).map((key) => builtInWords.get(key)).find(Boolean) ?? null;
 
+/** What several of a thing are with an "es" on the end, and not only an "s": "Rates" was a rat, and "fines" the fin of a fish (25 Dec 2026). */
+const SEVERAL_ES = /(?:s|x|z|ch|sh|o)es$/;
+/** Words for several of a thing that say so another way, with one of it: "Why we brush our teeth" had a birthday cake for its picture, as nothing knew that teeth are a tooth (25 Dec 2026). */
+const SEVERAL_ELSE = [['tooth', 'teeth'], ['foot', 'feet'], ['mouse', 'mice'], ['goose', 'geese'], ['ox', 'oxen']];
+const otherOf = new Map(SEVERAL_ELSE.flatMap(([one, several]) => [[one, several], [several, one]]));
 /** A word as one of a thing, and as several: "tomatoes" may be tomato, "leaves" leaf, "bee" bees. The word as given comes first. */
 function forms(word) {
   const out = [word];
   if (word.length > 3) {
     if (word.endsWith('ies')) out.push(`${word.slice(0, -3)}y`);
     if (word.endsWith('ves')) out.push(`${word.slice(0, -3)}f`, `${word.slice(0, -3)}fe`);
-    if (word.endsWith('es')) out.push(word.slice(0, -2));
+    if (SEVERAL_ES.test(word)) out.push(word.slice(0, -2));
     if (word.endsWith('s') && !word.endsWith('ss')) out.push(word.slice(0, -1));
   }
+  if (otherOf.has(word)) out.push(otherOf.get(word));
   out.push(`${word}s`, `${word}es`);
   return out;
 }
@@ -587,6 +612,15 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
 }
 
 /**
+ * createBank's, read the first time it is asked for anything: its 6,800 pictures and all their names take half a second of the one thread, on a waking
+ * service nearly a whole one, which whoever woke it for a page waited (calm.mjs).
+ */
+export function bankOnceAsked(make = createBank) {
+  let bank = null;
+  return new Proxy({}, { get: (_, key) => (bank ??= make())[key] });
+}
+
+/**
  * British words that American English spells another way, each with that spelling: the bank's
  * names are British, and whoever looks at a drawing without its name may write either way (it
  * took a plane's wing for an "Airplane wing", and the drawer drew it again). Whole words only:
@@ -695,7 +729,7 @@ const reelWords = (raw, options) => wordsIn(reelTexts(raw, options).join(' '));
 const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
 
 /** The maps that are the same shape in any year, and a year before today's borders of so many countries were drawn. */
-const SAME_THEN = /^map-of-(?:africa|asia|australia|britain|england|europe|greenland|iceland|japan|new-zealand|north-america|scotland|south-america|wales)$/, BEFORE_1949 = /\b1(?:[0-8]\d\d|9[0-3]\d|94[0-8])s?\b/;
+const SAME_THEN = /^map-of-(?:africa|asia|australia|britain|england|europe|greenland|iceland|japan|new-zealand|north-america|scotland|south-america|wales)$/, BEFORE_1949 = /\b1(?:[0-8]\d\d|9[0-3]\d|94[0-8])s?\b/, BEFORE_1990 = /\b1(?:[0-8]\d\d|9[0-8]\d)s?\b/;
 
 /**
  * Finds, for a thing a reel names by a general picture, the more exact one it means (18 Dec
@@ -706,7 +740,8 @@ const SAME_THEN = /^map-of-(?:africa|asia|australia|britain|england|europe|green
  *   by the thing's label, when that is a picture whose name or words hold the general one
  *     ("Earth" is the bank's earth, found by "planet earth"), or, for a map, when the bank has a map of what the label
  *     says: one pretend map with a pin stood for Gaza, the West Bank and Europe alike (24 Dec 2026). Borders move, so a label
- *     with more in it ("Germany, 1933"), or a country in a scene that tells of a year before 1949 (`said`), is left as it is, or
+ *     with more in it ("Germany, 1933"), or a country in a scene that tells of a year before 1949 (`said`), is left as it is; and a plain
+ *     flag labelled with a country is that country's, unless the scene tells of a year before 1990: Palestine's was plain red, or
  *   by what the reel is about, when the thing's label names no other picture, its title or
  *     first scene names the rest of one kind's name ("cricket", with ball, is cricket-ball),
  *     that word is a thing of its own (so "hot" never makes a dog a hot dog), the reel says the
@@ -750,6 +785,9 @@ function kinds(raw, bank, own) {
     const general = pictureOf(value);
     if (!general || somebody(general)) return null;
     const place = general === 'map' && typeof label === 'string' ? bank.find(`map of ${label}`)?.name : null;
+    // a flag only by a country's whole name, and never in a scene that tells of a year long ago: flags change more than borders do
+    const flag = general === 'flag' && typeof label === 'string' && !BEFORE_1990.test(said) ? bank.find(`${label} flag`)?.name : null;
+    if (flag?.startsWith('flag-')) return flag;
     const labelled = place && (SAME_THEN.test(place) || !BEFORE_1949.test(said)) ? place : pictureOf(label);
     if (labelled && labelled !== general && !somebody(labelled) && kindIs(labelled, general)) return Object.hasOwn(STUCK, labelled) ? null : labelled;
     return labelled && labelled !== general ? null : topicKind(general);
@@ -861,7 +899,8 @@ export function weathered(given, bank) {
  *             label that says what it is, until it is drawn (withPictures)
  *   unplaced  the places a stage named that neither the player nor the bank has: each stage
  *             in one is in NO_PLACE instead, as the bank never draws a place while a reel waits
- *   narrowed  each general name that gave way to the kind the reel means, as "planet as earth" (kinds)
+ *   narrowed  each general name that gave way to the kind the reel means, as "planet as earth" (kinds), or to what was there then, as
+ *             "ship as sailing-ship" (then.mjs)
  * A name the reel brings a drawing for is the reel's own business, and a name that is not a
  * plain name is left as it is, for the checks to answer. `matched` (a Map, match.mjs) names, for
  * a name nobody has a picture of, a picture of the same thing under another name: the thing
@@ -878,7 +917,10 @@ export function weathered(given, bank) {
  */
 export function fill(given, bank, { matched = null, standIns = null, chosen = false } = {}) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [], narrowed: [] };
-  const { raw, found, unplaced } = placesFilled(given, bank);
+  // nothing in a film of long ago is there before its time (then.mjs), and what gave way is no picture of the reel's any more
+  const then = structuredClone(given), late = asItWas(then, { called: (name) => (Object.hasOwn(given.drawings ?? {}, name) && JSON.stringify(given.drawings[name]?.rows) !== JSON.stringify(bank.find(name)?.rows) ? null : builtInFor(name, bank) ?? bank.find(name)?.name ?? name), has: (name) => Boolean(builtInFor(name, bank) ?? bank.find(name)), hasPlace: (name) => Object.hasOwn(PLACES, name) || Boolean(bank.findPlace?.(name)) });
+  if (late.length && then.drawings !== null && typeof then.drawings === 'object') for (const gone of late.map((said) => said.split(' as ')[0])) if (Object.hasOwn(then.drawings, gone) && !JSON.stringify(then.scenes).includes(`"${gone}"`)) delete then.drawings[gone];
+  const { raw, found, unplaced } = placesFilled(late.length ? then : given, bank);
   const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
   let stood = null;   // the name the picture last named stands in for, if it does
   const named = (value) => {
@@ -909,7 +951,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     return name;
   };
   const brought = given.drawings !== null && typeof given.drawings === 'object' && !Array.isArray(given.drawings) ? given.drawings : {};
-  const kindOf = kinds(raw, bank, brought), meant = chosen ? () => null : meanings(raw, bank, brought), narrowed = [];
+  const kindOf = kinds(raw, bank, brought), meant = chosen ? () => null : meanings(raw, bank, brought), narrowed = [...late];
   const noted = (value, kind) => { const said = `${value} as ${kind}`; if (!narrowed.includes(said)) narrowed.push(said); return kind; };
   const worn = new Set(stagesOf(raw).flatMap(({ things }) => things).filter((thing) => CLOTHES.includes(thing?.is) && typeof thing.label === 'string' && somebodyFor(thing.label, bank)).map((thing) => thing.is));
   /** Who a thing is, if it is somebody: by its name, or as the clothes it names have somebody in them somewhere in the reel ("Driver"), so whoever wears them is somebody all through it. */
@@ -1319,19 +1361,23 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     const name = keptAs.get(keysOf(wanted).find((key) => keptAs.has(key))) ?? bank.named?.(wanted)?.name;
     return name && (waiting.has(name) || reading.has(name)) ? name : null;
   };
-  /** Reads a kept picture into the bank, once; one that is not a sound picture is said and never asked for again. */
+  /** Reads a kept picture into the bank, once; one that is not a sound picture is said and never asked for again, and one the store did not give is, by the next reel that names it. */
   function read(name) {
     if (!waiting.has(name)) return reading.get(name) ?? Promise.resolve();
     waiting.delete(name);
     const done = (async () => {
+      let given = false;
       try {
-        const picture = JSON.parse(await store.get(fileOf(name)));
+        const kept = await store.get(fileOf(name));
+        given = true;
+        const picture = JSON.parse(kept);
         if (picture?.name !== name || pictureFaults(picture, { place: false }).length) throw new Error('it is not a sound picture of that name');
         bank.add(picture);
       } catch (err) {
         log(`bank: ${fileOf(name)} could not be read: ${err.message}`);
       }
       reading.delete(name);
+      if (!given) waiting.add(name);   // its thing was drawn again, and that one kept no better, for want of one read (25 Dec 2026)
     })();
     reading.set(name, done);
     return done;

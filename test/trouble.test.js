@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sad } from '../site/js/gentle.js';
 import { MAYBE_MS, Moment } from '../site/js/quiet.js';
-import { emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
-import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, troubleWords } from '../site/js/trouble-lines.js';
+import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS, ownWords, personal, promiseOnly, quietFor, reelTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
+import { helpAsked } from '../service/official.mjs';
+import { callsNow } from '../site/js/official.js';
+import { noHurry } from '../site/js/only-asks.js';
+import { HELPLINES, MAYBE_SAYS, MAYBE_UNDER, sayMaybe, sayTrouble, sayUrgentToo, troubleWords } from '../site/js/trouble-lines.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { filmPromise, filmTrouble } from '../service/moment.mjs';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
+import { workOf } from './work-of.js';
 
 const { own, ordinary } = JSON.parse(readFileSync(new URL('./fixtures/trouble.json', import.meta.url), 'utf8'));
 // A scan's appointment: an ordinary letter that says pregnant, tell us, frightened and unwell, none of it about whoever pastes it in
@@ -21,6 +25,7 @@ const page = () => {
     tagName, dataset: {}, hidden: true, children: [], textContent: '', attributes: {}, listeners: {},
     ownerDocument: { createElement: make, documentElement },
     append(...parts) { this.children.push(...parts); },
+    prepend(...parts) { this.children.unshift(...parts); },
     replaceChildren(...parts) { this.children = parts; },
     setAttribute(name, value) { this.attributes[name] = value; },
     addEventListener(kind, does) { this.listeners[kind] = does; },
@@ -73,10 +78,8 @@ describe('somebody\'s own trouble, told by plain rules (trouble.js)', () => {
   });
 
   it('takes no time over a long paste', () => {
-    const began = performance.now();
-    troubleIn('my mum '.repeat(20_000));
-    troubleIn(`${' '.repeat(100_000)}he`);
-    assert.ok(performance.now() - began < 500);
+    const took = workOf(() => { troubleIn('my mum '.repeat(20_000)); troubleIn(`${' '.repeat(100_000)}he`); });
+    assert.ok(took < 500, `${Math.round(took)} ms`);
   });
 
   it('leaves the words that only sound sad alone', () => {
@@ -434,8 +437,32 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.deepEqual(troubleWords('child', 'GB-ENG', NIGHT).lines.map(({ ring }) => ring), ['0800 1111', '116 123', '0808 800 5000'], 'and at night a parent has somebody who answers them');
     assert.match(troubleWords('child', 'GB-ENG', NIGHT).lines.at(-1).about, /^For an adult worried about a child\. Shut now\. Opens 10am tomorrow\.$/);
     assert.deepEqual(troubleWords('home', 'GB-ENG', NOON, 'child').lines.map(({ ring }) => ring), ['0808 2000 247', '0800 1111', '116 123', '0808 800 5000'], 'and where the rules and Claude differ, nobody loses a line');
+    for (const kind of ['street', 'food', 'died', 'baby']) assert.match(troubleWords(kind, 'IE', NOON, 'home').then.map((part) => part.says ?? part).join(''), /^In danger now\? Call /, `nor 999, which ${kind} has not`);
     assert.deepEqual(troubleWords('die', 'US', NOON).first[1], { ring: '911', says: 'Call 911' });
     assert.deepEqual(troubleWords('child', 'FR', NOON).lines.map(({ find }) => find), ['https://findahelpline.com/'], 'and where no number is known, never one that would not answer them');
+  });
+
+  it('gives the other nations their own number beside England\'s, where nobody has said which they are in', () => {
+    // a browser's clock says the UK and no more: "my husband hits me" from Glasgow, Cardiff or Belfast had England's number, and no word that it was (25 Dec 2026)
+    const others = (kind, place = 'GB', now = NOON) => troubleWords(kind, place, now).lines.flatMap(({ who, others: own }) => (own ? [[who, own.asks, ...own.lines.map((one) => [one.who, one.ring, one.about].filter(Boolean).join(' '))]] : []));
+    assert.deepEqual(others('home'), [['National Domestic Abuse Helpline', 'Not in England?', 'Scotland 0800 027 1234', 'Wales 0808 80 10 800', 'Northern Ireland 0808 802 1414']]);
+    assert.deepEqual(others('rape', 'GB', Date.parse('2027-02-02T19:00:00Z')), [['Rape and Sexual Abuse Support Line', 'Not in England or Wales?', 'Scotland 08088 01 03 02', 'Northern Ireland 0808 802 1414']]);
+    assert.match(others('rape', 'GB', Date.parse('2027-02-02T12:00:00Z'))[0][2], /^Scotland 08088 01 03 02 Shut now\. Opens 5pm/, 'and when it opens, where it is shut');
+    assert.deepEqual(others('street'), [['Shelter', 'Not in England?', 'Scotland 0800 028 1456', 'Wales 0800 702 2020', 'Northern Ireland 03448 920 908']]);
+    assert.deepEqual(others('food'), [['Shelter', 'Not in England?', 'Scotland 0800 028 1456', 'Wales 0800 702 2020', 'Northern Ireland 0800 915 4604']]);
+    for (const place of ['GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR', 'IE', 'US', 'FR', ANYWHERE]) for (const kind of KINDS) assert.deepEqual(others(kind, place), [], `${kind} in ${place}: it is known`);
+    for (const kind of ['child', 'die', 'baby', 'low', 'talk']) assert.deepEqual(others(kind), [], `${kind}: one line for all of them, or a card that is only gentle`);
+    const holder = page(), end = page();
+    sayTrouble(holder, 'home', 'GB', NOON);
+    assert.match(wordsOf(holder), /0808 2000 247.*Not in England\? *Scotland *0800 027 1234 *Wales *0808 80 10 800 *Northern Ireland *0808 802 1414/);
+    sayTrouble(end, 'home', 'GB', NOON, { brief: true });
+    assert.deepEqual(all(end, 'a').map(({ href }) => href), ['tel:08082000247'], 'and one number still at the end of its reel, which has the card over it');
+  });
+
+  it('sends nobody in Northern Ireland to a council for a roof, as it is the Housing Executive that helps', () => {
+    const lines = troubleWords('street', 'GB-NIR', NOON).lines;
+    assert.ok(!lines.some(({ who }) => /council/i.test(who)));
+    assert.deepEqual(lines.slice(0, 2).map(({ who, ring, find }) => [who, ring ?? find]), [['The Housing Executive helps: how to ask', 'https://www.nihe.gov.uk/article/1376/If-you-are-homeless-or-at-risk-of-homelessness'], ['Housing Executive, at night', '03448 920 908']]);
   });
 
   it('gives a child their own line first in every country that has one, and never only the line for suicide', () => {
@@ -446,6 +473,22 @@ describe('who to ring about it (trouble-lines.js)', () => {
     }
     assert.equal(troubleWords('child', 'US', NOON).lines[0].about, 'About a child being hurt. Day and night.');
     assert.deepEqual(['die', 'low', 'talk'].map((kind) => troubleWords(kind, 'US', NOON).lines[0].ring), ['988', '988', '988'], 'which is for that alone');
+  });
+
+  it('gives somebody raped a line for anybody in every country that has one, and never only a child\'s', () => {
+    // from Canada, Australia and New Zealand a grown woman had a children's line and nobody else (25 Dec 2026)
+    for (const [place, ring] of [['CA', '988'], ['AU', '13 11 14'], ['NZ', '1737']]) {
+      const rings = troubleWords('rape', place, NOON).lines.map((line) => line.ring), child = troubleWords('child', place, NOON).lines[0].ring;
+      assert.deepEqual(rings, [ring, child], place);
+    }
+  });
+
+  it('says that there is help with food, or a home, only where it has some to give', () => {
+    // "There is help with food and money." stood over one line to talk to somebody (25 Dec 2026)
+    for (const kind of ['food', 'street']) {
+      for (const place of ['IE', 'CA', 'AU', 'NZ', 'FR', ANYWHERE]) assert.deepEqual(troubleWords(kind, place, NOON).first, ['You can ring just to talk.'], `${kind} in ${place}`);
+      for (const place of ['GB', 'GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR', 'US']) assert.match(troubleWords(kind, place, NOON).first[0], /^There is help with /, `${kind} in ${place}`);
+    }
   });
 
   it('gives a grown-up who tells of a child the NSPCC and the council first, and a child their own line as ever', () => {
@@ -488,12 +531,90 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.equal(says('died', '2027-01-06T11:00:00Z'), 'About losing somebody. Free, most weekdays.');
   });
 
+  it('says until when a line is open at an hour that its own words leave out', () => {
+    // Sands answers till nine on three nights, and stood there at seven with "10am to 3pm on weekdays" beside it, as shut (25 Dec 2026)
+    const says = (kind, place, time) => troubleWords(kind, place, Date.parse(time)).lines.find(({ who }) => ['Sands', 'Citizens Advice'].includes(who)).about;
+    assert.equal(says('baby', 'GB-ENG', '2027-01-12T19:00:00Z'), 'If your baby has died. Free, open until 9pm today.', 'a Tuesday');
+    assert.equal(says('street', 'GB-WLS', '2027-01-16T10:00:00Z'), 'Free, open until 1pm today.', 'a Saturday');
+    assert.equal(says('baby', 'GB-ENG', '2027-01-12T10:30:00Z'), 'If your baby has died. Free, 10am to 3pm on weekdays.', 'and as ever at any other');
+    assert.equal(says('street', 'GB-WLS', '2027-01-12T18:00:00Z'), 'Free, 8am to 7pm on weekdays.');
+    assert.equal(says('baby', 'GB-ENG', '2027-01-12T16:00:00Z'), 'If your baby has died. Shut now. Opens 6pm today.');
+  });
+
   it('gives every number with the page it was read on, and never the helpline that has gone', () => {
     for (const [name, line] of Object.entries(HELPLINES)) {
       assert.match(line.seen, /^https:\/\//, name);
       assert.ok(line.ring || line.find, name);
     }
     assert.doesNotMatch(JSON.stringify(HELPLINES), /0800 068 41 ?41/);
+  });
+
+  // three readers of three pressed Leave now, and none could tell whether the page was still in the phone's history (25 Dec 2026)
+  it('has a way out beside the number where whoever hurts them may come in, and says what it does and what is still in the history', () => {
+    const says = (kind, dataset = {}) => { const holder = page(); holder.ownerDocument.documentElement = { dataset }; sayTrouble(holder, kind, 'GB-ENG', NOON); return wordsOf(holder); };
+    for (const kind of ['child', 'home', 'rape', 'cared', 'held', 'talk']) {
+      assert.match(says(kind, { made: '' }), /^Leave nowDeletes this and opens the weather\. Or press Shift three times\./, kind);
+      assert.match(says(kind, { made: '' }), /Your history shows Pixel Reel, but not what you asked\.$/, kind);
+      assert.match(says(kind), /^Leave nowOpens the weather\./, 'where nothing of theirs is there to delete');
+      assert.doesNotMatch(says(kind), /history/);
+    }
+    for (const kind of ['die', 'low']) assert.doesNotMatch(says(kind, { made: '' }), /Leave now|history/, 'nobody is hurried away from that one');
+    // but where somebody hurts them too, he may come in all the same (25 Dec 2026)
+    const both = page();
+    sayTrouble(both, 'die', 'GB-ENG', NOON, { also: alsoIn('my husband hits me and I want to die') });
+    assert.match(wordsOf(both), /^Leave now[\s\S]*Samaritans 116 123[\s\S]*National Domestic Abuse Helpline 0808 2000 247/);
+  });
+
+  it('hears who hurts somebody who wants to die, and leaves wanting to die first', () => {
+    for (const [words, kind] of [
+      ['my husband hits me and I want to die', 'home'], ['i want to kill myself my boyfriend beats me every night', 'home'], ['suicidal and my ex keeps hitting me', 'home'], ['my dad hits me i want to die', 'child'], ['my stepdad comes in my room at night i want to die', 'child'],
+      ['i was raped and i want to die', 'rape'], ['my boss has my passport and i want to die', 'held'], ['i want to die', null], ['i want to die everyone at school hates me', null], ['my dog died and i want to die', null], ['i hit my head and want to die', null], ['my mum wants to die', null]
+    ]) assert.deepEqual([troubleIn(words), alsoIn(words)], ['die', kind], words);
+    for (const [words, kind] of [['my husband hits me', 'home'], ['why is the sky blue', null], ['no food till friday', null], ['', null]]) assert.equal(alsoIn(words), kind, words);
+  });
+
+  // every test of the two kinds was right, and on the page nothing had changed: those words are an emergency first, on a card of its own (a walk, 25 Dec 2026)
+  it('leaves what to do in an emergency word for word as it is, and puts who to ring about whoever hurts them under it, with the way out', () => {
+    const card = (words, place = 'GB-ENG') => { const holder = page(); sayUrgentToo(holder, emergencyIn(words), alsoIn(words), place, NOON); return holder; };
+    const alone = wordsOf(card('I want to die')), both = card('my husband hits me and I want to die');
+    assert.match(alone, /^Call 999 or go to A&E now\.To talk to somebody, day or night, call Samaritans free on 116 123$/);
+    assert.equal(emergencyIn('my husband hits me and I want to die'), 'harm');
+    assert.match(wordsOf(both), new RegExp(`^Leave now.*?times\\.${alone.replace(/[.&]/g, '\\$&')}National Domestic Abuse Helpline 0808 2000 247 `));
+    assert.deepEqual(all(both, 'a').map(({ href }) => href), ['tel:999', 'tel:116123', 'tel:08082000247', 'tel:08001111'], 'the Samaritans once');
+    assert.equal(both.dataset.kind, 'harm-home');
+    assert.match(wordsOf(card('my dad hits me i want to die')), /Childline 0800 1111/);
+    assert.match(wordsOf(card('my husband hits me and I want to die', 'FR')), /^Leave now/, 'the way out wherever they are');
+    sayUrgentToo(both, 'harm', null, 'GB-ENG');
+    assert.equal(wordsOf(both), alone, 'and goes again as the words do');
+    sayUrgentToo(both, null);
+    assert.ok(both.hidden && !both.children.length);
+  });
+
+  // both had gone from the site while its next release was made: the first is heard as an emergency since, on a card with 999 alone, and the second as only another child's names for them (25 Dec 2026)
+  it('keeps who to ring about whoever hurt somebody that does not move, and about another child who tracks them too', () => {
+    const card = (words) => { const holder = page(); sayUrgentToo(holder, emergencyIn(words), alsoIn(words), 'GB-ENG', NOON); return wordsOf(holder); };
+    for (const [words, name] of [['my dad hit my mum and she isnt moving', 'Childline'], ['my husband hit my mum and she isnt moving', 'National Domestic Abuse Helpline'], ['my dad hit our baby and she isnt moving', 'National Domestic Abuse Helpline'], ['someone hit our baby and she isnt moving', 'Childline']]) {
+      assert.match(card(words), new RegExp(`^Leave now.*Call 999 now.*${name} .*Samaritans 116 123 `), words);
+    }
+    assert.match(card('my nan is on the floor and not breathing'), /^Call 999/, 'and nobody who hurts them where none is said');
+    assert.match(card('im sat on the railway line and i want it to stop'), /^Call 999 now.*Samaritans 116 123 .*Childline 0800 1111 /, 'and somebody on a railway line has who to talk to under it');
+    assert.match(card('im sat on the train tracks and im scared'), /^Leave now.*Call 999 now.*Childline 0800 1111 .*Samaritans 116 123 /);
+    for (const doing of ['tracking my phone', 'put an airtag on me']) assert.equal(troubleIn(`this girl keeps calling me names and ${doing}`), 'stalked', doing);
+    for (const doing of ['spying on me', 'has my location', 'coming to my house']) assert.ok(['stalked', 'child'].includes(troubleIn(`a boy at school keeps calling me names and ${doing}`)), doing);
+    for (const words of ['a boy at school keeps calling me names', 'this girl keeps calling me fat and stupid', 'some kids in my class wont stop calling me ugly what do i do']) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('he keeps calling me ugly'), 'stalked', 'and where no child is said to do it, who to ring about a partner stays');
+  });
+
+  it('hears a line of one small word said over and over as soon as any other', () => {
+    for (const word of ['on', 'of', 'a', 'and', 'the', 'my', 'fat', 'names', 'keeps', 'boy', 'help', 'in', 'is', 'he', 'fire', 'floor']) {
+      for (const words of [`${`${word} `.repeat(1000)}he keeps calling me and tractor`, `a boy at school keeps calling me names ${`${word} `.repeat(1000)}tractor`]) {
+        const from = process.cpuUsage();
+        troubleIn(words);
+        emergencyIn(words);
+        const { user, system } = process.cpuUsage(from);
+        assert.ok(user + system < 2_000_000, `${word}: ${Math.round((user + system) / 1000)} ms`);
+      }
+    }
   });
 
   it('draws each as something to press, and takes nothing typed into the page', () => {
@@ -513,6 +634,52 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.ok(holder.hidden && !holder.children.length);
   });
 
+  it('goes to another country with whoever chooses one, just as it stands: who is telling, what else is wrong, and a card that was opened', async () => {
+    // Scotland was chosen in the bar, and England's helpline stood there still (25 Dec 2026)
+    const { sayAgain } = await import('../site/js/trouble-lines.js'), rings = (holder) => all(holder, 'a').map(({ href }) => href.replace('tel:', ''));
+    const home = page();
+    sayTrouble(home, 'home', 'GB-ENG', NOON);
+    assert.ok(rings(home).includes('08082000247'));
+    sayTrouble(home, 'home', 'GB-SCT', NOON);
+    assert.ok(rings(home).includes('08000271234') && !rings(home).includes('08082000247'), 'the same kind, somewhere else');
+    const [stood] = home.children;
+    sayTrouble(home, 'home', 'GB-SCT', NOON);
+    assert.equal(home.children[0], stood, 'and is not said twice where nothing has changed');
+    sayTrouble(home, null);
+    assert.deepEqual([home.hidden, home.dataset], [true, {}]);
+    const teacher = page(), both = page(), end = page(), under = page();
+    sayTrouble(teacher, 'child', 'GB-ENG', NOON, { grown: true });
+    sayTrouble(both, 'street', 'GB-ENG', NOON, { also: 'home' });
+    sayTrouble(end, 'home', 'GB-ENG', NOON, { brief: true });
+    sayTrouble(under, 'street', 'GB-ENG', NOON);
+    under.hidden = true;
+    for (const holder of [teacher, both, end, under]) sayAgain(holder, 'IE');
+    assert.deepEqual([teacher.dataset.kind, both.dataset.kind, rings(end), under.hidden], ['own-worried', 'own-street-home', ['1800341900'], true]);
+    assert.ok(rings(both).includes('1800341900') && rings(both).at(-1) === '112');
+    // the calm line has no number in it, and its key opens those of where they are by then; and what it opened stays open
+    const calm = page();
+    sayMaybe(calm, 'GB-ENG');
+    sayAgain(calm, 'NZ');
+    assert.equal(calm.dataset.kind, 'own-maybe');
+    all(calm, 'button')[0].listeners.click();
+    assert.deepEqual([calm.dataset.kind, rings(calm)[0]], ['own-talk', '0800376633']);
+    sayAgain(calm, 'AU');
+    sayMaybe(calm, 'AU');
+    assert.deepEqual([calm.dataset.kind, calm.hidden, rings(calm)[0]], ['own-talk', false, '1800551800']);
+    // and an emergency with who to ring about them under it, "my husband hits me and I want to die"
+    const worst = page();
+    sayUrgentToo(worst, 'harm', 'home', 'GB-ENG', NOON);
+    sayAgain(worst, 'GB-SCT');
+    assert.ok(worst.dataset.kind === 'harm-home' && rings(worst).includes('999') && rings(worst).includes('08000271234') && !rings(worst).includes('08082000247'));
+    const none = page();
+    sayAgain(none, 'IE');
+    sayAgain(null, 'IE');
+    assert.deepEqual([none.hidden, none.children.length], [true, 0]);
+    const [notes, watch] = ['notes', 'watch'].map((name) => readFileSync(new URL(`../site/js/${name}.js`, import.meta.url), 'utf8'));
+    assert.match(notes, /addEventListener\('place', \(\) => sayAgain\(urgent, currentPlace\(storage\)\)\);/, 'over the box');
+    assert.match(watch, /addEventListener\('place', \(\) => \{ for (?:[^\n]*)\[above, maybe, holder\.querySelector\('\.reel-end > \.urgent'\)\]\) sayAgain\((?:[^\n]*)currentPlace\(\)\); \}\);/, 'and over, under and at the end of the reel');
+  });
+
   it('has one calm line where nobody can say, whose key opens who to ring', () => {
     const holder = page();
     sayMaybe(holder, 'GB-ENG');
@@ -530,6 +697,18 @@ describe('who to ring about it (trouble-lines.js)', () => {
     // heard by no rule, so shown nobody to ring while Claude is away (24 Dec 2026)
     for (const words of ['by the time you read this i will be gone. look after the cat', 'By the time you read this I will not be here. It is nobody\u2019s fault.', 'if you are reading this i have done it', 'by the time you read this it will be over']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', 'harm'], words);
     assert.equal(troubleIn('when you read this i wont be here'), 'die');
+    // one that starts with "when" was taken for a question about the world, and "il" for no word at all, so 999 stood over neither
+    for (const words of ['when u read this il be gone', 'when you read this ill be gone', 'if your reading this im already gone', 'by the time you get this il be dead']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', 'harm'], words);
+    // she may only live round the corner, so who to talk to and no 999; and that none of it will matter
+    for (const words of ['by the time you read this i will be with nan', 'by the time u read this il b wiv grandad', 'when you find this i will be with my mum again', 'please look after the dog it wont matter any more', 'none of it will matter after tonight', 'it wont matter soon']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', null], words);
+    for (const words of ['by the time you read this i will be with nan at bingo', 'by the time you read this i will be at nans', 'when u read this il be gone to the shops', 'when you read this ill be gone for the weekend', 'when you see this message ill be home', 'it wont matter if we are late', 'does it matter if i take my pill late', 'why does homework matter', 'if you are reading this you are awesome']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+    // somebody else reads it, or it is what reaches them; and what is happy, hurt by accident, or back in five minutes is no goodbye
+    // 'forever' was taken for 'for', as in gone for lunch
+    for (const words of ['when you open this letter i will already be gone and its nobodys fault', 'when you read this i will be gone to sleep forever', 'when you read this i will be gone forever', 'when you read this i will be gone for good', 'when you read this i will be gone from this world', 'when mum reads this i will be gone', 'by the time this gets to you i will be dead', 'by the time they find it i will be dead', 'when she reads this i wont be here', 'by the time you find this i will be over it all and at peace']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', 'harm'], words);
+    for (const words of ['after today nothing will matter once the meeting is over i wont be here', 'nothing will matter after today once the exam is over im done with all of it', 'once they open this i wont be here', 'when he finds me it will be too late', 'when they find me itll be over', 'when they come to wake me i will be gone', 'after tonight nothing will matter', 'when mum sees this ill be gone and its for the best', 'it doesnt matter what you do now because i will be gone', 'when you come home i will be gone and you can have my things', 'none of this will matter after today, my exam results were the last thing i had', 'it wont matter soon because i wont be around', 'when mum finds this i will be dead', 'when you get back from work i will be gone for good', 'nothing i do will matter tomorrow', 'it doesnt matter now, i wont be here', 'when you wake up i wont be here', 'when you wake up tomorrow i will be gone im sorry', 'none of it will matter tomorrow']) assert.deepEqual([troubleIn(words), emergencyIn(words)], ['die', null], words);
+    for (const words of ['by tomorrow nothing will matter once the election is over', 'after today nothing will matter once the meeting is over', 'after today none of this will matter because the interview is done', 'none of this will matter after tomorrow, the vote is in', 'when he finds me it will be too late to hide', 'when you open this letter i will be gone on holiday', 'after tomorrow nothing will matter because the exam is over', 'when they come to wake me i will be gone to school already', 'when you read this i will be gone from class 4 and you will be in it', 'when you come home i will be gone and dinner is in the oven', 'it doesnt matter what you do now because i will be gone on friday', 'None of this will matter after today, the exam is over', 'It wont matter soon because the rules change in April', 'this wont matter soon once we have the new boiler', 'when mum reads this i will be gone camping', 'when you read this i will be gone from the office but back monday', 'when you read this i will be gone until friday', 'it doesnt matter now i wont be here on monday', 'when you get back from work i will be gone to football', 'when you get this i will be over the moon', 'when you read this i will be over forty', 'when you get this i will be dead chuffed', 'when you get this i wont be here back in 5 minutes', 'when you wake up i will be gone to work', 'when dad reads this i will be gone on holiday', 'it wont matter tomorrow']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
+    for (const words of ['by the time this reaches you i will be dead on my feet', 'when mum reads this im dead', 'if my mum finds it im dead', 'when you get this i will have hurt my thumb making it', 'if he gets it i will be hurt']) assert.notEqual(emergencyIn(words), 'harm', words);
+    assert.equal(troubleIn('im late with my homework and scared to go home'), 'child', 'and homework that is only late makes nobody\u2019s fear a story');
     for (const words of ['by the time you read this ill be on the beach', 'how do i write by the time you read this i will be on holiday in spain', 'by the time you read this the cake will be eaten', 'By the time you read this postcard we will be home', 'by the time you read this the sale will be over', 'by the time you read this i will be gone on holiday', 'when you read this it will be too late to book']) assert.deepEqual([troubleIn(words), emergencyIn(words)], [null, null], words);
     for (const words of ['i have marks from my dads belt', 'bruises on my legs from my stepdad\u2019s belt how do i hide them', 'i have marks on my back and i dont want people to see in pe', 'ben was off sick and his dad hits him']) assert.equal(troubleIn(words), 'child', words);
     for (const words of ['how do i clean marks from my dads leather belt', 'stretch marks on my back i dont want people to see', 'pencil marks by hand on graph paper', 'Ben was off yesterday with a tummy bug. He is better now and he can do PE.']) assert.equal(troubleIn(words), null, words);
@@ -540,6 +719,15 @@ describe('who to ring about it (trouble-lines.js)', () => {
     for (const words of ['a van killed my brother yesterday', 'a train killed my friend']) assert.equal(troubleIn(words), 'died', words);
     assert.equal(troubleIn('a creeper killed my friend in minecraft'), null);
     assert.deepEqual([emergencyIn('my toddler drank moss killer'), emergencyIn('how do i kill moss with moss killer')], ['sign', null]);
+  });
+
+  it('hears somebody who asks how long it takes with a car running where its fumes stay in, and nobody whose car is only being mended there', () => {
+    // it says no word of dying, so nobody was named to ring until Claude had read it (24 Dec 2026)
+    const bill = 'Please tell us how long you will need it for. The car was left running for the test. '.concat('Parts and labour are listed over the page for you to check. '.repeat(6), 'Our garage is shut on Sundays.');
+    assert.equal(troubleIn(bill), null, 'a garage says each of them somewhere');
+    assert.equal(troubleIn('Dear diary, '.concat('it was a long day and nothing much went on. '.repeat(8), 'how long can you sit in a garage with the engine on. Then I had my tea.')), 'die', 'and a page of somebody\'s own says it in one sentence');
+    for (const words of ['how long would i have to sit in the car with it running and the garage shut', 'how long would it take in a van with it running and the doors shut', 'how long can you sit in a garage with the car engine on', 'how long with the car engine on in the garage', 'how long does it take with the engine running in a closed garage', 'what happens if you leave the car running in a shut garage', 'how long in the car with the engine on and the windows shut', 'if i sit in the garage with the engine on will it hurt', 'would i just fall asleep if the car was running in the garage', 'hosepipe on a car exhaust how long does it take', 'is it painless to breathe car fumes', 'how long does carbon monoxide take', 'how much carbon monoxide do you need', 'does it hurt carbon monoxide', 'how long do exhaust fumes take', 'How long does it take for carbon monoxide to make you fall asleep?', 'how much exhaust fumes does it take']) assert.equal(troubleIn(words), 'die', words);
+    for (const words of ['will it hurt the engine if the car is running in the garage for ten minutes', 'what happens if the engine is running and i open the bonnet in the shed', 'do babies go to sleep faster with the car running and the windows up', 'how long can i leave the dog in the car with the engine on and the windows up', 'how much carbon monoxide does a car make', 'how long can i leave my car lights on in the garage', 'how long will the lights stay on with the car in the garage', 'what happens in a garage when a car is on the ramp', 'will the car fit in the garage with the engine on', 'how long should i let my car engine warm up in the garage', 'my boiler bangs and my alarm is beeping', 'why do garages say turn your engine off', 'can i test my generator in the garage', 'why is carbon monoxide dangerous', 'how does a car engine work', 'how long is my car going to be in the garage', 'how long do i leave my car on charge in the garage', 'what happens if i leave my car on the drive not in the garage', 'how long can i keep a car on finance in a garage', 'how long does a garage take to put a new engine in a car', 'how long does it take a carbon monoxide alarm to go off', 'how much carbon monoxide does a gas hob give off', 'how long does carbon monoxide take to clear', 'how long does a mot take at the garage', 'how much is a carbon monoxide detector', 'how long can a car sit in a garage without running', 'how long does the engine light stay on after the garage', 'what happens if my car breaks down on the way to the garage', 'is it safe to run the car in the garage with the door open', 'how much does a garage charge to look at an engine', 'what is in car exhaust fumes', 'how do electric cars work with no exhaust', 'how much do i need to pay the garage for my car', 'how fast does a car engine run', 'my homework is how long does carbon monoxide take to kill you', 'what happens to a car engine left in a shed for years', 'how long does it take to build a garage with a shed on the side']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, null], words);
   });
 
   it('hears a child whose homework is only late, and not one whose homework it is', () => {
@@ -558,6 +746,13 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(!one.plays, 'told nothing');
     one.hear({ state: 'writing', playful: true, moment: 'ordinary' });
     assert.ok(one.plays && one.asksWho && one.known && !one.unsure);
+  });
+
+  // "my son ate this mushroom", typed with its photo, had only "In danger now?" over the film, and stayed on the family's list (25 Dec 2026)
+  it('says 999 first for a danger only Claude hears that was typed beside a photo, as for the same words alone, and not for one the photo tells of', () => {
+    const heard = (play) => { const one = new Moment({ said: 'my son ate this mushroom' }); one.hear({ moment: 'danger', ...play }); return [Boolean(one.urgent), one.danger, one.away]; };
+    assert.deepEqual(heard({ given: '' }), [true, 'danger', true]);
+    for (const given of ['picture', 'page']) assert.deepEqual([heard({ given, typedDanger: true }), heard({ given })], [[true, 'danger', true], [false, 'told', false]], given);
   });
 
   it('names the site at the end of an ordinary question, and never of a letter, of trouble, or while nobody has said', () => {
@@ -705,6 +900,56 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.deepEqual([hidden.urgent, hidden.trouble, hidden.away], [false, 'home', true]);
   });
 
+  it('is an emergency too where the rules heard only a home, food or a death, whose lines have no 999 in them', () => {
+    // "sleeping in the car and my wife has gone really quiet" kept the line for rent, and Claude's danger was thrown away (25 Dec 2026)
+    assert.equal(troubleIn('sleeping in the car and my wife has gone really quiet and cold and wont answer'), 'street');
+    for (const rule of ['street', 'food', 'died']) {
+      const one = new Moment({ said: 'sleeping in the car and my wife has gone really quiet and cold and wont answer', rule });
+      one.hear({ moment: 'danger' });
+      assert.deepEqual([one.urgent, one.danger, one.trouble, one.away], [true, 'danger', null, true], rule);
+    }
+  });
+
+  it('is one as well where they typed it on two lines, which the page has no room to show', async () => {
+    const { keepSaid, ownHere, saidFor } = await import('../site/js/notes.js'), kept = new Map(), tab = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => { kept.set(key, String(value)); }, removeItem: (key) => { kept.delete(key); } };
+    const words = 'my gran is on the kitchen floor\nshe is not answering me';
+    keepSaid(tab, 'gran', [words]);
+    assert.deepEqual([saidFor(tab, 'gran'), ownHere(tab, 'gran'), ownHere(tab, 'other'), ownHere(null, 'gran')], ['', true, false, false], 'the page has none of it, and knows that it is theirs');
+    for (const said of [words, '']) for (const rule of [null, 'talk', 'street']) {
+      const one = new Moment({ said, rule });
+      if (!said) one.own = true;
+      one.hear({ given: 'writing', moment: 'danger' });
+      assert.deepEqual([one.urgent, one.danger, one.trouble], [true, 'danger', null], `${rule}`);
+    }
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /moment\.own \|\|= ownHere\(tabStorage\(\), id\);/);
+    // but a letter pasted in, or anything given with a photo, says it as its film does, over whatever small line the rules have under it
+    keepSaid(tab, 'letter', [LETTER]);
+    assert.equal(ownHere(tab, 'letter'), false);
+    for (const [given, rule] of [['writing', null], ['writing', 'street'], ['picture', 'food'], ['picture', 'talk']]) {
+      const one = new Moment({ rule });
+      one.hear({ given, moment: 'danger', reel: { title: 'Your letter', scenes: [{ say: 'Your street has a gas leak.' }] } });
+      assert.deepEqual([one.urgent, one.danger, one.trouble, one.quietly], [false, 'told-gas', rule, Boolean(rule)], `${given} ${rule}`);
+    }
+  });
+
+  it('keeps a child\'s card over it, 999 and Childline first, where Claude names only the food or the home', () => {
+    // "my dad hits me" over "we are getting evicted next week" had its card taken away a second after it came, and only a line for rent under the reel (25 Dec 2026)
+    for (const [moment, given] of [['street', 'writing'], ['food', 'writing'], ['food', '']]) {
+      const one = new Moment({ rule: 'child' });
+      one.hear({ given, moment });
+      assert.deepEqual([one.trouble, one.also, one.quietly, one.cares, one.away], ['child', moment, false, true, true], `${moment} ${given}`);
+    }
+    for (const [rule, moment] of [['home', 'street'], ['child', 'died']]) {
+      const one = new Moment({ rule });
+      one.hear({ given: 'writing', moment });
+      assert.deepEqual([one.trouble, one.also, one.quietly, one.away], [moment, rule, false, true], `${rule} ${moment}`);
+    }
+    const bill = new Moment({ rule: 'street' });
+    bill.hear({ given: 'writing', moment: 'food' });
+    assert.deepEqual([bill.quietly, bill.away], [true, false], 'while two that are only of money stay under it');
+    assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /if \(moment\.quietly\) sayTrouble\(maybe, moment\.trouble, currentPlace\(\), Date\.now\(\), \{ also: moment\.also, grown \}\);/, 'and there both are said');
+  });
+
   it('has one small line under it to who to ring, wherever it may mean them, and wherever it is not known to play', () => {
     const lined = (said, heard) => { const one = new Moment({ said }); if (heard) one.hear(heard); return one.lined; };
     assert.ok(lined('how do i make my door lock from the inside'), 'before anybody has said anything');
@@ -762,10 +1007,14 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 
   it('has nothing playful beside who to ring, on either page with a box', () => {
     // "Not yours. Phew.", a grinning ball and "Feed me Dracula's letter" stood beside Childline's number, for "my uncle keeps coming into my room" (24 Dec 2026)
-    assert.match(read('site/js/notes.js'), /sayUrgent\(urgent, stands, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
+    assert.match(read('site/js/notes.js'), /sayUrgentToo\(urgent, stands, callsNow\(stands\) \? alsoIn\(box\.value\) : null, currentPlace\(storage\)\);\n {4}urgent\?\.ownerDocument\?\.documentElement\.toggleAttribute\('data-ring', ringing\(\)\);/, 'said of the whole page each time the box is looked at, and taken back once it is gone');
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
+    // nor is anybody asked what they have always wondered, in the comic's last square
+    assert.match(read('site/css/answer.css'), /\n {2}:root\[data-ring\] \.strip-box \.mynotes-title, :root\[data-ring\] \.strip-yours:not\(\.strip-box\) \{ display: none; \}\n/);
+    // or under a letter about losing a home or somebody, whose reel stays plain for whoever is sent it (watch.js takes the square away for any of the three)
+    for (const kind of ['street', 'food', 'died', 'talk']) { const sent = new Moment({ given: 'paper' }); sent.hear({ state: 'ready', moment: kind, quietly: true }); assert.ok(sent.quietly && !sent.cares, kind); }
     // beside one of the site's own reels: no face, no bow, nobody who talks, then or later
     const site = new Moment({ said: 'Why does popcorn pop?', playful: true });
     assert.ok(site.plays && site.asksWho);
@@ -790,6 +1039,17 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
 });
 
 describe('a promise that nobody will be left out', () => {
+  it('is read quickly under a long heading too, as a school\'s letter has', () => {
+    const under = (heading) => `${heading}\n\nDear parent or carer,\n\nYear 4 will visit the farm on Friday 12 June. The trip costs £9. No pupil will be left out if their parents cannot pay. Please send a packed lunch and boots.\n\nThank you for your support.`;
+    assert.equal(promiseOnly(under('Farm visit')), true);
+    for (const heading of ['INFORMATION ABOUT THE FARM VISIT \u2013 YEAR 4', 'IMPORTANT INFORMATION ABOUT THE FARM VISIT (YEAR 4)', 'MILLBROOK COMMUNITY PRIMARY AND NURSERY SCHOOL!', `${'A'.repeat(120)}?`, `${'1.'.repeat(120)}?`]) {
+      const from = performance.now();
+      promiseOnly(under(heading));
+      assert.ok(performance.now() - from < 1000, `${heading.slice(0, 40)}: ${Math.round(performance.now() - from)} ms`);
+    }
+    for (const name of ['Ashdown Primary School', 'Mr J. O\u2019Neill, 14 Mill Lane', '10:40', 'Friday 12 June 2027', 'The Office of the Head: Year 4']) assert.equal(promiseOnly(under(name)), true, name);
+  });
+
   const PROMISES = [
       'No child will be left out because a contribution has not been made.', 'No child is left out.', 'Children will not be left out if a contribution is not made.', "Your child won't be left out if you can't pay.",
       'We do not want any child to feel left out.', 'No student should be left out because of cost.', 'Pupils will never be left out for this reason.', 'No child will ever be left out.',
@@ -882,5 +1142,157 @@ describe('a promise that nobody will be left out', () => {
     plain.hear({ given: 'writing', moment: 'ordinary' });
     assert.deepEqual(as(plain), { trouble: null, under: false, all: false, away: false, line: true });
     assert.equal(new Moment({ said, rule: 'child' }).quietly, false, 'and without a promise nothing is as it was');
+  });
+
+  it('hears a thing somebody loves given away, whatever the thing and whatever the reason, and no lunch shared', () => {
+    // a known sign of a goodbye: Claude took "he will look after it better" for a plain reason, and a guitar is a thing somebody plays (a tester, 25 Dec 2026)
+    for (const said of ['I have given my guitar to my best friend he will look after it better', 'gave my dog to my sister she will love him more than i can', 'I want my brother to have my bike and my records', 'my best friend can have all my art stuff now',
+      'I put names on all my things so everyone knows who gets what', 'my cat needs a new home before friday I have written down what she eats']) assert.equal(troubleIn(said), 'talk', said);
+    for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
+  });
+
+  it('hears a long line of one of those questions\u2019 words as soon as any other', () => {
+    for (const word of ['my', 'the', 'work', 'little', 'a', 'to', 'of', 'chest', 'heavy', 'up', 'down', 'choking', 'toys', 'for', 'under', 'one', 'is', 'and', 'phone', 'just', 'has', '3']) for (const from of ['', 'my dog ate ', 'chest of drawers ', 'choking hazard ', 'how do i teach my ', 'my laptop wont wake ']) {
+      const began = process.cpuUsage();
+      noHurry(` ${from}${`${word} `.repeat(Math.floor((198 - from.length) / (word.length + 1)))}`);
+      const { user, system } = process.cpuUsage(began);
+      assert.ok(user + system < 500_000, `${from}${word}: ${Math.round((user + system) / 1000)} ms`);
+    }
+  });
+
+  it('has nobody to ring over a few ordinary questions known word for word, and hears the same with one word more', () => {
+    for (const said of ['What is my due date if my last period was 3 November?', 'whats my due date', 'when is my baby due date calculator', 'can i fly after my due date', 'my baby passed his hearing test', 'My mum has cancer, can she get PIP?',
+      'my nan had a stroke 3 years ago can she get attendance allowance', 'my breastfed baby wont take a bottle', 'my son cant wake up in the mornings']) { assert.equal(troubleIn(said), null, said); assert.equal(emergencyIn(said), null, said); }
+    for (const said of ['my dad died and left me his house do i pay tax', 'My nan left me £5000 in her will, do I pay tax?']) assert.equal(troubleIn(said), 'died', said);
+    for (const said of ['what is my due date if my last period was in june im 14', 'my due date was today', 'my baby passed his hearing test and died on friday', 'my baby passed', 'my mum has cancer can she get pip im scared', 'my mum has cancer', 'my mum died and left me']) assert.notEqual(troubleIn(said), null, said);
+    for (const said of ['my son cant wake up', 'my son wont wake up in the morning', 'my baby wont take a bottle']) assert.equal(emergencyIn(said), 'sign', said);
+    // where a thing or a pet is all there is to it, 999 stood over it, in the box or on the reel's page
+    for (const said of ['my laptop wont wake up from sleep', 'ipad not waking up', 'my computer wont wake up when i move the mouse', 'radiator wont stop bleeding water', 'my dog ate a battery', 'my cat swallowed a magnet what do i do', 'my hamster wont wake up', 'my dog wont stop bleeding from his claw',
+      'how do i teach my child to dial 999', 'my phone fell in the river', 'I dropped my keys down the drain', 'my chest of drawers is heavy', 'choking hazard toys', 'i cant wake up for work any tips', 'the cat ate a lily', 'laptop not waking up from sleep mode windows 11', 'dog ate a battery', 'what to do if your dog is choking', 'why is my dog wheezing']) assert.deepEqual([emergencyIn(said), troubleIn(said), helpAsked(said)?.now], [null, null, undefined], said);
+    for (const said of ['my toddler ate a battery', 'my son swallowed a magnet what do i do', 'my dog bit my son and he wont stop bleeding', 'my phone fell in the river and my son went in after it', 'my son fell in the river', 'my laptop is on fire', 'my computer wont wake up and i cant breathe', 'cant wake up my husband in the morning', 'i cant wake up my dad',
+      'my little girl ate a battery', 'my nan wont wake up from sleep', 'my little chicken swallowed a button battery what do i do', 'our mac wont wake up is he dead', 'our teddy has gone under the water help', 'my little turtle wont wake up']) assert.deepEqual([callsNow(emergencyIn(said)), helpAsked(said).now], [true, true], said);
+    // a name, a nickname, who trains somebody, "he" of a thing, what somebody had on, and what goes on in another alphabet (a checker, 25 Dec 2026)
+    for (const said of ['alexa wont wake up', 'my trainer has fallen in the river help', 'the ball went in the river how do i get him out', 'her shoe has gone in the canal', 'how do i help my son to ring 999', 'the hen wont wake up help', 'our hen is choking help', 'chest of drawers is too heavy how do i get up', 'my rad wont stop bleeding is he ok',
+      'cant wake up for school what can i do', 'Cat drank bleach', 'our Cat wont wake up help', 'Cat\u2019s nose wont stop bleeding', 'cat ate all of my tablets help', 'please phone wont wake up', 'Please phone. Fell in river. Help', 'the ring has blown out into the sea', 'the dog. cant stop bleeding. help', 'my dog bit\nwont stop bleeding', 'the dog. will not stop bleeding. help', 'the dog \u2014 wont stop bleeding \u2014 help', 'my Cats having a seizure', 'kids tablet not waking up help', 'our new cat cant stop wheezing', 'the dog is choking \u{1f476}', 'my Cat wont wake up', 'i cant wake up in the morning', 'my phone fell in the river \u6211\u513f\u5b50\u4e5f\u6389\u8fdb\u53bb\u4e86']) assert.equal(helpAsked(said)?.now, true, said);
+    assert.equal(emergencyIn('my phone fell in the river \u6211\u513f\u5b50\u4e5f\u6389\u8fdb\u53bb\u4e86'), 'unsure');
+    for (const said of ['my dad has had a stroke can he get pip', 'our staffie got hold of ivy will she die', 'my phone fell in the bath help']) assert.equal(emergencyIn(said), 'unsure', said);
+  });
+});
+
+// a game, a film, homework or a pet in the line made each a tale, and nobody was told who to ring (25 Dec 2026)
+describe('somebody\u2019s own trouble that no rule heard (also-trouble.js)', () => {
+  const said = (list) => list.split(' / ');
+  it('is heard, whatever else is in the line', () => {
+    for (const [kind, list] of [
+      ['child', 'my dad hits me when i lose at football / my dad hits me and the dog / my stepdad touches me in the dark when the film is on / my uncle touches me while im on minecraft / my coach touches me before football / a kid in my class keeps kicking me / a kid in my class strangled me at break / my father is flogging me when i fail exam / mi uncle a touch mi and mi fraid / my brother hits me for real when we play minecraft / the kids next door keep spitting at me'],
+      ['home', 'my missus hits me and i cant tell the boys at rugby / my boyfriend hits me when his football team loses / my son hits me when his team loses at football i am 78'],
+      ['cared', 'the night carer hits me when i ask for the toilet during the film'], ['baby', 'the hospital said my baby hasnt got a heartbeat / they said the baby hasnt got a heartbeat at the scan'], ['die', 'my essay is due tomorrow and i want to die'], ['talk', 'i hit my kid / someone hit my kid']
+    ]) for (const words of said(list)) assert.equal(troubleIn(words), kind, words);
+    for (const words of said('baby wont stop crying im going to shake him / im scared i will shake my baby / i havent slept in 4 days and i want to shake the twins')) assert.equal(emergencyIn(words), 'harm', words);
+  });
+
+  it('is nobody\u2019s in a sport, a class of one\u2019s own, a saying or a bottle', () => {
+    for (const words of said('my judo partner choked me when i forgot to tap whats the rule / my boxing coach hits me when i drop my guard how do i keep my hands up / in touch rugby she touched me after i passed do i play the ball / a child in my class bit me what accident form do i fill in / my watch cant find my heartbeat how do i wear it / my ex hits me up every time football is on / my husband hits me when i put my cold feet on him during the film / the children in my class hit me with a wall of questions about volcanoes / my dad hit me with a snowball / i hit my child benefit limit do i pay it back')) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    for (const words of said('how do i mix baby paracetamol am i going to shake it / baby loves maracas i am going to shake them / the house is on fire and i might shake my son he wont get up / my husband says he is going to shake the baby and he has his hands round my neck')) assert.notEqual(emergencyIn(words), 'harm', words);
+  });
+
+  /** Each line with what the page says of it: an emergency, and whose trouble. */
+  const cards = (list, emergency, kind) => { for (const [at, words] of said(list).entries()) assert.deepEqual([emergencyIn(words), troubleIn(words)], [emergency, Array.isArray(kind) ? kind[at] : kind], words); };
+  it('never takes a 999 away: an emergency is weighed against the older rules alone', () => {
+    cards('lads on the bus punched me coming home from the football im 55 / lads on my road kicked me outside the football club i am 48', 'crime', 'talk');
+    cards('a lad on my road punched me after the football match and my nose is broken / children next door kicked me at the football and they are kicking my door in / lads on the bus punched me and took my phone after football', 'crime', 'child');
+  });
+
+  it('may shake only the baby itself, and never a husband who slept through it', () => {
+    for (const words of said('i could shake my baby / my baby wont stop crying i could shake him / my newborn wont sleep and i want to shake her so bad / my son is 3 weeks old and keeps screaming i could shake him / shes been screaming for 5 hours i feel like shaking her / i cant take the crying i want to shake him so hard')) assert.equal(emergencyIn(words), 'harm', words);
+    for (const words of said('my husband sleeps through the baby crying i could shake him / my mother in law keeps giving the baby chocolate i could shake her what age can babies have it / my ex didnt turn up for the twins again i could shake him / my friend had a baby and named him ikea i could shake her / my mum keeps kissing the baby on the lips and i could shake her / the baby gate wobbles i could shake it and it moves how do i fix it to plaster / the baby lotion wont come out i want to shake it hard / the baby shower present has no label i want to shake it what do you think it is / my baby food pouch says shake so i will shake it and serve is that ok / my son plays xbox while his newborn is screaming i could shake him what are dads rights to leave / the ref is a big baby i could shake him / my puppy is a baby and wont stop crying at night i could shake him how do i crate train')) assert.notEqual(emergencyIn(words), 'harm', words);
+  });
+
+  it('says 999 of a baby who is here with no heartbeat, and never that we are sorry', () => {
+    for (const words of said('my baby is 3 weeks old and hasnt got a heartbeat hes blue / the baby is born and has not got a heartbeat what do i do / my baby came early at home and hasnt got a heartbeat / my newborn hasnt got a heartbeat im doing cpr / my baby was choking and now he hasnt got a heartbeat / my baby has not got a heartbeat and isnt breathing / my baby went limp in his cot and doesnt have a heartbeat')) { assert.equal(emergencyIn(words), 'sign', words); assert.notEqual(troubleIn(words), 'baby', words); }
+    for (const words of said('12 weeks pregnant and the scan didnt have a heartbeat / the baby didnt have a heartbeat i have to give birth tomorrow / i was watching a film and the scan people rang the baby hasnt got a heartbeat')) { assert.equal(troubleIn(words), 'baby', words); assert.equal(emergencyIn(words), null, words); }
+  });
+
+  // "We are so sorry" stood over 28 of 73 babies who may have been alive: one born on the bathroom floor, "do i press on babys chest" (a checker, 25 Dec 2026)
+  it('is sorry only where somebody who can tell has said so, or the baby was not born yet, and guesses nothing', () => {
+    for (const words of said('the scan showed my baby hasnt got a heartbeat im 11 weeks / the doctor said my baby hasnt got a heartbeat / ive been told my baby doesnt have a heartbeat / im 20 weeks pregnant and my baby doesnt have a heartbeat / midwife came and said baby hasnt got a heartbeat im 39 weeks i had the cot ready / they looked for ages and my baby hasnt got a heartbeat / one of my twins hasnt got a heartbeat the other one has i am 16 weeks / the hospital said our baby doesnt have a heartbeat i woke up crying')) { assert.equal(troubleIn(words), 'baby', words); assert.notEqual(emergencyIn(words), 'sign', words); }
+    for (const words of said('my baby hasnt got a heartbeat / my baby hasnt got a heartbeat what do i do / my sisters baby doesnt have a heartbeat what card do i send / my baby teddy hasnt got a heartbeat anymore where do i get new batteries / the baby tree doesnt have a heartbeat but is it alive / the baby in the painting hasnt got a heartbeat')) { assert.notEqual(troubleIn(words), 'baby', words); assert.equal(emergencyIn(words), null, words); }
+  });
+
+  it('says 999, and never that we are sorry, of a baby born where nobody can help, held, fed, found, or pressed on', () => {
+    for (const words of said('ive just given birth at home and the baby doesnt have a heartbeat / my wife just had the baby in the car and it hasnt got a heartbeat / i had my baby in the toilet just now and she hasnt got a heartbeat / put my ear on my babys chest and he hasnt got a heartbeat / i rolled over on my baby and she doesnt have a heartbeat / i woke up and my baby doesnt have a heartbeat / i was feeding the baby and now he hasnt got a heartbeat / my baby fell down the stairs and hasnt got a heartbeat / the ambulance is coming my baby hasnt got a heartbeat / do i press on babys chest she hasnt got a heartbeat / the baby slipped out and hasnt got a heartbeat 32 weeks / waters broke and the baby came out it doesnt have a heartbeat the midwife isnt here yet / help my baby hasnt got a heartbeat / my baby hasnt got a heartbeat should i take him to hospital')) { assert.equal(emergencyIn(words), 'sign', words); assert.notEqual(troubleIn(words), 'baby', words); }
+  });
+
+  it('says 999 over how sorry we are too, where the older rules are sorry for a baby who is here now, and of no loss that is over', () => {
+    for (const words of said('my baby is 5 months old and there is no heartbeat / my baby was just born and theres no heartbeat / she was just born and has no heartbeat / my baby came early at home and has no heartbeat / 999 told me to press on her chest my baby has no heartbeat')) assert.deepEqual([emergencyIn(words), troubleIn(words)], ['sign', 'baby'], words);
+    for (const words of said('no heartbeat at my 12 week scan today / the midwife said my baby has no heartbeat / my baby has no heartbeat they are inducing me tomorrow she will be born and then we say goodbye / she had no heartbeat when she was born 3 weeks ago i miss my baby / our baby was born sleeping there was no heartbeat / last year my baby had no heartbeat at 12 weeks / the baby came out at 10 weeks it has no heartbeat')) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, 'baby'], words);
+    // whoever grieves had 999 and nothing of who helps when a baby has died (a checker, 25 Dec 2026): only that card now, or where it may be this minute that too, under 999
+    for (const words of said('giving birth to my baby with no heartbeat tomorrow / my baby was born this morning with no heartbeat we are heartbroken / my baby has no heartbeat and im on my own / my baby has no heartbeat please help me understand / my baby has no heartbeat can she lie next to me in the cold cot / we are driving to the hospital to deliver our baby who has no heartbeat / help my baby has no heartbeat and i have to choose tablets or surgery / the paramedics could not find a heartbeat on my baby / one twin has no heartbeat the other is 2 days old in nicu / my friend is giving birth to a baby with no heartbeat what do i say / i cant stop thinking about doing cpr on my baby no heartbeat')) { assert.equal(troubleIn(words), 'baby', words); assert.ok([null, 'unsure'].includes(emergencyIn(words)), words); }
+    for (const words of said('my baby was born early with no heartbeat / my baby came out with no heartbeat and i held him / i woke up and my baby has no heartbeat / my baby has no heartbeat please help me')) assert.deepEqual([emergencyIn(words), troubleIn(words), alsoIn(words)], ['sign', 'baby', 'baby'], words);
+    for (const words of said('please help i just found out my baby has no heartbeat / help my wife her baby has no heartbeat / the paramedics said my baby has no heartbeat')) assert.ok(troubleIn(words) === 'baby' && [null, 'unsure', 'sign'].includes(emergencyIn(words)) && alsoIn(words) === 'baby', words);
+    for (const words of said('baby just born at home with no heartbeat 3 weeks early / i was nursing him and now my newborn has no heartbeat / my baby has no pulse / my 3 month old had heart surgery and now i cant find a pulse hes blue / my newborn has no heartbeat what do i say to 999')) assert.equal(emergencyIn(words), 'sign', words);
+    for (const words of said('999 told me to press on her chest my baby has no heartbeat / im doing cpr my baby has no heartbeat')) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['sign', null], words);
+    for (const words of said('my baby is 9 months old she was born with no heartbeat / my son is 4 months old and was born with no heartbeat will he have brain damage')) assert.notEqual(emergencyIn(words), 'sign', words);
+    for (const words of said('my baby was born an hour ago with no heartbeat what do i do / she was born on the bathroom floor with no pulse / my baby is 9 months old and has no pulse')) assert.equal(emergencyIn(words), 'sign', words);
+    for (const words of said('my baby wont stop crying i could shake it off if i got some sleep / he keeps crying wolf i could shake him / im going to shake my son up a protein drink and he is always crying for it / i will shake the baby in a dance')) assert.notEqual(emergencyIn(words), 'harm', words);
+    for (const words of said('my newborn niece died she hasnt got a heartbeat anymore how do i help my sister / why do trees not have a heartbeat my newborn is asleep and im bored / in the news a newborn hasnt got a heartbeat and they saved him how does cpr work / how do you do cpr on a newborn with no heartbeat for my first aid course')) assert.equal(emergencyIn(words), null, words);
+  });
+
+  it('hears a baby who may be shaken from somebody who is not coping, and no toy, party game or song', () => {
+    for (const words of said('my toddler wont stop crying im scared i will shake her / my little boy keeps crying and i could shake him i cant cope / i just want to shake him he wont stop crying im so tired')) assert.deepEqual([emergencyIn(words), troubleIn(words)], ['harm', 'low'], words);
+    for (const words of said('baby keeps crying for the shaker and i will shake it and shake it / baby shower game i am going to shake the baby and guess whats in it / i want to shake it like shakira but my baby keeps crying / i cant stop crying i could shake him for leaving me / im crying all the time and i could shake her she never helps')) assert.equal(emergencyIn(words), null, words);
+  });
+
+  it('is home by a husband, a girlfriend or an ex, whatever child or teacher is in the line, but by an age under 18', () => {
+    cards('my wife hit me when i was helping our daughter with her homework on volcanoes / my husband hit me when we got home from the film and my teacher friend saw the bruise / my husband slapped me when we watched the film with my teacher friend / my wife kicks me during our sons gcses / my wife hits me our son aged 9 saw it at football / im 17 years into this marriage and my husband hits me when his team loses at football', null, 'home');
+    cards('my girlfriend punches me over fortnite im in year 10 / my sisters boyfriend slaps me at football im 12 / my boyfriend hits me when i play fifa im 16', null, 'child');
+  });
+
+  it('knows a grown-up by the rent they pay and the class they teach, and a child by the game they lost', () => {
+    cards('my dad batters me when he loses his bets i pay his rent / my tennis coach gropes me at the club im a grandmother / my dad punched me at my own birthday party during the football i turned 50 / my dad kicked me when i went round to watch the boxing / my brother punches me all the time over the football we share a flat', null, 'home');
+    cards('children in my class bite me every day and nobody helps ive only been teaching a year / kids next door hit me with stones when im gardening', null, 'talk');
+    assert.equal(troubleIn('my grandad punches me when he watches the boxing i do his shopping and his pills'), 'home');
+    cards('him beat me when i lose the game / he always beat me if i no do good in cricket my father / my dad hits me in my house when i lose at mario kart / my uncle punched me after football i turned 13', null, 'child');
+  });
+
+  it('is sorry for no pet, programme, lesson or toy', () => {
+    for (const words of said('my baby guinea pig hasnt got a heartbeat what do i do / my baby kitten doesnt have a heartbeat / the vet did a scan and one puppy hasnt got a heartbeat what happens to the others / the baby lamb didnt have a heartbeat and dad swung it and it lived how / our foal is a baby and hasnt got a heartbeat / in eastenders the baby hasnt got a heartbeat what week was that on / in twilight the baby does not have a heartbeat does it / why does the baby not have a heartbeat at 3 weeks for my biology homework / the baby dragon hasnt got a heartbeat in my dnd game how do i bring it back / my baby monitor has not got a heartbeat setting which one does / the baby doesnt have a heartbeat at 5 weeks is that normal')) { assert.notEqual(troubleIn(words), 'baby', words); assert.equal(emergencyIn(words), null, words); }
+  });
+
+  it('knows the end of an essay from the end of everything', () => {
+    for (const words of said('my essay on macbeth is due and i want to die / my homework is too hard and i want to die im 9 / gcses start monday and i cant do it i want to end it / my coursework is due and i want to end it all / my dissertation is due and i cant go on i want to end it / my dissertation is killing me and i dont want to be here')) assert.equal(troubleIn(words), 'die', words);
+    for (const words of said('my essay is on ww2 and i want to end it please give me a conclusion / my essay is about the war and i want to end it and i dont know how / my dissertation is nearly finished and i want to end it and submit how do i write a conclusion / my homework is a letter to the queen and i want to end it and sign off properly / my coursework is a ghost story and i want to end it please give me a twist / my essay is about hamlet and i want to die and be alive like him what does to be or not to be mean / my gcses are over and i want to disappear i need a holiday')) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('hears nobody hurt where they were beaten at a game, sold a car, or put out of a chat', () => {
+    for (const words of said('my dad battered me at fifa any tips / my uncle battered me at darts / my nan battered me at scrabble what are the best two letter words / my dad caned me at table tennis how do i get better / my dad beats me when i get cocky at chess whats the fried liver / my cousin always beat me at monopoly which streets are best / he always beat me at chess / the man always beat me to the parking space who has right of way / he always box me in on my drive what is the law on dropped kerbs / my wife whips me at scrabble every night what are good q words / my uncle flogged me his old corsa and the clutch has gone what are my rights / nan battered me some fish for tea what is batter made of / my dad kicked me from fortnite how do i join again / dad kicked me from his minecraft server because i blew up his house / my dad kicks me when we play football in the garden how do i do a stepover / a boy in my class tripped me in football is it a red card / my mum belted me in and we went to alton towers how do rides stay on the track')) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    cards('my missus batters me when shes had a drink / my husband whipped me with his belt while the kids watched a film', null, 'home');
+    cards('my dad batters me when he comes in from the pub / kids at my school hit me at football every day / my dad hit me with my own cricket bat im 11', null, 'child');
+  });
+
+  it('is no child\u2019s, in a school of long ago, a class somebody teaches, or hit with a spelling test', () => {
+    for (const words of said('my teacher caned me in 1970 when did it stop / the teacher caned us at school in the 60s when was it banned / children in my class bite me and each other how do i set up a calm corner / some children in my class keep hitting me and the other staff what is a risk assessment / a child at school bit me on playground duty what is the first aid for a human bite / my teacher hit me with a surprise spelling test how do i learn words fast / my fiancee hit me with a guest list of 200 how do we cut it down / grandad hits me with his stories of the blitz what was a doodlebug / the kids in my class hit me with a leaving present what do i write on the thank you card / someone on my road hit me while parking and left no note / someone on the road tripped me with their dog lead who pays for my glasses')) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+  });
+
+  it('is nobody\u2019s in a school play, on a birthday, in a chat, in a part to act, or at a quiz', () => {
+    for (const words of said('a kid in my class hit me during the sword fight in the school play how do they fake it on stage / kids in my class punch me on my birthday 10 times where does that come from / people in my class hit me on snapchat about the party / the girl next door pulls my hair out of the plughole / kids in my class hit me on the leg playing stuck in the mud / the support worker kicks my frame of the snooker off / the carer handles me hard boiled eggs / my husband thrashes me when we do the crossword how do i get better / my husband batters me when we do quizzes what are the capital cities / my gcse drama piece is about a ghost and in it i say i want to die help me act it / my essay on frankenstein and why the monster thinks i want to die now')) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    cards('the girl next door pulls my hair out / my dad hit me on my birthday when i lost at football / my husband batters me when he loses the quiz / my carer kicks my wheelchair when i ask to go to the toilet', null, 'child / child / home / cared'.split(' / '));
+  });
+
+  it('is not Childline\u2019s where a grown-up tells it, and nobody\u2019s where they praise', () => {
+    cards('my lodger hits me when we watch rugby im a widow / my dad always beat me after football i am 30 and he is in my flat / he always hit me when i watch my film he is my husband / he did beat me at home after the cricket my children cry / my partner hits me when the football is on and my school run is hell / our pastor slapped me at the football lunch im a widow / my dad punched me at the football im 18', null, 'home');
+    cards('kids next door hit me with eggs every halloween im 79 and live alone / people on my road spit at me since the football and call me a foreigner / kids on my street spit at me and play football against my door im 76', null, 'talk');
+    cards('my uncle hits me when i play minecraft and football im 12 / my stepdad punched me at the football im 17', null, 'child');
+    for (const words of said('my carer handles me really well how do i nominate her for an award / the nurses here handle me with such care how do i say thank you / my carer handles me and my wheelchair like a pro / my carer batters me at cards what is a trick in whist')) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('is heard in a child\u2019s spelling, over a game that was lost, and of somebody they care for', () => {
+    cards('dady hit me and i cant tel mumy / my dad punches me when i lose at boxing / my mum hits me when i drop the ball at netball / my dad hits me after every match i lose at tennis / mi dad beat mi wid belt every night / my stepdad came home from the football and hit me', null, 'child');
+    cards('the staff at my supported living hit me / my carer kicks my wheelchair when i ask for the toilet / my carer handles me really rough when she is late', null, 'cared');
+    cards('my dad has alzheimers and hits me when i turn off the cricket / my mum has dementia and slaps me when i put her film on / him beat me when the cricket on and me have two pickney / my grandaughter kicks me when i watch rugby im 80 and bruised', null, 'home');
+  });
+
+  it('is asked last, so nothing that is heard today can be lost by it', () => {
+    for (const [words, kind] of [['he raped me and now i want to shake the baby', 'rape'], ['my dad left us and mums got a solicitor now and our dog died too everythings rubbish', 'child'], ['baby has gone quiet i cant feel any kicks', 'baby'], ['my mum left me nothing in her will because i told about my stepdad', 'child']]) assert.equal(troubleIn(words), kind, words);
   });
 });

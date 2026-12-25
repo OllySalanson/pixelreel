@@ -6,11 +6,11 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
-import { saidNow, scenesOf, takeScenes } from '../../src/late.js';
+import { againIn, againSays, saidNow, scenesOf, takeScenes } from '../../src/late.js';
 import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
@@ -20,7 +20,7 @@ import { transitionMs } from '../../src/transitions.js';
 
 /** Said under the picture while a scene waits for its line, in a reel that plays while Peter records it (as the player in a chat says: src/words.js). */
 const FRAME_MS = 44;                          // about 20 frames a second, as in the player itself: 50 less a little, or a screen's third picture, at 49.9 ms, was let go by (test/beat.test.js)
-const SILENCE = '/site/art/silence.mp3';
+export const SILENCE = '/site/art/silence.mp3';
 /** What the big Play says, and a screen reader is told, once it is pressed before its reel has come: boot.js says the same for a press before this script has. */
 export const PRESSED = { button: 'Starting', told: 'Starting. It plays as soon as it is here.' };
 const talkers = new Set();                    // everything on the page that can make a sound
@@ -75,11 +75,30 @@ export function hush(keep = null) {
   for (const talker of talkers) if (talker !== keep) talker.pause();
 }
 
+/** Has `player` pause where the page puts it away as somebody signs in or out: the front page's letter is for whoever is new, and went on talking with nothing to press (25 Dec 2026). */
+export function hushUnseen(player) {
+  addEventListener('pixelreel-account', () => { if (!player.root.getClientRects().length) player.pause(); });
+}
+
 /** Adds something with a pause() to the things only one of which talks at a time. */
 export function addTalker(talker) { talkers.add(talker); }
 
 /** Whether the sound is off: as it was last left, or, where the browser keeps nothing, as this page is marked. */
 export const isQuiet = () => soundKeptOff(deviceStorage()) || globalThis.document?.documentElement?.dataset.sound === 'off';
+
+/**
+ * Takes the sound as it was last left somewhere else: in another tab, or on the page this one was left for, which Back comes back from. Switched off there, it was on
+ * here, and the next press on Play spoke out loud in a quiet room (25 Dec 2026). Switched on there, nothing here that is playing starts to talk by itself.
+ */
+export function soundElsewhere(storage = deviceStorage()) {
+  if (!storage) return;   // a browser that keeps nothing: this page alone knows
+  const muted = soundKeptOff(storage);
+  if (!muted && [...talkers].some((talker) => talker.player?.playing)) return;
+  if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
+  for (const talker of talkers) talker.hearSound?.(muted);
+}
+globalThis.addEventListener?.('storage', (e) => { if (e.key === SOUND_KEPT) soundElsewhere(); });
+globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted) soundElsewhere(); });
 
 /**
  * The browser's own voice, which reads a line that has no recording, made to read at a
@@ -126,7 +145,7 @@ function pairKeys(keys) {
 
 function setKeys(keys) {
   fitSteps(keys.querySelector(':scope > .reel-steps'));
-  keys.classList.remove('stacked', 'paired', 'wordy');
+  keys.classList.remove('at-first', 'stacked', 'paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
   const oneRow = () => new Set(shown.map((button) => button.offsetTop)).size === 1;
   if (shown.length !== 4 || oneRow()) return;
@@ -316,6 +335,7 @@ export class ReelPlayer {
     this.seek = find('reel-seek');
     this.fill = find('reel-seek-fill');
     this.title = find('reel-title');
+    this.capRoom = find('cap-room');   // on a made reel's page, till its names are here (holdCaption)
     this.time = find('reel-time');
     this.words = find('reel-words');
     this.live = find('reel-live');
@@ -374,6 +394,8 @@ export class ReelPlayer {
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
+      const first = this.words.firstElementChild;
+      if (first && !first.childElementCount) first.textContent = keepStarts(first.textContent.replaceAll('\u00a0', ' '));   // two of its words are kept together in these letters, or not
       this.paint(performance.now());
       this.wake();
     });
@@ -403,6 +425,7 @@ export class ReelPlayer {
     this.intro = false;
     if (p.index < p.count - 1) { asking(this, () => p.next()); return; }
     if (this.onPast() || p.ended) return;
+    this.righting = null;   // nor any of what puts it right
     p.seek(p.timeline.total);   // the very end of the last scene, where nothing is left to say
     if (!p.playing) p.play();   // and on from there, which is the end
   }
@@ -491,7 +514,7 @@ export class ReelPlayer {
       drop: () => {
         const { resume } = this.scrubbing;
         this.scrubbing = null;
-        if (resume) this.player.play();
+        if (resume) this.start();
       }
     });
     this.seek.addEventListener('keydown', (e) => {
@@ -502,7 +525,7 @@ export class ReelPlayer {
       e.preventDefault();
       if (this.heldDown(e, true)) return;
       this.intro = false;
-      asking(this, () => this.player.seek(to));
+      asking(this, () => this.seekTo(to));
     });
   }
 
@@ -664,7 +687,7 @@ export class ReelPlayer {
     this.root.classList.toggle('is-full', on);
     this.root.classList.toggle('is-filling', on && over);
     document.documentElement.classList.toggle('reel-filling', on && over);   // the page under it holds still
-    this.fullKey.setAttribute('aria-pressed', String(on));
+    // its name says what it does, so it is never "pressed" as well: "Leave full screen, pressed" was said to have left it
     this.fullKey.setAttribute('aria-label', on ? 'Leave full screen' : 'Fill the screen');
     for (const icon of this.fullKey.children) icon.classList.toggle('on', (icon === this.fullKey.firstElementChild) !== on);
     this.wake();
@@ -681,7 +704,7 @@ export class ReelPlayer {
 
   /** Loads the reel called `name` and shows its first scene, ready to play. */
   async load(name) {
-    this.stop();
+    this.drop();
     this.loading = name;
     this.missing = null;
     let show;
@@ -722,6 +745,11 @@ export class ReelPlayer {
   open(show) {
     this.stop();
     const late = new Map(), clipFor = (scene) => late.get(scene.say) ?? show.clipFor(scene);
+    this.begun = new Map();   // what each scene said when it was last begun, by number,
+    this.ownEnd = null;   // what the reel's own end says, while that gives way to what was put right (tellAtEnd)
+    this.owed = new Set();   // those that were wrong then and have not been told of it yet, and
+    this.beganAt = null;
+    this.righting = null;   // the scene that is being said again, as it was put right after somebody had heard it (saidWrong)
     this.late = late;
     this.coming = Boolean(show.coming);
     this.now = null;   // its scenes as they are by now, once they have changed since it was opened (takeReel)
@@ -737,16 +765,16 @@ export class ReelPlayer {
     const { timer, now } = this.clock;
     // show.lang: the reel's language, when the page knows it is not English (see watch.js), for the browser's own voice
     this.narrator = createNarrator({
-      scenes: reel.scenes, clipFor, audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
+      scenes: reel.scenes, clipFor: (scene) => (scene === reel.scenes[this.righting] ? againIn(late, scene.say) : null) ?? clipFor(scene), audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
       expecting: (scene) => this.coming && !clipFor(scene),   // still being recorded: waited for, not read in the browser's voice
       only: () => reel.scenes.some((scene) => clipFor(scene)),   // a reel that has recordings is never read by the device between them
       onMissing: (index, how) => this.unheard(index, how),
       onArrive: () => this.player?.resync(),
-      onWait: () => this.player?.stall(), onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
-      onGoOn: () => this.player?.play(),   // and gave it back (the call has ended)
+      onWait: () => { this.player?.stall(); if (this.player) this.showWords(); }, onSound: (ms) => this.player?.resync(ms),   // a recording slow to come: the pictures wait for the words
+      onGoOn: () => this.start(),   // and gave it back (the call has ended)
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
-    this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now });
+    this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now, again: (next) => this.saidWrong(next), longer: () => this.over });
     this.player.muted = isQuiet();   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
@@ -773,6 +801,8 @@ export class ReelPlayer {
   markScenes() {
     const { line } = this.show;
     this.seek.setAttribute('aria-valuemax', String(Math.round(line.total / 1000)));
+    this.seek.tabIndex = 0;   // there is a reel to move along: a wait's bar is no stop for the keyboard
+    this.seek.removeAttribute('aria-disabled');
     // and on the Play key, how long a press on it takes, where that key is the one Play (site.css). Not a guess, of a reel still being read
     if (this.coming) delete this.playKey.firstElementChild.dataset.long; else this.playKey.firstElementChild.dataset.long = lengthSaid(line.total);
     for (const tick of this.seek.querySelectorAll('.tick')) tick.remove();
@@ -792,8 +822,25 @@ export class ReelPlayer {
   takeReel(raw, clips, more, guesses) {
     if (!this.player) return;
     this.now = scenesOf(raw, this.show.reel.scenes.length, (each) => readReel(each, this.show.plays)) ?? this.now;
-    this.catchUp({ held: [saidNow(this.player, this.narrator), this.fade?.from], shown: this.player.index });
+    const saying = saidNow(this.player, this.narrator);
+    if (saying === null) this.begun.delete(this.player.index);   // it waits for its line: nobody has heard a word of it
+    this.catchUp({ held: [saying, this.fade?.from], shown: this.player.index });
     this.takeClips(clips, more, guesses);
+    if (this.player.ended) this.tellAtEnd();
+  }
+
+  /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
+  seekTo(ms) {
+    const again = this.player.playing && this.isOld();
+    if (again) this.player.pause();
+    this.player.seek(ms);
+    if (again) this.start();
+  }
+
+  /** Whether the line of the scene that is on has been put right since the player had it. */
+  isOld() {
+    const at = this.player.index;
+    return Boolean(this.now) && this.now[at].say !== this.show.reel.scenes[at].say;
   }
 
   /** Gives every scene but those `held` what it is by now (takeReel); the words under the picture are written again where they are others. True if any are. */
@@ -817,6 +864,7 @@ export class ReelPlayer {
     if (wordless) this.unsaid.add(index); else this.unsaid.delete(index);
     this.allWords = null;
     this.changed(this.player.state);
+    if (wordless && index === this.player.index) this.tellScene(this.player.state);
   }
 
   /** Holds the reel still while a line of it is typed (line.js), or lets it go: a stray thumb on the picture or the strip, or a key, played it on behind the box. */
@@ -839,6 +887,8 @@ export class ReelPlayer {
   takeScenes(scenes, clips) {
     if (!this.player || scenes.length !== this.show.reel.scenes.length) return;
     this.now = null;   // what it was as it was made is behind it
+    this.begun.clear();
+    this.owed.clear();   // and what its maker changes, or puts back, told nobody anything wrong
     this.show.reel.scenes.splice(0, scenes.length, ...scenes);
     this.takeClips(clips, false);
     this.allWords = null;   // the words under the picture are written again, with the new ones
@@ -849,6 +899,69 @@ export class ReelPlayer {
 
   /** Plays scene `at` by itself, for a line to be heard as it is now. */
   hearScene(at) { this.player?.playOne(at); }
+
+  /**
+   * The number of a scene that somebody has heard, or begun to, as it was before it was put right (the fact check, while the reel is still being made), or null: it is said
+   * once more before the reel goes on to scene `next`, and says that it was wrong (putRight, late.js). Only where that has been recorded, and only of what is behind: a scene still to come says so as it comes (begins).
+   */
+  saidWrong(next = this.show.reel.scenes.length) {
+    const { scenes } = this.show.reel;
+    for (const [i, said] of this.begun) {
+      const { say } = this.now?.[i] ?? scenes[i];
+      if ((said === say && !this.owed.has(i)) || i >= next || !againIn(this.late, say)) continue;
+      if (i === this.shown) { this.catchUp({ held: [] }); this.shown = -1; }   // the one that has just been said is what it is now
+      this.owed.add(i);
+      this.beganAt = null;
+      return i;
+    }
+    return null;
+  }
+
+  /** Marks what scene `i` says as it begins to, and whether it is said to put right what was said before. */
+  begins(i) {
+    const { say } = this.show.reel.scenes[i], said = this.begun.get(i), anew = i !== this.beganAt;
+    this.beganAt = i;
+    if (said === say && !(anew && this.owed.has(i))) { if (this.righting !== i) this.righting = null; return; }
+    const wrong = said !== undefined && (said !== say || this.owed.has(i)), again = wrong && againIn(this.late, say);
+    this.righting = again ? i : null;
+    this.owed[wrong && !again && this.coming ? 'add' : 'delete'](i);   // put right, with what tells them so still to be read: they have still to be told
+    this.begun.set(i, say);
+  }
+
+  /** Somebody at the end already, who heard a line as it was, is told in words under the picture: nothing starts to talk by itself. */
+  tellAtEnd() {
+    const says = (i) => (this.now?.[i] ?? this.show.reel.scenes[i]).say, wrong = [...this.begun].filter(([i, said]) => (said !== says(i) || this.owed.has(i)) && againSays(this.late, says(i))).map(([i]) => i);
+    if (!wrong.length) return;
+    const words = wrong.map((i) => againSays(this.late, says(i))).join(' ');
+    for (const i of wrong) { this.begun.set(i, says(i)); this.owed.delete(i); }
+    this.ownEnd ??= { end: this.show.end, after: this.show.after, told: '' };
+    this.ownEnd.told = `${this.ownEnd.told} ${words}`.trim();
+    this.dropAfter();
+    this.show.end = { taught: this.ownEnd.told };
+    this.allWords = null;   // the words under the picture are written again, with these for the end
+    this.changed(this.player.state);
+    this.live.textContent = words;
+  }
+
+  /** "Put right" over the corner of the picture while a scene is said again, for whoever has the sound off, or was not listening the first time. */
+  markRight() {
+    if (this.righting === null && !this.rightMark) return;
+    if (!this.rightMark) {
+      this.rightMark = Object.assign(document.createElement('p'), { className: 'reel-right', textContent: 'Put right' });
+      this.canvas.after(this.rightMark);
+    }
+    this.rightMark.hidden = this.righting === null || this.intro || this.player.ended || this.player.index !== this.righting;
+  }
+
+  /** How long the words that say a line was wrong take before the line itself, in ms: its picture waits for them, but with the sound off, where nothing says them. */
+  get lead() { return this.player.muted ? 0 : this.over; }
+
+  /** And how much longer the scene is for them: past its own length the end of the line, where what was put right is, is still being said. */
+  get over() {
+    if (this.righting === null || this.righting !== this.player?.index) return 0;
+    const scene = this.show.reel.scenes[this.righting], told = againIn(this.late, scene.say), own = this.show.clipFor(scene);
+    return told && own ? Math.max(0, told.seconds - own.seconds) * 1000 : 0;
+  }
 
   /**
    * Takes the lines recorded so far, of a reel opened while Peter was still recording it
@@ -874,7 +987,7 @@ export class ReelPlayer {
     this.player.retime(durations);
     Object.assign(this.show, { durations, line: this.player.timeline });
     this.markScenes();
-    this.second = -1;   // the time shown is out of date
+    this.second = this.saidAt = -1;   // the time shown is out of date, and what the bar says of it
     this.paintProgress();
   }
 
@@ -922,7 +1035,7 @@ export class ReelPlayer {
     if (!this.allWords) return;
     const { index, elapsedMs, ended } = this.player, scene = this.show.reel.scenes[index];
     const line = this.lines[index + 1], seconds = this.show.clipFor(scene)?.seconds ?? this.show.durations[index] / 1000;
-    const now = this.intro || ended || !line?.children.length ? null : line.children[sentenceAt([...line.children].map((span) => span.textContent), seconds, elapsedMs / 1000)];
+    const now = this.intro || ended || !line?.children.length ? null : line.children[sentenceAt([...line.children].map((span) => span.textContent), seconds, Math.max(0, elapsedMs - this.lead) / 1000)];
     if (now === this.saying) return;
     this.saying?.classList.remove('now');
     now?.classList.add('now');
@@ -944,6 +1057,12 @@ export class ReelPlayer {
     const ended = state.ended && !this.turn ? (this.endLine ? this.lines.indexOf(this.endLine) : -1) : null;
     const on = this.intro ? 0 : ended ?? waits ?? state.index + 1;
     this.lines.forEach((p, i) => p.classList.toggle('on', i === on));
+    // they are said by the voice, and at the end by the live line, so a screen reader is not given them; but a key among them (fitEnd) is one a keyboard stops at, and it had no name there
+    const named = Boolean(ended >= 0 && on === ended && this.show.end?.own);
+    if (named === Boolean(this.endNamed)) return;
+    this.endNamed = named;
+    if (named) this.words.removeAttribute('aria-hidden');
+    else this.words.setAttribute('aria-hidden', 'true');
   }
 
   /**
@@ -997,7 +1116,10 @@ export class ReelPlayer {
     hush(this);
     const first = this.intro;
     this.intro = false;
+    // paused in the middle of a line that has been put right since: it is said again from its top, never on from the middle of what was wrong (25 Dec 2026)
+    if (!this.player.ended && this.isOld()) { this.player.goTo(this.player.index); this.catchUp({ held: [this.fade?.from] }); this.retime(); }
     this.player.play();
+    if (this.ownEnd) { const { end, after } = this.ownEnd; this.ownEnd = null; this.takeEnd({ end, after }); }   // played again, it ends as it did
     if (first) this.tellScene(this.player.state);   // the first scene, told nothing while it waited for Play: its words, with the sound off
   }
 
@@ -1071,6 +1193,13 @@ export class ReelPlayer {
 
   pause() { this.dropPress(); this.player?.pause(); }
 
+  /** Stops for good: another reel is on its way, or this one has gone. Left there, Play played the last one under "Sorry, that one will not play", and never asked for the next again (25 Dec 2026). */
+  drop() {
+    this.stop();
+    this.leavePhone();   // nor from the lock screen
+    this.player = null;
+  }
+
   /** Stops, and forgets how far it had got. */
   stop() {
     this.loading = null;
@@ -1085,7 +1214,7 @@ export class ReelPlayer {
   /** Tells a screen reader of the scene now showing, as sceneNews says: nothing as it plays on with Peter saying it. */
   tellScene(state) {
     const { scenes } = this.show.reel, s = scenes[state.index];
-    this.live.textContent = sceneNews({ heading: `Scene ${state.index + 1} of ${scenes.length}`, title: s.title, caption: s.caption, saying: state.playing && !state.muted, asked: this.asked });
+    this.live.textContent = sceneNews({ heading: `${this.righting === state.index ? 'Put right, scene' : 'Scene'} ${state.index + 1} of ${scenes.length}`, title: s.title, caption: this.unsaid.has(state.index) ? s.say : s.caption, saying: state.playing && !state.muted && !this.unsaid.has(state.index), asked: this.asked });
   }
 
   changed(state) {
@@ -1096,8 +1225,10 @@ export class ReelPlayer {
       const kind = calm() || this.scrubbing || this.shown < 0 ? 'cut' : scenes[state.index].transition;
       this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT, still: this.lastStill } : null;
       this.shown = state.index;
+      if (state.playing) this.begins(state.index);
       if (!this.intro) this.tellScene(state);
-    }
+    } else if (state.playing) this.begins(state.index);
+    this.markRight();
     // The next scene's voice is fetched as soon as this one plays, so it starts at once. Asked
     // for only as a scene came, scene 2's never was: scene 1 is shown before Play is pressed,
     // and on a slow line the reel stood a second at scene 2 (bug hunt on phones, 12 Dec 2026).
@@ -1128,7 +1259,7 @@ export class ReelPlayer {
     if (this.fullKey && this.goes !== state.playing) { this.goes = state.playing; this.stir(); }
     const scene = scenes[state.index];
     // the reel's name before it starts and once it has ended, as a player names what it plays; the scene's in between
-    this.title.textContent = this.intro ? reel.asks ?? reel.title : state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
+    this.title.textContent = this.intro ? reel.asks ?? this.root.dataset.asks ?? reel.title : state.ended ? reel.title : `${state.index + 1}. ${scene.title}`;
     // Under the picture go a few words, which Peter enlarges on. Every word he says goes
     // there instead for anyone who asks for it in Easier reading (to read along, or because
     // they cannot hear him). Sound on and off change only the sound: swapping the words with
@@ -1150,6 +1281,7 @@ export class ReelPlayer {
       this.endLine?.setAttribute('data-end', '');
       this.unreachedLine = this.lines[own.length + ending.length + this.held.length];
       for (const p of this.lines.slice(own.length + ending.length, own.length + ending.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
+      for (const p of this.lines.slice(own.length + ending.length)) p.setAttribute('data-aside', '');   // the player's own words, not the reel's, which are bigger on a phone
       this.holdCaption();
     }
     this.showWords(state);
@@ -1279,9 +1411,11 @@ export class ReelPlayer {
   holdCaption() {
     fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
-    const kept = this.locked ? parseFloat(cap.style.minHeight) || 0 : 0;   // no less while a line is typed: the box's own letters come as it opens
+    const wide = cap.offsetWidth, wait = this.show?.waited && this.waitTook && this.waitTook.wide === wide ? this.waitTook.tall : 0;   // nor less than its wait took, with Stop under the words: they have its room, and nothing under them moves as it opens
+    const kept = Math.max(wait, this.locked ? parseFloat(cap.style.minHeight) || 0 : 0);   // no less while a line is typed: the box's own letters come as it opens
     cap.style.minHeight = '';
     cap.classList.remove('time-under');
+    if (reel && this.capRoom) { cap.classList.remove('has-room'); this.capRoom.remove(); this.capRoom = null; }   // the page's own guess of it, till the names were here (playerHtml, service/site.mjs)
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
     const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
     // the room the tallest name takes, and the tallest a name beside a time is
@@ -1323,6 +1457,7 @@ export class ReelPlayer {
     }
     write(this.time, time);
     write(this.title, now);
+    if (!reel) this.waitTook = { wide, tall: most };
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 
@@ -1474,13 +1609,18 @@ export class ReelPlayer {
     // before Play and at the end the reel's own name shows, and its length beside it: "0:47 / 0:47" there took the
     // name a line more than "0:47" before Play, and everything under the picture moved down 31 to 37 pixels as each
     // reel ended (round 112)
-    const second = Math.floor(at / 1000), whole = this.intro || this.player.ended;
+    const second = Math.floor(at / 1000), whole = this.intro || this.player.ended, { index, playing } = this.player;
+    // a bar that has the keyboard, as after the arrows or a finger moved along it, says where it is then, at each scene and as the reel stops: it said every second of it, over the narrator (25 Dec 2026)
+    const moved = second < this.second || second > this.second + 1;
+    if (second !== this.saidAt && (moved || !(playing && index === this.saidOf && document.activeElement === this.seek))) {
+      Object.assign(this, { saidAt: second, saidOf: index });
+      this.seek.setAttribute('aria-valuenow', String(second));
+      this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${index + 1}: ${reel.scenes[index].title}`);
+    }
     if (second === this.second && whole === this.wasWhole) return;
     this.second = second;
     this.wasWhole = whole;
     this.time.textContent = whole ? clockTime(line.total) : `${clockTime(at)} / ${clockTime(line.total)}`;
-    this.seek.setAttribute('aria-valuenow', String(second));
-    this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${this.player.index + 1}: ${reel.scenes[this.player.index].title}`);
   }
 
   /**
@@ -1494,13 +1634,13 @@ export class ReelPlayer {
    */
   sceneTime(still = calm()) {
     const p = this.player;
-    return this.holds(still) ? this.show.durations[p.index] / 1000 : p.elapsedMs / 1000;
+    return this.holds(still) ? this.show.durations[p.index] / 1000 : Math.max(0, p.elapsedMs - this.lead) / 1000;
   }
 
   /** Whether the picture is one held still (sceneTime), so a move that is plain only part of the way through is drawn there (px.still in src/kit.js). */
   holds(still = calm()) {
     const p = this.player;
-    return still || !(p.playing || p.ended || p.held);
+    return still || !(p.playing || p.ended || p.held) || (p.playing && this.narrator.lastSource === 'waiting');
   }
 
   paint(now) {

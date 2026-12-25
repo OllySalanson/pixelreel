@@ -35,6 +35,33 @@ describe('how far an answer holds, by rule', () => {
     for (const question of ['When do children start school?', 'How much is a prescription?', 'What are the rules for renting?', 'How do you register a birth?', 'When are the bank holidays?', 'How does income tax work?', 'How old is Scottish law?', 'When are the bins emptied?']) assert.ok(!sameInCountry(question), question);
   });
 
+  it('is never the whole UK for a court\'s order, a debt written off or a gas leak, which are asked for or rung about another way in Scotland or Northern Ireland', () => {
+    // a writer said "country" of them, and a reel with England's own order, or Great Britain's own number, was kept for all four (25 Dec 2026)
+    const spot = (question) => spotOf({ said: 'country', question, reel: says('So it is.'), place: 'GB-ENG' });
+    for (const question of ['What is a non-molestation order?', 'How does a molestation order work?', 'What is an occupation order?', 'How do people get divorced?', 'What happens after getting divorced?', 'How does child custody work?', 'What is joint custody?',
+      'What is a debt relief order?', 'How does debt relief work?', 'Can a debt be written off?', 'How do people get debts written off?', 'When do banks write off a debt?', 'What do you do about a gas leak?', 'Who fixes gas leaks?', 'What do you do if you smell gas?', 'Who do you ring about a smell of gas?',
+      'What do you do in a power cut?', 'Why do power cuts happen?']) {
+      assert.ok(!sameInCountry(question), question);
+      assert.deepEqual(spot(question), { place: 'GB-ENG', whole: false }, question);
+    }
+    for (const question of ['How does a gas boiler work?', 'Why does natural gas smell?', 'What is a noble gas?', 'How does the smell of bread spread?', 'How does a gas meter work?', 'Why do leaks drip?', 'What is a power of ten?', 'How does a power station work?', 'How are gems cut?', 'Why is a debt called a debt?', 'How do you write a poem?', 'What is alphabetical order?',
+      'Why are custard creams called that?', 'How does a relief map work?', 'How do you get a passport?']) {
+      assert.ok(sameInCountry(question), question);
+      assert.deepEqual(spot(question), { place: 'GB', whole: true }, question);
+    }
+    for (const question of ['Why does natural gas smell?', 'What is a noble gas?', 'How does a power station work?', 'How are gems cut?', 'How does a relief map work?']) assert.ok(sameEverywhere(question), question);
+  });
+
+  it('is never the whole UK for bailiffs, bail, a will, PIP or an age that each nation sets for itself', () => {
+    // "can bailiffs come in my house", asked in Leeds, was kept for Glasgow too, where there are none (25 Dec 2026)
+    for (const question of ['Can bailiffs come in my house?', 'What can a bailiff take?', 'What do sheriff officers do?', 'What is bail?', 'What is a police caution?', 'How does stop and search work?', 'What is a restraining order?', 'How do small claims work?', 'Can I sue my builder?', 'What is a coroner?', 'What is a CCJ?', 'What does an executor do?',
+      'What is common law marriage?', 'What is a leasehold?', 'How does PIP work?', 'What is Universal Credit?', 'What is the 11 plus?', 'What is an EHCP?', 'What is sixth form?', 'What age can you babysit?', 'What is the age of consent?', 'Can I record a phone call?', 'When should I ring 111?']) {
+      assert.ok(!sameInCountry(question), question);
+      assert.deepEqual(spotOf({ said: 'country', question, reel: says('So it is.'), place: 'GB-ENG' }), { place: 'GB-ENG', whole: false }, question);
+    }
+    for (const question of ['How do you get a passport?', 'What is the King\'s job?', 'How does a sail work?', 'What is a suede shoe?', 'How do I move a wardrobe?', 'What age do babies start walking?', 'What age do puppies lose their teeth?']) assert.ok(sameInCountry(question), question);
+  });
+
   it('is local for a reel that says so, whatever it was asked', () => {
     const asked = 'How does a kettle work?';
     for (const line of ['In Britain a kettle is on every worktop.', 'It costs £20.', 'It is about 20 dollars.', 'Ask your council.', 'Call 999.', 'It is illegal in some places.', 'It differs from country to country.', 'In most countries it is blue.', 'In the US it is slower.', 'See GOV.UK for more.', 'So when it is summer here, it is winter down under.', 'In January, it is deep winter.']) assert.ok(saysLocal(says(line), asked), line);
@@ -102,7 +129,7 @@ describe('a saved reel, by place and voice', () => {
       return {};
     };
     const reels = new Reels({ store, record, video: async (dir, out) => writeFile(out, 'an mp4'), picture: async () => Buffer.from('a png'), narrators: SPEECHIFY_NARRATORS, usual: 'imogen' });
-    const saved = new Saved({ reels, print: 'p', typed: true, every: 2, patience: 5000, marks: [], log: (line) => said.push(line), ...options });
+    const saved = new Saved({ reels, print: 'p', typed: true, every: 2, patience: 60_000, marks: [], log: (line) => said.push(line), ...options });
     const write = async (title, narrator, line = 'So it is.') => {
       const { id } = await reels.begin('Your reel');
       await reels.write(id, { title, scenes: [{ title: 'One', caption: 'First.', say: line, picture: { type: 'big', text: 'ONE' } }] }, { narrator });

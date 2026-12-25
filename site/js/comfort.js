@@ -5,23 +5,25 @@
 // <html> that site.css answers to (or the players, for Peter's pace and his words: see
 // pace.js and player.js; or ruler.js). Choices are kept on this device only (boot.js puts them back before the page
 // is drawn, and gives a phone set to dark Dark paper while no paper is chosen), and nothing is ever sent anywhere.
+import { asksStill } from './calm.js';
+import { startEasier } from './easier.js';
 import { hears } from './onepress.js';
 
 const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion: 'on', pace: 'usual', words: 'few', ruler: 'off', aloud: 'off' };
 const KEYS = Object.keys(DEFAULTS);
 const root = () => document.documentElement;   // asked for when needed, so that Node can load this to test it
 
-const chosen = () => Object.fromEntries(KEYS.map((key) => [key, root().dataset[key] ?? DEFAULTS[key]]));
+const chosen = () => Object.fromEntries(KEYS.map((key) => [key, root().dataset[key] ?? (key === 'motion' && asksStill() ? 'off' : DEFAULTS[key])]));
 
 /**
  * Whether `key` was chosen here, so is kept. A paper is kept whenever one is chosen, Cream too: with nothing kept, a
- * phone set to dark has Dark paper (boot.js), which is marked as the phone's and never kept as chosen.
+ * phone set to dark has Dark paper (boot.js), which is marked as the phone's and never kept as chosen. So is Moving, on a device that asks for less motion.
  */
-const isChosen = (key, value) => (key === 'paper' ? root().dataset.paper !== undefined && root().dataset.paperFrom !== 'phone' : value !== DEFAULTS[key]);
+const isChosen = (key, value) => (key === 'paper' ? root().dataset.paper !== undefined && root().dataset.paperFrom !== 'phone' : key === 'motion' ? root().dataset.motion !== undefined : value !== DEFAULTS[key]);
 
 /** Puts choice `key` in force, as chosen here: a paper always, so that it wins over the phone's dark. */
 function choose(key, value) {
-  if (key === 'paper') { root().dataset.paper = value; delete root().dataset.paperFrom; } else if (value === DEFAULTS[key]) delete root().dataset[key]; else root().dataset[key] = value;
+  if (key === 'paper') { root().dataset.paper = value; delete root().dataset.paperFrom; } else if (value === DEFAULTS[key] && !(key === 'motion' && asksStill())) delete root().dataset[key]; else root().dataset[key] = value;
 }
 
 /** Where they are kept on this device: boot.js puts them back from there. */
@@ -62,9 +64,9 @@ function follow() {
   const before = JSON.stringify(chosen());
   for (const key of KEYS) {
     const value = typeof all[key] === 'string' && /^[a-z0-9]{1,16}$/.test(all[key]) ? all[key] : null;   // as boot.js reads them
-    if (key !== 'paper' || value) choose(key, value ?? DEFAULTS[key]); else if (root().dataset.paperFrom !== 'phone') delete root().dataset.paper;
+    if (value) choose(key, value); else if (key !== 'paper' || root().dataset.paperFrom !== 'phone') delete root().dataset[key];
   }
-  if (JSON.stringify(chosen()) !== before) dispatchEvent(new Event('comfort'));
+  if (JSON.stringify(chosen()) !== before) dispatchEvent(new CustomEvent('comfort', { detail: 'elsewhere' }));
 }
 
 export function startComfort() {
@@ -76,19 +78,35 @@ export function startComfort() {
       if (input) input.checked = true;
     }
   };
+  // whoever has moved on in the panel since, by a finger, a wheel or a key, is not taken back up it as the letters come (a reader of the code, 25 Dec 2026)
+  let moves = 0;
+  for (const kind of ['pointerdown', 'touchmove', 'wheel', 'keydown']) dialog.addEventListener(kind, () => { moves += 1; }, { passive: true });
+  /**
+   * Puts `choices` in force and keeps them, with what was pressed (`held`) staying where it was on the screen as the panel's words grow
+   * or change shape above it, and again once letters chosen have come: Biggest went 240 pixels down the panel from under the finger
+   * that pressed it, on the first thing someone who finds reading hard does here (round P7 on a phone, Maureen). A paper of null is none chosen.
+   */
+  const put = (held, choices) => {
+    const was = held.getBoundingClientRect().top, hold = () => { if (!held.hidden) dialog.scrollTop += held.getBoundingClientRect().top - was; };
+    for (const [key, value] of Object.entries(choices)) {
+      if (value === null) { delete root().dataset.paper; delete root().dataset.paperFrom; } else choose(key, value);
+    }
+    hold();
+    for (const key of Object.keys(choices)) keep(key);
+    const then = moves += 1;
+    document.fonts?.ready.then(() => { if (moves === then) hold(); });
+  };
   dialog.addEventListener('change', (e) => {
     const { name, value } = e.target;
     if (!KEYS.includes(name)) return;
-    // the choice pressed stays where it was on the screen as the panel's words grow or change shape above it, and again once
-    // letters chosen have come: Biggest went 240 pixels down the panel from under the finger that pressed it, on the first
-    // thing someone who finds reading hard does here (round P7 on a phone, Maureen)
-    const held = e.target.closest('label') ?? e.target, was = held.getBoundingClientRect().top;
-    const hold = () => { dialog.scrollTop += held.getBoundingClientRect().top - was; };
-    choose(name, value);
-    hold();
-    keep(name);
-    document.fonts?.ready.then(hold);
+    put(e.target.closest('label') ?? e.target, { [name]: value });
   });
+  startEasier(dialog.querySelector('[data-easier]'), (card, look) => {
+    // Cream where it is cream already is not chosen: a phone that turns dark in the evening is followed as it was
+    const { paper, ...rest } = look;
+    put(card, paper === DEFAULTS.paper && chosen().paper === paper ? rest : look);
+    tick();
+  }, () => ({ ...chosen(), ...(root().dataset.paperFrom === 'phone' ? { paper: null } : {}) }));
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
     for (const key of [...KEYS, 'paperFrom']) delete root().dataset[key];
     keep();   // and with nothing kept, a phone set to dark has Dark paper again (boot.js)

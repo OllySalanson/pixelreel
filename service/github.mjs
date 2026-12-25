@@ -5,6 +5,8 @@
 // description and README, at an address it builds itself from the repository's owner and
 // name, on GitHub's own hosts only: it still never fetches an address a visitor gave it.
 // docs/service.md, "A GitHub repository".
+import { firstPart, goesOn } from './first-part.mjs';
+import { wordsSaved } from '../site/js/pagewords.js';
 import { TryError } from './try.mjs';
 
 /** Names at github.com/<name> that are GitHub's own pages, not an owner of repositories. */
@@ -65,7 +67,7 @@ async function wordsOf(response) {
     size += value.length;
   }
   await reader.cancel().catch(() => {});
-  return new TextDecoder().decode(Buffer.concat(parts).subarray(0, BYTES_MOST));
+  return wordsSaved(Buffer.concat(parts).subarray(0, BYTES_MOST));
 }
 
 /**
@@ -85,7 +87,7 @@ export async function readRepo(repo, { get = globalThis.fetch, log = () => {}, t
     try {
       if (details.status === 404) {
         log('try: GitHub says that repository is private or not there');
-        throw new TryError(NOT_THERE, { free: true });
+        throw new TryError(NOT_THERE, { free: true, unread: true });
       }
       if (details.ok) {
         about = JSON.parse(await wordsOf(details));
@@ -124,7 +126,7 @@ export async function readRepo(repo, { get = globalThis.fetch, log = () => {}, t
     topics: Array.isArray(about?.topics) ? about.topics.filter((topic) => typeof topic === 'string') : [],
     website: about?.homepage?.trim() || null,
     language: about?.language ?? null,
-    readme: readme === null ? null : readme.trim().slice(0, README_MOST),
+    readme: readme === null ? null : firstPart(readme.trim(), README_MOST),
     more: (readme?.trim().length ?? 0) > README_MOST
   };
 }
@@ -138,6 +140,6 @@ export function repoText(read) {
     read.website && `Website: ${read.website}`,
     read.language && `Written mostly in: ${read.language}`,
     read.readme ? `README:\n${read.readme}` : 'It has no README.',
-    read.more && '(The README goes on. This is its first part.)'
+    read.more && goesOn('README')
   ].filter(Boolean).join('\n');
 }

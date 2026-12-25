@@ -79,6 +79,14 @@ describe('how a page is laid out', () => {
     assert.match(pageLines({ items, width: 595 }), /^Gas {5,}£12\.00\nPower {5,}£30\.50$/);
   });
 
+  it('has what stands beside the letter beside it, on a line with nothing else too', () => {
+    // a panel's own line was put at the page's edge, in the middle of the letter's sentence (24 Dec 2026)
+    const at = (text, x, y) => ({ text, x, y, wide: text.length * 5, high: 10, level: true });
+    const lines = pageLines({ items: [at('You do not have to pay the', 40, 100), at('Phone 01273 000000', 400, 107), at('late fee of £45.', 40, 114)], width: 595 }).split('\n');
+    assert.deepEqual([lines[0], lines[1].trim(), lines[2]], ['You do not have to pay the', 'Phone 01273 000000', 'late fee of £45.']);
+    assert.match(lines[1], /^ {65}Phone/);
+  });
+
   it('keeps words written in pieces together, and a small raised "th" with its number', () => {
     const items = [piece('the 4', 40, 100), piece('th', 70, 97, { wide: 8, high: 8 }), piece('of May', 81, 100)];
     assert.equal(pageLines({ items, width: 595 }), 'the 4th of May');
@@ -107,6 +115,14 @@ describe('how a page is laid out', () => {
     pageLines({ items: many, width: 595 });
     const { user, system } = process.cpuUsage(from);
     assert.ok(user + system < 3_000_000, `a page made to be slow is not: ${(user + system) / 1000} ms`);
+  });
+
+  it('reads a line of thousands of pieces whole, with what is raised in it and what stands across the page from it', () => {
+    const items = Array.from({ length: 3000 }, (_, i) => piece(`w${i}`, i * 30, 100, { wide: 20 }));
+    items.push(piece('10', 90_000, 100, { wide: 12 }), piece('6', 90_012, 96, { wide: 5, high: 7 }), piece('people', 90_060, 100));
+    const said = pageLines({ items, width: 595 }), words = Array.from({ length: 3000 }, (_, i) => `w${i}`);
+    assert.ok(said.length > 10_000);
+    assert.deepEqual(said.split(/ +/), [...words, '10\u2076', 'people']);
   });
 
   it('puts words up the side of a page last, and a blank line where there is a gap', () => {

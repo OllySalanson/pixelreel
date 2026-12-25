@@ -134,6 +134,7 @@ describe('the picture bank\'s lookup', () => {
     assert.deepEqual(keysOf("the bee's knees").slice(0, 2), ['the bees knees', 'thebeesknees'], 'as written first');
     assert.ok(keysOf("the bee's knees").includes('bee knees') && keysOf('The tea bags').includes('tea bag'), 'then without "the" or "\'s"');
     assert.deepEqual(keysOf('the'), ['the', 'thes', 'thees'], 'and "the" alone is a word');
+    for (const [several, one] of [['teeth', 'tooth'], ['Two feet', 'two foot'], ['mice', 'mouse'], ['geese', 'goose']]) assert.ok(keysOf(several).includes(one) && keysOf(one).includes(several.toLowerCase()), several);
   });
 });
 
@@ -406,6 +407,14 @@ describe('a reel and the bank', () => {
       for (const label of ['Germany, 1933', 'Palestine, 1947', 'Occupied Europe', 'Your map', 'Jerusalem', undefined]) assert.deepEqual(map(label), ['map', 0], `${label}: borders move, or nobody has drawn it`);
       assert.deepEqual([map('Palestine', 'In 1917, Britain backed a Jewish home there.'), map('Germany', 'By the 1930s it was in ruins.')], [['map', 0], ['map', 0]], 'today\'s lines were not there then');
       assert.deepEqual([map('Africa', 'In 1781 a ship left with 442 people.'), map('Gaza', 'It has been so since 1967.')], [['map-of-africa', 1], ['map-of-gaza', 1]]);
+    });
+
+    it('shows a country\'s own flag for a plain flag with its name', () => {
+      // 24 Dec 2026: in "Is Palestine a country?" its flag was plain red beside America's own
+      const flag = (label, say = 'It is a country to most others.') => { const reel = asked('Is it a country?', 'To most of the world, yes.', stage([{ id: 'f', is: 'flag', spot: 'middle', ...(label ? { label } : {}) }])); reel.scenes[1].say = say; const { raw } = fill(reel, real); assert.ok(reelFromData(raw), label); return raw.scenes[1].picture.things[0].is; };
+      for (const [label, name] of [['Palestine', 'flag-palestine'], ['Israel', 'flag-israel'], ['France', 'flag-france'], ['The United States', 'flag-united-states'], ['Germany', 'flag-germany']]) assert.equal(flag(label), name, label);
+      for (const label of ['Start', 'Your beach', 'Freedom', 'War leader', 'Arab state', 'Jewish', 'Austria-Hungary', 'Germany, 1914', undefined]) assert.equal(flag(label), 'flag', `${label}: no country of now`);
+      assert.deepEqual([flag('Germany', 'In 1914 Germany declared war on Russia.'), flag('Russia', 'By the 1980s it was tired.')], ['flag', 'flag'], 'today\'s flags did not fly then');
     });
 
     it('shows the Earth, not a ringed planet, for a planet labelled "Earth"', () => {
@@ -840,6 +849,17 @@ describe('the bank that grows', () => {
     assert.equal(await odd.find('soap'), null);
     assert.match(said.at(-1), /^bank: bank\/drawn\/soap.json could not be read: /);
     assert.equal(odd.size, 0);
+  });
+
+  it('asks again for a kept picture the store did not give, as the next reel names it', async () => {
+    const store = new DiskStore(join(dir, 'hiccup')), said = [];
+    assert.equal(await keptBank(store, createBank([])).keep(teaBag), true);
+    let fails = 1;
+    const kept = keptBank({ list: (under) => store.list(under), put: (...file) => store.put(...file), get: async (key) => { if (fails) { fails -= 1; throw new Error('503'); } return store.get(key); } }, createBank([]), { log: (line) => said.push(line) });
+    assert.equal(await kept.find('tea bag'), null);
+    assert.deepEqual([said, kept.size], [['bank: bank/drawn/tea-bag.json could not be read: 503'], 1]);
+    assert.equal((await kept.find('tea bag'))?.name, 'tea-bag');
+    assert.deepEqual([said.length, kept.size], [1, 1]);
   });
 });
 

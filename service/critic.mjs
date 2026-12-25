@@ -7,7 +7,6 @@
 // while Peter records, and may change pictures only: never a word, so the recording stands.
 // Every look costs money, so the service runs it only where it has a credential for the Claude
 // API, with the stage switched on (PIXELREEL_PICTURES), and at most so many a day.
-import Anthropic from '@anthropic-ai/sdk';
 import { reelFromData, sameTwice } from '../src/format.js';
 import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
@@ -17,6 +16,7 @@ import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mj
 import { askWhole, centsOf } from './costs.mjs';
 import { drawScenes } from './frames.mjs';
 import { laidOut } from './layout.mjs';
+import { claudeClient } from './libraries.mjs';
 import { formatGuide } from './mcp.mjs';
 import { spokenWords } from './pacing.mjs';
 import { replyJson } from './try.mjs';
@@ -199,6 +199,35 @@ Reply with one JSON object and nothing else: {"faults": ["scene 2: ...", ...], "
 
 ${pictureRules()}`;
 
+/** `line` as it is heard, to find a cue in. */
+const heard = (line) => ` ${spokenWords(String(line ?? '')).map(({ word }) => word).join(' ')} `;
+
+/** `list` where it is one, whatever else was answered for it: a stage whose "things" was no list lost the second try that would have mended it. */
+const listed = (list) => (Array.isArray(list) ? list : []);
+/** What a picture is made of, to tell whose it is: its place, its things, with their labels, and what they do. */
+const partsOf = (picture) => (picture.type !== 'stage' ? new Set([JSON.stringify(picture)]) : new Set([picture.type, picture.place, ...listed(picture.things).flatMap((th) => [`is ${th?.is}`, `label ${th?.label}`]), ...listed(picture.moves).map((m) => `${m?.do} ${m?.on ?? m?.who ?? m?.from} ${m?.cue}`)].filter((part) => part && !String(part).endsWith('undefined'))));
+const alike = (a, b) => { const [one, other] = [partsOf(a), partsOf(b)], both = [...one].filter((part) => other.has(part)).length; return both / (one.size + other.size - both); };
+/**
+ * The `pictures` it gave back for `scenes`, but those that are no scene's own, mended, as null. It copies out every one of them in order, and one left out or
+ * said twice puts all that follow over the wrong words: such a picture is more another scene's than its own, and little like it or beside one that is moved the same way. Nor is a stage a card, or a card a stage.
+ * What a stage's moves wait for says it best, whatever else was changed: its own scene's words, in more of them than any other scene's.
+ */
+function theirOwn(pictures, scenes) {
+  const lines = scenes.map((scene) => heard(scene.say ?? scene.caption)), cuesIn = (picture, i) => listed(picture.moves).filter((move) => typeof move?.cue === 'string' && heard(move.cue).trim() && lines[i].includes(heard(move.cue))).length;
+  const like = (i, j) => (pictures[i] && typeof pictures[i] === 'object' && scenes[j]?.picture ? alike(pictures[i], scenes[j].picture) : 0), nearer = (i, by) => like(i, i + by) > like(i, i);
+  return pictures.map((picture, i) => {
+    const was = scenes[i].picture;
+    if (!picture || typeof picture !== 'object' || !was) return picture;
+    if (picture.type === 'stage' && was.type === 'stage') {
+      const cues = scenes.map((_, j) => cuesIn(picture, j)), most = Math.max(...cues);
+      if (cues[i] < most) return null;
+      if (most && cues[i] * 2 >= listed(picture.moves).length) return picture;
+    }
+    const moved = [-1, 1].some((by) => nearer(i, by) && (nearer(i - 1, by) || nearer(i + 1, by))), lost = like(i, i) < 0.5 && scenes.some((_, j) => like(i, j) > like(i, i));
+    return moved || lost || (picture.type === 'stage') !== (was.type === 'stage') ? null : picture;
+  });
+}
+
 /**
  * A reel's pictures put right by the critic's `reply`, with every word as it was: { mended } if
  * they will play, or { problems } saying why not. A slip in where things stand is mended here,
@@ -207,8 +236,12 @@ ${pictureRules()}`;
  * (handedPictures).
  */
 export function mendedReel(raw, reply, { partly = false } = {}) {
-  const pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
+  let pictures = Array.isArray(reply?.pictures) ? reply.pictures : [];
   if (pictures.length !== raw.scenes.length) return { problems: [`"pictures" must have one picture for each of the ${raw.scenes.length} scenes, in order`] };
+  const own = theirOwn(pictures, raw.scenes), astray = pictures.flatMap((picture, i) => (picture && !own[i] ? [i + 1] : []));
+  // with `partly`, the last try, each such scene keeps the picture it had
+  if (astray.length && !partly) return { problems: astray.map((n) => `picture ${n} is not scene ${n}'s own: "pictures" is one for each scene, in order, and each is that scene's own picture, mended or copied, for the words of that scene`) };
+  pictures = own;
   const given = (i) => pictures[i] && typeof pictures[i] === 'object';
   const offered = laidOut({ ...raw, scenes: raw.scenes.map((scene, i) => (given(i) ? { ...scene, picture: pictures[i] } : scene)) }).raw;
   // with `partly`, each scene takes its mended picture only if that picture plays, and keeps its own otherwise
@@ -259,10 +292,10 @@ export async function handedPictures(raw, reply, filled) {
  * a thing of the wrong kind for its picture of the right one, or a plain card (handedPictures).
  * `bank` is createBank's, whose find answers at once, for the free checks.
  */
-export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, bank = null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createCritic({ client = claudeClient({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, bank = null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function look(raw, { id = '' } = {}) {
-    let checks = [];
+    let checks = [], first = null;
     try {
       checks = freeChecks(raw, { bank });
     } catch (err) {
@@ -298,15 +331,16 @@ export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRet
         // the second time, every picture that plays is kept, and a scene whose picture still would not keeps its own
         if (!mended && round === 2) ({ mended = null } = mendedReel(offer.reel, offer.reply, { partly: true }));
         if (mended || round === 2) break;
+        ({ mended: first = null } = mendedReel(offer.reel, offer.reply, { partly: true }));   // what is good in it stands, if the second never comes
         // one chance to put its pictures right, as the writer has
         messages.push({ role: 'assistant', content: text }, { role: 'user', content: `Those pictures have problems. Fix every one, changing pictures only, and reply with the whole JSON again:\n- ${problems.join('\n- ')}` });
       }
       const kept = mended && problems.length ? `, all but ${problems.length === 1 ? 'one picture' : 'some pictures'} that would not do (${problems.slice(0, 3).join('; ')})` : '';
       log(`critic: ${id} ${tokensIn(took)} tokens in, ${took.output_tokens} out (${answered})${keptSays(took)}; ${faults.length} faults${faults.length && !mended ? `, but its pictures would not do (${problems.slice(0, 3).join('; ')}), so the reel stays as it was` : kept}`);
-      return { raw: mended ?? raw, faults, wishes };
+      return { raw: mended ?? first ?? raw, faults, wishes };
     } catch (err) {
       log(`critic: ${id} could not look: ${err.message}`);
-      return { raw, faults: checks };
+      return { raw: first ?? raw, faults: checks };
     }
   }
   // what decides what it makes of a reel's pictures (saved.mjs)

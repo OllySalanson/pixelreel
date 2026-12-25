@@ -428,7 +428,7 @@ const BUSTS = {
 
 /** The drawing of the real person a label names, { rows, colours }, or null where we have drawn none. */
 function bustOf(label) {
-  const name = String(label ?? '').trim(), bust = BUSTS[name.split(/\s+/).at(-1).toLowerCase()];
+  const name = String(label ?? '').trim(), key = name.split(/\s+/).at(-1).toLowerCase(), bust = Object.hasOwn(BUSTS, key) ? BUSTS[key] : null;
   return bust && bust.is.test(name) ? { rows: bust.rows, colours: bust.colours } : null;
 }
 
@@ -7723,6 +7723,7 @@ function nearestThing(name, drawn = {}) {
   if (plain.length < 4) return null;
   let best = null, bestDistance = plain.length < 7 ? 2 : 3;
   for (const known of names) {
+    if (Math.abs(plain.length - known.length) >= bestDistance) continue;   // two names are at least as far apart as one is longer
     const distance = editDistance(plain, known);
     if (distance < bestDistance) { best = known; bestDistance = distance; }
   }
@@ -7812,11 +7813,68 @@ function calendarAt(day) {
   return open;
 }
 
-/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day. */
+const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], PAST = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25, 5: 5, 10: 10, 20: 20, 25: 25 };
+const THEN = { fifteen: 15, thirty: 30, 'forty five': 45, 'forty-five': 45 }, WORDED = `(${HOURS.join('|')})`, HOUR = `(1[0-9]|2[0-3]|0?[0-9]|${HOURS.join('|')})`, ALONE = '(?:^|[^\\w\u00a3$\u20ac.,:])', BY = '\\b(?:at|by|from|until|till|before|after|opens|shuts|closes|starts|ends)';
+/** The ways a time is said, each with its hour and its minutes in what it finds. */
+const TIMES = [
+  [`\\b(half|quarter|five|ten|twenty(?:[ -]five)?) (past|to) ${HOUR}\\b`, ([, some, way, next]) => [next, (way === 'to' ? -1 : 1) * PAST[some]]],
+  [`${ALONE}(5|10|20|25) past ${HOUR}\\b`, ([, some, next]) => [next, PAST[some]]],
+  [`${ALONE}(\\d{1,2}):([0-5]\\d)(?![\\d:])`, ([, h, m]) => [h, m]],
+  [`${ALONE}(\\d{1,2})\\.([0-5]\\d) ?[ap]\\.?m\\b`, ([, h, m]) => [h, m]],
+  [`${BY} (\\d{1,2})\\.([0-5]\\d)(?![\\d.%])`, ([, h, m]) => [h, m]],
+  [`\\b${WORDED} (fifteen|thirty|forty[ -]five)\\b`, ([, h, m]) => [h, THEN[m]]],
+  [`${ALONE}${HOUR}(?: ?[ap]\\.?m\\b| ?o'clock\\b| in the (?:morning|afternoon|evening)\\b| at night\\b)`, ([, h]) => [h, 0]],
+  [`${BY} (?:${WORDED}|(1[0-2]|0?[0-9]))(?=[,;!?]|\\.?$| (?:today|tonight|tomorrow|sharp|every|each|daily|on)\\b)`, ([, said, h]) => [said ?? h, 0]],
+  ['(?:\\b(?:12|twelve) )?\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
+].map(([says, read]) => [new RegExp(says), read]);
+const LENGTH = '(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|pages?)', SURE = /[ap]\.?m\b|o'clock|noon|midday|midnight/;
+/** With these where a time stood in a label (the comma), it was none: the first of a span ("nine till five"), and a length or a number of things with a word said between ("in two days, at seven"). */
+const SPAN = new RegExp(`\\b${WORDED} ?(?:to |past |by |till |until |and |or |- ?),|, ?(?:to|till|until|and|or|by|-) ?${WORDED}\\b|\\b(?:${WORDED}|an?|half an|working) ${LENGTH}\\b`), SPAN_TOO = new RegExp(`\\b${WORDED} ?,`);
+/** And these, where nothing but the number says it is one: how long something takes, odds, and how much more or less. "Last bus 23:10", "Wake up at 7" and "Second dose at 8pm" are times. */
+const LENGTHS = new RegExp(`, ?(?:working )?${LENGTH}\\b|, (?:left|long|to go|remaining|per|shot|favourite)\\b|\\b(?:ratio|odds|scale|score|chance|aged?|timer)\\b|\\b(?:lasts?|takes?|taking|about|nearly|lost|(?:rest|wait|hold|cook|bake|boil|simmer|soak|walk|run|sleep|leave) (?:it |them )?for) ,$`);
+const BY_SO_MUCH = /\b(?:up|down|cut|late|early|ahead|behind|slow|fast|rose|fell|grew|won|lost) ,/, AWAKE = /\b(?:gets?|wakes?|be|sits?|picks?(?: \w+)?) up ,/;
+const FEW = /^\D*\b(?:[1-4]|one|two|three|four) (?:in the|at night)/;
+
+/** The one time of day a label names ("7am", "At seven", "Quarter to nine", "19:30"), as minutes past twelve on the clock's face, or null: "4 hours" and "Up to a day" name none, "9am to 5pm" more than one. */
+function timeNamed(label) {
+  const text = String(label ?? '').toLowerCase().replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim();
+  for (const [says, read] of TIMES) {
+    const found = says.exec(text);
+    if (!found) continue;
+    const rest = text.replace(found[0], ' , ').replace(/\b(?:each|every|same|next) (?:day|week|month)\b/g, ' ').replace(/\s+/g, ' ').trim(), [h, m] = read(found);
+    if (/\d/.test(rest) || SPAN.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
+    const by = found[0].trim().split(' ')[0];
+    if (by !== 'at' && SPAN_TOO.test(rest)) return null;
+    if (!SURE.test(found[0]) && (LENGTHS.test(rest) || (/^(?:by|from)$/.test(by) && BY_SO_MUCH.test(rest) && !AWAKE.test(rest)))) return null;
+    if (by !== 'at' && !/\bat ,/.test(rest) && FEW.test(found[0])) return null;   // "One at night" is one tablet as likely
+    if (by === 'from' && /\.\d/.test(found[0]) && !/\b(?:open|doors?|start)/.test(rest)) return null;   // "Tickets from 3.50"
+    const at = (/^\d/.test(h) || h === 0 ? Number(h) : HOURS.indexOf(h)) * 60 + Number(m);
+    return at < 24 * 60 ? (at + 720) % 720 : null;
+  }
+  return null;
+}
+
+const CLOCKS = new Map();
+/** A clock's drawing with its hands at `at` minutes past twelve: every clock said three, over "At seven" too. The library's and the icon's, made once for each time. */
+function clockAt({ rows, colours = null }, at) {
+  const kept = `${rows.length} ${at}`;
+  if (CLOCKS.has(kept)) return CLOCKS.get(kept);
+  const faces = rows.map((row) => row.replace(/^(\.*k+)(.*?)(k+\.*)$/, (_, edge, face, far) => `${edge}${face.replace(/k/g, 'w')}${far}`).split(''));
+  const y0 = Math.floor((rows.length - 1) / 2), x0 = Math.floor((rows[0].length - 1) / 2), long = y0 - 2;
+  for (const [turn, far] of [[(at % 60) / 60, long], [at / 720, long - 0.6]]) {
+    for (let r = 0; r <= far; r += 0.2) faces[Math.round(y0 - r * Math.cos(turn * 2 * Math.PI))][Math.round(x0 + r * Math.sin(turn * 2 * Math.PI))] = 'k';
+  }
+  CLOCKS.set(kept, { colours, rows: faces.map((row) => row.join('')) });
+  return CLOCKS.get(kept);
+}
+
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day, and a clock with a time for its label that time. */
 const thingDrawing = (th, drawn) => {
   if (Array.isArray(th.rows)) return { rows: th.rows, colours: th.colours ?? null };
   const day = th.is === 'calendar' && !th.flip && !Object.hasOwn(drawn ?? {}, 'calendar') ? dayNamed(th.label) : null;
-  return day ? calendarAt(day) : drawingFor(th, drawn);
+  if (day) return calendarAt(day);
+  const at = th.is === 'clock' && !th.flip && !Object.hasOwn(drawn ?? {}, 'clock') ? timeNamed(th.label) : null;
+  return at === null ? drawingFor(th, drawn) : clockAt(THINGS.clock, at);
 };
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
@@ -7843,7 +7901,10 @@ function stageProblems(p, looks = () => [], drawn = {}) {
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
     } else if (isPlaceName(th.is, drawn) && !isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is a place, not a thing to stand on a stage: make it the stage's place`);
-    else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    else if (!isThingName(th.is, drawn)) {
+      const near = nearestThing(th.is, drawn);
+      problems.push(`${where}: "${th.is.slice(0, 60)}" is not something the stage can draw${near ? ` (did you mean "${near}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    }
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);
@@ -8372,10 +8433,10 @@ const RUNS_FROM = POUR.lift + POUR.tip * 0.7, RUNS_TO = POUR.lift + POUR.tip + P
  * while the picture is held still (px.still in kit.js: less motion asked for, or before Play). At the
  * end of its scene a fight may be between two blows, and a meal eaten.
  */
-const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7 };
-/** The moves held at their moment, and what takes a thing away from one (heldStill). */
+const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7, launch: LASTS.rumble + LASTS.climb * 0.5, burst: 0.32 };
 /** The pixel size of the last thing on the stage once it has shrunk, as what falls has: it stays, small, as an empty place shows nothing for the rest of its line (lastLeft). */
 const STAYS = 2;
+/** The moves held at their moment, and what takes a thing away from one (heldStill). */
 const DEEDS = ['fight', 'change', 'eat', 'pour', 'orbit'], OVER = ['walk', 'leave', 'shrink', 'launch', 'break', 'burst', 'crash', 'cheer'];
 /** The moves that end a fight, or an orbit, for the thing that makes them: it does something else with itself from then on. */
 const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'fight', 'orbit', 'cheer', 'eat', 'pour'], orbit: ['walk', 'launch', 'break', 'crash', 'fight', 'orbit', 'pour'] };
@@ -8443,7 +8504,8 @@ function heldStill(p) {
     const who = m.who ?? m.on;
     return !OVER.includes(m.do) || who === undefined || taken(who) || !p.moves.some((d, i) => DEEDS.includes(d.do) && after(i, j) && [d.who, d.from, d.to].includes(who));
   });
-  return { p: { ...p, moves: p.moves.filter((_, j) => keeps[j]) }, times: times.filter((_, j) => keeps[j]) };
+  // and one that lifts off is held on its way up, unless somebody else has its place
+  return { p: { ...p, moves: p.moves.flatMap((m, j) => (keeps[j] ? [m.do === 'launch' && taken(m.who) ? { ...m, over: true } : m] : [])) }, times: times.filter((_, j) => keeps[j]) };
 }
 
 /** When whatever move `i` has things `ids` doing is over: the next move (ENDS) in which one of them does something else, or never. */
@@ -8559,12 +8621,13 @@ function layout(t, p, times, drawn, still = false) {
       delete th.put;   // up out of the chair, or the bed
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
+      th.way = [th.x, to];
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
       // on the way left, what has a front of its own turns to face it, and nothing else is turned round: a 2 from the bank
       // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
       if (to < th.x && th.walking) th.flip = !isBrought(th, drawn) && (th.flip === true || isSomeone(th) || GOES.has(th.is));
     }
-    if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, rests: rests[i], into: m.to });
+    if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, rests: rests[i], into: m.to, ...(m.over ? { over: true } : {}) });
     if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
     if (m.do === 'fight' && things.has(m.to) && m.to !== m.who) {
       const until = overAt(p.moves, times, i, [m.who, m.to]);
@@ -8659,7 +8722,7 @@ function pose(t, th, things, drawn, still = false) {
   const out = { dx: 0, dy: 0, k: 1, angle: 0, broken: null, shaking: false, shown: true, labelled: true };
   const f = Math.floor(t * 30), jitter = (amp, salt = 0) => Math.round((noise(f * 7 + th.index * 13 + salt) * 2 - 1) * amp);
   for (const e of th.events) {
-    const since = still && t >= e.at && t < (e.until ?? Infinity) ? HELD[e.do] ?? t - e.at : t - e.at;
+    const since = still && t >= e.at && t < (e.until ?? Infinity) && !e.over ? HELD[e.do] ?? t - e.at : t - e.at;
     if (e.do === 'grow') {
       if (since < 0) { out.shown = false; out.labelled = false; continue; }
       out.k *= easeOut(clamp01(since / LASTS.grow));
@@ -8683,6 +8746,7 @@ function pose(t, th, things, drawn, still = false) {
         out.dy -= Math.round(k * k * (th.feet + 30));
         out.dx += Math.round(dir * k * 90);
       }
+      if (still && !e.over) { const most = 318 - th.w / 2 - th.x, least = 2 + th.w / 2 - th.x; out.dx = Math.round(Math.max(Math.min(least, 0), Math.min(Math.max(most, 0), out.dx))); }   // held on its way, it is all in the picture
       if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
     } else if (e.do === 'break') {
       out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
@@ -9360,7 +9424,7 @@ function labelSize(px, label, room) {
 const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
 
 /** Whether the plain card `th` stands still and whole at `t`, so that its name is written on it (namedCard) and nothing under it. */
-const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
+const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && t < th.gone && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
 
 /** The plain card `th` with its name written on it, as wide as that needs in `room`: blank, with its name under it, it looked like a picture that had failed to load. */
 function namedCard(px, th, room) {
@@ -9369,7 +9433,7 @@ function namedCard(px, th, room) {
   do { lines = px.wrap(name, most, size); } while ((lines.length > 2 || lines.some((line) => px.textW(line, size) > most)) && (size -= 2) > 10);
   if (size < 12) { size = 10; lines = px.wrap(name, most, size); }
   const w = Math.max(th.w, ...lines.map((line) => px.textW(line, size) + 14)), h = Math.max(th.h, lines.length * size + 12);
-  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = th.top + th.h - h + th.pose.dy;
+  const x = Math.round(px.clamp(th.x + th.pose.dx, LABEL_MARGIN + w / 2, px.W - LABEL_MARGIN - w / 2)), y = Math.max(LABEL_MARGIN, th.top + th.h - h + th.pose.dy);   // one that flies between two things in the sky had its name cut off at the top
   // in the size of pixel it is drawn in, as everything beside it is
   const left = Math.round(x - w / 2), sc = th.sc;
   px.rect(INK, left + sc, y, w - 2 * sc, h);
@@ -9463,6 +9527,8 @@ const LEAST = 24;
 /** How far up something that would go `far` over row `from` may go, `big` itself: all the way in the whole picture, and drawn closer no further than is seen. */
 const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Math.max(LEAST, Math.min(far, from - px.top - big)) : far);
 
+/** What goes on round a thing for as long as it is there. */
+const AROUND = ['glow', 'rise', 'burn', 'fall'];
 /**
  * Draws what happens to thing `th` behind it (`behind`, true) or over it: the moves `on` it
  * whose pictures are not the thing itself (a glow, flames, a burst, puffs rising), and the
@@ -9470,9 +9536,11 @@ const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Ma
  */
 function drawEvents(t, px, p, times, things, behind, drawn, still) {
   p.moves.forEach((m, i) => {
-    const at = times[i], since = t - at, rests = still ? Infinity : restsAt(p, times, i);
+    const at = times[i], since = still && t >= at && !m.over ? HELD[m.do] ?? t - at : t - at, rests = still ? Infinity : restsAt(p, times, i);
     if (since < 0) return;
     const th = things.get(m.on ?? m.who);
+    // nothing goes on round a thing that has gone: a fire burnt on where a log had been (25 Dec 2026)
+    if (th && AROUND.includes(m.do) && (t >= th.gone + 0.3 || (th.pose.shown === false && t >= th.from))) return;
     if (m.do === 'fall' && !behind) { if (th) falling(t, px, m, i, since, th, drawn); else px.unmoved(() => falling(t, px, m, i, since, null, drawn)); }
     if (m.do === 'cheer' && m.who === undefined) {
       if (!behind) for (const one of things.values()) if (isSomeone(one)) cheered(t, px, one, at, rests);
@@ -9933,17 +10001,22 @@ function countSays(m) {
   return before + (maybeYear(m) || !/^-?\d+(\.\d+)?$/.test(said) ? said : said.replace(/^-?\d+/, (whole) => whole.replace(/\B(?=(\d{3})+$)/g, ','))) + after;
 }
 
-/** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
-function flying(t, px, m, a, b, at, rests, wall, drawn) {
-  const takes = 1.4, since = t - at, k0 = (m.again ? inRound(since, takes + 0.4, rests) : since) / takes;
-  if (k0 < 0 || k0 > 1) return;
+/**
+ * A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. `held`, 0 to 1, is
+ * where on its way it is held while the picture is held still: a letter that was sent was in none of those (25 Dec 2026).
+ */
+function flying(t, px, m, a, b, at, rests, wall, drawn, held = null) {
+  const takes = 1.4, since = t - at, k0 = held ?? (m.again ? inRound(since, takes + 0.4, rests) : since) / takes;
+  if (since < 0 || k0 < 0 || k0 > 1) return;
   let k = k0;
-  if (wall) k = k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
+  if (wall) k = held !== null ? Math.min(0.3, k0) : k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
   const drawing = drawingOf(m.what, drawn), w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
   // it arcs over them, less high between things up in the sky, so it stays in the picture and off their labels
   const arc = Math.max(0, Math.min(30, Math.min(a.cy, b.cy) - h / 2 - 2));
   const x = px.lerp(a.x, b.x, k), y = px.lerp(a.cy, b.cy, k) - Math.sin(k * Math.PI) * arc;
-  px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
+  // nobody has a picture of it: its name goes across, as it stands on a card that stays (a blank white square flew over, 25 Dec 2026)
+  if (isBlankCard({ drawing })) namedCard(px, { is: m.what, label: m.label, x, top: y - h / 2, w, h, sc: 2, pose: { dx: 0, dy: 0 } }, SPOT_WIDTH);
+  else px.sprite(drawing.rows, Math.round(x - w / 2), Math.round(y - h / 2), 2, false, drawing.colours ?? null);
 }
 
 /** How far over a thing the middle of a wave passes, in picture pixels, so that its tallest bar is clear of it. */
@@ -9990,13 +10063,28 @@ function staged(t, px, stage, drawn) {
 /** How far the dark behind a title's words goes on under them, in picture pixels. */
 const SHADE_UNDER = 7;
 
+/** How big all that stands under a title is drawn where any of it, as big as ever, would stand up behind the words: the biggest that keeps clear of them. */
+const FURTHER = [5, 4, 3].map((n) => n / 6);
+/** How far the tail of a y may hang over the top of a head, in picture pixels: nobody is made smaller for that. */
+const TAIL = 4;
+
+/**
+ * How `things` are seen under a title's `words` (each { foot, x0, x1 }): as they are, unless one is so tall that the words lie across it. "A country?"
+ * was printed over the map of the country, and three of the four who were shown the film could hardly read it (25 Dec 2026).
+ */
+function underWords(things, words, W) {
+  const from = (k) => ({ ...WHOLE, k, x: (W / 2) * (1 - k), y: GROUND * (1 - k) });
+  const clear = ({ k, x, y }) => things.every((th) => words.every(({ foot, x0, x1 }) => (th.feet - th.h) * k + y >= foot - TAIL || (th.x + th.w / 2) * k + x <= x0 || (th.x - th.w / 2) * k + x >= x1));
+  return [WHOLE, ...FURTHER.map(from)].find(clear) ?? from(FURTHER.at(-1));
+}
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, it has no labels, and what stands there keeps clear of the `words`.
  */
 function drawStage(t, px, stage, look = () => null, drawn = {}) {
-  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
+  const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = stage.shade && stage.words ? underWords([...things.values()], stage.words, px.W) : shotAt(t, px, stage, look, drawn, still);
   // moved along, it is drawn first where it was, for the strip that leaves bare at the edge
   const calm = still ? 1 : settled(t, p, things);
   const lift = Math.round(shot.lift);
@@ -10005,7 +10093,7 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   else drawPlace(px, p.place, calm, sky);
   const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
   // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
-  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  const behind = stage.shade && [...things.values()].some((th) => th.top * shot.k + shot.y < stage.shade - SHADE_UNDER);
   if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
   if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
@@ -10059,7 +10147,8 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
         if (k < 0.85 && (gone - k - lag) / 0.8 <= rests[i]) px.ring(GOLD, Math.round(on.x), Math.round(on.cy), r, 2, GROUND);
       }
     }
-    if (!a || !b) return;
+    // nor from or to one that has gone
+    if (!a || !b || [a, b].some((one) => t >= one.gone + 0.3 || (one.pose.shown === false && t >= one.from))) return;
     const since = Math.min(t - times[i], rests[i]);   // at rest, it stands as it is
     if (m.do === 'flow' && !joinOf(p.moves, m, live)) {
       const over = wayOver(a, b, [a.x, a.top + 4], [b.x, b.top + 4], things, t, 6);
@@ -10092,7 +10181,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  const named = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && t < th.gone && th.pose.labelled || isNamedCard(t, th));
+  // one on its way past another goes without its label until it is clear of it: both had to shrink and break onto two
+  // lines as they met, and a girl walking past a giraffe was named "Year Zoo 4" (24 Dec 2026)
+  const level = (th) => th.base ?? th.feet, between = (x, [a, b]) => x > Math.min(a, b) && x < Math.max(a, b);
+  const wide = (th) => (th.label ? px.textW(th.label, labelSize(px, th.label, SPOT_WIDTH * 2 - 6)) : th.w) + 6;
+  const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
+  const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
@@ -10117,7 +10212,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
-    if (m.do === 'send' && a && b) flying(t, px, m, a, b, at, rests[i], blocked(m), drawn);
+    if (m.do === 'send' && a && b) {
+      // held still, each is half way, in the widest gap there is between what stands there, and the last of those between the same two has it
+      const pair = (o) => o.do === 'send' && ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from));
+      if (still && p.moves.some((o, j) => j !== i && pair(o) && live(j) && (times[j] > at || (times[j] === at && j > i)))) return;
+      const over = still && Math.abs(b.x - a.x) > 1 ? clamp01((meeting(a.x + (Math.sign(b.x - a.x) * a.w) / 2, b.x - (Math.sign(b.x - a.x) * b.w) / 2, [...things.values()].filter((o) => o !== a && o !== b && t >= o.from && t < o.gone && o.pose.shown)) - a.x) / (b.x - a.x)) : 0.5;
+      flying(t, px, m, a, b, at, rests[i], blocked(m), drawn, still ? over : null);
+    }
     if (m.do === 'block' && a && b) {
       const x = Math.round((a.x + b.x) / 2), h = Math.round(px.tween(t, at, 0.4, 0, 54, 'back')), top = GROUND - h;
       px.rect(INK, x - 5, top - 1, 10, h + 1); px.rect(RED, x - 4, top, 8, h);
@@ -10160,7 +10261,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, timeNamed, clockAt, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {
@@ -10171,7 +10272,7 @@ __m['grave.js'] = (() => {
 const { ICONS } = __m['icons.js'];
 const { PEOPLE } = __m['library.js'];
 const { PALETTE } = __m['palette.js'];
-const { drawingOf, isBlankCard } = __m['stage.js'];
+const { countSays, drawingOf, isBlankCard } = __m['stage.js'];
 
 /** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
 const TONES = ['plain', 'calm', 'grave'];
@@ -10182,7 +10283,7 @@ const REAL_MAX = { count: 20, letters: 60 };
 function tidySaid(raw) {
   if (raw === null || typeof raw !== 'object' || (raw.tone === undefined && raw.real === undefined)) return raw;
   const { tone, real, ...rest } = raw, names = (Array.isArray(real) ? real : []).filter((name) => typeof name === 'string' && name.trim() && name.length <= REAL_MAX.letters).slice(0, REAL_MAX.count);
-  return { ...rest, ...(tone !== 'plain' && TONES.includes(tone) ? { tone } : {}), ...(Array.isArray(real) ? { real: names } : {}) };
+  return { ...rest, ...(tone !== 'plain' && TONES.includes(tone) ? { tone } : {}), ...(Array.isArray(real) && (names.length || !real.length) ? { real: names } : {}) };
 }
 
 /** What a real person is drawn in: one plain grey, head to foot. */
@@ -10197,8 +10298,21 @@ const wordsOf = (scene) => [scene?.say, scene?.caption, scene?.title].filter((te
 
 /** Words for long ago; a year before Christ; and a king or queen by number. */
 const LONG_AGO = /\b(?:medieval|middle ages|ancient|romans?|vikings?|tudors?|victorians?|pharaohs?|aztecs?|behead\w*|guillotin\w*|1?\d(?:st|nd|rd|th)[ -]centur(?:y|ies))\b/i, BEFORE_CHRIST = /\b\d+ ?(?:BC|BCE|AD)\b|\bAD ?\d/, REGNAL = /\b(?:Henry|Edward|Richard|Charles|James|George|Louis|William|Catherine|Philip|Rameses) (?:I|II|III|IV|V|VI|VII|VIII|IX|X|XIV|XVI)\b/;
+/**
+ * What says that a number is no year: money, part of a longer number, a helpline ("1300 555 018"), a time ("at 1400"), how much or how far, and how many, but where it says when ("In
+ * 1864 children worked here"). "It killed 1500" was the year 1500, so an earthquake of this week was old history, and its film ticked and cheered (24 Dec 2026).
+ */
+const PART_BEFORE = /(?:[\u00a3$\u20ac] ?|\d[.,]|\d{3,} |\bat )$/, PART_AFTER = /^(?:[.,]\d|[ -]\d{3}(?!\d)|[\u00b0%]| ?(?:mph|km|kg|mg|ml|cm|mm|kwh|[mgl])\b| (?:square |cubic )?(?:miles?|metres?|meters?|kilometres?|kilometers?|feet|foot|yards|inches|tonnes?|tons?|kilos?|grams?|litres?|liters?|degrees|calories|watts|volts|pounds|dollars|euros|pence)\b| (?:a|an|per|each|every) (?:hour|day|week|month|year|person|night)\b)/i;
+const WHEN = /\b(?:in|since|until|till|during) $/i;
+const MANY_BEFORE = /\b(?:kill(?:s|ed|ing)?|drown(?:s|ed)?|claim(?:s|ed)?|injur(?:es|ed)|hurt|wound(?:s|ed)|carr(?:y|ies|ied|ying)|costs?|weigh(?:s|ed)?|holds?|more than|less than|fewer than|at least|at most|up to|over|nearly|almost|another|some|only|an extra) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another) )?$/i;
+const MANY_AFTER = /^ (?:people|men|women|children|soldiers|passengers|lives|of|died|dead|deaths|drowned|(?:were|are) (?:killed|dead|hurt|injured|wounded|missing)|years|months|weeks|days|hours|minutes|seconds|times|cars|homes|houses|containers|ships|words|pages|jobs|animals|species|others|more)\b/i;
+
 /** Every year `text` says. */
-const yearsIn = (text) => [...text.matchAll(/\b(1\d{3}|20[0-2]\d)s?\b(?! (?:people|men|women|children|soldiers|passengers|lives|of ))/g)].map((m) => Number(m[1]));
+const yearsIn = (text) => [...text.matchAll(/\b(?:1\d{3}|20[0-2]\d)(?=s?\b)/g)].filter(({ index }) => {
+  const before = text.slice(Math.max(0, index - 40), index), after = text.slice(index + 4, index + 40);
+  if (/^s\b/.test(after)) return !PART_BEFORE.test(before);
+  return !PART_BEFORE.test(before) && !PART_AFTER.test(after) && (WHEN.test(before) || !(MANY_BEFORE.test(before) || MANY_AFTER.test(after)));
+}).map(({ 0: said }) => Number(said));
 
 // ---------- who is a real person ----------
 
@@ -10233,7 +10347,7 @@ const FAMOUS = new Set(`cleopatra caesar gandhi napoleon jesus buddha muhammad m
 /** What goes before a name that everybody is told: never Mr, Miss or Dr, who may be anybody's teacher or doctor. */
 const TITLES = new Set('king queen prince princess emperor empress pharaoh president sir lord lady saint pope chairman general admiral tsar'.split(' '));
 /** Words that begin a sentence beside somebody's first name, and are no name themselves: "Dear Maya", "On Monday Maya". */
-const BESIDE = new Set('dear hello hi hey congratulations thanks thank please meet ask tell help give let make send call mr mrs miss ms mx dr sister if but so and because while although since until how why which will can could should would does did has have had is was once this that these those there here it its he she they monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter year class team school'.split(' '));
+const BESIDE = new Set('mum mam mom mummy dad daddy nan nana nanna nanny gran granny grandma grandad granddad grandpa auntie aunty aunt uncle cousin dear hello hi hey congratulations thanks thank please meet ask tell help give let make send call mr mrs miss ms mx dr sister if but so and because while although since until how why which will can could should would does did has have had is was once this that these those there here it its he she they monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter year class team school'.split(' '));
 /** What makes two words with capitals an office or a firm, not somebody: Coal Board, British Gas. */
 const OFFICES = /^(?:air|airlines?|airways|agency|army|association|bank|board|broadband|centre|church|club|college|committee|company|corporation|council|court|credit|department|direct|energy|express|gas|government|group|hospital|house|housing|insurance|limited|ltd|media|office|party|pensions|police|power|practice|primary|rail|railway|revenue|school|service|services|society|street|surgery|team|telecom|trust|union|university|water)$/;
 /** Somebody's own letter or paper, in which nobody is anybody the world knows: their doctor, their landlord, Mr Patel at the school. */
@@ -10241,7 +10355,37 @@ const LETTER = /\b(?:your|our|my) (?:\p{L}+ )?(?:letter|school|nursery|class|tea
 /** A film about somebody's own family, whatever year it says. */
 const FAMILY = /\b(?:your|our|my) (?:\p{L}+ )?(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|family|son|daughter|brother|sister|wife|husband|aunt\w*|uncle|cousin|twins?|children|kids?)\b/iu;
 
+/** One or more names in a row: "Tom and Sarah Okafor". */
+const NAMES = "((?:\\p{Lu}[\\p{L}\\p{M}'\u2019-]+(?:,? (?:and|&) | )?)+)";
+/** Somebody's own family by name: "your sister Elsie". */
+const KIN_TO = new RegExp(`\\b(?:[Yy]our|[Oo]ur) (?:\\p{Ll}+ )?(?:mum|mam|mom|mother|dad|father|nan|nana|nanna|gran|granny|grandma|grandmother|grandad|granddad|grandpa|grandfather|son|daughter|brother|sister|twin|wife|husband|aunt|auntie|uncle|cousin|friend|mate) ${NAMES}`, 'gu');
+/** As a family says a name, "Nan Rose", but no Uncle Sam, nor Uncle Joe, who was Stalin; and whoever is wished a happy birthday, or Christmas. */
+const KIN_CALLED = new RegExp(`\\b(?:Mum|Mam|Mom|Mummy|Dad|Daddy|Nan|Nana|Nanna|Gran|Granny|Grandma|Grandad|Granddad|Grandpa|Auntie|Aunty|Uncle(?! (?:Sam|Joe|Tom)\\b)) ${NAMES}`, 'gu');
+const GREETED = new RegExp(`\\b(?:[Hh]appy (?:[\\p{L}\\p{N}]+ ){0,3}(?:[Bb]irthday|[Aa]nniversary|[Rr]etirement|[Cc]hristmas)|[Mm]erry [Cc]hristmas|[Cc]ongratulations),? (?:to )?(?!To You\\b)(?:dear )?${NAMES}`, 'gu');
+/** What only a film made for somebody says to them. */
+const TO_THEM = /\byou (?:\w+ ){0,2}(?:were born|grew up|met|married|worked|served|moved|retired|left school|came here)\b|\byour story\b|\b(?:film|reel) is (?:all )?(?:about|for) you\b|\b(?:from|love from) (?:all of us|us all|everyone|everybody|all the family)\b/i;
+/**
+ * Whose own film reel `raw`, whose words are `texts`, is: { names, gift }, the words of the names in it that are somebody's own, and whether it is a
+ * present. A film that greets somebody is one only where it speaks to them, or greets a first name alone that is said with no other name beside
+ * it and is somebody drawn in it; and never where it tells of a year before 1900 or names somebody everybody knows. "Happy birthday, Rosa Parks"
+ * is no present (24 Dec 2026).
+ */
+function ownIn(raw, texts, paired) {
+  const whole = texts.join('. '), called = (re) => [...whole.matchAll(re)].map(([, names]) => words(names).map(plain).filter((word) => word !== 'and' && !BESIDE.has(word))).filter((names) => names.length);
+  const names = new Set(called(KIN_TO).flat().filter((word) => !FAMOUS.has(word)));
+  if (yearsIn(whole).some((year) => year < 1900) || LONG_AGO.test(whole) || words(whole).some((word) => /^\p{Lu}/u.test(word) && FAMOUS.has(plain(word)))) return { names, gift: false };
+  const kin = called(KIN_CALLED), greeted = called(GREETED), spoken = TO_THEM.test(whole);
+  const people = new Set((raw?.scenes ?? []).flatMap((scene) => scene?.picture?.things ?? []).filter((thing) => isSomebody(thing?.is)).flatMap((thing) => words(thing.label).map(plain)));
+  const alone = greeted.filter((one) => one.length === 1 && !paired.has(one[0]) && people.has(one[0])), mine = [...(spoken ? [...kin, ...greeted.filter((one) => kin.length || !one.some((word) => paired.has(word)))] : []), ...alone];
+  for (const word of mine.flat()) names.add(word);
+  return { names, gift: mine.length > 0 };
+}
+
+/** A year or two beside a name, which leave it the name it was: "Rosa Parks, 1955". */
+const YEAR_BESIDE = /[,:]? \(?(?:1\d{3}|20\d\d)(?: ?[-\u2013] ?(?:1\d{3}|20\d\d))?\)?$/;
 /** Somebody's own ("Your daughter", "Her twin") is nobody by name. */
+/** "Nan Rose", in a film of somebody's own family. */
+const KIN = /^(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|aunt\w*|uncle|cousin|baby|little|young|old|great)\s/i;
 const THEIRS = /^(?:your|my|our|his|her|their|another|other|some)\s/i;
 
 /**
@@ -10249,33 +10393,38 @@ const THEIRS = /^(?:your|my|our|his|her|their|another|other|some)\s/i;
  * asked of a label. A word is a name where it starts with a capital, is no word for anybody at all (ANYBODY), and is nowhere in the reel
  * in small letters. A first name alone is somebody's own, and drawn as anybody is ("Maya has been picked for the gala"), unless the reel
  * also gives it with a surname or a title beside it, tells of a year before 2000, or it is one everybody knows (FAMOUS). Nobody in
- * somebody's own letter (LETTER) is.
+ * somebody's own letter (LETTER) is, nor in a film made for them (ownIn).
  */
 function namesOf(raw) {
+  // (a word beside a name is read by its last 40 letters: no name is longer)
   const small = new Set((raw?.scenes ?? []).flatMap((scene) => words(wordsOf(scene))).filter((word) => /^\p{Ll}/u.test(word)).map(plain));
   // said as a name is, with its capital in the middle of a sentence: "so King led a boycott", but "the King" is only what he was
-  const said = new Set((raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption]).flatMap((text) => [...String(text ?? '').matchAll(/([\p{L}\p{M}'\u2019-]+),? (?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)]).filter(([, before]) => !/^(?:the|a|an|old|new|our|your)$/i.test(before)).map(([, , name]) => plain(name)));
+  const said = new Set((raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption]).flatMap((text) => [...String(text ?? '').matchAll(/([\p{L}\p{M}'\u2019-]{1,40}),? (?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)]).filter(([, before]) => !/^(?:the|a|an|old|new|our|your)$/i.test(before)).map(([, , name]) => plain(name)));
   // what somebody does is no name either: a sneezer sneezes, and a cheesemaker makes
   const does = (word) => /(?:maker|holder|keeper|worker|owner|seller|man|woman|men|women)s?$/.test(word) || [...small].some((one) => one.length > 3 && [`${one}r`, `${one}er`, `${one}rs`, `${one}ers`, `${one.replace(/e$/, '')}ing`].includes(word));
   const known = (word) => (!said.has(word) || PEOPLES.has(word)) && (ANYBODY.has(word) || small.has(word) || does(word) || [word.replace(/s$/, ''), word.replace(/es$/, ''), `${word}s`].some((one) => ANYBODY.has(one) || small.has(one)));
   /** Each word of `text` that stands beside another name or a title: Alexander Graham Bell, King Harold. */
-  const pairs = (text) => [...text.matchAll(/(\p{Lu}[\p{L}\p{M}'\u2019-]+|\p{Lu}\.?) (?:(?:of|the|de|van|von|da|bin|al) )?(?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)].map(([, one, two]) => [plain(one), plain(two)])
+  const pairs = (text) => [...text.matchAll(/(\p{Lu}[\p{L}\p{M}'\u2019-]{1,40}|\p{Lu}\.?) (?:(?:of|the|de|van|von|da|bin|al) )?(?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)].map(([, one, two]) => [plain(one), plain(two)])
     .filter(([one, two]) => !OFFICES.test(two) && !BESIDE.has(one) && !BESIDE.has(two) && !known(two) && (TITLES.has(one) || !known(one))).flat();
   const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
-  const full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !FAMILY.test(whole) && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
+  const family = FAMILY.test(whole), full = new Set(texts.flatMap(pairs)), { names: own, gift } = ownIn(raw, texts, full), old = yearsIn(whole).some((year) => year < 2000), past = !gift && !family && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
   const theirs = !old && LETTER.test(whole);
   // whoever wrote the reel says who in it the world knows, by the words that are their own: "King", never "Dr"
   const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
+  // an empty list is its word that they are somebody's own, whenever they were born: then only a name the whole world knows is somebody real
+  const theirOwn = real !== null && raw.real.length === 0;
   return (label) => {
     const text = String(label ?? '').trim();
     if (!text) return false;
     if (real && words(text).some((word) => /^\p{Lu}./u.test(word) && real.has(plain(word)))) return true;
-    if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text)) return false;
+    if (theirs || OURS.has(text.toLowerCase()) || THEIRS.test(text) || (family && KIN.test(text))) return false;
     const [first, ...rest] = words(text);
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
     const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
-    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
+    if (own.size && names.every((word) => own.has(plain(word)))) return false;
+    // whose reel's writer has said who is real leaves only a name said as one, with its capital in the middle of a sentence: "Israelis", "Rome", never "Townsperson"
+    return names.length > 0 && ((past && !theirOwn && !/\d/.test(text.replace(YEAR_BESIDE, '')) && (raw?.tone === undefined || names.some((word) => said.has(plain(word))))) || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
   };
 }
 
@@ -10287,10 +10436,16 @@ function greyItem(item, named) {
 // ---------- what is grave, and what is only calm ----------
 
 /** Words that make a whole reel grave wherever they are said. */
-const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|stillb(?:orn|irth)|miscarr|génocid|völkermord|genocidio|genocídio|olocausto)/i;
+const ALWAYS = /\b(?:genocid|holocaust|shoah|pogrom|ethnic cleansing|(?:concentration|death|extermination) camp|gas chamber|mass (?:murder|grave|shooting|killing)|lynch(?:ed|ing)|child abuse|sexual abuse|génocid|völkermord|genocidio|genocídio|olocausto)/i;
 /** What is grave however long ago it was. */
-const ATROCITY = /\b(?:enslav\w*|slavery|slaves?|esclav\w*|sklaver\w*|massacres?|massacred|atrocit\w*|war crimes?|war dead|terrorists?|terrorism|terror attacks?|famines?|starvation|starved|ku klux klan|auschwitz|hiroshima|nagasaki|aberfan|hillsborough|grenfell|chernobyl|9\/11|september 11|raped?|rapists?|bereave\w*|grie(?:f|ving))\b/i;
+const ATROCITY = /\b(?:enslav\w*|slavery|slaves?|esclav\w*|sklaver\w*|massacres?|massacred|atrocit\w*|war crimes?|terrorists?|terrorism|terror attacks?|famines?|starvation|starved|ku klux klan|auschwitz|hiroshima|nagasaki|aberfan|hillsborough|grenfell|chernobyl|9\/11|september 11|raped?|rapists?)\b/i;
+/** What is grave unless its writer, who read the question, says it is calm: what to do when somebody dies, why we wear poppies. */
+const SORROW = /\b(?:war dead|bereave\w*|grie(?:f|ving)|stillb(?:orn|irths?)|miscarr\w*)\b/i;
+/** Somebody killed, and not only dying: grave even in a reel its writer says is calm. */
+const KILLED = /\b(?:kill(?:s|ed|ing)?|shot|shoot(?:s|ing)?|murder\w*|assassinat\w*|execut(?:ed|ion)|hanged|stabbed|bombed|beaten|tortur\w*)\b/i;
 const KIN_WORDS = '(?:mum|mom|dad|mother|father|gran\\w*|great-gran\\w*|nan|nana|baby|son|daughter|husband|wife|brother|sister|twin|uncle|aunt\\w*)';
+/** Somebody's own, killed: "Your son was killed by a drunk driver" is of today where no year is said, whatever its writer says of the rest. */
+const OWN_KILLED = new RegExp(`\\b(?:my|your|our) (?:\\w+ )?(?:${KIN_WORDS}|friend|partner|boyfriend|girlfriend|child|children|parents)\\b[^.!?]{0,40}\\b(?:killed|shot|stabbed|murdered|beaten to death)\\b`, 'i');
 /** Somebody's own death, or somebody put to death. */
 const DEATH = new RegExp([
   "\\b(?:murder\\w*|assassinat\\w*|behead\\w*|guillotin\\w*|hanged|tortur\\w*|funerals?|death toll|suicid\\w*|suizid\\w*|selbstmord\\w*)\\b",
@@ -10302,27 +10457,33 @@ const DEATH = new RegExp([
   '\\b(?:on board|aboard|astronauts?|the crew)\\b[^.!?]{0,30}\\b(?:died|were killed|perished|drowned|lost their lives)\\b|\\b(?:lost (?:his|her|their) (?:life|lives)|passed away|slipped away (?:peacefully|quietly|just|in)|born still|(?:he|she) never recovered|(?:he|she|they|people) did(?: not|n.t) survive|heart stopped (?:suddenly|beating)|did(?: not|n.t) live to see|never seen alive|bod(?:y was|ies were) found)\\b',
   '\\b(?:he|she)\\b[^.!?]{0,20}\\b(?:never|did(?: not|n.t)) (?:come|came|get|got) home(?: again| that (?:day|night))?(?=[.!?,;]|$)',
   '\\b(?:my|your|our|his|her|their) (?:(?:old|poor|dear|family|pet) )?(?:pet|dog|puppy|cat|kitten|rabbit|hamster|guinea pig|pony|horse|goldfish|budgie|parrot)\\b[^.!?]{0,20}\\b(?:died|dying|passed away|put to sleep(?! (?:for|by|with|before)\\b))',
-  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-])|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} (?:is|was) dying\\b`,
+  `\\b(?:lost|losing) (?:(?:my|your|our|his|her|their|a) )?${KIN_WORDS}\\b(?!['\u2019-]| (?:teeth|tooth|weight|hair|fat|fluff|feathers|fur|bump)\\b)|\\bdid (?:my|your|our|his|her|their) ${KIN_WORDS} die\\b|\\b${KIN_WORDS} was dying(?! (?:to|for|of (?:boredom|embarrassment|shame|laughter))\\b)|\\b(?:he|she)(?: is| was|['\u2019]s) dead(?=[.,!?;:]|$| (?:and|now|when|before|by)\\b)|\\b${KIN_WORDS}(?: is|['\u2019]s) (?:dead(?=[.,!?;:]|$| (?:and|now|so|but)\\b)|dying(?! (?:her|his|their|my|your|the|it|to|for|of (?:boredom|embarrassment|shame|laughter))\\b))|\\b(?:was|were|been) found dead(?=[.,!?;:]|$| (?:in|at|on|by|near|after|this|last)\\b)`,
   '\\b(?:he|she|son|daughter|classmate|colleague|loved one|great-gran\\w*|wife|husband|mother|father|mum|dad|king|queen|baby|brother|sister|friend|gran|granny|grandma|grandmother|grandad|grandpa|grandfather|nan|nana|aunt|auntie|uncle|cousin|partner|twin|neighbour|teacher)\\s+(?:(?:later|soon|then|finally|sadly|also|both|had|has|was|were|been|and|\\w+ly)\\s+){0,3}(?:died|dead|dying|drowned|perished)\\b'
 ].join('|'), 'i');
 /** A name before a death: "Mary Seacole died", never "The battery died" or "Phones died". */
 const NAMED_DEATH = /(?:^|[^.!?\s]\s+)(?!(?:Mine|Yours|Ours|Theirs|It|This|That|One|Everything|Nothing)\s)\p{Lu}\p{L}+\s+(?:\p{Ll}+ly\s+)?(?:died|was (?:killed|shot|hanged|executed|murdered))\b|\b(?:shot|murdered|stabbed|assassinated) (?:President |King |Queen |Prince |Dr )?\p{Lu}\p{L}+|\bdid (?:the )?\p{Lu}[\p{L}'\u2019-]+ (?:\p{Lu}[\p{L}.]* )*die\b/u;
 const NUMBERS = '(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?|hundreds?|thousands?)';
+/** What is sold under a name, whose end is nobody's: "My Toyota died". Anybody else called something is somebody ("My Nanna died"). */
+const SOLD = /\b(?:[Mm]y|[Yy]our|[Oo]ur|[Tt]he) (?:(?:old|new) )?(?:Toyota|Ford|Nissan|Honda|Vauxhall|Volkswagen|VW|Audi|BMW|Mercedes|Renault|Peugeot|Citroen|Skoda|Seat|Fiat|Kia|Hyundai|Mazda|Volvo|Tesla|Mini|Fiesta|Corsa|Golf|Astra|iPhone|iPad|MacBook|Mac|Kindle|Xbox|PlayStation|Nintendo|Switch|Samsung|Galaxy|Pixel|Dell|Lenovo|Chromebook|Fitbit|Garmin|Apple Watch|Hoover|Dyson|Roomba|Alexa|Wi-?Fi)\w* (?=(?:\p{Ll}+ly )?died\b)/gu;
 /** A reel named for something that happened: one line that tells how many died is what it is about. */
 const EVENT = /^what happened\b(?! in (?:the )?\d)|\bday the music died\b|\b(?:disasters?|fires?|floods?|earthquakes?|tragedy|crash|explosion|bombing|attacks?|shooting|sinking|collapse|crush)\b/i;
 /** Many people's deaths, as a number of them or as something that kills. */
 const DEATHS = new RegExp([
   '\\b(?:black death|bubonic plague|great plague|titanic|lusitania|pompeii)\\b',
-  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens|\\d{2,}|\\d[\\d,]*,\\d{3})\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
-  '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
+  "\\b(?:people|men|women|children|child|babies|soldiers|sailors|troops|passengers|crew|civilians|prisoners|patients|victims|workers|miners|villagers|pupils|lives|thousands|millions?|hundreds|dozens)\\b[^.!?]{0,60}\\b(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b",
+  '\\b(?:killed|killing|claimed|deaths? of)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b|\\bcosts?\\b[^.!?]{0,40}\\blives\\b',
+  '\\b(?:covid\\S*|corona\\w*|flu|influenza|cholera|plague|smallpox|typh\\w+|tuberculosis|pandemic|epidemic|outbreak|disease|virus|war|battle|fire|famine|earthquake|floods?|tsunami|storm|hurricane|cyclone|avalanche|landslide|explosion|disaster|heatwave|measles|polio|malaria|aids|ebola|crash|sinking|bombing) (?:has |have |had )?(?:claimed|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|victims|thousands|millions?|hundreds|dozens|\\d[\\d,]{0,20})\\b(?!%)',
+  '\\bkill(?:s|ed) (?:\\w+ ){0,3}(?:villagers|sailors|pupils|miners|workers|patients|prisoners|troops|babies)\\b',
   `\\b(?:people|men|women|children|fans|workers|crew|passengers|pupils|families|them|\\d{2,}|${NUMBERS})\\b[^.!?]{0,50}\\b(?:(?:never|not|didn't|n't) (?:make it|made it|come|came|get|got|go|went|returned?|reach(?:ed)?)\\b[^.!?]{0,20}(?:home|back|out|shore|returned?|again)|never (?:returned|came home))\\b|\\b(?:\\d{2,}|${NUMBERS}) (?:people |children )?were crushed(?=[.!?,;]|$| to death)`,
   `\\b(?:lives were lost|(?:${NUMBERS}|all|both|everyone|everybody)\\b[^.!?]{0,30}\\bwere (?:all |both )?(?:lost|killed))\\b|\\b(?:${NUMBERS}) (?:[a-z]+ ){0,3}(?:died|perished)\\b`,
+  '\\bkill(?:s|ed|ing) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another|an estimated) )?\\d[\\d,]{0,20}(?![\\d%]|[.,]\\d)(?: (?:million|thousand|hundred))?(?=[.!?,;]|$| (?:in(?! (?:every|each|an? hundred|a thousand)\\b)|on|and|that|when|here|there)\\b)',
   '\\bwere (?:\\w+ly |all |both )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
   '\\bshot dead (?:\\w+[ -]){0,2}(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|\\w+ty(?:-\\w+)?|dozens|hundreds|of them)\\b',
+  '\\b(?:\\d{2,}|\\d[\\d,]{0,20},\\d{3})(?: ?%| per cent| percent)? (?:[\\w\'-]+,? ){0,8}(?:died|die|killed|drowned|perished|dead|deaths?|lost their lives)\\b',
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
 ].join('|'), 'i');
 /** What asks for calm pictures without anybody's death being told. */
-const SOMBRE = /\b(?:apartheid|nazis?|hitler|atom(?:ic)? bombs?|deported|deportations?|windrush scandal|jack the ripper|blitz|aids (?:crisis|epidemic)|cot deaths?|sudden infant death)\b/i;
+const SOMBRE = /\b(?:apartheid|nazis?|hitler|atom(?:ic)? bombs?|deported|deportations?|windrush scandal|jack the ripper|blitz|aids (?:crisis|epidemic)|cot deaths?|sudden infant death|(?:when|if|after|once|before) (?:some(?:one|body)|a (?:person|parent|relative|partner|friend|loved one)) (?:dies|died|has died)(?! (?:in|on) (?:the |a |your )?(?:game|level|round|board|film|story|play|show|episode|match|book|series)\b)|regist(?:er|ers|ered|ering|ration of) (?:a|the|their|his|her|your|my|(?:my|your|his|her|their) \w+['\u2019]s) death|death certificates?|(?:lost|lose|losing|loss of) (?:the|a|my|your|our|his|her|their) (?:baby|child|pregnancy)(?=[.,!?;:]|$| (?:and|at (?:birth|\w+ weeks|\w+ months)|before|after|last|when|but|is|hurts?|can|feels?)\b)|end(?:ing|ed)? (?:it all|(?:my|your|his|her|their) life)(?! (?:insurance|assurance|cover|policy|membership|sentence|in|as|with)\b)|overdos(?:e|es|ed|ing)(?! on (?:chocolate|sun\w*|sugar|cakes?|sweets|coffee|telly|tv|cheese|colou?r)\b)|samaritans|self[- ]harm\w*|suicidal|want(?:s|ed|ing)? to die|kill(?:ing)? (?:your|my|him|her)self|been (?:hurting|cutting) (?:your|my|him|her)self|(?:when|if|after|once|before) (?:my|your|our|his|her|their) (?:\w+ )?(?:mum|mom|dad|mother|father|parents?|husband|wife|partner|spouse|brother|sister|son|daughter|child|baby|gran\w*|nan|nana) (?:dies|die|has died)|(?:partner|husband|wife|boyfriend|girlfriend|dad|mum|father|mother|stepdad|stepmum) (?:hits|hit|beats|hurts|is hitting|is hurting) (?:me|you|him|her|them)(?! (?:at|in|to|on|by|every time)\b)|domestic (?:abuse|violence)|(?:dog|cat|pet|puppy|kitten|rabbit|horse|pony|hamster)\b[^.!?,]{0,12}\b(?:is|was|be|been|being|get|getting|have|having|had) (?:\w+ly )?(?:put down|put to sleep(?! (?:by|with|for)\b))|(?:have|having|had|put|putting) (?:my|your|our|his|her|their|the|a) (?:\w+ )?(?:dog|cat|pet|puppy|kitten|rabbit|horse|pony|hamster) (?:put )?(?:down(?! (?:on|in|for)\b)|to sleep(?! (?:by|with|for)\b))|no heartbeat|heartbeat (?:could not|cannot|couldn.t|was not) be found|(?:he|she) (?:hits|beats|hurts|is hitting|is hurting) me(?! (?:at|in|to|on|by|every time)\b)|(?:biopsy|scan|tests?|results?) (?:has |have |had )?(?:found|shows?|showed) (?:that you have |you have |signs of |it is |a )?(?:\w+ )?(?:cancer|tumour))\b/i;
 /** Long ago by name, whatever year is said beside it; and the wars whose dead are not long ago yet. */
 const HISTORY = /\b(?:titanic|lusitania|pompeii|black death|bubonic plague|great plague)\b/i, WARS = /\b(?:world wars?|somme|passchendaele|gallipoli|verdun|ypres|d-day|dunkirk)\b/i;
 /** The ancient world, whose slaves are part of its history, as those of the Atlantic trade never are. */
@@ -10330,7 +10491,7 @@ const ANCIENT = /\b(?:ancient|romans?|rome|egypt\w*|pharaohs?|pyramids?|greeks?|
 /** The first year still in somebody's memory, or their mother's. */
 const REMEMBERED = 1930;
 /** The same words said of nothing grave, taken out before anything is looked for. */
-const HARMLESS = /\b(?:suicide (?:squeezes?|runs?|sprints?|doors?|pass(?:es)?|burns?)|(?:like|blue|bloody) murder|murder on |(?:away with|pretend) murder\w*|murder(?:ed|ing|s)? (?:a |an |the |that |this |my |your |our |his |her |their )?(?:songs?|chorus|tune|solo|notes?|classic|accent|dance|drink|pint|curry|sandwich|language|in minutes)|(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:fish|plants?|flowers?|roses?|trees?|seedlings|crops|grass|lawn|bees|wasps|ants|insects|flies|moths|butterflies|slugs|corals?|mammoths|dinosaurs) (?:(?:have|had|has|all|just|then|also|soon|\w+ly) ){0,2}(?:died|dies?|dead|dying|perished)|died (?:on stage|on (?:his|her|their|its|my|your) (?:feet|arse)|laughing|of (?:laughter|laughing|embarrassment|boredom|shame|curiosity)|down|out|away)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
+const HARMLESS = /\b(?:one touch[^.!?]{0,20} dead|pretend\w*[^.!?]{0,20} dead|dead and buried|claimed (?:by|back|for|that|as|on|benefits?|tax|credit|universal|\w+ benefit)|(?:you|i|we|he|she|they|people|families|customers|parents|employers|companies|firms|carers|workers|scammers|some|many|who|both|have|had) claimed|(?:dying|dyed) (?:(?:her|his|their|my|your|the) )?(?:own )?(?:hair|eyebrows|beard|roots|fringe|clothes|jeans|shirt|dress|fabric|wool|cloth|eggs?)|(?:oilseed|fields? of) rape|rape[ -]?(?:seeds?|oil|plants?|fields?|crops?|flowers?|honey)|(?:a|the|one|fair|loaded|biased|weighted|sided) die|(?:code|programs?|commands?|scripts?|lines?|functions?|instructions?|quer(?:y|ies)|trades?|orders?|plans?|loops?|wills|(?:the|a|his|her|their|your|my) will) (?:(?:in|inside|of|for|to|that|this|each|then|has|have|had|will|can|must|should|may|might|to|only|\w+ly) (?:the |a |your |this )?(?:loop |file |block |function |script |program |page )?){0,2}(?:be|is|are|was|were|been|being) (?:\w+ly )?executed|(?:videos?|films?|movies?|scenes?|adverts?|ads?|clips?|footage|episodes?|photos?|pictures?) (?:was|were|been|being) (?:\w+ly )?shot (?=on|in|at|with|by|over|from|using)|(?:batter(?:y|ies)|phones?|laptops?|computers?|tablets?|engines?|cars?|screens?|chargers?|boilers?|motors?|consoles?|routers?|signals?|cells?) (?:(?:is|are|was|were|has|have|had|just|then|also|soon|\w+ly) ){0,3}(?:dead|died|dies?|dying)|suicide (?:squeezes?|runs?|sprints?|doors?|pass(?:es)?|burns?)|(?:like|blue|bloody) murder|murder on |(?:away with|pretend) murder\w*|murder(?:ed|ing|s)? (?:a |an |the |that |this |my |your |our |his |her |their )?(?:songs?|chorus|tune|solo|notes?|classic|accent|dance|drink|pint|curry|sandwich|language|in minutes)|(?:after|since|until|before) (?:his|her|their) death|(?:after|since|until|before|when|once) (?:he|she|they) (?:had )?died|murder of crows|killer whales?|slave to|bath bombs?|slave names?|starved of (?:oxygen|light|sleep|water|air|cash|money|attention)|dead (?:sea|end|ends|skin|batter(?:y|ies)|heat|weight|leaves|leaf|cells?|wood|stars?|pixels?|links?)|death (?:valley|star|cap)|execut\w+ (?:an? |the |your )?(?:code|programs?|commands?|scripts?|files?|orders?|plan)|(?:fish|plants?|flowers?|roses?|trees?|seedlings|crops|grass|lawn|bees|wasps|ants|insects|flies|moths|butterflies|slugs|corals?|mammoths|dinosaurs) (?:(?:have|had|has|all|just|then|also|soon|\w+ly) ){0,2}(?:died|dies?|dead|dying|perished)|died (?:on stage|on (?:his|her|their|its|my|your) (?:feet|arse)|laughing|of (?:laughter|laughing|embarrassment|boredom|shame|curiosity)|down|out|away)|(?:kill|kills|killed|killing) (?:the |off |any |most |all )?(?:germs?|bacteria|bugs?|weeds?|mould|yeast|viruses|time|pain)|drown(?:ed|ing) (?:out|in))\b/gi;
 
 /** The Prophet Muhammad, in any spelling, and what tells him from anybody else of that name (a boxer, a friend). */
 const PROPHET = 'm[ou]hamm?[ae]d', FAITH = "prophet|islam\\w*|muslims?|allah|q[ou]r['\u2019]?an|koran|mecca|makkah|medina";
@@ -10341,10 +10502,20 @@ function drawsNobody(raw) {
   return new RegExp(`\\b${PROPHET}\\b(?! ali\\b)`, 'i').test(all) && new RegExp(`\\b(?:${FAITH})\\b`, 'i').test(all.replace(/\bm[ou]hamm?[ae]d ali\b[^.]*/gi, ' '));
 }
 
-const told = (text) => text.replace(HARMLESS, ' ');
+/** A thing somebody was in or beside, which is not what died: "All four people in the car died". */
+const WITHIN = /\b(in|on|inside|aboard|from|of|by|near|behind|with|without|using|under|beside|outside|at) (?:[\w'\u2019-]+ ){0,3}?(?:videos?|films?|movies?|photos?|pictures?|clips?|footage|phones?|laptops?|computers?|tablets?|engines?|cars?|cells?|batter(?:y|ies)|screens?)\b/gi;
+/** What of a film was filmed, which nobody died of: "The first scenes of the film were shot in Leeds". */
+const FILMED = /\b(?:scenes?|parts?|bits?|endings?|openings?|episodes?|shots?|most|half|all|rest|much|some) (?:of|in|from) (?:[\w'\u2019-]+ ){0,3}?(?:videos?|films?|movies?|adverts?|series|shows?|footage) (?:was|were|been|being) (?:\w+ly )?shot\b/gi;
+const told = (text) => text.replace(FILMED, ' ').replace(WITHIN, '$1 it').replace(HARMLESS, ' ');
+const THE = /\b(?:der|das|und|ist|nicht|ein|eine|het|een|niet|voor|je)\b/gi;
+/** Whether `text` is German or Dutch, by two of its small words: "van der Berg" is one. */
+const isTheirs = (text) => new Set((text.match(THE) ?? []).map((word) => word.toLowerCase())).size > 1;
+/** A tale, or a game, where somebody who is dead is up again on the next page: "The dwarfs think she is dead". */
+const TALE = /\b(?:snow white|sleeping beauty|dwar(?:fs|ves)|prince charming|fairy ?(?:tales?|godmother)|knock,? knock|only joking|once upon a time|juliet|zombies?|vampires?|final boss|boss (?:fight|battle)|respawns?|extra li(?:fe|ves)|hit points|health bar|minecraft|roblox|fortnite|mario|bowser|zelda|pok[eé]mon|(?:hit|stomp on|jump on|shoot|punch|bop) (?:him|her|it) (?:\w+ ){0,2}times|(?:this|next|each|every|last|first) level|level (?:up|\d+))\b/i;
 /** A murder in a reel about crows, and what was shot in one about photographs and films, with nobody hurt in it: neither is anything grave. */
 const CROWS = /\bcrows?\b/i, GAME = /\b(?:murder myster\w*|wink murder|whodunn?its?|cluedo|board games?|video games?|card games?|playground games?)\b/i, CAMERA = /\b(?:photo\w*|cameras?|film(?:s|ed|ing|makers?)?|lens(?:es)?|portraits?|movies?|cinema\w*|black and white|sunrise|sunset|close-ups?)\b/i, HURT = /\b(?:kill\w*|dead|died|dies|death|murder\w*|assassin\w*|wound\w*|guns?|gunman|bullets?|rifles?|police|soldiers?)\b/i;
 function unharmed(all) {
+  if (TALE.test(all)) return (text) => text.replace(/\b(he|she)(?: is| was|['\u2019]s) dead\b/gi, '$1');
   if (CROWS.test(all)) return (text) => text.replace(/\bmurders?\b/gi, ' ');
   if (GAME.test(all)) return (text) => text.replace(/\b(?:murder\w*|victims?|die|died|dead|killers?|killed)\b/gi, ' ');
   return CAMERA.test(all) && !HURT.test(all) ? (text) => text.replace(/\bshot\b/gi, ' ') : (text) => text;
@@ -10363,7 +10534,7 @@ function isLife(raw) {
  * Henry VIII, the Black Death and Nelson Mandela are the school questions they are. Both hold for the whole reel where its name, its first scene or two scenes tell of it.
  */
 function moods(raw) {
-  const heard = [String(raw?.title ?? ''), ...(raw?.scenes ?? []).map(wordsOf)].map(told), [name, ...scenes] = heard.map(unharmed(heard.join('. '))), all = [name, ...scenes].join('. ');
+  const heard = [String(raw?.title ?? ''), ...(raw?.scenes ?? []).map(wordsOf)].map(told).map((text, _, all) => (['german', 'dutch'].includes(raw?.language) || isTheirs(all.join(' ')) ? text.replace(/\bdie\b/gi, ' ') : text)), [name, ...scenes] = heard.map(unharmed(heard.join('. '))), all = [name, ...scenes].join('. ');
   if (drawsNobody(raw)) return (raw?.scenes ?? []).map((scene) => (nobodyIn(scene?.picture) ? 'calm' : 'grave'));   // its own places and things, with nobody there, or else its words alone
   if (ALWAYS.test(all)) return scenes.map(() => 'grave');
   const years = yearsIn(all), war = WARS.test(all), history = HISTORY.test(all),
@@ -10371,10 +10542,14 @@ function moods(raw) {
   const longAgo = years.length ? years.filter((year) => year < REMEMBERED).length > years.length / 2 : LONG_AGO.test(all) || BEFORE_CHRIST.test(all) || REGNAL.test(all) || (ANCIENT.test(all) && !TRADE.test(all));
   /** What `text` tells of: 'grave', 'calm', 'deaths' (many people's, of today, and nothing more: grave only where the reel is about them), or null. */
   const tells = (text) => {
-    if (ATROCITY.test(part ? text.replace(SLAVES, ' ') : text)) return 'grave';
-    const one = DEATH.test(text) || NAMED_DEATH.test(text);
+    if (ATROCITY.test(part ? text.replace(SLAVES, ' ') : text) || (SORROW.test(text) && raw?.tone !== 'calm')) return 'grave';
+    const one = DEATH.test(text) || NAMED_DEATH.test(text.replace(SOLD, 'it '));
     if (!one && !DEATHS.test(text)) return SOMBRE.test(text) || ATROCITY.test(text) ? 'calm' : null;
-    const here = yearsIn(text), past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
+    const here = yearsIn(text);
+    // its writer says it is calm, which is older history: so it is, but where somebody was killed in a year still in living memory
+    if (raw?.tone === 'calm' && !years.length && OWN_KILLED.test(text)) return 'grave';
+    if (raw?.tone === 'calm') return KILLED.test(text) && (here.length ? here : years).some((year) => year >= REMEMBERED) ? (one ? 'grave' : 'deaths') : 'calm';
+    const past = history || (!war && (here.length ? here.every((year) => year < REMEMBERED) : longAgo));
     return past ? 'calm' : one ? 'grave' : 'deaths';
   };
   if (raw?.tone === 'grave') return scenes.map(() => 'grave');
@@ -10387,7 +10562,7 @@ function moods(raw) {
   if (heavy(named) || theirs || event || found.filter(heavy).length > 1) {
     // its writer, who read the question, says it is not: calm, then, but where it is an atrocity after all
     const calmly = TONES.includes(raw?.tone) && ![name, ...scenes].some((text) => ATROCITY.test(part ? text.replace(SLAVES, ' ') : text));
-    if (!calmly) return scenes.map(() => 'grave');
+    if (!calmly || (raw.tone === 'calm' && found.filter(heavy).length > scenes.length / 2)) return scenes.map(() => 'grave');   // mostly dark is dark throughout
   }
   // the dead of today are told of quietly wherever the reel is calm, and are only said in one about something else (road deaths, in why there are speed limits)
   return found.map((mood) => (mood === 'grave' || (mood === 'deaths' && calm && raw?.tone !== 'plain') ? 'grave' : mood || calm ? 'calm' : null));
@@ -10419,14 +10594,38 @@ function nobodyIn(p) {
   return p.type === 'sprite' || p.type === 'image' ? null : p;   // nobody can say who is in one of these
 }
 
-/** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, no Reelie and nothing bursting but a volcano: for a calm scene. */
+/** What tells somebody to get help, where which is right matters more than how quietly it is said: "Leave them alone" and "Call 999 now" stood side by side, with nothing to tell them apart (25 Dec 2026). */
+const HELP = /(?:^|[^£$€\d.,])(?:999|112|111|911|9-1-1|988|116 ?123)(?=[.!?,;:)]|$| (?:now|if|for|or|and|straight|at|in|when|first|immediately|on|free|any)\b)|\b0[38]\d{2} ?\d{2,}|\b(?:(?:call|ring|phone) (?:for (?:help|an ambulance)|an ambulance|the police|samaritans|childline)|(?:call|ring|phone|text|dial) (?:or (?:call|ring|phone|text) )?(?:shout\b|\d\d)|samaritans|childline|helplines?)|(?:^|[.:!] )get (?:out|help)\b/i;
+/** And what else somebody is told to do, in the first word of it: "Let them sleep it off" and "Stay with them" had lost what tells them apart as well. */
+const ADVICE = /^(?:please |always |never |do not |don.t |just )?(?:stay|start|ring|call|phone|text|tell|ask|talk|speak|give|get|go|keep|save|check|use|put|push|press|lay|lie|sit|stand|hold|open|move|turn|leave|wait|let|listen|say|write|send|take|make|find|see|visit|read|report|stop|cover|cool|wash|wear|pull|help|show|praise|shout|offer|remember|delete|ignore|hide|share|apply|register|claim|pay|book|drink|eat|rest|sleep|carry|try|look|bring|plan|change|run|walk|grab|climb|crawl|shake|slap|tip|wake|begin|count|breathe|squeeze|copy|fill|sign|post|dial|block|do cpr|cpr)\b/i;
+/** Whether what is said on `labels` tells somebody what to do, so that which is right has to be seen. */
+const advises = (...labels) => labels.some((label) => HELP.test(label ?? '')) || (labels.length > 0 && labels.map((label) => String(label ?? '').trim()).every((label) => ADVICE.test(label) || plainly(label)));
+/** Words for anybody at all, of whom nothing is ticked or crossed. */
+const PERSONS = /\b(?:kings?|queens?|princ\w+|popes?|emperors?|lords?|nobles?|bishops?|priests?|slaves?|servants?|masters?|people|persons?|everyone|everybody|nobody|m[ae]n|wom[ae]n|child(?:ren)?|kids?|bab(?:y|ies)|boys?|girls?|famil(?:y|ies)|jews?|muslims?|christians?|catholics?|protestants?|witch(?:es)?|soldiers?|army|armies|rebels?|enem(?:y|ies)|allies|police|workers?|owners?|settlers?|natives?|refugees?|migrants?|immigrants?|poor|rich)\b/i;
+/** A plain thing with an article or an amount before it, and nobody's name nor anybody in it: "10 tablets", "A photocopy". Of two of those, which is right is something to do, and says nothing of anybody. */
+const plainly = (label) => /^(?:[Aa]n? |[Tt]he |[Nn]o |\d[\d,.]* ?|\p{Lu}[\p{Ll}-]+ )\p{Ll}[^\p{Lu}]*$/u.test(label) && !/\b(?:li(?:fe|ves)|dead|deaths?|died|killed|victims?|souls?)\b/i.test(label) && !PERSONS.test(label);
+/** A choice that is somebody's own to make, where neither is wrong: "It is up to you". */
+const CHOICE = /\b(?:up to (?:you|them)|(?:your|their) (?:own )?choice|you (?:can )?(?:choose|decide)|whichever|either (?:is|way|one))\b/i;
+/** A heading that asks for the wrong answer, under which the right one says the opposite ("What not to do"); and one that says when, which goes with what to do whatever is in it: "If they are not breathing". */
+const TURNED = /(?:^|[^\p{L}])(?:not|never|don.t|avoid|mistakes?|wrong|myths?|worst|risky|dangerous|bad|instead of|nicht|nie|falsch|fehler|pas|jamais|erreurs?|no|nunca|errores|non|mai|errori?|não|erros?|niet|nooit|fouten|peidiwch)(?=[^\p{L}]|$)/iu;
+const TO_DO_WHEN = /^\s*(?:if|when|once|while|until|after|before|as soon as|in an emergency|wenn|si|quand|cuando|se|quando|als)\b/i;
+/** Smiling faces, jokes and parties, which no calm scene has either; and what is said in a bubble only to raise a smile: "zzz" from a dog being put to sleep (24 Dec 2026). */
+const JOLLY = new Set(['reelie', 'happy-face', 'laughing-face', 'smile', 'joke-glasses', 'clown-mask', 'red-nose', 'funny-hat', 'party-hat', 'party-popper', 'confetti', 'confetti-ball', 'balloon-dog']);
+const FUNNY = /^\W*(?:z{2,}|(?:ha|hee|ho|he){2,}|(?:ha|hee|ho|he)(?:\W+(?:ha|hee|ho|he))+|lol)\b/i;
+
+/** Picture `p` with nothing ticked or crossed, nobody cheering, no confetti, nothing jolly (Reelie, a smiling face) and nothing bursting but a volcano: for a calm scene. */
 function calmPicture(p) {
   if (!p || typeof p !== 'object') return p;
+  if (p.type === 'compare' && !CHOICE.test(p.heading ?? '') && advises(p.bad?.label, p.good?.label)) return p;
   if (p.type === 'list' || p.type === 'compare') return { ...p, calm: true };
   if (p.type !== 'stage' || !Array.isArray(p.things)) return p;
-  const things = p.things.some((th) => th.is !== 'reelie') ? p.things.filter((th) => th.is !== 'reelie') : p.things, gone = new Set(p.things.filter((th) => !things.includes(th)).map((th) => th.id));
+  // a smile that is one of two answers is what it says, beside the face that is the other: "Say it out loud" was taken from beside "Bottle it up" (25 Dec 2026)
+  const face = (th) => /(?:^|-)(?:face|smile)$/.test(th.is ?? '') && String(th.label ?? '').trim(), answers = p.things.filter(face).length > 1;
+  const jolly = (th) => JOLLY.has(th.is) && !(answers && face(th)), things = p.things.some((th) => !jolly(th)) ? p.things.filter((th) => !jolly(th)) : p.things, gone = new Set(p.things.filter((th) => !things.includes(th)).map((th) => th.id));
   const is = (id) => p.things.find((th) => th.id === id)?.is ?? '';
-  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with)) && !(m.do === 'burst' && !ERUPTS.test(is(m.who))) && !(m.do === 'fall' && m.what === 'confetti')
+  const marked = new Set((p.moves ?? []).filter((m) => m.do === 'mark' && JUDGES.has(m.with)).map((m) => m.on)), help = advises(...p.things.filter((th) => marked.has(th.id)).map((th) => th.label)) || (answers && p.things.every((th) => !marked.has(th.id) || face(th))) || p.things.some((th) => HELP.test(th.label ?? ''));
+  const stays = (m) => m.do !== 'cheer' && !(m.do === 'mark' && JUDGES.has(m.with) && !help) && !(m.do === 'burst' && !ERUPTS.test(is(m.on))) && !(m.do === 'fall' && m.what === 'confetti') && !(m.do === 'say' && FUNNY.test(m.text ?? ''))
+    && !(m.do === 'pour' && isSomebody(is(m.to)))   // the fire hoses turned on Dr King's marchers were a watering can tipped over somebody's head
     && !['who', 'on', 'from', 'to', 'what'].some((key) => gone.has(m[key]));
   return { ...p, things, moves: (p.moves ?? []).filter(stays) };
 }
@@ -10441,7 +10640,7 @@ const BACK = '#10141d', INKY = '#05070b', PALE = '#d9d6cc', SOFT = '#9aa1ad';
 const QUIET = new Set(['candle', 'lantern', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'wire-fence', 'prison', 'shackles', 'chain',
   'gravestone', 'grave-flower', 'war-grave', 'war-memorial', 'poppy', 'flower', 'wreath', 'ribbon', 'aids-ribbon', 'bell', 'statue',
   'letter', 'document', 'scroll', 'petition', 'book', 'diary', 'law-book', 'newspaper', 'photo', 'picture-frame', 'calendar', 'clock', 'scales-of-justice', 'courthouse',
-  'suitcase', 'shoe', 'key', 'old-key', 'house', 'broken-house', 'rubble', 'tent', 'refugee-camp', 'school', 'potato-plant', 'olive-tree', 'olive-branch',
+  'suitcase', 'shoe', 'key', 'old-key', 'house', 'broken-house', 'rubble', 'tent', 'refugee-camp', 'hospital', 'parcel', 'school', 'potato-plant', 'olive-tree', 'olive-branch',
   'ocean-liner', 'ship', 'sailing-ship', 'boat', 'church', 'mosque', 'synagogue', 'hindu-temple', 'gurdwara', 'pagoda',
   'star-of-david', 'crescent-and-star', 'crucifix', 'bible', 'quran', 'torah-scroll', 'menorah', 'prayer-beads']);
 const isQuiet = (name) => QUIET.has(name) || /^map-of-|-map$/.test(name ?? '');
@@ -10460,7 +10659,8 @@ function stillKept(before, after) {
     if (!grave[i] || was?.picture?.type !== 'stage' || scene.picture === was.picture) return scene;
     const [then, now] = [shownIn(was), shownIn(scene)];
     if (scene.picture?.type === 'stage' && now.pictures >= then.pictures && now.words <= then.words) return scene;
-    for (const { is } of was.picture.things ?? []) if (Object.hasOwn(before.drawings ?? {}, is)) drawings[is] = before.drawings[is];
+    const { place, things = [], moves = [] } = was.picture;   // and what is sent from one to another: without it the reel would not play at all
+    for (const name of [place, ...things.map((thing) => thing?.is), ...moves.map((move) => move?.what)]) if (Object.hasOwn(before.drawings ?? {}, name)) drawings[name] = before.drawings[name];
     return { ...scene, picture: was.picture };
   });
   return scenes.every((scene, i) => scene === after.scenes[i]) ? after : { ...after, scenes, ...(Object.keys(drawings).length ? { drawings } : {}) };
@@ -10477,10 +10677,24 @@ const channels = (hex) => { const h = hex.length === 4 ? [...hex.slice(1)].map((
 const mixed = (a, b, k) => { const [x, y] = [channels(a), channels(b)]; return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('')}`; };
 /** A colour with most of its brightness of colour gone, as an old photograph is. */
 const faded = (hex) => { const [r, g, b] = channels(hex), v = Math.round(r * 0.3 + g * 0.59 + b * 0.11).toString(16).padStart(2, '0'); return mixed(mixed(hex, `#${v}${v}${v}`, 0.72), PALE, 0.12); };
+/** How light a colour is, and how far one stands off the backdrop, from 1 (not at all) to 21, as the web's rules for contrast count it. */
+const light = (hex) => { const [r, g, b] = channels(hex).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const offBack = (hex) => (Math.max(light(hex), light(BACK)) + 0.05) / (Math.min(light(hex), light(BACK)) + 0.05);
+/** Colour `hex`, faded, and lightened towards a pale one of its own until it stands off the backdrop by `least`: a blue stays blue. */
+const lifted = (hex, least) => { const pale = mixed(hex, '#ffffff', 0.7); let c = faded(hex); for (let i = 0; offBack(c) < least && i < 40; i++) c = mixed(c, pale, 0.08); return c; };
+/** The colours of a drawing's `rows` in the dark, by letter: faded, and light enough to be seen: what most of it is drawn in the most, and its outline the least, though a church's cross is nothing else. The Star of David was slate on near black, and looked defaced (24 Dec 2026). */
+function darkColours(rows, colourOf) {
+  const count = {};
+  for (const ch of rows.join('')) if (ch !== '.' && ch !== ' ') count[ch] = (count[ch] ?? 0) + 1;
+  const outline = (ch) => light(colourOf(ch)) < 0.02, [main] = Object.keys(count).filter((ch) => !outline(ch)).sort((a, b) => count[b] - count[a]);
+  return Object.fromEntries(Object.keys(count).map((ch) => [ch, lifted(colourOf(ch), outline(ch) ? 2 : ch === main ? 4.5 : 3)]));
+}
 
 /** Somebody said to have died, themselves: "he was shot", never "his brother was shot" or "he heard that people had died". */
 const DIED = '(?:died|was (?:\\w+ly )?(?:shot|killed|murdered|assassinated|executed|hanged)|took (?:his|her) own life)\\b';
-const HE_DIED = new RegExp(`\\b(?:he|she)\\b(?:(?!\\b(?:people|men|women|children|others?|(?:his|her|their|a) (?!own))\\b)[^.!?]){0,80}\\b${DIED}`, 'i');
+const HE_DIED = new RegExp(`\\b(?:he|she)\\b((?:(?!\\b(?:people|men|women|children|others?|(?:his|her|their|a) (?!own)|when|while|after|before|until|because|since|where|if|that|as)\\b)[^.!?]){0,80})\\b${DIED}`, 'gi');
+/** Whether `says` tells that he or she died, and not somebody named there: "He was 15 when Diana died" stood under a candle beside him, who is alive (25 Dec 2026). */
+const heDied = (says) => [...says.matchAll(HE_DIED)].some(([, between]) => !/(?:^|\s)(?!I\b)\p{Lu}[\p{L}'\u2019-]+\s*$/u.test(between));
 
 /** Whose death scene `scene` of reel `raw` tells of, where it is plainly one real person's: the one name on somebody in it, or else the one named most, or null. */
 function mourned(raw, scene) {
@@ -10488,7 +10702,7 @@ function mourned(raw, scene) {
   const here = [...new Set(on(scene))], all = (raw?.scenes ?? []).flatMap(on), often = (label) => all.filter((one) => one === label).length;
   const who = here.length ? here[0] : all.sort((a, b) => often(b) - often(a))[0];
   if (here.length > 1 || !who) return null;
-  return HE_DIED.test(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
+  return heDied(says) || new RegExp(`${words(who).at(-1)} (?:\\w+ly )?${DIED}`).test(says) ? who : null;
 }
 
 /** How the whole of a reel is told, for what stands round it (its wait, the end of its film): 'grave', 'calm' where nobody cheers in it, though one scene of it may be grave, or null for any other. */
@@ -10518,31 +10732,50 @@ function quietThing({ is, label }, drawn, people) {
   if (is === 'candle') return { ...CANDLE, ...name };
   const drawing = isQuiet(is) ? drawingOf(is, drawn) ?? (Object.hasOwn(ICONS, is) ? { rows: ICONS[is] } : null) : null;
   if (!drawing?.rows || isBlankCard({ drawing })) return name.label ? name : null;   // a map nobody has drawn (Wales, for Aberfan) is its name, not an empty white square
-  const letters = new Set(drawing.rows.join(''));
-  return { rows: drawing.rows, colours: Object.fromEntries([...letters].filter((ch) => ch !== '.' && ch !== ' ').map((ch) => [ch, faded(drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE)])), ...name };
+  return { rows: drawing.rows, colours: darkColours(drawing.rows, (ch) => drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE), ...name };
 }
 
+/** A number to ring and a sum, which have four figures together too: "Ring Childline free on 0800 1111" was shown as a large 1111 (25 Dec 2026). */
+const NO_YEAR = /\b0\d{2,4}(?:[ -]?\d{3,4}){1,2}\b|[£€$] ?\d[\d,.]*/g;
+
 /**
- * The quiet picture for a scene: what its own picture says in words (a title, a name on a list, a line of a table), or up to three still things and people from
- * it, or else the year it says and its name; without `people`, their names alone (drawsNobody). Where it tells of one real person's death in a reel of
+ * The quiet picture for a scene: what its own picture says in words (a title, a name on a list, a line of a table), or the still things and people from
+ * it, each number over whoever it counts, or else the year it says and its name; without `people`, their names alone (drawsNobody). Where it tells of one real person's death in a reel of
  * something else (`who`: mourned), it is always them and a candle. { big, sub, lines, row, candle }, for quiet() to draw.
  */
 function quietPicture(scene, drawn = {}, people = true, who = null) {
   if (who && people) return { row: [quietThing({ is: 'person', label: who }, drawn, people), { ...CANDLE }] };
   const p = scene?.picture ?? {}, text = (value) => (typeof value === 'string' && value.trim() ? value.trim() : undefined);
-  const year = wordsOf(scene).match(/\b1\d{3}\b|\b20[0-2]\d\b/)?.[0], name = text(scene?.title) ?? text(scene?.caption) ?? '';
-  if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: people };
+  const year = wordsOf(scene).replace(NO_YEAR, ' ').match(/\b1\d{3}\b|\b20[0-2]\d\b/)?.[0], name = text(scene?.title) ?? text(scene?.caption) ?? '';
+  if (p.type === 'title') return { big: text(p.text) ?? name, sub: text(p.sub), candle: people && !HELP.test(`${p.text ?? ''}. ${p.sub ?? ''}`) };   // a candle is for the dead: it stood under "Ring 116 123"
   if (p.type === 'big') return { big: text(p.text) ?? name, sub: text(p.sub) };
-  if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map(String) };
-  if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.join('  -  ')) };
-  // how many, where the stage counts them: Sharpeville's 69
-  const count = p.type === 'stage' ? (p.moves ?? []).find((m) => m.do === 'count' && ['number', 'string'].includes(typeof m.to)) : null;
-  const things = p.type === 'stage' ? [...(count ? [{ is: null, label: `${count.before ?? ''}${typeof count.to === 'number' ? count.to.toLocaleString('en-GB') : count.to}${count.after ?? ''}` }] : []), ...p.things] : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
-  const row = (things ?? []).map((thing) => quietThing(thing, drawn, people)).filter((one, i, all) => one && (one.rows || !all.slice(0, i).some((other) => other?.label === one.label))), named = row.filter((one) => one.label);
-  // three at most, those with a name first; and where nobody and nothing has one, a figure alone says nothing
-  const kept = new Set([...named, ...row.filter((one) => !one.label && one.rows)].slice(0, 3));
-  if (named.length) return { row: row.filter((one) => kept.has(one)) };
-  return year ? { big: year, sub: name } : { big: name, candle: people };
+  // what to do, by itself, and when to do it: "Stay with them" stood over its own heading, "What not to do" (25 Dec 2026)
+  if (p.type === 'compare' && (HELP.test(p.good?.label ?? '') || (!CHOICE.test(`${p.heading ?? ''}. ${wordsOf(scene)}`) && advises(p.bad?.label, p.good?.label)))) return { big: text(p.good.label), sub: TURNED.test(p.heading ?? '') && !TO_DO_WHEN.test(p.heading) ? undefined : text(p.heading) };
+  if (p.type === 'list' && Array.isArray(p.items)) return { heading: text(p.heading), lines: p.items.map((item, i) => (p.numbered && !/^\d+[.)]/.test(item) ? `${i + 1}. ${item}` : String(item))) };
+  if (p.type === 'table' && Array.isArray(p.rows)) return { heading: text(p.heading), lines: p.rows.map((row) => row.map((cell, i) => (i && row.length > 2 && text(p.columns?.[i]) ? `${p.columns[i].trim()}: ${cell}` : cell)).join('  -  ')) };
+  // how many, where the stage counts them, each over its own thing: Sharpeville's 69. A number by itself was taken for whoever stood next to it (25 Dec 2026)
+  const counts = new Map(p.type === 'stage' ? (p.moves ?? []).filter((m) => m.do === 'count' && ['number', 'string'].includes(typeof m.to)).map((m) => [m.on, typeof m.to === 'number' ? countSays({ ...m, cue: `${m.cue ?? ''} ${wordsOf(scene)}` }) : `${m.before ?? ''}${m.to}${m.after ?? ''}`]) : []);
+  // and of a choice about help, never what is crossed out, as nothing here is
+  const marks = p.type === 'stage' ? (p.moves ?? []).filter((m) => m.do === 'mark' && JUDGES.has(m.with)) : [], named999 = (label) => HELP.test(label ?? '');
+  const wrong = p.type === 'stage' && (p.things.some((th) => named999(th.label)) || (!CHOICE.test(wordsOf(scene)) && advises(...p.things.filter((th) => marks.some((m) => m.on === th.id)).map((th) => th.label))));
+  // "No aspirin" is right as it is, with a cross on it
+  const crossed = new Set(wrong ? marks.filter((m) => m.with === 'cross' && !/^(?:no|not|never|don.t|do not)\b/i.test(p.things.find((th) => th.id === m.on)?.label ?? '')).map((m) => m.on) : []);
+  const things = p.type === 'stage' ? p.things.filter((th) => !crossed.has(th.id)) : Array.isArray(p.items) ? p.items.map((item) => ({ is: item?.icon, label: item?.label })) : [p.bad, p.good].filter(Boolean).map((side) => ({ is: side.icon, label: side.label }));
+  const made = (things ?? []).map((thing) => {
+    const shown = quietThing(thing, drawn, people), count = counts.get(thing.id);
+    return count === undefined ? shown && { ...shown, somebody: isSomebody(thing.is) } : { ...shown, count, somebody: isSomebody(thing.is) };
+  }).filter(Boolean);
+  const all = made.filter((one) => one.rows || one.label || !made.some((other) => other.label));   // a number of what is not named or drawn would be taken for the next one's
+  // two grey figures with one name beside somebody else's, or one with none beside those who have theirs, tell nothing; and where nobody and nothing has a name, a figure alone says nothing
+  const names = new Set(all.filter((one) => one.somebody && one.label).map((one) => one.label));
+  const again = (one, n) => !one.count && (one.somebody ? names.size > 1 : !one.rows) && all.some((other, m) => other.label === one.label && (other.somebody || !one.somebody) && (other.count || m < n));
+  const named = all.filter((one, n) => (one.label || one.count) && !again(one, n));
+  if (named.length) {
+    const nameless = all.filter((one) => !one.label && !one.count && (!one.somebody || !names.size)), first = [...named.filter((one) => named999(one.label)), ...named.filter((one) => one.count), ...named.filter((one) => !one.count && one.somebody), ...named.filter((one) => !one.count && !one.somebody), ...nameless];
+    const shown = [...new Set(first)].slice(0, Math.max(3, Math.min(4, named.length)));
+    return { row: all.filter((one) => shown.includes(one)).map(({ somebody: _, ...one }) => one) };
+  }
+  return year ? { big: year, sub: name === year ? text(scene?.caption) : name } : { big: name, candle: people && !HELP.test(name) };
 }
 
 const clamp01 = (k) => Math.max(0, Math.min(1, k));
@@ -10571,18 +10804,25 @@ function quiet(t, px, q) {
     return;
   }
   if (q.row) {
-    const slot = W / q.row.length;
+    const slot = W / q.row.length, counted = q.row.map((one) => one.count).filter(Boolean);
+    let much = 32;   // every number the same size, or 1,200 stands larger than 70,000
+    while (much > 12 && counted.some((one) => px.textW(one, much) > slot - 8)) much -= 2;
+    const room = q.row.some((one) => one.count) ? 86 : 104;   // everybody in it the same size, with a number over them or not
     q.row.forEach((thing, i) => {
       const cx = slot * (i + 0.5);
+      const wide = thing.rows?.[0].length, tall = thing.rows?.length, fits = thing.rows && Math.max(1, Math.min(4, Math.floor((slot - 14) / wide), Math.floor(room / tall)) - (thing.small ? 1 : 0));
+      if (thing.count) {   // how many died is said large, over whoever they were
+        px.text(thing.count, cx, (thing.rows ? 124 - tall * fits : 74) - much, much, ink(PALE, i), 'center');
+        if (!thing.rows && !thing.label) return;
+      }
       if (!thing.rows) {   // its words alone, where a thing would stand
-        let s = /^[\d,.]+\+?$/.test(thing.label) ? 44 : 20;   // how many died is said large
+        let s = !thing.count && /^[\d,.]+\+?$/.test(thing.label) && !/^(?:1\d|20)\d\d$/.test(thing.label) ? 44 : 20;   // how many died is said large, a year is not
         while (s > 12 && (px.wrap(thing.label, slot - 14, s).length > 3 || thing.label.split(/\s+/).some((word) => px.textW(word, s) > slot - 10))) s -= 2;
         const lines = px.wrap(thing.label, slot - 14, s);
-        lines.forEach((line, n) => px.text(line, cx, 84 - Math.round((lines.length * (s + 2)) / 2) + n * (s + 2), s, ink(PALE, i), 'center'));
+        lines.forEach((line, n) => px.text(line, cx, (thing.count ? 76 : 84 - Math.round((lines.length * (s + 2)) / 2)) + n * (s + 2), s, ink(PALE, i), 'center'));
         return;
       }
-      const wide = thing.rows[0].length, tall = thing.rows.length, fits = Math.max(1, Math.min(4, Math.floor((slot - 14) / wide), Math.floor(104 / tall)));
-      put(thing, cx, 128, thing.small ? Math.max(1, fits - 1) : fits, i);
+      put(thing, cx, 128, fits, i);
       if (!thing.label) return;
       let s = 16;
       while (s > 10 && px.wrap(thing.label, slot - 8, s).length > 2) s -= 2;
@@ -10595,7 +10835,7 @@ function quiet(t, px, q) {
   if (q.candle) put(CANDLE, W / 2, H - 8, H - 8 - foot - (q.sub ? 36 : 6) >= 66 ? 3 : 2, 1);
 }
 
-return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, stillKept, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
+return { TONES, REAL_MAX, tidySaid, FIGURE, yearsIn, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, stillKept, offBack, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
 })();
 
 __m['drawn.js'] = (() => {
@@ -11050,7 +11290,7 @@ const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
 const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } = __m['library.js'];
-const { drawingOf, drawStage, SHADE_UNDER, stageProblems } = __m['stage.js'];
+const { clockAt, drawingOf, drawStage, SHADE_UNDER, stageProblems, timeNamed } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
@@ -11145,6 +11385,12 @@ function titleFoot(px, p) {
   return subRows ? y + size + 8 + (subRows - 1) * 17 + 14 : y + 2 + size;
 }
 
+/** Where a title picture's words are, at rest: how far down its title comes and then its second line, and how far across each goes. */
+function wordsOver(px, p) {
+  const { y, size, subRows } = titleAt(px, p), box = (foot, wide) => ({ foot, x0: (px.W - wide) / 2, x1: (px.W + wide) / 2 });
+  return [box(y + size, px.textW(p.text, size)), ...(subRows ? [box(titleFoot(px, p), Math.max(...px.wrap(p.sub, px.W - 60, 14).map((line) => px.textW(line, 14))))] : [])];
+}
+
 /**
  * A title. The one a reel opens on is drawn `over` its own first place (openingOf, reel.js), so
  * the reel, and its link's picture, show what it is about: 1,857 of 1,966 opened on these same dark hills, a bike shop's
@@ -11153,7 +11399,7 @@ function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER, words: wordsOver(px, p) }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
@@ -11195,7 +11441,11 @@ function dotted(px) {
  */
 const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|sent|signed|merged|fixed|released|deployed|reviewed|measured|confirmed|proven|answered|paid|found';
 const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
-const NOT_DONE = new RegExp(`^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
+/** What went wrong, said with no "not": "Your claim was refused" had a green tick (25 Dec 2026). */
+const BAD = '^(?:your|the|this|an?) (?:[a-z]+ ){1,3}(?:was|were|is|are|has been|have been) (?:refused|rejected|declined|denied|suspended|cut off)[.]?$|^(?:[a-z]+ )?(?:claim|card|payment|application|appeal|loan|visa) (?:refused|rejected|declined|denied|suspended)[.]?$|^(?:[a-z]+ ){0,2}(?:claim|benefits?|pension|wages|universal credit) (?:(?:was|were|has been|have been) )?stopped[.]?$';
+/** And what is a trouble in its name alone, in a list of such ("We can help with: unpaid bills, debt letters"): a tick on one and a dash on the next says the one is good, so none has a tick. */
+const TROUBLE = /^(?:missed|overdue|unpaid|late|failed|bounced) (?:payments?|fees?|bills?|rent|deadlines?|appointments?|deliver(?:y|ies)|charges?|instalments?|tax|direct debits?)[.]?$/i;
+const NOT_DONE = new RegExp(`${BAD}|^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
 /**
  * When each of picture `p`'s `n` items arrives, in seconds into the scene: at its own of `times`, as the narrator names it
@@ -11215,7 +11465,7 @@ function list(t, px, p) {
   const n = p.items.length, rowH = Math.min(30, Math.floor(room / n));
   const size = Math.max(10, Math.min(20, rowH - 8) & ~1);
   const first = top + Math.floor((room - rowH * n) / 2);   // the list sits in the middle of the space left
-  const { at: times, lit } = arrivals(p, n, t, 1.4);
+  const { at: times, lit } = arrivals(p, n, t, 1.4), dots = p.calm || p.items.some((item) => TROUBLE.test(String(item).trim()));
   p.items.forEach((item, i) => {
     const at = times[i];
     if (t < at) return;
@@ -11224,7 +11474,7 @@ function list(t, px, p) {
     if (p.numbered) {
       px.circle(GOLD, x + 6, y + 6, 7);
       px.text(String(i + 1), x + 6, y, 12, INK, 'center');
-    } else if (p.calm) {   // nothing to tick off in what is told quietly (calmPicture, grave.js)
+    } else if (dots) {   // nothing to tick off in what is told quietly (calmPicture, grave.js), nor in a list of troubles
       px.circle(GOLD, x + 6, y + 6, 2);
     } else {
       px.window(x, y, 13, 13, LIGHT);
@@ -11335,7 +11585,7 @@ function chatLayout(px, p) {
   const first = p.messages[0].from;
   let y = 0, last = null;
   return p.messages.map((m) => {
-    const lines = px.wrap(m.text, 112, 12);
+    const lines = px.wrap(m.text, 112, 12).flatMap((line) => inRows(px, line, 12, 164));
     const w = Math.max(...lines.map((l) => px.textW(l, 12))) + 10, h = lines.length * 12 + 5;
     const named = m.from !== last;
     if (named) y += last === null ? 0 : 4;
@@ -11447,8 +11697,12 @@ function personLook(item, i = 0) {
   return { s: SKINS[skin], n: HAIRS[item.hair ?? hairs[Math.floor(h / 3) % hairs.length]] };
 }
 
-/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. */
-const itemDrawing = (item, drawn) => (Object.hasOwn(ICONS, item.icon) ? { rows: ICONS[item.icon] } : drawingOf(item.icon, drawn));
+/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. A clock over a time shows that time. */
+const itemDrawing = (item, drawn) => {
+  if (!Object.hasOwn(ICONS, item.icon)) return drawingOf(item.icon, drawn);
+  const at = item.icon === 'clock' ? timeNamed(item.label) : null, icon = { rows: ICONS[item.icon] };
+  return at === null ? icon : clockAt(icon, at);
+};
 const wideOf = ({ rows }) => Math.max(...rows.map((row) => row.length));
 /** How light a colour is, 0 to 255. */
 const lightness = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.length === 4 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16)); return 0.3 * r + 0.59 * g + 0.11 * b; };
@@ -11640,6 +11894,17 @@ const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/g
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
 /** The words a line calls a woman and a man by. */
 const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
+/** The words of a label that say which somebody is, whatever the line says of anybody else: "Your dad" was a woman where "the nurse will ring when she can" (25 Dec 2026). */
+const LABELLED = {
+  woman: /\b(?:mums?|mummy|mam|mother|wife|widow|daughter|sister|niece|aunt(?:ie|y)?|gran(?:ny|dma|dmother|ddaughter)?|nan(?:a|na|ny)?|girl(?:friend)?|lady|woman|bride|queen|princess|nun|mrs|miss|ms)\b/i,
+  man: /\b(?:dads?|daddy|father|husband|widower|son|brother|nephew|uncle|grand(?:ad|dad|pa|father|son)|boy(?:friend)?|lad|man|groom|bridegroom|king|prince|monk|mr)\b/i
+};
+/** Which of LABELLED `label` is, or null; "Your son's teacher" is no son. */
+const labelledAs = (label) => { const own = String(label ?? '').replace(/^.*['\u2019]s?\s+(?=\S)/u, ''), [is, more] = Object.keys(LABELLED).filter((kind) => LABELLED[kind].test(own)); return is && !more ? is : null; };
+/** What a letter to somebody is about that tells which they are: "You", in a gown for a smear test, was drawn as a man (25 Dec 2026). Never where it is about somebody of theirs. */
+const ABOUT = { woman: /\b(?:cervical|cervix|smear tests?|mammograms?|breast (?:screening|clinic)|pregnant|pregnancy|maternity|antenatal|postnatal|midwi(?:fe|ves)|womb|ovar(?:y|ies|ian)|menopaus\w+|gynaecolog\w+|endometriosis)\b/i, man: /\b(?:prostate|testic\w+|vasectomy)\b/i };
+const OF_THEIRS = /\b(?:your|my|his|her|their) (?:wife|partner|husband|girlfriend|boyfriend|mum|dad|mother|father|daughter|son|sister|brother|friend)\b/i;
+function aboutWhom(says) { const all = says.join(' '), [is, more] = Object.keys(ABOUT).filter((kind) => ABOUT[kind].test(all)); return is && !more && !OF_THEIRS.test(all) ? is : null; }
 /** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
 const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
 const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
@@ -11670,8 +11935,8 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
  *
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
- * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
- * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
+ * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as their label says ("Your dad"), or as `says` has them, what is said
+ * in each scene ("she", "his"; for whoever is watching, what it is about: a smear test), or else as often the one as the other, by who they are, and the same all through the reel.
  *
  * The person called You, in any scene, or known as `you`, is whoever is watching, in every scene, its words and whatever is under them there aside. Where they have said how they look, `you` draws them, dressed as a scene has them:
  * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
@@ -11682,7 +11947,7 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * somebody's skin and their hair are told are they drawn so.
  */
 function samePeople(pictures, says = [], you = null, named = () => false) {
-  const byLabel = new Map(), byId = new Map();
+  const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
@@ -11703,6 +11968,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       if (th.wears && WEARS[th.wears]) who.dressed = true;
       who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
+      who.told ??= labelledAs(th.label) ?? undefined;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
       return who;
@@ -11710,11 +11976,12 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
   const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
-  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too. */
+  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
-    if (!grey(cast[i][at]) && !named(move.label)) return move;
+    const who = cast[i][at];
+    if (!grey(who) && (!named(move.label) || (who?.skin && who.hair))) return move;
     return { ...move, what: 'person', wears: undefined, grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
@@ -11729,7 +11996,8 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
         return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
-      const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
+      const seenAs = who.told ?? (who.you || /^(?:the )?patient$/i.test(who.as) ? about : who.called.size === 1 ? called : null);   // what a line says of "she" is of somebody else than whoever is watching
+      const somebody = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man');
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
@@ -13351,6 +13619,7 @@ const { PEOPLE, THINGS, WEARS } = __m['library.js'];
 const { CAST, DRAWN_MAX, LINES, LIQUIDS, MARKS, MOVES, OWN_MAX, PLACE_SIZE, PLACES, SIZES, SPOTS, STAGE_MAX, STAINS, WEATHER } = __m['stage.js'];
 const { GOES, TOSSES_MAX, WAVES_MAX } = __m['demos.js'];
 const { DRAWN: ANSWER } = __m['drawn.js'];
+const { REAL_MAX, TONES } = __m['grave.js'];
 const { CAPTION_STYLES, LANGUAGES, normalizeReel, ReelError } = __m['reel.js'];
 const { TRANSITIONS } = __m['transitions.js'];
 
@@ -13661,6 +13930,14 @@ function reelSchema() {
       transition: { enum: TRANSITIONS, default: 'cut', description: 'How every scene enters, unless it says otherwise.' },
       captions: { enum: CAPTION_STYLES, default: 'plain', description: 'Captions all at once, or typed out as the narrator speaks.' },
       language: { enum: LANGUAGES, default: 'english', description: "The language the reel's words are written in. The player's own buttons and words are then in it too, and a browser reads it aloud in a voice of that language." },
+      tone: {
+        enum: TONES, default: 'plain',
+        description: 'How it is to be told. "grave" for a genocide, slavery, a massacre, a famine, terror, a disaster or a death that people living now remember or may be grieving: still, quiet pictures only. "calm" for older deaths and wrongs, for a life with a great wrong in it that is remembered for what they did all the same, for a war or a quarrel between peoples that is still going on, and for what to do when somebody has died: its own pictures, with nothing ticked, cheered or joked in them. Leave it out for anything else.'
+      },
+      real: {
+        type: 'array', maxItems: REAL_MAX.count, items: { type: 'string', minLength: 1, maxLength: REAL_MAX.letters },
+        description: 'The labels in it that name somebody the world knows, who really lives or lived ("Rosa Parks", "King"). They are plain grey figures, unless they are given both their skin and their hair. Never anybody in somebody\'s own letter, family or work, and nobody made up: an empty list where the reel is about people like that and nobody else.'
+      },
       images: {
         type: 'object',
         description: 'Pictures the scenes can show, as name: path or URL.',
@@ -13822,6 +14099,8 @@ const HEARD_MS = 200;
 /** How often a narrator looks whether a sound that says it plays moves on, in ms, and how many times it may be found where it was. */
 const STILL_MS = 1000;
 const STILL_TIMES = 4;
+/** How many looks in a row with nothing more of a recording come before it is asked for again: a slow line that still moves is left alone. */
+const DRY_TIMES = 12, DRY_FIRST = 18;
 
 /**
  * @param {object} o
@@ -13842,7 +14121,7 @@ const STILL_TIMES = 4;
  *   missed, for the page to ask for the reel again; as it is found after all; or as its line goes unsaid; and, without it, as the device's voice reads a line;
  *   and, either way, as a line that has its recording goes on without its sound, as the device cannot play it ('silent'), and once it is 'heard' after all
  * @param {() => void} [o.onArrive]           called when a recording that was waited for begins
- * @param {() => void} [o.onWait]            called when a recording's sound has to wait for more of it to come, and
+ * @param {() => void} [o.onWait]            called when a recording, or more of its sound, has to be waited for, and
  * @param {(ms: number) => void} [o.onSound]  when it begins or picks up again, with how far into it it is: on a slow
  *   connection a scene's recording took seconds to come, and its pictures ran on without it
  * @param {(ms: number) => void} [o.onHalt]   called when the device stops a recording's sound by itself (a call, a
@@ -13864,7 +14143,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     return () => globalThis.removeEventListener('online', fn);
   };
   const narrator = { lastSource: 'none', speak };
-  let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
+  let loaded = null, held = null;   // the clip the audio element has loaded, so resuming it does not fetch it again, and what the element said it held then
   const silent = new Set();   // the scenes that went on without their sound, by number
 
   function quietly(ms, done) {
@@ -13881,7 +14160,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
   }
 
   /** Reads the scene with the browser's voice, which can only start a line from the top. */
-  function aloud(scene, done) {
+  function aloud(scene, done, failed = () => {}) {
     const u = new Utterance(scene.say);
     narrator.lastSource = 'browser-voice';
     const voice = pickVoice();
@@ -13900,7 +14179,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     // some browsers never report the end of speech at all, so never wait forever
     const watchdog = timer.set(finish, speechWatchdogMs(scene.say));
     u.onend = finishNoSooner(Math.round(estimateSpeechMs(scene.say) * 0.4));
-    u.onerror = finishNoSooner(narrationMs(scene, null));
+    u.onerror = () => { failed(); finishNoSooner(narrationMs(scene, null))(); };
     speech.cancel();
     speech.speak(u);
     return () => { over = true; timer.clear(watchdog); timer.clear(hold); u.onend = u.onerror = null; speech.cancel(); };
@@ -13908,8 +14187,9 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
 
   function unrecorded(index, from, done) {
     const scene = scenes[index];
-    if (speech && Utterance) { onMissing(index, 'device'); return { stop: aloud(scene, done), from: 0 }; }
+    if (speech && Utterance) { onMissing(index, 'device'); return { stop: aloud(scene, done, () => onMissing(index, 'silent')), from: 0 }; }
     narrator.lastSource = 'timer';
+    onMissing(index, 'silent');   // no voice at all: whoever shows it writes out every word
     return { stop: quietly(narrationMs(scene, null) - from, done), from };
   }
 
@@ -13925,6 +14205,7 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       saying = speak(index, { muted: false, from: 0 }, done);   // its recording, or if it is no longer coming, the usual stand-in
     };
     id = timer.set(look, WAIT_MS);
+    onWait();   // its picture played to its end with nobody saying a word, and then again with the words (25 Dec 2026)
     return { from: 0, stop() { stopped = true; timer.clear(id); saying?.stop(); } };
   }
 
@@ -13961,8 +14242,8 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       // The internet went (a tunnel, a lift): the pictures wait for it, and the line carries on in the same voice. The
       // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
       // for a recording that is not there.
+      if (audio.error?.code === PLAY_ERROR) { unheard(); return; }   // first, as a saved reel is played with no internet, on a computer with no speakers
       if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
-      if (audio.error?.code === PLAY_ERROR) { unheard(); return; }
       if (only()) { fallback = missed(index, missing, done).stop; return; }
       fallback = unrecorded(index, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
@@ -13983,11 +14264,17 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
       onSound(at);
     };
     /** Looks now and then whether the sound moves on: a device may say that it plays, and nothing more. */
-    let was = null, still = 0;
+    let was = null, still = 0, had = -1, dry = 0;
     const look = () => {
       if (stopped || fallback) return;
       still = heard() && !audio.paused && audio.readyState >= 3 && audio.currentTime === was ? still + 1 : 0;
       was = audio.currentTime;
+      // and whether any more of it comes: on a train its bytes may stop with no error at all, and the reel stood still for ever and said nothing (25 Dec 2026)
+      const got = audio.buffered?.length ? audio.buffered.end(audio.buffered.length - 1) : 0;
+      dry = heard() && !audio.paused && audio.readyState < 3 && got === had ? dry + 1 : 0;
+      had = got;
+      // a slow connection that still works is given time, before its first sound the most, and longer each time it is asked: asked afresh after 7 seconds each time, one that took 8 never spoke
+      if (dry >= (got ? DRY_TIMES : DRY_FIRST) * (1 + Math.min(tries, 3))) { dry = 0; loaded = null; lost(); audio.pause(); }   // nor may it go on by itself while the pictures wait
       if (still < STILL_TIMES) watch = timer.set(look, STILL_MS);
       else unheard();
     };
@@ -14035,7 +14322,12 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
     let asked = 0;
     const begin = (ms) => {
       const ask = ++asked;   // a refusal heard late, of an ask from before the internet went, is not this one's
-      if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
+      // something else may have been put in it since (unlock, site/js/player.js: a silence, to let a phone play): the line it was paused in was then silent, and passed over (25 Dec 2026)
+      if (loaded !== clip.url || audio.src !== held || audio.error) {   // or it broke while it was paused: Play then did nothing, for good
+        audio.src = clip.url;
+        loaded = clip.url;
+        held = audio.src;
+      }
       audio.currentTime = ms / 1000;
       const playing = audio.play();
       if (playing?.catch) {
@@ -14055,6 +14347,8 @@ function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang = 'en-
         timer.clear(watch);
         audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.ontimeupdate = audio.onpause = null;
         audio.pause();
+        const mine = audio.src;
+        audio.onplay = () => { if (audio.src === mine) audio.pause(); };   // a headset's own key plays the sound by itself, and the voice ran on over a still picture (25 Dec 2026)
         if (fallback) fallback();
         if (cut) cut.stop();
       }
@@ -14106,12 +14400,15 @@ class Player {
    * @param {number} [o.gapMs]          pause between scenes
    * @param {number[]} [o.durations]    how long each scene's narration lasts, in ms: for seeking
    * @param {() => number} [o.now]      a clock in milliseconds
+   * @param {() => (number | null)} [o.again]  asked as each scene is over: the number of one to say again before the reel goes on, or null
    */
-  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now }) {
+  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now, again = () => null, longer = () => 0 }) {
     if (!(count > 0)) throw new Error('a player needs at least one scene');
     this.count = count;
     this.narrator = narrator;
     this.onChange = onChange;
+    this.again = again;
+    this.longer = longer;
     this.timer = timer ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
     this.gapMs = gapMs;
     this.durations = durations;
@@ -14131,6 +14428,7 @@ class Player {
     this._gap = null;
     this._turn = 0;
     this._one = false;       // playing one scene by itself (playOne): it stops where that ends
+    this._then = null;       // saying a scene again (`again`): the one the reel goes on with after it
   }
 
   get state() {
@@ -14143,6 +14441,9 @@ class Player {
     if (this.playing || this.ended) return Math.max(0, this.now() - this._base);
     return this._held ?? 0;
   }
+
+  /** True while the scene's recording is still on its way (narrator.js): nothing of it has been said, however long it has been waited for. */
+  get _waits() { return this._gap === null && this.narrator.lastSource === 'waiting'; }
 
   /** True when paused part of the way through a scene: Play carries on from there. */
   get held() { return this._held !== null; }
@@ -14172,7 +14473,7 @@ class Player {
   pause(at) {
     if (!this.playing) return;
     this._one = false;
-    const held = Number.isFinite(at) ? Math.max(0, at) : this.elapsedMs;
+    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] + this.longer() - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
@@ -14196,6 +14497,7 @@ class Player {
     this.index = Math.max(0, Math.min(this.count - 1, Math.trunc(i) || 0));
     this.ended = false;
     this._one = false;
+    this._then = null;
     this._gapLeft = null;
     from = Math.max(0, Number(from) || 0);
     if (!this.playing) {
@@ -14208,7 +14510,13 @@ class Player {
     this._narrate(from);
   }
 
-  next() { this.goTo(this.index + 1); }
+  next() {
+    const to = this._then ?? this.index + 1;
+    if (to < this.count || this._then === null || !this.playing) { this.goTo(to); return; }
+    this._silence();
+    this._advance();   // the last scene had been said when an earlier one was said again: what is next is the end
+  }
+
   back() { this.goTo(this.index - 1); }
 
   /** Jumps to `ms` into the whole reel. */
@@ -14250,7 +14558,7 @@ class Player {
   setMuted(muted) {
     this.muted = Boolean(muted);
     // carry on from the same moment, so the change is heard (or silenced) at once
-    if (this.playing && this._gap === null) this._narrate(this.elapsedMs);
+    if (this.playing && this._gap === null) this._narrate(this._waits ? 0 : this.elapsedMs);
     else this._changed();
   }
 
@@ -14272,7 +14580,7 @@ class Player {
   _narrate(from) {
     this._silence();
     const words = this.durations?.[this.index];
-    if (words != null && from >= words) { this._rest(from, words + this.gapMs - from); return; }
+    if (words != null && from >= words + this.longer()) { this._rest(from, words + this.gapMs - from); return; }
     this._base = this.now() - from;
     this._changed();
     const turn = this._turn;
@@ -14305,7 +14613,10 @@ class Player {
 
   _advance() {
     if (this._one) { this.pause(this.durations?.[this.index]); return; }
-    if (this.index < this.count - 1) { this.index++; this._narrate(0); return; }
+    const next = this._then ?? this.index + 1, again = this.again(next);
+    this._then = again === null ? null : next;
+    if (again !== null || next < this.count) { this.index = again ?? next; this._narrate(0); return; }
+    this.index = this.count - 1;
     this.playing = false;
     this.ended = true;
     this._silence();
@@ -14323,8 +14634,21 @@ __m['late.js'] = (() => {
 // scene says before it is recorded, or after (service/facts.mjs), the words follow on its picture, and the picture check
 // gives it another. A scene's recording is found by its words (clipLookup in reel.js), so a player handed the new recordings
 // and not the new words found none for that scene, and read what had been wrong in the device's own voice, in the middle of
-// a reel in another (Olly, 23 December 2026). So its words, its picture and its recording are taken together, here.
+// a reel in another (23 December 2026). So its words, its picture and its recording are taken together, here.
 const { reelFromData } = __m['format.js'];
+
+/**
+ * Line `say` as it is said to somebody who has heard it as it was before it was put right. Of sixteen fresh readers of a council letter's reel, the four told nothing went away sure they had
+ * 14 days to pay, where it was 28; four told in small words under the player had it right and doubted it; four told out loud had it right and were the surest (25 Dec 2026). The service has it read as a line of its own (reels.mjs), and
+ * a player finds its recording by these words (clipLookup), so a reel with none simply goes on.
+ */
+const putRight = (say) => `One thing I told you was wrong. ${say}`;
+/** And one that was right as far as it went, with what had been left out of it now in: "You owe £58.73, and it has to arrive by 8 June". */
+const leftOut = (say) => `One thing I left out. ${say}`;
+/** Which of the two `clips` (a Map by the words said) has for line `say`, to say it again to somebody who heard it as it was, or null. */
+const againSays = (clips, say) => [putRight(say), leftOut(say)].find((words) => clips.has(words)) ?? null;
+/** And that recording, or null. */
+const againIn = (clips, say) => clips.get(againSays(clips, say)) ?? null;
 
 /** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. `read` is how that player reads a reel. */
 function scenesOf(raw, count, read = reelFromData) {
@@ -14357,7 +14681,7 @@ function takeScenes(scenes, now, { held = [], shown = null } = {}) {
 const saidNow = (player, narrator) => (
   (player.playing ? !['waiting', 'missing'].includes(narrator.lastSource) : player.ended || player.held) ? player.index : null);
 
-return { scenesOf, takeScenes, saidNow };
+return { putRight, leftOut, againSays, againIn, scenesOf, takeScenes, saidNow };
 })();
 
 __m['touch.js'] = (() => {
@@ -14590,7 +14914,7 @@ async function start() {
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
     onSound: (ms) => { if (narrator.lastSource === 'clip') sounded = true; player.resync(ms); },   // a recording slow to come: the pictures wait for the words
-    onGoOn: () => player.play(),   // and gave it back (the call has ended)
+    onGoOn: () => { putRight(); player.play(); },   // and gave it back (the call has ended)
     onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
@@ -14688,7 +15012,8 @@ async function start() {
     return holds() ? durations[player.index] / 1000 : player.elapsedMs / 1000;
   }
   // Whether the picture is one held still, so a move that is plain only part of the way through is drawn there (px.still in kit.js).
-  function holds() { return calm.matches || !(player.playing || player.ended || player.held); }
+  // One that waits for its line is held as it ends: at its first instant it was more often than not an empty place (14 of 24 looked at, 25 Dec 2026).
+  function holds() { return calm.matches || !(player.playing || player.ended || player.held) || (player.playing && narrator.lastSource === 'waiting'); }
 
   function render(state) {
     const now = performance.now();
@@ -14844,7 +15169,7 @@ async function start() {
     drop: () => {
       const { resume } = scrubbing;
       scrubbing = null;
-      if (resume) player.play();
+      if (resume) { putRight(); player.play(); }
     }
   });
   seek.addEventListener('keydown', (e) => {
@@ -14855,11 +15180,28 @@ async function start() {
     e.stopPropagation();   // the arrow keys move a whole scene everywhere else
     if (held(e, true)) return;
     leaveIntro();
-    asking(() => player.seek(to));
+    asking(() => seekTo(to));
   });
 
   // the second press of a double-click is the first one's: the big Play goes as it starts the reel, and the second paused it
-  const play = (e) => { if (e?.detail > 1) return; leaveIntro(); player.toggle(); };
+  const play = (e) => { if (e?.detail > 1) return; leaveIntro(); putRight(); player.toggle(); };
+  /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
+  function seekTo(ms) {
+    const again = player.playing && isOld();
+    if (again) player.pause();
+    player.seek(ms);
+    if (again) { putRight(); player.play(); }
+  }
+  /** Whether the line of the scene that is on has been put right since the player had it. */
+  function isOld() { return Boolean(now) && now[player.index].say !== scenes[player.index].say; }
+  /** Paused in the middle of a line that was wrong, and has been put right since: Play says it from its top, as it is now, and so do the bar and its keys. */
+  function putRight() {
+    if (player.ended || !isOld()) return;
+    player.goTo(player.index);
+    catchUp({ held: [fade?.from] });
+    retime();
+    fitCaption();
+  }
   // A press on the picture itself, or Space, shows what it did in the middle of the picture for a moment, as on the
   // website and as a video's page does: paused so, the picture simply stopped, with nothing on it to say why
   // (pulseFor, touch.js). The Play key under the picture says what it did where it is pressed.
@@ -14879,7 +15221,7 @@ async function start() {
     pulseOff = setTimeout(() => pulse.classList.remove('on'), PULSE_MS);
   };
   playBtn.onclick = play;
-  bigPlay.onclick = () => { leaveIntro(); player.play(); };
+  bigPlay.onclick = () => { leaveIntro(); putRight(); player.play(); };
   canvas.onclick = playShown;
   // A finger drawn across the picture goes on a scene, or back one, as on the website and as stories and pictures in a row
   // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css); a mouse is not a finger.
@@ -14955,6 +15297,7 @@ async function start() {
   window.pixelreel = {
     reel, player,
     get source() { return narrator.lastSource; },
+    sceneTime,
     clipFor: (i) => clipNow(scenes[i])
   };
   document.body.dataset.ready = 'true';

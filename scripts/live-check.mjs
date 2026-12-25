@@ -11,6 +11,7 @@
 // It also says how many of the home page's things to try are kept ready (/version): a note,
 // never a failure, as after a deploy that changes the reel maker the ones kept before go on
 // playing as they are, and are made again only when a maintainer asks for it by name.
+// And it names, as a note, any film on the wall with a line that nobody has read, which whoever presses it first would wait for (unreadNote).
 // And it says so, as a note too, where Google Analytics' script has a part that nobody here has looked at (googleNote).
 // Prints what it saw, and ends with "LIVE CHECK PASSED" or "LIVE CHECK FAILED".
 import { execFileSync } from 'node:child_process';
@@ -20,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CHECK_TITLE } from '../service/daybook.mjs';
+import { LASTING } from '../service/lasting.mjs';
 import { GOOGLE_NOT, gtagSource } from '../site/js/count.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,9 +72,9 @@ export async function callTool(site, name, args, { fetch = globalThis.fetch } = 
   return json.result;
 }
 
-/** Lines in the service's log since `since` that are errors, or say so (the service logs to stdout, so its own failures are not marked ERROR). */
+/** Lines in the service's log since `since` that are errors, or say so (the service logs to stdout, so its own failures are not marked ERROR), or that a part of it stays off because its setting is wrong: the front door did, and the check passed. */
 export function logErrors({ since, run = (args) => execFileSync('gcloud', args, { encoding: 'utf8', cwd: tmpdir(), stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 }) }) {
-  const filter = `resource.type="cloud_run_revision" AND resource.labels.service_name="pixelreel" AND timestamp>="${since}" AND (severity>=ERROR OR textPayload=~"(?i)error|failed|crash|unhandled")`;
+  const filter = `resource.type="cloud_run_revision" AND resource.labels.service_name="pixelreel" AND timestamp>="${since}" AND (severity>=ERROR OR textPayload=~"(?i)error|failed|crash|unhandled|stays off:")`;
   const entries = JSON.parse(run(['logging', 'read', filter, `--project=${PROJECT}`, '--limit=50', '--format=json']) || '[]');
   return entries.map((entry) => `${entry.timestamp} ${entry.severity ?? ''} ${entry.resource?.labels?.revision_name ?? ''}: ${(entry.textPayload ?? JSON.stringify(entry.jsonPayload ?? entry.protoPayload ?? '')).trim().slice(0, 300)}`);
 }
@@ -84,6 +86,15 @@ export function keptNote(version) {
   return kept.ready >= kept.of
     ? `note: all ${kept.of} things to try are kept ready`
     : `note: ${kept.ready} of the ${kept.of} things to try were made by the reel maker as it is now; the rest play as they are, and nothing need be done`;
+}
+
+/** What to say of the films on the wall at `site` that have a line nobody has read (service/spoken.mjs keeps what was put right), or null where every one plays whole. It only asks what there is: nothing is read for it. */
+export async function unreadNote(site, { fetch = globalThis.fetch, names = LASTING } = {}) {
+  const left = [...names], unread = [];
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let name = left.shift(); name; name = left.shift()) if ((await (await fetch(`${site}/reels/${name}/audio/manifest.json`)).json()).more) unread.push(name);
+  }));
+  return unread.length ? `note: ${unread.length} of the ${names.length} films on the wall ${unread.length === 1 ? 'has' : 'have'} a line nobody has read, which the first to press it waits for: ${unread.sort().slice(0, 5).join(', ')}${unread.length > 5 ? ' and more' : ''}` : null;
 }
 
 /** The parts of Google Analytics' script that have been looked at: those let run, and what it reads a page by. What may not is GOOGLE_NOT (site/js/count.js). */
@@ -151,6 +162,10 @@ export async function liveCheck({ site = SITE, commit = null, since = new Date(D
   try {
     const note = keptNote(await (await fetch(`${site}/version`, { cache: 'no-store' })).json());
     if (note) out(note);
+  } catch { /* a note only */ }
+
+  try {
+    out((await unreadNote(site, { fetch })) ?? 'every film on the wall plays whole');
   } catch { /* a note only */ }
 
   try {

@@ -3,7 +3,7 @@
 // as such; a call through OpenRouter (openrouter.mjs) says what it was billed, which is taken as it is.
 // A call that breaks off, or is not answered in time, is paid for too, and nobody says how much, so it is worked out as near
 // as can be, sooner over than under: the day's safety stop (money.mjs) can only hold what is counted.
-import Anthropic from '@anthropic-ai/sdk';
+import { Anthropic } from './libraries.mjs';
 
 /** The list prices, US dollars for a million tokens in and out: Claude's, and Muse Ember's at OpenRouter (for one that broke off: its bill says otherwise). */
 export const PRICES = { 'meta/muse-ember-1.1': [0.07, 0.35], 'claude-sonnet-5-6': [2, 10], 'claude-sonnet-5-5': [2, 10], 'claude-opus-5-5': [4, 20], 'claude-haiku-5-5': [0.1, 0.5], 'claude-fable-5-2': [8, 40] };
@@ -72,18 +72,23 @@ export function requestTokens(content) {
  * got there, but where it was given up on unanswered Claude had read it and begun its answer, each of the `times` it was sent.
  */
 export function unansweredCents(err, { system = '', messages = [], model }, times = 1) {
-  if (!(err instanceof Anthropic.APIConnectionTimeoutError || err instanceof Anthropic.APIUserAbortError)) return 0;
+  if (!(err instanceof Anthropic().APIConnectionTimeoutError || err instanceof Anthropic().APIUserAbortError)) return 0;
   // the words the API keeps to hand (cached.mjs) are read back from there, for all but the first to ask in a while
   const kept = Array.isArray(system) && system.some((block) => block.cache_control), told = requestTokens(system);
   return times * centsOf({ input_tokens: requestTokens(messages) + (kept ? 0 : told), cache_read_input_tokens: kept ? told : 0, output_tokens: ANSWER_TOKENS }, model);
 }
 
-/** Asks Claude `request`, whole, telling `spend(cents)` what it may have cost where no answer came in time. What an answer cost is its caller's to count, from its usage. */
+/** How much longer than its client waits for an answer to begin is an answer waited for whole, in milliseconds. */
+const WHOLE_MS = 1000;
+
+/** Asks Claude `request`, whole, telling `spend(cents)` what it may have cost where no answer came in time. What an answer cost is its caller's to count, from its usage. The client's own time limit ends once an answer begins, and one that stopped half way was waited for as long as the connection stood (25 Dec 2026), so it has one of its own. */
 export async function askWhole(client, request, spend) {
+  const tries = 1 + (client.maxRetries ?? 0), late = client.timeout > 0 ? AbortSignal.timeout(client.timeout * tries + WHOLE_MS) : null;
   try {
-    return await client.messages.create(request);
-  } catch (err) {
-    const cents = unansweredCents(err, request, 1 + (client.maxRetries ?? 0));
+    return await client.messages.create(request, ...(late ? [{ signal: late }] : []));
+  } catch (failed) {
+    const err = late?.aborted ? new (Anthropic().APIConnectionTimeoutError)() : failed;
+    const cents = unansweredCents(err, request, tries);
     if (cents > 0) spend(cents);
     throw err;
   }

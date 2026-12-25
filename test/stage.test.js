@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
+import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
-import { LEGS } from '../src/library.js';
+import { LEGS, THINGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
-import { AIR, countSays, dayNamed, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { AIR, clockAt, countSays, dayNamed, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, timeNamed, weatherOf } from '../src/stage.js';
 import { readPictures, STAND_IN } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -162,6 +163,48 @@ describe('the stage', () => {
     assert.ok(card.length, 'on the card');
   });
 
+  it('writes it on the card that is sent from one to another too, which flew over blank', () => {
+    const things = [{ id: 'a', is: 'house', spot: 'left', label: 'You' }, { id: 'b', is: 'bank', spot: 'right', label: 'Clinic' }];
+    const raw = { ...reel(stage({ things, moves: [{ do: 'send', what: 'swab-result', from: 'a', to: 'b', at: 1 }] })), drawings: { 'swab-result': STAND_IN } };
+    const [scene] = reelFromData(raw).scenes, said = (t) => { const g = fakeContext(); scene.draw(t, createKit(g), scene); return g.texts.map((one) => one.str).filter((one) => /Swab|result/.test(one)); };
+    assert.match(said(1.7).join(' '), /Swab result/);
+    assert.deepEqual([said(0.5), said(6)], [[], []], 'only while it goes across');
+    // between two things in the sky, whose tops are as high as there is room for
+    const sky = { ...raw, scenes: [{ ...raw.scenes[0], picture: stage({ things: [{ ...things[0], is: 'cloud', up: true }, { ...things[1], is: 'cloud', up: true }], moves: [{ do: 'send', what: 'council-tax-bill', from: 'a', to: 'b', at: 1 }] }) }], drawings: { 'council-tax-bill': STAND_IN } };
+    const [high] = reelFromData(sky).scenes, g = fakeContext();
+    for (let t = 1.1; t < 2.4; t += 0.1) high.draw(t, createKit(g), high);
+    const tops = g.texts.filter((one) => /Council|tax|bill/.test(one.str)).map((one) => one.y);
+    assert.ok(tops.length && Math.min(...tops) >= 6, `none of its name is cut off: ${Math.min(...tops)}`);
+  });
+
+  it('walks somebody past another without their labels running together, and names them again once they are clear', () => {
+    // as a real reel had it (24 Dec 2026): a girl walked behind a giraffe, and the two were named "Year Zoo 4"
+    const p = stage({
+      place: 'park',
+      things: [{ id: 'kid', is: 'girl', spot: 'left', label: 'Year 4' }, { id: 'zoo', is: 'tree', spot: 'middle', label: 'Zoo' }],
+      moves: [{ do: 'walk', who: 'kid', to: 'right', at: 2 }]
+    });
+    assert.deepEqual(pictureProblems(p), []);
+    const said = (t) => { const g = fakeContext(); createKit(g).picture(p, t); return g.texts.filter((one) => one.c !== '#1a1a1a').map((one) => `${one.str} ${one.font}`); };
+    const before = said(1.9), zoo = before.find((one) => one.startsWith('Zoo'));
+    assert.ok(zoo && before.some((one) => one.startsWith('Year 4')), 'both are named before anybody moves');
+    for (let t = 2; t < 3.6; t += 0.1) {
+      const names = said(t);
+      assert.ok(names.every((one) => /^(Year 4|Zoo) /.test(one)), `at ${t.toFixed(1)} s no name is broken: ${names.join(' / ')}`);
+      assert.ok(names.includes(zoo), `at ${t.toFixed(1)} s the one it passes is named as it was, no smaller`);
+    }
+    assert.ok(!said(2.8).some((one) => one.startsWith('Year 4')), 'on the way past, they go without theirs');
+    assert.deepEqual(said(4).sort(), before.sort(), 'and past it, they have it again');
+  });
+
+  it('names somebody for as long as they are there, though they leave before the end', () => {
+    // "Old tenant" stood there with no name from the first moment, as he was to leave (25 Dec 2026)
+    const p = stage({ place: 'home', things: [{ id: 'old', is: 'man', spot: 'left', label: 'Old tenant' }, { id: 'you', is: 'woman', spot: 'right', label: 'You' }], moves: [{ do: 'leave', who: 'old', at: 5 }] });
+    const said = (t) => { const g = fakeContext(); createKit(g).picture(p, t); return g.texts.map((one) => one.str); };
+    assert.deepEqual([said(1), said(4.9), said(5.1)].map((all) => all.includes('Old tenant')), [true, true, false]);
+    assert.ok([1, 4.9, 7].every((t) => said(t).includes('You')));
+  });
+
   it('puts a label too long for its neighbours onto more lines, so two labels never print over each other', () => {
     const p = stage({
       place: 'home',
@@ -238,6 +281,29 @@ describe('the stage', () => {
     assert.equal(drawn({ label: '10 January' }), drawn({ label: '10 March' }), 'the month is said under it');
     assert.equal(drawn({ label: '28 days' }), drawn({ label: 'Notice' }), 'no day, and it is as it was');
     assert.equal(drawn({ label: '10 January', flip: true }), drawn({ label: 'Notice', flip: true }), 'and never a number the wrong way round');
+  });
+
+  // a reel that says "the nurse comes at seven" had a clock at three over the words "At seven" (25 Dec 2026)
+  it('shows the time on a clock with a time under it, where every clock said three', () => {
+    for (const [label, time] of [['7am', '7:00'], ['At seven', '7:00'], ['Quarter to nine', '8:45'], ['19:30', '7:30'], ['Half past 6', '6:30'], ['10.15am', '10:15'], ['7 o\u2019clock', '7:00'], ['Noon', '12:00'], ['By 8', '8:00'], ['Ten past one', '1:10'], ['12:05 am', '12:05'],
+      ['7 in the morning', '7:00'], ['At seven tonight', '7:00'], ['12 noon', '12:00'], ['10 past 8', '8:10'], ['Seven thirty', '7:30'], ['At 7.30', '7:30'], ['8am every day', '8:00'],
+      ['Wake up at 7', '7:00'], ['Get up by six', '6:00'], ['Last bus 23:10', '11:10'], ['Take at 8am', '8:00'], ['Take one at eight', '8:00'], ['Second dose at 8pm', '8:00'], ['Happy hour at 5', '5:00'], ['Shuts down at 10pm', '10:00'], ['Results day, 8am', '8:00'],
+      ['One at night', null], ['Two in the morning', null], ['At two in the morning', '2:00'], ['Tickets from 3.50', null], ['Open from 9.30', '9:30'], ['Rest for 1:30', null], ['2:30 left', null], ['Twenty to one shot', null], ['Late by ten', null], ['Down from ten', null], ['Two days at seven', null],
+      ['Five to ten minutes', null], ['Ten to twelve weeks', null], ['1:30 minutes', null], ['Lasts 2:30', null], ['Ratio 1:10', null], ['Nine till five', null], ['Midnight to six', null], ['Drive at 17', null], ['An hour before eight', null], ['7.30', null],
+      ['4 hours', null], ['Up to a day', null], ['9am to 5pm', null], ['Every 6 hours', null], ['At 5 people', null], ['\u00a37.30', null], ['25:10', null], ['Gate 7', null], ['Room 4 at 5', null], ['One to one', null], ['14 days to change your mind', null], ['', null], [undefined, null]]) {
+      const at = timeNamed(label);
+      assert.equal(at === null ? null : `${Math.floor(at / 60) || 12}:${String(at % 60).padStart(2, '0')}`, time, label);
+    }
+    const drawn = (th) => { const g = fakeContext(); drawStage(6, createKit(g), stage({ things: [{ id: 'day', is: 'clock', spot: 'left', ...th }], moves: [{ do: 'pulse', on: 'day', cue: 'the bank' }] })); return JSON.stringify(g.rects); };
+    assert.equal(new Set(['7am', '8am', '8:30', '9:15', 'Noon', '4 hours'].map((label) => drawn({ label }))).size, 6, 'each time its own');
+    assert.equal(drawn({ label: '7am' }), drawn({ label: 'At 7pm' }), 'a face is the same morning and evening');
+    assert.equal(drawn({ label: '4 hours' }), drawn({ label: 'Waiting' }), 'no time, and it is as it was');
+    // the hands stay on the face, whatever the time, and each time has its own
+    for (const { rows } of [THINGS.clock, { rows: ICONS.clock }]) {
+      const faces = Array.from({ length: 48 }, (_, i) => clockAt({ rows }, i * 15).rows);
+      for (const face of faces) assert.deepEqual(face.map((row) => row.replace(/[kw]/g, 'x')), rows.map((row) => row.replace(/[kw]/g, 'x')));
+      assert.equal(new Set(Array.from({ length: 12 }, (_, h) => clockAt({ rows }, h * 60).rows.join())).size, 12);
+    }
   });
 
   it('is in the format\'s schema', () => {

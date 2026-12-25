@@ -15,12 +15,18 @@ import { HELLO_PATH } from '../service/hello.mjs';
 import { asItIs, AWAKE_PATH, KeepAwake } from '../service/keep-awake.mjs';
 import { oneFree } from '../service/one-free.mjs';
 import { TURNSTILE_TEST } from '../service/robot.mjs';
+import { leaving } from '../service/leaving.mjs';
 import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
+import { Tally } from '../service/tally.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
+import { findFfmpeg } from '../scripts/voices.mjs';
 import { freePort } from './free-port.js';
 import { fakePicture, fakeRecord } from './ready-fakes.js';
+
+let ffmpeg = null;
+try { ffmpeg = findFfmpeg(); } catch { /* the one test that makes a video skips */ }
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-awake-')), ends = [];
 after(async () => { for (const end of ends) await end(); rmSync(tmp, { recursive: true, force: true }); });
@@ -35,7 +41,8 @@ const until = (look, most = 8000) => within(5 * most, look);
 /** The host: one address, whichever copy has the traffic, and each copy's processor stopped `idle` ms after its last request ends. */
 async function host({ idle = 40 } = {}) {
   const front = { copies: [], now: null, passed: [] };
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
+    if (front.slow?.(req)) await wait(front.slow(req));   // on its way for so many ms, as on a busy computer
     const copy = front.late?.(req) ?? front.now;   // a release does not move every door at once: one may still send somebody to the copy before
     front.passed.push({ path: req.url, copy, at: Date.now() });
     if (front.lost?.(req)) { res.writeHead(503).end(); return; }   // it never reaches a copy
@@ -62,7 +69,8 @@ async function host({ idle = 40 } = {}) {
       port, open: 0, stopped: false, over: false, said: [], stops: 0,
       goOn() { copy.stopped = false; signal('SIGCONT'); },
       rest() { if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
-      kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGCONT'); signal('SIGKILL'); },
+      // as it lies: let go on for a moment first, one with an email due sent it before it was gone, and the next copy had none to send (25 Dec 2026)
+      kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGKILL'); },
       /** As a release does once another copy has the traffic: it is told to stop when its last request is over, and given a processor for ten seconds. */
       replaced: async () => {
         await until(() => !copy.open, 20_000);
@@ -137,6 +145,16 @@ describe('a service whose processor stops between requests', { concurrency: true
     const held = front.held();
     await wait(1200);
     assert.equal(front.held(), held, 'and nothing is asked after that');
+  });
+
+  // each request held came due while its one thread was busy, both ended in the same moment, and it was stopped before the next could be sent: one run in twenty on a full computer (25 Dec 2026)
+  it('holds on to its last request though its processor was busy for longer than one is held', async () => {
+    const front = await host({ idle: 0 }), copy = await front.copy({ RENEW: '400', BUSY: '1500' });
+    await until(() => copy.stopped);
+    front.slow = ({ url }) => (url === AWAKE_PATH ? 50 : 0);
+    const id = await front.ask();
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready'), `filmed: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(() => copy.stopped, 3000), 'and stopped once there is nothing left to do');
   });
 
   it('finishes a video asked for of a reel made before', async () => {
@@ -237,6 +255,7 @@ describe('a service whose processor stops between requests', { concurrency: true
 
   it('hands over to a copy that has the setting off, whose processor never stops, as where it is put back as it was', async () => {
     const front = await host(), old = await front.copy({ WRITES: '20000', RENEW: '500', LONGEST: '3000', STOP_WRITING: '300' }), id = await front.ask();
+    front.slow = (req) => (req.url === '/handed-over' ? 1500 : 0);   // on a slow computer it took longer than the second it had here, and the reel was failed (25 Dec 2026)
     await old.heard('writes');
     await front.copy({ KEEP: '0', WAKES: '60000' }, { always: true });
     assert.ok(await old.heard('keep awake: a newer copy has taken over', 3000), old.said.join(''));
@@ -348,6 +367,27 @@ describe('a service whose processor stops between requests', { concurrency: true
 });
 
 describe('a reel left part read to the copy that takes over', () => {
+  // the traffic is sent back to a copy, and brings it a reel before it can tell: it offers it to the site's own address, its own by then, and none takes it (25 Dec 2026)
+  it('is made by the one that left it, where none took it and the traffic comes back, whether it was waiting or in hand', async () => {
+    const scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } })), said = [], offered = [];
+    let goOn, hold = true;
+    const held = new Promise((ok) => { goOn = ok; }), reading = [], store = new DiskStore(join(tmp, 'back-again'));
+    const reels = new Reels({ store, picture: fakePicture, video: async (_dir, out) => writeFileSync(out, 'mp4'), log: () => {}, record: async (...given) => { reading.push(given); if (hold) await held; return fakeRecord(...given); } });
+    const { replaced, restored } = leaving({ reels, log: (line) => said.push(line), exit: () => {}, tally: { flush: async () => {}, stop: async () => {} }, server: { finish: async () => 0, goOn: () => {}, close: () => {} },
+      keepAwake: { open: new Set(), during: (_, work) => work, stop: () => {} }, handover: { give: async ({ left }) => { offered.push(...left); return false; } } });
+    const give = () => reels.create({ format: 'pixelreel/1', title: 'Tea', scenes }), inHand = await give();
+    assert.ok(await until(() => reading.length === 1));
+    await replaced();
+    const waiting = await give();
+    await reels.passed();
+    assert.deepEqual([...offered].sort(), [inHand.id, waiting.id].sort());
+    assert.ok(await until(() => said.filter((line) => line.includes('none took it')).length === 2));
+    hold = false;
+    restored();
+    goOn();
+    for (const { id } of [waiting, inHand]) assert.ok(await until(async () => (await reels.status(id)).state === 'ready', 2000), JSON.stringify(await reels.status(id)));
+  });
+
   it('is that one\'s alone: nothing the first still does with it, or fails at, touches the reel or its mark', async () => {
     const store = new DiskStore(join(tmp, 'left')), scenes = ['Boil the kettle.', 'Pour it over the tea.'].map((say) => ({ title: 'Tea', caption: say, say, picture: { type: 'big', text: 'TEA' } }));
     for (const ends of [fakeRecord, async () => { throw new Error('the voice was stopped'); }]) {
@@ -434,7 +474,7 @@ describe('the service itself, started as it is', () => {
     assert.ok(await until(() => copy.stopped, 5000));
   });
 
-  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: !oneFree().length }, async () => {
+  it('keeps its voice and its videos off one processor, which is left for visitors, and only where it keeps itself awake', { skip: (!oneFree().length && 'needs taskset') || (!ffmpeg && 'needs ffmpeg') }, async () => {
     const voice = join(tmp, 'quick-voice.sh');
     writeFileSync(voice, `#!/bin/sh\nexec "${process.execPath}" test/fake-voice.js "$@"\n`, { mode: 0o755 });
     // says what it starts, which begins as it would
@@ -724,6 +764,19 @@ describe('KeepAwake', () => {
     assert.equal(awake.over('nothing', null), null);
   });
 
+  it('answers whatever is asked for as an address, and is there for whoever asks next', async () => {
+    // asked as they are, by nothing that tidies them first, as fetch and a browser do
+    const { url } = await site(), { port } = new URL(url);
+    const ask = (method, path) => new Promise((ok, no) => {
+      const req = request({ host: '127.0.0.1', port, method, path, timeout: 5000 }, (res) => { res.resume(); res.on('end', () => ok(res.statusCode)); });
+      req.on('error', no).on('timeout', () => req.destroy(new Error(`no answer to ${path}`))).end();
+    });
+    for (const path of ['//', '///', '//?a=b', '//[', '/\\', '/%', '/%zz', '/r/%E0%A4%A', '/r/%', '/%00', '/?q=%']) {
+      for (const method of ['GET', 'HEAD', 'POST']) { const said = await ask(method, path); assert.ok(said >= 200 && said < 500, `${method} ${path}: ${said}`); }
+    }
+    assert.equal(await ask('GET', '/healthz'), 200);
+  });
+
   it('holds nothing for anybody else', async () => {
     const { awake, url } = await site();
     for (const headers of [{}, { 'x-reel-awake': 'a guess' }]) assert.equal((await fetch(url + AWAKE_PATH, { method: 'POST', headers })).status, 404);
@@ -757,6 +810,32 @@ describe('KeepAwake', () => {
     assert.ok(await until(() => !awake.holding && !awake.open.size));
   });
 
+  it('holds nothing through an hour after somebody left, with only a timer asking whether it is up, and soon says nothing of itself either', async () => {
+    const port = await freePort(), url = `http://127.0.0.1:${port}`, clock = { at: Date.now() }, now = () => clock.at, writes = [], left = 20 * 60_000;
+    let asked = 0;
+    const awake = new KeepAwake({ url, now, linger: 30, again: 40, fetch: (...how) => { asked++; return fetch(...how); } });
+    const store = new DiskStore(join(tmp, 'an-hour')), put = store.put.bind(store);
+    store.put = (key, data) => { if (/^counts\/.*\.json$/.test(key)) writes.push(clock.at); return put(key, data); };
+    const tally = new Tally({ store, now, during: awake.during, alone: () => awake.alone, lookMs: 5, writeMs: 1 });
+    await tally.load();
+    const server = createService({ reels: new Reels({ store, record: fakeRecord }), baseUrl: url, keepAwake: awake });
+    await new Promise((ok) => { server.listen(port, '127.0.0.1', ok); });
+    awake.start();
+    ends.push(async () => { tally.close(); awake.stop(); server.close(); server.closeAllConnections(); });
+    await (await fetch(`${url}/no-such-page`)).text();
+    tally.counter('somebody').add();
+    assert.ok(await until(() => writes.length && !awake.holding && !awake.open.size && !awake.work.size), 'what they did is kept');
+    const from = clock.at, began = asked;
+    for (let n = 0; n < 12; n++) {
+      clock.at += 5 * 60_000 + 1000;
+      assert.equal(await (await fetch(`${url}/health`)).text(), 'ok');
+      await wait(60);
+    }
+    assert.equal(asked, began, 'not one request of its own, each of which is paid for');
+    assert.ok(writes.some((at) => at > from), 'it says for a while that it is still running');
+    assert.deepEqual(writes.filter((at) => at > from + left + 6 * 60_000).map((at) => Math.round((at - from) / 60_000)), [], 'and the timer does not keep that going, as it is nobody');
+  });
+
   it('is not run off its feet by something else that answers at its address', async () => {
     let asked = 0;
     const { awake, log } = await site({ fetch: async () => { asked++; return new Response('welcome'); } });
@@ -778,6 +857,20 @@ describe('KeepAwake', () => {
     assert.ok(await until(() => Boolean(awake.holding), 1000), 'and goes on with it when they do');
     going = false;
     await more;
+  });
+
+  it('takes a timer that only asks whether it is up for nobody', async () => {
+    const { awake, asked, url } = await site({ most: 300 });
+    assert.equal(awake.alone, false);
+    for (let n = 0; n < 8; n++) { await (await fetch(`${url}/health`)).text(); await wait(60); }
+    assert.equal(awake.alone, true, 'however often it asks');
+    const before = asked.length;
+    await awake.during('a look now and then', wait(60));
+    assert.equal(asked.length, before, 'and nothing is held for');
+    await (await fetch(url)).text();
+    assert.equal(awake.alone, false, 'until somebody comes');
+    await awake.during('work', wait(60));
+    assert.ok(asked.length > before);
   });
 
   it('lets go at once as the service stops', async () => {

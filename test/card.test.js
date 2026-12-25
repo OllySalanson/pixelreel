@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { createBank } from '../service/bank.mjs';
-import { besideOf, CARD, drawCard, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
+import { createBank, STAND_IN } from '../service/bank.mjs';
+import { besideOf, CARD, drawCard, evened, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
+import { inOurLetters, noPictures } from '../scripts/letters.mjs';
 import { drawingOf } from '../src/stage.js';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
@@ -28,6 +29,19 @@ describe('the words on it', () => {
     assert.ok(long.lines.at(-1).endsWith('...') && long.lines.every((line) => widthOf(line, long.size) <= 300), long.lines.join('|'));
     const { size, lines } = setWords('A'.repeat(200), 500, 400, widthOf);
     assert.ok(lines.length === 1 && lines[0].endsWith('...') && widthOf(lines[0], size) <= 500 && lines[0].length > 20);
+  });
+
+  it('are broken where the lines come nearest one length, in no more of them, so no little word is left alone', () => {
+    const set = (words, room, deep = 400) => evened(setWords(words, room, deep, widthOf, { most: 100 }), widthOf);
+    assert.deepEqual(set('Toddler with a temperature', 600).lines, ['Toddler', 'with a', 'temperature']);
+    assert.deepEqual([set('Tea', 600).lines, set('How bees make honey', 600).lines], [['Tea'], ['How bees', 'make honey']]);
+    for (const { scenes: [{ title }], ...raw } of [reel('gas-meter'), reel('electric-wire'), reel('starters')]) for (const words of [raw.title, title, `${raw.title} ${title}`]) {
+      const was = setWords(words, 500, 400, widthOf), now = evened(was, widthOf), widest = ({ size, lines }) => Math.max(...lines.map((line) => widthOf(line, size)));
+      assert.deepEqual([now.size, now.lines.length, now.lines.join(' ')], [was.size, was.lines.length, was.lines.join(' ')]);
+      assert.ok(widest(now) <= widest(was));
+    }
+    const cut = setWords('word '.repeat(90).trim(), 500, 400, widthOf);
+    assert.deepEqual(evened(cut, widthOf), cut, 'one too long for its room stays cut where it was');
   });
 
   it('say how long it lasts as the player does', () => {
@@ -70,9 +84,39 @@ describe('what a reel is about', () => {
     assert.deepEqual(beside(['tree'], ['padlock', 'Lock'])?.rows, drawingOf('padlock')?.rows ?? undefined);
   });
 
+  it('is never the empty card of a thing nobody has drawn, big or small (25 December 2026)', () => {
+    const note = { format: 'pixelreel/1', title: "Mum's note for Biscuit", drawings: { biscuit: STAND_IN }, scenes: [{ title: 'One', caption: 'Feed her.', say: 'Feed Biscuit twice a day.',
+      picture: { type: 'stage', place: 'plain', things: [{ id: 'a', is: 'biscuit', label: 'Biscuit' }, { id: 'b', is: 'house', label: 'Home' }] } }] };
+    assert.equal(subjectOf(note, bank).is, 'house');
+    assert.equal(besideOf(note, subjectOf(note, bank), bank), null);
+    note.scenes[0].picture.things.pop();
+    assert.equal(subjectOf(note, bank), null, 'and with nothing else, only what to press');
+  });
+
+  it('is found in a reel with somebody real in it, who is a marble bust with no name of its own', () => {
+    const february = { format: 'pixelreel/1', title: 'Why February is short', real: ['Julius Caesar'], scenes: [{ title: 'One', caption: 'Romans changed it.', say: 'Julius Caesar changed the calendar.',
+      picture: { type: 'stage', place: 'plain', things: [{ id: 'a', is: 'calendar', label: 'Calendar' }, { id: 'b', is: 'man', label: 'Julius Caesar' }] } }] };
+    const about = subjectOf(february, bank);
+    assert.equal(about.is, 'calendar');
+    assert.ok(besideOf(february, about, bank).rows.length > 8, 'and may stand beside it');
+  });
+
   it('is nothing at all where somebody has died, or nobody is to be drawn', () => {
     assert.equal(about('How Grandad died', stage(['house'])), null);
     assert.equal(about('Who was the Prophet Muhammad?', stage(['book'])), null);
+  });
+});
+
+describe('the letters there are to draw a name in', () => {
+  it('are left as they are where all of it can be written', () => {
+    for (const name of ['Why is the sky blue?', 'Dlaczego niebo jest niebieskie? \u017b\u00f3\u0142\u0107', '\u0427\u043e\u043c\u0443 \u043d\u0435\u0431\u043e?', '\u0644\u0645\u0627\u0630\u0627', 'Caf\u00e9 \u00a32.50 \u00a9 20\u00b0C', 'V\u00ec sao tr\u1eddi xanh?', '\u05dc\u05de\u05d4 \u05d4\u05e9\u05de\u05d9\u05dd \u05db\u05d7\u05d5\u05dc\u05d9\u05dd?', '\u10e0\u10d0\u10e2\u10dd\u10db?', '\u053b\u0576\u0579\u0578\u0582']) assert.equal(inOurLetters(name), name);
+  });
+
+  it('lose a little picture and the gap it leaves, a flag or a family whole', () => {
+    assert.equal(noPictures('Happy \u{1F382} birthday, Nan \u{1F389}!'), 'Happy birthday, Nan!');
+    assert.equal(noPictures('Hello \u{1F1EC}\u{1F1E7} from us \u{1F468}\u200d\u{1F469}\u200d\u{1F467}'), 'Hello from us');
+    assert.equal(noPictures('Step 1\ufe0f\u20e3 of 3'), 'Step 1 of 3');
+    assert.equal(noPictures(null), '');
   });
 });
 
@@ -99,9 +143,44 @@ describe("a reel's own picture", { skip }, () => {
     assert.deepEqual(sizeOf(await drawCard(tea)), CARD);
   });
 
+  it('shows the whole of a big picture nothing stands alone in, and never its name over the top of it (25 December 2026)', async () => {
+    for (const name of ['butterfly-tornado', 'how-chatgpt-talks', 'dark-matter', 'what-bitcoin-is']) {
+      const raw = reel(name);
+      assert.equal(subjectOf(raw, createBank()), null);
+      assert.ok((await drawCard(raw, { seconds: 80 })).equals(await drawCard(raw, { seconds: 80, still: 0 })), name);
+    }
+  });
+
   it('says how long it lasts only once that is known, and draws a whole scene where the scene is the joke', async () => {
     const wire = reel('electric-wire'), [bare, timed, whole] = [await drawCard(wire), await drawCard(wire, { seconds: 42 }), await drawCard(wire, { whole: true })];
     assert.ok(!bare.equals(timed) && !bare.equals(whole));
+  });
+
+  it('has no pale lines between the pixels of a whole scene, nor of a drawn one', async () => {
+    // at 3.75 to a pixel every cartoon sent from the picture bank had a grid over it, and so had four of the site's own (25 Dec 2026)
+    const { createCanvas, loadImage } = await import('@napi-rs/canvas');
+    for (const [name, how, from] of [['dark-matter', {}, 260], ['gas-meter', { whole: true }, 0]]) {
+      const card = await loadImage(await drawCard(reel(name), how)), g = createCanvas(CARD.width, 200).getContext('2d'), seen = new Set();
+      g.drawImage(card, 0, -from);
+      const { data } = g.getImageData(0, 0, CARD.width, 200);
+      for (let at = 0; at < data.length; at += 4) seen.add((data[at] << 16) | (data[at + 1] << 8) | data[at + 2]);
+      assert.ok(seen.size < 100, `${name}: ${seen.size} colours`);
+    }
+  });
+
+  it('is Reelie where a reel is about Pixel Reel, and what somebody chose for one with nothing in it to say what it is', async () => {
+    assert.deepEqual(subjectOf(reel('pixel-reel'), createBank()).is, 'reelie', 'it was a grid of coloured dots: "pixel" in the bank');
+    const offside = reel('offside-rule');
+    assert.ok(!(await drawCard(offside, { things: ['football'] })).equals(await drawCard(offside)));
+    await assert.doesNotReject(drawCard(reel('time-slows-down'), { things: ['stopwatch', 'twin-ship'] }));
+  });
+
+  it('leaves out of its name what there are no letters for, which was drawn as empty boxes', async () => {
+    const named = (title) => drawCard({ format: 'pixelreel/1', title, scenes: [{ title: 'One', caption: 'One.' }] });
+    assert.ok((await named('Happy birthday Nan \u{1F382}')).equals(await named('Happy birthday Nan')), 'a cake');
+    const plain = await named('A pixel reel');
+    for (const name of ['\u4e3a\u4ec0\u4e48\u5929\u7a7a\u662f\u84dd\u8272\u7684\uff1f', '\u0906\u0938\u092e\u093e\u0928 \u0928\u0940\u0932\u093e', '\u{1F382}\u{1F389}']) assert.ok((await named(name)).equals(plain), name);
+    assert.ok(!(await named('Dlaczego niebo jest niebieskie?')).equals(plain));
   });
 
   it('is drawn for a reel with nothing in it to show, as one that tells of a death', async () => {

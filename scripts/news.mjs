@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { Accounts, emailOf, MailBudget, signInSender } from '../service/accounts.mjs';
 import { Numbers } from '../service/numbers.mjs';
 import { FirestoreDb } from '../service/db.mjs';
+import { mailsOf } from '../service/door.mjs';
 import { createLetters, Post } from '../service/letters.mjs';
 import { settingsOf } from './deploy.mjs';
 
@@ -37,7 +38,7 @@ export function newsOf(words, baseUrl) {
   return { title, lines: parts, button: { words: says, to } };
 }
 
-/** The live service's side, read with gcloud: { baseUrl, secret, from, replyTo, key, db }. Its secrets are read here and kept only in memory. */
+/** The live service's side, read with gcloud: { baseUrl, secret, from, replyTo, key, perDay, db }. Its secrets are read here and kept only in memory. */
 export function liveSide({ gcloud = (args) => execFileSync('gcloud', [...args, `--project=${PROJECT}`], { encoding: 'utf8', cwd: tmpdir(), stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 16 * 1024 * 1024 }) } = {}) {
   const { env } = settingsOf(JSON.parse(gcloud(['run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=json'])));
   if (env.PIXELREEL_DOOR !== '1') throw new Error('accounts are switched off on the live service, so nobody can have asked for it');
@@ -46,11 +47,11 @@ export function liveSide({ gcloud = (args) => execFileSync('gcloud', [...args, `
     if (!kept) throw new Error(`the live service has no secret for ${name}`);
     return gcloud(['secrets', 'versions', 'access', 'latest', `--secret=${kept}`]).replace(/\r/g, '').trim();
   };
-  const { PIXELREEL_URL: baseUrl, PIXELREEL_SIGN_IN_FROM: from, PIXELREEL_SELLER_EMAIL: replyTo = null, PIXELREEL_FIRESTORE_PROJECT: project } = env;
+  const { PIXELREEL_URL: baseUrl, PIXELREEL_SIGN_IN_FROM: from, PIXELREEL_SELLER_EMAIL: replyTo = null, PIXELREEL_FIRESTORE_PROJECT: project, PIXELREEL_MAILS_A_DAY: mails } = env;
   if (!baseUrl || !from || !project) throw new Error('the live service does not say its address, whom its emails are from, or where its accounts are');
   // good for an hour, and asked for once: gcloud takes seconds to give one, which each request to the database would wait for
   const token = gcloud(['auth', 'print-access-token']).trim();
-  return { baseUrl, from, replyTo, secret: secret('PIXELREEL_DOOR_SECRET'), key: secret('PIXELREEL_RESEND_KEY'), db: new FirestoreDb({ project, token: async () => token, timeout: 60_000 }) };
+  return { baseUrl, from, replyTo, secret: secret('PIXELREEL_DOOR_SECRET'), key: secret('PIXELREEL_RESEND_KEY'), perDay: mailsOf(mails), db: new FirestoreDb({ project, token: async () => token, timeout: 60_000 }) };
 }
 
 /** Runs it with `argv`: the code to end with. `side`, `mail` and `gap` are for a test to stand in for the live service, Resend and the wait between two emails. */
@@ -61,10 +62,10 @@ export async function main(argv, { side = liveSide, mail = null, gap, out = cons
   if (!file) return stop('npm run news -- <file> [--to <address>] [--send <how many>]');
   if (!/^[a-z0-9-]{3,60}$/.test(name)) return stop(`"${name}" is what the email will be known by: name its file in small letters, numbers and dashes`);
   try {
-    const { baseUrl, from, replyTo, secret, key, db } = await side(), news = newsOf(readFileSync(file, 'utf8'), baseUrl);
+    const { baseUrl, from, replyTo, secret, key, perDay, db } = await side(), news = newsOf(readFileSync(file, 'utf8'), baseUrl);
     const accounts = new Accounts({ db }), letters = createLetters({ baseUrl });
     const numbers = new Numbers({ db, log: out }), owner = { mailed: (kind, became) => numbers.mailed(kind, became) };   // counted for the owner's page, as those the service sends are
-    const post = new Post({ letters, accounts, mail: mail ?? signInSender({ key, from, replyTo }), budget: new MailBudget({ db, log: out }), secret, owner, log: out });
+    const post = new Post({ letters, accounts, mail: mail ?? signInSender({ key, from, replyTo }), budget: new MailBudget({ db, perDay, log: out }), secret, owner, log: out });
     if (only !== null) {
       return (await post.trial(emailOf(only).to, news)) ? (out('Sent, to that address alone.'), 0) : 1;
     }

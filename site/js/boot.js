@@ -89,7 +89,8 @@
     } catch {
       // none kept
     }
-    if (chosen) delete root.dataset.paperFrom;
+    // or it was, on a device with nowhere to keep it: it lasts until the page is closed
+    if (chosen || (root.dataset.paper && !root.dataset.paperFrom)) delete root.dataset.paperFrom;
     else if (dark?.matches || darkened) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
     else if (root.dataset.paperFrom) { delete root.dataset.paper; delete root.dataset.paperFrom; }
   };
@@ -143,6 +144,8 @@
     const mine = JSON.parse(localStorage.getItem('pixelreel-mine') || '[]');
     const kept = Array.isArray(mine) ? mine.filter((reel) => typeof reel?.id === 'string') : [];
     if (kept.length) root.dataset.mine = 'yes';
+    // and whether one of them was made here: whoever has only been sent one has still to hear that no sign-up is wanted to start
+    if (kept.some((reel) => reel.key || reel.made)) root.dataset.begun = 'yes';
     // and whether there are so many that Your reels has a line to find one by (FIND_FROM, mine.js): there from the first too
     if (kept.length >= 7) root.dataset.many = 'yes';
     // And whether the reel this page is for (/r/<id>) was made here: its maker has its key, kept,
@@ -157,12 +160,12 @@
   } catch {
     // nothing kept: a first visit
   }
-  // Whether this page's reel (/r/<id>) had its poster pressed a moment ago, to play it (askToPlay,
+  // Whether this page's reel (/r/<id>, or a question's own, /watch/<name>) had its poster pressed a moment ago, to play it (askToPlay,
   // reels.js): its big Play is kept out of sight from the first, rather than drawn for a third of
   // a second and gone as the reel starts. watch.js takes the mark off as soon as the reel starts,
   // or cannot start by itself; so does this, in case that script never comes.
   try {
-    const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
+    const id = /^\/(?:r|watch)\/([A-Za-z0-9_-]+)$/.exec(globalThis.location?.pathname ?? '')?.[1];
     const asked = JSON.parse(sessionStorage.getItem('pixelreel-play') || 'null');
     if (id && asked?.id === id && Date.now() - asked.at < 15000) {
       root.dataset.asked = 'play';
@@ -202,6 +205,7 @@
       if (left?.paid) root.dataset.paid = 'yes';
       if (left?.more) root.dataset.more = 'yes';   // there is more to buy, and they pay for nothing (markLeft, door.js)
       if (left?.nomore) root.dataset.nomore = 'yes';   // or there is nothing more to buy, so nothing here offers it
+      if (left?.late) root.dataset.unpaid = 'yes';   // their card did not pay: said in the place of how many are left
       // nor has a device without an account any left until then (LAST): the page of a reel made here asks them to join beside it
       if (root.dataset.account === 'out' && Number(localStorage.getItem('pixelreel-last')) > Date.now()) root.dataset.last = 'yes';
     } catch {
@@ -267,9 +271,13 @@
     read.disconnect();
     // what is left, in its places on the page, as showLeft (door.js) puts it there
     for (const [name, words] of Object.entries(left?.says ?? {})) {
-      if (typeof words === 'string' && /^[a-z-]{1,16}$/.test(name)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
+      if (typeof words === 'string' && /^[a-z-]{1,16}$/.test(name)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = left.turns <= Date.now() ? words.replace(' tomorrow', '') : words;
     }
+    if (left?.late) for (const el of document.querySelectorAll('[data-reels-left]')) el.href = '/you';
     fit();
+    // and whenever its words change: a browser's translator puts longer ones in, and Examples went to a row of its own under the rest (25 Dec 2026). fit changes no word, so it never answers itself
+    const bar = document.querySelector('.top-in');
+    if (bar) new MutationObserver(fit).observe(bar, { childList: true, characterData: true, subtree: true });
   });
   read.observe(root, { childList: true, subtree: true });
   // The prices are sent as the first country they are sold in pays them, with every other's (plansHtml, service/member.mjs). Put right as they are read,
@@ -314,24 +322,55 @@
   // A name of two lines even in a small laptop's smaller letters (namedLong in service/site.mjs) needs a line more (NAME_REM).
   // Whoever made the reel has Change the words under its words too (--row, site.css), which the room round them can give with the
   // usual letters, or OpenDyslexic, but not where the lines are further apart as well (ROW_REM).
+  // The page of an answer (data-beside) has the answer over its player, so there they stand beside its picture on every such screen: under it, there was room for a picture of 200 pixels.
   const SHORT_REM = 40, WAIT_REM = 5, NAME_REM = 1.65, ROW_REM = 0.9;
   const short = () => {
     const rem = parseFloat(globalThis.getComputedStyle?.(root).fontSize) || 16;
     const room = SHORT_REM + (root.dataset.opened === 'making' ? WAIT_REM : 0) + (root.dataset.named === 'long' ? NAME_REM : 0) + (root.dataset.made && root.dataset.space > 1 ? ROW_REM : 0) + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);
-    if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && innerHeight < room * rem) root.dataset.short = '';
+    if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && (root.dataset.beside !== undefined || innerHeight < room * rem)) root.dataset.short = '';
     else delete root.dataset.short;
+    // on a phone that answer pushes the key under the picture off the first screen, so Play is over the picture, as on every other page, and from the first (data-low, site.css):
+    // it came with the player's own script, five seconds later on a slow line, with nothing until then to say the picture plays (25 Dec 2026)
+    if (root.dataset.beside !== undefined && innerWidth < 62 * 16) root.dataset.low = '';
+    else delete root.dataset.low;
   };
   short();
   // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has
   // reels here, could buy more or pays, or Make a reel joins it: menu.js): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
-  addEventListener('resize', () => { fit(); short(); });
+  addEventListener('resize', () => { fit(); short(); keepsPlace(); });
   document.fonts?.addEventListener('loadingdone', fit);
   // and once the letters it is set in are here, by asking for them, as Safari does not say when those named in the stylesheet come: a
   // second look at the site had no Examples in the bar, though there was room, measured in the ones that stand in for ours (24 Dec 2026)
-  const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(fit, () => {}); };
+  const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(() => { fit(); if (relaid && (scrollY === put || document.querySelector('dialog[open]'))) keepsPlace(true); }, () => {}); };
   fitInOurs();
-  new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+  // and what somebody is reading stays under the bar as they choose other letters, bigger ones or more room, and again once those letters have come, unless they have read on by then: bigger ones chosen half way down the privacy page left
+  // them 2,500 pixels from their line in Chrome and Firefox (25 Dec 2026)
+  let relaid = false;
+  new MutationObserver((changes = []) => { fit(); short(); relaid = changes.some(({ attributeName }) => ['data-font', 'data-size', 'data-space'].includes(attributeName)); if (relaid) keepsPlace(true); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+
+  // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
+  // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
+  // line at the bar's edge is; and it is put back there when the page is laid out to another width. A window made narrower keeps its place too.
+  let spot = null, put = -1;
+  const edge = () => (document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) + 8;
+  const stops = () => {
+    if (scrollY === put) return;   // only where it was put back: turned upright again, it is the same words that count
+    const line = edge(), under = (one) => { const box = one.getBoundingClientRect(); return box.height > 0 && box.bottom > line; };
+    let one = scrollY > 0 && !document.fullscreenElement ? document.elementFromPoint(innerWidth / 2, line) : null;
+    while (one?.getBoundingClientRect().height > innerHeight / 2) { const next = [...one.children].find(under); if (!next) break; one = next; }
+    const box = one?.getBoundingClientRect();
+    spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
+  };
+  addEventListener('scrollend', stops);
+  addEventListener('click', (e) => { if (e.target?.closest?.('[data-open="comfort"]')) stops(); }, true);   // an older Safari never says that a scroll has ended: as Easier reading is opened, before it lies over the page
+  const keepsPlace = (letters = false) => {   // the bar is fitted first, as it may take a second row
+    if (!spot || (spot.wide === innerWidth && !letters) || document.fullscreenElement || !spot.one.isConnected) return;
+    spot.wide = innerWidth;
+    const box = spot.one.getBoundingClientRect();
+    if (box.height) scrollBy({ top: box.top + spot.part * box.height - spot.gap - edge(), behavior: 'instant' });
+    put = scrollY;
+  };
 
   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
@@ -381,7 +420,7 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
@@ -393,7 +432,7 @@
     const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
     key.pixelreelPressed = () => { kept = null; delete key.pixelreelPressed; rests?.(); };
     if (root.dataset.lost) { loadsAgain(); return; }
-    if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+    if (key.matches('.btn:not([data-accent])')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
       Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
       key.replaceChildren('One moment.');
     }
@@ -437,7 +476,7 @@
 
   // Watch the answer too, by a press or by Enter in the box. It is off in the page as it comes, for a browser that runs no scripts, and a question typed, or a
   // photo given, and it pressed came to nothing until the box was awake, without a word (24 Dec 2026). It is on from the moment it is read.
-  const turnOn = () => { const make = document.querySelector('.mynotes[data-first] #mynotes-make'); if (make) make.disabled = false; return Boolean(make); };
+  const turnOn = () => { const make = document.querySelector('.mynotes[data-first] #mynotes-make, .strip-box #mynotes-make'); if (make) make.disabled = false; return Boolean(make); };
   if (!turnOn()) {
     const comes = new MutationObserver(() => { if (turnOn()) comes.disconnect(); });
     comes.observe(root, { childList: true, subtree: true });

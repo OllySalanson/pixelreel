@@ -35,6 +35,7 @@ describe('what each email says', () => {
     failed: letters.failed({ plan: 'Small', price: '£1', left: 1, holds: JAN, count: 10 }),
     asks: letters.failed({ plan: 'Small', price: '£1', left: 1, count: 10, asks: true }),
     stopped: letters.stopped({ until: Date.parse('2027-02-20T10:00:00Z') }),
+    returned: letters.returned({}),
     again: letters.again({ price: '£1', count: 10, next: Date.parse('2027-02-20T10:00:00Z') }),
     ended: letters.ended({ plan: 'Small', price: '£1' })
   };
@@ -47,11 +48,11 @@ describe('what each email says', () => {
       assert.equal(html.match(/border-bottom-width:8px/g).length, 1, `${name} has one button`);
       const [to] = /<a href="([^"]+)" style="display:inline-block/.exec(html).slice(1);
       assert.ok(text.includes(to.replace(/&amp;/g, '&')), `${name}: its button's address is in the plain words too`);
-      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
+      assert.deepEqual([...html.matchAll(/<img src="([^"]+)"/g)].map(([, src]) => src), [`${BASE}/site/art/icon-128.png`, `${BASE}/site/art/email-${name === 'returned' ? 'ended' : name.toLowerCase()}.png`], 'the same pictures in everybody\'s');
       assert.doesNotMatch(html.replace(FOR_WORD, ''), /<script|<style|<link/);
     }
     assert.match(all.signIn.html, /signin=abc&amp;by=facebook/);
-    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', ...Array(6).fill('money')]);
+    assert.deepEqual(Object.values(all).map(({ tag }) => tag), ['signin', 'welcome', 'used', ...Array(7).fill('money')]);
     assert.ok(all.welcome.text.includes(`\n${BASE}/?mail=welcome#make\n`), 'its button says which email it was in, and nothing of whose');
   });
 
@@ -87,7 +88,7 @@ describe('what each email says', () => {
   });
 
   it('says what the account has, as the service is set', () => {
-    assert.match(all.welcome.text, /^You're in\. 2 reels to make\.\n\nAsk a question.*\n\nYou get 2 more every month, free\.\n/);
+    assert.match(all.welcome.text, /^You're in\. 2 free reels every month\.\n\nAsk a question.*\n\nMake a reel:\n/);
     assert.match(all.used.text, /^All 2 made\.\n\n2 more come on 1\u00a0February, free\.\n\nWant more now\? 10 for\u00a0£1 a month\.\n\nSee the plans:\nhttps:\/\/reels\.example\/plans\?mail=used\n/);
     const open = createLetters({ baseUrl: BASE });
     assert.doesNotMatch(open.welcome({ stops }).text, /\d+ reels|every month/, 'no number where there is no limit');
@@ -96,22 +97,27 @@ describe('what each email says', () => {
   });
 
   it('says what was paid, when next, how to stop and how to have it back, and who to ask', () => {
+    assert.doesNotMatch(all.paid.text, /logo/);
+    assert.match(letters.paid({ plan: 'Shop', taken: '£8', price: '£8', count: 100, next: JAN, own: true }).text, /Your reels can end with your own name and logo\. Add them in your account\./);
     assert.match(all.paid.text, /£1 paid\.\n\nSmall: 10 new reels a month\.\n\nThe next £1 is on 20\u00a0February\./);
     assert.match(all.paid.text, /Changed your mind\? Reply to this email by 3\u00a0February and you get your £1 back\./);
     assert.doesNotMatch(letters.paid({ plan: 'Small', taken: '£1', price: '£1', count: 10, next: JAN }).text, /Changed your mind/, 'the first time only');
-    for (const name of ['paid', 'failed', 'stopped', 'again', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
+    for (const name of ['paid', 'failed', 'stopped', 'returned', 'again', 'ended']) assert.ok(all[name].text.includes('Sold by A Seller. Questions? help@example.org'), name);
     assert.deepEqual(['paid', 'failed', 'asks', 'stopped', 'again', 'ended'].map((name) => /You (pay|paid) for Pixel Reel by the month/.exec(all[name].text)[1]), ['pay', 'pay', 'pay', 'paid', 'pay', 'paid'], 'never that they pay, under "You have stopped" (24 Dec 2026)');
-    assert.match(all.failed.text, /You can still make 1 new reel until 20\u00a0January\./);
-    assert.match(all.asks.text, /You can still make 1 new reel\.\n/, 'and one that has waited since before the day was kept with it says none');
+    assert.match(all.failed.text, /You can still make 1 new reel until 10\u00a0am on 20\u00a0January, unless you stop\./);
+    assert.match(all.asks.text, /You can still make 1 new reel, unless you stop\.\n/, 'and one that has waited since before the day was kept with it says none');
     for (const name of ['failed', 'asks']) assert.match(all[name].text, /\n\nOr go to reels\.example yourself, and open Your account\.\n/, 'for whoever presses nothing in an email about money, as all eight said they would not (24 Dec 2026)');
     const asked = letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, asks: true });
     assert.equal(asked.subject, 'Your £1 for Pixel Reel has not gone through');
     assert.match(asked.text, /Your bank wants to check it is you before we take £1 for Small\.\n\nSay yes, and you have 10 more to make\.\n/, 'and nobody is told to change a card that is right');
     assert.deepEqual([false, true].map((asks) => letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10, card: '4242', asks }).text.split('\n\n')[1]), ['We could not take £1 for Small from your card ending 4242.', 'Your bank wants to check it is you before we take £1 for Small from your card ending 4242.']);
     assert.match(letters.failed({ plan: 'Small', price: '£1', left: 0, count: 10 }).text, /for Small\.\n\nChange it, and you have 10 more to make\.\n/, 'never that they can still make reels, with none left');
-    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z'), back: '£1' }).text, /Want your £1 back\? Reply to this email by 3\u00a0February and you get it\./, 'one who stops in the first days');
+    assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z'), back: '£1' }).text, /Want your £1 back\? Reply to this email by 3\u00a0February and you get it\. Your plan then ends at once\./, 'one who stops in the first days');
     assert.doesNotMatch(all.stopped.text, / back\?/);
+    assert.match(all.returned.text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n.*If you asked for your money back, it goes to the card you paid with\. Banks can take two weeks\./s);
     assert.match(letters.stopped({ until: JAN, refund: Date.parse('2027-02-03T10:00:00Z') }).text, /Want your money back\?/, 'and one kept waiting since before the sum was said');
+    assert.match(letters.stopped({ until: Date.parse('2027-02-05T10:13:00Z') }).text, /You keep what you paid for until 10:13\u00a0am on 5\u00a0February\./, 'read on that morning, the day alone was all of it');
+    assert.match(letters.stopped({ until: Date.parse('2027-02-05T00:00:00Z') }).text, /until the end of 4\u00a0February\./);
     assert.match(letters.stopped({ until: null }).text, /Nothing more will be taken\.\n\nYou have 2 free reels every month\.\n/);
   });
 
@@ -154,7 +160,7 @@ describe('who is sent which', () => {
   it('is a welcome as somebody joins, and never again', async () => {
     const jo = await enter();
     assert.ok(await post.welcome(jo));
-    assert.deepEqual([sent[0].to, sent[0].subject], ['jo@example.org', "You're in. Make your first reel"]);
+    assert.deepEqual([sent[0].to, sent[0].subject], ['jo@example.org', "You're in. 2 free reels every month"]);
     assert.equal(await post.welcome(await enter()), false, 'signed in again');
     await accounts.close(jo.id);
     assert.equal(await post.welcome(await enter()), false, 'nor one closed and opened again, which would let anybody have them sent');
@@ -274,6 +280,46 @@ describe('who is sent which', () => {
     assert.deepEqual(await db.having('waiting', 'at'), []);
   });
 
+  // somebody who stopped, started again and stopped again within a day was never told of the last: it said the very words of the first (25 Dec 2026)
+  it('about money goes each time it is so, though it says what one said that day, and once however often it is tried', async () => {
+    const jo = await enter(), seen = new Set(), went = [];
+    let lost = false;
+    // Resend's own rule: one key is one email for a day
+    const resend = async (url, { headers, body }) => {
+      if (!seen.has(headers['idempotency-key'])) went.push(JSON.parse(body).subject);
+      seen.add(headers['idempotency-key']);
+      if (lost) throw new TypeError('fetch failed');
+      return Response.json({ id: 'one' });
+    };
+    post.mail = signInSender({ key: 're_key', from: 'a@reels.example', fetch: resend });
+    const until = now + 86_400_000, stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
+    await post.money(jo, 'stopped', { until });
+    await post.kept(jo, { price: '£1', count: 10, next: until });
+    await stands('ends');
+    lost = true;   // it had it, and the line dropped before it said so
+    assert.equal(await post.money(jo, 'stopped', { until }), false);
+    lost = false;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual([went, await db.having('waiting', 'at')], [['You have stopped paying', 'You have started paying again', 'You have stopped paying'], []]);
+    // done three times while none could go, only the last is told once they can: two of the same came together
+    const { mail } = post;
+    went.length = 0;
+    post.mail = async () => { throw new Error('Resend did not answer in 10 s'); };
+    await post.money(jo, 'paid', { plan: 'Small', taken: '£1', price: '£1', count: 10, next: until });
+    await post.money(jo, 'stopped', { until });
+    await post.kept(jo, { price: '£1', count: 10, next: until });
+    await post.money(jo, 'stopped', { until });
+    post.mail = mail;
+    now += 11 * 60_000;
+    await post.look();
+    assert.deepEqual(went.sort(), ['Thank you. You paid £1', 'You have stopped paying']);
+    // and what the owner is told is the same however many copies say it
+    went.length = 0;
+    for (let copy = 0; copy < 2; copy++) await post.owner('owner@example.org', { title: 'A plan was ended', lines: ['Look in Stripe.'] }, { now: true });
+    assert.deepEqual(went, ['A plan was ended']);
+  });
+
   it('about money that Resend would not take is tried again in ten minutes, and never says what is so no longer', async () => {
     const jo = await enter(), stands = (state) => db.put(`accounts/${jo.id}`, { ...jo, pay: { state } });
     fail = Object.assign(new Error('Resend would not send it: 500'), { unsent: true });
@@ -349,7 +395,7 @@ describe('the emails, from joining to stopping them', () => {
 
   it('come as they join and as the last of a month\'s reels is written, and one that broke is not the last', async () => {
     const cookie = await signIn('jo@example.org');
-    assert.deepEqual(subjects('jo@example.org'), ['number is your Pixel Reel number', "You're in. Make your first reel"]);
+    assert.deepEqual(subjects('jo@example.org'), ['number is your Pixel Reel number', "You're in. 2 free reels every month"]);
     assert.equal(await make(cookie), 200);
     breaks = true;
     assert.equal(await make(cookie), 200);

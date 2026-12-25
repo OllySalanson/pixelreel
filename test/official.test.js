@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, describe, it } from 'node:test';
-import { everyAddress, helpAsked, helpFor, helpOf, helpSent, helpWritten, LIST } from '../service/official.mjs';
+import { after, describe, it, mock } from 'node:test';
+import { everyAddress, helpAsked, helpFor, helpOf, helpSent, helpWritten, LIST, paperOf } from '../service/official.mjs';
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { callsNow, helpSaid, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { callsNow, helpSaid, officialName, ringHref, ringParts, rungAlready, UNCHECKED_SAYS } from '../site/js/official.js';
+import { paperLines } from '../site/js/onpaper.js';
+import { Moment } from '../site/js/quiet.js';
+import { HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
+import { KINDS, troubleIn } from '../site/js/trouble.js';
 import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
@@ -62,6 +66,30 @@ describe('who to ring', () => {
     assert.equal(says('what are the signs of a stroke').says, 'Happening now? {999}', 'asked by whoever is looking at one');
   });
 
+  // "What is carbon monoxide poisoning", for school, had "Go outside. Then ring" over its reel, and "I'm drowning in debt" had 999 and nobody to talk to about it (25 Dec 2026)
+  it('is nobody where what a thing is is asked for school, which keeps its page, and as ever where no school is said', () => {
+    for (const [question, page] of [['what is carbon monoxide poisoning for my science homework', 'Carbon monoxide poisoning'], ['What is drowning? ks2', 'The emergency numbers'], ['what is a heart attack year 6 science', 'Chest pain'], ['what is sepsis for kids', 'Sepsis']]) assert.deepEqual([says(question).says, says(question).page.name.includes(page)], [null, true], question);
+    const rings = { title: 'Carbon monoxide', topic: 'health', scenes: [{ caption: 'You cannot smell it.', say: 'Feel ill? Go outside and ring 999.' }] };
+    assert.equal(helpWritten(helpAsked('what is carbon monoxide poisoning for my homework'), rings).now, undefined, 'though its reel says who to ring');
+    for (const question of ['what is carbon monoxide poisoning', 'carbon monoxide alarm going off', 'my carbon monoxide alarm is beeping what do i do', 'i think we have carbon monoxide in the house']) assert.equal(says(question).says, 'Go outside. Then ring, free. {0800 111 999}', question);
+    for (const question of ['what is sepsis', 'what is a heart attack', 'what is drowning', 'what is this rash that wont fade under a glass', 'what is an overdose']) assert.equal(says(question).says, 'Happening now? {999}', question);
+  });
+
+  it('is the debt line for whoever is drowning in debt, and the police for anybody missing, whatever is said next', () => {
+    for (const question of ['im drowning in debt', 'we are drowning in debt', 'drowning in bills', 'im drowning in all these bills']) assert.equal(says(question).says, 'Ask National Debtline, free. {0808 808 4000}', question);
+    for (const question of ['my son is drowning', 'someone is drowning in the canal', 'he is drowning in the sea at work']) assert.equal(helpFor(question), 'water', question);
+    assert.equal(helpFor('im drowning in homework'), null);
+    for (const question of ['my son is missing', 'my mum with dementia has gone missing', 'my son is missing his coat is still here', 'my daughter is missing her phone rings out', 'my wife is missing her car is at the station', 'my daughter is missing school rang me', 'my son is missing college cant reach him', 'my brother is missing work say he never came in']) assert.equal(helpFor(question), 'missing', question);
+  });
+
+  it('says of a line whose page has no hours that it may be shut, as its other list does', () => {
+    for (const [place, name] of [['GB-SCT', 'adviceScotland'], ['GB-NIR', 'adviceNi']]) {
+      const { rings, then } = ringParts(says('my universal credit is late', place).says), line = HELPLINES[name];
+      assert.deepEqual([rings.map(({ ring }) => ring), then], [[line.ring], 'It may be shut at night and on holidays.']);
+      assert.match(line.when, /it may be shut at night and on holidays$/);
+    }
+  });
+
   it('is for the place the reel is for, and never a number that does not ring there', () => {
     const chest = 'chest pain', fever = 'my toddler has a fever';
     assert.equal(says(chest, 'IE').says, 'Happening now? {112}');
@@ -86,6 +114,24 @@ describe('who to ring', () => {
       const help = helpOf({ from: { what: 'question' }, made: { place }, help: { about: one.id, ...(one.now ? { now: true } : {}) } });
       assert.ok(help.page && (help.says || one.ring === 'page' || !(one.now || one.care)), `${one.id} has a page in ${place}, and somebody to ring where somebody may need it at once`);
     }
+  });
+
+  // somebody in Glasgow asked what bailiffs can do and was sent to GOV.UK's page on what they can do in England, where Scotland has none (25 Dec 2026)
+  it('sends somebody in Scotland or Northern Ireland to their own page, where the law there is another', () => {
+    const page = (asked, place) => says(asked, place).page.url;
+    for (const [asked, scottish, irish] of [
+      ['can bailiffs come in my house', /powers-of-sheriff-officers/, /adviceni\.net\/money-debt/], ['i cant pay my debts', /scotland\/debt-and-money\/help-with-debt/, /adviceni\.net\/money-debt/],
+      ['how do i get my council tax down', /scotland\/housing\/council-s\/council-tax/, /nidirect.*pay-rates/], ['can i get pip for my back', /adult-disability-payment/, /nidirect.*independence-payment/],
+      ['how do i claim carers allowance', /carer-support-payment/, /nidirect.*carers-allowance/], ['my son has been arrested', /arrested-and-held-in-custody-by-the-police-in-scotland/, /nidirect.*custody/],
+      ['how do i take him to court', /simple-procedure/, /nidirect.*small-claims/], ['how do i get a divorce', /scotcourts.*divorce/, /nidirect.*divorce/], ['do i need to make a will', /scotland\/.*wills/, /nidirect.*making-will/]
+    ]) {
+      assert.match(page(asked, 'GB-SCT'), scottish, asked);
+      assert.match(page(asked, 'GB-NIR'), irish, asked);
+      for (const place of ['GB', 'GB-ENG', 'GB-WLS']) assert.match(page(asked, place), /^https:\/\/www\.gov\.uk\//, `${asked}: ${place}`);
+    }
+    assert.equal(helpFor('a sheriff officer has put a letter through my door'), 'sheriff officers');
+    assert.notEqual(helpFor('cardiac arrest what do i do'), 'arrest');
+    assert.equal(helpFor('can i be arrested for this'), 'arrest');
   });
 
   it('may be made more urgent by what the reel says, as its writer knows what somebody only described, and never less', () => {
@@ -191,8 +237,25 @@ describe('who to ring, beside the red line that says to call 999 now (urgent.js)
     assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
     const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(page, /const own999 = callsNow\(urgent\);|own999 = callsNow\(urgent\)/);
-    assert.match(page, /const ringsAbove = \(\) => own999 \|\| Boolean\(\(moment\.trouble && !moment\.quietly\) \|\| moment\.danger\);\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
-    assert.match(page, /if \(ringsAbove\(\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
+    assert.match(page, /const ringsAbove = \(\) => moment\.ringsAll;\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
+    assert.match(page, /if \(ringsAbove\(\) \|\| !besideCard\(help\)\) return;\n {4}if \(!help\.unchecked\) \{ nowChecked\(\); return; \}\n/, 'and not put back as its reel is written');
+  });
+
+  it('stands first beside a card that is only for talking, or for a roof or food, unless that has its numbers already', () => {
+    // "my baby hasnt kicked today" had "You can ring just to talk" over its reel, and "Ring your midwife or maternity unit now" was taken off the page for it (25 Dec 2026)
+    const of = (said, extra = {}) => new Moment({ said, rule: troubleIn(said), ...extra }), hrefs = (kind) => troubleWords(kind, 'GB').lines.map(({ ring }) => ring && ringHref(ring)).filter(Boolean);
+    for (const said of ['my baby hasnt kicked today im 30 weeks', 'my son is missing', 'my son has a rash that doesnt fade when i press a glass on it', 'my pip has been stopped', 'bailiffs are coming tomorrow what can they take', 'i cant pay my council tax']) {
+      const { trouble, ringsAll } = of(said), help = says(said);
+      assert.ok(help?.says, `${said}: the service has somebody to ring`);
+      assert.equal(ringsAll, false, `${said}: ${trouble}`);
+      assert.equal(rungAlready(help, hrefs(trouble ?? 'talk'), '999'), false, `${said}: ${help.says}`);
+    }
+    for (const said of ['my dad hits me', 'my husband hits me', 'i want to die']) assert.equal(of(said).ringsAll, true, `${said}: the card is all there is to ring`);
+    assert.equal(of('my pip has been stopped', { urgent: true }).ringsAll, true);
+    const twice = says('im being evicted');
+    assert.equal(rungAlready(twice, hrefs('street'), '999'), true, `and nobody is said twice: ${twice?.says}`);
+    assert.equal(rungAlready({ says: 'Happening now? {999}' }, ['tel:999'], '999'), false);
+    assert.equal(rungAlready(null, []), false);
   });
 
   it('stays where the rules only wonder, or nothing was typed here', () => {
@@ -248,10 +311,68 @@ describe('a reel about somebody\'s health', () => {
     const written = await reels.status(id);
     assert.match(helpOf(written).says, /0808 2000 247/);
     assert.equal(helpSent(written), null);
+    assert.equal(paperOf(written), null, 'nor anybody who picks up the sheet its maker printed for the fridge');
     const debt = await reels.begin('Your reel', { ...FROM, notes: ['they say bailiffs will come'] });
     await reels.write(debt.id, about('When bailiffs come', 'You do not have to let bailiffs in.', 'money'), { asked: 'bailiffs' });
     await reels.idle();
-    assert.match(helpSent(await reels.status(debt.id)).says, /National Debtline/, 'and one that shows it says it to anybody');
+    const owed = await reels.status(debt.id);
+    assert.match(helpSent(owed).says, /National Debtline/, 'and one that shows it says it to anybody');
+    const paper = paperOf(owed), said = paperLines(paper, null, 'GB-ENG');
+    assert.deepEqual([paper.unchecked, Boolean(paper.page)], [true, true]);
+    assert.deepEqual(said.map(({ name }) => name), ['sheet-unchecked', 'sheet-ring', 'sheet-page']);
+    assert.match(said[1].words, /National Debtline.*0808 808 4000/s, 'who to ring first, as on the page of whoever is sent it');
+    assert.doesNotMatch(said[1].words, /[{}|]|Shut now|Opens /, 'and not when it opens, which is not so by Tuesday');
+    assert.equal(said[0].words, UNCHECKED_SAYS);
+    assert.ok(said[2].words.endsWith(` ${paper.page.url}`), 'its address written out, as a link on paper cannot be pressed');
+    assert.deepEqual([paperLines(null), paperLines(undefined), paperLines({ says: null, page: null, unchecked: false })], [[], [], []], 'nothing of an ordinary one');
+  });
+
+  // the checker of it, 25 Dec 2026: of a gas leak the paper said "Nobody has checked this reel yet." and a web address, and not the number its page opens on
+  it('prints who to ring as well, by the reel alone, with 999 in the place of "Nobody has checked" where the page has it so', async () => {
+    const said = (paper, reel, place = 'GB-ENG', playful = false) => paperLines(paper, reel, place, playful).map(({ words }) => words);
+    const reelOf = (title, say) => ({ title, scenes: [{ title, caption: say, say, picture: { type: 'big', text: 'NOW' } }] });
+    const page = { name: 'Paracetamol for adults', site: 'NHS', url: 'https://www.nhs.uk/medicines/paracetamol-for-adults/' };
+    assert.deepEqual(said({ says: 'Ask a pharmacist. {111|for advice} {999|in danger}', page, unchecked: true }, reelOf('Ibuprofen with paracetamol', 'Many adults can take both.')),
+      [UNCHECKED_SAYS, 'Ask a pharmacist. 111 for advice. 999 in danger.', `The official page: ${officialName(page)}. ${page.url}`]);
+    const danger = said({ says: 'Happening now? {999}', page: null, unchecked: true, moment: 'danger' }, reelOf('Chest pain: what to do', 'Ring 999 now.'));
+    assert.deepEqual([danger.length, /999/.test(danger[0]), danger.includes(UNCHECKED_SAYS)], [1, true, false], 'said once, with nothing beside it to make anybody doubt it');
+    const home = { says: null, page: null, unchecked: true, moment: 'home' }, hurt = reelOf('Leaving a violent home', 'You can ring for help.');
+    assert.deepEqual(said(home, hurt), ['In danger now? Call 999. National Domestic Abuse Helpline: 0808 2000 247. Childline, if you are under 19: 0800 1111. Samaritans: 116 123.'], 'every line of its card, and who it is for');
+    assert.match(said(home, hurt, 'GB-SCT')[0], /0800 027 1234/, 'in Scotland its own');
+    assert.match(said(home, hurt, 'GB')[0], /0808 2000 247\. Not in England\? .*0800 027 1234/, 'and where nobody knows which nation, each');
+    // the gentlest cards leave the line about just what was asked beside them, and the word that nobody has checked it
+    const low = said({ says: 'Ask a pharmacist. {111|for advice} {999|in danger}', page: null, unchecked: true, moment: 'low' }, reelOf('Feeling low', 'You can ring somebody.'));
+    assert.deepEqual([low[1], low[0], low.length], ['Ask a pharmacist. 111 for advice. 999 in danger.', UNCHECKED_SAYS, 3]);
+    assert.match(low[2], /116 123/);
+    assert.equal(paperOf({ from: { what: 'question' }, topic: 'food', facts: 'passed' }), null);
+    assert.deepEqual(paperOf({ from: { what: 'question' }, topic: 'food', facts: 'passed' }, null, { made: 'home' }), { says: null, page: null, unchecked: false, moment: 'home' }, 'though its facts are known to stand');
+  });
+
+  // the checker of that mend, the same day: the gas leak's sheet had 999 alone, and what is so only at the hour it was printed was printed as if it always were
+  it('prints the line for just this danger, both numbers of a line that has two, and when each is open, whatever the time is', () => {
+    const say = (moment, place, reel, more = {}) => paperLines({ says: null, page: null, unchecked: true, moment, ...more }, { title: 'About this', scenes: [{ say: reel, caption: reel }] }, place).map(({ words }) => words).join(' | ');
+    const gas = 'If you smell gas, go outside, and ring the gas emergency line.';
+    assert.equal(say('danger', 'GB-ENG', gas, { quietly: true }), 'In danger now? Call 999. Smell gas? You can call 0800 111 999.');
+    assert.match(say('danger', 'GB-NIR', gas, { quietly: true }), /0800 002 001/, 'and in Northern Ireland its own');
+    assert.match(say('danger', 'GB-ENG', 'A power line is down in the road. Stay well away from the cable.', { quietly: true }), /Call 999\. .*\b105\b/);
+    const both = 'Forced Marriage Unit: 020 7008 0151 (9am to 5pm on weekdays), or 020 7008 5000 at night, at weekends and on holidays.';
+    for (const now of ['2026-12-25T10:00Z', '2027-01-05T11:00Z']) {
+      mock.timers.enable({ apis: ['Date'], now: Date.parse(now) });
+      try { assert.ok(say('marry', 'GB-ENG', 'Nobody may make you marry.').includes(both), now); } finally { mock.timers.reset(); }
+    }
+    assert.match(say('home', 'IE', 'Leaving a violent home.'), /Samaritans: 116 123 \(not from a hidden number\)\./, 'where a hidden number does not get through');
+    assert.match(say('street', 'GB-NIR', 'If you lose your home.'), /at night, if you have nowhere to sleep: 03448 920 908 \(.*By day, 03448 920 900\)/);
+    assert.match(say('street', 'GB', 'If you lose your home.'), /https:\/\/www\.gov\.uk\/if-youre-homeless-at-risk-of-homelessness Shelter/, 'an address with no stop after it, as somebody types what they see');
+    assert.match(say('low', 'JP', 'You can ring somebody.'), /In danger now\? Call your emergency number\.$/, 'and what to do in danger where no number is known');
+    for (const [kind, lines] of KINDS.map((kind) => [kind, say(kind, 'GB', 'You can ring somebody.')])) assert.doesNotMatch(lines, /undefined|null|\(\)|\bfree\b|day and night|Shut now|Opens /, kind);
+  });
+
+  it('prints who to ring from what the reel says itself, where nothing was known of it, and no number twice', () => {
+    const reel = { title: 'If you are hurt at school', scenes: [{ say: 'It is not your fault. You can ring Childline.', caption: 'It is not your fault.' }] };
+    assert.match(paperLines(null, reel, 'GB-ENG').map(({ words }) => words).join(' '), /Childline, if you are under 19: 0800 1111\./, 'as over a friend\'s player');
+    assert.deepEqual(paperLines(null, { title: 'Why the sea is salty', scenes: [{ say: 'Rain wears rock away.', caption: 'Rain' }] }, 'GB-ENG'), []);
+    const rent = paperLines({ says: 'Ask Citizens Advice, free. {0800 028 1456}', page: null, unchecked: false, moment: 'street' }, { title: 'If you lose your home', scenes: [{ say: 'Ask for help.', caption: 'Ask' }] }, 'GB').map(({ words }) => words).join(' ');
+    assert.equal(rent.split('0800 028 1456').length, 2, 'it is one of the four nations\' in the card');
   });
 
   it('is not called unchecked once its facts are, nor is a copy of it kept for the next to ask', async () => {

@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { carefulOf, createWriter, plainlyAsks, writeChecked } from '../service/writer.mjs';
+import { askedOnLines, carefulOf, createWriter, plainlyAsks, writeChecked } from '../service/writer.mjs';
 
 const RETURNS = 'Explain this to customers: You can return most things within 28 days of buying them if you have your receipt and they are unused. We will refund the card you paid with within 5 working days. Earrings, underwear and opened food cannot be returned. Sale items can be exchanged but not refunded. If something is faulty, bring it back within 6 months and we will repair it, replace it or give your money back.';
 const BIKES = 'Sam\'s Cycles, 14 Mill Street, Ludlow. Free safety check on any bike in January. Open Tuesday to Saturday, 9 till 5. Call 01584 550142.';
@@ -23,6 +23,14 @@ function fakeClient(...replies) {
   } } } };
 }
 const requestOf = (client, i = 0) => client.asked[i].messages[0].content;
+
+describe('a question typed on two lines', () => {
+  it('is told from a notice, which is told as it is written', () => {
+    for (const asked of ['My gas bill says "estimated".\nWhat does that mean?', 'We rent our flat.\nCan our landlord raise the rent twice?', 'Is it safe?\nWhat does it cost?']) assert.equal(askedOnLines(asked), true, asked);
+    // an office's own words, with a request for its end, were answered as if they had been somebody's question (25 Dec 2026)
+    for (const paper of ['Our records show the April rent has not been paid.\nCan this be paid today please?', 'We have found a black glove by the pool.\nDoes anyone know whose it is?', 'I have two tickets for Friday.\nWould anybody like them?', 'Dear all, our hall is cold.\nCan we fix it?', 'Pay by Friday.\nWho has not paid?']) assert.equal(askedOnLines(paper), false, paper);
+  });
+});
 
 describe('a few words that may be somebody\'s own', () => {
   it('knows what plainly asks, and leaves the rest to whoever writes the reel', () => {

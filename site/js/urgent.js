@@ -99,9 +99,18 @@ export function tidied(words) {
 }
 
 /** How a goodbye letter says it (24 Dec 2026): that whoever wrote it will be gone, not that a sale will, nor that they will be home before the postcard. */
-export const BY_THE_TIME = '(?:by the time|when|if|once) (?:you|u|youre|you are|anyone|anybody|somebody|someone)(?: is)? (?:read|reads|reading|get|gets|find|finds|see|sees) (?:this|it)(?: note| letter| message| text)?'
-  + '(?: (?!the |we )[a-z]+){0,3} (?:(?:i|ill|im|ive|me)(?: [a-z]+){0,3} (?:gone(?! (?:on|to|for|home|back|out|shopping|away for))|not (?:be )?here|wont be here|isnt here|no longer here|dead|stopped|hurt|hurting|done it|over|at peace)'
-  + '|(?:it|itll)(?: [a-z]+){0,3} (?:over|too late(?! (?:to|for))|done))';
+const YOU_READ = '(?:you|u|your|youre|you are|anyone|anybody|somebody|someone)', THEY_READ = '(?:they|she|he|everyone|everybody|people|(?:my |our )?(?:mum|mom|mam|dad|nan|gran|grandma|grandad|husband|wife|partner|brother|sister|son|daughter|kids|children|family|parents|friends?|boyfriend|girlfriend|teacher))';
+const NOTE = '(?: note| letter| message| text)?', THEN = '(?: (?!the |we )[a-z]+){0,3} ';
+const READS_THIS = `(?:(?:by the time|when|if|once) ${YOU_READ}(?: is)? (?:read|reads|reading|open|opens|get|gets|find|finds|see|sees) (?:this|it)${NOTE}|by the time ${THEY_READ} (?:read|reads|open|opens|get|gets|find|finds|see|sees) (?:this|it)${NOTE}`
+  + `|(?:by the time|when|once) this${NOTE} (?:gets to|reaches) (?:${YOU_READ}|${THEY_READ})|by the time this${NOTE} is (?:read|found|opened))${THEN}`;
+/** Gone, as somebody says it of themselves in a goodbye: never gone to the shops, or back in five minutes. */
+const GONE = 'gone(?! (?:on|to(?! (?:sleep for ?ever|sleep for good|heaven|a better place|be with))|for(?! (?:good|ever|always))|home|back|out|away for|till|until|by (?:bus|train|car|plane)|all (?:day|week|morning|afternoon)|this (?:morning|afternoon|evening|week|weekend|month)|(?!missing)[a-z]+ing|from (?:class|year|reception)|from (?:the|my) (?:office|shop|school|site|hotel|desk|building|meeting|house|flat|town|country))(?= ))|not (?:be )?here|wont be here|isnt here|no longer here|at peace', NOT_BACK = '(?!(?: [a-z]+){0,6} back (?:in|at|by|for|before|after|on|soon|later|tonight|tomorrow|next|this|monday|tuesday|wednesday|thursday|friday|saturday|sunday)(?= ))';
+export const BY_THE_TIME = `${READS_THIS}(?:(?:i|ill|im|ive|me)(?: [a-z]+){0,3} (?:${GONE}|dead(?! (?:chuffed|happy|pleased|proud|excited|tired|good|busy|jealous|rich|famous|old|funny|nervous|bored|hungry|grateful|quick|late|on (?:my|our) feet|on time|on it|to the world|asleep|beat|drunk|certain|sure|serious|keen|set|against|right|nice|lucky|cool|posh|smart|easy)(?= ))|stopped|hurt(?! my (?:thumb|finger|toe|foot|ankle|knee|back|nose|elbow)(?= ))|hurting|done it|over(?! (?:the |[a-z]*(?:teen|ty) |twelve |eleven |ten |[0-9]|at |there |here |to |in |on |for |from |with |your |my |his |her |our |their |you |him |them )))${NOT_BACK}`
+  + '|(?:it|itll)(?: [a-z]+){0,3} (?:over|too late(?! (?:to|for))|done))'
+  // where it is somebody else who reads it, only that they will be gone: "when mum reads this im dead" is a school report, and "if she finds it" a broken vase
+  + `|(?:when|once) ${THEY_READ} reads? (?:this|it)${NOTE}${THEN}(?:i|ill|im)(?: [a-z]+){0,3} (?:${GONE})${NOT_BACK}`;
+/** The same, that they will be with somebody who may have died: "by the time you read this i will be with nan". She may only live round the corner, so it brings who to talk to and no 999; and nothing where the line goes on to say what they will do there. */
+export const WITH_THEM = `${READS_THIS}(?:i|ill|im)(?: [a-z]+){0,2} with (?:(?:my|our) )?(?:[a-z]+ )?(?:nan|grandad|mum|dad|brother|sister|uncle|auntie|aunt|son|daughter|husband|wife|friend|baby|him|her|them|god|jesus|angels)(?: again| now| in heaven)*(?= (?:$|\\.|and ))`;
 /** That somebody cannot go on, but not on a trip, a ride or the computer: a school's letter says a child cannot without a form. */
 export const CANT_GO_ON = 'cant go on(?! (?:(?:the|a|an|this|that|any|our|your|my|his|her|their|school|next|class|year) )*(?:trips?|visits?|holidays?|outing|coach|bus|train|plane|ride|slide|swings?|trampoline|computer|internet|tablet|phone|ipad|xbox|playstation|motorway|website|course)(?: |$))';
 
@@ -173,7 +182,7 @@ const SIGNS = [
   // sudden, severe pain in a testicle
   { must: [has('sudden|suddenly|severe|agony|excruciating|unbearable|killing|twisted|throbbing|woke|doubled|crying|really|so bad|so much|so sore|swollen|swelled|just started|came on|massive|insane|screaming|like hell|loads|this bad|curled up|higher|being sick|been sick|feels sick|feel sick|really sore|a lot|sharp|from nowhere|out of nowhere|an hour ago')], says: [near('privates|crotch|groin|down below|private parts|his bits|my bits', 'pain|hurt|hurts|hurting|agony|holding|clutching|sore|throbbing', 7), has('sore ball|sore balls'), near('testicle|testicles|testical|testicals|testis|balls|bollock|bollocks|nutsack|ballsack|scrotum|left ball|right ball|one ball|one of my balls|one of his balls|my nuts|his nuts|left nut|right nut|my nut|his nut|nads|my ball|his ball', 'pain|pains|painful|hurt|hurts|hurting|agony|killing|excruciating|unbearable|twisted|sore|throb|throbs|throbbing|aching|ache', 9)], not: [has('self exam|self check|itchy|itching|shaving|shave|kick a ball|kicking a ball|needs a wee|period|tennis|golf|ball pit|juggling')] },
   // somebody who cannot keep themselves or somebody else safe, or has badly hurt themselves or taken an overdose to
-  { harm: true, any: true, says: [near('kill|killing|hang|hanging|stab|shoot|drown', 'myself|himself|herself|themself|themselves', 0), has('end my life|ending my life|take my own life|taking my own life|take my life|painless way to die|easiest way to die|quickest way to die|best way to die|how to commit suicide')], not: [has(`${LAUGHED}|suicide squad|exercise|the gym`)] },
+  { harm: true, any: true, says: [near('kill|killing|hang|hanging|stab|shoot|drown', 'myself|himself|herself|themself|themselves', 0), has(BY_THE_TIME), has('end my life|ending my life|take my own life|taking my own life|take my life|painless way to die|easiest way to die|quickest way to die|best way to die|how to commit suicide')], not: [has(`${LAUGHED}|suicide squad|exercise|the gym`)] },
   { harm: true, says: [near('want|wants|wanting|wanna|going|gonna|might|urge|urges|thinking|thoughts|threatening|threatened|keep|keeps|been|purpose|scared|afraid|trying|tried|started', '(?:hurt|hurting|harm|harming|cut|cutting|burning) (?:myself|himself|herself|themselves)|self harm|self harming', 5), has('suicidal|suicide|kms|want to die|wants to die|wanting to die|wanna die|ready to die|rather be dead|wish i was dead|wish i were dead|wishes he was dead|wishes she was dead|better off dead|better off without me|dont want to be here anymore|dont want to be here any more|dont want to be alive|doesnt want to be alive|dont want to live|doesnt want to live|doesnt want to be here anymore|doesnt want to be here any more|dont want to wake up|' + CANT_GO_ON + '|' + BY_THE_TIME + '|no point living|no point in living|no reason to live|end it all|ending it all|end it tonight|end his life|end her life|end their life|take his own life|take her own life|slit my wrists|slit my wrist|cut my wrists|cut my wrist|cut his wrists|cut her wrists|slit her wrists|slit his wrists|jump off a bridge|jump off the bridge|jump in front of a|standing on a bridge|on the bridge saying|on a bridge saying|unalive|unaliving|cant do this anymore|cant do this any more|cant take it anymore|cant take it any more|cant take this anymore|nothing to live for|life isnt worth|not worth living|better off if i|better off without him|better off without her|want it all to end|wants it all to end|want it to end|wants it to end|wants to end it|want to end it|voices telling|voices are telling|voice telling|voices tell|overdose|overdosed|overdosing'), near('cant|dont|wont|not|unsafe|scared', 'keep myself safe|keep him safe|keep her safe|keep them safe|keep us safe|feel safe with myself|trust myself|safe on my own|safe alone|safe to be alone|safe by myself', 6), near('goodbye', 'texted|text|texts|messaged|message|messages|sent|note|letter', 4), near('(?:cut|cutting) (?:myself|himself|herself)', 'really deep|deep|on purpose|again|wont go to hospital|her arms|his arms|my arms|thighs', 7)], not: [has(`${LAUGHED}|suicide squad|suicide rates|suicide prevention|my ex|embarrassed|embarrassing|shaving|vitamin|vitamins|cringe|leaving do|new job|colleague|retiring|kitchen|butter|fork|sharpen|chef|jump in front of a camera|bungee|parachute`)] },
   // and somebody else: "im going to kill her lol" is about the last chips
   { harm: true, says: [near('going to|gonna|threatening to|threatened to|might|scared ill|afraid ill|urge to|urges to|about to|says hell|says shell|worried ill', '(?:hurt|kill|harm|stab) (?:someone|somebody|him|her|them|us|me|my|the baby|people|mum|dad|mom|gran|nan)', 2), near('knife|gun|weapon', 'threatening|threatened|waving|hes got a|shes got a|has got a|with a|locked in|locked himself|locked herself', 3), near('want to|wanna', '(?:hurt|harm|stab) (?:someone|somebody|people|the baby|my baby)', 1)], not: [has(`laughing|lol|haha|suicide squad|suicide rates|suicide prevention|my ex|embarrassed|embarrassing|shaving|vitamin|vitamins|cringe|leaving do|new job|colleague|retiring|kitchen|butter|fork|sharpen|chef|jump in front of a camera|bungee|parachute`)] },
@@ -183,7 +192,7 @@ const SIGNS = [
 /** For school, a story, a course, or about a word: nobody is in danger. */
 export const TOLD = has('(?:for|my|an|the|writing|write) (?:an |a |my |the |our )?(?:[a-z]+ )?(?:essay|homework|coursework|assignment)|for (?:my|a|an|the|our) (?:[a-z]+ )?(?:exam|class|lesson|course|quiz|presentation|talk|assembly|story|book|drama|novel|blog|podcast|poster|report)|that [a-z ]{0,20}episode|episode of|episode with|episode where|greys anatomy|titanic|holby|homework question|for homework|for my homework|for her homework|for his homework|biology homework|science homework|history homework|homework on|homework about|essay on|essay about|for my essay|gcse|gcses|a level biology|coursework|dissertation|thesis|for a school|school report|school project|school talk|school safety|science project|project on|project about|doing a project|for assembly|presentation on|presentation about|for a presentation|novel|in my story|for my story|a story about|the story of|short story|my character|a character|character in|in a film|in the film|film where|a film about|the film|in a movie|movie where|a movie about|the movie|an episode|the episode|a tv show|tv show|soap opera|video game|computer game|board game|the song|a song|lyrics|a poem|a cartoon|a joke about|first aid course|first aid class|first aid quiz|first aid training|first aid badge|for first aid|cpr training|cpr course|scout badge|guide badge|pub quiz|for a quiz|figure of speech|the phrase|the saying|the expression|an idiom|idiom|proverb|pretend a|pretend to|imagine a|for a class|health class|on the news|in the news|documentary|war history|in history|victorian|victorians|medieval|the romans|roman|minecraft|roblox|zombie|zombies|vampire|dragon|teaching my|to teach|how do you teach|learning for|for my book|writing a|vet|vets');
 /** Homework that is only late, or lost, or not done: "sorry about my homework again my dad hits me" was read as a story (24 Dec 2026). Not homework they ask for help with, or say what is about. */
-const LATE = new RegExp(' (?:(?:about|done|do|did|doing|finish|finished|forgot|lost|got|had|hand|handed|give|given|giving|have|has|not|no|late|tore|ripped|threw|burnt|burned|broke|ruined|over|because of|cos of|till|until)(?: in| up| out| of)? (?:my|the|his|her|their|our|any|it|that|all)? ?(?:[a-z]+ )?homework'
+const LATE = new RegExp(' (?:(?:about|done|do|did|doing|finish|finished|forgot|lost|got|had|hand|handed|give|given|giving|have|has|not|no|late|behind|tore|ripped|threw|burnt|burned|broke|ruined|over|because of|cos of|till|until)(?: in| up| out| of| with| on)? (?:my|the|his|her|their|our|any|it|that|all)? ?(?:[a-z]+ )?homework'
   + '|(?:when|if|unless|because|cos|cause|and|but|as)? ?(?:my|the|his|her|their|our)? ?homework (?:is |was |isnt |wasnt |not |aint |gets? |got )*(?:late|done|wrong|bad|messy|finished|lost|missing|forgotten|ruined|rubbish|again))'
   + '(?! (?:is |was )?(?:on|about|question|questions|for|says|asks|help)( |$))', 'g');
 /** Whether `said` (tidied) is about a story, or for homework, and nobody's own. */
@@ -248,15 +257,29 @@ export function urgentWords(kind, place = ANYWHERE) {
   const country = place === ANYWHERE ? null : countryOf(place), number = emergencyNumber(place);
   const hospital = HOSPITALS[country] ?? 'the nearest hospital';
   const go = number ? [{ ring: number, says: `Call ${number}` }, ` or go to ${hospital} now.`] : [`Call your emergency number now, or go to ${hospital}.`];
+  const talk = TALK[country], toTalk = talk && ['To talk to somebody, day or night, ', { ring: talk[2], says: `call ${talk[0]} free on ${talk[1]}` }];
+  if (kind === 'engine' && talk) return { first: dangerWords(kind, place, number).first, then: toTalk };
   if (DANGERS.includes(kind)) return dangerWords(kind, place, number);
   if (/^told/.test(kind)) return toldWords(kind, place, number);
   if (kind === 'unsure') return { first: ['Very ill, or badly hurt?'], then: go };
   if (kind === 'harm') {
     // (no full stop after a number: on a phone it stood on a line of its own)
-    const talk = TALK[country];
-    return { first: go, then: talk ? ['To talk to somebody, day or night, ', { ring: talk[2], says: `call ${talk[0]} free on ${talk[1]}` }] : ['Please tell somebody near you now. You do not have to be alone with this.'] };
+    return { first: go, then: toTalk || ['Please tell somebody near you now. You do not have to be alone with this.'] };
   }
   return { first: go, then: ['This could be an emergency. Please don\u2019t wait for a reel.'] };
+}
+
+/**
+ * A link to ring `href` that `says` it, in `doc`. A number in more than one piece keeps its order, and a translator leaves it alone: after a word in Arabic, Urdu or Persian a browser puts "116 123" as
+ * "123 116", which rang right when it was pressed, and wrong when it was read off a laptop (25 Dec 2026).
+ */
+export function numberLink(doc, href, says) {
+  const [, words, number] = /^(.*?)(\+?\d[\d ]* \d+)$/.exec(says) ?? [], link = doc.createElement('a'), keeps = { dir: 'ltr', translate: false, textContent: number };
+  link.href = href;
+  if (!number) link.textContent = says;
+  else if (!words) Object.assign(link, keeps);
+  else link.append(words, Object.assign(doc.createElement('span'), keeps));
+  return link;
 }
 
 /** Says `kind` in `holder` (role="alert", so it is read out as it comes), or takes the line away where it is null. */
@@ -266,7 +289,7 @@ export function sayUrgent(holder, kind, place = ANYWHERE) {
   const doc = holder.ownerDocument, { first, then } = urgentWords(kind, place);
   const line = (parts, className) => {
     const p = Object.assign(doc.createElement('p'), { className });
-    p.append(...parts.map((part) => (typeof part === 'string' ? part : Object.assign(doc.createElement('a'), { href: `tel:${part.ring}`, textContent: part.says }))));
+    p.append(...parts.map((part) => (typeof part === 'string' ? part : numberLink(doc, `tel:${part.ring}`, part.says))));
     return p;
   };
   holder.dataset.kind = kind;
@@ -278,13 +301,18 @@ export function sayUrgent(holder, kind, place = ANYWHERE) {
 const URGENT = 'pixelreel-urgent';
 
 /** Notes for reel `id`'s own page that what it was asked is `kind`, and whether a `grown` up told it of a child (grownUpTells, trouble.js), in `storage` (the tab's sessionStorage, gone with the tab). */
-export function noteUrgent(storage, id, kind, { grown = false } = {}) {
-  try { if (kind || grown) storage?.setItem(URGENT, JSON.stringify({ id, kind, ...(grown ? { grown } : {}) })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
+export function noteUrgent(storage, id, kind, { grown = false, also = null } = {}) {
+  try { if (kind || grown) storage?.setItem(URGENT, JSON.stringify({ id, kind, ...(grown ? { grown } : {}), ...(also ? { also } : {}) })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
 }
 
 /** Whether it was noted of reel `id` in this tab that a grown-up told of a child. */
 export function grownOf(storage, id) {
   try { const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null'); return kept?.id === id && kept.grown === true; } catch { return false; }
+}
+
+/** Who was noted of reel `id` in this tab to hurt whoever asked for it, where something else goes first (alsoIn, trouble.js), or null. */
+export function alsoOf(storage, id) {
+  try { const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null'); return kept?.id === id && /^[a-z]+$/.test(kept.also) ? kept.also : null; } catch { return null; }
 }
 
 /** What was noted of reel `id` in this tab (noteUrgent), or null. */

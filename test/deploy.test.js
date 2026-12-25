@@ -5,9 +5,9 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { askGitHub, changedSettings, settingsOf } from '../scripts/deploy.mjs';
+import { askGitHub, changedSettings, notOver, servedCommit, settingsOf, wayBack } from '../scripts/deploy.mjs';
 import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
-import { keptNote, liveCheck, openPage, steady, wwwFault } from '../scripts/live-check.mjs';
+import { keptNote, liveCheck, logErrors, openPage, steady, unreadNote, wwwFault } from '../scripts/live-check.mjs';
 import { createService, properHome } from '../service/server.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -24,6 +24,17 @@ const service = ({ env = [], version = '582.0.0', memory = '4Gi' } = {}) => ({
       }
     }
   }
+});
+
+describe('what the live check takes for wrong in the log', () => {
+  // "the front door stays off: PIXELREEL_STOP must be pounds" has no word of an error in it, and the live check passed with no robot check and no accounts (25 Dec 2026)
+  it('is a part of the service that has switched itself off, as well as an error', () => {
+    let filter = '';
+    assert.deepEqual(logErrors({ since: '2026-12-25T00:00:00Z', run: (args) => { filter = args[2]; return '[]'; } }), []);
+    const words = new RegExp(/textPayload=~"\(\?i\)([^"]+)"/.exec(filter)[1], 'i');
+    for (const line of ['the front door stays off: PIXELREEL_STOP must be pounds and pence', 'the till stays off: no key', 'TypeError: x is not a function']) assert.match(line, words);
+    assert.doesNotMatch('left: {"queued":0}', words);
+  });
 });
 
 describe('asking GitHub whether main is green', () => {
@@ -112,6 +123,14 @@ describe('the live check', () => {
     assert.equal(await reels.status(made), null, 'the check leaves no reel behind');
   });
 
+  it('names the films on the wall with a line nobody has read, and only asks', async () => {
+    const asked = [], fetch = (more) => async (url, how) => { asked.push(`${how?.method ?? 'GET'} ${url}`); return { json: async () => ({ clips: [], ...(more.some((name) => url.includes(`/${name}/`)) ? { more: true } : {}) }) }; };
+    assert.equal(await unreadNote('https://site.example', { fetch: fetch([]), names: ['a', 'b'] }), null);
+    assert.deepEqual(asked.sort(), ['a', 'b'].map((name) => `GET https://site.example/reels/${name}/audio/manifest.json`));
+    assert.match(await unreadNote('https://site.example', { fetch: fetch(['b']), names: ['a', 'b'] }), /^note: 1 of the 2 films on the wall has a line nobody has read, .*: b$/);
+    assert.match(await unreadNote('https://site.example', { fetch: fetch([...'abcdefg']), names: [...'abcdefg'] }), /^note: 7 of the 7 .* have .*: a, b, c, d, e and more$/);
+  });
+
   it('says how many of the things to try are kept ready, where any are, and never fails for it', () => {
     assert.equal(keptNote({ commit: 'abc', kept: { ready: 8, of: 8 } }), 'note: all 8 things to try are kept ready');
     assert.equal(keptNote({ commit: 'abc', kept: { ready: 3, of: 8 } }), 'note: 3 of the 8 things to try were made by the reel maker as it is now; the rest play as they are, and nothing need be done');
@@ -178,27 +197,59 @@ describe('a request that does not get through', () => {
   });
 });
 
+describe('a release beside another, and one that goes wrong', () => {
+  const holds = (one, other) => [['old', 'mine'], ['older', 'mine'], ['mine', 'newer']].some(([a, b]) => a === one && b === other);
+
+  it('never goes over a version it has not got in it: the newer of two may have landed first', () => {
+    assert.match(notOver('newer', 'mine', holds), /live serves newer, which mine has not got in it.*Start again from main/);
+    for (const serves of ['old', 'older', 'mine']) assert.equal(notOver(serves, 'mine', holds), null, `over ${serves}, which it has, or one gone back to`);
+  });
+
+  it('goes out where live says nothing: it may be what puts the site right', async () => {
+    const waits = [], says = (answer) => servedCommit({ service: 'https://x', wait: async (ms) => { waits.push(ms); }, fetch: async (url) => { assert.equal(url, 'https://x/version'); return answer(); } });
+    assert.equal(await says(() => Response.json({ commit: 'old' })), 'old');
+    let died = 0;
+    assert.equal(await says(() => { if (++died < 3) throw new Error('other side closed'); return Response.json({ commit: 'newer' }); }), 'newer', 'one connection that died is asked again, or the guard is passed by');
+    assert.equal(waits.length, 2);
+    for (const answer of [() => { throw new Error('other side closed'); }, () => new Response('Service Unavailable', { status: 503 }), () => Response.json({})]) {
+      const serves = await says(answer);
+      assert.deepEqual([serves, notOver(serves, 'mine', holds)], [null, null]);
+    }
+  });
+
+  it('says how to go back to the revision before, known or not which serves now, and nothing where that one still serves', () => {
+    assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00010-def'), 'To put back the revision that served before: npm run rollback -- pixelreel-00009-abc');
+    assert.match(wayBack('pixelreel-00009-abc', null), /^Which revision serves could not be asked.*if another serves now and is wrong, npm run rollback -- pixelreel-00009-abc$/);
+    assert.match(wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc', true), /^Live is held on pixelreel-00009-abc.*npm run rollback -- --latest$/);
+    assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc', true, false), 'Live is held on pixelreel-00009-abc, as before this release. Nothing new was put there.', 'the newest there is may be the bad one');
+    // it said to go back to the one that served still, which would have held the next release off live (25 Dec 2026)
+    assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc'), 'pixelreel-00009-abc serves still, as before this release: there is nothing to put back.');
+    assert.equal(wayBack(undefined, 'pixelreel-00010-def'), 'To put an earlier revision back: npm run rollback');
+  });
+});
+
 describe('rolling back', () => {
   /** Stands in for gcloud: what is serving, the revisions, and every call it was asked. */
-  const gcloud = (serving = 'pixelreel-00183-drw') => {
+  const gcloud = (serving = 'pixelreel-00283-drw') => {
     const calls = [];
     const run = (args) => {
       calls.push(args.join(' '));
       if (args[1] === 'services' && args[2] === 'describe') return serving;
-      if (args[1] === 'services' && args[2] === 'update-traffic') { serving = args.find((a) => a.startsWith('--to-revisions='))?.split('=')[1] ?? 'pixelreel-00183-drw'; return ''; }
-      if (args[1] === 'revisions') return 'pixelreel-00183-drw\t2026-12-18T08:51:49Z\npixelreel-00168-lq8\t2026-12-18T01:53:49Z\npixelreel-00167-gwj\t2026-12-18T01:24:00Z';
+      if (args[1] === 'services' && args[2] === 'update-traffic') { serving = args.find((a) => a.startsWith('--to-revisions='))?.split('=')[1] ?? 'pixelreel-00283-drw'; return ''; }
+      if (args[1] === 'revisions') return 'pixelreel-00283-drw\t2026-12-18T08:51:49Z\npixelreel-00248-8bw\t2026-12-18T01:53:49Z\npixelreel-00167-gwj\t2026-12-18T01:24:00Z';
       throw new Error(`not expected: ${args.join(' ')}`);
     };
     return { run, calls, moved: () => calls.filter((c) => c.includes('update-traffic')) };
   };
 
-  it('knows a revision too old for the store by its number: one built before pull 678 deletes every typed question\'s kept reel', () => {
-    assert.equal(numberOf('pixelreel-00168-lq8'), 168);
+  it('knows a revision too old by its number: one built before pull 678 deletes every typed question\'s kept reel', () => {
+    assert.equal(numberOf('pixelreel-00248-8bw'), 248);
     assert.equal(numberOf('pixelreel-latest'), null);
     assert.match(tooOld('pixelreel-00167-gwj'), /before pull 678.*deletes every typed question's kept reel/);
     assert.match(tooOld('pixelreel-00019-g9r'), /pull 678/);
-    assert.equal(tooOld('pixelreel-00168-lq8'), null, 'the first built after it');
-    assert.equal(tooOld('pixelreel-00183-drw'), null);
+    for (const old of ['pixelreel-00168-lq8', 'pixelreel-00247-c7v']) assert.match(tooOld(old), /before pull 1145.*what was typed/, 'nor one that tells a reel\'s words to whoever has its link');
+    assert.equal(tooOld('pixelreel-00248-8bw'), null, 'the first built after it');
+    assert.equal(tooOld('pixelreel-00283-drw'), null);
   });
 
   it('refuses to send traffic to a revision too old, unless forced', () => {
@@ -213,8 +264,8 @@ describe('rolling back', () => {
 
   it('sends traffic to a revision new enough, and back to the newest once it is put right', () => {
     const cloud = gcloud(), said = [];
-    assert.equal(rollback(['pixelreel-00168-lq8'], { run: cloud.run, out: (line) => said.push(line) }), 0);
-    assert.deepEqual(said, ['Live traffic is on pixelreel-00168-lq8.', 'A deploy now gets no traffic until it is sent there: once main is put right, npm run deploy, then npm run rollback -- --latest.']);
+    assert.equal(rollback(['pixelreel-00248-8bw'], { run: cloud.run, out: (line) => said.push(line) }), 0);
+    assert.deepEqual(said, ['Live traffic is on pixelreel-00248-8bw.', 'A deploy now gets no traffic until it is sent there: once main is put right, npm run deploy, then npm run rollback -- --latest.']);
     assert.equal(rollback(['--latest'], { run: cloud.run, out: (line) => said.push(line) }), 0);
     assert.equal(cloud.moved()[1], 'run services update-traffic pixelreel --to-latest --region=europe-west1 --quiet');
   });
@@ -222,8 +273,8 @@ describe('rolling back', () => {
   it('lists the latest revisions, marking the one serving and those too old', () => {
     const cloud = gcloud(), said = [];
     assert.equal(rollback([], { run: cloud.run, out: (line) => said.push(line) }), 0);
-    assert.equal(said[0], 'pixelreel-00183-drw  2026-12-18T08:51:49Z  serving now');
-    assert.equal(said[1], 'pixelreel-00168-lq8  2026-12-18T01:53:49Z');
+    assert.equal(said[0], 'pixelreel-00283-drw  2026-12-18T08:51:49Z  serving now');
+    assert.equal(said[1], 'pixelreel-00248-8bw  2026-12-18T01:53:49Z');
     assert.match(said[2], /^pixelreel-00167-gwj {2}2026-12-18T01:24:00Z {2}TOO OLD: it was built before pull 678/);
     assert.deepEqual(cloud.moved(), []);
   });
@@ -231,7 +282,7 @@ describe('rolling back', () => {
   it('refuses what is not a revision\'s name, and moves nothing', () => {
     const cloud = gcloud(), said = [];
     assert.equal(rollback(['00167'], { run: cloud.run, out: (line) => said.push(line) }), 2);
-    assert.equal(rollback(['pixelreel-00168-lq8', '--latest'], { run: cloud.run, out: (line) => said.push(line) }), 2);
+    assert.equal(rollback(['pixelreel-00248-8bw', '--latest'], { run: cloud.run, out: (line) => said.push(line) }), 2);
     assert.deepEqual(cloud.moved(), []);
   });
 });

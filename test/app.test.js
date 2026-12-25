@@ -2,15 +2,22 @@
 // when there is no internet (site/js/sw.js, run here with stand-ins for the browser's
 // parts), what a phone is told about it (the manifest), and the page that shows how to add it.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { describe, it } from 'node:test';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
+import { appManifest, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage } from '../service/site.mjs';
 import { bareJs, staticFile } from '../service/static.mjs';
-import { deviceName, deviceOf, pagesAmong } from '../site/js/app.js';
-import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
+import { fuzzOver, scenesOn, tunedTo } from '../site/js/aerial.js';
+import { BACK_MS, BACK_WAIT_MS, deviceName, deviceOf, pagesAmong, startBack } from '../site/js/app.js';
+import { CHANNELS, DRAWINGS } from '../site/js/channels.js';
+import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster, startKept } from '../site/js/kept.js';
+import { AWAY } from '../site/js/mine.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 import { KEPT_BEFORE } from '../site/js/stored.js';
+import { createKit } from '../src/kit.js';
+import { fakeContext } from './fake-canvas.js';
+import { onPage, settle } from './small-page.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const ORIGIN = 'https://reels.example';
@@ -66,7 +73,7 @@ function worker(site = {}, { browser = 'Mozilla/5.0 (X11; Linux x86_64) AppleWeb
       '/site/css/site.css': 'body {}', '/site/js/main.js': 'main()', '/site/fonts/lexend.woff2': 'letters',
       ...site
     },
-    online: true, slow: new Set(), claimed: false, skipped: false, preloading
+    online: true, slow: new Set(), claimed: false, skipped: false, preloading, navigator: { userAgent: browser }
   };
   const fetch = async (what, options = {}) => {
     const path = pathOf(what);
@@ -84,7 +91,7 @@ function worker(site = {}, { browser = 'Mozilla/5.0 (X11; Linux x86_64) AppleWeb
     location: { origin: ORIGIN },
     addEventListener: (name, run) => { handlers[name] = run; },
     skipWaiting: async () => { world.skipped = true; },
-    navigator: { userAgent: browser },
+    navigator: world.navigator,
     registration: { navigationPreload: { enable: async () => { world.preloading = true; }, disable: async () => { world.preloading = false; } } },
     clients: { claim: async () => { world.claimed = true; } }
   };
@@ -229,6 +236,8 @@ describe('the service worker', () => {
     world.site['/claude'] = { status: 503, body: 'starting up' };
     world.slow.clear();
     assert.equal(await titleOf(await visit('/claude')), 'Add it, new', 'and one that says its version stands in as ever');
+    world.site['/claude'] = { status: 429, body: 'come back tomorrow' };
+    assert.equal(await titleOf(await visit('/claude')), 'Add it, new', 'as it does where this connection has had its share of the day');
   });
 
   it('gives a page the very script it asks for, or none: never an old one because the new could not be fetched', async () => {
@@ -368,6 +377,43 @@ describe('the service worker', () => {
     await tell('message', { data: 'keep everything' });
     await tell('message', { data: { keep: Array.from({ length: 500 }, (_, i) => `/page-${i}`) } });
     assert.equal(asked.length, 40, 'and only so many at a time');
+  });
+
+  it('keeps the voice of the cartoon for when there is no internet, its list only once every recording is here', async () => {
+    const at = '/reels/site-offline/audio/', list = `${at}manifest.json`, clips = ['a.mp3', 'b.mp3'].map((file) => at + file);
+    const all = { [list]: JSON.stringify({ clips: [{ file: 'a.mp3' }, { file: 'b.mp3' }] }), [clips[0]]: 'one', '/how': PAGE('How it works') };
+    const { world, caches, asked, tell, ask } = worker(all);
+    await tell('install');
+    assert.ok(!asked.some((path) => path.startsWith(at)), 'not while the page is still coming');
+    await tell('message', { data: { keep: ['/how'] } });
+    assert.ok(!caches.paths('pixelreel-pages-1').includes(list), 'one of them would not come: with no list its scenes are read by the device, and never wait for the internet');
+    world.site[clips[1]] = 'two';
+    await tell('message', { data: { keep: ['/how'] } });
+    assert.deepEqual(caches.paths('pixelreel-sound-1').sort(), clips);
+    assert.ok(caches.paths('pixelreel-pages-1').includes(list));
+    assert.equal(asked.filter((path) => path === clips[0]).length, 1, 'and none is fetched twice');
+    asked.length = 0;
+    await tell('message', { data: { keep: ['/how'] } });
+    assert.deepEqual(asked, [], 'once it is all here nothing more is asked for');
+    world.online = false;
+    assert.equal(await (await ask(clips[1])).text(), 'two');
+    assert.equal((await (await ask(list)).json()).clips.length, 2);
+  });
+
+  it('leaves the cartoon\'s voice to somebody who saves data, and never lets it go to make room', async () => {
+    const at = '/reels/site-offline/audio/', site = { [`${at}manifest.json`]: '{"clips":[{"file":"a.mp3"}]}', [`${at}a.mp3`]: 'one' };
+    const saving = worker(site);
+    saving.world.navigator.connection = { saveData: true };
+    await saving.tell('install');
+    await saving.tell('message', { data: { keep: ['/'] } });
+    assert.deepEqual(saving.caches.paths('pixelreel-sound-1'), []);
+    const clips = Array.from({ length: 402 }, (_, i) => `/reels/volcano/audio/clip${i}.mp3`);
+    const { caches, tell, ask } = worker({ ...site, ...Object.fromEntries(clips.map((clip) => [clip, 'la'])) });
+    await tell('install');
+    await tell('message', { data: { keep: ['/'] } });
+    for (const clip of clips) await ask(clip);
+    assert.ok(caches.paths('pixelreel-sound-1').includes(`${at}a.mp3`), 'the oldest there, and still there');
+    assert.ok(!caches.paths('pixelreel-sound-1').includes(clips[0]));
   });
 
   it('gets out of the way if anything goes wrong inside it', async () => {
@@ -516,6 +562,26 @@ describe('a reel kept on the device', () => {
     assert.equal(Number(had.get(LOOKED)), LOOK_MS + LOOK_SOON_MS, 'and it is asked again within the hour');
   });
 
+  it('is put right by what the service itself says, never by the copy saved here, which the worker hands to whoever waits', async () => {
+    // asked through the worker, as every page asks: busy for a moment, the service was taken to have said that a deleted reel was there still, for another
+    // day; and on a slow line one saved again after its maker had changed a line was saved as it had been (24 Dec 2026)
+    const w = withReel(), { world, hands, timers } = w, had = new Map(), device = { getItem: (key) => had.get(key) ?? null, setItem: (key, value) => had.set(key, value) };
+    await keepReel(ID, hands);
+    const get = (path, options = {}) => w.ask(path, { mode: 'cors', headers: options.headers }) ?? hands.get(path, options), file = `/r/${ID}/play.json`, was = world.site[file];
+    world.site[file] = { status: 503, body: 'busy' };
+    await lookOver(device, { ...hands, get, now: LOOK_MS });
+    assert.equal(Number(had.get(LOOKED)), LOOK_SOON_MS, 'nothing is known of it, so it is asked again within the hour');
+    world.site[file] = { ...was, body: JSON.stringify({ ...JSON.parse(was.body), changed: 1, title: 'Put right' }) };
+    world.slow.add(file);
+    const again = keepReel(ID, { ...hands, get });
+    await settle(5);
+    for (const timer of timers.splice(0)) timer.run();   // four seconds go by, and nothing has come
+    await settle(5);
+    w.release();
+    assert.equal((await again).title, 'Put right');
+    assert.equal((await keptReels(hands))[0].title, 'Put right');
+  });
+
   it('is whole, the older copy or the newer, wherever the page is left while it is kept afresh', async () => {
     const { world, caches, hands } = withReel();
     await keepReel(ID, hands);
@@ -638,6 +704,42 @@ describe('a reel kept on the device', () => {
     assert.equal((await (await ask(`/r/${ID}/play.json`)).json()).state, 'ready', 'unless the service is in trouble');
   });
 
+  it('opens on a line that lets nothing through, and while the service is in trouble, as a page nobody saved does', async () => {
+    // a classroom's wifi, joined, with thirty tablets on it: the lesson saved for it never came, and /plans opened in four seconds (24 Dec 2026)
+    const own = `<!doctype html><html data-code="${'a'.repeat(12)}"><title>Your gas bill</title>`;
+    const { world, timers, ask, visit, hands } = withReel({ [`/r/${ID}`]: { body: own, headers: { 'cache-control': 'no-store' } } });
+    await keepReel(ID, hands);
+    for (const [path, go] of [[`/r/${ID}/play.json`, ask], [`/r/${ID}`, visit]]) {
+      world.slow.add(path);
+      timers.length = 0;
+      const answer = go(path);
+      for (let turn = 0; turn < 60 && !timers.length; turn++) await new Promise((soon) => setImmediate(soon));
+      assert.equal(timers[0]?.ms, 4000, `${path} is waited for only so long`);
+      timers[0].run();
+      assert.match(await (await answer).text(), /Your gas bill/);
+      world.slow.delete(path);
+      world.site[path] = { status: 503, body: 'starting up' };
+      assert.match(await (await go(path)).text(), /Your gas bill/, `${path}, with the service in trouble`);
+    }
+  });
+
+  it('waits once for a line that lets nothing through, not once for the page and again for what it plays', async () => {
+    const { world, timers, ask, visit, hands } = withReel({ [`/r/${ID}`]: { body: `<!doctype html><html data-code="${'a'.repeat(12)}"><title>Your gas bill</title>`, headers: { 'cache-control': 'no-store' } } });
+    await keepReel(ID, hands);
+    const waited = async (go, path) => {
+      timers.length = 0;
+      const answer = go(path);
+      for (let turn = 0; turn < 60 && !timers.length; turn++) await new Promise((soon) => setImmediate(soon));
+      const [{ ms, run }] = timers;
+      run();
+      assert.equal((await answer).status, 200);
+      return ms;
+    };
+    for (const path of [`/r/${ID}`, `/r/${ID}/play.json`]) world.slow.add(path);
+    assert.deepEqual([await waited(visit, `/r/${ID}`), await waited(ask, `/r/${ID}/play.json`)], [4000, 0]);
+    assert.equal(await waited(ask, `/r/${ID}/play.json`), 4000, 'and asked again later, the service has its time');
+  });
+
   it('is forgotten the moment the service says the reel has gone', async () => {
     const { world, ask, hands } = withReel();
     await keepReel(ID, hands);
@@ -648,6 +750,19 @@ describe('a reel kept on the device', () => {
     assert.ok(!(await isKept(ID, hands)), 'deleted from the service is deleted from here');
     world.online = false;
     await assert.rejects(ask(`/r/${ID}/play.json`), 'so there is nothing to play it from, with no internet');
+  });
+
+  // a reader of the code, 25 Dec 2026: the reel saved for school went, page and all, as the school's own filter said "not found"
+  it('is kept where something other than the service says "not found"', async () => {
+    const { world, tell, visit, ask, hands } = withReel();
+    await tell('install');
+    await keepReel(ID, hands);
+    for (const path of [`/r/${ID}`, `/r/${ID}/play.json`]) world.site[path] = { status: 404, body: PAGE('This website is not for school') };
+    for (const answer of [visit(`/r/${ID}`), ask(`/r/${ID}/play.json`)]) {
+      await answer;
+      await answer.settled();
+      assert.ok(await isKept(ID, hands));
+    }
   });
 
   it('is forgotten as its page says there is no reel here, and only then', async () => {
@@ -667,6 +782,7 @@ describe('a reel kept on the device', () => {
     world.online = true;
     // its maker deleted it: a deleted reel's page never asks for its play.json
     world.site[`/r/${ID}`] = { status: 404, body: PAGE('No reel here'), headers: { 'cache-control': 'no-store' } };
+    world.site[`/r/${ID}/play.json`] = { status: 404, body: '{"state":"gone"}' };
     const told = visit(`/r/${ID}`);
     assert.equal(await titleOf(await told), 'No reel here');
     await told.settled();
@@ -707,6 +823,106 @@ describe('a reel kept on the device', () => {
     assert.match(page, /<div class="foot-says" data-room="Saved\. It plays here with no internet\.">\s*<p class="watch-sent" id="watch-keep-says" role="status"><\/p>/);
   });
 
+  it('is said to be saved at once, on wifi that lets nothing through too, and taken off there it stays off', async () => {
+    // its page opened from the copy saved here, and its key said Save to Your reels until a fresh one had come: a press took it off (24 Dec 2026)
+    const { hands, caches } = withReel();
+    await keepReel(ID, hands);
+    const had = ['caches', 'window'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    let come;
+    const line = new Promise((done) => { come = done; });
+    try {
+      await onPage(`<body><div id="watch" data-watch="${ID}"></div><button id="watch-keep"><span class="on">${KEEP_WORDS}</span><span>Take it off</span></button><p id="watch-keep-says"></p></body>`,
+        { address: `/r/${ID}`, answer: async (path, body, init) => { await line; return hands.get(path, init); } }, async ({ $, document }) => {
+          set('caches', caches); set('window', globalThis);
+          Object.assign(navigator, { userAgent: '', serviceWorker: { ready: Promise.resolve() } });
+          startKept();
+          const says = () => [$('watch-keep').children.find((one) => one.classList.contains('on')).textContent, $('watch-keep-says').textContent];
+          document.getElementById('watch').dispatchEvent(new Event('reelready'));
+          await settle();
+          assert.deepEqual(says(), ['Take it off', KEPT_HERE_SAYS]);
+          $('watch-keep').dispatchEvent(new Event('click'));
+          await settle();
+          assert.deepEqual(says(), [KEEP_WORDS, 'Taken off this computer.']);
+          come();   // and only now does the fresh copy come
+          await settle();
+          assert.deepEqual([says(), await isKept(ID, hands)], [[KEEP_WORDS, 'Taken off this computer.'], false]);
+        });
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  it('is let go of, with the words that said it was saved, where nobody asked for it and it turns out to be on no list', async () => {
+    const { hands, caches } = withReel();
+    const had = ['caches', 'window'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      for (const byHand of [false, true]) {
+        await onPage(`<body><div id="watch" data-watch="${ID}"></div><button id="watch-keep"><span class="on">${KEEP_WORDS}</span><span>Take it off</span></button><p id="watch-keep-says"></p></body>`,
+          { address: `/r/${ID}`, answer: (path, body, init) => hands.get(path, init) }, async ({ $, document }) => {
+            set('caches', caches); set('window', globalThis);
+            Object.assign(navigator, { userAgent: '', serviceWorker: { ready: Promise.resolve() } });
+            document.documentElement.dataset.app = byHand ? 'off' : 'on';   // on the home screen every reel is kept without asking
+            startKept();
+            const watch = document.getElementById('watch');
+            watch.dispatchEvent(new Event('reelready'));
+            await settle();
+            if (byHand) $('watch-keep').dispatchEvent(new Event('click'));
+            await settle();
+            assert.deepEqual([$('watch-keep-says').textContent, await isKept(ID, hands)], [KEPT_HERE_SAYS, true]);
+            watch.dataset.away = '';
+            watch.dispatchEvent(new Event('reelaway'));   // Claude's word, seconds later (watch.js)
+            await settle();
+            assert.deepEqual([$('watch-keep-says').textContent, await isKept(ID, hands)], [byHand ? KEPT_HERE_SAYS : '', byHand]);
+          });
+      }
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  // a reader of the code, 25 Dec 2026: in a private window it was there, and every press said Pixel Reel could not be reached
+  it('is not offered where this browser can keep nothing, or has nothing to open it with', async () => {
+    const had = ['caches', 'window'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    const never = { open: async () => { throw Object.assign(new Error('The operation is insecure.'), { name: 'SecurityError' }); } }, worker = { ready: Promise.resolve() };
+    try {
+      for (const [has, stores] of [[undefined, withReel().caches], [worker, never], [worker, withReel().caches]]) {
+        await onPage(`<body><div id="watch" data-watch="${ID}"></div><button id="watch-keep" data-coming><span class="on">${KEEP_WORDS}</span><span>Take it off</span></button><p id="watch-keep-says"></p></body>`,
+          { address: `/r/${ID}`, answer: () => ({}) }, async ({ $, document }) => {
+            set('caches', stores); set('window', globalThis);
+            Object.assign(navigator, { userAgent: '', serviceWorker: has });
+            startKept();
+            document.getElementById('watch').dispatchEvent(new Event('reelready'));
+            await settle();
+            assert.deepEqual([Boolean($('watch-keep').hidden), 'coming' in $('watch-keep').dataset], [has !== worker || stores === never, false]);
+          });
+      }
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  // somebody's own trouble is on no list till they say so. One saved by hand while it was still an ordinary reel to the page stood on the page for no internet by its name
+  it('is shown by name on the page for no internet, unless it is a reel that is on no list', async () => {
+    const scenes = ['one', 'two'].map((say) => ({ title: say, caption: say, say, picture: { type: 'big', text: 'TEA' } })), service = reelOnService(ID)[`/r/${ID}/play.json`];
+    const { hands, caches } = withReel({ [`/r/${ID}/play.json`]: { ...service, body: JSON.stringify({ ...JSON.parse(service.body), reel: { format: 'pixelreel/1', title: 'Your gas bill', scenes } }) } });
+    const had = ['caches', 'window', 'IntersectionObserver', 'ResizeObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    await keepReel(ID, hands);
+    try {
+      for (const away of [false, true]) {
+        await onPage('<body><section id="kept" hidden><ul data-kept></ul></section></body>', { address: '/offline', answer: () => ({}) }, async ({ $, document }) => {
+          set('caches', caches); set('window', globalThis); for (const name of ['IntersectionObserver', 'ResizeObserver']) set(name, class { observe() {} unobserve() {} disconnect() {} });
+          Object.assign(navigator, { userAgent: '', onLine: false, serviceWorker: { ready: Promise.resolve() } });
+          if (away) localStorage.setItem(AWAY, JSON.stringify([{ id: ID, key: 'k1' }]));
+          startKept();
+          await settle();
+          assert.deepEqual([Boolean($('kept').hidden), document.querySelector('ul').children.length, await isKept(ID, hands)], [away, away ? 0 : 1, true]);
+        });
+      }
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
   it('keeps one width as it changes from Save to Take it off: both are in it, the one not said unseen', () => {
     // "Remove it from this computer" was wider than "Keep it on this computer", and pushed Make another reel to a row
     // of its own, moving everything under it 45 pixels where the column is narrow (round 75, Jo)
@@ -733,7 +949,7 @@ describe('a reel kept on the device', () => {
   it('is a button away on that page, from under Try again, once there is one to show', () => {
     // round P14 on a phone: under the test card, the reels kept were more than a screen down on a phone, with nothing at the top to say so
     const offline = sitePage('offline', ORIGIN);
-    assert.match(offline, /Try again<\/a>\s*(?:<!--[^>]*-->\s*)?<a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels<\/a>\s*<a class="btn btn-paper btn-big" href="\/">Back to the start<\/a>/);
+    assert.match(offline, /Try again<\/a>\s*(?:<!--[^>]*-->\s*)?<a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels<\/a>/);
     const kept = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.match(kept, /list\.closest\('section'\)\.hidden = false;\n.*\n {2}for \(const way of document\.querySelectorAll\(`a\[data-to-kept\]\[href="#\$\{list\.closest\('section'\)\.id\}"\]`\)\) way\.hidden = false;/,
       'shown with the reels it leads to, and only then');
@@ -797,7 +1013,7 @@ describe('Your reels, each with its picture', () => {
     assert.match(yours, /<ul class="posters mine-list" id="mine-list" aria-labelledby="mine-title"><\/ul>/);
     assert.match(css, /\n\.posters\.mine-list \{ grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 17rem\), 1fr\)\);/);
     assert.match(css, /\n\.mine-reel \{ grid-row: span 2; grid-template-rows: subgrid; \}/, 'posters in a row as tall as each other, however tall what is under one of them grows');
-    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), whoseMine\(reel\), /);
+    assert.match(mine, /reelPoster\(reel\.id, calledMine\(reel\), reel\.key \|\| reel\.made \? '' : whoseMine\(reel\), whenWords\(cameOf\(reel\)\)\)/);
     assert.match(mine, /item\.append\(poster, keys\);/);
     assert.match(mine, /keys\.replaceWith\(form\);/, 'renaming leaves the poster where it is');
     assert.match(mine, /const names = \(\) => learnNames\(storage, plays, \(\) => redraw\(\)\);/, 'the titles of reels left before they were named come from the same answer as their pictures');
@@ -925,6 +1141,9 @@ describe('what a phone is told about Pixel Reel', () => {
     assert.deepEqual([told.id, told.start_url, told.scope], ['/', '/', '/']);
     assert.equal(told.name, 'Pixel Reel');
     assert.ok(told.short_name.length <= 12, 'a home screen has room for about twelve letters under an icon');
+    // "Look for Reelie on your home screen", and the name under the icon is Pixel Reel (25 Dec 2026)
+    const done = [...readFileSync(root('site/js/app.js'), 'utf8').matchAll(/'Done\. Look for (.+?) (?:among your apps|on your home screen)\.'/g)].map(([, name]) => name);
+    assert.deepEqual(done, [told.short_name, told.short_name]);
   });
 
   it('has icons the site serves, one of each size cut to survive a round or a square mask', () => {
@@ -989,7 +1208,7 @@ describe('adding Pixel Reel to a phone', () => {
   });
 
   it('lets someone on a computer copy its address, to send to their phone', () => {
-    assert.match(app, /<button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it<\/button>/);
+    assert.match(app, /<button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link<\/button>/);
     assert.match(app, /<p class="said" id="app-sent" role="status"><\/p>/);
   });
 
@@ -1014,5 +1233,109 @@ describe('adding Pixel Reel to a phone', () => {
     assert.match(offline, /<a class="btn btn-gold btn-big" href="">Try again<\/a>/);
     assert.match(offline, /<a class="btn btn-paper btn-big" href="\/">Back to the start<\/a>/);
     assert.match(offline, /<body class="page-offline">/, 'which app.js looks for, to try again by itself when the internet comes back');
+  });
+
+  it('brings up the page that was asked for once there is internet again, and never while its cartoon is playing', async () => {
+    mock.timers.enable({ apis: ['setInterval'] });
+    try {
+      const settle = () => new Promise((done) => setImmediate(done));
+      /** The page on a device: `net` is whether anything answers, `open` whether the cartoon is playing. */
+      const page = (path = '/examples') => {
+        const heard = {}, all = { net: false, asked: 0, loads: 0, makes: 0, seen: true, heard, theatre: { open: false, addEventListener: (name, run) => { heard[name] = run; } } };
+        startBack({ path, theatre: all.theatre, reload: () => { all.loads += 1; }, on: (name, run) => { heard[name] = run; }, looking: () => all.seen, ask: async () => { all.asked += 1; if (!all.net) throw new TypeError('Failed to fetch'); return { ok: true }; }, toMake: () => { all.makes += 1; } });
+        return all;
+      };
+      // a phone on its own wifi is told nothing: the box at home came back, and the page finds out by asking
+      const home = page();
+      mock.timers.tick(BACK_MS); await settle();
+      assert.deepEqual([home.asked, home.loads], [1, 0]);
+      home.seen = false; mock.timers.tick(BACK_MS); await settle();
+      assert.equal(home.asked, 1, 'nothing is asked by a page nobody is looking at');
+      Object.assign(home, { seen: true, net: true }); mock.timers.tick(BACK_MS); await settle();
+      assert.equal(home.loads, 1);
+      // on a train, the phone says so itself, and the cartoon is let finish
+      const train = page();
+      Object.assign(train, { net: true }); train.theatre.open = true;
+      train.heard.online(); await settle();
+      assert.equal(train.loads, 0);
+      train.theatre.open = false; train.heard.close();
+      assert.equal(train.loads, 1);
+      // a box plugged in again has its wifi before its internet, and the device says it is online: a page that came up again there would be
+      // this one, and stop the cartoon somebody had just begun
+      const box = page();
+      box.heard.online(); await settle();
+      box.theatre.open = true; box.theatre.open = false; box.heard.close();
+      assert.deepEqual([box.asked, box.loads], [1, 0]);
+      box.net = true; mock.timers.tick(BACK_MS); await settle();
+      assert.equal(box.loads, 1, 'and it goes on asking');
+      const still = page();
+      still.heard.close();
+      assert.equal(still.loads, 0, 'closed with no internet yet, it stays');
+      assert.deepEqual(page('/offline').heard, {}, 'the page at its own address is nobody\'s lost page');
+      // shown in place of the front page, Make a reel leads to this very address: pressed, it changed the end of it and nothing else
+      const press = (href, more = {}) => ({ target: { closest: () => (href ? { getAttribute: () => href } : null) }, button: 0, preventDefault() { this.stopped = true; }, ...more });
+      const front = page('/'), make = press('/#make'), others = [press('/examples'), press(null), press('/#make', { ctrlKey: true })];
+      for (const one of [make, ...others]) front.heard.click(one);
+      assert.deepEqual([front.makes, make.stopped, others.some(({ stopped }) => stopped)], [1, true, false]);
+      assert.equal(page('/how').heard.click, undefined, 'from any other page it is a link to another page');
+    } finally {
+      mock.timers.reset();
+    }
+  });
+
+  it('asks only for what answers by itself, for no longer than it need, and waits for no script that is not kept with it', () => {
+    const app = readFileSync(root('site/js/app.js'), 'utf8');
+    assert.match(app, /ask: \(\) => fetch\('\/health', \{ cache: 'no-store', signal: AbortSignal\.timeout\?\.\(BACK_WAIT_MS\) \}\)/);
+    assert.ok(BACK_WAIT_MS < BACK_MS);
+    // scripts run in the order they are named: on wifi whose line was down, Reelie and the picture waited for the note button's
+    for (const [, file] of offline.matchAll(/<script[^>]* src="([^"]+)"/g)) assert.match(file, /^\/v\/|^\/site\//, file);
+  });
+
+  it('has a new folder for that cartoon whenever a word of it changes', () => {
+    // whoever has it keeps it for good, voice and all: under its old name they would go on being told the old words beside the new page
+    const { scenes } = JSON.parse(readFileSync(root('reels/site-offline/reel.json'), 'utf8')), said = scenes.map(({ title, caption, say }) => [title, caption, say]);
+    assert.equal(createHash('sha256').update(JSON.stringify(said)).digest('hex').slice(0, 12), '29a555d2c1f7', 'its words changed: put it in a folder of a new name (reels/site-offline-2), and name that in sw.js, offline.html and site.mjs');
+  });
+
+  it('has a cartoon there to watch, whose words and pictures are kept with the page, and which needs nothing from anywhere', () => {
+    assert.match(offline, /<button class="poster" type="button" data-reel="site-offline" data-kicker="No internet needed" aria-label="[^"]+">/);
+    assert.match(offline, /<link rel="preload" as="fetch" crossorigin href="\/reels\/site-offline\/reel\.json">/, 'named by the page, so the service worker keeps it as it does all the page names');
+    const reel = JSON.parse(readFileSync(root('reels/site-offline/reel.json'), 'utf8'));
+    assert.doesNotMatch(JSON.stringify(reel), /https?:/);
+    assert.ok(existsSync(root('reels/site-offline/audio/manifest.json')), 'recorded');
+    // and says its three things in writing too, for whoever has not got a minute
+    assert.equal([.../<ol class="offline-try">([\s\S]*?)<\/ol>/.exec(offline)[1].matchAll(/<li>/g)].length, reel.scenes.filter(({ title }) => /^\d\. /.test(title)).length);
+  });
+
+  it('names every script its aerial needs, so that all are kept on the device with it', () => {
+    for (const path of siteModules('/site/js/aerial.js')) assert.ok(offline.includes(`${path}"`), path);
+  });
+
+  it('has an aerial on top of its picture that finds what else is on, and hides nothing from whoever leaves it be', () => {
+    const start = Number(/class="aerial-dial" type="range" min="0" max="100" step="1" value="(\d+)"/.exec(offline)[1]);
+    assert.deepEqual(tunedTo(start), { i: 0, signal: 1 }, 'where it starts, the page\'s own cartoon is as clear as can be');
+    for (const [i, { spot, says }] of CHANNELS.entries()) {
+      assert.deepEqual(tunedTo(spot), { i, signal: 1 });
+      if (i) assert.match(says, /^[A-Z].{5,40}\.$/);
+      if (i) assert.equal(tunedTo((spot + CHANNELS[i - 1].spot) / 2).signal < 0.5, true, 'there is fuzz between one and the next');
+    }
+    // the drawings are the bank's own
+    const bank = readdirSync(root('bank/pictures')).flatMap((file) => readFileSync(root(`bank/pictures/${file}`), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)));
+    for (const [name, { rows, colours }] of Object.entries(DRAWINGS)) {
+      const own = bank.find((one) => one.name === name);
+      assert.deepEqual({ rows, colours }, { rows: own.rows, colours: own.colours }, name);
+    }
+    const scenes = scenesOn();
+    assert.equal(scenes.length, CHANNELS.length - 1);
+    for (const scene of scenes) { const g = fakeContext(); scene.draw(6, createKit(g), scene); assert.ok(g.rects.length > 100); }
+  });
+
+  it('puts fuzz over the picture only where the aerial has lost it, and never changes it all at once', () => {
+    const cells = (t, signal) => { const all = new Set(); fuzzOver({ rect: (colour, x, y) => all.add(`${colour} ${x} ${y}`) }, t, signal); return all; };
+    assert.equal(cells(1, 1).size, 0);
+    const [now, next] = [cells(1, 0), cells(1.12, 0)];
+    assert.equal(now.size, 80 * 45);
+    assert.ok([...next].filter((one) => !now.has(one)).length < now.size / 3, 'it shimmers and does not flash');
+    assert.ok(cells(1, 0.6).size < now.size * 0.6);
   });
 });

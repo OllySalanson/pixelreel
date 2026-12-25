@@ -19,9 +19,10 @@ import { createKit, H, W } from '../src/kit.js';
 import { clipLookup } from '../src/reel.js';
 import { clockTime, GAP_MS, locate, narrationMs, timeline, typedLength } from '../src/timing.js';
 import { transitionMs } from '../src/transitions.js';
+import { inOurLetters, noPictures } from './letters.mjs';
 import { readReel } from './reel-file.mjs';
-import { newFrame, putPixels } from './film-frame.mjs';
-import { between, drawUpright, roomOf, uprightLayout } from './upright.mjs';
+import { FILM_COLOURS, newFrame, putPixels } from './film-frame.mjs';
+import { between, drawUpright, roomOf, sizeFor, typedOf, uprightLayout } from './upright.mjs';
 import { findFfmpeg, reelDir } from './voices.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,6 +46,9 @@ export function wrapLines(g, text, maxW) {
       while (g.measureText(word).width > maxW) {
         let n = word.length - 1;
         while (n > 1 && g.measureText(word.slice(0, n)).width > maxW) n--;
+        n = Math.max(n, 1);
+        const part = word.slice(0, n).search(/[/.@_-][^/.@_-]*$/) + 1;   // an address is broken where it has a mark, if that is not near its start
+        if (part > n / 2) n = part;
         lines.push(word.slice(0, n));
         word = word.slice(n);
       }
@@ -86,17 +90,9 @@ export function drawCaption(g, layout, scenes, index, shown) {
   });
   // the caption in full decides the size and the line breaks, so typing never reflows it
   const caption = scenes[index].caption, top = titleY + heading.length * titleSize + Math.round(16 * k);
-  let size = Math.round(44 * k), lines;
-  for (; ; size -= 2) {
-    g.font = captionFont(size);
-    lines = wrapLines(g, caption, width - 2 * pad);
-    if (top + lines.length * size * 1.4 <= height - pad / 2 || size <= 16 * k) break;
-  }
+  const { size, lines } = sizeFor(g, wrapLines, caption, captionFont, { most: Math.round(44 * k), least: 16 * k, room: width - 2 * pad, high: height - pad / 2 - top, lead: 1.4 });
   g.fillStyle = COLOURS.words;
-  let left = shown;
-  lines.forEach((line, i) => {
-    const part = line.slice(0, Math.max(0, left));
-    left -= line.length + 1;
+  typedOf(lines, caption, shown).forEach((part, i) => {
     if (part) g.fillText(part, pad, top + Math.round(i * size * 1.4));
   });
 }
@@ -139,7 +135,8 @@ function soundtrack(ffmpeg, clips, starts, totalMs, tmp) {
  * `upright` makes it for a phone held upright (upright.mjs), at 3 times the picture's size.
  * `progress` is told how much of it is drawn (0 to 1) after every two seconds of the reel.
  */
-export async function renderVideo(dir, out, { upright = false, fps = 20, scale = upright ? 3 : 4, named = true, still = false, language = null, end: theirs = null, wound = false, log = () => {}, progress = () => {} } = {}) {
+export async function renderVideo(dir, out, { upright = false, fps = 20, scale = upright ? 3 : 4, named = true, still = false, language = null, end = null, wound = false, log = () => {}, progress = () => {} } = {}) {
+  const theirs = end && { ...end, name: noPictures(end.name) || null };
   const canvasLib = await import('@napi-rs/canvas').catch(() => null);
   if (!canvasLib) throw new Error('npm run video needs @napi-rs/canvas: run npm install first.');
   const { createCanvas, GlobalFonts, loadImage } = canvasLib;
@@ -158,6 +155,7 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
   });
   const durations = reel.scenes.map((s, i) => narrationMs(s, clips[i]));
   const line = timeline(durations, GAP_MS);
+  for (const scene of reel.scenes) { scene.title = noPictures(scene.title); scene.caption = noPictures(scene.caption); }   // once timed: a cake in either was drawn as an empty box (letters.mjs)
   const ends = theirs ? Boolean(theirs.name || theirs.web || theirs.logo) : named;
   // before ours, the story is wound back on to its reel, as at the end of its page (site/js/windup.js), unless it is no moment to play
   const winds = wound && named && !theirs && !reel.told && !sad(reel.title) ? Math.round(WINDUP_S * 1000) : 0;
@@ -194,12 +192,12 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
     const frames = Math.ceil((total / 1000) * fps);
     const encoder = spawn(ffmpeg, [
       '-hide_banner', '-loglevel', 'error', '-y',
-      '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${width}x${height}`, '-r', String(fps), '-i', '-',
+      '-f', 'rawvideo', '-pix_fmt', 'yuv420p', '-s', `${width}x${height}`, '-r', String(fps), ...FILM_COLOURS, '-i', '-',
       ...(voice ? ['-i', voice, '-map', '0:v', '-map', '1:a', '-c:a', 'aac', '-b:a', '128k', '-ac', '2'] : []),
       // veryfast: half the work of slow and a slightly smaller file, for a difference nobody can see in flat pixel art. And half of that again: these pixels
       // move whole or not at all, so nothing is looked for between them, nor in the frame after, and their edges are not to be smoothed
       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-bf', '0', '-x264-params', 'subme=0:me=dia:no-deblock=1',
-      '-profile:v', 'high', '-movflags', '+faststart', '-shortest', out
+      ...FILM_COLOURS, '-profile:v', 'high', '-movflags', '+faststart', '-shortest', out
     ], { stdio: ['pipe', 'ignore', 'pipe'] });
     let said = '';
     encoder.stderr.on('data', (d) => { said += d; });
@@ -213,7 +211,10 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
     let there = null;   // what is round the scene, or the end, as it was last drawn: it is drawn again only as it changes
     const top = tall?.top ?? 0, lay = (from, to) => putPixels(frame, over.getImageData(0, from, width, to - from).data, from);
     // its own title on the end of the film, as our name is under it
-    const film = { n: reel.scenes.length, picture: filmOf(over, { reel, durations, blank: createCanvas, sharp: () => scale, images }), home: NAMED_BY, words: reel.title, sizes: [24, 20, 18, 16, 14] };
+    const film = { n: reel.scenes.length, picture: filmOf(over, { reel, durations, blank: createCanvas, sharp: () => scale, images }), home: NAMED_BY, words: inOurLetters(reel.title), sizes: [24, 20, 18, 16, 14] };
+
+    const drawEnd = () => { if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still: still || Boolean(reel.told) }); };
+    let strip = null;   // the scene, or the moment between two, whose strip over the picture was last drawn
 
     for (let n = 0; n < frames; n++) {
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
@@ -235,9 +236,16 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
       if (ends && at >= line.total) {
         if (there !== 'the end') {
           there = 'the end';
-          if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still: still || Boolean(reel.told) });
+          drawEnd();
           putPixels(frame, around.data());
         }
+        await write(frame.data);
+        continue;
+      }
+      if (n === 0 && still) {
+        // a chat shows the first frame to whoever looks at the phone, before anybody presses Play: of somebody's own trouble it says only who made it, as its link and its file's name do (25 Dec 2026)
+        drawEnd();
+        putPixels(frame, around.data());
         await write(frame.data);
         continue;
       }
@@ -263,7 +271,8 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
       const room = `${index}${tall && turning ? ` ${n}` : ''}`, words = `${room} ${shown}`;   // what is round a scene held upright goes from its colours to the next's as they change
       if (there !== words) {
         if (tall) drawUpright(over, tall, { scenes: reel.scenes, index, shown, room: turning ? between(rooms[index - 1], rooms[index], offset / ms) : rooms[index], wrap: wrapLines, font: captionFont }); else drawCaption(over, layout, reel.scenes, index, shown);
-        if (top && !there?.startsWith(`${room} `)) lay(0, top);   // its title, over it, stays as the words are typed
+        if (top && strip !== room) lay(0, top);   // its title, over it, stays as the words are typed
+        strip = room;
         lay(top + layout.picture, height);
         there = words;
       }

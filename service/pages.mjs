@@ -20,7 +20,8 @@ import { BlockList, isIP } from 'node:net';
 import zlib from 'node:zlib';
 import { Parser } from 'htmlparser2';
 import { linkSays, TEXT_MAX } from '../site/js/given.js';
-import { pageReader, TooDeep, WORDS_LEAST } from '../site/js/pagewords.js';
+import { firstPart, goesOn } from './first-part.mjs';
+import { CHARSET, pageReader, readAs, TooDeep, WORDS_LEAST, wordsSaved } from '../site/js/pagewords.js';
 
 export { WORDS_LEAST };
 
@@ -158,11 +159,11 @@ async function bodyOf(response) {
   return Buffer.concat(parts);
 }
 
-/** A page's bytes as words, in the letters it says it is written in (its header's, else its own <meta>'s), or UTF-8. */
+/** A page's bytes as words, in the letters its header says it is written in, or as they are found to be (wordsSaved). */
 function decoded(bytes, type) {
-  const named = /charset\s*=\s*["']?([\w:.-]+)/i;
-  const charset = named.exec(type)?.[1] ?? named.exec(bytes.subarray(0, 2048).toString('latin1'))?.[1] ?? 'utf-8';
-  try { return new TextDecoder(charset).decode(bytes); } catch { return new TextDecoder().decode(bytes); }
+  const charset = CHARSET.exec(type)?.[1];
+  try { if (charset) return readAs(charset, bytes); } catch { /* letters nobody has heard of */ }
+  return wordsSaved(bytes, { page: true });
 }
 
 /**
@@ -220,10 +221,11 @@ export async function fetchPage(address, { lookup = lookUp, ask = askAt, timeout
 
 /**
  * The readable words of a page's HTML: { title, text, signIn }, by the rules a page saved as a file is read by in the
- * browser too (pageReader in site/js/pagewords.js). Throws a PageError for a page made to be slow to read.
+ * browser too (pageReader in site/js/pagewords.js). Throws a PageError for a page made to be slow to read. A page of our `own` goes without what it
+ * marks as not to be shown elsewhere (data-nosnippet), and says where it is; another site may mark all it says so, to be left out of a search's results.
  */
-export function wordsOfPage(html) {
-  const reader = pageReader();
+export function wordsOfPage(html, { own = false } = {}) {
+  const reader = pageReader(own ? { leaves: (attribs) => ('data-nosnippet' in attribs ? '(see the page)' : null) } : {});
   try {
     const parser = new Parser({
       onopentag: (name, attribs) => reader.open(name, attribs),
@@ -241,16 +243,28 @@ export function wordsOfPage(html) {
 
 /**
  * Reads the page at `address` for the writer: { link, site, title, text, more }, its words no more than PAGE_MOST letters
- * (`more` says there were more). Throws a PageError if it cannot be fetched (fetchPage), or has fewer than WORDS_LEAST words.
+ * (`more` says there were more). `own` is our own site's name (ownName), if it has one. Throws a PageError if it cannot be fetched (fetchPage), or has fewer than WORDS_LEAST words.
  */
-export async function readPage(address, options = {}) {
+export async function readPage(address, { own = null, ...options } = {}) {
   const { url, type, words } = await fetchPage(address, options);
-  const { title, text, signIn = false } = type === 'text/plain' ? { title: '', text: words.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() } : wordsOfPage(words);
+  const { title, text, signIn = false } = type === 'text/plain' ? { title: '', text: words.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() } : wordsOfPage(words, { own: isOf(hostOf(new URL(url)), own) });
   const long = (text.match(/[\p{L}\p{N}]+/gu) ?? []).length;
   if (long < WORDS_LEAST) throw new PageError('too few words');
   if (signIn && long < WORDS_LEAST * 3) throw new PageError('it asks for signing in');   // a long page may have a box to sign in as well
-  return { link: address, site: new URL(url).hostname.replace(/^www\./, ''), title, text: text.slice(0, PAGE_MOST), more: text.length > PAGE_MOST };
+  return { link: address, site: new URL(url).hostname.replace(/^www\./, ''), title, text: firstPart(text, PAGE_MOST), more: text.length > PAGE_MOST };
 }
+
+/** The name of our own site from the address people reach it at, or null for one that only this computer has. */
+export function ownName(baseUrl) {
+  const host = URL.canParse(baseUrl ?? '') ? hostOf(new URL(baseUrl)) : '';
+  return /^(?!www\.)[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}$/i.test(host.replace(/^www\./, '')) ? host.replace(/^www\./, '').toLowerCase() : null;
+}
+
+/** Whether `host` is the site called `name`, or one of its own. */
+const isOf = (host, name) => Boolean(name) && (host.toLowerCase() === name || host.toLowerCase().endsWith(`.${name}`));
+
+/** Whether `address` is a page of our `own` that marks something so (wordsOfPage), by any of the names it goes by: only read here, as no other reader goes by the mark. */
+export const hasMarks = (address, own) => URL.canParse(address) && isOf(hostOf(new URL(address)), own) && /^\/+(?:terms|tos\b)/i.test(new URL(address).pathname);
 
 /** The line of dashes a page's words are given between. */
 const EDGE = '----------';
@@ -263,6 +277,6 @@ export const between = (words) => `${EDGE}\n${words.replace(/-{4,}/g, '---')}\n$
 
 /** A page (from readPage) as the writer is given it. */
 export function pageText(page) {
-  const said = [page.title && `Title: ${page.title}`, page.text, page.more && '(The page goes on. This is its first part.)'].filter(Boolean).join('\n');
+  const said = [page.title && `Title: ${page.title}`, page.text, page.more && goesOn('page')].filter(Boolean).join('\n');
   return between(said);
 }

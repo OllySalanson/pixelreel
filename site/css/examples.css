@@ -1,12 +1,13 @@
 /* The examples page: a wall of questions with their films, side to side of the screen (service/examples.mjs). Its paper is the dark of a
    cinema whatever paper somebody reads on, as a reel's own is. */
-.asked { --side: max(var(--gutter), (100% - var(--page)) / 2); container: asked / inline-size; overflow: hidden; background: #0b1322; }
+.asked { --side: max(var(--gutter), (100% - var(--page)) / 2); container: asked / inline-size; overflow: hidden; --focus: #ffffff; background: #0b1322; }
 .asked-head { position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 0.5rem var(--side) 0; background: var(--sky); color: var(--ink); }
 html[data-paper="night"] .asked-head { background: var(--night); }
-.asked-head h1 { max-width: none; margin: 0; padding-bottom: 0.9rem; font-size: clamp(1.75rem, 5vw, 3.875rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+/* a little smaller on a phone: with another number at its head, "80 things / somebody / had to ask." was three lines at 390 (25 Dec 2026) */
+.asked-head h1 { max-width: none; margin: 0; padding-bottom: 0.9rem; font-size: clamp(1.5rem, max(5vw, min(6.75vw, 1.75rem)), 3.875rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
 .asked-reelie { display: block; flex: none; width: clamp(3.875rem, 7.27vw, 5.8125rem); height: auto; aspect-ratio: 31 / 33; margin-bottom: calc(var(--u) * -1); image-rendering: pixelated; }
 :root:not([data-scripts]) .asked-reelie { display: none; }
-.asked-wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: 3px; margin: 0; padding: 3px 0; list-style: none; }
+.asked-wall { --across: 2; display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); grid-auto-flow: dense; gap: 3px; margin: 0; padding: 3px 0; list-style: none; }
 .asked-wall > li { display: grid; margin: 0; }
 .asked-big { grid-column: span 2; }
 .asked-one, .asked-yours > a { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: #0b1322; color: #f8f7dd; text-align: left; text-decoration: none; cursor: pointer; }
@@ -14,30 +15,38 @@ html[data-paper="night"] .asked-head { background: var(--night); }
 .asked-plays { position: absolute; top: 0; left: 0; display: block; width: 100%; height: auto; aspect-ratio: 107 / 61; }
 .asked-one:is(:hover, :focus-visible) { z-index: 1; outline: 4px solid #ffcc4d; outline-offset: 0; }
 /* the small ones' words are for reading, in the letters the reader chose: in the pixel font ten readers in twelve found them hard going on a laptop */
-.asked-one span { padding: 0.45rem 0.75rem 0.8rem; font: 500 1.0625rem/1.25 var(--font); text-wrap: pretty; overflow-wrap: anywhere; }
+.asked-one span { padding: 0.45rem var(--in) 0.8rem; font: 500 min(1.0625rem, (100cqi / var(--across) - 2 * var(--in) - 0.2rem) / (var(--word) + var(--airy)))/1.25 var(--font); letter-spacing: var(--tracking); text-wrap: pretty; overflow-wrap: anywhere; }
+/* never so big that a word is cut in two: --word is how long "supermarkets" is in the reader's letters, in their own size, and --airy what the room between them adds,
+   which goes by these letters and not by the page's bigger ones: handed down from the page it was half as much again, and eight settings in 297 still cut a word (test/examples.test.js measures it). In OpenDyslexic "touchscreens" was "touchscree" and "ns" on a phone, and at some widths on a laptop */
+.asked-wall { --word: 7; --airy: 0; --in: 0.75rem; }
+:root[data-font="opendyslexic"] .asked-wall { --word: 9; --in: 0.5rem; }
+:root[data-space="2"] .asked-wall { --airy: 0.6; }
+:root[data-space="3"] .asked-wall { --airy: 1.1; }
 /* that it plays, and for how long, in the corner of its picture: without it sixteen readers in sixteen were least sure how to watch one */
 .asked-lasts { position: relative; align-self: flex-end; display: flex; align-items: center; gap: 0.35rem; height: 1.625rem; margin-top: -1.625rem; padding: 0 0.5rem; font: 1.25rem/1 var(--pixel); background: #0b1322; color: #f8f7dd; pointer-events: none; }
 .asked-lasts::before { content: ''; width: 8px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffcc4d' d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z'/%3E%3C/svg%3E"); }
 .asked-big .asked-lasts { height: 2.125rem; margin-top: -2.125rem; padding: 0 0.7rem; font-size: 1.625rem; }
 .asked-big .asked-lasts::before { width: 12px; height: 21px; }
 /* a big one's words fill the room under its film, as a poster's do */
-.asked-big .asked-one span { flex: 1; display: grid; align-content: center; padding: 0.4rem 1rem 0.7rem; font: min(2.875rem, 11.5cqi)/0.95 var(--pixel); text-wrap: balance; }
+.asked-big .asked-one span { flex: 1; display: grid; align-content: center; padding: 0.4rem 1rem 0.7rem; font: min(2.875rem, 11.5cqi)/0.95 var(--pixel); letter-spacing: inherit; text-wrap: balance; }
 .asked-yours > a { align-items: center; justify-content: center; gap: 1.25rem; padding: 1.5rem; box-shadow: inset 0 0 0 4px #ffcc4d; }
 .asked-line { font: 2.75rem/1 var(--pixel); text-align: center; }
 .asked-free { margin-top: -0.5rem; font-size: 1.0625rem; }
 .asked-line::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
-@container asked (min-width: 36rem) { .asked-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } .asked-big { grid-row: span 2; } }
-@container asked (min-width: 64rem) { .asked-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } .asked-line { font-size: 3.5rem; } .asked-big .asked-one span { padding-inline: 1.25rem; font-size: 3.5rem; } }
-@container asked (min-width: 100rem) { .asked-wall { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+/* on a phone it stands after a dozen films: met after three, two readers in three had come to see the rest, and were asked for one of their own */
+@container asked (max-width: 35.99rem) { .asked-wall > li:nth-child(n + 14) { order: 2; } .asked-wall > .asked-yours { order: 1; } }
+@container asked (min-width: 36rem) { .asked-wall { --across: 4; } .asked-big { grid-row: span 2; } }
+@container asked (min-width: 64rem) { .asked-wall { --across: 6; } .asked-line { font-size: 3.5rem; } .asked-big .asked-one span { padding-inline: 1.25rem; font-size: 3.5rem; } }
+@container asked (min-width: 100rem) { .asked-wall { --across: 8; } }
 /* a phone set to 200%, or the biggest letters on a small one: one film to a row, and the room is for the words */
-@container asked (max-width: 19rem) { .asked-wall { grid-template-columns: minmax(0, 1fr); } .asked-big { grid-column: auto; } .asked-reelie { display: none; } }
+@container asked (max-width: 19rem) { .asked-wall { --across: 1; } .asked-big { grid-column: auto; } .asked-reelie { display: none; } }
 @media (forced-colors: active) { .asked-wall > li { outline: 1px solid; } }
 /* a cut of it on the front page (cutHtml): a dark band from side to side, with the headline in it, and six to a row at most, as it is made to fill four and six */
 .asked-cut .asked-head { padding-top: 3rem; background: none; color: #f8f7dd; }
-.asked-head h2 { max-width: none; margin: 0; padding-bottom: 0.9rem; font-size: clamp(1.75rem, 5vw, 3.25rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+.asked-head h2 { max-width: none; margin: 0; padding-bottom: 0.9rem; font-size: clamp(1.5rem, max(5vw, min(6.75vw, 1.75rem)), 3.25rem); line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
 .asked-rest .asked-line::after { content: none; }
 .asked-cut .home-all { margin: 0; padding: 1.5rem 0 2rem; }
 .asked-cut .home-all a { color: #f8f7dd; }
-@container asked (min-width: 100rem) { .asked-cut > .asked-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@container asked (min-width: 100rem) { .asked-cut > .asked-wall { --across: 6; } }
 /* on paper a printer leaves the dark out, and the words with it */
-@media print { .asked, .asked-head, .asked-one, .asked-lasts, .asked-yours > a, .asked-cut .home-all a { background: none; color: #1a1a1a; } .asked-cut .asked-head { color: #1a1a1a; } .asked-wall { grid-template-columns: repeat(4, minmax(0, 1fr)); } .asked-wall > li { break-inside: avoid; } .asked-yours, .asked-reelie { display: none; } }
+@media print { .asked, .asked-head, .asked-one, .asked-lasts, .asked-yours > a, .asked-cut .home-all a { background: none; color: #1a1a1a; } .asked-cut .asked-head { color: #1a1a1a; } .asked-wall { --across: 4; } .asked-wall > li { break-inside: avoid; } .asked-yours, .asked-reelie { display: none; } }

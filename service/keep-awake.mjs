@@ -76,6 +76,9 @@ export class KeepAwake {
     this.during = this.during.bind(this);
   }
 
+  /** Whether nobody has asked for anything for so long that nothing is held for any more: what is only looked at now and then can wait for somebody too. */
+  get alone() { return this.on && this.now() - this.asked > this.most; }
+
   /** Holds a request open while `work` (a promise) goes on, called `what` in the log: gives `work` back as it is. */
   during(what, work) {
     if (!this.on || typeof work?.then !== 'function') return work;
@@ -107,11 +110,12 @@ export class KeepAwake {
    * other request open, waits a moment to be sent until one of ours is: else the processor could stop before it had begun.
    */
   answer(req, res, answer) {
-    const own = new URL(req.url, 'http://localhost').pathname === AWAKE_PATH;
+    const path = req.url.split(/[?#]/, 1)[0], own = path === AWAKE_PATH;
     // off, it holds nothing, but says to a copy of the release before that asks, which may have been on, that another has its place
     if (!this.on) return own && req.headers['x-reel-awake-copy'] ? this.#take(req, res) : answer(req, res);
     if (own) return this.#take(req, res);
-    this.asked = this.now();
+    // a timer that asks every few minutes whether it is up is nobody: counted, it would have what is held for held for ever
+    if (path !== '/health') this.asked = this.now();
     this.answers.add(res);
     const end = res.end;
     res.end = (...given) => {
@@ -204,7 +208,7 @@ export class KeepAwake {
           // it has the processor while one of those before is open still: so none is let go of, and no more are asked for
           if (!this.gone) this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand');
           this.gone = true;
-          this.going = this.replaced().finally(() => { this.going = this.holding = null; this.#changed(); });
+          this.going = this.replaced().finally(() => { this.going = this.holding = null; for (const one of this.open) if (one.late) setTimeout(one.end, this.longest); this.#changed(); });
           this.#changed();
           return;
         }
@@ -238,14 +242,17 @@ export class KeepAwake {
     req.resume();
     const mine = req.headers['x-reel-awake'] === this.id;
     if (!mine || this.stopped) { res.writeHead(mine ? 503 : 404, { 'cache-control': 'no-store', ...(!mine && this.#replaces(req.headers['x-reel-awake-copy']) ? { 'x-reel-awake': 'newer' } : {}) }).end(); return; }
-    const end = () => { if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); };
-    const timer = setTimeout(end, this.longest);
-    const one = { end };
+    const end = () => { one.over = true; if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); };
+    // never the last one open while there is work: a processor kept busy for longer than one is held had each end in the same moment, before the next could be sent, and stopped (25 Dec 2026)
+    const timer = setTimeout(() => { if (this.gone || !this.#left().length || [...this.open].some((other) => other !== one && !other.over)) end(); else one.late = true; }, this.longest);
+    const one = { end, late: false, over: false };
+    for (const before of this.open) if (before.late) before.end();   // held past its time until this one came
     this.open.add(one);
     if (this.gone && !this.going) { this.gone = false; this.restored?.(); }
     this.taken++;
     res.once('close', () => { clearTimeout(timer); this.open.delete(one); });
     this.#changed();
+    this.#look();   // one that comes where nothing is held for is let go of with the work, as any other is
   }
 
   /**
