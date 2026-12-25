@@ -148,8 +148,8 @@ describe('a page the browser has translated', () => {
         await settle();
         const find = async (words) => { $('bank-q').value = words; await $('bank-q').tell('input'); await settle(180); return $('bank-results').hidden ? $('bank-none-says').textContent : $('bank-results').querySelectorAll('.bank-tile').map((tile) => tile.dataset.name); };
         assert.deepEqual(await find('dog'), ['dog', 'hot-dog']);
-        assert.equal(await find('perro'), 'Nobody has drawn "perro" yet.');
-        assert.equal(await find('كلب'), 'Nobody has drawn "كلب" yet.', 'and never every picture there is');
+        assert.equal(await find('perro'), 'No picture of "perro" here.');
+        assert.equal(await find('كلب'), 'No picture of "كلب" here.', 'and never every picture there is');
         for (const [name, shown] of [['dog', 'Perro'], ['black-cat', 'قط أسود']]) document.querySelector(`#bank-album [data-name="${name}"] .bank-name`).textContent = shown;
         assert.deepEqual([await find('perro'), await find('قط'), await find('dog'), await find('puppy')], [['dog'], ['black-cat'], ['dog', 'hot-dog'], ['dog']]);
       } finally {
