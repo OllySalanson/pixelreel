@@ -68,7 +68,7 @@ describe('the end of a reel', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(watch, /\n {4}const theirs = !moment\.plays \|\| play\.changed \|\| root\.querySelector\('\.reel-end \.reel-by'\)/);
     assert.match(watch, /\n {4}const after = theirs \? \(film \? lastStrip\(\{ player, show, words: play\.changed \? '' : sky \}\) : undefined\) : windUpThen\(bow, \{/, 'only the reel\'s own pictures on their film (laststrip.js), and where it is not even that, none (player.js)');
-    assert.match(watch, /\n {4}if \(taught && !theirs\) end\.over = /, 'and what it taught is said in words, not hidden for a picture that is not there');
+    assert.match(watch, /\n {4}if \(taught && \(!theirs \|\| \(film && !play\.changed\)\)\) end\.over = /, 'and what it taught is said in words, not hidden for a picture that is not there');
     assert.equal(watch.split('paintBow(').length, 2, 'drawn nowhere else');
   });
 });

@@ -8,7 +8,7 @@
 - **Seen by eight fresh readers**, each playing somebody, the two ends of the same reel side by side on a phone, not told which was which: all eight chose the new one, all
   eight strongly. Shown the same picture twice, none of them had a favourite.
 
-| What the picture shows: before, then now, on a phone and on a computer |
+| The end of a typed question's reel: before, then now, on a phone and on a computer |
 | --- |
 | ![Four pictures of the end of a reel about why the sky is blue. Before, a black box with the words That is your pixel reel, and the keys Send it and Make another. Now, Air bounces blue light the most stands in big letters over a strip of film with the reel's six pictures in it, and the same two keys are under them](../../log/2026-12-25-a-typed-questions-reel-ends-on-its-2a89.jpg) |
 
