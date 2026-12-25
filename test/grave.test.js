@@ -134,8 +134,25 @@ describe('what its writer says of it', () => {
 it('names nobody beside a candle but whoever died', () => {
   const life = (say, ...labels) => { const raw = reel('Winston', scene('One', 'Winston Churchill led the country.', stage([{ id: 'w', is: 'man', spot: 'left', label: 'Winston' }])), scene('Two', say, stage((labels.length ? labels : ['']).map((label, i) => ({ id: `p${i}`, is: 'man', spot: ['left', 'right'][i], ...(label ? { label } : {}) }))))); return mourned(raw, raw.scenes[1]); };
   for (const say of ['He died in 1965.', 'He grew old, and died in 1965.', 'Winston died in 1965.', 'He went on, but was shot dead in 1968.', 'He took his own life.']) assert.equal(life(say), 'Winston', say);
-  for (const say of ['His brother was killed in 1940.', 'He heard that his son had died.', 'He knew many people died in 1940.', 'Police shot dead sixty-nine people in 1960.']) assert.equal(life(say), null, say);
+  for (const say of ['His brother was killed in 1940.', 'He heard that his son had died.', 'He knew many people died in 1940.', 'Police shot dead sixty-nine people in 1960.',
+    // he is alive, and stood grey beside a candle (25 Dec 2026)
+    'He was 15 when Diana died in Paris.', 'He was 38 when John Lennon was shot.', 'He heard that Diana died.', 'He and Diana died.']) assert.equal(life(say), null, say);
   assert.equal(life('He died in 1965.', 'Winston', 'Clementine'), null, 'nobody can tell which');
+});
+
+it('shows a year large, and never part of a number to ring or of a sum', () => {
+  const large = (say) => quietPicture({ title: 'Who to ring', caption: say, say, picture: null }).big;
+  // "Ring Childline free on 0800 1111" was a large 1111 (25 Dec 2026)
+  for (const say of ['Ring Childline free on 0800 1111.', 'Ring 0808 2000 247, day or night.', 'You can get \u00a31500 for it.']) assert.equal(large(say), 'Who to ring', say);
+  for (const [say, year] of [['It happened in 1944.', '1944'], ['In 1987 193 people died.', '1987'], ['It went on from 1914-18.', '1914']]) assert.equal(large(say), year, say);
+});
+
+it('says a number as the stage says it, and which is which in a table', () => {
+  const counted = (more) => quietPicture({ title: 'A', caption: 'A', say: 'A', picture: { type: 'stage', things: [], moves: [{ do: 'count', on: 'a', ...more }] } }).row[0].label;
+  assert.deepEqual([counted({ to: 1987 }), counted({ to: 1250.5, before: '\u00a3' }), counted({ to: 12500 })], ['1987', '\u00a31,250.50', '12,500']);
+  const lines = (columns, row) => quietPicture({ title: 'A', caption: 'A', say: 'A', picture: { type: 'table', ...(columns ? { columns } : {}), rows: [row] } }).lines;
+  assert.deepEqual(lines(['Benefit', 'Before', 'After'], ['Pension', '\u00a3200', '\u00a3140']), ['Pension  -  Before: \u00a3200  -  After: \u00a3140']);
+  assert.deepEqual([lines(['Who', 'When'], ['Ada', '1852']), lines(null, ['Ada', '1815', '1852'])], [['Ada  -  1852'], ['Ada  -  1815  -  1852']]);
 });
 
 describe('older history', () => {
@@ -159,7 +176,7 @@ describe('older history', () => {
     assert.deepEqual(shown(HENRY, 1).moves.map((m) => m.do), ['leave']);
     assert.deepEqual(shown(HENRY, 1).things.map((th) => th.is), ['woman']);
     for (const i of [2, 3]) for (const colour of ['#3fa34d', '#d63a3a']) assert.equal(drawn(HENRY, i).colours.has(colour), false, `scene ${i + 1}`);
-    const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', who: 'v' }])).moves.length;
+    const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', on: 'v' }])).moves.length;
     assert.deepEqual([bursts('volcano'), bursts('house')], [1, 0]);
   });
 
