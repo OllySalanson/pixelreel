@@ -149,7 +149,7 @@ describe('a lasting page', () => {
     // over the cartoon, the words pushed its key under the foot of every phone, and with the phone on its side the whole cartoon (25 Dec 2026)
     const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8');
     assert.match(css, /@media screen and \(max-width: 61\.99rem\) \{ html:not\(\[data-made\], \[data-asked\]\) \.watch\.answer \.reel\.big-shown:not\(\.is-full\) \.reel-big \{ display: inline-flex; \} \}/);
-    assert.match(css, /@media screen and \(orientation: landscape\) and \(max-height: 500px\) \{\s*\.watch\.answer \.watch-in \{ display: grid;/);
+    assert.match(css, /@media screen and \(orientation: landscape\) and \(max-height: 500px\) \{\s*html \.watch\.answer \.watch-in \{ display: grid;/, 'and with the biggest letters too, whose own rule for a reel\'s page (site.css) is as strong');
   });
 
   it('names over the cartoon only a page that says what the answer says', () => {
