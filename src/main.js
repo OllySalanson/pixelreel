@@ -129,7 +129,7 @@ async function start() {
     onArrive: () => player.resync(),
     onWait: () => player.stall(),
     onSound: (ms) => { if (narrator.lastSource === 'clip') sounded = true; player.resync(ms); },   // a recording slow to come: the pictures wait for the words
-    onGoOn: () => player.play(),   // and gave it back (the call has ended)
+    onGoOn: () => { putRight(); player.play(); },   // and gave it back (the call has ended)
     onHalt: (ms) => player.pause(ms)   // the device stopped the sound (a call, headphones out): paused where the words stopped
   });
   const player = new Player({ count: scenes.length, narrator, onChange: render, durations });
@@ -436,7 +436,7 @@ async function start() {
     pulseOff = setTimeout(() => pulse.classList.remove('on'), PULSE_MS);
   };
   playBtn.onclick = play;
-  bigPlay.onclick = () => { leaveIntro(); player.play(); };
+  bigPlay.onclick = () => { leaveIntro(); putRight(); player.play(); };
   canvas.onclick = playShown;
   // A finger drawn across the picture goes on a scene, or back one, as on the website and as stories and pictures in a row
   // do on a phone (swipeAsks, touch.js). Up and down still moves the page (pixelreel.css); a mouse is not a finger.
