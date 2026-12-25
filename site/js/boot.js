@@ -459,7 +459,7 @@
 
   // Watch the answer too, by a press or by Enter in the box. It is off in the page as it comes, for a browser that runs no scripts, and a question typed, or a
   // photo given, and it pressed came to nothing until the box was awake, without a word (24 Dec 2026). It is on from the moment it is read.
-  const turnOn = () => { const make = document.querySelector('.mynotes[data-first] #mynotes-make'); if (make) make.disabled = false; return Boolean(make); };
+  const turnOn = () => { const make = document.querySelector('.mynotes[data-first] #mynotes-make, .strip-box #mynotes-make'); if (make) make.disabled = false; return Boolean(make); };
   if (!turnOn()) {
     const comes = new MutationObserver(() => { if (turnOn()) comes.disconnect(); });
     comes.observe(root, { childList: true, subtree: true });

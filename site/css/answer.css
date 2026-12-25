@@ -41,7 +41,7 @@
 html:not([data-scripts]) #strip-print { display: none; }
 @media (max-width: 40rem) { #strip-print { display: none; } }   /* on a phone it was a key as wide as the page between somebody and the comic */
 @media print {
-  .page-answer main > :not(.strip-part), .strip-yours > a { display: none !important; }
+  .page-answer main > :not(.strip-part), .strip-yours > :is(a, .mynotes) { display: none !important; }
   .strip-part { padding: 0; }
   .strip-head { margin-bottom: 0.75rem; }
   .strip:not(.storyboard) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }

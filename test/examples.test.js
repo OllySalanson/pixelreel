@@ -209,10 +209,11 @@ describe('a question on the wall', () => {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
     const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
-    const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver', 'MutationObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-    const fetched = [];
-    set('document', { readyState: 'complete', createElement: () => canvas, documentElement: { dataset: still ? { motion: 'off' } : {} } });
+    const fetched = [], root = { dataset: still ? { motion: 'off' } : {}, hasAttribute: (name) => name === 'data-ring' && 'ring' in root.dataset };
+    set('document', { readyState: 'complete', createElement: () => canvas, documentElement: root });
+    set('MutationObserver', class { constructor(fn) { root.changed = fn; } observe() {} });
     set('sessionStorage', { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value), removeItem: (key) => kept.delete(key) });
     set('fetch', async (url) => { fetched.push(url); throw new TypeError('Failed to fetch'); });
     set('requestAnimationFrame', (step) => frames.push(step));
@@ -222,12 +223,24 @@ describe('a question on the wall', () => {
     set('matchMedia', () => ({ matches: false, addEventListener() {} }));
     try {
       startWall({ addEventListener: (type, fn) => { heard[type] = fn; }, querySelectorAll: () => [one] });
-      await run({ heard, one, fetched, frames, watched });
+      await run({ heard, one, fetched, frames, watched, root });
       await settled();
     } finally {
       for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; }
     }
   }
+
+  it('stands still while the page says who to ring, to somebody who has typed their own trouble in the box over it', async () => {
+    await stand(({ heard, one, frames, root }) => {
+      heard.pointerover({ pointerType: 'mouse', target: one });
+      assert.equal(frames.length, 1, 'pointed at, it plays');
+      root.dataset.ring = '';
+      root.changed();
+      assert.equal(frames.length, 0, 'and is stopped where it was playing');
+      heard.pointerover({ pointerType: 'mouse', target: one });
+      assert.equal(frames.length, 0);
+    }, { pathname: '/watch/why-does-popcorn-pop' });
+  });
 
   it('is noted for its own page as it is pressed, which plays it as it opens', async () => {
     await stand(({ heard, one }) => {
