@@ -176,11 +176,46 @@ describe('whose letter it is', () => {
     assert.deepEqual(bars(...to, ...under(70, 400, 'How to pay', 'Account number: 63019427', 'Sort code: 20-44-81')), [], 'the account first');
   });
 
-  it('leaves a firm\u2019s sort code and account under any heading for them, and over a line that asks to be paid', () => {
+  it('leaves a firm\u2019s sort code and account under any heading for them, wherever on the page it asks to be paid', () => {
     const to = under(70, 100, 'Mr K Ogilvie', '3 Chapel Row', 'TY4 9PW'), its = ['Sort code 20-44-81', 'Account number 63019427'];
-    for (const over of [['Payment details'], ['Bank details'], ['Our bank details'], ['BACS'], ['Pay into:'], ['Account name: Ogden Plumbing'], ['Account name: Ogden Water Ltd'], ['Payee: L Ashcroft'], ['Payment details', 'Account name: Ogden Plumbing']]) assert.deepEqual(bars(...to, ...under(70, 400, ...over, ...its)), [], over.join(', '));
-    for (const below of [['Please use your invoice number as the reference when you pay'], ['Please use your invoice'], ['Account name: Ogden Plumbing'], ['Thank you', 'Cheques payable to Ogden Plumbing'], ['Please pay by bank transfer']]) assert.deepEqual(bars(...to, ...under(70, 400, 'Thirty days', ...its, ...below)), [], `under them, ${below.join(', ')}`);
-    assert.deepEqual(bars(...to, ...under(70, 400, 'Thank you', 'Account name', ...its), [300, 426, 'Ogden Plumbing']), [], 'the name beside it, in a table');
+    for (const over of [['Our bank details'], ['Pay into:']]) assert.deepEqual(bars(...to, ...under(70, 400, ...over, ...its)), [], over.join(', '));
+    for (const over of [['Payment details'], ['Bank details'], ['BACS'], ['Account name: Ogden Plumbing'], ['Account name: Ogden Water Ltd'], ['Payee: L Ashcroft'], ['Payment details', 'Account name: Ogden Plumbing'], ['Standing order to:', 'Ogden Lettings'], ['Our client account is:'], ['From 1 March send your rent to:'], ['Ogden Plumbing', 'HSBC']]) {
+      for (const ask of ['Payment by bank transfer in 14 days', 'Rent is payable in advance', 'Do not pay by cheque', 'Other ways to pay are over the page']) for (const y of [200, 900]) assert.deepEqual(bars(...to, [70, y, ask], ...under(70, 500, ...over, ...its)), [], `${over.join(', ')}, and far off, ${ask}`);
+    }
+    for (const below of [['Please use your invoice number as the reference when you pay'], ['Please use your invoice'], ['Thank you', 'Cheques payable to Ogden Plumbing'], ['Please pay by bank transfer']]) assert.deepEqual(bars(...to, ...under(70, 400, 'Thirty days', ...its, ...below)), [], `under them, ${below.join(', ')}`);
+    assert.deepEqual(bars(...to, ...under(70, 400, 'Payable to', 'Account name', ...its), [300, 426, 'Ogden Plumbing']), [], 'the name beside it, in a table');
+  });
+
+  // 25 Dec 2026: payslips, refunds and Direct Debits have those headings too, and their own number under them was left bare
+  it('goes over the sort code and account on a page that asks nobody to pay, whatever stands over them or under them', () => {
+    const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW'), its = ['Sort code: 20-44-81', 'Account no: 63019427'];
+    for (const over of ['Payment method: BACS', 'Your refund will be sent by BACS to:', 'Your payment details', 'Payment details', 'Bank details we hold for you', 'You will be paid by BACS into this account', 'Account name: Club Lloyds', 'Account name: Select', 'Payee: T Beddoes']) assert.deepEqual(bars(...to, ...under(70, 400, over, ...its)), ['20-44-81', '63019427'], over);
+    for (const below of [['We will tell you before we change how', 'much or when you pay.'], ['Your NI number will show as the reference.']]) assert.deepEqual(bars(...to, ...under(70, 400, 'Direct Debit details', ...its, ...below)), ['20-44-81', '63019427'], below.join(' '));
+    assert.deepEqual(bars(...to, ...under(560, 160, ...its), [70, 300, 'Dear Mrs Jones,'], [70, 900, 'To pay by cheque instead, see over']), ['20-44-81', '63019427', 'Mrs Jones,'], 'nor over the letter itself, as on a statement');
+  });
+
+  it('leaves where to pay on a letter about a Direct Debit that failed or ended', () => {
+    const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW'), its = ['Sort code: 20-44-81', 'Account number: 63019427'];
+    for (const [ask, ...over] of [['You can also pay by cheque', 'Your Direct Debit failed. Please pay by transfer:'], ['Cheques payable to Ogden Water', 'Your Direct Debit was sent back by your bank.', 'Please send £48.20 by 14 January 2027 to:'], ['Other ways to pay are over the page', 'You have stopped paying by Direct Debit.', 'You now need to send us £48.20 each month:'],
+      ['Ways to pay', 'We will take 3 days to see it.'], ['How to pay', 'It is paid to your account in 3 days.'], ['Thank you', 'You pay by Direct Debit.', 'Your bank sent the last one back.', 'Please send us £48.20 to:'], ['Thank you', 'If you pay by Direct Debit, do nothing.', 'Send the rest to:']]) assert.deepEqual(bars(...to, ...under(70, 400, ...over, ...its), [70, 800, ask]), [], over.join(' '));
+    assert.deepEqual(bars(...to, [70, 400, 'Ways to pay'], [70, 440, 'Direct Debit'], [300, 440, 'You pay by Direct Debit each month'], [70, 480, 'Bank'], ...under(300, 480, ...its)), [], 'a row of its own, under one that says they pay by Direct Debit');
+    // a long line is read only as far as it begins
+    const lines = [...to, [70, 400, 'Your Direct Debit'], ...under(70, 426, ...its), [70, 800, 'You can also pay by cheque']].map(([left, y, text], i) => ({ left, right: left + text.length * 10, top: y - 15, bottom: y, em: 20, text, ...(i === 3 ? { long: true, right: 950 } : {}) }));
+    assert.deepEqual(whoseOf(lines).numbers, [], '"Your Direct Debit for January could not be taken, so please send us £48.20 to:"');
+  });
+
+  it('leaves the account of whoever has one of their names, and goes over one in their own', () => {
+    const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW'), its = ['Sort code: 20-44-81', 'Account number: 63019427'];
+    for (const who of ['Account name: Jones Vets', 'Account name: Sarah Beddoes', 'Payee: Mr D Jones', 'Account name: Jones Building Supplies', 'Account name: Sarah Jones Dance Ltd']) assert.deepEqual(bars(...to, ...under(70, 400, 'How to pay', who, ...its)), [], who);
+    for (const who of ['Account name: Mrs S Jones', 'Account holder: Sarah Jones', 'Payee: Mr T & Mrs S Jones']) assert.deepEqual(bars(...to, ...under(70, 400, 'Payment details', who, ...its), [70, 800, 'How to pay us back is over the page']), ['20-44-81', '63019427'], who);
+  });
+
+  it('leaves a firm\u2019s A/C, however it writes its sort code, and goes over their own account with it that stands over that', () => {
+    const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW');
+    for (const pay of [['S/C 20-44-81 A/C 63019427'], ['Sort: 20-44-81', 'A/C: 63019427'], ['Lloyds 20-44-81 A/C 63019427'], ['A/C 63019427 at Lloyds 20-44-81'], ['Lloyds Bank 20-44-81', 'A/C 63019427']]) assert.deepEqual(bars(...to, ...under(70, 400, 'Please pay by BACS', ...pay)), [], pay.join(', '));
+    assert.deepEqual(bars(...to, [70, 300, 'Quote a/c 4412345 when you ring'], [70, 400, 'Please pay by BACS']), ['4412345']);
+    for (const own of ['Account reference: 71234567', 'Account number 71234567', 'Your account number: 71234567']) for (const last of ['Account number: 63019427', 'Bank account 63019427']) assert.deepEqual(bars(...to, ...under(70, 400, 'How to pay by bank transfer', own, 'Sort code: 20-44-81', last)), ['71234567'], `${own}, ${last}`);
+    assert.deepEqual(bars(...to, ...under(70, 400, 'Bank giro credit', 'Account number 71234567', 'Sort code 20-44-81', 'Please pay by cheque or cash')), ['71234567'], 'on a slip that only asks under them');
   });
 
   it('goes over their own sort code and account under words that say so, or by their name, whatever stands under them', () => {
@@ -198,9 +233,24 @@ describe('whose letter it is', () => {
     assert.deepEqual(bars(...to, [70, 300, 'NHS No 943 476 5919 DOB 03/03/1950']), ['943 476 5919', '03/03/1950']);
     assert.deepEqual(bars(...to, [70, 300, 'Re: Mrs Sarah Jones DOB: 03/03/1950']), ['03/03/1950']);
     assert.deepEqual(bars(...to, [70, 300, 'Re: Mrs Sarah Jones (D.O.B. 3 March 1950)']), ['3 March 1950)']);
+    for (const text of ['Children (born 01/09/2022 to 31/08/2023)', 'For men born 6 April 1951 or later', '(order no 44123)', '(your ref 44123)']) assert.deepEqual(bars(...to, [70, 300, text]), [], text);
     for (const after of ['14/01/2027 10.40am', '0300 200 3300', '14 January 2027']) for (const born of ['03/03/1950', '3 March 1950', '03 / 03 / 1950']) assert.deepEqual(bars(...to, [70, 300, `DOB: ${born} ${after}`]), [born], `only the day they were born, and not ${after}`);
     assert.deepEqual(bars(...to, [70, 300, 'ACCOUNT NO: 7004418236 TEL: 0300 200 3300']), ['7004418236'], 'and never the number to ring after it');
     assert.deepEqual(bars(...to, [70, 300, 'ACCOUNT NO 7004418236 TEL 0300 200 3300'], [70, 340, 'INVOICE NO: 40021 DUE: 14/01/2027']), ['7004418236', '40021']);
+  });
+
+  it('goes over every number on a line of them, whatever the short label before each', () => {
+    const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW');
+    for (const [text, ...its] of [['Hospital No: K123456 NHS: 943 476 5919', 'K123456', '943 476 5919'], ['Ref: 4412345 NI: QQ123456C', '4412345', 'QQ123456C'], ['Patient ID: 4412345 CHI: 0303501234', '4412345', '0303501234'], ['Case no: 44123 PCN: HD12345678', '44123', 'HD12345678'], ['Case ref: 44123 VRM: AB12 CDE', '44123', 'AB12 CDE'],
+      ['Policy no: 4412345 REG: AB12 CDE', '4412345', 'AB12 CDE'], ['Tenancy ref: 44123 UPRN: 100023456789', '44123', '100023456789'], ['Ref: AB/12 NHS: 943 476 5919', '943 476 5919'], ['NHS No: 943 476 5919 DOB: 03/03/1950 MRN: K123456', '943 476 5919', '03/03/1950', 'K123456']]) assert.deepEqual(bars(...to, [70, 300, text]), its, text);
+    for (const text of ['Ref 44123 FAO: 0300 123 4567', 'Ref: 44123 GP: 01632 960118', 'Ref: 44123 DUE: 14/01/2027', 'Ref: 44123 AMT: 1051.86']) assert.deepEqual(bars(...to, [70, 300, text]), ['44123'], text);
+  });
+
+  it('covers an address with a date or a time read into it', () => {
+    for (const lines of [['14 Larkspur Close 14 January 2027', 'Harrowdene'], ['14 Larkspur Close Date: 14/01/2027', 'Harrowdene'], ['14 Larkspur Close', 'Harrowdene 14 January 2027'], ['4.12 Skyline Tower', 'Quay Street'], ['Flat 3, 12 March', 'Harbour Road'], ['5 April', 'Marina Way'], ['10 a.m. Court', 'Harrowdene'], ['Sunday, 4 The Green', 'Harrowdene']]) {
+      for (const [who, dear] of [['Mrs Sarah Jones', 'Dear Customer,'], ['Sarah Jones', 'Dear Customer,']]) assert.deepEqual(blacked(...under(70, 100, who, ...lines, 'HD3 9LP'), [70, 300, dear], [70, 900, 'Thank you']), [who, ...lines, 'HD3 9LP'], [who, ...lines].join(', '));
+    }
+    assert.deepEqual(blacked(...under(70, 100, 'Mrs Sarah Jones', '14 Larkspur Close 14 January 2027', 'Harrowdene'), [70, 300, 'Dear Customer,']), ['Mrs Sarah Jones', '14 Larkspur Close 14 January 2027', 'Harrowdene'], 'and with no postcode');
   });
 
   it('leaves a day and a time that stand under a name, set as an address is, and covers the address that does', () => {
@@ -231,11 +281,11 @@ describe('whose letter it is', () => {
 
   it('goes over their own email address where it holds their name, and never a firm\u2019s', () => {
     const to = under(70, 100, 'Mrs Dilys Pemberton', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP');
-    for (const it of ['dilys.pemberton@gmail.com', 'd.pemberton52@btinternet.com', 'dilyspemberton@hotmail.co.uk', 'pembertond@example.com', 'dilys@example.net']) {
+    for (const it of ['dilys.pemberton@gmail.com', 'd.pemberton52@btinternet.com', 'dilyspemberton@hotmail.co.uk', 'pembertond@example.com', 'dpemberton@example.net']) {
       assert.deepEqual(bars(...to, [70, 300, it]), [it], it);
       assert.deepEqual(bars(...to, [70, 300, `Email: ${it}`], [70, 340, 'Ogden Water, ogdenwater@gmail.com']), [it], `Email: ${it}`);
     }
-    for (const it of ['help@ogdenwater.example', 'dilys@ogdenwater.example', 'pemberton@harrowdene.gov.uk', 'dilys.pemberton@nhs.net', 'dilys.ogden@gmail.com', 'pembertons@example.com', 'info@pemberton.example']) assert.deepEqual(bars([70, 40, 'Ogden Water'], ...to, [70, 300, `Email: ${it}`], [70, 340, it]), [], it);
+    for (const it of ['help@ogdenwater.example', 'dilys@ogdenwater.example', 'dilys@ogdenw.example', 'pemberton@example.com', 'pemberton@harrowdene.gov.uk', 'dilys.pemberton@nhs.net', 'dilys.ogden@gmail.com', 'pembertons@example.com', 'info@pemberton.example']) assert.deepEqual(bars([70, 40, 'Ogden Water'], ...to, [70, 300, `Email: ${it}`], [70, 340, it]), [], it);
     assert.deepEqual(bars(...to, [70, 300, 'Write to dilys.pemberton@gmail.com']), [], 'in the middle of a sentence it may be anybody\u2019s');
     assert.deepEqual(bars(...under(70, 100, 'Mr Bill Grant', '3 Chapel Row', 'TY4 9PW'), ...under(70, 300, 'billing@example.com', 'grants@example.com', 'bill.team@example.com')), [], 'nor one with a word that begins as their name does');
     assert.deepEqual(blacked([70, 300, 'dilys.pemberton@gmail.com']), [], 'on a page that is to nobody, nothing');
@@ -250,6 +300,14 @@ describe('whose letter it is', () => {
         assert.deepEqual(blacked(...firm, ...rest), [], `a firm in ${road}`);
         assert.deepEqual(blacked(...firm, ...under(70, 300, 'Tom Beddoes', '11 Osier Walk', 'CB25 7GY'), ...rest), ['Tom Beddoes', '11 Osier Walk', 'CB25 7GY'], `a firm in ${road}, and whoever it wrote to`);
       }
+    }
+  });
+
+  it('leaves the place they are to go to, or write to, in Hospital Road or School Lane, beside their own address', () => {
+    const theirs = ['Sarah Jones', '14 Larkspur Close', 'Harrowdene', 'HD3 9LP'], head = [70, 40, 'Harrowdene NHS Trust'], foot = [70, 1000, 'Thank you'];
+    for (const place of [['Jubilee Health Hub', '2 Hospital Road'], ['Scout Hut', '14 School Lane'], ['Meter Readings', '9 Bank Street'], ['Tom Ogden', '1 Water Lane']]) for (const [x, y] of [[70, 440], [560, 200]]) for (const dear of [[], [[70, 330, 'Dear Patient,']]]) {
+      assert.deepEqual(blacked(head, ...under(70, 180, ...theirs), ...dear, ...under(x, y, ...place, 'Harrowdene', 'HD1 4QT'), foot), theirs, `${place.join(', ')} at ${x}, ${y}`);
+      assert.deepEqual(blacked(head, [70, 330, 'Dear Patient,'], ...under(70, 440, ...place, 'Harrowdene', 'HD1 4QT'), foot), [], 'nor where theirs could not be read');
     }
   });
 
