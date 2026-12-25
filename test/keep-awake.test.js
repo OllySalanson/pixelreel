@@ -729,6 +729,19 @@ describe('KeepAwake', () => {
     assert.equal(awake.over('nothing', null), null);
   });
 
+  it('answers whatever is asked for as an address, and is there for whoever asks next', async () => {
+    // asked as they are, by nothing that tidies them first, as fetch and a browser do
+    const { url } = await site(), { port } = new URL(url);
+    const ask = (method, path) => new Promise((ok, no) => {
+      const req = request({ host: '127.0.0.1', port, method, path, timeout: 5000 }, (res) => { res.resume(); res.on('end', () => ok(res.statusCode)); });
+      req.on('error', no).on('timeout', () => req.destroy(new Error(`no answer to ${path}`))).end();
+    });
+    for (const path of ['//', '///', '//?a=b', '//[', '/\\', '/%', '/%zz', '/r/%E0%A4%A', '/r/%', '/%00', '/?q=%']) {
+      for (const method of ['GET', 'HEAD', 'POST']) { const said = await ask(method, path); assert.ok(said >= 200 && said < 500, `${method} ${path}: ${said}`); }
+    }
+    assert.equal(await ask('GET', '/healthz'), 200);
+  });
+
   it('holds nothing for anybody else', async () => {
     const { awake, url } = await site();
     for (const headers of [{}, { 'x-reel-awake': 'a guess' }]) assert.equal((await fetch(url + AWAKE_PATH, { method: 'POST', headers })).status, 404);
