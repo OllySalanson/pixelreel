@@ -54,6 +54,8 @@ export const noneSays = (none, { now = Date.now(), zone = undefined } = {}) => (
  * zones have two names for one moment, and the page said 27 February where the email said 28 (24 Dec 2026).
  */
 export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zoneHere(zone) }).format(at);
+/** The same with its month cut short, "23 Jan", for a seat on the sofa, which on a phone has no room for a September. */
+const shortDay = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: zoneHere(zone) }).format(at);
 
 /** The moment the next month is paid, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
 export function monthOn(at) {
@@ -387,7 +389,7 @@ const CHOSEN = 'pixelreel-plan', CHOSEN_MS = 30 * 60_000;
 export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), bank = $('till-bank'), account = $('plans-you'), card = $('plans-card');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
-  const title = $('plans-title'), asks = [...title.childNodes];
+  const title = $('plans-title'), asks = [...title.childNodes], have = ['price', 'each', 'have'].map((part) => $(`plans-now-${part}`)), free = have.map((one) => one.textContent);
   let shown = null, chosen = null, from = null, sum = {}, asked = 0;   // `asked` is how often the plans have been asked for
 
   const paint = (now) => {
@@ -404,14 +406,19 @@ export function startPlans(door) {
     $('plans-mine').hidden = !pay;
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
-    $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
+    // what they have, said of a plan that goes on, and of one they stopped until what they paid for is over: its seat was empty, as if they had never had it (25 Dec 2026)
+    const lasts = pay?.state === 'ends' && pay.until > Date.now();
+    $('plans-now').hidden = Boolean(pay) && pay.state !== 'on' && !lasts;
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
-    // whose seat on the sofa what they have is, the one it is sold from, or the first for the free ones. A month not paid has the whole front to itself
-    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('[data-choose]').textContent === `Get ${pay.reels}`)?.dataset.seat ?? 'cat';
+    // whose seat on the sofa what they have is: the one it is sold from, or, of a plan that is sold no longer, one nobody is in, as the first has the way to their account; and the first for the
+    // free ones. A month not paid has the whole front to itself. (By its number, never by the words on its key: read in Polish, they had the first seat, under the way to their account)
+    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && Number(one.dataset.reels) === pay.reels)?.dataset.seat ?? (pay && cards.find((one) => one.hidden)?.dataset.seat) ?? 'cat';
     pick.toggleAttribute('data-late', late);
     // with nothing to buy and no plan going on, the keys left have the middle of the sofa: by itself in the cat's seat, the way to their account looked lost
     pick.toggleAttribute('data-alone', late || (Boolean(pay) && $('plans-now').hidden && cards.every((one) => one.hidden)));
-    if (pay) { $('plans-now-price').textContent = pay.price; $('plans-now-each').textContent = 'a month'; }
+    $('plans-now').toggleAttribute('data-lasts', lasts);   // smaller words: in the letters of a price "Stopped" is wider than its seat
+    const said = !pay ? free : lasts ? ['Stopped', '', `Yours until ${shortDay(pay.until, pay.zone)}.`] : [pay.price, 'a month', 'You have this now.'];   // and as it was for whoever signs in next on the same page
+    have.forEach((one, i) => { one.textContent = said[i]; });
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)
