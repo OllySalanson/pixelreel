@@ -1106,7 +1106,7 @@ export function startWatching() {
     if (play.state === 'failed' || play.state === 'gone') forgetMine(mine, id);
     // the notes it was asked for with on the home page are done with once it is made, and go back there if it was not
     const settled = play.state === 'ready' || play.state === 'failed' || play.state === 'gone';
-    const back = settled ? settleAsked(tabStorage(), id, play.state === 'ready', { paused: play.paused === true }) : [];
+    const back = settled ? settleAsked(tabStorage(), id, play.state === 'ready', { paused: play.paused === true, fine: play.unread !== true }) : [];
     if (!settled && play.state !== 'unreachable' && play.state !== 'writing' && !play.unsaid) updateMine(mine, id, { title: play.title });   // by name only once it is known to be nobody's trouble
     // a reel made here, counted once it is written, by whoever made it: what it is about, never what it says. One that was
     // kept ready (a thing to try) is written the moment it is asked for, so its page never sees it being recorded.

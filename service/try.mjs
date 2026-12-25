@@ -116,7 +116,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
   // a note of only marks ("???") says nothing, and is left out: with nothing else, it is turned away for free (saysSomething)
   const kept = tidied.filter(saysSomething);
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
-  refuseLinks(kept);   // as for a link given by itself: said now, it costs nothing
+  if (!orNone) refuseLinks(kept);   // as for a link given by itself: said now, it costs nothing. Beside a photo or a document no page is opened, and the box says so
   return kept;
 }
 
@@ -134,7 +134,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
   const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
-  refuseLinks(kept);
+  if (!orNone) refuseLinks(kept);   // as beside a reel
   // the link beside them, one as in the box, is not of the writing, and has a length of its own: the box cut a long text to fit, and was then told it was too much (24 Dec 2026)
   const beside = kept.findIndex((note) => isLink(note) && note.length <= LINK_MAX);
   if (kept.filter((_, i) => i !== beside).join('\n').length > TEXT_MAX) throw new TryError(TOO_MUCH);

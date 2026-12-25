@@ -456,8 +456,8 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 :root[data-account="in"][data-left="none"] #make > .front-watch { display: grid; }
 /* straight after paying, once (boot.js, startThanks in till.js): that it is paid is the first thing on the page, in the place of its big
    words, and what they have under it, with room kept for both as they come. How many are left beside Make it would say it twice, and
-   the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026) */
-:root[data-account="in"][data-paying="yes"] #hero-title > .for-in, :root[data-account="in"][data-paying="yes"] #make :is(.left-tag, .mynotes-more) { display: none; }
+   the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026): it is there only where they had ticked it before */
+:root[data-account="in"][data-paying="yes"] #hero-title > .for-in, :root[data-account="in"][data-paying="yes"] #make :is(.left-tag, .mynotes-more:not([data-asked])) { display: none; }
 :root[data-account="in"][data-paying="yes"] #hero-title > .for-paid { display: block; }
 :root[data-account="in"][data-paying="yes"] #make > .just-paid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; margin-bottom: 0.35rem; }
 .just-paid p { max-width: none; margin: 0; font-size: clamp(1rem, 0.6vw + 0.85rem, 1.25rem); text-wrap: pretty; }
