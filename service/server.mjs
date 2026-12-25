@@ -1631,7 +1631,17 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (!res.headersSent) sendPage(res, 500, notice('Something went wrong', 'Try again in a while.'));
     }
   };
-  const server = createServer(keepAwake ? (req, res) => keepAwake.answer(req, res, answer) : answer);
+  // what is sent to each connection is counted, and one that has had many times what a whole school would is asked to come back tomorrow (Sent, limits.mjs)
+  const counted = async (req, res) => {
+    const { sent } = context.limits ?? {}, { socket } = req;
+    if (!sent) { await answer(req, res); return; }
+    const caller = callerOf(req, context.trustProxy), before = socket.bytesWritten, path = URL.parse(req.url.replace(/^[/\\]+/, '/'), 'http://localhost')?.pathname ?? '/';
+    res.once('close', () => sent.sent(caller, path, socket.bytesWritten - before));
+    if (path === '/health' || sent.room(caller, path)) { await answer(req, res); return; }
+    req.resume();
+    sendPage(res, 429, notice('Come back tomorrow', 'So much of Pixel Reel has been sent to this internet connection today that this is not sent again until tomorrow.'), { 'retry-after': '3600' });
+  };
+  const server = createServer(keepAwake ? (req, res) => keepAwake.answer(req, res, counted) : counted);
   /** Resolves once every reel that Make it right here has begun is written, or given up on. */
   server.written = async () => { while (context.writing.size) await Promise.all(context.writing.keys()); };
   /**
