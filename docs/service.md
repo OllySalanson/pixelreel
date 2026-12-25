@@ -2035,9 +2035,6 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
   letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
 - **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
   goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
-- **A line goes with what its list is called** (25 Dec 2026): "January £75" under "Already paid:" was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is
-  shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it. Any
-  other that is cut ends in its dots, and nothing is put back after them. Cut to the words round its sum, rent still owed was shown as "you still owe £845.00 in rent ... has been paid."
 - **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
   its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
 - **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
