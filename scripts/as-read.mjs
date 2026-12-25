@@ -51,12 +51,22 @@ const NOT_COUNTED = `(?! ?(?:%|per ?cent\\b)|-(?:year|month|week|day|hour|mile)|
   + `|(?: (?:${WHICH})){0,2} (?:${COUNTED})\\b(?!['\u2019]| (?:discount|ticket|pass|fee|fare|rate|voucher|price|menu|out|off|away)s?\\b)| (?:${MONTHS})\\b(?! (?:bank|half|sale)))`;
 const TIME_WORD = '(?:by|until|till|before|after|about|around)';
 
+/** What a sum is paid by, as a letter writes it: "£73.90pw" was read as seventy-three pounds and then point ninety p w (25 Dec 2026). "pm" only where it stands on the sum, as "£5 pm" may be a time. */
+const EVERY = { pw: 'a week', 'p/w': 'a week', pcm: 'a month', pm: 'a month', 'p/m': 'a month', ph: 'an hour', 'p/h': 'an hour', pa: 'a year', 'p.a.': 'a year', 'p/a': 'a year' };
+const MONTH_NAMES = MONTHS.split('|');
+/** A day written 31/12, or 31/12/2026: only one past the twelfth, as 3/4 is the third of April to one reader, the fourth of March to an American, and three quarters of a cup (25 Dec 2026). */
+const SLASHED_DAY = new RegExp(`(?<![\\d/.])(?:(1[3-9]|2\\d|3[01])\\/(0?[1-9]|1[0-2])\\/((?:19|20)?\\d\\d)|(?<=\\b(?:due|on|by|until|till|before|since|from) )(?!24\\/7)(1[3-9]|2\\d|3[01])\\/(0?[1-9]|1[0-2]))(?![\\d/%])`, 'giu');
+
 /** `say` with what the voice stumbles over in words. A line with no figures in it comes back as it is. */
 export function asRead(say) {
   if (!/[\p{N}]/u.test(say)) return say;
   return say
+    .replace(/([£$€]\d[\d,]*(?:\.\d+)?)(?: ?(pw|p\/w|pcm|ph|p\/h|pa|p\/a|p\.a\.)|(pm|p\/m))(?![\p{L}\d])/gu, (_, sum, how, glued) => `${sum} ${EVERY[how ?? glued]}`)
+    // a day of the month with a slash in it
+    .replace(SLASHED_DAY, (_, day, month, year, short, its) => `${day ?? short} ${MONTH_NAMES[(month ?? its) - 1]}${year ? ` ${year.length === 2 ? '20' : ''}${year}` : ''}`)
     // phone numbers, and the short ones: 999 and 111 wherever they are not so many of something
-    .replace(/(?<![\d.,£$€])(?:\+44 ?(?:\(0\) ?)?|0)\d(?:[ -]?\d){6,10}(?![\d%])/g, (number) => (number.startsWith('+44') ? `plus four four, ${rung(number.replace(/^\+44 ?(?:\(0\) ?)?/, ''))}` : rung(number)))
+    // what comes after one is no part of it, and has a breath before it: Childline's "0800 1111 24 hours a day" was read with "two four" on its end (25 Dec 2026)
+    .replace(/(?<![\d.,£$€])(0800 ?1111(?!\d)|(?:\+44 ?(?:\(0\) ?)?|0)\d(?:[ -]?\d){6,9}(?![\d%]|[.:]\d| ?[ap]\.?m\b))( (?=\d))?/g, (_, number, more) => `${number.startsWith('+44') ? `plus four four, ${rung(number.replace(/^\+44 ?(?:\(0\) ?)?/, ''))}` : rung(number)}${more ? ', ' : ''}`)
     .replace(RUNG, (_, before, number) => `${before}${rung(number)}`)
     .replace(new RegExp(`(?<![\\d.,£$€-])\\b(999|111|911|112)\\b(?![\\d%]|[.,-]\\d)(?:${ENDS})`, 'g'), rung)
     // money
@@ -64,6 +74,11 @@ export function asRead(say) {
     .replace(new RegExp(`([£$€])(\\d[\\d,.]*(?:k|m|bn)?)(?: ?[-–] ?| to )(?=\\d[\\d,.]*(?:k|m|bn)?\\b(?![.,]?\\d)${NOT_COUNTED})`, 'g'), '$1$2 to $1')
     .replace(new RegExp(`([£$€])(\\d{1,3}(?:,\\d{3})+|\\d{1,12})(?:\\.(\\d+))?(?: ?(k|m|bn|tn|thousand|million|billion|trillion)\\b)?(?![\\d\\p{L}])(?=( (?:(?!(?:an?|and|as|by|each|every|for|if|in|no|of|on|or|per|the|to|with|your)\\b)[a-z]+ )?(?:${COSTS})\\b)?)`, 'gu'), (_, sign, whole, part, size, of) => money(sign, whole, part, size, of))
     // times: 10:05 always is one, and 8.45 where the words round it say so
+    // and from one to another, "9am-5:30pm" and "10:00 - 16:00", but never a dash that is a breath or a minus: "It leaves at 10:05 - 10:20 is the next"
+    .replace(/(?<![\d.,:£$€])((?:[01]?\d|2[0-3])(?:[:.][0-5]\d(?: ?[ap]\.?m\b\.?)?| ?[ap]\.?m\b\.?))(?:[-–]| [-–] )(?=(?:[01]?\d|2[0-3])(?:[:.][0-5]\d)? ?[ap]\.?m\b)/gi, '$1 to ')
+    .replace(/(?<![\d.,:£$€/-])(1?\d)[-–](?=1?\d[:.][0-5]\d ?[ap]\.?m\b)/gi, '$1 to ')
+    .replace(/(?<![\d.,:£$€])((?:[01]?\d|2[0-3]):[0-5]\d(?: ?[ap]\.?m\b\.?)?)(?:[-–]| [-–] )(?=(?:[01]?\d|2[0-3]):[0-5]\d(?![\d:]| ?(?:=|[-–] ?\d)| (?:is|at|if|for|be|kick-off|show|start|doors|last)\b))/gi, '$1 to ')
+    .replace(/(?<![\d.,:£$€])([01]?\d|2[0-3]):([0-5]\d) ?(?=[ap]\.?m\b)/gi, (_, hour, minutes) => `${time(hour, minutes, true)} `)
     .replace(/(?<![\d.,:£$€])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/g, (_, hour, minutes) => time(hour, minutes))
     .replace(/(?<![\d.,£$€])(1?\d)\.([0-5]\d)(?=(?: ?(?:to|and|until|till|or|[-–]) ?1?\d(?:\.[0-5]\d)?)? ?[ap]\.?m\b)( ?)/gi, (_, hour, minutes) => `${time(hour, minutes, true)} `)
     .replace(new RegExp(`\\b(at )(1\\d|2[0-3]|\\d)\\.([0-5]\\d)(?![\\d%])(?:${ENDS})`, 'gi'), (_, before, hour, minutes) => before + time(hour, minutes))

@@ -5,8 +5,8 @@ export const says = [
   'Cables tangle because shaking makes messy coils, and a loose end weaves over and under them. That weaving makes a knot.',
   'Most cables are long, thin and bendy, so they fold easily. Pick one up and the ends swing about freely.',
   'Cables remember bends from how they were coiled. Twisting one end stores a twist, waiting to spring out as a loop.',
-  'A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over.',
-  'Shake it again, and the other end may weave through too. Friction grips each crossing, so the knot will not simply fall open.',
+  'A loop is like one coil of a garden hose. Fling the cable in a drawer, and a loose end can flop over a loop.',
+  'Shake it again, and an end may weave through the loop. Friction grips each crossing, so the knot will not simply fall open.',
   'Longer cables tangle more because they have more chances to loop and cross. Short cords have less slack to loop.',
   'Wind a cable into neat coils, and keep the ends together. Less shaking and fewer loose loops means fewer tangles later.'
 ];

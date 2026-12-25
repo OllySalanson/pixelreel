@@ -21,8 +21,8 @@
   ["The Sun compass", "They use the Sun, allowing for the time.", "They also use the Sun as a compass, allowing for the time of day. That tells them where north is."],
   ["Magnetic sense", "They sense Earth's magnetic field, like a needle.", "They sense Earth's magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead."],
   ["Familiar landmarks", "Rivers, roads and fields show the way home.", "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies."],
-  ["Smells on wind", "Young birds learn smells carried home by wind.", "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one."],
-  ["Carried far away", "Released miles away, they still turned for home.", "That's why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime."],
+  ["Smells on wind", "Young birds learn smells carried home by wind.", "Young birds learn smells carried home on the wind. Add sun, magnetism and sight, and they rarely rely on just one."],
+  ["Carried far away", "Let go miles away, they still found home.", "That's why birds carried miles away in baskets could still find their way home. Messages were even tied to them in wartime."],
   ["All of them together", "Sun, magnetism, smell and landmarks.", "So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about."]
  ] },
  "how-do-supermarkets-get-you-to-buy-more": { "question": "How do supermarkets get you to buy more?", "from": [["The Conversation, on how supermarkets are laid out", "https://theconversation.com/conspiracy-or-commercialism-are-our-supermarkets-manipulating-us-16042"], ["WFAE, a public radio station, on why the milk is at the back", "https://www.wfae.org/2014-08-01/everyone-goes-to-the-store-to-get-milk-so-whys-it-way-in-the-back"], ["GOV.UK, on the rules for sweets by the till", "https://www.gov.uk/government/publications/restricting-promotions-of-products-high-in-fat-sugar-or-salt-by-location-and-by-volume-price/restricting-promotions-of-products-high-in-fat-sugar-or-salt-by-location-and-by-volume-price-implementation-guidance"]], "scenes": [
@@ -63,11 +63,11 @@
  "how-do-you-make-a-strong-password": { "question": "How do you make a strong password?", "from": [["the National Cyber Security Centre, on three random words", "https://www.ncsc.gov.uk/blog-post/the-logic-behind-three-random-words"]], "scenes": [
   ["Strong passwords", "Long, and different everywhere.", "Make it long, and different everywhere. Three or more random words joined together are strong enough for many uses, and a password manager can remember them all."],
   ["Fast guessing", "Computers test common passwords first.", "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately."],
-  ["Random words", "Random beats clever patterns.", "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name."],
-  ["Length multiplies", "Each character multiplies the trials.", "Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer."],
-  ["Never reuse", "One leak tries everywhere else.", "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else."],
+  ["Random words", "Random beats clever patterns.", "Random words beat clever patterns, because nobody can guess them from your birthday or your pet's name."],
+  ["Each word multiplies", "One more random word means far more guesses.", "Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters."],
+  ["Never reuse", "One leak, and thieves try it everywhere.", "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else."],
   ["Two-step checks", "A stolen password alone isn't enough.", "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you."],
-  ["Why leaks matter", "Old leaks explain later break-ins.", "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."]
+  ["Why leaks matter", "Old leaks explain later break-ins.", "Reuse a password, and a leak from a forgotten old forum can still explain a break-in months later. So give every account its own."]
  ] },
  "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["Which?", "https://www.which.co.uk/news/article/whats-the-easiest-way-to-open-a-jar-aah6i7x4FdFe"], ["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/", "aside"]], "scenes": [
   ["Stuck jar", "Tap, grip, twist, and let air in.", "Tap the lid edge, towel grip it, then twist. Warm water or a spoon lift helps air in."],
@@ -89,11 +89,11 @@
  "how-does-a-compass-know-where-north-is": { "question": "How does a compass know where north is?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/how-compasses-work.html"], ["Wikipedia, on compasses", "https://en.wikipedia.org/wiki/Compass"]], "scenes": [
   ["The needle knows", "Earth's field turns the needle north.", "Its needle feels Earth's magnetic field and swings to line up with it. The red end points roughly north."],
   ["A tiny magnet", "The needle is a small, free magnet.", "The needle is a tiny magnet, balanced so it can spin freely. Earth's field twists it round, without touching it at all."],
-  ["Earth's field", "Moving iron in the core makes it.", "Deep below us, hot liquid iron swirls in Earth's core as the planet turns. That moving iron creates the magnetic field we feel."],
-  ["A huge magnet", "Earth's field spreads out from pole to pole.", "So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles."],
+  ["Earth's field", "Moving iron in the core makes it.", "Deep below us, hot liquid iron swirls in Earth's core as the planet turns. That moving iron creates the magnetic field your needle feels."],
+  ["A huge magnet", "Earth's field spreads out from pole to pole.", "So Earth acts as if a huge magnet were buried deep inside it. Its field spreads out near one pole and comes back in near the other."],
   ["It twists to match", "Small magnets twist to match big ones.", "Put a small magnet near a big one and it twists to match, as dropped iron filings swing into lines. Your needle does the same thing."],
   ["Magnetic north", "Magnetic north is near, not at, true north.", "It points to magnetic north, which sits near, but not exactly at, the top of the Earth. So maps need a small correction for the difference."],
-  ["Use it wisely", "Metal nearby can pull a compass off.", "That's why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map."]
+  ["Use it wisely", "Metal nearby can pull a compass off.", "Iron and steel nearby pull the needle too, so a bridge or a car can send it wrong. Use a compass away from metal, with a map."]
  ] },
  "how-does-a-fridge-keep-cold": { "question": "How does a fridge keep cold?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/refrigerator.html"]], "scenes": [
   ["Heat moved out", "A fridge moves heat from inside to your kitchen.", "A fridge keeps things cold by moving heat outside. Inside heat ends up as warm air in your kitchen."],
@@ -108,7 +108,7 @@
   ["It floats", "The water pushes back, and holds the ship up.", "A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up."],
   ["Mostly empty", "A ship is wide, hollow steel, mostly air.", "Steel is heavy, of course. But a ship is mostly empty space, spread wide to push lots of water aside."],
   ["Pushing water back", "Press down in water, and it pushes back harder.", "Think of pressing a big empty bucket down in a bath. The water pushes back harder the deeper you press."],
-  ["More push from below", "Deeper water presses harder, and holds the ship up.", "The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight."],
+  ["More push from below", "Further down, water presses harder, and holds the ship up.", "Water presses harder the further down you go. Under the ship it presses up hard enough to hold its whole weight."],
   ["It settles", "It sinks until the lift matches its weight.", "As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight."],
   ["Loaded sits lower", "More cargo means more water pushed aside, sitting deeper.", "That's why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink."]
  ] },
@@ -127,7 +127,7 @@
   ["Saved as numbers", "It saves numbers, not your photo.", "It turns that shape into numbers and saves them as a private template, not a photo. Later, it does the same sum and compares."],
   ["Every unlock", "It rechecks, quickly, even in darkness.", "When you look at it, the phone flashes those dots again and reads your shape from how they land. It works in the dark too."],
   ["Close enough counts", "Small changes still match.", "Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass."],
-  ["A photo fails", "Flat photos have no depth to read.", "A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard."],
+  ["A photo fails", "Flat photos have no depth to read.", "Phones with only a plain camera can often be fooled by a printed photo. The dots can't, as a flat photo has no real nose or eye sockets to measure."],
   ["PIN as backup", "No match? Your PIN still opens it.", "If it cannot match you, perhaps because your face is covered, it stays locked. Then your PIN is the backup, and that is why it's there."]
  ] },
  "how-does-a-plane-stay-up": { "question": "How does a plane stay up?", "search": "How does a plane stay in the air?", "from": [["NASA, on how planes fly", "https://www.nasa.gov/learning-resources/for-kids-and-students/what-is-aerodynamics-grades-k-4/"], ["NASA, on two ways to explain lift", "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/bernoulli-and-newton/"]], "scenes": [
@@ -145,26 +145,26 @@
   ["Finding the corners", "The scanner finds the corners to read what's left.", "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged."],
   ["Rebuilding the gaps", "Leftovers can work out what's been torn away.", "The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits."],
   ["How much spare", "Some codes carry more spares than others.", "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded."],
-  ["Too far gone", "Tear away too much, and it can't rebuild it.", "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from."],
-  ["Try it anyway", "Worth a scan - the spares may save it.", "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."]
+  ["Too far gone", "Tear away too much, and it can't rebuild it.", "But the spares can't help if too much is gone. Rip off just one big corner, and many scanners can't even find their bearings."],
+  ["Often worth a try", "Worth a scan - the spares may save it.", "Still, a torn code is often worth a try, if you're sure who put it there. The spares doing the quiet rebuilding might be exactly enough to save it."]
  ] },
  "how-does-a-toilet-flush-with-no-power": { "question": "How does a toilet flush with no power?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/howtoiletswork.html"], ["Wikipedia, on flush toilets", "https://en.wikipedia.org/wiki/Flush_toilet"]], "scenes": [
-  ["No power needed", "Gravity alone does the flushing.", "A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed."],
-  ["Pull the plug", "The handle lifts the tank flap.", "Pressing the handle lifts a flap at the tank's bottom. It's like pulling the plug from a full bath."],
+  ["No power needed", "Gravity alone does the flushing.", "Most toilets flush without power because water high in the tank falls by gravity. No motor or electricity is needed."],
+  ["Pull the plug", "The handle lifts the tank flap.", "In many toilets, pressing the handle lifts a flap at the tank's bottom, like pulling a bath plug. In older British ones, it heaves the water up and over into a pipe instead."],
   ["Water rushes", "Tank water rushes through the bowl jets.", "Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend."],
   ["Over the bend", "The water rushes over the bend and away.", "In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through."],
   ["Flap drops shut", "The tank is empty, and the flow stops.", "When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush."],
-  ["Tank refills", "Mains pressure refills it; the float switches it off.", "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level."],
-  ["Still works", "A power cut does not stop this toilet.", "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."]
+  ["Tank refills", "Mains pressure refills it; the float switches it off.", "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the right level."],
+  ["Still works", "A power cut does not stop this toilet.", "So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won't work, so leave it until the power is back."]
  ] },
  "how-does-a-whole-song-fit-in-a-phone": { "question": "How does a whole song fit in a phone?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/how-mp3players-work.html"], ["Wikipedia, on MP3", "https://en.wikipedia.org/wiki/MP3"]], "scenes": [
   ["A song becomes numbers", "A song is numbers, squeezed very small.", "A song becomes numbers, squeezed very small, and saved in your phone. Pressing play turns those numbers back into sound again."],
-  ["Listening very fast", "A microphone samples sound thousands of times a second.", "When a song is recorded, a microphone listens thousands of times every second. Each time, it notes how loud the sound is then."],
-  ["Numbers on and off", "The notes become a long list of numbers.", "Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off."],
-  ["Squeezed smaller", "Compression drops sounds you hardly hear.", "Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot."],
+  ["Listening very fast", "A chip measures the sound thousands of times a second.", "When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment."],
+  ["Numbers on and off", "The sound becomes a long list of numbers.", "Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off."],
+  ["Squeezed smaller", "Compression drops sounds you hardly hear.", "Then the file is squeezed, dropping sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot."],
   ["Stored in a chip", "A chip of tiny switches holds the song.", "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy."],
-  ["Press play", "Play un-squeezes the numbers back into sound.", "When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song."],
-  ["Thousands of songs", "Small files mean thousands of songs fit.", "So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears."]
+  ["Press play", "Play un-squeezes the numbers back into sound.", "When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song."],
+  ["Thousands of songs", "Small files mean thousands of songs fit.", "So a three-minute song may take only a few million bytes. Thousands of songs can fit in a phone, and each still sounds whole to your ears."]
  ] },
  "how-does-autocorrect-guess-your-word": { "question": "How does autocorrect guess your word?", "from": [["Peter Norvig, on how to write a spelling corrector", "https://www.norvig.com/spell-correct.html"], ["Wikipedia, on autocorrection", "https://en.wikipedia.org/wiki/Autocorrection"]], "scenes": [
   ["The guess", "It checks what you likely meant.", "Autocorrect guesses your word from the letters you just typed, and checks which word you most likely meant."],
@@ -212,11 +212,11 @@
  ] },
  "how-does-wi-fi-get-through-walls": { "question": "How does Wi-Fi get through walls?", "from": [["CHOICE, an Australian consumer group", "https://www.choice.com.au/electronics-and-technology/internet/connecting-to-the-internet/articles/the-best-place-to-put-your-wi-fi-router"], ["Wikipedia, on wi-fi", "https://en.wikipedia.org/wiki/Wi-Fi"]], "scenes": [
   ["Through walls", "Radio waves pass through, but weaker.", "Wi-Fi passes through walls because radio waves go through many materials. They arrive weaker, especially through thick or solid walls."],
-  ["From the router", "The router sends waves everywhere.", "Your router sends Wi-Fi out in every direction, not one device. It is like a lamp shining through frosted glass."],
-  ["Inside a wall", "Some signal is lost inside.", "Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less."],
+  ["From the router", "The router sends waves everywhere.", "Your router sends Wi-Fi out in every direction, not just to one device. It is like a lamp shining through frosted glass."],
+  ["Inside a wall", "Some signal is lost inside.", "Some energy is lost in the wall as waves pass through. Thin hollow walls let plenty through, solid brick far less."],
   ["Metal blocks it", "Metal reflects and absorbs Wi-Fi.", "Metal is the big blocker, because it reflects and absorbs the waves. Foil-backed walls and steel cabinets can stop them."],
   ["Round corners", "Reflections help signals reach round.", "Waves bounce off floors and furniture, reaching round corners. That is why signals vary in stronger and weaker spots."],
-  ["Farther means weaker", "Distance and walls thin the signal.", "Each wall takes a bite, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder."],
+  ["Farther means weaker", "Distance and walls thin the signal.", "Each wall takes a bite out of the signal, and distance spreads it thin. A bedroom two rooms away often gets a faint remainder."],
   ["Place it well", "Open, central and up works best.", "So put the router somewhere open, central and up off the floor. Fewer walls between means a stronger signal."]
  ] },
  "how-does-your-phone-know-which-way-is-up": { "question": "How does your phone know which way is up?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/accelerometers.html"]], "scenes": [
@@ -276,11 +276,11 @@
  "why-cant-you-tickle-yourself": { "question": "Why can't you tickle yourself?", "from": [["Scientific American", "https://www.scientificamerican.com/article/why-cant-a-person-tickle/"], ["Wikipedia, on tickling", "https://en.wikipedia.org/wiki/Tickling"]], "scenes": [
   ["Can't tickle yourself", "Your brain expects your own touch.", "You can't tickle yourself because your brain expects your own touch and turns its volume down. It simply can't surprise itself."],
   ["A copy of the plan", "Your brain predicts your own movement.", "When you lift your hand, your brain keeps a copy of the plan. It predicts where you'll touch, and how lightly."],
-  ["Hard to predict", "Tickling needs a touch you cannot predict.", "Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh."],
+  ["Not your own plan", "A touch you didn't plan comes through at full strength.", "Tickling works best with a touch your own body didn't plan. That comes through at full strength, and can make you squirm and laugh."],
   ["Expected feeling cancelled", "Your brain subtracts the expected feeling.", "Your brain subtracts the expected feeling, like hearing your own voice as you speak and scarcely noticing it. Little gets through."],
-  ["Another person surprises", "Another person cannot be predicted.", "Another person's fingers wobble and wander in ways you cannot forecast. The mismatch slips past that filter, so it feels new."],
-  ["Delay makes it tickle", "A small delay makes your own touch tickle.", "Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong."],
-  ["The ticklish places", "Even ticklish places need the surprise.", "Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off."]
+  ["Somebody else's plan", "Your brain has no copy of their plan.", "Another person's fingers follow their plan, not yours. Your brain has no copy of it, so their touch slips past that filter."],
+  ["Delay makes it tickle", "A small delay makes your own touch tickle.", "Let a machine delay your own touch by just a fifth of a second, and it feels tickly. It no longer matches your plan, so it tickles like somebody else's touch."],
+  ["The ticklish places", "Even there, your own fingers hardly ever do it.", "Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, your own fingers hardly ever set you off."]
  ] },
  "why-do-bananas-ripen-everything-near-them": { "question": "Why do bananas ripen everything near them?", "from": [["NPR, on how fruit ripens", "https://www.npr.org/sections/thesalt/2018/09/24/650585212/science-reveals-how-fruit-keeps-a-lid-on-ripening-until-the-time-is-right"], ["Scientific American", "https://www.scientificamerican.com/article/origin-of-fruit-ripening/"]], "scenes": [
   ["The gas", "Bananas release gas that ripens nearby fruit.", "Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves."],
@@ -298,25 +298,25 @@
   ["Uneven lift", "The faster arm lifts harder than the slow one.", "That faster arm catches more air and lifts harder, while the slower arm lifts less. The difference keeps twisting the boomerang's spin."],
   ["It leans instead", "Spinning things lean and turn, like a wheel.", "A spinning thing resists falling over, like a bicycle wheel rolling upright. Push it sideways and it leans and turns, instead of simply toppling."],
   ["The path curves", "The pull points inwards, so it goes round.", "So the unequal lift keeps turning the boomerang to face a little further round. Its pull always points in towards the middle, curving the path right round."],
-  ["Back to you", "Thrown upright and fast, it circles home.", "Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on."]
+  ["Back to you", "Upright and fast, it circles home. Never throw it flat.", "Throw it almost upright, spinning fast, and it circles back towards you. Throw it flat, and it can shoot up and crash down. And some boomerangs are made to fly straight on."]
  ] },
  "why-do-cables-tangle-themselves": { "question": "Why do cables tangle themselves?", "from": [["Physics Today, on how string knots itself", "https://physicstoday.aip.org/news/pieces-of-tumbled-string-form-topologically-simple-and-complex-knots"], ["SlashGear, on a study of 3,400 shaken strings", "https://www.slashgear.com/1926093/why-cords-and-cables-tangle-easily/"]], "scenes": [
   ["Messy coils make knots", "Shaking makes messy coils, and an end weaves through.", "Cables tangle because shaking makes messy coils, and a loose end weaves over and under them. That weaving makes a knot."],
   ["Easy to fold", "Long, thin cables bend and swing freely.", "Most cables are long, thin and bendy, so they fold easily. Pick one up and the ends swing about freely."],
   ["Stored twists", "Old bends and twists are waiting inside.", "Cables remember bends from how they were coiled. Twisting one end stores a twist, waiting to spring out as a loop."],
-  ["The flipping kink", "A kink can flip one end over itself.", "A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over."],
-  ["Friction holds it", "Each crossing grips, so the knot stays.", "Shake it again, and the other end may weave through too. Friction grips each crossing, so the knot will not simply fall open."],
+  ["The loose end", "A loose end can flop over a loop.", "A loop is like one coil of a garden hose. Fling the cable in a drawer, and a loose end can flop over a loop."],
+  ["Friction holds it", "Each crossing grips, so the knot stays.", "Shake it again, and an end may weave through the loop. Friction grips each crossing, so the knot will not simply fall open."],
   ["Longer tangles more", "More length means more loops and crossings.", "Longer cables tangle more because they have more chances to loop and cross. Short cords have less slack to loop."],
   ["Coil it gently", "Neat coils and joined ends mean fewer tangles.", "Wind a cable into neat coils, and keep the ends together. Less shaking and fewer loose loops means fewer tangles later."]
  ] },
  "why-do-cut-apples-go-brown": { "question": "Why do cut apples go brown?", "from": [["the University of Illinois, on apples turning brown", "https://extension.illinois.edu/blogs/live-well-eat-well/2020-07-09-how-do-i-stop-my-apples-turning-brown"], ["Scientific American", "https://www.scientificamerican.com/article/experts-why-cut-apples-turn-brown/"], ["the University of Nebraska, on keeping cut fruit fresh", "https://food.unl.edu/article/how-prevent-cut-fruit-turning-brown/"]], "scenes": [
   ["Browning begins", "Cut flesh turns brown in air.", "A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch."],
-  ["Safe inside", "Shut cells and skin keep it pale.", "Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp."],
+  ["Safe inside", "Shut cells keep the makings of brown apart.", "Inside a whole apple, every tiny cell is shut, and the things that make brown are kept apart. So the flesh stays pale and crisp."],
   ["The cut breaks", "Cutting mixes what was apart.", "Your knife breaks open thousands of tiny cells inside the apple. Things that were kept apart are suddenly mixed together."],
   ["Air reacts", "Oxygen starts a brown reaction.", "Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment."],
   ["Like rust", "Like rust, both need air.", "It is a bit like an iron nail left out in the rain turning rusty brown. In both, oxygen in the air helps make the new colour."],
   ["Slow it down", "Lemon or covering slows browning.", "Lemon juice slows the enzymes down, and covering the apple keeps air away. Eating it soon works best of all."],
-  ["Not spoiled", "Brown means air touched it.", "So brown flesh is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer."]
+  ["Not spoiled", "This brown just means air touched it.", "So this browning is not mould or rot, just the effect of air after cutting. Keep the air off, and the apple stays pale longer."]
  ] },
  "why-do-eggs-go-hard-when-you-boil-them": { "question": "Why do eggs go hard when you boil them?", "from": [["the Exploratorium, a science museum", "https://www.exploratorium.edu/explore/cooking/egg-science"]], "scenes": [
   ["Heat sets egg", "Heat turns liquid egg solid.", "Eggs go hard when you boil them. Heat makes their proteins unravel and stick into a solid tangle."],
@@ -381,7 +381,7 @@
  ] },
  "why-do-songs-get-stuck-in-your-head": { "question": "Why do songs get stuck in your head?", "from": [["the University of New South Wales, on earworms", "https://www.unsw.edu.au/newsroom/news/2025/10/why-do-some-songs-get-stuck-in-our-heads-so-easily-the-science-of-earworms"], ["Harvard University", "https://news.harvard.edu/gazette/story/2021/12/harvard-scientist-on-why-that-song-is-stuck-in-your-head/"]], "scenes": [
   ["Earworms", "A catchy bit repeats, and your brain keeps replaying it.", "A song sticks because its catchy bit repeats, and you know it so well that your brain keeps replaying it."],
-  ["Guessing ahead", "Your brain guesses what comes next.", "When you hear music, your brain is always guessing the next note, so each tune gets rehearsed."],
+  ["Guessing ahead", "Your brain guesses what comes next.", "When you know a song, your brain guesses the next bit before it comes. So when the music stops, your brain can carry on by itself."],
   ["Catchy bits", "Simple tunes you've heard a lot stick best.", "Simple, bouncy tunes with a little surprise stick best, especially ones you've heard again and again."],
   ["A worn path", "Each replay makes the next one easier.", "Each replay makes the next one easier, just as feet crossing the same grass slowly wear a path."],
   ["Idle moments", "It often starts when your mind is free.", "So the tune often pops up when your mind has little to do, like during the washing up."],
@@ -420,7 +420,7 @@
   ["Like a hose", "Pressure squeezes the messages coming through.", "Think of messages squeezed like water in a hose somebody is standing on. Little gets through, so your brain hears almost nothing."],
   ["Pressure lifts", "Moving releases the nerve, and it misfires.", "When you move and the pressure lifts, the nerve wakes up again, bit by bit. Recovering nerves misfire, and your brain reads that as pricking."],
   ["Blood returns", "Blood flow returns as you move about.", "Moving also lets blood flow normally again, which helps the nerve recover. The tingling fades as its signals settle down properly."],
-  ["Shake it off", "Move gently; see a doctor if it lingers.", "So shake your foot gently and move about until feeling returns. If pins and needles keep happening without pressure, get medical advice."]
+  ["Shake it off", "Stand on it once the feeling is back.", "So shake your foot gently, and wait until feeling returns before you stand on it. If pins and needles last a long time or keep coming back, see a doctor."]
  ] },
  "why-do-zebras-have-stripes": { "question": "Why do zebras have stripes?", "from": [["the University of Bristol", "https://www.bristol.ac.uk/news/2019/february/zebra-stripes.html"]], "scenes": [
   ["For the flies", "Stripes may keep biting flies off.", "Zebras may have stripes to keep biting flies off. The pattern makes it hard for flies to land."],
@@ -428,8 +428,8 @@
   ["Breaking the shape", "Flies look for a solid dark shape.", "Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled."],
   ["The coat test", "Striped coats got far fewer flies.", "Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones."],
   ["A running herd", "Moving stripes may blur together in a herd.", "When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra."],
-  ["More than one help", "Stripes may help in small extra ways.", "So the stripes may help in more than one small way. Blurring in a herd may be one extra benefit."],
-  ["Quiet protection", "A coat that works against bites.", "That may be why stripes are boldest where biting flies are worst. Their coats may be more than decoration: quiet, daily protection."]
+  ["The best proof", "Keeping flies off has the best proof.", "Nobody has shown yet that blurring really saves zebras. Keeping flies off is still the job we have the best proof for."],
+  ["Quiet protection", "A coat that works against bites.", "Stripes are also boldest where biting flies are worst, which fits. A zebra's coat may be more than decoration: quiet, daily protection."]
  ] },
  "why-does-chilli-feel-hot": { "question": "Why does chilli feel hot?", "from": [["the Nobel Prize, 2021", "https://www.nobelprize.org/prizes/medicine/2021/press-release/"]], "scenes": [
   ["False alarm", "Chilli heat is a trick, not a burn.", "Chilli feels hot because capsaicin fools your tongue's heat alarm, making burning pain when there is no burn at all."],
@@ -442,9 +442,9 @@
  ] },
  "why-does-cling-film-cling": { "question": "Why does cling film cling?", "from": [["Gizmodo, on cling film", "https://gizmodo.com/how-does-cling-wrap-cling-5807661"], ["BBC Science Focus", "https://www.sciencefocus.com/science/why-does-clingfilm-cling"]], "scenes": [
   ["Why it clings", "Tiny chains in the plastic hold each other.", "Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too."],
-  ["Stretched thin", "Stretching makes it very thin and smooth.", "When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other."],
+  ["Thin and smooth", "It is made very thin, smooth and bendy.", "The film is made very thin, smooth and bendy. So two layers of it can sit close enough to hold each other."],
   ["Tiny pulls", "Countless tiny pulls add up together.", "All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together."],
-  ["A little charge", "Stretching can leave it charged.", "Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps."],
+  ["A little charge", "Unrolling it can leave it charged.", "Pulling the film off the roll can also leave it electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps."],
   ["When it fails", "Water, grease or crumbs get in the way.", "Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off."],
   ["A tight seal", "Pressed down well, it seals air out.", "Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely."],
   ["Make it hold", "Clean, dry rims and pressed edges hold best.", "So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance."]
@@ -455,7 +455,7 @@
   ["Sugar locks water", "Sugar grabs the little water left.", "The sugar helps too, because sugar loves water and holds tight to what's left. So even that water is locked away, like water soaked into a dry sponge."],
   ["Slightly sour", "Its acidity puts germs off too.", "Honey is also slightly sour, and germs dislike that acidity. It's another reason mould and bacteria struggle to get started in the jar."],
   ["Keep moisture out", "A sealed jar stops damp air entering.", "Kept sealed, no damp air gets in to feed germs. If honey turns cloudy or grainy, that's just sugar crystallising, not going off."],
-  ["Honey in tombs", "The story of tasty tomb honey has no proof.", "You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years."],
+  ["Honey in tombs", "The story of tasty tomb honey has no proof.", "You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years."],
   ["Not for babies", "Never give honey to a baby under one.", "So keep the lid tight and use a dry spoon. One warning: never give honey to a baby under one. It can hold germs that make them very ill."]
  ] },
  "why-does-ice-cream-give-you-brain-freeze": { "question": "Why does ice cream give you brain freeze?", "from": [["Harvard Health, on brain freeze", "https://www.harvardhealth.org/pain/what-happens-during-a-brain-freeze-and-is-it-harmful"], ["the Cleveland Clinic", "https://my.clevelandclinic.org/health/diseases/21478-brain-freeze"]], "scenes": [
@@ -488,7 +488,7 @@
   ["Shaken cola bursts", "Trapped gas expands and rushes out.", "Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast."],
   ["Gas under pressure", "Gas stays squeezed into the drink.", "Cola has gas squeezed into it under high pressure. A sealed can keeps it dissolved, almost invisible."],
   ["Shaking makes bubbles", "Shaking spreads tiny bubbles everywhere.", "Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather."],
-  ["Bubbles collect gas", "Tiny bubbles become growing pockets.", "Gas collects on rough tiny spots, like bubbles clinging to ice in lemonade. Each bubble becomes a growing pocket."],
+  ["Bubbles collect gas", "Tiny bubbles become growing pockets.", "Gas finds it easiest to join a bubble that is already there. So each tiny bubble is ready to become a growing pocket."],
   ["Pressure suddenly drops", "Opening lets every bubble expand upward.", "Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam."],
   ["Wait before opening", "Waiting lets bubbles pop quietly.", "Wait before opening, and the biggest bubbles rise and pop quietly. Less gas escapes together, so the fizz stays manageable."]
  ] },
@@ -504,7 +504,7 @@
  "why-does-toothpaste-ruin-orange-juice": { "question": "Why does toothpaste ruin orange juice?", "from": [["Scientific American", "https://www.scientificamerican.com/article/why-does-orange-juice-taste-bad-after-you-brush-your-teeth/"], ["the Oral Health Foundation, on acid and teeth", "https://www.dentalhealth.org/dental-erosion"]], "scenes": [
   ["A bitter taste joins in", "It dulls the sweet taste and adds a bitter one.", "Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one."],
   ["Sweet buds quiet", "A foamy ingredient quietens the sweet taste buds.", "Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while."],
-  ["Bitter left bare", "The coating is stripped, leaving bitter buds sensitive.", "That ingredient also strips your tongue's protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive."],
+  ["Bitter let loose", "Fat on the tongue may hold bitter tastes back.", "That ingredient may also wash away fatty stuff on your tongue, like washing-up liquid on a greasy plate. Some scientists think that fat helps hold some bitter tastes back."],
   ["Balance lost", "A bitter taste joins the sour one.", "Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over."],
   ["Taste returns", "Saliva rinses the toothpaste away in minutes.", "Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn't changed, but your tongue has changed back."],
   ["Wait a while", "Juice first? Wait an hour before you brush.", "So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth."]
@@ -513,7 +513,7 @@
   ["Fresh start", "Restarting clears the stuck state.", "Turning it off and on again clears the stuck state. Everything starts fresh, like a first switch-on."],
   ["Things pile up", "Use leaves bits behind in memory.", "As you use a device, programs leave bits in its temporary memory. Bits clash, settings drift, and it slows or freezes."],
   ["A messy desk", "Like a desk never cleared.", "Think of that memory as a desk never cleared for weeks. Papers pile up, useful things get buried, and nothing's easy to find."],
-  ["Power cuts out", "Off means memory empties at once.", "Switching off cuts the power, so that temporary memory empties at once. When it starts again, programs rebuild it from scratch, cleanly."],
+  ["The memory clears", "On a Windows computer, choose Restart.", "Switching off clears that temporary memory, though it can take a few seconds. On a Windows computer, choose Restart instead, because Shut down can keep some of the old muddle."],
   ["Files stay safe", "Saved files are not wiped away.", "Your saved photos and documents live on proper storage, not that temporary memory. So restarting wipes the mess without wiping your files away."],
   ["Bits reload", "Connections and helpers start again.", "It also reloads the bits that talk to the screen, sound and network. Timers reset, connections remake, and a fresh start often unfreezes things."],
   ["Try it first", "Save first, then restart it.", "That's why it's worth trying first, after saving your work. If the same fault returns, it may need an update or a repair."]
@@ -531,7 +531,7 @@
   ["Hot food", "Microwaves pass through most plates.", "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food."],
   ["Soaked up by water", "Microwaves make water molecules spin.", "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work."],
   ["Twisting molecules", "Twisting molecules knock together and heat up.", "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot."],
-  ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through."],
+  ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through."],
   ["Warm by contact", "The plate borrows heat from the food.", "So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves."],
   ["Not every plate", "Some plates can heat or spark.", "But not every plate stays cool. Metal rims can spark, and damp clay or some glazes absorb waves, so those plates can heat up themselves."],
   ["A useful test", "Now you can tell where the heat came from.", "And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows."]
@@ -546,12 +546,12 @@
   ["Useful falling", "That loop lets cameras watch Earth.", "That's how weather cameras watch the same clouds, and ships far out at sea can phone home. They are always falling, and always missing."]
  ] },
  "why-dont-spiders-stick-to-their-own-webs": { "question": "Why don't spiders stick to their own webs?", "from": [["Australian Geographic, on spiders and their webs", "https://www.australiangeographic.com.au/nature-wildlife/2014/06/why-spiders-dont-stick-to-their-webs/"], ["ScienceDaily, on a Smithsonian study", "https://www.sciencedaily.com/releases/2012/03/120301103802.htm"]], "scenes": [
-  ["Dry threads", "They walk on dry threads, not the sticky spiral.", "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them."],
+  ["Dry threads", "They keep to dry threads, and glue barely catches them.", "Spiders don't stick because they mostly walk on the dry spokes of the web, and their hairy legs barely catch on the sticky spiral."],
   ["Feeling the threads", "It feels its way around using vibrations in the threads.", "A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved."],
-  ["Two kinds of thread", "Dry threads hold the web up; gluey threads catch prey.", "The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue."],
-  ["Special feet", "Claws and fine hairs grip dry threads cleanly.", "Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue."],
+  ["Two kinds of thread", "Dry threads hold the web up; gluey threads catch prey.", "A garden spider's round web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue."],
+  ["Special feet", "Claws and fine hairs grip dry threads cleanly.", "The spider's feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue."],
   ["Careful steps", "It steps carefully, like stepping stones over mud.", "It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue."],
-  ["Glue slides off", "On the sticky spiral, its hairy legs barely touch the glue.", "If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off."],
+  ["Glue slides off", "On the sticky spiral, its hairy legs barely touch the glue.", "When it builds, though, it must touch the sticky spiral. Its hairy legs touch as little as they can, and any glue slides to the hair tips and drips off."],
   ["Safe for dinner", "The fly is trapped; the spider reaches it safely.", "So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner."]
  ] },
  "why-is-the-sea-salty": { "question": "Why is the sea salty?", "from": [["Live Science, on the salty sea", "https://www.livescience.com/32139-why-are-oceans-salty.html"], ["the US National Ocean Service", "https://oceanservice.noaa.gov/facts/whysalty.html"]], "scenes": [
@@ -569,8 +569,8 @@
   ["Light travels straight", "Space has almost no air or dust.", "In space there's next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out."],
   ["The dusty beam", "Dust makes a torch beam visible.", "A torch beam shows in dusty air because the dust catches the light. Remove the dust, and only the bright spot it hits remains."],
   ["The Moon's sky", "On the Moon, the daytime sky is black.", "On the Moon, with no air at all, the daytime sky stays black. The ground shines where sunlight lands, but the sky itself stays dark."],
-  ["Your eyes catch light", "Eyes only see light that reaches them.", "Your eyes work like a camera out there, catching light only from what it hits. If nothing bright is in view, you see darkness, even in sunshine."],
-  ["Nothing to scatter it", "Darkness means nothing there scatters the light.", "So darkness in space doesn't mean there's no sunlight. It just means there's nothing between you and the Sun to scatter that light toward you."]] },
+  ["Your eyes catch light", "Eyes only see light that reaches them.", "Your eyes work like a camera out there, catching only the light that comes into them. If nothing bright is in view, you see darkness, even in sunshine."],
+  ["Nothing to scatter it", "Darkness means nothing there scatters the light.", "So darkness in space doesn't mean there's no sunlight. It just means there's nothing in that dark part to bounce the light to you."]] },
  "how-do-you-spot-a-fake-email": { "question": "How do you spot a fake email?", "from": [["the National Cyber Security Centre, on spotting scams", "https://www.ncsc.gov.uk/collection/phishing-scams/spot-scams"], ["Citizens Advice", "https://www.citizensadvice.org.uk/consumer/scams/what-to-do-if-youve-been-scammed/"]], "scenes": [
   ["Fake emails rush you", "Fake emails rush you so you don't think.", "A fake email often tries to rush you into acting without thinking. That rush is a warning sign."],
   ["Check the sender", "The friendly name can hide the real address.", "Check the sender's full address, not just the friendly name. Odd letters at the end are a bad sign, but even an address that looks right can be faked."],
@@ -582,15 +582,15 @@
  "why-do-you-walk-in-and-forget-why": { "question": "Why do you walk in and forget why?", "search": "Why do you forget why you walked into a room?", "from": [["Scientific American","https://www.scientificamerican.com/article/why-walking-through-doorway-makes-you-forget/"],["the NHS, on memory loss","https://www.nhs.uk/symptoms/memory-loss-amnesia/"]], "scenes": [
   ["The doorway", "A doorway may close the last errand.", "One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room."],
   ["Brain sorts places", "Your brain sorts life by place and event.", "Your brain sorts life into little places and stories. When the place changes, it quietly closes the last story first."],
-  ["Short memory", "Short-term memory holds only a few things.", "Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out."],
-  ["Turning page", "Like turning a page, the old story closes.", "It works a bit like turning a page in a book. The old page closes cleanly, and what was written there fades fast."],
+  ["Short memory", "Short-term memory holds only a few things.", "Your short-term memory can only hold a few things. So a cup of tea, a noise, or a new room can push your errand out."],
+  ["Turning page", "Like turning a page, the old story closes.", "If the doorway idea is right, a new room is like turning a page in a book. The old page closes, and what was written there fades fast."],
   ["Walk back?", "Going back did not help, when it was tested.", "So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn't help much at all."],
   ["Most people do it", "Saying your errand aloud can help.", "Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor."]] },
  "what-actually-is-inflation": { "question": "What actually is inflation?", "search": "What is inflation?", "from": [["the Bank of England","https://www.bankofengland.co.uk/explainers/what-is-inflation"]], "scenes": [
   ["Inflation, plainly", "Prices rise generally, so money buys less.", "Inflation is prices generally rising over time. Each coin then buys less than it did before."],
   ["Not just one thing", "Most everyday prices creep up together.", "It isn't one bus fare going up. It's most everyday things, food, rent and haircuts, creeping up together."],
   ["Too much chasing", "Demand chases too few goods and services.", "It happens when demand chases too few goods. Sellers can charge more, and higher costs push prices up again."],
-  ["The bread queue", "A queue for few loaves pushes price up.", "Think of a market stall with queues at every loaf. When everyone wants the same bread, the price rises."],
+  ["Queues at every stall", "Too many buyers for too few things push prices up.", "Think of a market where every stall has a queue like this one. When everyone tries to buy more than there is, prices rise all round."],
   ["How it's measured", "A basket of everyday goods is compared yearly.", "People measure it with a basket of everyday goods. If that basket costs more this year, inflation is shown."],
   ["Why it matters", "Pay and savings may no longer stretch as far.", "If your pay stays still, you're poorer in real terms. Savings sitting idle shrink in what they can buy."],
   ["What to watch", "Check whether pay and savings keep up.", "So watch whether pay and savings keep up. That's the bit of inflation that touches your kitchen table."]] },
@@ -606,8 +606,8 @@
  "why-does-time-speed-up-as-you-get-older": { "question": "Why does time speed up as you get older?", "search": "Why does time go faster as you get older?", "from": [["Scientific American, on why time flies", "https://www.scientificamerican.com/blog/mind-guest-blog/why-does-time-fly-as-we-get-older/"], ["Scientific American, on why years seem shorter", "https://www.scientificamerican.com/article/why-does-time-seem-to-speed-up-with-age/"]], "scenes": [
   ["Time speeds up", "One idea: each year is a smaller part of your life.", "Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it's a tenth; at fifty, a fiftieth."],
   ["Routine weeks", "Routine days leave few memories behind.", "Your brain keeps new things, not routine days. Adult weeks blur together, so looking back, whole months hold little to stretch them out."],
-  ["A child's summer", "New days are stored in rich detail.", "When you're young, nearly everything is new, so each day is stored in detail. That's why a childhood summer can feel huge, though it lasted weeks."],
-  ["Paying attention", "Busy thinking makes the present slip by.", "You're also paying less attention than you did. A child notices every bus ride, while an adult is lost in thought, so time slips past."],
+  ["A child's summer", "When you're young, lots of things are new.", "When you're young, lots of things are new, and new things stick better. That may be why a childhood summer can feel huge, though it only lasted weeks."],
+  ["Paying attention", "Busy thinking makes the present slip by.", "Grown-ups also pay less attention. A child notices every bus ride, while an adult is lost in thought, so time slips past."],
   ["Not really faster", "It drags now, but shrinks in memory.", "So time isn't really speeding up in the moment. It drags in a queue, but in memory a routine year can shrink to almost nothing."],
   ["Make time longer", "New things give your memory more to keep.", "That's why new things make time feel longer again. Travel, learn something, take a different route home, and your brain starts keeping proper notes."]] },
  "how-did-people-wake-before-alarm-clocks": { "question": "How did people wake before alarm clocks?", "search": "How did people wake up before alarm clocks?", "from": [["Live Science, on waking before alarm clocks", "https://www.livescience.com/64002-how-wake-up-before-alarm-clocks.html"], ["BBC News, on the knocker-uppers", "https://www.bbc.co.uk/news/uk-england-35840393"]], "scenes": [
@@ -620,8 +620,8 @@
   ["A new wake-up", "Machines replaced daylight and the knocker.", "So waking shifted from daylight and other people to a small machine. But we still wake to someone else's timetable."]] },
  "how-do-they-get-the-caffeine-out-of-coffee": { "question": "How do they get the caffeine out of coffee?", "from": [["the National Coffee Association of the USA", "https://www.aboutcoffee.org/beans/decaf-coffee/"], ["Scientific American", "https://www.scientificamerican.com/article/how-is-caffeine-removed-t/"]], "scenes": [
   ["Washed out", "Caffeine is washed out before roasting.", "They wash caffeine out before roasting, while beans are still green. Then they roast them as usual."],
-  ["Steep the beans", "Hot water draws caffeine from green beans.", "First they steam the green beans, then soak them in hot water. Caffeine dissolves out, like colour from tea."],
-  ["Swiss Water", "Charcoal traps the caffeine and lets the flavour stay.", "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine."],
+  ["Steep the beans", "Hot water draws caffeine from green beans.", "First they wet the green beans with steam or hot water. In a long hot soak, caffeine dissolves out, like colour from tea."],
+  ["Swiss Water", "Charcoal traps the caffeine and lets the flavour stay.", "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in that water lose little but their caffeine."],
   ["Carbon dioxide", "Squeezed gas pulls the caffeine out.", "Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine."],
   ["Solvent wash", "Washing grabs the caffeine, and steam cleans the beans.", "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid."],
   ["Nearly none", "Decaf is low caffeine, not none at all.", "Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all."]] },
@@ -658,7 +658,7 @@
  "what-actually-is-the-cloud": { "question": "What actually is the cloud?", "search": "What is the cloud?", "from": [["Microsoft","https://azure.microsoft.com/en-us/resources/cloud-computing-dictionary/what-is-the-cloud"],["Explain That Stuff","https://www.explainthatstuff.com/cloud-computing-introduction.html"]], "scenes": [
   ["The cloud", "Other people's computers, working for you online.", "The cloud is other people's computers working for you online. Your photos live on their machines, not in the sky."],
   ["The name", "Early diagrams drew a cloud.", "Early diagrams drew the internet as a cloud, because what went on inside it didn't matter. The name stuck, even though the machines are firmly on the ground."],
-  ["Saving a photo", "It travels to a server room.", "Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night."],
+  ["Saving a photo", "It travels to a server room.", "Saving a photo to the cloud sends it over the internet to a server room. Powerful computers there store it safely, day or night."],
   ["Open it anywhere", "Any device can fetch it.", "Because it's online, you can open it anywhere there's a connection. Phone, laptop, or tablet can all fetch that same file."],
   ["Several copies", "Saved on several machines.", "It isn't usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it."],
   ["Doing the work", "Apps run on distant computers.", "Sometimes the cloud does the thinking, not just storing. Streaming and smart apps run remotely, then send you the result."],

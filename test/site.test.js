@@ -4,7 +4,7 @@ import { syncBuiltinESMExports } from 'node:module';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { textArt } from '../scripts/site-art.mjs';
-import { inTwoLines, widest } from '../service/namewidth.mjs';
+import { inTwoLines, shapeOf, widest } from '../service/namewidth.mjs';
 import { FIRST_EXAMPLE, SPARE_EXAMPLE, addressMeant, addToClaudeLink, EXAMPLES, linkSaysOf, NARRATORS, narratorsHtml, notesHtml, pageFacts, postersHtml, VOICE_SOURCES, playerHtml, reelPictureAlt, robotsTxt, SITE_PAGES, siteModules, sitemapXml, sitePage, spriteSvg, stepsHtml, STOP_WORDS, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage, watchTitle } from '../service/site.mjs';
 import { byAccent, NARRATORS as VOICES, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { keyOf, timeless } from '../service/saved.mjs';
@@ -1264,7 +1264,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('who'), /<p>Delete it any time, under Your reels\./);
     assert.match(chat.room('who'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
     // and what to do with a letter that is all private: the pen is only in the box here
-    assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
+    assert.match(here.room('sees'), /<p>We never keep a photo or a PDF of it\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
     assert.match(chat.room('sees'), /<p>Black out your name, address and account number first\. <a href="\/privacy">/);
   });
 
@@ -1712,16 +1712,22 @@ describe('waiting for a reel that is being made', () => {
 
   it('keeps the room of the longest scene\'s name on a made reel\'s page before its script is there, and gives it back', () => {
     const page = (values) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Bees', reelwho: '', here: 'on', mic: 'off', ...values } });
-    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47' };
+    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47', says: 'They huddle & shiver.' };
     assert.match(page({ reelstate: 'ready', reellongest }), /<div class="reel-cap has-room">[\s\S]*?<div class="cap-room" aria-hidden="true"><span class="cap-name"><span class="cap-two">3\. How a &lt;hive&gt;\nstays warm<\/span><span class="cap-all">3\. How a &lt;hive&gt; stays warm<\/span><\/span><span class="cap-time">0:47 \/ 0:47<\/span>/);
+    // and of the longest of its words, once for the player and once for this: kept for a sentence of its own, a reel's page jumped 13 pixels on a phone (25 Dec 2026)
+    assert.match(page({ reelstate: 'ready', reellongest }), /<p data-held>They huddle &amp; shiver\.<\/p>[\s\S]*?<span class="cap-words">They huddle &amp; shiver\.<\/span>/);
+    assert.match(page({ reelstate: 'ready', reellongest: { ...reellongest, says: null } }), /<span class="cap-words">\w/);
     for (const values of [{ reelstate: 'ready' }, { reelstate: 'recording', reellongest }]) assert.doesNotMatch(page(values), /cap-room|has-room/, 'none where its names are not known, or it is still being made');
     const css = readFileSync(root('site/css/site.css'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8');
     // the letters a name and a time have, at both widths, or it wraps another way
     for (const [real, room] of [['.reel-title', '.cap-name'], ['.reel-time', '.cap-time']]) assert.equal(css.split(`\n${room} { font: `)[1].split(';')[0], css.split(`\n${real} { `)[1].split('font: ')[1].split(';')[0], room);
-    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words, \.cap-words \{ font-size: 1\.1875rem; \}/);
+    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words \{ font-size: 1\.1875rem; \}/);
+    const big = /:is\(\.watch, \.theatre\) \.reel:not\(\.is-waiting, \.is-full\) \.reel-words > p:not\(\[data-wait\], \[data-aside\]\) \{ font-size: clamp\(1em, ([^)]+)\); \}/.exec(css);
+    assert.ok(css.includes(`\n  .cap-words { font-size: clamp(1.1875rem, ${big[1]}); }`), 'and the letters its words have on a phone');
     assert.match(css, /\n\.reel-cap\.has-room \{ grid-template-rows: auto 1fr; \}/, 'after its words, which do not move');
     // a name of three lines beside its time has the whole width and the time under it (time-under): the page guessed it beside, and a friend's page moved a fifth of a phone's screen (25 Dec 2026)
     assert.match(css, /\n\.cap-room \{[^}]*display: flex; flex-wrap: wrap;[^}]*\}\n\.cap-name \{[^}]*flex: 1 1 auto; min-width: 0; \}\n\.cap-two \{ display: block; height: 0; overflow: hidden; white-space: pre; \}\n\.cap-all \{ display: block; width: 0; min-width: 100%; \}/);
+    assert.equal(shapeOf("Boil it: £14.50, Mum's."), "Nnll lt: £00.00, mnm'n.", 'a page holds none of its reel\'s words');
     assert.deepEqual(['4. The water bill you can ignore', '2. Sun', 'Tea', '1. Llanfairpwllgwyngyll station'].map(inTwoLines), ['4. The water bill\nyou can ignore', '2.\nSun', 'Tea', '1. Llanfairpwllgwyngyll\nstation']);
     // and the name is the widest, not the one with most letters: this one went on two lines on a phone 375 wide, where the longer went on one
     assert.equal(widest(['1. The sky', '4. Blue bounces most', '5. So the sky is blue', '6. And sunsets?']), '4. Blue bounces most');
@@ -2378,7 +2384,7 @@ describe('the page\'s scrollbar', () => {
 
 describe('a reel\'s picture', () => {
   // 9 Dec 2026: the picture looped through its scene before Play, and paused at a scene's start, as if it played
-  const player = (state) => Object.assign(Object.create(ReelPlayer.prototype), { fade: null, show: { durations: [3000, 5000] }, player: { playing: false, ended: false, held: false, elapsedMs: 0, index: 1, ...state } });
+  const player = (state, lastSource = null) => Object.assign(Object.create(ReelPlayer.prototype), { fade: null, narrator: { lastSource }, show: { durations: [3000, 5000] }, player: { playing: false, ended: false, held: false, elapsedMs: 0, index: 1, ...state } });
 
   it('moves only while the reel plays, or changes from one scene to another', () => {
     assert.ok(!player({}).moving, 'before Play, or paused at a scene\'s start');
@@ -2392,6 +2398,7 @@ describe('a reel\'s picture', () => {
     assert.equal(player({}).sceneTime(false), 5, 'before Play, or paused at a scene\'s start: its finished picture');
     assert.equal(player({ held: true, elapsedMs: 2500 }).sceneTime(false), 2.5, 'paused part of the way through: there');
     assert.equal(player({ playing: true, elapsedMs: 1200 }).sceneTime(false), 1.2, 'playing: where the voice is');
+    assert.equal(player({ playing: true, elapsedMs: 0 }, 'waiting').sceneTime(false), 5, 'playing, its line still to come: whole, as before Play');
     // held still (less motion asked for, or Still chosen), each scene's finished picture, playing too (round 126, Priya)
     for (const state of [{}, { held: true, elapsedMs: 2500 }, { playing: true, elapsedMs: 1200 }, { playing: true, elapsedMs: 4900 }, { ended: true, elapsedMs: 5000 }]) {
       assert.equal(player(state).sceneTime(true), 5, JSON.stringify(state));
@@ -2400,7 +2407,7 @@ describe('a reel\'s picture', () => {
     assert.match(readFileSync(root('site/js/player.js'), 'utf8'), /\n {2}sceneTime\(still = calm\(\)\) \{/, 'calm.js says whether it is held still');
     const main = readFileSync(root('src/main.js'), 'utf8');
     assert.match(main, /\n {4}return holds\(\) \? durations\[player\.index\] \/ 1000 : player\.elapsedMs \/ 1000;\n/, 'and so in the player on one page, in a chat or the skill');
-    assert.match(main, /\n {2}function holds\(\) \{ return calm\.matches \|\| !\(player\.playing \|\| player\.ended \|\| player\.held\); \}\n/, 'which is where a move plain only part of the way through is drawn there');
+    assert.match(main, /\n {2}function holds\(\) \{ return calm\.matches \|\| !\(player\.playing \|\| player\.ended \|\| player\.held\) \|\| \(player\.playing && narrator\.lastSource === 'waiting'\); \}\n/, 'which is where a move plain only part of the way through is drawn there');
     assert.doesNotMatch(main + readFileSync(root('site/js/player.js'), 'utf8'), /previewStart/, 'which loops through a scene no more');
   });
 });
@@ -3034,7 +3041,7 @@ describe('a reel that fills the screen', () => {
     assert.deepEqual(did, ['on'], 'and an arrow no faster than a picture may change (HELD_MS, touch.js)');
     const code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(code, /if \(e\.repeat && e\.key === 'Enter' && e\.target\.closest\('button'\)\) e\.preventDefault\(\);/, 'nor does Enter held on the button');
-    assert.match(code, /\n {6}if \(this\.heldDown\(e, true\)\) return;\n {6}this\.intro = false;\n {6}asking\(this, \(\) => this\.player\.seek\(to\)\);/, 'and along the bar');
+    assert.match(code, /\n {6}if \(this\.heldDown\(e, true\)\) return;\n {6}this\.intro = false;\n {6}asking\(this, \(\) => this\.seekTo\(to\)\);/, 'and along the bar');
   });
 
   it('takes the keyboard from its button when that is pressed with a mouse, so Space stops the reel, still full', () => {
@@ -7005,7 +7012,7 @@ describe('a double-click on a reel', () => {
 
   it('is one press in the one-page player too', () => {
     const page = readFileSync(root('src/main.js'), 'utf8');
-    assert.match(page, /const play = \(e\) => \{ if \(e\?\.detail > 1\) return; leaveIntro\(\); player\.toggle\(\); \};\n/);
+    assert.match(page, /const play = \(e\) => \{ if \(e\?\.detail > 1\) return; leaveIntro\(\); putRight\(\); player\.toggle\(\); \};\n/);
     assert.match(page, /const playShown = \(e\) => \{\n {4}if \(e\?\.detail > 1 \|\| swiped\) return;\n/, 'on the picture, where the press also shows what it did');
     assert.match(page, /\n {2}playBtn\.onclick = play;\n {2}bigPlay\.onclick = [^\n]*\n {2}canvas\.onclick = playShown;/);
   });

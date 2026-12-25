@@ -4,7 +4,7 @@ export const question = 'Why does toothpaste ruin orange juice?', title = 'ORANG
 export const says = [
   'Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one.',
   'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while.',
-  'That ingredient also strips your tongue\'s protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.',
+  'That ingredient may also wash away fatty stuff on your tongue, like washing-up liquid on a greasy plate. Some scientists think that fat helps hold some bitter tastes back.',
   'Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over.',
   'Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
   'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.'
@@ -612,7 +612,7 @@ export function draw(scene, t, px) {
     lift(t0, t1);
     // the name goes with the coating as it is carried off
     const m = E(0.5, 0.62);
-    tag("coating", 88, L(20, 8, m), [78, L(21, 9, m), L(73, 68, m), L(25, 9, m)]);
+    tag("fat", 88, L(20, 8, m), [78, L(21, 9, m), L(73, 68, m), L(25, 9, m)]);
     if (t > 0.64) tag("bitter", 84, 20, [75, 21, 66, 20]);
     return;
   }

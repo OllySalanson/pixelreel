@@ -23,9 +23,9 @@ import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
-import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
+import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ORDINARY, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
-import { widest } from './namewidth.mjs';
+import { shapeOf, widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
 import { asPictured } from './words-went.mjs';
 import { REACHES } from './reach.mjs';
@@ -167,8 +167,11 @@ const ownFilm = (status) => (status?.tall ? 'upright' : 'video');
 /** The logo at the end of a reel that has an ending of its maker's own (`end` in its status, ending.mjs): never part of a copy kept for anybody else. */
 export const LOGO = 'end.png';
 
-/** What a reel's own picture for a link is kept as, and what it was kept as until 24 Dec 2026, when it was another picture: nobody is shown that one again, and a build older than this one draws its own. */
-const CARD = 'link.png', OLD_CARD = 'card.png', CARDS = [CARD, OLD_CARD];
+/**
+ * What a reel's own picture for a link is kept as, and what it was kept as when it was another picture (until 24 Dec 2026), or might have a big empty square in it for a thing nobody had
+ * drawn (until 25 Dec 2026): nobody is shown those again, and a build older than this one draws its own.
+ */
+const CARD = 'link-2.png', OLD_CARDS = ['link.png', 'card.png'], CARDS = [CARD, ...OLD_CARDS];
 /** How many pictures of reels still being recorded are kept to hand, so that a crowd sent one has it drawn once. */
 const EARLY_KEPT = 20;
 
@@ -198,6 +201,9 @@ const VOICE_FAILED = { state: 'failed', error: 'The voice could not be recorded.
 const GIVEN = Symbol('given');
 /** The widest of a reel's scenes' names, as its player says them ("3. Read left to right"): its page keeps room for it before the reel is there (playerHtml, site.mjs). */
 const longestName = (raw) => widest(raw.scenes.map((scene, i) => `${i + 1}. ${scene.title ?? ''}`));
+/** And the longest of the words under its pictures, which has the most lines of them in 119 of 122 reels, at any width: a sentence as long as any may be kept a line too many on a phone, or one too few (25 Dec 2026). Only their shape, as its page holds none of its words. */
+const longestSaid = (raw) => shapeOf(longestOf(raw.scenes.map((scene) => scene.caption ?? '')));
+const longestOf = (lines) => lines.reduce((most, one) => (one.length > most.length ? one : most), '');
 /** What a reel's status says once its voice is recorded: nothing of the recording is left in it. */
 const VOICE_DONE = { state: 'ready', drawing: undefined, reread: undefined, spare: undefined, recorded: undefined, lines: undefined, since: undefined, spoken: undefined, spokenAt: undefined };
 const filmFailed = (kind) => ({ [kind]: 'failed', [FILMS[kind].part]: undefined, [FILMS[kind].asked]: undefined });
@@ -278,23 +284,60 @@ export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((sce
  * What a reel begun beside another takes from that one's status once it is written (Reels.took): what its scenes are, who
  * reads them, and what its page says of them. The check of its facts comes along by itself (took()), and what came of it with its reading (asKept()).
  */
-const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
+const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful', 'sent'];
 
 /**
- * True if a reel somebody sent (create()) holds so much more than a reel can that it is not even looked through: more scenes, more on a stage or more words than
- * any reel that is taken has, several times over. Of anything less check() says what is wrong with it.
+ * How long any one text or name in a reel may be before it is no reel at all, how much may lie in one list or thing, and how deep one may lie in another: in
+ * real ones 264 letters is the longest, 128 the most, and 6 the deepest.
+ */
+const ONE_TEXT = 2_000, WIDE = 400, DEEP = 20;
+
+/**
+ * What is far too much for a reel in `value` or in anything in it, and where, in a few words, or null: a text or a name longer than ONE_TEXT, a list of more than
+ * WIDE, or a thing that lies too deep. A drawn picture's `moments` are longer: each has a letter for every one of its cells.
+ */
+const sprawls = (value, at = 'the reel', name = '', deep = 0) => {
+  if (typeof value === 'string') return value.length > ONE_TEXT && name !== 'moments' ? `${at} is one text of ${value.length} letters, and none may pass ${ONE_TEXT}. Scenes, pictures and drawings are sent as lists and objects, never as text` : null;
+  if (value === null || typeof value !== 'object') return null;
+  if (deep > DEEP) return `${at.slice(0, 120)} lies inside too many others`;
+  const listed = Array.isArray(value), all = Object.entries(value);
+  if (all.length > WIDE) return `${at} holds ${all.length} things, and none may hold more than ${WIDE}`;
+  for (const [key, one] of all) {
+    if (key.length > ONE_TEXT) return `${at} has a name of ${key.length} letters in it`;
+    const found = sprawls(one, listed ? `${at}, number ${Number(key) + 1}` : `${deep ? `${at}, ` : ''}${key.slice(0, 40)}`, listed ? name : key, deep + 1);
+    if (found) return found;
+  }
+  return null;
+};
+
+/**
+ * What a reel somebody sent (create()) holds so much more of than a reel can that it is not even looked through, in a few words, or null: more scenes, more on a stage or more
+ * words than any reel that is taken has, several times over, or any other text or name that long. Of anything less check() says what is wrong with it.
  */
 const overfull = (raw) => {
-  if (!Array.isArray(raw?.scenes)) return false;
-  if (raw.scenes.length > LIMITS.scenes * 2) return true;
-  let letters = String(raw.title ?? '').length;
-  return raw.scenes.some((scene) => {
-    const picture = scene?.picture ?? {};
-    for (const text of [scene?.title, scene?.caption, scene?.say, picture.text, picture.sub]) if (typeof text === 'string') letters += text.length;
-    const lists = Object.entries(picture).filter(([, list]) => Array.isArray(list));
-    return letters > 20_000 || lists.some(([name, list]) => list.length > (['things', 'moves', 'ways'].includes(name) ? 12 : 200)
-      || list.some((one) => one !== null && typeof one === 'object' && Object.values(one).some((text) => typeof text === 'string' && text.length > 2_000)));
-  });
+  if (raw === null || typeof raw !== 'object' || !Array.isArray(raw.scenes)) return sprawls(raw);
+  const { scenes, title: named, ...beside } = raw, many = `at most ${LIMITS.scenes} scenes, and ${STAGE_MAX.things} things and ${STAGE_MAX.moves} moves on a stage`;
+  if (scenes.length > LIMITS.scenes * 2) return `it has ${scenes.length} scenes: ${many}`;
+  let letters = 0;
+  /** What is read out or written large is counted together, as check() says of a long one how many words it may have. */
+  const counted = (texts, at) => {
+    for (const text of texts) {
+      if (typeof text !== 'string') { const found = sprawls(text, at, '', 1); if (found) return found; } else letters += text.length;
+      if (letters > 20_000) return `its title and what its scenes say and show in words come to more than 20,000 letters by ${at}`;
+    }
+    return null;
+  };
+  const inScene = (scene, i) => {
+    const at = `scene ${i + 1}`;
+    if (scene === null || typeof scene !== 'object') return sprawls(scene, at, '', 1);
+    const { title, caption, say, picture, ...more } = scene, found = counted([title, caption, say], at) ?? sprawls(more, at, '', 1);
+    if (found || picture === null || typeof picture !== 'object') return found ?? sprawls(picture, `${at}, picture`, '', 1);
+    const { text, sub, ...shown } = picture, [name, list] = Object.entries(shown).find(([key, one]) => Array.isArray(one) && one.length > (['things', 'moves', 'ways'].includes(key) ? 12 : 200)) ?? [];
+    return counted([text, sub], at) ?? (list ? `${at} has ${list.length} ${name.slice(0, 40)}: ${many}` : sprawls(shown, `${at}, picture`, '', 1));
+  };
+  let found = counted([named], 'its title') ?? sprawls(beside);
+  for (let i = 0; !found && i < scenes.length; i++) found = inScene(scenes[i], i);
+  return found;
 };
 
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
@@ -579,8 +622,8 @@ export function taughtOf(taught) {
   return line && line.length <= TAUGHT_MOST ? line : null;
 }
 
-/** `text` with each long dash (an em dash, or an en dash with a space either side) as a plain one with a space either side. The short one in a range, 9 to 5, stays. */
-const dashed = (text) => text.replace(/\s*\u2014\s*|\s+\u2013\s+/g, ' - ');
+/** `text` with each long dash (an em dash, or an en dash with a space either side) as a plain one with a space either side. The short one in a range, 9 to 5, stays. Spaces are looked at from the first of them only, so many in a row take no time. */
+const dashed = (text) => text.replace(/(?<!\s)\s*\u2014\s*|\u2014\s*|(?<!\s)\s+\u2013\s+/g, ' - ');
 
 /** Any part of a picture with its words' long dashes plain, a letter for a letter, as a label or a table's cell has only so much room; but a cue as the line it is in has it. */
 const plainIn = (part, key) => (typeof part === 'string' ? (key === 'cue' ? dashed(part) : part.replace(/\u2014|(?<=\s)\u2013(?=\s)/g, '-')) : Array.isArray(part) ? part.map((one) => plainIn(one)) : part !== null && typeof part === 'object' ? Object.fromEntries(Object.entries(part).map(([name, value]) => [name, plainIn(value, name)])) : part);
@@ -790,8 +833,9 @@ export class Reels {
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
-    if (overfull(given)) throw new ReelError([`This holds far more than a reel can: at most ${LIMITS.scenes} scenes, and ${STAGE_MAX.things} things and ${STAGE_MAX.moves} moves on a stage.`]);
-    const pictured = await this.pictured(tidySaid(plainDashes(given)));
+    const taken = tidySaid(given), much = overfull(taken);
+    if (much) throw new ReelError([`This holds far more than a reel can: ${much}.`]);
+    const pictured = await this.pictured(tidySaid(plainDashes(taken)));
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
@@ -1048,7 +1092,7 @@ export class Reels {
     await this.card(id);   // its picture for a link, drawn now if nobody has asked for it yet
     const copied = new Map();
     for (const [name, key] of await this.files(id, status)) {
-      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || name === OLD_CARD || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
+      if (name === 'status.json' || name === OWNER || name === NOTES || name === LOGO || name === LINES || OLD_CARDS.includes(name) || FILM_KINDS.some((kind) => name === FILMS[kind].file && (status[kind] !== 'ready' || status.end))) continue;   // a video that ends with somebody's own name is theirs
       const bytes = await this.store.get(key);
       if (!bytes) continue;
       await this.store.put(`${to}/${name}`, bytes);
@@ -1131,7 +1175,7 @@ export class Reels {
     status.copy = { from, voice: !reader, ...played.copy, ...(words ? { card: false } : {}) };
     if (words) await this.put(id, 'reel.json', JSON.stringify(words));
     if (!reader) {
-      status.longest = longestName(raw);
+      Object.assign(status, { longest: longestName(raw), longestSaid: longestSaid(raw) });
       for (const kind of FILM_KINDS) if (played.films[kind]) status[kind] = 'ready';
       if (this.videoAfterVoice && !played.films[ownFilm(status)]) status[ownFilm(status)] = 'queued';   // kept before that was made (Saved.later): this one has its own
     }
@@ -1226,7 +1270,7 @@ export class Reels {
       const notes = kept ? JSON.parse(kept).map(cutNote) : null;   // and a reel's kept before they were cut when kept
       found.unshift({
         id: at, title: String(raw.title ?? ''),
-        scenes: (raw.scenes ?? []).map((scene) => ({ title: scene.title ?? '', say: scene.say ?? scene.caption ?? '' })),
+        scenes: (unchecked(raw, status.checked, status.language ?? 'english').scenes ?? []).map((scene) => ({ title: scene.title ?? '', say: scene.say ?? scene.caption ?? '', ...(scene.say && scene.caption && /\d|@/.test(scene.caption) ? { caption: scene.caption } : {}) })),
         notes
       });
       at = theirs ? status.follows ?? null : null;
@@ -1255,7 +1299,7 @@ export class Reels {
    * now on, while its pictures are found and it is recorded (checkFacts): against what is so, for what was `asked` and in what `place`, or against what it was made from (`given`). Null if the reel has gone, or is
    * no longer waiting for its scenes. A reel that looked something up on the web comes with `checked` (site/js/checked.js):
    * the day, and the pages its search gave it, which go in its status for its page, and in place of its last caption.
-   * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it.
+   * `careful(topic)` says whether it is a careful paper's (carefulOf in writer.mjs), kept in its status as `careful` for the reels made from it, as is `sent`, that somebody was sent it.
    */
   async write(id, given, { language = null, narrator = null, searches = 0, matched = 0, writer = null, asked = '', place = null, given: from = null, chosen = null, careful = null, letter = null } = {}) {
     // with the stage, the things the writer wished the library had come with the reel, and are kept apart from it
@@ -1327,6 +1371,7 @@ export class Reels {
     await this.put(id, 'reel.json', JSON.stringify(raw));
     const noted = this.noted(written, raw, { how: 'website', wishes: this.pictures === 'cards' ? null : [...missing, ...Object.keys(stoodIn), ...unplaced, ...(Array.isArray(wishes) ? wishes : [])], topic, searches, kept: matched ? { cents: matched } : null, writer });
     if (careful?.(topic)) written.careful = true;
+    if (from?.sent) written.sent = true;   // a letter somebody was sent, for a reel made again from it to be held to it as one (writeChecked in writer.mjs)
     // what it turned out to be about, by its own words: people type what they see, and its writer knows what that is
     if (written.from?.what === 'question') Object.assign(written, helpKept(status.help, { ...raw, topic: written.topic }));
     await this.save(written);
@@ -1443,7 +1488,14 @@ export class Reels {
     if (!this.momentOf || (known.made && known.asked) || this.judging.has(`${status.id} made`) || (this.judged.has(status.id) && !(late && this.now() >= late.from))) return;
     this.unanswered.delete(status.id);
     const look = async () => {
-      const [notes, reel] = await Promise.all([known.asked ? [] : this.notesOf(status.id), known.made ? null : this.written(status.id)]);
+      const kept = await this.notesOf(status.id);
+      // one of the site's own questions, and its reel, are known to be no trouble of anybody's. Claude was asked of each at every press, and an afternoon of one school's presses
+      // could use up its day: nobody in trouble was heard by it from then till midnight (25 Dec 2026)
+      if (await this.playful(this, status.id, status, () => kept)) {
+        for (const by of ['asked', 'made']) if (!known[by]) await this.askOnce(status.id, by, () => this.tellMoment(status.id, by, ORDINARY));   // never over what a line its maker changed meanwhile was heard to say
+        return;
+      }
+      const notes = known.asked ? [] : kept, reel = known.made ? null : await this.written(status.id);
       if (notes.length) await this.judge(status.id, 'asked', notes.at(-1), { free: true });
       if (reel) await this.judge(status.id, 'made', wordsOfReel(reel), { free: true, given: wasGiven(status) });
       const said = this.moment(status);
@@ -1552,8 +1604,8 @@ export class Reels {
       this.booked(named ? entry : unnamed(entry));
       if (!named) return;
       await this.want(lacked);
-      const { title, topic, things, own, wishes } = entry;
-      await this.bookMore(id, 'what it is about', (line) => Object.assign(line, { title, topic, things, own, wishes }));
+      const { title, topic, things, own, wishes, writer } = entry;
+      await this.bookMore(id, 'what it is about', (line) => Object.assign(line, { title, topic, things, own, wishes }, writer ? { writer } : {}));
     };
   }
 
@@ -1878,6 +1930,12 @@ export class Reels {
     return status;
   }
 
+  /** The longest of the words under the pictures of a reel that is made (longestSaid): one made before 25 Dec 2026 has it nowhere but in the reel. */
+  async longestSaid(id, status) {
+    if (typeof status.longestSaid === 'string') return status.longestSaid;
+    try { return longestSaid(JSON.parse(await this.file(id, 'reel.json', status))); } catch { return null; }
+  }
+
   /**
    * The reel.json a reel was made from, parsed, or null. A slip in where the things of its stages stand is mended as it is read
    * (laidOut), as one written now is mended when it is written: a reel made before the service mended them, or before the
@@ -2144,7 +2202,7 @@ export class Reels {
     // each film it had, or was to have, is made again
     const had = FILM_KINDS.filter((kind) => then[kind] && then[kind] !== 'none'), films = !this.videoAfterVoice ? [] : had.length ? had : [ownFilm(status)];
     await this.untilTaken(() => this.update(id, {
-      changed, checked: checked ?? undefined, longest: longestName(next), seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
+      changed, checked: checked ?? undefined, longest: longestName(next), longestSaid: longestSaid(next), seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
       ...(status.copy ? { copy: { ...status.copy, changed: true } } : {}),
       // what its end says it taught, where that says what the line did
       ...(taught ? { taught } : {}),
@@ -2879,7 +2937,20 @@ export class Reels {
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // a reel with its pictures put right is kept with the words as they are: the fact check may have mended those since it was looked at
-        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(asPictured(raw, looksAt, facts.words, this.bank), facts.words) : raw));
+        const keepPictures = (raw) => {
+          let now = raw;
+          // its words as they were put right may not go on a picture put right since (a sum nobody knows, on a number that counts up to it): then the pictures give way, as no reel may be lost to them
+          if (facts) {
+            now = withWords(asPictured(raw, looksAt, facts.words, this.bank), facts.words);
+            if (status.checked) now = withChecked(now, status.checked, status.language ?? 'english');
+            try { this.check(now); } catch (err) {
+              if (!(err instanceof ReelError)) throw err;
+              this.log(`${id}: its words as they were put right do not go on its new pictures, so those stay out: ${err.problems.join('; ')}`);
+              now = facts.raw;
+            }
+          }
+          return this.put(id, 'reel.json', JSON.stringify(now));
+        };
         // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
         // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
         // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
@@ -2895,7 +2966,9 @@ export class Reels {
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
             if (!this.critic) return righted;
             const looked = await this.critic(raw, { id });
-            return { written, looked: { ...looked, raw: keptStill(raw, looked.raw) } };
+            const seenAs = keptStill(raw, looked.raw);   // and so are these, though the fact check may still be out
+            if (seenAs !== raw) inTurn(() => (dropped ? null : keepPictures(seenAs)), 'put its pictures right');
+            return { written, looked: { ...looked, raw: seenAs } };
           }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;
@@ -2991,18 +3064,11 @@ export class Reels {
           const checked = taken ? null : Promise.race([check.answer, this.wait(FACTS_WAIT * 1000)]);
           // the critic has had the whole recording to look; a slow answer is not waited for long, and is dropped when it comes
           const late = {};
-          const answer = looking && (await Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]));
-          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
-          dropped = answer === late;
-          if (dropped) this.during('a check that came too late', looking);   // what it cost is counted all the same
-          await progress;
-          const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
-          if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
-          if (looked && looked.raw !== written) await keepPictures(looked.raw);
-          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
+          const seen = looking && Promise.race([looking, this.wait(CRITIC_WAIT * 1000).then(() => late)]);
           // what the fact check found wrong once every line was read is put right now, and only those lines are read again,
           // before the reel is ready: so before it is kept for anybody, or made a video of. Whoever watched it as it was
-          // recorded heard them as they were written.
+          // recorded heard them as they were written. And before the pictures are waited for: a reel played while it is made said a sum
+          // that had been known to be wrong for 12 seconds (25 Dec 2026). Pictures that come after are given the words as they are by then (keepPictures).
           if (checked) {
             await checked;
             if (!check.back) this.during('a check that came too late', check.answer);
@@ -3019,10 +3085,22 @@ export class Reels {
                 }, 'note a line read again');
               });
               if (!(await this.status(id))) return;   // deleted meanwhile
-              await this.put(id, 'reel.json', JSON.stringify(facts.raw));
+              // in its turn, and with the pictures put right meanwhile: a right one went back to the wrong one until the critic had answered (25 Dec 2026)
+              let lost = null;
+              await inTurn(() => (righted && righted.looked.raw !== righted.written ? keepPictures(righted.looked.raw) : this.put(id, 'reel.json', JSON.stringify(facts.raw))).catch((err) => { lost = err; }), 'put its facts right');
+              if (lost) throw lost;
               await keepVoice();
             }
           }
+          const answer = seen && (await seen);
+          if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
+          dropped = answer === late;
+          if (dropped) this.during('a check that came too late', looking);   // what it cost is counted all the same
+          await progress;
+          const { written = null, looked = null } = (answer === late ? righted : answer) ?? {};
+          if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
+          if (looked && looked.raw !== written) await keepPictures(looked.raw);
+          if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
           // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
           // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
           const manifest = await this.manifest(id), raw = paceReel(this.fitted(id, await this.written(id), drawn.pictures), manifest);
@@ -3033,7 +3111,7 @@ export class Reels {
           const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && !then?.lasting && ['none', 'failed', undefined].includes(then?.[film]);
           // its video is lined up before anyone can read that it is ready, so that whoever asks for it then finds it waiting
           // (requestVideo); the video's own changes to the status still come after this one, as a reel's are made in turn (update)
-          const ready = this.update(id, { ...VOICE_DONE, seconds, longest: longestName(raw), ...(video ? { [film]: 'queued' } : {}) });
+          const ready = this.update(id, { ...VOICE_DONE, seconds, longest: longestName(raw), longestSaid: longestSaid(raw), ...(video ? { [film]: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: film });
           await ready;
           if (!status.reread) {   // a kept reel read afresh was checked when it was made
