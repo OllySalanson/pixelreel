@@ -1355,9 +1355,10 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
   .yours .mine[data-few="one"] .poster-taught { grid-area: 2 / 2; display: block; padding: 0.5rem var(--side) 0; font-size: 1.1875rem; line-height: 1.4; color: var(--cream); text-wrap: balance; }
   .yours .mine[data-few="one"] .poster-meta { grid-area: 3 / 2; align-self: end; margin-bottom: 1.4rem; }
 }
-/* Edit, on the line of the page's name: it shows Rename and Delete under every reel */
+/* Rename or delete, on the line of the page's name: it shows the two keys under every reel. Pressed, it says Done, and is as wide as it was, or the reels under it moved */
 .mine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
 :root:not([data-mine]) .mine-edit { display: none; }
+.mine-edit::after { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; }
 .yours .mine-keys { margin-top: calc(var(--u) * 1.5); margin-bottom: 1rem; }
 .yours .mine:not([data-edit]) .mine-keys > .plain-btn { display: none; }
 /* a month's reels, put by in a reel of film: its line says which month and how many, and opens where it stands */
