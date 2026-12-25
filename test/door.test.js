@@ -19,6 +19,7 @@ import { SEARCH_CENTS } from '../service/daybook.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
 import { createLetters } from '../service/letters.mjs';
 import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '../service/money.mjs';
+import { ReelError } from '../src/reel.js';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
@@ -3389,9 +3390,9 @@ describe('a new reel through the front door', () => {
     // the first and the last of the class through the door itself, and the others asked for alone: forty reels here spent the day's money of the tests after this one
     for (let i = 0; i < UNREAD_PER_CONNECTION; i++) assert.equal(i < 4 || i > UNREAD_PER_CONNECTION - 3 ? await back(i % 2 ? shut() : dark()) : door.mayGoBack({ caller: at['x-forwarded-for'] }), true, `${i}`);
     assert.equal(await back(dark()), false);
-    assert.equal(await back(shut()), false, 'links and photos together');
-    assert.equal(await back(new TryError('Try again.', { blank: true })), true, 'one that failed through no doing of theirs still goes back');
-    answers = [dark()];
+    assert.equal(await back(new ReelError(['No scene has anything in it.'])), false, 'nor is one written wrongly twice');
+    assert.equal(await back(new TryError('Try again.', { blank: true })), false, 'and one that no whole reel came of');
+    answers = [new TryError('Try again.', { blank: true })];
     const other = await ask({ 'x-forwarded-for': '192.0.2.84', 'x-reel-check': token() });
     await written();
     assert.equal((await reels.status((await other.json()).id)).givenBack, true, 'and nobody else is held to it');

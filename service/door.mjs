@@ -189,7 +189,7 @@ export class Door {
     this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
-    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given (mayGoBack)
+    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given, or no whole reel was written of it (mayGoBack)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
@@ -412,7 +412,7 @@ export class Door {
   }
 
   /**
-   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read: UNREAD_A_DAY for
+   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read, or no whole reel came back: UNREAD_A_DAY for
    * an account, wherever it is, and UNREAD_PER_CONNECTION for whoever has none. Any more count as every reel does. Counts it if so.
    */
   mayGoBack(admitted) {
