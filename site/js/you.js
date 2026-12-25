@@ -36,8 +36,13 @@ export function startYou(door) {
   const lost = $('you-lost'), cards = $('you-cards'), says = $('you-says'), mailSays = $('mail-says');
   const out = $('you-out'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
-  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: (what) => { if (what) toStop.done(); return door.now({ fresh: true }); }, out: (what) => signIn(what) })) : null;
-  let whose = null;   // the account this page shows, by the service's own mark for it
+  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: (what) => { if (what) seenTo(); return door.now({ fresh: true }); }, out: (what) => signIn(what) })) : null;
+  let whose = null, stopping = null;   // the account this page shows, by the service's own mark for it, and the stop on its way
+  /** Stopped, or started again, by whoever is in: their own wish to stop is done with, and what was said of it. */
+  const seenTo = () => {
+    if (toStop.of() === whose) toStop.done();
+    if (lost.textContent === TO_STOP_SAYS.still) lost.textContent = '';
+  };
 
   /** Their newest reels, each a way to its own page, as this device has them (together.js brings in the account's). */
   const reels = () => {
@@ -72,12 +77,16 @@ export function startYou(door) {
     // Every key on it answers from here on, and none moves again. Shown before that, a press on one as it came was lost: nothing heard it, or the
     // words over it came meanwhile, and it was let go of on the key above (18 of 20, 24 Dec 2026).
     const settled = () => { cards.dataset.settled = ''; }, late = setTimeout(settled, SETTLES_MS);
-    Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); if (whose === now.of) stops(); });
+    Promise.resolve(plan?.then((one) => one.show(now.of))).catch(() => {}).then(() => { clearTimeout(late); settled(); if (whose === now.of) stops(); });
   };
   // in again, by whoever pressed Stop paying where they no longer were: it stops now, without another press
   const stops = async () => {
+    if (stopping) return;   // back from a company the page is drawn twice, a moment apart
     if (whose && toStop.of() === whose) {
-      if (await plan?.then((one) => one.stop())) toStop.done(); else lost.textContent = TO_STOP_SAYS.still;
+      stopping = plan?.then((one) => one.stop());
+      const done = await stopping;
+      stopping = null;
+      if (done) seenTo(); else lost.textContent = TO_STOP_SAYS.still;
       return;
     }
     if (toStop.of(SITTING_MS)) lost.textContent = TO_STOP_SAYS.other;

@@ -319,6 +319,58 @@ describe('an account\'s own page', () => {
       await opened(is, async () => { assert.equal(is.stops, 0, 'stopped by hand, and started again'); }, stored);
     });
 
+    // back from Google the page is drawn as it opens, and again as it hears that they are in, while the stop is on its way
+    it('stops once, and says nothing else, where the page is drawn twice meanwhile', async () => {
+      const stored = { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) }, is = { now: sam, plans: () => Response.json(paying('on')) };
+      const held = Promise.withResolvers();
+      let stops = 0;
+      await onPage(page('you'), { address: '/you#in=google', stored, answer: async (path) => {
+        if (path !== '/account/plan/stop') return is.plans();
+        stops++;
+        await held.promise;
+        return Response.json(paying('ends'));
+      } }, async ({ document, $, tell }) => {
+        Object.assign(was(document), { account: 'in', paid: '1' });
+        startYou(doorWith(sam));
+        await settle();
+        tell('pixelreel-account', { signedIn: true, here: true });
+        await settle();
+        assert.deepEqual([stops, $('you-lost').textContent], [1, '']);
+        held.resolve();
+        await settle();
+        assert.deepEqual([stops, $('you-stands').textContent, $('you-lost').textContent, stored['pixelreel-to-stop']], [1, 'You have stopped.', '', undefined]);
+      });
+    });
+
+    it('says no more that they have not stopped once they have, by hand', async () => {
+      const stored = { 'pixelreel-to-stop': JSON.stringify({ of: 'sams-mark', at: Date.now() }) };
+      let fails = true;
+      await onPage(page('you'), { address: '/you', stored, answer: async (path) => (path !== '/account/plan/stop' ? Response.json(paying('on')) : fails ? Response.json({ error: 'Try again.' }, { status: 503 }) : Response.json(paying('ends'))) }, async ({ document, $ }) => {
+        Object.assign(was(document), { account: 'in', paid: '1' });
+        startYou(doorWith(sam));
+        await settle();
+        assert.equal($('you-lost').textContent, TO_STOP_SAYS.still);
+        fails = false;
+        await $('till-stop').press();
+        await settle();
+        assert.deepEqual([$('you-stands').textContent, $('you-lost').textContent, stored['pixelreel-to-stop']], ['You have stopped.', '', undefined]);
+      });
+    });
+
+    it('shows nobody what the last one in pays, and keeps the wish of somebody else', async () => {
+      const wish = JSON.stringify({ of: 'jos-mark', at: Date.now() }), stored = { 'pixelreel-to-stop': wish }, is = { now: sam, plans: () => Response.json(paying('on')) };
+      await opened(is, async ({ $, tell }) => {
+        await $('till-stop').press();
+        await settle();
+        assert.equal(stored['pixelreel-to-stop'], wish, 'Jo has not stopped yet');
+        Object.assign(is, { now: { ...JO, of: 'jos-mark' }, plans: down });
+        tell('pixelreel-account', { signedIn: true, here: true });
+        await settle();
+        assert.deepEqual([$('you-plan').hidden, $('till-stop').hidden, $('till-keep').hidden, $('you-stands').hidden], [true, true, true, true]);
+        assert.deepEqual([is.stops, stored['pixelreel-to-stop'], $('you-lost').textContent], [1, wish, TO_STOP_SAYS.still]);
+      }, stored);
+    });
+
     it('says that a payment is through once the plan is there, and has them sign in to see one where nobody is', async () => {
       const is = { now: sam, plans: () => Response.json(paying('on')) };
       await opened(is, async ({ $ }) => { assert.equal($('till-says').textContent, PAID_SAYS.yes); }, {}, '/you#paid=wait');
