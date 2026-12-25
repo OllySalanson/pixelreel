@@ -1624,8 +1624,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     heard.onerror = (event) => {
       wrong = event.error !== 'no-speech';
       if (again) return;   // said as it ends: nothing was heard
-      // a browser with the name and no service behind it, or with its own switched off (an iPhone's Dictation): the service hears instead, from now on
-      if (['network', 'service-not-allowed'].includes(event.error) && serviceHears && !useService) { useService = true; heard.onend = null; listening = null; stopped(); listenWithService(); return; }
+      // a browser with the name and no service behind it: the service hears instead, from now on
+      if (event.error === 'network' && serviceHears && !useService) { useService = true; heard.onend = null; listening = null; stopped(); listenWithService(); return; }
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') says.textContent = NO_MIC;
       else if (event.error !== 'aborted' && event.error !== 'no-speech') says.textContent = NOT_HEARD;
     };
@@ -1652,7 +1652,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function listenWithService() {
     let recording = null;
     const held = {
-      ours: true,
       stop: async () => {
         if (held.stopping) return;
         held.stopping = true;
