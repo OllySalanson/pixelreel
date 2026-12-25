@@ -2046,9 +2046,12 @@ export class Reels {
     let next = { ...raw, scenes: raw.scenes.map((scene, i) => (i === at ? after : scene)) };
     // as it was made, kept with the first line changed and handed on with each since: once every line is back, so is what it says it was checked on and
     // what its end says it taught, as the pages it was checked on did say these words (24 Dec 2026)
-    const made = kept.find((one) => one.made)?.made ?? (status.changed ? null : { says: asItIs.scenes.map(lineIn), last: asItIs.scenes.at(-1).caption, taught: status.taught ?? null, checked: status.checked ?? null });
+    const made = kept.find((one) => one.made)?.made ?? (status.changed ? null : { says: asItIs.scenes.map(lineIn), last: asItIs.scenes.at(-1).caption, title: raw.title, taught: status.taught ?? null, checked: status.checked ?? null });
     const whole = made !== null && next.scenes.every((scene, i) => lineIn(scene) === made.says[i]);
     if (whole) next = { ...next, scenes: next.scenes.map((scene, i, { length }) => (i === length - 1 && made.checked ? { ...scene, caption: made.last } : scene)) };
+    // and its name, where that says what the line did, and no other line still does
+    const swaps = swapsIn(said, say), named = swapped(raw.title, swaps), kin = next.scenes.some((scene, i) => i !== at && swapped(lineIn(scene), swaps) !== lineIn(scene));
+    next.title = whole ? made.title ?? named : kin || named.length > LIMITS.titleChars || swaps.some(({ to }) => raw.title.toLowerCase().includes(to.toLowerCase())) ? raw.title : named;
     const taught = whole ? made.taught : status.taught ? swapped(status.taught, swapsIn(said, say)) : null, checked = whole ? made.checked : null;
     const says = new Set(next.scenes.map((scene) => String(scene.say ?? scene.caption).trim())), old = manifest.clips.find((one) => one.text === said.trim());
     const clips = [...manifest.clips.filter((one) => says.has(one.text) && one.text !== clip.text), clip];
@@ -2066,7 +2069,7 @@ export class Reels {
     // each film it had, or was to have, is made again
     const had = FILM_KINDS.filter((kind) => then[kind] && then[kind] !== 'none'), films = !this.videoAfterVoice ? [] : had.length ? had : [ownFilm(status)];
     await this.update(id, {
-      changed, checked: checked ?? undefined, seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
+      changed, title: next.title, checked: checked ?? undefined, seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
       ...(status.copy ? { copy: { ...status.copy, changed: true } } : {}),
       // what its end says it taught, where that says what the line did
       ...(taught ? { taught } : {}),

@@ -27,6 +27,16 @@ describe('a wish typed in the box', () => {
     assert.deepEqual(wish('Explain mortgages in English please'), { language: 'english' }, 'and English, on a phone set to another');
   });
 
+  it('that turns a language down, or a reader, is not a wish for them', () => {
+    for (const note of ['How do planes fly, not in French please', 'Please do not make it in French, please', "Please don't do it in French please", 'Same again but not in French please', 'never in French please', 'Why is the sky blue, anything but in French please'])
+      assert.deepEqual(wish(note), { language: 'english' }, note);
+    assert.deepEqual(wish('How do planes fly, not in English please, in French please'), { language: 'french' });
+    for (const note of ['Why do cats purr, but not read by Hugh please', 'not read by Hugh please']) assert.deepEqual(wish(note), {}, note);
+    const long = performance.now();
+    for (const note of [`why${' '.repeat(490)}x`, 'say '.repeat(120), 'not , '.repeat(80)]) wish(note);
+    assert.ok(performance.now() - long < 500, 'read in no time, whatever it is');
+  });
+
   it('that is about a language, and not for one, is left alone', () => {
     for (const note of ['How do you say hello in French please', 'adjective endings in German please', 'What are reflexive verbs, in French please', 'the perfect tense in French please', 'numbers to twenty in Spanish please', 'how do I say thank you, in Italian?', 'In French, how do you say hello?', 'What is butterfly in Spanish please', 'Tell me what butterfly is in French', 'What is the French for butterfly', 'How do I say hello in French?', 'What does merci mean in French', 'Teach me to count to ten in Spanish', 'Tell me how to order a coffee in Italian', 'Explain the subjunctive in Spanish', 'Explain reflexive verbs in German',
       'Why is 99 so long in French?', 'Why do they roll their Rs in Spanish', 'What are the days of the week in Dutch', 'Explain the gender of nouns in French', 'Why did William the Conqueror write laws in French', 'French onion soup, how to make it', 'Japanese', 'french', 'German, how hard is it to learn?', 'Tell me about the French revolution',
@@ -46,7 +56,7 @@ describe('a wish typed in the box', () => {
     // a letter that is in German, or a letter explained in German: nobody can tell, and silence is what was wrong
     for (const note of ['Explain this letter in German', 'can you explain my letter in German please', 'please explain this email from the bank in German']) assert.deepEqual(wish(note), { perhaps: 'german' }, note);
     assert.deepEqual(wish('Can you explain my letter in Polish please'), { cannot: 'language' });
-    assert.deepEqual(wish('Explain this letter in English please'), {}, 'which it will be');
+    for (const note of ['Explain this letter in English please', 'What does this letter say in English please', 'tell me what this means in English']) assert.deepEqual(wish(note), { language: 'english' }, `${note}, on a phone set to Spanish too`);
   });
 
   it('is not read into help with a language, which a film in that language is no help with', () => {

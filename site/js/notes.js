@@ -1456,7 +1456,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // never left finishing: a browser that does not say it has stopped, or words that do not come back, are given up on,
     // keeping what is in the line
     clearTimeout(givingUp);
-    givingUp = setTimeout(() => { if (listening === was) { listening = null; if (!box.value.trim()) { makeAfter = false; tell(NOT_HEARD); } was.abort(); stopped(); } }, FINISH_MOST);
+    givingUp = setTimeout(() => { if (listening === was) { listening = null; const some = box.value.trim(); if (!some || was.ours) { makeAfter = false; tell(some ? LOST_SAYS : NOT_HEARD); } was.abort(); stopped(); } }, FINISH_MOST);   // `ours`, still being heard by the service: what it has not said yet is lost, and half a question makes no reel
     winding();
     was.stop();
   }
@@ -1527,8 +1527,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     heard.onerror = (event) => {
       wrong = event.error !== 'no-speech';
       if (again) return;   // said as it ends: nothing was heard
-      // a browser with the name and no service behind it: the service hears instead, from now on
-      if (event.error === 'network' && serviceHears && !useService) { useService = true; heard.onend = null; listening = null; stopped(); listenWithService(); return; }
+      // a browser with the name and no service behind it, or with its own switched off (an iPhone's Dictation): the service hears instead, from now on
+      if (['network', 'service-not-allowed'].includes(event.error) && serviceHears && !useService) { useService = true; heard.onend = null; listening = null; stopped(); listenWithService(); return; }
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') says.textContent = NO_MIC;
       else if (event.error !== 'aborted' && event.error !== 'no-speech') says.textContent = NOT_HEARD;
     };
@@ -1555,6 +1555,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   function listenWithService() {
     let recording = null;
     const held = {
+      ours: true,
       stop: async () => {
         if (held.stopping) return;
         held.stopping = true;

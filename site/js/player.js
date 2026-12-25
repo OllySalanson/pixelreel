@@ -794,10 +794,11 @@ export class ReelPlayer {
   }
 
   /** Takes the reel as it is now (`scenes`, reelFromData's, and `clips`, its recordings), a line of it changed by whoever made it. What is on the screen stays as it is, but for what the line changed. */
-  takeScenes(scenes, clips) {
+  takeScenes(scenes, clips, title = null) {
     if (!this.player || scenes.length !== this.show.reel.scenes.length) return;
     this.now = null;   // what it was as it was made is behind it
     this.show.reel.scenes.splice(0, scenes.length, ...scenes);
+    if (title) this.show.reel.title = title;
     this.takeClips(clips, false);
     this.allWords = null;   // the words under the picture are written again, with the new ones
     this.changed(this.player.state);

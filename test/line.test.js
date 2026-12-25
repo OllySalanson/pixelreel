@@ -227,6 +227,21 @@ describe('a line of a reel changed by whoever made it', () => {
     for (const text of [CAFE.scenes[0].say, CAFE.scenes[2].say]) assert.equal(now.clips.find((c) => c.text === text).file, was.clips.find((c) => c.text === text).file, 'the other lines are the recordings they were');
   });
 
+  it('is followed by the name of the reel, on paper and in what its link shows, unless another line still says the old word', async () => {
+    const reel = { ...CAFE, title: 'Clean fridge two on Monday' };
+    const { id, key } = await reels.create(reel, { owned: true });
+    await reels.idle();
+    const names = async () => { const now = await play(id); return [now.title, now.reel.title]; };
+    assert.equal((await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200);
+    assert.deepEqual(await names(), Array(2).fill('Clean fridge two on Tuesday'));
+    assert.equal((await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY })).status, 200);
+    assert.deepEqual(await names(), Array(2).fill('Clean fridge two on Monday'), 'and back, with Undo');
+    const both = await reels.create({ ...reel, scenes: reel.scenes.map((scene, i) => (i === 0 ? { ...scene, caption: 'It all starts on Monday.', say: 'It all starts on Monday.' } : scene)) }, { owned: true });
+    await reels.idle();
+    assert.equal((await change(both.id, both.key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200);
+    assert.equal((await play(both.id)).title, 'Clean fridge two on Monday', 'which may be what it is about');
+  });
+
   it('is changed too in a scene that shows a picture from the bank, which the reel carries as a drawing of its own', async () => {
     // on 23 Dec 2026 the live site said "We cannot change it just now" to every line of such a scene, as it was read without its drawing
     const things = [{ id: 'cold', is: 'freezer', spot: 'left', label: 'Freezer' }];

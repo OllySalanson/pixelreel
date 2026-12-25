@@ -955,6 +955,7 @@ export function startWatching() {
     if (now.checked) sayChecked(now.checked);
     else checkedLine?.setAttribute('hidden', '');
     if (now.moment) heed({ moment: now.moment, given: moment.given || undefined });   // what they wrote in it may be somebody's own trouble: who to ring comes over it
+    called(now.reel.title);
     endAs(now);
   };
   // what the end of `show` shows: { end, after }, as the player takes them
@@ -1008,7 +1009,8 @@ export function startWatching() {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
       if (play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
-      player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
+      player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips), play.reel.title);
+      called(play.title);
       heed(play);
       endAs(play);
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
@@ -1020,7 +1022,9 @@ export function startWatching() {
     if (detail.how !== 'asked') { tellUnheard(id, detail); return; }
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
-      if (play.reel && play.clips) player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
+      if (!play.reel || !play.clips) return;
+      if (player.show.before) player.takeClips(local(play.clips), false);   // asked first (guess.js), its lines are in another order than the reel's own
+      else player.takeReel(play.reel, local(play.clips), play.state === 'recording', play.guesses);
     } catch { /* the narrator looks again for what it had */ }
   });
   root.addEventListener('reelline', (e) => { if (e.detail.changes) changes = e.detail.changes; });

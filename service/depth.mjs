@@ -78,8 +78,14 @@ const PROMISE = /^(?:here(?:'s| is| are)|this reel|in this reel|let(?:'s| us)|we
 /** The sentences of a line. */
 const sentences = (say) => say.replace(/[’‘]/g, "'").split(/(?<=[.!?])\s+/).map((one) => one.trim()).filter(Boolean);
 
+/**
+ * But a number to ring, which is worth saying wherever it is needed, and another time as long as the first ("another 14 days to post it"): a reel that said "tell 999" twice went back to
+ * its writer for it, and came out without the second (25 Dec 2026).
+ */
+const OTHERS = /(?<=\b(?:call|ring|phone|dial|tell|text|contact|on|to|or|and)\s)(?:999|112|911|111|101|105|119|159|988|7726)\b|\b(?:another|a further|an extra)\s+\d[\d,.]*/gi;
+
 /** The numbers in a line worth hearing once only: two figures or more, or with a point, as they are said ("384,400" is 384400). */
-const numbersIn = (say) => (say.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, '')).filter((n) => n.length > 1);
+const numbersIn = (say) => (say.replace(OTHERS, '').match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, '')).filter((n) => n.length > 1);
 
 /**
  * What a reel its writer gave (raw) says that wastes the viewer's time, as the guide says it must not (QUESTION in prompts.mjs),
