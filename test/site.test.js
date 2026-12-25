@@ -1262,7 +1262,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('who'), /<p>Delete it any time, under Your reels\./);
     assert.match(chat.room('who'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
     // and what to do with a letter that is all private: the pen is only in the box here
-    assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
+    assert.match(here.room('sees'), /<p>We never keep a photo or a PDF of it\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
     assert.match(chat.room('sees'), /<p>Black out your name, address and account number first\. <a href="\/privacy">/);
   });
 

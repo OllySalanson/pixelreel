@@ -1342,7 +1342,7 @@ const banked = (name) => {
  * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
-  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI, and deletes its copy within 30 days.`,
+  airuns: `An AI reads it, and makes your cartoon. The AI belongs to Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''}, not us, and its copy is deleted within 30 days.`,
   keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
 });
 
@@ -1364,7 +1364,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
-    nophotos: here ? 'We never keep a photo or a file of it. ' : '',
+    nophotos: here ? 'We never keep a photo or a PDF of it. ' : '',
     pen: here ? ' There is a pen for it under your photo.' : '',
     sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
     deletereel: here ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time, in the chat where it was made.'

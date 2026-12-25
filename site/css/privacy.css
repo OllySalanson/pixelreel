@@ -2,7 +2,11 @@
 .shred { padding-top: 3.25rem; }
 .shred .duo { grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); align-items: start; gap: 2.5rem 4.5rem; }
 .shred .head { margin-bottom: 0; }
-.shred .lead strong { color: var(--ink); }
+/* what becomes of each, a row apiece, so that whoever has five seconds sees both */
+.shred-two { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; gap: 1rem; font-size: 1.375rem; line-height: 1.4; }
+.shred-two li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1rem; align-items: center; }
+.shred-two .px { display: block; height: 2.75rem; width: auto; justify-self: center; }
+.shred-two p { margin: 0; }
 .shred-ai { margin-top: 1rem; font-size: 1.1875rem; }
 .shred-ai a { white-space: nowrap; }
 .shred-try { margin-top: 1.75rem; font-size: 1.25rem; font-weight: 700; }

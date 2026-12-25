@@ -9,11 +9,14 @@ reel: site-privacy
   <div class="wrap duo">
     <div class="head">
       <h1 id="shred-title">Your photo goes in the shredder.</h1>
-      <p class="lead">Send us a photo or a file. An AI reads it and makes your cartoon. We <strong>keep no copy</strong>. Paste the words in instead, and we keep <strong>the first hundred words</strong> or so, until you delete your cartoon.</p>
+      <ul class="shred-two">
+        <li>{{banked:photo:3}}<p>Send a photo, a PDF or a Word file, and we keep <strong>no copy</strong>.</p></li>
+        <li>{{banked:clipboard:3}}<p>Paste words in, and we keep <strong>the first hundred words</strong> or so, until you delete your cartoon.</p></li>
+      </ul>
       <p class="shred-ai">{{airuns}} <strong>Black out your name, address and account number first</strong>, or leave them out of what you paste.</p>
       <p class="shred-try">Go on, feed it something. <span>It's only pretend. Nothing is sent.</span></p>
       <ul class="feeds">
-        <li><button class="feed" type="button" data-feed="photo" aria-pressed="true">{{banked:photo:2}}<span>A photo or a file</span></button></li>
+        <li><button class="feed" type="button" data-feed="photo" aria-pressed="true">{{banked:photo:2}}<span>A photo or a PDF</span></button></li>
         <li><button class="feed" type="button" data-feed="words" aria-pressed="false">{{banked:clipboard:2}}<span>Words you paste</span></button></li>
         <li><button class="feed" type="button" data-feed="voice" aria-pressed="false">{{banked:cassette-tape:2}}<span>Your voice</span></button></li>
         <li><button class="feed" type="button" data-feed="reel" aria-pressed="false">{{banked:film-reel:2}}<span>Your cartoon</span></button></li>
@@ -21,7 +24,7 @@ reel: site-privacy
     </div>
     <figure class="shredder" data-shredder aria-label="A shredder, half way through a letter">
       <div class="shred-in" aria-hidden="true"><div class="shred-paper"><span class="shred-thing"></span></div></div>
-      <figcaption class="shred-body"><i class="shred-slot"></i><b data-shred-says role="status">Photo or file: never kept</b></figcaption>
+      <figcaption class="shred-body"><i class="shred-slot"></i><b data-shred-says role="status">Photo or PDF: never kept</b></figcaption>
       <div class="shred-out" aria-hidden="true"><div class="shred-strips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
     </figure>
   </div>
