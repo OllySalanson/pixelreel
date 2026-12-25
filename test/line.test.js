@@ -311,6 +311,27 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.deepEqual([fails, (await one.status(id)).changed, (await one.file(id, 'video.mp4')).toString()], [0, 1, TUESDAY]);
   });
 
+  it('is changed whole before this copy goes at a release, and is never said to be changed by one that has left the reel to the next', async () => {
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'as-it-goes-')));
+    let finish, drawing = false, reading = false, read;
+    const drawn = new Promise((ok) => { finish = ok; }), line = new Promise((ok) => { read = ok; });
+    const one = new Reels({ store: own, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      record: async (...given) => { if (drawing) { reading = true; await line; } return record(...given); },
+      video: async (_at, out) => { drawing = true; await drawn; writeFileSync(out, 'mp4'); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    while (!drawing) await new Promise((ok) => { setTimeout(ok, 5); });
+    const changed = one.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    while (!reading) await new Promise((ok) => { setTimeout(ok, 5); });
+    one.stopped = true;
+    const gone = one.letGo().then(() => one.passed());
+    read();
+    assert.equal((await changed).changed, 1);
+    await gone;
+    assert.deepEqual([JSON.parse(await own.get(`reels/${id}/reel.json`)).scenes[1].say, JSON.parse(await own.get(`reels/${id}/status.json`)).changed], [TUESDAY, 1], 'and it is so for whoever has it next');
+    await assert.rejects(one.change(id, { scene: 2, say: MONDAY, was: TUESDAY }), { message: NOT_NOW });
+    finish();
+  });
+
   it('is in the film made for a phone too, where that is the one the reel has, and no other is made', async () => {
     const drawn = [], one = new Reels({ store, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
       video: async (at, out, _progress, { upright = false }) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push([upright, said]); writeFileSync(out, said); } });

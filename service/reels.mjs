@@ -2001,6 +2001,7 @@ export class Reels {
     const status = await this.status(id);
     if (!status) throw new LineError('This reel has gone.', { status: 404 });
     if (status.state !== 'ready') throw new LineError('It can be changed once it is made.', { status: 409 });
+    if (this.left.has(id)) throw new LineError(NOT_NOW, { status: 503 });   // the next copy has it: nothing written here would be kept (put())
     const asItIs = JSON.parse(await this.file(id, 'reel.json', status)), raw = unchecked(asItIs, status.checked, status.language ?? 'english'), at = number - 1, before = raw.scenes[at];
     if (!Number.isInteger(number) || !before) throw new LineError('There is no such line.', { status: 400 });
     const said = String(before.say ?? before.caption ?? ''), say = tidyLine(given);
@@ -2350,14 +2351,16 @@ export class Reels {
   /** Leaves the jobs in hand too, part done: nothing more of them is kept from here, so the copy that takes them over does each from the start. */
   async letGo() {
     await Promise.all([...this.active].filter((job) => !this.left.has(job.id)).map(async (job) => {
+      await this.changing.get(job.id);   // a line of it being changed is changed whole first
       this.left.add(job.id);
       await this.turns.get(job.id);
       this.pass(job);
     }));
   }
 
-  /** Resolves once whatever was to be left to the next copy has been, or could not be. */
+  /** Resolves once whatever was to be left to the next copy has been, or could not be, and no line is half changed: stopped between the two, its maker was told that it was done, and its video said the old one. */
   async passed() {
+    await Promise.all(this.changing.values());
     while (this.passing.size) await Promise.all(this.passing);
   }
 
