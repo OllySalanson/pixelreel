@@ -198,7 +198,7 @@ function forms(word) {
     if (SEVERAL_ES.test(word)) out.push(word.slice(0, -2));
     if (word.endsWith('s') && !word.endsWith('ss')) out.push(word.slice(0, -1));
   }
-  out.push(`${word}s`, ...(SEVERAL_ES.test(`${word}es`) ? [`${word}es`] : []));
+  out.push(`${word}s`, `${word}es`);
   return out;
 }
 
