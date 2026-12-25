@@ -2416,11 +2416,11 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   :is(.seat-many, .seat-price) { margin-inline: -0.3rem; }
   .seat > .btn { width: calc(100% - 0.1rem); padding-inline: 0.1rem; }
 }
-@container plans (width < 21rem) {
-  .sofa { --film: 1.5px; }
+@container plans (width < 22.5rem) {   /* every phone narrower than 360: "Start free" broke in two from 336 to 352 */
   .seat > .btn, .seat-many { font-size: 0.9375rem; }
   .seat-price { font-size: 0.875rem; }
 }
+@container plans (width < 21rem) { .sofa { --film: 1.5px; } }
 /* a phone whose browser's own bars leave little of it: every key still on the first screen */
 @media (max-height: 44rem) { @container plans (width < 40rem) {
   .sofa { padding-top: 0.4rem; }
