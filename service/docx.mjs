@@ -28,6 +28,9 @@ export const LIST_MAX = 1024 * 1024;
  */
 export const READ_MS = 250;
 
+/** The most headers, footers and notes looked at in one document: a long report with new ones for each of its hundred parts has 600. */
+const BESIDE_PARTS = 1000;
+
 /** The most letters of what stands at the top of a document's pages, at their foot, or in its notes that are read. */
 const BESIDE_MOST = 2_000;
 /** The fewest words at the top or foot of a page with nothing else on it that are a letter, and not only the name on its paper. */
@@ -345,14 +348,17 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until });
   // a letter's own heading may say who it is from, and that it is the last notice; one that cannot be read is no reason to turn the letter away
   const folder = part.slice(0, part.lastIndexOf('/') + 1);
-  const besideUntil = performance.now() + READ_MS;
+  let parts = 0, looked = 0;   // how many are looked at beside the letter so far, and their letters
   const linesIn = (kind, letters, between) => {
     const said = new Set();
     for (const [name, one] of entries) {
       if (!name.startsWith(folder) || !kind.test(name.slice(folder.length))) continue;
-      if (performance.now() > besideUntil) break;   // as long again as the letter itself may take, for all that stands beside it
+      if (++parts > BESIDE_PARTS || looked > UNPACKED_MAX) break;
       try {
-        const lines = wordsOfXml(textOf(unpacked(bytes, one, LIST_MAX)), { most: letters, until }).split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line));
+        looked += LIST_MAX;   // as much as it may be, until it is read
+        const inside = textOf(unpacked(bytes, one, LIST_MAX));
+        looked += inside.length - LIST_MAX;
+        const lines = wordsOfXml(inside, { most: letters, until }).split('\n').map((line) => line.trim()).filter((line) => /[\p{L}\p{N}]/u.test(line));
         if (lines.length) said.add(lines.join(between));
       } catch (err) {
         if (!(err instanceof DocxError)) throw err;

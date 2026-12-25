@@ -272,10 +272,21 @@ export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((sce
  */
 const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
 
-/** True if a reel somebody sent (create()) holds so much more than a reel can that it is not even looked through: check() says of anything less what is wrong with it. */
+/**
+ * True if a reel somebody sent (create()) holds so much more than a reel can that it is not even looked through: more scenes, more on a stage or more words than
+ * any reel that is taken has, several times over. Of anything less check() says what is wrong with it.
+ */
 const overfull = (raw) => {
-  const over = (list, most) => Array.isArray(list) && list.length > most;
-  return over(raw?.scenes, LIMITS.scenes * 4) || (Array.isArray(raw?.scenes) && raw.scenes.some((scene) => ['things', 'moves'].some((list) => over(scene?.picture?.[list], 24)) || Object.values(scene?.picture ?? {}).some((list) => over(list, 200))));
+  if (!Array.isArray(raw?.scenes)) return false;
+  if (raw.scenes.length > LIMITS.scenes * 2) return true;
+  let letters = String(raw.title ?? '').length;
+  return raw.scenes.some((scene) => {
+    const picture = scene?.picture ?? {};
+    for (const text of [scene?.title, scene?.caption, scene?.say, picture.text, picture.sub]) if (typeof text === 'string') letters += text.length;
+    const lists = Object.entries(picture).filter(([, list]) => Array.isArray(list));
+    return letters > 20_000 || lists.some(([name, list]) => list.length > (['things', 'moves', 'ways'].includes(name) ? 24 : 200)
+      || list.some((one) => one !== null && typeof one === 'object' && Object.values(one).some((text) => typeof text === 'string' && text.length > 2_000)));
+  });
 };
 
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
