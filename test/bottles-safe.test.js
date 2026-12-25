@@ -83,6 +83,10 @@ describe('keeping the notes safe', () => {
     const back = await run(['restore', '20261127-093000', '--of', 'namehero']);
     assert.deepEqual([back.code, back.text], [0, "Every note of namehero's 20261127-093000 is kept."]);
     assert.equal((await run(['restore', '20261101-000000', '--of', 'namehero'])).code, 1, 'no such backup');
+    const { putBack } = t.store;
+    t.store.putBack = () => { throw new Error('the connection was lost'); };
+    assert.deepEqual(await run(['restore', '20261127-093000', '--of', 'namehero']), { code: 1, text: 'bottles-safe: the connection was lost. Cut off: run it again until it ends well, as a note may be back without its picture' });
+    t.store.putBack = putBack;
   });
 
   it('goes on saying a note is lost once later backups are without it, by the one that has it, until it is back', async () => {

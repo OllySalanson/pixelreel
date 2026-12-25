@@ -8,7 +8,7 @@
 //                         folder of the backups bucket, checks the copy holds every note, and
 //                         checks every note in the last backup is still kept
 //   npm run bottles-safe -- check [--of <place>]    only the second: says LOST for a note no longer kept
-//   npm run bottles-safe -- daily                   for both places, a backup if the last is a day
+//   npm run bottles-safe -- daily                   for both places, a backup if the last whole one is a day
 //                         old, then the check: for a watch run every hour or so, printing only
 //                         when something is wrong
 //   npm run bottles-safe -- restore <backup> [--of <place>]   puts back every file of that backup
@@ -284,7 +284,9 @@ export async function backup({ store, out, fetch, now = Date.now() }) {
 /** Puts back every file of backup `stamp` the place no longer has. */
 export async function restore({ store, out, fetch, stamp }) {
   if (!BACKUP.test(stamp ?? '') || !store.backups().includes(stamp)) throw new Error(`there is no backup ${stamp} of ${store.name}: npm run bottles-safe -- list --of ${store.name}`);
-  store.putBack(stamp);
+  try { store.putBack(stamp); } catch (err) {
+    throw new Error(`${String(err.message ?? err).split('\n')[0]}. Cut off: run it again until it ends well, as a note may be back without its picture`, { cause: err });
+  }
   const lost = missing(store.backupNotes(stamp), await liveIds({ fetch, service: store.service, reader: store.reader() }));
   out(lost.length ? `Still not listed after putting back: ${lost.join(', ')}` : `Every note of ${store.name}'s ${stamp} is kept.`);
   return lost;
