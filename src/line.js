@@ -201,6 +201,11 @@ const much = (piece) => (piece.kind === 'word' || (piece.kind === 'time' && piec
 /** Whether a figure is shown that the line had, in one place or not any longer, and nothing says that it is of something else: "2 tablets at bedtime", of "take 2 before bed" where it is 1 now. */
 const undone = (swaps, shown, places) => swaps.some(({ went, line, i, now }) => went.some((piece, n) => much(piece) !== undefined
   && shown.some((there, at) => much(there) === much(piece) && (!now.some((one) => much(one) === much(piece)) || (there.kind === 'percent' && piece.kind === 'number' && line.filter((one) => much(one) === much(piece)).length === 1)) && !another(line, i + n, shown, at) && !places.some((one) => there.at < one.end && there.end > one.at))));
+/** How often piece `n` of `pieces` says: 2, for "twice" and for "2 times". */
+const often = (pieces, n) => ({ once: 1, twice: 2 })[pieces[n].key] ?? (pieces[n].kind === 'number' && /^(?:times?|x)$/.test(pieces[n + 1]?.key) ? pieces[n].amount : undefined);
+/** Whether how often it was is shown, in the other way of saying it: "2 times a day", of "twice a day" where it is three times now. */
+const oftenAsWas = (swaps, shown, places) => swaps.some(({ went, line, i, now }) => went.some((_, n) => often(line, i + n) !== undefined && !now.some((__, at) => often(now, at) === often(line, i + n))
+  && shown.some((there, at) => often(shown, at) === often(line, i + n) && !places.some((one) => there.at < one.end && there.end > one.at))));
 /** Whether figures of `words` were put right at `places` and another there still says what the line no longer does: "Breakfast 8, tea 10, total 20", the total being 18 now. */
 const stale = (swaps, words, shown, places) => swaps.some(({ went, line, i, now }) => went.some((piece, n) => piece.kind === 'number' && !now.some((one) => one.kind === piece.kind && one.amount === piece.amount)
   && shown.some((there, at) => there.kind === 'number' && !places.some((one) => there.at < one.end && there.end > one.at) && isThe(line, i + n, shown, at))));
@@ -287,7 +292,7 @@ function follow(text, swaps, strictly = false) {
   swaps.forEach(find);
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
-  doubt ||= (places.length > 0 && stale(swaps, words, shown, places)) || undone(swaps, shown, places);
+  doubt ||= (places.length > 0 && stale(swaps, words, shown, places)) || undone(swaps, shown, places) || oftenAsWas(swaps, shown, places);
   return { words: now + words.slice(done), doubt };
 }
 

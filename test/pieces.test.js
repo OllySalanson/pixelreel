@@ -253,6 +253,7 @@ describe('a line read in pieces', () => {
     const [small, less] = ['The small one is 8 milligrams, the middle one 16 and the large one 32.', 'The small one is 4 milligrams, the middle one 8 and the large one 16.'];
     assert.deepEqual(after(small, less, 'S 8, M 16, L 32'), [less, undefined]);
     assert.deepEqual(after('Take the antibiotic for 7 days.', 'Take the antibiotic for 10 days.', '7 friends', '7% off'), ['Take the antibiotic for 10 days.', undefined, '7% off']);
+    assert.deepEqual(after('Use the cream twice a day.', 'Use the cream three times a day.', '2 times a day', 'Twice a day', '2 tubes'), ['Use the cream three times a day.', undefined, 'Three times a day', '2 tubes']);
     assert.deepEqual(after('His oxygen was 92 percent, and we want it above 94.', 'His oxygen was 94 percent, and we want it above 96.', '92% now, above 94% is the aim'), ['His oxygen was 94 percent, and we want it above 96.', undefined]);
   });
 
