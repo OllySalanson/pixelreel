@@ -558,6 +558,8 @@ export function alsoIn(words) {
   // hurt this minute by somebody they may know: the police first, with the helpline and the key that leaves the page, which were there before (25 Dec 2026)
   if ([null, 'talk'].includes(first) && BY_THEIRS.test(tidied(ownWords(words))) && !STRANGER.test(tidied(ownWords(words))) && hurtNow(ownWords(words)) === 'crime') return 'home';
   if (first === 'talk' && HIT_THEIRS.test(mended(ownWords(words)))) return 'home';
+  // a parent of fifteen who may shake their baby: Childline too, under the 999 (`die` has them both, and no way out of the page)
+  if (first === 'talk' && AT_THEIR_AGE.test(tidied(ownWords(words))) && emergencyIn(words) === 'harm') return 'die';
   if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
   const made = madeToIn(words) ?? stalkedIn(words);
   if (made) return made;
@@ -567,6 +569,8 @@ export function alsoIn(words) {
   if (heard) return whose(heard.kind, said);
   return doneTo(said, own) ? (GROWN.test(said) && !YOUNG.test(said) ? 'home' : 'child') : null;
 }
+/** Said of themselves, by somebody Childline is for: never "im 15 weeks". */
+const AT_THEIR_AGE = has('(?:im|i am)(?: only| just| nearly)? (?:[89]|1[0-8])(?! (?:weeks?|wks?|months?|stone|st|minutes?|hours?|miles?) )');
 /** What `steps` come to, all of them at once. */
 function atOnce(steps) {
   for (;;) { const { done, value } = steps.next(); if (done) return value; }
