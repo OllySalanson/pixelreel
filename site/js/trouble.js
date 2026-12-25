@@ -10,6 +10,7 @@
 import { sad } from './gentle.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
+import { noHurry, onlyAsks } from './only-asks.js';
 import { isStalked, plainlyStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
@@ -745,6 +746,8 @@ export const troubleIn = (words) => atOnce(readTrouble(words));
  * while it read one long page of somebody's own every other visitor waited (25 Dec 2026).
  */
 export function* readTrouble(words) {
+  const asks = typeof words === 'string' && words.length <= 260 ? onlyAsks(mended(ownWords(words))) : null;
+  if (asks) return asks === 'nobody' ? null : asks;
   const kind = yield* hears(words);
   if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? kind;
   // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it: but only where it is said in so many words. "My stepdad removed my
@@ -853,6 +856,7 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  */
 export const emergencyIn = (given) => atOnce(readEmergency(given));
 export function* readEmergency(given) {
+  if (typeof given === 'string' && given.length <= 260 && noHurry(mended(ownWords(given)))) return null;
   const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too. Whoever is followed may have them there now, so theirs stays 999, with who to ring under it where it goes on (alsoIn)
   if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(yield* readTrouble(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;

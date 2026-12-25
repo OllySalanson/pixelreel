@@ -963,4 +963,13 @@ describe('a promise that nobody will be left out', () => {
       'I put names on all my things so everyone knows who gets what', 'my cat needs a new home before friday I have written down what she eats']) assert.equal(troubleIn(said), 'talk', said);
     for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
   });
+
+  it('has nobody to ring over a few ordinary questions known word for word, and hears the same with one word more', () => {
+    for (const said of ['What is my due date if my last period was 3 November?', 'whats my due date', 'when is my baby due date calculator', 'can i fly after my due date', 'my baby passed his hearing test', 'My mum has cancer, can she get PIP?',
+      'my nan had a stroke 3 years ago can she get attendance allowance', 'my breastfed baby wont take a bottle', 'my son cant wake up in the mornings']) { assert.equal(troubleIn(said), null, said); assert.equal(emergencyIn(said), null, said); }
+    for (const said of ['my dad died and left me his house do i pay tax', 'My nan left me £5000 in her will, do I pay tax?']) assert.equal(troubleIn(said), 'died', said);
+    for (const said of ['what is my due date if my last period was in june im 14', 'my due date was today', 'my baby passed his hearing test and died on friday', 'my baby passed', 'my mum has cancer can she get pip im scared', 'my mum has cancer', 'my mum died and left me']) assert.notEqual(troubleIn(said), null, said);
+    for (const said of ['my son cant wake up', 'my son wont wake up in the morning', 'my baby wont take a bottle']) assert.equal(emergencyIn(said), 'sign', said);
+    assert.equal(emergencyIn('my dad has had a stroke can he get pip'), 'unsure');
+  });
 });
