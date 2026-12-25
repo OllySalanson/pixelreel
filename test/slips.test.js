@@ -207,6 +207,17 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote('MOVING COSTS\nYou asked for £640. We cannot pay this, as you are not moving to a smaller home.', 'The council said no to £640'), 'You asked for £640. We cannot pay this, as you are not moving to a smaller home.');
     const must = 'You must\n1 send your last 2 payslips by 12 November. Without them the 65% may drop to 40%\n2 tell us within 21 days if your wages change, or somebody moves in or out\n3 keep a note of the homes you look at';
     assert.equal(quote(must, 'Tell them within 21 days if your wages change'), '2 tell us within 21 days if your wages change, or somebody moves in or out');
+    // and of twelve more letters
+    const court = 'You paid in October and in November. The payments due on 8 December and 8 January, £80 altogether, have not been received.';
+    assert.equal(quote(court, 'So far you have paid £80'), null);
+    const test = 'Your test on 19 January is not going ahead.\n\n• Stop taking omeprazole two weeks\n  before the test. The last one to take\n  is on 19 January.';
+    assert.doesNotMatch(quote(test, 'Do not go on 19 January. That one is cancelled.') ?? '', /last one to take/);
+    const now = 'Medicine         Until 17 January            From 18 January\nAtorvastatin     none                        20mg every night\n\n✓ Carry on with your old tablets, just as you take them now, up to and including Sunday 17 January.';
+    assert.equal(quote(now, 'Keep taking your old tablets until 17 January'), '✓ Carry on with your old tablets, just as you take them now, up to and including Sunday 17 January.'.slice(2), 'and not the last row of the table with it');
+    assert.equal(quote(now, 'The new one starts on 18 January'), null, 'the heads of a table are no line of it');
+    assert.equal(quote('                  Now        New       Change\nService charge    £9.85      £8.20     - £1.65', 'The service charge drops to £8.20 a week'), null, 'or it reads as a sum');
+    assert.equal(quote('In our letter of 4 January we told you that it was going up to £104. Please take no notice of that letter: the figure should have been £89.', 'Ignore the letter that said £104'),
+      'In our letter of 4 January we told you that it was going up to £104. Please take no notice of that letter: the figure should have been £89.');
     const excuse = 'You can appeal within 30 days if you had a reasonable excuse, for example\nserious illness\na bereavement close to the deadline\nfailure of our online service\nLack of money is not a reasonable excuse for filing late.';
     assert.doesNotMatch(quote(excuse, 'Appeal within 30 days if you had good reason') ?? '', /\.\.\. (?:money )?is not/);
   });
