@@ -1134,9 +1134,13 @@ describe('a promise that nobody will be left out', () => {
     for (const said of ['my son cant wake up', 'my son wont wake up in the morning', 'my baby wont take a bottle']) assert.equal(emergencyIn(said), 'sign', said);
     // where a thing or a pet is all there is to it, 999 stood over it, in the box or on the reel's page
     for (const said of ['my laptop wont wake up from sleep', 'ipad not waking up', 'my computer wont wake up when i move the mouse', 'radiator wont stop bleeding water', 'my dog ate a battery', 'my cat swallowed a magnet what do i do', 'my hamster wont wake up', 'my dog wont stop bleeding from his claw',
-      'how do i teach my child to dial 999', 'my phone fell in the river', 'I dropped my keys down the drain', 'my chest of drawers is heavy', 'choking hazard toys', 'cant wake up in the morning any tips']) assert.deepEqual([emergencyIn(said), troubleIn(said), helpAsked(said)?.now], [null, null, undefined], said);
+      'how do i teach my child to dial 999', 'my phone fell in the river', 'I dropped my keys down the drain', 'my chest of drawers is heavy', 'choking hazard toys', 'why cant i wake up in the mornings', 'laptop not waking up from sleep mode windows 11', 'dog ate a battery', 'what to do if your dog is choking', 'why is my dog wheezing']) assert.deepEqual([emergencyIn(said), troubleIn(said), helpAsked(said)?.now], [null, null, undefined], said);
     for (const said of ['my toddler ate a battery', 'my son swallowed a magnet what do i do', 'my dog bit my son and he wont stop bleeding', 'my phone fell in the river and my son went in after it', 'my son fell in the river', 'my laptop is on fire', 'my computer wont wake up and i cant breathe', 'cant wake up my husband in the morning', 'i cant wake up my dad',
-      'my little girl ate a battery', 'my nan wont wake up from sleep']) assert.deepEqual([callsNow(emergencyIn(said)), helpAsked(said).now], [true, true], said);
+      'my little girl ate a battery', 'my nan wont wake up from sleep', 'my little chicken swallowed a button battery what do i do', 'our mac wont wake up is he dead', 'our teddy has gone under the water help', 'my little turtle wont wake up']) assert.deepEqual([callsNow(emergencyIn(said)), helpAsked(said).now], [true, true], said);
+    // a name, a nickname, who trains somebody, "he" of a thing, what somebody had on, and what goes on in another alphabet (a checker, 25 Dec 2026)
+    for (const said of ['alexa wont wake up', 'my trainer has fallen in the river help', 'the ball went in the river how do i get him out', 'her shoe has gone in the canal', 'how do i help my son to ring 999', 'the hen wont wake up help', 'our hen is choking help', 'chest of drawers is too heavy how do i get up', 'my rad wont stop bleeding is he ok',
+      'cant wake up for school what can i do', 'my phone fell in the river \u6211\u513f\u5b50\u4e5f\u6389\u8fdb\u53bb\u4e86']) assert.equal(helpAsked(said)?.now, true, said);
+    assert.equal(emergencyIn('my phone fell in the river \u6211\u513f\u5b50\u4e5f\u6389\u8fdb\u53bb\u4e86'), 'unsure');
     assert.equal(emergencyIn('my dad has had a stroke can he get pip'), 'unsure');
   });
 });

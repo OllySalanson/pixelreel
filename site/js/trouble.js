@@ -11,7 +11,7 @@ import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
-import { noHurry, onlyAsks } from './only-asks.js';
+import { hasOther, noHurry, onlyAsks } from './only-asks.js';
 import { isStalked, plainlyStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
@@ -747,7 +747,7 @@ export const troubleIn = (words) => atOnce(readTrouble(words));
  * while it read one long page of somebody's own every other visitor waited (25 Dec 2026).
  */
 export function* readTrouble(words) {
-  const asks = typeof words === 'string' && words.length <= 260 ? onlyAsks(mended(ownWords(words))) : null;
+  const asks = typeof words === 'string' && words.length <= 260 && !hasOther(words) ? onlyAsks(mended(ownWords(words))) : null;
   if (asks) return asks === 'nobody' ? null : asks;
   const kind = yield* hears(words);
   if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? kind;
@@ -858,7 +858,7 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  */
 export const emergencyIn = (given) => atOnce(readEmergency(given));
 export function* readEmergency(given) {
-  if (typeof given === 'string' && given.length <= 260 && noHurry(mended(ownWords(given)))) return null;
+  if (typeof given === 'string' && given.length <= 260 && !hasOther(given) && noHurry(mended(ownWords(given)))) return null;
   const heard = yield* rulesHear(given);
   return heard && heard !== 'unsure' ? heard : alsoDanger(ownWords(given)) ?? heard;
 }
