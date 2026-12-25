@@ -110,7 +110,10 @@ describe('keeping the notes safe', () => {
 
   it('asks a service for its notes again where no answer comes, as a release comes back to a connection that has died', async () => {
     let asks = 0;
-    const list = new Response(JSON.stringify({ notes: [{ id: B }, { id: A }] })), dead = (signal) => new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason)));
+    const list = new Response(JSON.stringify({ notes: [{ id: B }, { id: A }] })), dead = (signal) => new Promise((_, no) => {
+      const open = setTimeout(() => {}, 10_000);   // a real connection keeps the program running until its time is up, and so must this
+      signal.addEventListener('abort', () => { clearTimeout(open); no(signal.reason); });
+    });
     assert.deepEqual(await liveIds({ reader: 'admin', listMs: 20, fetch: async (_, { signal }) => (asks++ ? list : dead(signal)) }), [A, B], 'the first asking is never answered, the second is');
     assert.equal(asks, 2);
     asks = 0;
