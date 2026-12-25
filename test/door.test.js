@@ -3317,6 +3317,15 @@ describe('a new reel through the front door', () => {
     assert.equal((await reels.status((await refused.json()).id)).givenBack, undefined);
   });
 
+  it('gives back a link whose website was too busy just now, and says nothing against the link', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.84' };
+    answers = [new TryError('Try again later, or paste its words here.', { unread: true, again: true })];
+    const busy = await ask({ ...at, 'x-reel-check': token() }, { about: 'https://example.com/busy' });
+    await written();
+    const { state, givenBack, unread } = await reels.status((await busy.json()).id);
+    assert.deepEqual([state, givenBack, unread], ['failed', true, undefined], 'not one of their reels, and the link stays in the box');
+  });
+
   it('gives back a link whose page would not open, to the device, the connection and the account, but not the hour', async () => {
     // 23 Dec 2026: a stranger whose first try was such a link was told "Sign in to make more." for their second, having had none
     const at = { 'x-forwarded-for': '192.0.2.81' }, shut = () => new TryError('That page could not be read. Paste its words here instead.', { unread: true });

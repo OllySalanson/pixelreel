@@ -33,14 +33,15 @@ export class TryError extends Error {
    * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
    * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it. `wont`: its writer read what was asked, and
    * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, or nothing could be made of the photo or paper they gave, so it is not one of
-   * theirs either, but their hour and the day keep it as they keep `unread`.
+   * theirs either, but their hour and the day keep it as they keep `unread`. `again`: its website would not open it just now, so the same link may do better later.
    */
-  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false } = {}) {
+  constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false, again = false } = {}) {
     super(message);
     this.free = free;
     this.ours = ours;
     this.unread = unread;
     this.blank = blank;
+    this.again = again;
     this.paused = paused;
     this.final = final;
     this.wont = wont;
