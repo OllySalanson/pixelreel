@@ -8,6 +8,7 @@
 // text speak and what is left out of it put right first (mended). Try any change on both kinds (test/trouble.test.js, and how it was
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
+import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
@@ -538,7 +539,7 @@ function troubleBeside(words, tidy) {
 /** The emergency that is told so. */
 function emergencyBeside(words) {
   const { near, alone, among, told } = besides(words);
-  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : emergencyIn(line); if (kind && kind !== 'unsure') return kind; }
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : rulesHear(line); if (kind && kind !== 'unsure') return kind; }
   return null;
 }
 
@@ -788,8 +789,13 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
 /**
  * What `words` say is happening (urgentIn), with an overdose told in a child's spelling read too: tablets already taken need 999, though whoever
  * took them may feel nothing for a day. The gentlest line is not said of a thing (onlyAThing).
+ * The rules are the floor, and what they hear stands: only where that is nothing, or only 'unsure', is anything added to them asked (also-danger.js, 25 Dec 2026).
  */
 export function emergencyIn(given) {
+  const heard = rulesHear(given);
+  return heard && heard !== 'unsure' ? heard : alsoDanger(ownWords(given)) ?? heard;
+}
+function rulesHear(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? emergencyBeside(given), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too
   if (danger && !(danger === 'crime' && ![null, 'talk'].includes(troubleIn(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;

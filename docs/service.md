@@ -3960,6 +3960,12 @@ no list, is not counted, is kept for nobody else, and goes in no log. Where the 
 too. Put to 64 dangers that no rule hears (24 Dec 2026) it named 62, and none of 210 ordinary questions and 31 whole letters. So a danger the rules miss is no reason by itself for
 another pattern: add one only for what many would type, as the box says it before anything is pressed.
 
+*The floor.* What `urgent.js` and `danger.js` hear is asked first and stands. Only where they hear nothing, or only `unsure`, is `site/js/also-danger.js` asked (`alsoDanger`, in `emergencyIn`), so a line put there
+can give somebody a card and can never take one away (25 Dec 2026). Until then the rules themselves were mended, and on 818 cries written to try it that lost 95 for the 84 it gained. It holds small sure patterns, most of them
+the whole of what is typed ("dad on floor", "smell gas", "a man hit my dad and he isnt moving"), and it asks the rules again with what silenced them taken out: how long ago the last heart attack was, the dog that barks, the game he was at, or
+mummy for mum. Put a new cry there and never in the rules, and leave out any that needs a list of what it is not. In the rules themselves only what a card says may be put right, where it is wrong for whoever types it: somebody lying on a railway line (`onTheLine`) is told
+nothing of power cables or of leaving the car, and "my baby is drowning", which is a bath as likely as not, is not told to keep out of the water (`BABY_ALONE`).
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
@@ -4169,7 +4175,8 @@ after a bar: `Ring the police now. Don't wait. {999|in danger} {101|if not}`. A 
 
 **Never a line that is shut without saying so.** National Debtline shut at 12:30 on 24 December 2026 until 4 January. So each line has its
 hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `site/js/open.js` works
-out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours. The Forced
+out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours, and one whose page gives none says
+"It may be shut at night and on holidays" (`MAY_BE_SHUT`), as `trouble-lines.js` does of the same two. The Forced
 Marriage Unit has another number out of hours, so that one is shown. And a line is only ever given to the nation it answers for: abuse,
 gas, benefits, debt and buying things have one each for Scotland, Wales and Northern Ireland where their own is another.
 
@@ -4200,7 +4207,8 @@ Christmas hours, and now and then besides. A page that turns scripts away cannot
 
 1. By the words typed (`helpAsked`), before anything is written: "chest pain", "calpol and
    ibuprofen", "bailiffs", "can't find my little boy". The patterns bear the spelling people use in a fright. A question asked
-   only out of wonder ("why is there a b in debt") is left alone.
+   only out of wonder ("why is there a b in debt") is left alone, and one that asks what a thing is by its name alone
+   and says that it is for school ("what is carbon monoxide poisoning for my homework", `forSchool`) has its page and nobody to ring.
 2. By the reel itself (`helpWritten`), as its first scene is written, and again with its topic once
    all of it is. People type what they see ("like someone sat on his chest") and the writer knows what
    that is. A first scene that says to ring 999 makes the page say so too. It may make what is said
