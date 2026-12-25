@@ -474,6 +474,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .left-tag { align-self: center; margin-inline: auto 0.9rem; font-weight: 700; font-size: 1.0625rem; }
 .left-tag:empty { display: none; }
 .left-tag:not(:empty) + .mynotes-make { margin-inline-start: 0; }
+/* where the two do not fit in one row Make it has the next to itself, at its end: beside a reel on a laptop it stood at the start of it, on the box's frame (24 Dec 2026) */
+.mynotes-keys:has(> .left-tag:not(:empty)) { justify-content: flex-end; }
+.mynotes-keys:has(> .left-tag:not(:empty)) > :is(.mynotes-key, .mynotes-voice):has(+ .left-tag) { margin-inline-end: auto; }
 /* small moving pictures to press, two by two: the ways to begin, and what to watch until more reels come */
 .starters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; margin: var(--u); padding: 0; list-style: none; align-content: start; }
 .starters li { display: grid; grid-template-columns: minmax(0, 1fr); }
