@@ -1,0 +1,25 @@
+--- a/scripts/flow-stand.mjs
++++ b/scripts/flow-stand.mjs
+@@ -161,12 +161,14 @@
+ 
+ /** Stands in for Claude Haiku saying which kept question asks the same: one with the very same key words, at no cost. */
+ async function sameWords(question, before) {
++  if (/only claude knows/i.test(question) && before.length) { log('KEPT GIVEN'); return { same: 0, cents: 0 }; }
+   const mine = wordsOf(question).sort().join(' ');
+   return { same: before.findIndex((kept) => wordsOf(kept).sort().join(' ') === mine), cents: 0 };
+ }
+ 
+ /** Stands in for Peter: each line's own recording from reels/<name>/audio, one at a time. */
+ async function record(dir, _log, onLine, { voice = null } = {}) {
++  if (process.env.VOICE === 'never') throw new Error('the voice broke');
+   const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
+   if (reel.scenes.length === 1) return recordChanged(dir, reel.scenes[0], onLine, voice);
+   const name = EXAMPLES.map(([n]) => n).find((n) => n === reel.name) ?? (await whichExample(reel));
+@@ -256,6 +258,7 @@
+  */
+ const sinceAway = new Map();
+ const momentOf = async (words, { made = false } = {}) => {
++  log(`MOMENT ${made ? 'made' : 'typed'} ${String(words).replace(/\s+/g, ' ').slice(0, 400)}`);
+   await new Promise((done) => setTimeout(done, 1100));
+   if (made && process.env.PIXELREEL_FLOW_MADE) {
+     const [says, then] = process.env.PIXELREEL_FLOW_MADE.split(','), times = (sinceAway.get(words) ?? 0) + 1;
