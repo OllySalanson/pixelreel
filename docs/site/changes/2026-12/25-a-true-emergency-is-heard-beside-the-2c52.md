@@ -8,6 +8,8 @@ Whoever is frightened says more than the danger, and one passing word silenced t
 - **"My baby is drowning" was told not to go in after them**, as if they were at sea. A baby is as likely in a bath.
 - **Somebody lying on a railway line was told about power cables, or to get out of the car.** They are told to call 999, and so is whoever sees somebody jump in front of a train.
 - **"We've got gas leaking in the kitchen", "there's been a car crash", "someone got ran over" and "smoke is going up the stairs"** had nothing said to them.
+- **"Someone hit my dad on the A40" and "somebody hit my sister and didn't stop" are a crash**, though no car is said, and "he hit my mum" is still a hand.
+- **"I'm in the bedroom with my mum, trapped, the house is on fire" is told how to shut the smoke out**, and whoever is outside, or at work, to stay out.
 - **Whoever may hurt themselves in Australia or New Zealand is given somebody to talk to**, as everywhere else, and "Don't go back in" is said to whoever has left a car with its engine running.
 - **999 is no longer said for a lie-in, a bottle a breastfed baby won't take, or a child missing school**, and homework that asks what carbon monoxide poisoning is has its page and nobody to ring.
 - **"Drowning in debt" goes to the debt line, not the coastguard's**, and the debt lines in Scotland and Northern Ireland say that they may be shut at night.
