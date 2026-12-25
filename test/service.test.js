@@ -12,6 +12,7 @@ import { ONLY } from '../src/library.js';
 import { lastingOf } from '../service/lasting.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
+import { helpOf } from '../service/official.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
@@ -833,6 +834,18 @@ describe('the reels service', () => {
     await reels.write(paper.id, tea);
     await done();
     assert.deepEqual([(await reels.status(paper.id)).state, await kept(paper.id)], ['failed', ['owner.txt', 'status.json']]);
+    // nor which website it was made from, nor the country it was asked in, but where its page says who to ring, as that is another number in another country
+    const kinds = async (question, from) => {
+      const { id } = await reels.begin('Your reel', { notes: [question], from, made: { way: 'website', place: 'IE' }, owned: true }), help = async () => helpOf(await reels.status(id)), before = await help();
+      await reels.fail(id, 'That did not work. Try again in a minute.');
+      await done();
+      const status = await reels.status(id);
+      assert.deepEqual([await help(), status.made.way, status.state, status.error], [before, 'website', 'failed', 'That did not work. Try again in a minute.']);
+      return [Boolean(before), status.from, status.made.place];
+    };
+    assert.deepEqual(await kinds('https://clinic.example/tests', { what: 'page', sites: ['clinic.example'] }), [false, { what: 'page' }, 'unknown']);
+    assert.deepEqual(await kinds('why is the sky blue', { what: 'question' }), [false, { what: 'question' }, 'unknown']);
+    assert.deepEqual(await kinds('I am in debt and cannot pay my rent', { what: 'question' }), [true, { what: 'question' }, 'IE']);
     // one Claude sent is as it was: whoever asked for it there has its key still, and its words to send again
     const four = await reels.create(tea, { owned: true });
     await done();

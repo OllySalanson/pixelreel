@@ -22,7 +22,7 @@ import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
 import { withWords } from './facts.mjs';
 import { firstPart } from './first-part.mjs';
-import { helpAsked, helpKept } from './official.mjs';
+import { helpAsked, helpKept, helpOf } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ORDINARY, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
 import { shapeOf, widest } from './namewidth.mjs';
@@ -2353,8 +2353,10 @@ export class Reels {
    * Takes what reel `status`, which could not be made, was asked with out of the store, and the scenes written of it: all but its status, for its page, and its
    * key. Its page lets go of the key as it says so, and nothing deletes a reel by time, so the first of whatever was pasted was kept for good with nobody
    * left who could delete it (25 Dec 2026). One Claude sent (create()) was made from no notes and is left as it is: whoever asked for it there has its key still.
+   * Its status lets go of the websites it was made from, and of the country it was asked in, but where its page says who to ring: that goes by the country (helpOf).
    */
-  async forget(id, { paused = false, from = null } = {}) {
+  async forget(id, status) {
+    const { paused = false, from = null } = status ?? {};
     // asked of the store itself: notesOf takes one that does not answer for no notes. A paper by itself has none, and its scenes say what it said
     const noted = await this.store.get(`reels/${id}/${NOTES}`) !== null, asked = noted ? await this.notesOf(id) : [];
     if (!noted && (!from || from.what === 'question')) return;
@@ -2362,6 +2364,7 @@ export class Reels {
       this.asked.set(id, asked);
       if (this.asked.size > ASKED_KEPT) this.asked.delete(this.asked.keys().next().value);
     }
+    if (from) await this.update(id, { from: { what: from.what }, ...(helpOf(status) ? {} : { made: madeOf({ ...status.made, place: null }) }) });
     // its notes last, as they are what says that there is something to take away, should the store stop half way
     const all = (await this.store.list(`reels/${id}`)).map((key) => key.slice(`reels/${id}/`.length)).filter((name) => !['status.json', OWNER, NOTES].includes(name));
     for (const name of noted ? [...all, NOTES] : all) await this.store.remove(`reels/${id}/${name}`);
