@@ -249,7 +249,7 @@ function narratorAdvice(narrators, usual = 'peter') {
 }
 
 /** How long an answer Claude Code hands Claude whole from reel_format: past 50,000 characters it puts one in a file and shows the start, unless its tool says so. */
-const GUIDE_ROOM = 100_000;
+const GUIDE_ROOM = 120_000;
 
 /** The tools, as tools/list shows them. `languages` are the ones besides English that Peter can read here, and `narrators` who else may read. */
 export function toolList(languages = [], narrators = [], { pictures = 'stage', usual = 'peter' } = {}) {
