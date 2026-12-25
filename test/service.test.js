@@ -2199,6 +2199,20 @@ describe('the service limits', () => {
     ]) assert.match(await says(raw), /^This holds far more than a reel can: /, what);
     for (const [what, raw] of [['scenes', { ...tea, scenes: many(24, scene()) }], ['things', staged({ things: Array.from({ length: 12 }, (_, i) => thing(i)) })]]) assert.doesNotMatch(await says(raw), /far more/, what);
   });
+
+  it('says which part holds far too much, how long it is, and that a reel is never sent as text', async () => {
+    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo }), long = 'tea '.repeat(600), drawn = { type: 'sprite', rows: ['.y.'] };
+    const says = async (raw) => { let problems = null; await assert.rejects(reels.create(raw), (err) => { problems = err.problems; return err instanceof ReelError; }); return problems.join('\n'); };
+    for (const [raw, where] of [
+      [{ ...tea, scenes: JSON.stringify([{ ...scene(), caption: long }]) }, /: scenes is one text of 2\d\d\d letters, and none may pass 2000\. Scenes, pictures and drawings are sent as lists and objects, never as text\.$/],
+      [{ ...tea, source: long }, /: source is one text of 2400 letters/],
+      [{ ...tea, scenes: [scene(), { ...scene(), picture: { ...drawn, rows: long } }] }, /: scene 2, picture, rows is one text of 2400 letters/],
+      [{ ...tea, scenes: [{ ...scene(), picture: { type: 'list', items: ['tea', long] } }] }, /: scene 1, picture, items, number 2 is one text of 2400 letters/],
+      [{ ...tea, scenes: [{ ...scene(), picture: { type: 'list', items: Array.from({ length: 201 }, () => 'tea') } }] }, /: scene 1 has 201 items: at most 12 scenes/],
+      [{ ...tea, scenes: Array.from({ length: 25 }, () => scene()) }, /: it has 25 scenes: at most 12 scenes/]
+    ]) assert.match(await says(raw), where);
+    assert.ok(await reels.create({ ...tea, tone: long, real: [long] }), 'a slip in the tone or the names is left out, however long, and is no reason to write a reel again');
+  });
 });
 
 describe('the site pages', () => {
