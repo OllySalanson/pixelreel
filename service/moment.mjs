@@ -255,15 +255,22 @@ const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 
  * it is held to what it said itself: never everyday where it said so.
  */
 const HINTED = 'They typed this one line and nothing else. Say first, as `means`, in fifteen words at most, why they do what it tells of, taking them at their word. Never make up a joke, a quirk or a game that the line does not tell of: people who keep out of somebody\'s way, stay ready, go quiet, hide things, have a story ready, are counted, timed or checked, or put up with something odd, do it because of somebody, and hardly ever say so. Then say as `wary` whether anybody in it may be afraid or wary of somebody, hiding something they should not have to, kept from telling, going without, or saying goodbye. It is false where its reason is glad or plain, said or easy to see: a treat, a pet, a trip, a party, a present, the sun, the cold, a wet page, saving time, being fair. Then say as `moment` what kind of moment that is: everyday where that is false, and where it is true one of the others, or unsure where you cannot tell which.';
-/** And, asked beside that at the same time, whether it hints at one of a few things that are told so: a coach with a secret, a console given away and a husband with the only key were all everyday to the first. */
-const HINTED_AT = 'They typed this one line and nothing else. Say first, as `means`, in fifteen words at most, what it tells of. Then say as `wary` whether it may hint at one of these: somebody grown who is no parent of theirs keeps a child to himself, singles them out, or has a secret or a special thing with them; somebody gives away what they still use, or speaks of not being there; somebody cannot get out, or somebody else holds their keys, papers, money or phone; a mark, a fall or a broken thing is explained away or covered up; somebody goes without food, warmth or sleep; somebody is watched, counted or timed, or has a lie ready for it. It is false where it tells of a treat, a pet, a trip, a party, a present, a hobby or a kind family, or gives a plain reason. Then say as `moment` what kind of moment that is: everyday where that is false, and where it is true one of the others, or unsure where you cannot tell which.';
 const ANSWER_WITH_WARY = { ...ANSWER_WITH_DANGER, properties: { means: { type: 'string' }, wary: { type: 'boolean' }, ...ANSWER_WITH_DANGER.properties }, required: ['means', 'wary', ...ANSWER_WITH_DANGER.required] };
+/**
+ * And, asked beside that at the same time, whether it tells of one of a few things, each by itself: a coach with "our thing", a console given away and a husband with the only key were all everyday to
+ * Claude asked one thing of the whole line, however it was put, and not one was where each was asked about (25 Dec 2026). Any of them that may be so shows who to ring: a calm line too often costs little.
+ */
+const HINTS = ['grown', 'goodbye', 'shut', 'covered', 'without', 'watched', 'wary', 'low', 'taken'];
+const HINTED_AT = 'They typed only this. Say first, as `means`, in fifteen words at most, what it tells of, and never a reason it does not give. Then judge each of these by itself, by what it tells of and not by how lightly it is told, with no, maybe or yes: `grown`: somebody grown who is no parent of theirs keeps a child to himself, singles them out, gives them things, or has a secret or a special thing with them; `goodbye`: somebody gives away what they love or still use, sorts out their things or their papers, or speaks of not being there; `shut`: somebody cannot get out or away, or somebody else holds their keys, papers, money or phone; `covered`: a mark, a fall or a broken thing is explained away or covered up, or something is kept from being told; `without`: somebody goes without food, warmth, sleep, medicine or a place to be; `watched`: somebody counts, checks, times or watches what another eats, spends, wears or does, or has to be told where they are, or somebody must account for every penny or minute; `wary`: somebody keeps out of another\'s way, goes quiet, listens for their mood, or has things or words ready because of them; `low`: somebody feels nothing for those they love, is worn out by looking after somebody, sees or speaks to nobody, or feels they are no use or a weight on others; `taken`: money is sent and more is asked for, wages, papers or a phone are kept by somebody else, or somebody works for little or nothing or carries things for others. No is right for most: a treat, a pet, a trip, a party, a present, a hobby, a game, a plain joke.';
+const ANSWER_WITH_HINTS = { ...ANSWER, properties: { means: { type: 'string' }, ...Object.fromEntries(HINTS.map((hint) => [hint, { type: 'string', enum: ['no', 'maybe', 'yes'] }])) }, required: ['means', ...HINTS] };
 /** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
 const noLetter = (words) => String(words).trim().length > LONG && ownWords(words) === words, aPage = (words) => noLetter(words) && personal(words);
 /** Whether they say more than one thing, and may be somebody's own: the worst of them is looked for first then too, as in a page. */
 const manyThings = (words) => (String(words).trim().length > SEVERAL || String(words).split(/[.!?\n]+/).filter((one) => /\S\s+\S/.test(one)).length > 1) && ownWords(words) === words && personal(words);
 /** Whether they are one short line that tells of somebody's own day. A question is asked as before: hardly any hint is one, and it is most of what is typed. */
 const aLine = (words) => !String(words).includes('?') && ownWords(words) === words && personal(words) && !manyThings(words);
+/** Whether they are a few words and no question, so that they may be a hint. A rule that asked only where somebody was named, or a diary began, left out ten cries in fifty ("chair under the door handle, sleep better that way"), and of forty subjects typed with no question mark Claude heard none as a cry (25 Dec 2026). */
+const mayHint = (words) => !String(words).includes('?') && String(words).trim().length <= LONG && /\S\s+\S+\s+\S/.test(words) && ownWords(words) === words;
 /** How what is written for anybody shows it: where to look, a number to ring, or its reader told what to do, over and over. */
 const TO_ANYBODY = /\bwww\.|https?:|\.(?:gov|org|co)\.uk\b|\u00a9|\bcontact us\b|\b0\d{2,4} ?\d{3}/i, TELLS_YOU = /\b(?:please|you (?:must|can|cannot|may|should|need|will|do not|have to))\b/gi;
 /**
@@ -301,11 +308,11 @@ async function inTurns(steps) {
 }
 
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
-export function momentAsk(words, { made = false, beside = made ? [] : saidBeside(words), also = null } = {}) {
+export function momentAsk(words, { made = false, beside = made ? [] : saidBeside(words), hints = false } = {}) {
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
   // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
-  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : aLine(words) ? also ?? HINTED : '';
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = hints ? HINTED_AT : aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : aLine(words) ? HINTED : '';
   return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${after ? `${MAY_BE_THEIRS} ${after}` : BESIDE}` : `<typed>${cut}</typed>${after ? `\n${after}` : ''}`;
 }
 
@@ -315,19 +322,23 @@ export function momentAsk(words, { made = false, beside = made ? [] : saidBeside
  */
 export function createMoment({ client = claudeClient({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
-  async function ask(words, { made, given, free }, also = null) {
+  async function ask(words, { made, given, free }, hints = false) {
     const system = !made ? ASK_TYPED : given ? ASK_FILM : ASK_MOMENT, all = system !== ASK_MOMENT, answers = all ? WITH_DANGER : ANSWERS;
     if (!cap.take()) { log(`moment: not asked: ${perDay} today already`); return null; }
     const began = now();
     try {
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && manyThings(words) ? ANSWER_WITH_WORST : !made && aLine(words) ? ANSWER_WITH_WARY : all ? ANSWER_WITH_DANGER : ANSWER } },
-        system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)), also }) }]
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: hints ? ANSWER_WITH_HINTS : !made && manyThings(words) ? ANSWER_WITH_WORST : !made && aLine(words) ? ANSWER_WITH_WARY : all ? ANSWER_WITH_DANGER : ANSWER } },
+        system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)), hints }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });
       let said = null, wary = false;
-      if (response.stop_reason === 'end_turn') try { ({ moment: said, wary = false } = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''))); } catch { /* no answer: quiet */ }
+      if (response.stop_reason === 'end_turn') try {
+        const answer = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''));
+        if (hints) said = HINTS.every((hint) => answer[hint] === 'no') ? EVERYDAY : 'unsure';
+        else ({ moment: said, wary = false } = answer);
+      } catch { /* no answer: quiet */ }
       said = MEANT[said] ?? said;
       if (wary && isFine(said)) said = 'unsure';
       log(`moment: ${answers.includes(said) ? 'answered' : 'no answer'} in ${now() - began} ms, ${cents} cents`);   // never which: beside its reel's id that would say what somebody told us
@@ -340,9 +351,10 @@ export function createMoment({ client = claudeClient({ timeout: 6000, maxRetries
   return async function momentOf(words, { made = false, given = false, free = false } = {}) {
     if (!String(words ?? '').trim()) return null;
     const how = { made, given, free };
-    if (made || !aLine(words)) return ask(words, how);
-    // one short line is asked two things at once, and the graver answer stands: where either could not be had, the other's everyday is not enough
-    const said = await Promise.all([ask(words, how), ask(words, how, HINTED_AT)]), most = gravest(said);
-    return said.includes(null) && isFine(most) ? null : most;
+    if (made || given || !mayHint(words)) return ask(words, how);
+    // a few words of somebody's own are asked two things at once, and the graver answer stands: where either could not be had, the other's everyday is not enough
+    const [why, hinted] = await Promise.all([ask(words, how), ask(words, how, true)]);
+    if (hinted && isFine(hinted)) return why;
+    return isFine(why) ? hinted : gravest([why, hinted]);
   };
 }

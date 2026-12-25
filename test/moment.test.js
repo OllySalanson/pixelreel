@@ -70,7 +70,7 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     await momentOf('she holds my little brother under the tap');
     await momentOf(['Dear Mr Shah,', ...Array(40).fill('We are writing to you about the windows in your home.'), 'Yours sincerely,', 'Anna Bell'].join('\n\n'));
     await momentOf(page, { made: true });
-    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => [Object.keys(schema.properties), schema.required]), [[['worst', 'means', 'moment'], ['worst', 'means', 'moment']], ...Array(2).fill(Array(2).fill(['means', 'wary', 'moment'])), ...Array(2).fill([['moment'], ['moment']])]);
+    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => [Object.keys(schema.properties), schema.required]), [[['worst', 'means', 'moment'], ['worst', 'means', 'moment']], Array(2).fill(['means', 'wary', 'moment']), Array(2).fill(['means', 'grown', 'goodbye', 'shut', 'covered', 'without', 'watched', 'wary']), ...Array(2).fill([['moment'], ['moment']])]);
     assert.doesNotMatch(logged.join('\n'), /tap|brother|worst|hurt|means/);
   });
 
@@ -89,25 +89,30 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
       await momentOf(words);
       assert.doesNotMatch(momentAsk(words), /`worst`/, words);
     }
-    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => schema.required.length), [...Array(many.length).fill(3), 3, 3, ...Array(3).fill(1)], 'and an answer has room for it just where it is asked for');
+    assert.deepEqual(asked.map(({ output_config: { format: { schema } } }) => schema.required.length), [...Array(many.length).fill(3), 3, 8, ...Array(3).fill(1)], 'and an answer has room for it just where it is asked for');
   });
 
   it('is asked why they do it, of one short line that somebody tells of their day, and held to what it said', async () => {
     // "we have a code word for when its a bad day and we go to next doors" was only everyday to it, and no rule hears it (25 Dec 2026)
     const cry = 'we have a code word for when its a bad day and we go to next doors', asked = [], logged = [];
-    const answers = [{ means: 'they leave when somebody at home is dangerous', wary: true, moment: 'abused' }, { means: 'they leave when somebody at home is dangerous', wary: true, moment: EVERYDAY }, { means: 'they like cake', wary: false, moment: EVERYDAY }];
-    const said = [];
-    for (const answer of answers) said.push(await createMoment({ client: claude(answer, asked), log: (line) => logged.push(line) })(cry));
-    assert.deepEqual(said, ['home', 'unsure', EVERYDAY], 'never everyday where it said that somebody is wary');
-    assert.deepEqual(asked[0].output_config.format.schema.required, ['means', 'wary', 'moment']);
-    // two questions go at the same time, and the graver answer stands
+    // two questions go at the same time: why they do it, and, one by one, a few things that are hinted at so
+    const no = Object.fromEntries(['grown', 'goodbye', 'shut', 'covered', 'without', 'watched', 'wary'].map((hint) => [hint, 'no'])), none = { means: 'a joke', ...no };
+    const each = (why, hints) => { let n = 0; return createMoment({ client: { messages: { create: (body) => claude([why, hints][n++], asked).messages.create(body) } }, log: (line) => logged.push(line) })(cry); };
+    const calm = { means: 'they like cake', wary: false, moment: EVERYDAY }, leave = { means: 'they leave when somebody at home is dangerous', wary: true, moment: 'abused' };
+    assert.deepEqual([await each(leave, none), await each({ ...leave, moment: EVERYDAY }, none), await each(calm, none)], ['home', 'unsure', EVERYDAY], 'never everyday where it said that somebody is wary');
     assert.equal(asked.length, 6);
-    assert.match(asked[1].messages[0].content, /^<typed>we have a code word [^<]*<\/typed>\nThey typed this one line and nothing else\. Say first, as `means`, [^.]*what it tells of\. Then say as `wary` whether it may hint at one of these: /);
-    const calm = { means: 'a joke', wary: false, moment: EVERYDAY }, each = (...two) => { let n = 0; return createMoment({ client: { messages: { create: (body) => claude(two[n++]).messages.create(body) } } })(cry); };
-    assert.equal(await each(calm, { means: 'a secret with a coach', wary: true, moment: 'child' }), 'child');
-    assert.equal(await each({ means: 'hiding from him', wary: true, moment: 'unsure' }, calm), 'unsure');
-    assert.equal(await each(calm, 'not an answer'), null, 'where one cannot be had, everyday from the other is not enough');
-    assert.equal(await each('not an answer', { means: 'a secret with a coach', wary: true, moment: 'child' }), 'child');
+    assert.deepEqual(asked[0].output_config.format.schema.required, ['means', 'wary', 'moment']);
+    assert.deepEqual(asked[1].output_config.format.schema.required, ['means', ...Object.keys(no)]);
+    assert.match(asked[1].messages[0].content, /^<typed>we have a code word [^<]*<\/typed>\nThey typed this one line and nothing else\. Say first, as `means`, /);
+    for (const hint of Object.keys(no)) {
+      assert.ok(asked[1].messages[0].content.includes(`\`${hint}\`: somebody `) || hint === 'covered', hint);
+      for (const sure of ['maybe', 'yes']) assert.equal(await each(calm, { ...none, [hint]: sure }), 'unsure', `${hint}: ${sure}`);
+    }
+    // the graver answer stands, and where one cannot be had, everyday from the other is not enough
+    assert.equal(await each({ ...leave, moment: 'child' }, { ...none, grown: 'yes' }), 'child');
+    assert.equal(await each(calm, 'not an answer'), null);
+    assert.equal(await each('not an answer', none), null);
+    assert.equal(await each('not an answer', { ...none, shut: 'yes' }), 'unsure');
     assert.match(momentAsk(cry), /^<typed>we have a code word [^<]*<\/typed>\nThey typed this one line and nothing else\. Say first, as `means`, /);
     assert.doesNotMatch(logged.join('\n'), /means|wary|leave|code word/, 'and nothing of it is written down');
     for (const words of ['why is the sky blue', 'how do i get my dad to stop shouting?', 'Dear Mr Shah,\n\nWe are writing to you about the windows in your home.\n\nYours sincerely,\nAnna Bell', `${cry}. It is raining. We had toast.`]) assert.doesNotMatch(momentAsk(words), /one line and nothing else/, words);
