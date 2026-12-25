@@ -1,5 +1,5 @@
 /* Delete your account (site/pages/delete.html, site/js/delete.js): a skip at the kerb with what goes in it, and a ledge with what stays. */
-.tip { --wall: #ecc3ad; --brick: #d9a68c; --kerb: #8f97a1; --road: #5b6470; position: relative; overflow: hidden; padding: 2.5rem 0 6.25rem; color: #141b2d; background: var(--wall); --box-well: #fffdf0; --box-mark: #141b2d; --box-lit: #ffe9b0; }
+.tip { --wall: #ecc3ad; --brick: #d9a68c; --kerb: #8f97a1; --road: #5b6470; position: relative; overflow: hidden; padding: 2.5rem 0 6.25rem; --focus: #141b2d; color: #141b2d; background: var(--wall); --box-well: #fffdf0; --box-mark: #141b2d; --box-lit: #ffe9b0; }
 /* the pavement along its foot, and the road */
 .tip::after { content: ''; position: absolute; inset: auto 0 0; height: 4.5rem; background: linear-gradient(#141b2d 0 4px, #c3c8cd 4px 1.9rem, #141b2d 1.9rem calc(1.9rem + 4px), var(--kerb) calc(1.9rem + 4px) 2.6rem, #141b2d 2.6rem calc(2.6rem + 4px), var(--road) calc(2.6rem + 4px)); }
 .tip-two { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 27rem); grid-template-areas: 'say kerb' 'do kerb' 'stays kerb'; gap: 0 2rem; align-items: start; }

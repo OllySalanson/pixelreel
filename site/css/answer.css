@@ -10,7 +10,7 @@
 .answer.watch { padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
 @media screen {
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
-.strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; background: #fffcf2; color: #1a1a1a; }
+.strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; --focus: #141b2d; background: #fffcf2; color: #1a1a1a; }
 .strip > li > p { margin: 0; padding: 0.75rem 1rem 1rem; font-size: 1.125rem; line-height: calc(var(--leading) - 0.15); max-width: none; }
 }
 .strip-shows { position: relative; border-bottom: var(--u) solid #0b1322; }
@@ -57,6 +57,7 @@ html:not([data-scripts]) #strip-print { display: none; }
   .strip-paper .strip-line { height: 2.1rem; border-bottom: 1px solid #000; }
   .strip-who { flex: 0 1 16rem; margin: 0; border-bottom: 1px solid #000; font-size: 1.0625rem; }
   .strip-from { margin-top: 0.6rem; font-size: 0.9375rem; }
+  .strip-from a::after { content: ' (' attr(href) ')'; overflow-wrap: anywhere; }   /* a link on paper cannot be pressed */
   .strip-paper svg { width: 5.5rem; height: auto; order: 1; }
   .strip-paper .strip-scan { align-self: end; }
 }

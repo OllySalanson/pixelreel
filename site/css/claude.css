@@ -86,3 +86,4 @@
   .cue-key { flex: none; min-width: 9.5rem; text-align: center; padding-inline: 0.5rem; }
 }
 @media print { .long-page .section > .wrap > .long { display: none; } .long-page .section > .wrap > * { max-width: none; } }
+@media print { .chat-you { background: none; color: #000; } }

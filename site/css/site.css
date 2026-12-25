@@ -1767,8 +1767,8 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 @media screen {
   :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) { --focus: #ffffff; display: grid; align-content: start; min-height: calc(100svh - var(--bar, 5.25rem)); padding-block: clamp(1.5rem, 4vw, 3rem) 15rem; background: #0b1220; color: var(--cream); }
   :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) > .scene { display: block; }
-  .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }
-  .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }   /* only on that night: with reels to come, its name was cream on cream until they did */
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
   .yours .mine-none { gap: 0.75rem; margin-top: 0.75rem; }
   .yours .mine-none p { margin: 0; }
   .yours .mine-none .btn { margin-top: 0.5rem; }
@@ -2776,6 +2776,7 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 /* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */
 .menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
+.menu-list [data-send-by="video"] .px path { fill: currentColor; }   /* one colour, the words': its own was the very colour of a key on Dark paper */
 
 /* ---------------------------------------------------------------- press words to hear them */
 /* With it on (Easier reading), words that a press reads show a hand to a mouse, which is also
@@ -2849,6 +2850,11 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .step:has(canvas[data-reel]:not([data-drawn])) .step-n { position: static; margin: 0 0 0.5rem 1.25rem; box-shadow: 0 0 0 1px #000; }
   /* a link on paper cannot be pressed: where it leads off the site, say where */
   .doc a[href^="http"]::after { content: ' (' attr(href) ')'; font-weight: 400; overflow-wrap: anywhere; }
+  /* a printer leaves the dark out, and pale words with it: the prices, the address to give Claude, and the names of somebody's own reels */
+  .ask, .ask-label, code.address, .doc code.address, .seat, .poster, .poster :is(.poster-title, .poster-meta, .poster-meta *) { background: none; color: #000; }
+  .poster { box-shadow: 0 0 0 1px #000; }
+  .sofa { --tall: 0; }
+  .sofa > canvas, .sofa-screen { display: none !important; }
 }
 /* The page a reel is watched on prints only the reel on one page: three scenes across. */
 @media print {
@@ -2859,10 +2865,10 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* the square beside the reel's name and the words that go with it, not under them: there it took a sixth of the page for
      a square no wider than a card, and a sheet of seven or nine scenes went over onto a second US Letter page with
      nothing on it but where it came from, or nothing at all (round 148) */
-  .sheet-part .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 1.5rem; align-items: start; }
+  .sheet-part .head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; column-gap: 1.5rem; align-items: start; }
   .sheet-part .head > * { grid-column: 1; }
   .sheet-part .sheet-scan:has(.qr) { display: contents; }
-  .sheet-part .sheet-scan .qr { grid-column: 2; grid-row: 1 / span 3; }
+  .sheet-part .sheet-scan .qr { grid-column: 2; grid-row: 1 / span 4; }
   .sheet-part .sheet-scan .words { margin-top: 0.75rem; }
   .sheet-part .eyebrow, .sheet-part .lead { display: none; }
   /* each card's number stands over its top, so a card that went over to the next page left the top of its number behind
@@ -3097,7 +3103,10 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 @media (forced-colors: active) {
   .btn, .top-account, .person-menu, .foot-key, .place-key, .reel-big, .reel-full, .reel-keys button, .poster,
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field { border: 2px solid ButtonText; }
-  .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .line-box, .line-keys button, .reel-stop, .guess-key > span, .starter, .reel-turn > button { border: 2px solid ButtonText; }   /* their edges are shadows, which are put out: a line being changed had no box round it */
+  .line-box:focus { outline: 2px solid Highlight; }
+  .reel-words span.now { text-decoration: underline; }   /* the sentence being said was gold and nothing else */
+  :is(.place-list button, .voicing-accents button)[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .mynotes-try .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { background-color: #a9c3dd; }   /* a picture stays a picture, on the ground it has at night */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }
