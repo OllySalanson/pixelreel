@@ -40,6 +40,7 @@ html:not([data-scripts]) :is(.aerial, .aerial-fuzz) { display: none; }
 
 .offline-ways > p:first-child { margin-top: 1.5rem; }
 .offline-ways > p { margin-top: 1.25rem; max-width: 26em; color: var(--ink-soft); }
+.offline-ways strong { font-weight: 600; color: var(--ink); }
 /* on a laptop's short window the picture gives way, never its Play key */
 @media (min-width: 60.01rem) { .offline-reel { width: min(100%, max(20rem, (100svh - 23rem) * 16 / 9)); justify-self: end; } }
 @media (max-width: 60rem) {
