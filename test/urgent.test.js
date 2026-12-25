@@ -173,7 +173,7 @@ describe('a page that opens with an empty box', () => {
   it('asks no rule about it, and makes no clock', async () => {
     // both were done as every page opened, and with the reel read and drawn in one go they held a slow phone for half a second (24 Dec 2026)
     const words = read('site/js/notes.js');
-    assert.match(words, /typed = Boolean\(box\.value\.trim\(\)\);[^\n]*\n {4}const kind = typed \? emergencyIn\(box\.value\) : null, heard = !typed \|\| callsNow\(kind\) \? null : troubleIn\(box\.value\);/);
+    assert.match(words, /typed = Boolean\(box\.value\.trim\(\)\);[^\n]*\n {4}if \(!typed\) read = null;[^\n]*\n {4}const \{ kind, heard, promise \} = typed \? readOn\(\) : \{ kind: null, heard: null, promise: false \};/);
     assert.deepEqual(['', ' \n '].map((nothing) => [emergencyIn(nothing), troubleIn(nothing)]), [[null, null], [null, null]], 'as they say nothing of it');
     const real = Intl.DateTimeFormat;
     let made = 0;

@@ -382,7 +382,7 @@ describe('the box', () => {
     assert.equal(linkCameIn('', long, { held: true }), null, 'a link already held keeps the line for words');
     assert.equal(linkCameIn('', 'https://youtu.be/abc'), null, 'a video stays in the line');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /addEventListener\('beforeinput', \(\) => \{ wasIn = box\.value; \}\)/, 'what the line held is taken before each change, where the browser says');
+    assert.match(notes, /addEventListener\('beforeinput', \(e\) => \{ wasIn = box\.value; /, 'what the line held is taken before each change, where the browser says');
     assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(all\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
   });
 
