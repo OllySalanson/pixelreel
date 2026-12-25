@@ -165,7 +165,7 @@ const AGAIN_MS = 10 * 60_000, KEEP_MS = 14 * 86_400_000;
  * is told of a new account and of what became of a payment, as these are where each is known. Each of its own calls is over when the email has gone, or cannot, and none ever throws.
  *
  * One about money that cannot go, as the day's emails have gone or Resend would not take it, is kept in the database (waiting/<id>: { at, account,
- * which, given, held }, and never an address) and sent as soon as it can be (look): on a busy day whoever paid, stopped or had a card refused was told nothing,
+ * once, which, given, held }, and never an address) and sent as soon as it can be (look): on a busy day whoever paid, stopped or had a card refused was told nothing,
  * then or later (24 Dec 2026). So is one to the owner about something that needs them (`account` null).
  */
 export class Post {
@@ -273,15 +273,18 @@ export class Post {
     return this.#send(account.email, this.letters.closed({ zone: account.pay?.zone, ...given }), 'money', 'that a plan ended with its account');
   }
 
-  /** Sends one of the emails that must arrive, or keeps it to go later. */
-  #surely(one) {
-    return this.during('an email being sent', this.#sent(one.to, this.letters[one.which](one.given), 'money', SURELY[one.which]).then((went) => went || this.#keep(one)));
+  /**
+   * Sends one of the emails that must arrive, or keeps it to go later. `once` is this one's own, whatever it says, and goes with it however often it is tried: somebody who stopped, started again and stopped again within
+   * a day was never told of the last, as it said the very words of the first, and Resend sends the same email only once a day (25 Dec 2026).
+   */
+  #surely(one, once = randomUUID()) {
+    return this.during('an email being sent', this.#sent(one.to, { ...this.letters[one.which](one.given), once }, 'money', SURELY[one.which]).then((went) => went || this.#keep({ ...one, once })));
   }
 
-  async #keep({ account = null, which, given: { card: _card, ...given } }) {   // a card's numbers are kept nowhere: one that goes later does without
+  async #keep({ account = null, once, which, given: { card: _card, ...given } }) {   // a card's numbers are kept nowhere: one that goes later does without
     try {
       const now = this.now();
-      await this.accounts.db.create(`waiting/${randomUUID()}`, { at: now, account, which, given, held: now + AGAIN_MS });
+      await this.accounts.db.create(`waiting/${randomUUID()}`, { at: now, account, once, which, given, held: now + AGAIN_MS });
       this.log(`post: ${SURELY[which]} waits, and goes as soon as it can`);
       const day = new Date(now).toISOString().slice(0, 10);
       if (account && this.toldOf !== day && !(await this.budget.room('money'))) {
@@ -313,9 +316,9 @@ export class Post {
       const doc = `waiting/${id}`, found = await db.get(doc), now = this.now();
       // one copy of the service sends each: whichever marks it first
       if (!found || found.data.held > now || !(await db.put(doc, { ...found.data, held: now + AGAIN_MS }, { version: found.version }))) continue;
-      const { at, account, which, given } = found.data, payer = account && await this.#payer(account), to = account ? payer?.email : this.tells?.to;
+      const { at, account, once, which, given } = found.data, payer = account && await this.#payer(account), to = account ? payer?.email : this.tells?.to;
       if (to && now - at < KEEP_MS && (!account || STILL[which](payer))) {
-        if (!(await this.#sent(to, this.letters[which](given), 'money', SURELY[which]))) return;   // and the rest wait too
+        if (!(await this.#sent(to, { ...this.letters[which](given), once }, 'money', SURELY[which]))) return;   // and the rest wait too
       }
       await db.remove(doc);
     }

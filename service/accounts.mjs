@@ -823,20 +823,20 @@ export const MAIL_MS = 10_000;
 /**
  * A `mail(message)` through Resend for the emails of accounts (letters.mjs), { to, subject, text, html, headers, tag }, `tag` the kind Resend says it was as it tells what became of it (mailed.mjs), with the API
  * `key` of the account whose sending domain `from` is on, and a reply to one goes to `replyTo`: each is given up on after `ms`, and
- * carries an Idempotency-Key made from it, so Resend never sends the same email twice. What it throws says whether the
+ * carries an Idempotency-Key made from it, so Resend never sends the same email twice, but for one that is to be sent again though it says the same (`once`, Post in letters.mjs). What it throws says whether the
  * email surely did not go (`unsent`: Resend answered, and not with a yes), or may have (no answer, a line that dropped, or
  * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive; and
  * whether the emails of the day, or the month, have all gone (`full`), by Resend's own count.
  * Resend's own faults (500) are taken as not sent: an hour of them counted as sent would leave a school no email.
  */
 export function signInSender({ key, from, replyTo = null, fetch = globalThis.fetch, ms = MAIL_MS }) {
-  return async ({ to, subject, text, html, headers, tag }) => {
+  return async ({ to, subject, text, html, headers, tag, once = '' }) => {
     const body = JSON.stringify({ from, ...(replyTo ? { reply_to: [replyTo] } : {}), to: [to], subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}), ...(tag ? { tags: [{ name: 'kind', value: tag }] } : {}) });
     let answered = null, full = false;
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST', body, signal: AbortSignal.timeout(ms),
-        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(body).digest('base64url') }
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(`${body}${once}`).digest('base64url') }
       });
       answered = res.status;
       if (!res.ok) {
