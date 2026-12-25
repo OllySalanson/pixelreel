@@ -1675,12 +1675,13 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const send = (init, moved) => (clip ? sendWatched('/try', { ...init, onSent: (share) => sent(share, moved) }) : fetch('/try', init));
       const body = JSON.stringify(asked);
       const wanted = (on) => { if (on) offWay(); says.textContent = on ? TICK_SAYS : quiet ? '' : 'One moment.'; };
+      // it shows who to ring: on no list (AWAY, mine.js), but the reel of a letter about an eviction, say, is on it (goesAway)
+      const away = callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)));
       // a thing to try is kept ready, and needs no robot check: if it is not, the service asks for one, and it is fetched then
-      const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
+      const { res, answer } = await throughDoor((headers, { signal, moved }) => send({ method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...owned, ...headers }, body, signal }, moved), { check, kept: Boolean(picked()), asked, away, wanted, still: () => sayIn(says, STILL_SAYS), stop: stop?.signal, size: clip ? body.length : 0 });
       if (!res.ok || !answer.watch) throw Object.assign(new GivenError(refusalSays(answer, FAILED_SAYS)), { full: answer.full === true, hour: answer.hour === true, paused: answer.paused === true, busy: answer.busy === true, robot: answer.robot === true, signUp: answer.signup === true, account: answer.account === true, ready: answer.ready });
       keepLast(answer);
-      // it shows who to ring: on no list (AWAY, mine.js), but the reel of a letter about an eviction, say, is on it (goesAway)
-      if (callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)))) awayMine(mineStorage(), answer);
+      if (away) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
       noteUrgent(tab, answer.id, promised ? PROMISED : kind, { grown: grownUpTells(notes.join(' ')) });
