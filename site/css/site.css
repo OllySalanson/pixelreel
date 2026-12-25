@@ -1131,8 +1131,8 @@ html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-f
 .guess-key > span { display: grid; place-items: center; min-height: 2.25rem; padding: 0.15rem 0.3rem; color: #141b2d; background: #fffdf2; box-shadow: 0 var(--u) 0 0 #c9b98e; font-size: clamp(1rem, 3.6cqi, 1.25rem); font-weight: 700; line-height: 1.1; }
 @media (hover: hover) { .guess-key:hover > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); } }
 .guess-key.is-it > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
-.guess.no-room, .is-guessed .guess-key:not(.is-it), .is-guessing:not(.big-shown) .guess { visibility: hidden; }
-:is(.is-guessing.big-shown, .is-guessed) .reel-full { visibility: hidden; }   /* the third name's place */
+.guess.no-room, .is-guessed .guess-key:not(.is-it) { visibility: hidden; }
+:is(.is-guessing, .is-guessed) .reel-full { visibility: hidden; }   /* the third name's place */
 @container reel (max-width: 31rem) { :is(.is-guessing, .is-guessed):not(.is-full) .reel-full { visibility: visible; } }   /* there it is under the picture (.reel-full) */
 /* on a phone on its side, where Play would stand in the picture, over the second of them, they are what there is to press */
 .reel.play-low.is-guessing { & .reel-big { display: none; } & .guess-key > span { background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); } }
