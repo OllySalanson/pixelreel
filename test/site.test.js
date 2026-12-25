@@ -3228,7 +3228,7 @@ describe('who reads', () => {
       assert.equal(hello, NARRATORS[value].hello);
       assert.match(kind, /^A (wo)?man's voice$/);
     }
-    assert.match(how, /<legend>Or choose who reads to you<\/legend>/);
+    assert.match(how, /<legend>Who reads to you\?<\/legend>/);
     assert.match(how, /<p class="said" id="voices-said" role="status">Peter will read the reels you make.<\/p>/, 'somewhere to say who was chosen, with Peter from the first, so that it is said only once it changes');
   });
 

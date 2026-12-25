@@ -336,7 +336,7 @@ export function narratorsHtml(narrators = [], usual = 'peter') {
       </li>`;
   };
   return `  <fieldset class="wrap voices" id="voices" data-usual="${first}">
-    <legend>Or choose who reads to you</legend>
+    <legend>Who reads to you?</legend>
     <p class="voices-lead">Press Hear to listen to each of them. Then choose the one you like best. Your choice is kept on this device.</p>
 ${accentsHtml(groups)}${groups.map(([accent, names], i) => `${listHtml('voices-list', accent, i, groups)}
 ${names.map((narrator) => card(narrator, accent)).join('\n')}
@@ -692,6 +692,13 @@ export function costSays(door) {
   const { reels, prices } = till.least, [usual] = Object.values(prices);
   return `${free.most} free a ${free.period}<span data-costs="${escapeHtml(JSON.stringify(prices))}">, <span class="whole">or ${reels} for <span data-cost>${escapeHtml(usual)}</span> a month</span></span>`;
 }
+
+/** And in the room of How it works that says it: how many more, for what, and the way to the prices, all of it hidden where nothing is sold. "From £3 or $4 a month" said neither what that buys nor that it is sold in two countries (25 Dec 2026). */
+const moreCosts = ({ least }) => {
+  if (!least) return ' <a href="/plans">See the prices</a>';
+  const [usual] = Object.values(least.prices);
+  return `<span data-costs="${escapeHtml(JSON.stringify(least.prices))}"> <span class="whole">Want more?</span> <span class="whole">${least.reels} for <span data-cost>${escapeHtml(usual)}</span> a month.</span> <a href="/plans">See the prices</a></span>`;
+};
 
 /**
  * The account panel (door.js), where the front door is on: a button for each company somebody may sign in with (`door.ways`,
@@ -1341,12 +1348,14 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     costs: asked && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
     // and that they want an account, but not to start: with the number alone, whoever had made one was surprised to be asked (25 Dec 2026)
     costsmore: asked
-      ? `${offerSays(free) ? `That is with a free account. ${NO_SIGN_UP_YET}. ` : ''}Want more? From ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
+      ? `${offerSays(free) ? `That is with a free account. ${NO_SIGN_UP_YET}.` : ''}${moreCosts(till)}`
       : `${costs.freemore} ${said.noaccount}`,
     checks: here ? 'An AI writes it.' : 'Claude, an AI, writes it.',
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
     waits: here ? 'About half a minute.' : 'A minute or two.',
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
+    // whoever will read theirs says hello, and voice.js keeps the key to whoever they choose: it said "Hear the first line", and that was always Peter's (25 Dec 2026)
+    hearone: voices ? ((first) => `<button class="btn btn-teal" type="button" data-hear="${NARRATORS[first].hello}" data-hear-mine>Hear <span data-reader>${named(first)}</span></button>`)(readers(narrators, usual)[0]) : '<button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button>',
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
     // a letter's pasted words are kept beside its reel (cutNote, reels.mjs), so "never" is a photo's and a file's alone
