@@ -46,6 +46,8 @@ test('A heart that has stopped has 999, and a baby who has died does not', () =>
   `)) assert.equal(emergencyIn(words), 'sign', words);
   for (const words of said(`
     my husbands heart stopped this morning and they couldnt save him
+    my wifes heart stopped at 41 and i have two little ones
+    he had no pulse when i found him
     our little girls heart stopped at 34 wks
     she was born with no heartbeat and we have to choose a name
     told at 20 weeks no heartbeat how do i tell my mum
@@ -98,6 +100,23 @@ test('Nothing is said to be an emergency in a game, a film, a joke or a quarrel 
     my son is beating me at table tennis
     my husband is killing me with his snoring
     im getting kicked in the ribs by baby
+    drink is killing my mum
+    hes battering me at darts
+    my wife is beating me in the pub quiz
+    theres a smell of petrol outside my house
+    he sits in the house all day and wont go out
+    my mum is laying on her death bed
+    his heart stopped and now i have to plan everything
+    my son is being kicked and punched at school
+    my daughter is pulling her hair out
+    hes mugging me off
+    my sister in law is attacking me in the family group chat
+    my nan is beating everyone at bingo
+    my stepdad is hurting his back lifting boxes how should he lift
+    dementia is killing my mum slowly
+    the bailiffs are chasing me what do i do
+    klarna are chasing me
+    my son is banging his head on the floor in a meltdown
     my wife is dragging me out of the house for a walk
     my shoes are hurting me
     who was the boston strangler
@@ -110,7 +129,7 @@ test('A card that opens on 999 and says who to ring about it stays as it was', (
 
 test('Whoever loses somebody keeps who to ring, and so does whoever is hurt at home, with the key that leaves the page', () => {
   assert.deepEqual([emergencyIn('my nan has passed away her heart stopped'), troubleIn('my nan has passed away her heart stopped')], [null, 'died']);
-  for (const words of ['my partner is attacking me', 'hes dragging me by my hair', 'my son is attacking me']) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', 'home'], words);
+  for (const words of ['my partner is attacking me', 'hes dragging me by my hair', 'my son is attacking me', 'my husband is attacking me what do i do']) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', 'home'], words);
   assert.deepEqual(['my husband is strangling me', 'my dad is strangling my mum'].map(troubleIn), ['home', 'child']);   // and those open on 999 themselves
   for (const words of ['a gang are battering someone in the car park under my flat', 'a bloke is strangling a woman at the bus stop']) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', null], words);
 });
