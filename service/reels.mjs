@@ -134,6 +134,9 @@ const OWNER = 'owner.txt';
 
 /** The file, beside a reel made from notes, that holds the notes it was made from (begin() and chain()). */
 const NOTES = 'notes.json';
+
+/** How many reels that failed as none could be made for anybody have what they were asked with kept in memory, for their pages (forget()). */
+const ASKED_KEPT = 200;
 /** In a kept reel's reading by another narrator (saved.mjs), what is known of it, written once it is whole: never part of a reel. */
 export const READING = 'reading.json';
 /**
@@ -637,6 +640,7 @@ export class Reels {
     this.judging = new Map();   // what Claude is being asked this moment, by reel and by what of it ('asked' or 'made'), each with its asking: askOnce()
     this.log = (line) => log(this.hushed(line));
     this.uncounted = new Set();   // those of them that showed who to ring, and so are not counted: uncount()
+    this.asked = new Map();   // what each of the last few that failed with nothing to be made for anybody was asked with: forget()
     this.letters = new Map(); // the words of a letter somebody was sent, while its reel is made and no longer: letter()
     this.papers = new Map(); // what the plain rules heard in a document each reel under way is made from: hearPaper()
     this.moments = new Map(); // what kind of moment each reel under way is, by what was asked and by its own words: judge()
@@ -1582,6 +1586,7 @@ export class Reels {
 
   /** What reel `id` was asked for with, as kept (begin()): its notes, each cut to a note's length, or none. Private: never told, nor anything worked out from them, to anybody without its key. */
   async notesOf(id) {
+    if (this.asked.has(id)) return this.asked.get(id);
     try {
       const kept = JSON.parse(await this.store.get(`reels/${id}/${NOTES}`) ?? '[]');
       return Array.isArray(kept) ? kept.filter((note) => typeof note === 'string').map(cutNote) : [];
@@ -2190,6 +2195,21 @@ export class Reels {
     return true;
   }
 
+  /**
+   * Takes what reel `status`, which could not be made, was asked with out of the store, and the scenes written of it: all but its status, for its page, and its
+   * key. Its page lets go of the key as it says so, and nothing deletes a reel by time, so the first of whatever was pasted was kept for good with nobody
+   * left who could delete it (25 Dec 2026). One Claude sent (create()) was made from no notes and is left as it is: whoever asked for it there has its key still.
+   */
+  async forget(id, { paused = false } = {}) {
+    const asked = await this.notesOf(id);
+    if (!asked.length) return;
+    if (paused) {   // its page offers the reel kept ready that is nearest to them (server.mjs), for as long as this copy runs
+      this.asked.set(id, asked);
+      if (this.asked.size > ASKED_KEPT) this.asked.delete(this.asked.keys().next().value);
+    }
+    for (const name of await this.store.list(`reels/${id}`)) if (!['status.json', OWNER].includes(name.slice(`reels/${id}/`.length))) await this.store.remove(name);
+  }
+
   /** Takes all there is of a deleted reel `id` out of the store, its status first, as with no status nobody can open it; what will not go now is asked for again in a while. */
   async clear(id) {
     try {
@@ -2397,7 +2417,10 @@ export class Reels {
       if (changes.state === 'failed' || (changes.state === 'ready' && (status.momentMade || !this.momentOf))) delete status.counted;
       await this.save(status);
       if (changes.state === 'ready' || changes.state === 'failed') { this.ended(id); this.settled(id); }
-      if (changes.state === 'failed') this.failed(changes.error === VOICE_FAILED.error ? 'voice' : 'writing', status);
+      if (changes.state === 'failed') {
+        this.failed(changes.error === VOICE_FAILED.error ? 'voice' : 'writing', status);
+        this.during('what a reel that could not be made was asked with', this.untilTaken(() => this.forget(id, status)).catch((err) => this.log(`${id}: what it was asked with could not be taken away: ${err.stack ?? err}`)));
+      }
       return status;
     });
     const after = turn.catch(() => {}).then(() => { if (this.turns.get(id) === after) this.turns.delete(id); });
