@@ -122,6 +122,7 @@ describe('a line as the voice is given it', () => {
     ['From 1 April 2026 customers will pay more.', 'From the first of April twenty twenty-six customers will pay more.'],
     ['From 1914 to 1918 women worked. The 1966 winners. 1500 people came.', 'From nineteen fourteen to nineteen eighteen women worked. The nineteen sixty-six winners. fifteen hundred people came.'],
     ['In 1952 days of smog hid London. It is worth 40 pounds in 1990 dollars.', 'In nineteen fifty-two days of smog hid London. It is worth 40 pounds in nineteen ninety dollars.'],
+    ['After 1066 people had a new king, seen by 1250 people. In June 1480 pounds is due.', 'After ten sixty-six people had a new king, seen by one thousand two hundred and fifty people. In June one thousand four hundred and eighty pounds is due.'],
     ['Eat nothing after 2200. By 2100 the sea is higher.', 'Eat nothing after twenty-two hundred. By twenty-one hundred the sea is higher.'],
     ['In the US the number is 988, and in Australia the emergency number is 000.', 'In the US the number is nine eight eight, and in Australia the emergency number is oh oh oh.'],
     ['In 1724 Fahrenheit made his scale. Iron melts at 1538 Celsius.', 'In seventeen twenty-four Fahrenheit made his scale. Iron melts at one thousand five hundred and thirty-eight Celsius.'],

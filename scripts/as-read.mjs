@@ -64,8 +64,10 @@ const SERVICE = '999|911|1(?:01|05|11|12|16|59)';
 /** What there are so many of, straight after its number: known words only, as any word that ends in s took "Error 404 means" and "Room 204 has" for sums. */
 const MANY = `${COUNTED}|children|passengers|letters|characters|pages|stairs|seats|dogs|birds`;
 const SO_MANY = ` (?:${MANY}|${MEASURES}|hundred|thousand|million|billion|to \\d+)\\b`;
-/** There are that many of them, but what may be a year is said as one: "From 1 April 2026 customers will pay more", "In 1945 people danced in the streets", and 1500 people are "fifteen hundred people" either way. */
-const PEOPLED = new RegExp(`^ (?:${MANY})\\b`, 'i'), MAY_BE_A_YEAR = /^(?:1\d|20)\d\d$/, IN_A_YEAR = new RegExp(`\\b(?:in|since|${MONTHS}) $`, 'i');
+/** There are that many of them: but what may be a year is said as one, "From 1 April 2026 customers will pay more" (and 1500 people are "fifteen hundred people" either way). */
+const PEOPLED = new RegExp(`^ (?:${MANY})\\b`, 'i');
+/** What a year stands after: "In 1945 people danced", "In 1990 dollars". A month too, but not before money ("In June 1480 pounds is due"), and before people By and the like where it opens a sentence ("By 1350 people were dying", but "used by 1250 people"). */
+const IN = /\b(?:in|since) $/i, IN_A_MONTH = new RegExp(`\\b(?:${MONTHS}) $`), BY = /\b(?:By|Before|After|Until|From) $/, MONEY = /^ ?(?:pounds?|dollars?|euros?)\b/i;
 /**
  * A number that is a name, said figure by figure: a code, the end of an account's number, a room, a bus, a PO box. Given figures, Peter had "account ending 4821" as 42021 at every reading and "Room 204" as
  * two out of four (25 Dec 2026). Not what there are so many of (a room 200 metres long), nor a year (a contract that ends in 2027, the year ending 2027); and "number 180" is one hundred and eighty, though not number 4821.
@@ -87,10 +89,10 @@ const SLASHED_DAY = new RegExp(`(?<![\\d/.])(?:(1[3-9]|2\\d|3[01])\\/(0?[1-9]|1[
 
 /** Plain number `n` in words, by what stands `before` and `after` it: so many of something, a time after nine at night ("arrive by 2130"), or else as a year is said. */
 function counted(n, before, after) {
-  const whole = () => inWords(Number(n.replace(/,/g, '')));
-  const year = MAY_BE_A_YEAR.test(n);
-  if (MEASURED.test(after) && !(year && IN_A_YEAR.test(before))) return whole();   // but "In 1724 Fahrenheit made his scale"
-  if (PEOPLED.test(after) && (!year || /^1[0-4]/.test(n)) && !(year && IN_A_YEAR.test(before))) return whole();
+  const whole = () => inWords(Number(n.replace(/,/g, ''))), late = /^(?:1[5-9]|20)\d\d$/.test(n), old = /^1[0-4]\d\d$/.test(n);
+  const dated = IN.test(before) || (IN_A_MONTH.test(before) && !MONEY.test(after));
+  if (MEASURED.test(after) && !(late && dated)) return whole();
+  if (PEOPLED.test(after) && !late && !(old && (dated || BY.test(before)))) return whole();
   if (/^2[1-3][0-5][1-9]$|^2[1-3][1-5]0$/.test(n) && /\b(?:at|by|from|until|till|before|after) $/i.test(before)) return time(n.slice(0, 2), n.slice(2));
   if (/^2[1-3]00$/.test(n) && /\b(?:at|by|from|until|till|before|after) $/i.test(before)) return `${inWords(Number(n.slice(0, 2)))} hundred`;   // the hour, or the year
   return /^10[1-9]\d$/.test(n) ? `ten ${inWords(Number(n.slice(2)))}` : figuresSaid(n);
