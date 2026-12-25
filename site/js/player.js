@@ -773,7 +773,6 @@ export class ReelPlayer {
 
   /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
   seekTo(ms) {
-    this.saidOf = null;   // the bar says where that is
     const again = this.player.playing && this.isOld();
     if (again) this.player.pause();
     this.player.seek(ms);
@@ -865,7 +864,7 @@ export class ReelPlayer {
     this.player.retime(durations);
     Object.assign(this.show, { durations, line: this.player.timeline });
     this.markScenes();
-    this.second = -1;   // the time shown is out of date
+    this.second = this.saidAt = -1;   // the time shown is out of date, and what the bar says of it
     this.paintProgress();
   }
 
@@ -1485,8 +1484,9 @@ export class ReelPlayer {
     // name a line more than "0:47" before Play, and everything under the picture moved down 31 to 37 pixels as each
     // reel ended (round 112)
     const second = Math.floor(at / 1000), whole = this.intro || this.player.ended, { index, playing } = this.player;
-    // a bar that has the keyboard, as after the arrows moved along it, says where it is then, at each scene and as the reel stops: it said every second of it, over the narrator (25 Dec 2026)
-    if (second !== this.saidAt && !(playing && index === this.saidOf && document.activeElement === this.seek)) {
+    // a bar that has the keyboard, as after the arrows or a finger moved along it, says where it is then, at each scene and as the reel stops: it said every second of it, over the narrator (25 Dec 2026)
+    const moved = second < this.second || second > this.second + 1;
+    if (second !== this.saidAt && (moved || !(playing && index === this.saidOf && document.activeElement === this.seek))) {
       Object.assign(this, { saidAt: second, saidOf: index });
       this.seek.setAttribute('aria-valuenow', String(second));
       this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${index + 1}: ${reel.scenes[index].title}`);

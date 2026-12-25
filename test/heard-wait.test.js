@@ -96,12 +96,22 @@ it('the bar says where it is as a key moves it, at each scene and as the reel st
     told.length = 0;
     await go(6);
     assert.deepEqual(told.map((words) => words.split(', ')[1]), ['scene 1: S1', 'scene 2: S2'], told.join(' / '));
-    seek.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowLeft' }));
+    seek.dispatchEvent({ type: 'keydown', key: 'ArrowLeft', target: seek, preventDefault() {} });
     await go(1);
     assert.equal(told.length, 3, told.join(' / '));
-    await go(2);
+    await go(3);
+    page.player.goTo(page.player.index);   // Back, to the start of the scene it is in: the bar said 0:10 with the reel at 0:01
+    await go(1);
+    assert.equal(told.length, 4, told.join(' / '));
+    await go(1);
+    assert.equal(told.length, 4, 'and no more');
     page.pause();
     await go(1);
     assert.equal(Number(seek.getAttribute('aria-valuenow')), Math.floor(page.player.positionMs / 1000), 'and right where it stopped');
+    const was = seek.getAttribute('aria-valuetext');
+    page.show.clipFor = () => ({ seconds: 16 });   // how long each line lasts, known at last: it went on saying the guess
+    page.retime();
+    const [at, whole] = page.time.textContent.split(' / ');
+    assert.ok(seek.getAttribute('aria-valuetext').startsWith(`${at} of ${whole},`) && !was.includes(whole), `${was} / ${seek.getAttribute('aria-valuetext')}`);
   })
 ));
