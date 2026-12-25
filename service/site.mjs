@@ -13,6 +13,7 @@ import { BOX_ASKS, DOCX_TYPE, MORE_SAYS, NOTE_MAX, TEXT_MAX } from '../site/js/g
 import { leadsHere } from '../site/js/menu.js';
 import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
+import { onlyShown } from '../site/js/sheet.js';
 import { embedCode } from '../site/js/website.js';
 import { beforeKeys, HUSHED, keepStarts, lengthSaid, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
@@ -1545,7 +1546,7 @@ export function sitemapXml(baseUrl, door = null, { lasting = false } = {}) {
  */
 function sheetStepsHtml(name) {
   const reel = JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
-  return reel.scenes.map((scene, i) => `<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"></canvas><p class="step-n" aria-hidden="true">${i + 1}</p><h3>${escapeHtml(scene.title ?? '')}</h3><p class="on-screen">${escapeHtml(scene.say ?? scene.caption ?? '')}</p><p class="on-paper">${escapeHtml(scene.caption ?? '')}</p></li>`).join('');
+  return reel.scenes.map((scene, i) => `<li class="step"><canvas class="shot" width="960" height="540" aria-hidden="true"></canvas><p class="step-n" aria-hidden="true">${i + 1}</p><h3>${escapeHtml(scene.title ?? '')}</h3><p class="on-screen">${escapeHtml(scene.say ?? scene.caption ?? '')}</p>${onlyShown(scene) ? `<p class="on-screen strip-shown">${escapeHtml(scene.caption)}</p>` : ''}<p class="on-paper">${escapeHtml(scene.caption ?? '')}</p></li>`).join('');
 }
 
 /** What the empty square asks, at the end of every comic on the site: the last picture of a reel is whoever is reading. */

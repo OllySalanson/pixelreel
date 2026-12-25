@@ -12,18 +12,24 @@ import { slipElement } from './slip.js';
 export const sheetOf = (show, all = false) => show.reel.scenes.map((scene, i) => ({ n: i + 1, title: scene.title, words: all ? scene.say ?? scene.caption : scene.caption, at: show.durations[i] / 1000 }));
 
 /**
+ * A scene's few words, where they have what its line only says is on the screen, or says in words: a number to ring, an address, a sum in figures. Nobody can ring "the
+ * number on the screen" from a page that does not show it (25 Dec 2026). Else ''.
+ */
+export const onlyShown = ({ say, caption }) => (say && (String(caption ?? '').match(/\S*(?:\d|@|\w\.\w)\S*/g) ?? []).some((one) => !say.includes(one.replace(/^[("'\u201c\u2018]+|[.,;:?!)"'\u201d\u2019]+$/g, ''))) ? caption : '');
+
+/**
  * Every word of a reel, plain, to keep or send where a picture and a voice are no use: its name, then each scene's number and
  * name with all that is said in it. A reader whose partner reads by a braille display looked for this and could not find it
  * (24 Dec 2026).
  */
-export const plainWordsOf = (show) => `${[show.reel.title, ...sheetOf(show, true).map(({ n, title, words }) => `${n}. ${title}\n${words}`)].join('\n\n')}\n`;
+export const plainWordsOf = (show) => `${[show.reel.title, ...sheetOf(show, true).map(({ n, title, words }) => [`${n}. ${title}`, words, onlyShown(show.reel.scenes[n - 1])].filter(Boolean).join('\n'))].join('\n\n')}\n`;
 
 export function startSheet() {
   const part = document.getElementById('sheet'), holder = document.querySelector('main .reel');
   if (!part || !holder) return;
   const list = document.getElementById('sheet-list'), title = document.getElementById('sheet-name'), root = document.documentElement;
   // the empty square asks for a reel of one's own: not of whoever made this one, who has Ask more about it, nor under one about somebody's own trouble, or that says 999
-  const yours = list.querySelector('.strip-yours'), asks = () => yours && root.dataset.made === undefined && !document.querySelector('.watch-in[data-care], #watch-urgent:not([hidden])');
+  const yours = list.querySelector('.strip-yours'), asks = () => yours && root.dataset.made === undefined && !document.querySelector('.watch-in:is([data-care], [data-unasked]), #watch-urgent:not([hidden])');
   let shown = null, every = false;
   const fill = () => {
     const show = holder.pixelreel?.show;
@@ -40,8 +46,8 @@ export function startSheet() {
       picture.setAttribute('aria-hidden', 'true');
       const number = Object.assign(document.createElement('p'), { className: 'step-n', textContent: String(n) });
       number.setAttribute('aria-hidden', 'true');
-      const slip = holder.pixelreel?.slips?.[n - 1];   // where the letter it was made from says that, for whoever made it (slip.js)
-      item.append(picture, number, Object.assign(document.createElement('h3'), { textContent: name }), Object.assign(document.createElement('p'), { className: 'on-screen', textContent: said[n - 1].words }), Object.assign(document.createElement('p'), { className: 'on-paper', textContent: words }), ...(slip ? [slipElement(slip, 'sheet-slip')] : []));
+      const shows = onlyShown(show.reel.scenes[n - 1]), slip = holder.pixelreel?.slips?.[n - 1];   // where the letter it was made from says that, for whoever made it (slip.js)
+      item.append(picture, number, Object.assign(document.createElement('h3'), { textContent: name }), Object.assign(document.createElement('p'), { className: 'on-screen', textContent: said[n - 1].words }), ...(shows ? [Object.assign(document.createElement('p'), { className: 'on-screen strip-shown', textContent: shows })] : []), Object.assign(document.createElement('p'), { className: 'on-paper', textContent: words }), ...(slip ? [slipElement(slip, 'sheet-slip')] : []));
       // the scene as it stands when Peter has finished saying it
       const g = picture.getContext('2d'), scene = show.reel.scenes[n - 1];
       g.setTransform(3, 0, 0, 3, 0, 0);
