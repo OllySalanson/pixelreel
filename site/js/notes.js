@@ -25,8 +25,8 @@ import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
 import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
-import { sayMaybe, sayTrouble } from './trouble-lines.js';
-import { noteUrgent, sayUrgent } from './urgent.js';
+import { sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
+import { noteUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
 
 /** Where a tab keeps what is in a reel's box (`make` for the home page's), for a day at most (unsent.js). */
@@ -1017,7 +1017,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     else if (calm && !stands) {
       if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
       sayMaybe(urgent, currentPlace(storage));
-    } else sayUrgent(urgent, stands, currentPlace(storage));
+    } else sayUrgentToo(urgent, stands, callsNow(stands) ? alsoIn(box.value) : null, currentPlace(storage));
     urgent?.ownerDocument?.documentElement.toggleAttribute('data-ring', ringing());   // and while it stands nothing on the page plays: the letter, its jokes and who eats it (letter.css, scenery.js), or a reel's faces (watch.js)
     keep();   // or keeps nothing of it, now that who to ring shows
     if (told !== before) { raise(); if (told) makeInSight({ grew: true }); }
@@ -1672,7 +1672,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (callsNow(kind) || goesAway(kind?.startsWith('own-') ? kind.slice(4) : null, Boolean(clip) || notes.some((note) => isLink(note) || !fewWords(note)))) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
-      noteUrgent(tab, answer.id, promised ? PROMISED : kind, { grown: grownUpTells(notes.join(' ')) });
+      noteUrgent(tab, answer.id, promised ? PROMISED : kind, { grown: grownUpTells(notes.join(' ')), also: callsNow(kind) || kind === 'own-die' ? alsoIn(notes.join(' ')) : null });
       keepSaid(tab, answer.id, notes);
       keepHelp(tab, answer.id, answer.help);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits

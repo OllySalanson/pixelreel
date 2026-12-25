@@ -4050,7 +4050,7 @@ device takes it off again). Delete it stands beside that and asks once (`startAw
 reel there to be rid of it.
 
 **Leave now** (`site/js/leave.js`, 24 Dec 2026) stands beside who to ring where whoever hurts somebody may come into the room, or have the phone next (`LEAVES` in
-`site/js/trouble-lines.js`: a child, home, somebody cared for, rape, somebody whose boss keeps their passport, somebody who cannot say, and beside "die" where they say who hurts them too, `alsoIn` in `site/js/trouble.js`). Closing the tab left the reel in the browser's history, to be opened and watched by
+`site/js/trouble-lines.js`: a child, home, somebody cared for, rape, somebody whose boss keeps their passport, somebody who cannot say, and beside "die" or an emergency where they say who hurts them too: `alsoIn` in `site/js/trouble.js`, and `sayUrgentToo`, which leaves the emergency's own words as they are and puts who to ring under them). Closing the tab left the reel in the browser's history, to be opened and watched by
 whoever looked there. One press, or Shift three times, as on the government's own services: the page is blank before anything else is done, the sound stops, what was
 typed goes from every tab, the reel made here is deleted with its key by an asking that outlives the page (`keepalive`), and the weather takes its place in the tab, so
 Back does not come to it. What it does is said under it, as it deletes. It opens nothing of the BBC's before it is pressed, and sends no word of where it came from. Not

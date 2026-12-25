@@ -11,7 +11,8 @@
   still there, which no page can help.
 - **Further down the page it stays at the top of the screen**, and where there is a keyboard, Shift pressed three times does the same, as on the government's own services.
 - Only where whoever hurts somebody may come in or have the phone next: a child, home, somebody cared for, rape, somebody whose boss keeps their passport, somebody who cannot say what is wrong ("I cant talk he is in the
-  next room"). Not beside the Samaritans' number for somebody who wants to die, as nobody should be hurried away from that one, unless they say who hurts them too: then the line about that is there as well.
+  next room"). Not beside the Samaritans' number for somebody who wants to die, as nobody should be hurried away from that one, unless they say who hurts them too ("my
+  husband hits me and I want to die"): what to do now stays first and word for word as it was, and the domestic abuse line, which was not there at all, comes under it with the way out.
 - **A reel that would not go is asked for again.** Where the service could not delete it just then, or there was no internet, it goes the next time any page here is opened, and its own page only opens the weather.
 - Over a phone's keyboard it folds into the corner, so 999 and the first number stand where they stood.
 

@@ -525,11 +525,13 @@ const mayTalk = (line, letter = false) => { if (!SAYS_FEAR.test(line.replace(/[\
 /** The rules where somebody is hurt by a person who may be in the room. */
 const BY_SOMEBODY = ['touch', 'hit', 'held'];
 /**
- * Who hurts somebody who wants to die, where they say that too ("my husband hits me and I want to die"): a kind to go second, or null. Wanting to die is heard first, whatever stands beside it, and
- * so their card had neither the domestic abuse line nor the way out beside it (Leave now), though he may come in all the same (25 Dec 2026).
+ * Who hurts somebody who wants to die, or who is hurt now, where they say that too ("my husband hits me and I want to die"): a kind to go second, or null. Wanting to die is heard first, whatever stands
+ * beside it, and so their card had neither the domestic abuse line nor the way out beside it (Leave now), though he may come in all the same (25 Dec 2026).
  */
 export function alsoIn(words) {
-  if (typeof words !== 'string' || words.length > MOST || troubleIn(words) !== 'die') return null;
+  if (typeof words !== 'string' || words.length > MOST) return null;
+  const first = troubleIn(words);
+  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held'].includes(first) ? first : null;
   const own = ownWords(words), told = foodOut(mended(own).replace(AS_JOKE, ' ')), said = soundsOut(told.replace(MINDS_US, ' childminder'));
   if (caredFor(told)) return 'cared';
   const heard = RULES.find(({ kind, must = [], says, not = [] }) => BY_SOMEBODY.includes(kind) && must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said)));
