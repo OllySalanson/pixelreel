@@ -2348,7 +2348,7 @@ describe('the end of a reel, under its picture', () => {
     // the last scene's name and words stayed under a picture that had given way to the end (round 65, Priya); now what the
     // end says where its page knows it, or nothing
     const player = readFileSync(root('site/js/player.js'), 'utf8');
-    assert.match(player, /\n {4}this\.title\.textContent = this\.intro \? reel\.asks \?\? reel\.title : state\.ended \? reel\.title : `\$\{state\.index \+ 1\}\. \$\{scene\.title\}`;/);
+    assert.match(player, /\n {4}this\.title\.textContent = this\.intro \? reel\.asks \?\? this\.root\.dataset\.asks \?\? reel\.title : state\.ended \? reel\.title : `\$\{state\.index \+ 1\}\. \$\{scene\.title\}`;/);
     assert.match(player, /\n {4}const ended = state\.ended && !this\.turn \? \(this\.endLine \? this\.lines\.indexOf\(this\.endLine\) : -1\) : null;\n {4}const on = this\.intro \? 0 : ended \?\? /);
     // every line of words is in the one place, and only the one shown is seen, so the room stays the tallest's
     const css = readFileSync(root('site/css/site.css'), 'utf8');
@@ -6384,7 +6384,7 @@ describe('a reel\'s next voice', () => {
         show: { reel: { title: 'Three scenes', intro: '', scenes }, clipFor: (scene) => clips[scene.say] },
         shown: -1, intro: true, played: false, wasEnded: false, warmed: new Set(), allWords: false, held: [], lastT: 0, scrubbing: false,
         live: { textContent: '' }, playKey: { children: [] }, nextKey: { setAttribute: quiet, removeAttribute: quiet }, big: { hidden: false, lastElementChild: {} },
-        root: { classList: { toggle: quiet } }, title: {}, end: null,
+        root: { dataset: {}, classList: { toggle: quiet } }, title: {}, end: null,
         tell: quiet, tellScene: quiet, showTurn: quiet, showSound: quiet, nextRests: () => false, keepKeys: quiet, markEndOver: quiet,
         showWords: quiet, tellPhone: quiet, keepAwake: quiet, paintProgress: quiet, wake: quiet, onEnd: quiet,
       });
