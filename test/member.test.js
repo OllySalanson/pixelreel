@@ -974,6 +974,18 @@ describe('the page of plans', () => {
     });
   });
 
+  it('has a plan that is sold no longer over the way to their account and not under it, and "Stopped" as big as a price where the seats stand one over another', async () => {
+    // the cheapest plan taken off the sofa: every plan on it costs more than theirs, so none is hidden to leave its seat
+    await open({ ...paying('ends', { name: 'Old', price: '£1', reels: 7 }), plans: [small, big] }, async ({ $ }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([$('plans-now').dataset.seat, $('plans-now').hidden, $('plans-mine').hidden], ['cat', false, false]);
+    });
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n#plans-pick:has\(#plans-now\[data-seat="cat"\]:not\(\[hidden\]\)\) \.seat-mine > \.btn \{ grid-row: 4; \}/);
+    assert.match(css, /@container plans \(width < 19\.5rem\) \{[^}]*\}[^@]*\.seat-price strong, \.seat\[data-lasts\] \.seat-price strong, :root\[data-font="opendyslexic"\] \.seat\[data-lasts\] \.seat-price strong \{ display: inline; font-size: 2\.2rem; \}/);
+  });
+
   it('offers nobody whose card has failed another plan, but the way to put it right', async () => {
     await open({ ...paying('late'), plans: [big] }, async ({ $, document, asked, went }) => {
       startPlans(doorWith(JO));
