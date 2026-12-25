@@ -25,7 +25,7 @@ import { firstPart } from './first-part.mjs';
 import { helpAsked, helpKept } from './official.mjs';
 import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMoment, noSignYet, ofNobodysOwn, ownPage, tellsOfThem, wasGiven, weighsHeavy } from './moment.mjs';
 import { WONT_SAYS } from './try.mjs';
-import { widest } from './letters.mjs';
+import { widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
 import { isLetter, quotesFor } from './slips.mjs';
