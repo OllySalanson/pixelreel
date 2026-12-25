@@ -15,7 +15,7 @@ import { WRITING_TITLE } from '../site/js/mine.js';
 import { qrSvg } from '../site/js/qr.js';
 import { onlyShown } from '../site/js/sheet.js';
 import { embedCode } from '../site/js/website.js';
-import { beforeKeys, HUSHED, keepStarts, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
+import { beforeKeys, HUSHED, keepStarts, lengthSaid, posterName, READY, ROOM, STEPS, STILL, stepOf, waitingFor, waitingWords, wholeSentences } from '../site/js/reels.js';
 import { SPRITES } from '../site/js/sprites.js';
 import { ICONS } from '../src/icons.js';
 import { INTRO } from '../src/reel.js';
@@ -1458,7 +1458,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     ...barTill(doorOn, path),
     count: (counting ? ` data-count="${escapeHtml(counting)}"` : '') + (doorOn?.counts && name !== 'owner' ? ` data-came${theirs ? '="sent"' : ''}` : ''),   // count.js counts the page's visits with Google Analytics, and came.js people, for the owner's numbers
     // a reel's page opened while its reel is made, which needs more room on a short screen than one made (boot.js)
-    opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : namedLong(links.reeltitle),
+    opened: ['queued', 'writing', 'recording'].includes(links.reelstate) ? ' data-opened="making"' : name === 'answer' ? ' data-beside' : namedLong(links.reeltitle),
     countedwith: counting ? (doorOn?.counts ? ', itself and with Google Analytics' : ' with Google Analytics') : '',
     // and those of the page's own script; before them all, the script of what the page is a picture of, and its pictures, which run and come before the rest of it is awake
     scripts: (facts.art ?? '').split(' ').filter(Boolean).map((file) => `<link rel="ahead" ${file.endsWith('.png') ? 'as="image"' : 'as="fetch" crossorigin'} fetchpriority="high" href="${escapeHtml(file)}">\n`).join('') + scriptsAhead(facts.first, '/site/js/main.js', facts.module),
@@ -1635,15 +1635,20 @@ export function watchPage(name, baseUrl, { listed = false, here = false, mic = f
   });
 }
 
+/** What the player of an answer's own page is called before Play. */
+const OR_WATCH = 'Or watch it';
+
 /**
- * The lasting page of drawn answer `name` (lasting.mjs): its cartoon, one press to play, then every word of it as a comic strip whose last picture is
+ * The lasting page of drawn answer `name` (lasting.mjs): the question, its answer in a sentence and who says so, its cartoon, one press to play, then all the rest of it as a comic strip whose last picture is
  * empty, for whoever is reading, with the box that makes one in it, and more of the questions. `lasts` is how many seconds each question's reel is (Saved.lengths).
  */
 export function lastingPage(name, baseUrl, { listed = false, here = false, mic = false, counting = null, door = null, lasts = null } = {}) {
-  const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say;
-  const player = playerHtml(name, { reel: { title: question, intro: says, scenes } })
+  const { question, search, scenes, from } = lastingOf(name), pictures = lastingReel(name).scenes.map(({ picture }) => picture), seconds = lasts?.get(question) ?? null, says = scenes[0].say, saysSo = from.find(({ aside }) => !aside);
+  const player = playerHtml(name, { reel: { title: question, intro: lastingReel(name).intro, scenes }, long: seconds ? lengthSaid(seconds * 1000) : null })
     .replace('<canvas', `<img class="reel-still" src="/watch/${name}/1.png" width="856" height="488" alt="" fetchpriority="high"><canvas`)
-    .replace(`<p class="reel-title">${escapeHtml(question)}</p>`, `<h1 class="reel-title" id="watch-title">${escapeHtml(question)}</h1>`);
+    // the question is the page's own, over it: before Play the player says what it is instead (player.js)
+    .replace('<div class="reel ', `<div data-asks="${OR_WATCH}" data-opens="drawn" class="reel `)
+    .replace(`<p class="reel-title">${escapeHtml(question)}</p>`, `<p class="reel-title">${OR_WATCH}</p>`);
   return sitePage('answer', baseUrl, {
     listed,
     counting,
@@ -1658,8 +1663,9 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
     values: {
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, and whether it hears
       boxed: here ? ' strip-box' : '', askhref: here ? '#mynotes-box' : '/#make',
-      reeltitle: escapeHtml(question), theplayer: player, long: seconds ? `A ${seconds}-second cartoon` : 'A short cartoon',
-      strip: scenes.map(({ caption, say }, i) => `<li><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488" loading="lazy" decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
+      reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
+      answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>.</p>` : '',
+      strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
       from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}.</p>` : '',
       others: moreAsked(question, { lasts })

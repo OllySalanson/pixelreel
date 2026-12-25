@@ -8,7 +8,12 @@ description: A question somebody asked, answered in a short cartoon.
 <section class="watch sky answer" aria-labelledby="watch-title">
   <canvas class="scene" data-scene="sky" aria-hidden="true"></canvas>
   <div class="wrap watch-in">
-    <p class="watch-what" data-quiet>{{long}}, read aloud.</p>
+    <!-- the answer itself, and who says so, before anything has to be pressed: whoever comes from a search came for a sentence -->
+    <div class="answer-head">
+      <h1 id="watch-title" data-quiet>{{reeltitle}}</h1>
+      <p class="answer-says" data-quiet>{{answersays}}</p>
+      {{answerfrom}}
+    </div>
     {{theplayer}}
     <div class="reel-turn" role="group" aria-label="What next" hidden>
       <button type="button" data-again>Again</button>
@@ -27,7 +32,7 @@ description: A question somebody asked, answered in a short cartoon.
 <section class="section strip-part" aria-labelledby="strip-title">
   <div class="wrap">
     <div class="strip-head">
-      <h2 id="strip-title"><span class="on-screen">Or read it.</span><span class="on-paper">{{reeltitle}}</span></h2>
+      <h2 id="strip-title"><span class="on-screen">Or read it all.</span><span class="on-paper">{{reeltitle}}</span></h2>
       <p class="on-paper strip-who">Name</p>
       <button class="btn btn-paper" type="button" id="strip-print">Print it</button>
     </div>

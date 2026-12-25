@@ -1097,7 +1097,7 @@ html[data-sound="off"] .reel-words:has(> p.on[data-loud]) > p[data-hush] { visib
    Play is the key under it, gold, as wide as Back, Play and Next will be, saying how long it takes; those two come as it plays, in the
    row's own height, so nothing moves. The sound key keeps its place, for somebody on a train. Pressing the picture plays it too. Not
    for whoever made it, nor on a full screen, where the keys may be off the picture */
-html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) {
+html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) {
   & .by-keys { visibility: hidden; }   /* its room is kept, as the reel's own words may need it */
   & .reel-big, & .reel-keys:not(.as-four) > :is(.reel-back, .reel-next) { display: none; }
   & .reel-keys:not(.as-four) { display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: var(--four, 0); }
@@ -1113,12 +1113,12 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 }
 /* on a phone the sound key, its words on two lines from the first (.stacked, over this), is no taller for them, and on the
    narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */
-@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
-@container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
+@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
+@container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
 /* and narrower still, where the four will take two rows (pairKeys, player.js), its two stand one over the other until the script has measured them: on a phone 320
    wide, and in the biggest letters, all under them went down a row, five seconds in, on a slow phone (25 Dec 2026) */
-@container reel (width < 18.5rem) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, [style]) { grid-template-columns: minmax(0, 1fr); } }
-@media (hover: hover) { html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
+@container reel (width < 18.5rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, [style]) { grid-template-columns: minmax(0, 1fr); } }
+@media (hover: hover) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four) > .reel-play:hover { background: #ffd970; } }
 
 /* and one of the site's own questions, sent on, is asked first (guess.js): three in a line-up, each a key as tall as it stands, its name a
    cream one at its feet. Play is still the one gold thing to press */

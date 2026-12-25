@@ -314,12 +314,17 @@
   // A name of two lines even in a small laptop's smaller letters (namedLong in service/site.mjs) needs a line more (NAME_REM).
   // Whoever made the reel has Change the words under its words too (--row, site.css), which the room round them can give with the
   // usual letters, or OpenDyslexic, but not where the lines are further apart as well (ROW_REM).
+  // The page of an answer (data-beside) has the answer over its player, so there they stand beside its picture on every such screen: under it, there was room for a picture of 200 pixels.
   const SHORT_REM = 40, WAIT_REM = 5, NAME_REM = 1.65, ROW_REM = 0.9;
   const short = () => {
     const rem = parseFloat(globalThis.getComputedStyle?.(root).fontSize) || 16;
     const room = SHORT_REM + (root.dataset.opened === 'making' ? WAIT_REM : 0) + (root.dataset.named === 'long' ? NAME_REM : 0) + (root.dataset.made && root.dataset.space > 1 ? ROW_REM : 0) + (root.dataset.space === '3' ? 2.5 : 0) + (root.dataset.font === 'opendyslexic' ? 5.5 : 0);
-    if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && innerHeight < room * rem) root.dataset.short = '';
+    if (globalThis.innerWidth >= 62 * 16 && innerWidth > innerHeight && (root.dataset.beside !== undefined || innerHeight < room * rem)) root.dataset.short = '';
     else delete root.dataset.short;
+    // on a phone that answer pushes the key under the picture off the first screen, so Play is over the picture, as on every other page, and from the first (data-low, site.css):
+    // it came with the player's own script, five seconds later on a slow line, with nothing until then to say the picture plays (25 Dec 2026)
+    if (root.dataset.beside !== undefined && innerWidth < 62 * 16) root.dataset.low = '';
+    else delete root.dataset.low;
   };
   short();
   // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has
