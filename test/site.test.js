@@ -1251,7 +1251,8 @@ describe('making a reel starts on the home page', () => {
     const cost = (door) => { const { rooms, room } = building({ values: { here: 'on' }, door }); return [rooms.find(({ id }) => id === 'cost').says, /<p>([^<]*)/.exec(room('cost').split('floor-answer')[1])[1].trim()]; };
     const door = { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 3, period: 'month' }, till: { seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£2', '$3'], least: { reels: 40, prices: { GB: '£2', US: '$3' } }, plans: [] } };
     assert.deepEqual(cost(door), ['3 free every month.', 'That is with a free account. No sign-up to start.']);
-    assert.equal(cost({ ...door, free: null })[1], '');
+    const none = building({ values: { here: 'on' }, door: { ...door, free: null } }).room('cost').replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(none, /free account|sign-up/i, 'where there is no free number, not a word of an account');
     // how many more, and for what: "From £2 or $3 a month" said neither what it buys nor which of the two is anybody's. In its own span, which goes by where they are (data-costs)
     const more = building({ values: { here: 'on' }, door }).room('cost');
     assert.equal(/<span data-costs="[^"]*">(.*)<\/span><\/p>/.exec(more)[1].replace(/<[^>]+>/g, '').trim(), 'Want more? 40 for £2 a month. See the prices');
@@ -3441,6 +3442,26 @@ describe('who reads', () => {
     // a reel asked more about from that box is read by whoever it names; beside a reel, by whoever read that one
     assert.deepEqual(noteRequest('abc', ['Why?'], { narrator: 'hugh' }), { next: 'abc', notes: ['Why?'], narrator: 'hugh' });
     assert.deepEqual(noteRequest('abc', ['Why?']), { next: 'abc', notes: ['Why?'] });
+  });
+
+  it('has the one key over the narrators say hello as whoever will read theirs, by name and by voice', async () => {
+    const { startVoice } = await import('../site/js/voice.js'), names = ['imogen', 'hugh'];
+    const cards = names.map((name) => { const hear = { dataset: { hear: `voice-${name}` } }, li = { querySelector: () => hear }; return { value: name, checked: false, closest: () => li }; });
+    const mine = { dataset: { hear: 'voice-imogen' } }, reader = { textContent: 'Imogen' }, heard = {}, stored = {};
+    const group = { dataset: { usual: 'imogen' }, querySelectorAll: (which) => (which.includes('radio') ? cards : []), addEventListener: (type, run) => { heard[type] = run; } };
+    const storage = { getItem: (key) => stored[key] ?? null, setItem: (key, value) => { stored[key] = String(value); }, removeItem: (key) => { delete stored[key]; } };
+    const given = { localStorage: storage, addEventListener: () => {}, dispatchEvent: () => {},
+      document: { documentElement: { dataset: {} }, getElementById: (id) => (id === 'voices' ? group : null), querySelector: (which) => (which === '[data-hear-mine]' ? mine : null), querySelectorAll: (which) => (which === '[data-reader]' ? [reader] : []) } };
+    const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      startVoice();
+      assert.deepEqual([reader.textContent, mine.dataset.hear], ['Imogen', 'voice-imogen']);
+      heard.change({ target: cards[1] });
+      assert.deepEqual([reader.textContent, mine.dataset.hear], ['Hugh', 'voice-hugh'], 'it said Hear Hugh, and played Imogen');
+    } finally {
+      for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
   });
 
   it('has a button for each accent, in the panel and on How it works, and one accent\'s voices in sight under them', () => {
