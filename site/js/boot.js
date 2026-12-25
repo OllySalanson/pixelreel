@@ -342,7 +342,7 @@
   // and what somebody is reading stays under the bar as they choose other letters, bigger ones or more room, and again once those letters have come, unless they have read on by then: bigger ones chosen half way down the privacy page left
   // them 2,500 pixels from their line in Chrome and Firefox (25 Dec 2026)
   let relaid = false;
-  new MutationObserver((changes) => { fit(); short(); relaid = changes.some(({ attributeName }) => ['data-font', 'data-size', 'data-space'].includes(attributeName)); if (relaid) keepsPlace(true); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+  new MutationObserver((changes = []) => { fit(); short(); relaid = changes.some(({ attributeName }) => ['data-font', 'data-size', 'data-space'].includes(attributeName)); if (relaid) keepsPlace(true); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
   // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
   // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
