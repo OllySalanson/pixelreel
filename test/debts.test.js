@@ -21,7 +21,7 @@ test('Whoever is frightened of a bill has National Debtline too, and everybody t
 });
 
 test('It goes under a home or food, never before either, and never in the way of danger', () => {
-  for (const words of ['im scared of the bailiffs coming', 'ive got no money for food and im behind on my rent']) {
+  for (const words of ['the bailiffs are evicting us tomorrow and im scared', 'ive got no money for food and im behind on my rent']) {
     const lines = who(words);
     assert.ok(lines.includes('National Debtline') && lines.indexOf('National Debtline') === lines.length - 1, `${words}: ${lines}`);
   }
@@ -57,4 +57,17 @@ test('However long, it is read at once', () => {
   for (const word of ['cant pay', 'behind on my', 'missed the', 'how do i', 'overdue']) owes(`${word} `.repeat(4000).slice(0, 39000));
   const { user, system } = process.cpuUsage(from);
   assert.ok((user + system) / 1000 < 400, `${(user + system) / 1000} ms`);
+});
+
+test('Where the bailiffs are all somebody says, who helps with a debt comes first, though it is shut', () => {
+  const card = (words, place = 'GB', at = DAY) => troubleWords(troubleIn(words), place, at, goesUnder(troubleIn(words), words));
+  for (const words of ['the bailiffs are coming tomorrow', 'bailiffs at my door now', 'help the bailiffs are here', 'i cant sleep the bailiffs are coming tomorrow']) for (const place of ['GB', 'GB-ENG', 'GB-SCT', 'GB-WLS']) {
+    for (const at of [DAY, Date.parse('2027-01-13T02:00:00Z')]) { const { first, lines } = card(words, place, at); assert.deepEqual([lines[0].who, first], ['National Debtline', ['There is free help with a debt, and with rent.']], `${words}, ${place}`); }
+    assert.ok(card(words, place).lines.length > troubleWords('street', place, DAY).lines.length, 'and everybody they had before');
+  }
+  assert.equal(card('the bailiffs are coming tomorrow', 'GB-NIR').lines[0].who, 'Advice NI');
+  assert.deepEqual(card('the bailiffs are coming tomorrow', 'US'), troubleWords('street', 'US', DAY), 'where there is no such line the card is as it was');
+  for (const words of ['im being evicted tomorrow and the bailiffs are coming', 'the bailiffs are throwing us out we have nowhere to go', 'im homeless and in debt', 'the bailiffs are throwing us out tomorrow', 'the bailiffs are coming to change the locks', 'the bailiffs are coming to take my house']) assert.deepEqual(card(words).first, troubleWords('street', 'GB', DAY).first, `${words}: a roof comes first`);
+  const moment = new Moment({ said: 'the bailiffs are coming tomorrow', rule: 'street', also: 'bailiffs' });
+  assert.deepEqual([moment.trouble, moment.also], ['street', 'bailiffs']);
 });
