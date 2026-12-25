@@ -449,6 +449,9 @@ export async function learnNames(storage, plays, draw, waits = SAID_MS) {
 /** The states of a reel still being made. */
 const MAKING = ['writing', 'queued', 'recording'];
 
+/** How often Your reels asks again after one still being made, while it is looked at, and how many times: for about six minutes, and a reel takes one or two. */
+export const MADE_MS = 10_000, MADE_ASKS = 36;
+
 /** What each poster is called with nothing drawn on it. */
 const unsigned = new WeakMap();
 
@@ -576,7 +579,27 @@ export function startMine() {
   const playOf = (id) => askPlay(plays, id);
   const picture = (poster, id) => {
     drawPicture(poster, id, plays);
-    playOf(id).then((play) => { if (typeof play?.taught === 'string') poster.querySelector('.poster-taught').textContent = play.taught; });
+    playOf(id).then((play) => {
+      if (typeof play?.taught === 'string') poster.querySelector('.poster-taught').textContent = play.taught;
+      follow(poster, id, play?.state);
+    });
+  };
+  // one still being made is asked after again, till it is ready: whoever left its page to wait here found WRITING on it until they loaded the page again (25 Dec 2026)
+  const making = new Map();
+  const follow = (poster, id, state) => {
+    const { timer, asks = 0 } = making.get(id) ?? {};
+    clearTimeout(timer);
+    if (!MAKING.includes(state)) {
+      if (making.delete(id)) { names(); tidy(); }
+      return;
+    }
+    const later = () => {
+      if (!block.contains(poster)) return;   // drawn afresh: the new one is asked after as it comes near
+      if (document.hidden) { making.set(id, { timer: setTimeout(later, MADE_MS), asks }); return; }
+      making.set(id, { asks: asks + 1 });
+      picture(poster, id);
+    };
+    making.set(id, asks < MADE_ASKS ? { timer: setTimeout(later, MADE_MS), asks } : { asks });
   };
   // and only as its poster comes near the screen (`looked`): every reel somebody made is listed, and a list of hundreds would
   // ask of them all, and draw all their pictures, before one was looked at. One it says has gone comes off the list then
@@ -704,7 +727,8 @@ export function startMine() {
           const name = newName(reel, box.value);
           if (!name) { done(''); return; }   // nothing to change: let be, as Cancel does
           updateMine(storage, reel.id, { name });
-          done('Renamed.');
+          // not of one taken off in another tab meanwhile, which has gone from the list by now
+          done(readMine(storage).some((one) => one.id === reel.id && one.name === name) ? 'Renamed.' : '');
         });
         cancel.addEventListener('click', () => done(''));
         box.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(''); });

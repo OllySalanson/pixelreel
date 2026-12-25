@@ -112,8 +112,8 @@ export const DONE_SAYS = 'Done. Your link has it. Nothing to send again.';
 export const BACK_SAYS = 'Back as it was, on your link too.';
 /** And where they leave a line whose answer never came, though the change had gone through. */
 export const LOST_SAYS = 'Your link has the new words. Undo puts the old ones back.';
-/** And where the line was changed on another device since this page was opened, so that it says `line` now: theirs is still in the box. */
-export const staleSays = (line) => `You changed this line somewhere else. It says this now: "${line}" Press Change it to use yours.`;
+/** And where it says something else by now (`line`), changed on another device, or here with the answer lost: theirs is still in the box. */
+export const staleSays = (line) => `This line is different now: "${line}" Press Change it to use yours.`;
 
 /**
  * Lets whoever made reel `id` (`key`) change its lines on its page, where `player` plays it: they press the words, under the picture or on a

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { fakeContext } from './fake-canvas.js';
 import { together } from '../site/js/together.js';
-import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MINE, MOST, nameWithSign, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords } from '../site/js/mine.js';
+import { askPlay, AWAY, awayMine, calledMine, keepAway, madeHere, newName, DELETED_SAYS, deleteMine, dropGone, HOME_MOST, forgetMine, freshTitles, keyHeaders, learnNames, MADE_ASKS, MADE_MS, MINE, MOST, nameWithSign, openedMine, putAway, readMine, rememberMine, startAway, startMine, startMineHere, takeKey, unreached, updateMine, WRITING_TITLE, FIND_FROM, findsReel, foundWords, findRank, SHELF, SHELF_ALL, SHELF_WIDE, tinsOf, whenWords } from '../site/js/mine.js';
 
 /** Stands in for the browser's localStorage. */
 const fakeStorage = (kept = {}) => ({
@@ -782,6 +782,80 @@ describe('Your reels, open in two tabs', () => {
     }
   });
 
+  // a reader of the code, 25 Dec 2026: whoever left a reel's page to wait here found WRITING on it until they loaded the page again
+  it('asks after one still being made until it is ready, while the page is looked at, and then no more', async () => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+    let asked = 0, now = 'writing';
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], { answer: () => { asked += 1; return { ok: true, status: 200, json: async () => ({ state: now }) }; } });
+    const pass = async (ms) => { mock.timers.tick(ms); await new Promise((done) => setImmediate(done)); await new Promise((done) => setImmediate(done)); };
+    try {
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      startMine();
+      await pass(0);
+      assert.equal(asked, 1);
+      await pass(MADE_MS);
+      assert.equal(asked, 2);
+      globalThis.document.hidden = true;
+      await pass(MADE_MS); await pass(MADE_MS);
+      assert.equal(asked, 2, 'not while nobody looks');
+      globalThis.document.hidden = false; now = 'recording';
+      await pass(MADE_MS);
+      page.elsewhere(MINE);   // drawn afresh meanwhile: one asks after it, not two
+      await pass(0);
+      const then = asked;
+      await pass(MADE_MS);
+      assert.equal(asked, then + 1);
+      now = 'ready';
+      await pass(MADE_MS);
+      const last = asked;
+      for (let n = 0; n < 5; n += 1) await pass(MADE_MS);
+      assert.equal(asked, last, 'and never again of one that is ready');
+      now = 'writing';
+      page.elsewhere(MINE);
+    } finally {
+      page.put();
+      mock.timers.reset();
+    }
+  });
+
+  it('gives up on one that never comes to anything', async () => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+    let asked = 0;
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], { answer: () => { asked += 1; return { ok: true, status: 200, json: async () => ({ state: 'recording' }) }; } });
+    try {
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      startMine();
+      for (let n = 0; n < MADE_ASKS + 20; n += 1) { mock.timers.tick(MADE_MS); await new Promise((done) => setImmediate(done)); await new Promise((done) => setImmediate(done)); }
+      assert.equal(asked, MADE_ASKS + 1);
+    } finally {
+      page.put();
+      mock.timers.reset();
+    }
+  });
+
+  it('says Renamed only of a reel that is still there to be', () => {
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none']);
+    try {
+      const list = page.elements.get('mine-list'), said = page.elements.get('mine-said');
+      rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+      rememberMine(page.stored, { id: id(2), title: 'Volcanoes', key: 'k2' });
+      startMine();
+      const rename = (to) => { page.press(list, 'Rename'); const box = list.querySelector('input'); box.value = to; box.closest('form').heard.get('submit')({ preventDefault() {} }); };
+      rename('  ');
+      assert.equal(said.textContent, '', 'nor of a box of spaces');
+      rename('Hot rocks');
+      assert.equal(said.textContent, 'Renamed.');
+      page.press(list, 'Rename');
+      const box = list.querySelector('input');
+      box.value = 'Lava';
+      forgetMine(page.stored, id(2));   // taken off in another tab meanwhile
+      box.closest('form').heard.get('submit')({ preventDefault() {} });
+      assert.deepEqual([said.textContent, page.shown(list)], ['', ['The water cycle']]);
+    } finally {
+      page.put();
+    }
+  });
+
   // 24 Dec 2026: a child's film about their own trouble was named, and drawn, on the first screen to whoever opened Pixel Reel next,
   // on the family's tablet and on a parent's own phone, signed in to the same account
   it('says on the home page only that there are some, never what one is called or how it looks', async () => {
@@ -890,7 +964,5 @@ describe('a reel renamed in Your reels', () => {
     for (const typed of ['', '   ', '\t\n', 'How tides work', ' How  tides work ']) assert.equal(newName(reel, typed), null, JSON.stringify(typed));
     assert.equal(newName({ ...reel, name: 'For Mum' }, 'For Mum'), null);
     assert.equal(newName({ ...reel, name: 'For Mum' }, 'How tides work'), 'How tides work', 'its own title, given back by name');
-    const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
-    assert.match(mine, /const name = newName\(reel, box\.value\);\n {10}if \(!name\) \{ done\(''\); return; \}[^\n]*\n {10}updateMine\(storage, reel\.id, \{ name \}\);\n {10}done\('Renamed\.'\);/, 'said only of a name that changed');
   });
 });

@@ -6,7 +6,7 @@
 import { count, reelName } from './count.js';
 import { lineUnderHead, lineUpRows } from './menu.js';
 import { unreached } from './mine.js';
-import { asker, whileItComes } from './older.js';
+import { asker, FRESH, whileItComes } from './older.js';
 import { copyText, countSent, phoneShare, sendWords } from './send.js';
 import { askForVideo, filmHere, madeVideo, onThisPage, sharesFiles, videoName, videoWords } from './video.js';
 
@@ -112,9 +112,10 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     // a line of it changed (line.js): the video had says the old one, so it is dropped, and the new one asked for as it is made
     const drop = () => { line += 1; file = had = null; whole = wanted = false; tries = 0; clearTimeout(again); again = setTimeout(() => fetchVideo(true), AGAIN_MS); };
     holder.addEventListener('reelline', drop);
-    // and one changed on their other device, while this page was out of sight: its film has another address since, and the one had here went on being sent, wrong time and all (25 Dec 2026)
+    // and one changed on their other device, while this page was out of sight: its film has another address since, and the one had here went on being sent, wrong time and all (25 Dec 2026). Asked of the service itself:
+    // the reel as it was saved on the device may be from before its film was made, or from before the line was changed
     const stillIt = async () => {
-      const { film, kind: which } = had, play = await inquire(`/r/${id}/play.json`, { cache: 'no-store' }).catch(() => null);
+      const { film, kind: which } = had, play = await inquire(`/r/${id}/play.json`, { cache: 'no-store', headers: FRESH }).catch(() => null);
       if (play?.state === 'ready' && had?.film === film && play[which] !== film) drop();
     };
     document.addEventListener('visibilitychange', async () => { if (document.hidden) return; if (had) await stillIt(); fetchVideo(); });   // asked for again when back

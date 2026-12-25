@@ -7,7 +7,7 @@
 // taken off, or when the service says its own copy has been deleted.
 // The top half touches no page, so Node can test it.
 import { deviceName } from './app.js';
-import { calledMine, readMine, updateMine } from './mine.js';
+import { calledMine, readAway, readMine, updateMine } from './mine.js';
 import { askToPlay, haveReel, lengthWords, posterName, showOf, unreached } from './reels.js';
 import { startShots } from './shots.js';
 import { FRESH, whileItComes } from './older.js';
@@ -225,6 +225,15 @@ export const KEPT_HERE_SAYS = 'Saved. It plays here with no internet.';
 export const KEEP_WORDS = 'Save to Your reels';
 
 /**
+ * Where nothing can be kept, or nothing here could open it (a private window, an iPhone in Lockdown Mode), the button goes, its room and all: it was there, and every press said that Pixel Reel
+ * could not be reached (25 Dec 2026).
+ */
+const notOffered = (button) => { if (button) { button.hidden = true; delete button.dataset.coming; } };
+
+/** Whether the browser is set to let no site keep anything, by what it throws. */
+const lockedOut = (err) => err?.name === 'SecurityError';
+
+/**
  * The button on a made reel's page that keeps it, or lets it go: <button id="watch-keep">,
  * which says what happened in #watch-keep-says. It is not seen until Peter has recorded the
  * reel's last line. Someone with Pixel Reel on their home screen has the reel kept without asking.
@@ -264,7 +273,8 @@ function startKeeping(holder) {
       if (kept) tell();   // before a fresh copy is asked for: on wifi that lets nothing through its key said Save, and a press took it off (24 Dec 2026)
       // kept before, or Pixel Reel is on the home screen: kept now, afresh, as a reel can be changed after it is made
       if (kept || (document.documentElement.dataset.app === 'on' && !('away' in holder.dataset))) await keep();   // but one that is on no list only where its maker says
-    } catch {
+    } catch (err) {
+      if (lockedOut(err)) { notOffered(button); return; }
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
     tell();
@@ -324,7 +334,9 @@ export function reelPoster(id, title, kind, words) {
  * page, and shows the part of the page it is in (hidden until there is something to show).
  */
 async function fillShelf(list) {
-  const reels = await keptReels().catch(() => []);
+  // but none that is on no list (AWAY), as it is somebody's own trouble: saved by hand it still plays from its link, and is not shown by name to whoever next loses the internet here
+  const away = new Set(readAway(deviceStorage()).map(({ id }) => id));
+  const reels = (await keptReels().catch(() => [])).filter(({ id }) => !away.has(id));
   if (!reels.length) return;
   const mine = new Map(readMine(deviceStorage()).map((reel) => [reel.id, calledMine(reel)]));   // the name its maker gave it, which only the list here has
   for (const { id, title, play } of reels) {
@@ -348,7 +360,7 @@ async function fillShelf(list) {
 }
 
 export function startKept() {
-  if (!('caches' in window)) return;   // nowhere to keep anything: the button stays out of sight
+  if (!('caches' in window) || !navigator.serviceWorker) { notOffered(document.getElementById('watch-keep')); return; }
   const holder = document.getElementById('watch');
   if (holder?.dataset.watch) startKeeping(holder);
   for (const list of document.querySelectorAll('ul[data-kept]')) fillShelf(list);
