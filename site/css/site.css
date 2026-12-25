@@ -878,7 +878,7 @@ html.reel-filling { overflow: hidden; }
    the player, and the page of one being made changes shape anyway: no room there for that one. But on the page of a reel that is ready
    everything under the picture went down as the script came, five seconds in on a slow phone, under the thumb of whoever was sent it (25 Dec 2026) */
 @media (min-width: 62rem) { .reel-words:has(> [data-held]) { min-height: 2lh; } }
-@media (max-width: 61.99rem) { #watch:not([data-state="ready"]) .reel-words > [data-held] { display: none; } }
+@media (max-width: 61.99rem) { :is(#watch:not([data-state="ready"]), .embed-in) .reel-words > [data-held] { display: none; } }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
