@@ -5,7 +5,7 @@ export const says = [
   'Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.',
   'Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.',
   'Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet\'s name.',
-  'Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.',
+  'Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters.',
   'Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else.',
   'Turn on two-step checks too, so a stolen password still isn\'t enough without your phone or security key confirming you.',
   'That\'s why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there.'

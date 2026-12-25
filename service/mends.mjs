@@ -43,7 +43,7 @@ export const MENDS = [
   { was: 'Some QR codes carry more spares than others, up to about a third extra. Those tougher ones survive a bigger tear, but look more crowded.',
     say: 'Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded.' },
   { was: "But a tear can still beat it if too much data is gone. Rip off a corner block or half the square, and there's nothing left to rebuild from.",
-    say: 'But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.' },
+    say: 'But the spares can\'t help if too much is gone. Rip off just one big corner, and many scanners can\'t even find their bearings.' },
 
   // what does a candle flame actually burn: its soot glows yellow, and a breath carries the vapour off
   { was: 'The yellow glow mostly comes from tiny soot heated white-hot in the flame. Cover it, and that vapour escapes as smoke.',
@@ -116,7 +116,7 @@ export const MENDS = [
     say: 'A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up.',
     caption: 'The water pushes back, and holds the ship up.' },
   { was: 'Water underneath presses up harder than water on top presses down, because it is squeezed by all above it. So upward push wins.',
-    say: 'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
+    say: 'Water presses harder the further down you go. Under the ship it presses up hard enough to hold its whole weight.',
     caption: 'Deeper water presses harder, and holds the ship up.' },
 
   // how does non-stick stick to the pan: the pits are in the metal and stay there; it is the coats that melt into one, and hold on in the pits
@@ -497,7 +497,36 @@ export const MENDS = [
   { was: 'Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. That gas has nowhere to go.',
     say: 'Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. Some of it leaks out, but a lot stays inside.' },
   { was: 'Small pockets of gas form, like bubbles rising in bread dough. Inside the firm wheel, they cannot drift away.',
-    say: 'Small pockets of gas grow around tiny specks left from the milk, such as hay dust. More specks make more holes.', title: 'Tiny specks', caption: 'Gas gathers around tiny specks from the milk.' }
+    say: 'Small pockets of gas grow around tiny specks left from the milk, such as hay dust. More specks make more holes.', title: 'Tiny specks', caption: 'Gas gathers around tiny specks from the milk.' },
+  // seventeen answers more, read against the web by one reader and tried by a second (25 Dec 2026)
+  { was: 'That\'s why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime.',
+    say: 'That\'s why birds carried miles away in baskets could still find their way home. Messages were even tied to them in wartime.', caption: 'Let go miles away, they still found home.' },
+  { was: 'First they steam the green beans, then soak them in hot water. Caffeine dissolves out, like colour from tea.',
+    say: 'First they wet the green beans with steam or hot water. In a long hot soak, caffeine dissolves out, like colour from tea.' },
+  { was: 'Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.',
+    say: 'Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters.', title: 'Each word multiplies', caption: 'One more random word means far more guesses.' },
+  { was: 'That\'s why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map.',
+    say: 'That\'s why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map.' },
+  { was: 'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
+    say: 'Water presses harder the further down you go. Under the ship it presses up hard enough to hold its whole weight.', caption: 'Further down, water presses harder, and holds the ship up.' },
+  { was: 'A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard.',
+    say: 'Phones with only a plain camera can often be fooled by a printed photo. The dots can\'t, as a flat photo has no real nose or eye sockets to measure.' },
+  { was: 'But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from.',
+    say: 'But the spares can\'t help if too much is gone. Rip off just one big corner, and many scanners can\'t even find their bearings.' },
+  { was: 'So it\'s always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it.',
+    say: 'Still, a torn code is often worth a try, if you\'re sure who put it there. The spares doing the quiet rebuilding might be exactly enough to save it.', title: 'Often worth a try' },
+  { was: 'A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed.',
+    say: 'Most toilets flush without power because water high in the tank falls by gravity. No motor or electricity is needed.' },
+  { was: 'Pressing the handle lifts a flap at the tank\'s bottom. It\'s like pulling the plug from a full bath.',
+    say: 'In many toilets, pressing the handle lifts a flap at the tank\'s bottom, like pulling a bath plug. In older British ones, it heaves the water up and over into a pipe instead.' },
+  { was: 'So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank.',
+    say: 'So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won\'t work, so leave it until the power is back.' },
+  { was: 'When a song is recorded, a microphone listens thousands of times every second. Each time, it notes how loud the sound is then.',
+    say: 'When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment.' },
+  { was: 'Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.',
+    say: 'Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off.', caption: 'The sound becomes a long list of numbers.' },
+  { was: 'When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song.',
+    say: 'When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

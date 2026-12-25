@@ -22,7 +22,7 @@
   ["Magnetic sense", "They sense Earth's magnetic field, like a needle.", "They sense Earth's magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead."],
   ["Familiar landmarks", "Rivers, roads and fields show the way home.", "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies."],
   ["Smells on wind", "Young birds learn smells carried home by wind.", "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one."],
-  ["Carried far away", "Released miles away, they still turned for home.", "That's why birds carried miles away in baskets still turned straight for home. Messages were even tied to them in wartime."],
+  ["Carried far away", "Let go miles away, they still found home.", "That's why birds carried miles away in baskets could still find their way home. Messages were even tied to them in wartime."],
   ["All of them together", "Sun, magnetism, smell and landmarks.", "So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about."]
  ] },
  "how-do-supermarkets-get-you-to-buy-more": { "question": "How do supermarkets get you to buy more?", "from": [["WFAE, a public radio station, on why the milk is at the back", "https://www.wfae.org/2014-08-01/everyone-goes-to-the-store-to-get-milk-so-whys-it-way-in-the-back"], ["GOV.UK, on the rules for sweets by the till", "https://www.gov.uk/government/publications/restricting-promotions-of-products-high-in-fat-sugar-or-salt-by-location-and-by-volume-price/restricting-promotions-of-products-high-in-fat-sugar-or-salt-by-location-and-by-volume-price-implementation-guidance"]], "scenes": [
@@ -64,7 +64,7 @@
   ["Strong passwords", "Long, and different everywhere.", "Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all."],
   ["Fast guessing", "Computers test common passwords first.", "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately."],
   ["Random words", "Random beats clever patterns.", "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name."],
-  ["Length multiplies", "Each character multiplies the trials.", "Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer."],
+  ["Each word multiplies", "One more random word means far more guesses.", "Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters."],
   ["Never reuse", "One leak tries everywhere else.", "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else."],
   ["Two-step checks", "A stolen password alone isn't enough.", "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you."],
   ["Why leaks matter", "Old leaks explain later break-ins.", "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."]
@@ -93,7 +93,7 @@
   ["A huge magnet", "Earth's field spreads out from pole to pole.", "So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles."],
   ["It twists to match", "Small magnets twist to match big ones.", "Put a small magnet near a big one and it twists to match, as dropped iron filings swing into lines. Your needle does the same thing."],
   ["Magnetic north", "Magnetic north is near, not at, true north.", "It points to magnetic north, which sits near, but not exactly at, the top of the Earth. So maps need a small correction for the difference."],
-  ["Use it wisely", "Metal nearby can pull a compass off.", "That's why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map."]
+  ["Use it wisely", "Metal nearby can pull a compass off.", "That's why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map."]
  ] },
  "how-does-a-fridge-keep-cold": { "question": "How does a fridge keep cold?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/refrigerator.html"]], "scenes": [
   ["Heat moved out", "A fridge moves heat from inside to your kitchen.", "A fridge keeps things cold by moving heat outside. Inside heat ends up as warm air in your kitchen."],
@@ -108,7 +108,7 @@
   ["It floats", "The water pushes back, and holds the ship up.", "A ship floats because it pushes aside as much water as it weighs. The water around it pushes back, and holds it up."],
   ["Mostly empty", "A ship is wide, hollow steel, mostly air.", "Steel is heavy, of course. But a ship is mostly empty space, spread wide to push lots of water aside."],
   ["Pushing water back", "Press down in water, and it pushes back harder.", "Think of pressing a big empty bucket down in a bath. The water pushes back harder the deeper you press."],
-  ["More push from below", "Deeper water presses harder, and holds the ship up.", "The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight."],
+  ["More push from below", "Further down, water presses harder, and holds the ship up.", "Water presses harder the further down you go. Under the ship it presses up hard enough to hold its whole weight."],
   ["It settles", "It sinks until the lift matches its weight.", "As the ship sinks a little, it pushes more water aside and gets more lift. It stops when the lift matches its weight."],
   ["Loaded sits lower", "More cargo means more water pushed aside, sitting deeper.", "That's why a loaded ship sits lower in the water than an empty one. The painted line shows how deep it is allowed to sink."]
  ] },
@@ -127,7 +127,7 @@
   ["Saved as numbers", "It saves numbers, not your photo.", "It turns that shape into numbers and saves them as a private template, not a photo. Later, it does the same sum and compares."],
   ["Every unlock", "It rechecks, quickly, even in darkness.", "When you look at it, the phone flashes those dots again and reads your shape from how they land. It works in the dark too."],
   ["Close enough counts", "Small changes still match.", "Your face changes a little every day, so the match need not be perfect. Glasses, a beard or a slight turn can still pass."],
-  ["A photo fails", "Flat photos have no depth to read.", "A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard."],
+  ["A photo fails", "Flat photos have no depth to read.", "Phones with only a plain camera can often be fooled by a printed photo. The dots can't, as a flat photo has no real nose or eye sockets to measure."],
   ["PIN as backup", "No match? Your PIN still opens it.", "If it cannot match you, perhaps because your face is covered, it stays locked. Then your PIN is the backup, and that is why it's there."]
  ] },
  "how-does-a-plane-stay-up": { "question": "How does a plane stay up?", "search": "How does a plane stay in the air?", "from": [["NASA", "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/bernoulli-and-newton/"]], "scenes": [
@@ -145,25 +145,25 @@
   ["Finding the corners", "The scanner finds the corners to read what's left.", "First, the scanner finds the three big corners to get its bearings. Then it reads whatever blocks are still clear and undamaged."],
   ["Rebuilding the gaps", "Leftovers can work out what's been torn away.", "The spare clues let it work out the gaps, like guessing a word you half-heard across a noisy room. It fills in the missing bits."],
   ["How much spare", "Some codes carry more spares than others.", "Some QR codes carry more spares than others. The toughest can lose nearly a third of their pattern and still work, but they look more crowded."],
-  ["Too far gone", "Tear away too much, and it can't rebuild it.", "But a tear can still beat the spares if too much is gone. Rip off half the square and a big corner goes too, leaving too little to rebuild from."],
-  ["Try it anyway", "Worth a scan - the spares may save it.", "So it's always worth trying to scan a damaged code. The spares doing the quiet rebuilding might be exactly enough to save it."]
+  ["Too far gone", "Tear away too much, and it can't rebuild it.", "But the spares can't help if too much is gone. Rip off just one big corner, and many scanners can't even find their bearings."],
+  ["Often worth a try", "Worth a scan - the spares may save it.", "Still, a torn code is often worth a try, if you're sure who put it there. The spares doing the quiet rebuilding might be exactly enough to save it."]
  ] },
  "how-does-a-toilet-flush-with-no-power": { "question": "How does a toilet flush with no power?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/howtoiletswork.html"], ["Wikipedia, on flush toilets", "https://en.wikipedia.org/wiki/Flush_toilet"]], "scenes": [
-  ["No power needed", "Gravity alone does the flushing.", "A toilet flushes without power because water high in its tank falls by gravity. No motor or electricity is needed."],
-  ["Pull the plug", "The handle lifts the tank flap.", "Pressing the handle lifts a flap at the tank's bottom. It's like pulling the plug from a full bath."],
+  ["No power needed", "Gravity alone does the flushing.", "Most toilets flush without power because water high in the tank falls by gravity. No motor or electricity is needed."],
+  ["Pull the plug", "The handle lifts the tank flap.", "In many toilets, pressing the handle lifts a flap at the tank's bottom, like pulling a bath plug. In older British ones, it heaves the water up and over into a pipe instead."],
   ["Water rushes", "Tank water rushes through the bowl jets.", "Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend."],
   ["Over the bend", "The water rushes over the bend and away.", "In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through."],
   ["Flap drops shut", "The tank is empty, and the flow stops.", "When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush."],
   ["Tank refills", "Mains pressure refills it; the float switches it off.", "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level."],
-  ["Still works", "A power cut does not stop this toilet.", "So in a power cut, that toilet can still flush again. It only needs water pressure to refill its tank."]
+  ["Still works", "A power cut does not stop this toilet.", "So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won't work, so leave it until the power is back."]
  ] },
  "how-does-a-whole-song-fit-in-a-phone": { "question": "How does a whole song fit in a phone?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/how-mp3players-work.html"], ["Wikipedia, on MP3", "https://en.wikipedia.org/wiki/MP3"]], "scenes": [
   ["A song becomes numbers", "A song is numbers, squeezed very small.", "A song becomes numbers, squeezed very small, and saved in your phone. Pressing play turns those numbers back into sound again."],
-  ["Listening very fast", "A microphone samples sound thousands of times a second.", "When a song is recorded, a microphone listens thousands of times every second. Each time, it notes how loud the sound is then."],
-  ["Numbers on and off", "The notes become a long list of numbers.", "Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off."],
+  ["Listening very fast", "A microphone samples sound thousands of times a second.", "When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment."],
+  ["Numbers on and off", "The sound becomes a long list of numbers.", "Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off."],
   ["Squeezed smaller", "Compression drops sounds you hardly hear.", "Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot."],
   ["Stored in a chip", "A chip of tiny switches holds the song.", "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy."],
-  ["Press play", "Play un-squeezes the numbers back into sound.", "When you press play, the phone unsqueezes the numbers and turns them back into changing loudness. A tiny speaker vibrates the air, and you hear the song."],
+  ["Press play", "Play un-squeezes the numbers back into sound.", "When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song."],
   ["Thousands of songs", "Small files mean thousands of songs fit.", "So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears."]
  ] },
  "how-does-autocorrect-guess-your-word": { "question": "How does autocorrect guess your word?", "from": [["Peter Norvig, on how to write a spelling corrector", "https://www.norvig.com/spell-correct.html"], ["Wikipedia, on autocorrection", "https://en.wikipedia.org/wiki/Autocorrection"]], "scenes": [
@@ -620,7 +620,7 @@
   ["A new wake-up", "Machines replaced daylight and the knocker.", "So waking shifted from daylight and other people to a small machine. But we still wake to someone else's timetable."]] },
  "how-do-they-get-the-caffeine-out-of-coffee": { "question": "How do they get the caffeine out of coffee?", "from": [["Scientific American","https://www.scientificamerican.com/article/how-is-caffeine-removed-t/"],["the National Coffee Association of the USA","https://www.aboutcoffee.org/beans/decaf-coffee/"]], "scenes": [
   ["Washed out", "Caffeine is washed out before roasting.", "They wash caffeine out before roasting, while beans are still green. Then they roast them as usual."],
-  ["Steep the beans", "Hot water draws caffeine from green beans.", "First they steam the green beans, then soak them in hot water. Caffeine dissolves out, like colour from tea."],
+  ["Steep the beans", "Hot water draws caffeine from green beans.", "First they wet the green beans with steam or hot water. In a long hot soak, caffeine dissolves out, like colour from tea."],
   ["Swiss Water", "Charcoal traps the caffeine and lets the flavour stay.", "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine."],
   ["Carbon dioxide", "Squeezed gas pulls the caffeine out.", "Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine."],
   ["Solvent wash", "Washing grabs the caffeine, and steam cleans the beans.", "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid."],

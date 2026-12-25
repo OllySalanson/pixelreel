@@ -8,7 +8,7 @@ export const says = [
   'So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles.',
   'Put a small magnet near a big one and it twists to match, as dropped iron filings swing into lines. Your needle does the same thing.',
   'It points to magnetic north, which sits near, but not exactly at, the top of the Earth. So maps need a small correction for the difference.',
-  'That\'s why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map.'
+  'That\'s why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map.'
 ];
 export const seconds = [5.8, 7.4, 7.9, 7.2, 7.6, 8.3, 8.1];
 
