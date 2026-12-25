@@ -68,12 +68,26 @@ const endsTrimmed = (words) => words.split('\n').map((line) => {
 /** What is said of writing that is too much for one reel, and of a Word document, which is taken as writing is. */
 const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
 
+const BARE = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.){1,4}(?:com|org|uk|ie|scot|wales|cymru|london|gov|edu|eu|info)(?:\/\S*)?$/i, NO_SITE = /^(?:co|org|gov|ac|nhs|ltd|me|sch)\.uk$/i;
+/** A line that asks for something: beside "Come to our sale on Saturday, free cake", an address is a part of what is said. */
+const ASKS = /\?["'\u201d\u2019)]*$|^\W*(?:what|who|how|why|when|where|which|is|are|can|does|do|please|explain|summari[sz]e|tell|show|read|make|turn)\b/i;
+/** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link; but "amazon.com", which nobody here can read, is the name of a thing to explain. */
+const addressed = (said) => {
+  const note = said.replace(/[.,]$/, '');
+  return !BARE.test(note) || NO_SITE.test(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? said : `https://${note}`;
+};
+/** The notes a note is (apartFromLinks), with such an address on a line beside what is asked of it too. */
+const withAddress = (note) => {
+  const lines = note.split('\n').map((line) => line.trim()), one = lines.some((line) => ASKS.test(line)) || lines.every((line) => BARE.test(line));
+  return [note, ...(one ? [lines.map(addressed).join('\n')] : [])].map(apartFromLinks).find((apart) => apart.length > 1) ?? [addressed(note)];
+};
+
 /** What the visitor asked for, tidied to one line, or a TryError saying why it will not do. */
 export function tidyAbout(about) {
   if (typeof about !== 'string') throw new TryError(NOTHING_SAYS);
   if (farTooLong(about.length, ABOUT_MAX)) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
   // control characters would let a request break out of the line it is quoted on
-  const words = plain(about).replace(/\s+/g, ' ').trim();
+  const words = addressed(plain(about).replace(/\s+/g, ' ').trim());
   if (!saysSomething(words)) throw new TryError(NOTHING_SAYS);
   if (words.length > ABOUT_MAX) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
   // every web address in a few words is read: a video, a site that turns Claude away or a PDF is said now, and costs nothing
@@ -112,7 +126,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (notes.some((note) => typeof note === 'string' && farTooLong(note.length, LINK_MAX))) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
-  const tidied = notes.map((note) => (typeof note === 'string' ? plain(note).replace(/\s+/g, ' ').trim() : ''));
+  const tidied = notes.map((note) => (typeof note === 'string' ? addressed(plain(note).replace(/\s+/g, ' ').trim()) : ''));
   if (!tidied.every(noteFits)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   // a note of only marks ("???") says nothing, and is left out: with nothing else, it is turned away for free (saysSomething)
   const kept = tidied.filter(saysSomething);
@@ -133,7 +147,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
-  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
+  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => withAddress(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
   if (!orNone) refuseLinks(kept);   // as beside a reel
   // the link beside them, one as in the box, is not of the writing, and has a length of its own: the box cut a long text to fit, and was then told it was too much (24 Dec 2026)

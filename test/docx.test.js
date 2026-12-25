@@ -288,13 +288,41 @@ describe('a Word document', () => {
     const picture = (wide, high) => `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${wide * 360000}" cy="${high * 360000}"/><a:graphic><a:graphicData><pic:pic><pic:blipFill/></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
     assert.equal(wordsOfDocx(docx(para('What does it say?') + picture(15, 20))), `What does it say?\n${PICTURE_HERE}`);
     assert.equal(wordsOfDocx(docx(picture(5, 3) + para('Dear Sam'))), '\nDear Sam', 'a logo is not one');
-    assert.equal(wordsOfDocx(docx('<w:p><w:r><w:drawing><wp:inline><wp:extent cx="5400000" cy="7200000"/><c:chart/></wp:inline></w:drawing></w:r></w:p>')), '', 'nor is a chart');
     // as older Word has one, and a table put in from Excel (25 Dec 2026)
     const older = (wide, high, id = 'a', of = 'pict') => `<w:p><w:r><w:${of}><v:shape id="${id}" type="#_x0000_t75" style="position:absolute;width:${wide}pt;height:${high}pt;z-index:1"><v:imagedata r:id="rId5" o:title=""/></v:shape></w:${of}></w:r></w:p>`;
     assert.equal(wordsOfDocx(docx(para('What does it say?') + older(450, 300) + older(450.5, 250, 'b', 'object'))), `What does it say?\n${PICTURE_HERE}\n${PICTURE_HERE}`);
     const beside = (...parts) => `<w:p>${parts.map((one) => (one.startsWith('<') ? one.slice(5, -6) : `<w:r><w:t xml:space="preserve">${one}</w:t></w:r>`)).join('')}</w:p>`;
     assert.equal(wordsOfDocx(docx(beside(older(450, 300), 'Dear Ada') + beside('Here:', older(450, 300), older(450, 300), 'It is due.'))), `${PICTURE_HERE}\nDear Ada\nHere:\n${PICTURE_HERE}\n${PICTURE_HERE}\nIt is due.`, 'on a line of its own, whatever it stands beside');
     assert.equal(wordsOfDocx(docx(older(140, 85) + para('Dear Sam'), { 'word/header1.xml': `<w:hdr>${older(450, 450, 'WordPictureWatermark1')}${older(90, 40)}</w:hdr>` })), '\nDear Sam', 'a logo is not one, nor what is printed faintly behind the words');
+    // a chart, or a drawing of boxes and arrows, went without a word, and its reel said nothing of it (25 Dec 2026)
+    const drawn = (inside, cy) => `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="5400000" cy="${cy}"/>${inside}</wp:inline></w:drawing></w:r></w:p>`;
+    for (const inside of ['<c:chart r:id="rId5"/>', '<dgm:relIds r:dm="rId6"/>']) {
+      assert.equal(wordsOfDocx(docx(para('Sales are up.') + drawn(inside, 7_200_000))), `Sales are up.\n${PICTURE_HERE}`);
+      assert.equal(wordsOfDocx(docx(para('Sales are up.') + drawn(inside, 720_000))), 'Sales are up.\n', 'nor is a small chart');
+    }
+  });
+
+  // "if you break clause 2" is no use where every clause is a dash: the numbers Word shows are kept in a file of their own (25 Dec 2026)
+  it('has each item of a list numbered as Word shows it', () => {
+    const item = (words, id = 1, level = 0) => `<w:p><w:pPr><w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="${id}"/></w:numPr></w:pPr><w:r><w:t>${words}</w:t></w:r></w:p>`;
+    const level = (n, way, text, start = 1) => `<w:lvl w:ilvl="${n}"><w:start w:val="${start}"/><w:numFmt w:val="${way}"/><w:lvlText w:val="${text}"/></w:lvl>`;
+    const list = (id, ...levels) => `<w:abstractNum w:abstractNumId="${id}">${levels.join('')}</w:abstractNum>`, num = (id, of, over = '') => `<w:num w:numId="${id}"><w:abstractNumId w:val="${of}"/>${over}</w:num>`;
+    const numbering = `<w:numbering xmlns:w="x">${list(0, level(0, 'decimal', '%1.'), level(1, 'decimal', '%1.%2'), level(2, 'lowerLetter', '(%3)'))}${list(1, level(0, 'bullet', '\u00b7'))}${list(2, level(0, 'upperRoman', 'Part %1', 3))}${num(1, 0)}${num(2, 1)}${num(3, 2)}${num(4, 0, '<w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride>')}</w:numbering>`;
+    const body = para('Tenancy') + item('Pay the rent.') + item('Keep no pets.') + item('A caged bird is allowed.', 1, 1) + item('It must be small.', 1, 2) + item('Nor two.', 1, 2) + item('Do not sublet.') + item('A bullet', 2) + item('Money', 3) + item('Rules', 3) + item('Begun again', 4) + item('and on', 4) + item('Nobody knows', 9);
+    const read = (files) => wordsOfDocx(docx(body, files)).split('\n');
+    assert.deepEqual(read({ 'word/numbering.xml': numbering }), ['Tenancy', '1. Pay the rent.', '2. Keep no pets.', '2.1 A caged bird is allowed.', '(a) It must be small.', '(b) Nor two.', '3. Do not sublet.', '- A bullet', 'Part III Money', 'Part IV Rules', '1. Begun again', '2. and on', '- Nobody knows']);
+    // a clause under a heading numbered some other way has no number that can be known: "1.3" stood where Word shows "2.1"
+    assert.equal(wordsOfDocx(docx(para('Rent') + item('Pay it.', 1, 1) + para('Pets') + item('Keep none.', 1, 1), { 'word/numbering.xml': numbering })), 'Rent\n- Pay it.\nPets\n- Keep none.');
+    // nor has one in a list whose headings have their number from their style, which says no more of it here: "(c)" stood where Word shows "(a)" of the next heading
+    const styled = `<w:numbering xmlns:w="x">${list(0, level(0, 'decimal', '%1.').replace('<w:numFmt', '<w:pStyle w:val="Heading1"/><w:numFmt'), level(1, 'lowerLetter', '(%2)'))}${num(1, 0)}</w:numbering>`;
+    assert.equal(wordsOfDocx(docx(para('Rent') + item('Pay it.', 1, 1) + para('Pets') + item('Keep none.', 1, 1), { 'word/numbering.xml': styled })), 'Rent\n- Pay it.\nPets\n- Keep none.');
+    const nought = `<w:numbering xmlns:w="x">${list(0, level(0, 'decimal', 'Step %1', 0))}${num(1, 0)}</w:numbering>`;
+    assert.equal(wordsOfDocx(docx(item('Wash.') + item('Dry.'), { 'word/numbering.xml': nought })), '- Wash.\nStep 1 Dry.', 'nor one with a mark that has no number here');
+    // and a file of a kilobyte that says a list has thirty million levels takes no longer than any other
+    const began = performance.now(), many = (n) => `<w:numbering xmlns:w="x">${list(0, level(n, 'decimal', '%1.'), level(0, 'decimal', '%1'.repeat(100_000)))}${num(1, 0, `<w:lvlOverride w:ilvl="${n}"><w:startOverride w:val="1"/></w:lvlOverride>`)}</w:numbering>`;
+    for (const n of [30_000_000, 4_294_967_294, -1, 'x']) assert.match(wordsOfDocx(docx(item('Pay it.').repeat(300) + item('Pay it.', 1, n), { 'word/numbering.xml': many(n) })), /Pay it\.$/);
+    assert.ok(performance.now() - began < 2000, `${Math.round(performance.now() - began)} ms`);
+    for (const files of [{}, { 'word/numbering.xml': '<w:p' }, { 'word/numbering.xml': ' '.repeat(LIST_MAX + 1) }]) assert.deepEqual(read(files).slice(0, 3), ['Tenancy', '- Pay the rent.', '- Keep no pets.'], 'with no numbers to be had, dashes');
   });
 
   it('has nothing to say for a document of pictures alone', () => {

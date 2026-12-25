@@ -253,12 +253,21 @@ const tidy = (words) => words.replace(/[\u00ad\u200b\u2060]/g, '').replace(/\s+/
 const count = (lines) => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
 
 /** The lines without any run of three or more that are links and nothing else: menus, and what else there is to read. A heading that is a link is a story's, on a page of them, and stays. */
+const OF_THE_SITE = /\b(?:share|follow|find us|connect|related|recommended|popular|trending|latest|top|more|also|next|articles|stories|news|posts|videos|events|touch|partners|sponsors|cookies|websites?|tags?|tagged|topics?|categor\w+|filed|posted|contents|pages?|sections?|article|guide|jump|skip|menu|browse|languages?|subscribe|sites?|links?|navigation)\b/i;
+const ITEM = /^(?:- |\w{1,3}\. )/;
+/** True for list items that are links where the line before them ends in a colon and asks for them, as "You will need these forms:" does, and not as "Share this:" does. */
+const isAskedFor = (before, run) => Boolean(before) && !before.link && /:$/.test(before.text) && before.text.split(' ').length >= 3 && !OF_THE_SITE.test(before.text) && run.length <= 20;
 function withoutMenus(lines) {
   const kept = [];
   for (let at = 0; at < lines.length;) {
     let end = at;
     while (end < lines.length && lines[end].link) end++;
-    if (end - at < 3) kept.push(...lines.slice(at, Math.max(end, at + 1)));
+    // the list that was asked for, and not a lone link after it: with "Next step" under them, all the forms went
+    let items = at;
+    while (items < end && ITEM.test(lines[items].text)) items++;
+    const asked = end - at > 2 && items - at > 1 && isAskedFor(kept.at(-1), lines.slice(at, items));
+    if (asked) end = items;
+    if (asked || end - at < 3) kept.push(...lines.slice(at, Math.max(end, at + 1)));
     at = Math.max(end, at + 1);
   }
   return kept;
@@ -381,7 +390,7 @@ export function pageReader() {
       // a tick or a cross that is a picture is all its cell says
       const cell = !dropped && !unseen(attribs) && rows.at(-1)?.cells.at(-1), pictured = cell && (name === 'img' ? attribs.alt : (name === 'svg' || attribs.role === 'img') && attribs['aria-label']);
       if (pictured) cell.alt ||= tidy(pictured);
-      const asks = !dropped && 'aria-expanded' in attribs && opened.some((one) => /^h[1-6]$/.test(one.name)) && !unseen(attribs);
+      const asks = !dropped && 'aria-expanded' in attribs && opened.some((one) => /^h[1-6]$/.test(one.name)) && !unseen(attribs) && !(name === 'button' && tidy(now.all()));   // beside a heading's own words, it is "Manage"
       if (asks) for (const its of [...(attribs['aria-controls'] ?? '').split(/\s+/), attribs.id]) if (its) opens.add(its);
       const answer = opens.has(attribs.id) || opens.has(attribs['aria-labelledby']);
       const drop = (NEVER.has(name) && !(asks && name === 'button')) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && !answer && name !== 'body' && name !== 'html');
