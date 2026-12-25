@@ -84,6 +84,7 @@ import { DiskStore } from '../service/store.mjs';
 import { Hearing } from '../service/hear.mjs';
 import { promiseOnly, troubleIn } from '../site/js/trouble.js';
 
+process.env.PIXELREEL_FLOW_TILL ??= '1';
 const port = Number(process.argv[2]) || 8790;
 const pace = Number(process.env.PIXELREEL_FLOW_PACE ?? 1);
 const baseUrl = `http://localhost:${port}`;
@@ -309,7 +310,7 @@ const alike = process.env.PIXELREEL_FLOW_ALIKE;
 const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
 let companies = null;   // the page the companies to sign in with stand in on (frontDoor)
-const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;
+const door = process.env.PIXELREEL_FLOW_DOOR !== '0' ? await frontDoor() : null;
 const handover = new Handover({ secret: 'the flow stand\'s own', url: baseUrl });
 const serviceOf = (made) => createService({ reels: made, baseUrl, writer, limits, log, fresh: true, kept, hearing, door, handover, money: door?.money ?? null, counting: measurementOf(process.env.PIXELREEL_FLOW_COUNT), trustProxy: Number(process.env.PIXELREEL_TRUST_PROXY) || 0 });
 let copy = { reels, service: serviceOf(reels) };   // the one that answers
