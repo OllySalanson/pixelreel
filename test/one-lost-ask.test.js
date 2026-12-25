@@ -2,6 +2,7 @@
 // for it but that it is trying again (two readers of the code, 25 December 2026).
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
+import { AWAY } from '../site/js/mine.js';
 import { Moment } from '../site/js/quiet.js';
 import { watching } from './watched.js';
 
@@ -90,7 +91,7 @@ it('whoever made it is told who can watch it, and that it stays', () => waits({ 
 
 it('a simpler one of a reel that is on no list is on none either, and of an ordinary one is on the list as ever', async () => {
   for (const [moment, listed] of [['child', false], ['everyday', true]]) {
-    const next = { id: 'thesimpleronethatisnext', title: 'Your reel', key: 'n'.repeat(32), watch: '/r/thesimpleronethatisnext', state: 'writing' }, device = mine();
+    const next = { id: 'thesimpleronethatisnew', title: 'Your reel', key: 'n'.repeat(32), watch: '/r/thesimpleronethatisnew', state: 'writing' }, device = mine();
     let answered = 0;
     await waits({ state: 'ready', device, now: () => ({ state: 'ready', title: 'Tea', moment }), browser: { AbortController, fetch: async (path) => {
       if (path === '/try') answered++;
@@ -98,7 +99,7 @@ it('a simpler one of a reel that is on no list is on none either, and of an ordi
     } } }, async ({ pass }) => {
       await pass(1500);
       globalThis.document.querySelector('[data-remake="simpler"]').click();
-      await pass(500);
+      for (let i = 0; i < 200 && !device.all[moment === 'child' ? AWAY : 'pixelreel-mine']?.includes(next.id); i++) { await new Promise((done) => { setImmediate(done); }); await pass(50); }   // the press is given its word by the browser, in its own time
       assert.equal(answered, 1, moment);
       const list = JSON.parse(device.all['pixelreel-mine'] ?? '[]').map((one) => one.id);
       assert.equal(list.includes(next.id), listed, moment);

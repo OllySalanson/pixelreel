@@ -16,7 +16,15 @@ it('a reel guessed at still ends on its answer though one recording has to be as
   const lines = ['Popcorn pops because water inside turns to steam.', 'A kernel has a hard, tight shell.', 'Heat makes the water boil.', 'The shell splits.', 'Foam rushes out.', 'Shake the pan.'], reel = reelOf(lines, 'Popcorn');
   let failed = false;
   const answer = (path) => (path.includes('/play.json') ? { state: 'ready', title: reel.title, reel, clips: clipsOf(lines), playful: true, taught: 'Steam bursts it.', from: { what: 'question' }, guess: guessFor('Why does popcorn pop?', reel) } : { next: [] });
-  return watching({ id, state: 'ready', answer, seconds: (src) => { if (src.endsWith('/s4.mp3') && !failed) { failed = true; return null; } return 4; } }, async ({ page, said, pass }) => {
+  /** The page's new parts, laid out: the names of the line-up fit in it. */
+  const laid = (path) => {
+    const { document } = globalThis, make = document.createElement.bind(document);
+    if (!document.laid) document.createElement = (tag) => Object.assign(make(tag), { scrollWidth: 80, clientWidth: 80, offsetHeight: 20 });
+    document.laid = true;
+    document.querySelector('.reel-screen').offsetHeight = 300;
+    return answer(path);
+  };
+  return watching({ id, state: 'ready', answer: laid, seconds: (src) => { if (src.endsWith('/s4.mp3') && !failed) { failed = true; return null; } return 4; } }, async ({ page, said, pass }) => {
     page.root.querySelectorAll('.guess-key')[2].click();
     const last = page.show.reel.scenes.at(-1).draw;
     await pass(45_000);
