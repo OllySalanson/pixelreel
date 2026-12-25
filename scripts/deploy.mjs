@@ -136,9 +136,13 @@ export async function servedCommit({ fetch = globalThis.fetch, service = SERVICE
 export const notOver = (serves, commit, holds) => (!serves || serves === commit || holds(serves, commit) ? null
   : `live serves ${serves}, which ${commit} has not got in it: somebody else has released since this one began. Start again from main.`);
 
-/** The last line of a release that needs a look: how to go back to the revision that served `before` it, or, where that one serves `now`, that there is nothing to put back: going back to it would hold the next release off live. */
-export const wayBack = (before, now) => (!before ? 'To put an earlier revision back: npm run rollback' : before === now ? `${before} serves still, as before this release: there is nothing to put back.`
-  : `To put back the revision that served before: npm run rollback -- ${before}`);
+/**
+ * The last line of a release that needs a look: how to go back to the revision that served `before` it. Where that one serves `now`, there is nothing to put back,
+ * and going back to it would hold the next release off live; where nobody could say which serves (`now` null), that is said, as it may be either. `held`: live was held on it by hand before this release.
+ */
+export const wayBack = (before, now, held = false) => (!before ? 'To put an earlier revision back: npm run rollback'
+  : before === now ? (held ? `Live is held on ${before}, as before this release. To send it what is newest: npm run rollback -- --latest` : `${before} serves still, as before this release: there is nothing to put back.`)
+    : now ? `To put back the revision that served before: npm run rollback -- ${before}` : `Which revision serves could not be asked. Before this release it was ${before}: if another serves now and is wrong, npm run rollback -- ${before}`);
 
 /** How long the new version has to answer for itself, in ms, before a release says that it does not. */
 const ANSWER_MS = 5 * 60_000;
@@ -209,8 +213,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const servesNow = () => gcloud('run', 'services', 'describe', 'pixelreel', `--region=${REGION}`, '--format=value(status.traffic[0].revisionName)');
   const end = (ok) => {
     if (ok) process.exit(0);
-    try { revision ??= servesNow(); } catch { /* then it is said as if another serves */ }
-    out(wayBack(serving?.revisionName, revision));
+    try { revision = servesNow(); } catch { /* what was known before, or nothing: asked afresh, as a deploy gcloud lost sight of may have gone live since */ }
+    out(wayBack(serving?.revisionName, revision, Boolean(serving && !serving.latestRevision)));
     process.exit(1);
   };
   try {
