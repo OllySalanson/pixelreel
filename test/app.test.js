@@ -1206,7 +1206,7 @@ describe('adding Pixel Reel to a phone', () => {
   });
 
   it('lets someone on a computer copy its address, to send to their phone', () => {
-    assert.match(app, /<button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link to send to it<\/button>/);
+    assert.match(app, /<button class="pocket-try" type="button" data-send="Add Pixel Reel to your phone" data-says="#app-sent">Or copy the link<\/button>/);
     assert.match(app, /<p class="said" id="app-sent" role="status"><\/p>/);
   });
 
