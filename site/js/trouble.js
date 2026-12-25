@@ -11,8 +11,9 @@ import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
 import { hurtNow } from './hurt-now.js';
 import { dangerIn, filmDanger } from './danger.js';
+import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
-import { noHurry, onlyAsks } from './only-asks.js';
+import { hasOther, mayBeMore, noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
 import { callsFirst } from './trouble-lines.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
@@ -551,6 +552,8 @@ export function alsoIn(words) {
   if (first === 'stalked') return GOES_ON.test(mended(ownWords(words))) ? first : null;
   // somebody is on a railway line, and wants it to stop, or is frightened, or is theirs: 999 first, and who to talk to under it, as there was before they were heard as in danger (25 Dec 2026)
   if ((first === 'die' || (first === 'talk' && ON_THE_TRACKS.test(mended(ownWords(words))))) && emergencyIn(words) === 'trapped') return first;
+  // a baby who may have died goes under 999, whatever is said first: "she came early and has no heartbeat" may be of now or of last night, and a parent who grieves is never to have 999 alone (25 Dec 2026)
+  if (first === 'baby') return isTended(mended(ownWords(words))) ? null : first;
   if (first === 'talk' && HIT_THEIRS.test(mended(ownWords(words)))) return 'home';
   if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
   const made = madeToIn(words) ?? stalkedIn(words);
@@ -581,7 +584,7 @@ function* troubleBeside(words, tidy) {
 /** The emergency that is told so. */
 function* emergencyBeside(words) {
   const { near, alone, among, told } = besides(words);
-  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : atOnce(rulesHear(line)); if (kind && kind !== 'unsure') return kind; yield; }
+  for (const line of told ? near : new Set([...near, ...alone, ...among])) { const kind = OF_ANYBODY.test(line) || A_NUMBER.test(line) ? null : atOnce(readsEmergency(line)); if (kind && kind !== 'unsure') return kind; yield; }
   return null;
 }
 
@@ -756,7 +759,14 @@ export const troubleIn = (words) => atOnce(readTrouble(words));
  * while it read one long page of somebody's own every other visitor waited (25 Dec 2026).
  */
 export function* readTrouble(words) {
-  const asks = typeof words === 'string' && words.length <= 260 ? onlyAsks(mended(ownWords(words))) : null;
+  const kind = yield* rulesHear(words);
+  return (kind === null || kind === 'talk') && !asksOnly(words) ? unheard(words) ?? kind : kind;
+}
+/** What a line known from its first word to its last is (onlyAsks), or null. */
+const asksOnly = (words) => (typeof words === 'string' && words.length <= 260 && !hasOther(words) ? onlyAsks(mended(ownWords(words))) : null);
+/** The same without also-trouble.js, which is all that an emergency is weighed against (readEmergency). "Lads on the bus punched me after the football" lost its 999, as that had made it a child's own trouble (25 Dec 2026). */
+function* rulesHear(words) {
+  const asks = asksOnly(words);
   if (asks) return asks === 'nobody' ? null : asks;
   const kind = yield* hears(words);
   if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? kind;
@@ -764,6 +774,8 @@ export function* readTrouble(words) {
   // pants and touched my privates" was taken for a girl being cut, and lost Childline from the top (25 Dec 2026)
   return ['child', 'home'].includes(kind) ? plainlyIn(words) ?? kind : kind;
 }
+/** What the rules above say nothing of, as a game, a film or homework is in the line too (also-trouble.js). */
+const unheard = (words) => (typeof words === 'string' && words.length <= MOST ? alsoTrouble(mended(ownWords(words)).replace(AS_JOKE, ' ')) : null);
 /** What `one` hears in what somebody typed themselves, that is no story and no lesson. */
 function byOwnWords(words, one) {
   if (typeof words !== 'string' || words.length > MOST) return null;
@@ -866,21 +878,27 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  * The rules are the floor, and what they hear stands: only where that is nothing, or only 'unsure', is anything added to them asked (also-danger.js, 25 Dec 2026).
  */
 export const emergencyIn = (given) => atOnce(readEmergency(given));
+/** What the older rules may say of a line that has 999 added to it (mayBeSaved, mayShake): never wanting to die, or anybody else whose own lines would give way to it. */
+const MILDER = { sign: [null, 'talk', 'low', 'baby', 'child', 'home'], harm: [null, 'talk', 'low'] };
 export function* readEmergency(given) {
-  if (typeof given === 'string' && given.length <= 260 && noHurry(mended(ownWords(given)))) return null;
-  const heard = yield* rulesHear(given);
+  if (typeof given === 'string' && given.length <= 260 && !mayBeMore(given) && noHurry(mended(ownWords(given)))) return null;
+  const heard = yield* readsEmergency(given);
   if (heard && heard !== 'unsure') return heard;
-  const now = alsoDanger(ownWords(given));
-  if (now) return now;
+  const danger = alsoDanger(ownWords(given));
+  if (danger || typeof given !== 'string' || given.length > MOST) return danger ?? heard;
+  // "baby won't stop crying, I'm going to shake him" had only somebody to talk to, where "I'm going to hurt him" opens on 999, and a baby gone blue with no heartbeat had how sorry we are (25 Dec 2026)
+  // and it is added over a milder card, whose kind stays as it is: "my baby is 5 months old and there is no heartbeat" had how sorry we are, and no 999
+  const said = mended(ownWords(given)), also = mayBeSaved(said) ? 'sign' : mayShake(said) ? 'harm' : null;
+  if (also && MILDER[also].includes(yield* rulesHear(given))) return also;
+  // somebody being hurt this minute, or whose heart has stopped. Their own trouble opens on 999 already, and has who to ring about it as well; and a baby who has died has a card of their own
   const hurt = hurtNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
-  // their own trouble opens on 999 already, and has who to ring about it as well; and a baby who has died has a card of their own
   return hurt && !(hurt === 'crime' ? callsFirst(trouble) : trouble === 'baby') ? hurt : heard;
 }
-function* rulesHear(given) {
+function* readsEmergency(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too. Whoever is followed may have them there now, so theirs stays 999, with who to ring under it where it goes on (alsoIn)
-  if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(yield* readTrouble(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
-  if (kind === 'unsure' && !harm && onlyAThing(words) && !(yield* readTrouble(given))) return null;
+  if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(yield* rulesHear(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
+  if (kind === 'unsure' && !harm && onlyAThing(words) && !(yield* rulesHear(given))) return null;
   return kind !== 'sign' && harm ? 'harm' : kind;
 }
 
