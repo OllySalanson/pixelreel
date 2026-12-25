@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { reelFromData, reelSchema } from '../src/format.js';
+import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
-import { LEGS } from '../src/library.js';
+import { LEGS, THINGS } from '../src/library.js';
 import { pictureProblems } from '../src/pictures.js';
 import { normalizeReel } from '../src/reel.js';
-import { AIR, countSays, dayNamed, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, weatherOf } from '../src/stage.js';
+import { AIR, clockAt, countSays, dayNamed, DRAWN_MAX, drawingsProblems, drawStage, GROUND, isPlaceDrawing, isPlaceName, isThingName, MOVES, moveTimes, nearestThing, PLACE_SIZE, PLACES, SKY, SPOTS, STAGE_MAX, stageProblems, timeNamed, weatherOf } from '../src/stage.js';
 import { readPictures, STAND_IN } from '../service/bank.mjs';
 import { paceStage, pacePicture } from '../service/pacing.mjs';
 import { fakeContext } from './fake-canvas.js';
@@ -280,6 +281,27 @@ describe('the stage', () => {
     assert.equal(drawn({ label: '10 January' }), drawn({ label: '10 March' }), 'the month is said under it');
     assert.equal(drawn({ label: '28 days' }), drawn({ label: 'Notice' }), 'no day, and it is as it was');
     assert.equal(drawn({ label: '10 January', flip: true }), drawn({ label: 'Notice', flip: true }), 'and never a number the wrong way round');
+  });
+
+  // a reel that says "the nurse comes at seven" had a clock at three over the words "At seven" (25 Dec 2026)
+  it('shows the time on a clock with a time under it, where every clock said three', () => {
+    for (const [label, time] of [['7am', '7:00'], ['At seven', '7:00'], ['Quarter to nine', '8:45'], ['19:30', '7:30'], ['Half past 6', '6:30'], ['10.15am', '10:15'], ['7 o\u2019clock', '7:00'], ['Noon', '12:00'], ['By 8', '8:00'], ['Ten past one', '1:10'], ['12:05 am', '12:05'],
+      ['7 in the morning', '7:00'], ['At seven tonight', '7:00'], ['12 noon', '12:00'], ['10 past 8', '8:10'], ['Seven thirty', '7:30'], ['At 7.30', '7:30'], ['8am every day', '8:00'],
+      ['Five to ten minutes', null], ['Ten to twelve weeks', null], ['1:30 minutes', null], ['Lasts 2:30', null], ['Ratio 1:10', null], ['Nine till five', null], ['Midnight to six', null], ['Drive at 17', null], ['An hour before eight', null], ['7.30', null],
+      ['4 hours', null], ['Up to a day', null], ['9am to 5pm', null], ['Every 6 hours', null], ['At 5 people', null], ['\u00a37.30', null], ['25:10', null], ['Gate 7', null], ['Room 4 at 5', null], ['One to one', null], ['14 days to change your mind', null], ['', null], [undefined, null]]) {
+      const at = timeNamed(label);
+      assert.equal(at === null ? null : `${Math.floor(at / 60) || 12}:${String(at % 60).padStart(2, '0')}`, time, label);
+    }
+    const drawn = (th) => { const g = fakeContext(); drawStage(6, createKit(g), stage({ things: [{ id: 'day', is: 'clock', spot: 'left', ...th }], moves: [{ do: 'pulse', on: 'day', cue: 'the bank' }] })); return JSON.stringify(g.rects); };
+    assert.equal(new Set(['7am', '8am', '8:30', '9:15', 'Noon', '4 hours'].map((label) => drawn({ label }))).size, 6, 'each time its own');
+    assert.equal(drawn({ label: '7am' }), drawn({ label: 'At 7pm' }), 'a face is the same morning and evening');
+    assert.equal(drawn({ label: '4 hours' }), drawn({ label: 'Waiting' }), 'no time, and it is as it was');
+    // the hands stay on the face, whatever the time, and each time has its own
+    for (const { rows } of [THINGS.clock, { rows: ICONS.clock }]) {
+      const faces = Array.from({ length: 48 }, (_, i) => clockAt({ rows }, i * 15).rows);
+      for (const face of faces) assert.deepEqual(face.map((row) => row.replace(/[kw]/g, 'x')), rows.map((row) => row.replace(/[kw]/g, 'x')));
+      assert.equal(new Set(Array.from({ length: 12 }, (_, h) => clockAt({ rows }, h * 60).rows.join())).size, 12);
+    }
   });
 
   it('is in the format\'s schema', () => {

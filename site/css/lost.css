@@ -19,7 +19,7 @@
 .lost-things { position: absolute; inset: auto 0 0; display: grid; justify-items: center; margin: 0; padding: 0; list-style: none; }
 .lost-thing[hidden] { display: none; }
 .lost-thing svg { display: block; }
-.lost-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 1.1rem 1rem 0.9rem; background: #8a5a33; box-shadow: inset 0 var(--u) 0 var(--line), inset 0 calc(var(--u) * 2) 0 #b98350; }
+.lost-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 1rem; padding: 1.1rem 1rem 0.9rem; --focus: #ffffff; background: #8a5a33; box-shadow: inset 0 var(--u) 0 var(--line), inset 0 calc(var(--u) * 2) 0 #b98350; }
 /* the label, with the hole its string goes through; as tall as its longest, so nothing moves as one thing gives way to the next */
 .lost-tag { flex: 1 1 15rem; max-width: 24rem; min-height: 5.25rem; padding: 0.7rem 1rem 0.8rem 2.5rem; background: #fffcf2 radial-gradient(circle at 1.375rem 50%, #8a5a33 0 5px, #141b2d 5.5px 8px, transparent 8.5px); color: #141b2d; font-size: 1.125rem; line-height: 1.35; box-shadow: 0 4px 0 #4a2d17; }
 .lost-asks { display: block; font-size: 1.375rem; font-weight: 800; line-height: 1.25; }

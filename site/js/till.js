@@ -5,7 +5,7 @@
 // service's too.
 
 import { count, countPaid, mention } from './count.js';
-import { backWhen, dayEnds, zoneHere } from './given.js';
+import { backWhen, dayEnds, untilWhen, zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
@@ -30,8 +30,10 @@ export const TILL_SAYS = {
   lost: 'Sorry, that did not work. Try again in a minute.'
 };
 
+/** Back with a new card for a dearer plan: the plan is chosen still, but for whoever was gone for long, who has no box to tick. */
+const FRESH_SAYS = 'Your new card is in. Nothing is taken yet.';
 /** What it says on the way back from Stripe's page (#paid=...), by how that went (Till.back, service/till.mjs). */
-export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
+export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, fresh: `${FRESH_SAYS} Tick the box, then press Pay.`, lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
 
 /** What the account page says to somebody who pays where how it stands could not be asked: with no plan on it and no Stop paying, nothing said that anything was missing. */
 export const UNSHOWN_SAYS = 'Your plan did not load. Open this page again to see it, or to stop paying.';
@@ -52,6 +54,8 @@ export const noneSays = (none, { now = Date.now(), zone = undefined } = {}) => (
  * zones have two names for one moment, and the page said 27 February where the email said 28 (24 Dec 2026).
  */
 export const daySays = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zoneHere(zone) }).format(at);
+/** The same with its month cut short, "23 Jan", for a seat on the sofa, which on a phone has no room for a September. */
+const shortDay = (at, zone = undefined) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: zoneHere(zone) }).format(at);
 
 /** The moment the next month is paid, as Stripe bills: the same day a month on from `at` in Greenwich, or that month's last, at the same time of day. */
 export function monthOn(at) {
@@ -71,15 +75,15 @@ export const ASKS_SAYS = 'Your bank wants to check it is you';
 const lateSays = ({ asks }) => (asks ? ASKS_SAYS : LATE_SAYS);
 
 /** Until when somebody who has stopped may go on, and with how much. */
-const lastsSay = ({ left, until, zone }) => `${left > 0 ? `${left} reel${left === 1 ? '' : 's'} left,` : 'What you paid for lasts'} until ${daySays(until, zone)}.`;
+const lastsSay = ({ left, until, zone }, now) => `${left > 0 ? `${left} reel${left === 1 ? '' : 's'} left,` : 'What you paid for lasts'} until ${untilWhen(until, { now, kept: zone })}.`;
 
 /** How what somebody pays stands (`pay`, Till.shown), in words; `headed` where that they have stopped, and how many reels are left, is over them, big, as on their account. */
 export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = false } = {}) {
   if (!pay) return '';
-  const day = pay.until ? daySays(pay.until, zone) : '';
-  if (pay.state === 'ends') return `${headed ? NO_MORE : `${STOPPED_SAYS} ${lastsSay({ ...pay, zone })}`}${backSays({ ...pay, zone }, now)}`;
-  if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
-  if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}${pay.holds ? ` until ${daySays(pay.holds, zone)}` : ''}.` : ''}`;
+  const day = pay.until ? daySays(pay.until, zone) : '', till = (at) => untilWhen(at, { now, kept: zone });
+  if (pay.state === 'ends') return `${headed ? NO_MORE : `${STOPPED_SAYS} ${lastsSay({ ...pay, zone }, now)}`}${backSays({ ...pay, zone }, now)}`;
+  if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${till(pay.until)}.` : ''}`;
+  if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}${pay.holds ? ` until ${till(pay.holds)}` : ''}, unless you stop.` : ''}`;
   return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
 }
 
@@ -88,12 +92,20 @@ export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = fals
  * counted from the first alone, so somebody who had paid for three weeks was promised it back as they moved up, and never could have it (24 Dec 2026).
  */
 export const MIND_MS = 14 * 86_400_000;
+/** The last moment of it for whoever pressed Pay `at`: the end of that day where they paid (`zone`), as only its day is ever said. Told "by 19 January", somebody who stopped that afternoon was told nothing of it (25 Dec 2026). */
+export function mindEnds(at, zone) {
+  const days = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zoneHere(zone) ?? 'Europe/London' }), last = at + MIND_MS, day = days.format(last), quarter = 15 * 60_000;   // every zone's midnight is on a quarter of an hour
+  let ends = Math.floor(last / quarter) * quarter + quarter;
+  while (days.format(ends) === day) ends += quarter;
+  return ends - 1;
+}
 
-/** Until when somebody may have what they paid back (`back`, the sum), and whom to ask: said wherever they stop, as long as they still may (`refund`). */
-export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now()) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.` : '');
+const PLAN_ENDS = ' Your plan then ends at once.';   // but as an account is deleted (`closing`), which ends it itself
+/** Until when somebody may have what they paid back (`back`, the sum), and whom to ask: said wherever they stop, as long as they still may (`refund`), with what it does to what they have: beside "until 5 February", it read as both (25 Dec 2026). */
+export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now(), { closing = false } = {}) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.${closing ? '' : PLAN_ENDS}` : '');
 
 /** What is said once somebody who paid has deleted their account, with what Till.close gave, and until when they may have the money back: they can look no more, so all of it is said here, and by email. */
-export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now).trim() });
+export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now, { closing: true }).trim() });
 
 /** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
 export const WHO_SAYS = 'Who you buy from';
@@ -122,10 +134,13 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       'Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
       ...(plan.own ? OWN_FACTS : []),
-      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
+      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${backTogether(today || !pay ? `your ${today ?? plan.price}` : 'what you pay today', daySays(now + MIND_MS, zone), pay?.refund > now ? { sum: pay.back, day: daySays(pay.refund, zone) } : null)}.${pay ? PLAN_ENDS : ''}`
     ]
   };
 }
+
+/** What somebody may have back `by` a day, `sum`, with what they paid `before` that and may still have back too, by a day of its own ({ sum, day }): after "you get", in the step before Pay and its email. */
+export const backTogether = (sum, by, before) => (!before ? `${sum} back` : before.day === by ? `back ${sum} and the ${before.sum} you paid before` : `${sum} back, and by ${before.day.replace(' ', '\u00a0')} the ${before.sum} you paid before too`);
 
 /**
  * What the tick on the step to a dearer `plan` says yes to: [the words, the card]. `today` is what is taken now, where that is not a whole
@@ -195,7 +210,8 @@ export function thanksSays(pay, { zone = pay.zone } = {}) {
   return {
     days: pay.state === 'on' && day ? [{ on: 'Today', big: `${pay.left} ${pay.left === 1 ? 'reel' : 'reels'}`, small: pay.taken ? `${pay.taken} paid` : 'Paid' }, { on: day, big: pay.taken === pay.price ? `${pay.price} again` : pay.price, small: 'unless you stop' }] : [],
     has: `${pay.taken ? `You paid ${pay.taken}. ` : ''}You have ${reelsSay(pay.left)}${day ? `, to use any time until ${day}` : ''}.`,
-    next: pay.state === 'on' && day ? `It is ${pay.price} a month for ${pay.reels} fresh reels. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.` : ''
+    // a shop that pays for its own name and logo made its first reels without them, and nobody had said where they go (25 Dec 2026)
+    next: pay.state === 'on' && day ? `It is ${pay.price} a month for ${pay.reels} fresh reels. Your ${pay.left} ${pay.left === 1 ? 'lasts' : 'last'} until ${day}.${pay.own ? ' Add your own name and logo in your account, before your first one.' : ''}` : ''
   };
 }
 
@@ -269,7 +285,7 @@ function tillKeys(area, says, stale = () => {}, out = async () => false) {
 export function startPlan({ changed = () => {}, out = async () => false } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') };
-  const signIn = (what) => out(what).then((is) => { if (is) says.textContent = ''; return is; }), press = tillKeys(area, says, undefined, signIn);
+  const signIn = (what) => out(what).then((is) => { if (is) says.textContent = ''; return is; }), press = tillKeys(area, says, () => gone(), signIn);
   let shown = null, turn = 0, theirs = null, unshown = false;   // `unshown`: it says that their plan did not load
   // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
   const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
@@ -312,6 +328,8 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
     keys.keep.hidden = !ends;
     return ending?.then((one) => { one.show(Boolean(pay?.own || now.ending), !pay?.own); });   // and to what they gave it, kept once their plan has ended
   };
+  // refused as nothing is paid any more, its card having failed meanwhile: that stood beside the old price, and a Stop paying to press for ever (25 Dec 2026)
+  const gone = () => look().then(() => { if (shown && !shown.pay && says.textContent) { first.append(says); restsOn(says); } });
   // what is said of a press is said on its own line, where it was pressed: on a phone the first line is long out of sight
   for (const key of Object.values(keys)) key.addEventListener('click', () => key.closest('li').firstElementChild.append(says));
   keys.card.addEventListener('click', () => press('card', {}, (answer) => location.assign(answer.go)));
@@ -325,8 +343,10 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
     await changed(what);
   });
   for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => change(what));
-  says.textContent = paidNow();
-  for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
+  const waits = () => saidIn(says) === PAID_SAYS.wait;   // never by the words there: read in Polish, they were not these, and "Thank you" never came (25 Dec 2026)
+  const back = paidNow();
+  if (back) sayIn(says, back);
+  for (const one of area.querySelectorAll('.you-offer')) one.hidden = waits();   // paid a moment ago, and not here yet: nothing is sold to them twice
   // asked at once where the page came signed in, and not after who they are: the page is still until this is in it (you.js)
   let early = document.documentElement.dataset.account === 'in' ? tillNow() : null;
   const show = async (of = null) => {
@@ -340,7 +360,7 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
     if (mine !== turn) return;
     if (!now && !shown && document.documentElement.dataset.paid && !says.textContent) { unshown = true; says.textContent = UNSHOWN_SAYS; }
     if (!now?.signedIn) return;
-    const asked = shown?.pay?.asks, waited = says.textContent === PAID_SAYS.wait;
+    const asked = shown?.pay?.asks, waited = waits();
     await paint(now);
     if (unshown) { unshown = false; says.textContent = ''; }
     if (!(asked || waited) || now.pay?.state !== 'on') return;
@@ -350,7 +370,6 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
   }).finally(() => { delete document.documentElement.dataset.paying; }); };   // boot.js
   // come back to with the browser's Back, as Stripe's page to say yes to their bank on leads nowhere
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) look(); });
-  const waits = () => says.textContent === PAID_SAYS.wait;
   const paying = () => ['on', 'late'].includes(shown?.pay?.state);
   return { show, waits, known: () => Boolean(shown), stop: async () => {
     if (!shown) return false;
@@ -371,7 +390,7 @@ const CHOSEN = 'pixelreel-plan', CHOSEN_MS = 30 * 60_000;
 export function startPlans(door) {
   const $ = (id) => document.getElementById(id), pick = $('plans-pick'), says = $('plans-says'), step = $('till-pay'), go = $('till-go'), change = $('till-change'), bank = $('till-bank'), account = $('plans-you'), card = $('plans-card');
   const cards = [...pick.querySelectorAll('[data-plan]')], move = $('till-move'), sure = $('till-sure'), hand = restless();
-  const title = $('plans-title'), asks = [...title.childNodes];
+  const title = $('plans-title'), asks = [...title.childNodes], have = ['price', 'each', 'have'].map((part) => $(`plans-now-${part}`)), free = have.map((one) => one.textContent);
   let shown = null, chosen = null, from = null, sum = {}, asked = 0;   // `asked` is how often the plans have been asked for
 
   const paint = (now) => {
@@ -388,14 +407,19 @@ export function startPlans(door) {
     $('plans-mine').hidden = !pay;
     if (late) card.textContent = lateKey(pay);
     card.hidden = !late;   // the one thing to press, then: Get more now leads here, and there was nothing to press for it (23 Dec 2026)
-    $('plans-now').hidden = Boolean(pay) && pay.state !== 'on';   // what they have for good, said only of a plan that goes on
+    // what they have, said of a plan that goes on, and of one they stopped until what they paid for is over: its seat was empty, as if they had never had it (25 Dec 2026)
+    const lasts = pay?.state === 'ends' && pay.until > Date.now();
+    $('plans-now').hidden = Boolean(pay) && pay.state !== 'on' && !lasts;
     delete $('plans-now').dataset.styled;   // the script says now, and not the styles: with this left on it, hidden hides nothing
-    // whose seat on the sofa what they have is, the one it is sold from, or the first for the free ones. A month not paid has the whole front to itself
-    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && one.querySelector('[data-choose]').textContent === `Get ${pay.reels}`)?.dataset.seat ?? 'cat';
+    // whose seat on the sofa what they have is: the one it is sold from, or, of a plan that is sold no longer, one nobody is in, as the first has the way to their account; and the first for the
+    // free ones. A month not paid has the whole front to itself. (By its number, never by the words on its key: read in Polish, they had the first seat, under the way to their account)
+    pick.dataset.mine = $('plans-now').dataset.seat = cards.find((one) => pay && Number(one.dataset.reels) === pay.reels)?.dataset.seat ?? (pay && cards.find((one) => one.hidden)?.dataset.seat) ?? 'cat';
     pick.toggleAttribute('data-late', late);
     // with nothing to buy and no plan going on, the keys left have the middle of the sofa: by itself in the cat's seat, the way to their account looked lost
     pick.toggleAttribute('data-alone', late || (Boolean(pay) && $('plans-now').hidden && cards.every((one) => one.hidden)));
-    if (pay) { $('plans-now-price').textContent = pay.price; $('plans-now-each').textContent = 'a month'; }
+    $('plans-now').toggleAttribute('data-lasts', lasts);   // smaller words: in the letters of a price "Stopped" is wider than its seat
+    const said = !pay ? free : lasts ? ['Stopped', '', `Yours until ${shortDay(pay.until, pay.zone)}.`] : [pay.price, 'a month', 'You have this now.'];   // and as it was for whoever signs in next on the same page
+    have.forEach((one, i) => { one.textContent = said[i]; });
     // nothing for sale where they are, or nothing dearer than what they have: said, never left out without a word, and gone once it is so no longer
     const line = now.sold ? `Paid plans are only in ${new Intl.ListFormat('en-GB').format(now.sold.map((place) => (/^United /.test(place) ? `the ${place}` : place)))} for now.`
       : pay && pay.state !== 'on' ? paySays(pay)
@@ -595,12 +619,12 @@ export function startPlans(door) {
       location.assign(answer.go ?? '/#paid=yes');
     });
   });
-  change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
+  change.addEventListener('click', () => { const plan = chosen; press('card', { change: true }, (answer) => { keep(plan); location.assign(answer.go); }); });   // back on this step, with the new card in or not
   const pressOver = tillKeys(pick, says, undefined, wayIn);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) load(); });   // as on the account page (startPlan)
-  $('till-back').addEventListener('click', () => choose(null));
+  $('till-back').addEventListener('click', () => { keep(null); choose(null); });
   const back = paidNow();
   if (back === PAID_SAYS.no) mention('shop', { step: 'unpaid' });
-  if (back) loaded.then(() => { says.textContent = back; });
+  if (back) loaded.then(() => { (chosen ? $('till-says') : says).textContent = chosen ? [back, noneSays(shown.none)].filter(Boolean).join(' ') : back === PAID_SAYS.fresh ? FRESH_SAYS : back; });
 }

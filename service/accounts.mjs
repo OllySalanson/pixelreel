@@ -91,7 +91,7 @@ export const EMAIL_SAYS = {
   many: (emails, wait, still = '') => `We sent ${emails} emails. ${{ number: 'Use the newest, or try', button: 'Press the button in the newest, or try' }[still] ?? 'Try'} again in ${waitOf(wait)}.`,
   fromHere: 'Sign-in emails from here have run out for today.',
   full: 'Sign-in emails have run out for today.',
-  number: 'That number is not right.',
+  number: 'That number is not right. Use the newest email.',   // the last one's, or one digit out
   gone: 'That link has run out. Send another.',
   numberGone: 'That number has run out. Send another.',
   used: 'That email was used to sign in already. Send another to sign in here.',
@@ -358,7 +358,7 @@ export class Accounts {
    * where `reel` was given back already, or is not to be (quietly).
    */
   giveBack(id, taken, reel = null) {
-    return this.#change(id, (account) => (this.#quiet(account, reel) ? null : this.#given(account, taken, reel)));
+    return this.#change(id, (account) => (this.#quiet(account, reel)?.as === 'quiet' ? null : this.#given(account, taken, reel)));
   }
 
   /**
@@ -420,11 +420,13 @@ export class Accounts {
     return this.#change(id, (account) => (this.#quiet(account, reel) ? { ...account, quietly: account.quietly.filter((one) => one.reel !== reel) } : null));
   }
 
-  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not. */
+  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not, and was made in the month (or the day) that is for. */
   kept(id, reel, allowance) {
     return this.#change(id, (account) => {
-      if (this.#quiet(account, reel)?.as !== 'quiet') return null;
-      return { ...(allowance && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
+      const was = this.#quiet(account, reel);
+      if (was?.as !== 'quiet') return null;
+      const since = allowance && periodOf(allowance.from ?? this.now(), allowance.period);
+      return { ...(allowance && was.day >= since && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
     });
   }
 
@@ -573,9 +575,19 @@ export class SignIns {
   async became(address, held, again = true) {
     const { key, to } = emailOf(address), id = accountIdOf(key), doc = `signins/${id}`, found = await this.db.get(doc), of = hashOf(`${id}:${to}`);
     if (!found || (!held && found.data.back?.of !== of)) return;
+    if (held && !this.#live(found).length && (await this.db.get(`accounts/${id}`))?.data.closed) return;   // the email that says their account is closed, sent back: they are asking for nothing
     const data = { ...found.data, back: { at: this.now(), of } };
     if (!held) delete data.back;
     if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.became(address, held, false);   // it changed as it was read
+  }
+
+  /** Account `id` is closed: that emails to it were held back goes with it, and so does any way in that was sent and not used. When some were sent stays, so that closing one is no way to have more sent. */
+  async closed(id, again = true) {
+    const doc = `signins/${id}`, found = await this.db.get(doc);
+    if (!found || (!found.data.back && !this.#live(found).length)) return;
+    const data = { ...found.data, live: [] };
+    delete data.back;
+    if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.closed(id, false);
   }
 
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
@@ -750,8 +762,10 @@ export function cookiesOf(req) {
 /** A Set-Cookie line: only the site's own pages can read or send it (HttpOnly, SameSite=Lax), kept for `days` (0 takes it away). */
 export const cookieLine = (name, value, { days, secure = true, path = '/' }) => `${name}=${encodeURIComponent(value)}; Path=${path}; Max-Age=${Math.round(days * 86400)}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
 
-/** How many emails Resend's free plan sends in a UTC day, those that arrive counted too, and how many of them have gone when the site's owner is told (MailBudget's `near`). */
+/** How many emails Resend's free plan sends in a UTC day, those that arrive counted too, where PIXELREEL_MAILS_A_DAY says no other number; and how much of them has gone, in hundredths, when the site's owner is told (MailBudget's `near`). */
 export const MAILS_A_DAY = 100, MAILS_NEAR = [60, 90];
+/** How many of `perDay` have gone when they are told. */
+export const mailsNear = (perDay = MAILS_A_DAY) => MAILS_NEAR.map((part) => Math.ceil(perDay * part / 100));
 
 /** How much of a day's emails may have gone before each kind stops: what matters most goes on longest. The last few are for those about money alone, as whoever paid is owed a word of it; signing in goes on until then, but for the many who ask from one connection (`crowd`, EMAILS_ALWAYS in door.mjs). */
 const ROOM = { money: 1, 'sign-in': 0.95, welcome: 0.8, crowd: 0.6, other: 0.6 };
@@ -766,7 +780,7 @@ const ROOM = { money: 1, 'sign-in': 0.95, welcome: 0.8, crowd: 0.6, other: 0.6 }
  */
 export class MailBudget {
   constructor({ db = null, perDay = MAILS_A_DAY, near = () => {}, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { db, perDay, near, now, log });
+    Object.assign(this, { db, perDay, near, now, log, nears: mailsNear(perDay) });
     this.days = new Map();
   }
 
@@ -814,12 +828,12 @@ export class MailBudget {
   }
 
   async #tellNear(day, counts) {
-    const many = MAILS_NEAR.findLast((one) => counts.mails >= one);
+    const many = this.nears.findLast((one) => counts.mails >= one);
     if (!many || counts.told >= many) return;
     counts.told = many;
     // marked by adding one, so of any that mark it at once only one is told it came to one
     const marked = await this.db?.add(`days/${day}`, { [`mails_${many}`]: 1 });
-    if (!(marked?.[`mails_${many}`] > 1)) await this.near(many);
+    if (!(marked?.[`mails_${many}`] > 1)) await this.near(many, { of: this.perDay, last: many === this.nears.at(-1) });
   }
 
   /**
@@ -846,7 +860,7 @@ export class MailBudget {
   /** `mail` (as message-in-a-bottle/mail's resend() makes) held to this budget as `kind`: past it, it throws, and nothing is sent. */
   wrap(mail, kind = 'other') {
     return async (message) => {
-      if (!(await this.take(kind))) throw new Error(`no more emails today (Resend's free ${this.perDay} a day, the last ${Math.round(this.perDay * (1 - ROOM[kind]))} kept for what matters more)`);
+      if (!(await this.take(kind))) throw new Error(`no more emails today (of ${this.perDay} a day, the last ${Math.round(this.perDay * (1 - ROOM[kind]))} kept for what matters more)`);
       return mail(message);
     };
   }

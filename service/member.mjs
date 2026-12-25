@@ -121,7 +121,7 @@ export function plansHtml({ free, till }, { escape }) {
   // one short line under the dearest, on every screen: the whole of it is said on the step before Pay (OWN_FACTS), and here to who hears the page read out
   const own = '<span class="seat-long">Ends with your logo. First in the queue.</span><span class="seat-short" aria-hidden="true">With your logo.</span>';
   const offer = ({ id, reels, price, prices, own: theirs }, n) => `
-          <li class="seat" data-seat="${who(n + 1)}" data-plan="${escape(id)}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> ${THEM}</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(theirs ? own : 'Stop any time.')}</li>`;
+          <li class="seat" data-seat="${who(n + 1)}" data-plan="${escape(id)}" data-reels="${reels}"${prices ? ` data-prices="${escape(JSON.stringify(prices))}"` : ''}><p class="seat-many"><b>${reels}</b> ${THEM}</p><p class="seat-price"><strong><span data-price>${escape(price)}</span></strong> a month</p><button class="btn btn-gold" type="button" data-choose>Get ${reels}</button>${note(theirs ? own : 'Stop any time.')}</li>`;
   return `<div id="plans-pick">
       <div class="sofa" id="sofa" data-seats="${Math.min(till.plans.length + 1, 4)}">
         <canvas aria-hidden="true"></canvas>
@@ -131,7 +131,7 @@ export function plansHtml({ free, till }, { escape }) {
         <figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"></canvas><figcaption>${escape(WALL[0].words)}</figcaption></figure>
         <ul class="seats" id="plans-list" role="list"${till.plans[0]?.prices ? ` data-zones="${escape(JSON.stringify(Object.fromEntries(Object.keys(till.plans[0].prices).map((country) => [country, ZONES[country]]))))}"` : ''}>
           <li class="seat for-out" data-seat="cat"><p class="seat-many"><b>${free.most}</b> ${THEM}</p><p class="seat-price"><strong>Free</strong> every ${free.period}</p><a class="btn btn-gold" href="/#make">Start free</a>${note('No card.')}</li>
-          <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> ${THEM}</p><p class="seat-price"><strong id="plans-now-price">Free</strong> <span id="plans-now-each">every ${free.period}</span></p><p class="seat-have">You have this now.</p></li>${till.plans.map(offer).join('')}
+          <li class="seat for-in" id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>${free.most}</b> ${THEM}</p><p class="seat-price"><strong id="plans-now-price">Free</strong> <span id="plans-now-each">every ${free.period}</span></p><p class="seat-have" id="plans-now-have">You have this now.</p></li>${till.plans.map(offer).join('')}
           <li class="seat seat-mine" id="plans-mine" hidden><button class="btn btn-gold" type="button" id="plans-card" hidden>Change card</button><a class="btn btn-paper" id="plans-you" href="/you" hidden>Your account</a></li>
         </ul>
       </div>

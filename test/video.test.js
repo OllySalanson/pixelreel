@@ -137,6 +137,31 @@ describe('npm run video', { skip }, () => {
     assert.ok(apart(french.at(-1), end.at(-1)) > 0.5, 'in the language the reel is in');
   });
 
+  it('shows who made it and none of its words before Play, where the reel is about somebody\'s own trouble', async () => {
+    for (const upright of [false, true]) {
+      const size = 320 * (upright ? 568 : 270), [ours, theirs] = [join(dir, `trouble-${upright}.mp4`), join(dir, `ordinary-${upright}.mp4`)];
+      await renderVideo(reel, ours, { fps: 4, scale: 1, upright, still: true });
+      await renderVideo(reel, theirs, { fps: 4, scale: 1, upright });
+      const [quiet, plain] = [framesOf(ours, size), framesOf(theirs, size)];
+      assert.ok(apart(quiet[0], quiet.at(-1)) < 2, `the picture a chat shows is its end, who made it: ${upright}`);
+      assert.ok(apart(quiet[0], plain[0]) > 5, `and never its first scene: ${upright}`);
+      for (const at of [1, 2, 6, 12]) assert.ok(apart(quiet[at], plain[at]) < 2, `then it begins as any other does, frame ${at + 1}: ${upright}`);
+    }
+  });
+
+  it('ends an upright scene that faded in with the colours over it that are its own', async () => {
+    const at = join(dir, 'strip'); mkdirSync(at);
+    const scenes = (transition) => ['night', 'park', 'night'].map((place, i) => ({ title: `Scene ${i + 1}`, caption: 'Here.', say: 'Here.', ...(i ? { transition } : {}), picture: { type: 'stage', place, things: [{ id: 'cup', is: 'cup', spot: 'middle' }], moves: [{ do: 'mark', on: 'cup', with: 'star' }] } }));
+    const made = [];
+    for (const transition of ['fade', 'cut']) {
+      writeFileSync(join(at, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: 'Strip', scenes: scenes(transition) }));
+      await renderVideo(at, join(dir, `${transition}.mp4`), { fps: 8, scale: 1, upright: true });
+      made.push(framesOf(join(dir, `${transition}.mp4`), 320 * 568));
+    }
+    const each = Math.round(((MIN_SCENE_MS + GAP_MS) / 1000) * 8), strip = (frame) => frame.subarray(0, 320 * 12), mean = (dots) => dots.reduce((sum, dot) => sum + dot, 0) / dots.length;
+    for (const scene of [1, 2]) assert.ok(Math.abs(mean(strip(made[0][each * (scene + 1) - 4])) - mean(strip(made[1][each * (scene + 1) - 4]))) < 0.5, `scene ${scene + 1}: ${[0, 1].map((n) => mean(strip(made[n][each * (scene + 1) - 4])))}`);
+  });
+
   it('ends with nobody smiling, where the reel is about somebody\'s own trouble', async () => {
     const drawn = (how) => {
       const layout = frameLayout(320), canvas = createCanvas(320, layout.height), g = canvas.getContext('2d'), sprites = [], words = [];

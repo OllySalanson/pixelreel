@@ -119,6 +119,18 @@ would go over the top is held down. One that is within a decibel already, or sil
 A recording made before that is levelled the next time you run `npm run voices` on its reel, and not read again. Its name
 changes, so a phone that has kept the quiet one asks for the new one. Your own recordings are never touched.
 
+## The answers' own lines
+
+`answers/voice` holds what Peter has read of the answers' films for the website to keep: every line put right since its film was
+recorded (`service/mends.mjs`), and the whole of the few that somebody else read first (`WHOLE` in `service/spoken.mjs`). After
+either changes, run
+
+```sh
+npm run voices answers/voice
+```
+
+It reads only the new lines and takes away those nobody says any more. Listen to what is new, and commit it.
+
 ## Pick a voice
 
 ```sh

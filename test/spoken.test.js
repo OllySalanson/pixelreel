@@ -1,0 +1,172 @@
+// The lines Peter has read of the answers' films that are kept here (service/spoken.mjs, answers/voice), so that nobody who presses one waits for a line of it to be read.
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, describe, it } from 'node:test';
+import { clipFile } from '../scripts/voices.mjs';
+import { LASTING, lastingOf } from '../service/lasting.mjs';
+import { MENDS, mends } from '../service/mends.mjs';
+import { NARRATORS, readerOf, Reels } from '../service/reels.mjs';
+import { keyOf, Saved } from '../service/saved.mjs';
+import { evenly, louder, spoken, spokenLines, WHOLE } from '../service/spoken.mjs';
+import { DiskStore } from '../service/store.mjs';
+
+const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-spoken-'));
+after(() => rmSync(tmp, { recursive: true, force: true }));
+const PETER = { engine: 'pocket', voice: 'peter_yearsley' }, IMOGEN = { engine: 'speechify', voice: NARRATORS.imogen.voice, model: 'simba-3.5' };
+const again = 'after a line is put right: npm run voices answers/voice (docs/voices.md)';
+
+describe('what Peter has read of the answers, kept with their drawings', () => {
+  const { manifest, sound } = spoken(), folder = new URL('../answers/voice/audio/', import.meta.url);
+
+  it('is every line of a film on the wall that was put right since it was recorded, so no release goes out with one to wait for', async () => {
+    const has = new Set(manifest.clips.map(({ text }) => text)), said = new Set(MENDS.map(({ say }) => say).filter(Boolean));
+    assert.deepEqual(spokenLines().filter((line) => !has.has(line)), [], again);
+    for (const name of LASTING) for (const { say } of lastingOf(name).scenes) assert.ok(has.has(say) || !(said.has(say) || WHOLE.includes(name)), `${name}: ${say}\n${again}`);
+    for (const { text, file, seconds } of manifest.clips) {
+      assert.ok(seconds / text.length > 0.035 && seconds / text.length < 0.12, `${text}: ${seconds} seconds is not how long that takes to say`);
+      assert.ok((await sound(file))?.length > seconds * 3000, `${file}: ${text}`);
+    }
+  });
+
+  it('is Peter, as loud as every narrator is now, and nothing that is said no more', () => {
+    assert.equal(readerOf(manifest), 'peter');
+    assert.deepEqual(manifest.clips.filter(({ text, file }) => file !== clipFile(text, manifest)), []);
+    assert.deepEqual([manifest.clips.length, readdirSync(folder).length], [spokenLines().length, spokenLines().length + 1], again);
+    const bytes = readdirSync(folder).reduce((sum, file) => sum + statSync(new URL(file, folder)).size, 0);
+    assert.ok(bytes < 14_000_000, `${bytes} bytes go up with every release`);
+  });
+
+  it('is none of anything else', async () => {
+    assert.equal(await sound('0000000000000000.mp3'), null);
+    assert.equal(await sound('../reel.js'), null);
+    const none = spoken(new URL('./nowhere/', import.meta.url));
+    assert.deepEqual([none.manifest.clips, await none.sound('a.mp3')], [[], null]);
+  });
+});
+
+describe('a film on the wall whose lines were put right', () => {
+  const question = 'Why is the sky blue?', now = ['Sunlight is every colour at once.', 'Air scatters the blue about.', 'So blue comes from all over.'], was = now.with(1, 'Air soaks the blue up.');
+  const film = (lines) => ({ format: 'pixelreel/1', title: 'Blue sky', scenes: lines.map((say, i) => ({ title: `Part ${i + 1}`, caption: 'Look up.', say, picture: { type: 'big', text: 'BLUE' } })) });
+  const clips = (lines, who, loud) => lines.map((text) => ({ text, file: clipFile(text, who, ...(loud ? [] : [null])), seconds: 3 }));
+
+  /** The film kept as `own` read it, with what else has been `read` of it as it is now, and what Peter has read of it `here`. */
+  async function onTheWall(name, { own = PETER, read = [], here = now.slice(1, 2), usual = 'imogen' } = {}) {
+    const store = new DiskStore(join(tmp, name)), key = keyOf(question), at = `saved/${key}/1`, mended = mends([{ was: was[1], say: now[1] }]), mark = mended.mark(film(was)), said = [], recorded = [], louder = [];
+    const put = async (to, lines, who, loud) => {
+      const reel = film(lines), list = clips(lines, who, loud);
+      await store.put(`${to}/reel.json`, JSON.stringify(reel));
+      for (const { file, text } of list) await store.put(`${to}/audio/${file}`, `${who.voice}${loud ? '' : ', quiet'}: ${text}`);
+      await store.put(`${to}/audio/manifest.json`, JSON.stringify({ ...who, clips: list }));
+    };
+    await put(at, was, own, false);
+    for (const who of read) { await put(`${at}${mark}.${readerOf(who)}`, now, who, true); await store.put(`${at}${mark}.${readerOf(who)}/reading.json`, JSON.stringify({ title: 'Blue sky', scenes: 3, seconds: 9 })); }
+    await store.put(`saved/${key}/entry.json`, JSON.stringify({ key, at: '1', print: 'p', example: true, question, title: 'Blue sky', scenes: 3, seconds: 9, topic: 'science', facts: 'passed' }));
+    const ours = { manifest: { ...PETER, clips: clips(here, PETER, true) }, sound: async (file) => { const clip = ours.manifest.clips.find((one) => one.file === file); return clip ? Buffer.from(`kept here: ${clip.text}`) : null; } };
+    const reels = new Reels({ store, record: async () => { recorded.push(1); throw new Error('nobody is to read a word'); }, video: async () => {}, picture: async () => Buffer.from('card'), narrators: ['imogen', 'hugh'], usual, videoAfterVoice: false });
+    reels.mended = mended;
+    const saved = new Saved({ reels, examples: [question], print: 'p', every: 2, ours, even: async (bytes) => { louder.push(String(bytes)); return Buffer.from(String(bytes).replace(', quiet', '')); }, log: (line) => said.push(line) });
+    const heard = async (id) => { const { clips: list } = await reels.manifest(id); return Promise.all((await reels.reel(id)).scenes.map(async ({ say }) => String(await reels.file(id, `audio/${list.find(({ text }) => text === say).file}`)))); };
+    return { store, reels, saved, recorded, louder, heard, said, at, mark };
+  }
+  const BY_PETER = [`peter_yearsley: ${now[0]}`, `kept here: ${now[1]}`, `peter_yearsley: ${now[2]}`];
+
+  it('plays whole at the first press of its own page, each line as loud as the next', async () => {
+    const { store, saved, recorded, louder, at } = await onTheWall('page');
+    assert.equal(await saved.voiceOf(question, now), null);
+    const voice = await saved.voiceSoFar(question, now);
+    assert.deepEqual([voice.who, voice.whole, voice.id, voice.clips.map(({ text }) => text)], ['peter', true, null, now]);
+    const hear = () => Promise.all(voice.clips.map(async ({ file }) => String(await saved.soundOf(voice, file))));
+    assert.deepEqual(await hear(), BY_PETER);
+    await saved.settled();
+    assert.deepEqual(await hear(), BY_PETER);
+    assert.deepEqual(louder.toSorted(), [now[0], now[2]].map((line) => `peter_yearsley, quiet: ${line}`).toSorted(), 'each was made louder once, and is kept so, whichever was done first');
+    assert.match(String(await store.get(`${at}/audio/${clipFile(now[0], PETER, null)}`)), /quiet/, 'beside what every reel handed out so far plays');
+    assert.equal(await saved.readRest(question, now), true);
+    assert.deepEqual(recorded, []);
+  });
+
+  it('is given at once, and nothing is read, to whoever chose no voice: in Imogen\'s only where she has read every line of it', async () => {
+    const one = await onTheWall('unasked'), given = await one.saved.give(question, { chosen: false });
+    assert.deepEqual([given.state, given.narrator, given.title], ['ready', undefined, 'Blue sky']);
+    assert.deepEqual([await one.heard(given.id), one.recorded], [BY_PETER, []], one.said.join('\n'));
+    const next = await one.saved.give(question, { chosen: false }), louder = one.louder.length;
+    assert.deepEqual([next.state, await one.heard(next.id), one.louder.length], ['ready', BY_PETER, louder], 'and the next is given the same');
+    const kept = JSON.parse(await one.store.get(`${one.at}${one.mark}.peter/reading.json`));
+    assert.deepEqual([kept.topic, kept.facts, kept.scenes, kept.seconds > 9], ['science', 'passed', 3, true]);
+    await one.saved.settled();
+
+    const hers = await onTheWall('unasked-hers', { read: [IMOGEN] }), by = await hers.saved.give(question, { chosen: false });
+    assert.deepEqual([by.state, by.narrator, await hers.heard(by.id)], ['ready', 'imogen', now.map((line) => `${IMOGEN.voice}: ${line}`)]);
+    // somebody nearer home, whom nobody chose: she has read none of it, and Imogen has read it all
+    const near = await hers.saved.give(question, { narrator: 'hugh', chosen: false });
+    assert.deepEqual([near.state, near.narrator, hers.recorded], ['ready', 'imogen', []]);
+
+    // kept as Imogen read it at first, before a line was put right: hers with one line of his would be two voices, so it is his from end to end
+    const first = await onTheWall('unasked-was-hers', { own: IMOGEN, here: now }), his = await first.saved.give(question, { chosen: false });
+    assert.deepEqual([his.state, his.narrator, await first.heard(his.id), first.recorded], ['ready', undefined, now.map((line) => `kept here: ${line}`), []]);
+    assert.equal((await first.saved.voiceSoFar(question, now)).who, 'peter');
+  });
+
+  it('is Peter\'s at once for whoever chose him, and is read afresh for whoever chose somebody else', async () => {
+    const { saved, heard, recorded, reels } = await onTheWall('chosen');
+    const his = await saved.give(question, { narrator: 'peter' });
+    assert.deepEqual([his.state, await heard(his.id), recorded], ['ready', BY_PETER, []]);
+    const hers = await saved.give(question, { narrator: 'imogen' });
+    assert.deepEqual([hers.state, hers.narrator], ['queued', 'imogen']);
+    await reels.idle();
+    await saved.settled();
+    assert.equal(recorded.length, 1);
+  });
+
+  it('is as quiet as it was, and never lost, where it cannot be made louder', async () => {
+    const { saved, said } = await onTheWall('quiet');
+    saved.even = async () => { throw new Error('no ffmpeg'); };
+    const voice = await saved.voiceSoFar(question, now);
+    assert.equal(String(await saved.soundOf(voice, voice.clips[0].file)), `peter_yearsley, quiet: ${now[0]}`);
+    assert.match(said.join('\n'), /as quiet as it was: no ffmpeg/);
+  });
+
+  it('is put together once however many press it together: each made it all over again, and the bucket turned them away', async () => {
+    const { store, saved, louder, heard, recorded, at, mark } = await onTheWall('rush'), wrote = [], put = store.put.bind(store);
+    store.put = (key, ...rest) => { if (key.startsWith(at)) wrote.push(key); return put(key, ...rest); };
+    const given = await Promise.all(Array.from({ length: 30 }, () => saved.give(question, { chosen: false })));
+    await saved.settled();
+    assert.deepEqual([given.every((one) => one?.state === 'ready'), new Set(given.map(({ id }) => id)).size, recorded], [true, 30, []]);
+    assert.deepEqual(await heard(given[29].id), BY_PETER);
+    assert.equal(louder.length, 2, 'each quiet line of his was made louder once');
+    assert.deepEqual(wrote.filter((key, i) => wrote.indexOf(key) !== i), [], 'and nothing was kept twice');
+    assert.ok(wrote.includes(`${at}${mark}.peter/handed.json`));
+  });
+
+  it('is never kept with a line of it quiet: where one cannot be made louder just now, that is tried again at the next press', async () => {
+    const { store, saved, heard, reels, at, mark } = await onTheWall('uneven'), { even } = saved;
+    saved.even = async (bytes) => { if (String(bytes).includes(now[2])) throw new Error('how loud it is could not be told'); return even(bytes); };
+    await saved.give(question, { chosen: false });
+    await reels.idle();
+    await saved.settled();
+    assert.equal(await store.get(`${at}${mark}.peter/reading.json`), null);
+    saved.even = even;
+    const next = await saved.give(question, { narrator: 'peter' });
+    assert.deepEqual([next.state, await heard(next.id)], ['ready', BY_PETER]);
+  });
+
+  it('is a fault of its own where how loud a recording is cannot be told, never a quiet one given for a loud one', async () => {
+    await assert.rejects(louder(Buffer.from('this is no recording')));
+  });
+
+  it('lists each line as long as the recording of it that is played, where he has read it more than once', async () => {
+    const { store, saved, at, mark } = await onTheWall('twice', { read: [PETER] }), list = `${at}${mark}.peter/audio/manifest.json`, his = JSON.parse(await store.get(list));
+    await store.put(list, JSON.stringify({ ...his, clips: his.clips.map((clip) => ({ ...clip, seconds: 8 })) }));
+    const voice = await saved.voiceOf(question, now, ['peter']), { file } = voice.clips[1];
+    assert.deepEqual([voice.clips.map(({ seconds }) => seconds), String(await saved.soundOf(voice, file))], [[8, 3, 8], BY_PETER[1]]);
+  });
+
+  it('has only the recordings of before under another name', () => {
+    const old = { ...PETER, clips: clips(now, PETER, false) }, today = { ...PETER, clips: clips(now, PETER, true) };
+    assert.deepEqual(evenly(old).map(({ file, quiet }) => [file, quiet]), today.clips.map(({ file }, i) => [file, old.clips[i].file]));
+    assert.deepEqual(evenly(today), today.clips);
+    assert.deepEqual([evenly(null), evenly({ ...PETER, clips: [{ text: 'By hand.', file: 'mine.mp3', seconds: 2 }] })], [[], [{ text: 'By hand.', file: 'mine.mp3', seconds: 2 }]]);
+  });
+});

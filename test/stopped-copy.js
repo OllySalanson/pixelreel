@@ -1,6 +1,6 @@
 // A copy of the service in a process of its own, for test/keep-awake.test.js, which stops the process whenever no request is
 // open, as the host does where it is paid for only while one is. Its writer, voice and video are stand-ins that take a while
-// (WRITES, READS and FILMS, in ms), as is what sends its emails, once a note has been left for QUIET ms; WRITES=never is a writer that hangs. All else is the service's own, put together as main.mjs does.
+// (WRITES, READS and FILMS, in ms), as is what sends its emails, once a note has been left for QUIET ms; WRITES=never is a writer that hangs, and BUSY how long its one thread then does nothing else. All else is the service's own, put together as main.mjs does.
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as after } from 'node:timers/promises';
 import { Handover } from '../service/handover.mjs';
@@ -33,7 +33,7 @@ const writer = async () => {
   log('writes');
   if (env.WRITES === 'never') await new Promise(() => { setInterval(() => {}, 1000); });
   await after(ms('WRITES'));
-  for (const by = Date.now() + ms('BLOCKS'); Date.now() < by;);   // work that lets nothing else have a turn, as the first reading of the rules is on a busy computer
+  for (const by = Date.now() + ms('BUSY'); Date.now() < by;);   // at work without a pause, as on a long text
   return tea;
 };
 const limits = { tries: new RateLimit({ perHour: 50, perDay: 1000, tally, name: 'tries' }), reels: new RateLimit({ perHour: 50, perDay: 1000 }), videos: new RateLimit({ perHour: 50, perDay: 1000 }) };

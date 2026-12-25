@@ -77,7 +77,7 @@ describe('the press page', () => {
   });
 
   it('gives a frame of that reel for a writer\'s own page', () => {
-    const code = /<code id="press-frame" hidden>([\s\S]*?)<\/code>/.exec(page)[1];
+    const code = /<code id="press-frame" translate="no" hidden>([\s\S]*?)<\/code>/.exec(page)[1];
     assert.match(code, /&lt;iframe src=&quot;https:\/\/reels\.example\/watch\/pixel-reel\/embed&quot;/);
     // and the page in it asks for that reel's lines at its own address, never a made reel's
     assert.match(embedPage('https://reels.example', { id: 'pixel-reel', title: 'What is Pixel Reel?', at: '/watch/pixel-reel' }), /data-embed="pixel-reel" data-at="\/watch\/pixel-reel"/);

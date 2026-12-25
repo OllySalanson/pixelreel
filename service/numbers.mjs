@@ -113,8 +113,8 @@ const sum = (list) => list.reduce((all, n) => all + n, 0);
  * paying are nobody's. `during` keeps the service awake while something is written (keep-awake.mjs).
  */
 export class Numbers {
-  constructor({ db, store, ours = null, during = asItIs, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { db, store, ours, during, now, log });
+  constructor({ db, store, ours = null, during = asItIs, mailsADay = MAILS_A_DAY, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { db, store, ours, during, mailsADay, now, log });
     this.rounds = new Rounds(async (asks) => {
       const docs = new Map();
       for (const { doc, counts } of asks) {
@@ -311,7 +311,7 @@ export class Numbers {
     return {
       days, since, unread, accounts: accounts.length, paying,
       ...lasting(counted),
-      mails: { most: MAILS_A_DAY, days: days.map((day) => mails.get(day) ?? 0) },
+      mails: { most: this.mailsADay, days: days.map((day) => mails.get(day) ?? 0) },
       weeks: again(accounts.map(({ data }) => data), counted, dayAt(now)),
       each: Object.fromEntries(['free', 'payer'].map((kind) => [kind, { people: stepped(each, kind), reels: sum(each.map((one) => one.counted[`${kind}_reels`] ?? 0)) }])),
       ranges: Object.fromEntries([1, 7, GAP_MOST].map((many) => [many, rangeOf(each.slice(-many))])),
@@ -415,12 +415,12 @@ function rangeOf(days) {
   const { unknown, other, ...topics } = added('topics'), all = (name) => sum(days.map(({ counted }) => counted[name] ?? 0));
   return {
     came, robots: Math.max(0, stepped(days, 'opened') - came), pressed: stepped(days, 'pressed'), watched: stepped(days, 'watched'),
-    reels: sum(days.map(({ reels }) => reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
+    reels: sum(days.map(({ reels }) => reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), returned: all('payers_back'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
     taken, spent, left: taken - spent,
     // reels sent, who opened one, and what those of them who were never here before did
     sent: { sent: all('reel_sent'), opened: stepped(days, 'guest'), fresh: all('reel_new'), made: all('reel_made'), joined: accounts.filter(({ sent }) => sent).length, paid: all('reel_paid') },
     // how far people got in the shop, and what those did who had no free reel left
-    shop: { prices: stepped(days, 'prices'), plan: stepped(days, 'plan'), stripe: stepped(days, 'stripe'), paid: all('buyers'), unpaid: stepped(days, 'unpaid') },
+    shop: { prices: stepped(days, 'prices'), plan: stepped(days, 'plan'), stripe: stepped(days, 'stripe'), paid: all('buyers') + all('payers_back'), unpaid: stepped(days, 'unpaid') },
     used: { used: stepped(days, 'used'), back: all('then_back'), prices: all('then_prices'), joined: all('then_joined'), paid: all('then_paid') },
     // each place people came from, and each link with a name: who came, and who of them made an account, and paid. An account that no word is kept with is not known
     ways: ranked(named('from'), accounts.map(({ from }) => from ?? NOT_KNOWN), { ...named('paid'), [NOT_KNOWN]: all('buyers') - sum(Object.values(named('paid'))) }, { ...FROM, [NOT_KNOWN]: 'Not known' }),

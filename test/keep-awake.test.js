@@ -76,9 +76,9 @@ async function host({ idle = 40 } = {}) {
     warden.stdin.write(`on ${child.pid}\n`);
     const signal = (name) => { try { process.kill(-child.pid, name); } catch { /* gone */ } };   // its own children too, such as the voice
     const copy = {
-      port, open: 0, stopped: false, over: false, said: [], stops: 0, bare: 0,
+      port, open: 0, stopped: false, over: false, said: [], stops: 0,
       goOn() { copy.stopped = false; signal('SIGCONT'); },
-      rest() { if (!copy.open) copy.bare++; if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
+      rest() { if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
       // as it lies: let go on for a moment first, one with an email due sent it before it was gone, and the next copy had none to send (25 Dec 2026)
       kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGKILL'); },
       /** As a release does once another copy has the traffic: it is told to stop when its last request is over, and given a processor for ten seconds. */
@@ -156,6 +156,16 @@ describe('a service whose processor stops between requests', { concurrency: proc
     const held = front.held();
     await wait(1200);
     assert.equal(front.held(), held, 'and nothing is asked after that');
+  });
+
+  // each request held came due while its one thread was busy, both ended in the same moment, and it was stopped before the next could be sent: one run in twenty on a full computer (25 Dec 2026)
+  it('holds on to its last request though its processor was busy for longer than one is held', async () => {
+    const front = await host({ idle: 0 }), copy = await front.copy({ RENEW: '400', BUSY: '1500' });
+    await until(() => copy.stopped);
+    front.slow = ({ url }) => (url === AWAKE_PATH ? 50 : 0);
+    const id = await front.ask();
+    assert.ok(await until(async () => (await front.status(id)).video === 'ready'), `filmed: ${JSON.stringify(await front.status(id))}`);
+    assert.ok(await until(() => copy.stopped, 3000), 'and stopped once there is nothing left to do');
   });
 
   it('finishes a video asked for of a reel made before', async () => {
@@ -330,12 +340,6 @@ describe('a service whose processor stops between requests', { concurrency: proc
     assert.ok(await until(async () => (await front.status(id)).video === 'ready', 10_000), JSON.stringify(await front.status(id)));
     assert.equal(bad.said.join('').includes('reads'), false, 'made there');
     assert.ok(back.said.join('').includes('reads'));
-  });
-
-  it('has one of its requests open all along, where work lets nothing else have a turn for longer than any of them is held', async () => {
-    const front = await host(), copy = await front.copy({ RENEW: '500', WRITES: '300', BLOCKS: '1700' }), id = await front.ask(), { bare } = copy;
-    assert.ok(await until(async () => (await front.status(id)).state === 'ready', 5000), `${JSON.stringify(await front.status(id))}\n${copy.said.join('')}`);
-    assert.equal(copy.bare, bare, 'a moment with none open is one it can be stopped in, as it was two or three times a day in these tests (25 Dec 2026)');
   });
 
   it('makes reels again where the traffic comes back to it before the host has stopped it', async () => {

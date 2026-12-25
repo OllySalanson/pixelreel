@@ -83,11 +83,11 @@ describe('a question a day', () => {
     assert.match(next, /<\/svg><b aria-hidden="true">\?<\/b>/, 'with a question mark over it: all dark, it was taken for a picture that had not come');
   });
   it('says when the next one comes, on the clock of whoever is far from London', () => {
-    const comes = (day, zone, now) => { const words = { data: ' Come back for this one.' }; saysWhen({ dataset: { day }, querySelector: () => ({ lastChild: words }) }, { zone, now }); return words.data; }, evening = Date.UTC(2027, 0, 12, 21);
-    assert.equal(comes('2027-01-12', 'Europe/London', evening), ' Come back for this one.');
-    assert.equal(comes('2027-01-12', 'America/Los_Angeles', evening), ' Come back from 4 pm.');
-    assert.equal(comes('2027-01-12', 'Australia/Sydney', evening), ' Come back from 11 am.', 'where it is the 13th already');
-    assert.equal(comes('2027-01-12', 'Europe/Paris', evening), ' Come back from 1 am tomorrow.');
+    const comes = (day, zone, now) => { const words = { textContent: 'Come back for this one.' }; saysWhen({ dataset: { day }, querySelector: (which) => (which === '[data-comes]' ? words : null) }, { zone, now }); return words.textContent; }, evening = Date.UTC(2027, 0, 12, 21);
+    assert.equal(comes('2027-01-12', 'Europe/London', evening), 'Come back for this one.');
+    assert.equal(comes('2027-01-12', 'America/Los_Angeles', evening), 'Come back from 4 pm.');
+    assert.equal(comes('2027-01-12', 'Australia/Sydney', evening), 'Come back from 11 am.', 'where it is the 13th already');
+    assert.equal(comes('2027-01-12', 'Europe/Paris', evening), 'Come back from 1 am tomorrow.');
     assert.deepEqual([nextAt('2027-03-27'), nextAt('2027-03-28'), nextAt('2027-10-31')].map((at) => new Date(at).toISOString()), ['2027-03-28T00:00:00.000Z', '2027-03-28T23:00:00.000Z', '2027-11-01T00:00:00.000Z'], 'over the nights the clocks change');
     assert.doesNotThrow(() => saysWhen({ dataset: { day: '2027-01-12' }, querySelector: () => null }));
   });
@@ -153,7 +153,7 @@ describe('a press on one of the three', () => {
     startToday(wall, { storage: storageOf(), wait: async () => {} });
     await new Promise((ok) => { setTimeout(ok, 5); });
     assert.deepEqual([let_go, says.textContent], [['awake'], 'Not c. It was b.']);
-    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /closest\?\.\('[^']*#mynotes-make, \.today-who'\)/);
+    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /closest\?\.\('[^']*#mynotes-make, \.today-who[^']*'\)/);
   });
   it('is still answered on the way back in the same tab, and asks afresh the day after', async () => {
     calmly(false);

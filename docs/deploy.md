@@ -289,7 +289,7 @@ processor stops between requests, so a reel begun by somebody who then shut the 
 `PIXELREEL_KEEP_AWAKE=1` is what makes that safe (`service/keep-awake.mjs`). While there is work that nobody waits for, the
 service keeps a request open to itself, at `PIXELREEL_URL`: a reel being written, read aloud or filmed, one being kept for the next
 to ask, the voice loading as it starts, what the copy before left, counts to save, any email on its way. Each such request lasts at most 17 seconds, with
-the next begun five seconds in, or as long again where the next is late because the service is too busy to have asked for it, and the last one ends a second after the work does. So:
+the next begun five seconds in, and the last one ends a second after the work does. So:
 
 - **An answer that leaves work behind it** is sent once that request is open, a few hundredths of a second later, and after a
   second at the most whatever happens.
@@ -542,7 +542,8 @@ each step changing nothing a visitor sees until the last:
    address taken as unchecked. Keep its client ID and a client secret, which runs out: write down when.
 4. **Resend**: verify the sending domain (its DNS records) and choose the sign-in address, such as
    `Pixel Reel <signin@pixelreel.pro>`. The key is Message in a Bottle's `PIXELREEL_RESEND_KEY`, already a secret
-   where it is set; sign-in emails come first on its free 100 a day.
+   where it is set; sign-in emails come first on its free 100 a day. On a bigger plan, say how many may go in a day with
+   `PIXELREEL_MAILS_A_DAY=<number>`: until 25 Dec 2026 the 100 was in the code, so buying one changed nothing.
 5. **Secrets**, each from a file so that it is never typed or shown (as above): `pixelreel-turnstile-secret`,
    `pixelreel-google-secret`, `pixelreel-facebook-secret` and `pixelreel-microsoft-secret` where those are used, and
    `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in
@@ -624,7 +625,7 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 stop. Never only set `PIXELREEL_TILL=0`, or switch off the front door, while anybody pays: Stripe goes on taking their money, and they have
 nowhere to stop it. Cancel every subscription in Stripe first.
 
-**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote (the first plan, or a move to a bigger one;
+**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote, to the end of the day the last of them is said to be (the first plan, or a move to a bigger one;
 their account and our emails name the sum), and cancel the subscription at once. Their plan ends with it.
 
 ### The owner's page

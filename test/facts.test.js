@@ -9,6 +9,7 @@ import { FACTS_WAIT, factsStand, Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { warningsIn, warningsLost } from '../service/warnings.mjs';
 import { reelFromData } from '../src/format.js';
+import { putRight } from '../src/late.js';
 import { ReelError } from '../src/reel.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-facts-'));
@@ -455,9 +456,10 @@ describe('a reel whose facts are checked', () => {
     reels.update = async (id, change) => { if (change.state) states.push([change.state, (await reels.reel(id))?.scenes[2].say]); return update(id, change); };
     const id = await written(reels);
     await reels.idle();
-    assert.deepEqual(said, [...LINES, SUN], 'heard as it was written by whoever watched it then, and read again');
+    assert.deepEqual(said, [...LINES, SUN, putRight(SUN)], 'heard as it was written by whoever watched it then, read again, and read once more to tell them so');
     assert.deepEqual(states.at(-1), ['ready', SUN], 'put right before it is ready: so before it is kept, or made a video of');
-    assert.deepEqual((await reels.manifest(id)).clips.map((clip) => clip.text), [LINES[0], LINES[1], SUN, LINES[3]]);
+    assert.deepEqual((await reels.manifest(id)).clips.map((clip) => clip.text), [LINES[0], LINES[1], SUN, LINES[3], putRight(SUN)]);
+    assert.equal((await reels.reel(id)).scenes.length, LINES.length, 'which is no scene of it');
     assert.equal((await reels.status(id)).facts, 'mended');
   });
 
@@ -509,6 +511,44 @@ describe('a reel whose facts are checked', () => {
     await reels.idle();
     const raw = await reels.reel(id);
     assert.deepEqual([(await reels.status(id)).state, raw.scenes[0].picture.text, raw.scenes[2].say, raw.scenes[2].picture.text], ['ready', 'ROCKS', SUN, 'WARMING']);
+  });
+
+  it('is whole and right before what tells whoever heard it is read, by whoever read the rest, and is lost to nothing in that', async () => {
+    let answer;
+    const answered = new Promise((ok) => { answer = ok; }), how = [], reading = readingRecord([], async (text) => { if (text === LINES[3]) answer(); });
+    const record = async (dir, log, onLine, given) => {
+      const says = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')).scenes.map((scene) => scene.say);
+      if (says.includes(putRight(SUN))) {
+        how.push([given.spare, (await reels.reel(id))?.scenes[2].say, (await reels.manifest(id)).clips.some((clip) => clip.text === SUN)]);
+        throw new Error('no voice for that one');
+      }
+      return reading(dir, log, onLine);
+    };
+    const reels = new Reels({ store: freshStore(), record, video, facts: findsThree(answered), videoAfterVoice: false });
+    const { id } = await reels.begin('Why is the sea salty');
+    await reels.write(id, salty(), { asked: 'Why is the sea salty?' });
+    await reels.idle();
+    assert.deepEqual(how, [[true, SUN, true]], 'the reel is right, with its recording, before that is begun, and nobody else reads it instead');
+    assert.deepEqual([(await reels.status(id)).state, (await reels.reel(id)).scenes[2].say, (await reels.manifest(id)).clips.map((clip) => clip.text)], ['ready', SUN, [LINES[0], LINES[1], SUN, LINES[3]]]);
+  });
+
+  it('is ready without what tells whoever heard it, where that is long in coming, and asks once more where it is turned away', async () => {
+    for (const [way, asks] of [['never', 1], ['turned away', 2]]) {
+      let answer, asked = 0;
+      const answered = new Promise((ok) => { answer = ok; }), reading = readingRecord([], async (text) => { if (text === LINES[3]) answer(); });
+      const record = async (dir, log, onLine) => {
+        if (!JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')).scenes.some((scene) => scene.say === putRight(SUN))) return reading(dir, log, onLine);
+        asked++;
+        if (way === 'never') return new Promise(() => {});
+        return asked === 1 ? { unread: true } : reading(dir, log, onLine);
+      };
+      const reels = new Reels({ store: freshStore(), record, video, facts: findsThree(answered), videoAfterVoice: false, wait: (ms) => new Promise((ok) => { setTimeout(ok, ms / 50); }) });
+      const { id } = await reels.begin('Why is the sea salty');
+      await reels.write(id, salty(), { asked: 'Why is the sea salty?' });
+      await reels.idle();
+      const says = (await reels.manifest(id)).clips.map((clip) => clip.text);
+      assert.deepEqual([(await reels.status(id)).state, asked, says.includes(SUN), says.includes(putRight(SUN))], ['ready', asks, true, way !== 'never'], way);
+    }
   });
 
   it('loses no reel to a picture its new words will not go on, and shows the critic\'s pictures as it answers', async () => {

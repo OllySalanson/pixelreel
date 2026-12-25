@@ -115,6 +115,18 @@ describe('an account\'s reels on every device', () => {
     assert.equal(asked.length, 3, 'the laptop had nothing to tell');
   });
 
+  it('leaves off a reel taken off here while the account was being told of it', async () => {
+    const { ask } = service(), phone = device();
+    rememberMine(phone, { id: id(1), title: 'Reel 1', key: 'k' }, T0);
+    await keepTogether(phone, { ask, now: () => T0 + 1 });
+    rememberMine(phone, { id: id(2), title: 'Reel 2', key: 'k' }, T0 + 5);
+    // told of it, and it is taken off here before the answer comes
+    const cut = async (path, init) => { const answer = await ask(path, init); if (init?.method === 'POST') { await answer.json(); forgetMine(phone, id(2), T0 + 6); throw new TypeError('the page was closed'); } return answer; };
+    await assert.rejects(keepTogether(phone, { ask: cut, now: () => T0 + 6 }));
+    await keepTogether(phone, { ask, now: () => T0 + 7 });
+    assert.deepEqual(readMine(phone).map((reel) => reel.id), [id(1)]);
+  });
+
   it('takes a reel deleted, or taken off, on one off the others, and carries a new name', async () => {
     const { ask } = service(), phone = device(), laptop = device();
     for (const n of [1, 2]) rememberMine(phone, { id: id(n), title: `Reel ${n}`, key: 'k' }, T0 + n);

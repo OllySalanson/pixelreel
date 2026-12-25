@@ -6,6 +6,7 @@
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
 import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref, rungAlready } from './official.js';
+import { paperLines } from './onpaper.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { leftMeanwhile } from './leave.js';
@@ -33,7 +34,7 @@ import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
-import { alsoIn, grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { alsoIn, goesUnder, grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayAgain, sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
@@ -261,7 +262,7 @@ export function startWatching() {
   const rule = promised ? 'child' : urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
   // a teacher or a grandparent who tells of a child: who to ring is for them. By their own words, and as the tab was told, as those are let go of once there is something to play
   const grown = grownOf(tabStorage(), id) || grownUpTells(said);
-  const also = own999 || rule === 'die' ? alsoOf(tabStorage(), id) ?? alsoIn(said) : null;   // and who hurts them, where that is said beside it
+  const also = own999 || rule ? alsoOf(tabStorage(), id) ?? (own999 ? alsoIn(said) : goesUnder(rule, said)) : null;   // and who hurts them, where that is said beside it, or money they owe
   if (urgent?.startsWith('own-')) urgent = null;
   const moment = new Moment({ said, rule, also, urgent: own999, playful: 'playful' in holder.dataset, promised });
   moment.own ||= ownHere(tabStorage(), id);   // what was typed on two lines is not in `said`, and may be a danger as well as what was typed on one
@@ -454,6 +455,10 @@ export function startWatching() {
     return [`${OFFICIAL_SAYS} `, link, '.'];
   };
   let helped = '', helpNow = null, talks = null;   // and whoever talks at the end of the reel (cast.js), once it can be played
+  // Said aloud once, as it comes while the page is open: left in its line, out of sight, "Nobody has checked this reel yet" was still found there by a screen reader once it had been
+  const helpAloud = document.getElementById('watch-help-says');
+  const nowChecked = () => { helpBox?.querySelector('.watch-unchecked')?.classList.add('is-done'); helpAloud?.replaceChildren(); };
+  root.addEventListener('reelplay', () => helpAloud?.replaceChildren());
   const sayHelp = (help) => {
     if (!help || !helpBox) return;
     const now = JSON.stringify(help);
@@ -467,8 +472,7 @@ export function startWatching() {
       official.hidden = false;
     }
     if (ringsAbove() || !besideCard(help)) return;
-    const unchecked = helpBox.querySelector('.watch-unchecked');
-    if (!help.unchecked) { unchecked?.classList.add('is-done'); return; }
+    if (!help.unchecked) { nowChecked(); return; }
     const part = ({ text, ring, why, page }) => {
       const words = Object.assign(document.createElement('span'), ring ? { className: 'ring-key' } : {});
       words.append(...(ring ? [linkTo(ringHref(ring), ring), why ? ` ${why}` : ''] : page ? officialParts(page) : [text]));
@@ -482,9 +486,18 @@ export function startWatching() {
     if (!helpBox.hidden && helpBox.textContent === lines.map((line) => line.textContent).join('')) return;   // as the page was drawn
     helpBox.replaceChildren(...lines);
     helpBox.hidden = false;
-    document.getElementById('watch-help-says').textContent = helpSaid(help);   // come while the page was open, so said aloud
+    if (helpAloud) helpAloud.textContent = helpSaid(help);   // come while the page was open, so said aloud
     document.getElementById('watch-what').hidden = true;
   };
+  // on paper: a reel about a medicine, printed for a fridge or for somebody else, said neither who to ring, where the official page is nor that nobody had checked it. It is
+  // what a friend's page is told (play.paper), and never what this page says over its player, which goes by what was typed too (25 Dec 2026)
+  let printed = null;   // what it was last told of
+  const sayPaper = ({ paper, reel }) => {
+    printed = { paper, reel };
+    // (a number is never broken over two lines)
+    document.getElementById('sheet-official')?.replaceChildren(...paperLines(paper, reel, currentPlace(), moment.playful).map(({ words, name }) => Object.assign(document.createElement('span'), { className: name, textContent: words.replace(/(\d) (?=\d)/g, '$1\u00a0') })));
+  };
+  addEventListener('place', () => { if (printed) sayPaper(printed); });   // another country was chosen in the bar: the card over the player changed, and the sheet kept the first one's number
   // asked for in this tab: said from the page's first moment, as the service answered the press
   try { sayHelp(helpHere(sessionStorage, id)); } catch { /* a browser that keeps nothing: said in a moment (play.help) */ }
   // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
@@ -530,10 +543,14 @@ export function startWatching() {
   let stopSays = '';   // why Stop did not work, said in the wait's words until it is pressed again
   const stopShown = (state) => {
     if (!stop) return;
+    const held = document.activeElement === stop;
     // its room is kept once it goes, so nothing under the picture moves as a reel starts (.reel-stop in site.css); but one
     // that could not be made brings nothing into it, and it stood as a blank band under the sorry (flow round, 16 Dec 2026)
     if (state === 'failed' || state === 'gone') stop.remove();
     else stop.hidden = !(stoppable && state === 'writing');
+    if (!held || (stop.isConnected && !stop.hidden)) return;
+    heading.tabIndex = -1;   // it goes from under the keyboard as the reel is written, which was on nothing then
+    heading.focus({ preventScroll: true });
   };
   stopShown(holder.dataset.state);
   stop?.addEventListener('click', async () => {
@@ -861,10 +878,15 @@ export function startWatching() {
     p.style.position = p.style.width = '';
     return tall;
   };
-  // said aloud to a screen reader only when it changes, not every time the service is asked
-  let told = '';
-  const say = (text, plain = text) => {
-    if (told !== text) says.textContent = told = text;
+  // said aloud to a screen reader only when it changes, not every time the service is asked; and of what a wait is `doing`, once as it begins, then where it has
+  // got to every half a minute: each scene and every five seconds of the count were said whole, 13 times in 46 seconds, over whoever was reading who to ring (25 Dec 2026)
+  let told = '', did = null, toldAt = 0;
+  const say = (text, plain = text, doing = null) => {
+    if (told !== text && (!doing || doing !== did || performance.now() - toldAt >= 30_000)) {
+      says.textContent = told = text;
+      did = doing;
+      toldAt = performance.now();
+    }
     // each sentence kept whole where it fits, as the page was drawn with them (wholeSentences)
     const show = (line) => words.replaceChildren(...wholeSentences(line).flatMap((sentence, i) => [...(i ? [' '] : []), Object.assign(document.createElement('span'), { className: 'whole', textContent: sentence })]));
     show(text);
@@ -905,7 +927,7 @@ export function startWatching() {
         (moment.away || 'away' in holder.dataset ? awayMine : rememberMine)(mine, answer);   // it shows who to ring too: on no list from the first, as the box has it (notes.js)
         keepLast(answer);
         try { keepHelp(sessionStorage, answer.id, answer.help); } catch { /* a browser that keeps nothing */ }
-        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null), { grown, also: also ?? moment.also }); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
+        try { noteUrgent(sessionStorage, answer.id, urgent ?? (moment.urgent ? 'danger' : moment.trouble ? `own-${moment.trouble}` : null), { grown, also: also === 'debt' ? moment.also : also ?? moment.also }); } catch { /* a browser that keeps nothing */ }   // the same thing asked, made simpler or shorter
         await count('make_step', { step: 'reel_begun', from: 'again', how: button.dataset.remake });
         if (leftMeanwhile(answer)) return;
         if (joining) sayJoined(answer.id);
@@ -975,6 +997,13 @@ export function startWatching() {
     if (!moment.known || unsaid) for (const ms of HEARS_MS) setTimeout(() => hearAgain(), ms);
   };
   let unsaid = false;
+  // once it has ended, nothing changes under anybody's eyes: it is so the next time it plays, by the last thing said
+  let next = null;
+  const onceItPlays = (take) => {
+    if (!player.player?.ended) { take(); return; }
+    if (!next) root.addEventListener('reelplay', () => queueMicrotask(() => { const now = next; next = null; now(); }), { once: true });
+    next = take;
+  };
   const hearAgain = async () => {
     if (moment.known && !unsaid) return;
     try {
@@ -982,18 +1011,18 @@ export function startWatching() {
       if (play.state === 'gone' && started) deleted();   // with the sound off, or its recordings here already, it went on to its end, and offered Send it (25 Dec 2026)
       if (wiped) return;
       heed(play);
+      if (play.reel) sayPaper(play);
       unsaid = play.unsaid === true;
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
-      if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
+      if (play.named) opened = { ...opened, named: true };
+      if ((moment.known || nobodys(play)) && play.reel) onceItPlays(() => player.takeEnd(endFor(play, player.show)));   // or, to whoever was sent it, that it is nobody's trouble, which is all they are told
     } catch { /* no internet for now: it ends quietly */ }
   };
   // Its end says what the reel says now (`now`, play.json's, or the answer to a line changed): a line put right was said right, and "Your answer:"
-  // under it was still the old one (24 Dec 2026). Once it has ended, nothing changes under anybody's eyes: it is so the next time it plays
+  // under it was still the old one (24 Dec 2026)
   const endAs = ({ reel, taught = null, checked = null, changed = null }) => {
-    opened = { ...opened, reel, taught, checked, changed };
-    const take = () => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); };
-    if (player.player?.ended) root.addEventListener('reelplay', () => queueMicrotask(take), { once: true });
-    else take();
+    opened = { ...opened, reel, taught, checked, changed };   // and `named`, where that was said since it was opened (hearAgain)
+    onceItPlays(() => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); });
   };
   /** Whoever made it has sent a line of their own: "my dad hits me", put in a reel about a cup of tea, brings who to ring by the plain rules, as in the box, before anybody answers. */
   const lineSent = (say) => { const kind = troubleIn(say); if (kind && kind !== 'talk') heed({ moment: kind, given: moment.given || undefined }); };
@@ -1002,13 +1031,19 @@ export function startWatching() {
     if (now.checked) sayChecked(now.checked);
     else checkedLine?.setAttribute('hidden', '');
     if (now.moment) heed({ moment: now.moment, given: moment.given || undefined });   // what they wrote in it may be somebody's own trouble: who to ring comes over it
+    sayPaper(now);   // printed from here at once, their new words had no word that nobody has checked them
     endAs(now);
   };
+  /**
+   * The same, for whoever was sent it, who is told nothing of what was asked: a typed question's reel that may be called by its name in a message, as neither what was asked nor
+   * what it says is anybody's trouble (`named` in play.json: mayName, service/moment.mjs), which its link shows already. Never a letter's, nor a photo's.
+   */
+  const nobodys = (play) => play.named === true && play.from?.what === 'question' && !moment.trouble && !moment.urgent && !moment.heard && moment.given === '';
   /**
    * Whether its end may be its own pictures, large words over them: a question that is known to be an ordinary one, told of nothing sad, on a page with nobody to ring. What is not known is plain. Kept
    * off only where a film is grave, it stood over the Titanic, over "Why did my dog die?", and under "Is this happening to you?" (a reader of it, 25 Dec 2026).
    */
-  const ordinary = (play) => moment.named && moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
+  const ordinary = (play) => (maker ? moment.named : nobodys(play)) && moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
     && !root.querySelector('.reel-end .reel-by') && !sad(`${said} ${play.reel.title} ${play.taught ?? ''}`);
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show, label = null) {
@@ -1033,6 +1068,7 @@ export function startWatching() {
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
     const after = theirs ? (film ? lastStrip({ player, show, words: play.changed ? '' : sky }) : undefined) : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
     if (taught && (!theirs || (film && !play.changed))) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
+    if (film && !maker && holder.dataset.here === 'on') holder.querySelector('.reel-end [data-own]')?.replaceChildren(NEXT_SAYS.own);   // as at the end of one of the site's own questions
     if (end?.over && holding) end.own = { says: 'Ask your own', press: () => holder.querySelector('.reel-end [data-own]')?.click() };   // said before it, to press
     return { end, after };
   }
@@ -1043,6 +1079,7 @@ export function startWatching() {
     player.dropPress();   // nor what a press on Play waits for
     waiting = false;
     sorry = sign;
+    player.canvas.setAttribute('aria-label', sign);   // the picture is of that alone
     big.hidden = true;   // and the big Play over the picture, on a page drawn ready to play
     root.classList.remove('big-shown');
     root.classList.add('is-sorry');   // there is nothing to play, so the buttons that play it go
@@ -1081,6 +1118,7 @@ export function startWatching() {
       changes = play.changed ?? 0;
       player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
       heed(play);
+      sayPaper(play);
       endAs(play);
       root.dispatchEvent(new CustomEvent('reelline', { bubbles: true, detail: {} }));
     } catch { /* no internet for now: it plays again as it was */ }
@@ -1122,8 +1160,9 @@ export function startWatching() {
     sayChecked(play.checked);
     // an ask that reached nobody says nothing of it: heard as an answer, a letter's reel was made of "a question alone", so who to ring jumped over it, it left Your reels, and the
     // words it was asked with went from the tab (25 Dec 2026)
-    if (play.state !== 'unreachable') heed(play);
+    if (play.state !== 'unreachable') { heed(play); sayPaper(play); }
     sayHelp(play.help);
+    if (play.state === 'ready' && !play.help) nowChecked();   // a question about money with no official page of its own is told nothing more once it is checked: "Nobody has checked this reel yet" stayed until the page was opened again
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');
       line.textContent = cannotSays(play.cannot) ?? line.textContent;
@@ -1216,7 +1255,7 @@ export function startWatching() {
       readyIn = steady.kept;
       const wait = waitingFor({ ...play, readyIn: steady.readyIn }, 0, draws.length);
       if (stop?.hidden === false && stopSays) say(stopSays);
-      else say(wait.words, wait.plain);
+      else say(wait.words, wait.plain, wait.sign);
     }
     // twice as often until there is something of theirs to show: the pictures picked for it come within a second or two
     if (play.state !== news.state) news = { state: play.state, since: performance.now() };

@@ -198,10 +198,30 @@ describe('a reel that showed who to ring', () => {
     await done();
     assert.deepEqual(await marks(), [away.id, two.id, null], 'one of today\'s may not be begun yet');
     now += 86_400_000;
-    for (const look of [1, 2]) { await dad.listed(); await done(); assert.deepEqual(await marks(), [away.id], `${look}`); }
+    for (const look of [1, 2]) {
+      await dad.listed();
+      for (let i = 0; i < 100 && (await marks()).length > 1; i++) await soon();   // let go of on its own, after the list is given
+      assert.deepEqual(await marks(), [away.id], `${look}`);
+    }
     const left = await dad.left();
     await post('/account/reels', { reels: [{ id: away.id, title: 'Tea', key: away.key, made: now, seen: now + 1, kept: true }], gone: [] }, { cookie: dad.cookie });
     assert.equal(await dad.left(), left - 1);
+  });
+
+  it('is not counted in a month it was not made in, and gives back one past those of a day, if it breaks', async () => {
+    let at = Date.parse('2027-01-31T10:00:00Z');
+    const accounts = new Accounts({ db: new MemoryDb(), now: () => at }), month = { most: 2, period: 'month' }, { id } = await accounts.signIn({ to: 'late@example.org', key: 'late@example.org' }, 'email'), made = async () => accounts.made(await accounts.find(id), month);
+    const taken = { period: 'month', at };
+    for (let i = 0; i <= QUIET_A_DAY; i++) { if (i === QUIET_A_DAY) await accounts.take(id, { ...month, at }); await accounts.quietly(id, { reel: `r${i}`, taken: i === QUIET_A_DAY ? taken : null }); }
+    assert.equal(await made(), 1, 'the last is past those of a day');
+    await accounts.giveBack(id, taken, `r${QUIET_A_DAY}`);
+    assert.equal(await made(), 0);
+    await accounts.giveBack(id, taken, 'r0');
+    await accounts.kept(id, 'r0', month);
+    assert.equal(await made(), 1, 'kept in its own month');
+    at = Date.parse('2027-02-01T10:00:00Z');
+    await accounts.kept(id, 'r1', month);
+    assert.deepEqual([await made(), (await accounts.find(id)).quietly.find((one) => one.reel === 'r1').as], [0, 'kept'], 'January\'s, kept in February');
   });
 
   it('is counted once whoever made it presses Keep it, and once only', async () => {
@@ -245,6 +265,18 @@ describe('a reel that showed who to ring', () => {
       letGo();
       await done();
       assert.equal(await dad.left(), 2, first);
+    }
+    // stopped before Claude's word that it is an ordinary one: "Your reel" stood on their list, and led nowhere (25 Dec 2026)
+    {
+      let say;
+      says = { asked: new Promise((ok) => { say = () => ok('ordinary'); }) };
+      writes = hold;
+      const had = await dad.listed(), reel = await ask(VAGUE, dad.headers);
+      await fetch(`${local}/r/${reel.id}`, { method: 'DELETE', headers: { origin: BASE, cookie: dad.cookie, 'x-reel-key': reel.key } });
+      say();
+      letGo();
+      await done();
+      assert.deepEqual(await dad.listed(), had);
     }
     // and one that fails
     now = JAN + DAY;
