@@ -20,7 +20,7 @@ import { REEL_NAME } from '../src/reel.js';
 import { wordTimes } from '../src/said.js';
 import { asRead } from './as-read.mjs';
 import { heardTimes, speechIn } from './heard.mjs';
-import { LOUD, levelled, loudnessOf } from './loudness.mjs';
+import { ending, FFMPEG_MS, LOUD, levelled, loudnessOf } from './loudness.mjs';
 import { readReel, REEL_FILES, reelFile } from './reel-file.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -180,16 +180,16 @@ function lookForFfmpeg() {
 
 /**
  * Runs ffmpeg with `args`, and gives how many bytes it wrote to its output. Never in the way of whatever else is going on: the
- * service records several reels at once, and answers everybody's pages meanwhile. Throws, after `failed`, what it said if it could not.
+ * service records several reels at once, and answers everybody's pages meanwhile. Throws, after `failed`, what it said if it could not, or not `within` its time.
  */
-function runFfmpeg(ffmpeg, args, failed) {
+function runFfmpeg(ffmpeg, args, failed, within = FFMPEG_MS) {
   return new Promise((ok, fail) => {
-    const child = spawn(ffmpeg, ['-loglevel', 'error', ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(ffmpeg, ['-loglevel', 'error', ...args], { stdio: ['ignore', 'pipe', 'pipe'], ...ending(within) });
     let bytes = 0, said = '';
     child.stdout.on('data', (data) => { bytes += data.length; });
     child.stderr.on('data', (data) => { said += data; });
     child.on('error', (err) => fail(new Error(`${failed}: ${err.message}`)));
-    child.on('close', (code) => (code === 0 ? ok(bytes) : fail(new Error(`${failed}: ${said.trim()}`))));
+    child.on('close', (code) => (code === 0 ? ok(bytes) : fail(new Error(`${failed}: ${code === null ? 'it did not end by itself' : said.trim()}`))));
   });
 }
 
@@ -202,8 +202,8 @@ export async function evened(was, to) {
 }
 
 /** How long an audio file lasts, in seconds, worked out by decoding it with ffmpeg. */
-export async function audioSeconds(ffmpeg, file) {
-  const bytes = await runFfmpeg(ffmpeg, ['-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], `ffmpeg could not read ${file}`);
+export async function audioSeconds(ffmpeg, file, within) {
+  const bytes = await runFfmpeg(ffmpeg, ['-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], `ffmpeg could not read ${file}`, within);
   return Math.round((bytes / 32000) * 100) / 100;   // 16000 two-byte samples a second
 }
 
