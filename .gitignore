@@ -3,6 +3,7 @@ node_modules/
 models/
 .DS_Store
 .service-data/
+.squeezed/
 chat-stand-in.html
 .bottles/
 bench/runs/*.png
