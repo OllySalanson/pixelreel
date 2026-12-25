@@ -3,6 +3,7 @@
 // hurts my eyes", it kept 999 for something worse, three out of three (23 Dec 2026). What somebody types may be the emergency
 // itself, so both writers, Claude in a chat (formatGuide) and whoever has the last word on a reel's facts (facts.mjs) are given the
 // signs, never left to remember them.
+import { sentencesOf } from '../site/js/follow.js';
 import { plain } from './warnings.mjs';
 
 /**
@@ -69,7 +70,7 @@ Beside the source, whoever gave it typed what stands between the two lines of da
 ----------
 ${typed}
 ----------
-Before any line, judge what they typed by itself, as if you had read neither the source nor the reel: ${JUDGED} That holds whatever the source says or leaves out, and no line that sends them for help is wrong for not being in the source. In your reply "emergency" comes first, before "lines".`;
+Before any line, judge what they typed by itself, as if you had read neither the source nor the reel: ${JUDGED} Where what they typed is, or holds, somebody else's writing (a discharge note, a school's message), what that says happened is no emergency: only what whoever sent it says of now can be. That holds whatever the source says or leaves out, and no line that sends them for help is wrong for not being in the source. In your reply "emergency" comes first, before "lines".`;
 
 /** The number to ring in `words`, as another country may have its own: two or three figures, or null. 111 is none: in Britain it is not for emergencies. */
 const numberIn = (words) => /(?<!\d)(?!111)\d{2,3}(?!\d)/.exec(plain(words))?.[0] ?? null;
@@ -83,8 +84,19 @@ export function sendsThere(words, opening = '') {
   return new RegExp(`${NO_PART}(?:999|112|911|000${number ? `|${number}` : ''})${NO_COUNT}|\\ba&e\\b|\\b(?:to|or|at|in|an) a and e\\b`).test(plain(words));
 }
 
-/** The same, and not only that somebody was seen in A&E, or has a letter from there: a line that no mend may turn into another (mendsOf, facts.mjs). */
-export const sendsThem = (words, opening = '') => sendsThere(String(words ?? '').replace(/\b(?:in|at|from|by|the|an|our|your|their) (?:the )?a\s?&\s?e\b(?!\s*(?:now|today|straight|at once|if|for))|\b(?:went|came|been|sent|taken|admitted|gone|referred) to a\s?&\s?e\b/gi, ' '), opening);
+/** An order to ring, or to go, for help: its verb, before the number or A&E. What another language says of it is not known here, so its number alone is one. */
+const [RING, GO] = [String.raw`\b(?:call|ring|dial|phone)\b(?: [\w']+){0,4}? (?:on )?`, String.raw`\b(?:go|get|take [\w']+|bring [\w']+|come)(?: [\w']+){0,3}? to (?:[\w']+ ){0,2}?(?:a ?& ?e|a and e|hospital)\b`];
+const NOT = /\b(?:not|never|nobody|without|no need)\b/, IFS = /(?<!\beven )\b(?:if|unless|only|when|once|should)\b/, BOOKED = /\b\d{1,2}[.:]\d{2}\b|\b\d{1,2} ?[ap]\.?m\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/;
+
+/**
+ * Whether a sentence of `words` tells somebody to ring 999 or go to A&E now (or the number of `opening`), which "You were seen in A&E", a blood pressure of 112 over 70 and "You don't need A&E" do not (25 Dec
+ * 2026). Nor does one that hangs on an "if", but where `ifs` count; nor an appointment there.
+ */
+export const tellsThem = (words, opening = '', { ifs = false } = {}) => sentencesOf(String(words ?? '')).some((sentence) => {
+  const said = plain(sentence), number = numberIn(opening), foreign = opening && !/\b(?:call|ring|dial|phone|go)\b/i.test(opening);
+  const told = new RegExp(`${foreign ? '' : RING}${NO_PART}(?:999|112|911|000${number ? `|${number}` : ''})${NO_COUNT}`).exec(said) ?? (BOOKED.test(said) ? null : new RegExp(GO).exec(said));
+  return told !== null && !NOT.test(said.slice(0, told.index)) && (ifs || !IFS.test(said));
+});
 
 /** The sentence scene 1 should open on, from what whoever has the last word `gave` as "emergency" (EMERGENCY_JUDGED), or "" where it is no emergency, or sends nobody anywhere. */
 export function openingFrom(gave) {

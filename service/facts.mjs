@@ -15,7 +15,7 @@ import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
-import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, sendsThem, sendsThere } from './emergency.mjs';
+import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, sendsThere, tellsThem } from './emergency.mjs';
 import { claudeClient } from './libraries.mjs';
 import { EMERGENCY } from './official.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
@@ -256,13 +256,14 @@ export function wholeLine(was, mended, { own = false, sent = false } = {}) {
  * them to 999 or A&E stops doing so, whatever the source says.
  */
 export function mendsOf(raw, lines, { held = false, own = false, sent = false, theirs = false, emergency = '' } = {}) {
-  const words = [], refused = [], warnings = [];
+  // a letter's line that softens an emergency is said anew, never kept with the mend after it (wholeLine): "Ring the clinic on Monday. Stay with her until the ambulance comes"
+  const words = [], refused = [], warnings = [], soft = (was) => theirs && emergency !== '' && SOFT.test(was.say ?? was.caption ?? '');
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], given = {};
     for (const part of ['title', 'caption', 'say']) {
       const gave = typeof line[part] === 'string' ? line[part].replace(/\s+/g, ' ').replaceAll('\u2014', '-').trim() : '';
       if (!gave || gave === was[part]) continue;
-      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', gave, { own, sent }) : gave;
+      const whole = part === 'say' ? wholeLine(was.say ?? was.caption ?? '', gave, { own: own || soft(was), sent: sent && !soft(was) }) : gave;
       if (whole && whole !== was[part]) given[part] = whole;
     }
     const seen = shownOn(was.picture), shown = Object.entries(line.shows && typeof line.shows === 'object' ? line.shows : {}).filter(([old, now]) => seen.includes(old) && typeof now === 'string' && now !== old);
@@ -272,11 +273,11 @@ export function mendsOf(raw, lines, { held = false, own = false, sent = false, t
     if (!one || !Object.keys(given).length) { refused.push(line.scene); continue; }
     const { shows = {}, ...mend } = one;
     delete mend.scene;
-    const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency), sendsOff = (words) => sendsThem(words, emergency);
+    const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency), tells = (words) => tellsThem(words, emergency, { ifs: true });
     const joins = (part) => part !== 'say' && sends(after) && sends(mend[part]) && !sends(was[part]);
-    const gone = theirs && !sends(after) ? Object.keys(mend).filter((part) => sendsOff(was[part]) && !sends(mend[part])).map((part) => was[part]) : [];
-    // and in one, no word of what never to do goes because the thing they gave says otherwise: "never make him sick", under a bottle of bleach whose label says to drink water. What only softens 999 may (JUDGED)
-    if (theirs && emergency) gone.push(...Object.keys(mend).flatMap((part) => warningsLost(was[part], mend[part])).filter((warning) => NEVER_DO.test(warning) && !SOFTENS.test(warning)));
+    const gone = theirs && !tells(after) ? Object.keys(mend).filter((part) => tells(was[part]) && !tells(mend[part])).map((part) => was[part]) : [];
+    // and in one, nothing that says never to do a thing goes because the thing they gave says otherwise: "never make him sick", under a bottle of bleach whose label says to drink water. Its figures may be put right
+    if (theirs && emergency) gone.push(...Object.keys(mend).flatMap((part) => warningsLost(noFigures(was[part]), noFigures(mend[part]))).filter((warning) => NEVER_DO.test(warning) && !SOFTENS.test(warning)));
     const lost = gone.length ? gone : held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...Object.entries(shows)].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
     if (lost.length || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
@@ -287,8 +288,12 @@ export function mendsOf(raw, lines, { held = false, own = false, sent = false, t
   return { words, refused, warnings };
 }
 
-/** A warning of what not to do, and what one says that only keeps somebody from 999, which in an emergency is to go (JUDGED). */
-const NEVER_DO = /\b(?:not|never|avoid|without|nothing|no)\b/, SOFTENS = /\b(?:not|never|no|don'?t|nothing|needn'?t|without)(?: [\w']+){0,3} (?:needed|need|ring|call|phone|dial|worr(?:y|ied)|panic|treatment|serious|urgent|usually|dangerous|harmful|poisonous|emergency)\b|\b(?:not|never|don'?t) go to (?:a&e|the|your|hospital)\b|\bnever harms?\b/;
+/** An order never to do a thing, as warningsLost gives it, and one that only keeps somebody from 999, which in an emergency is to go (JUDGED), as "There is no rush" and "This is not serious" are, which order nothing. */
+const NEVER_DO = /^(?:(?:please|and|but|so|or|then|just|also) )*(?:do not|never|avoid|nothing (?:to|by)|no (?:food|drinks?))\b|\bmust (?:not|never)\b/, SOFTENS = /\b(?:not|never|avoid) (?:\w+ )?(?:ring|call|phone|dial|see|need|bother|mind|worry|panic|rush|hurry|go (?:in|to (?:a&e|the|your|hospital))|(?:be|get) (?:worried|alarmed|afraid|scared|frightened|upset))\b/;
+/** `words` with every figure and month one and the same, so that a dose or a day put right in a warning is no warning lost. */
+const noFigures = (words) => String(words ?? '').replace(/\d[\d,.:]*(?:st|nd|rd|th)?\b/g, '0').replace(/\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|half)\b/gi, '0').replace(/\b(?:jan|febr)uary\b|\b(?:march|april|may|june|july|august)\b(?=[ .,]|$)|\b(?:septem|octo|novem|decem)ber\b/gi, '0');
+/** What sends somebody anywhere but to 999, or lets them wait. */
+const SOFT = /\b(?:111|gps?|doctors?|surgery|clinic|pharmacists?|chemist|today|tomorrow|tonight|morning|(?:mon|tues|wednes|thurs|fri|satur|sun)day|mild|wait|worse|better)\b/i;
 
 /**
  * Two mends of scene `was` as one, where they put right different parts of it, or different sentences of its line; or null where they clash, or which sentence
@@ -326,11 +331,12 @@ function stillShown(was, now) {
  */
 export function openingOn(emergency, raw, words, { beside = false } = {}) {
   const [was] = raw.scenes, mend = { ...words.find((one) => one.scene === 1), scene: 1 }, now = { title: was.title, caption: was.caption, say: was.say ?? was.caption, ...mend };
-  const saysSo = beside ? sendsThem(now.caption, emergency) : sendsThere(now.caption, emergency), opens = beside ? sendsThem(sentencesOf(now.say)[0], emergency) : sendsThere(now.say, emergency);
+  const saysSo = beside ? tellsThem(now.caption, emergency) : sendsThere(now.caption, emergency), opens = beside ? tellsThem(sentencesOf(now.say)[0], emergency) : sendsThere(now.say, emergency);
   if (opens && saysSo) return words;
   if (!saysSo) mend.caption = emergency;
   if (!opens) {
-    const after = sentencesOf(now.say).filter((sentence) => sentence.trim() !== emergency), opening = () => `${emergency} ${after.join('')}`.trim();
+    // nor is "You do not need A&E for this rash" said straight after it
+    const after = sentencesOf(now.say).filter((sentence) => sentence.trim() !== emergency && !(beside && sendsThere(sentence, emergency) && /\b(?:not|never|no need|only)\b|n['\u2019]t\b/i.test(sentence))), opening = () => `${emergency} ${after.join('')}`.trim();
     while (after.length && !plays({ title: now.title, caption: mend.caption ?? now.caption, say: opening() })) after.pop();
     mend.say = opening();
   }
