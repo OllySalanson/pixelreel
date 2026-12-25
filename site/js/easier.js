@@ -6,9 +6,9 @@ import { hears } from './onepress.js';
 export const LOOKS = [
   { size: '1', space: '1', font: 'lexend', paper: 'cream' },
   { size: '2', space: '2', font: 'lexend', paper: 'cream' },
+  { size: '3', space: '2', font: 'lexend', paper: 'mint' },
   { size: '2', space: '1', font: 'atkinson', paper: 'blue' },
   { size: '2', space: '1', font: 'opendyslexic', paper: 'cream' },
-  { size: '3', space: '2', font: 'lexend', paper: 'mint' },
   { size: '2', space: '1', font: 'lexend', paper: 'night' }
 ];
 export const SAYS = 'Dear Sir, your goat is on the bus.';

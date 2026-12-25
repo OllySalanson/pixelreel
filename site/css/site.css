@@ -2262,6 +2262,7 @@ dialog { color: var(--ink); }
 .comfort-lead { font-size: 1.125rem; color: var(--ink-soft); }
 /* the same line in two looks (easier.js): each card has a look of its own, whatever the page is in */
 .easier { display: grid; gap: 1rem; }
+.easier-then { margin-top: -0.6rem; font-size: 1.125rem; }
 .easier-looks { display: grid; gap: 0.9rem; }
 .easier-one[aria-pressed="true"] { box-shadow: 0 0 0 var(--u) var(--line), 0 0 0 calc(var(--u) * 3) var(--gold); }
 .easier-one[data-paper="mint"] { background: #e6f4ea; }
@@ -2272,15 +2273,13 @@ dialog { color: var(--ink); }
 .easier-one[data-space="2"] { --room: 1.85; --apart: 0.05em; --words: 0.18em; } .easier-one[data-space="3"] { --room: 2.1; --apart: 0.09em; --words: 0.32em; }
 .easier-one[data-font="atkinson"] { --type: 'Atkinson Hyperlegible Next', Verdana, sans-serif; } .easier-one[data-font="opendyslexic"] { --type: 'OpenDyslexic', Verdana, sans-serif; }
 .easier-one[data-paper="blue"] { background: #e7f0f8; } .easier-one[data-paper="night"] { color: #f4f1dc; background: #101a2e; }
-.easier-one small { font: 400 calc(0.9375rem / var(--size))/1.2 var(--type); opacity: 0.8; }
+.easier-one small { margin-top: 0.15rem; font: 700 calc(1rem / var(--size))/1.2 var(--type); }
 /* the one pressed says so with a tick in its corner, as well as by its edge */
 .easier-one { position: relative; }
 .easier-one[aria-pressed="true"]::after { content: '\2713'; position: absolute; top: 0; right: 0; display: grid; place-items: center; width: calc(2rem / var(--size)); height: calc(2rem / var(--size)); font: 700 calc(1.25rem / var(--size))/1 var(--font); color: #141b2d; background: var(--gold); }
 .easier-done { justify-self: stretch; margin-top: 0.35rem; }
 .easier-one:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
 .easier-one:active:not(:disabled) { translate: 0 var(--u); }
-.easier-same { justify-self: start; min-height: 2.75rem; padding: 0.25rem 0; font: 500 1.125rem/1.3 var(--font); letter-spacing: inherit; color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
-.easier.is-done .easier-one { cursor: default; }
 /* The account panel, where the front door is on (door.js, service/joining.mjs): a button for each company, white on every
    paper with the company's own mark as it gives it out, all as big as each other; or an email to send and the number from it,
    as Your country's line to write in, and what joining is, small, under them. The account's own page has its colours (you-card) */
