@@ -28,7 +28,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { starters as drawnStarters } from '../scripts/starters-art.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, roomSays, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS, inApp } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, MADE_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, roomSays, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS, inApp } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -2069,6 +2069,19 @@ describe('the website with the front door on', () => {
         front.signUp(SIGN_UP_SAYS.more);
         assert.equal(page.elements.get('account-says').textContent.endsWith(` ${GOES_SAYS}`), goes);
         assert.ok(page.elements.get('account-says').textContent.startsWith('Sign in to make more'));
+      } finally {
+        page.put();
+      }
+    }
+  });
+
+  // three of eight strangers who typed a question, pressed Make it and met the panel said it never told them their question is kept (25 Dec 2026)
+  it('says that what they asked for is kept, and made as soon as they are in, where it is, and only there', () => {
+    for (const [asked, adds] of [['box', ` ${MADE_SAYS.box}`], ['again', ` ${MADE_SAYS.again}`], [null, ''], [undefined, '']]) {
+      const page = accountPage(() => Response.json({ signedIn: false }));
+      try {
+        startDoor().signUp(SIGN_UP_SAYS.more, { asked });
+        assert.equal(page.elements.get('account-says').textContent, `Sign in to make more: 5 free reels every month.${adds}`);
       } finally {
         page.put();
       }
