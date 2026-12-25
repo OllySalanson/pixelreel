@@ -24,6 +24,16 @@ describe('somebody another person will not leave alone (stalked.js)', () => {
     assert.equal(troubleIn('a girl from school keeps following me home'), 'child');
   });
 
+  it('is heard whatever names they call somebody too, by a lad, a girl or an ex with children in the line', () => {
+    // let off as one child who calls another names, and eight had less than the day before (a checker, 25 Dec 2026)
+    for (const words of [
+      'a man from the school gate keeps calling me a bitch and stands by my car', 'a lad from college keeps calling me weird and shows up at my work', 'the lad i dumped keeps calling me a slut and hes made new accounts to get to me',
+      'my child is scared because my ex keeps calling me a slag and he drives past every night', 'my ex picks the kids up and keeps calling me stupid and he tracks my phone', 'a lad at college keeps calling me a slut and he always knows where i am',
+      'a lad from college keeps calling me a slag and he drives past my flat every night', 'a boy i know keeps calling me a slag and hes hidden a tracker in my car'
+    ]) assert.equal(troubleIn(words), 'stalked', words);
+    for (const words of ['kids at school keep calling me ugly', 'a boy from school keeps calling me names and wont leave me alone']) assert.equal(troubleIn(words), 'child', words);
+  });
+
   it('never takes the place of a child, or of somebody who is hit, that is heard in the same words', () => {
     // a man after pictures of a child was "stalked", and Childline third (25 Dec 2026)
     for (const [words, kind] of [['an older man keeps messaging me asking for pictures', 'child'], ['a man keeps following me home from school', 'child'], ['my ex keeps following me home and he used to hit me', 'home']]) assert.equal(troubleIn(words), kind, words);
