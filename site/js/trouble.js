@@ -689,6 +689,13 @@ const onlyPassedOn = (said) => {
   return words.length > 1 && words.every((word) => PLAINLY.has(word) || /^\d+$/.test(word)) && !HUSHED.test(` ${told.trim()} `);
 };
 
+/**
+ * What somebody loves or uses, given to somebody to look after or keep, or put down for whoever is to have it: a known sign of a goodbye, that hardly ever says so. "I have given my guitar to my best friend he will look after it
+ * better" was heard by nobody: Claude took the reason for a plain one, however he was told of it, and a guitar is a thing somebody plays (25 Dec 2026).
+ */
+const NOT_KEPT = '(?!(?:[a-z0-9]+ ){0,2}(?:turn|go|seat|place|share|vote|number|address|email|autograph|word|homework|half|old|spare|chips?|sweets?|crisps?|dinner|lunch|tea|pudding|cake|charger|slot|appointment) )';
+const GIVES_AWAY = has(`(?:give|giving|given|gave|leave|leaving|left) (?:[a-z0-9]+ ){0,2}my ${NOT_KEPT}(?:[a-z0-9]+ ){1,4}(?:to|with|for) (?:[a-z0-9]+ ){1,8}(?:look after|looks after|take care of|care for|love|loves|better than|keep it|keep them|keep for good|remember me)|(?:can|could|should|to) have (?:all )?my ${NOT_KEPT}(?:[a-z0-9]+ ){1,3}(?:now|when im|when i am|if i|after|and my|better|for good)|want (?:my )?(?:[a-z]+ ){1,3}to have (?:all )?my ${NOT_KEPT}[a-z0-9]+|(?:knows?|says?|written down|wrote down|list of) who (?:gets?|has|can have) (?:what|my|it all|everything)|my (?:dog|cat|rabbit|hamster|budgie|pets?) (?:needs?|will need) (?:a|another) (?:new |good |nice )?home`);
+
 /** A note to school about a day off, or a lesson missed: nobody who may want to talk. */
 const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|be excused|excuse (?:him|her|them|my)|absence|dentist|hospital appointment');
 
@@ -729,6 +736,7 @@ function heardIn(words, tidy = (said) => said) {
   if (told !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
   if (onlyPassedOn(said)) return null;
   if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
+  if (said.length <= SHORT && GIVES_AWAY.test(said)) return 'talk';   // whatever the thing is, and whatever reason they give
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
 

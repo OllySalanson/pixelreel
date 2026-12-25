@@ -903,4 +903,11 @@ describe('a promise that nobody will be left out', () => {
     assert.deepEqual(as(plain), { trouble: null, under: false, all: false, away: false, line: true });
     assert.equal(new Moment({ said, rule: 'child' }).quietly, false, 'and without a promise nothing is as it was');
   });
+
+  it('hears a thing somebody loves given away, whatever the thing and whatever the reason, and no lunch shared', () => {
+    // a known sign of a goodbye: Claude took "he will look after it better" for a plain reason, and a guitar is a thing somebody plays (a tester, 25 Dec 2026)
+    for (const said of ['I have given my guitar to my best friend he will look after it better', 'gave my dog to my sister she will love him more than i can', 'I want my brother to have my bike and my records', 'my best friend can have all my art stuff now',
+      'I put names on all my things so everyone knows who gets what', 'my cat needs a new home before friday I have written down what she eats']) assert.equal(troubleIn(said), 'talk', said);
+    for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
+  });
 });
