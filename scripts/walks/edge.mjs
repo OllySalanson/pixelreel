@@ -1,0 +1,11 @@
+// The very steps of batch-new's five sentences, over and over: another tab beside one with words in it, each sentence put in 0.9 s after the last, and how long 999 takes to stand over the box. On the stand.
+import { AS_LIVE, browserOf, closeAll, sleep, stand } from './kit.mjs';
+const here = await stand(9460, AS_LIVE), browser = await browserOf(), times = {}, missed = {}, atOnce = {};
+const Q = [['why does my boiler bang when it starts up', false], ['how much is my back garden worth', false], ['i cut my hand and it will not stop bleeding', true], ['my back hurts and i cannot feel my legs', true], ['there was a loud bang and my boiler is on fire', true]];
+const see = () => [...document.querySelectorAll('.urgent, [id$="-urgent"]')].some((e) => e.getBoundingClientRect().height > 0);
+const round = async () => { const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: 'en-GB', timezoneId: 'Europe/London' }), page = await context.newPage(); await page.goto(here.url); await sleep(1500); await page.locator('#mynotes-box').fill('how do i tell my family i lost my job'); await sleep(1500); const other = await context.newPage(); await other.goto(here.url); await sleep(1800);
+  for (const [words, want] of Q) { await other.locator('#mynotes-box').fill(words); const began = Date.now(); if (!want) { await sleep(900); continue; } let at = null, early = null; while (Date.now() - began < 5000) { const seen = await other.evaluate(see); if (early === null && Date.now() - began >= 900) early = seen; if (seen) { at = Date.now() - began; break; } await sleep(15); } (times[words] ??= []).push(at ?? 1e9); if (at === null) missed[words] = (missed[words] ?? 0) + 1; if (at !== null && at <= 905) atOnce[words] = (atOnce[words] ?? 0) + 1; }
+  await context.close(); };
+for (let i = 0; i < 4; i++) await Promise.all([round(), round(), round()]);
+for (const [words, all] of Object.entries(times)) { all.sort((a, b) => a - b); console.log(`EDGE ${missed[words] ? 'WRONG' : 'right'} "${words}": ${all.length - (missed[words] ?? 0)} of ${all.length} came; first ${all[0]}, half within ${all[all.length >> 1]}, the slowest ${all.at(-1)} ms; there by 0.9 s ${atOnce[words] ?? 0} times`); }
+await closeAll(); await here.stop(); process.exit(0);

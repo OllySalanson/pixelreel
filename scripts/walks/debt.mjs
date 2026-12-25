@@ -1,0 +1,7 @@
+// The small debt's reel as the next version hands it out (live's own kept copy, its last line put right, its new pictures), in the player at two sizes: each scene held near its end, and its last one played.
+import { browserOf, closeAll, sleep } from './kit.mjs'; import { mkdirSync } from 'node:fs';
+const out = process.argv[3], browser = await browserOf(); mkdirSync(out, { recursive: true });
+await Promise.all([['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['laptop', { viewport: { width: 1280, height: 800 } }]].map(async ([size, look]) => { const context = await browser.newContext({ ...look, locale: 'en-GB' }), page = await context.newPage(), errors = []; page.on('pageerror', (e) => errors.push(e.message.slice(0, 120)));
+  for (let n = 1; n <= 7; n++) { await page.goto(`http://localhost:8000/?reel=debt-try&scene=${n}&t=6`); await sleep(1500); await page.screenshot({ path: `${out}/${size}-${n}.png` }); const words = (await page.locator('body').innerText()).replace(/\s+/g, ' '); if (n === 7) console.log(`DEBT ${/a debt charity will help you for free/.test(words) && !/ask early for help/.test(words) ? 'right' : 'WRONG'} ${size}, its last scene says: "${words.slice(0, 260)}"`); }
+  const off = await page.evaluate(() => document.documentElement.scrollWidth - Math.min(innerWidth, screen.width)); console.log(`DEBT ${off <= 0 && !errors.length ? 'right' : 'WRONG'} ${size}: off the side ${off}; errors ${errors.join(' | ') || 'none'}`); await context.close(); }));
+await closeAll(); process.exit(0);
