@@ -9,4 +9,5 @@
 - **Whoever is attacked by somebody they may know keeps the helpline and the key that leaves the page**, under the 999.
 - **Whoever has lost somebody keeps the card for that**: "my nan has passed away, her heart stopped".
 - 346 cries were written by three people who had not seen the rules: 154 had no 999 first, and 24 have none now. Of their 660 ordinary lines ("baby is kicking me in the ribs", bingo, films, lodgers, a cat at the door) none has it that had not. Of 20,859 kept lines nothing is heard less.
+- **Only where a person is the one who does it**: "my mums knee is hurting her", "a rash on his arm and neck" and "my newborn will only sleep on top of me" stay as they were. Of 3,520 lines where a knee, a shoe or a noise does it, none has the police.
 - It is asked after every other rule, and only where those are sure of nothing, so it can take no card away.

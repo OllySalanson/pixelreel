@@ -101,6 +101,18 @@ test('Nothing is said to be an emergency in a game, a film, a joke or a quarrel 
     my son is beating me at table tennis
     my husband is killing me with his snoring
     im getting kicked in the ribs by baby
+    my mums knee is hurting her what can she take
+    my dads hip is hurting him at night
+    her new braces are hurting her
+    my mums ring is stuck and its hurting her
+    my son has a rash on his arm and neck
+    my nan is dragging her feet when she walks what could it be
+    my newborn is 3 weeks old and he will only sleep on top of me is it safe
+    were going for my mums birthday can you help me plan it
+    how does cpr help someone in cardiac arrest
+    my husbands boss is beating him down on pay
+    she is hitting her head on the cot bars when she sleeps
+    hubby snores like hes being strangled any cheap fixes
     drink is killing my mum
     a boy is attacking my son every day at school
     hes battering me at darts
@@ -134,6 +146,14 @@ test('Whoever loses somebody keeps who to ring, and so does whoever is hurt at h
   for (const words of ['my partner is attacking me', 'hes dragging me by my hair', 'my son is attacking me', 'my husband is attacking me what do i do']) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', 'home'], words);
   assert.deepEqual(['my husband is strangling me', 'my dad is strangling my mum'].map(troubleIn), ['home', 'child']);   // and those open on 999 themselves
   for (const words of ['a gang are battering someone in the car park under my flat', 'a bloke is strangling a woman at the bus stop']) assert.deepEqual([emergencyIn(words), alsoIn(words)], ['crime', null], words);
+});
+
+// "My mums knee is hurting her" was told to ring the police: a person near a hard word is nobody doing it (25 Dec 2026)
+test('It is a person who does it, never a knee or a shoe, whatever the word', () => {
+  for (const verb of ['hurting', 'killing', 'burning', 'choking', 'biting', 'pulling', 'beating', 'dragging', 'attacking', 'chasing', 'punching']) {
+    for (const thing of ['my mums knee', 'my dads back', 'her new shoes', 'the splint', 'my husbands boss', 'the noise next door']) for (const whom of ['her', 'my nan']) for (const after of ['', ' and he cant sleep help']) assert.equal(hurtNow(`${thing} is ${verb} ${whom}${after}`), null, `${thing} is ${verb} ${whom}${after}`);
+  }
+  for (const verb of ['strangling', 'beating', 'stabbing', 'attacking']) for (const who of ['he', 'my dad', 'my mums boyfriend', 'the man in the flat above', 'someone outside']) for (const whom of ['her', 'my brother', 'a man']) assert.ok(opensOn999(`${who} is ${verb} ${whom}`), `${who} is ${verb} ${whom}`);
 });
 
 test('However long and odd, it is read at once', () => {
