@@ -166,9 +166,12 @@ export function firstTime(id) {
   }
 }
 
+/** Takes the list of what this device was counted for off it: where it is not to be counted, or no more, it is kept for nothing. */
+export function dropCounted() { try { localStorage.removeItem('pixelreel-counted'); } catch { /* nothing is kept here */ } }
+
 /** Reel `id` was deleted: nothing on this device names it any more. */
 export function forgetCounted(id) {
-  try { localStorage.setItem('pixelreel-counted', JSON.stringify(JSON.parse(localStorage.getItem('pixelreel-counted') ?? '[]').filter((one) => one !== id))); } catch { /* nothing is kept here */ }
+  try { const seen = localStorage.getItem('pixelreel-counted'); if (seen) localStorage.setItem('pixelreel-counted', JSON.stringify(JSON.parse(seen).filter((one) => one !== id))); } catch { /* nothing is kept here */ }
 }
 
 const ours = () => { try { return Boolean(localStorage.getItem(OURS)); } catch { return false; } };
@@ -205,6 +208,7 @@ function startSwitch(id) {
     if (e.target.name !== 'count') return;
     const off = e.target.value === 'off';
     try { if (off) localStorage.setItem(COUNT_OFF, 'off'); else localStorage.removeItem(COUNT_OFF); } catch { /* it lasts until the page is closed */ }
+    if (off) { dropCounted(); try { localStorage.removeItem('pixelreel-came'); } catch { /* nothing is kept here */ } }   // the site's own list (CAME, came.js)
     if (!id) return;
     window[`ga-disable-${id}`] = off;
     if (off) { counting = null; forget(); }
@@ -236,6 +240,7 @@ function begin(id) {
 /** Wakes counting on a page that asks for it, and the events counted on every page: reels played to the end, and presses on the ways to make one or add Pixel Reel to Claude. `ask` is askFirst (place.js). */
 export function startCounting(ask = () => false) {
   asksFirst = ask;
+  if (ask() || countedOff()) dropCounted();
   const id = isMeasurement(root().dataset.count) ? root().dataset.count : null;
   if (!id && root().dataset.came === undefined) return;
   // a browser that asks every site not to track it is not counted, and has nothing to switch

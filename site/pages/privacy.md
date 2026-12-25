@@ -49,8 +49,8 @@ Reel or Anthropic opens the page. That website is not told who you are.
   deletes that
   [within 30 days](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data),
   unless it breaks Anthropic's rules or the law says to keep it. Claude also says whether what you send sounds like somebody in trouble, so that who
-  to ring can come first. That is kept with your reel, and with your
-  account if you have one. If you ask about something in the
+  to ring can come first. That is kept with your reel.{{marked}}
+  If you ask about something in the
   news, a few words may go to the search company it uses.
 {{writers}}{{voice}}{{doorwho}}- **[Google Cloud](https://cloud.google.com/terms/cloud-privacy-notice)** runs the computers
   Pixel Reel is on, in Europe, and stores what Pixel Reel keeps.
@@ -63,8 +63,8 @@ If you use Pixel Reel in Claude, it gets only the reel Claude sends, and none of
 - These stay on your own device: your list of reels, which things to try you have seen,
   how you like the site to look and sound, which of the people is you, and anything saved to
   work with no internet.
-- What you type in the box stays in the tab you typed it in. It goes when you send it, close
-  the tab or sign out, or in a day. Your browser can bring back a tab you closed, with your words in it.{{waits}}
+- What you type in the box stays in the tab you typed it in. It goes when you close
+  the tab or sign out, and what you never sent goes in a day too. Your browser can bring back a tab you closed, with your words in it.{{waits}}
   If the page says who to ring, your words go as you leave the page, and no tab brings them back.
 - If you give a letter, lines of it stand beside its reel, for you alone. We keep none of them.
   They stay in that tab, and go when it does, or in a day.

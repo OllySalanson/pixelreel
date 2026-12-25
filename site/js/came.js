@@ -116,8 +116,8 @@ const write = (storage, kept) => { const said = JSON.stringify(kept); try { stor
  * device than the one they first came on: it says nothing of where they came from. `tell` sends one thing to the service; `now` is for a test.
  */
 export function startCame({ storage = mineStorage(), now = () => Date.now(), link = false, tell = null } = {}) {
-  // what was kept here before we knew where they are, or on a day in another country, goes
-  if (storage && askFirst(storage)) { try { storage.removeItem(CAME); } catch { /* nothing is kept here */ } return; }
+  // what was kept here before we knew where they are, or on a day in another country, goes; and so where somebody has said not to count them
+  if (storage && (askFirst(storage) || countedOff())) { try { storage.removeItem(CAME); } catch { /* nothing is kept here */ } return; }
   if (!storage || navigator.webdriver || !mayCount({ gpc: navigator.globalPrivacyControl === true, dnt: navigator.doNotTrack ?? globalThis.doNotTrack })) return;
   const send = tell ?? ((given) => fetch('/came', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(given) }).catch(() => { /* not counted */ }));
   const from = fromOf({ referrer: document.referrer, href: location.href }), name = linkOf(location.href);

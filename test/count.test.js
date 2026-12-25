@@ -107,9 +107,12 @@ describe('a page that counts', () => {
 
   it('stops at once for whoever turns it off, and takes Google\'s cookies off their device, there and then or on the next page', async () => {
     assert.deepEqual(googles('_ga=1; pixelreel_who=2; _ga_ABC=3; _gather=4'), ['_ga', '_ga_ABC']);
-    await counting({}, async ({ cookies, count }) => {
+    const kept = {};
+    await counting(kept, async ({ cookies, count }) => {
       assert.equal(cookies().length, 3);
+      Object.assign(kept, { 'pixelreel-counted': '["joined"]', 'pixelreel-came': '{}' });
       await count('off');
+      assert.deepEqual([kept['pixelreel-counted'], kept['pixelreel-came']], [undefined, undefined], 'and the site\'s own list');
       assert.deepEqual([cookies(), globalThis[`ga-disable-${ID}`]], [['pixelreel_who'], true]);
       await count('on');
       assert.equal(globalThis[`ga-disable-${ID}`], false);
@@ -119,7 +122,7 @@ describe('a page that counts', () => {
 
   it('keeps no cookie, and nothing of its own, on a device that is where the law wants somebody asked first, whatever line it is on', async () => {
     // Google goes by the internet address alone: a laptop in Berlin on its office's line in London had the cookie, and somebody from here on holiday kept theirs (25 Dec 2026)
-    const { firstTime } = await import('../site/js/count.js'), stored = {};
+    const { firstTime } = await import('../site/js/count.js'), stored = { 'pixelreel-counted': '["AAAAAAAAAAAAAAAAAAAAAA","joined"]' };   // and what was kept there before goes
     await counting(stored, ({ told, cookies }) => {
       const says = told().slice(1).filter(([what]) => what === 'consent').map(([, , one]) => one.analytics_storage);
       assert.deepEqual([says, cookies()], [['denied', 'denied'], ['pixelreel_who']]);

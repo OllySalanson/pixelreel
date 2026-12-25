@@ -19,7 +19,12 @@ describe('the privacy page', () => {
     assert.match(all, /data-read-page/);
     assert.equal(all.match(/<h1/g).length, 1);
     assert.doesNotMatch(all, /\{\{/);
-    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once\. A little stays, under a code made from your address, so we know it if you come back: how many reels you made that day or month, how often you signed out, and when we last sent you a sign-in email\./, 'as the shelf says of an account, and /account/delete of the numbers');
+    assert.match(words(markdownHtml(privacyDoor(door).nobody)), /the address and the list go at once\.[\s\S]* When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made that day or month, how often you signed out, and when we last sent you a sign-in email\./, 'as the shelf says of an account, and /account/delete of the numbers');
+    // put in the middle of the list, it made what somebody paid read as staying, which goes; and with no accounts the page spoke of "your account if you have one" (25 Dec 2026)
+    const paying = words(markdownHtml(privacyDoor({ ...door, till: { least: null } }).nobody));
+    assert.ok(paying.indexOf('If you pay') < paying.indexOf('a little stays') && /If you paid, Stripe keeps its own record of it\./.test(paying), paying);
+    assert.match(privacyDoor(door).marked, /a mark of it\s+stays there, with the day, until you delete your account/);
+    assert.equal(privacyDoor(null).marked, '');
   });
 
   it('says beside the shredder who reads a letter first, and how long they keep it', () => {
