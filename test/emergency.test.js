@@ -90,6 +90,9 @@ describe('a question that is itself an emergency', () => {
     for (const over of ['baby floppy and wont wake up', 'chest pain now and left arm numb', 'grandad just collapsed']) assert.equal(await typedBeside({ kind: 'notes', notes: [`${over}\n${clinic}`] }), over);
     const aloud = `${cry} ${'and i dont know if it is the milk or the jabs she had on tuesday because she was fine at breakfast '.repeat(14)}`;
     assert.ok((await typedBeside({ kind: 'notes', notes: [aloud] })).startsWith(cry));
+    // next to the letter, or at either end of a long paste round it
+    const thread = `${'see below\n'.repeat(200)}`, over = 'baby floppy and wont wake up';
+    for (const all of [`${over}\n${thread}${clinic}`, `${thread}${over}\n${clinic}`, `${clinic}\n${over}\n${thread}`, `${clinic}\n${thread}${over}`]) assert.equal(await typedBeside({ kind: 'notes', notes: [all] }), over);
   });
 
   it('and a very long one is read in turns with everybody else\u2019s, however short its sentences', async () => {
@@ -213,6 +216,13 @@ describe('a question that is itself an emergency', () => {
     const dose = lips();
     dose.scenes[0].say = 'Give 2.5 ml of the medicine. Then keep them sitting up.';
     assert.equal(openingOn(NOW, dose, [])[0].say, `${NOW} Give 2.5 ml of the medicine. Then keep them sitting up.`);
+  });
+
+  // "call 999 and push hard on his chest" was taken out of a first aid sheet's own first scene, as it stands under an "if" (25 Dec 2026)
+  it('keeps what a paper itself tells somebody to do with the 999, and not that none is needed', () => {
+    const says = (say) => { const sheet = lips(); sheet.scenes[0].say = say; return openingOn(NOW, sheet, [], { beside: true })[0].say; };
+    for (const say of ['If he is not breathing, call 999 and push hard on his chest.', 'If she does not wake up, ring 999 and put her on her side.', "If they don't answer you, call 999 straight away."]) assert.equal(says(say), `${NOW} ${say}`);
+    for (const say of ['If he is not better in two days, go back to A&E.', 'If you are not sure, ring 111 before you go to A&E.', 'Only call 999 if it gets worse.', 'If it is mild, you do not need A&E.', 'Do not call 999 unless he stops breathing.']) assert.equal(says(say), NOW);
   });
 
   it('opens with as much of what scene 1 said as the player takes, and in another country on its own number', () => {
