@@ -24,7 +24,7 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { alsoIn, emergencyIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { alsoIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
 import { sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
 import { noteUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -379,6 +379,24 @@ const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), {
 
 /** How long somebody has stopped typing before what is in the box is looked at for an emergency (urgent.js); a press looks at once. */
 const URGENT_MS = 900;
+/** The longest the box reads at a time for who to ring, in ms, before whoever is typing has the page again. */
+const READ_MS = 20;
+/** Resolves once the page has had a turn of its own, or as it is put away or come back to. */
+const turnOver = () => new Promise((done) => {
+  if (toldBy !== document) {
+    toldBy = document;
+    document.addEventListener('visibilitychange', () => { for (const over of [...turns]) over(); });
+  }
+  const over = () => { clearTimeout(due); turns.delete(over); done(); }, due = setTimeout(over, 0);
+  turns.add(over);
+});
+const turns = new Set();   // those waited for now
+let toldBy = null;   // the page that says when it is put away
+/** What the rules hear in `words`, a line at a time (readTrouble): an emergency (`kind`), or else trouble of their own (`heard`), and whether that is no more than an office's `promise`. */
+function* hearing(words) {
+  const kind = yield* readEmergency(words), heard = callsNow(kind) ? null : yield* readTrouble(words);
+  return { kind, heard, promise: heard === 'child' && (yield* readPromise(words)) };
+}
 
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
@@ -1013,13 +1031,28 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let stoodOver = stoppedRing(tab);
   let promised = false;   // whether all it hears is that promise: the reel's page is told, as it is told of any trouble
   let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
+  let read = null;   // the words being read for it, or read last: { words, steps, said }. So Make it pressed over a long page goes on from where that is, and reads nothing twice
+  /** Reads on in what is in the box, for `most` ms or to its end: what is heard in it, or null where there is more to read. */
+  const readOn = (most = Infinity) => {
+    if (read?.words !== box.value) read = { words: box.value, steps: hearing(box.value), said: null };
+    for (const from = performance.now(); !read.said && performance.now() - from < most;) { const { done, value } = read.steps.next(); if (done) read.said = value ?? { kind: null, heard: null, promise: false }; }
+    return read.said;
+  };
+  /** Looks as lookNow does, once they stop, and a little at a time: a long page read all at once left a phone deaf for seconds (25 Dec 2026). */
+  function lookSoon() {
+    looking = null;
+    if (busy) return;
+    if (!box.value.trim() || readOn(READ_MS)) lookNow();
+    else looking = setTimeout(lookSoon, 0);
+  }
   function lookNow() {
     clearTimeout(looking);
     looking = null;
     const before = told, typed = Boolean(box.value.trim());   // an empty box asks no rule: the first time any is asked it is built, and all of them held a slow phone for a tenth of a second as the page opened (24 Dec 2026)
-    const kind = typed ? emergencyIn(box.value) : null, heard = !typed || callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    if (!typed) read = null;   // nothing of theirs is held once it has left the box
+    const { kind, heard, promise } = typed ? readOn() : { kind: null, heard: null, promise: false };   // or it is their own trouble, and there is somebody to ring (trouble.js)
     // but for a school's letter with a promise in it that nobody will be left out: one calm line leads to who to ring, till Claude has read it (watch.js)
-    const own = heard === 'child' && promiseOnly(box.value) ? null : heard, calm = own !== heard;
+    const own = promise ? null : heard, calm = own !== heard;
     promised = calm && !kind;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     const stands = told ?? stoodOver;   // or who to ring stood over the reel they have just stopped: it stays over this page, whatever is typed next
@@ -1123,7 +1156,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // (not while a reel is asked for: the box empties as its page comes, which says the line itself, and it would blink)
     clearTimeout(looking);
     if (!words && !busy) lookNow();
-    else looking = setTimeout(() => { if (!busy) lookNow(); }, URGENT_MS);
+    else looking = setTimeout(lookSoon, URGENT_MS);
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);
@@ -1361,16 +1394,18 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let scrolls = false;   // whether what it holds was more than it shows, when last measured
   const typedIn = () => { if (!(scrolls && box.value.length > MANY)) grow(); };
   function grow() {
-    const empty = !box.value, room = big?.offsetHeight || 0;   // 0 where they are over the box instead, and with a photo or a link, when it is an ordinary line
-    box.classList.toggle('is-long', !room);
-    if (room) {
+    const empty = !box.value, long = box.value.length > MANY;
+    if (long) box.classList.add('is-long');   // in the letters it is to have before anything is measured: a thousand lines were laid out in the big words' size first, and again in each after it (25 Dec 2026)
+    const room = big?.offsetHeight || 0;   // 0 where they are over the box instead, and with a photo or a link, when it is an ordinary line
+    if (!long) box.classList.toggle('is-long', !room);
+    if (room && !long) {
       box.classList.add('is-long');
       const at = getComputedStyle(box), own = parseFloat(at.fontSize);   // an ordinary line's letters, as large as this reader has them: never any smaller (a question of nine lines came at 16 pixels to somebody who chose the biggest, and a longer one at 23)
       box.classList.remove('is-long');
       const edges = parseFloat(at.borderTopWidth) + parseFloat(at.borderBottomWidth);
       box.style.height = '0';
       if (empty) box.style.removeProperty('--fit');
-      if (empty || (box.value.length <= MANY && fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; }))) { box.style.height = `${room}px`; scrolls = false; return; }
+      if (empty || fitIn(room, (fit) => { box.style.setProperty('--fit', fit); return parseFloat(at.fontSize) < own ? Infinity : box.scrollHeight + edges; })) { box.style.height = `${room}px`; scrolls = false; return; }
       box.classList.add('is-long');
     }
     if (empty) box.value = box.placeholder;
@@ -1387,7 +1422,24 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // what the line held just before each change, to tell a link put in whole (linkCameIn) from one typed: taken after
   // every change, and before one too where the browser says (not for a page's own insertText), in case the page changed it
   let wasIn = box.value;
-  box.addEventListener('beforeinput', () => { wasIn = box.value; });
+  // a page of lines that a keyboard puts in by itself, as its clipboard key does, goes in a line at a time, with the page told twice for each: a thousand lines held a slow phone
+  // for 23 seconds (25 Dec 2026). The browser says beforehand all that is to come, so it is put in here at once, as a paste is, and told of once. No more than there is room for, as the browser has it
+  let inLines = false, telling = null;
+  const tellOnce = () => { inLines = false; telling = null; box.dispatchEvent(new Event('input', { bubbles: true })); };
+  box.addEventListener('beforeinput', (e) => {
+    wasIn = box.value;
+    inLines = e?.inputType === 'insertText' && /\n/.test(e.data ?? '');
+    if (!inLines || !e.cancelable) return;   // where it will not be stopped it goes in as it did, but is told of once all the same
+    e.preventDefault();
+    const { selectionStart: from, selectionEnd: to } = box, room = box.maxLength > 0 ? box.maxLength - (box.value.length - (to - from)) : Infinity;
+    box.setRangeText(e.data.slice(0, Math.max(0, room)), from, to, 'end');
+    tellOnce();
+  });
+  box.addEventListener('input', (e) => {
+    if (!inLines) return;
+    e.stopImmediatePropagation();
+    telling ??= setTimeout(tellOnce, 0);
+  });
   box.addEventListener('input', () => {   // first, so the line is measured, counted and kept as it is left
     const lone = linkCameIn(wasIn, box.value, { held: Boolean(link) });
     if (lone) {   // shown as the one line, as pasted, not the raw address over eight
@@ -1654,17 +1706,26 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (how === 'shared' && !clip) holdShared(notes);
     busy = true;
     settle();
+    const stop = clip ? (sending = new AbortController()) : null;
+    // pressed as soon as something long was pasted, it is read to its end first, for who to ring, and the page says so and is alive meanwhile. Nobody types
+    // over it till then: what is read is what is sent. A page put away has hardly a turn to itself, so there the rest is read at once, and the reel is asked for
+    while (box.value.trim() && !stop?.signal.aborted && !readOn(document.hidden ? Infinity : READ_MS)) {
+      if (saidIn(says) !== 'One moment.') sayIn(says, 'One moment.');
+      box.readOnly = true;
+      await turnOver();
+    }
+    box.readOnly = false;
     const kind = lookNow();
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     if (clip) tellPage('boxsending', 0);
     const quiet = clip && taken;   // he shows how it goes, and says it
-    sayIn(says, quiet ? '' : 'One moment.');
+    if (!stop?.signal.aborted) sayIn(says, quiet ? '' : 'One moment.');   // its X has said that it is gone
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (noteFits, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every(noteFits) ? more : null;
     step('make_pressed', { how, notes: notes.length, file: clip ? givenKind(clip) : 'none', ...(follows ? { more: true } : {}) });
-    const stop = clip ? (sending = new AbortController()) : null;
     try {
+      if (stop?.signal.aborted) throw new DOMException('It was stopped.', 'AbortError');   // its X, pressed as the words beside it were read
       const data = clip ? await base64Of(await sentFile(clip)) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
@@ -2123,6 +2184,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }, storage, tab);
   // left with who to ring over it, the box is emptied too: the browser may keep the page whole, and show it as it was to whoever presses Back
   addEventListener('pagehide', () => {
+    if (looking && !busy) lookNow();   // left before all of it was read, and what is not read is kept on this device
     if (!unkept()) return;
     stoodOver = null;   // nor is who to ring there for whoever presses Back
     ({ link, words: box.value } = keptAs([], { first }));
