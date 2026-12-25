@@ -1227,7 +1227,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(here.room('check'), /<p>An AI writes it\. For money, health or the law, check with whoever sent you the original\.<\/p>/);
     assert.match(chat.room('check'), /<p>Claude, an AI, writes it\. For money/);
     // a reel is deleted the way the page can: here, on its page or under Your reels, as some are on no list; elsewhere by asking Claude
-    assert.match(here.room('who'), /<p>Delete it any time\./);
+    assert.match(here.room('who'), /<p>Delete it any time, on the device you made it on\./);
     assert.match(chat.room('who'), /<p>Ask Claude to delete it any time, in the chat where it was made\.<\/p>/);
     // and what to do with a letter that is all private: the pen is only in the box here
     assert.match(here.room('sees'), /<p>We never keep a photo or a file of it\. Black out your name, address and account number first\. There is a pen for it under your photo\. <a href="\/privacy">/);
