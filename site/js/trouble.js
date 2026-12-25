@@ -10,7 +10,7 @@
 import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
-import { alsoTrouble, mayBeSaved, mayShake } from './also-trouble.js';
+import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
 import { noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
@@ -550,6 +550,8 @@ export function alsoIn(words) {
   if (first === 'stalked') return GOES_ON.test(mended(ownWords(words))) ? first : null;
   // somebody is on a railway line, and wants it to stop, or is frightened, or is theirs: 999 first, and who to talk to under it, as there was before they were heard as in danger (25 Dec 2026)
   if ((first === 'die' || (first === 'talk' && ON_THE_TRACKS.test(mended(ownWords(words))))) && emergencyIn(words) === 'trapped') return first;
+  // a baby who may have died goes under 999, whatever is said first: "she came early and has no heartbeat" may be of now or of last night, and a parent who grieves is never to have 999 alone (25 Dec 2026)
+  if (first === 'baby') return isTended(mended(ownWords(words))) ? null : first;
   if (first === 'talk' && HIT_THEIRS.test(mended(ownWords(words)))) return 'home';
   if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
   const made = madeToIn(words) ?? stalkedIn(words);
