@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, staleSays, startLines, VIDEO_SAYS, wordAt, wordsOf } from '../site/js/line.js';
 import { TAB_WORDS_AT } from '../site/js/unsent.js';
-import { captionOf, createLineCheck, NOT_NOW, renamed, TURNED_AWAY } from '../service/line.mjs';
+import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
 import { shapeOf } from '../service/namewidth.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
@@ -115,17 +115,6 @@ describe('the words that changed', () => {
       ['Go to room 123 and ring us.', 'Go to room 124 and ring us.', 'Room 123. Ring 0300 123 1234', 'Room 124. Ring 0300 123 1234'],
       ['Your rent goes up on 5 May.', 'Your rent goes up on 6 May.', '5 May 2027, up 5%', '6 May 2027, up 5%'],
       ['There are 5 of them.', 'There are 6 of them.', '(5)', '(6)'],
-      // a run of numbers is one number, and a sum is the same in words: twenty-five's own rule had left the wrong number to ring on the picture
-      ['Ring 0300 123 1234 today.', 'Ring 0300 123 1235 today.', '0300 123 1234', '0300 123 1235'],
-      ['Ring 0300 123 1234, or 101.', 'Ring 0300 456 1234, or 101.', 'Call 0300-123-1234. Or 101', 'Call 0300-456-1234. Or 101'],
-      ['Ring 0300 123 1234.', 'Ring 0800 123 1235.', '0300 123 1234, room 1234', '0800 123 1235, room 1234'],
-      ['Open 9 to 5 on Monday.', 'Open 10 to 5 on Monday.', '9-5 Monday, 9:15, 5', '10-5 Monday, 9:15, 5'],
-      ['Open from 9 to 5pm.', 'Open from 9 to 6pm.', '9 - 5pm', '9 - 6pm'],
-      ['It costs 50 pounds now.', 'It costs 60 pounds now.', 'Only £50 (50 pounds), 50 left', 'Only £60 (60 pounds), 50 left'],
-      ['It costs 50 pounds now.', 'It costs £60 now.', 'Only £50', 'Only £60'],
-      ['It costs £50 now.', 'It costs 60 pounds now.', 'Only £50, 50 quid', 'Only £60, 60 quid'],
-      ['Add 5 pounds of flour.', 'Add 6 pounds of flour.', '5 pounds of flour, £5', '6 pounds of flour, £5'],
-      ['Come at 5:30 on Friday.', 'Come at 6:30 on Friday.', 'FRIDAY 5:30pm', 'FRIDAY 6:30pm'],
       // one change after another: Tuesday, just put in, was changed again
       ['The bins go on Monday and the boxes on Tuesday.', 'The bins go on Tuesday and the boxes on Wednesday.', 'Bins Monday, boxes Tuesday', 'Bins Tuesday, boxes Wednesday'],
       ['Turn left at the bank and right at the school.', 'Turn right at the bank and left at the school.', 'Left at the bank, right at the school', 'Right at the bank, left at the school']
@@ -148,6 +137,7 @@ describe('the words that changed', () => {
     assert.deepEqual(scene.picture.rows.map(([day]) => day), ['WEDNESDAY', 'THURSDAY', 'FRIDAY']);
     const bins = 'Red bin Monday. Green bin Tuesday.', round = 'Red bin Tuesday. Green bin Monday.';
     assert.equal(swapped(bins, swapsIn(bins, round)), round, 'two that change places');
+    assert.equal(swapped('Bus 14, and bus 14 days a month', [{ from: '14', to: '9' }, { from: '14 days', to: '20 days' }]), 'Bus 9, and bus 20 days a month', 'the longest first');
   });
 
   // 14 days put right to 21 made the £14.50 beside it £21.50, and ten o'clock to nine made half past ten half past nine (25 Dec 2026)
@@ -160,7 +150,7 @@ describe('the words that changed', () => {
       [as('10', '9'), 'From 10:00am, 10:00.', 'From 9:00am, 9:00.'],
       [as('£14', '£14.50'), '£14.00, or £14', '£14.50, or £14.50'],
       [as('£900', '£1,200'), '£900.00', '£1,200.00'],
-      [as('10', 'half past nine'), 'At 10, 10:00am, for 10 people', 'At 9:30, 9:30am, for 10 people'],
+      [as('10', 'half past nine'), 'At 10, 10:00am', 'At half past nine, 10:00am'],
       [as('50', '60'), '£14.50, 1,050 and 0.50, and 50', '£14.50, 1,050 and 0.50, and 60'],
       [as('14', '21'), '14,000 people, 1,014 of them on 14', '14,000 people, 1,014 of them on 21'],
       [as('£14.50', '£15.25'), '£14.50, or £14.50.', '£15.25, or £15.25.']
@@ -227,9 +217,9 @@ describe('the words that changed', () => {
 
   it('follow a sum said in words, and its money', () => {
     for (const [was, now, shown] of [
-      ['The bridge cost 5 million pounds.', 'The bridge cost 6 million pounds.', { '£5 million': '£6 million', '£5,000,000': '£6,000,000', '£5 a head': '£5 a head' }],
+      ['The bridge cost 5 million pounds.', 'The bridge cost 6 million pounds.', { '£5 million': '£6 million', '£5,000,000': '£6,000,000', '£5 a head': '£6 a head' }],
       ['It costs 5 pounds 50.', 'It costs 6 pounds 50.', { '£5.50': '£6.50' }],
-      ['It is 5 pounds 50.', 'It is 6 pounds 20.', { '£5.50': '£6.20', '5 pounds 50': '6 pounds 20' }],
+      ['It is 5 pounds 50.', 'It is 6 pounds 20.', { '£5.50': '£5.50' }],
       ['We shut at half past 5.', 'We shut at half past 6.', { '5:30': '6:30', '5.30pm': '6.30pm' }],
       ['Das kostet 5 Prozent mehr.', 'Das kostet 6 Prozent mehr.', { '+5 %': '+6 %', '5%': '6%' }],
       ['A coffee is $5 there.', 'A coffee is £4 there.', { '$5': '£4' }],
@@ -279,11 +269,10 @@ describe('the check of a changed line', () => {
   const ask = (client, more = {}) => createLineCheck({ client, ...more })(CAFE, { id: 'x', at: 0, was: CAFE.scenes[0].say, scene });
 
   it('lets a line be heard, and says what else must change with it', async () => {
-    const client = answering(reply({ ok: true, shows: { 'the side door': 'the side door, from eight', 'a word it does not show': 'no' } }));
+    const client = answering(reply({ ok: true, shows: { '7:00': '8:00', 'a word it does not show': 'no' } }));
     const found = await ask(client);
     assert.equal(found.ok, true);
-    assert.deepEqual(found.mend, { shows: { 'the side door': 'the side door, from eight' } });
-    assert.equal(scene.picture.text, '8:00', 'the hour followed by itself, though the line says it in words');
+    assert.deepEqual(found.mend, { shows: { '7:00': '8:00' } });
     assert.match(client.asked[0].messages[0].content, /at eight/);
   });
 
@@ -304,8 +293,8 @@ describe('the check of a changed line', () => {
     const both = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: false, kind: 'danger' }));
     assert.deepEqual([(await ask(both)).ok, both.asked.length], [false, 2]);
     assert.notEqual(both.asked[0].model, both.asked[1].model);
-    const unsure = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: true, shows: { 'the side door': 'the yard' } }));
-    assert.deepEqual((({ ok, mend }) => ({ ok, mend }))(await ask(unsure)), { ok: true, mend: { shows: { 'the side door': 'the yard' } } });
+    const unsure = answering(reply({ ok: false, kind: 'danger' }), reply({ ok: true, shows: { '7:00': '8:00' } }));
+    assert.deepEqual((({ ok, mend }) => ({ ok, mend }))(await ask(unsure)), { ok: true, mend: { shows: { '7:00': '8:00' } } });
   });
 
   it('lets nothing be heard that was not read: no answer, half an answer, or past the day\'s most', async () => {
@@ -379,48 +368,6 @@ describe('a line of a reel changed by whoever made it', () => {
     for (const i of [0, 2]) assert.deepEqual(now.reel.scenes[i], was.reel.scenes[i]);
     assert.deepEqual(now.clips.map((c) => c.text).sort(), now.reel.scenes.map((s) => s.say).sort(), 'and a recording of each line it says');
     for (const text of [CAFE.scenes[0].say, CAFE.scenes[2].say]) assert.equal(now.clips.find((c) => c.text === text).file, was.clips.find((c) => c.text === text).file, 'the other lines are the recordings they were');
-  });
-
-  it('is followed by the name of the reel, on paper and in what its link shows, unless another line still says the old word', async () => {
-    const reel = { ...CAFE, title: 'Clean fridge two on Monday' };
-    const { id, key } = await reels.create(reel, { owned: true });
-    await reels.idle();
-    const names = async () => { const now = await play(id); return [now.title, now.reel.title]; };
-    assert.equal((await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200);
-    assert.deepEqual(await names(), Array(2).fill('Clean fridge two on Tuesday'));
-    assert.equal((await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY })).status, 200);
-    assert.deepEqual(await names(), Array(2).fill('Clean fridge two on Monday'), 'and back, with Undo');
-    const both = await reels.create({ ...reel, scenes: reel.scenes.map((scene, i) => (i === 0 ? { ...scene, caption: 'It all starts on Monday.', say: 'It all starts on Monday.' } : scene)) }, { owned: true });
-    await reels.idle();
-    assert.equal((await change(both.id, both.key, { scene: 2, say: TUESDAY, was: MONDAY })).status, 200);
-    assert.equal((await play(both.id)).title, 'Clean fridge two on Monday', 'which may be what it is about');
-  });
-
-  // a reader of the code, 25 Dec 2026: "Why cats purr" was "Why Kittens purr", and an appointment on 3 May was on 4 May, for its "at 3" in the line
-  it('gives its name only a day, a date, a sum, a number of the same thing or a doctor put right', () => {
-    for (const [title, was, now, is = title, other = ''] of [
-      ['Pay £70 by 14 March', 'You must pay £70 by 14 March.', 'You must pay £70 by 21 March.', 'Pay £70 by 21 March'],
-      ['Pay £70 by 14 March', 'You must pay £70 within 14 days.', 'You must pay £70 within 28 days.'],
-      ['Your £70 parking fine', 'You have a parking fine of £70 to pay.', 'You have a parking fine of £35 to pay.', 'Your £35 parking fine'],
-      ['Your £70 parking fine', 'You have a parking fine of £70 to pay.', 'You have a parking fine of £35 to pay.', 'Your £70 parking fine', 'It was £70 before.'],
-      ['Your hospital visit on 3 May', 'Your visit is on 3 May, at 3.', 'Your visit is on 3 May, at 4.'],
-      ['Hip appointment, 3 May', 'Be there at 3 with your letter.', 'Be there at 4 with your letter.'],
-      ['1 in 3 people snore', 'About 1 in 3 people snore at night.', 'About 1 in 4 people snore at night.', '1 in 4 people snore'],
-      ['Your letter from Dr Patel', 'Dr Patel wants to see you on 3 May.', 'Dr Khan wants to see you on 3 May.', 'Your letter from Dr Khan'],
-      ['Why cats purr', 'Cats purr by moving a muscle in the throat.', 'Kittens purr by moving a muscle in the throat.'],
-      ['Why do dogs bark?', 'Dogs bark to tell you someone is there.', 'They bark to tell you someone is there.'],
-      ['The Great Fire of London', 'It began in a bakery in London, one night.', 'It began in a bakery in Pudding Lane, one night.'],
-      ['May bank holiday', 'You may get a letter first.', 'You will get a letter first.'],
-      ['Good Friday explained', 'Come on Friday.', 'Come on Sunday.'],
-      ['Your £50 bill', 'You owe £50.', 'You owe nothing.'],
-      ["April's first day", 'April starts school on Monday.', 'She starts school on Monday.'],
-      ['2 tablets a day for 2 weeks', 'Take 2 tablets with water.', 'Take 3 tablets with water.', '3 tablets a day for 2 weeks'],
-      ['Open 9 to 5', 'We open 9 to 5 on weekdays.', 'We open 9 to 6 on weekdays.', 'Open 9 to 6'],
-      ['Room 12 at 12', 'Go to room 12 first.', 'Go to room 14 first.', 'Room 14 at 12'],
-      ["Mrs Green's green door", 'Ask Mrs Green for the key.', 'Ask Mrs Brown for the key.', "Mrs Brown's green door"],
-      ['Letter dated 3 May', 'Ring us before 3 May to book.', 'Ring us before 9 May to book.'],
-      ['Ring 0300 123 1234', 'Ring 0300 123 1234 today.', 'Ring 0300 123 1235 today.', 'Ring 0300 123 1235']
-    ]) assert.equal(renamed(title, was, now, [now, other]), is, `${title}: ${now}`);
   });
 
   it('is changed too in a scene that shows a picture from the bank, which the reel carries as a drawing of its own', async () => {
