@@ -142,6 +142,7 @@ describe('Send it', () => {
         wait: async (ms) => { for (let gone = 0; gone < ms; gone += 1000) { mock.timers.tick(1000); await settle(); await settle(); } },
         hide: async (hidden) => { page.hidden = hidden; page.dispatchEvent(new Event('visibilitychange')); await settle(); await settle(); },
         // pressed by a finger, it is a click; with no pointerdown before it, nothing pressed has fetched the video
+        names: (...marks) => { for (const mark of ['named', 'care']) if (marks.includes(mark)) holder.dataset[mark] = ''; else delete holder.dataset[mark]; },
         sendIt: async () => { button.dispatchEvent(new Event('click')); await settle(); await settle(); return shared.at(-1); },
         done: () => {
           mock.timers.reset();
@@ -150,6 +151,19 @@ describe('Send it', () => {
         }
       };
     }
+
+    it('says a reel\'s name in the message only where the service says that it may be named, as the link\'s own picture does', async () => {
+      const page = phone({ videoFrom: null });
+      try {
+        await page.tell('reelready');
+        const said = async (...marks) => { page.names(...marks); const { title, text } = await page.sendIt(); return [title, text.replace(/ https:.*/, '')]; };
+        assert.deepEqual(await said(), ['Pixel Reel', 'A pixel reel. Press Play.'], 'an eviction letter\'s, a worry, and any that nobody has judged yet');
+        assert.deepEqual(await said('named'), ['Tea', 'Tea, as a pixel reel. Press Play.']);
+        assert.deepEqual(await said('named', 'care'), ['Pixel Reel', 'A pixel reel. Press Play.'], 'nor one whose page has said who to ring');
+      } finally {
+        page.done();
+      }
+    });
 
     it('hands over the video at the first Send it after a reel that played by itself, its video made after its voice', async () => {
       const page = phone({ videoFrom: 2 });
@@ -307,6 +321,7 @@ describe('Send it', () => {
         await page.tell('reelready');
         await page.wait(15 * 60000);
         assert.equal(page.asked(), 40);
+        page.names('named');
         assert.deepEqual(await page.sendIt(), { title: 'Tea', text: 'Tea, as a pixel reel. Press Play.', url: 'https://pixelreel.pro/r/AbCd' });
       } finally {
         page.done();

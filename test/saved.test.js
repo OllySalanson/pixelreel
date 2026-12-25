@@ -647,6 +647,8 @@ describe('the things to try, kept ready', () => {
       assert.match(await page('/embed'), /<title>Pixel Reel<\/title>/, words);
       const head = html.slice(0, html.indexOf('</head>'));
       assert.deepEqual([head.includes(`og:title" content="${title} - Pixel Reel"`), head.includes(title), head.includes('/card.png')], [fine, fine, fine], words);
+      // and what Send it says beside that picture is the same, for whoever made it and whoever was sent it
+      assert.deepEqual([/id="watch"[^>]* data-named/.test(html), own.named ?? false, sent.named ?? false], [fine, fine, fine], words);
       assert.deepEqual([(await ask(one.id, 'cast.json')).says, (await ask(one.id, 'next.json')).next], [{}, []], words);
     }
     // the lost baby goes in no list: not kept for the next to ask, its day book line says nothing of it, and nor does the log

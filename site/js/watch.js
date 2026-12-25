@@ -709,11 +709,12 @@ export function startWatching() {
   // made is called just what the reel is, as the service calls it (and so does a link to it, in a
   // message: so this is said here, not by the service).
   // Only for one of the site's own questions (data-ours, isOurOwn in service/next.mjs): what somebody typed was in the tab, "Making: my uncle
-  // keeps coming into my room", and in the browser's history after, for whoever has the phone next (24 Dec 2026). Every other is just Pixel Reel
+  // keeps coming into my room", and in the browser's history after, for whoever has the phone next (24 Dec 2026). Every other is
+  // just Pixel Reel, and says how it goes all the same: "Ready: Pixel Reel" tells whoever reads something else meanwhile, who hears no chime, and nobody what was asked
   let stage = ['queued', 'writing', 'recording'].includes(holder.dataset.state) ? 'Making: ' : '';
   const tab = (now = stage) => {
     stage = now;
-    document.title = 'ours' in holder.dataset ? `${stage}${heading.textContent} - Pixel Reel` : 'Pixel Reel';
+    document.title = `${stage}${'ours' in holder.dataset ? `${heading.textContent} - ` : ''}Pixel Reel`;
   };
   root.addEventListener('reelplay', () => { if (stage) tab(''); });
 
@@ -831,6 +832,7 @@ export function startWatching() {
   const heed = (play) => {
     // it showed who to ring, and so is on no list and was given back (Door.unlisted, service/door.mjs): how many are left says nothing of it either
     if (play.notCounted && counts) { counts = false; oneMore(); }
+    if (play.state) holder.toggleAttribute('data-named', play.named === true);   // what Send it may say (sendit.js)
     if (moment.hear(play)) {
       sayAbove();
       if (helpBox && (ringsAbove() || !besideCard(helpNow))) helpBox.hidden = true;   // it stood there while nobody had said

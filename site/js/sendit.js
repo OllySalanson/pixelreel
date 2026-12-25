@@ -57,7 +57,9 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const rows = panel.querySelector('.send-list'), video = panel.querySelector('[data-send-by="video"]'), printer = panel.querySelector('[data-send-by="print"]');
   // Put it on my website, as its own button under the reel does it (startWebsite, website.js), wherever there is one
   const site = panel.querySelector('[data-send-by="website"]'), onSite = holder.querySelector('button[data-website]');
-  const title = () => ('care' in holder.dataset ? '' : buttons[0].dataset.send) || 'Pixel Reel';   // not what somebody's own trouble is, in a message anybody may see come in
+  // in a message anybody may see come in, on a lock screen too, its name only where the service says that it may be named (data-named), as the picture beside it
+  // says it: "Your eviction notice" was the subject of an email whose picture said only Pixel Reel (25 Dec 2026)
+  const title = () => ('named' in holder.dataset && !('care' in holder.dataset) && buttons[0].dataset.send) || 'Pixel Reel';
   const fileName = () => videoName('ours' in holder.dataset ? title() : '');   // a file is seen by anybody who has the phone or the computer: only the site's own are named
   const url = () => location.origin + location.pathname;   // the reel's own address, never the key after it
   /** Its video has gone to somebody, or is on their device, and does not change with a line of the reel as its link does: kept with the reel, for the page to say so then (line.js). */

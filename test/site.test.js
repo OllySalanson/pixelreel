@@ -1312,7 +1312,11 @@ describe('waiting for a reel that is being made', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     // only where the page was drawn while it was being made: one opened once it was made is called what it is
     assert.match(watch, /let stage = \['queued', 'writing', 'recording'\]\.includes\(holder\.dataset\.state\) \? 'Making: ' : '';/);
-    assert.match(watch, /document\.title = 'ours' in holder\.dataset \? `\$\{stage\}\$\{heading\.textContent\} - Pixel Reel` : 'Pixel Reel';/, 'and only one of the site\'s own is named there: a tab, and the browser\'s history, may be read by anybody');
+    // whoever reads another tab meanwhile hears no chime, so the tab says how it goes of every reel; and what was asked of the site's own alone, as
+    // a tab, and the browser's history, may be read by anybody
+    const tab = /\n {4}document\.title = (.*);\n/.exec(watch)[1], called = (stage, dataset) => new Function('stage', 'holder', 'heading', `return ${tab};`)(stage, { dataset }, { textContent: 'My uncle' });
+    assert.deepEqual(['Making: ', 'Ready: ', 'Not made: ', ''].map((stage) => called(stage, {})), ['Making: Pixel Reel', 'Ready: Pixel Reel', 'Not made: Pixel Reel', 'Pixel Reel']);
+    assert.equal(called('Ready: ', { ours: '' }), 'Ready: My uncle - Pixel Reel');
     assert.equal((watch.match(/document\.title =/g) ?? []).length, 1, 'everything that names the tab goes through it');
     assert.match(watch, /const begin = \(play, coming\) => \{[^}]*if \(stage\) tab\('Ready: '\);/, 'Ready once it can be played');
     assert.match(watch, /root\.addEventListener\('reelplay', \(\) => \{ if \(stage\) tab\(''\); \}\);/, 'and just its name once it is');
