@@ -10,6 +10,7 @@
 import { sad } from './gentle.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { madeTo } from './madeto.js';
+import { isStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -434,7 +435,7 @@ const BESIDES_PET = has('kids|children|he|hes|him|uncle|stepdad|dad|brother|coac
 const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
-export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'marry', 'cut', 'low', 'talk'];
+export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'stalked', 'marry', 'cut', 'low', 'talk'];
 
 /**
  * Whether a reel whose moment is `kind` goes on no list, as the next to open Pixel Reel on the family's tablet would come across it (putAway in mine.js):
@@ -442,7 +443,7 @@ export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', '
  * a letter from the bank after a death has who to ring over it, and is an ordinary letter too, which whoever it came to comes back for.
  */
 export const goesAway = (kind, given = false) => Boolean(kind) && !['ordinary', 'everyday'].includes(kind) && !(given && !HURT.includes(kind));
-const HURT = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'held', 'marry', 'cut', 'low', 'unsure'];
+const HURT = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'held', 'stalked', 'marry', 'cut', 'low', 'unsure'];
 
 // How an office writes to somebody: how it greets them, how it ends, and the number it knows them by
 const LETTER_MARKS = [/(?:^|\n)[ \t]*dear (?:mr|mrs|ms|miss|mx|dr|sir|madam|parents?|carers?|customers?|tenant|resident|occupier|patient|colleagues?|member|client|applicant|juror)\b/i,
@@ -534,8 +535,8 @@ const BY_SOMEBODY = ['touch', 'hit', 'held'];
 export function alsoIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const first = troubleIn(words);
-  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
-  const made = madeToIn(words);
+  if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'stalked', 'marry', 'cut'].includes(first) ? first : null;
+  const made = madeToIn(words) ?? stalkedIn(words);
   if (made) return made;
   const own = ownWords(words), told = foodOut(mended(own).replace(AS_JOKE, ' ')), said = soundsOut(told.replace(MINDS_US, ' childminder'));
   if (caredFor(told)) return 'cared';
@@ -717,14 +718,18 @@ const EXCUSED = has('tummy bug|tummy ache|off sick|sick note|chicken ?pox|do pe|
  */
 export function troubleIn(words) {
   const kind = heardIn(words);
-  return [null, 'talk', 'child', 'home'].includes(kind) ? madeToIn(words) ?? kind : kind;   // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it
+  return [null, 'talk', 'child', 'home'].includes(kind) ? madeToIn(words) ?? (kind !== 'child' || !YOUNG.test(` ${mended(words)} `) ? stalkedIn(words) : null) ?? kind : kind;   // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it
 }
-/** What somebody is being made to have done to them (madeTo): 'marry', 'cut', or null. */
-function madeToIn(words) {
+/** What `one` hears in what somebody typed themselves, that is no story and no lesson. */
+function byOwnWords(words, one) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const said = mended(ownWords(words)).replace(AS_JOKE, ' ');
-  return isTold(said) ? null : madeTo(said);
+  return isTold(said) ? null : one(said);
 }
+/** What somebody is being made to have done to them (madeTo): 'marry', 'cut', or null. */
+const madeToIn = (words) => byOwnWords(words, madeTo);
+/** 'stalked' where somebody will not leave them alone. A child who is followed by another has Childline first. */
+const stalkedIn = (words) => byOwnWords(words, (said) => (isStalked(said) ? 'stalked' : null));
 
 function heardIn(words, tidy = (said) => said) {
   if (typeof words !== 'string') return null;

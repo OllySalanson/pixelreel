@@ -111,7 +111,7 @@ const heardIn = (lines) => {
   return rest.length < lines.length ? heardIn(rest) : kind;
 };
 /** The kinds heard in a film turned round so (asTyped): somebody hurt by somebody, and a death. Of the rest the rules hear enough as it is said, and turned round it says to turn the heating off or be burnt. */
-const turned = (kind) => (['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut', 'died'].includes(kind) ? kind : null);
+const turned = (kind) => (['child', 'home', 'cared', 'rape', 'held', 'stalked', 'marry', 'cut', 'died'].includes(kind) ? kind : null);
 /** A film's line as whoever it is about would type it, which is what the plain rules listen for: "your uncle" is "my uncle". */
 const asTyped = (line) => line.replace(/\byou(?:'re| are)\b/gi, 'I am').replace(/\byou(?:'ve| have)\b/gi, 'I have').replace(/\byou were\b/gi, 'I was').replace(/\byourself\b/gi, 'myself').replace(/\byour\b/gi, 'my')
   .replace(/\b(to|at|of|for|with|on|by|from|hits?|hurts?|hitting|hurting|told|tells?|touch(?:es|ed|ing)?|makes?|made|pushe[sd]|asked|asks|leaves?|left) you\b/gi, '$1 me').replace(/\byou\b/gi, 'I');
@@ -190,6 +190,7 @@ Say one of these:
 - child: somebody young who is, or may be, hurt, touched, watched, frightened, bullied, left alone, hungry, asked for pictures or to keep a secret, met somebody online who is not right, wants to run away, or is pregnant and scared, or whose family drinks, takes drugs, fights or has gone. Or a child they are worried about.
 - abused: somebody grown who is hurt, frightened, watched or controlled by a partner or family.
 - mistreated: somebody old, ill or disabled whom a carer, a care home or their own family hurts, robs, neglects, shuts in or frightens, or one they are worried about. Only where something somebody does to them is wrong: being old or ill, or having a carer, is none of it.
+- stalked: somebody another person will not leave alone, an ex most of all, or somebody from work, a neighbour or a stranger: who follows them, waits for them, turns up, watches the house, messages or rings again and again, sends things they do not want, or tracks their phone or car; or one they are worried about. Not a parent who rings too often, nor a firm's calls.
 - forced-marriage: somebody whose family is making them marry, or who fears it: a husband or wife picked for them whom they do not want, a trip abroad it may be for; or who was married so, long ago too; or one they are worried about. Not a wedding or a match that they want, nor whether to marry somebody they chose.
 - fgm: a girl who may be cut there, or whom it was done to, or a woman, or one they are worried about. It is mostly only hinted at: being made clean, the thing that makes a girl a woman, her turn, a lady who is coming to do it, what was done to her on a trip.
 - rape: somebody grown who was raped, or touched or made to do something they did not want.

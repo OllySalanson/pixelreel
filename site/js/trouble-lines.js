@@ -71,6 +71,8 @@ export const HELPLINES = {
   shelter: { who: 'Shelter', for: 'about your home or your rent', ring: '0808 800 4444', when: 'free, 8am to 5pm on weekdays', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   housingNi: { who: 'Housing Rights', for: 'about your home or your rent', ring: '028 9024 5640', when: '9:30am to 4:30pm on weekdays', seen: 'https://www.housingrights.org.uk/housing-advice', open: WEEKDAYS('09:30', '16:30'), off: 'northern-ireland', hours: 'from 9:30am to 4:30pm Monday to Friday. We are closed on public holidays' },
   council: { who: 'Your council has to help: how to ask', find: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness', seen: 'https://www.gov.uk/if-youre-homeless-at-risk-of-homelessness' },
+  // followed, waited for, or messaged again and again
+  stalking: { who: 'National Stalking Helpline', ring: '0808 802 0300', when: 'free, on weekdays, from 9:30am', seen: 'https://www.gov.uk/report-stalker', open: [[1, 1, '09:30', '20:00'], [2, 2, '09:30', '16:00'], [3, 3, '09:30', '20:00'], [4, 5, '09:30', '16:00']], hours: 'Monday and Wednesday, 9:30am to 8pm', perhaps: EW },
   // made to marry, or to be cut. Out of its hours the first has another number, on the same page; and whoever has been taken abroad for it rings from there
   fmu: { who: 'Forced Marriage Unit', ring: '020 7008 0151', when: '9am to 5pm on weekdays', seen: 'https://www.gov.uk/stop-forced-marriage', open: WEEKDAYS('09:00', '17:00'), hours: 'Monday to Friday, 9am to 5pm', perhaps: EW, shutToo: 'fmuShut' },
   fmuShut: { who: 'Forced Marriage Unit', ring: '020 7008 5000', when: 'at night, at weekends and on holidays', seen: 'https://www.gov.uk/stop-forced-marriage' },
@@ -104,6 +106,7 @@ const RING = {
   food: [{ GB: ['foodBank', 'trussell', 'shelter'], 'GB-WLS': ['foodBank', 'trussell', 'adviceWales'], 'GB-SCT': ['foodBank', 'adviceScotland'], 'GB-NIR': ['foodBank', 'adviceNi', 'housingNi'], US: ['food211'] }, ANYBODY],
   street: [{ GB: ['council', 'shelter'], 'GB-SCT': ['council', 'adviceScotland'], 'GB-WLS': ['council', 'adviceWales'], 'GB-NIR': ['council', 'housingNi'], US: ['food211'] }, ANYBODY],
   held: [{ GB: ['slavery'] }, ANYBODY],
+  stalked: [{ GB: ['stalking'] }, HOME, CHILD, ANYBODY],
   marry: [{ GB: ['fmu'], 'GB-SCT': ['homeScotland', 'fmu'], else: ['fmuAway', 'anywhere'] }, HOME, CHILD, ANYBODY],
   cut: [CHILD, { GB: ['fgm'], 'GB-ENG': ['fgm', 'fgmClinics'] }, ANYBODY],
   low: [ANYBODY, YOUNG],
@@ -123,16 +126,17 @@ const SAYS = {
   food: { first: 'There is help with food and money.' },
   street: { first: 'There is help with rent, and if you have nowhere to sleep.' },
   held: { then: 'It is not your fault. You can ring just to talk.' },
+  stalked: { then: 'It is not your fault. You can ring just to talk.' },
   marry: { then: 'It is not your fault. You can ring just to talk.' },
   cut: { then: 'It is not your fault. You can tell them anything.' },
   low: { first: 'You do not have to be alone with this.' },
   talk: { first: 'You can ring just to talk.' }
 };
 /** Those where the danger may be now, so the emergency number comes before anything else; for the rest it is the last line, or not said. */
-const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held', 'marry', 'cut'], LAST = ['low', 'talk'];
+const NOW = ['child', 'worried', 'home', 'cared', 'rape', 'die', 'held', 'stalked', 'marry', 'cut'], LAST = ['low', 'talk'];
 export const callsFirst = (kind) => NOW.includes(kind);
 /** Those where whoever hurts them may come into the room, or have the phone next: a key beside the number leaves the page at once (leave.js). */
-const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held', 'marry', 'cut', 'talk'];   // `talk` too: "I cant talk he is in the next room" had the domestic abuse line and no way out (25 Dec 2026)
+const LEAVES = ['child', 'worried', 'home', 'cared', 'rape', 'held', 'stalked', 'marry', 'cut', 'talk'];   // `talk` too: "I cant talk he is in the next room" had the domestic abuse line and no way out (25 Dec 2026)
 
 /** Each of `names` (HELPLINES) as it is said at `now`, { who, about, shut, ring } or { who, about, shut, find }, those that are open first. */
 const linesOf = (names, now) => names.map((name) => {
