@@ -217,6 +217,10 @@ describe('the words of a page', () => {
     assert.equal(table(row('<h2>News</h2><p>One.</p><p>Two.</p>', '<p>Beside it.</p>')), '# News\nOne.\nTwo.\nBeside it.');
     assert.equal(table(row(`<p>${long}</p><p>Two.</p>`, '<p>Beside it.</p>')), `${long}\nTwo.\nBeside it.`);
     assert.equal(table(row(`<table>${row('a', 'b')}</table>`, 'c')), 'a | b\nc');
+    // the longest a cell of a table is, and a letter longer
+    const cell = (letters) => 'word '.repeat(200).slice(0, letters - 1) + '.';
+    assert.equal(table(row(cell(500), 'Two')), `${cell(500)} | Two`);
+    assert.equal(table(row(cell(501), 'Two')), `${cell(501)}\nTwo`);
   });
 
   it('are read from what is set out by hand as it is set out, and without the marks nobody sees', () => {
