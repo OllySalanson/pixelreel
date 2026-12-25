@@ -363,6 +363,8 @@ video and the picture for link previews all play the same thing.
   over. A reel's own page (`site/`) has its own words, in English.
 - What it is doing is said aloud to someone using a screen reader, once for each thing
   that happens (recording, waiting its turn, could not be made), not again for every line.
+  A reel's own page does the same as it waits, and says where it has got to every half a
+  minute (`say` in `site/js/watch.js`), while its words in sight go on by the second.
 - While it waits it says how far Peter has got ("Peter has read 3 of 7 lines"), with a
   square for each line, lit as it is read. `play.json` carries the count (`recorded`,
   `lines`) while a reel is being recorded, for any page that wants to show it.
@@ -461,10 +463,11 @@ Speechify's voices, in twenty-three accents, or Peter, in place of `PIXELREEL_NA
 Peter's.
 
 - **Peter, when Speechify cannot.** No key, a refusal (its allowance used up: the free plan
-  pauses), an error, no answer in 30 seconds for a line, or, since 18 December 2026, a whole reel
+  pauses), an error, no answer in 16 seconds for a line, asked for again beside the first asking after 8 (`SPEECHIFY_PATIENCE`), or, since 18 December 2026, a whole reel
   slower than 6 seconds a line, and 30 seconds at the least (`SPEECHIFY_LINE_MS`, `SPEECHIFY_REEL_MS`;
   live, a line takes 0.8 seconds, and a whole reel at most 1.9 a line), and Peter reads the whole reel
-  again, every line, so no reel is silent or in two voices (`recordWith`). The log says
+  again, every line, so no reel is silent or in two voices (`recordWith`): first the lines nobody has read, as whoever
+  is listening while it is made has had the others and waits for the next (`had` in `scripts/voices.mjs`). The log says
   "Speechify could not read it (...), so Peter reads it", and the reel no longer names Imogen.
   A line something in front of its voices stumbled over (a 5xx, a web server's own 403 page, a dropped line) is asked for
   again first, three times within 2.5 seconds (`SPEECHIFY_AGAIN` in `scripts/voices.mjs`): on 23 December 2026 that was about one line in
@@ -582,6 +585,16 @@ A reel used to wait for its last line before anything played. Now:
 - **What the fact check finds is put in before the critic is waited for** (25 Dec 2026): in a voice
   faster than the check, a line that had been known to be wrong for 12 seconds was still said. Each picture put right goes in as it
   is ready too, and one that the words as they are by then will not play with stays out (`keepPictures`).
+- **Whoever heard a line that was wrong is told so, out loud** (25 Dec 2026). Each line put right after it had been read, where
+  somebody may have been told something that is not so (`toldAgain` in `service/facts.mjs`: another figure, name or word that says
+  something, or the same ones the other way round, never a line that was only broken as English), is read once more as "One thing I
+  told you was wrong. You have twenty eight days to pay.", or where all they heard still stands, as "One thing I left out. You owe
+  £58.73, and it has to arrive by 8 June." (`src/late.js`). It is a recording of the reel's and no scene of it, in English alone, read
+  once the reel is right, by whoever read the rest or by nobody, asked once more
+  where they are turned away, and waited for ten seconds at most (`tellAgain` in `service/reels.mjs`). As soon as the
+  scene that is being said is over, a player that said the old line says that, with its scene and "Put right" over the picture's
+  corner, and goes on from where it was (`again` in `src/player.js`, `saidWrong` in `site/js/player.js`). Played again, the reel is simply right.
+  Somebody at the end by then has it in words under the picture until they play it again (`tellAtEnd`).
 - **A line with no recording to play is told to the log**, by the reel's id and the scene's
   number, never its words: `unheard: <id> scene 5 of 6 ...`, and then `had no recording to play
   until it was asked for again`, `went unsaid, with its words on the screen` or `was read in the
@@ -3190,7 +3203,7 @@ gives more than they have, at its price where they are, which comes with their a
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
-until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, for a first plan and
+until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, to the end of the last of them where they paid (`mindEnds`), for a first plan and
 for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
 paying again* takes that back, and an email says so, with what is taken and when (`again`). A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. For the hour after a month begins its bill is a draft, and the card is not asked yet: *Stop paying*, or deleting the account, lets go of that bill and ends the plan there and then
@@ -3253,7 +3266,7 @@ their account, behind the front door. Only that account, signed in, opens it: ev
 that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
 
 **What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
-something that needs them (the day's money nearly spent, a plan to put right by hand). Each is told each time, once a day at seven in the evening,
+something that needs them (the day's money nearly spent, a plan to put right by hand, Claude turning the website away so that no reels, or not all, can be made). Each is told each time, once a day at seven in the evening,
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
@@ -3261,11 +3274,12 @@ begins with each time for all of them, email for the last alone, and quiet from 
 thing to look at, then who came, reels made, new accounts, money in and what reels cost, and who pays, for the Monday to the Sunday before, each beside the week before that.
 
 - **The one thing to look at** (`lookAt`) is the first of these there is: more people who stopped paying than started, three cards that did not pay, one in ten who wanted a reel and got none,
-  something that broke for three people, one email in ten that came back, a slowest tenth who waited over a minute, half as many people as the week before, and with none of them the step that most people stop before.
+  something that broke three times, one email in ten that came back, a slowest tenth who waited over a minute, half as many people as the week before, and with none of them the step that most people stop before.
 - **It is told once.** That it has been is kept in the database before it is sent, so neither a second copy of the service nor a release tells it again, and a
   week that nobody was told of (it was off, or the service was not there) is not made up for later.
 - **It counts nothing new.** It reads what their page does (`Numbers.week`), and has counts and no shares, as a week has too few people for one.
 
+- **What needs them is named, however late it is told**: five things at most, each once. That Claude turned the website away is told once in twelve hours, by however many copies of the service, and again at once if reels were made in between.
 - **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
   alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
 - **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
@@ -3339,7 +3353,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   Under it, of each kind of email (`LETTERS`), how many were sent, arrived, came back and were used. Resend tells of the middle two at `/mailed/resend`
   (`service/mailed.mjs`), once its webhook is there (`PIXELREEL_MAILED_HOOK`, [deploy.md](deploy.md)); each email is sent with its kind as a tag, and nothing but the
   count is kept, not who it was to: but that Resend holds back every email there from now on, as one came back for good or was marked as spam, stays with the sign-in asked
-  for there until one arrives or signs them in, and is said for 90 days (`SignIns.became`): it answers each as sent all the same. Whoever asks for another is told so, with the other ways in beside it (`cameBackSays`, `site/js/door.js`). Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
+  for there until one arrives or signs them in, and is said for 90 days (`SignIns.became`), or until their account is deleted: it answers each as sent all the same. Whoever asks for another is told so, with the other ways in beside it (`cameBackSays`, `site/js/door.js`). Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
   link or number taken. No email says whether it was opened.
 - **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
@@ -3599,7 +3613,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 - **Consent mode:** nothing is ever kept for adverts (`ad_storage`, `ad_user_data` and
   `ad_personalization` are denied, Google signals off). Analytics cookies are allowed, except
   in the EEA and Switzerland (`ASK_FIRST`), where the site asks nobody, so Google gets
-  cookieless pings only. A browser with Do Not Track or Global Privacy Control is not counted
+  cookieless pings only: by the internet address, as Google sees it, and by the device's own clock and the country chosen on it, as the site
+  does (`askFirst`, `site/js/place.js`; a browser that hides its clock is taken to be there). Nothing is kept on such a device only for counting, and what was goes. A browser with Do Not Track or Global Privacy Control is not counted
   at all, and anyone can switch it off in Easier reading (Count my visits, kept on the device): nothing more is
   sent, and Google's cookies are taken off their device. There is no banner, as nobody is asked: every visit from the EEA and Switzerland tells Google no,
   so a settings page of Google's that says it finds no consent there is to be expected.
@@ -3608,7 +3623,7 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | Event | When | Params |
 | --- | --- | --- |
 | `reel_played`, `reel_completed` | A reel starts, or plays to its end (each play again counts again) | `reel` (a site reel's name, or `made`), `scenes`, and for a made reel `topic` and `missing` |
-| `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device | `reel: made`, `topic`, `scenes`, `missing` |
+| `reel_made` | A reel made on the website is written, on its page, for whoever made it, once a device; not from a device of the EEA's or Switzerland's, on which nothing is kept to tell a second time from the first (nor `sign_up`) | `reel: made`, `topic`, `scenes`, `missing` |
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `cartoon_changed`, `cartoon_sent` | In the picture bank, a line of the cartoon turned over, or the cartoon was sent | `part` (`who`, `does`, `what`, `where` or `all`), or `method` (`share` or `copy`) |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
@@ -4370,7 +4385,8 @@ and says none of it (`passing`). A new word goes past `test/official.test.js` fi
 What it is about is kept in the reel's status, twice (`helpKept`), as what somebody typed is theirs: `help`, by what was typed and by the
 reel, for whoever made it, and `reads`, by the reel alone, for anybody else. A friend sent a reel about boiled eggs is never told that its
 asker's husband hits them. `helpOf` and `helpSent` make of the two what the page says ({ `says`, `page`, `unchecked` }), for the place the
-reel was made for:
+reel was made for. A printed sheet (`paper` in `play.json`, `paperOf`, its lines `site/js/onpaper.js`) says what somebody with only its link is told, whoever prints
+it: who to ring by the reel alone, each line with who it is for and when it is open as a rule (`troubleOnPaper`), never whether it is open now, as paper does not know what time it is, that nobody has checked it, and the official page's address written out. A line changed on the open page brings it afresh, and so does another country chosen in the bar.
 
 - **Whoever asked** is told in the answer to their press (`help` in `/try`'s answer), which their own tab keeps for the reel's page
   (`keepHelp`, with the words they typed, and gone as they sign out), so it is there from the page's first moment; and by `help` in

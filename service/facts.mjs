@@ -10,6 +10,8 @@
 // are at most so many a day, and a reel that could not be checked is never kept for the next to ask.
 import { isDeepStrictEqual } from 'node:util';
 import { REEL_FORMAT, reelFromData } from '../src/format.js';
+import { figuresSaid } from '../src/figures.js';
+import { leftOut, putRight } from '../src/late.js';
 import { recued, reworded, shownOn } from '../src/line.js';
 import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
@@ -28,6 +30,61 @@ import { countryOf } from '../site/js/place.js';
 import { emergencyIn, personal } from '../site/js/trouble.js';
 
 export { shownOn };
+
+/** Words that tell nobody anything by themselves: a line with one of them more, or fewer, is the same line said better, and was never wrong. One in the place of another may turn it round ("by 5%", "to 5%"). */
+const LITTLE = new Set('then also that which who of to in on at by for from with it its is are was were be been being has have had do does did here this these those you your they'.split(' '));
+/** And words that change nothing by being there, or being others: how sure a line is of a figure too, as "about six weeks" is no news to whoever heard "six weeks". */
+const NOTHING = new Set('a an the and so just there s re ve per usually often shown number numbers'.split(' '));
+const SIGNS = { '£': 'pounds', '$': 'dollars', '€': 'euros' };
+const PHONE = /\b0\d(?:[ -]?\d){7,9}\b/g, READ_OUT = /\b0\d(?:[ -]?\d){7,9}\b|\b[\w-]{2,}(?:\.[a-z]{2,})+(?:\/[\w/-]*)?/gi, ON_SCREEN = /\b(?:(?:the|its|their|your) )?(?:(?:number|address|link|reference|code)s? )?(?:shown )?on (?:the|your) screen\b/i;
+/** The words of `line` as the voice says them, whichever way each is written: "£28" and "twenty eight pounds", "can't" and "cannot", "recognise" and "recognize", one and several, and "we" and "they", as a firm's own letter is told by either. */
+function wordsSaid(line) {
+  return line.toLowerCase().replace(/[‘’]/g, "'").replace(PHONE, (number) => number.replace(/[ -]/g, '')).replace(/([£$€])\s?(\d[\d,]*)(?:\.(\d\d))?/g, (_, sign, sum, part) => `${/^\d{4}$/.test(sum) ? `${sum[0]},${sum.slice(1)}` : sum} ${SIGNS[sign]} ${part && part !== '00' ? part : ''}`)
+    .replace(/(\d)p\b/g, '$1 pence').replace(/(\d)(?:st|nd|rd|th)\b/g, '$1').replace(/%/g, ' cent').replace(/\d[\d,]*(?:[.:]\d+)*/g, (figures) => ` ${figuresSaid(figures.replace(/,+$/, ''))} `)
+    .replace(/\b(?:about|around|roughly|nearly|almost) +(?=\w)/g, (sure, at, all) => (SAID_AS_FIGURE.has(/^\w+/.exec(all.slice(at + sure.length))[0]) ? '' : sure)).replace(/'ll\b/g, ' will').replace(/\bcan(?:'t|not)\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/n't\b/g, ' not').replace(/\be-mail/g, 'email').split(/[^\p{L}]+/u)
+    .filter((word) => word && !NOTHING.has(word)).map((word) => (/^(?:we|us|ours?|them|theirs?)$/.test(word) ? 'they' : word.replace(/is(?=(?:e[ds]?|ing|ations?)$)/, 'iz').replace(/(?<=\p{L}{2})ours?$/u, 'or').replace(/(?<=[^s]{3})s$/, '')));
+}
+const says = (words) => words.filter((word) => !LITTLE.has(word)), figuresOf = (words) => words.filter((word) => /^(?:not|no|never|only|unless|without)$/.test(word) || SAID_AS_FIGURE.has(word)).join(' ');
+const SAID_AS_FIGURE = new Set([...Array(100).keys(), 100, 1000, 1e6, 1e9].flatMap((n) => figuresSaid(`${n}`).split(/\W/)).filter((word) => word !== 'and'));
+/** Whether every word of `one` is said in `other`, in the same order. */
+const within = (one, other) => { let at = 0; for (const word of other) if (word === one[at]) at++; return at === one.length; };
+/** "to", "by" and "from" where a figure comes straight after: "up £50", "up to £50". */
+const figured = (words) => words.filter((word, i) => /^(?:to|by|from)$/.test(word) && SAID_AS_FIGURE.has(words[i + 1])).join(' ');
+/** Whether `part` still stands in `now` as it was, and does not go on ("£14" in "£140"). */
+const stands = (now, part) => { const at = now.indexOf(part); return at >= 0 && !/^(?:[\p{L}\p{N}]|[.,:]\d)/u.test(now.slice(at + part.length)); };
+/** What is in `one` that `other` has none of left. */
+const over = (one, other) => { const left = [...other]; return one.filter((word) => { const at = left.indexOf(word); if (at >= 0) left.splice(at, 1); return at < 0; }); };
+
+/**
+ * Whether somebody who heard line `was` has been told something that is not so, now that it is `now`: another figure, name or word that says something, a "not" more or fewer, or the same
+ * words the other way round ("2 tablets every 4 hours", "4 tablets every 2 hours"; "you pay the council", "the council pays you").
+ */
+export function toldWrong(was, now) {
+  if (ON_SCREEN.test(now) && !ON_SCREEN.test(was) && was.search(READ_OUT) >= 0) return toldWrong(was.replace(READ_OUT, ' '), now.replace(ON_SCREEN, ' '));   // a number or an address that is shown and no longer read out was right
+  const [a, b] = [was, now].map(wordsSaid);
+  return says(a).join(' ') !== says(b).join(' ') || !(within(a, b) || within(b, a)) || figured(a) !== figured(b);
+}
+
+/**
+ * What somebody who heard line `was` is told of it as it is `now` (late.js), or null where they need not be: that it was wrong, or where all they heard still stands, that something was left out.
+ * `kinds` are what the check called it ("false", "misleading", "missing", "broken"): one that was only broken as English told nobody anything wrong, unless a figure or a "not" went with it.
+ */
+export function toldAgain(was, now, kinds = []) {
+  if (!was || !now || was === now || !toldWrong(was, now)) return null;
+  const only = (kind) => kinds.length > 0 && kinds.every((one) => one === kind), [a, b] = [was, now].map(wordsSaid);
+  if (only('broken') && figuresOf(a) === figuresOf(b) && within(says(a), says(b))) return null;
+  const stem = was.trim().replace(/[.!?]$/, ''), whole = (now.startsWith(stem) && stands(now, stem)) || sentencesOf(was).every((sentence) => stands(now, sentence.trim()));
+  return (whole && !kinds.some((one) => one === 'false' || one === 'misleading')) || (only('missing') && !over(says(a), says(b)).length && !over(b, a).includes('not')) ? leftOut(now) : putRight(now);
+}
+
+/**
+ * Reel `raw` to be read aloud, its lines put right since it was `was`, with each of them that somebody may have heard as it was (`read(line)`, whether that had been read) once more after the last, as
+ * it is said to them (toldAgain, with the `kinds` of each scene as the check has them). In English alone: nobody has read those words in another language.
+ */
+export function withPutRight(raw, was, read, { language = null, kinds = {} } = {}) {
+  const again = language && language !== 'english' ? [] : raw.scenes.map((scene, i) => (read(was.scenes[i]?.say) ? { ...scene, say: toldAgain(was.scenes[i].say, scene.say, kinds[i + 1]) } : {})).filter(({ say }) => say);
+  return again.length ? { ...raw, scenes: [...raw.scenes, ...again] } : raw;
+}
 
 /** The most of a source a check is given, in characters: what does not fit is said to have been left out. */
 export const SOURCE_MOST = 40_000;
@@ -489,8 +546,10 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
       const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source) && !urgent, theirs, own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends, { beside: typed !== '' }) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency && !typed ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
-      if (taught && source && given.sent) return { words, refused: refused.length, ...endJudged(reply.end, taught, withWords(raw, words), { mended: words.length > 0 }), ...(language || emergency ? { stands: false } : {}), questioned: questioned.length, cents: cents4(cents) };
-      return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
+      const kinds = {};   // what the checker called each scene's line, by its number: what whoever has heard it is told of it goes by that (toldAgain)
+      for (const { scene, kind } of questioned) if (words.some((one) => one.scene === scene)) (kinds[scene] ??= []).push(kind);
+      if (taught && source && given.sent) return { words, kinds, refused: refused.length, ...endJudged(reply.end, taught, withWords(raw, words), { mended: words.length > 0 }), ...(language || emergency ? { stands: false } : {}), questioned: questioned.length, cents: cents4(cents) };
+      return { words, kinds, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };
     } catch (err) {
       log(`facts: ${id} could not be checked: ${err.message}`);
       return null;

@@ -62,6 +62,12 @@ describe('the lines put right in reels kept ready', () => {
     assert.deepEqual([some.mark(reel(['Fizzy drinks set it off.'])), some.mark(reel(['Another line.']))], ['', ''], 'none for one nobody has to read');
   });
 
+  it('gives the microwave its sign as its page has it, not only its line', () => {
+    // the page said "Hot food", and the player under it "1. Cool plate" (25 Dec 2026)
+    const { scenes: [[title, , say]] } = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8'))).find(({ question }) => question === "Why don't microwaves heat the plate?");
+    assert.deepEqual(MENDS.filter((mend) => mend.say === say).map((mend) => mend.title), [title]);
+  });
+
   it('forgets what a reel taught where that is what the line said before', () => {
     const was = reel(['Glass lets the charge through.']), it = mends([{ was: 'Glass lets the charge through.', say: 'Your finger pulls on it from outside.' }]);
     assert.equal(it.taught(was, 'Glass lets charge through'), null);

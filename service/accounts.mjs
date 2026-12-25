@@ -91,7 +91,7 @@ export const EMAIL_SAYS = {
   many: (emails, wait, still = '') => `We sent ${emails} emails. ${{ number: 'Use the newest, or try', button: 'Press the button in the newest, or try' }[still] ?? 'Try'} again in ${waitOf(wait)}.`,
   fromHere: 'Sign-in emails from here have run out for today.',
   full: 'Sign-in emails have run out for today.',
-  number: 'That number is not right.',
+  number: 'That number is not right. Use the newest email.',   // the last one's, or one digit out
   gone: 'That link has run out. Send another.',
   numberGone: 'That number has run out. Send another.',
   used: 'That email was used to sign in already. Send another to sign in here.',
@@ -358,7 +358,7 @@ export class Accounts {
    * where `reel` was given back already, or is not to be (quietly).
    */
   giveBack(id, taken, reel = null) {
-    return this.#change(id, (account) => (this.#quiet(account, reel) ? null : this.#given(account, taken, reel)));
+    return this.#change(id, (account) => (this.#quiet(account, reel)?.as === 'quiet' ? null : this.#given(account, taken, reel)));
   }
 
   /**
@@ -420,11 +420,13 @@ export class Accounts {
     return this.#change(id, (account) => (this.#quiet(account, reel) ? { ...account, quietly: account.quietly.filter((one) => one.reel !== reel) } : null));
   }
 
-  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not. */
+  /** Whoever made reel `reel` asked to have it on their list after all (Keep it): it is counted now, as one of their `allowance`, where it was not, and was made in the month (or the day) that is for. */
   kept(id, reel, allowance) {
     return this.#change(id, (account) => {
-      if (this.#quiet(account, reel)?.as !== 'quiet') return null;
-      return { ...(allowance && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
+      const was = this.#quiet(account, reel);
+      if (was?.as !== 'quiet') return null;
+      const since = allowance && periodOf(allowance.from ?? this.now(), allowance.period);
+      return { ...(allowance && was.day >= since && this.#more(account, allowance) || account), quietly: account.quietly.map((one) => (one.reel === reel ? { ...one, as: 'kept' } : one)) };
     });
   }
 
@@ -573,9 +575,19 @@ export class SignIns {
   async became(address, held, again = true) {
     const { key, to } = emailOf(address), id = accountIdOf(key), doc = `signins/${id}`, found = await this.db.get(doc), of = hashOf(`${id}:${to}`);
     if (!found || (!held && found.data.back?.of !== of)) return;
+    if (held && !this.#live(found).length && (await this.db.get(`accounts/${id}`))?.data.closed) return;   // the email that says their account is closed, sent back: they are asking for nothing
     const data = { ...found.data, back: { at: this.now(), of } };
     if (!held) delete data.back;
     if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.became(address, held, false);   // it changed as it was read
+  }
+
+  /** Account `id` is closed: that emails to it were held back goes with it, and so does any way in that was sent and not used. When some were sent stays, so that closing one is no way to have more sent. */
+  async closed(id, again = true) {
+    const doc = `signins/${id}`, found = await this.db.get(doc);
+    if (!found || (!found.data.back && !this.#live(found).length)) return;
+    const data = { ...found.data, live: [] };
+    delete data.back;
+    if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.closed(id, false);
   }
 
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */

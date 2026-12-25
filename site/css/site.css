@@ -107,6 +107,11 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.25rem
 h1, h2, h3, p, ul, ol, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 800; letter-spacing: -0.015em; text-wrap: balance; }
+/* OpenDyslexic stands 1.12 of its size over the line and hangs 0.3 under it, where Lexend is 0.75 and 0.23: in headings as close as Lexend's, each line ran into the
+   next, for just the people who chose those letters (25 Dec 2026). Not the front page's, whose two lines are apart already, nor those in the pixel letters */
+html[data-font="opendyslexic"] :is(h1, h2, h3):not(.hero h1, .reel-title, .mynotes-title, .which-title, .daily-top h1, .rules-ask h2, .today-board h2),
+html[data-font="opendyslexic"] :is(.asked-one span, .starter, .poster-title, .floor-answer, .drop-over-title, .real-list strong):not(.asked-big *) { line-height: 1.4; }   /* and a question under its picture, and what else is said as big */
+@media print { html[data-font="opendyslexic"] :is(#sheet-title, .storyboard .step h3) { line-height: 1.25; } }   /* but for the sheet, which is to be one */
 h1, h2, h3, p, li, dd, summary { overflow-wrap: break-word; }   /* a long word breaks rather than run off a small screen */
 h2 { font-size: clamp(2.1rem, 3.4vw + 1rem, 3.75rem); line-height: 1.1; max-width: min(15em, 100%); }
 h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: 0; }
@@ -181,7 +186,11 @@ a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 :is(.btn, .plain-btn).is-pressed { padding-inline: 0; cursor: progress; }   /* it says One moment. in its own place until it is done (waits, onepress.js) */
-:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask, .today-who).is-pressed { animation: starting 1s step-end infinite; }
+:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask, .munch-watch, .starter, .poster, .today-who, .voicing-accents button).is-pressed { animation: starting 1s step-end infinite; }
+[data-hear].is-coming { cursor: progress; animation: starting 1s step-end infinite; }   /* its voice is on the way (startHearing, theatre.js) */
+/* for whoever wants pages still, no blink says so: it is dimmed */
+html[data-motion="off"] :is(.is-pressed:not(.btn, .reel), .is-coming) { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) { html:not([data-motion="on"]) :is(.is-pressed:not(.btn, .reel), .is-coming) { opacity: 0.6; } }
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 /* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
 #watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }
@@ -721,6 +730,10 @@ html[data-asked] .watch .reel-big { visibility: hidden; }   /* its poster was pr
    gone, a press there is the picture's own, which pauses it and so brings it back */
 .reel-full { transition: opacity 0.3s; }
 .reel.is-rested .reel-full:not(:focus-visible) { opacity: 0; pointer-events: none; }
+/* "Put right", over the corner of a scene that is said again as it was wrong when somebody heard it (markRight, player.js): for whoever has the sound off, or did not hear why it came back */
+.reel-right { position: absolute; top: calc(var(--u) * 3); left: calc(var(--u) * 3); z-index: 2; margin: 0; padding: 0.3rem 0.65rem; color: #141b2d; background: var(--gold); font-weight: 700; font-size: 1.125rem; line-height: 1.2; pointer-events: none;
+  box-shadow: 0 calc(var(--u) * -1) 0 0 #05080f, calc(var(--u) * -1) 0 0 0 #05080f, var(--u) 0 0 0 #05080f, 0 var(--u) 0 0 #05080f; }
+.reel-right[hidden] { display: none; }
 /* Stop and change my question (STOP_WORDS): under the wait's picture, under what the wait says, while Claude writes a reel
    asked for on this device (watch.js), on a phone's first screen (usability test N1, Maureen). Over the picture's corner, as
    Stop alone, it read as losing the reel ("Stop what? Would she lose her reel?"), and longer words there covered Reelie's head
@@ -1769,8 +1782,8 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 @media screen {
   :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) { --focus: #ffffff; display: grid; align-content: start; min-height: calc(100svh - var(--bar, 5.25rem)); padding-block: clamp(1.5rem, 4vw, 3rem) 15rem; background: #0b1220; color: var(--cream); }
   :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) > .scene { display: block; }
-  .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }
-  .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }   /* only on that night: with reels to come, its name was cream on cream until they did */
+  :root:not([data-mine]) .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
   .yours .mine-none { gap: 0.75rem; margin-top: 0.75rem; }
   .yours .mine-none p { margin: 0; }
   .yours .mine-none .btn { margin-top: 0.5rem; }
@@ -1811,6 +1824,7 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
 .urgent > .urgent-then { margin-top: 0.25rem; }
 .urgent-first { font-size: 1.375rem; font-weight: 700; line-height: 1.35; }
 .urgent a { display: inline-block; padding-block: 0.375rem; color: inherit; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
+html:is(.translated-ltr, .translated-rtl) .urgent a > font:has(+ span) { margin-inline-end: 0.25em; }   /* Chrome's Translate drops the space before a number that has a place of its own, as before the yellow words over the box */
 .urgent[data-kind="unsure"] .urgent-first { font-size: 1.125rem; }
 .urgent[data-kind="told"] { padding-bottom: 0.75rem; }   /* one line and no more: as much room under it as over it */
 /* Somebody's own trouble (trouble-lines.js): the same card, quiet, in the site's ink and not in red. Each number large, and a finger tall to
@@ -2268,6 +2282,7 @@ dialog { color: var(--ink); }
   .theatre { width: min(100vw - 1.5rem, 62rem, max(34rem, (100dvh - 26rem) * 16 / 9)); min-width: 0; }
   .theatre-in { padding: 0.75rem 1rem 0.9rem; }
   .theatre-head { flex-wrap: nowrap; margin-bottom: 0.6rem; }
+  html[data-font="opendyslexic"] .theatre-head { margin-bottom: 0.15rem; }   /* its name's line is that much taller */
   .theatre-words { min-width: 0; }
   .theatre-head h2 { max-width: none; font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .theatre .reel-words { min-height: 2lh; }
@@ -2378,7 +2393,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 .you-list { margin-top: 1rem; }
 #you-cards:not([data-settled]) :is(.you-list > li:not(.you-top), .who-from) { visibility: hidden; }   /* until each key answers and none moves again (you.js) */
 .you-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; padding: 0.85rem 0; }
-.you-list h2 { max-width: none; min-height: 1.2em; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }   /* its line is there before its words are */
+.you-list h2 { max-width: none; min-height: 1.2em; min-height: 1lh; font-size: 1.375rem; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }   /* its line is there before its words are */
 .you-list p { max-width: none; margin: 0; font-size: 1.125rem; line-height: 1.4; color: var(--ink-soft); text-wrap: pretty; }
 .you-list p:empty { display: none; }
 .you-list p a { color: var(--ink); }
@@ -2512,11 +2527,16 @@ html[data-paper="night"] .plans-page { --wall: #2a2547; --wall-line: #332d55; --
 .seat-price { margin-top: 0.65rem; font-size: 1rem; line-height: 1.2; }
 .seat-price strong { display: block; font-size: min(2.6rem, 10.6cqi); line-height: 1; font-weight: 800; letter-spacing: -0.04em; }
 :root[data-font="opendyslexic"] .seat-price strong { font-size: min(2.2rem, 8.6cqi); }   /* a third wider than the others */
+/* "Stopped", in the place of a price, is three times as long as one: in a price's letters it hung out over the seat beside it on every phone */
+.seat[data-lasts] .seat-price strong { font-size: 6.6cqi; }
+:root[data-font="opendyslexic"] .seat[data-lasts] .seat-price strong { font-size: 4.8cqi; }
 html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what it costs where they are is not known yet (boot.js) */
 .seat > :is(.btn, .seat-have) { grid-row: 3; margin-top: 0.75rem; min-width: 0; width: calc(100% - 0.4rem); max-width: 13rem; padding-inline: 0.25rem; justify-content: center; text-align: center; }
 .seat-have { display: grid; place-items: center; min-height: 3.6rem; padding-block: 0.35rem; font-weight: 700; line-height: 1.2; text-wrap: balance; border: 2px dashed; }   /* what they have already: a patch sewn on, where the others have a key */
 .seat-more { grid-row: 4; margin: 0.7rem -0.3rem 0; font-size: 0.875rem; line-height: 1.3; }
 .seat-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* where every plan on the sofa costs more than theirs, which is sold no longer, theirs is in the first seat, over the way to their account and not under it */
+#plans-pick:has(#plans-now[data-seat="cat"]:not([hidden])) .seat-mine > .btn { grid-row: 4; }
 [data-alone] .seat-mine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.5rem 1rem; }
 [data-alone] .seat-mine > .btn { width: auto; min-width: min(100%, 13rem); margin-top: 0; }
 /* a small phone: a key is as wide as its seat, so that its two words stay on one line, and what is around the words gives way first */
@@ -2546,6 +2566,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat-many { font-size: 1.375rem; }
   .seat-price { margin-top: 0.35rem; font-size: 1.25rem; }
   .seat-price strong { display: inline; font-size: min(3.25rem, 5cqi); }
+  .seat[data-lasts] .seat-price strong, :root[data-font="opendyslexic"] .seat[data-lasts] .seat-price strong { font-size: min(3rem, 4cqi); }
   .seat-more { font-size: 1.0625rem; }
 }
 @container plans (width >= 48rem) { .seat-price span { white-space: nowrap; } }
@@ -2614,7 +2635,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seats { display: block; }
   .seat, [data-alone] .seat-mine { display: grid; grid-template-rows: none; padding-block: 1.4rem 1rem; }
   .seat > * { grid-row: auto !important; }
-  .seat-price strong { display: inline; font-size: 2.2rem; }
+  .seat-price strong, .seat[data-lasts] .seat-price strong, :root[data-font="opendyslexic"] .seat[data-lasts] .seat-price strong { display: inline; font-size: 2.2rem; }
 }
 @container plans (width < 280px) { .sofa { --cell: 1px; --film: 1.5px; } }
 .who-from { max-width: none; margin-top: 0.75rem; font-size: 1rem; }   /* the quiet way to who sells, in the terms */
@@ -2805,14 +2826,19 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 /* and where one row's have not, every row's go under its picture, so the rows look alike (lineUpRows, menu.js) */
 .menu-list.words-under span:last-child { flex-basis: 100%; }
 .menu-list .px { flex: none; width: 2.25rem; height: auto; }
+.menu-list [data-send-by="video"] .px path { fill: currentColor; }   /* one colour, the words': its own was the very colour of a key on Dark paper */
 
 /* ---------------------------------------------------------------- press words to hear them */
 /* With it on (Easier reading), words that a press reads show a hand to a mouse, which is also
    what has a phone send the press at all. What is being read has an edge round it until
    the voice has finished. */
-html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:is(a, button, label, .reel, dialog, [aria-hidden="true"]) *, [aria-hidden="true"]) { cursor: pointer; }
+html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption, legend):not(:is(a, button, label, .reel, [aria-hidden="true"]) *, [aria-hidden="true"]) { cursor: pointer; }
 .is-aloud { outline: var(--u) solid var(--gold-lip); outline-offset: calc(var(--u) * 2); }
 .night .is-aloud, html[data-paper="night"] .is-aloud { outline-color: var(--gold); }
+/* the one key that stops a page being read stands at the foot of the screen, over whatever is there; the one that began it keeps its room */
+.stop-reading { position: fixed; z-index: 70; inset-inline: 0; bottom: calc(var(--u) * 4 + env(safe-area-inset-bottom, 0px)); width: fit-content; max-width: calc(100% - 2 * var(--gutter)); margin: 0 auto; }
+.is-reading { visibility: hidden; }
+@media print { .stop-reading { display: none; } }
 /* and the sentence being said is gold, as it is in a reel's own words */
 ::highlight(aloud) { background-color: var(--gold); color: #141b2d; }
 
@@ -2878,6 +2904,12 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .step:has(canvas[data-reel]:not([data-drawn])) .step-n { position: static; margin: 0 0 0.5rem 1.25rem; box-shadow: 0 0 0 1px #000; }
   /* a link on paper cannot be pressed: where it leads off the site, say where */
   .doc a[href^="http"]::after { content: ' (' attr(href) ')'; font-weight: 400; overflow-wrap: anywhere; }
+  /* a printer leaves the dark out, and pale words with it: the prices, the address to give Claude, and the names of somebody's own reels */
+  .ask, .ask-label, code.address, .doc code.address, .seat, .poster, .poster :is(.poster-title, .poster-meta, .poster-meta *, .poster-taught), .you-list > .you-top { background: none; color: #000; }
+  :root:root .plans-page { background: none; }
+  .poster { box-shadow: 0 0 0 1px #000; }
+  .sofa { --tall: 0; }
+  .sofa > canvas, .sofa-screen { display: none !important; }
 }
 /* The page a reel is watched on prints only the reel on one page: three scenes across. */
 @media print {
@@ -2904,9 +2936,14 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   :root[data-font="opendyslexic"] .steps.storyboard { --column: 14.5rem; }
   .storyboard .step { margin-top: calc(1.25rem + var(--u)); }   /* the gap and the card's own margin: more than the 4 --u its number stands above it */
   .storyboard .step { break-inside: avoid; background: #fff; box-shadow: 0 0 0 1px #000; }
-  .storyboard .step-n { box-shadow: 0 0 0 1px #000; }
+  .storyboard .step-n { box-shadow: 0 0 0 1px #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* its gold is printed: it lies on the corner of a picture, and black on a night sky was no number */
   .storyboard .step h3, .storyboard .step p { color: #000; }
   .sheet-made { display: block; margin-top: 0.5rem; font-size: 1.125rem; color: #000; }   /* under the words beside the square */
+  .sheet-official > span { display: block; line-height: 1.35; overflow-wrap: anywhere; }
+  .sheet-official > .sheet-unchecked { display: inline; }   /* "A pixel reel, from pixelreel.pro. Nobody has checked this reel yet." */
+  .sheet-official > .sheet-unchecked::before { content: '. '; content: '. ' / ''; }
+  .sheet-official > .sheet-ring { font-size: 1rem; font-weight: 700; }   /* who each line is for and when it is open too: a little smaller, so that most are still one sheet */
+  .sheet-official > .sheet-page { font-size: 0.9375rem; }   /* an address to type, small enough that seven scenes are still one sheet */
   /* the reel's own code, always there on paper: point a phone at the fridge, and it is read out */
   .sheet-scan:has(.qr) { display: flex; flex-wrap: nowrap; margin-top: 1rem; break-inside: avoid; }
   .sheet-scan .qr { width: 9.5rem; box-shadow: 0 0 0 1px #000; }   /* about three centimetres across: a phone reads it from arm's length */
@@ -3114,8 +3151,8 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
 
 /* ---------------------------------------------------------------- less motion, when asked */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html:not([data-motion="on"]) { scroll-behavior: auto; }
+  html:not([data-motion="on"]) *, html:not([data-motion="on"]) *::before, html:not([data-motion="on"]) *::after { animation: none !important; transition: none !important; }
 }
 html[data-motion="off"] { scroll-behavior: auto; }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation: none !important; transition: none !important; }
@@ -3127,7 +3164,10 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 @media (forced-colors: active) {
   .btn, .top-account, .person-menu, .foot-key, .place-key, .reel-big, .reel-full, .reel-keys button, .poster,
   .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field, .easier-one { border: 2px solid ButtonText; }
-  .place-list button[aria-pressed="true"], .easier-one[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .line-box, .line-keys button, .reel-stop, .guess-key > span, .starter, .reel-turn > button { border: 2px solid ButtonText; }   /* their edges are shadows, which are put out: a line being changed had no box round it */
+  .line-box:focus { outline: 2px solid Highlight; }
+  .reel-words span.now { text-decoration: underline; }   /* the sentence being said was gold and nothing else */
+  .place-list button[aria-pressed="true"], .voicing-accents button[aria-pressed="true"], .easier-one[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .mynotes-try .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { background-color: #a9c3dd; }   /* a picture stays a picture, on the ground it has at night */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }

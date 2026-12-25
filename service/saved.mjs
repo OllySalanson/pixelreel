@@ -557,6 +557,7 @@ export class Saved {
       const leader = await reading.id;
       if (!leader) return this.hand(entry, copy, narrator, options, chosen, free);   // it could not be begun after all: asked afresh
       const joined = await this.reels.adopt(at, of, { ...how, alongside: true });
+      if (joined?.first) await this.reels.goFirst(leader).catch((err) => this.log(`saved: ${leader} could not be made first: ${err.message}`));
       if (joined) this.alongside(joined.id, leader, at);
       return joined;
     }

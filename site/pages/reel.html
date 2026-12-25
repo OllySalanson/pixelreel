@@ -125,8 +125,9 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
         {{scanthis}}
         <div class="words"><p class="on-paper">To hear it read out, point a phone's camera at this square.</p></div>
       </div>
-      <!-- on paper only: where it came from, under the words beside the square -->
-      <p class="sheet-made">A pixel reel, from pixelreel.pro</p>
+      <!-- on paper only: where it came from, under the words beside the square, and, of one about somebody's health, money or rights, that
+           nobody has checked it and its official page, as anybody sent it is told (sayPaper in watch.js) -->
+      <p class="sheet-made">A pixel reel, from pixelreel.pro<span class="sheet-official" id="sheet-official"></span></p>
     </div>
     <ol class="steps storyboard strip" id="sheet-list">{{yours}}</ol>
   </div>
@@ -151,7 +152,7 @@ imagealt: A short cartoon, read aloud. A big Play button stands over a quiet nig
 
 <!-- Send it's panel (sendit.js): on a computer, which has no way of its own to send things, Send it has copied the link,
      and this says so first, then the other ways on. A phone has its own, so there it opens only where that cannot be had -->
-<dialog class="send" id="send" aria-labelledby="send-title">
+<dialog class="send" id="send" aria-labelledby="send-title" aria-describedby="send-says">
   <div class="send-in">
     <div class="comfort-head">
       <h2 id="send-title">Link copied</h2>

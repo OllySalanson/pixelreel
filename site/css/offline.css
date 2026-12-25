@@ -32,9 +32,9 @@
 .aerial-dial:focus-visible { outline: none; }
 .aerial-dial:focus-visible::-webkit-slider-thumb { outline: var(--u) solid var(--focus); }
 .aerial-dial:focus-visible::-moz-range-thumb { outline: var(--u) solid var(--focus); }
-/* what he says, or what is on: beside him, on the side with room for it */
-.aerial-says { position: absolute; bottom: 5cqw; left: calc(16cqw + var(--at, 0.08) * 86.25cqw); max-width: calc(80cqw - var(--at, 0.08) * 86.25cqw); padding: 0.15rem 0.6rem 0.25rem; font: 1.375rem/1.1 var(--pixel); color: #141b2d; background: #fdf6e3; box-shadow: 0 0 0 calc(var(--u) / 2) #141b2d; pointer-events: none; }
-.aerial-says.is-left { left: auto; max-width: calc(var(--at, 0.08) * 86.25cqw); right: calc(100cqw + 2.25cqw - (13.75cqw + var(--at, 0.08) * 86.25cqw) + 13.75cqw); }
+/* what he says, or what is on: beside him, on the side with room for it, clear of the bars that say how much is coming in (they reach 38 of the 320 from his middle) */
+.aerial-says { position: absolute; bottom: 5cqw; left: calc(20cqw + var(--at, 0.08) * 86.25cqw); max-width: calc(78cqw - var(--at, 0.08) * 86.25cqw); padding: 0.15rem 0.6rem 0.25rem; font: 1.375rem/1.1 var(--pixel); color: #141b2d; background: #fdf6e3; box-shadow: 0 0 0 calc(var(--u) / 2) #141b2d; pointer-events: none; }
+.aerial-says.is-left { left: auto; max-width: calc(var(--at, 0.08) * 86.25cqw - 6cqw); right: calc(106cqw - var(--at, 0.08) * 86.25cqw); }
 .poster > .aerial-fuzz { position: absolute; top: 0; left: 0; width: 100%; image-rendering: pixelated; pointer-events: none; }
 html:not([data-scripts]) :is(.aerial, .aerial-fuzz) { display: none; }
 

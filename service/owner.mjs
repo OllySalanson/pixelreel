@@ -17,6 +17,7 @@ import { RateLimit } from './limits.mjs';
 import { broughtBy, Numbers, TOLD_HOUR } from './numbers.mjs';
 import { deviceOf, push, pushKeys } from './push.mjs';
 import { weekSays } from './week.mjs';
+import { hourSays } from '../site/js/given.js';
 
 export const OWNER_PATH = '/owner';
 /** Where a page tells that somebody came, for their numbers (site/js/came.js). */
@@ -44,6 +45,12 @@ export const whenOf = (kind) => (KINDS[kind].weekly ? ['each', 'off'] : ['each',
 /** The owner's clock, and the hour of the evening that what is told once a day is told. */
 const ZONE = 'Europe/London';
 export const EVENING = 19;
+
+/** How many of the things that need them are said by name in one alert. */
+const SAID = 5;
+
+/** How long after they are told that Claude turned the site away they are told of it again, where it still does. */
+const ONCE_MS = 12 * HOUR;
 
 /** How it is until they change it: each time, by email too only for what needs them and for their week, and quiet at night. */
 const USUAL = { kinds: Object.fromEntries(Object.keys(KINDS).map((kind) => [kind, { when: 'each', email: ['trouble', 'week'].includes(kind) }])), quiet: { on: true, from: 22, to: 8 } };
@@ -100,7 +107,7 @@ export function alertSays(parts, how, now = Date.now()) {
   const [only] = parts;
   if (parts.length === 1 && only.n === 1 && only.words && how !== 'day') return only.words;
   const all = list(parts.map(({ kind, n }) => KINDS[kind].many(n))), about = topicsSay(parts.find(({ kind }) => kind === 'reels')?.topics ?? {});
-  const more = about && `Reels about: ${about}.`;
+  const more = [parts.find(({ said }) => said)?.said.join(' '), about && `Reels about: ${about}.`].filter(Boolean).join(' ');   // what needs them, by name: "2 things to look at" alone said neither, and nothing else did (25 Dec 2026)
   // told an hour after the first of them, but for a service that slept until somebody came
   if (how === 'hour') return { title: `${all} ${now - only.since < 1.2 * HOUR ? 'in the last hour' : `since ${local.format(only.since).slice(-8, -3)}`}`, body: more };
   if (how === 'quiet') return { title: all, body: ['In your quiet hours.', more].filter(Boolean).join(' ') };
@@ -199,7 +206,9 @@ export class Owner {
   reel(entry) {
     if (isOurs(entry)) return Promise.resolve();
     const topic = tells(entry.topic) ? entry.topic : null;
-    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), topic);
+    // what `stopped` said is over: a kept reel, or one written in Claude, was made all the while
+    const over = entry.how !== 'website' ? [] : /^claude/i.test(entry.writer?.model ?? '') ? ['none', 'some'] : ['none'];
+    return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: `${today} today.` }), { topic, over });
   }
 
   /** A reel failed, `status` its status then, or somebody who wanted one was turned away (`why`, FAILED in numbers.mjs): for their numbers. */
@@ -215,18 +224,31 @@ export class Owner {
 
   /** Account `id` was closed, which paid `pay` until then (Accounts.close): one that paid on has stopped, for their numbers, unless Stripe's own word of it came first (`paid`). */
   closed(id, pay) {
-    if (id !== this.id && ['on', 'late'].includes(pay?.state)) this.numbers.plan('stopped');
+    if (id === this.id || !['on', 'late'].includes(pay?.state)) return Promise.resolve();
+    this.numbers.plan('stopped');
+    return this.#tell('stops', async () => { const pays = await this.#paying(id); return () => ({ title: 'Somebody who pays deleted their account', body: pays }); });
+  }
+
+  /** How many pay now, in words, but the owner and `gone`, whose account is closed. */
+  async #paying(gone = null) {
+    const many = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && id !== gone && ['on', 'late'].includes(data.pay.state)).length;
+    return `${many ? many === 1 ? '1 person pays' : `${many} people pay` : 'Nobody pays'} now.`;
   }
 
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
   paid(account, which, given) {
+    if (which === 'returned') { if (!given.stops) return Promise.resolve(); which = 'stopped'; }   // ended early: told of already, where they had stopped before it
     if (this.is(account)) return Promise.resolve();
-    if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first, account);
+    if (which === 'paid') {
+      this.numbers.paid(given.amount, given.currency, given.first && !given.again, account);
+      if (given.again) this.numbers.count({ payers_back: 1 });   // as good as new to the week, which said that nobody had started
+      if (given.resumes) this.numbers.plan('kept');   // stopped, and then a bigger plan bought: they never left
+    }
     else this.numbers.plan(which);
     return this.#tell(which === 'paid' ? 'payments' : 'stops', async () => {
-      const pays = (await this.db.having('accounts', 'pay')).filter(({ id, data }) => id !== this.id && ['on', 'late'].includes(data.pay.state)).length;
+      const pays = await this.#paying();
       const title = { paid: `A payment: ${given.taken}`, stopped: 'Somebody stopped paying', failed: given.asks ? 'A bank wants a yes from somebody who pays' : 'A card was refused', ended: 'A plan ended, as its card never paid' }[which];
-      return () => ({ title, body: `${pays === 1 ? '1 person pays' : `${pays} people pay`} now.` });
+      return () => ({ title, body: pays });
     });
   }
 
@@ -245,6 +267,15 @@ export class Owner {
   /** What the site needs its owner for: the day's money nearly spent, or a plan to put right by hand (money.mjs, till.mjs). */
   trouble(title, body) {
     return this.#tell('trouble', async () => () => ({ title: title.replace(/^Pixel Reel: /, '').replace(/^./, (ch) => ch.toUpperCase()), body }));
+  }
+
+  /**
+   * Claude turned the site itself away, so that nobody can have a reel just now (Pause, limits.mjs), or only what another writer may write (`some`): once in ONCE_MS,
+   * by however many copies of the service, and at once again where one that it says cannot be made was made in between. It was said in the log alone, and found by looking (15 and 22 Dec 2026).
+   */
+  stopped({ some = false } = {}) {
+    const at = hourSays(this.now(), ZONE);
+    return this.#tell('trouble', async () => () => ({ title: some ? 'Some new reels could not be made' : 'New reels could not be made', body: `Claude turned the website away at ${at}. Its credit may have run out.` }), { once: some ? 'some' : 'none' });
   }
 
   /** `store`, for createBottle, which tells of each new note as it is kept: not one that `me` left, the owner by their id there, nor a change to one. */
@@ -275,10 +306,10 @@ export class Owner {
     return many;
   }
 
-  #tell(kind, says, topic = null) {
+  #tell(kind, says, { topic = null, once = null, over = [] } = {}) {
     return this.during('the owner being told', (async () => {
       for (let tries = 1; ; tries++) {
-        try { await this.rounds.ask({ kind, topic, says: await says() }); return; } catch (err) {
+        try { await this.rounds.ask({ kind, topic, once, over, says: await says() }); return; } catch (err) {
           if (tries === 3) { this.log(`owner: ${KINDS[kind].name.toLowerCase()} could not be told: ${err.message}`); return; }
           await new Promise((done) => { setTimeout(done, tries * 1000).unref?.(); });
         }
@@ -307,17 +338,27 @@ export class Owner {
   }
 
   /** Counts one thing that happened, and gives its alert, if it is to be told at once. */
-  #take(told, set, { kind, topic, says }, now) {
-    const { day } = clock(now), how = set.kinds[kind], add = (to) => { to.n = (to.n ?? 0) + 1; to.topics ??= {}; if (topic) to.topics[topic] = (to.topics[topic] ?? 0) + 1; };
+  #take(told, set, { kind, topic, once, over = [], says }, now) {
+    for (const what of over) delete told.once?.[what];
+    if (once) {
+      if (told.once?.[once] > now - ONCE_MS) return null;
+      told.once = { ...told.once, [once]: now };
+    }
+    const { day } = clock(now), how = set.kinds[kind];
+    const add = (to, { title } = {}) => {
+      to.n = (to.n ?? 0) + 1; to.topics ??= {};
+      if (topic) to.topics[topic] = (to.topics[topic] ?? 0) + 1;
+      if (kind === 'trouble' && title) to.said = [...new Set([...to.said ?? [], `${title}.`])].slice(0, SAID);
+    };
     if (told.today.day !== day) told.today = { day, n: {} };
     const today = told.today.n[kind] = (told.today.n[kind] ?? 0) + 1;
     if (how.when === 'off' || !(how.email || set.devices.length)) return null;   // nor kept for later, or turning it on would bring a flood
-    if (how.when === 'day') { add(told.daily[kind] ??= {}); return null; }
+    if (how.when === 'day') { add(told.daily[kind] ??= {}, says(today)); return null; }
     const one = told.kinds[kind] ??= { sent: [], held: null }, quiet = quietUntil(set.quiet, now), words = says(today);
     one.sent = one.sent.filter((at) => at > now - HOUR);
     if (!quiet && !one.held && one.sent.length < KINDS[kind].few) { one.sent.push(now); return { how: 'each', parts: [{ kind, n: 1, words }] }; }
     one.held ??= { due: quiet || now + HOUR, quiet: quiet > 0, since: now };
-    add(one.held);
+    add(one.held, words);
     if (one.held.n === 1) one.held.words = words; else delete one.held.words;
     return null;
   }
@@ -333,7 +374,7 @@ export class Owner {
       const one = told.kinds[kind], { held } = one, { few } = KINDS[kind];
       one.held = null;
       one.sent = Array(held.n >= few ? few : 1).fill(now);   // as busy as that, the next hour's are told together too
-      return { kind, n: held.n, topics: held.topics, since: held.since, quiet: held.quiet, ...(held.words ? { words: held.words } : {}) };
+      return { kind, n: held.n, topics: held.topics, ...(held.said ? { said: held.said } : {}), since: held.since, quiet: held.quiet, ...(held.words ? { words: held.words } : {}) };
     });
     const night = parts.filter((part) => part.quiet);
     if (night.length) alerts.push({ how: 'quiet', parts: night });

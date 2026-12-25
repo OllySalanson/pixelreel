@@ -47,7 +47,7 @@ import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
 import { dayGone } from './facts.mjs';
-import { helpOf, helpSent } from './official.mjs';
+import { helpOf, helpSent, paperOf } from './official.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -247,6 +247,8 @@ async function handleReel(req, res, id, rest, context) {
     if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
     // and that it was what they typed beside a photo or a link that was danger now, and not the thing they gave (quiet.js): not the words in a link's own address, where nothing else was typed
     if (mine && typedDanger(moment, status, await notes())) play.typedDanger = true;
+    const paper = onPaper(reels, id, status);
+    if (paper) play.paper = paper;
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
@@ -804,7 +806,10 @@ async function makeFor(req, res, context, { source, button, press }, mine) {
   moment(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...helpTold(begun), ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
   // but one that shows who to ring, on no list, nor counted: `known` once that is settled
-  if (admitted) context.during('a reel listed with its account', admitted.known = moment.away(begun.id).then((away) => (away ? context.door.unlisted(admitted, begun.id) : context.door.listed(admitted, begun))));
+  if (admitted) context.during('a reel listed with its account', admitted.known = moment.away(begun.id).then(async (away) => {
+    if (away) return context.door.unlisted(admitted, begun.id);
+    return (await reels.status(begun.id)) ? context.door.listed(admitted, begun) : null;   // stopped before anybody had said what it is: "Your reel" stood on their account, and led nowhere (25 Dec 2026)
+  }));
   const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
 }
@@ -954,17 +959,26 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   // marks it, so that its writer leaves that to them, and the one press that deletes it gives it back: of two at once the first had marked it,
   // the second deleted it, each left it to the other, and nobody was given it back (24 Dec 2026)
   const status = await reels.status(id), admitted = [...writing.values()].find((one) => one.id === id)?.admitted;
-  const stopped = status?.state === 'writing' && (!admitted?.back || admitted.stopping) ? status.counted : null;
+  // written a moment ago, with not a line of it read yet, it is as good as not: its page asks every second or two, and has Stop on it until it hears (25 Dec 2026)
+  const unread = ['writing', 'queued'].includes(status?.state) || (status?.state === 'recording' && !status.recorded);
+  const stopped = unread && (!admitted?.back || admitted.stopping) ? status.counted : null;
   if (stopped && admitted) Object.assign(admitted, { taken: null, connection: null, back: true, stopping: true });
   const counted = (await reels.remove(id)) ? stopped : null;
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
-  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) })) ?? {};
+  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) || Boolean(status?.givenBack) })) ?? {};
   door?.over(id);
   sendJson(res, 200, { deleted: true, ...told }, headers);
 }
 
 /** The most a line sent to be changed may weigh, with the line it was: far more than a scene has room to say, in any alphabet. */
 const LINE_MAX_BYTES = 16 * 1024;
+
+/** What reel `id`'s printed sheet says of its facts and who to ring (paperOf), or null, also for one deleted on another device as a line of it was changed: never by what was typed, even for whoever typed it. */
+function onPaper(reels, id, status) {
+  if (!status) return null;
+  const made = reelsMoment(reels.moment(status).made);
+  return paperOf(status, reels.draftOf(id), { made, quietly: Boolean(made) && wasGiven(status) && KINDS.includes(made) && !goesAway(made, true) });
+}
 
 /**
  * One line of a reel changed by whoever made it (Reels.change): `{ scene, say, was }`, scenes from 1, with the reel's key. Answers with the
@@ -986,7 +1000,7 @@ async function handleLine(req, res, id, { reels, baseUrl, limits, money, trustPr
   if (held?.refused) { sendJson(res, 503, { error: NOT_NOW }); return; }
   try {
     const { clips, ...now } = await reels.change(id, asked);
-    sendJson(res, 200, { ...now, clips: clips.map(clipsOf(baseUrl, id)) });
+    sendJson(res, 200, { ...now, clips: clips.map(clipsOf(baseUrl, id)), paper: onPaper(reels, id, await reels.status(id)) });   // the sheet they print next says that nobody has checked their words
   } catch (err) {
     if (!(err instanceof LineError)) throw err;
     log(`${id}: scene ${asked.scene} was not changed: ${err.kind ?? err.message}`);
@@ -1040,9 +1054,11 @@ async function handleVideo(req, res, id, kind, { reels, baseUrl, limits, trustPr
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
 
-/** Pauses Make it right here (Pause, limits.mjs), saying so in the log once a pause, not for every reel turned away in it. */
-function pauseFor({ pause, log }) {
-  if (pause.hold()) log(`try: no new reels for ${Math.round(pause.ms / 60000)} minutes: the Claude API turned the service itself away; the box says so and offers the reels that are ready`);
+/** Pauses Make it right here (Pause, limits.mjs), saying so to its owner, and in the log once a pause, not for every reel turned away in it. */
+function pauseFor({ pause, log, owner = null }) {
+  if (!pause.hold()) return;
+  owner?.stopped();
+  log(`try: no new reels for ${Math.round(pause.ms / 60000)} minutes: the Claude API turned the service itself away; the box says so and offers the reels that are ready`);
 }
 
 /**
@@ -1135,7 +1151,7 @@ export function problemsInShort(problems, most = 6) {
  * Claude away, is written in English by the other writer instead. Never throws.
  */
 async function writeReel(context, id, source, tried, matched = 0, admitted = null) {
-  const { reels, writer, limits, log, pause, saved = null, door = null, money = null } = context;
+  const { reels, writer, limits, log, saved = null, door = null, money = null } = context;
   door?.under(admitted, id);
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
@@ -1200,13 +1216,14 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // Their hour keeps that, so that nobody can have links tried all day.
     // So is one lost to a fault of the service's own (the store failing as it was kept, say), whose hour is kept too.
     // And only so many of those a day (Door.mayGoBack).
-    const unread = err instanceof TryError && !(err.free || err.ours) && (err.unread || (err.blank && err.wont)), full = Boolean(unread && door && admitted && !door.mayGoBack(admitted));
+    const paidFor = err instanceof ReelError || (err instanceof TryError && !err.free && (err.ours || err.unread || err.blank)), full = Boolean(paidFor && door && admitted && !door.mayGoBack(admitted));
     const theirs = full || (err instanceof TryError && !(err.free || err.unread || err.ours || err.blank)), givenBack = !theirs && await door?.giveBack(admitted, id);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
     const paused = err instanceof TryError && err.paused;
-    if (paused) pauseFor({ pause, log });
+    if (paused) pauseFor(context);
+    else if (err?.away) context.owner?.stopped({ some: true });
     // `unread`: asked again, the link would do no better, as its page would not open, or its writer would make nothing of it. One turned away for anything of ours stays in the box
     // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
     await reels.fail(id, why, { paused, givenBack: Boolean(admitted && givenBack), unread: err instanceof TryError && !(err.ours || err.again) && Boolean(err.unread || err.wont), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
@@ -1511,6 +1528,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     trustProxy: trustProxy === true ? 1 : Math.max(0, Math.floor(Number(trustProxy)) || 0), fewestForwarded: Infinity
   };
   if (context.door) {
+    context.door.hello = Boolean(hello);
     context.door.paused = () => pause.held();
     context.door.tries = limits?.tries ?? null;
     reels.giveBack = (counted, id) => context.door.giveBack(counted, id);   // of a reel that cannot be heard (Reels.unheard)
@@ -1652,8 +1670,10 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     if (!sent) { await answer(req, res); return; }
     const caller = callerOf(req, context.trustProxy), before = socket.bytesWritten, path = URL.parse(req.url.replace(/^[/\\]+/, '/'), 'http://localhost')?.pathname ?? '/';
     res.once('close', () => sent.sent(caller, path, socket.bytesWritten - before));
-    if (path === '/health' || sent.room(caller, path)) { await answer(req, res); return; }
+    // a few hundred letters each, and wanted most just then: whether it is up, which version it is, who is signed in and what they have paid for
+    if (/^\/(?:health|version|account(?!\/(?:delete|end|reels)\b))(?:\/|$)/.test(path) || sent.room(caller, path)) { await answer(req, res); return; }
     req.resume();
+    if (req.method !== 'GET' && req.method !== 'HEAD') { sendJson(res, 429, { error: 'So much of Pixel Reel has been sent to this internet connection today that nothing more can be done here until tomorrow.' }, { 'retry-after': '3600' }); return; }   // the box shows what it is told
     sendPage(res, 429, notice('Come back tomorrow', 'So much of Pixel Reel has been sent to this internet connection today that this is not sent again until tomorrow.'), { 'retry-after': '3600' });
   };
   const server = createServer(keepAwake ? (req, res) => keepAwake.answer(req, res, counted) : counted);

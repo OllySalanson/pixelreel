@@ -7,6 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { droppedFile } from '../site/js/notes.js';
 import { hears, wakes } from '../site/js/onepress.js';
 import { FORGOTTEN, TAB_WORDS_AT, wordsAt } from '../site/js/unsent.js';
+import { frontSideHtml } from '../service/front.mjs';
 import { sitePage } from '../service/site.mjs';
 import { onPage } from './small-page.js';
 
@@ -114,8 +115,41 @@ describe('a key of the front page, pressed before its script has come', () => {
         assert.deepEqual([pressed.length, key.classList.contains('is-pressed')], [2, false], `${which}: awake, a press is a press`);
       });
     }
+    // and on How it works, a voice to hear, which says so on its own key, and an accent, which has no room to
+    for (const [which, said] of [['[data-hear-mine]', 'One moment.'], ['[data-accent]', null]]) {
+      await onPage(sitePage('how', 'https://reels.example', { values: { here: 'on' }, narrators: ['imogen', 'hugh', 'catriona'], usual: 'imogen' }), { address: '/how' }, async ({ document }) => {
+        const click = boots(document, { path: '/how' }), key = document.querySelector(which);
+        assert.ok(key, which);
+        const words = key.textContent;
+        let pressed = 0;
+        await click(key);
+        assert.deepEqual([key.classList.contains('is-pressed'), key.textContent], [true, said ?? words], which);
+        key.addEventListener('click', () => { pressed++; });
+        wakes(key);
+        await settle();
+        assert.deepEqual([pressed, key.classList.contains('is-pressed'), key.textContent], [1, false, words], which);
+      });
+    }
+    for (const [file, how] of [['theatre', /\n {4}wakes\(button\);/], ['voice', /for \(const accent of accents\) hears\(accent, /]]) assert.match(read(`site/js/${file}.js`), how);
     const blinks = /\n:is\(([^)]+)\)\.is-pressed \{ animation: starting/.exec(read('site/css/site.css'))[1].split(', ');
-    for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask']) assert.ok(blinks.includes(one), one);
+    for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask', '.starter', '.poster']) assert.ok(blinks.includes(one), one);
+  });
+
+  it('is kept beside the box of somebody signed in too, to begin with or to watch', async () => {
+    // "A letter I got", the first thing there, did nothing and said nothing until the scripts had come: the list of what is kept left these out (25 Dec 2026)
+    await onPage(`<main>${frontSideHtml([{ name: 'gas-meter', scene: 1, title: 'A gas meter' }], { till: true })}</main>`, { address: '/' }, async ({ document }) => {
+      for (const which of ['[data-starter]', '.starter[data-reel]']) {
+        const click = boots(document), key = document.querySelector(which), pressed = [];
+        await click(key);
+        assert.ok(key.classList.contains('is-pressed'), which);
+        key.click = () => { pressed.push(which); };
+        wakes(key);
+        await settle();
+        assert.deepEqual([pressed, key.classList.contains('is-pressed')], [[which], false]);
+      }
+    });
+    assert.match(read('site/js/notes.js'), /\n {4}wakes\(start\);\n/);
+    assert.match(read('site/js/theatre.js'), /for \(const button of document\.querySelectorAll\('button\[data-reel\], button\[data-reels\]'\)\) wakes\(button\);/);
   });
 
   it('makes what is in the box as it wakes, by a press or by Enter, and with nothing in it has the cursor put there', async () => {
@@ -296,5 +330,34 @@ describe('a phone turned on its side', () => {
       assert.equal(moved.length, 2, 'and a film that fills the screen is no page to be read');
       delete document.fullscreenElement;
     });
+  });
+});
+
+describe('a reel asked for again', () => {
+  it('has its recordings where they were lost once, or never answered, and is asked for no more once it is all here', async (t) => {
+    // the loss was kept for good: Try again on a Hear key asked for nothing, and never had a voice to play (25 Dec 2026)
+    const { loadReel } = await import('../site/js/reels.js'), kept = globalThis.fetch, asked = [];
+    const files = { json: JSON.parse(readFileSync(new URL('../reels/pixel-reel/reel.json', import.meta.url), 'utf8')), manifest: { voice: 'peter', clips: [] } };
+    let how = 'lost';
+    globalThis.fetch = (url, { signal } = {}) => {
+      asked.push(url);
+      if (how === 'lost' && url.endsWith('manifest.json')) return Promise.reject(new TypeError('gone'));
+      if (how === 'hangs') return new Promise((_, no) => { signal.addEventListener('abort', () => no(Object.assign(new Error('stopped'), { name: 'AbortError' }))); });
+      return Promise.resolve(Response.json(url.endsWith('manifest.json') ? files.manifest : files.json));
+    };
+    try {
+      await loadReel('lost-once');
+      how = 'comes';
+      await loadReel('lost-once');
+      await loadReel('lost-once');
+      assert.equal(asked.filter((url) => url === '/reels/lost-once/audio/manifest.json').length, 2);
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      how = 'hangs';
+      const hung = assert.rejects(loadReel('hangs-once'));
+      t.mock.timers.tick(15_000);
+      await hung;
+      how = 'comes';
+      assert.equal((await loadReel('hangs-once')).name, 'hangs-once');
+    } finally { t.mock.timers.reset(); globalThis.fetch = kept; }
   });
 });

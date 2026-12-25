@@ -42,6 +42,7 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
     </ul>
     <ul class="owner-row owner-money">${numberHtml('taken', 'Money in')}${numberHtml('spent', 'What reels cost')}${numberHtml('left', 'What is left', { line: false })}
     </ul>
+    <p class="you-small">Money you give back is not taken off.</p>
     <section class="you-card owner-way" aria-labelledby="owner-way-title">
       <h2 id="owner-way-title">How far they got</h2>
       <ol id="owner-way"></ol>

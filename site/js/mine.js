@@ -233,7 +233,7 @@ export function forgetMine(storage, id, now = Date.now()) {
   const before = readMine(storage, now), reels = before.filter((reel) => reel.id !== id);
   if (reels.length !== before.length) {
     writeMine(storage, reels);
-    goneMine(storage, before.find((reel) => reel.id === id), now);
+    goneMine(storage, before.find((reel) => reel.id === id), now, { sure: true });   // told of a moment ago, the account may have it and this device not know so: it came back (25 Dec 2026)
   }
   return reels;
 }

@@ -260,8 +260,11 @@ export const SPEECHIFY_LANGUAGE = {
     'tikhon', 'aseel', 'ismail', 'zeynep', 'mustafa', 'tsumugi', 'saku', 'yun-seul', 'do-yun', 'thoa', 'trinh', 'mayumi', 'bayani'].map((voice) => [voice, 'en']))
 };
 
-/** How long one line may take Speechify, in ms, before it is given up on: it takes about a second. */
-const SPEECHIFY_PATIENCE = 30_000;
+/**
+ * How long one line may take Speechify, in ms, before it is asked for once more beside the first asking, whichever comes first being taken, and as long again before
+ * both are given up on: it takes about a second. At 30 seconds and no second asking, one line that never came left whoever was listening in silence for that long, and then Peter began (25 Dec 2026).
+ */
+const SPEECHIFY_PATIENCE = 8_000;
 
 /**
  * How long a whole reel may take Speechify, in ms: SPEECHIFY_LINE_MS a line, and SPEECHIFY_REEL_MS at the least, before it is
@@ -355,19 +358,21 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
   const most = Math.max(least, lines.length * perLine), by = now() + most;
   let read = 0;
   const tooSlow = () => new SpeechifyError(`Speechify was too slow: ${read} of ${lines.length} ${lines.length === 1 ? 'line' : 'lines'} in ${most / 1000} seconds`);
-  const ask = async (text) => {
-    const done = await turns.turn();
+  /** One asking for `text`. With `onSlow`, told where nothing has come in `patience`, it has as long again; `stop` ends it, as where another asking has it. */
+  const ask = async (text, { onSlow = null, stop = null } = {}) => {
+    const done = await turns.turn(), most = onSlow ? 2 * patience : patience;
     let headers = null, wait = 0;
     const left = by - now();
-    if (left <= 0) {
+    if (left <= 0 || stop?.aborted) {
       done(null);
       throw tooSlow();
     }
     // a timer of its own, not AbortSignal.timeout: that one's never keeps Node waiting, so with nothing
     // else to wait on (a socket never opened) Node 22 would end before the line was given up on.
     // A line has as long as is left of the reel's time, if that is less than its own
-    const giveUp = new AbortController(), late = left < patience;
-    const timer = setTimeout(() => giveUp.abort(late ? tooSlow() : new DOMException('The operation timed out.', 'TimeoutError')), Math.min(patience, left));
+    const giveUp = new AbortController(), late = left < most;
+    const timer = setTimeout(() => giveUp.abort(late ? tooSlow() : new DOMException('The operation timed out.', 'TimeoutError')), Math.min(most, left)), slow = onSlow ? setTimeout(onSlow, patience) : null;
+    stop?.addEventListener('abort', () => giveUp.abort(), { once: true });
     try {
       const res = await get(SPEECHIFY_SPEECH, {
         method: 'POST',
@@ -386,13 +391,33 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
       }
       return await res.json();
     } catch (err) {
-      const slow = err.name === 'TimeoutError';
-      throw err instanceof SpeechifyError ? err : Object.assign(new SpeechifyError(`Speechify did not answer (${slow ? `nothing in ${patience / 1000} seconds` : err.message})`), { stumbled: !slow });
+      const none = err.name === 'TimeoutError', gone = giveUp.signal.aborted;
+      throw err instanceof SpeechifyError ? Object.assign(err, { gone }) : Object.assign(new SpeechifyError(`Speechify did not answer (${none ? `nothing in ${2 * patience / 1000} seconds, asked twice` : err.message})`), { stumbled: !none, gone });
     } finally {
       clearTimeout(timer);
+      clearTimeout(slow);
       done(wait ? null : headers, wait);
     }
   };
+  /**
+   * What comes for `text`, and how many askings for it were `lost`: where nothing has come in `patience` it is asked for once more, and the first is still listened for. Giving
+   * that up lost whoever had chosen her for an answer that took nine seconds. One that was lost may be billed for all the same, so it is counted.
+   */
+  const asked = (text) => new Promise((ok, fail) => {
+    const stops = [new AbortController(), new AbortController()];
+    let out = 0, lost = 0;
+    const send = (i, more = {}) => {
+      out++;
+      ask(text, { ...more, stop: stops[i].signal }).then((answer) => {
+        stops[1 - i].abort();
+        ok({ answer, lost: lost + out - 1 });
+      }, (err) => {
+        if (err.gone) lost++;
+        if (!--out) fail(Object.assign(err, { lost }));
+      });
+    };
+    send(0, { onSlow: () => send(1) });
+  });
   /** One line's sound with a voice in it, asked for once more where there was none, and { characters } with all that was billed for it, which a line given up on says too (`billed`). */
   const voiced = async (text) => {
     let characters = 0;
@@ -401,8 +426,11 @@ export async function speakSpeechify(lines, { voice, model }, onDone, { key = pr
         let answer, stumbles = 0;
         for (let waited = 0; answer === undefined;) {
           try {
-            answer = await ask(text);
+            const came = await asked(text);
+            characters += came.lost * text.length;
+            ({ answer } = came);
           } catch (err) {
+            characters += err.lost * text.length;
             if (err.stumbled && stumbles < SPEECHIFY_AGAIN.length) {
               await turns.sleep(SPEECHIFY_AGAIN[stumbles++]);
               continue;
@@ -461,10 +489,11 @@ export function speak(lines, settings, threads, onDone) {
  * `onClip(clip, { done, of })` is told as each clip is recorded: the clip ({ text, file,
  * seconds }), and how many are done of how many there are to record. `speaker(lines,
  * settings, threads, onDone)` does the speaking in place of a Python started for this run,
- * for a caller that keeps a voice loaded (service/voice.mjs). `words` shows the start of each line beside its file, for whoever
+ * for a caller that keeps a voice loaded (service/voice.mjs). `had` is for lines the folder has in another voice, which whoever is listening has
+ * had: 'last' reads those again after all the rest, 'left' leaves them as they are, for a reading to come. `words` shows the start of each line beside its file, for whoever
  * records a reel at a terminal; the service's log never has them, as they are what somebody's letter says.
  */
-export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak, words = false } = {}) {
+export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak, words = false, had = null } = {}) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -489,6 +518,11 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
   const reel = await readReel(dir);
   mkdirSync(audioDir, { recursive: true });
   const { clips, todo, louder, stale } = planClips(reel.scenes, settings, { manifest, existing: readdirSync(audioDir), all: values.all });
+  if (had) {
+    const by = new Map((manifest?.clips ?? []).filter((c) => c?.text && c.seconds > 0 && stale.includes(c.file)).map((c) => [c.text, c])), again = todo.filter((c) => by.has(c.text));
+    todo.splice(0, todo.length, ...todo.filter((c) => !by.has(c.text)), ...(had === 'last' ? again : []));
+    if (had === 'left') for (const clip of again) { Object.assign(clip, by.get(clip.text)); stale.splice(stale.indexOf(clip.file), 1); }
+  }
 
   const save = (list, header = settings) => {
     writeFileSync(manifestPath, JSON.stringify({ ...header, clips: list }, null, 2) + '\n');

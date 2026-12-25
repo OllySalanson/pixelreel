@@ -74,6 +74,10 @@
   .feeds li { flex: 0 1 min(7.25rem, max(25% - 0.75rem, (23.25rem - 100%) * 999)); min-width: 0; }
   .feed { width: 100%; }
 }
+/* and one above the other wherever the heading would have no room for "shredder." beside it: at the biggest letters its half was 110 to 430 pixels
+   on a tablet on its side or a small laptop, and the word broke in two (25 Dec 2026) */
+.shred { container-type: inline-size; }
+@container (max-width: 59rem) { .shred .duo { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
   .shred .duo { grid-template-columns: minmax(0, 1fr); }
   .keeps-shelf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 1.5rem; }

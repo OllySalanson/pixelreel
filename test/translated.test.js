@@ -127,14 +127,14 @@ describe('a page the browser has translated', () => {
     page.lang = 'es';
     aloud.sayAll([{ words: 'Cómo funciona.', about: 2 }]);
     assert.deepEqual(last(), ['Cómo funciona.', 'es-ES', 'Monica']);
-    aloud.say('On. Press any words to hear them.', 3, 'en-GB');
-    assert.deepEqual(last(), ['Press any words to hear them.', 'en-GB', 'Daniel'], 'what the site says itself is in English');
+    aloud.say('On. Press a heading or a sentence to hear it.', 3, 'en-GB');
+    assert.deepEqual(last(), ['Press a heading or a sentence to hear it.', 'en-GB', 'Daniel'], 'what the site says itself is in English');
     page.lang = 'pt';
     aloud.say('Como funciona.', 4);
     assert.deepEqual(last(), ['Como funciona.', 'pt', undefined], 'with no voice for it, the device is told the language and picks its own');
     const js = readFileSync(new URL('../site/js/aloud.js', import.meta.url), 'utf8');
     assert.match(js, /lang: \(\) => root\.lang \|\| 'en-GB'/);
-    assert.match(js, /aloud\.say\('On\. Press any words to hear them\.', 'the choice', 'en-GB'\)/);
+    assert.match(js, /aloud\.say\('On\. Press a heading or a sentence to hear it\.', 'the choice', 'en-GB'\)/);
   });
 
   it('finds a picture in the bank by the name on the page, and says a word of another alphabet finds none', async () => {

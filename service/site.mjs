@@ -169,12 +169,14 @@ const QUIET = {
     quiet: '',
     website: `- It has no adverts.
 - It counts its visits with Google Analytics, so that Pixel Reel knows what is used. It counts
-  which pages are opened, and which reels are played to the end.
+  which pages are opened and how far down people go, which of our buttons are pressed, when a reel is
+  played, played to the end, sent or made (and which, if it is one of our own), and why one could not be made. Google
+  also works out roughly where you are, and what kind of device you have.
 - For each reel made, it counts a word or two for what it is about (such as cooking or
   bills), how many scenes it has, and which pictures it was missing.
 - Google is never sent anything you wrote or said, a reel's words or title, or the link to a reel.
 - Google Analytics keeps a cookie on your device, to tell one visit from another. It is never
-  used for adverts. In Europe outside the UK, there is no cookie.
+  used for adverts. In the EU, Iceland, Liechtenstein, Norway and Switzerland, it counts with no cookie.
 - To stop the counting, choose Off under Count my visits, in Easier reading. That takes its cookie
   off your device too. If your browser is set to "Do not track", or to Global Privacy Control, it
   is never counted.
@@ -337,7 +339,7 @@ export function narratorsHtml(narrators = [], usual = 'peter') {
       </li>`;
   };
   return `  <fieldset class="wrap voices" id="voices" data-usual="${first}">
-    <legend>Or choose who reads to you</legend>
+    <legend>Who reads to you?</legend>
     <p class="voices-lead">Press Hear to listen to each of them. Then choose the one you like best. Your choice is kept on this device.</p>
 ${accentsHtml(groups)}${groups.map(([accent, names], i) => `${listHtml('voices-list', accent, i, groups)}
 ${names.map((narrator) => card(narrator, accent)).join('\n')}
@@ -450,7 +452,7 @@ export function pageFacts(source) {
  * Pixel art as an SVG picture: rows of palette letters (see src/palette.js), each letter
  * `scale` pixels big. Crisp at any size, and there before any script has run.
  */
-export function spriteSvg(rows, { colours = {}, scale = 4 } = {}) {
+export function spriteSvg(rows, { colours = {}, scale = 4, named = '' } = {}) {
   const width = Math.max(...rows.map((r) => r.length)), shapes = new Map();
   rows.forEach((row, y) => {
     for (let x = 0, n; x < row.length; x += n) {
@@ -462,7 +464,7 @@ export function spriteSvg(rows, { colours = {}, scale = 4 } = {}) {
     }
   });
   const paths = [...shapes].map(([colour, d]) => `<path fill="${colour}" d="${d}"/>`).join('');
-  return `<svg class="px" width="${width * scale}" height="${rows.length * scale}" viewBox="0 0 ${width} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${paths}</svg>`;
+  return `<svg class="px" width="${width * scale}" height="${rows.length * scale}" viewBox="0 0 ${width} ${rows.length}" shape-rendering="crispEdges" ${named ? `role="img" aria-label="${escapeHtml(named)}"` : 'aria-hidden="true"'} focusable="false">${paths}</svg>`;
 }
 
 /** Four corners pointing outwards, and four pointing inwards: to fill the screen with a reel, and to put it back. */
@@ -529,7 +531,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
     <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
   </div>
-  <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
+  <div class="reel-seek" role="slider" ${waiting ? 'tabindex="-1" aria-disabled="true"' : 'tabindex="0"'} aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap${longest?.name ? ' has-room' : ''}">
     <p class="reel-title"${waiting && title === escapeHtml(WRITING_TITLE) ? ' data-naming' : ''}>${title}</p>
     <p class="reel-time" aria-hidden="true"></p>
@@ -695,6 +697,13 @@ export function costSays(door) {
   return `${free.most} free a ${free.period}<span data-costs="${escapeHtml(JSON.stringify(prices))}">, <span class="whole">or ${reels} for <span data-cost>${escapeHtml(usual)}</span> a month</span></span>`;
 }
 
+/** And in the room of How it works that says it: how many more, for what, and the way to the prices, all of it hidden where nothing is sold. "From £3 or $4 a month" said neither what that buys nor that it is sold in two countries (25 Dec 2026). */
+const moreCosts = ({ least }) => {
+  if (!least) return ' <a href="/plans">See the prices</a>';
+  const [usual] = Object.values(least.prices);
+  return `<span data-costs="${escapeHtml(JSON.stringify(least.prices))}"> <span class="whole">Want more?</span> <span class="whole">${least.reels} for <span data-cost>${escapeHtml(usual)}</span> a month.</span> <a href="/plans">See the prices</a></span>`;
+};
+
 /**
  * The account panel (door.js), where the front door is on: a button for each company somebody may sign in with (`door.ways`,
  * joining.mjs), or an email with a link and a number, and what they agree to. One line over them (account-says) says why it opened
@@ -773,7 +782,7 @@ export function quietOf(counting, door) {
   if (!door) return quiet;
   if (counting) {
     const website = quiet.website.replace('- Apart from Google Analytics, it loads nothing', "- Apart from Google Analytics and Cloudflare's robot check, it loads nothing");
-    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? ownCount(door) : ''}- Google is never sent`) };
+    return { ...quiet, website: website.replace('- Google is never sent', `${joinedSaid(door)}${door.counts ? ownCount(door, true) : ''}- Google is never sent`) };
   }
   return {
     quiet: '<p class="foot-small">No trackers. No adverts.</p>',
@@ -786,13 +795,13 @@ const joinedSaid = ({ till }) => `- It counts that an account was made${till ? `
   people say they stopped paying` : ''}. Never whose.\n`;
 
 /** And of the site's own count (site/js/came.js, service/numbers.mjs). */
-const ownCount = ({ till }) => `- It keeps a count of its own too: how many people came, and from which website, such as Google; how many pressed
+const ownCount = ({ till }, google = false) => `- It keeps a count of its own too: how many people came, and from which website, such as Google; how many pressed
   Make it, watched, sent or opened a reel, used their last free one, or pressed the button in an email of ours${till ? `; how many looked at the prices and
   went to pay, and why people say they stopped paying` : ''}; how far into reels people watch, by what they are about; how long people
-  wait, and where a page of ours broke. Never which reel, and nothing that says who you are. Your device
+  wait, and where a page of ours broke. Never which reel, and nothing that says who you are.${google ? ' Google is told of these too, and which website or link of ours you came from.' : ''} Your device
   keeps the last day it did each, which reels it played, sent and made again, where you first came from, when
-  you asked for a reel, until it comes, and which link of ours you pressed. In Europe outside the UK, your
-  device keeps nothing for this, and you are not counted.
+  you asked for a reel, until it comes, and which link of ours you pressed. If your device says it is in the EU,
+  Iceland, Liechtenstein, Norway or Switzerland, or will not say, you are left out of this count, and it keeps nothing for it.
 `;
 
 /**
@@ -803,20 +812,24 @@ export function privacyDoor(door) {
   if (!door) {
     return {
       keyscookie: '',
-      nobody: '**Nothing that says who you are:** there are no accounts, so no names or email addresses.',
+      nobody: '**It never asks who you are:** there are no accounts, so no names or email addresses.',
       counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down.',
       doorwho: '',
       cookies: '',
+      waits: '',
+      marked: '',
       deletehere: 'was made on'
     };
   }
   return {
     keyscookie: '- One more cookie keeps the keys to the reels you made without an account, so that you can still\n  delete them if your browser forgets your list. Pixel Reel only hands them back to you.\n',
-    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last came, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.${door.till ? ' If you pay: which plan, until when, and\n  your time zone, so our emails name the right day.' : ''}${door.till?.own ? " If your reels have your own ending:\n  its name, web address and logo, until you take them off or delete your account. A reel you\n  made keeps its own until you delete it." : ''}`,
+    nobody: `**An account, only if you make one:** your email address, how you sign in, the days you joined\n  and last signed in, how many reels you made in the day or month, which emails you want,${door.counts ? ' the last day\n  you made one, whether you made one a week and four weeks after you joined, one word\n  for where you first came from, such as Google, the name of the link of ours you pressed,' : ''} and\n  a list of your reels, so they are on every device you sign in on. [Delete it any\n  time](/account/delete): the address and the list go at once.\n${door.till ? '  If you pay: which plan, until when, what you\n  paid and when, Stripe\'s numbers for you, and your time zone, so our emails name the right day.\n' : ''}${door.till?.own ? "  If your reels have your own ending: its name, web address and logo, until you take them off or\n  delete your account. A reel you made keeps its own until you delete it.\n" : ''}  When you delete your account a little stays, under a code made from your address, so we know it if you come back: how many reels you made\n  that day or month, how often you signed out, and when we last sent you a sign-in email.${door.till ? ' If you paid, Stripe keeps its own record of it.' : ''}`,
+    marked: ' If you have an account, a mark of it\n  stays there, with the day, until you delete your account.',
     counted: '**A count, to stop misuse:** your internet address is counted for up to a day. It is never\n  written down. Reels made without an account are counted on your device too.',
-    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose. If it says\n  that no more can reach you, we keep that with your sign-in until one does, to tell you.\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. We see only its last four numbers, and do not keep them.\n' : ''}`,
+    doorwho: `- **[Cloudflare](https://www.cloudflare.com/privacypolicy/)** checks that a person, not a robot,\n  asks for a new reel or a sign-in email. It sees your internet address and your browser, not your words.\n${(door.ways ?? []).map(companySaid).join('')}- **[Resend](https://resend.com/legal/privacy-policy)** sends our emails: the number to sign\n  in with, a welcome, and a note if your reels run out${door.till ? ' or you pay' : ''}. It sees your email address,\n  and tells us whether an email arrived. We count how many, never whose. If it says\n  that no more can reach you, we keep that with your sign-in, to tell you, until one does\n  or you delete your account.${door.hello ? '\n  What you write to hello@pixelreel.pro goes through it too, and it keeps a copy.' : ''}\n${door.till ? '- **[Stripe](https://stripe.com/privacy)**, only if you pay, takes your payment on its own page. It sees\n  your email address and your card. We see only its last four numbers, and do not keep them.\n' : ''}`,
     cookies: '- Two small cookies: one keeps you signed in, and one counts the reels this device made without\n  an account. Neither follows you to other websites.\n' + (door.ways?.length ? '- One more while you sign in with a company, gone within half an hour.\n' : '')
       + '- When you sign out, the reels you saved on that device to work with no internet go from it. A code\n  stays, which does not say which reels they were, so that they are saved again when you sign back in there.\n',
+    waits: '\n  If you must sign in first, your words wait on your device, so that your reel can be made once you have.\n  They are used for half an hour at most, and go when you next open Pixel Reel after that.',
     deletehere: 'was made on or any you sign in on'
   };
 }
@@ -1046,8 +1059,8 @@ const waitSideHtml = () => `
     <div class="which"></div>
   </div>`;
 
-/** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own). */
-function art(kind, name, scale, values = {}) {
+/** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own); `named` where it stands for a word ("Press {{sprite:dots:1:the three dots}}"), for whoever hears the page. */
+function art(kind, name, scale, values = {}, named = '') {
   // {{player:empty}} is for the script to fill in; {{player:named}} too, but it says the page's reel's name (`reeltitle`, already made safe) from the start, so the title is the same before and after
   // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it:
   // a narrator chosen by name, or nobody, for the usual voice)
@@ -1065,17 +1078,17 @@ function art(kind, name, scale, values = {}) {
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
-  return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
+  return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4, named });
 }
 
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
- * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, and the box where it
+ * {{sprite:name:scale}} (or {{sprite:name:scale:what it is}}), a player where it says {{player:reel-name}}, and the box where it
  * says {{mynotes:next}} ({{mynotes:first}} on the home page, {{mynotes:yours}} and {{mynotes:square}} in the last square of a comic). A name with no value is left as it
  * is, to be noticed.
  */
-const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
-  (name ? art(key, name, scale, values) : key in values ? values[key] : all));
+const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+)(?::([A-Za-z .]+))?)?\}\}/g, (all, key, name, scale, named) =>
+  (name ? art(key, name, scale, values, named) : key in values ? values[key] : all));
 
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard
@@ -1327,7 +1340,7 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
  * as reading the whole bank holds every visitor up for a second or two.
  */
 const BANKED = {
-  photo: 'school-art', clipboard: 'money-work', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home',
+  photo: 'school-art', clipboard: 'money-work', 'chess-knight': 'sport-play', 'wheelie-bin': 'home', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home',
   // the apps on the drawn phone (service/pocket.mjs)
   'storm-cloud': 'weather-earth', 'bank-book': 'money-work', dumbbell: 'sport-play', 'alarm-clock': 'home', salad: 'food-made', shoe: 'clothes', croissant: 'food-made', torch: 'travel-outdoors', 'film-camera': 'music-stage', compass: 'science',
   // what goes and what stays as an account is deleted (service/leave.mjs)
@@ -1347,7 +1360,7 @@ const banked = (name) => {
  * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
-  airuns: `An AI reads it, and makes your cartoon. The AI belongs to Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''}, not us, and its copy is deleted within 30 days.`,
+  airuns: `An AI reads it, and makes your cartoon. The AI belongs to Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''}, not us. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it.`,
   keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
 });
 
@@ -1356,23 +1369,27 @@ export const shredSays = ({ door = null, other = null } = {}) => ({
  * front door and its till (`door`, Door.page or null) and who reads (`narrators`, `usual`). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
  */
 export function houseSays({ here = false, door = null, narrators = [], usual = 'peter' } = {}) {
-  const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual);
+  const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual), asked = till?.from && door.signUp;
   return {
     // the number that are free, wherever there is one and more can be paid for, as "Free to try" left people asking how many
-    costs: till?.from && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
-    costsmore: till?.from && door.signUp
-      ? `Want more? From ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
+    costs: asked && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
+    // and that they want an account, but not to start: with the number alone, whoever had made one was surprised to be asked (25 Dec 2026)
+    costsmore: asked
+      ? `${offerSays(free) ? `That is with a free account. ${NO_SIGN_UP_YET}.` : ''}${moreCosts(till)}`
       : `${costs.freemore} ${said.noaccount}`,
     checks: here ? 'An AI writes it.' : 'Claude, an AI, writes it.',
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
     waits: here ? 'About half a minute.' : 'A minute or two.',
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
+    // whoever will read theirs says hello, and voice.js keeps the key to whoever they choose: it said "Hear the first line", and that was always Peter's (25 Dec 2026)
+    hearone: voices ? ((first) => `<button class="btn btn-teal" type="button" data-hear="${NARRATORS[first].hello}" data-hear-mine><span>Hear <span data-reader>${named(first)}</span></span></button>`)(readers(narrators, usual)[0]) : '<button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button>',
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
-    nophotos: here ? 'We never keep a photo or a PDF of it. ' : '',
-    pen: here ? ' There is a pen for it under your photo.' : '',
+    // a letter's pasted words are kept beside its reel (cutNote, reels.mjs), so "never" is a photo's and a file's alone
+    nophotos: here ? 'We never keep a photo or a PDF of it. If you paste the words, the start of them is kept until you delete the cartoon. ' : '',
+    pen: here ? ' On a photo, a black pen helps you.' : '',
     sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
-    deletereel: here ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time, in the chat where it was made.'
+    deletereel: here ? 'Delete it any time, on the device you made it on.' : 'Ask Claude to delete it any time, in the chat where it was made.'
   };
 }
 
@@ -1426,7 +1443,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   if (name === 'claude') Object.assign(links, {
     long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,
     claudefree: 'It is free on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.',
-    noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '',
+    noclaude: links.here === 'on' ? ' Never used it? <a href="/#make">Make a reel right here</a>.' : '',
     nocomputer: links.here === 'on' ? '<p class="add-none">No computer? <a href="/#make">Make a reel right here</a>.</p>' : ''
   });
   const heading = /^# (.+)$/m.exec(body)?.[1];
@@ -1666,10 +1683,10 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, and whether it hears
       boxed: here ? ' strip-box' : '', askhref: here ? '#mynotes-box' : '/#make',
       reeltitle: escapeHtml(question), theplayer: player, answersays: escapeHtml(says),
-      answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>.</p>` : '',
+      answerfrom: saysSo ? `<p class="answer-from" data-quiet>From <a href="${escapeHtml(saysSo.url)}">${escapeHtml(saysSo.name)}</a>${endsItself(saysSo.name) ? '' : '.'}</p>` : '',
       strip: scenes.map(({ caption, say }, i) => `<li${i ? '' : ' class="on-paper"'}><div class="strip-shows"><img src="/watch/${name}/${i + 1}.png" width="856" height="488"${i ? ' loading="lazy"' : ''} decoding="async" alt="${escapeHtml(caption)}">${overStill(pictures[i])}</div><p>${escapeHtml(say)}</p></li>`).join('\n      '),
       asks: escapeHtml(question[0].toLowerCase() + question.slice(1)),
-      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}.</p>` : '',
+      from: from.length ? `<p class="strip-from">See for yourself: ${from.map(({ name: who, url }) => `<a href="${escapeHtml(url)}">${escapeHtml(who)}</a>`).join('; ')}${endsItself(from.at(-1).name) ? '' : '.'}</p>` : '',
       others: moreAsked(question, { lasts })
     }
   });
