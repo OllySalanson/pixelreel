@@ -4261,6 +4261,9 @@ out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." 
 Marriage Unit has another number out of hours, so that one is shown. And a line is only ever given to the nation it answers for: abuse,
 gas, benefits, debt and buying things have one each for Scotland, Wales and Northern Ireland where their own is another.
 
+**Nor a page that is not about where they are.** GOV.UK's on bailiffs, arrest, divorce, wills and small claims each say they are England's and Wales's, and Scotland has other benefits for PIP and Carer's
+Allowance. So those have a `page` for `GB-SCT` and `GB-NIR` of their own (25 Dec 2026). Scotland's are Citizens Advice's, as mygov.scot turns a script away and `npm run official` could not open them again.
+
 **Under the red line.** Where the words typed already have "Call 999 now" over the reel ("An emergency",
 above), nothing else is said over it (`callsNow` in `site/js/official.js`): to ask a pharmacist or ring 111, beside
 999, would tell somebody there was time, and under it "Nobody has checked this reel yet." made people with a pain in the chest

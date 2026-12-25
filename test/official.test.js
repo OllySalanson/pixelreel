@@ -115,6 +115,22 @@ describe('who to ring', () => {
     }
   });
 
+  // somebody in Glasgow asked what bailiffs can do and was sent to GOV.UK's page on what they can do in England, where Scotland has none (25 Dec 2026)
+  it('sends somebody in Scotland or Northern Ireland to their own page, where the law there is another', () => {
+    const page = (asked, place) => says(asked, place).page.url;
+    for (const [asked, scottish, irish] of [
+      ['can bailiffs come in my house', /powers-of-sheriff-officers/, /adviceni\.net\/money-debt/], ['i cant pay my debts', /scotland\/debt-and-money\/help-with-debt/, /adviceni\.net\/money-debt/],
+      ['how do i get my council tax down', /scotland\/housing\/council-s\/council-tax/, /nidirect.*pay-rates/], ['can i get pip for my back', /adult-disability-payment/, /nidirect.*independence-payment/],
+      ['how do i claim carers allowance', /carer-support-payment/, /nidirect.*carers-allowance/], ['my son has been arrested', /arrested-and-held-in-custody-by-the-police-in-scotland/, /nidirect.*custody/],
+      ['how do i take him to court', /simple-procedure/, /nidirect.*small-claims/], ['how do i get a divorce', /scotcourts.*divorce/, /nidirect.*divorce/], ['do i need to make a will', /scotland\/.*wills/, /nidirect.*making-will/]
+    ]) {
+      assert.match(page(asked, 'GB-SCT'), scottish, asked);
+      assert.match(page(asked, 'GB-NIR'), irish, asked);
+      for (const place of ['GB', 'GB-ENG', 'GB-WLS']) assert.match(page(asked, place), /^https:\/\/www\.gov\.uk\//, `${asked}: ${place}`);
+    }
+    assert.equal(helpFor('a sheriff officer has put a letter through my door'), 'bailiffs');
+  });
+
   it('may be made more urgent by what the reel says, as its writer knows what somebody only described, and never less', () => {
     const asked = helpAsked('hes gone all grey and floppy');
     const scenes = [{ title: 'Right now', caption: 'Ring 999.', say: 'Ring 999 now, and stay with him.' }, { title: 'Then', caption: 'Keep him warm.' }];
