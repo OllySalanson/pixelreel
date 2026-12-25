@@ -3449,6 +3449,17 @@ describe('the service over HTTP', async () => {
     }
   });
 
+  it('tells whoever takes nothing squeezed in a few words that nothing is there, and every browser with the whole page', async () => {
+    for (const [path, words] of [['/no-such-page', 'There is no page here'], ['/wp-login.php', 'There is no page here'], ['/r/not-a-reel', 'No reel here']]) {
+      const ask = async (coding) => { const res = await fetch(`${local}${path}`, { headers: { 'accept-encoding': coding } }); return { res, page: await res.text() }; };
+      const [script, browser, older] = await Promise.all(['identity', 'gzip, deflate, br, zstd', 'gzip'].map(ask));
+      for (const { res, page } of [script, browser, older]) { assert.equal(res.status, 404, path); assert.ok(page.includes(words), path); assert.equal(res.headers.get('vary'), 'accept-encoding', path); }
+      assert.ok(script.page.length < 1_500, `${path}: ${script.page.length} letters`);
+      assert.ok(browser.page.length > 20_000 && older.page.length === browser.page.length, path);
+    }
+    assert.ok((await (await fetch(`${local}/`, { headers: { 'accept-encoding': 'identity' } })).text()).length > 20_000, 'a page that is there is sent whole to anybody');
+  });
+
   it('has every page ask for its scripts and styles by their version, kept for good, so that it never runs with those of another', async () => {
     // named the same from one version to the next, a new page ran an old script twice: the Your country key did nothing when
     // pressed (16 Dec 2026), and then the Sign in button (23 Dec 2026)
