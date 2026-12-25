@@ -36,6 +36,12 @@ describe('the cartoon machine', () => {
     for (const list of [WHO, DOES, WHAT, WHERE]) assert.equal(new Set(list.map(({ name }) => name)).size, list.length, 'each once');
   });
 
+  it('has nothing on its lists that could be taken for an insult beside any of its people or places', () => {
+    const what = WHAT.map(({ name }) => name);
+    assert.deepEqual(['banana', 'watermelon', 'underpants'].filter((name) => what.includes(name)), []);
+    assert.equal(daftFrom('superhero.eats.banana.jungle'), null);
+  });
+
   it('knows a cartoon by its address, and nothing that is not on its lists', () => {
     assert.equal(addressOf(DAFT_FIRST), 'penguin.eats.double-decker-bus.mars-surface');
     assert.deepEqual(daftFrom(addressOf(DAFT_FIRST)), DAFT_FIRST);
