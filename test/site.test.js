@@ -1677,7 +1677,7 @@ describe('waiting for a reel that is being made', () => {
     assert.equal(waitingFor({ state: 'writing' }, 0, 1).words, 'Writing\u00a0it: one\u00a0scene so far.');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /const wait = waitingFor\(now, \(at - born\) \/ 1000, draws\.length\);/);
-    assert.match(watch, /const wait = waitingFor\(\{ \.\.\.play, readyIn: steady\.readyIn \}, 0, draws\.length\);\n {6}if \(stop\?\.hidden === false && stopSays\) say\(stopSays\);\n {6}else say\(wait\.words, wait\.plain\);/);
+    assert.match(watch, /const wait = waitingFor\(\{ \.\.\.now, readyIn: steady\.readyIn \}, 0, draws\.length\);\n {6}if \(stop\?\.hidden === false && stopSays\) say\(stopSays\);\n {6}else say\(wait\.words, wait\.plain\);/);
     assert.deepEqual(waitingFor({ state: 'queued', ahead: 0 }), { sign: 'WRITTEN', words: 'It is written. Pixel\u00a0Reel adds the\u00a0voice next.', part: 0.5 });
     assert.equal(waitingFor({ state: 'queued', ahead: 1 }).words, 'It is written. One\u00a0reel gets its voice first.');
     assert.equal(waitingFor({ state: 'queued', ahead: 3 }).words, 'It is written. 3\u00a0reels get their voice first.');
