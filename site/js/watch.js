@@ -382,8 +382,16 @@ export function startWatching() {
   }
   // Under a note that says "Pay £84.10 by 14 January." the end had Send it and Make another: eight of eight made-up readers with a bill feared that the one sent the money, and the other was done with them. What they
   // wanted next was to ask what to do if they cannot pay (25 Dec 2026). So there it has one key, to the box that asks about it, and Send it is the one under the reel
-  const another = maker && notes ? holder.querySelector('.reel-end [data-another]') : null, anotherSays = another?.textContent;
-  const askThere = (on) => { root.classList.toggle('has-note', on); if (another) { another.textContent = on ? 'Ask about it' : anotherSays; another.classList.toggle('btn-gold', on); another.classList.toggle('btn-paper', !on); } };
+  const another = maker && notes ? holder.querySelector('.reel-end [data-another]') : null, anotherSays = another?.textContent, anotherGoes = another?.getAttribute('href');
+  const askThere = (on) => {
+    if (root.classList.contains('has-note') === on) return;   // a reel that never had a note keeps its key untouched, in whatever language the browser has put it
+    root.classList.toggle('has-note', on);
+    if (!another) return;
+    another.textContent = on ? 'Ask about it' : anotherSays;
+    another.setAttribute('href', on ? '#mynotes' : anotherGoes);   // opened in a tab of its own, it is this reel's page and not an empty box
+    another.classList.toggle('btn-gold', on);
+    another.classList.toggle('btn-paper', !on);
+  };
   another?.addEventListener('click', (e) => {
     if (!root.classList.contains('has-note')) return;
     e.preventDefault();
@@ -848,6 +856,7 @@ export function startWatching() {
     if (moment.rung || !('ring' in document.documentElement.dataset)) return;
     moment.rung = true;
     talks?.hush();
+    stripStays();   // a letter's note, and the one key it put under itself
     player.dropAfter();
     player.show?.hush?.();   // nor is anybody asked to guess (guess.js)
     document.querySelector('.which')?.replaceChildren();
