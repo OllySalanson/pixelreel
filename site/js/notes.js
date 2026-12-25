@@ -1924,7 +1924,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   if (files.files?.length) queueMicrotask(chose);   // chosen before this had come, on a slow line (boot.js)
   wakes(make);   // after it, so that one pressed before too waits for the photo
   // anything dropped on the page: a photo or a PDF is clipped on, a link or some words go in the box
-  const page = panel.closest('section');
+  const page = panel.closest('.strip-box, section');   // in the last square of a comic, that square: a picture of the comic dragged a little went in the box
   page?.addEventListener('dragover', (e) => e.preventDefault());
   page?.addEventListener('drop', (e) => {
     const dropped = givenFrom(e.dataTransfer);
