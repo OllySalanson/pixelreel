@@ -170,6 +170,8 @@ export class Door {
     this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
     this.accounts = new Accounts({ db, lists: this.lists, now });
     // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
+    this.during = during;
+    this.tidied = new Map();   // the day each account was last looked over for reels that are gone (#forgetGone)
     const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, owner, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
@@ -470,6 +472,8 @@ export class Door {
         const { ids, period } = await this.#device(req, this.settings.without.period);
         if (ids.includes(id)) return { headers: this.#lists(ids.filter((one) => one !== id), period), told: {} };
       }
+      const theirs = counted?.account ?? (await this.who(req))?.id;
+      if (theirs) await this.accounts.forgetQuiet(theirs, [id]).catch((err) => this.log(`door: what is kept of a deleted reel could not be let go of: ${err.message}`));   // what it was counted as is given back all the same
       if (!counted) return nothing;
       const account = counted.account ? null : await this.who(req);
       if (counted.account) {
@@ -577,6 +581,7 @@ export class Door {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
     if (!account) { req.resume(); json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }); return; }
+    this.during('what is kept of deleted reels being let go of', this.#forgetGone(account).catch((err) => this.log(`door: what is kept of deleted reels could not be let go of: ${err.message}`)));
     if (req.method === 'GET') { json(res, 200, await this.lists.of(account.id)); return; }
     const given = await this.body(req, REELS_BYTES);
     if (!given || typeof given !== 'object') { json(res, 400, { error: DOOR_LOST_SAYS }); return; }
@@ -586,6 +591,19 @@ export class Door {
       if (reel?.kept && account.quietly?.some((one) => one.reel === reel.id && one.as === 'quiet')) await this.accounts.kept(account.id, reel.id, this.allowanceOf(account));
     }
     json(res, 200, list);
+  }
+
+  /**
+   * Has `account` name no reel that showed who to ring (Accounts.quietly) once it is gone, wherever it was deleted: on a device that was signed out nobody said whose it was. Looked for once a day, and never of
+   * today's, as one of those may not be begun yet. A reel only put away, off their list, is there still, and Keep it counts it.
+   */
+  async #forgetGone(account) {
+    const day = periodOf(this.now(), 'day'), old = (account.quietly ?? []).filter((one) => one.day !== day);
+    if (!old.length || this.tidied.get(account.id) === day) return;
+    if (this.tidied.size > 10_000) this.tidied.clear();
+    this.tidied.set(account.id, day);
+    const gone = await Promise.all(old.map(({ reel }) => (reel ? this.reels.status(reel).then((status) => !status, () => false) : true)));
+    if (gone.includes(true)) await this.accounts.forgetQuiet(account.id, old.filter((one, i) => one.reel && gone[i]).map(({ reel }) => reel));
   }
 
   /** A POST from the website's own page, as /try takes one: true if it is. */
@@ -792,7 +810,7 @@ export class Door {
     const checked = await this.robot(body.check, { address: caller, action: 'email' });
     if (!checked.ok) { json(res, 403, { error: checked.why === 'unreached' ? ROBOT_SAYS.unreached : ROBOT_SAYS.check, check: true }); return; }
     const meant = meantBy(String(body.email ?? '').trim().toLowerCase().split('@')[1] ?? '');
-    let email;
+    let email, cameBack;   // and whether one sent there before came back, or was marked as spam: it may never come, whatever Resend says of it
     try {
       // a slip in a mail company's name is asked about; sent again just as it was (`sure`), it is that, if email can reach it
       if (meant && body.sure !== true) throw new AccountError(didYouMean(meant));
@@ -804,7 +822,8 @@ export class Door {
       // counted before anything is waited for, and taken back where none is sent: 120 asked for at one moment each saw none before it, and one
       // connection had the whole day's emails (24 Dec 2026)
       const counted = this.emailsBy.add(caller), notSent = (err) => { this.emailsBy.remove(counted); throw err; };
-      const { code, number } = await this.signIns.ask(email).catch(notSent), taken = await this.budget.take(kind).catch(notSent);
+      const { code, number, back } = await this.signIns.ask(email).catch(notSent), taken = await this.budget.take(kind).catch(notSent);
+      cameBack = back;
       if (!taken) {
         await this.signIns.unask(email).catch(notSent);
         notSent(this.#noRoom(kind === 'crowd' ? EMAIL_SAYS.fromHere : EMAIL_SAYS.full));
@@ -818,7 +837,7 @@ export class Door {
           // No answer, or a line that dropped, does not mean it was not sent: its number and link stay good, and it counts,
           // as it may yet arrive. Taken back, the email that came said its number had run out (outside hunt, 18 Dec 2026).
           this.log(`door: a sign-in email may not have been sent: ${err?.message}`);
-          json(res, 200, { sent: true, to: email.to, unsure: true });
+          json(res, 200, { sent: true, to: email.to, unsure: true, ...(cameBack ? { back: true } : {}) });
           return;
         }
         // surely not sent: nothing of it counts, the day's emails, the connection's and the address's
@@ -835,17 +854,17 @@ export class Door {
       // sent a moment ago, or enough of them and the last still good: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
       // while the visitor read the email had nowhere to type it, and asking again only said to wait)
       if (meant && [didYouMean(meant), EMAIL_SAYS.throwaway, EMAIL_SAYS.nowhere].includes(err.message)) { json(res, 422, { error: didYouMean(meant), meant }); return; }
-      json(res, 422, { error: err.message, ...(err.sent ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
+      json(res, 422, { error: err.message, ...(err.sent ? { sent: true, to: email.to, ...(err.back ? { back: true } : {}) } : {}), ...(err.instead ? { instead: err.instead } : {}) });
       return;
     }
     this.owner?.mailed('signin', 'sent', email.to);
-    json(res, 200, { sent: true, to: email.to });
+    json(res, 200, { sent: true, to: email.to, ...(cameBack ? { back: true } : {}) });
   }
 
   /**
    * Signs in with a link's code, or the number from its email. A link or number used already, in a browser signed in to
    * its own account (the email's link tapped again, or its number typed in another tab), says it is signed in, as it is;
-   * elsewhere, that it was used, not that it has run out (tabs hunt F2, 18 Dec 2026).
+   * elsewhere, that it was used, not that it has run out (tabs hunt F2, 18 Dec 2026). `other` where somebody else is signed in there.
    */
   async #in(req, res, body, caller) {
     const byLink = typeof body.code === 'string';
@@ -863,11 +882,13 @@ export class Door {
       if (!(err instanceof AccountError)) throw err;
       said = err.message;   // used, run out, its tries used up, or no address at all, says so (SignIns.byLink, byNumber)
     }
+    let other = false;
     if (!address && id) {
       const already = await this.who(req);
-      if (already && already.id === id) { json(res, 200, { signedIn: true, email: already.email }); return; }
+      other = Boolean(already) && already.id !== id;
+      if (already && !other) { json(res, 200, { signedIn: true, email: already.email }); return; }
     }
-    if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number) }); return; }
+    if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number), ...(other ? { other } : {}) }); return; }
     const email = emailOf(address), signed = await this.#signIn(email, caller, { news: body.news === true, from: this.#asked(req, email, body.way) });
     if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
     if (req.headers['x-reel-count'] !== 'off') this.owner?.mailed('signin', 'used', email.to);   // placeHeaders, place.js
