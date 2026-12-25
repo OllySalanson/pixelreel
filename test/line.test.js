@@ -228,6 +228,25 @@ describe('the words that changed', () => {
     ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
   });
 
+  it('take no day, price or number of things for the hour, the age or the stop that is written with the same figure', () => {
+    for (const [was, now, shown] of [
+      ['The fair is on 9 December in the church hall.', 'The fair is on 10 December in the church hall.', { 'Open 9-12': 'Open 9-12', '9:00': '9:00', '9 December, 9-12': '10 December, 9-12', '9 people': '9 people' }],
+      ['Lunch for 12 people at noon.', 'Lunch for 14 people at noon.', { 'Lunch 12:00': 'Lunch 12:00', '12 people': '14 people' }],
+      ['Come at 9 for coffee.', 'Come at 10 for coffee.', { '9:00': '10:00', 'From 9.00am': 'From 10.00am' }],
+      ['Doors open at 7:30 and tickets cost £7.30.', 'Doors open at 7:30 and tickets cost £7.50.', { 'Doors 7.30': 'Doors 7.30', 'Tickets £7.30': 'Tickets £7.50' }],
+      ['Bus 5 goes from stop 5 every 15 minutes.', 'Bus 8 goes from stop 5 every 15 minutes.', { 'Stop 5': 'Stop 5', 'Bus 5': 'Bus 8', 'Bus 5, stop 5': 'Bus 8, stop 5' }],
+      ['Morning surgery is 9 to 12. Afternoon surgery is 12 to 5.', 'Morning surgery is 9 to 12. Afternoon surgery is 1 to 5.', { 'Morning surgery 9-12': 'Morning surgery 9-12', 'Afternoon surgery 12-5': 'Afternoon surgery 1-5' }],
+      ['The shop is open from 8 to 8, 7 days a week.', 'The shop is open from 7 to 8, 7 days a week.', { '8 to 8': '7 to 8', '8-8': '7-8' }],
+      ['We have 5 places left, for children up to 10.', 'We have 6 places left, for children up to 10.', { 'Ages 5-10': 'Ages 5-10', '5 places': '6 places' }],
+      ['We open at 9 and shut at 5.', 'We open at 9 and shut at 6.', { '9-5': '9-6' }],
+      ['Send 20 pounds to the school account.', 'Send 25 pounds to the school account.', { 'Sort code 20 45 12': 'Sort code 20 45 12', '£20': '£25' }],
+      ['You need 5 pounds of potatoes.', 'You need 6 pounds of potatoes.', { '£5': '£5' }],
+      ['Pay 5 pounds at the door.', 'Pay six pounds at the door.', { '£5 at the door': '£6 at the door' }],
+      ['The team has twenty five players.', 'The team has twenty six players.', { 'Twenty-five': 'Twenty-six', 'Five subs': 'Five subs' }],
+      ['Bring a twenty pound note.', 'Bring a fifty pound note.', { 'Twenty-pound note': 'Fifty-pound note' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
   it('are no part of a word, and a month is none that may be', () => {
     assert.equal(swapped('Twenty-five days', swapsIn('Take five a day for twenty-five days.', 'Take six a day for twenty-five days.')), 'Twenty-five days');
     assert.equal(swapped('Don\'t wait, ask Don', swapsIn('Ask Don at the desk.', 'Ask Dan at the desk.')), 'Don\'t wait, ask Dan');
