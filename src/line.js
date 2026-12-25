@@ -292,6 +292,9 @@ function follow(text, swaps, strictly = false, stays = false) {
   swaps.forEach(find);
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
+  // "1 tablet" is never "1 tablets": where only the word was put right, the figure before it is in doubt
+  const covered = ({ at, end }) => places.some((one) => at < one.end && end > one.at);
+  doubt ||= shown.some((piece, n) => n > 0 && shown[n - 1].kind === 'number' && piece.kind === 'word' && covered(piece) && !covered(shown[n - 1]) && places.some(({ at, to }) => at === piece.at && to.toLowerCase() !== piece.key && oneOf(to.toLowerCase()) === oneOf(piece.key)));
   doubt ||= (places.length > 0 && stale(swaps, words, shown, places)) || undone(swaps, shown, places) || oftenAsWas(swaps, shown, places);
   return { words: now + words.slice(done), doubt };
 }

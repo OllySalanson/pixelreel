@@ -273,6 +273,9 @@ describe('a line read in pieces', () => {
     assert.deepEqual(after('The 42 leaves at 9:30 from the station.', 'The 14 leaves at 9:30 from the station.', 'The 42 leaves at 9:30', 'Bus 42'), ['The 14 leaves at 9:30', 'Bus 14']);
     assert.deepEqual(after('The 7:52 bus gets you to school at 8:20, ten minutes before the bell.', 'The 7:42 bus gets you to school at 8:10, twenty minutes before the bell.', '7:52', '8:20', 'Bell 8:30'), ['7:42', undefined, 'Bell 8:30']);
     assert.deepEqual(after('Take one metformin tablet with breakfast.', 'Take two metformin tablets with breakfast.', '1 tablet'), [undefined], 'never "1 tablets"');
+    assert.deepEqual(after('You have type 2 diabetes, so take one metformin tablet a day.', 'You have type 2 diabetes, so take two metformin tablets a day.', 'Type 2', '1 tablet'), ['Type 2', undefined]);
+    assert.deepEqual(after('Your hearing is at 16:30 in court 2. Please be there by 16:30.', 'Your hearing is at 16:30 in court 2. Please be there by 12:40.', 'By 16:30', 'Court 2'), ['By 12:40', 'Court 2']);
+    assert.deepEqual(after('Prenez 3 comprim\u00e9s le matin et 3 comprim\u00e9s le soir.', 'Prenez 2 comprim\u00e9s le matin et 3 comprim\u00e9s le soir.', 'Matin : 3', 'Soir : 3'), ['Matin : 2', 'Soir : 3']);
   });
 
   it('puts a table and a comparison right too, which have no label that could go', () => {

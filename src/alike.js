@@ -12,7 +12,7 @@ const WHOSE = new Set(['with', 'up', 'off', 'we', 'you', 'they', 'our', 'your', 
 /** What is done with any of them, and tells none from another. */
 const DONE = new Set('take have give use need get put do go want swallow inject apply add have try keep please must should us me him her each every another same only about around also again then while whereas plus followed'.split(' ').map(oneOf));
 /** What parts one figure and what is said of it from the next: the end of a sentence, a comma, or a word that begins another thing. */
-const ENDED = /[.,;:!?)]/, ENDS = /[.;]/, COMMA = /[,)|!?\u00b7\u2022\n]|\s[-\u2013\u2014]\s/, ANOTHER = new Set(['and', 'but', 'or', 'then', 'plus', 'while', 'whereas']);
+const ENDED = /[.,;:!?)]/, ENDS = /[.;]/, COMMA = /[,)|!?\u00b7\u2022\n]|\s[-\u2013\u2014]\s/, ANOTHER = new Set(['and', 'but', 'or', 'then', 'plus', 'while', 'whereas', 'et', 'y', 'e', 'i', 'oraz', 'und', 'en', 'og', 'och', '\u0648', '\u0627\u0648\u0631']);
 /** Words written short, whose full stop ends no sentence: "10 units a.m. with breakfast", and before any name, "Mr. Khan". */
 const SHORT = /^(?:a\.?m|p\.?m|approx|m[lg]|mcg|k?g|tabs?|tabl|caps?|cp|tbl|tbsp|tsp|hrs?|mins?|wks?|max|incl|e\.?g|i\.?e)$/, TITLED = /^(?:mr|mrs|ms|dr|st|prof|rev|no)$/;
 /** Whether piece `n` of `text` is parted from the one before it by one of `mark`. */
@@ -177,6 +177,8 @@ export function meant(by, text, shown, found, alike = found) {
     let [from, to] = [at, at + by.size];
     while (from > 0 && !cut(from)) from--;
     while (to < shown.length && !cut(to)) to++;
+    // "By 8:20", of "at 8:20 in court 2, and be there by 8:20"
+    if (to <= at + by.size && from === at - 1 && /^(?:by|until|till|from|after|before)$/.test(shown[from].key) && at === 1) { const led = by.all.filter((place) => by.line[place - 1]?.key === shown[from].key); return led.length === 1 ? led : []; }
     if (to <= at + by.size || shown.slice(0, at).some((one, n) => one.kind === 'word' && !(SMALL.has(one.key) || DONE.has(nameOf(one.key))) && (by.either.includes(nameOf(one.key)) || (n < from && !by.own.includes(nameOf(one.key)))))) return [];
     const onlyBefore = to <= at + by.size + (isCounted(shown[at + by.size]?.key ?? '') ? 1 : 0) && from < at;
     const places = by.all.filter((place) => { for (let n = from; n < to; n++) { const here = place + n - at; if ((!inside(n, at) && !same(shown[n], by.line[here])) || (n > from && by.line[here - 1] && ENDED.test(by.text.slice(by.line[here - 1].end, by.line[here].at)))) return false; } return true; });
