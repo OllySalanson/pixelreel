@@ -1109,6 +1109,7 @@ export class ReelPlayer {
       this.endLine?.setAttribute('data-end', '');
       this.unreachedLine = this.lines[own.length + ending.length + this.held.length];
       for (const p of this.lines.slice(own.length + ending.length, own.length + ending.length + this.held.length)) p.setAttribute('data-held', '');   // still marked, for site.css
+      for (const p of this.lines.slice(own.length + ending.length)) p.setAttribute('data-aside', '');   // the player's own words, not the reel's, which are bigger on a phone
       this.holdCaption();
     }
     this.showWords(state);
@@ -1238,7 +1239,8 @@ export class ReelPlayer {
   holdCaption() {
     fitEnd(this.endLine, this.words, this.show?.end, this.show?.lang);
     const cap = this.title.parentElement, reel = this.show?.reel;
-    const kept = this.locked ? parseFloat(cap.style.minHeight) || 0 : 0;   // no less while a line is typed: the box's own letters come as it opens
+    const wide = cap.offsetWidth, wait = this.show?.waited && this.waitTook && this.waitTook.wide === wide ? this.waitTook.tall : 0;   // nor less than its wait took, with Stop under the words: they have its room, and nothing under them moves as it opens
+    const kept = Math.max(wait, this.locked ? parseFloat(cap.style.minHeight) || 0 : 0);   // no less while a line is typed: the box's own letters come as it opens
     cap.style.minHeight = '';
     cap.classList.remove('time-under');
     if (reel && this.capRoom) { cap.classList.remove('has-room'); this.capRoom.remove(); this.capRoom = null; }   // the page's own guess of it, till the names were here (playerHtml, service/site.mjs)
@@ -1283,6 +1285,7 @@ export class ReelPlayer {
     }
     write(this.time, time);
     write(this.title, now);
+    if (!reel) this.waitTook = { wide, tall: most };
     cap.style.minHeight = `${Math.max(most, kept)}px`;
   }
 

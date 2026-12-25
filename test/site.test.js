@@ -1429,7 +1429,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(2 * longest <= ROOM.length, 'a line free under the longest of them, in the room a scene\'s longest caption keeps');
     const siteCss = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(siteCss, /\n\.reel-stop \{ grid-column: 1 \/ -1; justify-self: start; max-width: 100%; margin-top: calc\(var\(--u\) \* 3 - 1\.375rem \* 1\.45\);/, 'tucked into the last line of the words\' room');
-    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+    assert.match(siteCss, /\nhtml\[data-scripts\]\[data-made\] #watch\[data-state="writing"\] \.reel\.is-waiting:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important; visibility: hidden; \}/);
     assert.match(siteCss, /\n\.reel-words \{ grid-column: 1 \/ -1; display: grid; margin-top: 0\.3rem; font-size: 1\.375rem; line-height: 1\.45; \}/, 'the line Stop tucks into');
     // a name on two lines, come while it is written, keeps more room under it: over Stop, so the key is not a line lower as somebody goes to press it (24 December 2026)
     assert.match(siteCss, /\n\.reel\.is-waiting \.reel-cap:has\(> \.reel-stop\) \{ grid-template-rows: auto 1fr auto; \}/);
@@ -1558,6 +1558,21 @@ describe('waiting for a reel that is being made', () => {
     title.offsetWidth = 0;
     reelPlayer.holdCaption();
     assert.equal(cap.style.minHeight, '', 'but for a full screen, which has no names under its picture');
+    // what the wait took, Stop's room under its words with it, is the reel's once it is ready, as long as the player is as wide
+    title.offsetWidth = 300;
+    const after = (show) => { title.textContent = 'Sky'; Object.assign(reelPlayer, { names: [], show: { reel: { title: 'Sky', scenes: [] }, ...show } }); reelPlayer.holdCaption(); return cap.style.minHeight; };
+    assert.equal(after({ waited: true }), '93px');
+    title.offsetWidth = 0; reelPlayer.holdCaption(); title.offsetWidth = 300;
+    assert.equal(after({ waited: true }), '93px', 'back from a full screen too');
+    assert.equal(after({}), '31px', 'one that was there when the page opened has only its own');
+    cap.offsetWidth = 640;
+    assert.equal(after({ waited: true }), '31px', 'nor on a phone since turned on its side');
+  });
+
+  it('has a reel\'s own words as big on a phone as on a computer, and the wait\'s and the player\'s own as they were', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = css.slice(css.indexOf('@media (max-width: 40rem) {')), usual = /\n\.reel-words \{[^}]*font-size: ([\d.]+rem)/.exec(css)[1], all = /\n\.reel\.all-words \.reel-words \{ font-size: ([\d.]+rem)/.exec(css)[1];
+    const own = [...phone.matchAll(/\n {2}:is\(\.watch, \.theatre\) \.reel(\.all-words)?:not\(\.is-waiting, \.is-full\) \.reel-words > p:not\(\[data-wait\], \[data-aside\]\) \{ font-size: clamp\(1em, [\d.]+vw, ([\d.]+rem)\); \}/g)].map(([, each, most]) => [Boolean(each), most]);
+    assert.deepEqual(own, [[false, usual], [true, all]]);
   });
 
   it('gives a name that would take three lines beside its time the whole width, the time under it, where that takes less room', () => {
@@ -2894,7 +2909,7 @@ describe('a reel that fills the screen', () => {
     const both = /@media \(max-height: 34rem\) \{\n( {2}\.reel\.is-full \.reel-keys\.paired [^@]*?)\n\}/.exec(css)?.[1] ?? '';
     assert.match(both, /^ {2}\.reel\.is-full \.reel-keys\.paired \{ display: flex; flex-wrap: nowrap;/, 'and one row of them in the biggest letters too, there and on a phone on its side');
     assert.match(both, /\n {2}\.reel\.is-full \.reel-keys\.paired \.reel-sound > span \{ font-size: 0; \}/, 'the sound\'s words unseen, and still said by a screen reader');
-    assert.match(css, /#watch\[data-state="writing"\] \.reel:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the page\'s, not a full screen\'s');
+    assert.match(css, /#watch\[data-state="writing"\] \.reel\.is-waiting:not\(\.is-full\) \.reel-stop\[hidden\] \{ display: block !important;/, 'Stop\'s room is the wait\'s, not a full screen\'s');
   });
 
   it('keeps every rule a browser with no :has() can read, as Firefox 115 is, the last for Windows 7', () => {
