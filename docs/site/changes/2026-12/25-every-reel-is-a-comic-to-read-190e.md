@@ -6,8 +6,8 @@
   anywhere to ask. Under a reel somebody was sent, the square leads to the box beside it. "Want one of your own?" stood over the scenes, with a line that it is free and two
   keys, and is gone from here: it stays only where the service makes no reels itself.
 - **Nobody is asked what they wonder under somebody's own trouble**, or under a reel they made, which has Ask more about it.
-- **On paper nothing has changed**: one sheet, with the reel's name, its few words, the numbers and the square to scan. That square was on the screen too, where it opened the
-  page somebody was already on; Send it still has it.
+- **On paper nothing has changed**: one sheet, with the reel's name, its few words, the numbers and the square to scan. On a screen Send it has
+  that square already; one of our own reels, which has no Send it, keeps it under the comic.
 - **On a phone Print it is gone**, as an answer's page has it, and Copy the words stands beside the heading.
 
 | What stands under a reel, on a laptop and a phone: before, then now |

@@ -3060,17 +3060,39 @@ describe('the whole reel on one page', () => {
 
   it('ends on an empty square, for whoever is reading: the box itself under one of ours, and the way to it under one somebody was sent', () => {
     const ours = watchPage('volcano', 'https://reels.example', { here: 'on' }), sent = sitePage('reel', 'https://reels.example', { values: { here: 'on', reeltitle: 'Tea', reelid: 'abcdefghijklmnopqrstuv', reelstate: 'ready' } });
-    const list = (page) => page.match(/<ol class="steps storyboard strip" id="sheet-list"[^>]*>([\s\S]*?)<\/ol>\s*<\/div>\s*<\/section>/)[1];
-    assert.match(list(ours), /<\/li><li class="strip-yours strip-box">[\s\S]*What have you always wondered\?[\s\S]*id="mynotes-box"[\s\S]*<\/li>\s*$/, 'the last of them');
+    const list = (page) => page.match(/<ol class="steps storyboard strip" id="sheet-list"[^>]*>([\s\S]*?)<\/ol>\s*<(?:\/div>\s*<\/section>|div class="scan sheet-phone">)/)[1];
+    assert.match(list(ours), /<\/li><li class="strip-yours strip-box" lang="en">[\s\S]*What have you always wondered\?[\s\S]*id="mynotes-box"[\s\S]*<\/li>\s*$/, 'the last of them');
     assert.equal(ours.split('id="mynotes-box"').length, 2, 'and the one box on the page');
     assert.match(ours, /id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A question, a letter, a link"/, 'for anything at all from the first, not a question about this one till the script came');
-    assert.match(list(sent), /^\s*<li class="strip-yours"><a href="#mynotes-box"[^>]*><span>What have you always wondered\?<\/span>/);
+    assert.match(list(sent), /^\s*<li class="strip-yours" lang="en"><a href="#mynotes-box"[^>]*><span>What have you always wondered\?<\/span>/);
     for (const page of [ours, sent]) assert.match(page, /aria-labelledby="own-title" hidden/, 'nor is it asked twice');
     // where the service makes no reels there is nothing to ask, so no empty square, and what Pixel Reel is stands after the reel
     for (const page of [html['watch/offside-rule'], html.reel]) { assert.doesNotMatch(page, /strip-yours|always wondered/); assert.match(page, /aria-labelledby="own-title">/); }
     // whoever made it has Ask more about it, and nobody is asked it under somebody's own trouble, known at once or only as it is written
-    assert.match(readFileSync(root('site/js/sheet.js'), 'utf8'), /asks = \(\) => yours && root\.dataset\.made === undefined && !document\.querySelector\('\.watch-in\[data-care\]'\)/);
-    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /function quieten\(on\) \{[\s\S]{0,700}querySelector\('\.strip-yours'\)\?\.remove\(\)/);
+    assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {4}quieten\(moment\.cares\);\n {4}if \(moment\.cares \|\| !above\.hidden\) document\.querySelector\('\.strip-yours'\)\?\.remove\(\);/);
+  });
+  it('tells the box in it whether a reel can be made at all, and leads on where no script can ask', () => {
+    // the second reader: a whole letter was pasted while making was paused, and was refused only as Make it was pressed; and with no scripts it was a box that did nothing
+    const ours = watchPage('volcano', 'https://reels.example', { here: 'on' }), comic = readFileSync(root('site/css/answer.css'), 'utf8');
+    assert.match(ours, /id="sheet-list" data-here="on" data-mic="off">/, 'as the box on the home page has it (notes.js)');
+    assert.match(ours, /<a class="strip-still" href="\/how"><span>What have you always wondered\?<\/span><strong class="btn btn-gold">See what it is<\/strong><\/a><\/li>/);
+    assert.match(comic, /\n:root:not\(\[data-scripts\]\) \.strip-box > \.mynotes, :root\[data-scripts\] \.strip-box > \.strip-still \{ display: none; \}/);
+  });
+  it('keeps the square for a phone to be pointed at, under it', () => {
+    assert.match(html['watch/offside-rule'], /<\/ol>\s*<div class="scan sheet-phone">\s*<svg[\s\S]*?<h3>Watch it on your phone<\/h3><p>Point its camera at this square\.<\/p>/);
+  });
+  it('is paper cards on paper, as ever: no rule of a comic for a screen reaches them there', () => {
+    // the second reader: an odd last scene printed two columns wide, and three scenes the whole width of a sheet turned on its side
+    let comic = readFileSync(root('site/css/answer.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const blocks = [...comic.matchAll(/@media ([^{]*)\{((?:[^{}]*\{[^{}]*\})*)[^{}]*\}/g)];
+    for (const [whole, what] of blocks) { assert.match(what, /^(screen|print|\(max-width: 40rem\))/, `${what}: said for a screen or for paper, or for a phone`); if (what.startsWith('screen')) comic = comic.replace(whole, ''); }
+    for (const [, rule] of comic.matchAll(/([^{}]+)\{/g)) for (const one of rule.split(',')) assert.doesNotMatch(one.trim(), /^\.strip(\s*$| p| > li(?!\.strip-yours| > \.strip-paper))/, `${one.trim()}: not under a reel on paper`);
+    assert.match(comic, /\.strip:not\(\.storyboard\) > li \{ display: flex; flex-direction: column; margin: 0; border: 2px solid #0b1322;/, "and an answer's own page says all of its own there");
+  });
+  it('keeps the reader\'s own room between lines, and what a letter says in it dark on its cream', () => {
+    const comic = readFileSync(root('site/css/answer.css'), 'utf8');
+    assert.match(comic, /\.strip > li > p \{[^}]*line-height: calc\(var\(--leading\) - 0\.15\);/, 'and only of what is said: not of the card for 999 in the box, which was made small by it');
+    assert.match(comic, /\.strip\.storyboard > \.step \{ --ink: #141b2d; --ink-soft: #454f68;/, 'on dark paper "Your letter says" was cream on cream, 1.1 to 1');
   });
   it('has the empty square in the colours of the page, as the box in it is, so its words show on dark paper too', () => {
     const comic = readFileSync(root('site/css/answer.css'), 'utf8');

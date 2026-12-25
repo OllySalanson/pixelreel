@@ -22,8 +22,8 @@ export function startSheet() {
   const part = document.getElementById('sheet'), holder = document.querySelector('main .reel');
   if (!part || !holder) return;
   const list = document.getElementById('sheet-list'), title = document.getElementById('sheet-name'), root = document.documentElement;
-  // the empty square asks for a reel of one's own: not of whoever made this one, who has Ask more about it, nor under one about somebody's own trouble
-  const yours = list.querySelector('.strip-yours'), asks = () => yours && root.dataset.made === undefined && !document.querySelector('.watch-in[data-care]');
+  // the empty square asks for a reel of one's own: not of whoever made this one, who has Ask more about it, nor under one about somebody's own trouble, or that says 999
+  const yours = list.querySelector('.strip-yours'), asks = () => yours && root.dataset.made === undefined && !document.querySelector('.watch-in[data-care], #watch-urgent:not([hidden])');
   let shown = null, every = false;
   const fill = () => {
     const show = holder.pixelreel?.show;
@@ -34,7 +34,7 @@ export function startSheet() {
     every = all;
     title.textContent = show.reel.title;
     const said = sheetOf(show, true);
-    list.replaceChildren(...sheetOf(show, all).map(({ n, title: name, words, at }) => {
+    const steps = sheetOf(show, all).map(({ n, title: name, words, at }) => {
       const item = Object.assign(document.createElement('li'), { className: 'step' });
       const picture = Object.assign(document.createElement('canvas'), { className: 'shot', width: W * 3, height: H * 3 });
       picture.setAttribute('aria-hidden', 'true');
@@ -48,9 +48,21 @@ export function startSheet() {
       g.imageSmoothingEnabled = false;
       try { scene.draw(at, createKit(g), scene); } catch (err) { console.error(`scene ${n} could not draw:`, err); }
       return item;
-    }), ...(asks() ? [yours] : []));
+    });
+    // the empty square stays where it is while the others are drawn again: taken out and put back, it lost whoever was typing in it their keyboard (25 Dec 2026)
+    for (const old of [...list.children]) if (old !== yours) old.remove();
+    list.prepend(...steps);
+    if (!asks()) yours?.remove(); else if (!yours.isConnected) list.append(yours);
     part.hidden = false;
   };
+  // from the square to the box beside the reel, and not by its address: a link copied from the bar after that opened at the box and not at the reel
+  yours?.querySelector('a[href="#mynotes-box"]')?.addEventListener('click', (e) => {
+    const box = document.getElementById('mynotes-box');
+    if (!box || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    box.focus({ preventScroll: true });
+    box.closest('#mynotes').scrollIntoView({ block: 'center' });
+  });
   document.addEventListener('reelopen', (e) => { if (e.target === holder) fill(); });
   document.addEventListener('reelslips', () => { shown = null; fill(); });   // the lines of a letter beside its scenes (slip.js)
   document.addEventListener('reelline', () => { shown = null; fill(); });   // a line of it was changed (line.js)

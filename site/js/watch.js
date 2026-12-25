@@ -269,6 +269,7 @@ export function startWatching() {
     // opened the phone's own list of whom to send it to (24 Dec 2026). So where they are not there yet, and the words may be about somebody, this goes first, and stays where it is
     if (maybe && !maybe.hidden && moment.ringsFirst && maybe.previousElementSibling && !maybe.parentElement.querySelector('.row')?.getClientRects().length) maybe.parentElement.prepend(maybe);
     quieten(moment.cares);
+    if (moment.cares || !above.hidden) document.querySelector('.strip-yours')?.remove();   // nor is anybody asked what they have always wondered under it, or under 999
     if (maker) holder.querySelector('.reel-end > p:first-child')?.replaceChildren(yours());
     // the lock screen is told nothing of what somebody asked, and lets go of it once it is paused where it is their own trouble, or may be
     if (!('ours' in holder.dataset)) player.hush({ letGo: moment.cares || moment.unsure || moment.urgent });
@@ -322,7 +323,6 @@ export function startWatching() {
     if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
     document.getElementById('own')?.setAttribute('hidden', '');
-    document.querySelector('.strip-yours')?.remove();   // nor is anybody asked what they have always wondered under it
     if (!ring) {
       ring = Object.assign(document.createElement('div'), { className: 'urgent' });
       holder.querySelector('.reel-end p')?.after(ring);

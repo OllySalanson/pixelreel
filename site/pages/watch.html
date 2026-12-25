@@ -56,7 +56,7 @@ description: A short cartoon with voice and captions. Free, and no need to sign 
         <button class="btn btn-paper" type="button" id="sheet-copy">Copy the words</button>
       </div>
       <p class="watch-sent" id="sheet-copied" role="status"></p>
-      <!-- on paper only: the way from the paper back to the reel, and its voice. On a screen Send it has the square, for a phone -->
+      <!-- on paper only: the way from the paper back to the reel, and its voice. On a wide screen its square stands under the comic -->
       <div class="scan sheet-scan">
         {{scanthis}}
         <div class="words"><p class="on-paper">To hear it read out, point a phone's camera at this square.</p></div>
@@ -64,7 +64,11 @@ description: A short cartoon with voice and captions. Free, and no need to sign 
       <!-- on paper only: where it came from, under the words beside the square -->
       <p class="sheet-made">A pixel reel, from pixelreel.pro</p>
     </div>
-    <ol class="steps storyboard strip" id="sheet-list" data-mic="{{mic}}">{{sheetsteps}}{{mynotes:yours}}</ol>
+    <ol class="steps storyboard strip" id="sheet-list" data-here="{{here}}" data-mic="{{mic}}">{{sheetsteps}}{{mynotes:yours}}</ol>
+    <div class="scan sheet-phone">
+      {{scanthis}}
+      <div class="words"><h3>Watch it on your phone</h3><p>Point its camera at this square.</p></div>
+    </div>
   </div>
 </section>
 

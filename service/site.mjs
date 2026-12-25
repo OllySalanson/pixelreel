@@ -1034,7 +1034,7 @@ function art(kind, name, scale, values = {}) {
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
   if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
-  if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box">${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}</li>` : '';   // in the last square of a comic
+  if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}<a class="strip-still" href="/how"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a></li>` : '';   // in the last square of a comic
   if (kind === 'mynotes') return notesHtml(name === 'first', { asks: values.asks, shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -1544,8 +1544,8 @@ function sheetStepsHtml(name) {
 /** What the empty square asks, at the end of every comic on the site: the last picture of a reel is whoever is reading. */
 const YOURS_ASKS = 'What have you always wondered?';
 
-/** The comic's last square under a reel somebody was sent: the way back up to the box beside it. Under one of our own it is the box itself ({{mynotes:yours}}). */
-const YOURS = `<li class="strip-yours"><a href="#mynotes-box"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">Ask your own</strong></a></li>`;
+/** The comic's last square under a reel somebody was sent: the way back up to the box beside it. Under one of our own it is the box itself ({{mynotes:yours}}). In English whatever the reel is in (watch.js names the list's language). */
+const YOURS = `<li class="strip-yours" lang="en"><a href="#mynotes-box"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">Ask your own</strong></a></li>`;
 
 /** Whether `title` ends a sentence itself, as a question does ("Why do cats purr?"), so nothing is put after it but a space. */
 const endsItself = (title) => /[.?!…]["'”’)]?$/.test(String(title).trim());
