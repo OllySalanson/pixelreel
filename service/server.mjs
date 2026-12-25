@@ -239,7 +239,7 @@ async function handleReel(req, res, id, rest, context) {
     if (await isPlayful(reels, id, status, notes)) play.playful = true;
     if (said && ((mine && moment.asked) || !isFine(said))) play.moment = said;
     // and that it was what they typed beside a photo or a link that was danger now, and not the thing they gave (quiet.js): not the words in a link's own address, where nothing else was typed
-    if (mine && typedDanger(moment, status) && (await notes()).some((note) => typeof note === 'string' && !isLink(note))) play.typedDanger = true;
+    if (mine && typedDanger(moment, status, await notes())) play.typedDanger = true;
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;

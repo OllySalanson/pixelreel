@@ -75,7 +75,7 @@ Before any line, judge what they typed by itself, as if you had read neither the
 const numberIn = (words) => /(?<!\d)(?!111)\d{2,3}(?!\d)/.exec(plain(words))?.[0] ?? null;
 
 /** What a figure like one of those is instead: the end of a longer number ("0800 111 999", for gas), a sum, a room. */
-const [NO_PART, NO_COUNT] = ['(?<![\\d,.£$€]|\\d )(?<!\\b(?:room|flat|page|ward|number|no|unit|house|plot|bay|form|bus|part|section|code|ref|reference)\\.? )', '(?![\\d,.]*\\d| \\d| ?(?:pounds?|pence|people|patients|children|miles|metres|days|weeks|percent|per cent|%))'];
+const [NO_PART, NO_COUNT] = ['(?<![\\d,.£$€]|\\d )(?<!\\b(?:room|flat|page|ward|unit|house|plot|bay|form|bus|part|section|code|ref|reference)\\.? )', '(?![\\d,.]*\\d| \\d| ?(?:pounds?|pence|people|patients|children|miles|metres|days|weeks|percent|per cent|%))'];
 
 /** Whether `words` send somebody to 999 or A&E, or to the number that `opening` gives (openingFrom). */
 export function sendsThere(words, opening = '') {

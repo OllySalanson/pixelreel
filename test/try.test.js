@@ -673,6 +673,8 @@ describe('the writer', () => {
       const shorter = await asked({ how: 'shorter', ...its }), simpler = await asked({ how: 'simpler', ...its });
       assert.match(shorter, /asked for it again, shorter\. Write it again, shorter, with nothing gone that they would be hurt by/);
       assert.match(shorter, /every day they must act by; every sum they may have to pay, and whether it is owed or only asked for; every way out of it, .*every right to question it or say no, .*every help it offers, .*what happens if they do nothing/);
+      assert.match(shorter, /would send them to 999, 111 or a hospital, which stays first where it is first; everything they must not do, and every limit and dose/);
+      assert.match(simpler, /everything they must not do, with every limit and dose/);
       assert.doesNotMatch(shorter, /three or four scenes/);
       assert.match(simpler, /in simpler words: .*ten-year-old.*every day, sum, way out, right and help in it stays/);
     }

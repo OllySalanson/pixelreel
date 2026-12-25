@@ -484,7 +484,7 @@ function partsOf(words) {
 export function roundLetter(words) {
   if (!isLetter(words)) return words;
   const { over, under } = partsOf(words);
-  return `${over}\n${under}`.split('\n').filter((line) => OF_THEIRS.test(line)).map((line) => line.trim()).join('\n');
+  return `${over}\n${under}`.split('\n').filter((line) => OF_THEIRS.test(line) || ![null, 'unsure'].includes(emergencyIn(line))).map((line) => line.trim()).join('\n');
 }
 
 // "My dad hits me" typed over or under a paste of more than 3,000 letters said nothing at all, as the rules read no more than that, and "i am scared" over or under any letter was lost

@@ -436,6 +436,7 @@ export async function typedBeside(source) {
     if (typeof note !== 'string' || isLink(note)) continue;
     const own = roundLetter(note).trim();
     if (own.length <= ABOUT_MAX || await cries(own)) typed.push(own);
+    else if (source.kind !== 'text' && (own.match(/[.!?](?:\s|$)/g)?.length ?? 0) < own.length / ABOUT_MAX) typed.push(`${own.slice(0, ABOUT_MAX / 2)} ... ${own.slice(-ABOUT_MAX / 2)}`);   // said aloud with hardly a stop in it, so no article, and the rules read no more of one than its ends
   }
   return cutTyped(typed.filter(Boolean).join('\n'));
 }
@@ -444,13 +445,19 @@ async function cutTyped(typed) {
   if (typed.length <= TYPED_MOST) return typed;
   const from = TYPED_MOST / 4, foot = TYPED_MOST - from, ends = `${typed.slice(0, from)} ... ${typed.slice(-foot)}`;
   if (await cries(ends)) return ends;
-  const said = typed.slice(from, -foot).match(/(?:[^.!?\s]+\s*){1,40}[.!?]*\s*/g) ?? [];
+  const said = [''];
+  for (const part of typed.slice(from, -foot).match(/(?:[^.!?\s]+\s*){1,40}[.!?]*\s*/g) ?? []) if (said.at(-1).length < 60) said[said.length - 1] += part; else said.push(part);
+  const heard = await inTurns(criesIn(said));
+  return heard ? `${typed.slice(0, from)} ... ${heard} ... ${typed.slice(-(foot - heard.length))}` : ends;
+}
+/** What of `said`, the sentences of something long, the plain rules hear an emergency in, with what stands round it, or ''. A step at a time, all of them in one turn (inTurns), or each short one held the service for itself. */
+function* criesIn(said) {
   for (const i of said.keys()) {
-    if (!await cries(said.slice(i, i + 2).join(''))) continue;
-    const heard = said.slice(Math.max(0, i - 1), i + 3).join('').trim().slice(0, foot / 2);
-    return `${typed.slice(0, from)} ... ${heard} ... ${typed.slice(-(foot - heard.length))}`;
+    const kind = yield* readEmergency(said.slice(i, i + 2).join(''));
+    if (kind !== null && kind !== 'unsure') return said.slice(Math.max(0, i - 1), i + 3).join('').trim().slice(0, TYPED_MOST * 3 / 8);
+    yield;
   }
-  return ends;
+  return '';
 }
 
 /** Whether a paper is there itself, to be told as whose it is (WHOSE), and not a reel made from one, to be made again or followed on from. */
@@ -499,7 +506,7 @@ const OWN_WORDS = `Decide first which of two things the visitor gave. Most ask: 
  * again or follow on from (`careful`, carefulOf), which is all there is of the paper now. A question or a few words are not one,
  * unless their writer said they are somebody's own (`own`: writeChecked).
  */
-const paperIn = (source) => source.careful === true || source.own === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note)));
+const paperIn = (source) => source.careful === true || source.own === true || source.sent === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note)));
 
 /**
  * Whether a reel is a careful paper's (`careful` in its status, Reels.write): one made from a paper about somebody's health, money or
@@ -921,7 +928,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // what its facts are held to (facts.mjs): what it was made from, as it was given it, or null for a question, which is held to what is so
     if (!before) {
       const held = Boolean(read.length || given.length || looked || fetched.length || found.length || source.held || paperIn(source));
-      onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked, typed: await typedBeside(source) } : null);
+      onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked, typed: await typedBeside(source), place: source.where?.place ?? null } : null);
     }
     if (response.stop_reason === 'refusal') throw new TryError('Claude would not write a reel about that. Try something else.', { wont: true });
     if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.');
@@ -1293,13 +1300,13 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     delete reel.careful;
     // a letter its writer says somebody was sent is held to it as one is (SENT_THERE in facts.mjs): no surer than it is, and nothing left out that they would be hurt by
     // and one made again from such a reel, simpler or shorter, is held to that reel as closely (`sent` in a source: Reels.write)
-    if (reel.sent === true || (source.kind === 'reel' && source.sent)) given = { ...given, sent: true };
+    if (reel.sent === true || (source.kind === 'reel' && (source.sent || (source.careful && source.held)))) given = { ...given, sent: true };
     delete reel.sent;
     // words its writer says are somebody's own are a paper from here on: held to what they say (facts.mjs), never sent back to go deeper, and nobody else's
     if (reel.own === true || source.own) {
       delete reel.own;
       source = { ...source, own: true };
-      given = { content: `${ask(source)}\n\n${whenAndWhere(Date.now(), source.where)}`, own: true, typed: await typedBeside(source) };
+      given = { content: `${ask(source)}\n\n${whenAndWhere(Date.now(), source.where)}`, own: true, typed: await typedBeside(source), place: source.where?.place ?? null };
     }
     const lacks = looked ? [] : write.thin?.(reel, source) ?? [], padded = write.padded?.(reel, source) ?? [];
     const shown = reel.scenes?.length ?? 0, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already

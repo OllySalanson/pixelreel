@@ -11,3 +11,6 @@ nobody asked whether the words were an emergency. It could begin "Most rashes pa
 - **In an emergency, nothing that says what not to do is taken away**: "never make him sick" stays, though a label says to give water.
 - A paper sent with nothing typed, or with "what does this say", is checked just as before.
 - Tried on ten things typed beside a photo, a letter or a page, twice each: all five emergencies opened on 999, and none of the five that only sound like one ("i had a stroke in 2019, will this pay me more").
+- **"This is your letter from A&E, about the bang on Mia's head" was taken for sending her there.** Beside something somebody gave, 999 is the first thing said, or it is put first.
+- **"Baby floppy and won't wake up", typed over a clinic's letter, is judged too**, though it says neither "my" nor "I"; and so is a long note spoken aloud with never a full stop.
+- **Made shorter, the reel of a photo that went with an emergency still has 999 beside it.**

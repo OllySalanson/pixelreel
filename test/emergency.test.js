@@ -28,12 +28,12 @@ async function checked(reel, last, more = {}) {
   return { found, told, log: log.join('\n') };
 }
 
-/** The same of a reel held to something `given`, with what was typed beside it: { found, last, request }, `last` the ask of whoever has the last word. */
+/** The same of a reel held to something `given`, with what was typed beside it: { found, last, request, log }, `last` the ask of whoever has the last word. */
 async function judged(reel, says, given) {
-  const answers = [{ lines: [] }, says], asked = [];
+  const answers = [{ lines: [] }, says], asked = [], log = [];
   const client = { messages: { create: async (params) => { asked.push(params); return { content: [{ type: 'text', text: JSON.stringify(answers.shift()) }], usage: { input_tokens: 10, output_tokens: 10 }, stop_reason: 'end_turn' }; } } };
-  const found = await createFactCheck({ client })(reel, { id: 'r1', asked: given.typed, given });
-  return { found, last: asked[1], request: asked[1].messages[0].content.map((part) => part.text ?? '').join('') };
+  const found = await createFactCheck({ client, log: (line) => log.push(line) })(reel, { id: 'r1', asked: given.typed, given });
+  return { found, log: log.join('\n'), last: asked[1], request: asked[1].messages[0].content.map((part) => part.text ?? '').join('') };
 }
 
 // "Swollen lips after nuts" was called mild and offered 111 or a GP, and "stiff neck and headache and light hurts my eyes" was told
@@ -86,6 +86,20 @@ describe('a question that is itself an emergency', () => {
     }
     const clinic = ['Royal Mill Hospital', 'Our ref: AB/1234', 'Dear Mrs Bell,', 'I reviewed your husband in the stroke clinic today. I was pleased to hear he is walking better.', 'In May he had sudden weakness of his left arm and slurred speech, and I saw him on the ward that day. We will see you again.', 'Yours sincerely,', 'Dr A Shah'].join('\n');
     assert.deepEqual([await typedBeside({ kind: 'text', text: clinic }), await typedBeside({ kind: 'notes', notes: [`${cry}\n${clinic}`] })], ['', cry]);
+    // over a letter with no "my" in it, and said aloud with never a stop (a checker, 25 Dec 2026)
+    for (const over of ['baby floppy and wont wake up', 'chest pain now and left arm numb', 'grandad just collapsed']) assert.equal(await typedBeside({ kind: 'notes', notes: [`${over}\n${clinic}`] }), over);
+    const aloud = `${cry} ${'and i dont know if it is the milk or the jabs she had on tuesday because she was fine at breakfast '.repeat(14)}`;
+    assert.ok((await typedBeside({ kind: 'notes', notes: [aloud] })).startsWith(cry));
+  });
+
+  it('and a very long one is read in turns with everybody else\u2019s, however short its sentences', async () => {
+    const cry = 'my baby is floppy and wont wake up';
+    let longest = 0, last = performance.now(), on = true;
+    const turns = (async () => { while (on) { await new Promise((go) => setImmediate(go)); const now = performance.now(); longest = Math.max(longest, now - last); last = now; } })();
+    const began = process.cpuUsage(), cut = await typedBeside({ kind: 'notes', notes: [`${'a. '.repeat(18_000)}${cry}. ${'a. '.repeat(1200)}`] }), { user } = process.cpuUsage(began);
+    on = false; await turns;
+    assert.ok(cut.includes(cry) && user < 4_000_000, `${Math.round(user / 1000)} ms`);
+    assert.ok(longest < 1500, `held for ${Math.round(longest)} ms`);
   });
 
   // each was right before the visitor's own words were judged, and was refused when they were: a wrong day or dose stayed in the film (25 Dec 2026)
@@ -99,8 +113,23 @@ describe('a question that is itself an emergency', () => {
     ]) assert.deepEqual([(await mend(was, now, typed, '')).found].map(({ words, refused }) => [words[0]?.say, refused]), [[now, 0]], was);
     const bleach = (await mend('Do not make him sick, and never give him salt water.', 'The label says to give him plenty of water.', 'my toddler just drank bleach', NOW)).found;
     assert.ok(bleach.refused === 1 && bleach.words[0].say.includes('never give him salt water'));
+    for (const [was, now] of [['Do not move her until the ambulance comes.', 'Lay her flat on the bed.'], ['Do not give him anything to eat or drink while you wait.', 'Give him a sip of water.'], ['Never make him sick unless a doctor tells you.', 'Salt water brings it up.']]) assert.equal((await mend(was, now, 'my toddler just drank bleach', NOW)).found.refused, 1, was);
+    assert.equal((await mend('Ring the emergency number 999 now.', 'This is a photo of a rash.', 'my baby is floppy and wont wake up', NOW)).found.refused, 1, '999 with "number" before it is 999');
     const mild = (await mend('This is mild. You do not need an ambulance.', 'This cannot wait. An ambulance is on its way once you call.', 'my toddler just drank bleach', NOW)).found;
     assert.ok(!mild.refused && !mild.words[0].say.includes('mild'), 'and what only softens it still goes');
+  });
+
+  it('opens on 999 beside a letter from A&E, and where the judge said nothing of it and the plain rules did', async () => {
+    const film = (say, reply, typed = 'she wont wake up properly now', given = {}) => { const reel = lips(); Object.assign(reel.scenes[0], { caption: 'Your letter from A&E', say }); return judged(reel, { lines: [], ...reply }, { content: 'The letter.', fetched: [], typed, ...given }); };
+    for (const say of ['This is your letter from A&E, about the bang on Mia\'s head.', 'Most bumps get better by themselves. If she is sleepy, go back to A&E.']) {
+      const [first] = (await film(say, { emergency: NOW })).found.words;
+      assert.deepEqual([first.caption, first.say.startsWith(NOW)], [NOW, true], say);
+    }
+    assert.equal((await film('Call 999 now. This is your letter from A&E.', { emergency: NOW })).found.words[0].say, undefined, 'and is left as it is where that is said first');
+    assert.ok((await film('Most rashes pass.', {}, 'my baby is floppy and wont wake up', { place: 'GB-SCT' })).found.words[0].say.startsWith('Call 999 now.'));
+    assert.ok((await film('Most rashes pass.', {}, 'my baby is floppy and wont wake up', { place: 'US-NY' })).found.words[0].say.startsWith('Call 911 now.'));
+    assert.deepEqual((await film('Most rashes pass.', {}, 'what does this say', { place: 'GB' })).found.words, []);
+    assert.doesNotMatch((await film('Most rashes pass.', { emergency: NOW })).log, /an emergency/, 'nor does the log say it of what somebody typed beside a letter');
   });
 
   it('is not every illness: a baby\'s temperature is for 111, and a cold or a strain is answered as usual', () => {
