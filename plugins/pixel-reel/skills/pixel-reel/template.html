@@ -7610,6 +7610,10 @@ const BRINGS = new Set(['arrive', 'grow']);
 const TAKES = new Set(['leave', 'shrink', 'launch']);
 /** The id of the thing that is gone once move `m` is done: the one that leaves, or the one that is eaten. Undefined for a move that takes nothing away. */
 const takenBy = (m) => (m.do === 'eat' ? m.what : TAKES.has(m.do) ? m.who : undefined);
+/** Whether move `i` of `moves`, begun at their `times`, brings back a thing that has been on the stage and gone from it: the nurse who goes at noon and is back at six. */
+const isBack = (moves, times, i) => BRINGS.has(moves[i].do) && moves.some((m, j) => takenBy(m) === moves[i].who && (times[j] < times[i] || (times[j] === times[i] && j < i)));
+/** Whether what move `i` did to somebody went with them: by time `t` they have left and are back, and the goodbye over their head, or the fire under a rocket, is not (isBack). */
+const wentWith = (moves, times, t, i) => { const id = moves[i].on ?? moves[i].who; return id !== undefined && moves.some((m, j) => m.who === id && times[j] <= t && (times[j] > times[i] || (times[j] === times[i] && j > i)) && isBack(moves, times, j)); };
 /** The id of the thing that leaves its own spot free once move `m` is done, other than by a walk: one that is gone (takenBy), or put on another. */
 const leftBy = (m) => (m.do === 'put' ? m.what : takenBy(m));
 /** What falls as the weather does, drawn as the weather is rather than as a picture: rain, snow and confetti, by the names a reel may give them. */
@@ -7813,58 +7817,11 @@ function calendarAt(day) {
   return open;
 }
 
-const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], PAST = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25, 5: 5, 10: 10, 20: 20, 25: 25 };
-const THEN = { fifteen: 15, thirty: 30, 'forty five': 45, 'forty-five': 45 }, WORDED = `(${HOURS.join('|')})`, HOUR = `(1[0-9]|2[0-3]|0?[0-9]|${HOURS.join('|')})`, ALONE = '(?:^|[^\\w\u00a3$\u20ac.,:])', BY = '\\b(?:at|by|from|until|till|before|after|opens|shuts|closes|starts|ends)';
-/** The ways a time is said, each with its hour and its minutes in what it finds. */
-const TIMES = [
-  [`\\b(half|quarter|five|ten|twenty(?:[ -]five)?) (past|to) ${HOUR}\\b`, ([, some, way, next]) => [next, (way === 'to' ? -1 : 1) * PAST[some]]],
-  [`${ALONE}(5|10|20|25) past ${HOUR}\\b`, ([, some, next]) => [next, PAST[some]]],
-  [`${ALONE}(\\d{1,2}):([0-5]\\d)(?![\\d:])`, ([, h, m]) => [h, m]],
-  [`${ALONE}(\\d{1,2})\\.([0-5]\\d) ?[ap]\\.?m\\b`, ([, h, m]) => [h, m]],
-  [`${BY} (\\d{1,2})\\.([0-5]\\d)(?![\\d.%])`, ([, h, m]) => [h, m]],
-  [`\\b${WORDED} (fifteen|thirty|forty[ -]five)\\b`, ([, h, m]) => [h, THEN[m]]],
-  [`${ALONE}${HOUR}(?: ?[ap]\\.?m\\b| ?o'clock\\b| in the (?:morning|afternoon|evening)\\b| at night\\b)`, ([, h]) => [h, 0]],
-  [`${BY} (?:${WORDED}|(1[0-2]|0?[0-9]))(?=[,;!?]|\\.?$| (?:today|tonight|tomorrow|sharp|every|each|daily|on)\\b)`, ([, said, h]) => [said ?? h, 0]],
-  ['(?:\\b(?:12|twelve) )?\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
-].map(([says, read]) => [new RegExp(says), read]);
-/** What a number beside these is no time of day: how long something takes, how many there are, odds, and the first of a span ("five to ten minutes", "ratio 1:10", "nine till five"). */
-const NO_TIME = new RegExp(`\\b(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|pages?|lasts?|takes?|ratio|odds|scale|score|chance|aged?|cut|up|down)\\b(?! (?:of|on)\\b)|\\b${WORDED} ?(?:to |past |by |till |until |and |or |- ?)?,|, ?(?:to|till|until|and|or|by|-) ?${WORDED}\\b`);
-
-/** The one time of day a label names ("7am", "At seven", "Quarter to nine", "19:30"), as minutes past twelve on the clock's face, or null: "4 hours" and "Up to a day" name none, "9am to 5pm" more than one. */
-function timeNamed(label) {
-  const text = String(label ?? '').toLowerCase().replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim();
-  for (const [says, read] of TIMES) {
-    const found = says.exec(text);
-    if (!found) continue;
-    const rest = text.replace(found[0], ' , ').replace(/\b(?:each|every|same|next) (?:day|week|month)\b/g, ' ').replace(/\s+/g, ' '), [h, m] = read(found);
-    if (/\d/.test(rest) || NO_TIME.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
-    const at = (/^\d/.test(h) || h === 0 ? Number(h) : HOURS.indexOf(h)) * 60 + Number(m);
-    return at < 24 * 60 ? (at + 720) % 720 : null;
-  }
-  return null;
-}
-
-const CLOCKS = new Map();
-/** A clock's drawing with its hands at `at` minutes past twelve: every clock said three, over "At seven" too. The library's and the icon's, made once for each time. */
-function clockAt({ rows, colours = null }, at) {
-  const kept = `${rows.length} ${at}`;
-  if (CLOCKS.has(kept)) return CLOCKS.get(kept);
-  const faces = rows.map((row) => row.replace(/^(\.*k+)(.*?)(k+\.*)$/, (_, edge, face, far) => `${edge}${face.replace(/k/g, 'w')}${far}`).split(''));
-  const y0 = Math.floor((rows.length - 1) / 2), x0 = Math.floor((rows[0].length - 1) / 2), long = y0 - 2;
-  for (const [turn, far] of [[(at % 60) / 60, long], [at / 720, long - 0.6]]) {
-    for (let r = 0; r <= far; r += 0.2) faces[Math.round(y0 - r * Math.cos(turn * 2 * Math.PI))][Math.round(x0 + r * Math.sin(turn * 2 * Math.PI))] = 'k';
-  }
-  CLOCKS.set(kept, { colours, rows: faces.map((row) => row.join('')) });
-  return CLOCKS.get(kept);
-}
-
-/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day, and a clock with a time for its label that time. */
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day. */
 const thingDrawing = (th, drawn) => {
   if (Array.isArray(th.rows)) return { rows: th.rows, colours: th.colours ?? null };
   const day = th.is === 'calendar' && !th.flip && !Object.hasOwn(drawn ?? {}, 'calendar') ? dayNamed(th.label) : null;
-  if (day) return calendarAt(day);
-  const at = th.is === 'clock' && !th.flip && !Object.hasOwn(drawn ?? {}, 'clock') ? timeNamed(th.label) : null;
-  return at === null ? drawingFor(th, drawn) : clockAt(THINGS.clock, at);
+  return day ? calendarAt(day) : drawingFor(th, drawn);
 };
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
@@ -8059,7 +8016,8 @@ function stillSo(pictures) {
 const NOT_LEFT = new Set(['leave', 'launch', 'shrink', 'break', 'burst', 'change']);
 /** The ids of the things on stage `p` that stand where stage `was`, before it in the same place, left them. */
 function standing(p, was) {
-  const left = was.things.filter((th) => !was.moves.some((m) => (NOT_LEFT.has(m.do) && m.who === th.id) || (m.do === 'eat' && [th.id, th.is].includes(m.what))))
+  const back = (i, id) => was.moves.some((m, j) => j > i && BRINGS.has(m.do) && m.who === id);
+  const left = was.things.filter((th) => !was.moves.some((m, i) => (NOT_LEFT.has(m.do) && m.who === th.id && !(TAKES.has(m.do) && back(i, th.id))) || (m.do === 'eat' && [th.id, th.is].includes(m.what))))
     .map((th) => ({ ...th, spot: was.moves.findLast((m) => m.do === 'walk' && m.who === th.id)?.to ?? th.spot }));
   const same = (a, b) => a.spot === b.spot && (a.up === true) === (b.up === true) && (a.is === b.is || (isSomeone(a) && isSomeone(b))) && (a.id === b.id || (a.label !== undefined && a.label === b.label));
   return p.things.filter((th) => left.some((one) => same(th, one))).map((th) => th.id);
@@ -8514,7 +8472,7 @@ function landings(p, times) {
   let n = 0;
   return p.things.map((th) => {
     if (p.stands?.includes(th.id)) return -1;
-    if (p.moves.some((m) => BRINGS.has(m.do) && m.who === th.id)) return 0;
+    if (p.moves.some((m, i) => BRINGS.has(m.do) && m.who === th.id && !isBack(p.moves, times, i))) return 0;
     const first = Math.min(Infinity, ...times.filter((_, i) => ['who', 'on', 'from', 'to', 'what'].some((key) => p.moves[i][key] === th.id)));
     return Math.max(0, Math.min(LANDS * n++, first - IN_TIME));
   });
@@ -8605,6 +8563,14 @@ function layout(t, p, times, drawn, still = false) {
     if (m.do === 'cheer' && m.who === undefined) { for (const th of things.values()) if (isSomeone(th)) th.events.push({ do: 'cheer', at, rests: rests[i] }); return; }
     const th = things.get(m.who ?? m.on);
     if (!th) return;
+    if (isBack(p.moves, times, i)) {
+      // there until it goes, and again from when it is back, with nothing left on it of how it went: it was not seen at all, before or after (25 Dec 2026)
+      if (t < at) return;
+      if (th.put) th.x = th.put.x;   // at their own place, and not in the bed they were put to
+      Object.assign(th, { gone: Infinity, events: [], walking: false });
+      delete th.put;
+      delete th.orbits;
+    }
     if (m.do === 'arrive') th.from = at;
     if (m.do === 'leave') th.gone = Math.min(th.gone, at);
     if (m.do === 'walk' && t >= at) {
@@ -8668,6 +8634,7 @@ function lastLeft(p, times, things) {
   p.moves.forEach((m, i) => {
     const id = m.do === 'burst' && things.get(m.who)?.up && !m.again ? m.who : takenBy(m);
     if (things.has(id) && !(goes.get(id)?.at <= times[i])) goes.set(id, { at: times[i], by: m.do });
+    if (isBack(p.moves, times, i)) goes.delete(m.who);
   });
   if (!goes.size || goes.size < things.size) return null;
   const [id, { by }] = [...goes].reduce((a, b) => (b[1].at >= a[1].at ? b : a));
@@ -9527,7 +9494,7 @@ const AROUND = ['glow', 'rise', 'burn', 'fall'];
 function drawEvents(t, px, p, times, things, behind, drawn, still) {
   p.moves.forEach((m, i) => {
     const at = times[i], since = still && t >= at && !m.over ? HELD[m.do] ?? t - at : t - at, rests = still ? Infinity : restsAt(p, times, i);
-    if (since < 0) return;
+    if (since < 0 || wentWith(p.moves, times, t, i)) return;
     const th = things.get(m.on ?? m.who);
     // nothing goes on round a thing that has gone: a fire burnt on where a log had been (25 Dec 2026)
     if (th && AROUND.includes(m.do) && (t >= th.gone + 0.3 || (th.pose.shown === false && t >= th.from))) return;
@@ -10119,6 +10086,16 @@ function shotAt(t, px, stage, look, drawn, still) {
   return kept.glides ? towards(from, shot, t) : shot;
 }
 
+/** What a bar does where its words say so: "its temperature falls", "goes down", "cut by half". But not "writes it down", "drops of water" or "falls asleep". */
+const FALLS = /\b(?:(?:falls?|falling|fallen|fell)(?! (?:asleep|behind|in|into|on|over|under|term)\b)|drops?(?! (?:of|in|into)\b)|dropp(?:ed|ing)|(?:(?:go|goes|going|went|gone|come|comes|coming|came|brings?|bringing|brought|cuts?|cutting|turns?|turned|turning) (?:[\w']+ ){0,3}|(?:is|are) )down\b(?! to the\b)|cut (?:by|in|to)|lower(?:s|ed|ing)?|(?:reduc|decreas|declin|dwindl|halv)(?:e|es|ed|ing)|plummet(?:s|ed)?|drain(?:s|ed|ing)?|(?:runs?|ran|running) (?:out|low)|empt(?:ies|ied|ying)|shr[aiu]nks?|shrinking|loses?|losing|lost|s[aiu]nks?(?! in\b)|sinking|fades?|fading|(?:used|uses|using) up|wears? o(?:ff|ut)|nearly gone|cools?|cooled|cooling)\b/i;
+/** And words that say it fills, or that it does not fall: "the rain falls and the barrel fills", "it does not go down". */
+const NO_FALL = /\b(?:fill(?:s|ed|ing)?|ris(?:es?|ing)|charg(?:es?|ing)|never|not|nobody|(?:rain|snow|night) falls|eye drops)\b|n['\u2019]t\b/i;
+/** How full the bar of move `i` is as it begins: as the one before it on the same thing left it, all of it where its own words say that it falls or it ends with nothing, or not at all. It always filled up from nothing: "its temperature falls" was a bar going up. */
+function fullBefore(moves, times, i) {
+  const before = moves.filter((m, j) => m.do === 'meter' && m.on === moves[i].on && (times[j] < times[i] || (times[j] === times[i] && j < i))).at(-1);
+  return before ? before.to ?? 1 : moves[i].to === 0 || ((moves[i].to ?? 1) < 1 && FALLS.test(moves[i].cue ?? '') && !NO_FALL.test(moves[i].cue)) ? 1 : 0;
+}
+
 /** Draws all that is on stage `stage` at time t, in front of its place: what stands there, its labels, and what happens (`now`, from staged). */
 function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, drawn, shot = null) {
   const live = (i) => t >= times[i], rests = p.moves.map((_, i) => (still ? Infinity : restsAt(p, times, i)));
@@ -10127,7 +10104,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
 
   // behind the things: streams and waves
   px.around(() => p.moves.forEach((m, i) => {
-    if (!live(i)) return;
+    if (!live(i) || wentWith(p.moves, times, t, i)) return;
     const a = things.get(m.from), b = things.get(m.to), on = whereItIs(things.get(m.on));
     if (m.do === 'pulse' && on && t >= on.from) {
       // rings that spread and fade, from just outside it, down as far as the ground it stands on: one no bigger than
@@ -10200,7 +10177,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
 
   // in front of the things: what flies, rises, piles up and is said
   p.moves.forEach((m, i) => {
-    if (!live(i)) return;
+    if (!live(i) || wentWith(p.moves, times, t, i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
     if (m.do === 'send' && a && b) {
       // held still, each is half way, in the widest gap there is between what stands there, and the last of those between the same two has it
@@ -10223,7 +10200,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
     }
     if (m.do === 'meter') {
       const w = Math.max(44, th.w), { x, y } = plateAt(px, th, w, 7, 12, things);
-      const k = px.tween(t, at, 2, 0, m.to ?? 1, 'linear');
+      const k = px.tween(t, at, 2, fullBefore(p.moves, times, i), m.to ?? 1, 'linear');
       px.rect(INK, x - 1, y - 1, w + 2, 9); px.rect(LIGHT, x, y, w, 7); px.rect(GREEN, x, y, Math.round(w * k), 7);
     }
     // one number over a thing at a time: the next takes the last one's place
@@ -10251,7 +10228,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, timeNamed, clockAt, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, isBack, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {
@@ -11280,7 +11257,7 @@ const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
 const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } = __m['library.js'];
-const { clockAt, drawingOf, drawStage, SHADE_UNDER, stageProblems, timeNamed } = __m['stage.js'];
+const { drawingOf, drawStage, SHADE_UNDER, stageProblems } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
@@ -11687,12 +11664,8 @@ function personLook(item, i = 0) {
   return { s: SKINS[skin], n: HAIRS[item.hair ?? hairs[Math.floor(h / 3) % hairs.length]] };
 }
 
-/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. A clock over a time shows that time. */
-const itemDrawing = (item, drawn) => {
-  if (!Object.hasOwn(ICONS, item.icon)) return drawingOf(item.icon, drawn);
-  const at = item.icon === 'clock' ? timeNamed(item.label) : null, icon = { rows: ICONS[item.icon] };
-  return at === null ? icon : clockAt(icon, at);
-};
+/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. */
+const itemDrawing = (item, drawn) => (Object.hasOwn(ICONS, item.icon) ? { rows: ICONS[item.icon] } : drawingOf(item.icon, drawn));
 const wideOf = ({ rows }) => Math.max(...rows.map((row) => row.length));
 /** How light a colour is, 0 to 255. */
 const lightness = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.length === 4 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16)); return 0.3 * r + 0.59 * g + 0.11 * b; };
@@ -14390,15 +14363,12 @@ class Player {
    * @param {number} [o.gapMs]          pause between scenes
    * @param {number[]} [o.durations]    how long each scene's narration lasts, in ms: for seeking
    * @param {() => number} [o.now]      a clock in milliseconds
-   * @param {() => (number | null)} [o.again]  asked as each scene is over: the number of one to say again before the reel goes on, or null
    */
-  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now, again = () => null, longer = () => 0 }) {
+  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now }) {
     if (!(count > 0)) throw new Error('a player needs at least one scene');
     this.count = count;
     this.narrator = narrator;
     this.onChange = onChange;
-    this.again = again;
-    this.longer = longer;
     this.timer = timer ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
     this.gapMs = gapMs;
     this.durations = durations;
@@ -14418,7 +14388,6 @@ class Player {
     this._gap = null;
     this._turn = 0;
     this._one = false;       // playing one scene by itself (playOne): it stops where that ends
-    this._then = null;       // saying a scene again (`again`): the one the reel goes on with after it
   }
 
   get state() {
@@ -14463,7 +14432,7 @@ class Player {
   pause(at) {
     if (!this.playing) return;
     this._one = false;
-    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] + this.longer() - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
+    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
@@ -14487,7 +14456,6 @@ class Player {
     this.index = Math.max(0, Math.min(this.count - 1, Math.trunc(i) || 0));
     this.ended = false;
     this._one = false;
-    this._then = null;
     this._gapLeft = null;
     from = Math.max(0, Number(from) || 0);
     if (!this.playing) {
@@ -14500,13 +14468,7 @@ class Player {
     this._narrate(from);
   }
 
-  next() {
-    const to = this._then ?? this.index + 1;
-    if (to < this.count || this._then === null || !this.playing) { this.goTo(to); return; }
-    this._silence();
-    this._advance();   // the last scene had been said when an earlier one was said again: what is next is the end
-  }
-
+  next() { this.goTo(this.index + 1); }
   back() { this.goTo(this.index - 1); }
 
   /** Jumps to `ms` into the whole reel. */
@@ -14570,7 +14532,7 @@ class Player {
   _narrate(from) {
     this._silence();
     const words = this.durations?.[this.index];
-    if (words != null && from >= words + this.longer()) { this._rest(from, words + this.gapMs - from); return; }
+    if (words != null && from >= words) { this._rest(from, words + this.gapMs - from); return; }
     this._base = this.now() - from;
     this._changed();
     const turn = this._turn;
@@ -14603,10 +14565,7 @@ class Player {
 
   _advance() {
     if (this._one) { this.pause(this.durations?.[this.index]); return; }
-    const next = this._then ?? this.index + 1, again = this.again(next);
-    this._then = again === null ? null : next;
-    if (again !== null || next < this.count) { this.index = again ?? next; this._narrate(0); return; }
-    this.index = this.count - 1;
+    if (this.index < this.count - 1) { this.index++; this._narrate(0); return; }
     this.playing = false;
     this.ended = true;
     this._silence();
@@ -14624,21 +14583,8 @@ __m['late.js'] = (() => {
 // scene says before it is recorded, or after (service/facts.mjs), the words follow on its picture, and the picture check
 // gives it another. A scene's recording is found by its words (clipLookup in reel.js), so a player handed the new recordings
 // and not the new words found none for that scene, and read what had been wrong in the device's own voice, in the middle of
-// a reel in another (23 December 2026). So its words, its picture and its recording are taken together, here.
+// a reel in another (Olly, 23 December 2026). So its words, its picture and its recording are taken together, here.
 const { reelFromData } = __m['format.js'];
-
-/**
- * Line `say` as it is said to somebody who has heard it as it was before it was put right. Of sixteen fresh readers of a council letter's reel, the four told nothing went away sure they had
- * 14 days to pay, where it was 28; four told in small words under the player had it right and doubted it; four told out loud had it right and were the surest (25 Dec 2026). The service has it read as a line of its own (reels.mjs), and
- * a player finds its recording by these words (clipLookup), so a reel with none simply goes on.
- */
-const putRight = (say) => `One thing I told you was wrong. ${say}`;
-/** And one that was right as far as it went, with what had been left out of it now in: "You owe £58.73, and it has to arrive by 8 June". */
-const leftOut = (say) => `One thing I left out. ${say}`;
-/** Which of the two `clips` (a Map by the words said) has for line `say`, to say it again to somebody who heard it as it was, or null. */
-const againSays = (clips, say) => [putRight(say), leftOut(say)].find((words) => clips.has(words)) ?? null;
-/** And that recording, or null. */
-const againIn = (clips, say) => clips.get(againSays(clips, say)) ?? null;
 
 /** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. `read` is how that player reads a reel. */
 function scenesOf(raw, count, read = reelFromData) {
@@ -14671,7 +14617,7 @@ function takeScenes(scenes, now, { held = [], shown = null } = {}) {
 const saidNow = (player, narrator) => (
   (player.playing ? !['waiting', 'missing'].includes(narrator.lastSource) : player.ended || player.held) ? player.index : null);
 
-return { putRight, leftOut, againSays, againIn, scenesOf, takeScenes, saidNow };
+return { scenesOf, takeScenes, saidNow };
 })();
 
 __m['touch.js'] = (() => {

@@ -767,6 +767,25 @@ describe('what happens on a stage: the events', () => {
     assert.deepEqual([run(others, 0, 0, 6)[0], run(others, 1, 0, 4)[0]], [['£100', '30 days'], ['£110']], 'as does a number of something else');
   });
 
+  it('has a bar that falls where its words say it does, and go on from where it was', () => {
+    // 25 Dec 2026: 5 of the 131 bars there are fall, and "its temperature falls" was one filling up
+    const full = (moves, t) => {
+      const g = fakeContext();
+      drawStage(t, createKit(g), { place: 'plain', things: [{ id: 'a', is: 'house', spot: 'middle' }], moves: moves.map((m) => ({ do: 'meter', on: 'a', ...m })) }, () => null, {});
+      const bar = g.rects.filter((r) => r.h === 7 && r.w >= 44 && r.c === '#fdf6e3').at(-1), fill = g.rects.slice(g.rects.lastIndexOf(bar) + 1).find((r) => r.h === 7 && r.x === bar.x && r.y === bar.y);
+      return bar && fill ? Math.round((10 * fill.w) / bar.w) / 10 : 0;
+    };
+    const bars = (moves, times) => times.map((t) => full(moves, t));
+    assert.deepEqual(bars([{ to: 0.8, cue: 'half of it is done', at: 1 }], [1.05, 2, 4]), [0, 0.4, 0.8]);
+    assert.deepEqual(bars([{ to: 0.2, cue: 'its temperature falls', at: 1 }], [1.05, 2, 4]), [1, 0.6, 0.2]);
+    assert.deepEqual(bars([{ to: 1, cue: 'you slow down', at: 1 }], [1.05, 4]), [0, 1], 'one that ends full has filled');
+    for (const cue of ['break the sugars down', 'writes it all down', 'you calm down', 'down to the last page', 'drops of water', 'the rain falls and the barrel fills', 'it does not go down']) assert.equal(full([{ to: 0.5, cue, at: 1 }], 1.05), 0, cue);
+    for (const cue of ['turning the heating down', 'your pressure comes down', 'the battery runs low', 'cut by half', 'the fever cools']) assert.equal(full([{ to: 0.5, cue, at: 1 }], 1.05), 1, cue);
+    assert.equal(full([{ to: 0, cue: 'if there was no food', at: 1 }], 1.05), 1, 'one that ends with nothing had something');
+    assert.deepEqual(bars([{ to: 1, cue: 'the sea rises', at: 1 }, { to: 0.2, cue: 'and falls', at: 4 }], [3.5, 4.05, 5, 7]), [1, 1, 0.6, 0.2]);
+    assert.deepEqual(bars([{ to: 0.3, cue: 'a third', at: 1 }, { to: 0.9, cue: 'nearly done', at: 4 }], [3.5, 4.05, 7]), [0.3, 0.3, 0.9], 'it goes on from a third');
+  });
+
   it('puts a count or a meter beside a thing up in the sky with no room above it, never over it', () => {
     const HIGH = { rows: Array.from({ length: 18 }, () => 'zzzzzz'), colours: { z: '#123456' } };
     const drawnOf = (moves, spot, others = []) => {

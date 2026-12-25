@@ -48,6 +48,36 @@ describe('a reel written before fight, change, eat, pour and orbit', () => {
   });
 });
 
+describe('what goes and comes back', () => {
+  const seen = (moves, t, still) => at(scene(moves), t, still).of(ONE).n > 0;
+
+  it('is there until it goes, and again from when it is back', () => {
+    // 25 Dec 2026: a nurse who left at noon and was back at six was in no moment of her scene
+    for (const goes of ['leave', 'shrink', 'launch']) for (const comes of ['arrive', 'grow']) {
+      const moves = [{ do: goes, who: 'a', at: 2 }, { do: comes, who: 'a', at: 6 }];
+      assert.deepEqual([1.5, 5.8, 7.5].map((t) => seen(moves, t)), [true, false, true], `${goes}, then ${comes}`);
+      assert.ok(seen(moves, 9, true), 'and in the still picture of it');
+      assert.ok(!seen([moves[0], moves[1], { do: goes, who: 'a', at: 9 }], 12), 'and gone for good when it goes again');
+    }
+    const eaten = [{ do: 'eat', who: 'b', what: 'a', at: 2 }, { do: 'arrive', who: 'a', at: 7 }];
+    assert.deepEqual([1.5, 6.5, 8.5].map((t) => seen(eaten, t)), [true, false, true], 'the plate, filled again');
+  });
+
+  it('comes back with nothing over it, or under it, of how it went, and to its own place', () => {
+    const back = (moves, more = []) => scene([...moves, { do: 'leave', who: 'a', at: 4 }, { do: 'arrive', who: 'a', at: 7 }, ...more]), plain = at(back([]), 9);
+    for (const did of [{ do: 'say', who: 'a', text: 'Goodbye' }, { do: 'count', on: 'a', to: 4 }, { do: 'burn', on: 'a' }, { do: 'mark', on: 'a', with: 'star' }]) assert.deepEqual(at(back([{ ...did, at: 2 }]), 9).rects, plain.rects, did.do);
+    assert.notDeepEqual(at(back([], [{ do: 'burn', on: 'a', at: 8 }]), 9).rects, plain.rects, 'but what is done to it since is seen');
+    assert.deepEqual(at(back([{ do: 'put', what: 'a', on: 'b', at: 2 }]), 9).of(ONE).box, plain.of(ONE).box, 'not in the bed that it was put to');
+    const flown = scene([{ do: 'launch', who: 'a', at: 2 }, { do: 'arrive', who: 'a', at: 7 }]);
+    assert.deepEqual(at(flown, 12).rects, plain.rects.length ? at(scene([{ do: 'leave', who: 'a', at: 2 }, { do: 'arrive', who: 'a', at: 7 }]), 12).rects : [], 'nor with its fire under it');
+  });
+
+  it('is brought once where it was not there before', () => {
+    const moves = [{ do: 'arrive', who: 'a', at: 2 }, { do: 'leave', who: 'a', at: 4 }, { do: 'arrive', who: 'a', at: 7 }];
+    assert.deepEqual([1, 3, 6, 8].map((t) => seen(moves, t)), [false, true, false, true]);
+  });
+});
+
 describe('a fight', () => {
   const moves = [{ do: 'fight', who: 'a', to: 'b', at: 1 }];
 
