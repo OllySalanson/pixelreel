@@ -345,6 +345,9 @@ const overfull = (raw) => {
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
 export const newId = () => randomBytes(16).toString('base64url');
 
+/** What reel `mine`, given the reading of `leader`, says of who reads it where the voice asked for could not be had: as leader does, unless nobody chose that voice for it (`spare`). */
+const stoodIn = (leader, mine) => (leader?.stoodFor && !mine?.spare ? { narrator: leader.narrator, stoodFor: leader.stoodFor } : {});
+
 /** The most reels one press may come to (Reels.pressed): each after the first is for one that failed. */
 const PRESS_MOST = 20;
 
@@ -372,7 +375,8 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
   const run = (choices, more = {}) => main([dir, ...choices], { log, onClip: (clip, { done, of, characters }) => onLine(done, of, clip, characters), ...(speaker ? { speaker } : {}), ...more });
   const had = part ? 'left' : 'last';   // what somebody else read of it before they gave up, which whoever is waiting has by now
   const lang = language ? ['--lang', language] : [];
-  if (voice?.engine !== 'speechify') return run([...lang, ...(voice ? ['--voice', voice.voice] : [])], { had });
+  // said, as the list of recordings a reel has may name the voice that could not be had, and one picked up from another copy was then read by it, or by nobody
+  if (voice?.engine !== 'speechify') return run(['--engine', 'pocket', ...lang, ...(voice ? ['--voice', voice.voice] : [])], { had });
   try {
     return await run(['--engine', 'speechify', '--voice', voice.voice]);
   } catch (err) {
@@ -2689,7 +2693,7 @@ export class Reels {
     if (leader && (!of || of.changed)) return false;   // its maker has changed what it says since: this one is read for itself
     const there = leader ? await this.files(leader) : new Map((await this.store.list(from)).map((key) => [key.slice(from.length + 1), key]));
     // the video is not taken where either has an ending of its maker's own (ending.mjs): this one has its own made
-    const end = Boolean((await this.status(id))?.end), film = !end && !of?.end;
+    const mine = await this.status(id), end = Boolean(mine?.end), film = !end && !of?.end;
     const names = [...there.keys()].filter((name) => name === 'reel.json' || (film && FILM_FILES.includes(name)) || name.startsWith('audio/'));
     if (!names.includes('reel.json') || !names.includes('audio/manifest.json')) return false;
     const files = await Promise.all((leader ? names : ['audio/manifest.json']).map(async (name) => [name, await this.store.get(there.get(name))]));
@@ -2707,7 +2711,7 @@ export class Reels {
     const played = leader ? null : await this.#playedFrom(from, JSON.parse(await this.store.get(there.get('reel.json'))), (name) => there.has(name), end);
     const who = readerOf(JSON.parse(manifest)), has = (kind) => (played ? played.films[kind] : names.includes(FILMS[kind].file));
     const own = ownFilm(await this.status(id)), missing = this.videoAfterVoice && !has(own);
-    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, video: has('video') ? 'ready' : 'none', upright: has('upright') ? 'ready' : undefined, ...(missing ? { [own]: 'queued' } : {}), ...(of ? { facts: of.facts, seconds: of.seconds, ...(of.taught ? { taught: of.taught } : {}) } : { copy: { from, voice: true, ...played.copy } }) });
+    const ready = this.update(id, { ...VOICE_DONE, narrator: who === 'peter' ? undefined : who, ...stoodIn(of, mine), video: has('video') ? 'ready' : 'none', upright: has('upright') ? 'ready' : undefined, ...(missing ? { [own]: 'queued' } : {}), ...(of ? { facts: of.facts, seconds: of.seconds, ...(of.taught ? { taught: of.taught } : {}) } : { copy: { from, voice: true, ...played.copy } }) });
     if (missing) this.enqueue({ id, kind: own });   // lined up before it reads ready, as at the end of a voice job
     await ready;
     return true;
@@ -2732,7 +2736,7 @@ export class Reels {
     }
     await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: manifest.clips }));
     const { recorded, lines, since, spoken, spokenAt } = status;
-    await this.update(id, { state: 'recording', recorded, lines, since, spoken, spokenAt });
+    await this.update(id, { state: 'recording', recorded, lines, since, spoken, spokenAt, ...stoodIn(status, await this.status(id)) });
     return status.state;
   }
 
@@ -3055,6 +3059,8 @@ export class Reels {
               letters += why?.characters ?? 0;   // billed for a line that had no voice in it
               this.cannotAway(why);
               if (job.slot === 'away' && !status.spare) job.slot = 'here';
+              // and so is its page, which said it was "adding Harper's voice" all the while Peter read (25 Dec 2026)
+              if (!status.spare) this.during('who reads a reel after all', this.update(id, { narrator: undefined, stoodFor: reader }).catch((err) => this.log(`${id}: who reads it could not be kept yet: ${err.message}`)));
             };
             const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(part ? { part } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;
