@@ -7,8 +7,10 @@ import { everyAddress, helpAsked, helpFor, helpOf, helpSent, helpWritten, LIST }
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { callsNow, helpSaid, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
-import { HELPLINES } from '../site/js/trouble-lines.js';
+import { callsNow, helpSaid, officialName, ringHref, ringParts, rungAlready, UNCHECKED_SAYS } from '../site/js/official.js';
+import { Moment } from '../site/js/quiet.js';
+import { HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
+import { troubleIn } from '../site/js/trouble.js';
 import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
@@ -217,8 +219,25 @@ describe('who to ring, beside the red line that says to call 999 now (urgent.js)
     assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
     const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(page, /const own999 = callsNow\(urgent\);|own999 = callsNow\(urgent\)/);
-    assert.match(page, /const ringsAbove = \(\) => own999 \|\| Boolean\(\(moment\.trouble && !moment\.quietly\) \|\| moment\.danger\);\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
-    assert.match(page, /if \(ringsAbove\(\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
+    assert.match(page, /const ringsAbove = \(\) => moment\.ringsAll;\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
+    assert.match(page, /if \(ringsAbove\(\) \|\| !besideCard\(help\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
+  });
+
+  it('stands first beside a card that is only for talking, or for a roof or food, unless that has its numbers already', () => {
+    // "my baby hasnt kicked today" had "You can ring just to talk" over its reel, and "Ring your midwife or maternity unit now" was taken off the page for it (25 Dec 2026)
+    const of = (said, extra = {}) => new Moment({ said, rule: troubleIn(said), ...extra }), hrefs = (kind) => troubleWords(kind, 'GB').lines.map(({ ring }) => ring && ringHref(ring)).filter(Boolean);
+    for (const said of ['my baby hasnt kicked today im 30 weeks', 'my son is missing', 'my son has a rash that doesnt fade when i press a glass on it', 'my pip has been stopped', 'bailiffs are coming tomorrow what can they take', 'i cant pay my council tax']) {
+      const { trouble, ringsAll } = of(said), help = says(said);
+      assert.ok(help?.says, `${said}: the service has somebody to ring`);
+      assert.equal(ringsAll, false, `${said}: ${trouble}`);
+      assert.equal(rungAlready(help, hrefs(trouble ?? 'talk'), '999'), false, `${said}: ${help.says}`);
+    }
+    for (const said of ['my dad hits me', 'my husband hits me', 'i want to die']) assert.equal(of(said).ringsAll, true, `${said}: the card is all there is to ring`);
+    assert.equal(of('my pip has been stopped', { urgent: true }).ringsAll, true);
+    const twice = says('im being evicted');
+    assert.equal(rungAlready(twice, hrefs('street'), '999'), true, `and nobody is said twice: ${twice?.says}`);
+    assert.equal(rungAlready({ says: 'Happening now? {999}' }, ['tel:999'], '999'), false);
+    assert.equal(rungAlready(null, []), false);
   });
 
   it('stays where the rules only wonder, or nothing was typed here', () => {
