@@ -358,7 +358,7 @@
     spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
   };
   addEventListener('scrollend', stops);
-  document.addEventListener('click', (e) => { if (e.target?.closest?.('[data-open="comfort"]')) stops(); }, true);   // an older Safari never says that a scroll has ended: as Easier reading is opened, before it lies over the page
+  addEventListener('click', (e) => { if (e.target?.closest?.('[data-open="comfort"]')) stops(); }, true);   // an older Safari never says that a scroll has ended: as Easier reading is opened, before it lies over the page
   const keepsPlace = (letters = false) => {   // the bar is fitted first, as it may take a second row
     if (!spot || (spot.wide === innerWidth && !letters) || document.fullscreenElement || !spot.one.isConnected) return;
     spot.wide = innerWidth;
