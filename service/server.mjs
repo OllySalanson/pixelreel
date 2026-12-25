@@ -27,7 +27,7 @@ import { deviceName } from '../site/js/app.js';
 import { LASTING, lastingOf, lastingReel, lastingStill } from './lasting.mjs';
 import { BusyError, FILM_KINDS, FILMS, isId, languageName, lengthOf, LOGO, RESTARTED_SAYS, UPRIGHT_SIZE, VIDEO_SIZE, whyNot } from './reels.mjs';
 import { wordsGiven } from './hints.mjs';
-import { isFine, makersMoment, mayName, ORDINARY, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
+import { isFine, makersMoment, mayName, mayOffer, ORDINARY, putsAway, reelsMoment, tellsOfThem, wasGiven } from './moment.mjs';
 import { goesAway, KINDS } from '../site/js/trouble.js';
 import { printOf, Saved } from './saved.mjs';
 import { addressMeant, addToClaudeLink, appManifest, checkedHtml, EMBED_POLICY, embedPage, helpHtml, lastingPage, LINK_SAYS, linkSaysOf, officialHtml, reelPictureAlt, pagesAt, robotsTxt, sitemapXml, sitePage, sitePolicy, tillFile, TRY_KEPT, TRY_MORE, TRY_ONE, WATCH, watchPage } from './site.mjs';
@@ -219,7 +219,7 @@ async function handleReel(req, res, id, rest, context) {
     // `givenBack`: it did not count as one of its maker's, which their page says
     if (status.state === 'failed') Object.assign(play, { error: whyNot(status, mine) }, status.paused ? { paused: true } : {}, mine && status.givenBack ? { givenBack: true } : {});
     // and the reel kept ready nearest to what it was asked with, for its page to play at once instead (saved.mjs)
-    if (mine && status.state === 'failed' && status.paused) {
+    if (mine && status.state === 'failed' && status.paused && mayOffer(await notes(), reels.moment(status).asked)) {
       const instead = await context.saved?.nearest((await notes()).join(' '), { place: whereOf(req.headers).place });
       if (instead) play.instead = instead;
     }
@@ -251,7 +251,9 @@ async function handleReel(req, res, id, rest, context) {
     else if (mine && reels.momentOf && status.state === 'ready' && !await putsAway(await notes(), moment, status)) play.listed = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs, wishIn in wishes.mjs), for whoever made it
-    if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
+    // and none of it while Claude is still being asked what kind of moment its film is, nor what it is about where it is somebody's own trouble, which goes in no count, or a letter's nobody could say it of (25 Dec 2026)
+    const unread = reels.landing.has(id) || reels.judging.has(`${id} made`), untold = reels.private.has(id) || Boolean(reels.momentOf && wasGiven(status) && !moment.made);
+    if (status.state !== 'writing' && status.state !== 'failed' && !unread) play.about = untold ? { topic: 'other', scenes: status.scenes ?? null, missing: [] } : { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
     if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
     // while the voice is being recorded: how many lines are done, of how many
@@ -506,7 +508,14 @@ async function inTurn(turns, word, work) {
  * handleTry, once it is known what is asked for (`source`, sourceOf in service/try.mjs) and by whom: `button`, the headers for the
  * browser button, or null for the website's own page; and `press`, the word of the press it came from, or null.
  */
-async function letIn(req, res, context, { source, button, press }) {
+async function letIn(req, res, context, given) {
+  // however it ends, nobody is left waiting for a reel that was never begun: a fault between the two left everybody who asked the same waiting for good (25 Dec 2026)
+  const mine = { led: null };
+  try { await makeFor(req, res, context, given, mine); } finally { mine.led?.(null); }
+}
+
+/** letIn, with `mine.led` what says that the reel is begun, or is not (Saved.lead), once it is known as being written. */
+async function makeFor(req, res, context, { source, button, press }, mine) {
   const { reels, writer, limits, trustProxy } = context;
   // Asked before, its answer lost on the way (a lift, a tunnel, a page loaded again, another tab): the reel begun then is the one
   // they are given, with its key, before any robot check, and nothing is counted. Each press again had made another, and counted it:
@@ -650,7 +659,7 @@ async function letIn(req, res, context, { source, button, press }) {
   }
   // None: this one is to be written, and is known as being written from now, before anything more is waited for (the robot
   // check, a check of meaning), so that a press a moment after this one joins it. Turned away, or given one kept, it is not.
-  const led = joins ? context.saved.lead(...joins) : null;
+  const led = mine.led = joins ? context.saved.lead(...joins) : null;
   // Turned away as their allowance, the free pot or the day is used up (`full`, `signup`), but not for no credit (`paused`) nor
   // a robot check, somebody whose words have no reel kept may still be given one kept for a question that means the same: just
   // then the one reel that helps, and free. Claude Haiku is asked as for somebody let in, but at most REFUSED_CHECKS times a
@@ -791,7 +800,7 @@ function askedMoment({ reels, during }, source, { free = false } = {}) {
  */
 const cutOff = ({ limits, door, reels }, id, { source, matched, joins, admitted }, tried) => ({
   id, admitted,
-  given: { source, matched, joins, admitted: admitted && { account: admitted.account, member: admitted.member, taken: admitted.taken, period: admitted.period, quiet: admitted.quiet, counted: admitted.counted } },
+  get given() { return { source, matched, joins, asked: reels.moments.get(id)?.asked, admitted: admitted && { account: admitted.account, member: admitted.member, taken: admitted.taken, period: admitted.period, quiet: admitted.quiet, counted: admitted.counted } }; },
   async fail() {
     limits?.tries.undo(tried, { daily: false });
     const back = admitted && await door.giveBack(admitted, id);
@@ -802,7 +811,7 @@ const cutOff = ({ limits, door, reels }, id, { source, matched, joins, admitted 
 /** The same of reel `id`, begun beside reel `leader`, or whichever it has been begun beside since (writeBeside). */
 const cutBeside = ({ reels }, id, leader, joins) => ({
   id,
-  get given() { return { beside: reels.beside.get(id) ?? leader, joins }; },
+  get given() { return { beside: reels.beside.get(id) ?? leader, joins, asked: reels.moments.get(id)?.asked }; },
   fail: () => reels.fail(id, RESTARTED_SAYS)
 });
 
@@ -817,14 +826,15 @@ async function takeOver(req, res, context) {
   const given = await handover.take(req);
   if (given?.left) {   // written, and to be read aloud or filmed (leaving.mjs); a copy of 24 December 2026 sends each by itself
     res.writeHead(200, SAFE).end();   // each has its mark, so that one not begun here yet is not lost if this copy goes too
+    // its own, where the traffic is sent back to it as it asks, is let go of here first (Reels.takeBack); of any other there is nothing to let go of
     for (const id of (Array.isArray(given.left) ? given.left : [given.id]).filter(isId)) {
-      if (await reels.pickUp(id).catch((err) => { log(`${id} could not be taken over: ${err.stack ?? err}`); return false; })) log(`${id}: taken over from a copy that has been replaced`);
+      if (await reels.takeBack(id).catch((err) => { log(`${id} could not be taken over: ${err.stack ?? err}`); return false; })) log(`${id}: taken over from a copy that has been replaced`);
     }
     return;
   }
   if (!given || !isId(given.id) || !writer) { res.writeHead(404, SAFE).end(); return; }
-  const { id, source = null, matched = 0, admitted = null, joins = null, beside = null } = given;
-  const status = await reels.takeOn(id, { beside, reader: reels.reader(source?.narrator ?? null, source?.language ?? null) });
+  const { id, source = null, matched = 0, admitted = null, joins = null, beside = null, asked = null } = given;   // a copy from before 25 December 2026 says nothing of `asked`
+  const status = await reels.takeOn(id, { beside, asked, reader: reels.reader(source?.narrator ?? null, source?.language ?? null) });
   res.writeHead(200, SAFE).end();
   if (!status) return;   // deleted since, or in hand here already: the asking copy did not hear the first answer
   log(`try: ${id} taken over from the copy that is stopping${beside ? '' : ', and written from the start'}`);
@@ -1151,7 +1161,9 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // whose page would not open, or had nothing in it: a stranger's one free reel went on one, and they were asked to sign in (23 Dec 2026).
     // Their hour keeps that, so that nobody can have links tried all day.
     // So is one lost to a fault of the service's own (the store failing as it was kept, say), whose hour is kept too.
-    const theirs = err instanceof TryError && !(err.free || err.unread || err.ours || err.blank), givenBack = !theirs && await door?.giveBack(admitted, id);
+    // And only so many of those a day (Door.mayGoBack).
+    const unread = err instanceof TryError && !(err.free || err.ours) && (err.unread || (err.blank && err.wont)), full = Boolean(unread && door && admitted && !door.mayGoBack(admitted));
+    const theirs = full || (err instanceof TryError && !(err.free || err.unread || err.ours || err.blank)), givenBack = !theirs && await door?.giveBack(admitted, id);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
@@ -1203,7 +1215,7 @@ export const languageChoices = (languages = []) => (languages.length ? ['english
 /** One of the site's own pages as HTML, for the service as it is set up, with any `values` and facts (`own`) of this one asking. "watch/<reel>" is the page of one of the site's own reels. */
 const pageHtml = (name, { baseUrl, listed, writer, hearing, reels, counting, door }, values = {}, own = {}) => (name.startsWith('watch/') && LASTING.includes(name.slice(6))
   ? lastingPage(name.slice(6), baseUrl, { listed, counting, door: door?.page ?? null, ...values })
-  : name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), counting, door: door?.page ?? null })
+  : name.startsWith('watch/') ? watchPage(name.slice(6), baseUrl, { listed, here: Boolean(writer), mic: Boolean(hearing), counting, door: door?.page ?? null })
   // mic: whether the service hears, for the box on the home page in a browser that cannot (Brave, Firefox)
   : sitePage(name, baseUrl, { listed, counting, door: door?.page ?? null, other: writer?.made?.other?.model ?? null, looks: Boolean(writer?.looksUp), narrators: reels.narrators ?? [], usual: reels.usual ?? 'peter', values: { here: writer ? 'on' : 'off', mic: hearing ? 'on' : 'off', languages: languageChoices(reels.languages ?? []), ...values }, ...own }));
 

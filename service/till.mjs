@@ -640,11 +640,12 @@ export class Till {
     }
     if (pay?.state !== 'late' || !(pay.fixing > this.now() - FIXING_MS)) return 'seen';
     await this.#write(account.id, (now) => (now.pay ? { ...now, pay: { ...now.pay, fixing: 0 } } : null));
-    const { latest_invoice: invoice } = await this.#subscription(pay.sub);
+    const sub = await this.#subscription(pay.sub), invoice = sub.latest_invoice;
     let asks = false;
-    if (invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; asks = BANK_ASKS.includes(err.code); });
+    // never the bill of a plan Stripe has ended, which it leaves open: it would be paid for nothing
+    if (isLive(sub) && invoice?.status === 'open') await this.stripe('POST', `invoices/${invoice.id}/pay`).catch((err) => { if (!err.refused) throw err; asks = BANK_ASKS.includes(err.code); });
     const now = await this.apply(pay.sub);
-    if (now?.pay.state !== 'late') return 'yes';
+    if (now?.pay.state !== 'late') return now && this.accounts.paid(now) ? 'yes' : 'seen';
     // a bank that asks every time was never answered: tried again with nobody there, each new card came to the same, and they lost their plan (24 Dec 2026)
     if (asks && !now.pay.asking) await this.#write(account.id, (kept) => (kept.pay ? { ...kept, pay: { ...kept.pay, asking: this.now() } } : null));
     return asks || this.#asks(now.pay) ? 'bank' : 'card';
@@ -694,11 +695,13 @@ export class Till {
     if (!(req.method === 'POST' && press) && !(req.method === 'GET' && ['/account/plans', '/account/plan/back'].includes(path))) return false;
     if (path === '/account/plan/back') {
       const query = new URL(req.url, this.baseUrl).searchParams, card = query.has('card');   // back from changing a card, not from paying for a plan
-      let how = 'wait';
+      // where nobody is signed in on this browser any more, or it could not be finished: only a page that was paid on has a payment on its way
+      let how = query.has('session') ? 'wait' : query.has('no') ? 'no' : 'seen';
       try {
         const account = await door.who(req);
         if (account) how = await this.back(account, query);
       } catch (err) {
+        if (card && how === 'seen') how = 'lost';
         this.log(`till: a way back from Stripe could not be finished: ${err.message}`);   // its message will finish it
       }
       // paid, to the box they wanted more reels from; else to their account, which shows how it stands; or, having pressed Stripe's own way back, to the plans again

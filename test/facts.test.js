@@ -298,6 +298,47 @@ describe('the fact check', () => {
     assert.deepEqual(shownOn({ type: 'icons', items: [{ icon: 'cup', label: 'Tea' }], title: 'Drinks' }), ['Tea', 'Drinks']);
   });
 
+  // "You owe £14.50" was read aloud as "£14. 50", fourteen pounds and then fifty, and a mend with pence in it was two sentences, so was refused (25 Dec 2026)
+  it('keeps a sum with pence, a dose and a time whole where a line is put together again', () => {
+    assert.equal(wholeLine('You owe £14.50 for the trip. Pay by 1 June.', 'Pay by 8 June.'), 'You owe £14.50 for the trip. Pay by 8 June.');
+    assert.equal(wholeLine('Give 2.5 ml at 10.30 each night.  Then wait an hour. Call us if it is no better by the weekend.', 'Then wait two hours.'), 'Give 2.5 ml at 10.30 each night.  Then wait two hours. Call us if it is no better by the weekend.');
+    assert.equal(wholeLine('You owe £58.73 by 8 June. If you have paid in the last few days, you can ignore this letter.', 'You owe £85.73 by 8 June.'), 'You owe £85.73 by 8 June. If you have paid in the last few days, you can ignore this letter.', 'one sentence, with pence in it');
+  });
+
+  // two questions of one scene, each answered with its own mend, and the second was thrown away: £90 was said and £70 still shown (25 Dec 2026)
+  it('puts two mends of one scene together where each puts right something else, and refuses the second only where they clash', () => {
+    const raw = { title: 'T', scenes: [{ title: 'The fine', caption: 'Pay £70 by 3 May.', say: 'The fine is £70. Pay by 3 May. Ring them if you cannot.', picture: { type: 'big', text: '£70', sub: 'by 3 May' } }] };
+    const put = (...lines) => { const { words, refused } = mendsOf(raw, lines.map((line) => ({ scene: 1, ...line }))); return [words.length, words[0], refused]; };
+    const sum = 'The fine is £90. Pay by 3 May. Ring them if you cannot.', day = 'The fine is £70. Pay by 3 June. Ring them if you cannot.', both = 'The fine is £90. Pay by 3 June. Ring them if you cannot.';
+    assert.deepEqual(put({ say: sum, shows: { '£70': '£90' } }, { caption: 'Pay £90 by 3 May.' }), [1, { scene: 1, say: sum, caption: 'Pay £90 by 3 May.', shows: { '£70': '£90' } }, []], 'the line, then what is under it');
+    assert.deepEqual(put({ say: sum, caption: 'Pay £90 by 3 June.', shows: { '£70': '£90' } }, { say: day, shows: { 'by 3 May': 'by 3 June' } }), [1, { scene: 1, say: both, caption: 'Pay £90 by 3 June.', shows: { '£70': '£90', 'by 3 May': 'by 3 June' } }, []], 'a sentence each');
+    assert.equal(put({ say: 'The fine is £90.' }, { say: 'Pay by 3 June.' })[1].say, both, 'each given back alone');
+    assert.equal(put({ say: sum }, { say: `${raw.scenes[0].say} It is up to you.` })[1].say, `${sum} It is up to you.`, 'one of them with a sentence more');
+    for (const [one, two] of [
+      [{ say: sum }, { say: sum.replace('90', '80') }],
+      [{ caption: 'Pay £90 now.' }, { caption: 'Pay £80 now.' }],
+      [{ shows: { '£70': '£90' } }, { shows: { '£70': '£80' } }],
+      [{ say: 'The fine is £90. Ring them if you cannot, and ask for time.' }, { say: day }]   // a sentence fewer: which is which cannot be told
+    ]) assert.deepEqual(put(one, two), [1, { scene: 1, ...one }, [1]], JSON.stringify(two));
+    // and what the two come to is held to what each is: 70 words at most
+    const [, first, refused] = put({ say: `The fine is £90 ${'so '.repeat(40)}now. Pay by 3 May. Ring them if you cannot.` }, { say: `The fine is £70. Pay by 3 June ${'so '.repeat(40)}now. Ring them if you cannot.` });
+    assert.ok(first.say.startsWith('The fine is £90') && first.say.includes('Pay by 3 May.') && refused.includes(1));
+  });
+
+  // "The fine is £90" was heard over "Pay £70", and the reel passed as put right and was kept for the next to ask (25 Dec 2026)
+  it('is not taken as checked where a sum, a day or a time that left what is said is still shown', () => {
+    const fine = (say, more = {}) => ({ title: 'T', scenes: [{ title: 'The fine', caption: 'Pay £70 by Monday 3 May.', say: 'The fine is £70, by Monday 3 May at 10:30.', picture: { type: 'big', text: 'WAIT', sub: 'by post' }, ...more }], say });
+    const refused = ({ say, ...raw }, mend = {}) => { const found = mendsOf(raw, [{ scene: 1, say, ...mend }]); assert.equal(found.words[0].say, say, 'what is said is put right all the same'); return found.refused; };
+    const now = 'The fine is £90, by Monday 3 May at 10:30.', later = 'The fine is £70, by Friday 3 May at 9:00.';
+    assert.deepEqual(refused(fine(now)), [1], 'its caption');
+    assert.deepEqual(refused(fine(now), { caption: 'Pay £90 by Monday 3 May.' }), [], 'put right with it');
+    assert.deepEqual([refused(fine(later)), refused(fine('The fine is £70, by Monday 3 June at 10:30.')), refused(fine(later, { caption: 'Pay up.', title: 'Before 10:30' }))], [[1], [1], [1]], 'a weekday, a date, and a time in its title');
+    const counts = { caption: 'Pay up.', picture: { type: 'big', text: '£70', sub: 'by post' } };
+    assert.deepEqual([refused(fine(now, counts)), refused(fine(now, counts), { shows: { '£70': '£90' } })], [[1], []], 'the words on its picture');
+    assert.deepEqual(refused(fine('The fine went up from £70 to £90, by Monday 3 May at 10:30.')), [], 'the old sum told beside the new');
+    assert.deepEqual(refused(fine('Ring them: the number is on the screen.', { say: 'Ring them on 0300 123 2040.', caption: 'Ring 0300 123 2040.' })), [], 'a number to ring is shown and not said, as it should be');
+  });
+
   // the mender was never told of a number the picture counts up to, so it could not put it right: a line said £90 over a picture counting to £70 (24 Dec 2026)
   it('puts right a number the picture counts up to, and has its moves come at the words of the line as it is now', () => {
     const say = 'It is dearer from Monday, as the fine goes up to £70.', now = 'It is dearer from Friday, as the fine goes up to £90.', things = [{ id: 'fine', is: 'letter', spot: 'middle', label: 'The fine' }];
@@ -498,6 +539,24 @@ describe('a reel whose facts are checked', () => {
     assert.equal(asked.length, 1, 'only the one put right is checked');
     assert.equal(asked[0][1].place, 'GB-SCT', 'and is told where it was asked, for the rules that hold there');
     assert.deepEqual(said, [LINES[0], LINES[1], SUN, LINES[3]], 'and what it found is still put right before its line is read');
+  });
+
+  // one mend of 75 words, or a caption of 170 letters, and none of the reel's other mends were made (25 Dec 2026)
+  it('has every mend that fits made where one of them is too long, and is kept for nobody else', async () => {
+    const long = Array.from({ length: 75 }, () => 'salt').join(' '), rain = 'Rain slowly wears the rocks down, and rivers carry the salt to the sea.', wide = `${'Rivers '.repeat(24)}run.`;
+    const found = mendsOf(salty(), [{ scene: 1, say: `${long}.` }, { scene: 4, caption: wide }, { scene: 3, say: SUN, caption: 'The sun warms it.' }]);
+    assert.deepEqual([found.words.map(({ scene }) => scene), found.refused], [[3], [1, 4]], 'only the scenes whose mend is too long are refused');
+    // and where only the whole reel tells that one will not do: words its picture has no room for
+    const made = async (words) => {
+      const reels = new Reels({ store: freshStore(), record: readingRecord([]), video, facts: async () => ({ words, refused: 0, taught: null, questioned: 2, cents: 1 }), videoAfterVoice: false }), { id } = await reels.begin('Why is the sea salty'), raw = salty();
+      raw.scenes[1].picture = { type: 'table', rows: [['Rain', 'PART 2'], ['Rivers', 'Salt']] };
+      await reels.write(id, raw, { asked: 'Why is the sea salty?' });
+      await reels.idle();
+      const { scenes } = await reels.reel(id), key = (await reels.store.list('daybook')).find((one) => one.endsWith(`${id}.json`));
+      return { facts: (await reels.status(id)).facts, says: scenes.map(({ say }) => say), captions: scenes.map(({ caption }) => caption), shown: scenes.map(({ picture }) => picture.text ?? picture.rows[0][1]), mended: JSON.parse(await reels.store.get(key)).facts.mended };
+    };
+    const { facts, says, captions, shown, mended } = await made([{ scene: 1, say: `${long}.` }, { scene: 2, say: rain, caption: 'Rain.', shows: { 'PART 2': 'x'.repeat(400) } }, { scene: 3, say: SUN, shows: { BOILING: 'WARMING' } }]);
+    assert.deepEqual([facts, says, captions[1], shown.slice(0, 3), mended], ['unchecked', [LINES[0], rain, SUN, LINES[3]], 'Rain.', ['PART 1', 'PART 2', 'WARMING'], 2]);
   });
 
   it('notes in the day book what the check did and cost', async () => {

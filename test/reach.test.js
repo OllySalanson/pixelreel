@@ -35,6 +35,23 @@ describe('how far an answer holds, by rule', () => {
     for (const question of ['When do children start school?', 'How much is a prescription?', 'What are the rules for renting?', 'How do you register a birth?', 'When are the bank holidays?', 'How does income tax work?', 'How old is Scottish law?', 'When are the bins emptied?']) assert.ok(!sameInCountry(question), question);
   });
 
+  it('is never the whole UK for a court\'s order, a debt written off or a gas leak, which are asked for or rung about another way in Scotland or Northern Ireland', () => {
+    // a writer said "country" of them, and a reel with England's own order, or Great Britain's own number, was kept for all four (25 Dec 2026)
+    const spot = (question) => spotOf({ said: 'country', question, reel: says('So it is.'), place: 'GB-ENG' });
+    for (const question of ['What is a non-molestation order?', 'How does a molestation order work?', 'What is an occupation order?', 'How do people get divorced?', 'What happens after getting divorced?', 'How does child custody work?', 'What is joint custody?',
+      'What is a debt relief order?', 'How does debt relief work?', 'Can a debt be written off?', 'How do people get debts written off?', 'When do banks write off a debt?', 'What do you do about a gas leak?', 'Who fixes gas leaks?', 'What do you do if you smell gas?', 'Who do you ring about a smell of gas?',
+      'What do you do in a power cut?', 'Why do power cuts happen?']) {
+      assert.ok(!sameInCountry(question), question);
+      assert.deepEqual(spot(question), { place: 'GB-ENG', whole: false }, question);
+    }
+    for (const question of ['How does a gas boiler work?', 'Why does natural gas smell?', 'What is a noble gas?', 'How does the smell of bread spread?', 'How does a gas meter work?', 'Why do leaks drip?', 'What is a power of ten?', 'How does a power station work?', 'How are gems cut?', 'Why is a debt called a debt?', 'How do you write a poem?', 'What is alphabetical order?',
+      'Why are custard creams called that?', 'How does a relief map work?', 'How do you get a passport?']) {
+      assert.ok(sameInCountry(question), question);
+      assert.deepEqual(spot(question), { place: 'GB', whole: true }, question);
+    }
+    for (const question of ['Why does natural gas smell?', 'What is a noble gas?', 'How does a power station work?', 'How are gems cut?', 'How does a relief map work?']) assert.ok(sameEverywhere(question), question);
+  });
+
   it('is local for a reel that says so, whatever it was asked', () => {
     const asked = 'How does a kettle work?';
     for (const line of ['In Britain a kettle is on every worktop.', 'It costs £20.', 'It is about 20 dollars.', 'Ask your council.', 'Call 999.', 'It is illegal in some places.', 'It differs from country to country.', 'In most countries it is blue.', 'In the US it is slower.', 'See GOV.UK for more.', 'So when it is summer here, it is winter down under.', 'In January, it is deep winter.']) assert.ok(saysLocal(says(line), asked), line);
