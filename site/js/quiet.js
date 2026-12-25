@@ -32,7 +32,7 @@ const LEAVES = ['talk', 'low', 'street', 'food'];
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false, also = null } = {}) {
-    Object.assign(this, { said, own: Boolean(said) && ownWords(said) === said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, hurts: also, also: rule === 'die' ? also : null, heard: null, given: null, danger: null, waited: false, rung: false });
+    Object.assign(this, { said, own: Boolean(said) && ownWords(said) === said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, hurts: also, also: rule === 'die' ? also : null, heard: null, given: null, danger: null, waited: false, rung: false, drawn: false });
     // how the reel is told, 'grave', 'calm' or 'plain' (toldAs, src/grave.js): by what was asked, then by its scenes as they come, then by all of it
     this.told = said && said.length <= QUESTION_MOST ? toldAs({ title: said, scenes: [{}] }) : null;
   }
@@ -42,7 +42,8 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.reel) this.told = toldAs(play.reel) ?? 'plain';
-    else if (play?.pictures?.scenes?.length) this.told = toldBy(play.pictures.scenes.map((scene) => scene?.tone)) ?? 'plain';
+    else if (play?.pictures?.scenes?.length) Object.assign(this, { drawn: true, told: toldBy(play.pictures.scenes.map((scene) => scene?.tone)) ?? 'plain' });
+    else if (['grave', 'calm'].includes(play?.tone) && !this.drawn) this.told = play.tone;   // as its writer says, before there is a scene to go by
     if (play?.playful === true) this.playful = true;
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // a danger now that the rules did not hear, by what was typed: 999 first, as where they do. Never in place of somebody's own trouble whose lines say 999 first too; but those for a home, food or

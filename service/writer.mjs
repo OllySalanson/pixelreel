@@ -832,7 +832,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         messages
       }, { signal: stop.signal });
       ok(live.on('text', (_more, text) => {
-        const so = writtenSoFar(text), news = `${so.scenes} ${so.done.length} ${so.title}`;
+        const so = writtenSoFar(text), news = `${so.scenes} ${so.done.length} ${so.title}${so.tone ? ` ${so.tone}` : ''}`;
         // each whole scene starts the wait for the next afresh
         if (so.done.length !== whole) { whole = so.done.length; within(gapWithin, 'new scene'); }
         if (news !== shown) { shown = news; onProgress(so); }   // only when there is news

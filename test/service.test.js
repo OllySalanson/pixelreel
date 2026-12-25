@@ -2219,6 +2219,7 @@ describe('the service over HTTP', async () => {
   const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, picture: fakePicture });
   const limits = { reels: new RateLimit({ perHour: 1000, perDay: 1000 }), videos: new RateLimit({ perHour: 1000, perDay: 1000 }) };
   const server = createService({ reels, baseUrl: 'https://reels.example/', limits, trustProxy: true });
+  server.keepAliveTimeout = 60_000;   // a busy machine pausing the tests must not close a connection the next one reuses
   let local;
   before(async () => {
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));

@@ -12,7 +12,7 @@ import { REEL_FORMAT, reelFromData } from '../src/format.js';
 import { PEOPLE } from '../src/library.js';
 import { PICTURES } from '../src/pictures.js';
 import { clipLookup, ReelError } from '../src/reel.js';
-import { drawsNobody, moods, nobodyIn, realIn, stillKept } from '../src/grave.js';
+import { drawsNobody, moods, nobodyIn, realIn, stillKept, tidySaid } from '../src/grave.js';
 import { drawingOf, STAGE_MAX } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
 import { flagsNow, plainCards, saysName, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
@@ -817,7 +817,7 @@ export class Reels {
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
     if (overfull(given)) throw new ReelError([`This holds far more than a reel can: at most ${LIMITS.scenes} scenes, and ${STAGE_MAX.things} things and ${STAGE_MAX.moves} moves on a stage.`]);
-    const pictured = await this.pictured(plainDashes(given));
+    const pictured = await this.pictured(tidySaid(plainDashes(given)));
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
@@ -1306,7 +1306,7 @@ export class Reels {
     const checked = checkedOf(said);
     if (takes && this.pictures === 'cards' && Object.hasOwn(given, 'wishes')) rest.wishes = wishes;   // not taken with the cards: the checks say so
     // the website's reels are all one format, the service's to name: one named wrongly ("pixelreel") is not written again for that
-    const named = plainDashes(takes ? rest : given), formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
+    const named = tidySaid(plainDashes(takes ? rest : given)), formatted = named !== null && typeof named === 'object' && !Array.isArray(named) ? { ...named, format: REEL_FORMAT } : named;
     // a scene that says what another said goes back to its writer before its pictures are found or a line of it read
     const repeated = repeats(formatted);
     if (repeated.length) throw new ReelError(repeated);
@@ -1759,15 +1759,15 @@ export class Reels {
   }
 
   /**
-   * Notes how far the writing of a reel started with begin() has got: { title, scenes, done },
-   * its name once it has one, how many scenes are written, and those written whole. Kept in
+   * Notes how far the writing of a reel started with begin() has got: { title, scenes, done, tone, real },
+   * its name once it has one, how many scenes are written, those written whole, and what its writer says of it, if anything. Kept in
    * memory only, for its page to show while it waits (progress(), sketches()): it changes many
    * times a second, and matters to nobody once the reel is written.
    */
-  note(id, { title = null, scenes = 0, done = [] }) {
+  note(id, { title = null, scenes = 0, done = [], tone = null, real = null }) {
     const before = this.notes.get(id);
-    this.notes.set(id, { title, scenes, done, soon: before?.soon ?? null });
-    if (done.length && done.length !== before?.done.length) this.sketch(id, title, done);
+    this.notes.set(id, { title, scenes, done, tone, soon: before?.soon ?? null });
+    if (done.length && done.length !== before?.done.length) this.sketch(id, title, done, { tone, real });
     if (done.length >= SOON && (before?.done.length ?? 0) < SOON) this.during('what kind of moment a reel is, so far', this.judgeSoon(id, title, [...done]));
   }
 
@@ -1827,11 +1827,11 @@ export class Reels {
   /**
    * Gives the scenes of a reel still being written that are written whole (`done`) the
    * pictures the bank has for what they name, as the written reel will have them, for its page
-   * to draw while it waits (sketches()). Never throws: without them the page draws none.
+   * to draw while it waits (sketches()), told as its writer says (`said`: { tone, real }). Never throws: without them the page draws none.
    */
-  async sketch(id, title, done) {
+  async sketch(id, title, done, said = {}) {
     try {
-      const given = plainDashes({ title: title ?? 'A pixel reel', scenes: done });
+      const given = tidySaid(plainDashes({ title: title ?? 'A pixel reel', ...(said.tone ? { tone: said.tone } : {}), ...(said.real ? { real: said.real } : {}), scenes: done }));
       const raw = this.bank && this.pictures !== 'cards' ? (await this.bank.fill(given)).raw : given;
       // the most scenes kept: a fill begun later may end sooner, and the reel may be written by now. Each is laid out as it
       // will play (layout.mjs), so a walk onto something is never seen while it waits and then mended
@@ -1870,8 +1870,8 @@ export class Reels {
   }
 
   /**
-   * How far a reel that is not ready has got, for its page to show: { written, title } (how
-   * many scenes Claude has written so far, and the reel's name once it has one) while it is
+   * How far a reel that is not ready has got, for its page to show: { written, title, tone } (how
+   * many scenes Claude has written so far, the reel's name once it has one, and whether its writer says it is grave or calm) while it is
    * being written; { ahead, readyIn } (how many reels have their voice before it, and in how many seconds it may be played, where
    * the last few say: lineIn) while it waits to be recorded;
    * or nothing. How far the recording itself has got is kept in the reel's status
@@ -1880,7 +1880,7 @@ export class Reels {
   progress(id) {
     id = this.beside.get(id) ?? id;   // one begun beside another is as far on as that one
     const note = this.notes.get(id);
-    if (note) return { written: note.scenes, ...(note.title ? { title: note.title } : {}) };
+    if (note) return { written: note.scenes, ...(note.title ? { title: note.title } : {}), ...(note.tone ? { tone: note.tone } : {}) };
     const job = this.queue.find((each) => each.id === id && each.kind === 'voice');
     if (!job) return {};
     const kind = this.slotOf(job), line = this.queue.filter((each) => this.slotOf(each) === kind);
