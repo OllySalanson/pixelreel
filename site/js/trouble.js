@@ -9,7 +9,7 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { dangerIn, filmDanger } from './danger.js';
-import { alsoTrouble, mayShake } from './also-trouble.js';
+import { alsoTrouble, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
 import { isStalked, plainlyStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
@@ -746,8 +746,13 @@ export const troubleIn = (words) => atOnce(readTrouble(words));
  * while it read one long page of somebody's own every other visitor waited (25 Dec 2026).
  */
 export function* readTrouble(words) {
+  const kind = yield* rulesHear(words);
+  return kind === null || kind === 'talk' ? unheard(words) ?? kind : kind;
+}
+/** The same without also-trouble.js, which is all that an emergency is weighed against (readEmergency). "Lads on the bus punched me after the football" lost its 999, as that had made it a child's own trouble (25 Dec 2026). */
+function* rulesHear(words) {
   const kind = yield* hears(words);
-  if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? unheard(words) ?? kind;
+  if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? kind;
   // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it: but only where it is said in so many words. "My stepdad removed my
   // pants and touched my privates" was taken for a girl being cut, and lost Childline from the top (25 Dec 2026)
   return ['child', 'home'].includes(kind) ? plainlyIn(words) ?? kind : kind;
@@ -857,14 +862,16 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
 export const emergencyIn = (given) => atOnce(readEmergency(given));
 export function* readEmergency(given) {
   const heard = yield* readsEmergency(given);
-  // "baby won't stop crying, I'm going to shake him" had only somebody to talk to, where "I'm going to hurt him" opens on 999 (25 Dec 2026)
-  return [null, 'unsure'].includes(heard) && typeof given === 'string' && given.length <= MOST && mayShake(mended(ownWords(given))) && [null, 'talk'].includes(yield* readTrouble(given)) ? 'harm' : heard;
+  if (![null, 'unsure'].includes(heard) || typeof given !== 'string' || given.length > MOST) return heard;
+  // "baby won't stop crying, I'm going to shake him" had only somebody to talk to, where "I'm going to hurt him" opens on 999, and a baby gone blue with no heartbeat had how sorry we are (25 Dec 2026)
+  const said = mended(ownWords(given)), also = mayBeSaved(said) ? 'sign' : mayShake(said) ? 'harm' : null;
+  return also && [null, 'talk'].includes(yield* rulesHear(given)) ? also : heard;
 }
 function* readsEmergency(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
   // a danger first, as it says what to do as well; but one from somebody they know, or somebody touched, is their own trouble, which has who to ring about that too. Whoever is followed may have them there now, so theirs stays 999, with who to ring under it where it goes on (alsoIn)
-  if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(yield* readTrouble(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
-  if (kind === 'unsure' && !harm && onlyAThing(words) && !(yield* readTrouble(given))) return null;
+  if (danger && !(danger === 'crime' && ![null, 'talk', 'stalked'].includes(yield* rulesHear(given)) && (TOUCHED.test(tidied(words)) || !STRANGER.test(tidied(words))))) return danger;
+  if (kind === 'unsure' && !harm && onlyAThing(words) && !(yield* rulesHear(given))) return null;
   return kind !== 'sign' && harm ? 'harm' : kind;
 }
 

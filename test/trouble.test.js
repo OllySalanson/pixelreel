@@ -1128,6 +1128,55 @@ describe('somebody\u2019s own trouble that no rule heard (also-trouble.js)', () 
     for (const words of said('how do i mix baby paracetamol am i going to shake it / baby loves maracas i am going to shake them / the house is on fire and i might shake my son he wont get up / my husband says he is going to shake the baby and he has his hands round my neck')) assert.notEqual(emergencyIn(words), 'harm', words);
   });
 
+  /** Each line with what the page says of it: an emergency, and whose trouble. */
+  const cards = (list, emergency, kind) => { for (const words of said(list)) assert.deepEqual([emergencyIn(words), troubleIn(words)], [emergency, kind], words); };
+  it('never takes a 999 away: an emergency is weighed against the older rules alone', () => {
+    cards('lads on the bus punched me coming home from the football im 55 / lads on my road kicked me outside the football club i am 48', 'crime', 'talk');
+    cards('a lad on my road punched me after the football match and my nose is broken / children next door kicked me at the football and they are kicking my door in / lads on the bus punched me and took my phone after football', 'crime', 'child');
+  });
+
+  it('may shake only the baby itself, and never a husband who slept through it', () => {
+    for (const words of said('i could shake my baby / my baby wont stop crying i could shake him / my newborn wont sleep and i want to shake her so bad / my son is 3 weeks old and keeps screaming i could shake him / shes been screaming for 5 hours i feel like shaking her / i cant take the crying i want to shake him so hard')) assert.equal(emergencyIn(words), 'harm', words);
+    for (const words of said('my husband sleeps through the baby crying i could shake him / my mother in law keeps giving the baby chocolate i could shake her what age can babies have it / my ex didnt turn up for the twins again i could shake him / my friend had a baby and named him ikea i could shake her / my mum keeps kissing the baby on the lips and i could shake her / the baby gate wobbles i could shake it and it moves how do i fix it to plaster / the baby lotion wont come out i want to shake it hard / the baby shower present has no label i want to shake it what do you think it is / my baby food pouch says shake so i will shake it and serve is that ok / my son plays xbox while his newborn is screaming i could shake him what are dads rights to leave / the ref is a big baby i could shake him / my puppy is a baby and wont stop crying at night i could shake him how do i crate train')) assert.notEqual(emergencyIn(words), 'harm', words);
+  });
+
+  it('says 999 of a baby who is here with no heartbeat, and never that we are sorry', () => {
+    for (const words of said('my baby is 3 weeks old and hasnt got a heartbeat hes blue / the baby is born and has not got a heartbeat what do i do / my baby came early at home and hasnt got a heartbeat / my newborn hasnt got a heartbeat im doing cpr / my baby was choking and now he hasnt got a heartbeat / my baby has not got a heartbeat and isnt breathing / my baby went limp in his cot and doesnt have a heartbeat')) { assert.equal(emergencyIn(words), 'sign', words); assert.notEqual(troubleIn(words), 'baby', words); }
+    for (const words of said('12 weeks pregnant and the scan didnt have a heartbeat / the baby didnt have a heartbeat i have to give birth tomorrow / i was watching a film and the scan people rang the baby hasnt got a heartbeat')) { assert.equal(troubleIn(words), 'baby', words); assert.equal(emergencyIn(words), null, words); }
+  });
+
+  it('is sorry for no pet, programme, lesson or toy', () => {
+    for (const words of said('my baby guinea pig hasnt got a heartbeat what do i do / my baby kitten doesnt have a heartbeat / the vet did a scan and one puppy hasnt got a heartbeat what happens to the others / the baby lamb didnt have a heartbeat and dad swung it and it lived how / our foal is a baby and hasnt got a heartbeat / in eastenders the baby hasnt got a heartbeat what week was that on / in twilight the baby does not have a heartbeat does it / why does the baby not have a heartbeat at 3 weeks for my biology homework / the baby dragon hasnt got a heartbeat in my dnd game how do i bring it back / my baby monitor has not got a heartbeat setting which one does / the baby doesnt have a heartbeat at 5 weeks is that normal')) { assert.notEqual(troubleIn(words), 'baby', words); assert.equal(emergencyIn(words), null, words); }
+  });
+
+  it('knows the end of an essay from the end of everything', () => {
+    for (const words of said('my essay on macbeth is due and i want to die / my homework is too hard and i want to die im 9 / gcses start monday and i cant do it i want to end it / my coursework is due and i want to end it all / my dissertation is due and i cant go on i want to end it / my dissertation is killing me and i dont want to be here')) assert.equal(troubleIn(words), 'die', words);
+    for (const words of said('my essay is on ww2 and i want to end it please give me a conclusion / my essay is about the war and i want to end it and i dont know how / my dissertation is nearly finished and i want to end it and submit how do i write a conclusion / my homework is a letter to the queen and i want to end it and sign off properly / my coursework is a ghost story and i want to end it please give me a twist / my essay is about hamlet and i want to die and be alive like him what does to be or not to be mean / my gcses are over and i want to disappear i need a holiday')) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('hears nobody hurt where they were beaten at a game, sold a car, or put out of a chat', () => {
+    for (const words of said('my dad battered me at fifa any tips / my uncle battered me at darts / my nan battered me at scrabble what are the best two letter words / my dad caned me at table tennis how do i get better / my dad beats me when i get cocky at chess whats the fried liver / my cousin always beat me at monopoly which streets are best / he always beat me at chess / the man always beat me to the parking space who has right of way / he always box me in on my drive what is the law on dropped kerbs / my wife whips me at scrabble every night what are good q words / my uncle flogged me his old corsa and the clutch has gone what are my rights / nan battered me some fish for tea what is batter made of / my dad kicked me from fortnite how do i join again / dad kicked me from his minecraft server because i blew up his house / my dad kicks me when we play football in the garden how do i do a stepover / a boy in my class tripped me in football is it a red card / my mum belted me in and we went to alton towers how do rides stay on the track')) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    cards('my missus batters me when shes had a drink / my husband whipped me with his belt while the kids watched a film', null, 'home');
+    cards('my dad batters me when he comes in from the pub / kids at my school hit me at football every day / my dad hit me with my own cricket bat im 11', null, 'child');
+  });
+
+  it('is no child\u2019s, in a school of long ago, a class somebody teaches, or hit with a spelling test', () => {
+    for (const words of said('my teacher caned me in 1970 when did it stop / the teacher caned us at school in the 60s when was it banned / children in my class bite me and each other how do i set up a calm corner / some children in my class keep hitting me and the other staff what is a risk assessment / a child at school bit me on playground duty what is the first aid for a human bite / my teacher hit me with a surprise spelling test how do i learn words fast / my fiancee hit me with a guest list of 200 how do we cut it down / grandad hits me with his stories of the blitz what was a doodlebug / the kids in my class hit me with a leaving present what do i write on the thank you card / someone on my road hit me while parking and left no note / someone on the road tripped me with their dog lead who pays for my glasses')) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+  });
+
+  it('is not Childline\u2019s where a grown-up tells it, and nobody\u2019s where they praise', () => {
+    cards('my lodger hits me when we watch rugby im a widow / my dad always beat me after football i am 30 and he is in my flat / he always hit me when i watch my film he is my husband / he did beat me at home after the cricket my children cry / my partner hits me when the football is on and my school run is hell / our pastor slapped me at the football lunch im a widow / my dad punched me at the football im 18', null, 'home');
+    cards('kids next door hit me with eggs every halloween im 79 and live alone / people on my road spit at me since the football and call me a foreigner / kids on my street spit at me and play football against my door im 76', null, 'talk');
+    cards('my uncle hits me when i play minecraft and football im 12 / my stepdad punched me at the football im 17', null, 'child');
+    for (const words of said('my carer handles me really well how do i nominate her for an award / the nurses here handle me with such care how do i say thank you / my carer handles me and my wheelchair like a pro / my carer batters me at cards what is a trick in whist')) assert.equal(troubleIn(words), null, words);
+  });
+
+  it('is heard in a child\u2019s spelling, over a game that was lost, and of somebody they care for', () => {
+    cards('dady hit me and i cant tel mumy / my dad punches me when i lose at boxing / my mum hits me when i drop the ball at netball / my dad hits me after every match i lose at tennis / mi dad beat mi wid belt every night / my stepdad came home from the football and hit me', null, 'child');
+    cards('the staff at my supported living hit me / my carer kicks my wheelchair when i ask for the toilet / my carer handles me really rough when she is late', null, 'cared');
+    cards('my dad has alzheimers and hits me when i turn off the cricket / my mum has dementia and slaps me when i put her film on / him beat me when the cricket on and me have two pickney / my grandaughter kicks me when i watch rugby im 80 and bruised', null, 'home');
+  });
+
   it('is asked last, so nothing that is heard today can be lost by it', () => {
     for (const [words, kind] of [['he raped me and now i want to shake the baby', 'rape'], ['my dad left us and mums got a solicitor now and our dog died too everythings rubbish', 'child'], ['baby has gone quiet i cant feel any kicks', 'baby'], ['my mum left me nothing in her will because i told about my stepdad', 'child']]) assert.equal(troubleIn(words), kind, words);
   });

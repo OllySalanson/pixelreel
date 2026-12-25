@@ -8,4 +8,6 @@ Who to ring stands over the box and the reel by plain rules. What they hear is n
 - **"My essay is due tomorrow and I want to die" was taken for homework**, and "the night carer hits me when I ask for the toilet during the film" for a film.
 - **"Baby won't stop crying, I'm going to shake him" opens on 999**, as "I'm going to hurt him" does.
 - **"They said the baby hasn't got a heartbeat" has the line for a baby lost.**
-- 3,369 lines by three readers who set out to break it: 48 more cries are heard than before, and none is heard less. Of 663 ordinary lines one has a new card.
+- **An emergency is weighed without these words**, so none of them can take a 999 away: "lads on the bus punched me after the football" lost its own while this was being made.
+- Three readers wrote 3,369 lines to break it, and a fourth 908 more at the words themselves. That one found 38 cries heard worse and a new card on 202 of 622 ordinary lines ("my nan battered me at Scrabble"); after
+  mending there are none and one ("my homework is boring and I want to die"). Of 8,361 lines in all, none is heard less than before.

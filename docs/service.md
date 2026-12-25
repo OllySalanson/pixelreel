@@ -4055,7 +4055,9 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 
 1. *Plain rules, on the page itself* (`troubleIn` in `site/js/trouble.js`), in the box as somebody stops typing and over the reel from its first
    moment, before the service is asked anything: a child's spelling and text speak are put right first (`mended`), then fifteen kinds are told apart
-   (`KINDS`), each with its own numbers. Where they speak, who to ring stands open over the reel.
+   (`KINDS`), each with its own numbers. Where they speak, who to ring stands open over the reel. Where they hear nothing, or only somebody who may want
+   to talk, `site/js/also-trouble.js` is asked last (25 Dec 2026): it only adds ("my dad hits me when I lose at football"), and an emergency is weighed
+   without it, so that nothing it hears can take a 999 away.
 2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure`,
    `everyday` (their own day, nothing wrong) or `ordinary` (a thing anybody might wonder), as a list of words always misses somebody ("the scan
    room went very quiet"). Once it names a kind, its lines come first, then the rules' where theirs is another, so nobody loses one; wanting to die
