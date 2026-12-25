@@ -64,6 +64,7 @@ import { paceReel } from './pacing.mjs';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, lengthOf, READING, readerOf } from './reels.mjs';
 import { evenly, louder, spoken } from './spoken.mjs';
 import { oneQuestion } from './try.mjs';
+import { namesBefore } from '../scripts/voices.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -555,9 +556,10 @@ export class Saved {
     const own = readerOf(copy.manifest), asIs = async () => (had && await this.handOut(entry, at, had, options)) || this.handOut(entry, copied, entry, options);
     const under = `${copied}${mended.mark(copy.reel)}.${narrator}`, of = anew ? { ...entry, taught: mended.taught(copy.reel, entry.taught) } : entry;
     for (const who of new Set(entry.example && !chosen ? [narrator, this.reels.usual, 'peter'] : [narrator])) {
-      if (who === own && !anew) return asIs();
-      const whole = `${copied}${mended.mark(copy.reel)}.${who}`, read = (await this.json(`${whole}/${READING}`)) ?? (await this.once(whole, () => this.piece(entry, of, words, who, whole))), before = read ? await this.handOut(entry, whole, read, options) : null;
+      if (who === own && !anew && !evenly(copy.manifest).some(({ quiet }) => quiet)) return asIs();
+      const whole = `${copied}${mended.mark(copy.reel)}.${who}`, read = (await this.json(`${whole}/${READING}`)) ?? (await this.pieced(entry, of, words, who, whole)), before = read ? await this.handOut(entry, whole, read, options) : null;
       if (before) return before;
+      if (who === own && !anew) return asIs();   // a third as loud as the rest, as it cannot be made louder just now, but nobody waits for it, and nothing is paid
     }
     const name = new RegExp(`\\b${languageName(own)}\\b`);
     if (narrator !== own && copy.reel.scenes.some((scene) => name.test(`${scene.title ?? ''} ${scene.caption ?? ''} ${scene.say ?? ''}`))) return chosen ? null : asIs();
@@ -615,6 +617,11 @@ export class Saved {
     const given = await this.reels.adopt(at, of, options);
     if (given && FILM_KINDS.some((kind) => given[kind] === 'queued') && !given.end) this.afterwards(() => this.addVideo(given.id, entry, at), "a kept reel's video could not be kept with it");
     return given;
+  }
+
+  /** piece(), done once for everybody who asks for it together, and null where it could not be kept: with that thrown on, somebody who pressed one of our own films had a new reel written for them, which is paid for. */
+  async pieced(entry, of, raw, who, under) {
+    return this.once(under, () => this.piece(entry, of, raw, who, under)).catch((err) => { this.log(`saved: ${under} could not be put together: ${err.message}`); return null; });
   }
 
   /** beginReading()'s reading afresh of what is kept of `entry` at `at`, `of` being what is known of it and `raw` the reel to be read, by `how.reader` (`how` goes to Reels.adopt): the reel being read, or null where it cannot be read now. */
@@ -990,6 +997,19 @@ export class Saved {
   played(manifest) {
     const same = readerOf(manifest) === readerOf(this.ours.manifest);
     return evenly(manifest).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
+  }
+
+  /**
+   * The recording that a page of thing to try `question` knows as `file`, where its voice of today has none of that name (soundOf()), or null: whoever had the page open as a line of it was put
+   * right, or was made as loud as the rest, or somebody else came to read it, asks by the names of before, and heard nothing at all (25 Dec 2026).
+   */
+  async soundBefore(question, file) {
+    const entry = await this.offering(question, UK);
+    for (const one of entry ? await this.readings(entry) : []) {
+      const clip = one.clips.find((clip) => clip && [clip.file, ...namesBefore(clip.text, one.manifest)].includes(file)), sound = clip && await this.soundOf(one, clip.file);
+      if (sound) return sound;
+    }
+    return null;
   }
 
   /** What `work` comes to, done once for everybody who asks for it by `key` while it is being done: thirty pressing one film together each made all of it, and the bucket takes one name about once a second. */

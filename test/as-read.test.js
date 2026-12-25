@@ -43,6 +43,17 @@ describe('a line as the voice is given it', () => {
     ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],
     ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
   ]));
+  it('has whose dollars they are, and the pence of an old bill after a dash', () => reads([
+    ['It costs C$180.', 'It costs one hundred and eighty Canadian dollars.'],
+    ['HK$250 and S$12.40, or A$1.', 'two hundred and fifty Hong Kong dollars and twelve Singapore dollars forty, or one Australian dollar.'],
+    ['NZ$20-NZ$30, US$3 million, a CA$60 fine.', 'twenty New Zealand dollars to thirty New Zealand dollars, three million US dollars, a sixty Canadian dollar fine.'],
+    ['It costs $180.', 'It costs one hundred and eighty dollars.'],
+    ['You owe £1,204-36.', 'You owe one thousand two hundred and four pounds thirty-six.'],
+    ['It was £1,204.36, and is £120-14 days to pay it.', 'It was one thousand two hundred and four pounds thirty-six, and is one hundred and twenty pounds-14 days to pay it.'],
+    ['Tickets are £12-15, or £100-150 for a box.', 'Tickets are twelve pounds to fifteen pounds, or one hundred pounds to one hundred and fifty pounds for a box.'],
+    ['Quote ref 0455217789.', 'Quote ref oh four five five two, one seven seven, eight nine.']
+  ]));
+
   it('has a helpline as its own number, whatever number comes after it', () => reads([
     ['Childline is 0800 1111 24 hours a day.', 'Childline is oh eight hundred, one one one one, 24 hours a day.'], ['Ring 0800 1111 9am to 3am.', 'Ring oh eight hundred, one one one one, 9am to 3am.'],
     ['Ring 0800 111 999 24 hours a day.', 'Ring oh eight hundred, one one one, nine nine nine, 24 hours a day.'], ['Ring 0300 123 6600 8am to 8pm.', 'Ring oh three hundred, one two three, six six oh oh, 8am to 8pm.'],
@@ -101,6 +112,26 @@ describe('a line as the voice is given it', () => {
     // and what only looks like one
     ['It is number 180 on the list.', 'It is number one hundred and eighty on the list.'], ['It is in a room 200 metres long.', 'It is in a room two hundred metres long.'], ['Type 500 words.', 'Type five hundred words.'],
     ['Contracts for the year ending 2027.', 'Contracts for the year ending twenty twenty-seven.'], ['111 people came.', 'one hundred and eleven people came.'], ['It is 105 degrees.', 'It is one hundred and five degrees.']
+  ]));
+
+  it('has what is measured or counted as a sum, and never as a year is said', () => reads([
+    ['Your loan is 1250 pounds.', 'Your loan is one thousand two hundred and fifty pounds.'],   // "twelve fifty pounds" is £12.50 to whoever hears it
+    ['Drink 1250ml a day.', 'Drink one thousand two hundred and fifty millilitres a day.'],
+    ['1250 people came, 1250 years ago.', 'one thousand two hundred and fifty people came, one thousand two hundred and fifty years ago.'],
+    ['In 1945 people danced in the streets.', 'In nineteen forty-five people danced in the streets.'],
+    ['In 1724 Fahrenheit made his scale. Iron melts at 1538 Celsius.', 'In seventeen twenty-four Fahrenheit made his scale. Iron melts at one thousand five hundred and thirty-eight Celsius.'],
+    ['Arrive by 2130, or at 2105.', 'Arrive by twenty-one thirty, or at twenty-one oh five.']
+  ]));
+
+  it('has the figures of a card or an account as they are written, and no reading, sum or date taken for a name', () => reads([
+    ['Your card ending in 4821 was used.', 'Your card ending in four eight two one was used.'],
+    ['Your fixed deal, ending 2027, is safe.', 'Your fixed deal, ending twenty twenty-seven, is safe.'],
+    ['If the top number is 140 or more, see your GP.', 'If the top number is one hundred and forty or more, see your GP.'],
+    ['The Atlantic began to form 180 million years ago.', 'The Atlantic began to form one hundred and eighty million years ago.'],
+    ['Diamonds form 150 to 200 kilometres down.', 'Diamonds form one hundred and fifty to two hundred kilometres down.'],
+    ['It is a flat 500 pound fee, but Flat 204.', 'It is a flat five hundred pound fee, but Flat two oh four.'],
+    ['Use a box 120cm wide.', 'Use a box one hundred and twenty centimetres wide.'],
+    ['Call (212) 555-0190.']
   ]));
 
   it('has no number so that is rung, is money, or stands with something it goes with', () => reads([

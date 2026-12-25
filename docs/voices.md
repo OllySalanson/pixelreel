@@ -110,8 +110,9 @@ Peter is given every plain number from a hundred up, and every year and temperat
 programs wrote down what they heard: as figures 14 of the 40 were wrong, "206 bones" as 26, 1,665 as "one", 1914 as
 "nineteen", and in words none was. Below a hundred, with a point or a per cent, he had every one right as it is
 written, so those are left. A number that is a name is given him figure by figure (`NAMED`): "account ending 4821" was
-42021 at every reading, and "Room 204" two out of four. One with a unit or a letter against it is left. Kokoro is given them as they are, as it was. A recording is named by the words it was given, so one read before this has the name it had then
-(`namesBefore` in `scripts/voices.mjs`), and is still found by it.
+42021 at every reading, and "Room 204" two out of four. One with a unit or a letter against it is left. Kokoro is given them as they are, as it was. A recording is named by the words it was given, so one read before this has the name it had then,
+and is still found and played by it (`namesBefore` in `scripts/voices.mjs`); only where a line of its reel is changed is each with such a number in it read again, as one in three was wrong. What is
+measured or counted (`MEASURES`, `MANY`) is said as a sum, never as a year is: "your loan is 1250 pounds" was "twelve fifty pounds", which is £12.50 to whoever hears it.
 
 A line Pocket TTS still stops dead in, which is one read in under 0.03 seconds a letter, is read again, three times
 at most, and the longest is kept (`scripts/pocket_speak.py`).
