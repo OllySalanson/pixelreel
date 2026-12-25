@@ -8372,10 +8372,10 @@ const RUNS_FROM = POUR.lift + POUR.tip * 0.7, RUNS_TO = POUR.lift + POUR.tip + P
  * while the picture is held still (px.still in kit.js: less motion asked for, or before Play). At the
  * end of its scene a fight may be between two blows, and a meal eaten.
  */
-const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7 };
-/** The moves held at their moment, and what takes a thing away from one (heldStill). */
+const HELD = { fight: ROUND.draw + ROUND.rush + 0.1, eat: MEAL.first + 0.42, pour: RUNS_FROM + POUR.run * 0.7, launch: LASTS.rumble + LASTS.climb * 0.5, burst: 0.32 };
 /** The pixel size of the last thing on the stage once it has shrunk, as what falls has: it stays, small, as an empty place shows nothing for the rest of its line (lastLeft). */
 const STAYS = 2;
+/** The moves held at their moment, and what takes a thing away from one (heldStill). */
 const DEEDS = ['fight', 'change', 'eat', 'pour', 'orbit'], OVER = ['walk', 'leave', 'shrink', 'launch', 'break', 'burst', 'crash', 'cheer'];
 /** The moves that end a fight, or an orbit, for the thing that makes them: it does something else with itself from then on. */
 const ENDS = { fight: ['walk', 'leave', 'shrink', 'launch', 'break', 'crash', 'fight', 'orbit', 'cheer', 'eat', 'pour'], orbit: ['walk', 'launch', 'break', 'crash', 'fight', 'orbit', 'pour'] };
@@ -8443,7 +8443,8 @@ function heldStill(p) {
     const who = m.who ?? m.on;
     return !OVER.includes(m.do) || who === undefined || taken(who) || !p.moves.some((d, i) => DEEDS.includes(d.do) && after(i, j) && [d.who, d.from, d.to].includes(who));
   });
-  return { p: { ...p, moves: p.moves.filter((_, j) => keeps[j]) }, times: times.filter((_, j) => keeps[j]) };
+  // and one that lifts off is held on its way up, unless somebody else has its place
+  return { p: { ...p, moves: p.moves.flatMap((m, j) => (keeps[j] ? [m.do === 'launch' && taken(m.who) ? { ...m, over: true } : m] : [])) }, times: times.filter((_, j) => keeps[j]) };
 }
 
 /** When whatever move `i` has things `ids` doing is over: the next move (ENDS) in which one of them does something else, or never. */
@@ -8565,7 +8566,7 @@ function layout(t, p, times, drawn, still = false) {
       // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
       if (to < th.x && th.walking) th.flip = !isBrought(th, drawn) && (th.flip === true || isSomeone(th) || GOES.has(th.is));
     }
-    if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, rests: rests[i], into: m.to });
+    if (['grow', 'shrink', 'launch', 'break', 'shake', 'crash', 'spin', 'beat', 'cheer', 'burst'].includes(m.do)) th.events.push({ do: m.do, at, again: m.again === true, rests: rests[i], into: m.to, ...(m.over ? { over: true } : {}) });
     if (m.do === 'crash' && things.has(m.to)) things.get(m.to).events.push({ do: 'hit', at: at + LASTS.rush });
     if (m.do === 'fight' && things.has(m.to) && m.to !== m.who) {
       const until = overAt(p.moves, times, i, [m.who, m.to]);
@@ -8660,7 +8661,7 @@ function pose(t, th, things, drawn, still = false) {
   const out = { dx: 0, dy: 0, k: 1, angle: 0, broken: null, shaking: false, shown: true, labelled: true };
   const f = Math.floor(t * 30), jitter = (amp, salt = 0) => Math.round((noise(f * 7 + th.index * 13 + salt) * 2 - 1) * amp);
   for (const e of th.events) {
-    const since = still && t >= e.at && t < (e.until ?? Infinity) ? HELD[e.do] ?? t - e.at : t - e.at;
+    const since = still && t >= e.at && t < (e.until ?? Infinity) && !e.over ? HELD[e.do] ?? t - e.at : t - e.at;
     if (e.do === 'grow') {
       if (since < 0) { out.shown = false; out.labelled = false; continue; }
       out.k *= easeOut(clamp01(since / LASTS.grow));
@@ -8684,6 +8685,7 @@ function pose(t, th, things, drawn, still = false) {
         out.dy -= Math.round(k * k * (th.feet + 30));
         out.dx += Math.round(dir * k * 90);
       }
+      if (still && !e.over) { const most = 318 - th.w / 2 - th.x, least = 2 + th.w / 2 - th.x; out.dx = Math.round(Math.max(Math.min(least, 0), Math.min(Math.max(most, 0), out.dx))); }   // held on its way, it is all in the picture
       if (th.top + out.dy + th.h < 0 || th.x + out.dx + th.w / 2 < 0 || th.x + out.dx - th.w / 2 > 320) out.shown = false;
     } else if (e.do === 'break') {
       out.broken = clamp01(since / (LASTS.crack + LASTS.shatter));
@@ -9464,6 +9466,8 @@ const LEAST = 24;
 /** How far up something that would go `far` over row `from` may go, `big` itself: all the way in the whole picture, and drawn closer no further than is seen. */
 const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Math.max(LEAST, Math.min(far, from - px.top - big)) : far);
 
+/** What goes on round a thing for as long as it is there. */
+const AROUND = ['glow', 'rise', 'burn', 'fall'];
 /**
  * Draws what happens to thing `th` behind it (`behind`, true) or over it: the moves `on` it
  * whose pictures are not the thing itself (a glow, flames, a burst, puffs rising), and the
@@ -9471,9 +9475,11 @@ const roomOver = (px, from, far, big) => (px.measuring ? LEAST : px.top > 0 ? Ma
  */
 function drawEvents(t, px, p, times, things, behind, drawn, still) {
   p.moves.forEach((m, i) => {
-    const at = times[i], since = t - at, rests = still ? Infinity : restsAt(p, times, i);
+    const at = times[i], since = still && t >= at && !m.over ? HELD[m.do] ?? t - at : t - at, rests = still ? Infinity : restsAt(p, times, i);
     if (since < 0) return;
     const th = things.get(m.on ?? m.who);
+    // nothing goes on round a thing that has gone: a fire burnt on where a log had been (25 Dec 2026)
+    if (th && AROUND.includes(m.do) && (t >= th.gone + 0.3 || (th.pose.shown === false && t >= th.from))) return;
     if (m.do === 'fall' && !behind) { if (th) falling(t, px, m, i, since, th, drawn); else px.unmoved(() => falling(t, px, m, i, since, null, drawn)); }
     if (m.do === 'cheer' && m.who === undefined) {
       if (!behind) for (const one of things.values()) if (isSomeone(one)) cheered(t, px, one, at, rests);
@@ -9934,12 +9940,15 @@ function countSays(m) {
   return before + (maybeYear(m) || !/^-?\d+(\.\d+)?$/.test(said) ? said : said.replace(/^-?\d+/, (whole) => whole.replace(/\B(?=(\d{3})+$)/g, ','))) + after;
 }
 
-/** A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. */
-function flying(t, px, m, a, b, at, rests, wall, drawn) {
-  const takes = 1.4, since = t - at, k0 = (m.again ? inRound(since, takes + 0.4, rests) : since) / takes;
-  if (k0 < 0 || k0 > 1) return;
+/**
+ * A small icon that flies from one thing to another; with a barrier between them, it bounces back off it. `held`, 0 to 1, is
+ * where on its way it is held while the picture is held still: a letter that was sent was in none of those (25 Dec 2026).
+ */
+function flying(t, px, m, a, b, at, rests, wall, drawn, held = null) {
+  const takes = 1.4, since = t - at, k0 = held ?? (m.again ? inRound(since, takes + 0.4, rests) : since) / takes;
+  if (since < 0 || k0 < 0 || k0 > 1) return;
   let k = k0;
-  if (wall) k = k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
+  if (wall) k = held !== null ? Math.min(0.3, k0) : k0 < 0.5 ? k0 : 1 - k0;   // to the barrier, and back
   const drawing = drawingOf(m.what, drawn), w = Math.max(...drawing.rows.map((r) => r.length)) * 2, h = drawing.rows.length * 2;
   // it arcs over them, less high between things up in the sky, so it stays in the picture and off their labels
   const arc = Math.max(0, Math.min(30, Math.min(a.cy, b.cy) - h / 2 - 2));
@@ -10077,7 +10086,8 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
         if (k < 0.85 && (gone - k - lag) / 0.8 <= rests[i]) px.ring(GOLD, Math.round(on.x), Math.round(on.cy), r, 2, GROUND);
       }
     }
-    if (!a || !b) return;
+    // nor from or to one that has gone
+    if (!a || !b || [a, b].some((one) => t >= one.gone + 0.3 || (one.pose.shown === false && t >= one.from))) return;
     const since = Math.min(t - times[i], rests[i]);   // at rest, it stands as it is
     if (m.do === 'flow' && !joinOf(p.moves, m, live)) {
       const over = wayOver(a, b, [a.x, a.top + 4], [b.x, b.top + 4], things, t, 6);
@@ -10141,7 +10151,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   p.moves.forEach((m, i) => {
     if (!live(i)) return;
     const at = times[i], a = things.get(m.from), b = things.get(m.to), th = things.get(m.on ?? m.who);
-    if (m.do === 'send' && a && b) flying(t, px, m, a, b, at, rests[i], blocked(m), drawn);
+    if (m.do === 'send' && a && b) {
+      // held still, each is half way, in the widest gap there is between what stands there, and the last of those between the same two has it
+      const pair = (o) => o.do === 'send' && ((o.from === m.from && o.to === m.to) || (o.from === m.to && o.to === m.from));
+      if (still && p.moves.some((o, j) => j !== i && pair(o) && live(j) && (times[j] > at || (times[j] === at && j > i)))) return;
+      const over = still && Math.abs(b.x - a.x) > 1 ? clamp01((meeting(a.x + (Math.sign(b.x - a.x) * a.w) / 2, b.x - (Math.sign(b.x - a.x) * b.w) / 2, [...things.values()].filter((o) => o !== a && o !== b && t >= o.from && t < o.gone && o.pose.shown)) - a.x) / (b.x - a.x)) : 0.5;
+      flying(t, px, m, a, b, at, rests[i], blocked(m), drawn, still ? over : null);
+    }
     if (m.do === 'block' && a && b) {
       const x = Math.round((a.x + b.x) / 2), h = Math.round(px.tween(t, at, 0.4, 0, 54, 'back')), top = GROUND - h;
       px.rect(INK, x - 5, top - 1, 10, h + 1); px.rect(RED, x - 4, top, 8, h);
