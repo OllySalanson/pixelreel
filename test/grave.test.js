@@ -281,6 +281,53 @@ describe('what to do, in a quiet reel (25 Dec 2026)', () => {
   });
 });
 
+describe('a quiet reel that keeps what it says (25 Dec 2026)', () => {
+  const pair = (heading, bad, good) => ({ type: 'compare', heading, bad: { icon: 'cross', label: bad }, good: { icon: 'phone', label: good } });
+  const told = (picture, say = 'One.') => quietPicture({ title: 'Now', caption: 'Now.', say, picture });
+
+  it('never puts the right answer under a heading that asks for the wrong one, and keeps one that says when', () => {
+    // "Stay with them" stood over "What not to do" about a friend who might kill themselves
+    for (const heading of ['What not to do', 'The usual mistake', 'Never do this', 'Was man nicht tun soll', 'À ne pas faire']) assert.deepEqual([told(pair(heading, 'Leave them alone', 'Stay with them')).big, told(pair(heading, 'Leave them alone', 'Stay with them')).sub], ['Stay with them', undefined], heading);
+    for (const heading of ['If they are not breathing', 'Somebody has collapsed', 'In the first hour']) assert.equal(told(pair(heading, 'Wait and see', 'Start CPR')).sub, heading);
+  });
+
+  it('shows both where it is somebody\'s own to choose, with neither of them wrong', () => {
+    const choice = pair('It is up to you', 'Wait a while', 'Tell the police now');
+    assert.deepEqual(told(choice).row.map((one) => one.label), ['Wait a while', 'Tell the police now']);
+    assert.equal(calmPicture(choice).calm, true);
+  });
+
+  it('says which dose is right, and which paper to send, but nothing of a king, a people or whoever has a name', () => {
+    for (const [bad, good] of [['10 tablets', '8 tablets'], ['A photocopy', 'The original'], ['Kitchen spoon', 'The syringe'], ['Fingers in the mouth', 'Five back blows'], ['Shake the baby', 'Five chest thrusts']]) assert.equal(calmPicture(pair('', bad, good)).calm, undefined, bad);
+    for (const [bad, good] of [['The Pope', 'Henry'], ['The king', 'The people'], ['A slave', 'A free man'], ['60 lives', '9 lives'], ['The French', 'The English']]) assert.equal(calmPicture(pair('', bad, good)).calm, true, bad);
+  });
+
+  it('keeps a smile that is one of two answers, and no other', () => {
+    const faces = { type: 'stage', things: [{ id: 'a', is: 'sad-face', label: 'Bottle it up' }, { id: 'b', is: 'happy-face', label: 'Say it out loud' }], moves: [{ do: 'mark', on: 'a', with: 'cross' }, { do: 'mark', on: 'b', with: 'tick' }] };
+    assert.deepEqual(calmPicture(faces), faces);
+    assert.deepEqual(calmPicture({ type: 'stage', things: [{ id: 'a', is: 'person', label: 'You' }, { id: 'b', is: 'happy-face', label: 'Smile' }], moves: [] }).things.map((th) => th.id), ['a']);
+  });
+
+  it('is dark for somebody\'s own who was killed, whatever its writer says, and for the many who died however they are counted', () => {
+    const one = (title, says, more = {}) => moods({ title, scenes: says.map((say) => ({ title: 'Now', caption: 'Now.', say, picture: { type: 'stage', things: [{ id: 'a', is: 'person' }], moves: [] } })), ...more });
+    assert.equal(one('What happens now', ['Your son was killed by a drunk driver.', 'The police will ring you.'], { tone: 'calm' })[0], 'grave');
+    assert.equal(one('Henry VIII', ['He had two of his wives beheaded in 1536.', 'He built ships.'], { tone: 'calm' })[0], 'calm');
+    for (const say of ['About 50% of those who catch it die.', '97 fans, many of them teenagers, died.']) assert.equal(one('What it was', [say, 'More than 400 people died.'])[0], 'grave', say);
+  });
+
+  it('is no tragedy where it is a tale, a game or a joke', () => {
+    const one = (title, ...says) => moods({ title, scenes: says.map((say) => ({ title: 'Now', caption: 'Now.', say, picture: { type: 'stage', things: [{ id: 'a', is: 'person' }], moves: [] } })) });
+    assert.deepEqual(one('Snow White', 'The dwarfs think she is dead.', 'The prince wakes her.'), [null, null]);
+    assert.deepEqual(one('How to beat Bowser', 'Hit him three times and he is dead.', 'Then grab the key.'), [null, null]);
+    assert.notDeepEqual(one('My grandad', 'He is dead.', 'I miss him.'), [null, null]);
+  });
+
+  it('draws nobody\'s face for them because a year stands by their name', () => {
+    const named = namesOf({ title: 'Rosa Parks', scenes: [{ title: 'The bus', caption: 'She sat down.', say: 'In 1955 Rosa Parks sat down on a bus.', picture: { type: 'stage', things: [{ id: 'a', is: 'woman', label: 'Rosa Parks, 1955' }] } }] });
+    for (const label of ['Rosa Parks, 1955', 'Rosa Parks (1955)', 'Rosa Parks 1913-2005', 'Rosa Parks']) assert.equal(named(label), true, label);
+  });
+});
+
 describe('who a reel is told quietly for, and what is no tragedy (25 Dec 2026)', () => {
   const mood = (say, more) => moods({ title: 'How it works', scenes: [{ title: 'First', caption: 'First.', say: 'Here is how it goes.' }, { title: 'Next', caption: 'Next.', say }], ...more })[1];
 

@@ -12,3 +12,8 @@
   left out for want of room, and none has a candle under it.
 - **Nobody's death is told with a tick because of a word beside it**: "My Nanna died", "all four people in the car died", "he will be executed at dawn" and "Covid claimed millions" are as quiet as they were, though a car, a will and a claim are nothing sad.
 - **More of what hurts is told quietly**: when your mum or your husband dies, no heartbeat found, a partner who hits, self-harm, and thinking about ending your life. "My mum is dying to know who won" and a puppy's newspaper are not.
+- **The right answer never stands under a heading that asks for the wrong one.** "Stay with them" would have stood over "What not to do". The heading stays where it says when: "If they are not breathing". Where it is somebody's own to
+  choose ("It is up to you"), both are shown and neither is marked.
+- **Which dose is right, and which paper to send, keeps its marks**: "10 tablets" beside "8 tablets", "A photocopy" beside "The original". A king, a people and whoever has a name are never ticked or crossed. A smile that is one of two answers stays beside the other.
+- **"Your son was killed by a drunk driver" is dark even in a reel its writer calls calm**, and so are "about 50% of those who catch it die" and "97 fans, many of them teenagers, died". "The dwarfs think she is dead" and "hit him three times and he is dead" are not.
+- **"Rosa Parks, 1955" is drawn with no face**, as "Rosa Parks" is.
