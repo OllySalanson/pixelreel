@@ -3003,7 +3003,7 @@ their reel is made. Any other sign-in throws away what waited, as one person's q
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
 four ways to begin beside it (small
-moving pictures, the reel `starters`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
+moving pictures, the reel `starters`, drawn by `npm run starters-art`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
 beside it are one height. **Straight after paying** (`#paid=yes`, `startThanks` in `site/js/till.js`) its big words are "Paid. Thank
 you.", once, and under them what was taken, what they have and until when, what a month costs from then, how to stop, and that a receipt is coming; opened
 again, it asks what to make. The bar's own Make is left out there, as Make it is
