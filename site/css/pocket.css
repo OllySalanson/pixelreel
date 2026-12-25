@@ -31,7 +31,8 @@ html[data-way="more"][data-inside] :is(.pocket-android, .in-safari, .tap-more, .
 .taps > li + li { margin-top: var(--u); }
 /* where the letters are at their biggest on the smallest phone the key stands over its words: beside it "pixelreel.pro/app" was cut in two. By the room the words have,
    and not the list's own, which is as wide as what is in it where the button is before it */
-@container pocket (max-width: 17rem) { .taps > li { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; } .tap-key { justify-self: start; min-width: 4.75rem; } }
+@container pocket (max-width: 16rem) { .taps > li { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; } .tap-key { justify-self: start; min-width: 4.75rem; } }
+@container pocket (max-width: 19rem) { html[data-font="opendyslexic"] .taps > li { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; } html[data-font="opendyslexic"] .tap-key { justify-self: start; min-width: 4.75rem; } }   /* a third wider */
 .taps-why:empty { display: none; }
 .taps-why { margin: 1.5rem 0 1.25rem; font-size: 1.1875rem; font-weight: 600; }
 .taps small { display: block; margin-top: 0.15rem; font-size: 1.0625rem; color: var(--ink-soft); }
