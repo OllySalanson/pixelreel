@@ -23,8 +23,10 @@ export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANI
 const SETTLES_MS = 3000;
 
 /** What it says to somebody who pressed Stop paying where they were signed in no more: until they are, and where they came in as somebody else, for as long as that is the same sitting. */
-export const TO_STOP_SAYS = { first: 'You have not stopped paying yet. Sign in, and it stops.', other: 'This is another account, so nothing has stopped. Sign out, and sign in as you did before.' };
+export const TO_STOP_SAYS = { first: 'You have not stopped paying yet. Sign in, and it stops.', still: 'You have not stopped paying yet. Open this page again, and it stops.', other: 'This is another account, so nothing has stopped. Sign out, and sign in as you did before.' };
 const SITTING_MS = 30 * 60_000;
+/** Back from paying where nobody is signed in any more: what the plan says is out of sight until they are. */
+const PAID_OUT_SAYS = 'Your payment is on its way. Sign in to see it.';
 
 /** How many of their newest reels it names: a phone shows only the first (site.css). */
 export const NEWEST = 3;
@@ -34,8 +36,13 @@ export function startYou(door) {
   const lost = $('you-lost'), cards = $('you-cards'), says = $('you-says'), mailSays = $('mail-says');
   const out = $('you-out'), ticks = { used: $('mail-used'), news: $('mail-news') };
   // the till's part of it, where there is one: how what they pay stands, and the keys to it
-  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: () => door.now({ fresh: true }), out: (what) => signIn(what) })) : null;
-  let whose = null;   // the account this page shows, by the service's own mark for it
+  const plan = $('till') ? import('./till.js').then(({ startPlan }) => startPlan({ changed: (what) => { if (what) seenTo(); return door.now({ fresh: true }); }, out: (what) => signIn(what) })) : null;
+  let whose = null, stopping = null, unstopped = false;   // the account this page shows, by the service's own mark for it, the stop on its way, and whether it says that they have not stopped yet
+  /** Stopped, or started again, by whoever is in: their own wish to stop is done with, and what was said of it. */
+  const seenTo = () => {
+    if (toStop.of() === whose) toStop.done();
+    if (unstopped) { unstopped = false; lost.textContent = ''; }
+  };
 
   /** Their newest reels, each a way to its own page, as this device has them (together.js brings in the account's). */
   const reels = () => {
@@ -54,8 +61,10 @@ export function startYou(door) {
   const paint = (now) => {
     cards.hidden = !now;
     lost.textContent = now ? '' : unreached(navigator.onLine);
+    unstopped = false;
     if (!now?.signedIn) {
       if (now && toStop.of()) $('you-out-says').textContent = TO_STOP_SAYS.first;
+      else if (now) plan?.then((one) => { if (one.waits()) $('you-out-says').textContent = PAID_OUT_SAYS; });
       return;
     }
     whose = now.of ?? null;
@@ -69,13 +78,21 @@ export function startYou(door) {
     // Every key on it answers from here on, and none moves again. Shown before that, a press on one as it came was lost: nothing heard it, or the
     // words over it came meanwhile, and it was let go of on the key above (18 of 20, 24 Dec 2026).
     const settled = () => { cards.dataset.settled = ''; }, late = setTimeout(settled, SETTLES_MS);
-    Promise.resolve(plan?.then((one) => one.show())).catch(() => {}).then(() => { clearTimeout(late); settled(); if (whose === now.of) stops(); });
+    Promise.resolve(plan?.then((one) => one.show(now.of))).catch(() => {}).then(() => { clearTimeout(late); settled(); if (whose === now.of) stops(); });
   };
   // in again, by whoever pressed Stop paying where they no longer were: it stops now, without another press
-  const stops = () => {
-    if (whose && toStop.of() === whose) { toStop.done(); return plan?.then((one) => one.stop()); }
+  const stops = async () => {
+    if (stopping) return;   // back from a company the page is drawn twice, a moment apart
+    if (whose && toStop.of() === whose) {
+      stopping = plan?.then((one) => one.stop());
+      const done = await stopping;
+      stopping = null;
+      if (done) { seenTo(); return; }
+      unstopped = true;
+      lost.textContent = TO_STOP_SAYS.still;
+      return;
+    }
     if (toStop.of(SITTING_MS)) lost.textContent = TO_STOP_SAYS.other;
-    return null;
   };
   const look = (fresh) => door.now({ fresh }).then(paint);
 
@@ -135,6 +152,6 @@ export function startYou(door) {
 
   addEventListener('pixelreel-account', (e) => { if (e.detail?.signedIn) { $('you-out-says').textContent = ''; look(true); } });
   addEventListener(MINE_TOGETHER, reels);
-  addEventListener('online', () => { if (cards.hidden) look(true); });
+  addEventListener('online', () => { if (cards.hidden) look(true); else if (whose) plan?.then((one) => { if (!one.known()) look(true); }); });
   look(false);
 }

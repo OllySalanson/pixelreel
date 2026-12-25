@@ -92,6 +92,15 @@ describe('the library', () => {
       assert.equal(you.is, 'person');
       const says = (line) => samePeople([{ type: 'stage', place: 'home', things: [nurse({ wears: 'nurse' })], moves: [] }], [line])[0].things[0].is;
       assert.deepEqual([says('She cleans your arm.'), says('Then he puts on a plaster.')], ['woman', 'man'], 'as the line calls them');
+      // "You" was a man in a gown for a smear test, and "Your dad" a woman where the nurse was a she (25 Dec 2026)
+      const gown = (label, line) => samePeople([{ type: 'stage', place: 'home', things: [{ id: 'p', is: 'person', spot: 'left', label, wears: 'hospital-gown' }], moves: [] }], [line])[0].things[0].is;
+      for (const [label, line, is] of [
+        ['You', 'Your cervical screening is due.', 'woman'], ['Patient', 'A smear test takes five minutes.', 'woman'], ['You', 'Your prostate check is on Monday.', 'man'],
+        ['Your dad', 'The nurse will ring you when she has the results.', 'man'], ['Your mum', 'The consultant says he will see her on Monday.', 'woman'], ['Mrs Smith', 'Come in.', 'woman'], ['Mr Smith', 'Come in.', 'man'],
+        ["Your son's teacher", 'She is new here.', 'woman']
+      ]) assert.equal(gown(label, line), is, `${label}: ${line}`);
+      assert.equal(gown('You', 'The nurse will ring you when she can.'), gown('You', 'The nurse will ring you when he can.'), 'what is said of the nurse is not said of you');
+      assert.equal(gown('You', 'Your wife is pregnant, and you can come too.'), gown('You', 'You can come too.'), 'nor what is said of somebody of yours');
       const seen = Object.keys(WEARS).filter((name) => WEARS[name]).map((wears) => cast([{ id: wears, is: 'person', spot: 'left', wears }])[0][0]);
       assert.ok(seen.every(({ is }) => is !== 'person'), 'whatever they wear');
       const women = seen.filter(({ is }) => is === 'woman').length / seen.length;

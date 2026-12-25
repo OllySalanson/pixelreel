@@ -86,6 +86,12 @@ describe('a reel that wastes its viewer\'s time', () => {
     assert.deepEqual(padding(MOON, notes('How far away is the Moon?')).map((one) => one.split(' (')[0]), ['Scene 6 says the answer again', 'Scene 7 says the answer again']);
     assert.match(padding(MOON, notes('How far away is the Moon?'))[0], /\("384400", "238855"\), already said in scene 1/);
     assert.deepEqual(padding(reelOf('Chicken is safe at 75 Celsius.', 'Check it at 75 Celsius.', 'Heat moves in slowly.'), notes('What temperature should chicken be cooked to?')), [], 'the scene after the answer may build on it');
+    const hurt = reelOf('Call 999 now, and press hard on the cut.', 'Use a clean cloth.', 'Do not take the cloth off.', 'If they stop breathing, tell 999.', 'You have 14 days.', 'And another 14 days to post it.');
+    assert.deepEqual(padding(hurt, notes('What do I do if somebody is bleeding a lot?')).filter((one) => /says the answer again/.test(one)), [], 'a number to ring is worth saying where it is needed');
+    for (const [first, late] of [['Call NHS 111 if you are not sure.', 'Not sure? NHS 111 is open all night.'], ['Leave the house and ring 0800 111 999.', 'Once you are outside, ring 0800 111 999.'],
+      ['Text SHOUT to 85258 to talk.', 'Text SHOUT to 85258, day or night.'], ['Ring 01632 960123.', 'Ring 01632 960123 before you go.'], ['Ring 116 123, for free.', 'You can ring 116 123 at any hour.'], ['A 999 call is free.', 'Every minute counts: 999, straight away.']])
+      assert.deepEqual(padding(reelOf(first, 'Stay calm.', 'Do not touch it.', late), notes('What do I do?')).filter((one) => /says the answer again/.test(one)), [], late);
+    assert.equal(padding(reelOf('It has 101 rooms.', 'One is blue.', 'One is red.', 'So 101 in all.'), notes('How many rooms has it?')).filter((one) => /says the answer again/.test(one)).length, 1, 'which is no number to ring');
     assert.deepEqual(padding(MOON, { kind: 'text', text: 'a page' }), [], 'a paper\'s numbers may be said as often as it needs');
   });
 

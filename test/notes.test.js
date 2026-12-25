@@ -178,7 +178,7 @@ describe('the box', () => {
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     // (and `signup`, where the front door asks somebody to make a free account first, and `account`, whose own reels are all made: door.mjs)
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+\(moment\.away \|\| 'away' in holder\.dataset \? awayMine : rememberMine\)\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else sayIn\(remakeSays, /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+if \(line\) sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded, robot \}\)\);/);
@@ -246,7 +246,7 @@ describe('the box', () => {
     assert.equal(failedSays('The voice could not be recorded. Try again in a while.', { givenBack: true }), 'Sorry, this reel could not be made. The voice could not be recorded. Try again in a while. It did not use up one of your reels.');
     assert.equal(failedSays(PAUSED_SAYS, { paused: true, kept: true, givenBack: true }), 'Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later.', 'said once, in as few words as can be');
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const back = settled \? settleAsked\(tabStorage\(\), id, play\.state === 'ready', \{ paused: play\.paused === true \}\) : \[\];/);
+    assert.match(watch, /const back = settled \? settleAsked\(tabStorage\(\), id, play\.state === 'ready', \{ paused: play\.paused === true, fine: play\.unread !== true \}\) : \[\];/);
     assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0, givenBack: play\.givenBack === true \}\)/);
     // the box: the line says the words wait, only when there are some of the visitor's own, and Make it is not gold for them,
     // but is for a thing to try picked over them, which still plays; what the things to try are called does not say "now"
@@ -273,7 +273,7 @@ describe('the box', () => {
     // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
     // work leaves words that still make one, so its promises stay
     assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, robot = false, still = false, open = false, ready = null \} = \{\}/);
-    assert.match(offer, /offering = true;\n\s+offerOnly\(ready\);(\s*\/\/[^\n]*)*\s*panel\.toggleAttribute\('data-closed', !open\);/);
+    assert.match(offer, /panel\.toggleAttribute\('data-closed', !open\);\n\s+if \(!trying\) \{[\s\S]+offering = true;\n\s+offerOnly\(ready\);/);
     assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
@@ -300,7 +300,10 @@ describe('the box', () => {
     assert.deepEqual(settleAsked(s, 'r1', false, { paused: true }), []);
     sentFirst(s, 'r2', ['tides']);
     assert.deepEqual(settleAsked(s, 'r2', true), []);
-    // any other failure is said once, as before
+    // nor is it at fault where the voice failed, or anything else but the page itself (25 Dec 2026)
+    sentFirst(s, 'r0', ['https://petalandstem.example/']);
+    assert.deepEqual([settleAsked(s, 'r0', false, { fine: true }), cameBack(s), readNotes(s, 'make')[0]], [['https://petalandstem.example/'], [], 'https://petalandstem.example/']);
+    // a page that would not open is said once, as before
     sentFirst(s, 'r3', ['https://petalandstem.example/']);
     assert.deepEqual(settleAsked(s, 'r3', false), ['https://petalandstem.example/']);
     assert.deepEqual(cameBack(s), ['https://petalandstem.example/']);
@@ -862,7 +865,7 @@ describe('asking more about the reel just made, in the box on the home page', ()
   // two readers of the code, 25 Dec 2026: the tick undid itself at every press, on a page left open past the ten minutes
   it('ticks for the reel it offers, though its ten minutes ran out as it stood there, and has gone once the page is come back to', () => {
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /offered = about;\n\s+moreSet\.hidden = !about;/);
+    assert.match(js, /offered = about;\n\s+moreTick\.checked = Boolean\(more\);[^\n]*\n\s+moreSet\.hidden = !about;/);
     assert.match(js, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) \?\? offered : null;/);
     assert.match(js, /addEventListener\('visibilitychange', \(\) => \{ if \(document\.visibilityState === 'visible' && !more\) offerMore\(\); \}\);/);
   });
@@ -897,10 +900,10 @@ describe('a link in the line that cannot be read (a video, a site that turns the
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
+    assert.match(js, /const refused = words && !clipped && cannotRead\(box\.value\);[^\n]*\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
-    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+    assert.match(js, /const refused = clipped \? null : cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
     assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ holdShared\(all\); lookNow\(\); sayAside\(\); sightOf\(\); return; \}/, 'and shared from a phone, it waits in the line to be said');
   });
 });
@@ -980,7 +983,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
@@ -1074,6 +1077,20 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     return { ...page, sent, went, again: () => again, tell: (type, e = {}) => { for (const fn of page.heard[`window:${type}`] ?? []) fn(e); } };
   };
 
+  /** What sends a photo, so that the box can say how much of it has gone (sendWatched): answered as every other ask here is. Gives what puts back the one there was. */
+  const sendsPhotos = () => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, value: class {
+      upload = {};
+      open(method, url) { this.url = url; }
+      setRequestHeader() {}
+      getResponseHeader() { return 'application/json'; }
+      abort() {}
+      async send(body) { const answer = await fetch(this.url, { method: 'POST', body }); Object.assign(this, { status: answer.status, responseText: await answer.text() }); this.onload(); }
+    } });
+    return () => { if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest; };
+  };
+
   // two readers of the code, 25 Dec 2026: the page of a reel that could not be made puts the words back for the box, and the browser's own Back showed the box as it had been left, empty
   it('begins again when the browser\'s Back brings it as it was left, and its words have come back since', async () => {
     const { settleAsked, startNotes, readNotes } = await import('../site/js/notes.js'), words = 'What do I say to a school that will not answer my letters?', id = 'r'.repeat(22);
@@ -1115,10 +1132,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
       } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
     }
-    const page = answered(''), had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
-    /** What sends a photo, so that the box can say how much of it has gone (sendWatched): answered as every other ask here is. */
-    const sends = class { upload = {}; abort() {} open(method, url) { this.url = url; } setRequestHeader() {} getResponseHeader() { return 'application/json'; } async send(body) { const answer = await fetch(this.url, { method: 'POST', body }); Object.assign(this, { status: answer.status, responseText: await answer.text() }); this.onload(); } };
-    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, value: sends });
+    const page = answered(''), put = sendsPhotos();
     try {
       const notes = startNotes('make', { first: true });
       notes.ready();
@@ -1130,7 +1144,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       page.tell('pageshow', { persisted: true });
       assert.deepEqual([page.again(), droppedFile(globalThis.sessionStorage, 'make')], [1, 'picture'], 'it begins again, and says so there');
       await new Promise((done) => { setTimeout(done, 100); });
-    } finally { if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest; page.put(); globalThis.sessionStorage?.clear?.(); }
+    } finally { put(); page.put(); globalThis.sessionStorage?.clear?.(); }
   });
 
   it('says that a photo did not come back with the words that were about it, and spends no reel on them alone', async () => {
@@ -1367,7 +1381,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     assert.equal(leftOutSays(['b.pdf', 'c.pdf', 'd.pdf']), 'One document for a reel, or up to 4 photos. The other 3 were not added.');
     assert.equal(leftOutSays(['']), 'One document for a reel, or up to 4 photos. The other was not added.', 'one with no name');
     const page = doorHome(), section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } };
-    page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    page.parts.mynotes.closest = (what) => (what.split(', ').includes('section') ? section : null);
     // a browser's pictures: each 1500 by 2000, and what is drawn of them, and how big the picture they are drawn on is
     const drawn = [], canvases = [], { document } = globalThis, make = document.createElement, had = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
     Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1500, height: 2000, close() {} }) });
@@ -1431,6 +1445,11 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(box.value, 'What is ', 'left to the browser');
       assert.equal(paste('10<sup>6</sup> people', '106 people'), true);
       assert.equal(box.value, 'What is 10\u2076 people');
+      // and what was crossed out there, which came as if it stood (25 Dec 2026)
+      box.value = 'Take ';
+      box.selectionStart = box.selectionEnd = 5;
+      assert.equal(paste('<s>500 mg</s> 250 mg', '500 mg 250 mg'), true);
+      assert.equal(box.value, 'Take (crossed out: 500 mg) 250 mg');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
@@ -1443,7 +1462,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const { startNotes } = await import('../site/js/notes.js'), asked = [];
     const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); throw new TypeError('Failed to fetch'); } });
     const section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } }, list = page.parts['mynotes-list'], box = page.parts['mynotes-box'];
-    page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    page.parts.mynotes.closest = (what) => (what.split(', ').includes('section') ? section : null);
     page.parts['mynotes-link'].content.firstElementChild.cloneNode = () => ({});
     let items = [];
     list.replaceChildren = (...now) => { items = now; };
@@ -1716,6 +1735,33 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       } finally {
         home.put();
       }
+    }
+  });
+
+  it('sells nothing, and says that nothing is kept that is not, under who to ring', async () => {
+    // "i want to die" had "Get more now" under it, on the way to the plans; and words that are kept nowhere were said to be kept for later (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js');
+    const USED = { error: 'That is all your new reels for this month.', account: true, full: true }, PAUSED = { error: PAUSED_SAYS, full: true, paused: true };
+    for (const [words, answer, says, sells] of [
+      ['How do bees make honey?', USED, USED.error, ['/plans']], ['i want to die', USED, USED.error, []], ['my husband hits me', USED, USED.error, []],
+      ['How do bees make honey?', PAUSED, `${PAUSED_SAYS} ${KEPT_SAYS}`, []], ['i want to die', PAUSED, PAUSED_SAYS, []], ['my husband hits me', PAUSED, PAUSED_SAYS, []]
+    ]) {
+      const page = doorHome({ words, fetch: async (_url, init) => { if (init?.method === 'POST') return Response.json(answer, { status: 429 }); throw new TypeError('Failed to fetch'); } }), line = page.parts['mynotes-says'], put = [];
+      try {
+        const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true, replaceChildren() {} });
+        page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+        page.parts.account.dataset.till = '';
+        const saying = (...what) => put.push(...what);
+        Object.assign(line, { append: saying, replaceChildren: (...what) => { put.length = 0; put.push(...what); } });
+        startNotes('make', { first: true }).ready();
+        for (let i = 0; i < 3 && !put.length && !line.textContent.startsWith('Sorry') && !line.textContent.startsWith('That is'); i += 1) {
+          await page.press();
+          for (let n = 0; n < 40; n += 1) await new Promise((done) => { setTimeout(done, 2); });
+        }
+        const said = [line.textContent, ...put].map((one) => (typeof one === 'string' ? one : one.textContent)).join('');
+        assert.ok(said.includes(says) && said.includes(KEPT_SAYS) === says.includes(KEPT_SAYS), `${words}: ${said}`);
+        assert.deepEqual([urgent.hidden, put.filter((one) => one.href === '/plans').map((one) => one.href)], [words.startsWith('How'), sells], words);
+      } finally { page.put(); }
     }
   });
 
@@ -2047,6 +2093,31 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  // the box had just said that no page is opened beside a photo, and refused the photo for the link's sake
+  it('takes a photo with a link beside it that nobody could read, and keeps what was shared with a photo that will not open', async () => {
+    const { cannotRead, startNotes } = await import('../site/js/notes.js'), words = 'https://www.facebook.com/groups/1/posts/2', page = answered(words), put = sendsPhotos();
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await page.press();
+      assert.deepEqual([page.sent, page.parts['mynotes-says'].textContent], [[], cannotRead(words)], 'by itself it is refused, for nothing');
+      await notes.file(new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], 'letter.jpg', { type: 'image/jpeg' }));
+      await page.press();
+      await until(() => page.went.length);
+      assert.deepEqual(page.sent.map(({ notes: said, file }) => [said, Boolean(file)]), [[[words], true]]);
+      await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
+    } finally { put(); page.put(); }
+    const again = answered('');
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file({ name: 'letter.jpg', type: 'image/jpeg', size: 15, arrayBuffer: async () => { throw new Error('gone'); } }, { andMake: true, words: 'Is this letter real? Mum got it today.' });
+      assert.deepEqual([again.sent, again.parts['mynotes-box'].value], [[], 'Is this letter real? Mum got it today.']);
+      assert.notEqual(again.parts['mynotes-says'].textContent, '');
+      await new Promise((done) => { setTimeout(done, 100); });
+    } finally { again.put(); globalThis.sessionStorage?.clear?.(); }
+  });
+
   it('keeps nothing of somebody\'s own trouble while who to ring stands over it, and is empty for whoever presses Back', async () => {
     // on the family's tablet it was all there for whoever opened Pixel Reel next (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
@@ -2093,6 +2164,24 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.deepEqual([box.value, urgent.hidden], ['', true], 'but is not there for whoever presses Back');
     } finally { page.put(); }
     assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : moment\.trouble && !moment\.quietly \? `own-\$\{moment\.trouble\}` : moment\.danger\);/);
+  });
+
+  it('has the helpline of the country chosen in the bar, as soon as it is chosen', async () => {
+    // Scotland was chosen with who to ring over the box, and England's helpline stood there still (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      const doc = { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } }, make = () => ({ ...globalThis.document.createElement('p'), children: [], ownerDocument: doc, append(...parts) { this.children.push(...parts); }, replaceChildren(...parts) { this.children = parts; } });
+      doc.createElement = make;
+      const urgent = page.parts['mynotes-urgent'] = Object.assign(make(), { hidden: true });
+      const wordsOf = (el) => (typeof el === 'string' ? el : `${el.textContent ?? ''}${(el.children ?? []).map(wordsOf).join('')}`), choose = (place) => { globalThis.localStorage.setItem('pixelreel-place', place); for (const fn of page.heard['window:place'] ?? []) fn({}); };
+      choose('GB-ENG');
+      stopAsked(globalThis.sessionStorage, 'r1', { back: true }, 'own-home');
+      startNotes('make', { first: true }).ready();
+      assert.match(wordsOf(urgent), /0808 2000 247/);
+      choose('GB-SCT');
+      assert.match(wordsOf(urgent), /0800 027 1234/);
+      assert.doesNotMatch(wordsOf(urgent), /0808 2000 247/);
+    } finally { page.put(); }
   });
 
   it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {
@@ -2515,7 +2604,7 @@ describe('the box beside a reel still being made', () => {
     const heard = new Map();
     const part = (id, more = {}) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       ...holdsWords, append() {}, focus() {}, select() {}, scrollIntoView() {},
       addEventListener(type, run) {   // every listener, as a page keeps them, run in turn
         const key = `${id}:${type}`, had = heard.get(key);
@@ -2938,7 +3027,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
   // 16 Dec 2026, in Brave: "the record audio button's a bit laggy... it might confuse people". Pressed, the key
   // was drawn off (faded) until the microphone opened; the first words came seconds later, as the service loaded its
   // model only then; and pressed to stop, it was faded again, with Make it, while everything said was sent again.
-  async function inBrave(run, { refuse = false, still = false } = {}) {
+  async function inBrave(run, { refuse = false, still = false, speech = null } = {}) {   // `speech`: a browser with a hearing of its own
     const { startNotes, LISTENING_HINT } = await import('../site/js/notes.js');
     const ears = [], posted = [], tracks = [], answers = [];
     let open, worklet;
@@ -2962,13 +3051,14 @@ describe('the microphone in Brave, where the service hears what is said', () => 
       addEventListener() {},
       MutationObserver: class { observe() {} },
       navigator: {
-        brave: {}, language: 'en-GB',
+        ...(speech ? {} : { brave: {} }), language: 'en-GB',
         // the microphone opens only when the test says, as a browser asking first would have it
         mediaDevices: { getUserMedia: () => new Promise((ok, fail) => { open = () => (refuse ? fail(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : ok({ getTracks: () => [{ stop() { tracks.push('stopped'); } }] })); }) }
       },
       AudioContext: class { constructor() { this.sampleRate = 48000; this.state = still ? 'suspended' : 'running';   // still: with nothing to play sound through, Firefox never begins
         this.audioWorklet = { addModule: async () => {} }; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createMediaStreamSource() { return { connect() {} }; } },
       AudioWorkletNode: class { constructor() { this.port = {}; worklet = this; } },
+      ...(speech ? { webkitSpeechRecognition: speech } : {}),
       // a piece said is answered when the test says, as the service does a second or so later
       fetch: (url, init) => {
         posted.push({ url, bytes: init.body.byteLength });
@@ -3143,6 +3233,21 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     assert.equal(parts['mynotes-says'].textContent, NOTHING_HEARD);
   }));
 
+  it('is heard by the service where the browser\'s own hearing is switched off, as with Dictation on an iPhone, and not told that the microphone is', async () => {
+    const asked = [];
+    await inBrave(async ({ parts, fire, open, says, answers }) => {
+      fire('mynotes-mic', 'click');
+      asked[0].onerror({ error: 'service-not-allowed' });
+      await open();
+      assert.equal(parts['mynotes-says'].textContent, '');
+      says(1.2);
+      await until(() => answers.length === 1);
+      answers[0]('why is my tomato plant');
+      await until(() => parts['mynotes-box'].value);
+      assert.equal(parts['mynotes-box'].value, 'why is my tomato plant');
+    }, { speech: class { constructor() { asked.push(this); } start() {} stop() {} abort() {} } });
+  });
+
   it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {
     const mic = parts['mynotes-mic'];
     fire('mynotes-mic', 'click');
@@ -3210,6 +3315,19 @@ describe('Make it, pressed beside a reel by somebody whose new reels are all mad
     assert.deepEqual([readNotes(own, 'make'), readNotes(own, REEL)], [['My own words'], ASKED]);
     assert.equal(broughtOn(short(), 'make', 1001 + SIGN_IN_KEEP_MS), null);
     assert.equal(broughtOn(storage(), 'make'), null, 'nor from nowhere');
+  });
+
+  // a reader of the code, 25 Dec 2026: asked from the home page's own box with "Ask more about your last reel" ticked, the words were there after paying and the tick was not
+  it('knows which reel it was more about, where it was asked in that very box', () => {
+    const own = storage();
+    writeNotes(own, 'make', ASKED);
+    keepShort(own, 'make', 1000, REEL);
+    assert.deepEqual([broughtOn(own, 'make', 2000), readNotes(own, 'make')], [{ id: REEL, notes: ASKED }, ASKED]);
+    keepShort(own, 'make', 1000);
+    assert.equal(broughtOn(own, 'make', 2000), null, 'nor of any other question');
+    keepShort(own, 'make', 1000, REEL);
+    writeNotes(own, 'make', ['Why is the sea salty?']);
+    assert.equal(broughtOn(own, 'make', 2000), null, 'typed since, and never asked');
   });
 });
 

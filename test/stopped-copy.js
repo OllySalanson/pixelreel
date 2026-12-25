@@ -41,6 +41,6 @@ const server = createService({ reels, baseUrl: env.COPY_URL, log, limits, writer
 during('the voice loading', after(ms('LOADS')).then(() => log('the voice is loaded')));
 server.listen(Number(env.COPY_PORT), '127.0.0.1', () => { log('answering'); keepAwake.start(); });
 during('what the copy before left', reels.wake(ms('WAKES'))).then((again) => log(`left: ${JSON.stringify(again)}`));
-const { stop, replaced, restored } = leaving({ reels, server, keepAwake, handover, tally, log, exit: () => { log('gone'); process.exit(0); }, writing: ms('STOP_WRITING'), handing: 1000, most: ms('STOP') || 2000 });
+const { stop, replaced, restored } = leaving({ reels, server, keepAwake, handover, tally, log, exit: () => { log('gone'); process.exit(0); }, writing: ms('STOP_WRITING'), handing: ms('HANDS') || 4500, most: ms('STOP') || 2000 });
 process.on('SIGTERM', () => stop());
 Object.assign(keepAwake, { replaced, restored });

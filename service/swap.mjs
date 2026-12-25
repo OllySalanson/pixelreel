@@ -101,10 +101,10 @@ export function askOf(raw, says) {
  * Whether the narrator names picture `is` in a scene, so that it is right whatever its label says it stands for: "The post office
  * sorts the letters", with a post office labelled "Router". Or its own `label` does, whatever the line is about: a glitterball trophy labelled
  * "Glitterball" became a sledge as the line went on to her other medal, and kept its label (24 Dec 2026). Never against a more exact picture of the same name, a cricket bat for a
- * bat, nor against another thing its name means (`senses`): a factory for "the plant", said over a leafy one.
+ * bat, nor against another thing its name or its label means (`senses`): a factory for "the plant", said over a leafy one, or pills for "Tablets" on a tablet computer.
  * In a card's row every picture stands for its own label, so what the line says of rain does not make a cloud right for a raincoat.
  */
-const named = (scene, { is, label, card }, to, senses) => ((!card && saysName(scene.say ?? scene.caption, is)) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && !senses(is).includes(to);
+const named = (scene, { is, label, card }, to, senses) => ((!card && saysName(scene.say ?? scene.caption, is)) || (Boolean(label) && saysName(is.replace(/-/g, ' '), label))) && !saysName(to, is) && ![is, ...(label ? [label] : [])].some((name) => senses(name).includes(to));
 
 /** Which way picture `is` faces as it is drawn, 'left' or 'right', or null for what has no front: the player's own vehicles face right, and the bank's animals and vehicles left (`front(name)`). */
 const facing = (is, front) => (GOES.has(is) ? 'right' : front(is));

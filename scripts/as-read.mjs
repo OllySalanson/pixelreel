@@ -37,6 +37,18 @@ function money(sign, whole, part, size, of) {
 /** What may come after a number that is rung, or a time: the end of the words about it, or a small word, never a thing there are that many of. */
 const ENDS = '(?=\\s*(?:$|[.,;:!?)"”]|[-–] ))|(?=\\s+(?:or|and|if|from|to|for|now|at|on|in|with|when|free|before|after|as|so|but|instead|straight|until|then|because|unless|while|any|every|each|today|tonight|tomorrow|sharp|emergency|is|this|that)\\b)';
 const RUNG = new RegExp(`\\b((?:ring|rang|ringing|call|calling|called|dial|dialling|phone|phoning|contact|NHS|police (?:are )?on|text(?: \\S+){0,2} to|(?:ring|call|phone|contact|get)\\b[^.!?\\d]{0,40} on)\\s+)(\\d{3,6}|116 \\d{3})(?![\\d%]|[.,]\\d)(?:${ENDS})`, 'gi');
+/**
+ * What may not come after the second figure of "£12 to 15", or it is a number of something and no money: "£500 to 14 families" was read as five hundred pounds to fourteen
+ * pounds families, and "£60 - 14 days to pay it" as sixty pounds to 14 days (25 Dec 2026). Only what is known to be counted, with a word or two before it that say which: a rule that took
+ * every word ending in s spoilt "£70 to 130 fines", "a £90 to 120 gas bill" and "£12 to 15 covers the coach", all read right without it. Nor may it be a thing that
+ * has a price itself (tickets, lessons, homes), or whoever a price list names (£8 to 12 adults, £4 to 6 children).
+ */
+const COUNTED = 'people|families|households|men|women|parents|carers|residents|tenants|patients|'
+  + 'workers|employees|volunteers|teachers|nurses|builders|friends|neighbours|customers|winners|applicants|claimants|teams|schools|clubs|charities|groups|'
+  + 'villages|towns|councils|countries|minutes|hours|days|weeks|months|years|times|olds|reels';
+const WHICH = 'million|thousand|very|more|other|different|local|lucky|primary|secondary|poor|poorer|young|older|disabled|hungry|needy|struggling|small|single|low-income|working|calendar|new|year';
+const NOT_COUNTED = `(?! ?(?:%|per ?cent\\b)|-(?:year|month|week|day|hour|mile)| of (?:us|you|them|(?:the|our|your|their|his|her|its|my) (?:${COUNTED}))\\b| ?(?:am|pm)\\b`
+  + `|(?: (?:${WHICH})){0,2} (?:${COUNTED})\\b(?!['\u2019]| (?:discount|ticket|pass|fee|fare|rate|voucher|price|menu|out|off|away)s?\\b)| (?:${MONTHS})\\b(?! (?:bank|half|sale)))`;
 const TIME_WORD = '(?:by|until|till|before|after|about|around)';
 
 /** `say` with what the voice stumbles over in words. A line with no figures in it comes back as it is. */
@@ -48,7 +60,8 @@ export function asRead(say) {
     .replace(RUNG, (_, before, number) => `${before}${rung(number)}`)
     .replace(new RegExp(`(?<![\\d.,£$€-])\\b(999|111|911|112)\\b(?![\\d%]|[.,-]\\d)(?:${ENDS})`, 'g'), rung)
     // money
-    .replace(/([£$€]\d[\d,.]*(?:k|m|bn)?) ?[-–] ?(?=[£$€]?\d)/g, '$1 to ').replace(/([£$€])(\d[\d,.]*(?:k|m|bn)?) to (?=\d[\d,.]*(?:k|m|bn)?\b(?! ?(?:%|per cent|people|days|weeks|months|years)))/g, '$1$2 to $1')
+    .replace(/([£$€]\d[\d,.]*(?:k|m|bn)?) ?[-–] ?(?=[£$€]\d)/g, '$1 to ')
+    .replace(new RegExp(`([£$€])(\\d[\\d,.]*(?:k|m|bn)?)(?: ?[-–] ?| to )(?=\\d[\\d,.]*(?:k|m|bn)?\\b(?![.,]?\\d)${NOT_COUNTED})`, 'g'), '$1$2 to $1')
     .replace(new RegExp(`([£$€])(\\d{1,3}(?:,\\d{3})+|\\d{1,12})(?:\\.(\\d+))?(?: ?(k|m|bn|tn|thousand|million|billion|trillion)\\b)?(?![\\d\\p{L}])(?=( (?:(?!(?:an?|and|as|by|each|every|for|if|in|no|of|on|or|per|the|to|with|your)\\b)[a-z]+ )?(?:${COSTS})\\b)?)`, 'gu'), (_, sign, whole, part, size, of) => money(sign, whole, part, size, of))
     // times: 10:05 always is one, and 8.45 where the words round it say so
     .replace(/(?<![\d.,:£$€])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/g, (_, hour, minutes) => time(hour, minutes))

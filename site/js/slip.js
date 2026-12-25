@@ -9,9 +9,27 @@ import { keepWords, onForgotten, TAB_WORDS_AT, wordsAt } from './unsent.js';
 /** What stands over a line of a letter, and over one of anything else somebody was sent: a message, a notice, a contract. */
 export const SLIP_SAYS = { letter: 'Your letter says', other: 'What it says' };
 
-/** What is on a slip, in pieces: { text, marked }, each of its `marks` picked out once where it stands in `said`. */
-export function slipParts({ said, marks = [] }) {
-  const at = marks.map((mark) => [said.indexOf(mark), mark]).filter(([from]) => from >= 0).sort(([a], [b]) => a - b), parts = [];
+/** Whether what stands in `said` from `from` to `to` is a whole sum, day, time or number, and no part of another: the "£45" of "£450" or "£45.50", the "3 June" of "13 June" and the "2pm" of "12pm" are not (25 Dec 2026). */
+const isWhole = (said, from, to) => !(/\d$/.test(said.slice(from, to)) ? /^(?:[\p{L}\d]|[.,:/]\d)/u : /^[\p{L}\d]/u).test(said.slice(to)) && !(/^\d/.test(said.slice(from, to)) ? /(?:[\p{L}\d£€$]|\d[.,:/])$/u : /[\p{L}\d]$/u).test(said.slice(Math.max(0, from - 2), from));
+
+/** Where each of `marks` stands in `said` by itself, the first place where it is whole and in no longer one, or -1. */
+export function marksIn(said, marks) {
+  const at = marks.map(() => -1), taken = [];
+  for (const i of [...marks.keys()].sort((a, b) => marks[b].length - marks[a].length)) {
+    for (let from = said.indexOf(marks[i]); from >= 0; from = said.indexOf(marks[i], from + 1)) {
+      const to = from + marks[i].length;
+      if (!isWhole(said, from, to) || taken.some(([a, b]) => from < b && to > a)) continue;
+      taken.push([from, to]);
+      at[i] = from;
+      break;
+    }
+  }
+  return at;
+}
+
+/** What is on a slip, in pieces: { text, marked }, each of its `marks` picked out once where it stands in `said`: `at`, where the service says which of two alike the scene is about, else where marksIn finds it. */
+export function slipParts({ said, marks = [], at: places = marksIn(said, marks) }) {
+  const at = marks.map((mark, i) => [places[i], mark]).filter(([from]) => from >= 0).sort(([a], [b]) => a - b), parts = [];
   let done = 0;
   for (const [from, mark] of at) {
     if (from < done) continue;
@@ -26,8 +44,11 @@ export function slipParts({ said, marks = [] }) {
 /** `slips` as play.json gives them, a scene each, or null where a scene has none; null where they are not that. */
 export function slipsOf(slips) {
   if (!Array.isArray(slips)) return null;
-  const all = slips.map((one) => (typeof one?.said === 'string' && one.said.trim()
-    ? { said: one.said, marks: Array.isArray(one.marks) ? one.marks.filter((mark) => typeof mark === 'string' && mark) : [], ...(one.letter === true ? { letter: true } : {}) } : null));
+  const all = slips.map((one) => {
+    if (typeof one?.said !== 'string' || !one.said.trim()) return null;
+    const marks = Array.isArray(one.marks) ? one.marks.filter((mark) => typeof mark === 'string' && mark) : [], placed = Array.isArray(one.at) && one.at.length === marks.length && one.at.every((from, i) => from === -1 || (Number.isInteger(from) && from >= 0 && one.said.startsWith(marks[i], from)));
+    return { said: one.said, marks, ...(placed ? { at: one.at } : {}), ...(one.letter === true ? { letter: true } : {}) };
+  });
   return all.some(Boolean) ? all : null;
 }
 

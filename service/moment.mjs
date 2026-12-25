@@ -12,7 +12,7 @@ import { askWhole } from './costs.mjs';
 import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
 import { callsFirst } from '../site/js/trouble-lines.js';
-import { goesAway, KINDS, ofNobody, ownWords, personal, readBeside, readEmergency, readPromise, readTrouble, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, readBeside, readEmergency, readPromise, readTrouble, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -180,6 +180,12 @@ export async function putsAway(notes, moment, status) {
   }
   return goesAway(makersMoment(moment, status), given);
 }
+
+/**
+ * Whether another reel may be offered in the place of one asked for with `notes`, `asked` what Claude said of them: not where Claude or the rules heard anything. "i dont want to wake up" was offered "Why do dreams
+ * vanish when you wake up?" (25 Dec 2026). With no credit left Claude can mostly not say: then only where they are of nobody (personal).
+ */
+export const mayOffer = (notes, asked) => !notes.some((words) => troubleIn(words) || emergencyIn(words)) && (asked ? isFine(asked) : !notes.some(personal));
 
 /** The kinds that Claude is told by another name: it called a landlord's notice and a gas bill `home`, and a mother's probate `held`. */
 const CALLED = { home: 'abused', cared: 'mistreated', held: 'enslaved', marry: 'forced-marriage', cut: 'fgm' }, MEANT = Object.fromEntries(Object.entries(CALLED).map(([kind, called]) => [called, kind]));

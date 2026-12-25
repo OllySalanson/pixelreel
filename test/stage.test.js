@@ -196,6 +196,14 @@ describe('the stage', () => {
     assert.deepEqual(said(4).sort(), before.sort(), 'and past it, they have it again');
   });
 
+  it('names somebody for as long as they are there, though they leave before the end', () => {
+    // "Old tenant" stood there with no name from the first moment, as he was to leave (25 Dec 2026)
+    const p = stage({ place: 'home', things: [{ id: 'old', is: 'man', spot: 'left', label: 'Old tenant' }, { id: 'you', is: 'woman', spot: 'right', label: 'You' }], moves: [{ do: 'leave', who: 'old', at: 5 }] });
+    const said = (t) => { const g = fakeContext(); createKit(g).picture(p, t); return g.texts.map((one) => one.str); };
+    assert.deepEqual([said(1), said(4.9), said(5.1)].map((all) => all.includes('Old tenant')), [true, true, false]);
+    assert.ok([1, 4.9, 7].every((t) => said(t).includes('You')));
+  });
+
   it('puts a label too long for its neighbours onto more lines, so two labels never print over each other', () => {
     const p = stage({
       place: 'home',
