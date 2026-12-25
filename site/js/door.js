@@ -11,7 +11,7 @@ import { backWhen, zoneHere } from './given.js';
 import { keptReels, letGoOf } from './kept.js';
 import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
-import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached } from './mine.js';
+import { awayMine, MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith, rememberMine, unreached, WRITING_TITLE } from './mine.js';
 import { ANSWER_MS, reach } from './older.js';
 import { hears } from './onepress.js';
 import { placeHeaders, uncounted } from './place.js';
@@ -396,6 +396,9 @@ function writePresses(now) {
   try { deviceStorage().setItem(PRESSES, JSON.stringify(presses)); } catch { /* this page remembers */ }
 }
 
+/** Lets go of every press nobody heard back from: Leave now (leave.js), or whoever opens the page next is shown its reel. */
+export const forgetPresses = () => writePresses([]);
+
 /**
  * What is sent (`asked`, or the words of it) for telling one press from another: its notes without their capitals, spaces and full stops, which people change when
  * something has not worked, and then press again (24 Dec 2026: two reels were counted). A link's capitals count, as they may lead elsewhere.
@@ -412,15 +415,16 @@ function alike(asked) {
  * sends it again (Reels.pressed), so a press whose answer was lost, in a lift or a tunnel, is made and counted once: told to try
  * again, somebody with ten reels paid for had eight after seeing one (24 Dec 2026). So the word stays the same, in every tab and
  * on a page loaded again, for as long as the same thing is asked and no reel has come of it: answered() lets it go. Anything
- * changed in what is asked is another press, but for what `alike` lets by. Only a print of what was asked is kept, never the words.
+ * changed in what is asked is another press, but for what `alike` lets by. Only a print of what was asked is kept, never the words;
+ * and `away`, where they showed who to ring, so that its reel, found since, goes on no list either (awayMine).
  */
-export async function pressOf(asked) {
+export async function pressOf(asked, { away = false } = {}) {
   try {
     const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(asked)));
     const hex = (all) => Array.from(all, (one) => one.toString(16).padStart(2, '0')).join('');
     const print = hex(bytes.subarray(0, 16)), known = readPresses();
     const word = known.find((one) => one.print === print && isFresh(one))?.word ?? hex(crypto.getRandomValues(new Uint8Array(24)));
-    if (!known.some((one) => one.word === word)) writePresses([...known, { print, word, at: Date.now() }]);
+    if (!known.some((one) => one.word === word)) writePresses([...known, { print, word, at: Date.now(), ...(away ? { away } : {}) }]);
     return { word, answered: () => writePresses(readPresses().filter((one) => one.word !== word)) };
   } catch {
     return null;   // an address with no lock, or a very old browser: it asks as pages always have
@@ -440,9 +444,15 @@ export async function lookIn(ask = globalThis.fetch) {
     if (!reel) break;
     const mine = mineStorage(), others = () => readPresses().filter((one) => one.word !== word), its = readPresses().find((one) => one.word === word);
     if (!its) continue;   // answered meanwhile
-    if (!reel.id) { if (Date.now() - at >= PRESS_KEEP_MS) writePresses(others()); continue; }   // it never got there
+    const late = Date.now() - at >= PRESS_KEEP_MS, listed = readMine(mine).some((one) => one.id === reel.id && one.key);
+    if (!reel.id) { if (late) writePresses(others()); continue; }   // it never got there
+    // whose trouble it is may be known to Claude alone, some seconds on (tellable in service/server.mjs): till then nothing is said, and it is asked again as the next page opens
+    if (reel.unsaid && !(late || listed || its.away)) continue;
     writePresses([...others(), { ...its, id: reel.id }]);
-    if (readMine(mine).some((one) => one.id === reel.id && one.key)) continue;
+    if (listed) continue;
+    // who to ring stood over its words: on no list, and nothing says it was made, as whoever opens this device next may be who it is about (25 Dec 2026)
+    if (its.away || reel.away) { awayMine(mine, reel); continue; }
+    if (reel.unsaid) { rememberMine(mine, { ...reel, title: WRITING_TITLE }); continue; }   // hours on, and Claude is away still: in Your reels with no name, as any such reel is (freshTitles)
     rememberMine(mine, reel);
     found = reel;
   }
@@ -525,10 +535,11 @@ export async function answerTo(send, headers, { again = false, still = null, sto
  * `robot`, so the box offers the reels that are ready instead, as for a full day, and says why in ROBOT_SAYS.
  * `wanted` is told true while the check waits for a tick, and false once it has it (RobotCheck).
  * `size` is how many letters go with a photo or a document, which is given longer (photoLost), and asked about meanwhile.
- * `asked` is what is sent (before it is made a string, where it has notes: alike), for it to say which press it is (pressOf), so that one whose answer is lost is not made twice.
+ * `asked` is what is sent (before it is made a string, where it has notes: alike), for it to say which press it is (pressOf), so that one whose answer is lost is not made twice;
+ * and `away` whether its reel is to be on no list.
  */
-export async function throughDoor(send, { check = null, kept = false, asked = null, wanted = null, still = null, stop = null, size = 0 } = {}) {
-  const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${alike(asked)}`) : null;
+export async function throughDoor(send, { check = null, kept = false, asked = null, away = false, wanted = null, still = null, stop = null, size = 0 } = {}) {
+  const press = asked ? await pressOf(`${placeHeaders()['x-reel-place']} ${alike(asked)}`, { away }) : null;
   // a photo is long on its way, and a press that got there can be asked about in a moment
   const found = async () => {
     const { ok, status, answer } = await reach('/try?pressed', { cache: 'no-store', headers: { ...placeHeaders(), 'x-reel-press': press.word } });
