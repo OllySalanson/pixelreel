@@ -2287,7 +2287,13 @@ export class Reels {
       if (!unfinished(status)) { if (!every) await this.unmark(id); continue; }
       // one the service was making for itself: whatever was waiting to keep it has gone with the restart, and will make it again
       if (status.quiet) { await this.remove(id); continue; }
-      if (status.state === 'writing') { await this.fail(id, RESTARTED_SAYS); failed++; continue; }
+      if (status.state === 'writing') {
+        // the copy that was writing it ended without a word, which was no doing of its maker's: given back as in unheard(), and only once
+        const { counted = null } = status, back = Boolean(counted && (await this.update(id, { counted: undefined })) && (await this.giveBack(counted, id)));
+        await this.fail(id, RESTARTED_SAYS, { givenBack: back });
+        failed++;
+        continue;
+      }
       await this.goOnWith(status);
       queued++;
     }

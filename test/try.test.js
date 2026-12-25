@@ -865,7 +865,7 @@ describe('the writer', () => {
     await assert.rejects(createWriter({ client: refusing })(words('https://example.com/gone')), (err) => err instanceof TryError && err.message === 'That page would not load.');
     // and it is asked only once
     const stubborn = fakeClient(reply(cut), reply(cut));
-    await assert.rejects(createWriter({ client: stubborn })(words('tea')), (err) => err instanceof TryError && /did not write a reel that time/.test(err.message));
+    await assert.rejects(createWriter({ client: stubborn })(words('tea')), (err) => err instanceof TryError && err.blank && /did not write a reel that time/.test(err.message));
     assert.equal(stubborn.asked.length, 2);
     assert.deepEqual(stubborn.asked[1].system, stubborn.asked[0].system, 'a reel sent back to be mended has the same words, kept to hand by the request before it');
     assert.equal(toldOf(stubborn.asked[1]), toldOf(stubborn.asked[0]));
@@ -890,7 +890,7 @@ describe('the writer', () => {
     await assert.rejects(write(reply('', { stop_reason: 'refusal', content: [] })), (err) => err instanceof TryError && !err.free && /would not write/.test(err.message));
     await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message));
     await assert.rejects(write(reply('{"cannot": "That page  would not\\nload."}')), (err) => err instanceof TryError && err.message === 'That page would not load.');
-    await assert.rejects(write(reply('I am afraid not.'), reply('Still not.')), (err) => err instanceof TryError && /did not write a reel that time/.test(err.message));
+    await assert.rejects(write(reply('I am afraid not.'), reply('Still not.')), (err) => err instanceof TryError && err.blank && /did not write a reel that time/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.RateLimitError.prototype)), (err) => err instanceof TryError && err.free && /busy/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.APIConnectionError.prototype)), (err) => err instanceof TryError && err.free && /could not be reached/.test(err.message));
     const broken = new Error('something else');

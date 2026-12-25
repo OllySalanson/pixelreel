@@ -1892,6 +1892,16 @@ describe('the service limits', () => {
     assert.equal(limit.hit('a'), null, 'a new day, a new hour');
   });
 
+  it('says how long it really is where more than the hour\'s number were made from one place', () => {
+    // those whom the hour does not hold are counted in it too: told 40 minutes, somebody came back and was turned away again (25 Dec 2026)
+    let clock = 0;
+    const limit = new RateLimit({ perHour: 2, perDay: 100, now: () => clock });
+    for (const minute of [0, 10, 20]) { clock = minute * 60_000; limit.count('a'); }
+    assert.equal(limit.check('a'), 'That is 2 in the last hour from here. Try again in 50 minutes.');
+    clock += 50 * 60_000;
+    assert.equal(limit.check('a'), null);
+  });
+
   it('reads a limit set to 0 as none, and gives nobody any, by the hour or by the day', () => {
     // launch day F4, 23 Dec 2026: read as not set, a 0 was the usual number
     const said = [], of = (value) => limitSet({ LIMIT: value }, 'LIMIT', 30, (line) => said.push(line));

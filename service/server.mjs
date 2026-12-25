@@ -693,7 +693,8 @@ async function letIn(req, res, context, { source, button, press }) {
   // `tried` is this reel's own count, which is what is given back if it is (RateLimit.undo), never the visitor's newest
   // Somebody without an account, let in at the door, has their device's allowance, their connection's day and the free pot, and no hour of their connection's too:
   // with five an hour, a class of thirty got five reels (24 Dec 2026). The browser's button, which has no robot check, keeps it, and 0 still stops them all.
-  const hourly = !admitted?.member && !(admitted?.device && limits?.tries.perHour > 0);
+  // One that may show who to ring, let in with none left (Door.admit), is held to that hour no more than the rest of their class is.
+  const hourly = !admitted?.member && !((admitted?.device || admitted?.quietBy) && limits?.tries.perHour > 0);
   let refused = limits?.tries.check(counted, { hourly });
   const tried = limits && !refused ? limits.tries.count(counted) : null;
   if (tried && !(await limits.tries.claim(tried))) {
@@ -792,8 +793,8 @@ const cutOff = ({ limits, door, reels }, id, { source, matched, joins, admitted 
   given: { source, matched, joins, admitted: admitted && { account: admitted.account, member: admitted.member, taken: admitted.taken, period: admitted.period, quiet: admitted.quiet, counted: admitted.counted } },
   async fail() {
     limits?.tries.undo(tried, { daily: false });
-    if (admitted) await door.giveBack(admitted, id);
-    await reels.fail(id, RESTARTED_SAYS, { givenBack: Boolean(admitted) });
+    const back = admitted && await door.giveBack(admitted, id);
+    await reels.fail(id, RESTARTED_SAYS, { givenBack: Boolean(back) });
   }
 });
 
@@ -1148,15 +1149,15 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // and either way, it is not one of their allowance's reels (door.mjs): what it cost stays counted in the day's money. Nor is a link
     // whose page would not open, or had nothing in it: a stranger's one free reel went on one, and they were asked to sign in (23 Dec 2026).
     // Their hour keeps that, so that nobody can have links tried all day.
-    const givenBack = (err instanceof TryError && (err.free || err.unread)) || ours;
-    if (givenBack) await door?.giveBack(admitted, id);
+    // So is one lost to a fault of the service's own (the store failing as it was kept, say), whose hour is kept too.
+    const theirs = err instanceof TryError && !(err.free || err.unread || err.ours || err.blank), givenBack = !theirs && await door?.giveBack(admitted, id);
     const known = err instanceof TryError || err instanceof ReelError;
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
     const paused = err instanceof TryError && err.paused;
     if (paused) pauseFor({ pause, log });
     // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
-    await reels.fail(id, why, { paused, givenBack: Boolean(admitted) && givenBack, plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
+    await reels.fail(id, why, { paused, givenBack: Boolean(admitted && givenBack), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));
   }
 }
 
