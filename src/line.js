@@ -74,6 +74,8 @@ export const tidyLine = (words) => String(words ?? '').replace(/\s*[\u2013\u2014
 /** A word without what stands round it: `"Monday,` is `Monday`. */
 const bare = (word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, '');
 const same = (a, b) => bare(a).toLowerCase() === bare(b).toLowerCase();
+/** What money it is, where a word is a sum: "£" of "£5,000". */
+const signOf = (word) => /^[^\p{L}\p{N}]*?(\p{Sc})\p{N}/u.exec(word)?.[1] ?? '';
 
 /** The most words of a swap that is looked for in what the scene shows: a longer one is a sentence written anew, not a word put right. */
 const SWAP_MOST = 6;
@@ -106,7 +108,16 @@ export function swapsIn(was, now) {
     here[3] = j;
   }
   const words = (list, from, to) => list.slice(from, to).map(bare).filter(Boolean).join(' ');
-  const swap = ([i, k, j, l]) => ({ from: words(a, i, k), to: words(b, j, l) });
+  /** How often the words from `i` to `k` stand in the line that was. */
+  const often = (i, k) => a.filter((_, at) => at + k - i <= a.length && a.slice(at, at + k - i).every((word, n) => same(word, a[i + n]) && signOf(word) === signOf(a[i + n]))).length;
+  const swap = ([i, k, j, l]) => {
+    // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: a word that stands twice goes with the one beside it
+    if (k > i && often(i, k) > 1) {
+      if (k < a.length && l < b.length && same(a[k], b[l])) { k++; l++; } else if (i && j && same(a[i - 1], b[j - 1])) { i--; j--; }
+    }
+    const from = words(a, i, k), sign = /^\d/.test(from) ? signOf(a[i]) : '', part = /\d$/.test(from) && a[k] === '%' && b[l] === '%' ? ' %' : '';   // "6,125 %", as German has it
+    return { from: from + part, to: words(b, j, l) + part, ...(sign ? { sign } : {}) };
+  };
   const groups = [];
   for (const change of changes) {
     const last = groups.at(-1)?.at(-1);
@@ -126,13 +137,38 @@ function lettersOf(found, to, opens) {
   return opens && /^\p{Lu}/u.test(found) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
 }
 
-/** `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. */
+/**
+ * Where `from`, words of a swap, stand whole in a text, `before` them what stands there. A number is a whole number, and the same money: "5 days" put right to "6 days" made £5,000 into £6,000,
+ * 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026).
+ */
+function standing({ from, sign = '' }) {
+  const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
+  const before = /^\p{N}/u.test(from) ? `(?:^|[^\\p{L}\\p{N}\\p{Sc}])${sign.replace('$', '\\$&')}` : '(?:^|[^\\p{L}\\p{N}])';
+  return new RegExp(`(${before})(${looked})(?![\\p{L}\\p{N}]${/\p{N}$/u.test(from) ? "|[.,:/'\u2019\\s\u2013-]\\p{N}|\\s?%" : ''})`, 'giu');
+}
+/** Whether a number that stands at `at` in `text` goes on from one before it: the 30 of 5:30, or the 123 of 0300 123 1234. */
+const goesOn = (text, at, found) => /^\p{N}/u.test(found) && /\p{N}[.,:/'\u2019\s\u2013-]$/u.test(text.slice(Math.max(0, at - 2), at));
+
+/**
+ * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. All of them are made at once: one after another,
+ * Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday.
+ */
 export function swapped(text, swaps) {
-  return swaps.reduce((words, { from, to, parts = [] }) => {
-    const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
-    const now = words.replace(new RegExp(`(^|[^\\p{L}\\p{N}])(${looked})(?![\\p{L}\\p{N}])`, 'giu'), (all, before, found, at) => before + lettersOf(found, to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at) + before)));
-    return now === words && parts.length ? swapped(words, parts) : now;
-  }, String(text ?? ''));
+  const words = String(text ?? ''), places = [];
+  const find = (swap) => {
+    let any = false;
+    for (const { index, 0: { length }, 1: before, 2: found } of words.matchAll(standing(swap))) {
+      const at = index + before.length;
+      if (goesOn(words, before && /\p{Sc}$/u.test(before) ? at - 1 : at, found)) continue;
+      any = true;
+      if (!places.some((one) => at < one.end && index + length > one.at)) places.push({ at, end: at + found.length, to: lettersOf(found, swap.to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))) });
+    }
+    if (!any) swap.parts?.forEach(find);
+  };
+  swaps.forEach(find);
+  let done = 0, now = '';
+  for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
+  return now + words.slice(done);
 }
 
 /**

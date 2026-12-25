@@ -64,7 +64,10 @@ describe('the comic under a reel, filled in', () => {
   });
   it('is read out as it stands: what only its paper says is not said', () => {
     const word = (data) => ({ nodeType: 3, data }), part = (tagName, childNodes, ...classes) => ({ nodeType: 1, tagName, childNodes, classList: { contains: (name) => classes.includes(name) } });
-    assert.equal(wordsOf(part('H2', [part('SPAN', [word('Or read it.')], 'on-screen'), part('SPAN', [word('How a volcano works')], 'on-paper')])), 'Or read it.');
-    assert.equal(wordsOf(part('LI', [part('H2', [word('What have you always wondered?')]), part('A', [word('See what it is')], 'strip-still')])), 'What have you always wondered?', 'nor what is there for a browser that runs no scripts');
+    globalThis.getComputedStyle = ({ classList }) => ({ display: classList.contains('on-paper') || classList.contains('strip-still') ? 'none' : 'inline' });   // as site.css and answer.css have it on a screen
+    try {
+      assert.equal(wordsOf(part('H2', [part('SPAN', [word('Or read it.')], 'on-screen'), part('SPAN', [word('How a volcano works')], 'on-paper')])), 'Or read it.');
+      assert.equal(wordsOf(part('LI', [part('H2', [word('What have you always wondered?')]), part('A', [word('See what it is')], 'strip-still')])), 'What have you always wondered?', 'nor what is there for a browser that runs no scripts');
+    } finally { delete globalThis.getComputedStyle; }
   });
 });
