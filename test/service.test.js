@@ -2676,6 +2676,36 @@ describe('the service over HTTP', async () => {
     }
   });
 
+  it('looks for the pictures of so many reels it then sends back, and past that asks for a reel that is right before it looks', async () => {
+    const looks = [], matcher = async (asked) => { looks.push(asked); return { pairs: new Map([['old-lady', 'person'], ['flying-bee', 'bee']]), cents: 0.01 }; };
+    const picture = { name: 'bee', says: 'a bee', words: ['honeybee'], rows: ['..WW....', '.WWWkk..', 'kykykyk.', 'kykykykk', '.kkkkk..', '..k.k...'], colours: { W: '#dff3ff' } }, store = freshStore();
+    const bees = (things) => ({ format: 'pixelreel/1', title: 'Bees', scenes: [{ say: 'The bee is busy today.', title: 'A bee', caption: 'A bee at work.', picture: { type: 'stage', place: 'park', things, moves: [{ do: 'pulse', on: things[0].id, cue: 'bee' }] } }] });
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, bank: keptBank(store, createBank([picture])), matcher }), counts = () => new RateLimit({ perHour: 100, perDay: 100 }), limits = { reels: counts(), videos: counts(), looks: new RateLimit({ perHour: 2, perDay: 100 }) };
+    const other = createService({ reels, baseUrl: 'https://reels.example', limits, log: () => {} });
+    await new Promise((ok) => other.listen(0, '127.0.0.1', ok));
+    const client = new Client({ name: 'test', version: '1' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${other.address().port}/mcp`)));
+    const make = async (things, more = {}) => { const before = looks.length, { isError, content } = await client.callTool({ name: 'make_reel', arguments: { ...bees(things), ...more } }); return [isError ? content[0].text : 'made', looks.length - before]; };
+    const lady = { id: 'a', is: 'old-lady', spot: 'left', wears: 'winter-coat' }, flying = { id: 'b', is: 'flying-bee', spot: 'right' }, twice = { ...flying, id: 'a', spot: 'left' };
+    try {
+      assert.deepEqual(await make([lady, flying]), ['made', 1], 'nobody has a picture under that name until it is looked for, and a plain card wears no coat');
+      assert.equal(limits.looks.made(), 0, 'and a reel that is made uses up none');
+      const [narrator, first] = await make([lady, flying], { narrator: 'Nobody' });
+      assert.match(narrator, /narrator: the narrators here are/);
+      assert.equal(first, 0, 'who is to read it can be said without a look');
+      for (let i = 0; i < 2; i++) { const [said, looked] = await make([lady, twice]); assert.match(said, /This reel has problems/); assert.equal(looked, 1); }
+      const [said, looked] = await make([lady, twice]);
+      assert.match(said, /This reel has problems/);
+      assert.equal(looked, 0, 'the third is sent back without one');
+      assert.deepEqual(await make([{ id: 'k', is: 'kettle', spot: 'left' }, flying]), ['made', 1], 'and one that is right is looked for as ever');
+    } finally {
+      await client.close();
+      other.close();
+      other.closeAllConnections();
+      await reels.idle();
+    }
+  });
+
   it('lets Claude change a reel it made, keeping the lines it leaves alone', async () => {
     const mine = new Reels({ store: freshStore(), record: thriftyRecord(), video: fakeVideo, picture: fakePicture });
     const other = createService({ reels: mine, baseUrl: 'https://reels.example' });

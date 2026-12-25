@@ -832,23 +832,37 @@ export class Reels {
    * TOPICS in daybook.mjs): both are kept in the day book, and in its status for counting.
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
-  async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
+  async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false, sure = false } = {}) {
     const taken = tidySaid(given), much = overfull(taken);
     if (much) throw new ReelError([`This holds far more than a reel can: ${much}.`]);
-    const pictured = await this.pictured(tidySaid(plainDashes(taken)));
-    const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
-    const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
-    if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
-      throw new ReelError([`narrator: the narrators here are ${[...new Set([this.usual, 'peter', ...this.narrators])].map(languageName).join(', ')}, not ${JSON.stringify(narrator)}. Leave it out for ${languageName(this.usual)}.`]);
-    }
     const spoken = language && language !== 'english' ? language : null;
-    const before = improves ? await this.status(improves) : null;
-    const readBefore = before && (before.language ?? null) === spoken ? before.stoodFor ?? before.narrator ?? 'peter' : null;
-    const reader = this.reader(narrator || readBefore, spoken), who = reader === 'peter' ? null : reader;
-    if (spoken && !this.languages.includes(spoken)) {
-      throw new ReelError([`language: Peter reads ${['English', ...this.languages.map(languageName)].join(', ')} here, not ${JSON.stringify(language)}. Write the reel in English, and tell the person so.`]);
-    }
-    this.mayWait(reader);
+    let before = null, reader = null, last = null;
+    /** The reel as it would be made of `given`: laid out, and checked. */
+    const fits = (given) => {
+      if (last?.given === given) return last;
+      const { raw, steps: laid } = laidOut(given);   // a slip in where things stand is mended here
+      last = { given, raw, laid, reel: this.check(raw, { slips: true }) };   // whoever sent it can mend anything else and send it again, at no cost
+      return last;
+    };
+    // what it can be sent back for is said before anybody is asked for its pictures: that is seconds, and no reel comes of it. Its scenes are only looked at then where
+    // it is to be `sure`: a person under a name nobody has is a plain card until they are found, and a card can wear no coat, so a good reel would go back too
+    const pictured = await this.pictured(tidySaid(plainDashes(taken)), { first: async (given) => {
+      if (sure) fits(given);
+      if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
+        throw new ReelError([`narrator: the narrators here are ${[...new Set([this.usual, 'peter', ...this.narrators])].map(languageName).join(', ')}, not ${JSON.stringify(narrator)}. Leave it out for ${languageName(this.usual)}.`]);
+      }
+      before = improves ? await this.status(improves) : null;
+      const readBefore = before && (before.language ?? null) === spoken ? before.stoodFor ?? before.narrator ?? 'peter' : null;
+      reader = this.reader(narrator || readBefore, spoken);
+      if (spoken && !this.languages.includes(spoken)) {
+        throw new ReelError([`language: Peter reads ${['English', ...this.languages.map(languageName)].join(', ')} here, not ${JSON.stringify(language)}. Write the reel in English, and tell the person so.`]);
+      }
+      this.mayWait(reader);
+    } });
+    let sound;
+    try { sound = fits(pictured.raw); } catch (err) { throw Object.assign(err, { looked: pictured.looked === true }); }
+    const { missing, unplaced, stoodIn, drawing } = pictured, { raw, laid, reel } = sound, who = reader === 'peter' ? null : reader;
+    this.mayWait(reader);   // and again, as others may have come while they were looked for
     const status = { ...this.blank(reel.title, 'queued'), ...this.measure(reel) };
     await this.put(status.id, 'reel.json', JSON.stringify(raw));
     const kept = await this.shared(improves, reel, { language: spoken, narrator: who });
@@ -896,16 +910,20 @@ export class Reels {
    * one of them gives up by turning out to be a person, who is never drawn (drawMissing). A
    * name with less room where it stands than the widest drawing takes has it in `room`, in
    * letters across, for the drawer to keep to (roomFor in layout.mjs).
+   *
+   * `first` is given the reel as the bank alone fills it, before the matcher is asked for anything, and what it throws ends it there. `looked` is whether the
+   * matcher was asked, which is paid for.
    */
-  async pictured(raw) {
-    if (!this.bank || this.pictures === 'cards') return { raw, missing: [], unplaced: [], narrowed: [], stoodIn: {}, drawing: null };
+  async pictured(raw, { first = null } = {}) {
+    if (!this.bank || this.pictures === 'cards') { await first?.(raw); return { raw, missing: [], unplaced: [], narrowed: [], stoodIn: {}, drawing: null }; }
     let { raw: filled, missing, unplaced = [], narrowed = [] } = await this.bank.fill(raw);
+    await first?.(filled);
     const looked = missing.length ? await this.matched(filled, missing) : null;
     const lacked = missing, matched = looked?.pairs ?? new Map(), standIns = this.drawer ? new Map() : looked?.standIns ?? new Map();
     if (matched.size || standIns.size) ({ raw: filled, missing, unplaced = [], narrowed = [] } = await this.bank.fill(raw, { matched, standIns }));
     const stoodIn = Object.fromEntries([...standIns].filter(([name]) => lacked.includes(name) && !missing.includes(name)));
     const names = this.drawer ? missing.slice(0, DRAW.most) : [];
-    if (!names.length) return { raw: filled, missing, unplaced, narrowed, stoodIn, drawing: null };
+    if (!names.length) return { raw: filled, missing, unplaced, narrowed, stoodIn, drawing: null, looked: Boolean(looked) };
     const more = missing.slice(DRAW.most), room = roomFor(filled, missing);
     return {
       raw: filled,
@@ -913,6 +931,7 @@ export class Reels {
       unplaced,
       narrowed,
       stoodIn,
+      looked: Boolean(looked),
       drawing: { names, ...(more.length ? { more } : {}), ...(Object.keys(room).length ? { room } : {}) }
     };
   }
