@@ -8,3 +8,7 @@
   only "the", and turned an ordinary reel about the post dark.
 - **"Your claim was refused" and "Missed payment" had a green tick in a list.** They have a dash.
 - The steps of a list keep their numbers in a quiet scene, a long address in a chat is not cut, and "Constructor" stops nothing.
+- **And whatever else somebody is told to do keeps its marks too**: "Let them sleep it off" beside "Stay with them", "Wait" beside "Start CPR", and in a scene about a death the right one is shown by itself. A number to ring is never the one
+  left out for want of room, and none has a candle under it.
+- **Nobody's death is told with a tick because of a word beside it**: "My Nanna died", "all four people in the car died", "he will be executed at dawn" and "Covid claimed millions" are as quiet as they were, though a car, a will and a claim are nothing sad.
+- **More of what hurts is told quietly**: when your mum or your husband dies, no heartbeat found, a partner who hits, self-harm, and thinking about ending your life. "My mum is dying to know who won" and a puppy's newspaper are not.

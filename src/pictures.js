@@ -158,7 +158,9 @@ function dotted(px) {
 const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|sent|signed|merged|fixed|released|deployed|reviewed|measured|confirmed|proven|answered|paid|found';
 const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
 /** What went wrong, said with no "not": "Your claim was refused" had a green tick (25 Dec 2026). */
-const BAD = '^(?:your|the|this|an?) (?:[a-z]+ ){1,3}(?:was|were|is|are|has been|have been) (?:refused|rejected|declined|denied|stopped|suspended|cut off)[.]?$|^(?:[a-z]+ )?(?:claim|card|payment|application|appeal|loan|visa) (?:refused|rejected|declined|denied|stopped|suspended)[.]?$|^(?:missed|overdue|unpaid|late|failed|bounced) (?:payments?|fees?|bills?|rent|deadlines?|appointments?|deliver(?:y|ies)|charges?|instalments?|tax|direct debits?)[.]?$';
+const BAD = '^(?:your|the|this|an?) (?:[a-z]+ ){1,3}(?:was|were|is|are|has been|have been) (?:refused|rejected|declined|denied|suspended|cut off)[.]?$|^(?:[a-z]+ )?(?:claim|card|payment|application|appeal|loan|visa) (?:refused|rejected|declined|denied|suspended)[.]?$|^(?:[a-z]+ ){0,2}(?:claim|benefits?|pension|wages|universal credit) (?:(?:was|were|has been|have been) )?stopped[.]?$';
+/** And what is a trouble in its name alone, in a list of such ("We can help with: unpaid bills, debt letters"): a tick on one and a dash on the next says the one is good, so none has a tick. */
+const TROUBLE = /^(?:missed|overdue|unpaid|late|failed|bounced) (?:payments?|fees?|bills?|rent|deadlines?|appointments?|deliver(?:y|ies)|charges?|instalments?|tax|direct debits?)[.]?$/i;
 const NOT_DONE = new RegExp(`${BAD}|^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
 /**
@@ -179,7 +181,7 @@ function list(t, px, p) {
   const n = p.items.length, rowH = Math.min(30, Math.floor(room / n));
   const size = Math.max(10, Math.min(20, rowH - 8) & ~1);
   const first = top + Math.floor((room - rowH * n) / 2);   // the list sits in the middle of the space left
-  const { at: times, lit } = arrivals(p, n, t, 1.4);
+  const { at: times, lit } = arrivals(p, n, t, 1.4), dots = p.calm || p.items.some((item) => TROUBLE.test(String(item).trim()));
   p.items.forEach((item, i) => {
     const at = times[i];
     if (t < at) return;
@@ -188,7 +190,7 @@ function list(t, px, p) {
     if (p.numbered) {
       px.circle(GOLD, x + 6, y + 6, 7);
       px.text(String(i + 1), x + 6, y, 12, INK, 'center');
-    } else if (p.calm) {   // nothing to tick off in what is told quietly (calmPicture, grave.js)
+    } else if (dots) {   // nothing to tick off in what is told quietly (calmPicture, grave.js), nor in a list of troubles
       px.circle(GOLD, x + 6, y + 6, 2);
     } else {
       px.window(x, y, 13, 13, LIGHT);

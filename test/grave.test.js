@@ -233,13 +233,25 @@ describe('what to do, in a quiet reel (25 Dec 2026)', () => {
     assert.equal(calmPicture(stage).moves.length, 2, 'its tick and its cross');
     assert.deepEqual([quietly(choice).big, quietly(choice).sub], ['Call 999 now', 'Somebody has collapsed']);
     assert.deepEqual(quietly(stage).row.map((one) => one.label), ['Call 999 now']);
+    // and whatever else somebody is told to do: "Let them sleep it off" and "Stay with them" had lost their marks with the rest
+    for (const [bad, good] of [['Let them sleep it off', 'Stay with them'], ['Delete the messages', 'Save the messages'], ['Keep quiet', 'Ring 0808 2000 247'], ['Wait', 'Start CPR'], ['Use their bank card', 'Tell the bank']]) {
+      const pair = { type: 'compare', bad: { icon: 'cross', label: bad }, good: { icon: 'phone', label: good } };
+      assert.equal(calmPicture(pair).calm, undefined, good);
+      assert.equal(quietly(pair).big, good);
+    }
+    const five = ['Sofa', 'Door', 'Kettle', 'Lamp', 'Call 999'].map((label, i) => ({ id: `t${i}`, is: 'house', label }));
+    assert.ok(quietly({ type: 'stage', things: five, moves: [] }).row.some((one) => one.label === 'Call 999'), 'the number to ring is never the one left out');
+    const pills = { type: 'stage', things: [{ id: 'a', is: 'kettle', label: 'No aspirin' }, { id: 'b', is: 'phone', label: 'Call 999' }], moves: [{ do: 'mark', on: 'a', with: 'cross' }] };
+    assert.deepEqual(quietly(pills).row.map((one) => one.label), ['No aspirin', 'Call 999']);
     const popes = { type: 'compare', bad: { icon: 'crown', label: 'The Pope' }, good: { icon: 'crown', label: 'Henry' } };
     assert.equal(calmPicture(popes).calm, true, 'and judges nothing else');
   });
 
   it('puts no candle for the dead under a number to ring', () => {
     assert.equal(quietly({ type: 'title', text: 'Ring 116 123' }).candle, false);
-    assert.equal(quietly({ type: 'title', text: 'Anne Frank' }).candle, true);
+    for (const text of ['Call or text 988', 'Dial 9-1-1', 'Childline 08001111', 'Text SHOUT to 85258', 'Call 000 now', 'Samaritans are there']) assert.equal(quietly({ type: 'title', text }).candle, false, text);
+    assert.equal(quietly({ type: 'title', text: 'Cruse', sub: '0808 808 1677' }).candle, false);
+    for (const text of ['Anne Frank', '111 miners', 'Nobody could get out']) assert.equal(quietly({ type: 'title', text }).candle, true, text);
   });
 
   it('keeps the numbers of its steps', () => {
@@ -259,6 +271,10 @@ describe('who a reel is told quietly for, and what is no tragedy (25 Dec 2026)',
   it('is as any other where the words only sound so', () => {
     for (const say of ['This mistake could cost you hundreds.', 'A leaking roof can cost thousands.', 'Universal Credit is claimed by millions of people.', 'Your 12-volt battery is dead.', 'Your code will be executed line by line.', 'The video was shot on a phone.', 'Farmers grow oilseed rape.', 'A fair die lands on six.',
       'We lost the baby monitor.', 'Think twice before ending your life insurance.', 'Your sister is dying her hair pink.']) assert.equal(mood(say), null, say);
+    for (const say of ['For a new puppy, put down some newspaper.', 'My dad beats me at chess.', 'If somebody dies in the game, start again.', 'My mum is dying to know who won.', 'My Toyota died on the way.', 'You claimed thousands in tax.', 'We end it all with cake.', 'The first scenes of the film were shot in Leeds.']) assert.equal(mood(say), null, say);
+    // and never so widely that somebody's death is told with a tick and confetti
+    for (const say of ['My Nanna died last week.', 'Your Mummy died on Tuesday.', 'All four people in the car died.', 'Prisoners in the cells died of fever.', 'Passengers in the first two cars died.', 'He will be executed at dawn.', 'The plan failed and they were executed.', 'Covid claimed millions.', 'The flu claimed 50 million.', 'The Somme claimed a million men.', 'The student in the video was shot by police.',
+      '72 of those inside the tower died.', "He's dead.", 'The scan found no heartbeat.', 'He hits me when he is angry.', 'If your husband dies, ring the bank.', 'You are thinking about killing yourself.', 'Self-harm is a way some people cope.', 'Our dog had to be put down.']) assert.ok(mood(say), say);
     for (const say of ['The flood cost 300 lives.', 'About 1500 people died that night.', 'He was shot on his doorstep.']) assert.ok(mood(say), say);
   });
 
@@ -266,6 +282,7 @@ describe('who a reel is told quietly for, and what is no tragedy (25 Dec 2026)',
     assert.equal(mood('Um 10 Uhr kommt die Post.', { language: 'german' }), null);
     assert.equal(mood('Voor 15 euro krijg je die kaart.', { language: 'dutch' }), null);
     assert.ok(mood('In Germany 180 people died.'));
+    assert.ok(mood('Anne van der Berg saw that 60 people die there each year.'), 'and one small word of it is a name');
   });
 });
 
