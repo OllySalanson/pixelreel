@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FIRST_MS, partSays, partsOf, rubbed, STROKE_MS, strokes, TURNED_MS } from '../site/js/pen.js';
+import { FIRST_MS, partSays, partsOf, rubbed, spotsOn, STROKE_MS, strokes, TURNED_MS } from '../site/js/pen.js';
 import { BLACKED_SAYS, blackedOut, penFirst, penned, sentFile, startNotes, UNBLACKED_SAYS } from '../site/js/notes.js';
 import { NUMBERS } from '../site/js/reader.js';
 import { fakeContext } from './fake-canvas.js';
@@ -305,6 +305,25 @@ describe('the black pen', () => {
     assert.deepEqual([seen, clip.file, clip.told], [[[{ page: 1, bars: [] }]], black, 'Photo 2 looks blurred.']);
     assert.equal(await penFirst({ file: one, told: '' }, { ...how, look: async () => { throw new Error('no canvas here'); } }), true, 'a browser that cannot look');
     assert.equal(await penFirst({ file: one, told: '' }, { ...how, look: async () => [{ page: 0, bars: [] }], open: async (files, { letGo }) => { letGo(); throw new Error('no black copy'); } }), false, 'and one whose black copy cannot be made is not put in');
+  });
+
+  // found by the testers on 24 Dec 2026: a second page with only a name in its corner was left as it was, though page one had said whose it is
+  it('takes whose letter it is from one page to the others, whichever is read first, and to one photographed later', async () => {
+    const had = [globalThis.document, globalThis.createImageBitmap];
+    globalThis.createImageBitmap = async () => ({ width: 1000, height: 1400, close() {} });
+    globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({}) }) }) };
+    try {
+      const row = (y, text) => ({ left: 0, right: text.length * 10, top: y - 15, bottom: y, em: 20, text, at: [...text].flatMap((one, i) => (one === ' ' ? [] : [i * 10])) });
+      const front = { address: [[[0, 0], [100, 0], [100, 140], [0, 140]]], dear: [], numbers: [], to: { called: ['ogilvie'], known: [], homes: [] } };
+      const back = { address: [], dear: [], numbers: [], seen: { said: [row(140, 'Mr K Ogilvie'), row(700, 'How to pay'), row(740, 'Ring 0345 835 1111')], quarter: 0, width: 1000, height: 1400, turned: 0 } };
+      const looks = (...each) => async (pixels) => { const [ms, whose] = each.shift(); await pixels(); await settle(ms); return whose; }, on = (spots) => spots.map(({ page, bars }) => [page, bars.length]);
+      assert.deepEqual(on(await spotsOn(['1', '2'], looks([30, front], [1, back]))), [[0, 1], [1, 1]]);
+      assert.deepEqual(on(await spotsOn(['2', '1'], looks([1, back], [30, front]))), [[0, 1], [1, 1]]);
+      const theirs = {};
+      await spotsOn(['1'], looks([1, front]), theirs);
+      assert.deepEqual(on(await spotsOn(['2'], looks([1, back]), theirs)), [[0, 1]], 'page two, added a minute later');
+      assert.deepEqual(await spotsOn(['2', '3'], looks([1, back], [1, null])), [], 'and where none of them says, none of them is gone over');
+    } finally { [globalThis.document, globalThis.createImageBitmap] = had; }
   });
 
   it('draws the black into the new picture itself, after the photo, and gives back the very file where nothing was rubbed out', () => {
