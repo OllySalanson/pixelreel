@@ -130,9 +130,10 @@ export const SITE_POLICY = "default-src 'none'; script-src 'self'; style-src 'se
 /**
  * What a made reel's page on another website (/r/<id>/embed) may load: the site's own files, as every page, and it is the one
  * page any other website may show in a frame. Every other page keeps frame-ancestors 'none', so no website can put the
- * box, Your reels or a reel's own page, with its delete key, inside a frame of its own. Nothing is counted there.
+ * box, Your reels or a reel's own page, with its delete key, inside a frame of its own. Nothing is counted there. It names nobody:
+ * "frame-ancestors *" is every address on the web, and not the page in a file on somebody's own computer, where they try the lines first.
  */
-export const EMBED_POLICY = SITE_POLICY.replace("frame-ancestors 'none'", 'frame-ancestors *');
+export const EMBED_POLICY = SITE_POLICY.replace("; frame-ancestors 'none'", '');
 
 /** Where Google Analytics' script comes from, and where it sends what it counts (Google's own list for a content security policy). */
 const GOOGLE_SCRIPT = 'https://*.googletagmanager.com', GOOGLE_COUNTS = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
@@ -1482,7 +1483,8 @@ export function embedPage(baseUrl, { id, title, ours = false, lang = null, end =
     reelend: by && `\n<div class="reel-end" hidden>${by}\n  <button class="btn btn-paper" type="button" data-again>Play again</button>\n</div>`,
     from: end && !end.ours ? '' : fill(EMBED_FROM, { home: `${escapeHtml(baseUrl)}/` }),
     reelid: escapeHtml(id),
-    player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM] }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
+    // no Play to press yet, so nothing is said of it ("Sound will start.")
+    player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM], reel: { intro: 'One moment.' } }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
     scripts: scriptsAhead('/site/js/embed.js')
   }), code);
 }
