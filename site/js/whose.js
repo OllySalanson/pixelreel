@@ -265,7 +265,7 @@ const NOT_THEIRS = `charity|company|firm|vat|(?:tele|free|text)?phones?|tel|fax|
  * What says that a number after it is somebody's own: "Account", "Sort code", "Vehicle", "Date of birth", and whatever ends in number, no, or reference ("Supporter no.", "Council's reference") and
  * is none of those. `[il1]`: a capital I is read as an l.
  */
-export const OWN = new RegExp(`^(?:[a-z]+ ?\\/ ?)?(?:(?:your|our|my|patient['’]?s?|please|electricity|gas|water) )*(?:(?:account|acc(?:oun)?t|customer|client|policy|membership|member|patient|hospital|nhs|chi|national [il1]nsurance|ni|card|pupil|student|staff|payroll|employee|c[il1]aim|claimant|licen[cs]e|driver|passport|booking|billing|bill|[il1]nvoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id|code)?|h ?(?:&|and) ?c (?:numbers?|no)|mprn|mpan|utr|crn|urn|quot(?:e|ing)|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\\.?o\\.?b|born|(?:(?!(?:${NOT_THEIRS})\\b)[a-z][a-z'’]* ){1,3}(?:numbers?|no|ref(?:erence)?))\\b(?: (?:is|was))?[ .,:;#-]*`, 'i');
+export const OWN = new RegExp(`^(?:[a-z]+ ?\\/ ?)?(?:(?:your|our|my|patient['’]?s?|please|electricity|gas|water) )*(?:(?:account|acc(?:oun)?t|customer|client|policy|membership|member|patient|hospital|nhs|chi|national [il1]nsurance|ni|card|pupil|student|staff|payroll|employee|c[il1]aim|claimant|licen[cs]e|driver|passport|booking|billing|bill|[il1]nvoice|order|case|tenancy|rent|tax ?payer|unique tax(?:payer)?|council tax|supply|meter|penalty charge(?: notice)?|penalty|pcn|notice|ticket|payment|pension|plan|agreement|contract|loan|mortgage|savings|current) ?(?:account\\b ?)?(?:ref(?:erence)? (?:numbers?|no)|numbers?|no|ref(?:erence)?|id|code)?|h ?(?:&|and) ?c (?:numbers?|no)|mprn|mpan|utr|crn|urn|quot(?:e|ing)|ref(?:erence)?(?: (?:number|no|code))?|cyf|number|sort code|vehicle(?: (?:registration|reg))?(?: (?:mark|number|no))?|registration(?: (?:mark|number|no))?|reg(?: (?:number|no))?|date of birth|d\\.?o\\.?b|born|(?:(?!(?:${NOT_THEIRS})\\b)[a-z][a-z'’]* ){1,3}(?:numbers?|no|ref(?:erence)?))\\b(?: (?:is|was))?[ .,:;#-]*`, 'i');
 const BORN = /birth|d\.?o\.?b\.?$|born/i, WHEEL = /vehicle|reg/i, COUNTED = /num|no\b|ref|cyf|code|id\b|utr|urn|crn|mp[ra]n|quot/i;
 /** What may be shaped like a number to ring and is somebody's own all the same, where it is called so itself: not "Customer service number". */
 const SURELY = /^(?:[a-z]+ ?\/ ?)?(?:(?:your|our|my|please|patient['’]?s?) )*(?:(?:nhs|chi|account|acc(?:oun)?t|customer|client|card|policy|membership|member|patient|council tax account) ?(?:account )?(?:numbers?|no|ref(?:erence)?|id)|utr)\b|^your number\b/i;
@@ -303,7 +303,7 @@ const asksFor = (text) => ASKS.test(IF.test(text) ? text : text.replace(ASKS_NOT
  */
 const YOUR_BANK = 'your (?:own )?(?:bank|building society)(?: account)?', WE = "we(?:['’](?:ll|ve|re)| will| have| are)?";
 const SAYS = new RegExp(`^(?:(?:the |this is |these are )?${YOUR_BANK}(?: details)?(?: (?:are|is|we (?:have|hold)(?: for you)?))*|(?:the |this is the )?(?:bank )?(?:account|details)(?: details)? (?:that )?(?:you (?:gave|told) us(?: about)?|we (?:have|hold) for you)(?: (?:are|is))?|your (?:new |monthly )?direct debit(?: details| instruction)?`
-  + `|(?:.* )?(?:${WE} (?:pay|paid|paying|send|sent|sending|transfer(?:red)?|refund(?:ed)?)\\b.*|(?:will be|has been|have been|was|is|are|were) (?:paid|sent|transferred|refunded)) (?:into your (?:own )?(?:(?:bank|building society) )?account|to your (?:bank|building society) account)(?: (?:on|by|from) [\\w ]+)?`
+  + `|(?:.* )?(?:${WE} (?:pay|paid|paying|send|sent|sending|transfer(?:red)?|refund(?:ed)?)\\b.*|(?:will be|has been|have been|was|is|are|were) (?:paid|sent|transferred|refunded)) (?:into your (?:own )?(?:(?:bank|building society) )?account|to your (?:bank|building society) account)(?: (?:(?:on|by) [\\w ]+|from (?:\\d|now|today|next)[\\w ]*))?`
   + `|(?:.* )?we(?:['’]ll| will)? (?:take|collect)\\b.*\\bfrom(?: ${YOUR_BANK}| (?:your|this) account)?|(?:how |where |the account )?we(?:['’]ll| will)? pay (?:you|your (?:\\w+ )?(?:pension|refund|benefits?|wages|money|salary))(?: by (?:bacs|bank transfer))?(?: (?:in)?to)?|(?:the |this is the )account we(?:['’]ll| will)? pay (?:you )?into)[.:]?$`, 'i');
 const NOT_SO = /\b(?:if|unless|when|until|before|not|never|cannot|please|mistake|error|wrong|too much|back|return)\b|n['’]t\b/i;
 /** What else is said of an account between that and its sort code; and what stands before the name it is in. */
@@ -314,6 +314,13 @@ const EMAIL = /^([\w.+'-]+)@(?:g(?:oogle)?mail|hotmail|outlook|live|msn|yahoo|ym
 const peopleIn = (text) => text.split(/,|\d/)[0].split(/ (?:&|and) /i).map((one) => { const words = one.split(/[ .]+/).map(plain).filter(Boolean), title = /^(?:m(?:r|rs|s|x|iss)|dr|prof(?:essor)?|revd?|sir|dame|lady|lord|master|cllr)$/.test(words[0] ?? '') ? words.shift() : ''; return { title, first: words.length > 1 ? words[0] : '', last: words.at(-1) ?? '' }; }).filter(({ last }) => last.length > 1);
 /** A line that says how a firm is to be paid: the sort code and account beside that are the firm's, and whoever pays needs them. */
 const PAID = /transfer|cheque|how (?:to|you(?: can)?) pay|ways to pay|\bpay(?:ing)? (?:us|by|to|into|online)\b|payable|\bbank:|by phone:|online:/i;
+/**
+ * And what asks for money just over a sort code: "Our bank details are:", "Make payment to:", "Deposit of £600 to book the work". One letter in twenty that gives a firm's had the bar over it, and whoever
+ * was to pay could not see where (25 Dec 2026). Only straight over it, or over the name of whoever is paid, as a letter about somebody's benefits may say what they owe elsewhere; and never of what is the reader's (THEIR_BANK).
+ */
+const ASKED = /\bour (?:[a-z]+ ){0,2}(?:bank|account|bank details)\b|\bmy (?:bank|account) details (?:are|have)\b|\bclient account\b|\b(?:pay|paying) £|\bplease (?:pay|settle)\b|^(?:or |to |please )?pay\b[^.]*:$|\b(?:make|send|making) (?:a |the |your |any )?payments?\b|\bpayments? (?:can|should|may|must) be (?:made|sent)\b|\bgiro credit\b|\b(?:internet|online) banking\b|\bfaster payments?\b|\bstanding order to\b|\bpayment to our\b|\bdeposit (?:of|needed|due|required|to)\b|\byou owe\b|\bbalance to pay\b|\bto pay by\b|\bways you can pay\b|\bpayment options\b|^(?:invoice|payable to)\b/i;
+const THEIR_BANK = /\byour (?:own )?(?:bank|building society|account|direct debit|refund|pension|benefits?|wages)\b|\bwe(?:['’]ll| will| have| are)? (?:pay|paid|owe|send|sent|refund|transfer)|\byou (?:gave|told|asked) us\b|\b(?:pay|owe|refund) you\b|\bdirect debit\b|\bwe(?:['’]ll| will)? (?:take|collect)\b|^(?:account|a\/c) holder\b|\breturn(?:ed)?\b|\bback\b|\bfrom:?$/i;
+
 /** What rings here, more than one of them, or from abroad; and `text`, as it is written, in America, or a short one to text. */
 const ringsHere = (bare) => /^(?:1800[12])?(?:0[1-9]\d{8,9}|0[58]00\d{4,6})+$|^00[1-9]\d{8,}$|^44\d{9,10}$/.test(bare);
 const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}$/.test(text) || /^[678]\d{4}$/.test(bare);
@@ -456,13 +463,18 @@ export function whoseOf(lines, to = null) {
     }
     return false;
   };
-  const mine = codes.filter(isTheirs), sorts = (laned && !dear.length && !chis.length) || all.some(({ text }) => PAID.test(text)) ? codes : [], firms = (line) => sorts.some((one) => { const down = line.bottom - one.bottom; return down > -line.em * 0.7 && down < line.em * 2.6 && !(mine.includes(one) && Math.abs(one.left - line.left) < line.em * 2); });
+  const mine = codes.filter(isTheirs), askedFor = (line) => {
+    const near = all.filter((one) => line.bottom - one.bottom > line.em * 0.7 && line.bottom - one.bottom < line.em * 6.5 && Math.abs(one.left - line.left) < line.em * 2).sort((a, b) => b.bottom - a.bottom).map(({ text }) => text);
+    const [said, more = ''] = near.filter((text) => !OF_IT.test(text) && !HELD_BY.test(text));
+    return !near.some((text) => isThem(text.replace(HELD_BY, ''))) && ![said, more].some((text) => THEIR_BANK.test(text)) && (ASKED.test(said) || (/(?::| to)$/.test(more) && ASKED.test(more)));
+  };
+  const sorts = (laned && !dear.length && !chis.length) || all.some(({ text }) => PAID.test(text)) ? codes : codes.filter((line) => !mine.includes(line) && askedFor(line)), firms = (line) => sorts.some((one) => { const down = line.bottom - one.bottom; return down > -line.em * 0.7 && down < line.em * 2.6 && !(mine.includes(one) && Math.abs(one.left - line.left) < line.em * 2); });
   const rest = all.filter((line) => !taken.has(line)), free = read.filter((line) => !taken.has(line));
   for (const { line, who } of chis) if (who) part(line, line.text.indexOf(who), line.text.indexOf(who) + who.length);
   for (const line of rest) {
     for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
       const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
-      if (!said || (/sort|^[ (]*(?:bank )?account/i.test(said) && firms(line)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
+      if (!said || (/sort|^[ (]*(?:(?:bank|client|current|business|savings) )?account/i.test(said) && firms(line)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
       const n = ownNumber(after, said) || ownNumber(after.split(/ \(?d\.?o\.?b\b/i)[0], said);   // "NHS No: 943 476 5919 DOB: 03/03/1950"
       if (n) part(line, to, to + n);
       else if (!from && !after) {

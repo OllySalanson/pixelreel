@@ -1366,7 +1366,7 @@ Undo for a line it should not have drawn. All of it is on the device, and nothin
   their first and last name; and a home in Bank Street or School Lane, by a title or the name after "Dear", where whoever wrote stands over it. A day or a time by itself under their name is left bare, as it is what the
   letter is about, but not a year long gone, which is one somebody was born. Anything less sure stays bare. A wider rule, which told whose a bank account was from the whole page, was tried first
   and was worse on 35 of 146 new pages: it hid where to pay, or left bare what had been covered. So a change here may add a bar only where it is sure, and take none away: put the pages of `test/whose.test.js`, and new ones, through `whoseOf` as it was and as
-  it is, and read each bar that came or went.
+  it is, and read each bar that came or went. A firm's stays bare where a line anywhere asks to be paid (`PAID`), or where the line straight over it does in other words (`ASKED`: "Our bank details are:"), and says nothing of theirs (`THEIR_BANK`).
 - **What the writer is told of the black** (`UNDER_BLACK` in `service/writer.mjs`): never to speak of it, show it or guess what is under it, and where they will need such a number, to pay
   or to ring, what the letter calls it and where on the letter to look.
 - **Its other pages** (`to`, `whoseSeen` and, in `site/js/pen.js`, `toWhom`): the back of a bill has only a name in its corner and the account number, and by itself is to nobody. So a page
