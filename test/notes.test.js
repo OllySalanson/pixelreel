@@ -1917,6 +1917,24 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : moment\.trouble && !moment\.quietly \? `own-\$\{moment\.trouble\}` : moment\.danger\);/);
   });
 
+  it('has the helpline of the country chosen in the bar, as soon as it is chosen', async () => {
+    // Scotland was chosen with who to ring over the box, and England's helpline stood there still (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      const doc = { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } }, make = () => ({ ...globalThis.document.createElement('p'), children: [], ownerDocument: doc, append(...parts) { this.children.push(...parts); }, replaceChildren(...parts) { this.children = parts; } });
+      doc.createElement = make;
+      const urgent = page.parts['mynotes-urgent'] = Object.assign(make(), { hidden: true });
+      const wordsOf = (el) => (typeof el === 'string' ? el : `${el.textContent ?? ''}${(el.children ?? []).map(wordsOf).join('')}`), choose = (place) => { globalThis.localStorage.setItem('pixelreel-place', place); for (const fn of page.heard['window:place'] ?? []) fn({}); };
+      choose('GB-ENG');
+      stopAsked(globalThis.sessionStorage, 'r1', { back: true }, 'own-home');
+      startNotes('make', { first: true }).ready();
+      assert.match(wordsOf(urgent), /0808 2000 247/);
+      choose('GB-SCT');
+      assert.match(wordsOf(urgent), /0800 027 1234/);
+      assert.doesNotMatch(wordsOf(urgent), /0808 2000 247/);
+    } finally { page.put(); }
+  });
+
   it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {
     // "In danger now? Call 999" stood over a letter about a trip to the zoo (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), rings = [];

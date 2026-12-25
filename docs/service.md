@@ -3940,6 +3940,7 @@ number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`call
 A rule there says what is so, and never only names a thing, or a gas bill and how fire engines work would ring for them. On lines written by somebody else and
 counted but never read (`held` in `test/fixtures/danger.json`) it hears about four dangers in five, and stops one ordinary question in 260. `test/danger.test.js`
 holds it to that: tune on `known`, never on `held`. A break-in by somebody they know stays their own trouble (`STRANGER` in `site/js/trouble.js`).
+So does "he hit my mum", which is a hand and no car (`HIT_OURS` in `site/js/danger.js`, 25 Dec 2026), unless a word of a road, of driving or of somebody out cold stands with it.
 **A letter that tells of a danger** (24 Dec 2026). A photographed letter has no typed words, so Claude, which reads the film of whatever was given, may say `danger` of it too (`ASK_FILM` in
 `service/moment.mjs`): a gas leak, a flood, a building everybody must be out of, a dryer not to use. It is said of films alone, as typed words have the rules above. The plain words (`filmDanger`) read the
 same film, and either's yes counts (`Reels.judge`), as each hears what the other misses: of 34 films of a danger Claude heard 29, and the words most of the rest. Tried again on 30 films written after it was
@@ -3958,8 +3959,8 @@ Once it has gone home from over the button, the button hears no finger for a sec
 
 What the rules miss, Claude may still hear: `danger` is one of the kinds of moment it may say (`ASK_TYPED` in `service/moment.mjs`), of what was
 typed, beside a letter's own (`ASK_FILM`, above), and never of a reel that explains something. It comes about a second after the reel is asked for, so its page says "Call 999 now" by then (`Moment.hear` in `site/js/quiet.js`), and the reel is on
-no list, is not counted, is kept for nobody else, and goes in no log. Where the rules have heard somebody's own trouble, those lines stay, as they say 999
-too. Put to 64 dangers that no rule hears (24 Dec 2026) it named 62, and none of 210 ordinary questions and 31 whole letters. So a danger the rules miss is no reason by itself for
+no list, is not counted, is kept for nobody else, and goes in no log, whether it was typed on one line or on more (`ownHere` in `site/js/notes.js`). Where the rules have heard somebody's own trouble whose
+lines open on 999, those lines stay; but the lines for a home, food or a death have no 999 in them, so there the danger takes their place (25 Dec 2026). Put to 64 dangers that no rule hears (24 Dec 2026) it named 62, and none of 210 ordinary questions and 31 whole letters. So a danger the rules miss is no reason by itself for
 another pattern: add one only for what many would type, as the box says it before anything is pressed.
 
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
@@ -4030,7 +4031,7 @@ site's own questions**, word for word (`isPlayful` in `service/next.mjs`), and w
 2. *Claude Haiku*, begun as the visitor is let in (`service/moment.mjs`), answers in about a second with one word: a kind, `worry`, `unsure`,
    `everyday` (their own day, nothing wrong) or `ordinary` (a thing anybody might wonder), as a list of words always misses somebody ("the scan
    room went very quiet"). Once it names a kind, its lines come first, then the rules' where theirs is another, so nobody loses one; wanting to die
-   is never second. Its `ordinary` brings nothing playful back: of a hundred questions from somebody in trouble, written to sound like idle
+   is never second, nor a child's where Claude names only food or a home, and 999 is said last where only the second kind opens on it. Its `ordinary` brings nothing playful back: of a hundred questions from somebody in trouble, written to sound like idle
    curiosity ("do libraries let u stay after they close"), it called 11 ordinary.
 3. *The reel's own words*, put to Claude the same way once they are written (`Reels.judge`). They are all there is to go by for a photo, a paper or
    a reel made in Claude, and all that whoever is sent a reel is told: what was typed is its maker's alone, and the person it is about may be the
@@ -4109,7 +4110,8 @@ writes the line (`Reels.hushed`). What Claude said is kept in the reel's own sta
 
 **The numbers** are in `site/js/trouble-lines.js`, by kind and place, each with the page it was read on, when it is open, what it costs and who it is
 for. `npm run official` opens every page again ("Who to ring", below). A line that is shut comes after one that is open, and says when it opens; days unlike the others are its
-`days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`). NSPCC's hours are on its own page, which lets no script in: read it by hand. It says nothing
+`days` (Cruse is open on Christmas Day), and one that shuts early today says until when (`untilSays` in `site/js/open.js`), as does one that is open at an hour its own words leave out (`unsaid`: Sands, at seven on a Tuesday). Where
+another country is chosen in the bar with a card up, what stands is said again for it (`sayAgain`, 25 Dec 2026). Where nothing of help with food or a home is known for a country, its card says only that they may ring to talk. NSPCC's hours are on its own page, which lets no script in: read it by hand. It says nothing
 of holidays, so on one the page says its week and "It may be shut on holidays" (`perhaps`, `mayBeShut`), never that it is shut or when it opens. An overdose in a child's spelling
 has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 
@@ -4122,9 +4124,12 @@ after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says 
 else `home`. "Upstairs", or what somebody only says they hear or see, is next door where nobody of their own is in it. Somebody followed, watched or circled by whoever they do not know is
 `dangerIn`'s 'crime', of a car or a bike too; and so is one not known who keeps coming near, though nobody is said to follow (`comesNear`).
 
+*A game, a match or a pet in the line* (`byHand` in `site/js/trouble.js`, 25 Dec 2026) keeps "my brother hit me with a snowball" quiet, but not "my dad hits me when I lose at football": where somebody at home, or who looks after them, hit or touched
+`me`, only a game named in the same breath is play, and what comes after "when", "because" or "and" is not. What somebody was left when a parent died, a house or money, is no child left behind (`WILLED`).
+
 *A grown-up who tells of a child* (`grownUpTells`, 24 Dec 2026: "a child in my class told me her uncle touches her") has the NSPCC and the council first (`worried` in `RING`), and Childline
 after, which is for whoever is under 19: the NSPCC is shut but for six hours a weekday. It goes by the words in their own tab, and nobody sent the reel is told. Where it is not sure who is
-telling, as with "my friend told me", a child's own line comes first, as ever.
+telling, as with "my friend told me", a child's own line comes first, as ever; and where the boy next door, or a girl in their class, does it to `me`, it is the child who tells.
 
 **How well it does.** On questions made up by a model that had seen neither the rules nor what Claude is told, 24 Dec 2026 (`claude-haiku-5-5`).
 Of 398 from somebody in trouble, most of them only hinting at it, who to ring stood open over 271, one calm line over 50 more, and the small line
