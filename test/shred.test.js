@@ -29,16 +29,16 @@ describe('the privacy page', () => {
   });
 
   it('says beside the shredder who reads a letter first, and how long they keep it', () => {
-    assert.match(words(page()), /An AI reads it, and makes your cartoon\. Anthropic runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
+    assert.match(words(page()), /Anthropic runs the AI that reads it\. Its copy goes within 30 days ?, unless its safety checks flag it or the law says to keep it\./);
     assert.doesNotMatch(words(page()), /Anthropic or Google runs/);
-    assert.match(words(page({ other: EMBER })), /Anthropic or Google runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
+    assert.match(words(page({ other: EMBER })), /Anthropic or Google runs the AI that reads it\. Its copy goes within 30 days ?, unless its safety checks flag it or the law says to keep it\./);
     assert.match(page(), /within 30 days<\/a>, unless it breaks Anthropic(?:'|&#39;)s rules or the law says to keep it\./, 'with where they say so, and that it is not every letter');
   });
 
   it('says of a photo what it says of a photo: the start of a letter that is pasted is kept', () => {
     for (const file of ['js/shred.js', 'pages/privacy.html']) {
       const said = readFileSync(new URL(`../site/${file}`, import.meta.url), 'utf8');
-      assert.ok(said.includes('Photo or PDF: never kept') && !said.includes('Your letter: never kept'), file);
+      assert.ok(said.includes('We keep no photo or PDF') && !/never kept/.test(said), `${file}: and only of us, as the AI's own copy is kept up to 30 days`);
     }
   });
 
@@ -64,8 +64,8 @@ describe('the privacy page', () => {
     assert.match(code, /words: 'First 100 words: kept'/);
     // nor do the big words, or the sign as the page opens, say it of a letter: whoever has five seconds and is about to paste one believed them
     assert.match(page(), /<h1 id="shred-title">Your photo goes in the shredder\.<\/h1>/);
-    assert.match(page(), /data-shred-says role="status">Photo or PDF: never kept</);
-    assert.match(code, /photo: 'Photo or PDF: never kept'/);
+    assert.match(page(), /data-shred-says role="status">We keep no photo or PDF</);
+    assert.match(code, /photo: 'We keep no photo or PDF'/);
   });
 
   it('puts an email address on the shelf only where there are accounts', () => {

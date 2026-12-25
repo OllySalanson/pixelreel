@@ -1362,8 +1362,8 @@ const banked = (name) => {
  * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
-  airuns: `An AI reads it, and makes your cartoon. Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it.`,
-  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
+  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs the AI that reads it. <strong>Its copy goes within 30 days</strong>, unless its safety checks flag it or the law says to keep it.`,
+  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong> A few numbers stay.</p></li>` : ''
 });
 
 /**

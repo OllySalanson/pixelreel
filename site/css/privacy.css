@@ -78,6 +78,11 @@
    on a tablet on its side or a small laptop, and the word broke in two (25 Dec 2026) */
 .shred { container-type: inline-size; }
 @container (max-width: 59rem) { .shred .duo { grid-template-columns: minmax(0, 1fr); } }
+@container (max-width: 59rem) {
+  /* what there is to play with comes before what there is to read: it was a whole phone's screen of words down */
+  .shred .head { display: contents; } .shred .duo { gap: 0; }
+  .shredder { order: 1; margin-top: 1.25rem; } .shred-try { order: 2; } .feeds { order: 3; } .shred-two { order: 4; margin-top: 2.25rem; } .shred-ai { order: 5; }
+}
 @media (max-width: 860px) {
   .shred .duo { grid-template-columns: minmax(0, 1fr); }
   .keeps-shelf { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem 1.5rem; }
@@ -85,7 +90,7 @@
 }
 @media (max-width: 520px) {
   html[data-font="opendyslexic"] #shred-title { font-size: min(clamp(2.6rem, 4.2vw + 1rem, 4.75rem), 11.5vw); }   /* "shredder." whole, at the widest letters */
-  .shred .duo { gap: 1.75rem; } .shred { padding-top: 2rem; } .shred-try { margin-top: 1.25rem; } .shredder { --in: 10rem; } .shred-out { height: 10rem; } .shred-strips { width: 100%; }
+  .shred { padding-top: 2rem; } .shred-try { margin-top: 1.25rem; } .shredder { --in: 8rem; } .shred-out { height: 7rem; } .shred-strips { width: 100%; }
   html[data-font="opendyslexic"] .shred-two li { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; } html[data-font="opendyslexic"] .shred-two .px { justify-self: start; }
   /* four side by side, or two and two where the letters are too big for that */
   .feeds { gap: 0.75rem; } .feeds li { flex: 1 1 clamp(25% - 0.75rem, (20rem - 100%) * 999, 50% - 0.75rem); min-width: 0; } html[data-font="opendyslexic"] .feeds li { flex-basis: calc(50% - 0.75rem); } .feed { width: 100%; font-size: 0.9375rem; min-height: 6rem; }

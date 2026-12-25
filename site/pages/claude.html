@@ -17,8 +17,8 @@ module: /site/js/chat.js
         <p>Claude is an AI you talk to.{{noclaude}}</p>
       </div>
       <div class="add-phone" data-on-phone hidden>
-        <p>Claude is an AI you talk to. You add Pixel Reel to it on a computer, once. Then it works in the Claude app on your phone too.</p>
-        <button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button>
+        <p>Claude is an AI you talk to. You add Pixel Reel to it on a computer, once. Send yourself this page, and open it there. Then it works in the Claude app on your phone too.</p>
+        <button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send myself this page</button>
         <p class="said" id="claude-sent" role="status"></p>
         {{nocomputer}}
       </div>
@@ -40,8 +40,8 @@ module: /site/js/chat.js
     <h2 id="presses-title">What you press</h2>
     <ol class="cue">
       <li><a class="btn btn-gold" href="{{add}}" target="_blank" rel="noopener">Open Claude</a><p>Press <strong>Open Claude</strong>. It opens in a new tab, with Pixel Reel filled in. Sign in first if it asks.</p></li>
-      <li><b class="cue-key" aria-hidden="true">Continue</b><p>Press <strong>Continue</strong>.</p></li>
-      <li><b class="cue-key" aria-hidden="true">Add</b><p>Press <strong>Add</strong>. You only do this once.</p></li>
+      <li><div class="cue-shot" aria-hidden="true"><span>Claude</span><i></i><i></i><b>Continue</b></div><p>Press <strong>Continue</strong>.</p></li>
+      <li><div class="cue-shot" aria-hidden="true"><span>Claude</span><i></i><i></i><b>Add</b></div><p>Press <strong>Add</strong>. You only do this once.</p></li>
     </ol>
     <div class="cue-say">
       <div class="ask">
