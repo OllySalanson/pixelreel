@@ -2025,11 +2025,10 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     try {
       const { addEventListener: hears } = globalThis.document;
       globalThis.document.addEventListener = (what, does, ...how) => { if (what === 'visibilitychange') away.push(does); else hears?.(what, does, ...how); };
-      globalThis.document.removeEventListener = (what, does) => { const at = away.indexOf(does); if (at >= 0) away.splice(at, 1); };
       type();
       globalThis.setTimeout = (does, ms, ...rest) => (ms === 0 ? later(() => {}, 0) : later(does, ms, ...rest));   // no turn comes by itself
       let sent = null;
-      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = over.dataset.kind; return Response.json({ id: 'eeeeeeeeeeee', key: 'k', watch: '/r/eeeeeeeeeeee' }); } return Response.json({ ready: [] }); };
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = [over.dataset.kind, box.readOnly]; return Response.json({ id: 'eeeeeeeeeeee', key: 'k', watch: '/r/eeeeeeeeeeee' }); } return Response.json({ ready: [] }); };
       const pressed = page.press();
       assert.ok(await until(() => away.length));
       assert.equal(sent, null);
@@ -2038,7 +2037,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       for (const does of [...away]) does();
       await pressed;
       assert.ok(await until(() => sent));
-      assert.deepEqual([sent, away.length, box.readOnly], ['own-child', 0, false]);
+      assert.deepEqual([sent, away.length], [['own-child', false], 1], 'told once, however many turns it took');
     } finally { globalThis.setTimeout = later; page.put(); }
   });
 

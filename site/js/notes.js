@@ -1714,7 +1714,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     if (clip) tellPage('boxsending', 0);
     const quiet = clip && taken;   // he shows how it goes, and says it
-    sayIn(says, quiet ? '' : 'One moment.');
+    if (!stop?.signal.aborted) sayIn(says, quiet ? '' : 'One moment.');   // its X has said that it is gone
     // asked more about the reel just watched (Ask more about, ticked), unless it is a letter too long for a question about
     // it (noteFits, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every(noteFits) ? more : null;
