@@ -1406,8 +1406,8 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   if (name === 'privacy' && !markdown) Object.assign(links, shredSays({ door: doorOn, other }), { docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/privacy.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   if (name === 'delete') Object.assign(links, leaveSays({ door: doorOn, spriteSvg }));
   if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
-  // A page names its own styles where they are used, and they go in its head. Safari lays out what stands under a stylesheet that is still coming, without it: on a
-  // phone the first screen was twice its height for a tenth of a second, and whoever pressed Back was put 1,100 pixels over where they had been (25 Dec 2026).
+  // A page names its own styles where they are used, and they go in its head. Safari and Firefox paint what stands under a stylesheet that is still coming, without
+  // it: Examples was a bare list of underlined words till its own came, and Back to the front page landed 1,100 pixels over where it was left (25 Dec 2026).
   const styles = [];
   const main = (markdown
     ? `<article class="doc">\n${inWords(body).replace('</h1>', () => `</h1>${watch}`)}\n</article>`

@@ -1036,7 +1036,7 @@ describe('making a reel starts on the home page', () => {
   });
 
   it('has every page\'s own styles in its head, once each and after the site\'s own', () => {
-    // Safari laid out what stood under one still coming without it: the first screen was twice its height on a phone, and Back came to 1,100 pixels over where it was left (25 Dec 2026)
+    // Safari and Firefox painted what stood under one still coming, without it: Examples was a bare list of underlined words till its own came (25 Dec 2026)
     for (const name of ['home', 'examples', 'how', 'claude', 'press', 'privacy', 'not-found', 'reel']) {
       const html = sitePage(name, 'https://reels.example', { values: { here: 'on', reelid: 'abc', reeltitle: 'Tea', reelwho: 'Peter', reelstate: 'writing' } }), [head, page] = html.split('</head>');
       const files = [...head.matchAll(/<link rel="stylesheet" href="[^"]*\/([\w-]+\.css)">/g)].map(([, file]) => file);
