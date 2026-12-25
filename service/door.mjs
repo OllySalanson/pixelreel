@@ -353,7 +353,7 @@ export class Door {
 
   /**
    * What the page is told of the reel just begun for a visitor without an account: `last`, when more come (as `back` says it), if it
-   * was the last their device may make until then, so that they are asked to join beside it (askHtml, joining.mjs), else null.
+   * was the last their device may make until then, so that the box beside it says what the next asks of them (askHtml, joining.mjs), else null.
    */
   told(admitted) {
     if (!admitted.device) return {};

@@ -3015,10 +3015,11 @@ works and questions, Easier reading, and Sign out. Without a script it is a link
 Prices and Get more reels are there only where there is a till (`barTill`), and lead to `/plans`. Make a reel joins once neither the box nor a
 button to it is on the screen (`data-make`, `startMakeKey`), and never with no new reels left.
 
-**Asked to join beside the last reel they may make without an account.** `/try` says when a visitor without an account has just
+**Told what the next asks of them, beside the last reel they may make without an account.** `/try` says when a visitor without an account has just
 begun their last (`Door.told`: when more come), and the device keeps only that time (`LAST`, `site/js/door.js`). While it holds
-good, once the reel can be played, "Make another?" stands beside it where Ask more about it would be, with what an account
-gives and the ways in to press there and then (`askHtml`, `service/joining.mjs`): the box could make nothing until they joined.
+good, the box beside that reel is the same as anybody's, with one line under it: "Sign in to make more: 2 free reels every month."
+(`askHtml`, `service/joining.mjs`). Make it opens the account panel, and what they typed is made as they join. Until 25 December 2026
+four ways to join stood in place of the box, before the reel had been watched, and strangers took them for a wall.
 
 **Their reels are on every device they sign in on** (`service/mine.mjs`, `site/js/together.js`, 23 Dec 2026). The list a device
 keeps of the reels somebody made or opened is kept with their account too (the database's `reels/<account>`), each made one with

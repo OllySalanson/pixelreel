@@ -506,7 +506,6 @@ describe('the box', () => {
     const making = sitePage('reel', 'https://reels.example', { values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea', reelstate: 'writing' } });
     for (const id of lookedIn('notes.js')) {
       if (id === 'mynotes-wait') { assert.ok(making.includes(` id="${id}"`) && !page.includes(` id="${id}"`) && !make.includes(` id="${id}"`), 'only while a reel is made'); continue; }
-      if (id === 'mynotes-ask') { assert.ok(doorPage.includes(` id="${id}"`) && !page.includes(` id="${id}"`) && !doorMake.includes(` id="${id}"`), 'only beside a reel, where somebody may be asked to join'); continue; }
       assert.ok((door.includes(id) ? doorMake : make).includes(` id="${id}"`), `notes.js: the home page has nothing called ${id}`);
       if (!own.includes(id)) assert.ok((door.includes(id) ? doorPage : page).includes(` id="${id}"`), `notes.js: a reel's page has nothing called ${id}`);
       if (door.includes(id)) assert.ok(!make.includes(` id="${id}"`) && !page.includes(` id="${id}"`), `${id} only where the front door is on`);

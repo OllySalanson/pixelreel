@@ -106,7 +106,7 @@ export const REELS_LEFT = 'pixelreel-left';
 
 /**
  * Where a device keeps when more new reels come to it without an account (a time), once its last until then is made: boot.js has
- * the page of a reel made here ask them to join beside it (`data-last`). `told` is what the service said as one was begun (Door.told).
+ * the page of a reel made here say so under its box (`data-last`; askHtml, service/joining.mjs). `told` is what the service said as one was begun (Door.told).
  */
 export const LAST = 'pixelreel-last';
 export function keepLast(told, storage = deviceStorage()) {
@@ -837,7 +837,7 @@ export function startDoor() {
   document.addEventListener(MINE_KEPT, keysToo);
   first.then((now) => { if (now?.signedIn && (arrived || before !== 'in')) dispatchEvent(new CustomEvent('pixelreel-account', { detail: { signedIn: true, here: arrived } })); });
   // to a company, and back to this page, at the box on the home page, with the box ticked or not
-  const companyKeys = [...document.querySelectorAll('a[data-way]')];   // in the panel, and beside a reel (askHtml, service/joining.mjs)
+  const companyKeys = [...document.querySelectorAll('a[data-way]')];
   const aim = () => {
     const back = encodeURIComponent(location.pathname + (location.pathname === '/' ? '#make' : ''));
     for (const key of companyKeys) key.href = `/account/${key.dataset.way}?back=${back}${news?.checked ? '&news=1' : ''}`;

@@ -244,11 +244,8 @@ export function waitSide(words, on) {
     asked.hidden = !words;
     side.dataset.said = '';
   }
-  (side?.closest('.mynotes') ?? document.getElementById('mynotes'))?.setAttribute('aria-labelledby', on && side ? 'mynotes-wait-title' : sideTitle());
+  (side?.closest('.mynotes') ?? document.getElementById('mynotes'))?.setAttribute('aria-labelledby', on && side ? 'mynotes-wait-title' : 'mynotes-title');
 }
-
-/** Which of its headings the panel beside a reel is called by: the one that shows, the box's or the ask to join (askHtml, service/joining.mjs). */
-export const sideTitle = () => (document.getElementById('mynotes-ask')?.getClientRects().length ? 'mynotes-ask-title' : 'mynotes-title');
 
 /** Where what came back to the home page's box unmade waits, until that box has said so (cameBack). */
 const UNMADE = TAB_WORDS_AT.unmade;
@@ -1001,7 +998,6 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   addEventListener('pixelreel-account', (e) => {
     if (e.detail?.elsewhere) sayIn(says, ELSEWHERE_SAYS.box);
     if (!e.detail?.signedIn) return;
-    if (panel.getAttribute('aria-labelledby') === 'mynotes-ask-title') panel.setAttribute('aria-labelledby', 'mynotes-title');   // the box is there again
     if ([...Object.values(SIGN_UP_SAYS), ELSEWHERE_SAYS.box].includes(saidIn(says))) says.textContent = '';
     // and where Make it was what sent them to sign in, their reel is made now, with no second press (WANTED)
     const wanted = busy ? null : takeWanted(storage, id, { file: Boolean(clipped), notes: given(), own: tab, here: e.detail.here });
