@@ -328,8 +328,8 @@ const ringsHere = (bare) => /^(?:1800[12])?(?:0[1-9]\d{8,9}|0[58]00\d{4,6})+$|^0
 const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}$/.test(text) || /^[678]\d{4}$/.test(bare);
 
 /** What may have the number to ring about it after it, in a list of them: "Rent account:", and never "Your account:". */
-const A_LINE = /\w account:?[ .]*$/i, OUR_OWN = /^[ (]*(?:your|our|my|bank) account/i;
-const toRing = (said, its) => A_LINE.test(said) && !OUR_OWN.test(said) && /^(?:0\d{2,4} \d{3} ?\d{3,4}|0\d{4} ?\d{5,6}|0\d{9,10})(?!\d)/.test(its);
+const A_LINE = /\w account:?[ .]*$/i, OUR_OWN = /^[ (]*(?:your|our|my|bank) account|(?:electricity|gas|water) account/i;
+const toRing = (said, its) => A_LINE.test(said) && !OUR_OWN.test(said) && its.split(/(?=[ ,(/])/).some((_, i, all) => ringsHere(all.slice(0, i + 1).join('').replace(/\D/g, '')));
 
 /**
  * How many letters of `text` are somebody's own number, where `said` is what stands before it and says so (OWN); nought where it is an amount, a date, a phone number or no number. With nothing to
@@ -348,7 +348,7 @@ export function ownNumber(text, said = '') {
   if (/sort/i.test(said)) return /^\d\d([ -]?)\d\d\1\d\d(?!\d)/.test(its) ? its.length : 0;
   if (DATE.test(its) || short.some((word) => DATE.test(word) || AMOUNT.test(word)) || short.every((word) => YEAR.test(word)) || short.every((word) => HOURS.test(word))) return 0;
   // "Council Tax account: 0345 734 5345 (8am-6pm)", "Rent account: 01632 441209/441210": to ring about it
-  if (/:[ .]*$/.test(said) && toRing(said, its)) return 0;
+  if ((/:[ .]*$/.test(said) || its[0] === '(') && toRing(said, its)) return 0;
   if (/^[A-Z]{2}\d{6}[A-D]$/i.test(bare)) return its.length;
   if (!said) return digits >= 9 && digits === bare.length && !/^0[1-9]/.test(bare) && !rings(its, bare) && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
   if (WHEEL.test(said) && /^(?=.*\d)(?=.*[A-Z])[A-Z\d]{5,7}$/i.test(bare)) return its.length;
@@ -482,7 +482,7 @@ export function whoseOf(lines, to = null) {
   for (const line of rest) {
     for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
       const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
-      if (!said || (/sort|^[ (]*(?:bank )?account/i.test(said) && firms(line)) || (/^[ (]*client account/i.test(said) && firms(line) && /^\W*\d{8}(?!\d)/.test(after)) || /\bcurrent account\W*$/i.test(said) || (/\bclient account\W*$/i.test(said) && (/:/.test(said) || !after)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
+      if (!said || (/sort|^[ (]*(?:bank )?account(?! ref)/i.test(said) && firms(line) && !/^\d{9}/.test(after)) || (/^[ (]*client account/i.test(said) && firms(line) && /^\W*\d{8}(?!\d)/.test(after)) || /\bcurrent account\W*$/i.test(said) || (/\bclient account\W*$/i.test(said) && (/:/.test(said) || !after)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
       const n = ownNumber(after, said) || ownNumber(after.split(/ \(?d\.?o\.?b\b/i)[0], said);   // "NHS No: 943 476 5919 DOB: 03/03/1950"
       if (n) part(line, to, to + n);
       else if (!from && !after) {

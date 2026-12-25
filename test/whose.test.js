@@ -198,9 +198,10 @@ describe('whose letter it is', () => {
   it('leaves a firm\u2019s current or client account and a number to ring, and covers a number with an ending and a birthday under a name', () => {
     const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW');
     for (const page of [['How to pay', 'Sort code: 20-55-55', 'Current account: 40112233'], ['Please send \u00a31,412.60 by bank transfer to:', 'Marsh & Vane LLP', 'Client Account: 40112233', 'Sort Code: 20-55-55'],
-      ['Council Tax account: 0345 734 5345, 8am-6pm', 'Rent account: 0345 734 5347 8am to 6pm', 'Savings account: 0345 734 5347, 24 hours']]) assert.deepEqual(bars(...to, ...under(70, 400, ...page)), [], page[0]);
+      ['Rent account: 020 7946 0018, 8am-6pm', 'Repairs account: 0300 1234 567', 'Council Tax account: (01632) 441209', 'Council Tax account: 0345 734 5345, 8am-6pm', 'Rent account: 0345 734 5347 8am to 6pm', 'Savings account: 0345 734 5347, 24 hours']]) assert.deepEqual(bars(...to, ...under(70, 400, ...page)), [], page[0]);
     assert.deepEqual(bars(...to, [70, 400, 'Rent account'], [330, 400, '0345 734 5347, 8am-6pm'], [70, 426, 'Repairs'], [330, 426, '0345 734 5348']), []);
-    for (const [said, its] of [['Account number: ', '0441209811/2'], ['Council Tax account number: ', '0120441209/01'], ['Policy number: ', '0412098114/03'], ['Client account no: ', '4412098114']]) assert.deepEqual(bars(...to, ...under(70, 400, `${said}${its}`, 'Sort code: 20-55-55')).slice(0, 1), [its], said);
+    for (const [said, its] of [['Account number: ', '0441209811/2'], ['Council Tax account number: ', '0120441209/01'], ['Policy number: ', '0412098114/03'], ['Water account: ', '0441209811/01'], ['Client account no: ', '4412098114']]) assert.deepEqual(bars(...to, ...under(70, 400, `${said}${its}`, 'Sort code: 20-55-55')).slice(0, 1), [its], said);
+    assert.deepEqual(bars(...to, ...under(70, 400, 'Please pay \u00a3284.10 by 14 January', 'Sort code: 20-55-55', 'Account number: 40112233', 'Account reference: 7100442918')), ['7100442918']);
     const block = (day) => blacked(...under(70, 100, 'Miss Ava Whitlock', day, '14 Larkspur Close', 'HD3 9LP')).length, year = new Date().getFullYear();
     for (const [day, many] of [['3 May 2024', 4], ['14/02/36', 4], [`Tuesday 3 May ${year}`, 3], [`3 May ${year}`, 3], [`3 May ${year + 1}`, 3]]) assert.equal(block(day), day === '3 May 2024' && year < 2026 ? 3 : many, day);
   });
