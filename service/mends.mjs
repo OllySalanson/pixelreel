@@ -161,7 +161,7 @@ export const MENDS = [
 
   // why do cut apples go brown: an apple's skin is no sealed coat, as it breathes a little through it; it stays pale as its cells are shut, and the skin lets little air in
   { was: 'Inside the whole apple, the skin acts like a sealed coat. It keeps the air out, so the flesh stays pale and crisp.',
-    say: 'Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.',
+    say: 'Inside a whole apple, every tiny cell is shut, and the things that make brown are kept apart. So the flesh stays pale and crisp.',
     caption: 'Shut cells and skin keep it pale.' },
 
   // why do onions make you cry: the knife lets the juices mix, and the enzymes then turn them into the gas
@@ -256,7 +256,7 @@ export const MENDS = [
     say: 'So the unequal lift keeps turning the boomerang to face a little further round. Its pull always points in towards the middle, curving the path right round.',
     caption: 'The pull points inwards, so it goes round.' },
   { was: 'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops, which is why some boomerangs never return.',
-    say: 'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on.' },
+    say: 'Throw it almost upright, spinning fast, and it circles back towards you. Throw it flat, and it can shoot up and crash down. And some boomerangs are made to fly straight on.' },
 
   // how do pigeons find their way home: good memory for places is part of it
   { was: 'Pigeons find home because they carry several compasses inside them. It really is built in, not just very good memory.',
@@ -297,13 +297,13 @@ export const MENDS = [
 
   // why cant you tickle yourself: the tickle that makes us laugh is the firmer kind; and the ticklish places are not the ones with the most feeling (448 people asked, 2026)
   { was: 'Tickling needs a light touch your body cannot quite place. That small surprise is what makes you squirm and laugh.',
-    say: 'Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh.',
+    say: 'Tickling works best with a touch your own body didn\'t plan. That comes through at full strength, and can make you squirm and laugh.',
     title: 'Hard to predict', caption: 'Tickling needs a touch you cannot predict.' },
   { was: 'Delay your own touch with a machine, even briefly, and it feels strange. Then you can tickle yourself, because timing seems wrong.',
-    say: 'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
+    say: 'Let a machine delay your own touch by just a fifth of a second, and it feels tickly. It no longer matches your plan, so it tickles like somebody else\'s touch.',
     title: 'Delay makes it tickle', caption: 'A small delay makes your own touch tickle.' },
   { was: 'Your ribs and feet have especially sensitive skin, full of nerves. Even there, tickling needs surprise before it sets you off.',
-    say: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.',
+    say: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, your own fingers hardly ever set you off.',
     title: 'The ticklish places', caption: 'Even ticklish places need the surprise.' },
 
   // why do bananas ripen everything near them: grapes and strawberries do not ripen that way
@@ -312,7 +312,7 @@ export const MENDS = [
 
   // why do flamingos stand on one leg: the clue to heat is that they do it less as it warms, not the swapping of legs, and it is not settled
   { was: 'Flamingos stand on one leg to keep warm in cold water. Tucking one leg up stops heat escaping so quickly.',
-    say: 'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
+    say: 'Nobody is certain, but one good idea is that flamingos stand on one leg to keep warm. Tucking one leg up stops heat escaping so quickly.',
     caption: 'One leg tucked away may save heat.' },
   { was: 'Next time you see a flock at dawn, look for the swapped legs. That steady swapping is the clue they are saving heat.',
     say: 'One clue is the weather. When it is warmer, flamingos stand on one leg less often. That fits with a bird that is saving heat.',
@@ -531,7 +531,7 @@ export const MENDS = [
   { was: 'Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.',
     say: 'Saving a photo to the cloud sends it over the internet to a server room. Powerful computers there store it safely, day or night.' },
   { was: 'Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less.',
-    say: 'Some energy is lost in the wall as waves pass through. Thin hollow walls let most through, solid brick far less.' },
+    say: 'Some energy is lost in the wall as waves pass through. Thin hollow walls let plenty through, solid brick far less.' },
   // and ten more a whole reading found: a "that is why" with the wrong why before it, and a repeat that is no chorus
   { was: 'Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one.',
     say: 'Young birds learn smells carried home on the wind. Add sun, magnetism and sight, and they rarely rely on just one.' },
@@ -552,7 +552,24 @@ export const MENDS = [
   { was: 'Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.',
     say: 'Then the file is squeezed, dropping sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.' },
   { was: 'So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears.',
-    say: 'So a three-minute song may take only a few million bytes. Thousands of songs can fit in a phone, and each still sounds whole to your ears.' }
+    say: 'So a three-minute song may take only a few million bytes. Thousands of songs can fit in a phone, and each still sounds whole to your ears.' },
+  // nine more: a boomerang thrown flat does not just drop, a tickle needs no surprise, and nobody is certain about flamingos
+  { was: 'Throw it upright, spinning fast, and it circles back to your feet. Throw it badly, and it just drops. And some boomerangs are made to fly straight on.',
+    say: 'Throw it almost upright, spinning fast, and it circles back towards you. Throw it flat, and it can shoot up and crash down. And some boomerangs are made to fly straight on.', caption: 'Upright and fast, it circles home. Never throw it flat.' },
+  { was: 'Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh.',
+    say: 'Tickling works best with a touch your own body didn\'t plan. That comes through at full strength, and can make you squirm and laugh.', title: 'Not your own plan', caption: 'A touch you didn\'t plan comes through at full strength.' },
+  { was: 'Another person\'s fingers wobble and wander in ways you cannot forecast. The mismatch slips past that filter, so it feels new.',
+    say: 'Another person\'s fingers follow their plan, not yours. Your brain has no copy of it, so their touch slips past that filter.', title: 'Somebody else\'s plan', caption: 'Your brain has no copy of their plan.' },
+  { was: 'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
+    say: 'Let a machine delay your own touch by just a fifth of a second, and it feels tickly. It no longer matches your plan, so it tickles like somebody else\'s touch.' },
+  { was: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.',
+    say: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, your own fingers hardly ever set you off.', caption: 'Even there, your own fingers hardly ever do it.' },
+  { was: 'Inside a whole apple, every tiny cell is shut, and the skin keeps most of the air out. So the flesh stays pale and crisp.',
+    say: 'Inside a whole apple, every tiny cell is shut, and the things that make brown are kept apart. So the flesh stays pale and crisp.', caption: 'Shut cells keep the makings of brown apart.' },
+  { was: 'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
+    say: 'Nobody is certain, but one good idea is that flamingos stand on one leg to keep warm. Tucking one leg up stops heat escaping so quickly.' },
+  { was: 'A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over.',
+    say: 'A loop is like one coil of a garden hose. Fling the cable in a drawer, and a loose end can flop over a loop.', title: 'The loose end', caption: 'A loose end can flop over a loop.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
