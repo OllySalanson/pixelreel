@@ -57,8 +57,8 @@ const EVERY = { pw: 'a week', 'p/w': 'a week', pcm: 'a month', pm: 'a month', 'p
 const HOT = /^ ?(?:°|degrees\b|Celsius|Fahrenheit|Kelvin|centigrade)/i;
 /** The numbers of a service, which are rung: they are said figure by figure above, where the words show it. */
 const SERVICE = '999|911|1(?:01|05|11|12|16|59)';
-/** A thing there are so many of, straight after its number: any word ending in s, but for those that go on about what the number names ("Room 204 has a view"). */
-const SO_MANY = ' (?:people|men|women|children|(?!(?:is|was|has|goes|leaves|does|needs|costs|runs|stops|always|says|helps|answers)\\b)\\p{Ll}+s)\\b';
+/** What there are so many of, straight after its number: known words only, as any word that ends in s took "Error 404 means" and "Room 204 has" for sums. */
+const SO_MANY = ` (?:${COUNTED}|children|metres|miles|kilometres|feet|yards|words|letters|characters|pages|steps|stairs|seats|degrees|calories|pounds|dollars|dogs|birds)\\b`;
 /**
  * A number that is a name, said figure by figure: a code, the end of an account's number, a room, a bus, a PO box. Given figures, Peter had "account ending 4821" as 42021 at every reading and "Room 204" as
  * two out of four (25 Dec 2026). Not what there are so many of (a room 200 metres long), nor a year (a contract that ends in 2027, the year ending 2027); and "number 180" is one hundred and eighty, though not number 4821.
@@ -71,7 +71,7 @@ const NAMED = new RegExp('(?<=\\b(?:account|box|bus|channel|code|(?<!year )endin
  * "190 degrees" 90, "206 bones" 26, "1,665." one, "born in 1809." cut short at eighteen; given words he had all 40 right, twice, to two listeners. Below a hundred, with a point or a per cent, he had every one right as it is written (25 Dec 2026).
  * Never a service's (SERVICE), unless there are that many people, one beside another (1800 555 0190), or one with a short word for a measure on it.
  */
-const PLAIN = new RegExp(`(?<![\\d.,:/£$€\\p{L}-]|\\d )(?!(?:${SERVICE})\\b(?!(?! (?:calls|callers|advisers|operators|services|lines)\\b)${SO_MANY}))`
+const PLAIN = new RegExp(`(?<![\\d.,:/£$€\\p{L}-]|\\d )(?!(?:${SERVICE})\\b(?!${SO_MANY}))`
   + '([1-9]\\d{0,2}(?:,\\d{3})+|[1-9]\\d{2,3})(?![\\d%£$€\\p{L}/-]|[.,:]\\d| \\d| (?:mg|mcg|g|m|l|lb|lbs|oz|ft|W|kW|V|Hz|MB|GB|TB)\\b)', 'giu');
 const MONTH_NAMES = MONTHS.split('|');
 /** A day written 31/12, or 31/12/2026: only one past the twelfth, as 3/4 is the third of April to one reader, the fourth of March to an American, and three quarters of a cup (25 Dec 2026). */

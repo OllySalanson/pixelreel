@@ -17,7 +17,7 @@ describe('a line as the voice is given it', () => {
     ['Smell gas? Ring 0800 111 999.', 'Smell gas? Ring oh eight hundred, one one one, nine nine nine.'],
     ['Ring 01632 960123, or 08456580590.', 'Ring oh one six three two, nine six oh one two three, or oh eight four five six, five eight oh, five nine oh.'],
     ['From abroad, ring +44 203 284 1576.', 'From abroad, ring plus four four, two oh three, two eight four, one five seven six.'],
-    ['There were 999 people and 111 dogs.', 'There were nine hundred and ninety-nine people and one hundred and eleven dogs.'], ['Most 999 calls are answered at once.'], ['He called 150 people.', 'He called one hundred and fifty people.'], ['It is 911 miles away.', 'It is nine hundred and eleven miles away.']
+    ['There were 999 people and 111 dogs.', 'There were nine hundred and ninety-nine people and one hundred and eleven dogs.'], ['Most 999 calls are answered at once.'], ['The 111 website asks a few questions.'], ['He called 150 people.', 'He called one hundred and fifty people.'], ['It is 911 miles away.', 'It is nine hundred and eleven miles away.']
   ]));
   it('has a sum of money in words, where the voice stopped dead', () => reads([
     ['Pay £212.40 by Friday.', 'Pay two hundred and twelve pounds forty by Friday.'],
@@ -97,7 +97,7 @@ describe('a line as the voice is given it', () => {
   it('has a number that is a name said figure by figure, as people say it', () => reads([
     ['Your account ending 4821 is closed.', 'Your account ending four eight two one is closed.'], ['It ends in 4821.', 'It ends in four eight two one.'], ['Your code is 4021.', 'Your code is four oh two one.'],
     ['Quote reference 48213.', 'Quote reference four eight two one three.'], ['Room 204 is upstairs.', 'Room two oh four is upstairs.'], ['Write to PO Box 2106.', 'Write to PO Box two one oh six.'], ['Flight 370 was lost.', 'Flight three seven oh was lost.'],
-    ['Pay into account 1234 5678 today.', 'Pay into account one two three four, five six seven eight today.'], ['Look for number 4821.', 'Look for number four eight two one.'], ['The number 101 is the police, not in a hurry.', 'The number one oh one is the police, not in a hurry.'],
+    ['Pay into account 1234 5678 today.', 'Pay into account one two three four, five six seven eight today.'], ['Error 404 means the page is gone.', 'Error four oh four means the page is gone.'], ['Room 204 has a view.', 'Room two oh four has a view.'], ['Look for number 4821.', 'Look for number four eight two one.'], ['The number 101 is the police, not in a hurry.', 'The number one oh one is the police, not in a hurry.'],
     // and what only looks like one
     ['It is number 180 on the list.', 'It is number one hundred and eighty on the list.'], ['It is in a room 200 metres long.', 'It is in a room two hundred metres long.'], ['Type 500 words.', 'Type five hundred words.'],
     ['Contracts for the year ending 2027.', 'Contracts for the year ending twenty twenty-seven.'], ['111 people came.', 'one hundred and eleven people came.'], ['It is 105 degrees.', 'It is one hundred and five degrees.']
