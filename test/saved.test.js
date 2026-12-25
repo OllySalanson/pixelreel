@@ -1494,7 +1494,25 @@ describe('a question somebody typed', () => {
     // what is of the year a reel was made in, by its own words
     const at = Date.parse('2026-12-25'), says = (say) => ofItsYear({ scenes: [{ say }] }, at);
     for (const say of ['It is £12.71 an hour from April 2026.', 'Easter Sunday is on 28 March 2027.', 'The clocks go on. That is Sunday 28 March.', 'This year the rate is 4%.', 'It currently costs £2.']) assert.equal(says(say), true, say);
+    // and a price or a rate, though no year is named beside it: "What does a first class stamp cost?" was kept saying £1.80 (25 Dec 2026)
+    for (const say of ['A first class stamp costs £1.80.', 'Second class is 87p.', 'Statutory sick pay is £118.75 a week.', 'You can earn £12,570 before you pay any tax.', 'The base rate is 3.75 percent.', 'A television licence costs 174 pounds.']) assert.equal(says(say), true, say);
+    for (const say of ['Say you put £100 in the bank at 5% interest.', 'In 1985 the first phone cost £2,995.', 'The ship was sold for £7,000.', 'A lion weighs about 420 pounds.', 'About 71% of the Earth is water.', 'A bank lends your money and charges interest.']) assert.equal(says(say), false, say);
     for (const say of ['The banks crashed in 2008.', 'In 2025 the rules changed.', 'It cost £2,026, or £2026.', 'On Sunday 2 September 1666 a fire began.', 'Friday the 13th is unlucky.', 'The clocks go forward on the last Sunday in March.', 'Do it now, and rest after.']) assert.equal(says(say), false, say);
+  });
+
+  it('is taken away as it is next asked for, where it was kept before a price in its words kept one from being kept', async () => {
+    // kept as an older build kept it: the price goes in what is kept, after
+    const { store, asked, server } = service('typed-priced', { kept: { typed: true }, general: () => true });
+    const local = await listening(server), stamps = 'What does the Royal Mail do with a letter?';
+    const ask = async () => { const { id } = await (await tryWith(local, { notes: [stamps] })).json(); await server.kept(); return id; };
+    await ask();
+    const at = `saved/${keyOf(stamps)}`, { at: made } = JSON.parse(await store.get(`${at}/entry.json`)), reel = JSON.parse(await store.get(`${at}/${made}/reel.json`));
+    await ask();
+    assert.equal(asked.length, 1, 'given as it is kept');
+    await store.put(`${at}/${made}/reel.json`, JSON.stringify({ ...reel, scenes: [{ ...reel.scenes[0], caption: 'A first class stamp costs £1.80.' }, ...reel.scenes.slice(1)] }));
+    const given = await (await fetch(`${local}/r/${await ask()}/play.json`)).json();
+    assert.equal(asked.length, 2, 'written afresh');
+    assert.doesNotMatch(JSON.stringify(given.reel), /1\.80/);
   });
 
   it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
