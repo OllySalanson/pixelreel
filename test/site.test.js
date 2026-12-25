@@ -6604,7 +6604,7 @@ describe('the keys of a reel', () => {
   // 23 Dec 2026: measured with the box in it, the player stood up to 112 pixels too tall for a tenth of a second as the box went, and a small laptop's page was laid out another way
   it('hold the room round a line still while it is typed, and have it measured once, as the box goes', () => {
     const held = [];
-    const r = { locked: true, player: { state: {} }, show: { reel: { scenes: [{}] } }, takeClips() {}, changed() {}, wake() {}, holdCaption: () => held.push('held') };
+    const r = { locked: true, begun: new Map(), owed: new Set(), player: { state: {} }, show: { reel: { scenes: [{}] } }, takeClips() {}, changed() {}, wake() {}, holdCaption: () => held.push('held') };
     ReelPlayer.prototype.takeScenes.call(r, [{ say: 'Tuesday' }], []);
     assert.deepEqual([held, r.show.reel.scenes], [[], [{ say: 'Tuesday' }]]);
     r.locked = false;
@@ -6677,7 +6677,7 @@ describe('a press on the picture that pauses a reel or plays it on', () => {
     const was = [globalThis.matchMedia, globalThis.document];
     globalThis.matchMedia = () => ({ matches: still });
     globalThis.document = { documentElement: { dataset: {} } };
-    const r = Object.assign(Object.create(ReelPlayer.prototype), { begun: new Map(), owed: new Set(),
+    const r = Object.assign(Object.create(ReelPlayer.prototype), {
       shown: [], intro, player: { playing, ended, pause() { this.playing = false; } },
       start() { this.intro = false; this.player.playing = true; this.player.ended = false; }, pulse(mark) { this.shown.push(mark); }
     });
