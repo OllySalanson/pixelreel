@@ -192,6 +192,12 @@ export class Accounts {
     return found && !found.data.closed && !found.data.to ? { id, ...found.data } : null;
   }
 
+  /** Whether a cookie from when account `id` had signed out `outs` times was good until the very moment that account was closed. */
+  async closedOver(id, outs) {
+    const { data } = await this.db.get(`accounts/${id}`) ?? {};
+    return Boolean(data?.closed) && data.outs === outs + 1;
+  }
+
   /**
    * Signs in the owner of `email` (emailOf), who has proved it is theirs, by `via` (a company of ways.mjs's, or 'email'): their
    * account, made if it is new ({ ..., new: true } then, and `again` where it was closed before). `news`, whether they ticked the box for emails about new things.
@@ -396,6 +402,19 @@ export class Accounts {
     return Boolean(changed) && as === 'quiet';
   }
 
+  /**
+   * `reels` were deleted by whoever made them: nothing here says any more that they showed who to ring. Deleted, one was gone everywhere else, and this went on naming it beside their account (25 Dec 2026). One of
+   * today's goes on being counted, by no name, or deleting them would be a way round QUIET_A_DAY; and one not counted goes with those given back, which says nothing of why, so that it is not given back again that day.
+   */
+  forgetQuiet(id, reels) {
+    return this.#change(id, (account) => {
+      const day = periodOf(this.now(), 'day'), goes = (one) => (one.reel ? reels.includes(one.reel) : one.day !== day), was = (account.quietly ?? []).filter(goes);
+      if (!was.length) return null;
+      const quietly = account.quietly.flatMap((one) => (!goes(one) ? [one] : one.reel && one.day === day ? [{ day, as: one.as }] : []));
+      return { ...account, quietly, given: [...was.filter((one) => one.reel && one.as === 'quiet' && one.day === day).map((one) => one.reel), ...(account.given ?? [])].slice(0, GIVEN_KEPT) };
+    });
+  }
+
   /** Reel `reel`, which was not to be counted, was never begun: as if it had not been asked for. */
   notQuiet(id, reel) {
     return this.#change(id, (account) => (this.#quiet(account, reel) ? { ...account, quietly: account.quietly.filter((one) => one.reel !== reel) } : null));
@@ -501,6 +520,9 @@ function unseal(secret, value) {
 
 const sealKey = (secret) => createHash('sha256').update(`sign-in links:${secret}`).digest();
 
+/** How long an address whose emails are held back is said to be one: its owner may have it put right by then, and only one that arrives, or a sign-in, says so sooner. */
+const CAME_BACK_MS = 90 * 86_400_000;
+
 /**
  * Sign-in links, each with a number to type instead, kept in `db` for half an hour (SIGN_IN_MS): every one sent to an
  * address in that time works, until one of them is used, which uses them all. A slow email asked for again, then
@@ -522,28 +544,44 @@ export class SignIns {
   }
 
   /**
-   * A new link for `email` (emailOf): { code, number }, the code for the link and the six-digit number for the email.
+   * A new link for `email` (emailOf): { code, number, back }, the code for the link, the six-digit number for the email, and whether one sent there before came back (became).
    * Throws an AccountError when that address has been sent enough for now, `sent` where the last one sent still works, so that its number can be typed.
    */
-  async ask(email) {
+  async ask(email, again = true) {
     const id = accountIdOf(email.key), at = this.now(), doc = `signins/${id}`;
     const found = await this.db.get(doc);
     const sent = (found?.data.sent ?? []).filter((time) => time > at - 86_400_000);
-    const still = this.#still(found), enough = (words, good = still === 'number') => Object.assign(new AccountError(words), good ? { sent: true } : {});
+    const still = this.#still(found), held = found?.data.back, keeps = held?.at > at - CAME_BACK_MS, back = keeps && held.of === hashOf(`${id}:${email.to}`);
+    const enough = (words, good = still === 'number') => Object.assign(new AccountError(words), good ? { sent: true, ...(back ? { back } : {}) } : {});
     if (sent.length && sent.at(-1) > at - EMAIL_GAP_MS) throw enough(EMAIL_SAYS.often, true);
     const { most, wait } = this.#wait(sent);
     if (wait) throw enough(EMAIL_SAYS.many(most, wait, still));
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0 }];
-    const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at] };
-    if (!(await (found ? this.db.put(doc, data, { version: found.version }) : this.db.create(doc, data)))) throw enough(EMAIL_SAYS.often, true);
-    return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number };
+    const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at], ...(keeps ? { back: held } : {}) };
+    if (!(await (found ? this.db.put(doc, data, { version: found.version }) : this.db.create(doc, data)))) {
+      if (again) return this.ask(email, false);   // it changed as it was read, by another ask, which says so, or by what became of the last (became), which is no reason to send none
+      throw enough(EMAIL_SAYS.often, true);
+    }
+    return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number, back };
+  }
+
+  /**
+   * Whether Resend holds back every email to `address` from now on (`held`), as it tells (mailed.mjs): it answers each as sent all the same, so the next asked for says so (ask). One that arrived
+   * takes that away again (`held` false), as does signing in by one. Kept only with a sign-in asked for by email, by the print of the address as it was typed: jo+shop@ sent back says nothing of jo@.
+   */
+  async became(address, held, again = true) {
+    const { key, to } = emailOf(address), id = accountIdOf(key), doc = `signins/${id}`, found = await this.db.get(doc), of = hashOf(`${id}:${to}`);
+    if (!found || (!held && found.data.back?.of !== of)) return;
+    const data = { ...found.data, back: { at: this.now(), of } };
+    if (!held) delete data.back;
+    if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.became(address, held, false);   // it changed as it was read
   }
 
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */
   async unask(email) {
     const doc = `signins/${accountIdOf(email.key)}`, found = await this.db.get(doc);
-    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: 0, live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent') }, { version: found.version });
+    if (found) await this.db.put(doc, { sent: found.data.sent.slice(0, -1), tries: 0, live: this.#live(found).slice(0, -1), spent: this.#live(found, 'spent'), ...(found.data.back ? { back: found.data.back } : {}) }, { version: found.version });
   }
 
   /**
@@ -823,20 +861,20 @@ export const MAIL_MS = 10_000;
 /**
  * A `mail(message)` through Resend for the emails of accounts (letters.mjs), { to, subject, text, html, headers, tag }, `tag` the kind Resend says it was as it tells what became of it (mailed.mjs), with the API
  * `key` of the account whose sending domain `from` is on, and a reply to one goes to `replyTo`: each is given up on after `ms`, and
- * carries an Idempotency-Key made from it, so Resend never sends the same email twice. What it throws says whether the
+ * carries an Idempotency-Key made from it, so Resend never sends the same email twice, but for one that is to be sent again though it says the same (`once`, Post in letters.mjs). What it throws says whether the
  * email surely did not go (`unsent`: Resend answered, and not with a yes), or may have (no answer, a line that dropped, or
  * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive; and
  * whether the emails of the day, or the month, have all gone (`full`), by Resend's own count.
  * Resend's own faults (500) are taken as not sent: an hour of them counted as sent would leave a school no email.
  */
 export function signInSender({ key, from, replyTo = null, fetch = globalThis.fetch, ms = MAIL_MS }) {
-  return async ({ to, subject, text, html, headers, tag }) => {
+  return async ({ to, subject, text, html, headers, tag, once = '' }) => {
     const body = JSON.stringify({ from, ...(replyTo ? { reply_to: [replyTo] } : {}), to: [to], subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}), ...(tag ? { tags: [{ name: 'kind', value: tag }] } : {}) });
     let answered = null, full = false;
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST', body, signal: AbortSignal.timeout(ms),
-        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(body).digest('base64url') }
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(`${body}${once}`).digest('base64url') }
       });
       answered = res.status;
       if (!res.ok) {

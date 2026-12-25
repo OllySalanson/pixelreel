@@ -34,8 +34,7 @@
 {{styles}}{{scripts}}
 <script src="/site/js/boot.js"></script>
 {{first}}<script type="module" src="/site/js/main.js"></script>
-<script src="/bottle/bottle.js" defer></script>
-{{ahead}}
+{{bottle}}{{ahead}}
 </head>
 <body class="page-{{page}}">
 <a class="skip" href="#main">Skip to the main part</a>
@@ -101,7 +100,15 @@
       <h2 id="comfort-title"><span>Easier reading</span></h2>
       <button class="btn btn-paper btn-small" value="close">Done</button>
     </div>
-    <p class="comfort-lead">Change how this site looks and sounds, to suit you. It is remembered on this device only.</p>
+    <!-- the same words in six looks, and a press on the easiest (easier.js) -->
+    <div class="easier" data-easier hidden>
+      <p class="easier-ask" id="easier-ask">Press the one that is easiest to read.</p>
+      <p class="easier-then">The words on every page change to match.</p>
+      <div class="easier-looks" role="group" aria-labelledby="easier-ask"></div>
+      <button class="btn btn-paper" type="button" data-easier-back hidden>Back to how I had it</button>
+      <button class="btn btn-gold btn-big easier-done" value="close">Done</button>
+    </div>
+    <p class="comfort-lead">Or change one thing. What you choose is remembered on this device only.</p>
 
     <fieldset class="pick">
       <legend>Letters</legend>

@@ -11,6 +11,7 @@
 // is long, or too big for Claude, is opened, in a thread of its own (picture-worker.mjs) with a limit on its time.
 import { Worker } from 'node:worker_threads';
 import { BIG_PICTURE_SAYS, LONG_PICTURE_SAYS } from '../site/js/given.js';
+import { opened } from './opened.mjs';
 import { TryError } from './try.mjs';
 
 /** The longest side of a piece, in pixels: what Claude reads a picture at without shrinking it (its high-resolution models). */
@@ -118,7 +119,7 @@ export async function readablePicture(file, { timeout = PICTURE_MS, log = () => 
   const bytes = Buffer.from(file.data, 'base64'), size = sizeOf(bytes), cuts = size ? cutsOf(size) : null;
   if (!cuts) return file;
   try {
-    const pieces = await cutInThread(bytes, cuts, { timeout });
+    const pieces = await opened(() => cutInThread(bytes, cuts, { timeout }));
     log(`try: a picture ${size.width} by ${size.height} was cut into ${pieces.length} ${pieces.length === 1 ? 'piece' : 'pieces'} to be read`);
     return { kind: 'picture', type: 'image/jpeg', pieces, down: cuts.down };
   } catch (err) {

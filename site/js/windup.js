@@ -83,13 +83,13 @@ export function paintWindUp(px, { t, n, picture, home, floor = null, words = 'a 
  * milliseconds), drawn the once, as it comes into sight, on a canvas of its own (`blank(w, h)` gives one). The last fills the picture to begin
  * with, so it is as sharp as that is: `sharp()` canvas pixels to one of the picture's.
  */
-export function filmOf(g, { reel, durations, blank, sharp = () => 2, images = {} }) {
-  const kept = [];
+export function filmOf(g, film) {
+  const { reel, blank, sharp = () => 2, images = {} } = film, kept = [];
   const drawn = (i) => {
     const last = i === reel.scenes.length - 1, size = last ? sharp() : 2, one = blank(W * size, H * size), to = one.getContext('2d');
     to.imageSmoothingEnabled = false;
     to.setTransform(size, 0, 0, size, 0, 0);
-    try { reel.scenes[i].draw(durations[i] / 1000, Object.assign(createKit(to, images), { still: !last }), reel.scenes[i]); } catch { /* as far as it got, as the player has it */ }
+    try { reel.scenes[i].draw(film.durations[i] / 1000, Object.assign(createKit(to, images), { still: !last }), reel.scenes[i]); } catch { /* as far as it got, as the player has it */ }
     return one;
   };
   return (i, x, y, w, h) => {
@@ -108,7 +108,7 @@ export function filmOf(g, { reel, durations, blank, sharp = () => 2, images = {}
 export function windUpThen(bow, { player, show, home, winds, language = null }) {
   const words = !language || language === 'english' ? 'a pixel reel' : 'Pixel Reel';   // no stray English on one in another language
   const blank = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
-  const picture = filmOf(player.g, { reel: show.reel, durations: show.durations, blank, sharp: () => player.canvas.width / W });
+  const picture = filmOf(player.g, { reel: show.reel, get durations() { return show.durations; }, blank, sharp: () => player.canvas.width / W });
   let first = 0, here = false;   // how long it takes, this time, and whether Reelie was on for it
   return {
     ...bow,

@@ -50,7 +50,9 @@ const IN_PARTS = word(String.raw`
   vote|votes|voting|elections?|parliaments?|government|bank holidays?|public holidays?|holidays
   certificates?|marry|married|marriages?|weddings?|divorces?|adopt\w*|births?|deaths?|funerals?|registrar|register
   alcohol|drinking age|smok\w+|vap(e|es|ing)|drugs?|cannabis|drink[- ]driv\w+|driving|licen[cs]\w+|speed limits?|speeding|parking|mot|fishing|hunting|wild camping|camping|fireworks?|bonfires?
-  water bills?|energy bills?`);
+  water bills?|energy bills?
+  (non[- ]?)?molestation|occupation orders?|divorced|custody|debt relief|debts? (be |been |being |get |gets |getting |is |are )?written off|(write|writes|writing) off (a |your |the )?debts?
+  gas leaks?|smells? (of )?gas|power cuts?`);
 
 /** What differs from country to country besides: papers, money, numbers to call, what is sold, and what is usual. */
 const BY_COUNTRY = word(String.raw`

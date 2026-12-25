@@ -22,7 +22,7 @@ import { transitionMs } from '../src/transitions.js';
 import { inOurLetters, noPictures } from './letters.mjs';
 import { readReel } from './reel-file.mjs';
 import { FILM_COLOURS, newFrame, putPixels } from './film-frame.mjs';
-import { between, drawUpright, roomOf, uprightLayout } from './upright.mjs';
+import { between, drawUpright, roomOf, sizeFor, typedOf, uprightLayout } from './upright.mjs';
 import { findFfmpeg, reelDir } from './voices.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -46,6 +46,9 @@ export function wrapLines(g, text, maxW) {
       while (g.measureText(word).width > maxW) {
         let n = word.length - 1;
         while (n > 1 && g.measureText(word.slice(0, n)).width > maxW) n--;
+        n = Math.max(n, 1);
+        const part = word.slice(0, n).search(/[/.@_-][^/.@_-]*$/) + 1;   // an address is broken where it has a mark, if that is not near its start
+        if (part > n / 2) n = part;
         lines.push(word.slice(0, n));
         word = word.slice(n);
       }
@@ -87,17 +90,9 @@ export function drawCaption(g, layout, scenes, index, shown) {
   });
   // the caption in full decides the size and the line breaks, so typing never reflows it
   const caption = scenes[index].caption, top = titleY + heading.length * titleSize + Math.round(16 * k);
-  let size = Math.round(44 * k), lines;
-  for (; ; size -= 2) {
-    g.font = captionFont(size);
-    lines = wrapLines(g, caption, width - 2 * pad);
-    if (top + lines.length * size * 1.4 <= height - pad / 2 || size <= 16 * k) break;
-  }
+  const { size, lines } = sizeFor(g, wrapLines, caption, captionFont, { most: Math.round(44 * k), least: 16 * k, room: width - 2 * pad, high: height - pad / 2 - top, lead: 1.4 });
   g.fillStyle = COLOURS.words;
-  let left = shown;
-  lines.forEach((line, i) => {
-    const part = line.slice(0, Math.max(0, left));
-    left -= line.length + 1;
+  typedOf(lines, caption, shown).forEach((part, i) => {
     if (part) g.fillText(part, pad, top + Math.round(i * size * 1.4));
   });
 }

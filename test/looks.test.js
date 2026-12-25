@@ -121,7 +121,7 @@ describe('the You of a reel', () => {
 
   test('nor over anything not known to be a moment to play, as the service says on the page itself or once Claude has read it', () => {
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /new Moment\(\{ said, rule, urgent: own999, playful: 'playful' in holder\.dataset, promised \}\)/);
+    assert.match(watch, /new Moment\(\{ said, rule, also, urgent: own999, playful: 'playful' in holder\.dataset, promised \}\)/);
     const [, asked] = /\n {2}const askWho = \(\) => \{\n([\s\S]*?)\n {2}\};\n/.exec(watch);
     assert.match(asked, /startWhich\(/);
     assert.match(asked, /meet\(readYou\(/, 'nor does whoever they were last time walk on');

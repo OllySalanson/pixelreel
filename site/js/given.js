@@ -1,7 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
-import { raisedIn, wordsOfDocument, wordsSaved } from './pagewords.js';
+import { asCopied, wordsOfDocument, wordsSaved } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -102,6 +102,12 @@ export const EMPTY_FILE_SAYS = 'That file is empty. Download it again, then give
 
 /** What is said of a PDF locked with a password, which no writer can open: said by the service (writer.mjs), as only reading it shows it. */
 export const LOCKED_PDF_SAYS = 'That PDF is locked with a password. Open it, save a copy without the password (or print it to PDF), then give it again.';
+
+/** What is said of a PDF nobody can open, by the service too: one that is damaged, or half of a download that stopped. */
+export const BROKEN_PDF_SAYS = 'Pixel Reel cannot open that PDF. It may be damaged, or only part of it was downloaded. Download it again, or give a photo or a screenshot of the page that matters.';
+
+/** What is said of a PDF of more pages than one reel can be made from, by the service, which counts them. */
+export const LONG_PDF_SAYS = 'That is too long for one reel. Give it a shorter one, or only the pages that matter.';
 
 const SAYS = {
   nothing: NOTHING_SAYS,
@@ -448,7 +454,7 @@ export const isPhoto = (file) => /^image\//.test(file?.type ?? '');
 export function givenFrom(transfer, { words: wordsFirst = false } = {}) {
   const [file, ...rest] = transfer?.files ?? [], photos = Boolean(file) && [file, ...rest].every(isPhoto);
   const link = (transfer?.getData('text/uri-list') ?? '').split(/\r?\n/).find((line) => line && !line.startsWith('#'));
-  const words = link ? link.trim() : raisedIn((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
+  const words = link ? link.trim() : asCopied((transfer?.getData('text/plain') ?? '').trim(), transfer?.getData('text/html') ?? '');
   if (file && !(wordsFirst && words)) {
     const more = photos ? rest.slice(0, PHOTOS_MOST - 1) : [], left = rest.slice(more.length).map((one) => one.name ?? '');
     return { file, ...(more.length ? { more } : {}), ...(left.length ? { left } : {}) };

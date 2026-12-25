@@ -24,7 +24,8 @@ async function look({ url, numbers, hours }) {
   if (!res.ok) return { was: 'gone', says: `answered ${res.status}` };
   // a page says a number with spaces, dots or none, and in a link to ring it: its digits, as they stand together, are what is looked for
   const page = (await res.text()).replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/&nbsp;|&#160;/g, ' '), all = page.match(/\+?\d[\d ().-]*/g)?.map(digits) ?? [];
-  const lost = numbers.filter((number) => !all.some((said) => said.includes(digits(number))));
+  const home = (number) => digits(number).replace(/^\+?44/, '');   // a number of ours as it is rung from abroad is the same one, whichever way its page says it
+  const lost = numbers.filter((number) => !all.some((said) => said.includes(number.startsWith('+44') ? home(number) : digits(number))));
   if (lost.length) return { was: 'no number', says: `no longer shows ${lost.join(' or ')}` };
   const words = page.replace(/<[^>]*>/g, ' ').replace(/&ndash;|&#8211;/g, '\u2013').replace(/&amp;/g, '&').replace(/\s+/g, ' '), other = hours.filter((said) => !words.includes(said));
   if (other.length) return { was: 'other hours', says: `no longer says it is open "${other.join('" or "')}"` };

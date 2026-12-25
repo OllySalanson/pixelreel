@@ -17,12 +17,15 @@ export function startWall(wall) {
   const g = canvas.getContext('2d');
   let on = null, frame = 0;
   const stop = () => { cancelAnimationFrame(frame); canvas.remove(); on = null; };
+  // while the page says who to ring, to somebody who has typed their own trouble in the box over the wall, nothing plays (notes.js)
+  const ringing = () => document.documentElement.hasAttribute('data-ring');
+  new MutationObserver(() => { if (ringing()) stop(); }).observe(document.documentElement, { attributeFilter: ['data-ring'] });
   /**
    * Plays the film of `one`, round and round; with `then`, once, and `then` is told: its last moment is the still under it, so nothing jumps as it goes. Where the film does not come, its
    * still stays and `then` is told so (false): waited for without end, one lost on a train kept all the others from playing (24 Dec 2026).
    */
   const play = (one, then = null) => {
-    if (on === one || calm()) return;
+    if (on === one || calm() || ringing()) return;
     stop();
     on = one;
     load(Number(one.dataset.film) + 1).then(() => { if (on === one && !films[one.dataset.film]?.strip) { stop(); then?.(false); } });
@@ -40,7 +43,7 @@ export function startWall(wall) {
     };
     frame = requestAnimationFrame(step);
   };
-  const oneOf = (e) => e.target.closest?.('.asked-one');
+  const oneOf = (e) => e.target.closest?.('a.asked-one');   // not tomorrow's, which has no film yet (today.mjs)
   wall.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { const one = oneOf(e); if (one) play(one); else stop(); } });
   wall.addEventListener('pointerleave', stop);
   wall.addEventListener('focusin', (e) => { const one = oneOf(e); if (one?.matches(':focus-visible')) play(one); });
@@ -90,7 +93,10 @@ export function startLooking(small) {
 
 const page = globalThis.document?.querySelector('.asked');
 if (page) {
-  startWall(page.querySelector('.asked-wall'));
+  for (const wall of page.querySelectorAll('.asked-wall')) startWall(wall);   // and the day's three over it (today.js)
   const reelie = page.querySelector('.asked-reelie');   // on top of the whole wall, and not of the front page's cut of it
   if (reelie) startLooking(reelie);
+  // the day's question over the front page's cut, which goes where its script is lost: for a lost one the page is loaded afresh, and a photo just put in the box went with it
+  const today = page.querySelector('.asked-cut > .today');
+  if (today) import('./today.js').catch(() => { today.hidden = true; document.querySelector('.promise-today')?.remove(); });   // and the way to it from under the box
 }
