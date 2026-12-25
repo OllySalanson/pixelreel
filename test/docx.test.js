@@ -183,6 +183,11 @@ describe('a Word document', () => {
     says('See \u2460 and \u2777 \u260e 01273 000000', run('See '), sym('Wingdings', 'F081'), run(' and '), sym('Wingdings', 'F08D'), run(' '), sym('Wingdings', 'F028'), run(' 01273 000000'));
     says('', sym('Webdings', 'F03D'), run(' '), sym('Webdings', 'F03D'));
     assert.equal(wordsOfXml(doc(`<w:tbl><w:tr><w:tc>${para('Knives')}</w:tc><w:tc><w:p>${sym('Webdings', 'F061')}</w:p></w:tc></w:tr></w:tbl>`)), `Knives | ${here}`, 'but in a cell of its own it is all that cell says');
+    // a telephone before its number is nothing, and Symbol's minus before a sum that begins a line is a list's dash
+    says(' 0113 496 0000 or (01273) 000000 or +44 113 496 0000', sym('Webdings', 'F0C5'), run(' 0113 496 0000 or '), sym('Webdings', 'F0C5'), run('(01273) 000000 or '), sym('Webdings', 'F0C5'), run('+44 113 496 0000'));
+    says('- £20.00 deposit', sym('Symbol', 'F02D'), run('£20.00 deposit'));
+    says('It is \u22125\u00b0, down from 2', run('It is '), sym('Symbol', 'F02D'), run('5'), sym('Symbol', 'F0B0'), run(', down from 2'));
+    assert.equal(table(row('Fee', `<w:tc><w:p>${run('- 45.00', 'Symbol')}</w:p></w:tc>`), row('Due', '£5.00')), 'Fee | 45.00\nDue | £5.00');
     const from = performance.now();
     wordsOfXml(doc(`<w:p>${run('m'.repeat(900), 'Symbol').repeat(1_000)}${'<w:sym/> '.repeat(50_000)}</w:p>`), { most: 120_000 });
     assert.ok(performance.now() - from < 2_000);
@@ -208,15 +213,46 @@ describe('a Word document', () => {
   it('is read with each sum beside its own name, where several rows of a table were typed as one with a line left blank', () => {
     assert.equal(table(row(['Rent', 'Water, included', 'Heating', ''], ['£640', '', '£85'])), 'Rent | £640\nWater, included |\nHeating | £85');
     assert.equal(table(row('Bills', ['Rent', 'Water, included', 'Heating'], ['£640', '', '£85'])), 'Bills | Rent; Water, included; Heating | £640; (blank); £85');
-    assert.equal(table(row(['Sam Patel', '4 Elm Road', '', 'Ref: 123'], ['Acme Ltd', '12 Quay Street', 'Shoreham', '01273 000000'])), 'Sam Patel; 4 Elm Road; (blank); Ref: 123 | Acme Ltd; 12 Quay Street; Shoreham; 01273 000000', 'two addresses are not read across');
+    assert.equal(table(row(['Ada', 'Ben', 'Cara'], ['Class 3', 'Class 4', 'Class 3'], ['£20', '', '£35'])), 'Ada | Class 3 | £20\nBen | Class 4 |\nCara | Class 3 | £35');
+    assert.equal(table(row(['Aspirin', 'Ramipril', 'Statin', 'Iron', 'Tea'], ['75 mg', '', '2 x 5 ml', 'nil', 'included'])), 'Aspirin | 75 mg\nRamipril |\nStatin | 2 x 5 ml\nIron | nil\nTea | included');
+    assert.equal(table(row(['Rent', 'Refund', 'Fee'], ['£640.00', '', '£5.00'], ['', '£20.00 CR', ''])), 'Rent | £640.00 |\nRefund | | £20.00 CR\nFee | £5.00 |');
     assert.equal(table(row(['Rent', '', 'Heating'], ['£640', '', '£85'])), 'Rent; Heating | £640; £85', 'a gap in every cell is only a gap');
     assert.equal(table(row(['Rent', 'Heating'], ['', '£640', '', '£85'])), 'Rent; Heating | £640; £85', 'and so is one that lines up with nothing');
+  });
+
+  // a blank line that is there for a long name's second line, an address beside a reference, and names beside sentences were read across, and Ben's sum was Cara's (25 Dec 2026)
+  it('is read with its cells as they are where a blank line in one may be there for something else', () => {
+    const long = 'Ada Moss (deposit paid by card on 3 May)', rent = 'Rent for the flat, water and the service charge for the building';
+    for (const [cells, said] of [
+      [[[long, 'Ben Lee', 'Cara Shah', ''], ['£20.00', '', '£35.00', '£40.00', '']], `${long}; Ben Lee; Cara Shah | £20.00; £35.00; £40.00`],
+      [[[long, 'Ben Lee', 'Cara Shah'], ['£20.00', '', '£35.00']], `${long}; Ben Lee; Cara Shah | £20.00; £35.00`],
+      [[[rent, 'Parking', 'Heating'], ['£640', '', '£20']], `${rent}; Parking; Heating | £640; £20`],
+      [['Bills', [rent, 'Parking', 'Heating'], ['£640', '', '£20']], `Bills | ${rent}; Parking; Heating | £640; £20`],
+      [[['Co-codamol, if in pain', 'Ramipril', 'Bisoprolol', ''], ['2 tablets', '', '5 mg', '2.5 mg', '']], 'Co-codamol, if in pain; Ramipril; Bisoprolol | 2 tablets; 5 mg; 2.5 mg'],
+      [[['Basic pay', 'Overtime', 'Bonus'], ['£2,000.00', '£150.00', '£100.00'], ['Tax', 'NI', ''], ['£250.00', '£120.00', '']], 'Basic pay; Overtime; Bonus | £2,000.00; £150.00; £100.00 | Tax; NI | £250.00; £120.00'],
+      [[['Mrs Ada Moss', '14 Elm Road', 'Leeds', 'LS6 2AB'], ['Our ref: 88123', '', 'Date: 3 May 2026', '', '']], 'Mrs Ada Moss; 14 Elm Road; Leeds; LS6 2AB | Our ref: 88123; Date: 3 May 2026'],
+      [[['John Smith', 'Jane Smith', 'Tom Smith'], ['Rent £650 a month', '', 'Deposit £750']], 'John Smith; Jane Smith; Tom Smith | Rent £650 a month; Deposit £750'],
+      [[['Aspirin', 'Ramipril', 'Statin'], ['75 mg', '', '40 mg at night'], ['Stop', 'Carry on', 'Carry on']], 'Aspirin; Ramipril; Statin | 75 mg; 40 mg at night | Stop; Carry on; Carry on'],
+      [[['Flat 2', '14 Elm Road', 'LS6 2AB'], ['3 Oak Street', '', 'LS1 1AA']], 'Flat 2; 14 Elm Road; LS6 2AB | 3 Oak Street; LS1 1AA'],
+      [[['Landlord', 'Mr P Hall', '', '3 Oak Street', 'Leeds LS1 1AA'], ['Tenant', 'Ms J Cole', 'Flat 2', '14 Elm Road', 'Leeds LS6 2AB']], 'Landlord; Mr P Hall; 3 Oak Street; Leeds LS1 1AA | Tenant; Ms J Cole; Flat 2; 14 Elm Road; Leeds LS6 2AB'],
+      [[['Signed', '', 'Mrs P Lee', 'Head teacher'], ['Date', '3 May 2026', 'Leeds', 'LS6 2AB']], 'Signed; Mrs P Lee; Head teacher | Date; 3 May 2026; Leeds; LS6 2AB'],
+      [[['You owe £45.20 for May 2026.', '', 'Pay by 3 June 2026.'], ['Miss Ada Moss', '14 Elm Road', 'Leeds']], 'You owe £45.20 for May 2026. Pay by 3 June 2026. | Miss Ada Moss; 14 Elm Road; Leeds'],
+      [['Your costs', ['Ring us', '', '0113 496 0000']], 'Your costs | Ring us; 0113 496 0000']
+    ]) assert.equal(table(row(...cells)), said);
   });
 
   it('is read with a credit in a table as one, as a minus is a list\'s dash only where it is one', () => {
     const listed = '<w:p><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>£5</w:t></w:r></w:p>';
     assert.equal(table(row('Refund', '- £20.00'), row('Fee', `<w:tc>${listed}</w:tc>`), row('Bring', ['- a pen', '- 2 photos'])), 'Refund | -£20.00\nFee | £5\nBring | a pen; 2 photos');
-    assert.equal(table(row('- 1,020.50', '- 50p', '- £5 CR', '£20.00-', '- 3', '- 5%')), '-1,020.50 | -50p | -£5 CR | £20.00- | 3 | 5%', 'a number alone, with no pounds or pence to it, may be a list\'s');
+    assert.equal(table(row('Charge', 'Amount'), row('Police', '£240.00'), row('Less discount', '- £440.02'), row('Paid', '-£100.00'), row('To pay', '£20.00-')), 'Charge | Amount\nPolice | £240.00\nLess discount | -£440.02\nPaid | -£100.00\nTo pay | £20.00-');
+    // a dash after a label, a list of sums, and a time are none, and are said as they were
+    assert.equal(table(row('Adults', '- £12.00'), row('Children', '- £6.50'), row('Under 5s', '- free')), 'Adults | £12.00\nChildren | £6.50\nUnder 5s | free');
+    assert.equal(table(row('Deposit', '- £500.00'), row('First month', '- £650.00'), row('Total', '£1,150.00')), 'Deposit | £500.00\nFirst month | £650.00\nTotal | £1,150.00');
+    assert.equal(table(row('Rent', '£640'), row('Fees', ['- £45.00', '- £90.00']), row('Late', ['Fee', '- £5'])), 'Rent | £640\nFees | £45.00; £90.00\nLate | Fee; £5');
+    assert.equal(table(row('9.00', '- 10.30'), row('11.00', '12.30'), row('Tax', '- 250.00'), row('Boxes', '- 3')), '9.00 | 10.30\n11.00 | 12.30\nTax | 250.00\nBoxes | 3');
+    const letter = ['Dear parent,', 'Thank you for asking about the school trip to York on 4 June. The coach leaves at 8.30 from the gate by the hall, and is back by 4. You may pay in parts:', '- £15.00', '- £10.00', 'Yours, Mrs Lee'];
+    assert.equal(table(row(letter, 'School office')), [...letter, '', 'School office'].join('\n'), 'a letter laid out in a table is as it stands');
+    assert.equal(table(row('Rent', '£640'), row(['Or in parts', '- £15.00'])), 'Rent | £640\nOr in parts\n- £15.00');
   });
 
   it('is read without its hidden text, which nobody who opens it sees', () => {

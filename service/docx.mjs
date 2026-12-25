@@ -13,7 +13,7 @@
 // too much. test/docx.test.js holds it to both.
 import { inflateRawSync } from 'node:zlib';
 import { firstPart } from './first-part.mjs';
-import { credited, crossedOut, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter, rowsOf, spanOf, tableLines } from '../site/js/pagewords.js';
+import { crossedOut, dashed, fractions, grouped, LOOKED_AT, loweredAfter, power, raised, raisedAfter, rowsOf, spanOf, tableLines, undashed } from '../site/js/pagewords.js';
 
 /** The most a Word document's own part (word/document.xml) may unpack to, in bytes: far more than a reel's worth of words in any styling. */
 export const UNPACKED_MAX = 20 * 1024 * 1024;
@@ -199,13 +199,13 @@ const inTurn = (from, signs) => [...signs].map((sign, i) => [from + i, sign]);
  * "50 mg" where the font was put on an m, "≥ 140" as "140", and a letter's ticks and crosses as nothing (25 Dec 2026).
  */
 const SIGNS = new Map([
-  ['symbol', new Map([...inTurn(0x21, '!∀#∃%&∋()*+,−./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_'), ...inTurn(0x61, 'αβχδεφγηιϕκλ\u00b5νοπθρστυϖωξψζ{|}∼'), ...inTurn(0xa0, '€ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…'), ...inTurn(0xd2, '®©™∏√⋅¬∧∨⇔⇐⇑⇒⇓')])],
+  ['symbol', new Map([...inTurn(0x21, '!∀#∃%&∋()*+,\ufdd2./0123456789:;<=>?≅ΑΒΧΔΕΦΓΗΙϑΚΛΜΝΟΠΘΡΣΤΥςΩΞΨΖ[∴]⊥_'), ...inTurn(0x61, 'αβχδεφγηιϕκλ\u00b5νοπθρστυϖωξψζ{|}∼'), ...inTurn(0xa0, '€ϒ′≤⁄∞ƒ♣♦♥♠↔←↑→↓°±″≥×∝∂•÷≠≡≈…'), ...inTurn(0xd2, '®©™∏√⋅¬∧∨⇔⇐⇑⇒⇓')])],
   ['wingdings', new Map([[0x22, '✂'], ...inTurn(0x28, '☎☎✉'), [0x46, '☞'], [0x4a, '☺'], [0x4c, '☹'], [0x6c, '●'], [0x6e, '■'], ...inTurn(0x6f, '☐☐☐☐'), [0x75, '◆'], [0x76, '❖'], [0x78, '☒'], ...inTurn(0x80, '⓪①②③④⑤⑥⑦⑧⑨⑩⓿❶❷❸❹❺❻❼❽❾❿'), [0x9f, '•'], [0xa7, '▪'], [0xa8, '☐'], [0xd8, '➢'], ...inTurn(0xdf, '←→↑↓'), ...inTurn(0xe7, '←→↑↓'), ...inTurn(0xef, '←→↑↓↔'), ...inTurn(0xfb, '✗✓☒☑')])],
   ['wingdings 2', new Map([...inTurn(0x4f, '✗✓☒☑☒☒'), [0xa3, '☐']])],
   ['wingdings 3', new Map()], ['webdings', new Map()]
 ]);
-/** What stands in some words for a sign nobody here is sure of, until what is beside it is known (withSigns), and what is then said of it. */
-const UNKNOWN = '\ufdd0', SIGN_HERE = '[a sign that could not be read]';
+/** What stands in some words for a sign nobody here is sure of, and for Symbol's minus, until what is beside them is known (withSigns); and what is said of the first. */
+const UNKNOWN = '\ufdd0', MINUS = '\ufdd2', SIGN_HERE = '[a sign that could not be read]';
 /** The sign with this number in this font: the font's own number, by itself or among the letters kept for that (F0B3 is Symbol's B3), or else the number of a letter every font has. */
 function signOf(font, number) {
   const signs = SIGNS.get(font), own = number >= 0xf000 && number <= 0xf0ff;
@@ -214,12 +214,19 @@ function signOf(font, number) {
 }
 /** The most letters in one of those fonts that are read as its signs: more in one piece is no sign. */
 const SIGNS_MOST = 1_000;
+/** What an unknown sign may stand before that says what it is, a telephone or an envelope: a number to ring, or an address on the web. */
+const REACHED = /\(?(?:0|\+\d)[\d ()-]{6,16}\d|[\w.+-]{1,60}@|www\.|https?:/.source;
+const SIGNS_THERE = new RegExp(`( ?)${UNKNOWN}+( ?)(?=(${REACHED})?(\\S)?)`, 'g');
 /**
  * A paragraph's words with its unknown signs said to be there: "50 g" and "50 [a sign that could not be read] g" are not the same dose, and one before a choice
- * may be its tick. A line of nothing else is an ornament, unless it is a cell of a table, which says nothing else.
+ * may be its tick. A line of nothing else is an ornament, unless it is a cell of a table, which says nothing else. Symbol's minus before a sum that begins
+ * a line is a list's dash.
  */
-const withSigns = (words, inCell) => (!words.includes(UNKNOWN) ? words : words.split('\n')
-  .map((line) => (inCell || /[^\s\ufdd0]/.test(line) ? line.replace(/ ?\ufdd0+ ?(?=(\S)?)/g, (_, next, at) => `${at ? ' ' : ''}${SIGN_HERE}${next ? ' ' : ''}`) : '')).join('\n'));
+const withSigns = (words, inCell) => (!words.includes(UNKNOWN) && !words.includes(MINUS) ? words : words.split('\n').map((line) => {
+  if (!inCell && !/[^\s\ufdd0]/.test(line)) return '';
+  return line.replace(/^(\s*)\ufdd2 ?(?=[£$€] ?\d|\d[\d,]*\.\d\d\b)/, '$1- ').replaceAll(MINUS, '\u2212')
+    .replace(SIGNS_THERE, (_, before, after, reached, next, at) => (reached ? before + after : `${at ? ' ' : ''}${SIGN_HERE}${next ? ' ' : ''}`));
+}).join('\n'));
 const valueOf = (tag, name) => new RegExp(`(?:^|[\\s:])${name}\\s*=\\s*["']([^"']*)["']`).exec(tag)?.[1] ?? null;
 /** True for a style that is switched on: <w:strike/>, and not <w:strike w:val="0"/>. */
 const isOn = (tag) => !/^(?:0|false|off|none)$/i.test(valueOf(tag, 'val') ?? '');
@@ -274,7 +281,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     sums.length = 0;
     if (!paragraph) return;
     const words = withSigns(fractions(paragraph.words.trimEnd()), Boolean(table)), line = `${paragraph.listed && words.trim() ? '- ' : ''}${words}`;
-    if (table) table.cell.push(paragraph.listed ? line : credited(line.trim()));
+    if (table) table.cell.push(paragraph.listed ? line : dashed(line.trim()));
     else lines.push(line);
   };
   const endCell = () => {
@@ -287,7 +294,7 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity } = {}) {
     const table = tables.at(-1), { cells, at } = table, words = cells.map((cell) => cell.filter(Boolean)).filter((cell) => cell.length), read = words.length ? rowsOf(cells, at) : [];
     Object.assign(table, { cells: [], at: [], next: 0 });
     // a letter may be laid out in a table, whole in a cell of it with who to ring in the next: a line to each of its lines, and not one for all of it (24 Dec 2026)
-    if (read === null) table.read.push({ cells: [], at: [], lines: words.flatMap((cell, i) => (i ? ['', ...cell] : cell)) });
+    if (read === null) table.read.push({ cells: [], at: [], lines: words.flatMap((cell, i) => (i ? ['', ...cell] : cell)).map(undashed) });
     else for (const row of read) table.read.push({ cells: row, at });
   };
   const endTable = () => {
