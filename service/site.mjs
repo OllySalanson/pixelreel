@@ -449,7 +449,7 @@ export function pageFacts(source) {
  * Pixel art as an SVG picture: rows of palette letters (see src/palette.js), each letter
  * `scale` pixels big. Crisp at any size, and there before any script has run.
  */
-export function spriteSvg(rows, { colours = {}, scale = 4 } = {}) {
+export function spriteSvg(rows, { colours = {}, scale = 4, named = '' } = {}) {
   const width = Math.max(...rows.map((r) => r.length)), shapes = new Map();
   rows.forEach((row, y) => {
     for (let x = 0, n; x < row.length; x += n) {
@@ -461,7 +461,7 @@ export function spriteSvg(rows, { colours = {}, scale = 4 } = {}) {
     }
   });
   const paths = [...shapes].map(([colour, d]) => `<path fill="${colour}" d="${d}"/>`).join('');
-  return `<svg class="px" width="${width * scale}" height="${rows.length * scale}" viewBox="0 0 ${width} ${rows.length}" shape-rendering="crispEdges" aria-hidden="true" focusable="false">${paths}</svg>`;
+  return `<svg class="px" width="${width * scale}" height="${rows.length * scale}" viewBox="0 0 ${width} ${rows.length}" shape-rendering="crispEdges" ${named ? `role="img" aria-label="${escapeHtml(named)}"` : 'aria-hidden="true"'} focusable="false">${paths}</svg>`;
 }
 
 /** Four corners pointing outwards, and four pointing inwards: to fill the screen with a reel, and to put it back. */
@@ -1028,8 +1028,8 @@ const waitSideHtml = () => `
     <div class="which"></div>
   </div>`;
 
-/** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own). */
-function art(kind, name, scale, values = {}) {
+/** The picture for {{icon:name:scale}} (an everyday icon) or {{sprite:name:scale}} (one of the site's own); `named` where it stands for a word ("Press {{sprite:dots:1:the three dots}}"), for whoever hears the page. */
+function art(kind, name, scale, values = {}, named = '') {
   // {{player:empty}} is for the script to fill in; {{player:named}} too, but it says the page's reel's name (`reeltitle`, already made safe) from the start, so the title is the same before and after
   // a made reel's page drawn while the reel is made keeps room in its words for all the wait may say (`reelwho` reads it:
   // a narrator chosen by name, or nobody, for the usual voice)
@@ -1044,17 +1044,17 @@ function art(kind, name, scale, values = {}) {
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
   if (!sprite) throw new Error(`the site has no ${kind} called "${name}"`);
-  return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4 });
+  return spriteSvg(sprite.rows, { colours: sprite.colours, scale: Number(scale) || 4, named });
 }
 
 /**
  * Puts `values` where `text` says {{name}}, pixel art where it says {{icon:name:scale}} or
- * {{sprite:name:scale}}, a player where it says {{player:reel-name}}, and the box where it
+ * {{sprite:name:scale}} (or {{sprite:name:scale:what it is}}), a player where it says {{player:reel-name}}, and the box where it
  * says {{mynotes:next}} ({{mynotes:first}} on the home page). A name with no value is left as it
  * is, to be noticed.
  */
-const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+))?\}\}/g, (all, key, name, scale) =>
-  (name ? art(key, name, scale, values) : key in values ? values[key] : all));
+const fill = (text, values) => text.replace(/\{\{([a-z]+)(?::([A-Za-z0-9-]+))?(?::(\d+)(?::([A-Za-z .]+))?)?\}\}/g, (all, key, name, scale, named) =>
+  (name ? art(key, name, scale, values, named) : key in values ? values[key] : all));
 
 /**
  * What is shown under a made reel's player from the first (site/pages/reel.html), as its script would show it once it heard

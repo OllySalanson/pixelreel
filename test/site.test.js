@@ -5296,9 +5296,6 @@ describe('Easier reading', () => {
     assert.doesNotMatch(readFileSync(root('site/css/site.css'), 'utf8'), /\.comfy-(try|list|say|more|words|on|glyph|rule)\b/, 'nor any rule for it');
   });
 
-  it('says aloud that words can now be pressed, however that was chosen', () => {
-    assert.match(readFileSync(root('site/js/aloud.js'), 'utf8'), /if \(now && !was\) \{ hush\(\); aloud\.say\('On\. Press any words to hear them\.'/);
-  });
 });
 
 describe('your country', () => {
@@ -5377,7 +5374,7 @@ describe('press words to hear them', () => {
   it('leaves alone what does something of its own when pressed, the players, and what is not for reading', () => {
     assert.equal(pressed(target({ inside: ['button'], block: block('P', 'x') })), null);
     assert.equal(pressed(target({ block: block('P', 'in a dialog', { closest: (selector) => (selector === NOT_READ ? {} : null) }) })), null, 'words inside something that is left alone');
-    for (const kind of ['a', 'button', 'label', 'input', '.reel', 'dialog', '[aria-hidden="true"]']) assert.ok(NOT_READ.split(', ').includes(kind), kind);
+    for (const kind of ['a', 'button', 'label', 'input', '.reel', '[aria-hidden="true"]']) assert.ok(NOT_READ.split(', ').includes(kind), kind);
     for (const kind of ['h1', 'h2', 'h3', 'p', 'li', 'summary']) assert.ok(READABLE.split(', ').includes(kind), kind);
   });
 
@@ -5496,42 +5493,46 @@ describe('press words to hear them', () => {
   });
 
   /** A page of these paragraphs with a Read this page to me on it, awake, while `work` runs: its button, what the voice is given, and choose(), a choice made in Easier reading. */
-  async function readingPage(paragraphs, work) {
-    const said = [], heard = {}, root = { lang: 'en-GB', dataset: { pace: 'usual' } }, button = { textContent: '', addEventListener: (type, run) => { button.press = run; } };
+  async function readingPage(paragraphs, work, { tall = 60, open = false } = {}) {
+    const said = [], heard = {}, scrolls = [], root = { lang: 'en-GB', dataset: { pace: 'usual' } }, awake = [];
+    const key = () => { const marks = new Set(), one = { textContent: '', offsetHeight: 48, hidden: false, addEventListener: (type, run) => { one.press = run; }, focus: () => { given.document.activeElement = one; }, getBoundingClientRect: () => ({ top: 640 }), classList: { toggle(name, on) { marks[on ? 'add' : 'delete'](name); }, contains: (name) => marks.has(name) } }; return one; };
+    const button = key(), stop = key();
     class Element { constructor(given) { Object.assign(this, given); } }
     const parts = paragraphs.map((words) => {
       const classes = new Set();
-      return new Element({ ...block('P', words), offsetParent: {}, querySelector: () => null, scrollIntoView() {}, classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) } });
+      return new Element({ ...block('P', words), offsetParent: {}, querySelector: () => null, offsetHeight: tall, scrollIntoView: (how) => { scrolls.push(`${words.split(' ')[0]} ${how.block}`); }, classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) } });
     });
     const speech = { cancelled: 0, speaking: false, pending: false, getVoices: () => [], speak(u) { said.push(u); this.speaking = true; }, cancel() { this.cancelled++; this.speaking = false; } };
     const given = {
       window: { speechSynthesis: speech, SpeechSynthesisUtterance: class { constructor(words) { this.text = words; } } }, Element,
-      document: { documentElement: root, addEventListener() {}, querySelector: () => ({ querySelectorAll: () => parts }), querySelectorAll: (what) => (what === '.is-aloud' ? parts.filter((one) => one.classList.contains('is-aloud')) : [button]) },
-      matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener: (type, run) => { (heard[type] ??= []).push(run); }
+      document: { documentElement: root, visibilityState: 'visible', body: { appendChild: (one) => one }, createElement: () => stop, createRange: () => ({ setStart() {}, setEnd() {}, getBoundingClientRect: () => ({ top: 200, bottom: 230 }) }), activeElement: button, addEventListener() {}, querySelector: (what) => (what === 'main' ? { querySelectorAll: () => parts } : what === 'dialog[open]' && open ? {} : null), querySelectorAll: (what) => (what === '.is-aloud' ? parts.filter((one) => one.classList.contains('is-aloud')) : [button]) },
+      matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener: (type, run) => { (heard[type] ??= []).push(run); }, innerHeight: 700, scrollBy() {},
+      navigator: { wakeLock: { request: async () => { awake.push('on'); return { release: async () => { awake.push('off'); } }; } } }
     };
     const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     try {
       (await import('../site/js/aloud.js')).startAloud();
-      await work({ button, said, speech, choose: (choice) => { Object.assign(root.dataset, choice); for (const run of heard.comfort) run(); }, reading: () => parts.findIndex((one) => one.classList.contains('is-aloud')) });
+      const tell = (type, event = {}) => { for (const run of heard[type]) run(event); };
+      await work({ button, stop, said, speech, scrolls, awake, tell, has: () => (given.document.activeElement === stop ? 'stop' : 'button'), choose: (choice, detail = null) => { Object.assign(root.dataset, choice); tell('comfort', { detail }); }, reading: () => parts.findIndex((one) => one.classList.contains('is-aloud')) });
     } finally {
-      button.press && button.textContent === 'Stop reading' && button.press();   // nothing is left reading, or waiting to have read
+      if (!stop.hidden) stop.press();   // nothing is left reading, or waiting to have read
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
   }
 
-  it('reads the page on through a choice made in Easier reading: bigger letters or other paper stop nothing', () => readingPage(['One is first.', 'Two is next.'], ({ button, said, speech, choose, reading }) => {
+  it('reads the page on through a choice made in Easier reading: bigger letters or other paper stop nothing', () => readingPage(['One is first.', 'Two is next.'], ({ button, stop, said, speech, choose, reading }) => {
     button.press();
     said[0].onstart();
     for (const choice of [{ size: '3' }, { paper: 'blue' }, { font: 'opendyslexic' }]) choose(choice);
-    assert.equal(button.textContent, 'Stop reading', 'it is still being read');
+    assert.deepEqual([stop.textContent, stop.hidden, button.classList.contains('is-reading')], ['Stop reading', false, true], 'it is still being read');
     assert.deepEqual([speech.cancelled, said.length, reading()], [0, 2, 0], 'without a break');
     choose({ aloud: 'on' });
     choose({ aloud: 'off' });
     assert.equal(button.textContent, 'Read this page to me', 'pressing words to hear them, switched off, is still quiet at once');
   }));
 
-  it('takes up a pace chosen while it reads at once, from the sentence it is in, as every player does', () => readingPage(['One is first. Two is next.', 'Three is last.'], ({ button, said, speech, choose, reading }) => {
+  it('takes up a pace chosen while it reads at once, from the sentence it is in, as every player does', () => readingPage(['One is first. Two is next.', 'Three is last.'], ({ button, stop, said, speech, choose, reading }) => {
     button.press();
     assert.deepEqual(said.map((u) => [u.text, u.rate]), [['One is first.', 0.95], ['Two is next.', 0.95], ['Three is last.', 0.95]]);
     said[0].onstart();
@@ -5541,7 +5542,7 @@ describe('press words to hear them', () => {
     assert.deepEqual(again.map((u) => [u.text, u.rate]), [['Two is next.', 0.95 * 0.8], ['Three is last.', 0.95 * 0.8]], 'never back to the top of the page');
     assert.equal(speech.cancelled, 1, 'and the rest of it at the old pace is dropped');
     said[1].onerror();   // as a browser says of what it was told to drop
-    assert.deepEqual([button.textContent, reading()], ['Stop reading', 0]);
+    assert.deepEqual([stop.hidden, reading()], [false, 0]);
     again[1].onstart();
     assert.equal(reading(), 1);
     choose({ pace: 'slow', paper: 'blue' });
@@ -5549,6 +5550,53 @@ describe('press words to hear them', () => {
     again[1].onend();
     assert.deepEqual([button.textContent, reading()], ['Read this page to me', -1]);
   }));
+
+  it('keeps the key that stops it in sight, leaves a page alone once they have moved it, and goes on from where it was stopped', () => readingPage(['One is first.', 'Two is next.', 'Three is last.'], async ({ button, stop, said, scrolls, awake, tell, has }) => {
+    // the only key was at the foot of the page, and each new part took whoever scrolled down to it back up again (25 Dec 2026)
+    button.press();
+    assert.deepEqual([stop.hidden, has()], [false, 'stop'], 'and the keyboard is on it');
+    said[0].onstart();
+    said[1].onstart();
+    assert.deepEqual(scrolls, ['One center', 'Two center']);
+    tell('touchmove');
+    said[2].onstart();
+    assert.equal(scrolls.length, 2, 'they have it now');
+    tell('keydown', { key: 'Escape' });
+    assert.deepEqual([stop.hidden, button.textContent, has()], [true, 'Go on reading', 'button']);
+    button.press();
+    assert.deepEqual(said.slice(3).map((u) => u.text), ['Three is last.'], 'not from the top');
+    said[3].onstart();
+    said[3].onend();
+    assert.deepEqual([stop.hidden, button.textContent], [true, 'Read this page to me'], 'and once it has all been said, from the top again');
+    await new Promise(setImmediate);
+    assert.deepEqual([awake.at(0), awake.at(-1), awake.length % 2], ['on', 'off', 0], 'the phone stays awake for it, and no longer');
+  }));
+
+  it('begins a paragraph longer than the screen at its beginning, and leaves Escape to a panel that stands open', () => readingPage(['One is first.', 'Two is next.'], ({ button, stop, scrolls, tell }) => {
+    button.press();
+    assert.deepEqual(scrolls, ['One start']);
+    tell('keydown', { key: 'Escape' });
+    assert.equal(stop.hidden, false);
+  }, { tall: 900, open: true }));
+
+  it('says that it is on where it was chosen, and not in every other tab', () => readingPage(['One is first.'], ({ said, choose }) => {
+    choose({ aloud: 'on' }, 'elsewhere');
+    assert.equal(said.length, 0);
+    choose({ aloud: 'off' });
+    choose({ aloud: 'on' });
+    assert.deepEqual(said.map((u) => u.text), ['On.', 'Press a heading or a sentence to hear it.']);
+    choose({ aloud: 'off' });   // and nothing is left talking
+  }));
+
+  it('says which key to press, where the page shows only a picture of it', () => {
+    // read aloud, or to a screen reader, it was "Press to the right of the address." (25 Dec 2026)
+    const list = /<dl class="written">[\s\S]*?<\/dl>/.exec(sitePage('app', 'https://reels.example'))[0], lines = [...list.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, line]) => line).filter((line) => line.includes('<svg'));
+    assert.ok(lines.length >= 5);
+    for (const line of lines) assert.doesNotMatch(line, /<svg[^>]* aria-hidden/, line.replace(/<svg[\s\S]*?<\/svg>/g, '[]'));
+    assert.match(lines[0], /^Press <svg [^>]*role="img" aria-label="the three lines"/);
+    const el = (tagName, childNodes, more = {}) => ({ nodeType: 1, tagName, childNodes, getAttribute: (name) => more[name] ?? null }), text = (data) => ({ nodeType: 3, data });
+    assert.equal(wordsOf(el('LI', [text('Press '), el('svg', [], { role: 'img', 'aria-label': 'the three dots' }), text(' to the right.')])), 'Press the three dots to the right.');
+  });
 
   it('has Hear say Hear again when the phone stops the voice itself, for a call or the headphones pulled out', async () => {
     // it went on saying Stop over silence, and pressed, it began to talk
@@ -5631,7 +5679,7 @@ describe('press words to hear them', () => {
     const aloud = readFileSync(root('site/js/aloud.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n::highlight\(aloud\) \{ background-color: var\(--gold\); color: #141b2d; \}/);
     assert.match(aloud, /const marks = window\.CSS\?\.highlights && window\.Highlight \? window\.CSS\.highlights : null;/, 'and does without where it cannot');
-    assert.match(aloud, /marks\.set\('aloud', new window\.Highlight\(range\)\);/);
+    assert.match(aloud, /marks\?\.set\('aloud', new window\.Highlight\(range\)\);/);
   });
 
   it('takes no notice of a part starting once it has been stopped, or once something else is being read', () => {
@@ -5661,8 +5709,6 @@ describe('press words to hear them', () => {
     const aloud = readFileSync(root('site/js/aloud.js'), 'utf8');
     assert.match(aloud, /if \(block\.closest\(NOT_READ\) \|\| block\.closest\('\[hidden\]:not\(\[data-styled\]\)'\) \|\| block\.offsetParent === null\) continue;/, 'nothing that is not for reading, or not on show');
     assert.match(aloud, /if \(!question && \(block\.closest\('details'\) \|\| block\.querySelector\(READABLE\)\)\) continue;/, 'an answer goes with its question, and a card is read part by part');
-    assert.match(aloud, /button\.textContent = wholePage \? 'Stop reading' : 'Read this page to me';/);
-    assert.match(aloud, /if \(wholePage\) block\.scrollIntoView\(/, 'and what it is reading is kept in sight');
   });
 
   it('tells the voice to stop only when it is talking or has more waiting', () => {

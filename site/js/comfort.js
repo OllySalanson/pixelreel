@@ -5,23 +5,24 @@
 // <html> that site.css answers to (or the players, for Peter's pace and his words: see
 // pace.js and player.js; or ruler.js). Choices are kept on this device only (boot.js puts them back before the page
 // is drawn, and gives a phone set to dark Dark paper while no paper is chosen), and nothing is ever sent anywhere.
+import { asksStill } from './calm.js';
 import { hears } from './onepress.js';
 
 const DEFAULTS = { font: 'lexend', size: '1', space: '1', paper: 'cream', motion: 'on', pace: 'usual', words: 'few', ruler: 'off', aloud: 'off' };
 const KEYS = Object.keys(DEFAULTS);
 const root = () => document.documentElement;   // asked for when needed, so that Node can load this to test it
 
-const chosen = () => Object.fromEntries(KEYS.map((key) => [key, root().dataset[key] ?? DEFAULTS[key]]));
+const chosen = () => Object.fromEntries(KEYS.map((key) => [key, root().dataset[key] ?? (key === 'motion' && asksStill() ? 'off' : DEFAULTS[key])]));
 
 /**
  * Whether `key` was chosen here, so is kept. A paper is kept whenever one is chosen, Cream too: with nothing kept, a
- * phone set to dark has Dark paper (boot.js), which is marked as the phone's and never kept as chosen.
+ * phone set to dark has Dark paper (boot.js), which is marked as the phone's and never kept as chosen. So is Moving, on a device that asks for less motion.
  */
-const isChosen = (key, value) => (key === 'paper' ? root().dataset.paper !== undefined && root().dataset.paperFrom !== 'phone' : value !== DEFAULTS[key]);
+const isChosen = (key, value) => (key === 'paper' ? root().dataset.paper !== undefined && root().dataset.paperFrom !== 'phone' : key === 'motion' ? root().dataset.motion !== undefined : value !== DEFAULTS[key]);
 
 /** Puts choice `key` in force, as chosen here: a paper always, so that it wins over the phone's dark. */
 function choose(key, value) {
-  if (key === 'paper') { root().dataset.paper = value; delete root().dataset.paperFrom; } else if (value === DEFAULTS[key]) delete root().dataset[key]; else root().dataset[key] = value;
+  if (key === 'paper') { root().dataset.paper = value; delete root().dataset.paperFrom; } else if (value === DEFAULTS[key] && !(key === 'motion' && asksStill())) delete root().dataset[key]; else root().dataset[key] = value;
 }
 
 /** Where they are kept on this device: boot.js puts them back from there. */
@@ -62,9 +63,9 @@ function follow() {
   const before = JSON.stringify(chosen());
   for (const key of KEYS) {
     const value = typeof all[key] === 'string' && /^[a-z0-9]{1,16}$/.test(all[key]) ? all[key] : null;   // as boot.js reads them
-    if (key !== 'paper' || value) choose(key, value ?? DEFAULTS[key]); else if (root().dataset.paperFrom !== 'phone') delete root().dataset.paper;
+    if (value) choose(key, value); else if (key !== 'paper' || root().dataset.paperFrom !== 'phone') delete root().dataset[key];
   }
-  if (JSON.stringify(chosen()) !== before) dispatchEvent(new Event('comfort'));
+  if (JSON.stringify(chosen()) !== before) dispatchEvent(new CustomEvent('comfort', { detail: 'elsewhere' }));
 }
 
 export function startComfort() {
@@ -87,7 +88,8 @@ export function startComfort() {
     choose(name, value);
     hold();
     keep(name);
-    document.fonts?.ready.then(hold);
+    const { scrollTop } = dialog;
+    document.fonts?.ready.then(() => { if (dialog.scrollTop === scrollTop) hold(); });   // gone on down the panel meanwhile, they are not taken back
   });
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
     for (const key of [...KEYS, 'paperFrom']) delete root().dataset[key];
