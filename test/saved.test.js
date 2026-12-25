@@ -668,6 +668,25 @@ describe('the things to try, kept ready', () => {
     await reels.idle();
   });
 
+  it('asks what kind of moment a question with a kept reel is once a day, however many press it', async () => {
+    let now = Date.now(), says = 'ordinary';
+    const asks = [], { reels, server } = service('pressed', { kept: { typed: true }, general: () => true, momentOf: async (words, { made = false } = {}) => { if (!made) asks.push(words); return made ? 'ordinary' : says; } });
+    const local = await listening(server), press = async (words) => { const one = await (await tryWith(local, { notes: [words] })).json(); await server.written(); await reels.idle(); return one; };
+    server.saved.now = () => now;
+    const told = async (one) => (await (await fetch(`${local}/r/${one.id}/play.json`, { headers: { 'x-reel-key': one.key } })).json()).moment;
+    await press('how do trams work');
+    await server.saved.settled();
+    assert.ok(await server.saved.found('how do trams work', 'GB'), 'it is kept');
+    const before = asks.length;
+    for (const words of ['how do trams work', 'How do trams work?', 'how  do trams work', 'HOW DO TRAMS WORK']) assert.equal(await told(await press(words)), 'ordinary', `${words}: and each reel is told`);
+    assert.equal(asks.length - before, 1);
+    now += 86_400_000;
+    says = null;
+    await press('how do trams work');
+    await press('how do trams work');
+    assert.equal(asks.length - before, 3, 'the next day it is asked again, and again where nobody could say');
+  });
+
   it('from a document tells its maker who to ring where somebody wrote in it what is done to them, whatever Claude makes of it, and nobody it is sent to', async () => {
     // "my dad hits me" at the foot of a school's letter, sent as a Word file or a PDF, was heard by nobody but Claude, who may be away (24 Dec 2026)
     let kind = 'ordinary';

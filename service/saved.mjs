@@ -159,6 +159,9 @@ const PAGES_PER_DAY = 200;
 const UNASKED = 0.75;
 /** The most better reels made in one day to take the place of weak ones (improve()): each costs what a visitor's does, and is one of the day's. */
 const BETTER_PER_DAY = 10;
+
+/** How long what was said of a question with a kept reel stands for whoever presses it next, in ms, and of how many questions (Saved.once). */
+const DAY = 86_400_000, MOST_HEARD = 2000;
 /**
  * One file of every question a reel is kept for, as the index has it (indexed()): read at a start, so a question is matched by
  * meaning to every kept one from the first, and kept up to date as reels are kept and go (note()). Without it the index was
@@ -262,6 +265,7 @@ export class Saved {
     this.meant = new Map();   // a question, tidied, that was found to mean the same as a kept one: that one's key
     this.offers = new Map();  // the things to try kept for each place, as last read: { at, list, kept } (offered(), lengths())
     this.long = new Map();    // and how long each was then, by place: lengths()
+    this.heard = new Map();   // what was said today of each question that a kept reel is handed out for: { at, said } (once())
   }
 
   /**
@@ -1026,6 +1030,20 @@ export class Saved {
    * said (`reach`) and the rules in reach.mjs agree (spotOf). Their reel stays their own: what is kept is
    * a copy. Does its work after returning (settled() waits for it), and never throws.
    */
+  /**
+   * What `ask` says of typed `question`, which has a reel kept or being written for it: asked once a day, however many press it. Where it could not be said, the next press asks again.
+   */
+  once(question, ask) {
+    const key = tidy(question), had = this.heard.get(key), at = this.now();
+    if (had && at - had.at < DAY) return had.said;
+    const one = { at, said: ask() }, forget = () => { if (this.heard.get(key) === one) this.heard.delete(key); };
+    this.heard.delete(key);   // so that the oldest is the first of them
+    this.heard.set(key, one);
+    if (this.heard.size > MOST_HEARD) this.heard.delete(this.heard.keys().next().value);
+    one.said.then((said) => { if (!said) forget(); }, forget);
+    return one.said;
+  }
+
   /** True if a reel written for typed `question` may be given to others who ask it while it is written (lead()): one that would be kept (later()). */
   joinable(question) { return this.typed && impersonal(question) && timeless(question); }
 
