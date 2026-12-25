@@ -337,7 +337,8 @@ export function openingOn(emergency, raw, words, { beside = false } = {}) {
   if (!opens) {
     // nor is "You do not need A&E for this rash" said straight after it; but "Call 999 now, and do not drive yourself" is
     const forbids = (sentence) => warningsIn(sentence).some((warning) => NEVER_DO.test(warning) && !SOFTENS.test(warning));
-    const soothes = (sentence) => beside && sendsThere(sentence, emergency) && !tellsThem(sentence, emergency) && !forbids(sentence) && /\b(?:not|never|no need|only)\b|n['\u2019]t\b/i.test(sentence);
+    // and "If he is not breathing, call 999 and push hard on his chest" is a first aid sheet's own order, that stays: "Only call 999 if it gets worse" does not
+    const soothes = (sentence) => beside && sendsThere(sentence, emergency) && !tellsThem(sentence, emergency, { ifs: !/\bonly\b/i.test(sentence) }) && !forbids(sentence) && /\b(?:not|never|no need|only)\b|n['\u2019]t\b/i.test(sentence);
     const after = sentencesOf(now.say).filter((sentence) => sentence.trim() !== emergency && !soothes(sentence)), opening = () => `${emergency} ${after.join('')}`.trim();
     while (after.length && !plays({ title: now.title, caption: mend.caption ?? now.caption, say: opening() })) after.pop();
     mend.say = opening();
