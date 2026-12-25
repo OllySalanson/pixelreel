@@ -621,12 +621,12 @@ export class Door {
   }
 
   /**
-   * When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. Of a plan that `goes` on, once that is near, when
+   * When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. Of a plan that `goes` on, once that is near enough to be said by its hour (backWhen, given.js), when
    * its card will have paid: Stripe asks it about an hour after the month ends, and told "from 10:13 am" they came back to none, and no word of when (25 Dec 2026).
    */
   #refilled({ period, until, goes = false }) {
     if (period !== 'paid') return periodEnds(period, this.now());
-    const comes = goes && until - this.now() < DAY_MS ? until + ASKED_MS : until;
+    const comes = goes && until - this.now() < 2 * DAY_MS ? until + ASKED_MS : until;
     return comes > this.now() ? comes : undefined;
   }
 

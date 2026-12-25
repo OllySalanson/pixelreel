@@ -130,7 +130,7 @@ export function payingSays(plan, pay = null, { now = Date.now(), zone = pay?.zon
       `It is ${plan.price} a month until you do, and you keep the month you paid for.`,
       'Unused reels do not carry over.',   // two in three made-up customers asked, and only the terms said (24 Dec 2026)
       ...(plan.own ? OWN_FACTS : []),
-      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.`
+      `Changed your mind? Email ${seller} by ${daySays(now + MIND_MS, zone).replace(' ', '\u00a0')} and you get ${today || !pay ? `your ${today ?? plan.price}` : 'what you pay today'} back.${pay ? PLAN_ENDS : ''}`
     ]
   };
 }
@@ -609,8 +609,8 @@ export function startPlans(door) {
   const pressOver = tillKeys(pick, says, undefined, wayIn);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) load(); });   // as on the account page (startPlan)
-  $('till-back').addEventListener('click', () => choose(null));
+  $('till-back').addEventListener('click', () => { keep(null); choose(null); });
   const back = paidNow();
   if (back === PAID_SAYS.no) mention('shop', { step: 'unpaid' });
-  if (back) loaded.then(() => { (chosen ? $('till-says') : says).textContent = back; });
+  if (back) loaded.then(() => { (chosen ? $('till-says') : says).textContent = chosen ? [back, noneSays(shown.none)].filter(Boolean).join(' ') : back; });
 }

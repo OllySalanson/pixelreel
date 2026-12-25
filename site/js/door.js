@@ -78,7 +78,7 @@ export function leftHere(now, at = {}) {
   const lasts = stopped && left > 0 && when ? `, until ${untilWhen(back, { ...at, kept: now.zone })}` : '', asked = at.now ?? Date.now();
   return {
     none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}),
-    until: !Number.isFinite(back) ? asked + LEFT_KEEP_MS : when.endsWith(' tomorrow') ? Math.min(back, new Date(asked).setHours(24, 0, 0, 0)) : back,   // drawn from here the next morning, "tomorrow" was a day late
+    until: Number.isFinite(back) ? back : asked + LEFT_KEEP_MS, ...(when.endsWith(' tomorrow') ? { turns: new Date(asked).setHours(24, 0, 0, 0) } : {}),   // when that is today: drawn from here the next morning, it was a day late (boot.js)
     says: {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for

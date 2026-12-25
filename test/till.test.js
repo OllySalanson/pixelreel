@@ -22,7 +22,7 @@ import { createStripe, formOf, HOOK_SECONDS, isPractice, signedByStripe, StripeE
 import { payOf, plansOf, priceSays, Till, tillSettings } from '../service/till.mjs';
 import { pretendStripe } from '../scripts/stripe-stand-in.mjs';
 import { ACCOUNT_FULL_SAYS, offerSays } from '../site/js/door.js';
-import { FULL_SAYS } from '../site/js/given.js';
+import { FULL_SAYS, hourSays } from '../site/js/given.js';
 import { leftHere } from '../site/js/door.js';
 import { closedSays, daySays, mindEnds, MIND_MS, monthOn, noneSays, payingSays, paySays, thanksSays, TILL_SAYS } from '../site/js/till.js';
 
@@ -464,8 +464,7 @@ describe('the till, as a visitor pays at it', () => {
   it('says when more come by when their card will have paid for them, once that is near, and until it has', async () => {
     const { jo, sub } = await member(), ends = Date.parse('2027-01-18T12:00:00Z'), back = () => jo.get('/account').then((res) => res.json()).then((said) => said.back);
     assert.equal(await back(), ends);
-    now = ends - 60_000;
-    assert.equal(await back(), ends + ASKED_MS);
+    for (const near of [47 * 3_600_000, 60_000]) { now = ends - near; assert.equal(await back(), ends + ASKED_MS, 'from when "tomorrow" may be said of it'); }
     await stripe.monthEnds(sub);
     now = ends + 30 * 60_000;
     assert.equal(await back(), ends + ASKED_MS);
@@ -697,7 +696,7 @@ describe('the till, as a visitor pays at it', () => {
       await settled();
       assert.equal(paySays(stopped.pay, { now }), `You have stopped. Nothing more will be taken. What you paid for lasts until ${next}. Want your £1 back? Email help@example.org by ${back}. Your plan then ends at once.`);
       assert.ok(before.includes(`Changed your mind? Email us by ${back} and you get your £1 back.`), before);
-      assert.ok(last().includes(`until ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
+      assert.ok(last().includes(`${hourSays(sub.items.data[0].current_period_end * 1000, zone)} on ${next}.`) && last().includes(`Reply to this email by ${back} and`), last());
     });
   }
 
@@ -736,7 +735,7 @@ describe('the till, as a visitor pays at it', () => {
     const day = daySays(now + MIND_MS, 'Europe/London');
     assert.equal(stripe.charges.at(-1).amount, Math.round(Number(today.slice(1)) * 100));
     assert.deepEqual(await back(), [today, day]);
-    assert.ok(last().includes(`Changed your mind? Reply to this email by ${day} and you get your ${today} back.`), last());
+    assert.ok(last().includes(`Changed your mind? Reply to this email by ${day} and you get your ${today} back. Your plan then ends at once.`), last());
     const { pay } = await jo.post('stop'); await settled();
     assert.match(paySays(pay, { now }), new RegExp(`Want your ${today} back\\? Email help@example\\.org by ${day}\\. Your plan then ends at once\\.$`));
     assert.ok(last().includes(`Want your ${today} back? Reply to this email by ${day} and you get it. Your plan then ends at once.`), last());

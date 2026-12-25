@@ -204,6 +204,22 @@ describe('a reel that showed who to ring', () => {
     assert.equal(await dad.left(), left - 1);
   });
 
+  it('is not counted in a month it was not made in, and gives back one past those of a day, if it breaks', async () => {
+    let at = Date.parse('2027-01-31T10:00:00Z');
+    const accounts = new Accounts({ db: new MemoryDb(), now: () => at }), month = { most: 2, period: 'month' }, { id } = await accounts.signIn({ to: 'late@example.org', key: 'late@example.org' }, 'email'), made = async () => accounts.made(await accounts.find(id), month);
+    const taken = { period: 'month', at };
+    for (let i = 0; i <= QUIET_A_DAY; i++) { if (i === QUIET_A_DAY) await accounts.take(id, { ...month, at }); await accounts.quietly(id, { reel: `r${i}`, taken: i === QUIET_A_DAY ? taken : null }); }
+    assert.equal(await made(), 1, 'the last is past those of a day');
+    await accounts.giveBack(id, taken, `r${QUIET_A_DAY}`);
+    assert.equal(await made(), 0);
+    await accounts.giveBack(id, taken, 'r0');
+    await accounts.kept(id, 'r0', month);
+    assert.equal(await made(), 1, 'kept in its own month');
+    at = Date.parse('2027-02-01T10:00:00Z');
+    await accounts.kept(id, 'r1', month);
+    assert.deepEqual([await made(), (await accounts.find(id)).quietly.find((one) => one.reel === 'r1').as], [0, 'kept'], 'January\'s, kept in February');
+  });
+
   it('is counted once whoever made it presses Keep it, and once only', async () => {
     const dad = await person(), reel = await make(UNCLE, dad), kept = { id: reel.id, title: 'Tea', key: reel.key, made: now, seen: now + 1, kept: true };
     for (const nth of [1, 2]) {
