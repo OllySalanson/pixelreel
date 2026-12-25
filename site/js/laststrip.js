@@ -37,7 +37,7 @@ export function paintLastStrip(px, { t = 0, n, picture, words = '', still = fals
 }
 
 /** How wide a frame is where the film runs on past the last picture, how far apart two are, when it does, for how long, and how many times the empty one lights up. */
-const RUN_W = 76, RUN_GAP = 6, RUN_FROM = 1.1, RUN_S = 0.8, BLINKS = 3, BLINK_S = 0.5;
+const RUN_W = 70, RUN_GAP = 6, RUN_FROM = 1.1, RUN_S = 0.8, BLINKS = 3, BLINK_S = 0.5;
 /** How long all of that takes. */
 export const RUNS_ON_S = RUN_FROM + RUN_S + BLINKS * BLINK_S;
 
@@ -53,12 +53,13 @@ export function paintNextFrame(px, { t = 0, n, picture, words = '', still = fals
   if (words) px.rect(NIGHT, 0, STAGE, W, H - STAGE);
   px.rect(FILM, 0, top, W, tall);
   for (let hole = 4 - (ran % 10); hole < W; hole += 10) { px.rect(CREAM, hole, top + 2, 4, 3); px.rect(CREAM, hole, top + tall - 5, 4, 3); }
-  const lit = at >= RUN_FROM + RUN_S && (at >= RUNS_ON_S || (at - RUN_FROM - RUN_S) % BLINK_S < BLINK_S * 0.6);
+  // dark and then lit, each time: what is drawn last, a moment before it has all been, is what stays there
+  const lit = at >= RUNS_ON_S || (at >= RUN_FROM + RUN_S && (at - RUN_FROM - RUN_S) % BLINK_S >= BLINK_S * 0.4);
   for (let i = Math.max(0, n - 3); i < n + 3; i++) {
     const x = x0 + (i - n + 1) * every - ran;
     if (x >= W || x + w <= 0 || i === n - 1) continue;
     if (i < n - 1) { if (at >= IN_S * 0.4 + (n - 2 - i) * EVERY_S) picture(i, x, y, w, h); else px.rect(TO_COME, x, y, w, h); }
-    else if (i === n && lit) { px.rect(GOLD, x, y, w, h); px.rect(CREAM, x, y, w, 2); px.text('?', x + w / 2, y + 7, 32, INK, 'center'); }
+    else if (i === n && lit) { px.rect(GOLD, x, y, w, h); px.rect(CREAM, x, y, w, 2); px.text('?', x + w / 2, y + Math.round((h - 32) / 2) + 1, 32, INK, 'center'); }
     else px.rect(TO_COME, x, y, w, h);
   }
   if (words && k === 1) {
