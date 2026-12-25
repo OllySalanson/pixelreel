@@ -601,10 +601,10 @@ export class Door {
     return this.#signed(account, from?.company ?? 'email', caller);
   }
 
-  /** Who a company said is in this browser (createPending), where `email` is the address they are to prove, or, with `company` (the page's own word that this is that step), one they are typing as it gave none. */
+  /** Who a company said is in this browser (createPending), where `company` is the page's own word that this is that step, and `email` the address they are to prove, or one they are typing as it gave none. */
   #asked(req, email, company = '') {
     const from = this.pending.of(req);
-    return from && (from.address ? from.address === accountIdOf(email.key) : from.company === company) ? from : null;
+    return from && from.company === company && (!from.address || from.address === accountIdOf(email.key)) ? from : null;
   }
 
   /** `account`, signed in to `via`: { account, cookies }, counted if it is new. */
@@ -694,10 +694,10 @@ export class Door {
         this.owner?.closed(account.id, paid);
         if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');
-        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': this.sessions.out() });
+        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': [this.sessions.out(), this.pending.done()] });
         return;
       } else if (account) await this.accounts.signOut(account.id);
-      json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
+      json(res, 200, { signedIn: false }, { 'set-cookie': [this.sessions.out(), this.pending.done()] });
       return;
     }
     const body = await this.body(req);
