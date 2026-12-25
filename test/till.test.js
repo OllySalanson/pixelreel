@@ -1574,7 +1574,7 @@ describe('the pages, with the till off and on', () => {
     assert.equal(paid.match(/<p>/g).length, 4, 'nothing outside them');
     assert.match(terms, /14 days[\s\S]*<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
-    assert.match(privacyDoor(on).nobody, /If you pay: which plan, until when, what you\s+paid and when, Stripe's numbers for you, and your time zone/);
+    assert.match(privacyDoor(on).nobody, /If you press Pay: which plan, and your time zone, so our emails\s+name the right day\. If you pay: until when, what you paid and when, and Stripe's numbers for you\./);
     assert.match(page('how', { ...on, till: { ...on.till, least: { reels: 3, prices: { GB: '£1', US: '$2' } } } }), /<span class="whole">Want more\?<\/span> <span class="whole">3 for <span data-cost>£1<\/span> a month\.<\/span>/, 'what it buys, and one country\'s price');
     assert.ok(page('home', on).includes('data-till'));
   });
