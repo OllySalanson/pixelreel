@@ -46,7 +46,7 @@ export async function watching({ id, answer, seconds = () => 4, state = 'recordi
       clearTimeout(this.telling);
       this.telling = setTimeout(tell, 250);
       const top = this.at === 0;
-      queueMicrotask(() => { this.onplaying?.(); if (top) said.push({ by: this.src, ...up() }); });
+      queueMicrotask(() => { this.onplaying?.(); if (top && root.pixelreel?.player) said.push({ by: this.src, ...up() }); });   // not the silence it asks with, before there is a reel, whether it may make a sound
       return Promise.resolve();
     }
     pause() { this.at = this.currentTime; this.paused = true; clearTimeout(this.timer); clearTimeout(this.telling); }

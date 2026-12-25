@@ -379,7 +379,7 @@ describe('Your reels', () => {
       answer: (path) => {
         const reel = path.split('/')[2];
         asked.push(reel);
-        return { ok: reel !== id(20), status: reel === id(20) ? 404 : 200, json: async () => ({ state: 'failed' }) };
+        return { ok: reel !== id(20), status: reel === id(20) ? 404 : 200, json: async () => ({ state: reel === id(20) ? 'gone' : 'failed' }) };
       }
     });
     const settle = () => new Promise((done) => setTimeout(done, 10));
@@ -404,7 +404,7 @@ describe('Your reels', () => {
   });
 
   it('takes no reel away while a name is being changed, and does once it is', async () => {
-    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], { answer: (path) => ({ ok: !path.includes(id(1)), status: path.includes(id(1)) ? 404 : 200, json: async () => ({ state: 'failed' }) }) });
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], { answer: (path) => ({ ok: !path.includes(id(1)), status: path.includes(id(1)) ? 404 : 200, json: async () => ({ state: path.includes(id(1)) ? 'gone' : 'failed' }) }) });
     const settle = () => new Promise((done) => setTimeout(done, 10));
     try {
       rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' }, NOW);
@@ -851,8 +851,23 @@ describe('Your reels, open in two tabs', () => {
       forgetMine(page.stored, id(2));   // taken off in another tab meanwhile
       box.closest('form').heard.get('submit')({ preventDefault() {} });
       assert.deepEqual([said.textContent, page.shown(list)], ['', ['The water cycle']]);
+      Object.defineProperty(globalThis.localStorage, 'setItem', { value: () => { throw new Error('full'); } });
+      rename('Rain');
+      assert.deepEqual([said.textContent, page.shown(list)], ['This browser cannot keep it.', ['The water cycle']]);
     } finally {
       page.put();
+    }
+  });
+
+  it('takes no reel away on the word of a page that is not ours: a filter at a school answers 404 for all it turns away', async () => {
+    for (const [says, left] of [[{ state: 'gone' }, 0], [null, 1], [{ error: 'Blocked' }, 1]]) {
+      const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none'], { answer: () => ({ ok: false, status: 404, json: async () => { if (!says) throw new SyntaxError('<!doctype html>'); return says; } }) });
+      try {
+        rememberMine(page.stored, { id: id(1), title: 'The water cycle', key: 'k1' });
+        startMine();
+        await new Promise((done) => { setTimeout(done, 10); });
+        assert.equal(readMine(page.stored).length, left);
+      } finally { page.put(); }
     }
   });
 

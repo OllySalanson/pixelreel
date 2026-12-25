@@ -83,6 +83,8 @@ export class Moment {
   }
   /** Whether it is a moment to play: not once the page has said who to ring (`rung`), to somebody who typed their own trouble beside one of the site's own reels. */
   get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
+  /** Whether its reel may start by itself, aloud, as its page is come back to: only one known to be nobody's own trouble, nor a danger. Whoever picks up the phone may be the person it is about. */
+  get returns() { return !this.trouble && !this.danger && !this.urgent && !this.rung && (this.playful || FINE.includes(this.heard)); }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
   get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
   /**

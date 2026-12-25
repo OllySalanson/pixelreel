@@ -819,12 +819,12 @@ describe('a reel kept on the device', () => {
   it('is shown by name on the page for no internet, unless it is a reel that is on no list', async () => {
     const scenes = ['one', 'two'].map((say) => ({ title: say, caption: say, say, picture: { type: 'big', text: 'TEA' } })), service = reelOnService(ID)[`/r/${ID}/play.json`];
     const { hands, caches } = withReel({ [`/r/${ID}/play.json`]: { ...service, body: JSON.stringify({ ...JSON.parse(service.body), reel: { format: 'pixelreel/1', title: 'Your gas bill', scenes } }) } });
-    const had = ['caches', 'window', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    const had = ['caches', 'window', 'IntersectionObserver', 'ResizeObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     await keepReel(ID, hands);
     try {
       for (const away of [false, true]) {
         await onPage('<body><section id="kept" hidden><ul data-kept></ul></section></body>', { address: '/offline', answer: () => ({}) }, async ({ $, document }) => {
-          set('caches', caches); set('window', globalThis); set('IntersectionObserver', class { observe() {} unobserve() {} disconnect() {} });
+          set('caches', caches); set('window', globalThis); for (const name of ['IntersectionObserver', 'ResizeObserver']) set(name, class { observe() {} unobserve() {} disconnect() {} });
           Object.assign(navigator, { userAgent: '', onLine: false, serviceWorker: { ready: Promise.resolve() } });
           if (away) localStorage.setItem(AWAY, JSON.stringify([{ id: ID, key: 'k1' }]));
           startKept();

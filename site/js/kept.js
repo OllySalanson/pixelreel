@@ -180,7 +180,9 @@ export async function lookOver(storage, { store = caches, get = fetch, now = Dat
       try {
         const res = await get(`/r/${id}/play.json`, { cache: 'no-store', headers: FRESH });
         if (res.status !== 200 && res.status !== 404) throw new Error(`${id}: ${res.status}`);
-        await putRight(id, res.status === 404 ? { state: 'gone' } : await res.json(), { store, get });
+        const play = await res.json();
+        if (res.status === 404 && play?.state !== 'gone') throw new Error(`${id}: not what the service says`);   // a page of a school's filter, or a hotel's
+        await putRight(id, play, { store, get });
         if (res.status === 200) updateMine(storage, id, { saved: true });   // one saved before the list was told of it (trimMine)
       } catch { all = false; }
     }
@@ -272,7 +274,9 @@ function startKeeping(holder) {
       kept = await isKept(id);
       if (kept) tell();   // before a fresh copy is asked for: on wifi that lets nothing through its key said Save, and a press took it off (24 Dec 2026)
       // kept before, or Pixel Reel is on the home screen: kept now, afresh, as a reel can be changed after it is made
+      const byHand = kept;
       if (kept || (document.documentElement.dataset.app === 'on' && !('away' in holder.dataset))) await keep();   // but one that is on no list only where its maker says
+      if (!byHand && kept && 'away' in holder.dataset) { await forgetReel(id); kept = false; }   // found to be on none as it came
     } catch (err) {
       if (lockedOut(err)) { notOffered(button); return; }
       // it could not be kept just now: an older copy is still there, and so is the button, to try again

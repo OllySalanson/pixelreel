@@ -427,7 +427,7 @@ export function startAway(line, { storage, reel, kept, gone, leave, ask = fetch 
  */
 export function askPlay(plays, id) {
   if (!plays.has(id)) {
-    const asked = reach(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then(({ ok, status, answer }) => (ok ? answer : status === 404 ? { state: 'gone' } : null)).catch(() => null);
+    const asked = reach(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then(({ ok, status, answer }) => (ok || (status === 404 && answer?.state === 'gone') ? answer : null)).catch(() => null);
     plays.set(id, asked);
     asked.then((play) => { if ((!play || play.unsaid || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
     asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
@@ -727,8 +727,9 @@ export function startMine() {
           const name = newName(reel, box.value);
           if (!name) { done(''); return; }   // nothing to change: let be, as Cancel does
           updateMine(storage, reel.id, { name });
-          // not of one taken off in another tab meanwhile, which has gone from the list by now
-          done(readMine(storage).some((one) => one.id === reel.id && one.name === name) ? 'Renamed.' : '');
+          // not of one taken off in another tab meanwhile, which has gone from the list by now, nor where the browser reads and will not write
+          const now = readMine(storage).find((one) => one.id === reel.id);
+          done(!now ? '' : now.name === name ? 'Renamed.' : 'This browser cannot keep it.');
         });
         cancel.addEventListener('click', () => done(''));
         box.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(''); });
