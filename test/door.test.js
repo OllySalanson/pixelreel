@@ -2635,6 +2635,7 @@ describe('sign-in emails while Resend has trouble', () => {
     await door.signIns.became('Ned@example.org', true);
     await later('ned@example.org');
     assert.deepEqual(await ask(30, 'ned@example.org'), back('ned@example.org'));
+    assert.deepEqual(await ask(30, 'ned@example.org'), [422, { error: EMAIL_SAYS.often, sent: true, to: 'ned@example.org', back: true }], 'a second press says so too');
     // refused, that one is taken back, and what is known of the address is not
     await later('ned@example.org');
     answer = async () => Response.json({ message: 'down' }, { status: 500 });

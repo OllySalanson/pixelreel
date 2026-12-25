@@ -532,19 +532,19 @@ export class SignIns {
     const id = accountIdOf(email.key), at = this.now(), doc = `signins/${id}`;
     const found = await this.db.get(doc);
     const sent = (found?.data.sent ?? []).filter((time) => time > at - 86_400_000);
-    const still = this.#still(found), enough = (words, good = still === 'number') => Object.assign(new AccountError(words), good ? { sent: true } : {});
+    const still = this.#still(found), held = found?.data.back, keeps = held?.at > at - CAME_BACK_MS, back = keeps && held.of === hashOf(`${id}:${email.to}`);
+    const enough = (words, good = still === 'number') => Object.assign(new AccountError(words), good ? { sent: true, ...(back ? { back } : {}) } : {});
     if (sent.length && sent.at(-1) > at - EMAIL_GAP_MS) throw enough(EMAIL_SAYS.often, true);
     const { most, wait } = this.#wait(sent);
     if (wait) throw enough(EMAIL_SAYS.many(most, wait, still));
     const code = randomBytes(24).toString('base64url'), number = String(randomInt(0, 1_000_000)).padStart(6, '0');
     const live = [...this.#live(found), { link: hashOf(code), number: hashOf(`${id}:${number}`), until: at + SIGN_IN_MS, tries: 0 }];
-    const held = found?.data.back, keeps = held?.at > at - CAME_BACK_MS;
     const data = { live, spent: this.#live(found, 'spent'), tries: 0, sent: [...sent, at], ...(keeps ? { back: held } : {}) };
     if (!(await (found ? this.db.put(doc, data, { version: found.version }) : this.db.create(doc, data)))) {
       if (again) return this.ask(email, false);   // it changed as it was read, by another ask, which says so, or by what became of the last (became), which is no reason to send none
       throw enough(EMAIL_SAYS.often, true);
     }
-    return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number, back: keeps && held.of === hashOf(`${id}:${email.to}`) };
+    return { code: `${id}.${code}.${seal(this.secret, email.to)}`, number, back };
   }
 
   /**

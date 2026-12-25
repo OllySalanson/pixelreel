@@ -942,9 +942,9 @@ export function startDoor() {
         return;
       }
       sentTo = sent.answer.to || address.value;
-      if (sent.ok) heldBack = sent.answer.back === true;
+      heldBack = sent.answer.back === true;
       keep({ to: sentTo, heldBack: heldBack || undefined, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, asker: undefined, ...more() });
-      says.textContent = !sent.ok ? sent.answer.error : heldBack ? cameBackSays(sent.answer.to, Boolean($('account-google'))) : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
+      says.textContent = heldBack ? cameBackSays(sentTo, Boolean($('account-google'))) : !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();

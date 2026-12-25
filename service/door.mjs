@@ -811,7 +811,7 @@ export class Door {
       // sent a moment ago, or enough of them and the last still good: its number is waited for, so the page asks for it (tabs hunt F3, 18 Dec 2026: a tab reloaded
       // while the visitor read the email had nowhere to type it, and asking again only said to wait)
       if (meant && [didYouMean(meant), EMAIL_SAYS.throwaway, EMAIL_SAYS.nowhere].includes(err.message)) { json(res, 422, { error: didYouMean(meant), meant }); return; }
-      json(res, 422, { error: err.message, ...(err.sent ? { sent: true, to: email.to } : {}), ...(err.instead ? { instead: err.instead } : {}) });
+      json(res, 422, { error: err.message, ...(err.sent ? { sent: true, to: email.to, ...(err.back ? { back: true } : {}) } : {}), ...(err.instead ? { instead: err.instead } : {}) });
       return;
     }
     this.owner?.mailed('signin', 'sent', email.to);
