@@ -66,7 +66,7 @@ describe('the privacy page', () => {
   it('feeds the shredder in play only: nothing it does is sent or kept', () => {
     const code = readFileSync(new URL('../site/js/shred.js', import.meta.url), 'utf8');
     assert.doesNotMatch(code, /fetch|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|type="file"/);
-    assert.match(words(page()), /It's only pretend\. Nothing is sent\./);
+    assert.match(words(page()), /feed it something pretend\. Nothing is sent\./);
     assert.match(page(), /<script type="module" src="[^"]*\/shred\.js"><\/script>/, 'and it is there to be played with');
   });
 

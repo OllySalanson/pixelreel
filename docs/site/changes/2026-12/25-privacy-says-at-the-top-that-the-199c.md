@@ -18,4 +18,4 @@
 - **Step**: 2. Understand
 - **Who and where**: Lee, on a laptop and a phone, asking what happens to what they give it
 - **Before**: 3, as the biggest words were true of a photo only
-- **After**: 5
+- **After**: 4. Two more made-up readers with five seconds each both knew what is kept of pasted words, what is kept of a photo, and what to leave out
