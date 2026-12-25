@@ -464,13 +464,27 @@ function placesOf(quoted, marks, { words, days, shared }) {
 }
 
 /**
- * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too (with `at`, placesOf), or null where the scene says
- * none that the paper has. The caption's figures count for three times the line's, as they are what is on the screen.
+ * The most lines of a paper that is read for what it says: next to no letter has so many, and everybody else waits while ten thousand are gone through. Of a longer one no part is read
+ * either: a figure that is there twice is on no slip, and the part left out may have it again.
  */
-export function quotesFor(scenes, paper) {
+const LINES_MOST = 3000;
+/**
+ * `paper` as quotesFor goes through it: { all, said }, its sentences with what each has in it, and in how many of them each figure is. It hangs on the paper alone, so whoever asks again as
+ * each scene is written keeps it: a bank's 300 rows were read anew for each of eight scenes, a sixth of a second at a time (25 Dec 2026).
+ */
+export function readPaper(paper) {
+  const said = new Map();
+  if ((String(paper ?? '').match(/\n/g)?.length ?? 0) >= LINES_MOST) return { all: [], said };
   const all = linesOf(paper).map(({ said, unsure, columns, before, next, after }) => ({ said, unsure, columns, before, next, after, figures: figuresIn(said), words: meant(said), days: daysIn(said) }));
-  const said = new Map();   // in how many of its sentences each figure is
   for (const { figures } of all) for (const is of new Set(figures.map((one) => one.is))) said.set(is, (said.get(is) ?? 0) + 1);
+  return { all, said };
+}
+
+/**
+ * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too (with `at`, placesOf), or null where the scene says
+ * none that the paper has. The caption's figures count for three times the line's, as they are what is on the screen. The paper is read here, unless it has been (readPaper).
+ */
+export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
   return scenes.map(({ title = '', caption = '', say = '' }) => {
     const shown = new Set(figuresIn(`${title}. ${caption}`).map((one) => one.is)), heard = new Set(figuresIn(say || '').map((one) => one.is)), words = meant(`${title} ${caption} ${say}`), days = daysIn(`${title} ${caption} ${say}`);
     const flat = caption.replace(/[^.!?]*\?|yes or no/gi, ''), denied = SAYS_NO.test(flat) || DENIES.test(flat), dayOff = SAYS_NO.test(flat) || DENIES.test(flat.replace(/\bmissed\b/gi, '')), sums = [...shown].filter((is) => '£€$'.includes(is[0]) && said.has(is)), stands = sums.length ? standing(caption) : { is: '' }, on = [...shown].filter((is) => is.startsWith('day') && said.has(is));

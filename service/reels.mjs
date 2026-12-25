@@ -28,7 +28,7 @@ import { WONT_SAYS } from './try.mjs';
 import { widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
 import { REACHES } from './reach.mjs';
-import { isLetter, quotesFor } from './slips.mjs';
+import { isLetter, quotesFor, readPaper } from './slips.mjs';
 import { wantedList } from './wanted.mjs';
 import { LIMITS, limitProblems, peterMs, reelMs, slipProblems } from './limits.mjs';
 import { SPEECHIFY_CENTS } from './money.mjs';
@@ -1540,7 +1540,7 @@ export class Reels {
     if (!held) return null;
     const as = JSON.stringify(scenes.map(({ title, caption, say }) => [title, caption, say]));
     const letter = held.scenes !== as && isLetter(held.words);
-    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words).map((slip) => slip && { ...slip, ...(letter ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
+    if (held.scenes !== as) Object.assign(held, { scenes: as, slips: quotesFor(scenes, held.words, held.read ??= readPaper(held.words)).map((slip) => slip && { ...slip, ...(letter ? { letter: true } : {}) }) });   // asked every second or two, and put right as its facts are checked
     return held.slips;   // none by now is said too, so that a page takes away what it had
   }
 
