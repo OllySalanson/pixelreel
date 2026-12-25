@@ -1,0 +1,18 @@
+<!--
+title: Your account - Pixel Reel
+description: Your account on Pixel Reel: the reels you have left, your plan, your emails and your reels.
+module: /site/js/you.js
+-->
+
+<!-- An account's own page (youHtml in service/member.mjs, site/js/you.js), only where the front door is on: signed out, the way in. -->
+<section class="section you" id="you" aria-labelledby="you-title">
+  <div class="wrap">
+    <h1 id="you-title">Your account</h1>
+    <div class="for-out you-out">
+      <p class="account-says" id="you-out-says" role="status" data-out-says=""></p>
+      <p>Your reels, your plan and your emails are here once you sign in.</p>
+      <button class="btn btn-gold btn-big" type="button" data-open="account" aria-haspopup="dialog">Join or sign in</button>
+    </div>
+    <div class="for-in" id="you-in" hidden data-styled>{{youcards}}</div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+<!--
+title: Privacy - Pixel Reel
+description: What Pixel Reel keeps, for how long, and who can see it. In plain words.
+module: /site/js/shred.js
+reel: site-privacy
+-->
+<link rel="stylesheet" href="/site/css/privacy.css">
+<section class="section shred" aria-labelledby="shred-title">
+  <div class="wrap duo">
+    <div class="head">
+      <h1 id="shred-title">Your letter goes in the shredder.</h1>
+      <p class="lead">Send us a photo or a file. An AI reads it and makes your cartoon. We <strong>keep no copy</strong>.</p>
+      <p class="shred-ai">{{airuns}} <strong>Black out your name, address and account number first.</strong></p>
+      <p class="shred-try">Go on, feed it something. <span>It's only pretend. Nothing is sent.</span></p>
+      <ul class="feeds">
+        <li><button class="feed" type="button" data-feed="photo" aria-pressed="true">{{banked:photo:2}}<span>A photo</span></button></li>
+        <li><button class="feed" type="button" data-feed="file" aria-pressed="false">{{icon:document:2}}<span>A file</span></button></li>
+        <li><button class="feed" type="button" data-feed="voice" aria-pressed="false">{{banked:cassette-tape:2}}<span>Your voice</span></button></li>
+        <li><button class="feed" type="button" data-feed="reel" aria-pressed="false">{{banked:film-reel:2}}<span>Your cartoon</span></button></li>
+      </ul>
+    </div>
+    <figure class="shredder" data-shredder aria-label="A shredder, half way through a letter">
+      <div class="shred-in" aria-hidden="true"><div class="shred-paper"><span class="shred-thing"></span></div></div>
+      <figcaption class="shred-body"><i class="shred-slot"></i><b data-shred-says role="status">Your letter: never kept</b></figcaption>
+      <div class="shred-out" aria-hidden="true"><div class="shred-strips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    </figure>
+  </div>
+</section>
+<section class="section keeps" id="keeps" aria-labelledby="keeps-title">
+  <div class="wrap">
+    <h2 id="keeps-title">What we do keep.</h2>
+    <ul class="keeps-shelf">
+      <li><span class="keeps-pic">{{banked:film-reel:5}}</span><h3>Your cartoon</h3><p>And the words you typed or pasted, or the start of them. <strong>Until you delete it.</strong></p></li>
+      <li><span class="keeps-pic">{{banked:sticky-note:4}}</span><h3>A note about it</h3><p>What it was about, its country, and the first few words of its title. <strong>The note stays.</strong></p></li>
+      <li><span class="keeps-pic">{{banked:rainbow:4}}</span><h3>"Why is the sky blue?"</h3><p>Others who ask may get the same cartoon. That copy stays if you delete yours. <strong>Never one made from your letter.</strong></p></li>{{keepsemail}}
+    </ul>
+  </div>
+</section>
+<article class="doc doc-small" id="all"><h2 class="doc-all">All of it, in full</h2>{{docreel}}
+{{inwords}}
+</article>
+<script type="module" src="/site/js/shred.js"></script>

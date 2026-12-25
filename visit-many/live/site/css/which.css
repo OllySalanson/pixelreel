@@ -1,0 +1,43 @@
+/* Which one is you? (which.js): everyday people to find yourself among, in the panel beside a reel while it is made. */
+.which { margin-top: 0.25rem; padding-top: 1rem; border-top: var(--u) solid var(--box-chip-line); }
+.which:empty, .mynotes-wait > ul[hidden] { display: none; }
+/* under the player, on a phone or a short laptop, it comes first: the picture has the question across it already, and the room for
+   the player's buttons waits until somebody has said, or on an iPhone the people would all be off the screen (24 Dec 2026) */
+@media screen and (max-width: 61.99rem) {
+  .mynotes-wait:has(> .which:not(:empty)) > :is(.mynotes-title, .mynotes-wait-asked, .mynotes-wait-says) { display: none; }
+  .which { margin: 0; padding: 0; border: 0; }
+  html[data-made] .watch-pair:has(.which:not([data-said], :empty)) > .reel.is-waiting:not(.is-sorry) .reel-keys { display: none; }
+  html[data-made] .watch-pair:has(.which:not([data-said], :empty)) > .reel.is-waiting:not(.is-sorry) > .reel-cap { padding-bottom: 0.5rem; }
+}
+html[data-short] .mynotes-wait:has(> .which:not(:empty)) > :is(.mynotes-title, .mynotes-wait-asked, .mynotes-wait-says) { display: none; }
+html[data-short] .which { margin: 0; padding: 0; border: 0; }
+.which canvas { display: block; image-rendering: pixelated; }
+.which-title { max-width: none; font: 2.125rem/1.1 var(--pixel); letter-spacing: 0.01em; color: var(--box-mark); }
+.which-title:focus { outline: 0; }
+.which-says { max-width: none; margin: 0.15rem 0 0.75rem; font-size: 1.125rem; line-height: 1.35; }
+/* under the player the question is smaller and closer, so that some of the people are on a phone's first screen */
+@media screen and (max-width: 61.99rem) { .which-asks { margin-top: -0.375rem; } .which-asks > .which-title { font-size: 1.75rem; } .which-asks > .which-says { margin: 0 0 0.5rem; font-size: 1rem; } }
+html[data-short] .which-asks { display: flex; flex-flow: wrap; align-items: baseline; column-gap: 1.5rem; }
+html[data-short] .which-asks > .which-says { margin-block: 0 0.5rem; }
+html[data-short] .which-asks > .which-board { flex: 1 0 100%; }
+.which-one { display: block; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+/* the board: a face in every window, and all but one of them drop */
+.which-board { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; max-width: 26rem; padding: 3px; }
+.which-board > .which-one { position: relative; aspect-ratio: 1; min-width: 0; overflow: hidden; background: #8bcdf4; box-shadow: 0 0 0 3px var(--box-line); }
+.which-board canvas { position: absolute; left: 50%; bottom: 0; height: 93.34%; translate: -50% 0; }
+@media screen and (max-width: 22.99rem) { .which-board { grid-template-columns: repeat(5, minmax(0, 1fr)); } }   /* a thumb wide each, on the smallest phone */
+@media screen and (min-width: 40rem) and (max-width: 61.99rem) { .which-board { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 44rem; } }
+html[data-short] .which-board { grid-template-columns: repeat(18, minmax(0, 1fr)); max-width: none; }
+@media (hover: hover) { .which-one:enabled:hover > canvas { transform: translateY(-3px); } .which-board > .which-one:enabled:hover { background: var(--gold); } }
+.which-one:focus-visible { z-index: 2; outline-offset: 3px; }
+.which-one:disabled { cursor: default; }
+.which-board > [data-you] { background: var(--gold); }
+.which[data-done] .which-one:not([data-you]) > canvas { animation: which-drop 0.32s steps(5, end) var(--after, 0ms) forwards; }
+.which[data-done] [data-you] > canvas { animation: which-hop 0.45s steps(6, end) 0.5s 2; }
+@keyframes which-drop { to { transform: translateY(110%); visibility: hidden; } }
+@keyframes which-hop { 50% { transform: translateY(-12px); } }
+.which-key { min-height: 2.75rem; margin-top: 0.4rem; padding: 0.35rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.which-key:disabled { visibility: hidden; }
+.which-you { display: flex; align-items: end; gap: 1.25rem; }
+.which-you > canvas { flex: none; width: auto; height: 161px; }
+.which-you .which-says { margin-bottom: 0; }

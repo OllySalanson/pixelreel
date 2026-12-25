@@ -1,0 +1,148 @@
+/* The player's look. Everything about one reel lives in reels/<name>/reel.js. */
+@font-face { font-family: 'Orange Kid'; src: url('../fonts/orange-kid.woff2') format('woff2'); font-display: block; }
+:root {
+  --page: #0b1220; --bar: #13203a; --track: #22344f; --cream: #ebeac5; --cream-lit: #f8f7dd;
+  --muted: #9cafc7; --accent: #55d6be; --gold: #ffcc4d; --btn: #24476b; --btn-hi: #2f5d8a; --go: #2e7d32; --go-hi: #388e3c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--cream-lit); font-family: Verdana, Tahoma, "Segoe UI", sans-serif; }
+/* as wide as fits, but short enough that the controls stay on screen; main.js sets
+   --caption-extra when a reel's longest caption needs more than the caption's min-height */
+main { max-width: max(360px, min(980px, calc((100vh - 392px - var(--caption-extra, 0px)) * 16 / 9 + 32px))); margin: 0 auto; padding: 16px; }
+h1 { font: 34px 'Orange Kid', monospace; margin: 2px 0 10px; color: var(--accent); letter-spacing: 1px; }
+.stage { position: relative; background: #000; border: 4px solid var(--cream); border-radius: 4px 4px 0 0; overflow: hidden; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* (a finger drawn across the picture moves a scene, main.js, and up and down still moves the page; and a press on it washes
+   no colour over the whole picture, as a phone does over what can be pressed: the mark in its middle says what the press did) */
+
+/* the big Play button over the picture, before the reel starts and after it ends */
+.bigplay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 14px;
+  font: 44px 'Orange Kid', monospace; letter-spacing: 1px; line-height: 1; padding: 12px 28px 14px 24px; background: var(--go);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.5);
+  /* as wide as its words: placed from the middle, it would otherwise be given half the picture and "Play again" would break in two on a phone */
+  width: max-content; max-width: calc(100% - 16px); }
+/* a title's words, and a plain card's, are in the middle of the picture: the button sits under them */
+body[data-opens="title"] .bigplay, body[data-opens="card"] .bigplay { top: 72%; }
+.bigplay svg { width: 28px; height: 32px; fill: currentColor; shape-rendering: crispEdges; }
+.bigplay:hover { background: var(--go-hi); }
+.bigplay[hidden] { display: none; }
+/* a press on the picture that pauses the reel, or plays it on, shows which in its middle for a moment (main.js): there and
+   gone in steps, taking no press, and never shown where pictures are held still */
+.pulse { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  color: var(--cream); background: var(--page); border: 4px solid var(--cream); pointer-events: none; opacity: 0; }
+.pulse svg { width: 21px; height: 24px; fill: currentColor; shape-rendering: crispEdges; }
+.pulse.on { animation: pulse 0.6s steps(6, end) both; }
+@keyframes pulse { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
+
+/* the progress bar: click or drag to move through the reel; the ticks are scene starts */
+.seek { position: relative; height: 16px; background: var(--track); border: solid var(--cream); border-width: 0 4px; cursor: pointer; touch-action: pan-y; isolation: isolate; }
+.seek[hidden] { display: none; }
+.seek:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.seek-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--gold); }
+.seek-fill::after { content: ''; position: absolute; z-index: 1; top: 0; bottom: 0; right: -3px; width: 6px; background: var(--cream-lit); }   /* over the scenes' marks, which Back and Next leave it on */
+.seek .tick { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--page); opacity: 0.55; pointer-events: none; }
+
+.caption { min-height: 150px; background: var(--bar); border: 4px solid var(--cream);
+  border-radius: 0 0 4px 4px; padding: 12px 20px 14px; font-size: 23px; line-height: 1.55; letter-spacing: 0.3px; }
+/* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
+.caption .title, .caption .body { unicode-bidi: plaintext; }
+.caption { overflow-wrap: anywhere; }   /* an address to write to, longer than a phone's line, ran on out of the box (24 Dec 2026) */
+.caption .title { font: 34px 'Orange Kid', monospace; color: var(--gold); display: block; margin-bottom: 4px; }
+/* the running time sits on the caption's heading line, at the right */
+.caption .time { float: right; font: 26px 'Orange Kid', monospace; color: var(--muted); margin: 6px 0 0 16px; white-space: nowrap; }
+.caption .rest { visibility: hidden; }
+/* the typewriter's cursor takes no room, so lines never reflow as the words arrive */
+.caption.typing #cap-typed::after { content: ''; display: inline-block; width: 0.42em; height: 0.95em; margin-right: -0.42em;
+  vertical-align: -0.12em; background: var(--gold); }
+.caption.error .body { white-space: pre-line; font-size: 18px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.controls { display: flex; gap: 10px; margin-top: 14px; align-items: center; flex-wrap: wrap; }
+.controls[hidden] { display: none; }
+button { font: bold 20px Verdana, sans-serif; color: var(--cream-lit); background: var(--btn); border: 3px solid var(--cream);
+  border-radius: 4px; padding: 10px 15px; cursor: pointer; }
+button:hover { background: var(--btn-hi); }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button.big { background: var(--go); min-width: 116px; }
+/* a button whose words change stacks them all and shows one, so it is always as wide as the longest */
+button.labels { display: inline-grid; justify-items: center; align-content: center; }   /* its words in its middle, made as tall as Sound (stacked) */
+button.labels > span { grid-area: 1 / 1; }
+button.labels > span:not(.on) { visibility: hidden; }
+button.big:hover { background: var(--go-hi); }
+/* the Sound key's words, each after a picture of the sound as it is: a speaker sounding, or crossed out */
+.controls.stacked > button { align-self: stretch; }   /* all as tall as Sound, then */
+.controls.stacked #mute > span > span { display: block; }   /* Turn, then sound off under it, where that keeps the keys on one row, or they take two lines anyway (main.js) */
+#mute svg { display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; vertical-align: -0.125em; fill: currentColor; }
+.dots { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.dot { width: 16px; height: 16px; padding: 0; background: #33506e; border: 2px solid var(--cream); border-radius: 0; }
+.dots.many { gap: 4px; }
+.dots.many .dot { width: 12px; height: 12px; }
+.dot:hover { background: var(--btn-hi); }
+.dot.on { background: var(--gold); }
+.note { color: var(--muted); font-size: 15px; margin-top: 12px; line-height: 1.5; }
+.note a { color: var(--accent); }
+
+@media (max-width: 600px) {
+  main { padding: 12px; }
+  .caption { font-size: 18px; min-height: 130px; padding: 10px 14px 12px; }
+  .caption .title { font-size: 26px; }
+  .caption .time { font-size: 20px; margin-top: 4px; }
+  button { font-size: 16px; padding: 8px 12px; }
+  button.big { min-width: 96px; }
+  .bigplay { font-size: 32px; padding: 8px 18px 10px 16px; gap: 10px; }
+  .bigplay svg { width: 21px; height: 24px; }
+  .dots { margin-left: 0; width: 100%; }
+}
+
+/* ?embed: just the player, to sit in an iframe on another page */
+body.embed { background: var(--page); }
+body.embed main { max-width: max(320px, min(100%, calc((100vh - 230px) * 16 / 9))); padding: 6px; }
+body.embed h1, body.embed .note { display: none; }
+body.embed .caption { min-height: 0; font-size: clamp(14px, 2.6vw, 20px); padding: 8px 14px 10px; }
+body.embed .caption .title { font-size: clamp(20px, 3.6vw, 28px); margin-bottom: 2px; }
+body.embed .controls { margin-top: 8px; gap: 8px; }
+body.embed .controls > button { font-size: 15px; padding: 6px 12px; }
+body.embed .controls > button.big { min-width: 88px; }
+body.embed .bigplay { font-size: clamp(26px, 6vw, 44px); padding: 0.25em 0.6em 0.3em 0.55em; gap: 0.3em; }
+body.embed .bigplay svg { width: 0.65em; height: 0.75em; }
+body.embed .caption .time { font-size: clamp(16px, 3vw, 22px); margin-top: 2px; }
+body.embed .dot { width: 12px; height: 12px; }
+button:disabled { opacity: 0.6; cursor: progress; }
+/* on a phone, Back, Play, Next and Sound share one row: they would just miss it (a chat
+   gives the player about 346 pixels at 390 wide), and Sound went down a row on its own */
+@media (max-width: 420px) {
+  .controls, body.embed .controls { gap: 6px; }
+  .controls > button, body.embed .controls > button { padding-inline: 8px; }
+}
+/* and in a chat on a phone 360 wide (a frame 328 wide), a little smaller still */
+@media (max-width: 340px) {
+  .controls > button, body.embed .controls > button { font-size: 14px; }
+  .controls > button.big, body.embed .controls > button.big { min-width: 76px; }
+}
+/* where they cannot share one row (a chat on a phone 320 wide, longer words in another
+   language): two even rows of two, rather than Sound alone under the other three (main.js) */
+.controls.paired, body.embed .controls.paired { display: grid; grid-template-columns: 1fr 1fr; }
+.controls.paired > .dots { grid-column: 1 / -1; }
+
+/* inside a chat (an MCP App): as wide as the chat, as tall as it needs, with a link to the reel's own page.
+   The chat sizes the frame to fit, so the page never scrolls (a scrollbar would narrow the
+   player, shortening it, and the two would chase each other) */
+body.app { overflow: hidden; }
+body.app main { max-width: none; }
+body.app .note.open-page { display: block; margin: 10px 0 0; font-size: 15px; }
+body.app .note.open-page a { display: inline-block; padding: 6px 12px; font-weight: bold; text-decoration: none; color: var(--cream-lit);
+  background: var(--btn); border: 3px solid var(--cream); border-radius: 4px; }
+body.app .note.open-page a:hover { background: var(--btn-hi); }
+body.app .note.open-page a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* while the voice is recorded: a square for each line, lit as it is read */
+.lines { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.lines[hidden] { display: none; }
+.lines i { width: 16px; height: 16px; background: #33506e; border: 2px solid var(--cream); }
+.lines i.on { background: var(--gold); }
+
+/* Windows high contrast (forced colours) takes away the gold that marks the scene playing and
+   how far the reel has played: there they are shown in the screen's own highlight colour. */
+@media (forced-colors: active) {
+  .dot.on, .seek-fill { forced-color-adjust: none; background: Highlight; }
+  .dot.on { border-color: Highlight; }
+}

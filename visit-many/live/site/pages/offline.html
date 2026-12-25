@@ -1,0 +1,35 @@
+<!--
+title: Not online - Pixel Reel
+description: There is no internet just now. Pages of this site you have opened before still work, and any reel you kept.
+-->
+
+<!-- shown by the service worker (site/js/sw.js) in place of a page it has no copy of, when there is no internet -->
+<section class="section lost" aria-labelledby="lost-title">
+  <div class="wrap duo">
+    <div class="head">
+      <h1 id="lost-title">You are not online</h1>
+      <p class="lead">Pages you have opened before still work. So does a reel you saved to Your reels.</p>
+      <div class="row">
+        <!-- a link to nowhere new asks for this same page again -->
+        <a class="btn btn-gold btn-big" href="">Try again</a>
+        <!-- shown by kept.js when a reel is kept here: on a phone the reels kept are more than a screen down, under the test card -->
+        <a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels</a>
+        <a class="btn btn-paper btn-big" href="/">Back to the start</a>
+      </div>
+    </div>
+    <figure class="signal" aria-label="A television test card that says: no signal.">
+      <canvas data-signal width="960" height="540" aria-hidden="true"></canvas>
+    </figure>
+  </div>
+</section>
+
+<!-- the reels saved on this device, which play with no internet: kept.js fills it in, and shows it if there are any -->
+<section class="section night cinema" id="kept" aria-labelledby="yours-title" hidden>
+  <canvas class="scene" data-scene="cinema" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="head" data-quiet>
+      <h2 id="yours-title">Your reels still play.</h2>
+    </div>
+    <ul class="posters" data-kept></ul>
+  </div>
+</section>

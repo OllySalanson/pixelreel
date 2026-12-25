@@ -1,0 +1,94 @@
+<!--
+title: How it works: your question becomes a cartoon - Pixel Reel
+description: Follow a letter down through the building where it is turned into a cartoon, and get a straight answer to each question people ask on the way.
+fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
+-->
+<link rel="stylesheet" href="/site/css/house.css">
+<!-- How it works is a building cut open: a letter goes in at the roof, a room does one job on it and answers one question, and it comes out as a
+     cartoon. Every answer is on the board at the top as well, so nobody has to walk down to find one (24 Dec 2026). The words that change with how
+     the service is set are houseSays's, in service/site.mjs; the rooms are drawn by scripts/house-art.mjs -->
+<section class="house-top" id="how" aria-labelledby="how-title">
+  <div class="house-in house-roof">
+    <div class="house-asks">
+      <h1 id="how-title"><span class="whole">In goes a letter.</span> <span class="whole">Out comes a cartoon.</span></h1>
+      <p class="house-lead">Or a question, or a link. <a href="#play">Go straight to the cartoon</a></p>
+      <div class="house-post" aria-hidden="true">
+        <img class="house-px house-pigeon" src="/site/art/house-pigeon.png" width="30" height="16" alt="">
+        <div class="house-sheet">
+          <p class="letter-title">ANNUAL BENEFIT STATEMENT FOR THE SCHEME YEAR ENDING 5 APRIL 2026</p>
+          <p>We are writing to provide you with your Annual Benefit Statement for the above Scheme year, as required under the Occupational and Personal Pension Schemes (Disclosure of Information) Regulations 2013. This statement sets out the value of your accumulated fund as at the statement date, the contributions received during the Scheme year, and a Statutory Money Purchase Illustration of the benefits which may become payable.</p>
+        </div>
+      </div>
+    </div>
+    <nav class="house-board" id="questions" aria-label="Straight answers">
+      <ol>
+        <li><a href="#cost"><b aria-hidden="true">1</b><span class="board-q">What does it cost?</span> <strong>{{costs}}</strong></a></li>
+        <li><a href="#check"><b aria-hidden="true">2</b><span class="board-q">Can it get things wrong?</span> <strong class="board-yes">Yes.</strong></a></li>
+        <li><a href="#peter"><b aria-hidden="true">3</b><span class="board-q">Who reads it out?</span> <strong>{{reader}}</strong></a></li>
+        <li><a href="#play"><b aria-hidden="true">4</b><span class="board-q">How long is the wait?</span> <strong>{{waits}}</strong></a></li>
+        <li><a href="#who"><b aria-hidden="true">5</b><span class="board-q">Who can watch it?</span> <strong>Only people with its link.</strong></a></li>
+        <li><a href="#sees"><b aria-hidden="true">6</b><span class="board-q">Who sees my letter?</span> <strong>{{sees}}</strong></a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+<div class="house-all">
+<div class="house">
+  <div class="house-shaft"><a class="house-car" href="#questions" title="Back up to all the answers"><img class="house-px" src="/site/art/house-lift.png" width="33" height="50" alt="Back up to all the answers"></a></div>
+  <section class="floor floor-office" id="cost" aria-labelledby="cost-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>1</b> Tickets</p>
+      <h2 id="cost-title">What does it cost?</h2>
+      <p class="floor-answer">{{costs}}</p>
+      <p>{{costsmore}}</p>
+    </div>
+  </section>
+  <section class="floor floor-check" id="check" aria-labelledby="check-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>2</b> Checking</p>
+      <h2 id="check-title">Can it get things wrong?</h2>
+      <p class="floor-answer">Yes.</p>
+      <p>{{checks}} For money, health or the law, check with whoever sent you the original.</p>
+    </div>
+  </section>
+  <section class="floor floor-voice" id="peter" aria-labelledby="peter-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>3</b> Recording</p>
+      <h2 id="peter-title">Who reads it out?</h2>
+      <p class="floor-answer">{{reader}}</p>
+      <p>{{whoreads}}</p>
+      <div class="row"><button class="btn btn-teal" type="button" data-hear="pension-letter">Hear the first line</button></div>
+    </div>{{readers}}
+  </section>
+  <section class="floor floor-play" id="play" aria-labelledby="play-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>4</b> The cinema</p>
+      <h2 id="play-title">How long is the wait?</h2>
+      <p class="floor-answer">{{waits}}</p>
+    </div>
+    <div class="floor-screen">{{player:pension-letter}}</div>
+  </section>
+  <section class="floor floor-send" id="who" aria-labelledby="who-title">
+    <div class="floor-words">
+      <p class="floor-n"><b>5</b> The front door</p>
+      <h2 id="who-title">Who can watch it?</h2>
+      <p class="floor-answer">Only people with its link.</p>
+      <p>{{deletereel}}{{sharing}}</p>
+    </div>
+  </section>
+  <section class="floor floor-vault" id="sees" aria-labelledby="sees-title">
+    <div class="house-ground" aria-hidden="true"></div>
+    <div class="floor-words">
+      <p class="floor-n"><b>6</b> The safe</p>
+      <h2 id="sees-title">Who sees my letter?</h2>
+      <p class="floor-answer">{{sees}}</p>
+      <p>{{nophotos}}Black out your name, address and account number first.{{pen}} <a href="/privacy">All that we keep</a></p>
+    </div>
+  </section>
+</div>
+<div class="house-in house-last">
+  <h2>We made that letter up.</h2>
+  <a class="btn btn-gold btn-big" href="/#make">Now put yours in</a>
+  <p id="ask">Something else to ask? Write to <a href="mailto:hello@pixelreel.pro">hello@<wbr>pixelreel.pro</a></p>
+</div>
+</div>

@@ -1,0 +1,53 @@
+<!--
+title: Picture bank: mix up a silly cartoon - Pixel Reel
+description: Mix up a penguin, a double-decker bus and Mars, and watch the cartoon you made. Then look through every picture we can draw.
+module: /site/js/bank.js
+-->
+
+<!-- The picture bank, for anyone to play with and look through. First the cartoon machine (daft.js, its lists daft-list.js): a
+     sentence cut in four like a child's book of heads, bodies and legs, its first one drawn by the service ({{daft}}), so a link
+     to a cartoon opens on it. Then every picture there is, on shelves (bank.js, service/shelf.mjs). It was one list, 600 screens
+     long on a phone, until 24 Dec 2026. -->
+<link rel="stylesheet" href="/site/css/bank.css">
+<section class="section bank" aria-labelledby="bank-title">
+  <div class="wrap">
+    <div class="bank-head">
+      <div class="bank-says">
+        <h1 id="bank-title">Picture bank</h1>
+        <p>Press any line to change it.</p>
+      </div>
+      <form class="bank-find" id="bank-find" role="search">
+        <input class="bank-find-box" id="bank-q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="60" aria-label="Find a picture" placeholder="Find a picture">
+      </form>
+    </div>
+    <!-- what a search found, in the place of everything under it (bank.js) -->
+    <p class="bank-found" id="bank-found" role="status"></p>
+    <ul class="bank-row is-open bank-results" id="bank-results" aria-label="Pictures found" hidden></ul>
+    <div class="bank-none" id="bank-none" hidden>
+      <p class="bank-none-says" id="bank-none-says">Nobody has drawn that yet.</p>
+      <button class="btn btn-paper btn-small" type="button" id="bank-none-all">Back to the shelves</button>
+    </div>
+    <div id="bank-browse">
+{{daft}}
+      <h2 class="bank-look-round">Have a look round</h2>
+      <div class="bank-album" id="bank-album">
+        <p class="bank-loading" id="bank-loading">Getting the pictures</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- one picture, large, with what it is and the words that find it -->
+<dialog class="bank-look" id="bank-look" aria-labelledby="bank-look-name">
+  <div class="bank-look-in">
+    <div class="comfort-head">
+      <h2 id="bank-look-name">A picture</h2>
+      <button class="btn btn-paper btn-small" type="button" data-close>Close</button>
+    </div>
+    <div class="bank-look-pic" id="bank-look-pic"></div>
+    <p class="bank-look-says" id="bank-look-says"></p>
+    <button class="btn" type="button" id="bank-look-into" hidden>Put it in the cartoon</button>
+    <p class="bank-look-words" id="bank-look-words"></p>
+  </div>
+</dialog>
+<script type="module" src="/site/js/bank.js"></script>

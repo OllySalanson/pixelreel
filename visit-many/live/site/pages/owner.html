@@ -1,0 +1,20 @@
+<!--
+title: Your numbers - Pixel Reel
+description: Who came to Pixel Reel, what they made, what it earned, and what its owner is told.
+module: /site/js/owner.js
+-->
+
+<!-- The page of whoever owns the site (service/owner.mjs; rangeHtml, numbersHtml and ownerHtml in service/owner-page.mjs; site/js/owner.js and numbers.js): only that account is ever sent it. -->
+<link rel="stylesheet" href="/site/css/owner.css">
+<section class="section you owner" id="owner" aria-labelledby="owner-title">
+  <div class="wrap">
+    <div class="owner-top">
+      <h1 id="owner-title">Your numbers</h1>
+      {{ownerrange}}
+    </div>
+    {{ownernumbers}}
+    <h2 class="owner-alerts" id="alerts">Your alerts</h2>
+    {{ownerall}}
+  </div>
+</section>
+<script type="module" src="/site/js/owner.js"></script>

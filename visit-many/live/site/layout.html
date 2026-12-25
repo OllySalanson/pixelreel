@@ -1,0 +1,221 @@
+<!-- The shell every page of the site shares. service/site.mjs fills in the {{names}}. -->
+<!doctype html>
+<html lang="en-GB" data-code="{{code}}"{{count}}{{opened}}{{door}}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="robots" content="{{robots}}">
+<link rel="canonical" href="{{canonical}}">
+<!-- the phone's own bar over the page, in the colour of the site's under it: the morning's sky, or night (boot.js) -->
+<meta name="theme-color" content="#8bcff5">
+<!-- light and dark: a phone set to dark has Dark paper (boot.js), and site.css says which each paper is -->
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="{{ogtype}}">
+<meta property="og:site_name" content="Pixel Reel">
+<meta property="og:title" content="{{shared}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="{{image}}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{imagealt}}">
+{{ogvideo}}<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/site/art/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/site/art/touch-icon.png">
+<link rel="manifest" href="/site/art/site.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pixel Reel">
+<link rel="preload" href="/site/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/orange-kid.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/css/site.css">
+{{styles}}{{scripts}}
+<script src="/site/js/boot.js"></script>
+{{first}}<script type="module" src="/site/js/main.js"></script>
+<script src="/bottle/bottle.js" defer></script>
+{{ahead}}
+</head>
+<body class="page-{{page}}">
+<a class="skip" href="#main">Skip to the main part</a>
+<!-- in sight only where something of the page did not come: with no styles, or as site.css says -->
+<p class="reload">Page not working? <a class="whole" href="">Load it again</a></p>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="/" aria-label="Pixel Reel, home">{{sprite:reelie:2}}<span>Pixel Reel</span></a>
+    <!-- four things at most, each a way to make, watch, send or buy: what is said to somebody new, signed in, or paying is
+         site.css's to choose (data-account, data-mine, data-more and data-paid on <html>, boot.js) -->
+    <nav class="top-nav" aria-label="Main">
+      <a class="top-examples" href="{{examples}}">Examples</a>
+      <a class="top-yours" href="/yours">Your reels</a>{{barprices}}
+    </nav>
+    <!-- there only while nothing on the screen says it already: the box, or a button to it (startMakeKey, menu.js) -->
+    <a class="btn btn-gold top-make" href="/#make">Make<span class="top-make-what"> a reel</span></a>{{barmore}}
+    <!-- the free account, where the front door is on: Sign in, or the little person and the one menu under it (personHtml in service/site.mjs) -->{{doorbar}}
+  </div>
+</header>
+
+<main id="main">
+{{main}}
+</main>
+
+<footer class="foot night">
+  <canvas class="scene" data-scene="footer" aria-hidden="true"></canvas>
+  <div class="wrap foot-in" data-quiet>
+    <div class="foot-brand">
+      <a class="logo" href="/" aria-label="Pixel Reel, home">{{sprite:reelie:2}}<span>Pixel Reel</span></a>
+      <p><span class="whole">Ask anything.</span> <span class="whole">Watch the answer.</span></p>
+      <!-- the first keys of the foot: Easier reading, which is under the box on the home page and in the account's menu too, and the country reels are made for (place.js), which is with the voices too -->
+      <div class="foot-keys">
+        <button class="foot-key" type="button" data-open="comfort" aria-haspopup="dialog"><span class="aa" aria-hidden="true" translate="no">Aa</span><span>Easier reading</span></button>
+        <button class="foot-key" type="button" data-open="place" aria-haspopup="dialog">{{icon:world:2}}<span>Your country<span data-place-name></span></span></button>
+      </div>
+    </div>
+    <nav class="foot-nav" id="more" aria-label="More pages">
+      <!-- every page of the site is here, in whole rows of three (a test says so): the bar's and the account's menu's too -->
+      <a href="/#make">Make a reel</a>
+      <a href="/how">How it works and questions</a>
+      <a href="{{examples}}">Examples</a>
+      <a href="/yours">Your reels</a>{{foottill}}
+      <a href="/app" data-not-app>Add to your phone</a>
+      <a href="/how#questions" data-in-app>Questions</a>   <!-- on the home screen it is there already: in its place, the questions -->
+      <a href="/bank">Picture bank</a>
+      <a href="/press">Press kit</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="/credits">Credits</a>
+      <a href="/claude">Add to Claude</a>
+      <a href="https://github.com/OllySalanson/pixelreel">The code</a>
+    </nav>
+    {{quiet}}
+  </div>
+</footer>
+
+<div class="ruler" aria-hidden="true" hidden></div>
+
+<dialog class="comfort" id="comfort" aria-labelledby="comfort-title">
+  <form method="dialog" class="comfort-in">
+    <div class="comfort-head">
+      <h2 id="comfort-title"><span>Easier reading</span></h2>
+      <button class="btn btn-paper btn-small" value="close">Done</button>
+    </div>
+    <p class="comfort-lead">Change how this site looks and sounds, to suit you. It is remembered on this device only.</p>
+
+    <fieldset class="pick">
+      <legend>Letters</legend>
+      <label><input type="radio" name="font" value="lexend" checked><span class="f-lexend">Lexend</span></label>
+      <label><input type="radio" name="font" value="atkinson"><span class="f-atkinson">Atkinson</span></label>
+      <label><input type="radio" name="font" value="opendyslexic"><span class="f-opendyslexic">OpenDyslexic</span></label>
+    </fieldset>
+
+    <fieldset class="pick">
+      <legend>Size</legend>
+      <label><input type="radio" name="size" value="1" checked><span class="s-1">Normal</span></label>
+      <label><input type="radio" name="size" value="2"><span class="s-2">Bigger</span></label>
+      <label><input type="radio" name="size" value="3"><span class="s-3">Biggest</span></label>
+    </fieldset>
+
+    <fieldset class="pick">
+      <legend>Space between letters and lines</legend>
+      <label><input type="radio" name="space" value="1" checked><span>Normal</span></label>
+      <label><input type="radio" name="space" value="2"><span class="sp-2">Roomy</span></label>
+      <label><input type="radio" name="space" value="3"><span class="sp-3">Very roomy</span></label>
+    </fieldset>
+
+    <fieldset class="pick pick-paper">
+      <legend>Paper</legend>
+      <label><input type="radio" name="paper" value="cream" checked><span class="p-cream">Cream</span></label>
+      <label><input type="radio" name="paper" value="blue"><span class="p-blue">Blue</span></label>
+      <label><input type="radio" name="paper" value="peach"><span class="p-peach">Peach</span></label>
+      <label><input type="radio" name="paper" value="mint"><span class="p-mint">Mint</span></label>
+      <label><input type="radio" name="paper" value="rose"><span class="p-rose">Rose</span></label>
+      <label><input type="radio" name="paper" value="lilac"><span class="p-lilac">Lilac</span></label>
+      <label><input type="radio" name="paper" value="night"><span class="p-night">Dark</span></label>
+    </fieldset>
+
+    <fieldset class="pick">
+      <legend>A ruler to keep your place</legend>
+      <label><input type="radio" name="ruler" value="off" checked><span>Off</span></label>
+      <label><input type="radio" name="ruler" value="on"><span>On</span></label>
+    </fieldset>
+
+    <!-- out of sight unless the browser has a voice to read with (aloud.js) -->
+    <fieldset class="pick" data-needs-speech>
+      <legend>Press words to hear them</legend>
+      <label><input type="radio" name="aloud" value="off" checked><span>Off</span></label>
+      <label><input type="radio" name="aloud" value="on"><span>On</span></label>
+      <p class="pick-note">Press any words on the site, and they are read to you. In your device's own voice, not our storyteller's.</p>
+    </fieldset>
+
+    <fieldset class="pick">
+      <legend>Moving pictures</legend>
+      <label><input type="radio" name="motion" value="on" checked><span>Moving</span></label>
+      <label><input type="radio" name="motion" value="off"><span>Still</span></label>
+    </fieldset>
+
+    <fieldset class="pick">
+      <legend>How fast it is read</legend>
+      <label><input type="radio" name="pace" value="slow"><span>Slower</span></label>
+      <label><input type="radio" name="pace" value="usual" checked><span>Usual</span></label>
+      <label><input type="radio" name="pace" value="quick"><span>Quicker</span></label>
+    </fieldset>
+
+    <fieldset class="pick">
+      <legend>Words under the pictures</legend>
+      <label><input type="radio" name="words" value="few" checked><span>A few</span></label>
+      <label><input type="radio" name="words" value="all"><span>Every word</span></label>
+    </fieldset>
+
+    <!-- out of sight unless visits are counted here (count.js): the visitor's own to switch off -->
+    <fieldset class="pick" data-needs-count hidden>
+      <legend>Count my visits</legend>
+      <label><input type="radio" name="count" value="on" checked><span>On</span></label>
+      <label><input type="radio" name="count" value="off"><span>Off</span></label>
+      <p class="pick-note">Pixel Reel counts visits and reels played{{countedwith}}, never your words. <a href="/privacy">More about it</a>.</p>
+    </fieldset>
+
+    <button class="comfort-reset" type="button" data-comfort-reset>Put it all back</button>
+  </form>
+</dialog>
+
+<!-- the list of places a reel can be made for (place.js fills it in) -->
+<dialog class="comfort place" id="place" aria-labelledby="place-title">
+  <form method="dialog" class="comfort-in">
+    <div class="comfort-head">
+      <h2 id="place-title"><span>Your country</span></h2>
+      <button class="btn btn-paper btn-small" value="close">Done</button>
+    </div>
+    <p class="comfort-lead">Reels answer for where you are.</p>
+    <label class="place-find"><span>Find it</span><input type="search" name="place-find" autocomplete="off" spellcheck="false" enterkeyhint="done"></label>
+    <ul class="place-list" aria-label="Countries"></ul>
+    <p class="place-none" role="status" hidden>No country is called that.</p>
+  </form>
+</dialog>
+
+<dialog class="theatre" id="theatre" aria-labelledby="theatre-title" data-pages="{{watchable}}">
+  <div class="theatre-in">
+    <div class="theatre-head">
+      <div class="theatre-words">
+        <p class="theatre-kicker" id="theatre-kicker">Here's one we made earlier</p>
+        <h2 id="theatre-title">A pixel reel</h2>
+      </div>
+      <button class="btn btn-paper btn-small theatre-close" type="button" data-close>Close</button>
+    </div>
+    {{player:empty}}
+    <!-- under its last picture when a reel ends, in the place of its keys (takeTurn, player.js): a full screen leaves out the foot -->
+    <div class="reel-turn" role="group" aria-label="What next" hidden>
+      <button type="button" data-again>Again</button>
+      <a class="btn btn-gold" href="{{ownhref}}">{{ownnow}}</a>
+    </div>
+    <div class="theatre-foot">
+      <p id="theatre-own">Want one of your own?</p>
+      <button class="btn btn-paper" type="button" id="theatre-send" hidden>Copy link</button>
+      <p class="theatre-sent" id="theatre-sent" role="status"></p>
+      <a class="btn btn-gold" href="{{ownhref}}">{{owndo}}</a>
+    </div>
+  </div>
+</dialog>
+{{doorpanel}}</body>
+</html>

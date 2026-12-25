@@ -1,0 +1,70 @@
+{
+  "name": "pixelreel",
+  "version": "0.1.0",
+  "description": "Narrated pixel-art explainer videos, made from a short list of scenes.",
+  "private": true,
+  "type": "module",
+  "license": "FSL-1.1-MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OllySalanson/pixelreel.git"
+  },
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "new": "node scripts/new-reel.mjs",
+    "voices": "node scripts/voices.mjs",
+    "check": "node scripts/check-reel.mjs",
+    "page": "node scripts/page.mjs",
+    "service": "node service/main.mjs",
+    "skill": "node scripts/skill.mjs",
+    "answers": "node scripts/answers.mjs",
+    "wall": "node scripts/wall.mjs",
+    "films": "node scripts/films.mjs",
+    "drawn-reels": "node scripts/drawn-reels.mjs",
+    "extension": "node scripts/extension.mjs",
+    "site-art": "node scripts/site-art.mjs",
+    "house-art": "node scripts/house-art.mjs",
+    "video": "node scripts/video.mjs",
+    "film": "node scripts/film.mjs",
+    "test": "node --test --test-concurrency=2 \"test/*.test.js\"",
+    "lint": "eslint .",
+    "bottles": "bottles --service https://pixelreel.pro --gcloud-secret pixelreel-bottle-reader --project pixelreel-515501",
+    "bottle-update": "node scripts/bottle-update.mjs",
+    "bottles-safe": "node scripts/bottles-safe.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "rollback": "node scripts/rollback.mjs",
+    "live-check": "node scripts/live-check.mjs",
+    "keys": "node scripts/keys.mjs",
+    "bench": "node scripts/bench.mjs",
+    "library": "node scripts/library.mjs",
+    "bank": "node scripts/bank.mjs",
+    "bank-lot": "node scripts/bank-lot.mjs",
+    "rules": "node scripts/rules.mjs",
+    "ready": "node scripts/ready.mjs",
+    "reels": "node scripts/reels.mjs",
+    "news": "node scripts/news.mjs",
+    "changes": "node scripts/changes.mjs",
+    "numbers": "node scripts/numbers.mjs",
+    "zones": "node scripts/zones.mjs",
+    "flags": "node scripts/flags.mjs",
+    "official": "node scripts/official.mjs",
+    "throwaway": "node scripts/throwaway.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "flag-icons": "7.8.0",
+    "globals": "^17.13.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@napi-rs/canvas": "^1.2.0",
+    "htmlparser2": "^12.0.0",
+    "message-in-a-bottle": "file:vendor/message-in-a-bottle-0.9.3.tgz",
+    "pdfjs-dist": "^6.5.438"
+  }
+}

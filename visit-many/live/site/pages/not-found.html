@@ -1,0 +1,32 @@
+<!--
+title: Nothing here - Pixel Reel
+description: There is nothing at this address.
+module: /site/js/lost.js
+-->
+
+<!-- lost property: what is handed in, and what is said of it, is service/lost.mjs; it takes turns by lost.js -->
+<link rel="stylesheet" href="/site/css/lost.css">
+<section class="section lost-office" aria-labelledby="lost-title">
+  <div class="wrap">
+    <div class="lost-says">
+      <h1 id="lost-title">There is no page here.</h1>
+      <p class="lead">The link may not be quite right.</p>
+      <div class="row"><a class="btn btn-gold btn-big" href="/">Back to the start</a></div>
+      <p class="home-all"><a href="{{examples}}">Or watch one of our cartoons <span aria-hidden="true">&gt;</span></a></p>
+    </div>
+    <div class="lost-counter" id="lost">
+      <p class="lost-sign">Lost property</p>
+      <div class="lost-room" aria-hidden="true">
+        <div class="lost-shelves">{{lostshelves}}</div>
+        <ul class="lost-things">
+        {{lostthings}}
+        </ul>
+      </div>
+      <div class="lost-top">
+        <p class="lost-tag" aria-live="polite"><strong class="lost-asks">{{lostasks}}</strong> <span class="lost-label">{{lostlabel}}</span></p>
+        <button class="btn btn-paper lost-next" type="button">Not mine</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script type="module" src="/site/js/lost.js"></script>

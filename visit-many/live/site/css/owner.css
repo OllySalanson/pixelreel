@@ -1,0 +1,109 @@
+/* The owner's page (/owner: service/owner-page.mjs), which nobody else is sent, so its styles are its own file. The cards, the
+   choices and the ticks are the account page's and Easier reading's (site.css). */
+.owner-all { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.25rem; }
+.owner-all[hidden] { display: none; }
+.owner-here p { min-height: 1.5em; }
+.owner-kinds { gap: 1.25rem; justify-items: stretch; container-type: inline-size; }
+.owner-kind { display: grid; gap: 0.35rem; }
+.owner-kind .pick h3 { flex: 1 0 100%; margin: 0 0 0.1rem; font-size: 1.1875rem; line-height: 1.3; }
+.owner-kind .pick { gap: var(--u); }
+.owner-kind .pick span { padding-inline: 0.35rem; }
+.owner-kind .mynotes-more { justify-self: start; }
+.owner-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.owner-hours[data-off] { opacity: 0.55; }
+.owner-hour { display: flex; align-items: center; gap: 0.6rem; font-size: 1.125rem; font-weight: 700; }
+.owner-hour .account-field { width: auto; }
+
+/* on a phone the three choices stand on one line, down to 340 pixels wide */
+@media (max-width: 30rem) { .owner-kind .pick span { font-size: 1rem; } }
+
+/* wide enough for a kind on one line, in the reader's own letters: its name, the three choices, one under another down the card, and the tick */
+@container (min-width: 60rem) {
+  .owner-kind { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; }
+  .owner-kind .pick { flex-wrap: nowrap; align-items: center; gap: calc(var(--u) * 3); }
+  .owner-kind .pick h3 { flex: 1 1 14rem; margin: 0; }
+  .owner-kind .pick label { flex: 0 0 9rem; }
+}
+
+/* The numbers at the top: how long, seven big figures, each with a thin line of its last 30 days, how far people got, and three short
+   lists. A bar's colour is the paper's own mark (--focus), which stands out on every paper, light or dark; words are in ink */
+.owner-numbers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 0.75rem; }
+.owner-numbers[hidden] { display: none; }
+.owner-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; }
+.owner-range { flex: 1 1 18rem; max-width: 32rem; margin: 0; padding: 0; border: 0; min-width: 0; }
+.owner-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.owner-number { display: grid; align-content: start; gap: 0.15rem; min-width: 0; margin: var(--u); padding: 0.6rem 0.8rem 0.7rem; background: var(--card);
+  box-shadow: 0 calc(var(--u) * -1) 0 0 var(--line), 0 var(--u) 0 0 var(--line), calc(var(--u) * -1) 0 0 0 var(--line), var(--u) 0 0 0 var(--line); }
+.owner-number h2 { font-size: 1.0625rem; line-height: 1.3; }
+.owner-number strong { font-size: clamp(1.75rem, 7vw, 2.75rem); line-height: 1.15; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.owner-number strong[data-short] { text-decoration: underline 0.1em var(--red); text-underline-offset: 0.14em; }
+.owner-number .you-small { font-size: 0.9375rem; line-height: 1.35; color: var(--ink-soft); }
+.owner-line { display: flex; align-items: stretch; gap: 1px; height: 1.75rem; margin-block: 0.1rem; border-bottom: 1px solid var(--tint-line); }
+.owner-line i { flex: 1 1 0; display: flex; align-items: flex-end; min-width: 0; }
+.owner-line i::before { content: ''; flex: 1; height: calc(var(--tall) * 100%); background: var(--tint-line); }
+.owner-line i.on::before { background: var(--focus); }
+.owner-numbers .you-card { grid-template-columns: minmax(0, 1fr); gap: 0.6rem; justify-items: stretch; padding: 0.8rem 1rem 1rem; }
+.owner-numbers .you-card h2 { max-width: none; font-size: 1.25rem; }
+.owner-numbers ol { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; font-size: 1.0625rem; line-height: 1.35; }
+.owner-way ol { container-type: inline-size; }
+.owner-way li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.1rem 0.75rem; }
+.owner-way i { grid-column: 1 / -1; grid-row: 2; height: 1rem; background: linear-gradient(var(--focus), var(--focus)) 0 0 / calc(var(--wide) * 100%) 100% no-repeat, var(--tint); }
+.owner-way b, .owner-most b { font-variant-numeric: tabular-nums; text-align: end; }
+.owner-way small { grid-column: 1 / -1; grid-row: 3; font-size: 0.9375rem; color: var(--ink-soft); }
+.owner-way [data-stop] small { justify-self: start; padding-inline: 0.4rem; font-weight: 700; color: var(--ink); box-shadow: inset var(--u) 0 0 var(--red); padding-inline-start: 0.75rem; }
+.owner-answer { font-size: 1.375rem; line-height: 1.3; font-weight: 800; }
+.owner-numbers .you-card h3 { font-size: 1.125rem; margin: 0.75rem 0 0; }
+.owner-wide { min-width: 0; overflow-x: auto; container-type: inline-size; }
+.owner-wide:not(:has(> table:not([hidden]))) { display: none; }
+.owner-table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.35; }
+.owner-table[hidden] { display: none; }
+#links-says strong { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+.owner-table th, .owner-table td { padding: 0.3rem 0 0.3rem 0.6rem; text-align: end; vertical-align: top; font-variant-numeric: tabular-nums; }
+.owner-table td { font-weight: 700; }
+.owner-table th:first-child { padding-inline-start: 0; text-align: start; overflow-wrap: break-word; }
+.owner-table tbody th { font-weight: inherit; }
+:is(#owner-weeks, #owner-months) tbody th { white-space: nowrap; }
+.owner-table thead th { font-size: 0.9375rem; font-weight: 700; color: var(--ink-soft); border-bottom: 2px solid var(--line); }
+/* on a phone, or with big letters, there is no room for whole words beside their figures: each name has a line of its own, its figures under it */
+@container (max-width: 24rem) {
+  .owner-table:not([hidden]), .owner-table :is(thead, tbody) { display: block; }
+  .owner-table tr { display: flex; flex-wrap: wrap; }
+  .owner-table tr > * { flex: 1 1 1px; min-width: 0; padding-inline-start: 0; }   /* a pixel, not 0, or they would all fit on the name's own line */
+  .owner-table tr > :first-child { flex: 1 0 100%; }
+  .owner-table tr > :not(:first-child) { padding-block-start: 0; }
+  .owner-table thead tr { border-bottom: 2px solid var(--line); }
+  .owner-table thead th { border-bottom: 0; }
+  #owner-waits tr > :nth-child(2) { flex: 0 0 3.5rem; }   /* "71 15 seconds 46 seconds" would run together: the seconds have the room */
+  #owner-waits tr > :nth-child(n + 3) { padding-inline-start: 0.6rem; }
+}
+/* a link of their own: what it is for, then its address, which breaks anywhere to stay in the card, and Copy */
+.owner-link { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; min-width: 0; }
+.owner-link label { flex: 1 0 100%; font-weight: 700; }
+.owner-link .account-field { flex: 1 1 14rem; width: auto; min-width: 0; }
+.owner-made { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; max-width: none; margin: 0; }
+.owner-made[hidden] { display: none; }
+.owner-made strong { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.owner-most li { display: flex; justify-content: space-between; gap: 1rem; }
+.owner-most span { min-width: 0; overflow-wrap: anywhere; }
+.owner-most .owner-none { color: var(--ink-soft); }
+.owner-three { grid-template-columns: minmax(0, 1fr); }
+.owner-money > :last-child { grid-column: 1 / -1; }
+.owner-alerts { margin-top: 2.5rem; }
+
+/* side by side where there is room: the seven figures on two lines and how far people got under them, all on a laptop's first screen */
+@media (min-width: 48rem) {
+  .owner-range { flex-grow: 0; flex-basis: 24rem; }
+  .owner-row { gap: 1rem; }
+  .owner-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .owner-money, .owner-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .owner-money > :last-child { grid-column: auto; }
+}
+/* and in a card with room for it in the reader's own letters: each bar beside its name, and every table's figures one under another, near the names they are of */
+@container (min-width: 40rem) {
+  .owner-way li { grid-template-columns: 13rem minmax(0, 1fr) 4rem 14rem; }
+  .owner-way i { grid-column: auto; grid-row: auto; }
+  .owner-way small { grid-column: auto; grid-row: auto; }
+  .owner-table { max-width: 42rem; table-layout: fixed; }
+  .owner-table thead th:not(:first-child) { width: 7rem; }
+  #owner-waits thead th:not(:first-child) { width: 8.5rem; }
+}

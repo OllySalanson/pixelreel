@@ -1,0 +1,27 @@
+<!-- The page a made reel plays in on another website, in that website's frame (/r/<id>/embed; the lines that put it
+     there are Put it on my website's, site/js/website.js). Only the player and a line that leads to Pixel Reel: no bar,
+     no foot, no counting. service/site.mjs fills in the {{names}} (embedPage). -->
+<!doctype html>
+<html lang="en-GB" data-code="{{code}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{{canonical}}">
+<link rel="icon" href="/site/art/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/site/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/orange-kid.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site/css/site.css">
+{{scripts}}
+<script src="/site/js/boot.js"></script>
+<script type="module" src="/site/js/embed.js"></script>
+</head>
+<body class="page-embed">
+<main class="embed-in" id="embed" data-embed="{{reelid}}" data-at="{{at}}"{{ours}}>
+{{player}}{{reelend}}
+{{from}}
+</main>
+</body>
+</html>

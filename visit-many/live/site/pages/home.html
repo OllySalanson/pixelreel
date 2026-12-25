@@ -1,0 +1,61 @@
+<!--
+title: Pixel Reel - Ask anything. Watch the answer as a short cartoon.
+description: Ask a question, or show it a letter, and get a short pixel cartoon read in a warm voice. {{freehome}} anyone who would rather watch than read.
+fetch: /reels/pension-letter/reel.json /reels/pension-letter/audio/manifest.json
+-->
+
+<!-- The first screen is the box, alone on its sky (the site flow report's Direction A, chosen on 11 Dec 2026):
+     whatever goes in it is what the visitor's reel is made from. notes.js wakes it where the service can write a reel
+     itself; where it cannot, the way to make one is through Claude, which site.css shows from the start, so it never
+     arrives late and pushes the page down. -->
+<section class="hero sky" aria-labelledby="hero-title">
+  <canvas class="scene" data-scene="hero" aria-hidden="true"></canvas>
+  <div class="wrap hero-in" id="make" data-here="{{here}}" data-mic="{{mic}}">
+    <div class="hero-words" data-quiet>
+      <h1 id="hero-title">{{herotitle}}</h1>
+      <p class="hero-lead">Pixel Reel turns anything wordy into <mark>a short cartoon</mark>, read to you in a warm voice.</p>
+    </div>{{heropaid}}
+    {{mynotes:first}}
+    <p class="make-elsewhere" id="make-elsewhere"><a class="btn btn-gold btn-big" href="/claude">Add Pixel Reel to Claude</a></p>
+    <!-- what Pixel Reel does, done to a real letter by whoever presses it (service/letter.mjs, letter.js): on a computer beside
+         the box, on a phone a strip over it (letter.css) -->
+    <link rel="stylesheet" href="/site/css/letter.css">
+    {{letter}}
+    <script type="module" src="/site/js/letter.js"></script>{{herosignedin}}
+    <!-- on paper, where there is nothing to type in: where to make one -->
+    <div class="on-paper">
+      <h2>Make a pixel reel</h2>
+      <p>Go to {{url}}.</p>
+      <!-- left out, words and all, where the address is too long to make a code of -->
+      <div class="scan sheet-scan">
+        {{scanthis}}
+        <div class="words">
+          <p>Or point a phone's camera at this square.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- who reads, from the box's voice key (voicePanelHtml in service/site.mjs), where there is more than one to choose from -->
+{{voicepanel}}
+
+<!-- Someone new: one reel to watch first, of a letter of the sort that comes through the door. Nothing plays until it is
+     pressed. As it ends, it hands over to the box. -->
+<section class="section home-first" id="first" aria-labelledby="first-title">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="first-title">Watch one first.</h2>
+      <p class="lead">A three-page pension letter, as a pixel reel.</p>
+    </div>
+    <div class="first-reel">
+      {{player:pension-letter}}
+      <div class="reel-turn" role="group" aria-label="What next" hidden>
+        <button type="button" data-again>Again</button>
+        <a class="btn btn-gold" href="/#make">Now make your own</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{{more}}

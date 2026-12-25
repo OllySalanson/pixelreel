@@ -1,0 +1,113 @@
+/* The picture bank's own (site/pages/bank.html), and no other page asks for it. The site's colours, letters and buttons are
+   site.css's. */
+
+/* ---------------------------------------------------------------- the picture bank */
+/* First the cartoon machine (daft.js): a child's flap book, one page cut in four, on its rings, beside the screen its cartoon plays
+   on (above it, on a phone). Then every picture a reel can use, on shelves (bank.js), each standing on the pale card the
+   bank's pictures are drawn to stand on, three screen pixels to one of its own (--px), as a reel shows them. */
+.bank, .bank-look { --px: 3px; --card-pic: #dfe7ee; }
+.bank { padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(4rem, 8vw, 7rem); }
+.bank-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; margin-bottom: 1.25rem; }
+.bank-says { flex: 0 1 auto; min-width: 0; }
+.bank-head h1 { font-size: clamp(1.75rem, 1.5vw + 1.25rem, 2.25rem); }
+.bank-head p { max-width: none; font-size: 1.125rem; color: var(--ink-soft); }
+.bank-head p .whole { font-weight: 700; color: var(--ink); }   /* what to do: in grey, five of eight fresh readers would have skipped it */
+.daft { --cut: var(--ink); display: grid; grid-template-columns: minmax(17rem, 1fr) minmax(0, min(64%, (100svh - var(--bar-tall) - 14rem) * 16 / 9)); gap: 1.25rem clamp(1.5rem, 3vw, 2.5rem); scroll-margin-top: calc(var(--bar-tall) + 1rem); }
+.daft-screen { grid-column: 2; grid-row: 1; align-self: center; display: block; width: 100%; padding: 0; border: 0; background: #13203a; cursor: pointer; box-shadow: 0 0 0 var(--u) var(--line), calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--u) var(--tint-line); }
+.daft-screen canvas { width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
+.daft-book { grid-column: 1; grid-row: 1; display: grid; grid-auto-rows: 1fr; perspective: 60rem; background: var(--card); box-shadow: 0 0 0 var(--u) var(--line), calc(var(--u) * 2) calc(var(--u) * 2) 0 0 var(--card), calc(var(--u) * 2) calc(var(--u) * 2) 0 var(--u) var(--line); }
+/* a flap: the page's own paper, its two holes and the rings through them at its left, a dashed line where it was cut from the next, and a corner turned up to be taken hold of */
+.daft-flap { position: relative; display: flex; align-items: center; width: 100%; min-height: 3.75rem; padding: 0.4rem 2.5rem 0.4rem 3.25rem; border: 0; background: var(--card); color: var(--ink); text-align: left; cursor: pointer; }
+.daft-flap + .daft-flap { background-image: linear-gradient(90deg, var(--cut) 50%, transparent 0); background-size: 16px 4px; background-repeat: repeat-x; }
+.daft-words { min-width: 0; overflow-wrap: anywhere; font-size: clamp(1.5rem, 1.6vw + 0.6rem, 2.25rem); font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
+.daft-flap::before { content: ''; position: absolute; left: -10px; top: 50%; width: 44px; height: 12px; margin-top: -6px; background: linear-gradient(var(--line) 0 4px, var(--mist) 4px 8px, var(--line) 8px); }
+.daft-flap::after { content: ''; position: absolute; right: 0; bottom: 0; width: 28px; height: 28px; background: linear-gradient(var(--line) 0 0) 0 0 / 4px 4px no-repeat, var(--gold); clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 86%, 14% 86%, 14% 72%, 28% 72%, 28% 58%, 42% 58%, 42% 44%, 56% 44%, 56% 30%, 70% 30%, 70% 16%, 84% 16%, 84% 0); }
+@media (hover: hover) { .daft-flap:hover { background-color: var(--gold); color: #141b2d; } }
+.daft-flap:focus-visible { z-index: 1; outline-offset: calc(var(--u) * -2); }
+@media (prefers-reduced-motion: no-preference) {
+  .daft-words.is-new { animation: daft-turn 0.24s steps(6, end); }
+  @keyframes daft-turn { from { opacity: 0; translate: 2.5rem 0; } }
+}
+.daft-do { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; }
+.daft-says { grid-column: 1 / -1; font-weight: 700; }
+.daft-says:empty { display: none; }
+html:not([data-scripts]) :is(.daft-do, .daft-screen) { display: none; }   /* without the scripts nothing turns, and there is nothing to find */
+@media (max-width: 56rem) {
+  .daft { grid-template-columns: minmax(0, 1fr); max-width: 40rem; gap: 1.25rem; }
+  .daft-screen, .daft-book { grid-column: 1; grid-row: auto; }
+  .daft-flap { min-height: 3.25rem; padding-inline: max(40px, min(3rem, 13vw)) min(1.75rem, 6vw); }   /* its words clear of the rings, whose size is their own, at any width */
+  .daft-words { font-size: min(1.5rem, 6.2vw); }   /* its longest word, wheelbarrows, is whole at the biggest letters on the smallest phone */
+  .daft-do > .btn { flex: 1 1 auto; width: auto; min-width: 0; padding-inline: 0.75rem; }
+}
+.bank-look-round { margin-top: clamp(3rem, 6vw, 5rem); font-size: clamp(1.75rem, 1.5vw + 1.25rem, 2.5rem); }
+.bank-find { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; flex: 0 1 24rem; min-width: 0; }
+.bank-find-box { flex: 1 1 14rem; min-width: 0; min-height: 3.25rem; padding: 0.6rem 0.8rem; font: 500 1.25rem/1.4 var(--font); letter-spacing: var(--tracking); color: var(--ink); background: var(--card); border: var(--u) solid var(--line); border-radius: 0; }
+.bank-find-box::placeholder { color: var(--ink-soft); opacity: 1; font-size: min(1em, 7vw); letter-spacing: 0; word-spacing: 0; }   /* whole at the biggest letters on the smallest phone */
+html:not([data-scripts]) :is(.bank-find, .bank-loading) { display: none; }
+.bank-found { font-weight: 700; }
+.bank-found:empty { display: none; }
+.bank-loading { margin-top: 1rem; color: var(--ink-soft); }
+.bank-album { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.75rem, 3.5vw, 2.5rem); margin-top: clamp(1.5rem, 3vw, 2rem); }
+.bank-group { min-width: 0; scroll-margin-top: calc(var(--bar-tall) + 1rem); }
+.bank-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; margin-bottom: 0.5rem; }
+/* opened out, a shelf can be a hundred rows long: its name and Close this shelf stay under the bar while it is gone down */
+.bank-group:has(.is-open) > .bank-group-head { position: sticky; z-index: 2; top: var(--bar-tall); padding-block: 0.5rem; background: var(--paper); }
+.bank-group-head h2 { max-width: none; font-size: 1.375rem; }
+.bank-all { flex: none; padding: 0.5rem 0; border: 0; background: none; font-size: 1.0625rem; font-weight: 600; text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.2em; cursor: pointer; }
+/* a shelf: the wood its pictures stand on, their names on the labels along its edge, from one side of the window to the other */
+.bank-shelf { position: relative; margin-inline: calc(50% - 50vw); }
+.bank-row { --wide: 7.5rem; display: flex; margin: 0; padding: 0; list-style: none; }
+.bank-shelf > .bank-row { padding-inline: max(var(--gutter), (100vw - var(--page)) / 2); }
+.bank-shelf > .bank-row { min-height: calc(26 * var(--px) + 4.75rem); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: linear-gradient(var(--card-pic) 0 calc(26 * var(--px) + 1.25rem), #8a5a33 0 calc(26 * var(--px) + 1.25rem + 4px), #6d4526 0); }
+.bank-shelf > .bank-row::-webkit-scrollbar { display: none; }
+.bank-row > li { flex: 0 0 auto; display: flex; min-width: var(--wide); }
+.bank-tile { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 1.25rem 0.35rem 0.75rem; border: 0; background: none; color: #141b2d; text-align: center; cursor: pointer; }
+.bank-pic { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: calc(26 * var(--px)); }
+.bank-px { width: calc(var(--w) * var(--px)); height: calc(var(--h) * var(--px)); image-rendering: pixelated; }
+.bank-row > .is-place { --px: 2px; }
+.is-places .bank-row { --px: 2px; }
+.is-places .bank-pic, .is-place .bank-pic { height: calc(61 * 2px); }
+.is-places .bank-shelf > .bank-row { min-height: calc(61 * 2px + 4.75rem); background-image: linear-gradient(var(--card-pic) 0 calc(61 * 2px + 1.25rem), #8a5a33 0 calc(61 * 2px + 1.25rem + 4px), #6d4526 0); }
+.bank-name { margin-top: calc(4px + 0.6rem); padding: 0.2rem 0.6rem 0.3rem; background: #fffcf2; font-size: 0.9375rem; line-height: 1.25; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 0 #4a2d17; }
+@media (hover: hover) { .bank-tile:hover .bank-name { background: var(--gold); } .bank-tile:hover .bank-pic { translate: 0 calc(var(--px) * -2); } }
+.bank-tile:focus-visible { outline-offset: calc(var(--u) * -1); }
+/* a point anywhere on a card is the card's, never its name's or its drawing's alone: the drawing has no words of its own, so a
+   note about the page (Suggest a change) is about the card, which says which picture it is, and its group's section which group */
+.bank-tile > * { pointer-events: none; }
+/* opened out, and what a search found: every picture on a card of its own, down the page */
+.bank-row.is-open { --tile: 7.5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile)), 1fr)); gap: 0.5rem; }
+.bank-shelf > .bank-row.is-open { background: none; padding-block: 0.25rem; overflow: visible; }
+.is-places .bank-row.is-open { --tile: calc(107 * 2px + 0.7rem); }
+.bank-row.is-open .is-place { grid-column: span 2; }
+.is-places .bank-row.is-open .is-place { grid-column: auto; }
+.bank-row.is-open > li { min-width: 0; }
+.bank-row.is-open .bank-tile { padding: 0.75rem 0.25rem 0.5rem; background: var(--card-pic); }
+.bank-row.is-open .bank-name { margin-top: 0.35rem; padding: 0; background: none; box-shadow: none; white-space: normal; text-wrap: balance; }
+@media (hover: hover) { .bank-row.is-open .bank-tile:hover { box-shadow: inset 0 0 0 var(--u) #141b2d; } }
+.bank-row.is-open .bank-name.is-long { font-size: 0.8125rem; }
+.bank-results { margin-top: 1rem; }
+/* the two keys at a shelf's ends, for a mouse: a finger slides it, and the arrow keys go along it */
+.bank-slide { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .bank-slide { position: absolute; z-index: 1; top: 0; width: 3.5rem; height: calc(26 * var(--px) + 1.25rem); padding: 0; border: 0; background: var(--ink); cursor: pointer; }
+  .is-places .bank-slide { height: calc(61 * 2px + 1.25rem); }
+  .bank-slide::before { content: ''; position: absolute; inset: 0; margin: auto; width: 20px; height: 32px; background: var(--gold); clip-path: polygon(0 0, 20% 0, 20% 12.5%, 40% 12.5%, 40% 25%, 60% 25%, 60% 37.5%, 80% 37.5%, 80% 50%, 100% 50%, 80% 50%, 80% 62.5%, 60% 62.5%, 60% 75%, 40% 75%, 40% 87.5%, 20% 87.5%, 20% 100%, 0 100%); }
+  .bank-slide.is-after { right: 0; }
+  .bank-slide.is-before { left: 0; }
+  .bank-slide.is-before::before { scale: -1 1; }
+  .bank-shelf.has-after:not(:has(.is-open)) .is-after, .bank-shelf.has-before:not(:has(.is-open)) .is-before { display: block; }
+}
+.bank-none { display: grid; justify-items: start; gap: 0.5rem; margin-top: clamp(2rem, 4vw, 3rem); }
+.bank-none-says { font-size: 1.375rem; font-weight: 700; }
+/* one picture, large: eight screen pixels to one of its own, or as big as fits */
+.bank-look { width: min(32rem, 100vw - 1.5rem); max-width: none; max-height: calc(100dvh - 1.5rem); padding: 0; border: 0; background: var(--card); color: var(--ink); overflow: auto;
+  box-shadow: 0 0 0 var(--u) var(--line); }
+.bank-look::backdrop { background: rgba(4, 7, 14, 0.55); }
+.bank-look-in { --pad: 1.5rem; display: grid; justify-items: start; gap: 1rem; padding: var(--pad); container-type: inline-size; }
+.bank-look-in > .comfort-head { justify-self: stretch; }
+.bank-look-pic { display: flex; align-items: flex-end; justify-content: center; justify-self: stretch; min-height: calc(26 * 8px + 3rem); padding: 1.5rem 1rem; background: var(--card-pic); }
+.bank-look-px { width: calc(var(--w) * 8px); height: calc(var(--h) * 8px); max-width: 100%; image-rendering: pixelated; }
+.bank-look-pic.is-place { min-height: 0; padding: 0.75rem; }
+.bank-look-pic.is-place .bank-look-px { width: 100%; height: auto; }
+.bank-look-says { font-size: 1.375rem; font-weight: 700; }
+.bank-look-words { color: var(--ink-soft); }
