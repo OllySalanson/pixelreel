@@ -206,15 +206,34 @@ describe('the critic', () => {
   });
 
   // told to leave out those it did not mend it lost count, 3 times in 30; one lost among those it copies puts every one after it over the wrong words
-  it('never puts one scene\'s picture over another\'s words, nor a card for a stage', () => {
+  it('never puts one scene\'s picture over another\'s words, nor a card for a stage, and asks for them once more', () => {
     const right = better(), late = [right[0], right[0], ...right.slice(1, -1)], early = [...right.slice(1), right.at(-1)];
-    for (const pictures of [late, early]) assert.deepEqual(mendedReel(reel, { pictures }).mended.scenes.map((scene) => scene.picture), reel.scenes.map((scene) => scene.picture));
+    for (const pictures of [late, early]) {
+      assert.match(mendedReel(reel, { pictures }).problems.join(' '), /picture 2 is not scene 2's own/);
+      assert.deepEqual(mendedReel(reel, { pictures }, { partly: true }).mended?.scenes.map((scene) => scene.picture) ?? reel.scenes.map((scene) => scene.picture), reel.scenes.map((scene) => scene.picture));
+    }
     assert.deepEqual(mendedReel(reel, { pictures: right }).mended.scenes[1].picture, right[1], 'and its own is taken');
     const card = right.map((picture, i) => (i === 1 ? { type: 'icon', icon: 'coins' } : picture));
-    assert.deepEqual(mendedReel(reel, { pictures: card }).mended.scenes[1].picture, reel.scenes[1].picture);
+    assert.match(mendedReel(reel, { pictures: card }).problems.join(' '), /picture 2 is not/);
     // two scenes nearly alike: one that is made as the other already is stays its own
     const twins = { ...reel, scenes: [reel.scenes[1], { ...reel.scenes[1], picture: { ...reel.scenes[1].picture, moves: reel.scenes[1].picture.moves.slice(0, 1) } }] };
     assert.deepEqual(mendedReel(twins, { pictures: [twins.scenes[0].picture, twins.scenes[0].picture] }).mended.scenes[1].picture, twins.scenes[0].picture);
+  });
+
+  it('takes a scene made nearly all afresh, where it waits for that scene\'s words, and asks again where its things are no list', () => {
+    const of = (things, cues) => ({ type: 'stage', place: 'plain', things: things.map(([id, is, spot]) => ({ id, is, spot })), moves: cues.map(([on, cue]) => ({ do: 'pulse', on, cue })) });
+    const scene = (say, picture) => ({ title: 'It', caption: 'It is.', say, picture });
+    const two = { format: 'pixelreel/1', title: 'A router', scenes: [scene('Pull the plug out, and count to ten.', of([['a', 'letter', 'left'], ['b', 'bee', 'right']], [['a', 'the plug']])), scene('Then push it in, and wait for the lights.', of([['c', 'clock', 'left'], ['d', 'house', 'right']], [['c', 'the lights']]))] };
+    const afresh = of([['p', 'tree', 'middle']], [['p', 'the plug'], ['p', 'count to ten']]);
+    assert.deepEqual(mendedReel(two, { pictures: [afresh, two.scenes[1].picture] }).mended.scenes[0].picture, afresh);
+    for (const bad of [{ things: {} }, { things: 'x' }, { moves: {} }]) assert.ok(mendedReel(two, { pictures: [{ ...two.scenes[0].picture, ...bad }, two.scenes[1].picture] }).problems.length);
+  });
+
+  it('keeps what was good in the first answer, where the second never comes', async () => {
+    // one picture of six was a card, all six were asked for again, and with no answer to that the reel lost five that were right (25 Dec 2026)
+    const pictures = better().map((picture, i) => (i === 3 ? { type: 'icon', icon: 'coins' } : picture)), client = standIn([{ faults: ['scene 2: it stands wrong'], pictures }]);
+    const { raw } = await createCritic({ client: { messages: { create: async (params) => { if (client.asked.length) throw new Error('the line is down'); return client.messages.create(params); } } } })(reel);
+    assert.deepEqual([client.asked.length, raw.scenes[1].picture, raw.scenes[3].picture], [1, better()[1], reel.scenes[3].picture]);
   });
 
   it('may move a stage to a place from the picture bank, which the reel is handed', async () => {

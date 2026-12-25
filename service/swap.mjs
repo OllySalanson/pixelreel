@@ -227,10 +227,12 @@ export async function broughtOn(raw, adds, filled) {
   return { raw: so, made };
 }
 
-/** Reel `raw` without the drawings no stage of it names any more, so that a swap never fills the room a reel has for them. */
+/** Reel `raw` without the drawings no picture of it names any more, so that a swap never fills the room a reel has for them. */
 export function tidied(raw) {
   if (!raw.drawings) return raw;
-  const named = new Set(raw.scenes.flatMap(({ picture: p }) => (p?.type === 'stage' ? [p.place, ...(p.things ?? []).map((thing) => thing?.is), ...(p.moves ?? []).map((move) => move?.what)] : itemsOf(p).map((item) => item.icon))));
+  // wherever a picture names one: a slant's gondola (its `ways`) was left out, and the reel could not be recorded at all (25 Dec 2026)
+  const named = new Set(), look = (at) => { if (typeof at === 'string') named.add(at); else if (at && typeof at === 'object') Object.values(at).forEach(look); };
+  raw.scenes.forEach(({ picture: p }) => look(p?.type === 'stage' ? [p.place, ...(p.things ?? []).map((thing) => thing?.is), ...(p.moves ?? []).map((move) => move?.what)] : p));
   const left = { ...raw, drawings: Object.fromEntries(Object.entries(raw.drawings).filter(([name]) => named.has(name))) };
   if (!Object.keys(left.drawings).length) delete left.drawings;
   return left;

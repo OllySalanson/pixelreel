@@ -15,8 +15,8 @@ import { clipLookup, ReelError } from '../src/reel.js';
 import { drawsNobody, moods, nobodyIn, realIn, stillKept, tidySaid } from '../src/grave.js';
 import { drawingOf, STAGE_MAX } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { flagsNow, plainCards, saysName, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
-import { leftBehind, reworded, shownOn, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
+import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
@@ -27,6 +27,7 @@ import { DANGER, filmPromise, filmTrouble, gravest, inTurns, isFine, makersMomen
 import { WONT_SAYS } from './try.mjs';
 import { widest } from './namewidth.mjs';
 import { matchedIn } from './match.mjs';
+import { asPictured } from './words-went.mjs';
 import { REACHES } from './reach.mjs';
 import { isLetter, quotesFor, readPaper } from './slips.mjs';
 import { wantedList } from './wanted.mjs';
@@ -618,33 +619,6 @@ function wholeCopy(files) {
 function keptStill(before, after) {
   const kept = stillKept(before, after);
   return kept === after ? after : tidied(kept);
-}
-
-/** Every name and word that `picture` shows: what stands, goes and hangs in it, and what is written there. */
-const shownIn = (picture) => [...shownOn(picture), picture?.place, ...(picture?.things ?? []).map((thing) => thing?.is), ...(picture?.moves ?? []).map((move) => move?.what), ...(picture?.items ?? []).map((item) => item?.icon), picture?.icon].filter((one) => typeof one === 'string');
-
-/**
- * Reel `raw`, whose pictures were looked at and changed since it was `before` (the swapper, the critic), with a scene as it was pictured
- * before where what was changed was for words that go as the fact check puts it right (`words`, mendsOf in facts.mjs): a pat of butter stood
- * beside a burnt hand as the voice said to hold it under cool water (25 Dec 2026). Every other change stays: a trophy that is a belt now is one still where "nine years" becomes "eight".
- */
-function asPictured(raw, before, words) {
-  if (!before || raw === before || before.scenes?.length !== raw?.scenes?.length) return raw;
-  const mended = withWords(before, words), said = (scene, shows) => [scene.title, scene.caption, scene.say, ...shows].filter(Boolean).join(' . ');
-  const goes = (scene, i) => {
-    const line = words.find((one) => one.scene === i + 1), was = before.scenes[i];
-    if (!line || JSON.stringify(scene.picture) === JSON.stringify(was.picture)) return false;
-    const old = said(was, Object.keys(line.shows ?? {})), now = said(mended.scenes[i], Object.values(line.shows ?? {})), there = new Set(shownIn(was.picture));
-    return shownIn(scene.picture).some((one) => !there.has(one) && one.split(/[^\p{L}\p{N}]+/u).some((word) => (word.length > 2 || /\d/.test(word)) && saysName(old, word) && !saysName(now, word)));
-  };
-  if (!raw.scenes.some(goes)) return raw;
-  const back = tidied({ ...raw, drawings: { ...raw.drawings, ...before.drawings }, scenes: raw.scenes.map((scene, i) => (goes(scene, i) ? { ...scene, picture: before.scenes[i].picture } : scene)) });
-  try {
-    reelFromData(back);
-    return back;
-  } catch {
-    return { ...raw, drawings: before.drawings, scenes: raw.scenes.map((scene, i) => ({ ...scene, picture: before.scenes[i].picture })) };   // more drawings than a reel carries
-  }
 }
 
 export class Reels {
@@ -1637,7 +1611,7 @@ export class Reels {
     let facts = !found || found.refused ? 'unchecked' : 'passed', mended = null, took = null;
     if (found?.words.length) {
       const withThem = (words) => {
-        const so = withWords(asPictured(raw, before, words), words);
+        const so = withWords(asPictured(raw, before, words, this.bank), words);
         return status.checked ? withChecked(so, status.checked, status.language ?? 'english') : so;   // its last caption is the service's own
       };
       const takes = (words) => {
@@ -2907,7 +2881,7 @@ export class Reels {
         // the pictures the bank lacked are drawn while Peter records (drawMissing)
         const drawn = this.drawMissing(id, status.drawing, inTurn);
         // a reel with its pictures put right is kept with the words as they are: the fact check may have mended those since it was looked at
-        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(asPictured(raw, looksAt, facts.words), facts.words) : raw));
+        const keepPictures = (raw) => this.put(id, 'reel.json', JSON.stringify(facts ? withWords(asPictured(raw, looksAt, facts.words, this.bank), facts.words) : raw));
         // and then a picture that shows something else than the words mean is put right (swap.mjs), and the critic looks at the
         // pictures as they then are, still while Peter records: pictures only, so the recording stands (critic.mjs)
         // (not at a kept reel read afresh by somebody else, adopt(): they looked when that was made)
