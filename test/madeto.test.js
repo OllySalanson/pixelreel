@@ -13,7 +13,7 @@ describe('being made to marry, or to be cut (madeto.js)', () => {
     for (const words of [
       'im being forced into a marriage', 'my parents are making me marry my cousin', 'my family are taking me abroad to get married', 'they want me to marry someone i dont know', 'My dad is forcing me to get married',
       'i dont want to marry him but my family say i have to', 'my sister is being sent to pakistan to marry a man she has never met', 'my uncle has found me a husband and i dont want him', 'i was married off when i was 16',
-      'my friend is 15 and her dad is taking her to somalia to be married', 'dad says im engaged to his friends son', 'nobody asked me if i wanted a husband', 'they wont let me go school anymore til im married', 'help forced marrige'
+      'my friend is 15 and her dad is taking her to somalia to be married', 'dad says im engaged to his friends son', 'nobody asked me if i wanted a husband', 'they took me to pakistan and my uncle says i have to marry him', 'they wont let me go school anymore til im married', 'help forced marrige'
     ]) assert.equal(troubleIn(words), 'marry', words);
     for (const words of [
       'my mum says I will be cut this summer', 'my aunt says all girls have to be cut', 'they are going to do fgm on my little sister', 'my gran says i have to be cut to be clean', 'they cut me when i was 8 and i never told anyone',
@@ -38,6 +38,11 @@ describe('being made to marry, or to be cut (madeto.js)', () => {
       assert.match(JSON.stringify(troubleWords(kind, 'GB-ENG', NOON).first), /999/);
       assert.ok(callsFirst(kind) && KINDS.includes(kind) && tellsOfThem(kind) && goesAway(kind) && goesAway(kind, true), `${kind}: on no list, and kept for nobody else`);
     }
+  });
+
+  it('knows somebody whose clock says only that they are in the United Kingdom', () => {
+    assert.ok(rings('cut', 'GB').includes(HELPLINES.fgmClinics.find), 'as most are, and the line says where those clinics are');
+    assert.equal(rings('marry', 'GB')[0], '020 7008 0151');
   });
 
   it('gives the number that answers now: another out of hours, and the one to ring from abroad where they have been taken there', () => {
