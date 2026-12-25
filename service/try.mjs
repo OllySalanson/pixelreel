@@ -69,12 +69,20 @@ const endsTrimmed = (words) => words.split('\n').map((line) => {
 const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
 
 const BARE = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.){1,4}(?:com|org|uk|ie|scot|wales|cymru|london|gov|edu|eu|info)(?:\/\S*)?$/i, NO_SITE = /^(?:co|org|gov|ac|nhs|ltd|me|sch)\.uk$/i;
+/**
+ * Names that are words to everybody, and to whoever writes a reel: "booking.com" typed alone asks what it is, and most of these turn a reader of pages away, which would leave no reel
+ * at all (25 Dec 2026). Any other name is opened, as "mybakery.co.uk" taken for words had a bakery made up for it: add only what the whole country knows.
+ */
+const KNOWN = new Set(('airbnb aldi apple argos asda asos autotrader boots booking change chatgpt currys deliveroo disneyplus dropbox duolingo ebay etsy expedia fortnite google gofundme gumtree ikea '
+  + 'johnlewis just-eat justgiving klarna lidl microsoft minecraft moneysavingexpert monzo netflix openai paypal rightmove roblox sainsburys screwfix shein skyscanner snapchat spotify temu tesco '
+  + 'thetrainline ticketmaster tripadvisor trustpilot uber ubereats vinted whatsapp wikipedia zoopla').split(' '));
+const known = (note) => KNOWN.has(/^(?:www\.)?([a-z\d-]+)\.(?:com|co\.uk|org)\/?$/i.exec(note)?.[1].toLowerCase());
 /** A line that asks for something: beside "Come to our sale on Saturday, free cake", an address is a part of what is said. */
 const ASKS = /\?["'\u201d\u2019)]*$|^\W*(?:what|who|how|why|when|where|which|is|are|can|does|do|please|explain|summari[sz]e|tell|show|read|make|turn)\b/i;
-/** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link; but "amazon.com", which nobody here can read, is the name of a thing to explain. */
+/** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link; but "amazon.com", which nobody here can read, and "booking.com" are the names of things to explain. */
 const addressed = (said) => {
   const note = said.replace(/[.,]$/, '');
-  return !BARE.test(note) || NO_SITE.test(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? said : `https://${note}`;
+  return !BARE.test(note) || NO_SITE.test(note) || known(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? said : `https://${note}`;
 };
 /** The notes a note is (apartFromLinks), with such an address on a line beside what is asked of it too. */
 const withAddress = (note) => {

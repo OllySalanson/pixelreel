@@ -156,6 +156,9 @@ describe('what a visitor asks for', () => {
       assert.equal(tidyAbout(typed), link);
     }
     for (const words of ['amazon.com', 'facebook.com', 'youtube.com', 'tiktok.com', 'node.js', 'what is gov.uk', 'mybakery.co.uk and its cakes', 'e.g.', 'St. Ives', 'ann@example.com', 'v2.0', 'report.pdf', 'Mr.Bean']) assert.deepEqual(tidyFirstNotes([words]), [words]);
+    // as was every name the whole country knows, whose page would not open: no reel, where the words alone had made one (25 Dec 2026)
+    for (const words of ['booking.com', 'www.monzo.com', 'ChatGPT.com', 'just-eat.co.uk', 'wikipedia.org', 'Netflix.com/']) assert.deepEqual(tidyFirstNotes([words]), [words], words);
+    assert.deepEqual(tidyFirstNotes(['monzo.com/help', 'booking.co', 'notbooking.com', 'uber.mybakery.co.uk']), ['https://monzo.com/help', 'booking.co', 'https://notbooking.com', 'https://uber.mybakery.co.uk'], 'but a page of one is opened, and a name that is only like one');
     assert.throws(() => tidyFirstNotes(['bbc.co.uk/news']), /does not let Pixel Reel read it/, 'and one nobody can read is said at once');
     assert.deepEqual(tidyFirstNotes(['mybakery.co.uk\nwhat do they sell?']), ['https://mybakery.co.uk', 'what do they sell?'], 'with what is asked of it under it');
     assert.deepEqual(tidyFirstNotes(["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"]), ["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"], 'and never in a piece of writing');
