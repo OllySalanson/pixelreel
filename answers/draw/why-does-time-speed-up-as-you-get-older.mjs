@@ -4,8 +4,8 @@ export const question = 'Why does time speed up as you get older?', title = 'TIM
 export const says = [
   'Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it\'s a tenth; at fifty, a fiftieth.',
   'Your brain keeps new things, not routine days. Adult weeks blur together, so looking back, whole months hold little to stretch them out.',
-  'When you\'re young, nearly everything is new, so each day is stored in detail. That\'s why a childhood summer can feel huge, though it lasted weeks.',
-  'You\'re also paying less attention than you did. A child notices every bus ride, while an adult is lost in thought, so time slips past.',
+  'When you\'re young, lots of things are new, and new things stick better. That may be why a childhood summer can feel huge, though it only lasted weeks.',
+  'Grown-ups also pay less attention. A child notices every bus ride, while an adult is lost in thought, so time slips past.',
   'So time isn\'t really speeding up in the moment. It drags in a queue, but in memory a routine year can shrink to almost nothing.',
   'That\'s why new things make time feel longer again. Travel, learn something, take a different route home, and your brain starts keeping proper notes.'
 ];

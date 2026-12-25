@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { createBank } from '../service/bank.mjs';
-import { besideOf, CARD, drawCard, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
+import { createBank, STAND_IN } from '../service/bank.mjs';
+import { besideOf, CARD, drawCard, evened, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
 import { inOurLetters, noPictures } from '../scripts/letters.mjs';
 import { drawingOf } from '../src/stage.js';
 
@@ -29,6 +29,19 @@ describe('the words on it', () => {
     assert.ok(long.lines.at(-1).endsWith('...') && long.lines.every((line) => widthOf(line, long.size) <= 300), long.lines.join('|'));
     const { size, lines } = setWords('A'.repeat(200), 500, 400, widthOf);
     assert.ok(lines.length === 1 && lines[0].endsWith('...') && widthOf(lines[0], size) <= 500 && lines[0].length > 20);
+  });
+
+  it('are broken where the lines come nearest one length, in no more of them, so no little word is left alone', () => {
+    const set = (words, room, deep = 400) => evened(setWords(words, room, deep, widthOf, { most: 100 }), widthOf);
+    assert.deepEqual(set('Toddler with a temperature', 600).lines, ['Toddler', 'with a', 'temperature']);
+    assert.deepEqual([set('Tea', 600).lines, set('How bees make honey', 600).lines], [['Tea'], ['How bees', 'make honey']]);
+    for (const { scenes: [{ title }], ...raw } of [reel('gas-meter'), reel('electric-wire'), reel('starters')]) for (const words of [raw.title, title, `${raw.title} ${title}`]) {
+      const was = setWords(words, 500, 400, widthOf), now = evened(was, widthOf), widest = ({ size, lines }) => Math.max(...lines.map((line) => widthOf(line, size)));
+      assert.deepEqual([now.size, now.lines.length, now.lines.join(' ')], [was.size, was.lines.length, was.lines.join(' ')]);
+      assert.ok(widest(now) <= widest(was));
+    }
+    const cut = setWords('word '.repeat(90).trim(), 500, 400, widthOf);
+    assert.deepEqual(evened(cut, widthOf), cut, 'one too long for its room stays cut where it was');
   });
 
   it('say how long it lasts as the player does', () => {
@@ -69,6 +82,23 @@ describe('what a reel is about', () => {
     const beside = (...things) => { const raw = { format: 'pixelreel/1', title: 'Why keys fit', scenes: [{ caption: 'A.', say: 'A.', picture: stage(['key', 'Key'], ...things) }] }; return besideOf(raw, subjectOf(raw, bank), bank); };
     assert.equal(beside(['tree'], ['woman', 'You'], ['reelie']), null, 'a tree with no name, somebody, and Reelie');
     assert.deepEqual(beside(['tree'], ['padlock', 'Lock'])?.rows, drawingOf('padlock')?.rows ?? undefined);
+  });
+
+  it('is never the empty card of a thing nobody has drawn, big or small (25 December 2026)', () => {
+    const note = { format: 'pixelreel/1', title: "Mum's note for Biscuit", drawings: { biscuit: STAND_IN }, scenes: [{ title: 'One', caption: 'Feed her.', say: 'Feed Biscuit twice a day.',
+      picture: { type: 'stage', place: 'plain', things: [{ id: 'a', is: 'biscuit', label: 'Biscuit' }, { id: 'b', is: 'house', label: 'Home' }] } }] };
+    assert.equal(subjectOf(note, bank).is, 'house');
+    assert.equal(besideOf(note, subjectOf(note, bank), bank), null);
+    note.scenes[0].picture.things.pop();
+    assert.equal(subjectOf(note, bank), null, 'and with nothing else, only what to press');
+  });
+
+  it('is found in a reel with somebody real in it, who is a marble bust with no name of its own', () => {
+    const february = { format: 'pixelreel/1', title: 'Why February is short', real: ['Julius Caesar'], scenes: [{ title: 'One', caption: 'Romans changed it.', say: 'Julius Caesar changed the calendar.',
+      picture: { type: 'stage', place: 'plain', things: [{ id: 'a', is: 'calendar', label: 'Calendar' }, { id: 'b', is: 'man', label: 'Julius Caesar' }] } }] };
+    const about = subjectOf(february, bank);
+    assert.equal(about.is, 'calendar');
+    assert.ok(besideOf(february, about, bank).rows.length > 8, 'and may stand beside it');
   });
 
   it('is nothing at all where somebody has died, or nobody is to be drawn', () => {
@@ -113,9 +143,36 @@ describe("a reel's own picture", { skip }, () => {
     assert.deepEqual(sizeOf(await drawCard(tea)), CARD);
   });
 
+  it('shows the whole of a big picture nothing stands alone in, and never its name over the top of it (25 December 2026)', async () => {
+    for (const name of ['butterfly-tornado', 'how-chatgpt-talks', 'dark-matter', 'what-bitcoin-is']) {
+      const raw = reel(name);
+      assert.equal(subjectOf(raw, createBank()), null);
+      assert.ok((await drawCard(raw, { seconds: 80 })).equals(await drawCard(raw, { seconds: 80, still: 0 })), name);
+    }
+  });
+
   it('says how long it lasts only once that is known, and draws a whole scene where the scene is the joke', async () => {
     const wire = reel('electric-wire'), [bare, timed, whole] = [await drawCard(wire), await drawCard(wire, { seconds: 42 }), await drawCard(wire, { whole: true })];
     assert.ok(!bare.equals(timed) && !bare.equals(whole));
+  });
+
+  it('has no pale lines between the pixels of a whole scene, nor of a drawn one', async () => {
+    // at 3.75 to a pixel every cartoon sent from the picture bank had a grid over it, and so had four of the site's own (25 Dec 2026)
+    const { createCanvas, loadImage } = await import('@napi-rs/canvas');
+    for (const [name, how, from] of [['dark-matter', {}, 260], ['gas-meter', { whole: true }, 0]]) {
+      const card = await loadImage(await drawCard(reel(name), how)), g = createCanvas(CARD.width, 200).getContext('2d'), seen = new Set();
+      g.drawImage(card, 0, -from);
+      const { data } = g.getImageData(0, 0, CARD.width, 200);
+      for (let at = 0; at < data.length; at += 4) seen.add((data[at] << 16) | (data[at + 1] << 8) | data[at + 2]);
+      assert.ok(seen.size < 100, `${name}: ${seen.size} colours`);
+    }
+  });
+
+  it('is Reelie where a reel is about Pixel Reel, and what somebody chose for one with nothing in it to say what it is', async () => {
+    assert.deepEqual(subjectOf(reel('pixel-reel'), createBank()).is, 'reelie', 'it was a grid of coloured dots: "pixel" in the bank');
+    const offside = reel('offside-rule');
+    assert.ok(!(await drawCard(offside, { things: ['football'] })).equals(await drawCard(offside)));
+    await assert.doesNotReject(drawCard(reel('time-slows-down'), { things: ['stopwatch', 'twin-ship'] }));
   });
 
   it('leaves out of its name what there are no letters for, which was drawn as empty boxes', async () => {
