@@ -509,11 +509,14 @@ const MAY_BE = 'it may be a photo of a letter or a bill, or of several of its pa
  */
 const ONLY_PART = `If the picture shows only part of something longer (it says "overleaf", "page 1 of 4" or "see section C" and that is not there, a sentence is cut off at the foot, or a letter has no end), say so plainly in the last scene: this is only the part in the photo, there is more on the pages that are not in it, and they should read those too, or add photos of them and make it again. Say what the page says is there, if it does. Never tell them there is nothing to do, or nothing else in it, from part of a letter. Where nothing shows that there is more, say nothing of it.`;
 
+/** And of a letter the black pen has been over (docs/service.md, "And the pen goes first"): a film that told its maker that their own name was blacked out would tell them what they did. */
+const UNDER_BLACK = 'Where a line of it is under a thick black bar, whoever gave it rubbed out what is their own: a name, an address, a number. Never speak of the black, never show it, never say that anything cannot be read for it, and never guess what is under it. Where they will need such a number, say what the letter calls it and where on it to look.';
+
 /** What Claude is told of a Word document's words (`text`) where a big picture stood among them, which only a PDF's are shown with. */
 const picturesOut = (text) => (text?.includes(PICTURE_HERE) ? `\nThe document's words say where a picture stands in it that was not read. If what is in one may matter, say plainly, early on, that the pictures in the document could not be read, and that they can be if it is saved as a PDF and given again. Never guess what one shows.` : '');
 
 /** Words for Claude, with the file that was clipped to the notes (if one was) put before them. */
-const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}` : `${text}${picturesOut(source.file.text)}` }] : text);
+const withFile = (source, text) => (source.file ? [...shown(source.file), { type: 'text', text: source.file.kind === 'picture' ? `${text}\n${ONLY_PART}\n${UNDER_BLACK}` : `${text}${picturesOut(source.file.text)}` }] : text);
 
 /** What to say to Claude for what the visitor gave (see sourceOf in service/try.mjs): the first message's content. */
 function ask(source, read = [], pages = []) {
@@ -522,7 +525,7 @@ function ask(source, read = [], pages = []) {
     case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
-    case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}` }];
+    case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}\n${UNDER_BLACK}` }];
     case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
     case 'next': return withFile(source, nextAsk(source, read, pages));
     case 'notes': return withFile(source, firstAsk(source, read, pages));

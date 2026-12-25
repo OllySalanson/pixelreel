@@ -14,7 +14,7 @@ import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, thr
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
 import { saidIn, sayIn } from './says.js';
-import { asker } from './older.js';
+import { asker, reach } from './older.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { alsoOf, grownOf, noteUrgent, sayUrgent, urgentOf } from './urgent.js';
 import { refusalSays } from './given.js';
@@ -603,8 +603,8 @@ export function startWatching() {
       if (asking || offers) return;
       asking = true;
       try {
-        const res = await fetch(`/r/${id}/next.json`, { cache: 'no-store', headers: placeHeaders() });
-        if (res.ok) { const sent = await res.json(); offers = nextOf(sent.next, triedHere(mine)); stars = sent.stars ?? {}; }
+        const { ok, answer: sent } = await reach(`/r/${id}/next.json`, { cache: 'no-store', headers: placeHeaders() });   // given up in time: one that never came back was the last asked, and its end had no question ever after (25 Dec 2026)
+        if (ok && sent) { offers = nextOf(sent.next, triedHere(mine)); stars = sent.stars ?? {}; }
       } catch { /* not reached: asked for again the next time it plays */ }
       asking = false;
       put();
@@ -639,9 +639,9 @@ export function startWatching() {
     } finally { castGoing = false; }
   };
   const askCast = async () => {
-    const res = await fetch(`/r/${id}/cast.json`, { cache: 'no-store', headers: placeHeaders() });
-    if (!res.ok) throw new Error(`the cast had nothing to say: ${res.status}`);
-    return (await res.json()).says;
+    const { ok, status, answer } = await reach(`/r/${id}/cast.json`, { cache: 'no-store', headers: placeHeaders() });
+    if (!ok || !answer) throw new Error(`the cast had nothing to say: ${status}`);
+    return answer.says;
   };
 
   const playInstead = (retry, question) => {

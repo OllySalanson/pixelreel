@@ -448,7 +448,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
    (data-account and data-left on <html>). What Pixel Reel is, its promises and the example are for somebody new to it */
 #hero-title > :is(.for-out, .for-in, .for-used, .for-paid) { width: auto; max-width: none; margin: 0; padding: 0; color: inherit; background: none; box-shadow: none; }   /* only Watch the answer. has the gold mark */
 :root:not([data-account="in"]) .for-in, #hero-title > :is(.for-used, .for-paid), .just-paid, .starters, .used-now, .watch-joined { display: none; }
-:root[data-account="in"] :is(.for-out, #make > .hero-peek, #make .hero-lead, #make .promises, #make .mynotes-title, #make .mynotes-head) { display: none; }
+:root[data-account="in"] :is(.for-out, #make > .hero-peek, #make .hero-lead, #make .mynotes-title, #make .mynotes-head) { display: none; }
 :root[data-account="in"][data-left="none"] :is(#hero-title > .for-in, #make > .mynotes, #make > .front-start) { display: none; }
 :root[data-account="in"][data-left="none"] #hero-title > .for-used { display: block; }
 :root[data-account="in"]:not([data-left="none"]) #make > .front-start,
@@ -459,7 +459,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
    the tick-box that asks more about a reel looked like something to agree to (four fresh readers, 23 Dec 2026) */
 :root[data-account="in"][data-paying="yes"] #hero-title > .for-in, :root[data-account="in"][data-paying="yes"] #make :is(.left-tag, .mynotes-more) { display: none; }
 :root[data-account="in"][data-paying="yes"] #hero-title > .for-paid { display: block; }
-:root[data-account="in"][data-paying="yes"] #make > .just-paid { display: grid; gap: 0.35rem; margin-bottom: 0.35rem; }
+:root[data-account="in"][data-paying="yes"] #make > .just-paid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; margin-bottom: 0.35rem; }
 .just-paid p { max-width: none; margin: 0; font-size: clamp(1rem, 0.6vw + 0.85rem, 1.25rem); text-wrap: pretty; }
 .just-paid:not([data-leaves]) .just-paid-what { min-height: 1.3em; font-weight: 700; font-size: clamp(1.25rem, 1vw + 1.05rem, 1.5rem); line-height: 1.3; }
 /* the two leaves they paid under (.till-days), small, so that the box and Make it stay on the first screen */
@@ -874,10 +874,11 @@ html.reel-filling { overflow: hidden; }
 /* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
 .reel-title, .reel-words p { unicode-bidi: plaintext; }
 /* a made reel's player keeps room for words as long as its longest scene's, unseen (`held`, art in service/site.mjs), and
-   for two lines, so its script putting them in moves nothing (round 80, Lee; round 108). Only where the box stands beside
-   the player: on a narrower screen the box stands under it, so the page changes shape anyway, and the room would be empty */
+   for two lines, so its script putting them in moves nothing (round 80, Lee; round 108). On a narrower screen the box stands under
+   the player, and the page of one being made changes shape anyway: no room there for that one. But on the page of a reel that is ready
+   everything under the picture went down as the script came, five seconds in on a slow phone, under the thumb of whoever was sent it (25 Dec 2026) */
 @media (min-width: 62rem) { .reel-words:has(> [data-held]) { min-height: 2lh; } }
-@media (max-width: 61.99rem) { .reel-words > [data-held] { display: none; } }
+@media (max-width: 61.99rem) { #watch:not([data-state="ready"]) .reel-words > [data-held] { display: none; } }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
@@ -1094,6 +1095,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
   & .reel-keys:not(.as-four) > .reel-play > .on::before { content: ''; display: inline-block; width: 0.75em; height: 0.86em; margin-inline-end: 0.55em; vertical-align: -0.06em; background: currentColor;
     clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
   & .reel-keys:not(.as-four, .no-long) > .reel-play > .on::after { content: attr(data-long); display: inline-block; min-width: 4.9em; margin-inline-start: 0.7em; font-weight: 500; font-size: 1.0625rem; text-align: start; }   /* its room kept from the first */
+  & .reel-keys:not(.as-four, .no-long) > .reel-play > .on:not([data-long])::after { content: attr(data-room); visibility: hidden; }   /* and as wide as it will be, before the script says it */
   &.is-pressed .reel-keys:not(.as-four) > .reel-play > .on { visibility: hidden; }
   &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting'; content: 'Starting' / ''; grid-area: 1 / 1; }
 }
@@ -2155,6 +2157,7 @@ html[data-paper="night"] .mynotes-make.is-empty:not(:disabled) { --bg: var(--car
    (usability test, 12 Dec 2026: they were three to six screens down the home page, and Sam, Jo and Maureen looked for them here) */
 .promises { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; }
 :root[data-last]:not([data-account="in"]) .promise-start, .promises li[hidden] { display: none; }   /* No sign-up to start: not once it has asked for one (LAST, door.js) */
+:root[data-account="in"] .promises { display: none; }   /* nor any of them to whoever has signed in, who may pay every month: they stood beside each reel of theirs (25 Dec 2026) */
 .promises li { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; color: var(--box-ink); }
 .promises .px { flex: none; width: 2rem; height: auto; }   /* two to one, as the pictures in the box are */
 /* What the box says is under it, beside the player as under it: the panel grows downwards from its name,
@@ -2382,6 +2385,7 @@ html[data-paper="night"] :is(.account, .you, .plans-page) { --box-ink: var(--cre
 :is(.you-card, .till-pay, .own-end) .you-small { font-size: 1rem; color: var(--ink-soft); overflow-wrap: anywhere; }
 .own-end { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 2.5rem; align-items: start; }
 .you:has(#own-end:not([hidden])) #you-title { display: none; }   /* the step has big words of its own, as the one before paying does */
+.own-end .account-form { grid-template-columns: minmax(0, 1fr); }   /* on the narrowest phone, in the biggest and widest letters, it went 19 pixels into the margin (25 Dec 2026) */
 .own-end h1 { max-width: none; font-size: clamp(2.6rem, 4.2vw + 1rem, 4.75rem); line-height: 1.06; letter-spacing: -0.025em; }
 :is(.own-end, .till-pay) h1:focus { outline: none; }   /* only for a screen reader to begin at */
 .till-pay .btn[aria-disabled="true"] { opacity: 0.6; cursor: default; }   /* until its tick is ticked (askSure, till.js) */
@@ -2470,11 +2474,11 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   :is(.seat-many, .seat-price) { margin-inline: -0.3rem; }
   .seat > .btn { width: calc(100% - 0.1rem); padding-inline: 0.1rem; }
 }
-@container plans (width < 21rem) {
-  .sofa { --film: 1.5px; }
+@container plans (width < 22.5rem) {   /* every phone narrower than 360: "Start free" broke in two from 336 to 352 */
   .seat > .btn, .seat-many { font-size: 0.9375rem; }
   .seat-price { font-size: 0.875rem; }
 }
+@container plans (width < 21rem) { .sofa { --film: 1.5px; } }
 /* a phone whose browser's own bars leave little of it: every key still on the first screen */
 @media (max-height: 44rem) { @container plans (width < 40rem) {
   .sofa { padding-top: 0.4rem; }
@@ -2594,7 +2598,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .own-end h1 { font-size: 2.25rem; }
   .own-end canvas { justify-self: center; width: auto; max-width: calc(100% - var(--u) * 4); max-height: 30svh; }
   .own-end .account-form { gap: 0.5rem; }
-  .own-end-keys { display: grid; grid-template-columns: 1fr 1fr; }
+  .own-end-keys > .btn { flex: 1 1 7rem; }   /* two of a width in one row, or a row each where the letters are too wide for that */
 }
 /* Cloudflare's robot check, where it wants a press: under the box, or in the account panel, as wide as it is */
 .mynotes-check, .account-check { min-height: 4.1rem; }
@@ -2992,6 +2996,9 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   .faq summary { font-size: 1.1875rem; padding: 1rem 1.1rem; }
   .faq details p { padding: 0 1.1rem 1.1rem; }
 }
+/* a reel's keys before the player's script has measured them (setKeys, player.js), at the widths where it finds they share a row only with Turn over sound off:
+   the four of the home page's first reel stood on two rows, and all that is under it jumped up 56 pixels as it woke (25 Dec 2026) */
+@media (min-width: 22.5rem) and (max-width: 26.8rem) { .reel-keys.at-first .reel-sound > span > span { display: block; } }
 
 /* on the narrowest phones the player's buttons are a touch smaller, to stay on one row */
 @media (max-width: 23.5rem) {

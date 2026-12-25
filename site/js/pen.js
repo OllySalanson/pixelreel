@@ -7,7 +7,7 @@
 import { calm } from './calm.js';
 import { lookers } from './beside.js';
 import { redrawn } from './maker.js';
-import { LOOKED_AT } from './whose.js';
+import { LOOKED_AT, whoseSeen } from './whose.js';
 
 /** How many of the pen's own squares go across a photo, and how big its tip is, in squares: a line of a letter's words is about two of them tall. */
 const ACROSS = 96, TIP = { w: 3, h: 4 };
@@ -53,7 +53,9 @@ export const partSays = (n, all) => (all < 2 ? '' : `${n + 1} of ${all}`);
  * Where each of photos `files` has the name and address of whoever its letter was sent to: [{ page, bars }], one for the address and one for the name after
  * "Dear", as Undo takes them back, `bars` the corners of each line in shares of the photo's width and height. None where none is a letter to somebody, or this browser cannot look.
  */
-export async function spotsOn(files, look = whoseOn) {
+export async function spotsOn(files, look = whoseOn, theirs = {}) {
+  const { looks = [] } = theirs;
+  theirs.looks = looks;
   const each = await Promise.all(files.map(async (file, page) => {
     let size = null;
     const pixels = async () => {
@@ -66,11 +68,17 @@ export async function spotsOn(files, look = whoseOn) {
         return g.getImageData(0, 0, width, height);
       } finally { photo.close(); }
     };
-    const { address = [], dear = [] } = await look(pixels).catch(() => null) ?? {};   // where it cannot, it is theirs to do, as ever
-    return [address, dear].filter((bars) => bars.length).map((bars) => ({ page, bars: bars.map((bar) => bar.map(([x, y]) => [x / size[0], y / size[1]])) }));
+    const looking = Promise.resolve(look(pixels)).catch(() => null);   // where it cannot, it is theirs to do, as ever
+    looks.push(looking);
+    let whose = await looking;
+    if (whose?.seen) { const to = await toWhom(looks); if (to) whose = whoseSeen(whose.seen, to); }
+    const { address = [], dear = [], numbers = [] } = whose ?? {};
+    return [address, dear, numbers].filter((bars) => bars.length).map((bars) => ({ page, bars: bars.map((bar) => bar.map(([x, y]) => [x / size[0], y / size[1]])) }));
   }));
   return each.flat();
 }
+/** Whose a letter is, as the first of its pages to say so has it (`to`: whoseOf), once one of the `looks` at them has found it; null where none does. */
+const toWhom = (looks) => new Promise((ok) => { let left = looks.length; for (const one of looks) one.then((whose) => { if (whose?.to) ok(whose.to); else if (!--left) ok(null); }); });
 const whoseOn = lookers();
 /** What looks for the name on a photo is there by the time one is chosen. */
 export const penReady = () => whoseOn.ready();
