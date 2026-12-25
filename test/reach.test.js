@@ -59,7 +59,7 @@ describe('how far an answer holds, by rule', () => {
       assert.ok(!sameInCountry(question), question);
       assert.deepEqual(spotOf({ said: 'country', question, reel: says('So it is.'), place: 'GB-ENG' }), { place: 'GB-ENG', whole: false }, question);
     }
-    for (const question of ['How do you get a passport?', 'What is the King\'s job?', 'How does a sail work?', 'What is a suede shoe?', 'How do I move a wardrobe?']) assert.ok(sameInCountry(question), question);
+    for (const question of ['How do you get a passport?', 'What is the King\'s job?', 'How does a sail work?', 'What is a suede shoe?', 'How do I move a wardrobe?', 'What age do babies start walking?', 'What age do puppies lose their teeth?']) assert.ok(sameInCountry(question), question);
   });
 
   it('is local for a reel that says so, whatever it was asked', () => {

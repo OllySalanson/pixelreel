@@ -128,7 +128,9 @@ describe('who to ring', () => {
       assert.match(page(asked, 'GB-NIR'), irish, asked);
       for (const place of ['GB', 'GB-ENG', 'GB-WLS']) assert.match(page(asked, place), /^https:\/\/www\.gov\.uk\//, `${asked}: ${place}`);
     }
-    assert.equal(helpFor('a sheriff officer has put a letter through my door'), 'bailiffs');
+    assert.equal(helpFor('a sheriff officer has put a letter through my door'), 'sheriff officers');
+    assert.notEqual(helpFor('cardiac arrest what do i do'), 'arrest');
+    assert.equal(helpFor('can i be arrested for this'), 'arrest');
   });
 
   it('may be made more urgent by what the reel says, as its writer knows what somebody only described, and never less', () => {
