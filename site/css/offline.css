@@ -6,14 +6,42 @@
 .offline > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(42rem, 54%)); grid-template-rows: auto 1fr; gap: 0 clamp(2rem, 5vw, 4.5rem); }
 .offline h1 { max-width: 9em; font-size: min(clamp(2.5rem, 5vw, 4.75rem), 12vw); line-height: 1.06; }
 .offline h1 span { display: block; }
-.offline .lead { margin-top: 1rem; }
+/* three things to try, a number to each as on the board of How it works */
+.offline-try { display: grid; gap: 0.7rem; margin: 1.25rem 0 0; padding: 0; list-style: none; counter-reset: try; font-size: 1.25rem; font-weight: 500; line-height: 1.35; }
+.offline-try li { display: grid; grid-template-columns: 1.9rem minmax(0, 1fr); gap: 0.75rem; max-width: 26em; counter-increment: try; }
+.offline-try li::before { content: counter(try); display: grid; place-items: center; width: 1.9rem; height: 1.7rem; font: 1.375rem/1 var(--pixel); color: var(--ink); background: var(--gold); box-shadow: 0 var(--u) 0 0 var(--gold-lip); }
+.offline-says .row { margin-top: 1.75rem; }
 .offline-reel { grid-area: 1 / 2 / span 2; align-self: center; }
 .offline-reel .poster { --cast: rgba(20, 27, 45, 0.16); }
 .offline-reel .poster-title { font-size: clamp(1.25rem, 2vw, 1.625rem); }
-.offline-ways .row { margin-top: 1.75rem; }
+/* its Play is a key with its word on it, right across, where other posters have a small one in the corner */
+.offline-reel .poster::before, .offline-reel .poster::after { display: none; }
+.offline-reel .poster > .poster-meta { margin-right: var(--side); min-height: 0; padding-top: 0.2rem; margin-top: 0; }
+.offline-play { display: flex; align-items: center; justify-content: center; gap: 0.55em; min-height: 3.5rem; margin: 0.9rem calc(var(--side) + var(--u)) calc(var(--u) * 2); font-size: 1.375rem; font-weight: 700; color: #141b2d; background: var(--gold); box-shadow: 0 calc(var(--u) * -1) 0 0 #05080f, calc(var(--u) * -1) 0 0 0 #05080f, var(--u) 0 0 0 #05080f, 0 var(--u) 0 0 var(--gold-lip), calc(var(--u) * -1) var(--u) 0 0 #05080f, var(--u) var(--u) 0 0 #05080f, 0 calc(var(--u) * 2) 0 0 #05080f; }
+.offline-play::before { content: ''; width: 0.75em; height: 0.86em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
+
+/* Reelie on top of the picture with his coat hanger: he is the handle of the slider laid over him, which has nothing of its own to see */
+.aerial { position: relative; z-index: 1; container-type: inline-size; aspect-ratio: 320 / 62; margin-inline: calc(var(--u) * 2); }
+.aerial-top { position: absolute; inset: 0 0 auto; width: 100%; height: auto; image-rendering: pixelated; pointer-events: none; }
+.aerial-dial { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; cursor: grab; touch-action: pan-y; }
+.aerial-dial:active { cursor: grabbing; }
+.aerial-dial::-webkit-slider-runnable-track { height: 100%; background: none; }
+.aerial-dial::-moz-range-track { height: 100%; background: none; }
+.aerial-dial::-webkit-slider-thumb { appearance: none; width: 13.75cqw; height: 100%; border-radius: 0; background: none; }
+.aerial-dial::-moz-range-thumb { width: 13.75cqw; height: 100%; border: 0; border-radius: 0; background: none; }
+.aerial-dial:focus-visible { outline: none; }
+.aerial-dial:focus-visible::-webkit-slider-thumb { outline: var(--u) solid var(--focus); }
+.aerial-dial:focus-visible::-moz-range-thumb { outline: var(--u) solid var(--focus); }
+/* what he says, or what is on: beside him, on the side with room for it */
+.aerial-says { position: absolute; bottom: 5cqw; left: calc(16cqw + var(--at, 0.08) * 86.25cqw); max-width: 58cqw; padding: 0.15rem 0.6rem 0.25rem; font: 1.375rem/1.1 var(--pixel); color: #141b2d; background: #fdf6e3; box-shadow: 0 0 0 calc(var(--u) / 2) #141b2d; pointer-events: none; }
+.aerial-says.is-left { left: auto; right: calc(100cqw + 2.25cqw - (13.75cqw + var(--at, 0.08) * 86.25cqw) + 13.75cqw); }
+.poster > .aerial-fuzz { position: absolute; top: 0; left: 0; width: 100%; image-rendering: pixelated; pointer-events: none; }
+html:not([data-scripts]) :is(.aerial, .aerial-fuzz) { display: none; }
+
+.offline-ways > p:first-child { margin-top: 1.5rem; }
 .offline-ways > p { margin-top: 1.25rem; max-width: 26em; color: var(--ink-soft); }
 /* on a laptop's short window the picture gives way, never its Play key */
-@media (min-width: 60.01rem) { .offline-reel { width: min(100%, max(20rem, (100svh - 17rem) * 16 / 9)); justify-self: end; } }
+@media (min-width: 60.01rem) { .offline-reel { width: min(100%, max(20rem, (100svh - 23rem) * 16 / 9)); justify-self: end; } }
 @media (max-width: 60rem) {
   .offline > .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .offline-reel { grid-area: auto; margin-top: 1rem; }

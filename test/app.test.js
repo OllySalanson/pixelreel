@@ -2,15 +2,19 @@
 // when there is no internet (site/js/sw.js, run here with stand-ins for the browser's
 // parts), what a phone is told about it (the manifest), and the page that shows how to add it.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { appManifest, robotsTxt, SITE_PAGES, sitemapXml, sitePage } from '../service/site.mjs';
 import { bareJs, staticFile } from '../service/static.mjs';
+import { fuzzOver, scenesOn, tunedTo } from '../site/js/aerial.js';
 import { BACK_MS, deviceName, deviceOf, pagesAmong, startBack } from '../site/js/app.js';
+import { CHANNELS, DRAWINGS } from '../site/js/channels.js';
 import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster } from '../site/js/kept.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 import { KEPT_BEFORE } from '../site/js/stored.js';
+import { createKit } from '../src/kit.js';
+import { fakeContext } from './fake-canvas.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
 const ORIGIN = 'https://reels.example';
@@ -770,7 +774,7 @@ describe('a reel kept on the device', () => {
   it('is a button away on that page, from under Try again, once there is one to show', () => {
     // round P14 on a phone: under the test card, the reels kept were more than a screen down on a phone, with nothing at the top to say so
     const offline = sitePage('offline', ORIGIN);
-    assert.match(offline, /Try again<\/a>\s*(?:<!--[^>]*-->\s*)?<a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels<\/a>\s*<a class="btn btn-paper btn-big" href="\/">Back to the start<\/a>/);
+    assert.match(offline, /Try again<\/a>\s*(?:<!--[^>]*-->\s*)?<a class="btn btn-paper btn-big" href="#kept" data-to-kept hidden>Your kept reels<\/a>/);
     const kept = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.match(kept, /list\.closest\('section'\)\.hidden = false;\n.*\n {2}for \(const way of document\.querySelectorAll\(`a\[data-to-kept\]\[href="#\$\{list\.closest\('section'\)\.id\}"\]`\)\) way\.hidden = false;/,
       'shown with the reels it leads to, and only then');
@@ -1093,5 +1097,35 @@ describe('adding Pixel Reel to a phone', () => {
     const reel = JSON.parse(readFileSync(root('reels/site-offline/reel.json'), 'utf8'));
     assert.doesNotMatch(JSON.stringify(reel), /https?:/);
     assert.ok(existsSync(root('reels/site-offline/audio/manifest.json')), 'recorded');
+    // and says its three things in writing too, for whoever has not got a minute
+    assert.equal([.../<ol class="offline-try">([\s\S]*?)<\/ol>/.exec(offline)[1].matchAll(/<li>/g)].length, reel.scenes.filter(({ title }) => /^\d\. /.test(title)).length);
+  });
+
+  it('has an aerial on top of its picture that finds what else is on, and hides nothing from whoever leaves it be', () => {
+    const start = Number(/class="aerial-dial" type="range" min="0" max="100" step="1" value="(\d+)"/.exec(offline)[1]);
+    assert.deepEqual(tunedTo(start), { i: 0, signal: 1 }, 'where it starts, the page\'s own cartoon is as clear as can be');
+    for (const [i, { spot, says }] of CHANNELS.entries()) {
+      assert.deepEqual(tunedTo(spot), { i, signal: 1 });
+      if (i) assert.match(says, /^[A-Z].{5,40}\.$/);
+      if (i) assert.equal(tunedTo((spot + CHANNELS[i - 1].spot) / 2).signal < 0.5, true, 'there is fuzz between one and the next');
+    }
+    // the drawings are the bank's own
+    const bank = readdirSync(root('bank/pictures')).flatMap((file) => readFileSync(root(`bank/pictures/${file}`), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)));
+    for (const [name, { rows, colours }] of Object.entries(DRAWINGS)) {
+      const own = bank.find((one) => one.name === name);
+      assert.deepEqual({ rows, colours }, { rows: own.rows, colours: own.colours }, name);
+    }
+    const scenes = scenesOn();
+    assert.equal(scenes.length, CHANNELS.length - 1);
+    for (const scene of scenes) { const g = fakeContext(); scene.draw(6, createKit(g), scene); assert.ok(g.rects.length > 100); }
+  });
+
+  it('puts fuzz over the picture only where the aerial has lost it, and never changes it all at once', () => {
+    const cells = (t, signal) => { const all = new Set(); fuzzOver({ rect: (colour, x, y) => all.add(`${colour} ${x} ${y}`) }, t, signal); return all; };
+    assert.equal(cells(1, 1).size, 0);
+    const [now, next] = [cells(1, 0), cells(1.12, 0)];
+    assert.equal(now.size, 80 * 45);
+    assert.ok([...next].filter((one) => !now.has(one)).length < now.size / 3, 'it shimmers and does not flash');
+    assert.ok(cells(1, 0.6).size < now.size * 0.6);
   });
 });
