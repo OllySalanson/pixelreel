@@ -118,6 +118,15 @@ describe('a reel in another website\'s frame', () => {
     assert.match(html, /<p class="reload">Not working\? <a class="whole" href="">Load it again<\/a><\/p>/);
   });
 
+  it('is as any reel is once it fills the screen, its words under its picture, and shows where the keyboard is on the night round it', () => {
+    // the frame's own size for the picture outranked the full screen's: at 1366 x 768 it was as tall as the screen, and lay over the reel's name and every word of it (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    const sized = [...css.matchAll(/^ *(\.embed-in > \.reel[^{]*canvas[^{]*)\{[^}]*\bwidth:/gm)].map(([, one]) => one.trim());
+    assert.ok(sized.length >= 2, String(sized));
+    for (const one of sized) assert.match(one, /^\.embed-in > \.reel:not\(\.is-full\) /, 'only while it does not fill the screen');
+    assert.match(css, /\n\.page-embed \{ --focus: #ffffff; background: var\(--night\);/, 'dark blue on the night, 2.3 to 1, before');
+  });
+
   it('says before Play that nobody has checked it, where its own page says so, and tells a screen reader why one does not play', () => {
     assert.equal(saysFirst({ help: { unchecked: true, says: null, page: null } }), 'Nobody has checked this reel yet.');
     for (const play of [{}, { help: { unchecked: false, page: { name: 'the NHS' } } }]) assert.equal(saysFirst(play), '');
