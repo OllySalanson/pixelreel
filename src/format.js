@@ -321,7 +321,7 @@ export function reelSchema() {
       language: { enum: LANGUAGES, default: 'english', description: "The language the reel's words are written in. The player's own buttons and words are then in it too, and a browser reads it aloud in a voice of that language." },
       tone: {
         enum: TONES, default: 'plain',
-        description: 'How it is to be told. "grave" for a genocide, slavery, a massacre, a famine, terror, a disaster or a death that people living now remember or may be grieving: still, quiet pictures only. "calm" for older deaths and wrongs, and for what to do when somebody has died: its own pictures, with nothing ticked, cheered or joked in them. Leave it out for anything else.'
+        description: 'How it is to be told. "grave" for a genocide, slavery, a massacre, a famine, terror, a disaster or a death that people living now remember or may be grieving: still, quiet pictures only. "calm" for older deaths and wrongs, for a life with a great wrong in it that is remembered for what they did all the same, for a war or a quarrel between peoples that is still going on, and for what to do when somebody has died: its own pictures, with nothing ticked, cheered or joked in them. Leave it out for anything else.'
       },
       real: {
         type: 'array', maxItems: REAL_MAX.count, items: { type: 'string', minLength: 1, maxLength: REAL_MAX.letters },

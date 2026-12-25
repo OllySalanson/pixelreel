@@ -71,10 +71,11 @@ reads the words in the device's own voice, not the storyteller's.
 - Where the reel is about a genocide, slavery, a massacre, a famine, terror, a disaster, or a death that
   people living now remember or may be grieving, add `"tone": "grave"`: still, quiet pictures on one dark
   backdrop, people as grey figures. What else may stand on it is at the end of `stage.md`; anything else is
-  its label alone, and no move is shown. No Reelie and no joke.
+  its label alone, and no move is shown but a `count`, whose number stands large over whoever it counts. No
+  Reelie and no joke.
 - Where it tells of older deaths and wrongs that are taught in school (the Black Death, the Titanic), of a
-  life with a great wrong in it that is remembered for what they did all the same (Harriet Tubman), or of
-  what to do when somebody has died, add `"tone": "calm"`: its own pictures, with no tick, cross, cheer,
+  life with a great wrong in it that is remembered for what they did all the same (Harriet Tubman), of a war
+  or a quarrel between peoples that is still going on, or of what to do when somebody has died, add `"tone": "calm"`: its own pictures, with no tick, cross, cheer,
   confetti, burst or Reelie in them.
 - Any other reel has no `tone`, one about a scientist, an inventor or an artist too.
 

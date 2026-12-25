@@ -554,7 +554,7 @@ describe('somebody\'s own first name', () => {
       [['Attlee', 'Roosevelt', 'Uncle Joe'], 'The Big Three', 'Churchill and Roosevelt called Stalin Uncle Joe.', 'In 1945 it was Attlee who came home as leader.'],
       [['Flagg', 'Uncle Sam'], 'The poster', 'Uncle Sam pointed at you from a poster in 1917.', 'It was drawn by Flagg, who used his own face.'],
       [['Grandma Moses', 'Caldor'], 'Grandma Moses', 'Grandma Moses took up painting at 78, in 1938.', 'A man called Caldor bought them all.'],
-      [['Rosa Parks', 'Parks', 'Blake'], 'Rosa', 'Happy birthday, Rosa Parks. In 1955 she kept her seat.', 'It was Blake who drove the bus.', 'Happy birthday, Rosa!'],
+      [['Rosa Parks', 'Parks', 'Blake', 'Rosa Parks, 1955'], 'Rosa', 'Happy birthday, Rosa Parks. In 1955 she kept her seat.', 'It was Blake who drove the bus.', 'Happy birthday, Rosa!'],
       [['Sir David', 'Attenborough', 'Richard'], 'Sir David', 'Happy 100th birthday, Sir David Attenborough, born in 1926.', 'His brother Richard Attenborough made films.'],
       [['Marie Curie', 'Curie', 'Becquerel'], 'Marie', 'Happy birthday, Marie Curie, born in 1867.', 'She worked with Becquerel.'],
       [['Mildred Hill', 'Patty Hill', 'Mildred'], 'Who wrote Happy Birthday?', 'Two sisters, Patty and Mildred Hill, wrote the tune in 1893.', 'It became Happy Birthday to You, the best known song there is.'],
