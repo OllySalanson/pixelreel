@@ -40,6 +40,8 @@
 // prints, for the three days GitHub keeps them. It asks GitHub how it is going once a minute: an account may ask
 // so many times an hour, and ten visits asking every ten seconds had it turned away (24 Dec 2026).
 //
+// Every visit leaves the seller's line out of its stills, films and words by itself (scripts/left-out.mjs).
+//
 // It needs nothing but Node and the GitHub command line, signed in. The repository is public:
 // put no key, no real person's name or address and nothing private in a visit, its log or its pictures.
 import { execFileSync } from 'node:child_process';
@@ -91,6 +93,13 @@ if (!on) {
     .find(([tip]) => tip === commit)?.[1]
     .replace('refs/heads/', '');
   if (!branch) stop(`No branch on GitHub ends at ${commit.slice(0, 8)}. Push it first: git push origin HEAD:refs/heads/visit/<a name>`);
+}
+
+// It runs the visit as that branch has it, so one from before every visit left the seller's line out is not started.
+try {
+  api(`contents/scripts/left-out.mjs?ref=${encodeURIComponent(branch)}`);
+} catch {
+  stop(`${branch} has no scripts/left-out.mjs, which every visit goes with. Join main into it and push it again.`);
 }
 
 // GitHub answers with the run it started, so nobody else's can be taken for it.
