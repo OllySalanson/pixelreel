@@ -93,4 +93,7 @@ if (page) {
   for (const wall of page.querySelectorAll('.asked-wall')) startWall(wall);   // and the day's three over it (today.js)
   const reelie = page.querySelector('.asked-reelie');   // on top of the whole wall, and not of the front page's cut of it
   if (reelie) startLooking(reelie);
+  // the day's question over the front page's cut, which goes where its script is lost: for a lost one the page is loaded afresh, and a photo just put in the box went with it
+  const today = page.querySelector('.asked-cut > .today');
+  if (today) import('./today.js').catch(() => { today.hidden = true; document.querySelector('.promise-today')?.remove(); });   // and the way to it from under the box
 }
