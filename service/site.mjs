@@ -498,7 +498,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  * for the longest and none of it moves what is under them, then or the moment it can be played.
  * It is drawn as its script will leave it (site/js/watch.js): no Play, its buttons off (`off`:
  * so too one that could not be made), and the name it has while Claude writes it out of sight,
- * for the script to put what was asked for in its place (round 108: for a moment as the page
+ * for the script to put what was asked for in its place, and the room, unseen, for how `long` a made one is, which its script says on the key that plays it (round 108: for a moment as the page
  * opened, a reel being made looked ready to play, and was called Your reel, then all of that
  * changed at once). It has Stop too, out of sight, which the script shows under what the wait says to whoever asked for
  * the reel on this device while Claude writes it (usability test N1; STOP_WORDS).
@@ -511,7 +511,7 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  */
 export const STOP_WORDS = 'Stop and change my question';
 
-export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
+export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
   const intro = waiting ? wholeHtml(waitingFor({ state: waiting.state, narrator: waiting.who }).words) : escapeHtml(keepStarts(own));
@@ -534,9 +534,9 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
-  <div class="reel-keys">
+  <div class="reel-keys at-first">
     <button class="reel-back" type="button"${keyOff}>Back</button>
-    <button class="reel-play" type="button"${keyOff}><span class="on">Play</span><span>Pause</span><span>Again</span></button>
+    <button class="reel-play" type="button"${keyOff}><span class="on"${long ? ` data-room="${escapeHtml(long)}"` : ''}>Play</span><span>Pause</span><span>Again</span></button>
     <button class="reel-next" type="button"${keyOff}>Next</button>
     <button class="reel-sound" type="button"${keyOff}><span class="on">${keyIcon(SOUND_ICONS.on)}${soundHtml(SOUND_WORDS.on)}</span><span>${keyIcon(SOUND_ICONS.off)}${soundHtml(SOUND_WORDS.off)}</span></button>${waiting ? `
     ${stepsHtml(stepOf({ state: waiting.state }))}` : ''}
@@ -1051,7 +1051,7 @@ function art(kind, name, scale, values = {}) {
   // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [] }) : playerHtml(name);
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], long: made ? values.reellong : null }) : playerHtml(name);
   if (kind === 'mynotes') return notesHtml(name === 'first', { shown: values.here === 'on', again: values.againshown, voice: values.voicekey, door: Boolean(values.door), signUp: values.doorsignup === 'on', free: values.freepromise, cost: name === 'first' ? values.doorcost : '', ask: values.doorask, waiting: ['queued', 'writing', 'recording'].includes(values.reelstate) });
   if (kind === 'banked') return spriteSvg(banked(name).rows, { colours: banked(name).colours, scale: Number(scale) || 4 });
   const sprite = kind === 'icon' ? ICONS[name] && { rows: ICONS[name] } : SPRITES[name];
@@ -1424,9 +1424,13 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   if (name === 'privacy' && !markdown) Object.assign(links, shredSays({ door: doorOn, other }), { docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/privacy.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
   if (name === 'delete') Object.assign(links, leaveSays({ door: doorOn, spriteSvg }));
   if (name === 'credits') Object.assign(links, { crowd: crowdHtml(NARRATORS, links.here === 'on' ? readers(narrators, usual) : [], spriteSvg), docreel: watch, inwords: inWords(pageFacts(readFileSync(siteFile('pages/credits.md'), 'utf8')).body.replace(/^# .+$/m, '')) });
+  // A page names its own styles where they are used, and they go in its head. Safari and Firefox paint what stands under a stylesheet that is still coming, without
+  // it: Examples was a bare list of underlined words till its own came, and Back to the front page landed 1,100 pixels over where it was left (25 Dec 2026).
+  const styles = [];
   const main = (markdown
     ? (name === 'terms' ? `<link rel="stylesheet" href="/site/css/answer.css">\n<link rel="stylesheet" href="/site/css/terms.css">\n<article class="doc rules">\n${termsComic(inWords(body))}\n</article>` : `<article class="doc">\n${inWords(body)}\n</article>`).replace('</h1>', () => `</h1>${watch}`)
-    : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2');
+    : fill(dropComments(body), links)).replace(/(>[\w.]+@)([\w.]+<\/a>)/g, '$1<wbr>$2')
+    .replace(/[ \t]*(<link rel="stylesheet" href="[^"]+">)\n?/g, (line, style) => { if (!styles.includes(style)) styles.push(style); return ''; });
   const ahead = (fetch ?? facts.fetch ?? '').split(/\s+/).filter(Boolean).map((file) => `<link rel="preload" as="fetch" crossorigin href="${escapeHtml(file)}">`);
   const code = codeVersion();
   return ofVersion(fill(markHere(dropComments(readFileSync(siteFile('layout.html'), 'utf8')).replaceAll('{{examples}}', links.examples), path), {
@@ -1441,6 +1445,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     // and those of the page's own script; before them all, the script of what the page is a picture of, and its pictures, which run and come before the rest of it is awake
     scripts: (facts.art ?? '').split(' ').filter(Boolean).map((file) => `<link rel="ahead" ${file.endsWith('.png') ? 'as="image"' : 'as="fetch" crossorigin'} fetchpriority="high" href="${escapeHtml(file)}">\n`).join('') + scriptsAhead(facts.first, '/site/js/main.js', facts.module),
     first: facts.first ? `<script type="module" src="${escapeHtml(facts.first)}"></script>\n` : '',
+    styles: styles.map((style) => `${style}\n`).join(''),
     ahead: ahead.join('\n'),
     title: escapeHtml(title),
     shared: escapeHtml(shared ?? title),

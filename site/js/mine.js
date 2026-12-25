@@ -449,6 +449,19 @@ export async function learnNames(storage, plays, draw, waits = SAID_MS) {
 /** The states of a reel still being made. */
 const MAKING = ['writing', 'queued', 'recording'];
 
+/** What each poster is called with nothing drawn on it. */
+const unsigned = new WeakMap();
+
+/**
+ * Calls `poster` by the `sign` on its picture too, before when it came: "How to read your gas meter. Recording. Today". A picture says nothing to a screen reader, so whoever
+ * listens was told of a reel still being made, or gone, or that could not be, as of any other (25 Dec 2026). In small letters, as capitals may be spelled out; with no sign, by its name alone.
+ */
+export function nameWithSign(poster, sign = null) {
+  if (!unsigned.has(poster)) unsigned.set(poster, poster.getAttribute('aria-label') ?? '');
+  const name = unsigned.get(poster), title = poster.querySelector('.poster-title')?.textContent.trim() ?? '', at = name.startsWith(title) ? /^[.?!]?/.exec(name.slice(title.length))[0].length + title.length : name.length;
+  poster.setAttribute('aria-label', sign ? `${name.slice(0, at)} ${sign[0]}${sign.slice(1).toLowerCase()}.${name.slice(at)}` : name);
+}
+
 /** Puts the picture of reel `id` in its poster (reelPoster), from what the service says of it (askPlay). */
 function drawPicture(poster, id, plays) {
   return askPlay(plays, id).then((play) => {
@@ -470,8 +483,10 @@ function drawPicture(poster, id, plays) {
       const sign = !play || (hushed && play.state === 'ready') ? null : play.state === 'gone' ? 'THIS REEL HAS GONE' : play.state === 'failed' ? 'NO REEL THIS TIME'
         : play.state === 'ready' ? CANNOT_PLAY.sign : MAKING.includes(play.state) ? waitingFor(play).sign : null;
       if (sign) px.sign(sign, W / 2, 136, 16, ['gone', 'failed', 'ready'].includes(play.state) ? '#ebeac5' : '#ffcc4d');
+      nameWithSign(poster, sign);
       return;
     }
+    nameWithSign(poster);
     canvas.dataset.reel = id;
     startShots(poster);
   });
