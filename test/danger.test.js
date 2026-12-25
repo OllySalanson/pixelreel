@@ -9,7 +9,7 @@ import { DANGERS, dangerPages } from '../site/js/danger-words.js';
 import { callsNow } from '../site/js/official.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { emergencyIn, reelTrouble, troubleIn } from '../site/js/trouble.js';
-import { noteUrgent, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { noteUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { workOf } from './work-of.js';
 
 // All made up for this: nobody typed any of it. `held` was counted and never read while the rules were made, so it is the fair measure
@@ -101,6 +101,22 @@ describe('a danger now', () => {
       'my phone is burning a hole in my pocket', 'my shirt is flaming red', 'my jacket potato is burning', 'my dress has little flames on the sleeves', 'my teacher set my imagination alight', 'my dad put the bins out after the fire']) assert.equal(dangerIn(words), null, words);
   });
 
+  it('tells nobody who is out of a fire to shut themselves in, whoever else is trapped, and everybody who is in it', () => {
+    for (const words of ['my house is on fire and my cat is trapped inside', 'the house is on fire i got out but my dad is trapped', 'house on fire my mum is trapped upstairs', 'theres a fire next door and the old lady is trapped', 'fire at my house im outside but my brother is stuck inside', 'the kitchen is on fire and my little sister cant get out',
+      'i got out but my dog is trapped the house is on fire', 'next doors on fire and there kids are trapped', 'theres a car on fire and the man is trapped', 'help me my dad is trapped the house is on fire']) assert.ok(['fire', 'blaze', 'wayout'].includes(dangerIn(words)), `${words}: ${dangerIn(words)}`);
+    for (const words of ['im trapped in my room theres fire on the stairs', 'me and my cat are trapped the house is on fire', 'were stuck in the bedroom theres smoke under the door', 'i cant get out theres a fire in the hall', 'house is on fire and my kids are trapped up here with me', 'trapped in my flat fire outside the door', 'no way out the house is on fire', 'my little brother and me are trapped theres a fire',
+      'me my husband and the kids are trapped the house is on fire', 'help me and my dad are trapped the house is on fire', 'my kids are trapped in the bedroom and the stairs are on fire we cant get out']) assert.equal(dangerIn(words), 'shutin', words);
+    for (const words of ['theres a fire drill and im trapped in the toilet', 'how do firefighters get people out who are trapped in a fire']) assert.equal(dangerIn(words), null, words);
+  });
+
+  it('is no car crash where a hand hit somebody at home, and is one where a car did, or it was a stranger', () => {
+    // each was told to turn off the engine and put the hazard lights on (25 Dec 2026)
+    for (const words of ['i hit my wife', 'he hit my mum', 'he hit my son', 'she hit my daughter', 'someone hit my son', 'i just hit my son and i feel awful', 'he has hit my mum again', 'he hit my mum\nwhat do i do']) assert.notEqual(emergencyIn(words), 'crash', words);
+    assert.deepEqual(['he hit my mum', 'he hit my son', 'i hit my wife'].map(troubleIn), ['child', 'home', 'talk'], 'which leaves who to ring about it');
+    for (const words of ['someone hit my nan', 'someone hit my friend what do i do', 'i hit my girlfriend', 'i hit my sister']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, 'talk'], `${words}: nor is anybody left with nothing`);
+    for (const words of ['i hit a man', 'i hit my son with the car', 'someone hit my dad and drove off', 'i hit a cyclist', 'i was reversing and i hit my daughter', 'someone hit my son and he is unconscious', 'he hit my mum on the crossing', 'a car hit my son', 'he hit my dad on his bike']) assert.equal(emergencyIn(words), 'crash', words);
+  });
+
   it('is missed about one time in five by lines it never saw, and stops hardly an ordinary question', () => {
     const missed = known.danger.filter((words) => !told(words)), unseen = held.danger.filter((words) => !told(words));
     assert.ok(missed.length <= known.danger.length * 0.07, `${missed.length} of ${known.danger.length}`);
@@ -108,6 +124,13 @@ describe('a danger now', () => {
     const wrong = known.ordinary.filter(told), stopped = held.ordinary.filter(told);
     assert.ok(wrong.length <= known.ordinary.length * 0.005, `${wrong.length} of ${known.ordinary.length}: ${wrong.join(' | ')}`);
     assert.ok(stopped.length <= held.ordinary.length * 0.01, `${stopped.length} of ${held.ordinary.length}`);
+  });
+
+  it('tells nobody on a railway line of cables or of leaving the car, and nobody not to go to a baby in the bath, and leaves every other card as it is', () => {
+    // each had what is wrong for whoever typed it (25 Dec 2026)
+    for (const words of ['a man is lying on the railway line', 'theres a man lying on the train tracks', 'a boy is walking on the train tracks', 'my baby is drowning', 'help my baby is drowning', 'my baby is drowning in the tub', 'my toddler went under the water in the tub']) assert.equal(dangerIn(words), 'trapped', words);
+    assert.deepEqual(['theres a power line down on the railway line', 'a man touched the overhead wire on the railway line', 'a man is lying on the railway line and the wire is sparking', 'my car is stuck on the level crossing', 'my car is stuck on the train tracks', 'the man in the wheelchair is stuck on the train tracks', 'my dad is sitting on the railway line and a train is coming', 'someone is lying on the train tracks electrocuted', 'he is lying on the railway line he touched the third rail', 'my toddler is drowning in the river', 'my baby fell in the river', 'a kid is drowning in the sea'].map(dangerIn),
+      ['wire', 'live', 'wire', 'crossing', 'crossing', 'crossing', 'crossing', 'crossing', 'live', 'water', 'water', 'water']);
   });
 
   it('leaves somebody hurt at home, or by somebody they know, to who to ring about that', () => {
@@ -124,6 +147,38 @@ describe('a danger now', () => {
       assert.ok(took < 400, `${words.slice(0, 20)}: ${Math.round(took)} ms`);
     }
     for (const nothing of [null, undefined, '', 7]) assert.equal(dangerIn(nothing), null);
+  });
+});
+
+describe('what is added to the rules (also-danger.js)', () => {
+  it('never changes what the rules hear: every line in these tests has the card it had', () => {
+    // mending the rules themselves lost nearly as many cries as it found (25 Dec 2026), so they are the floor
+    const ill = JSON.parse(readFileSync(new URL('./fixtures/urgent.json', import.meta.url), 'utf8')), all = [...known.danger, ...held.danger, ...ill.known.emergency, ...ill.held.emergency];
+    const typed = ['danger', 'urgent'].flatMap((name) => [...readFileSync(new URL(`./${name}.test.js`, import.meta.url), 'utf8').matchAll(/'((?:[a-zA-Z0-9 ,.?]|\\'){8,160})'/g)].map(([, words]) => words.replace(/\\'/g, "'")));
+    let cards = 0;
+    for (const words of new Set([...all, ...typed])) {
+      const kind = urgentIn(words), danger = kind === 'harm' ? null : dangerIn(words), heard = danger ?? kind;
+      if (!callsNow(heard)) continue;
+      cards++;
+      const got = emergencyIn(words);
+      // somebody touched, or whom they know, is their own trouble, as before (emergencyIn)
+      if (got !== heard) assert.ok(got === 'harm' || danger === 'crime', `${words}: ${heard}, ${got}`);
+    }
+    assert.ok(cards > 1000, `${cards} cards`);
+  });
+
+  it('hears somebody on a railway line, under the water or not moving once they were hit, and nobody in a toy, a photo, a debt or a parking fine', () => {
+    for (const words of ['there is a woman walking on the railway line', 'a boy is asleep on the train tracks', 'my friend is sat on the train tracks and wont move', 'someone is on the train tracks', 'my sister is stood on the railway line she wont come off', 'an old man has wandered onto the railway', 'a lady has fallen on the tracks at the station', 'im on the train tracks and i cant get off', 'drunk man asleep on the train line', 'someone has jumped in front of a train', 'my mate jumped in front of the train', 'my brother is lying on the train tracks he touched the live rail',
+      'hes under the water', 'my son is under the water help', 'baby under the water in the tub', 'baby slid under the water', 'my mate is under water', 'a man hit my dad and he isnt moving', 'he hit my poor old mum and shes just lying there', 'someone hit my son and he wont get up', 'he hit my sister and shes bleeding']) assert.equal(emergencyIn(words), 'trapped', words);
+    for (const words of ['why are there stones on train tracks', 'is it illegal to walk on the railway line', 'my son loves playing with his train tracks', 'my toy train is stuck on the track', 'can i get a photo on the train tracks', 'a man is on the railway line and my train is late', 'the kids are sitting on the train tracks rug', 'my son is stood on the train tracks at the soft play', 'my brother jumped in front of a train last year',
+      'someone jumped in front of my train how long will it be delayed', 'he is under water with his mortgage', 'hes under the water at swimming lessons', 'under the water song', 'they hit my dad with a parking fine', 'i hit my brother and he wont talk', 'he hit him and he is on the floor', 'my dad is on the railway', 'my son is sitting on the train track and wont share', 'my toddler is standing on the train track and crying it is a wooden one', 'what is the painting of the woman lying on the tracks', 'i hit him in fifa and hes knocked out', 'how do level crossings work', 'my grandad is standing on the railway line in this photo']) assert.ok(!told(words), words);
+  });
+
+  it('hears gas, a fire, a crash and a pram in the water in the few words somebody has', () => {
+    for (const [kind, ...lines] of [['gas', 'smell gas', 'gas leak', 'gas smell help', 'weve got gas leaking in the kitchen', 'weve got gas leakin out the cooker', 'i can smell gas the boiler was serviced last week'], ['fire', 'fire in the kitchen', 'fire in kitchen', 'a fire in my bedroom', 'fire at next doors and the kids cant get out', 'FIRE IN THE KITCHEN', 'fire in my bedroom', 'this is not a drill the kitchen is on fire'], ['shutin', 'fire cant get out', 'i cant get out fire', 'fire. nan in wheelchair. cant get out.', 'fire me and my son cant get out', 'fire downstairs my mum is asleep cant get out', 'fire at the bottom of the stairs mum and dad asleep cant get out', 'kids are here with me cant get out fire', 'i cant get out theres a fire'], ['pan', 'chip pan fire'], ['clothes', 'mummys on fire'],
+      ['crash', 'been in a car crash', 'my mum has been in a car crash what do i do'], ['water', 'the pram has rolled into the water with the baby in', 'the pram went in the canal my son is in it', 'pram rolled in the river baby inside']]) for (const words of lines) assert.equal(emergencyIn(words), kind, words);
+    for (const words of ['my baby has got gas', 'ive got gas what helps', 'is it normal that the gas is hissing in the hob', 'is gas coming into the house cheaper than electric', 'smell gas meaning', 'fire in the kitchen poem', 'gordon ramsay fire in the kitchen', 'fire in the hole meaning', 'chip pan fires how do they start', 'fire in the pub quiz', 'fire tv stick wont let me out of the app cant get out', 'fire tablet is in kids mode and my son cant get out', 'fire exit blocked at work and we cant get out', 'fire emblem my brother cant get out', 'in my dream i cant get out theres a fire', 'how would i know if gas is leaking in my house', 'my empty pram rolled into the canal and my baby needs a new one', 'i was playing minecraft and my house just caught fire', 'i can smell gas my farts are bad',
+      'been in a car crash whose insurance pays', 'theres been a car crash on eastenders', 'how do car crashes happen', 'the pram rolled into the pond at the golf course']) assert.ok(!told(words), words);
   });
 });
 
