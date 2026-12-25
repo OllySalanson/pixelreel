@@ -128,6 +128,11 @@ describe('who to ring', () => {
       assert.match(page(asked, 'GB-NIR'), irish, asked);
       for (const place of ['GB', 'GB-ENG', 'GB-WLS']) assert.match(page(asked, place), /^https:\/\/www\.gov\.uk\//, `${asked}: ${place}`);
     }
+    // a letter somebody gave, which has the page for a whole subject: "Debt and money" under one payment missed read as calling its reader a debtor (25 Dec 2026)
+    const under = (topic, place) => helpOf({ from: { what: 'letter' }, topic, made: { place }, facts: 'passed' }).page;
+    assert.deepEqual(['GB', 'GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR'].map((place) => [under('bills', place).name, /get-help-with-bills|adviceni/.test(under('bills', place).url)]), Array(5).fill(['If you cannot pay a bill', true]));
+    for (const topic of ['bills', 'money', 'law', 'health']) assert.equal(new Set(['GB-ENG', 'GB-SCT', 'GB-WLS', 'GB-NIR'].map((place) => under(topic, place).url)).size, 4, `${topic}: each nation has its own`);
+    for (const topic of ['bills', 'money']) assert.doesNotMatch(under(topic, 'GB').name, /debt/i);
     assert.equal(helpFor('a sheriff officer has put a letter through my door'), 'sheriff officers');
     assert.notEqual(helpFor('cardiac arrest what do i do'), 'arrest');
     assert.equal(helpFor('can i be arrested for this'), 'arrest');
