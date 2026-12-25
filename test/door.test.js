@@ -1261,8 +1261,8 @@ describe('the website with the front door on', () => {
   it('says under the box what the next reel asks of whoever has just made their last without an account, and leaves them the box', () => {
     const page = (more = {}, name = 'reel') => sitePage(name, 'https://reels.example', { door: { ...door, free: { most: 5, period: 'month' }, ...more }, values: { here: 'on', reelid: 'abcdefghijklmnopqrstuv', reeltitle: 'Tea' } });
     const line = (html) => /<p class="mynotes-ask">.*<\/p>/.exec(html)[0], words = (html) => line(html).replace(/<[^>]*>/g, '');
-    assert.equal(words(page()), 'Sign in to make more: 5 free reels every month.');
-    assert.equal(words(page({ free: null })), SIGN_UP_SAYS.more);
+    assert.equal(words(page()), 'Sign in to make more: 5 free reels every month. No card.');
+    assert.equal(words(page({ free: null })), `${SIGN_UP_SAYS.more} No card.`);
     assert.match(line(page()), /<button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in<\/button>/);
     // four keys to join with stood in place of the box, before the reel had been watched: strangers took them for a wall (25 Dec 2026)
     const side = /<aside class="mynotes"[\s\S]*?<\/aside>/.exec(page())[0], css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');

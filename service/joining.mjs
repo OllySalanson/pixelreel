@@ -26,7 +26,7 @@ export function companiesHtml(ways = []) {
  * What they type there is kept while they join, and made then. Four ways to join stood in place of the box, before the reel had been watched, and strangers took them for a wall (25 Dec 2026).
  */
 export const askHtml = ({ free = null }) => `
-  <p class="mynotes-ask"><button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in</button> to make more${offerSays(free).replace(/^(?=.)/, ': ') || '.'}</p>`;
+  <p class="mynotes-ask"><button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in</button> to make more${offerSays(free).replace(/^(?=.)/, ': ') || '.'} No card.</p>`;
 
 /** Whether they want emails about new things, never ticked for them; and what joining asks of them and what it does not do. */
 export const joiningHtml = () => `
