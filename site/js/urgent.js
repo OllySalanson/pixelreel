@@ -288,13 +288,18 @@ export function sayUrgent(holder, kind, place = ANYWHERE) {
 const URGENT = 'pixelreel-urgent';
 
 /** Notes for reel `id`'s own page that what it was asked is `kind`, and whether a `grown` up told it of a child (grownUpTells, trouble.js), in `storage` (the tab's sessionStorage, gone with the tab). */
-export function noteUrgent(storage, id, kind, { grown = false } = {}) {
-  try { if (kind || grown) storage?.setItem(URGENT, JSON.stringify({ id, kind, ...(grown ? { grown } : {}) })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
+export function noteUrgent(storage, id, kind, { grown = false, also = null } = {}) {
+  try { if (kind || grown) storage?.setItem(URGENT, JSON.stringify({ id, kind, ...(grown ? { grown } : {}), ...(also ? { also } : {}) })); else storage?.removeItem(URGENT); } catch { /* a browser that keeps nothing: the reel itself says it (service/emergency.mjs) */ }
 }
 
 /** Whether it was noted of reel `id` in this tab that a grown-up told of a child. */
 export function grownOf(storage, id) {
   try { const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null'); return kept?.id === id && kept.grown === true; } catch { return false; }
+}
+
+/** Who was noted of reel `id` in this tab to hurt whoever asked for it, where something else goes first (alsoIn, trouble.js), or null. */
+export function alsoOf(storage, id) {
+  try { const kept = JSON.parse(storage?.getItem(URGENT) ?? 'null'); return kept?.id === id && /^[a-z]+$/.test(kept.also) ? kept.also : null; } catch { return null; }
 }
 
 /** What was noted of reel `id` in this tab (noteUrgent), or null. */

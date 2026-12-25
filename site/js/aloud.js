@@ -43,7 +43,8 @@ export function placedWords(node) {
     }
     if (part.nodeType !== 1) return;
     const tag = String(part.tagName).toUpperCase();
-    if (UNSEEN.has(tag) || part.hidden || part.getAttribute?.('aria-hidden') === 'true' || part.classList?.contains('sr-only') || part.classList?.contains('on-paper') || part.classList?.contains('strip-still')) return;
+    if (UNSEEN.has(tag) || part.hidden || part.getAttribute?.('aria-hidden') === 'true' || part.classList?.contains('sr-only')) return;
+    if (globalThis.getComputedStyle?.(part)?.display === 'none') return;   // of a heading with a form for a phone and one for a computer, only the one on the screen
     for (const child of part.childNodes ?? []) walk(child);
     if (!BLOCKS.has(tag) || !letters.length) return;
     untrail();
