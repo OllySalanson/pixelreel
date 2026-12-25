@@ -90,8 +90,10 @@ const MONEY = [['£', /^(?:pounds?|quid|pfund|livres?|libras?)$/i], ['€', /^eu
 const moneyOf = (word) => MONEY.find(([, any]) => any.test(word))?.[0] ?? '';
 const NOUGHTS = { thousand: 1, million: 2, billion: 3 };
 const PER_CENT = /^(?:%|per ?cent|pour cent|por ciento|por cento|per cento|prozent|procent|procento)(?!\p{L})/iu;
+const TENS = /^(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)$/i, ONES = /^[\s-](?:one|two|three|four|five|six|seven|eight|nine|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)(?!\p{L})/iu;
 /** What stands between two numbers that go together: "between 5 and 10 pounds" is £5 to £10. */
-const LINK = /^(?:-|to|or|and|bis|oder|und|à|ou|et|a|o|u|y|e|en|of|tot|till|until)$/i;
+const LINK = /^(?:-|to|or|and|bis|oder|und|à|au|al|ou|et|a|o|u|y|e|en|of|tot|till|until)$/i;
+const AT_A_TIME = /^(?:at|from|until|till|by|before|after|about|around|opens?|starts?|um|ab|gegen|vor|nach|las|om|vanaf|dès)$/i;
 const MONTHS = ['jan', 'f[eé]v|feb', 'mar|m[aä]r', 'a[vpb]r', 'ma[iy]|mei|mag|mai', 'jun|juin|giu', 'jul|juil|lug', 'aug|ao[uû]|ago', 'sep|set', 'o[ck]t|ott|out', 'nov', 'd[eé][czi]'].map((one) => new RegExp(`^(?:${one})\\p{L}*$`, 'iu'));
 
 /**
@@ -106,14 +108,18 @@ function aboutIt(line, at, across = true) {
   if (!ends) {
     if (NOUGHTS[word(i)]) out.noughts = NOUGHTS[word(i++)];
     if (/^(?:us|australian|canadian)$/.test(word(i))) i++;
-    out.sign = moneyOf(word(i)) || /^\p{Sc}/u.exec(line[i] ?? '')?.[0];
+    out.sign = (word(i + 1) !== 'of' && moneyOf(word(i))) || /^(\p{Sc})[.,;:]?$/u.exec(line[i] ?? '')?.[1];
     if (PER_CENT.test(`${line[i] ?? ''} ${line[i + 1] ?? ''}`)) out.percent = true;
-    if ((out.sign || /^(?:hours?|h|uhr|foot|feet)$/.test(word(i))) && !/[.,;:!?]$/.test(line[i]) && /^\d\d?$/.test(word(i + 1))) out.then = word(i + 1);
+    if ((out.sign || /^(?:hours?|h|uhr|foot|feet)$/.test(word(i))) && !/[.,;:!?]$/.test(line[i]) && /^\d\d?$/.test(word(i + 1))) [out.then, out.lasts] = [word(i + 1), !out.sign];
     if (word(i) === 'and' && word(i + 1) === 'a') out.then = { half: '5', quarter: '25' }[word(i + 2)];
     if (word(i) === 'point' && /^\d+$/.test(word(i + 1))) out.then = word(i + 1);
     const month = MONTHS.findIndex((one) => one.test(word(i) === 'of' ? word(i + 1) : word(i)));
     if (month >= 0) out.month = month + 1;
-    if (/^(?:am|pm|a\.m|p\.m|o.?clock)$/.test(word(i))) out.time = true;
+    // "5 places", which is a number of them
+    if (/\p{L}/u.test(word(i)) && !out.sign && !out.percent && !out.month && !SMALL.has(word(i)) && !LINK.test(word(i)) && !/^(?:am|pm|uhr|over)$/.test(word(i))) out.counted = true;
+    if (word(i) === 'past') out.past = word(i + 1);
+    // "at 9", "from 9", and no "for 12 people"
+    if (/^(?:am|pm|a\.m|p\.m|o.?clock|noon|midnight|uhr)$/.test(word(i)) || ((AT_A_TIME.test(word(at - 1)) || /^(?:it.?s|it is)$/.test(word(at - 1) === 'is' ? `${word(at - 2)} is` : word(at - 1))) && !out.month && !out.sign && !out.percent && (!word(i) || SMALL.has(word(i)) || LINK.test(word(i))))) out.time = true;
   }
   if (!across) return out;
   const beside = LINK.test(word(at + 1) || line[at + 1]) && !ends ? at + 2 : /\d,$/.test(line[at] ?? '') ? at + 1 : 0;
@@ -129,11 +135,12 @@ function aboutIt(line, at, across = true) {
   return out;
 }
 
-/** The numbers that go with the one at `at` of a line: 5 with the 9 of "9 to 5", 10 with the 7 of "7 out of 10". */
+/** The numbers that go with the one at `at` of a line, each with the way it stands: 5 after the 9 of "9 to 5", 10 after the 7 of "7 out of 10". */
 const besideIt = (line, at) => [1, -1].flatMap((way) => {
   const [near, next] = [1, 2].map((n) => (bare(line[at + n * way] ?? '') || (line[at + n * way] ?? '')).toLowerCase());
-  const far = `${near} ${next}` === (way > 0 ? 'out of' : 'of out') ? 3 : LINK.test(near) || near === 'in' ? 2 : 0;
-  return (far && /\d(?:[\d.,:]*\d)?/.exec(line[at + far * way] ?? '')?.[0]) || [];
+  const far = `${near} ${next}` === (way > 0 ? 'out of' : 'of out') ? 3 : LINK.test(near) || near === 'in' ? 2 : way > 0 && LINK.test(next) && /^(?:%|uhr|h|am|pm|euros?|pounds?|\p{Sc})$/u.test(near || line[at + 1]) ? 3 : 0;
+  const other = far && /\d(?:[\d.,:]*\d)?/.exec(line[at + far * way] ?? '')?.[0];
+  return other ? [{ other, way }] : [];
 });
 
 /**
@@ -180,45 +187,53 @@ export function swapsIn(was, now) {
   const knownBy = (at) => {
     const beside = (from, way) => {
       const out = [];
-      for (let n = from; a[n + way] !== undefined && !/[.,;:!?]$/.test(a[way > 0 ? n : n - 1]) && !/\d/.test(a[n + way]); n += way) {
+      let last = null;
+      for (let n = from; a[n + way] !== undefined && !/[.,;:!?]$/.test(a[way > 0 ? n : n - 1]); n += way) {
         const word = bare(a[n + way]).toLowerCase();
-        if (word && !SMALL.has(word)) out.push(word, ...(MONTHS.some((one) => one.test(word)) ? [word.slice(0, 3)] : []));
+        if (/\d/.test(word)) {
+          if (last !== null && way > 0 && last === n) out.pop();   // "from stop 5": the stop is the next number's
+          if (out.length || way > 0) break;
+        } else if (word && !SMALL.has(word) && !LINK.test(word)) { out.push(word); last = n + way; }
       }
-      return out.length || way < 0 ? out : beside(from, -1);
+      return out;
     };
-    const own = beside(at, 1), other = a.flatMap((word, n) => (n !== at && same(word, a[at]) ? beside(n, 1) : []));
+    const both = (n) => { const next = beside(n, 1), [near = ''] = /^\p{L}[\p{L}'\u2019-]*$/u.exec(a[n - 1] ?? '') ?? []; return next.length ? (near && !SMALL.has(near.toLowerCase()) && !LINK.test(near) ? [...next, near.toLowerCase()] : next) : beside(n, -1); }, short = (list) => list.flatMap((word) => (MONTHS.some((one) => one.test(word)) ? [word, word.slice(0, 3)] : [word]));
+    const own = short(both(at)), other = short(a.flatMap((word, n) => (n !== at && same(word, a[at]) ? both(n) : [])));
     return { own: own.filter((word) => !other.includes(word)), other: other.filter((word) => !own.includes(word)) };
   };
   const swap = ([i, k, j, l]) => {
     const more = [];
+    if (k - i === 1 && l - j === 1 && TENS.test(bare(a[i - 1] ?? '')) && still(i - 1, j - 1)) return { from: words(a, i - 1, k), to: words(b, j - 1, l) };   // the six of twenty six
     if (k - i === 1 && l - j === 1 && /\d/.test(a[i])) {
-      const was = aboutIt(a, i), is = aboutIt(b, j), whole = /^\d+$/.test(bare(a[i])) && /^\d+$/.test(bare(b[j])), sign = signOf(a[i]) || was.sign, one = { from: bare(a[i]), to: bare(b[j]) };
+      const was = aboutIt(a, i), is = aboutIt(b, j), half = still(i - 1, j - 1) && still(i - 2, j - 2) && /^\D{0,2}\d+$/.test(a[i - 2]) && aboutIt(a, i - 2).then === bare(a[i]), whole = /^\d+$/.test(bare(a[i])) && /^\d+$/.test(bare(b[j])), sign = signOf(a[i]) || was.sign, one = { from: bare(a[i]), to: bare(b[j]), at: i };
       if (sign && sign === (signOf(b[j]) || is.sign)) Object.assign(one, { sign }, signOf(a[i]) ? {} : { worded: true });
-      for (const key of ['percent', 'noughts', 'then', 'month', 'time']) if (was[key] && was[key] === is[key] && (whole || key === 'percent')) one[key] = was[key];
+      for (const key of ['percent', 'noughts', 'then', 'month', 'time', 'lasts', 'counted']) if (was[key] && was[key] === is[key] && (whole || key === 'percent')) one[key] = was[key];
       one.others = a.flatMap((word, at) => (at === i ? [] : /\d(?:[\d.,:]*\d)?/.exec(word) ?? []));
       one.beside = besideIt(a, i);
       one.written = `${a.slice(0, i).join(' ')} | ${a.slice(k).join(' ')}`.replace(/ - /g, '-').match(/\d[\d.,:/-]*\d/g) ?? [];
       const twice = often(i, k) > 1 && !everywhere([i, k, j, l]), [from, to] = figures(i);
       if (to - from > 1) one.grouped = true;
       if (/%$/.test(one.from) && /%$/.test(one.to)) more.push({ ...one, from: one.from.slice(0, -1), to: one.to.slice(0, -1), percent: true, only: true });
-      if (twice) more.push({ ...one, only: true, knownBy: knownBy(i), alone: a.every((word, at) => at === i || !same(word, a[i]) || !['sign', 'percent'].some((key) => one[key] && one[key] === (key === 'sign' && signOf(word) || aboutIt(a, at)[key]))) });
+      if (half || was.past) more.push({ from: words(a, half ? i - 2 : i, half ? k : k + 1), to: words(b, half ? j - 2 : j, half ? l : l + 1), at: i });   // the 40 of "2 pounds 40", the 10 of "10 past 6"
+      else if (twice) more.push({ ...one, only: true, knownBy: knownBy(i), alone: a.every((word, at) => at === i || !same(word, a[i]) || !['sign', 'percent'].some((key) => one[key] && one[key] === (key === 'sign' && signOf(word) || aboutIt(a, at)[key]))) });
       else if (signOf(a[i]) !== signOf(b[j])) more.push({ from: words(a, i, k), to: words(b, j, l) }, ...(one.sign ? [one] : []));   // "95p" become £1.05, and 5 pounds £6
-      else more.push(one);
-      // half of a number put right is all of it: "2 hours 15" is 2:15, "9 point 8" is 9.8
-      if (whole && still(i - 1, j - 1) && still(i - 2, j - 2) && /^\d+$/.test(a[i - 2]) && aboutIt(a, i - 2).then === bare(a[i])) for (const mark of ['.', ':', "'"]) more.push({ from: `${a[i - 2]}${mark}${bare(a[i])}`, to: `${a[i - 2]}${mark}${bare(b[j])}`, sign: aboutIt(a, i - 2).sign, worded: true });
+      else if (to - from === 1 || (i === to - 1 && one.from.length !== 3)) more.push(one);   // no group of a longer number by itself, but its last
+      // half of a number put right is all of it: "2 hours 15" is 2:15, "9 point 8" is 9.8, "10 past 6" is 6:10
+      const [head, sum] = half ? [bare(a[i - 2]), aboutIt(a, i - 2)] : [was.past, {}];
+      if (whole && head) for (const mark of half ? ['.', ':', "'", ' lb ', 'lb ', ' ft ', 'ft ', ' h ', 'h '] : ['.', ':']) more.push({ from: `${head}${mark}${bare(a[i])}`, to: `${head}${mark}${bare(b[j])}`, at: i, ...(sum.sign && mark === '.' ? { sign: sum.sign, worded: true } : {}) });
       // a number to ring is written in groups: one of them put right is all of it put right
-      if (!twice) for (let at = Math.min(i, to - 2); at >= from; at--) more.unshift({ from: words(a, at, to), to: words(b, j - i + at, l - k + to), ...(i === to - 1 && one.sign ? { sign: one.sign, worded: true } : {}) });
+      if (!twice && !half) for (let at = Math.min(i, to - 2); at >= from; at--) more.unshift({ at: i, from: words(a, at, to), to: words(b, j - i + at, l - k + to), ...(i === to - 1 && one.sign ? { sign: one.sign, worded: true } : {}) });
     }
     // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: a word that stands twice goes with those beside it, but where both were put right alike
     if (k > i && often(i, k) > 1 && !everywhere([i, k, j, l])) {
       const grown = [[0, 1], [1, 0]].flatMap(([before, after]) => {
         let [from, to] = [i, k];
         while (often(from, to) > 1 && to - from < SWAP_MOST && still(after ? to : from - 1, after ? to - k + l : from - 1 - i + j)) { to += after; from -= before; }
-        return often(from, to) > 1 || from === i && to === k ? [] : [[from, to]];
+        return often(from, to) > 1 || words(a, from, to) === words(a, i, k) ? [] : [[from, to]];
       });
       // a word beside it, before another number or a small word: "Room 5, on 5 June"
       const last = grown.find(([from]) => from < i), next = grown.find(([, to]) => to > k), small = next && last && (!/\p{L}/u.test(a[k]) || /^(?:on|at|in|by|for|and|or|to|from|is)$/i.test(a[k]));
-      for (const [from, to] of (small ? [last, next] : [next, last]).filter(Boolean).reverse()) more.unshift({ from: words(a, from, to), to: words(b, j - i + from, l - k + to) });
+      for (const [from, to] of (small ? [last, next] : [next, last]).filter(Boolean).reverse()) more.unshift({ from: words(a, from, to), to: words(b, j - i + from, l - k + to), at: i });
       if (more.length) return { ...more[0], parts: more.slice(1) };
     }
     if (more.length) return more.length > 1 ? { ...more[0], parts: more.slice(1) } : more[0];
@@ -245,10 +260,18 @@ function lettersOf(found, to, opens) {
   return opens && /^\p{Lu}/u.test(found) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
 }
 
+/** A number under a hundred said in English, in figures: "fifteen" is 15. Null for any other word. */
+function inFigures(said) {
+  const [tens, ones, more] = said.toLowerCase().split(/[\s-]+/), low = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const ten = ['twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'].indexOf(tens) + 2, one = low.indexOf(ones ?? '');
+  if (more !== undefined) return null;
+  return ten < 2 ? (ones === undefined && low.includes(tens) ? String(low.indexOf(tens)) : null) : ones === undefined ? String(ten * 10) : one > 0 && one < 10 ? String(ten * 10 + one) : null;
+}
+
 /** What may stand between two numbers of a text that go together, and between a number and its money: "£5 to £10", "5-10%", "2-3 million pounds". */
 const AND_ANOTHER = '\\s?(?:[-\\u2013/]|to|or|and|bis|oder|\\u00e0|ou|a|o)\\s?', SCALE = '(?:\\s?(?:hundred|thousand|million|billion|m|bn|k))?(?:\\s(?:US|Australian|Canadian))?';
 const SIGN_BEFORE = /(\p{Sc})[-\u2212]?$/u, SIGN_THERE = new RegExp(`(\\p{Sc})\\d[\\d.,]*${SCALE}\\s?(?:[-\\u2013/]|to|or|bis|\\u00e0)\\s?$`, 'iu'), SIGN_AFTER = /^\s?(\p{Sc})(?!\p{N})/u, MONEY_AFTER = new RegExp(`^${SCALE}\\s?(\\p{L}+)`, 'iu');
-const TENS = /^(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)$/i;
+const ANOTHER_BEFORE = new RegExp(`(\\d(?:[\\d.,:]*\\d)?)(?:\\s?(?:%|\\p{Sc}|am|pm))?${AND_ANOTHER}\\p{Sc}?$`, 'iu'), ANOTHER_AFTER = new RegExp(`^(?:[.:]\\d\\d)?(?:\\s?(?:%|\\p{Sc}|am|pm))?${AND_ANOTHER}\\p{Sc}?(\\d(?:[\\d.,:]*\\d)?)`, 'iu');
 const OF_A_HUNDRED = new RegExp(`^(?:${AND_ANOTHER}[+-]?\\d[\\d.,]*)?\\s?%`, 'iu'), A_YEAR = /^(?:19|20)\d\d$/;
 
 /**
@@ -256,19 +279,23 @@ const OF_A_HUNDRED = new RegExp(`^(?:${AND_ANOTHER}[+-]?\\d[\\d.,]*)?\\s?%`, 'iu
  * money: "5 days" put right to "6 days" made £5,000 into £6,000, 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026). `loosely`, where the text has none of those,
  * it may be one of two numbers of the line's shown as a pair, 9-5 for "9 to 5", or a sum with its sign over its column.
  */
-function isIt({ from, sign, worded, percent, noughts, then, month, others = [], beside = [], written = [], only, knownBy, alone: byUnit, grouped }, before, after, loosely, whole) {
+function isIt({ from, sign, worded, percent, noughts, then, month, lasts, counted, others = [], beside = [], written = [], only, knownBy, alone: byUnit, grouped }, before, after, loosely, whole) {
   // no part of a word: twenty and five of twenty-five, Don of "Don't", the C of 25°C
-  if (!/^\d/.test(from) && !/\d$/.test(from)) return !((TENS.test(from) && /^-\p{L}/u.test(after)) || (TENS.test(/(\p{L}+)-$/u.exec(before)?.[1]) && !from.includes('-')) || /^['\u2019](?:t|re|ll|ve|m)(?!\p{L})/iu.test(after) || /\u00b0$/.test(before));
+  if (!/^\d/.test(from) && !/\d$/.test(from)) return !((TENS.test(from) && ONES.test(after)) || (TENS.test(/(\p{L}+)-$/u.exec(before)?.[1]) && !from.includes('-')) || /^['\u2019](?:t|re|ll|ve|m)(?!\p{L})/iu.test(after) || /\u00b0$/.test(before));
   const marked = /\d[.,:]\d/.test(from), alone = /^\d+$/.test(from);
   // "2-1" of the line itself, which was not put right, is not the 1 of "1 May"
   const seen = `${/[\d.,:/\u2013-]*$/.exec(before)[0]}${from}${/^[\d.,:/\u2013-]*/.exec(after)[0]}`.replace(/\u2013/g, '-').replace(/^[.,:/-]+|[.,:/-]+$/g, '');
   if (seen !== from && written.includes(seen)) return false;
-  const twin = loosely && [new RegExp(`(\\d(?:[\\d.,:]*\\d)?)\\s?%?${AND_ANOTHER}$`, 'iu').exec(before)?.[1], new RegExp(`^\\s?%?${AND_ANOTHER}(\\d(?:[\\d.,:]*\\d)?)`, 'iu').exec(after)?.[1]].some((other) => beside.includes(other));
-  const listed = (at) => !grouped && others.includes(at);
-  const pair = (other, mark) => loosely && (marked || beside.includes(other) || (others.includes(other) && (mark !== '/' || Math.max(...[other, from].map(parseFloat)) > 31)));   // and 1/5 is a day
+  const [, last] = ANOTHER_BEFORE.exec(before) ?? [], [, next] = ANOTHER_AFTER.exec(after) ?? [], goes = (other, way) => beside.some((one) => one.other === other && one.way === way);
+  const twin = beside.some(({ other }) => other === last || other === next), listed = (at) => !grouped && others.includes(at);
+  // "at 9 and shut at 5" is 9-5, and 5 places for children up to 10 are no ages 5-10; and 1/5 is a day
+  const pair = (other, mark) => loosely && (marked || beside.some((one) => one.other === other) || (!counted && others.includes(other) && (mark !== '/' || Math.max(...[other, from].map(parseFloat)) > 31)));
   const shown = SIGN_BEFORE.exec(before)?.[1] ?? SIGN_AFTER.exec(after)?.[1], there = SIGN_THERE.exec(before)?.[1], hundred = OF_A_HUNDRED.test(after);
   if (/^\d/.test(from)) {
-    if (shown ? shown !== sign : sign && !worded && there !== sign && moneyOf(MONEY_AFTER.exec(after)?.[1] ?? '') !== sign && !(loosely && marked && !others.includes(from))) return false;
+    if (shown ? shown !== sign : sign && !worded && there !== sign && moneyOf(MONEY_AFTER.exec(after)?.[1] ?? '') !== sign && !(loosely && marked && !/\p{L}/u.test(whole) && !/^(?:[01]?\d|2[0-4])[.:][0-5]\d$/.test(from))) return false;
+    // "3 cups" are no 3 pounds, nor "5 stars" the 5 June
+    const [, noun = ''] = /^\s(\p{L}+)/u.exec(after) ?? [];
+    if (((worded && !(shown ?? there)) || month) && noun && !SMALL.has(noun.toLowerCase()) && !LINK.test(noun) && !moneyOf(noun) && !NOUGHTS[noun.toLowerCase()] && !MONTHS.some((one) => one.test(noun)) && !/^(?:us|p|each)$/i.test(noun)) return false;
     if (!SIGN_BEFORE.test(before)) {
       const [, other, mark] = /(\d(?:[\d.,:]*\d)?)(?:%|\s?\p{Sc})?([/\u2013-])$/u.exec(before) ?? [], dated = A_YEAR.test(from) && /(?:^|\D)\d\d?([./-])\d\d?\1$/.test(before);
       if (!dated && (/\p{N}[.,:'\u2019]$/u.test(before) || (mark && !pair(other, mark)))) return false;
@@ -277,14 +304,16 @@ function isIt({ from, sign, worded, percent, noughts, then, month, others = [], 
   }
   if (only) {
     const text = ` ${whole.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ')} `, says = (list) => list.some((word) => text.includes(` ${word} `));
-    if (knownBy ? !(byUnit && ((percent && hundred) || (sign && (shown ?? there) === sign))) && (!says(knownBy.own) || says(knownBy.other)) : !hundred) return false;
+    // of a range, only the one whose other number is its own in the line, on the same side
+    if (knownBy && (last ?? next) !== undefined && (last === undefined || next === undefined)) { if (!goes(last ?? next, last === undefined ? 1 : -1)) return false; }
+    else if (knownBy ? !(byUnit && ((percent && hundred) || (sign && (shown ?? there) === sign))) && (!says(knownBy.own) || says(knownBy.other)) : !hundred) return false;
   }
   if (/\d$/.test(from)) {
     // the rest of it, as figures have it: 9:30 for "half past 9", 5,000,000 for "5 million", 24/12 for "24 December"
-    if (alone && ((then && new RegExp(`^[.,:'\u2019\u2032]${then}(?!\\d)`).test(after)) || (month && new RegExp(`^[./-]0?${month}(?!\\d)`).test(after)) || (noughts && new RegExp(`^(?:[.,'\u2019\\s]000){${noughts}}(?![.,]?\\d)`).test(after)))) return true;
+    if (alone && ((then && !(lasts && AT_A_TIME.test(/(\p{L}+)\s$/u.exec(before)?.[1] ?? '')) && new RegExp(`^[.,:'\u2019\u2032]${then}(?!\\d)`).test(after)) || (month && new RegExp(`^(?:/0?${month}(?!\\d)|\\.0?${month}\\.)`).test(after)) || (noughts && new RegExp(`^(?:[.,'\u2019\\s]000){${noughts}}(?![.,]?\\d)`).test(after)))) return true;
     const [, mark, other] = /^(?:%|\s?\p{Sc})?([/\u2013-])\p{Sc}?(\d(?:[\d.,:]*\d)?)/u.exec(after) ?? [];
     if (/^[.,:'\u2019]\p{N}/u.test(after) || (/^\s?%/.test(after) && !percent && !twin) || (mark && !pair(other, mark) && !(/^\d+\/\d+$/.test(from) && /^(?:19|20)?\d\d$/.test(other)))) return false;   // 03/06 is in 03/06/2027
-    if (alone && !sign && !listed(/^\s(\d+)/.exec(after)?.[1]) && /^\s\d+(?!\d|[.:]\d)(?![\p{L}\d.,:]*\p{L})/u.test(after) && !/^\s(?:19|20)\d\d(?!\d|\s\d)/.test(after)) return false;
+    if (alone && !(shown ?? there) && !listed(/^\s(\d+)/.exec(after)?.[1]) && /^\s\d+(?!\d|[.:]\d)(?![\p{L}\d.,:]*\p{L})/u.test(after) && !/^\s(?:19|20)\d\d(?!\d|\s\d)/.test(after)) return false;
   }
   return true;
 }
@@ -295,7 +324,7 @@ function isIt({ from, sign, worded, percent, noughts, then, month, others = [], 
  */
 export function swapped(text, swaps) {
   const words = String(text ?? ''), places = [];
-  const put = (at, end, to) => { if (!places.some((one) => at < one.end && end > one.at)) places.push({ at, end, to }); };
+  const put = (at, end, to, of) => { if (!places.some((one) => at < one.end && end > one.at)) places.push({ at, end, to, of }); };
   const find = (swap, loosely = false) => {
     const looked = swap.from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
       .reduce((all, word) => `${all}${word === '%' ? '\\s?' : /\d$/.test(all) && /^\d/.test(word) ? '\\)?[\\s-]+' : '[\\s-]+'}${word}`);
@@ -304,12 +333,16 @@ export function swapped(text, swaps) {
       const at = index + before.length, rest = words.slice(at + found.length), opens = /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at));
       if (/^(?:may|march)$/i.test(swap.from) && (!opens || /^\s\d/.test(rest)) && /^\p{Lu}/u.test(found) !== /^\p{Lu}/u.test(swap.from)) continue;   // "you may lose it" is no month
       const [noughts = ''] = (/\d$/.test(swap.from) && /\d$/.test(swap.to) && /^[.,:]00(?![.,:]?\p{N})/u.exec(rest)) || [];
-      if (!isIt(swap, words.slice(0, at), rest.slice(swap.written?.includes(swap.from + noughts) ? 0 : noughts.length), loosely, words)) continue;
+      if (!isIt(swap, words.slice(0, at), rest.slice(swap.written?.includes(swap.from + noughts) || (noughts && /^\d+$/.test(swap.from) && !swap.time && !(swap.sign && (SIGN_BEFORE.test(words.slice(0, at)) || moneyOf(/^[.,:]00\s?(\p{L}+|\p{Sc})/u.exec(rest)?.[1] ?? '') || SIGN_AFTER.test(rest.slice(noughts.length))))) ? 0 : noughts.length), loosely, words)) continue;
       any = true;
       const end = at + found.length + (/[.,:]\d\d?$/.test(swap.to) || swap.to.includes(noughts[0]) ? noughts.length : 0);   // £14.00 become 14.50 is £14.50
       // a number to ring keeps what stands between its groups: (020) 7946 0018, 943-476-5919
       const groups = /^\d+(?: \d+)+$/.test(swap.from) && /^\d+(?: \d+)+$/.test(swap.to) ? swap.to.split(' ') : [], between = found.split(/\d+/).slice(1, -1);
-      put(at, end, groups.length && groups.length === between.length + 1 ? groups.map((group, n) => group + (between[n] ?? '')).join('') : lettersOf(found, swap.to, opens));
+      let to = groups.length && groups.length === between.length + 1 ? groups.map((group, n) => group + (between[n] ?? '')).join('') : lettersOf(found, swap.to, opens);
+      if (TENS.test(swap.from.split(' ')[0]) && /-/.test(found)) to = to.replace(' ', '-');
+      // "six pounds" is £6 where £5 stood
+      if (/^\d+$/.test(swap.from) && !/\d/.test(to) && (noughts || SIGN_BEFORE.test(words.slice(0, at)) || /^\s?(?:%|[-\u2013/]\s?\p{Sc}?\d)/u.test(rest) || /\d\s?[-\u2013/]\s?$/.test(words.slice(0, at)))) to = inFigures(to) ?? found;
+      put(at, end, to, swap.at);
     }
     if (any) return;
     if (swap.parts) for (const part of swap.parts) find(part);
@@ -321,9 +354,10 @@ export function swapped(text, swaps) {
   for (const { index, 1: first, 2: link, 3: second } of numbers.length && places.length ? words.matchAll(new RegExp(`(\\d(?:[\\d.,:]*\\d)?)((?:%|\\s?\\p{Sc})?${AND_ANOTHER}\\p{Sc}?)(?=(\\d(?:[\\d.,:]*\\d)?))`, 'giu')) : []) {
     const at = [index, index + first.length + link.length], has = at.map((one) => places.find((place) => one >= place.at && one < place.end));
     if (!has[0] === !has[1]) continue;
-    const left = has[0] ? 1 : 0, number = [first, second][left], one = numbers.find(({ from, then = '00' }) => number === from || (/^\d+$/.test(from) && new RegExp(`^${from}[.:](?:00|${then})$`).test(number)));
-    if (one) put(at[left], at[left] + one.from.length, one.to);
-    else if (numbers.some(({ from }) => /^[.,:]/.test(number.slice(from.length)) && number.startsWith(from))) places.splice(places.indexOf(has[left ? 0 : 1]), 1);
+    const left = has[0] ? 1 : 0, number = [first, second][left], done = has[left ? 0 : 1], others = numbers.filter((one) => one.at !== done.of && (!one.knownBy || one.beside.some(({ way }) => way === (left ? -1 : 1))));
+    const one = others.find(({ from, then = '00' }) => number === from || (/^\d+$/.test(from) && new RegExp(`^${from}[.:](?:00|${then})$`).test(number)));
+    if (one) put(at[left], at[left] + one.from.length, one.to, one.at);
+    else if (others.some(({ from }) => /^[.,:]/.test(number.slice(from.length)) && number.startsWith(from))) places.splice(places.indexOf(done), 1);
   }
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
