@@ -170,6 +170,8 @@ export class Door {
     this.lists = new AccountReels({ db });   // the reels each account made or opened, for every device it is signed in on
     this.accounts = new Accounts({ db, lists: this.lists, now });
     // the emails an account is sent (letters.mjs): the till says when somebody has paid, or not
+    this.during = during;
+    this.tidied = new Map();   // the day each account was last looked over for reels that are gone (#forgetGone)
     const post = new Post({ accounts: this.accounts, mail, budget, secret: settings.secret, plan: (...who) => this.till?.more(...who) ?? null, owner, during, now, log });
     this.till = till?.(this.accounts, post) ?? null;
     post.letters = createLetters({ baseUrl: this.baseUrl, free: settings.plans.free, seller: this.till?.page.seller ?? null, who: Boolean(this.till?.page.who) });
@@ -471,7 +473,7 @@ export class Door {
         if (ids.includes(id)) return { headers: this.#lists(ids.filter((one) => one !== id), period), told: {} };
       }
       const theirs = counted?.account ?? (await this.who(req))?.id;
-      if (theirs) await this.accounts.forgetQuiet(theirs, id);
+      if (theirs) await this.accounts.forgetQuiet(theirs, [id]).catch((err) => this.log(`door: what is kept of a deleted reel could not be let go of: ${err.message}`));   // what it was counted as is given back all the same
       if (!counted) return nothing;
       const account = counted.account ? null : await this.who(req);
       if (counted.account) {
@@ -579,16 +581,29 @@ export class Door {
     if (req.method === 'POST' && !this.own(req)) { json(res, 403, { error: 'Ask from the Pixel Reel website.' }); return; }
     const account = await this.who(req);
     if (!account) { req.resume(); json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }); return; }
+    this.during('what is kept of deleted reels being let go of', this.#forgetGone(account).catch((err) => this.log(`door: what is kept of deleted reels could not be let go of: ${err.message}`)));
     if (req.method === 'GET') { json(res, 200, await this.lists.of(account.id)); return; }
     const given = await this.body(req, REELS_BYTES);
     if (!given || typeof given !== 'object') { json(res, 400, { error: DOOR_LOST_SAYS }); return; }
     const list = await this.lists.add(account.id, given);
-    for (const { id } of Array.isArray(given.gone) ? given.gone : []) if (account.quietly?.some((one) => one.reel === id)) await this.accounts.forgetQuiet(account.id, id);   // deleted on a device that was signed out
     // one that showed who to ring, and so was not counted, is once whoever made it presses Keep it
     for (const reel of Array.isArray(given.reels) ? given.reels : []) {
       if (reel?.kept && account.quietly?.some((one) => one.reel === reel.id && one.as === 'quiet')) await this.accounts.kept(account.id, reel.id, this.allowanceOf(account));
     }
     json(res, 200, list);
+  }
+
+  /**
+   * Has `account` name no reel that showed who to ring (Accounts.quietly) once it is gone, wherever it was deleted: on a device that was signed out nobody said whose it was. Looked for once a day, and never of
+   * today's, as one of those may not be begun yet. A reel only put away, off their list, is there still, and Keep it counts it.
+   */
+  async #forgetGone(account) {
+    const day = periodOf(this.now(), 'day'), old = (account.quietly ?? []).filter((one) => one.day !== day);
+    if (!old.length || this.tidied.get(account.id) === day) return;
+    if (this.tidied.size > 10_000) this.tidied.clear();
+    this.tidied.set(account.id, day);
+    const gone = await Promise.all(old.map(({ reel }) => (reel ? this.reels.status(reel).then((status) => !status, () => false) : true)));
+    if (gone.includes(true)) await this.accounts.forgetQuiet(account.id, old.filter((one, i) => one.reel && gone[i]).map(({ reel }) => reel));
   }
 
   /** A POST from the website's own page, as /try takes one: true if it is. */

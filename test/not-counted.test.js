@@ -187,6 +187,23 @@ describe('a reel that showed who to ring', () => {
     assert.deepEqual([asked.filter((one) => one.status === 200).length, await dad.left()], [QUIET_A_DAY + 3, 0]);
   });
 
+  it('is named beside no account once it is deleted, on whatever device, and is still there to Keep where it is only put away', async () => {
+    const dad = await person(), marks = async () => (await db.get(`accounts/${dad.id}`)).data.quietly?.map((one) => one.reel ?? null) ?? [];
+    const [one, two, away] = [await make(UNCLE, dad), await make(UNCLE, dad), await make(UNCLE, dad)], gone = (reel, headers) => fetch(`${local}/r/${reel.id}`, { method: 'DELETE', headers: { origin: BASE, 'x-reel-key': reel.key, ...headers } });
+    assert.equal((await gone(one, { cookie: dad.cookie })).status, 200);
+    assert.deepEqual(await marks(), [away.id, two.id, null]);
+    // signed out, nobody said whose it was; and a page says one is gone from its list where it is only put away
+    await gone(two, {});
+    await post('/account/reels', { reels: [], gone: [{ id: away.id, at: now }] }, { cookie: dad.cookie });
+    await done();
+    assert.deepEqual(await marks(), [away.id, two.id, null], 'one of today\'s may not be begun yet');
+    now += 86_400_000;
+    for (const look of [1, 2]) { await dad.listed(); await done(); assert.deepEqual(await marks(), [away.id], `${look}`); }
+    const left = await dad.left();
+    await post('/account/reels', { reels: [{ id: away.id, title: 'Tea', key: away.key, made: now, seen: now + 1, kept: true }], gone: [] }, { cookie: dad.cookie });
+    assert.equal(await dad.left(), left - 1);
+  });
+
   it('is counted once whoever made it presses Keep it, and once only', async () => {
     const dad = await person(), reel = await make(UNCLE, dad), kept = { id: reel.id, title: 'Tea', key: reel.key, made: now, seen: now + 1, kept: true };
     for (const nth of [1, 2]) {
@@ -303,9 +320,9 @@ describe('the count an account keeps', () => {
     const db = new MemoryDb(), accounts = new Accounts({ db, now: () => at }), id = 'a'.repeat(32), taken = { most: 9, period: 'month', at }, has = async () => (await db.get(`accounts/${id}`)).data;
     await db.put(`accounts/${id}`, { email: 'jo@example.org', plan: 'free', joined: '2027-01-01', made: { period: '2027-01', count: 5 } });
     for (const reel of ['r1', 'r2', 'r3']) assert.equal(await accounts.quietly(id, { reel, taken }), true);
-    await accounts.forgetQuiet(id, 'r1');
-    await accounts.forgetQuiet(id, 'r1');
-    await accounts.forgetQuiet(id, 'other');
+    await accounts.forgetQuiet(id, ['r1']);
+    await accounts.forgetQuiet(id, ['r1']);
+    await accounts.forgetQuiet(id, ['other']);
     const now = await has();
     assert.deepEqual([now.quietly, now.given, now.made.count], [[{ reel: 'r3', day: '2027-01-31', as: 'quiet' }, { reel: 'r2', day: '2027-01-31', as: 'quiet' }, { day: '2027-01-31', as: 'quiet' }], ['r1'], 2]);
     assert.equal(await accounts.stopped(id, taken, 'r1'), 'back');
@@ -313,7 +330,7 @@ describe('the count an account keeps', () => {
     assert.equal((await has()).made.count, 2, 'given back once');
     assert.equal(await accounts.quietly(id, { reel: 'r4', taken }), false, 'a fourth in a day counts, though one is deleted');
     at += 86_400_000;
-    await accounts.forgetQuiet(id, 'r2');
+    await accounts.forgetQuiet(id, ['r2']);
     assert.deepEqual((await has()).quietly.map(({ reel }) => reel), ['r4', 'r3'], 'and nothing at all of a day before');
   });
 });
