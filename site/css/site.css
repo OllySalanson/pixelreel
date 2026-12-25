@@ -648,7 +648,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 /* and one gold at the end of the site's own reels: the way to one's own, or the next one, is just over what stands under the player */
 .watch-in:has(.reel.has-turn.end-shown) > .watch-foot .btn-gold { --bg: #fffcf2; --lip: #c9c4a3; }
 .theatre-in:has(.reel.has-turn.end-shown) > .theatre-foot > .btn-gold:not(:focus) { visibility: hidden; }
-.watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
+.watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it], .reel.end-shown:not([data-after="next"]) .reel-end [data-own]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .end-over-says { display: none; }
 .reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :is(.end-label, .end-taught, .end-from) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }
