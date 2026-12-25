@@ -2,7 +2,7 @@
 export const question = 'Why do cables tangle themselves?', title = 'TANGLED CABLES';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Cables tangle because shaking makes loops, and a loose end slips through one. That passing through makes a knot.',
+  'Cables tangle because shaking makes coils, and a loose end weaves over and under them. That weaving makes a knot.',
   'Most cables are long, thin and bendy, so they fold easily. Pick one up and the ends swing about freely.',
   'Cables remember bends from how they were coiled. Twisting one end stores a twist, waiting to spring out as a loop.',
   'A loop is like a kink in a garden hose. Fling it in a drawer and the kink flips one end over.',

@@ -2,7 +2,7 @@
 export const question = 'Why do flamingos stand on one leg?', title = 'ONE LEG';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
+  'Scientists think flamingos stand on one leg partly to keep warm in the water. Tucking one leg up stops heat escaping so quickly.',
   'A flamingo\'s legs are bare, with no warm feathers on them. So heat leaves through those legs much faster than through its body.',
   'With both legs in the water, even more heat would be lost. Tucking one leg into its warm feathers cuts that loss in half.',
   'Think of standing in a cold puddle with your bare feet in it. Pulling one foot out lets it warm up under your coat.',

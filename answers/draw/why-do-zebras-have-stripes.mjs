@@ -2,7 +2,7 @@
 export const question = 'Why do zebras have stripes?', title = 'ZEBRA STRIPES';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly.',
+  'Zebras may have stripes to keep biting flies off. The pattern makes it hard for flies to land.',
   'Biting flies are a real trouble in warm grasslands. They bite for blood, and can spread sickness between animals.',
   'Flies look for a big, dark, solid shape to land on. Bold stripes chop that shape up, so landing gets muddled.',
   'Scientists dressed horses in coats. Far fewer flies landed on the striped coats than on the plain dark ones.',

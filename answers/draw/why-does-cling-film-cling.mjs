@@ -2,10 +2,10 @@
 export const question = 'Why does cling film cling?', title = 'CLING FILM';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
+  'Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too.',
   'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.',
   'All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.',
-  'Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.',
+  'Stretching can also leave the surface electrically charged. Not everybody agrees how much that helps it stick.',
   'Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.',
   'Because it stretches tight, it follows every curve of the bowl. Pressed down well, it seals air out quite nicely.',
   'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance.'

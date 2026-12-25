@@ -19,7 +19,7 @@ export const LABEL_MOST = 18;
 export const GUESSES = {
   'Why does popcorn pop?': { about: 'popcorn', of: [['bubble', 'The air', 'the air'], ['water drop', 'The water', 'the water'], ['cooking oil', 'The hot oil', 'the oil']], did: 1, proof: /water|steam/i },
   'Why do songs get stuck in your head?': { about: 'music', of: [['radio', 'The radio', 'the radio'], ['ear', 'Your ears', 'your ears'], ['brain', 'Your brain', 'your brain']], did: 2, proof: /brain/i },
-  'Why do traffic jams come from nowhere?': { about: 'traffic jam', of: [['car', 'One driver braking', 'one driver braking'], ['traffic cone', 'Roadworks', 'roadworks'], ['traffic light', 'A red light', 'a red light']], did: 0, proof: /brake/i },
+  'Why do traffic jams come from nowhere?': { about: 'traffic jam', of: [['car', 'One driver braking', 'one driver braking'], ['traffic cone', 'Roadworks', 'roadworks'], ['traffic light', 'A red light', 'a red light']], did: 0, proof: /brak/i },
   'Why does toothpaste ruin orange juice?': { about: 'orange juice', of: [['mint leaf', 'The mint', 'the mint'], ['toothbrush', 'The brush', 'the brush'], ['foam', 'The foam', 'the foam']], did: 2, proof: /sweet/i },
   'How does noise-cancelling work?': { about: 'headphones', of: [['vacuum cleaner', 'A tiny hoover', 'a hoover'], ['speaker', 'More sound', 'more sound'], ['cotton wool', 'Cotton wool', 'cotton wool']], did: 1, proof: /second sound/i },
   'Why do stars twinkle?': { about: 'telescope', of: [['star', 'The star', 'the star'], ['eye', 'Your eyes', 'your eyes'], ['wind', 'The air', 'the air']], did: 2, proof: /\bair\b/i },
@@ -80,7 +80,7 @@ export const GUESSES = {
   'Why do cut apples go brown?': { about: 'apple', of: [['sun', 'Sunburn', 'sunburn'], ['wind', 'The air', 'the air'], ['worm', 'A worm', 'a worm']], did: 1, proof: /\bair\b/i },
   'Why do zebras have stripes?': { about: 'zebra', of: [['fly', 'Biting flies', 'the flies'], ['zebra crossing', 'Road safety', 'road safety'], ['mirror', 'Showing off', 'showing off']], did: 0, proof: /flies/i },
   'Why is February so short?': { about: 'calendar', of: [['crown', 'A greedy emperor', 'a greedy emperor'], ['snowflake', 'The cold', 'the cold'], ['cardboard-box', 'Leftover days', 'leftover days']], did: 2, proof: /left/i },
-  'Why does cling film cling?': { about: 'cling film', of: [['hook', 'Little hooks', 'hooks'], ['bolt', 'Electric pulls', 'tiny electric pulls'], ['water drop', 'Damp hands', 'damp hands']], did: 1, proof: /electric/i }
+  'Why does cling film cling?': { about: 'cling film', of: [['hook', 'Little hooks', 'hooks'], ['chain', 'Tiny chains', 'tiny chains'], ['water drop', 'Damp hands', 'damp hands']], did: 1, proof: /chains/i }
 };
 
 /** What the site's other questions are about, each by the bank's name for its picture: it stands on the key to that question, at the end of a reel somebody was sent (starsFor). */

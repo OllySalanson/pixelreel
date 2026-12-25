@@ -2,7 +2,7 @@
 export const question = 'How do you make a strong password?', title = 'STRONG PASSWORD';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.',
+  'Make it long, and different everywhere. Three random words joined together are strong enough for many uses, and a password manager can remember them all.',
   'Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.',
   'Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet\'s name.',
   'Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.',
