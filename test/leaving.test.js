@@ -139,7 +139,7 @@ describe('the page an account is deleted on', () => {
 
   // the phone went under a bridge as Yes was pressed: the account went, and the page opened again said "Sign in to delete it" (25 Dec 2026)
   it('says it is gone as it opens where Yes was pressed here and the answer was lost, and to nobody who never pressed it', async () => {
-    const gone = { signedIn: false, closed: true }, marked = { ...made(2), 'pixelreel-to-close': JSON.stringify({ of: 'jo', at: Date.now() }) };
+    const gone = { signedIn: false, closed: 'jo' }, marked = { ...made(2), 'pixelreel-to-close': JSON.stringify({ of: 'jo', at: Date.now() }) };
     for (const [html, lead] of [[page(), 'Your email address and the list of your reels are deleted.'], [page(ON), 'If you paid, nothing more will be taken. Your email address and the list of your reels are deleted.']]) {
       const stored = { ...marked };
       await onPage(html, { address: '/account/delete', stored, answer: () => Response.json({}, { status: 401 }) }, async ({ $ }) => {
@@ -149,7 +149,13 @@ describe('the page an account is deleted on', () => {
         assert.equal(stored['pixelreel-to-close'], undefined, 'said once');
       });
     }
-    for (const [now, stored] of [[gone, made(2)], [{ signedIn: false }, { ...marked }]]) await onPage(page(), { address: '/account/delete', stored, answer: () => Response.json({}) }, async ({ $ }) => {
+    // found out on the home page first: this one asks for itself
+    await onPage(page(), { address: '/account/delete', stored: { ...marked }, answer: () => Response.json({}) }, async ({ $ }) => {
+      await startLeaving({ now: async ({ fresh } = {}) => (fresh ? gone : { signedIn: false }) }, { clock: () => 0 });
+      await settle();
+      assert.equal($('leave-title').textContent, 'It is gone.');
+    });
+    for (const [now, stored] of [[gone, made(2)], [{ ...gone, closed: 'sam' }, { ...marked }], [{ signedIn: false }, { ...marked }]]) await onPage(page(), { address: '/account/delete', stored, answer: () => Response.json({}) }, async ({ $ }) => {
       await woken(doorWith(now));
       assert.equal($('leave-title').textContent, 'Delete your account');
     });

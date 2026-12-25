@@ -15,7 +15,7 @@ import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith,
 import { ANSWER_MS, reach } from './older.js';
 import { hears } from './onepress.js';
 import { placeHeaders, uncounted } from './place.js';
-import { deviceStorage, OUT_ELSEWHERE, tabStorage, toClose, toStop } from './stored.js';
+import { deviceStorage, MAY_CLOSE_MS, OUT_ELSEWHERE, tabStorage, toClose, toStop } from './stored.js';
 import { claimWanted, forgetWords, SIGN_IN_KEEP_MS, tabWord } from './unsent.js';
 
 /**
@@ -702,10 +702,16 @@ export function startDoor() {
     const now = { signedIn: false };
     return hasTheirs() ? theyLeft().then(() => now) : Promise.resolve(now);
   };
+  const ownDevice = () => deviceName(navigator) !== 'computer' || root.dataset.app === 'on';
+  let whose = '';   // whose account it is that is signed in, by the service's own mark for it
   const asked = () => {
     const had = hasTheirs();   // before it is asked: whoever signs in meanwhile, in another tab, keeps what they bring
     return accountNow().then(async (now) => {
       if (!now) return now;
+      // Yes to deleting it was pressed here and never answered. It has gone: noted afresh, for every tab to know as it lets go. Or it is there, long after: that Yes came to nothing
+      if (now.closed && toClose.of(ownDevice() ? undefined : MAY_CLOSE_MS) === now.closed) toClose.keep(now.closed);
+      else if (now.signedIn && toClose.of(MAY_CLOSE_MS) === null) toClose.done();
+      whose = now.signedIn ? now.of ?? '' : '';
       bringBack(mineStorage(), now.made);   // before an account's list is put with it: it joins that
       mark(now.signedIn);
       showLeft(now);
@@ -719,15 +725,14 @@ export function startDoor() {
   const hasTheirs = () => Boolean(readWith(mineStorage()).of);
   // but not under somebody part way through signing in by email, who may be the very one: what they asked for is made once they are in
   const theyLeft = async ({ elsewhere = false } = {}) => {
-    // or it went as they pressed Yes to deleting it here, and its answer never came: the reels stay, as they do where it comes
-    const closing = !elsewhere && toClose.of() === readWith(mineStorage()).of;   // never both empty: it is asked only where a device has an account's (hasTheirs)
+    // or it went as they pressed Yes to deleting it here, a moment ago, and its answer never came (asked): the reels stay, as they do where it comes
+    const { of } = readWith(mineStorage()), closing = !elsewhere && Boolean(of) && toClose.of(ANSWER_MS.money) === of;
     if (hash.has('signin') || waiting()) return;
     const reels = await import('./together.js').catch(() => null);
     if (!reels) return;   // the next page lets go of them
     // what they saved to play with no internet stays on a phone or a tablet, or where Pixel Reel is an app, as each is somebody's own; not on a
     // computer, which may be the very one they are signing out from afar
-    const own = deviceName(navigator) !== 'computer' || root.dataset.app === 'on';
-    letGo(reels, { closing, here: false, elsewhere, stay: own && !closing ? await keptReels().then((all) => all.map(({ id }) => id), () => []) : [] });
+    letGo(reels, { closing, here: false, elsewhere, stay: ownDevice() && !closing ? await keptReels().then((all) => all.map(({ id }) => id), () => []) : [] });
   };
   /**
    * Nobody is signed in here any more: lets go of what this device has of whoever was. What they typed and did not send goes, and the
@@ -1000,13 +1005,13 @@ export function startDoor() {
   const leave = async ({ closing = false } = {}) => {
     const path = closing ? '/account/close' : '/account/out', reels = await import('./together.js').catch(() => null);
     if (!closing) await reels?.lastWord();
-    const { of } = readWith(mineStorage()), before = closing && toClose.of() === of;   // Yes was pressed here before this, and nothing came back
+    const of = whose || readWith(mineStorage()).of, before = closing && toClose.of() === of;   // Yes was pressed here before this, and nothing came back
     if (closing) toClose.keep(of);
     const done = await post(path, {}, ANSWER_MS[closing ? 'money' : 'page']).catch(() => null);   // to close one that pays, the service asks Stripe
     // nobody signed in here, as they signed out elsewhere: said, with the way to sign in, and the account is left as it is
     const gone = done?.status === 401 && done.answer.signedIn === false;
     // no answer to deleting it may be all that was lost: it is asked whether the account has gone, and never said to be there where that is not known
-    const now = closing && !done?.ok && !gone ? await accountNow() : null, went = Boolean(now?.closed || (gone && before && done.answer.closed));
+    const now = closing && !done?.ok && !gone ? await accountNow() : null, went = Boolean(now?.closed) || Boolean(gone && before && of && done.answer.closed === of);
     if (!done?.ok && !gone && !went) return { out: false, said: closing && !now?.signedIn ? UNSURE_SAYS : notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
     if (closing) toClose.done();
     if (went) { letGo(reels, { closing: true }); return { out: true, closed: true, unheard: true, said: OUT_SAYS.close }; }

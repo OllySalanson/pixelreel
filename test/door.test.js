@@ -1765,7 +1765,7 @@ describe('the website with the front door on', () => {
         page.put();
       }
     };
-    const closed = () => Response.json({ signedIn: false, closed: true }), out = () => Response.json({ signedIn: false }), lost = () => { throw new TypeError('Failed to fetch'); };
+    const closed = () => Response.json({ signedIn: false, closed: 'jo' }), out = () => Response.json({ signedIn: false }), lost = () => { throw new TypeError('Failed to fetch'); };
     const deleted = { said: { out: true, closed: true, unheard: true, said: OUT_SAYS.close }, reels: 1, shown: 'out', marked: false };
 
     it('is said to be deleted, and leaves their reels on the device, once the service says so', async () => {
@@ -1781,18 +1781,45 @@ describe('the website with the front door on', () => {
     });
 
     it('is said to be deleted where Yes is pressed again, and not to somebody who never pressed it here', async () => {
-      const again = { close: () => Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false, closed: true }, { status: 401 }), later: () => signedInAnswer('/account') };
+      const again = { close: () => Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false, closed: 'jo' }, { status: 401 }), later: () => signedInAnswer('/account') };
       assert.deepEqual(await after({ ...again, marked: 'jo' }), deleted);
       const { said, reels } = await after(again);
       assert.deepEqual([said, reels], [{ out: true, said: CLOSE_NOT_IN_SAYS }, 0]);
     });
 
     it('leaves the reels on the device Yes was pressed on as another page finds it out, and takes them off any other', async () => {
-      const opened = { later: closed, work: async () => {} };
-      assert.equal((await after({ ...opened, marked: 'jo' })).reels, 1);
-      assert.equal((await after({ ...opened, marked: 'another' })).reels, 0, 'somebody else pressed it');
-      const elsewhere = async (stored) => { const page = accountPage(closed, { seen: 'in' }); try { page.stored.set('pixelreel-mine', JSON.stringify([reel])); page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [reel.id], gone: [], at: Date.now() })); for (const [at, what] of stored) page.stored.set(at, what); startDoor(); await soon(); return JSON.parse(page.stored.get('pixelreel-mine')).length; } finally { page.put(); } };
-      assert.equal(await elsewhere([]), 0, 'a library\'s computer, left signed in');
+      const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', MIN = 60_000;
+      const opened = async (answer, ago, { of = 'jo', userAgent = '' } = {}) => {
+        const page = accountPage(answer, { seen: 'in', userAgent });
+        try {
+          page.stored.set('pixelreel-mine', JSON.stringify([reel]));
+          page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [reel.id], gone: [], at: Date.now() }));
+          if (ago !== null) page.stored.set('pixelreel-to-close', JSON.stringify({ of, at: Date.now() - ago }));
+          startDoor();
+          await soon();
+          return JSON.parse(page.stored.get('pixelreel-mine')).filter(({ key }) => key).length;
+        } finally {
+          page.put();
+        }
+      };
+      assert.deepEqual([await opened(closed, MIN), await opened(closed, 20 * 60 * MIN, { userAgent: phone })], [1, 1], 'a moment ago, or on their own phone, the next day');
+      assert.equal(await opened(closed, null), 0, 'a library\'s computer, left signed in');
+      assert.equal(await opened(closed, 11 * MIN), 0, 'or one where Yes came to nothing, and they deleted it at home: whoever sits down next has no key to a reel of theirs');
+      assert.equal(await opened(closed, MIN, { of: 'another' }), 0, 'nor by a press of somebody else\'s');
+      assert.equal(await opened(() => Response.json({ signedIn: false, elsewhere: true }), MIN), 0, 'signed out on another device is not deleted');
+      assert.equal(await opened(out, 2 * MIN), 0, 'nor is signed out');
+    });
+
+    it('forgets a Yes that came to nothing, once the account is seen to be there long after', async () => {
+      const page = accountPage(signedInAnswer, { seen: 'in' });
+      try {
+        page.stored.set('pixelreel-to-close', JSON.stringify({ of: 'jo', at: Date.now() - 11 * 60_000 }));
+        startDoor();
+        await soon();
+        assert.equal(page.stored.has('pixelreel-to-close'), false);
+      } finally {
+        page.put();
+      }
     });
   });
 
@@ -3423,14 +3450,16 @@ describe('a new reel through the front door', () => {
     await post('/account/email', { email: 'max@example.org', check: token('email') }, at);
     const signed = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at);
     const account = cookieOf(signed, 'pixelreel_account');
+    const { of: mark } = await (await fetch(`${local}/account`, { headers: { cookie: account } })).json();
+    assert.match(mark, /^[0-9a-f]{16}$/);
     const closed = await post('/account/close', {}, { ...at, cookie: account });
     assert.equal(closed.status, 200);
     // tabs hunt F4, 18 Dec 2026: pressed in a tab signed out elsewhere, it answered as if it had closed the account, and kept it
     for (const cookie of [account, undefined]) {
       const again = await post('/account/close', {}, { ...at, ...(cookie ? { cookie } : {}) });
-      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false, ...(cookie ? { closed: true } : {}) }], 'with no account signed in, it is refused; and whoever was in as it went is told that it has, as its answer may never have come');
+      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false, ...(cookie ? { closed: mark } : {}) }], 'with no account signed in, it is refused; and whoever was in as it went is told that it has, as its answer may never have come');
       const seen = await (await fetch(`${local}/account`, { headers: cookie ? { cookie } : {} })).json();
-      assert.deepEqual([seen.signedIn, seen.closed], [false, cookie ? true : undefined]);
+      assert.deepEqual([seen.signedIn, seen.closed], [false, cookie ? mark : undefined]);
     }
     const out = await post('/account/out', {}, { ...at, cookie: account });
     assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);

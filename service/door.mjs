@@ -223,10 +223,10 @@ export class Door {
     return Boolean(account) && (account.outs ?? 0) > session.outs;
   }
 
-  /** { closed: true } for a request whose account was deleted while it was signed in to it, {} for any other: the answer to deleting it may never have come. */
+  /** { closed } for a request whose account was deleted while it was signed in to it, by the mark its own devices have for it, {} for any other: the answer to deleting it may never have come. */
   async #closedHere(req) {
     const session = this.sessions.of(req);
-    return session && (await this.accounts.closedOver(session.id, session.outs)) ? { closed: true } : {};
+    return session && (await this.accounts.closedOver(session.id, session.outs)) ? { closed: whoseMark(session.id) } : {};
   }
 
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */

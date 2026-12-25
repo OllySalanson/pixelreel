@@ -134,11 +134,13 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
   /** Who is signed in, as the page opens and whenever that changes; `pay` is what they pay, null for nothing, and undefined where it could not be asked. */
   const look = async (fresh) => {
     const late = setTimeout(() => { part.dataset.ready = ''; }, SETTLES_MS);
-    const [now, plans] = await Promise.all([door.now({ fresh }), 'till' in page.dataset ? paying() : { pay: null }]);
+    const [first, plans] = await Promise.all([door.now({ fresh }), 'till' in page.dataset ? paying() : { pay: null }]);
+    // a device that found out on another page is not asked again who is in, and Yes was pressed here
+    const now = first && !first.signedIn && !first.closed && toClose.of() ? await door.now({ fresh: true }) ?? first : first;
     clearTimeout(late);
     if (busy || 'gone' in page.dataset) return;
     // Yes was pressed here, and the account went without an answer: said now, and not that they are signed out
-    if (now?.closed && toClose.of() !== null) {
+    if (now?.closed && toClose.of() === now.closed) {
       toClose.done();
       if (!plans?.pay && !pay) pay = 'till' in page.dataset ? undefined : null;
       paint();

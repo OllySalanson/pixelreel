@@ -36,5 +36,9 @@ const noted = (at, ms) => ({
 });
 export const toStop = noted('pixelreel-to-stop', 86_400_000);
 
-/** The same, of whoever pressed Yes to deleting their account here and has not had the answer: the reels stay on this device if it has gone, and it says so (door.js, delete.js). */
+/**
+ * The same, of whoever pressed Yes to deleting their account here and has not had the answer: the reels stay on this device if it has gone, and it says so (door.js, delete.js).
+ * Found out later than MAY_CLOSE_MS, they stay only on a device of somebody's own: on a library's computer they would be left, with the way to delete each, for whoever sits down next.
+ */
+export const MAY_CLOSE_MS = 600_000;
 export const toClose = noted('pixelreel-to-close', 86_400_000);
