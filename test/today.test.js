@@ -1,16 +1,26 @@
 // The question of the day on the examples page (service/today.mjs, site/js/today.js): the same for everybody, a new one each midnight in London, and tomorrow's told to nobody.
 import assert from 'node:assert/strict';
-import { afterEach, describe, it } from 'node:test';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, afterEach, describe, it, mock } from 'node:test';
+import { aFewOf, createBank } from '../service/bank.mjs';
 import { GUESSES, lineUpOf } from '../service/guess.mjs';
 import { lastingAt, lastingReel } from '../service/lasting.mjs';
+import { Reels } from '../service/reels.mjs';
+import { createService } from '../service/server.mjs';
 import { sitePage } from '../service/site.mjs';
+import { DiskStore } from '../service/store.mjs';
 import { askedOn, dayIn, DAYS, todayHtml } from '../service/today.mjs';
-import { londonDay, startToday, TODAY } from '../site/js/today.js';
+import { isThingName } from '../src/stage.js';
+import { ASKS_AGAIN_MS, keepsToday, londonDay, startToday, TODAY } from '../site/js/today.js';
+
+const canvas = await import('@napi-rs/canvas').catch(() => null);
 
 const html = todayHtml({ day: '2026-12-27' });
 
 describe('a question a day', () => {
-  it('is one with three that might have done it, and a page whose first words bear out who did', () => {
+  it('is one with three that might have done it, and a page whose first line has the word that says who did', () => {
     assert.equal(new Set(DAYS).size, DAYS.length, 'each once before any comes round again');
     for (const question of DAYS) {
       const at = lastingAt(question);
@@ -18,6 +28,30 @@ describe('a question a day', () => {
       assert.match(lastingReel(at.slice('/watch/'.length)).scenes[0].say, GUESSES[question].proof, question);
     }
     assert.ok(!DAYS.includes('Why does popcorn pop?'), 'which stands first on the wall under it');
+    assert.ok(!DAYS.some((question) => /^One idea/.test(lastingReel(lastingAt(question).slice('/watch/'.length)).scenes[0].say)), 'nor one whose page only wonders');
+  });
+  it('is whole every day, its pictures found without the whole bank being read', () => {
+    // read for this page, the bank held everybody up as the service woke: nobody else was answered for a second (25 Dec 2026)
+    const bank = createBank(), few = aFewOf();
+    for (const { about, of } of DAYS.map((question) => GUESSES[question])) for (const name of [about, ...of.map(([is]) => is)]) if (!isThingName(name)) assert.deepEqual(few.find(name)?.rows, bank.find(name).rows, `${name}: written in guess.mjs by another name than the bank's own`);
+    assert.equal(few.find('nothing-of-the-kind'), null);
+    for (let n = 0; n < DAYS.length; n++) {
+      const all = todayHtml({ day: dayIn(Date.UTC(2026, 11, 26 + n, 12)), bank: few });
+      assert.deepEqual([all.match(/<button class="today-who"/g).length, all.match(/ data-did>/g).length, all.match(/<svg/g).length], [3, 1, 5], DAYS[n]);
+      assert.doesNotMatch(all, /undefined|null|NaN/, DAYS[n]);
+    }
+  });
+  it('has no name cut in two, whatever letters the reader chose', { skip: canvas ? false : 'npm install brings @napi-rs/canvas, which measures the words' }, () => {
+    const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8'), g = canvas.createCanvas(9, 9).getContext('2d'), number = (pattern) => Number(pattern.exec(css)[1]);
+    const words = [...new Set(DAYS.flatMap((question) => GUESSES[question].of.flatMap(([, label]) => label.split(' '))))];
+    for (const [file, room] of [['lexend', number(/\n\.today-now \{ --longest: ([\d.]+)/)], ['opendyslexic-bold', number(/opendyslexic"\] \.today-now \{ --longest: ([\d.]+)/)]]) {
+      assert.ok(canvas.GlobalFonts.registerFromPath(new URL(`../site/fonts/${file}.woff2`, import.meta.url).pathname, file), file);
+      g.font = `700 100px ${file}`;
+      for (const word of words) assert.ok(g.measureText(word).width / 100 + (file.startsWith('open') ? 0 : 0.012 * word.length) <= room, `"${word}" is longer than ${room} in ${file}: say so in --longest`);
+    }
+    // three in a row only where the longest is still worth reading, 15 px of it, in what is left beside the gaps (rem, of a page this wide)
+    const alone = number(/@container asked \(max-width: ([\d.]+)rem\) \{ \.today-now \{ --three/), wide = number(/@container asked \(max-width: ([\d.]+)rem\) \{ :root:is\(/);
+    assert.ok((alone / 3 - 1.4) / 6 >= 0.93 && (wide / 3 - 1.4) / (7.7 + 1.1) >= 0.93);
   });
   it('is a new one each midnight in London, winter and summer, round and round', () => {
     assert.deepEqual([dayIn(Date.UTC(2026, 11, 26, 23, 59)), dayIn(Date.UTC(2026, 11, 27, 0, 1)), dayIn(Date.UTC(2027, 6, 1, 23, 30))], ['2026-12-26', '2026-12-27', '2027-07-02']);
@@ -28,10 +62,10 @@ describe('a question a day', () => {
     assert.equal(new Set(DAYS.map((_, n) => askedOn('2027-02-01', n))).size, DAYS.length);
   });
   it("says yesterday's answer, and of tomorrow's nothing but its shape", () => {
-    assert.match(html, /<h2 id="today-asks">Why is the sea salty\?<\/h2><p class="today-says" role="status">Which one is it\?<\/p>/);
+    assert.match(html, /<h2 id="today-asks">Why is the sea salty\?<\/h2><p class="today-says" id="today-says" role="status">Which one is it\?<\/p>/);
     assert.deepEqual([...html.matchAll(/<button class="today-who" type="button" data-says="([^"]+)"( data-did)?>[\s\S]*?<span>([^<]+)<\/span><\/button>/g)].map(([, says, did, name]) => [name, says, Boolean(did)]), [['Whales crying', 'Not the whales.', false], ['The rivers', 'You got it.', true], ['Dropped crisps', 'Not the crisps.', false]]);
-    assert.match(html, /<a class="btn btn-gold asked-why" href="\/watch\/why-is-the-sea-salty"[^>]* data-it="It was the rivers\.">Watch why<\/a>/);
-    assert.match(html, /<li class="today-was"><a class="asked-one" href="\/watch\/why-do-cables-tangle-themselves"[\s\S]*<b class="today-when">Yesterday<\/b>Why do cables tangle themselves\? <em>A loose end\.<\/em>/);
+    assert.match(html, /<a class="btn btn-gold asked-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="today-says"[^>]* data-it="It was the rivers\.">Watch why<\/a>/);
+    assert.match(html, /<li class="today-was"><a class="asked-one" href="\/watch\/why-do-cables-tangle-themselves"[\s\S]*<b class="today-when">Yesterday<\/b> Why do cables tangle themselves\? <em>A loose end\.<\/em>/);
     const next = html.slice(html.indexOf('today-next')), about = lineUpOf(DAYS[2]).about;
     assert.doesNotMatch(html, new RegExp(`${DAYS[2].slice(0, 20)}|${about}`, 'i'), 'in no word of it');
     assert.deepEqual([...new Set(next.match(/fill="([^"]+)"/g))], ['fill="#060a13"'], 'one colour, the dark');
@@ -47,7 +81,8 @@ describe('a question a day', () => {
 /** The stage as its script finds it, of stand-ins: which of the three did it, and what has been put on them. */
 function stand(did = 1) {
   const made = (dataset = {}) => { const on = new Set(), heard = {}; return { dataset, heard, on, classList: { toggle: (name, yes) => (yes ? on.add(name) : on.delete(name)) }, addEventListener: (what, how) => { heard[what] = how; }, focus() { this.focused = true; } }; };
-  const three = [0, 1, 2].map((i) => made({ says: i === did ? 'You got it.' : `Not ${'abc'[i]}.`, ...(i === did ? { did: '' } : {}) })), says = { textContent: 'Which one is it?' }, why = made({ it: 'It was b.', still: 'why-b' }), stage = { dataset: {}, contains: () => true, querySelectorAll: () => three, querySelector: (one) => ({ '.today-says': says, '.asked-why': why })[one] };
+  const three = [0, 1, 2].map((i) => made({ says: i === did ? 'You got it.' : `Not ${'abc'[i]}.`, ...(i === did ? { did: '' } : {}) })), says = { textContent: 'Which one is it?' }, why = made({ it: 'It was b.', still: 'why-b' }), stage = { dataset: {}, contains: (one) => three.includes(one), querySelectorAll: () => three, querySelector: (one) => ({ '.today-says': says, '.asked-why': why })[one] };
+  globalThis.document.activeElement = null;
   return { wall: { dataset: { day: '2026-12-27' }, querySelector: () => stage }, three, says, why, stage };
 }
 const storageOf = (kept = {}) => ({ getItem: (name) => kept[name] ?? null, setItem: (name, value) => { kept[name] = value; }, removeItem: (name) => { delete kept[name]; }, kept });
@@ -59,6 +94,7 @@ describe('a press on one of the three', () => {
     calmly(false);
     const { wall, three, says, why, stage } = stand(), storage = storageOf(), lit = [];
     const { press } = startToday(wall, { storage, wait: async () => { lit.push([three.findIndex((one) => one.on.has('is-lit')), says.textContent]); } });
+    globalThis.document.activeElement = three[0];
     await press(0);
     assert.deepEqual(lit, [[0, 'Which one is it?'], [1, 'Which one is it?'], [2, 'Which one is it?']]);
     assert.deepEqual([three.map((one) => one.on.has('is-lit')), says.textContent, stage.dataset.said], [[false, true, false], 'Not a. It was b.', '0']);
@@ -68,13 +104,94 @@ describe('a press on one of the three', () => {
     why.heard.click({});
     assert.equal(JSON.parse(storage.kept[Object.keys(storage.kept).find((name) => name !== TODAY)]).id, 'why-b', 'and why plays as its page opens');
   });
+  it('leaves the keyboard where somebody has moved it to while the lamp went along', async () => {
+    calmly(false);
+    const { wall, three, why } = stand(), elsewhere = {};
+    globalThis.document.activeElement = three[0];
+    await startToday(wall, { storage: storageOf(), wait: async () => { globalThis.document.activeElement = elsewhere; } }).press(0);
+    assert.equal(why.focused, undefined);
+  });
+  it('is kept where it came before the script that hears it, and made as that wakes', async () => {
+    calmly(false);
+    const { wall, three, says } = stand(), let_go = [];
+    Object.assign(three[2], { click() { three[2].heard.click(); }, pixelreelPressed: () => let_go.push('awake') });
+    startToday(wall, { storage: storageOf(), wait: async () => {} });
+    await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.deepEqual([let_go, says.textContent], [['awake'], 'Not c. It was b.']);
+    assert.match(readFileSync(new URL('../site/js/boot.js', import.meta.url), 'utf8'), /closest\?\.\('[^']*#mynotes-make, \.today-who'\)/);
+  });
   it('is still answered on the way back in the same tab, and asks afresh the day after', async () => {
     calmly(false);
     const back = stand();
     startToday(back.wall, { storage: storageOf({ [TODAY]: '2026-12-27 2' }), wait: () => assert.fail('nothing moves again') });
-    assert.deepEqual([back.says.textContent, back.why.focused], ['Not c. It was b.', undefined].slice(0, 1).concat(back.why.focused));
+    assert.deepEqual([back.says.textContent, back.why.focused], ['Not c. It was b.', undefined], 'and the keyboard is where it was');
     const after = stand();
     startToday(after.wall, { storage: storageOf({ [TODAY]: '2026-12-26 2' }) });
     assert.equal(after.says.textContent, 'Which one is it?');
+  });
+});
+
+describe('a page with another day\'s question on it', () => {
+  const NOON = Date.UTC(2026, 11, 28, 12);
+  /** The page as keepsToday finds it, on the 28th: { did, heard, at, how }, `did` counting how often it was asked for again. */
+  function open({ onLine = true, hidden = false, kept = {} } = {}) {
+    const heard = {}, page = { did: 0, heard, at: NOON };
+    globalThis.document = { hidden, addEventListener: (what, run) => { heard[what] = run; } };
+    globalThis.addEventListener = (what, run) => { heard[what] = run; };
+    Object.defineProperty(globalThis, 'navigator', { value: { onLine }, configurable: true, writable: true });
+    page.how = { storage: kept && storageOf(kept), now: () => page.at, again: () => { page.did++; } };
+    return page;
+  }
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator'), wallOf = (day) => ({ dataset: { day } });
+  afterEach(() => { delete globalThis.document; delete globalThis.addEventListener; Object.defineProperty(globalThis, 'navigator', was); });
+
+  it('is asked for again, as a tab opened from what the browser kept overnight, and as one left open is looked at', () => {
+    const opened = open();
+    keepsToday(wallOf('2026-12-27'), opened.how);
+    assert.equal(opened.did, 1, 'a phone that dropped the tab brings back yesterday\'s without asking, and nothing more is heard of it');
+    const left = open();
+    keepsToday(wallOf('2026-12-28'), left.how);
+    assert.equal(left.did, 0, 'today\'s stays');
+    left.at += 24 * 3600_000;
+    left.heard.visibilitychange();
+    assert.equal(left.did, 1);
+  });
+  it('is asked for once an hour at most, and only where there is a line to ask on and somebody to see it', () => {
+    const slow = open();   // the line was slow, and the kept one came again
+    keepsToday(wallOf('2026-12-27'), slow.how);
+    slow.heard.pageshow();
+    slow.at += ASKS_AGAIN_MS - 1;
+    slow.heard.visibilitychange();
+    assert.equal(slow.did, 1);
+    slow.at += 1;
+    slow.heard.visibilitychange();
+    assert.equal(slow.did, 2);
+    const off = open({ onLine: false });
+    keepsToday(wallOf('2026-12-27'), off.how);
+    assert.equal(off.did, 0, 'a laptop that woke before its line did would have spent its one go');
+    navigator.onLine = true;
+    off.heard.online();
+    assert.equal(off.did, 1);
+    for (const how of [{ hidden: true }, { kept: null }]) { const page = open(how); keepsToday(wallOf('2026-12-27'), page.how); assert.equal(page.did, 0, JSON.stringify(how)); }
+  });
+});
+
+describe('the examples page, as it is served', () => {
+  it('has the day\'s question, and the next day\'s from midnight in London, with another tag', async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'today-'));
+    mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 27, 23, 59) });
+    const writer = async () => { throw new Error('nobody asks for a reel here'); };
+    writer.made = {};
+    const server = createService({ reels: new Reels({ store: new DiskStore(tmp) }), writer, log: () => {}, listed: true, baseUrl: 'https://reels.example' });
+    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+    after(() => { server.close(); server.closeAllConnections(); mock.timers.reset(); rmSync(tmp, { recursive: true, force: true }); });
+    const asked = async () => { const res = await fetch(`http://127.0.0.1:${server.address().port}/examples`); return [res.status, /<h2 id="today-asks">([^<]*)</.exec(await res.text())?.[1], res.headers.get('etag')]; };
+    const [status, now, tag] = await asked();
+    assert.deepEqual([status, now], [200, 'Why is the sea salty?']);
+    assert.deepEqual(await asked(), [200, now, tag], 'the same all day');
+    mock.timers.setTime(Date.UTC(2026, 11, 28, 0, 1));
+    const after12 = await asked();
+    assert.equal(after12[1], 'Why do songs get stuck in your head?');
+    assert.notEqual(after12[2], tag);
   });
 });

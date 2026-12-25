@@ -1,11 +1,14 @@
 // The question of the day on the examples page (service/today.mjs): press one of the three, the lamp goes along them and stops at whoever did it, and the way to hear
 // why comes in the place of their names. Which was pressed is kept in this tab alone, so that coming back from the answer it is still answered.
 import { calm } from './calm.js';
+import { wakes } from './onepress.js';
 import { askToPlay } from './reels.js';
 import { tabStorage } from './stored.js';
 
 /** How long the lamp stays on each as it goes along, in ms, and where the tab keeps which was pressed. */
 export const SWEEP_MS = 450, TODAY = 'pixelreel-today';
+/** Where the tab keeps when it last asked for the day's page again, and how long before it may ask once more. */
+export const ASKED_AGAIN = `${TODAY}-again`, ASKS_AGAIN_MS = 3600_000;
 
 /** The day it is in London, as the service has it (dayIn). */
 export const londonDay = (now = Date.now()) => new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'Europe/London' }).format(now);
@@ -26,24 +29,39 @@ export function startToday(wall, { storage = tabStorage(), wait = (ms) => new Pr
     lamp(did);
     says.textContent = `${three[at].dataset.says} ${why.dataset.it}`;
     stage.dataset.said = String(at);
-    if (held) why.focus({ preventScroll: true });   // the key that had the keyboard is gone
+    // the key that had the keyboard is gone; and where they have moved it on themselves meanwhile, it stays there
+    if (held && (!document.activeElement || document.activeElement === document.body || stage.contains(document.activeElement))) why.focus({ preventScroll: true });
   };
   three.forEach((one, i) => one.addEventListener('click', () => press(i)));
   why.addEventListener('click', (e) => { if (!(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) askToPlay(storage, why.dataset.still); });
   let kept = null;
   try { kept = storage?.getItem(TODAY)?.split(' '); } catch { /* a browser that keeps nothing */ }
   if (kept?.[0] === day && three[kept[1]]) press(Number(kept[1]), { again: true });
+  for (const one of three) wakes(one);
   return { press };
+}
+
+/**
+ * Asks for the page again where the question on it is another day's. It is, in a tab left open overnight, and in one the browser brings back from what it had kept, which it does without
+ * asking anybody. Only where there is a line to ask on, and once an hour at most, as a device may have its clock wrong and a slow line may bring the kept one again.
+ */
+export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again = () => location.reload() } = {}) {
+  const look = () => {
+    if (document.hidden || navigator.onLine === false || londonDay(now()) === wall.dataset.day) return;
+    try {
+      if (now() - Number(storage.getItem(ASKED_AGAIN)) < ASKS_AGAIN_MS) return;
+      storage.setItem(ASKED_AGAIN, String(now()));
+    } catch { return; }   // a browser that keeps nothing would ask for ever
+    again();
+  };
+  document.addEventListener('visibilitychange', look);
+  addEventListener('pageshow', look);
+  addEventListener('online', look);
+  look();
 }
 
 const wall = globalThis.document?.querySelector('.asked-wall.today');
 if (wall) {
   startToday(wall);
-  // left open overnight, it is yesterday's: looked at again, the page comes with the new one. Once a day at most, as a device may have its clock wrong
-  document.addEventListener('visibilitychange', () => {
-    const now = londonDay(), had = `${TODAY}-new`;
-    if (document.hidden || now === wall.dataset.day) return;
-    try { if (sessionStorage.getItem(had) === now) return; sessionStorage.setItem(had, now); } catch { return; }
-    location.reload();
-  });
+  keepsToday(wall);
 }

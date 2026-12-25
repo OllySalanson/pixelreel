@@ -3,8 +3,8 @@
 - **One question a day stands over the wall.** Three stand in a line-up, one of them did it, and a press on any says who: a lamp goes along them, the others walk off, and
   where their names were is "Watch why", which plays its cartoon at once. The wall never changed: whoever had seen it had no reason to open it again.
 - **Yesterday's stands beside it, answered, and tomorrow's in the dark**, only its shape to guess from.
-- **Everybody has the same one on the same day**, from midnight in London, so two people can talk of it. There are 49, in turn, no two days running about the same sort of thing.
-  Each is a line-up already asked where that reel is sent on (`service/guess.mjs`), and its answer is held to the first words of its own page (`test/today.test.js`).
+- **Everybody has the same one on the same day**, from midnight in London, so two people can talk of it. There are 48, in turn, no two days running about the same sort of thing.
+  Each is a line-up already asked where that reel is sent on (`service/guess.mjs`), and its answer is held to the first line of its own page (`test/today.test.js`).
 - **Nothing is kept of what anybody pressed** but in the tab itself, so that Back shows it still answered.
 
 | The top of the examples page, on a laptop and a phone: before, then now |

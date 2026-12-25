@@ -40,7 +40,7 @@ export function startWall(wall) {
     };
     frame = requestAnimationFrame(step);
   };
-  const oneOf = (e) => e.target.closest?.('.asked-one');
+  const oneOf = (e) => e.target.closest?.('a.asked-one');   // not tomorrow's, which has no film yet (today.mjs)
   wall.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') { const one = oneOf(e); if (one) play(one); else stop(); } });
   wall.addEventListener('pointerleave', stop);
   wall.addEventListener('focusin', (e) => { const one = oneOf(e); if (one?.matches(':focus-visible')) play(one); });

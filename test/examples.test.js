@@ -203,11 +203,19 @@ describe('the examples page', () => {
 });
 
 describe('a question on the wall', () => {
+  it('is one with a film: tomorrow\'s, still in the dark, is not played, and pressed does nothing', async () => {
+    await stand(async ({ heard, fetched, frames }) => {
+      const next = { closest: (what) => (what === '.asked-one' ? next : null), matches: () => true, dataset: {} };
+      heard.click({ target: next });
+      heard.pointerover({ target: next, pointerType: 'mouse' });
+      assert.deepEqual([fetched, frames], [[], []]);
+    });
+  });
   const settled = () => new Promise((go) => { setImmediate(go); });
   /** A wall with one question on it, and what is heard and kept, where no film ever comes. */
   async function stand(run, { still = false, saveData = false, pathname = '/' } = {}) {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
-    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
+    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (['.asked-one', 'a.asked-one'].includes(what) ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
     const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
