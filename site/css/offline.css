@@ -33,8 +33,8 @@
 .aerial-dial:focus-visible::-webkit-slider-thumb { outline: var(--u) solid var(--focus); }
 .aerial-dial:focus-visible::-moz-range-thumb { outline: var(--u) solid var(--focus); }
 /* what he says, or what is on: beside him, on the side with room for it */
-.aerial-says { position: absolute; bottom: 5cqw; left: calc(16cqw + var(--at, 0.08) * 86.25cqw); max-width: 58cqw; padding: 0.15rem 0.6rem 0.25rem; font: 1.375rem/1.1 var(--pixel); color: #141b2d; background: #fdf6e3; box-shadow: 0 0 0 calc(var(--u) / 2) #141b2d; pointer-events: none; }
-.aerial-says.is-left { left: auto; right: calc(100cqw + 2.25cqw - (13.75cqw + var(--at, 0.08) * 86.25cqw) + 13.75cqw); }
+.aerial-says { position: absolute; bottom: 5cqw; left: calc(16cqw + var(--at, 0.08) * 86.25cqw); max-width: calc(80cqw - var(--at, 0.08) * 86.25cqw); padding: 0.15rem 0.6rem 0.25rem; font: 1.375rem/1.1 var(--pixel); color: #141b2d; background: #fdf6e3; box-shadow: 0 0 0 calc(var(--u) / 2) #141b2d; pointer-events: none; }
+.aerial-says.is-left { left: auto; max-width: calc(var(--at, 0.08) * 86.25cqw); right: calc(100cqw + 2.25cqw - (13.75cqw + var(--at, 0.08) * 86.25cqw) + 13.75cqw); }
 .poster > .aerial-fuzz { position: absolute; top: 0; left: 0; width: 100%; image-rendering: pixelated; pointer-events: none; }
 html:not([data-scripts]) :is(.aerial, .aerial-fuzz) { display: none; }
 
@@ -44,6 +44,6 @@ html:not([data-scripts]) :is(.aerial, .aerial-fuzz) { display: none; }
 @media (min-width: 60.01rem) { .offline-reel { width: min(100%, max(20rem, (100svh - 23rem) * 16 / 9)); justify-self: end; } }
 @media (max-width: 60rem) {
   .offline > .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
-  .offline-reel { grid-area: auto; margin-top: 1rem; }
+  .offline-reel { grid-area: auto; margin-top: 1.5rem; }
   .offline h1 { max-width: none; }
 }

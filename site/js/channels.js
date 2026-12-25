@@ -20,7 +20,7 @@ export const CHANNELS = [
     ], moves: [{ do: 'say', who: 'b', text: 'Slow down' }] }
   },
   {
-    spot: 54, says: 'The news, read by a sheep.',
+    spot: 54, says: 'The news, by a sheep.',
     picture: { type: 'stage', place: 'office', things: [
       { id: 'mic', is: 'microphone', spot: 'left' }, { id: 'sheep', is: 'sheep', spot: 'middle', size: 'big' }
     ], moves: [{ do: 'say', who: 'sheep', text: 'Grass is up' }] }
