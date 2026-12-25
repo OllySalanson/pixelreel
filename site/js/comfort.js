@@ -76,6 +76,9 @@ export function startComfort() {
       if (input) input.checked = true;
     }
   };
+  // whoever has moved on in the panel since, by a finger, a wheel or a key, is not taken back up it as the letters come (a reader of the code, 25 Dec 2026)
+  let moves = 0;
+  for (const kind of ['pointerdown', 'touchmove', 'wheel', 'keydown']) dialog.addEventListener(kind, () => { moves += 1; }, { passive: true });
   dialog.addEventListener('change', (e) => {
     const { name, value } = e.target;
     if (!KEYS.includes(name)) return;
@@ -87,7 +90,8 @@ export function startComfort() {
     choose(name, value);
     hold();
     keep(name);
-    document.fonts?.ready.then(hold);
+    const then = moves += 1;
+    document.fonts?.ready.then(() => { if (moves === then) hold(); });
   });
   dialog.querySelector('[data-comfort-reset]').addEventListener('click', () => {
     for (const key of [...KEYS, 'paperFrom']) delete root().dataset[key];

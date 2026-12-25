@@ -5985,6 +5985,31 @@ describe('the head of Easier reading and of the other panels', () => {
     }
   });
 
+  it('keeps a choice under the finger as its letters come, unless they have moved on in the panel by then', async () => {
+    const heard = {}, dataset = {}, saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    let grown = 0, come;
+    const dialog = { scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; }, querySelector: () => ({ addEventListener() {} }) }, label = { getBoundingClientRect: () => ({ top: 200 + grown - dialog.scrollTop }) };
+    try {
+      Object.assign(globalThis, {
+        document: { documentElement: { dataset }, getElementById: (id) => (id === 'comfort' ? dialog : null), querySelectorAll: () => [], fonts: { get ready() { return new Promise((done) => { come = done; }); } } },
+        localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, addEventListener() {}, dispatchEvent() {}
+      });
+      startComfort();
+      for (const [moves, at] of [[() => {}, 240], [() => { heard.wheel(); dialog.scrollTop = 500; }, 500], [() => { heard.touchmove(); dialog.scrollTop = 90; }, 90]]) {
+        Object.assign(dialog, { scrollTop: 0 });
+        grown = 0;
+        heard.change({ target: { name: 'font', value: 'opendyslexic', closest: () => label } });
+        moves();
+        grown = 240;   // the words above it in the new letters
+        come();
+        await new Promise((done) => { setImmediate(done); });
+        assert.equal(dialog.scrollTop, at);
+      }
+    } finally {
+      for (const [key, was] of Object.entries(saved)) { if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key]; }
+    }
+  });
+
   it('keeps what was chosen in another tab, and follows it there and back', () => {
     // two hunters, 24 Dec 2026: the biggest letters, chosen in one tab, went as blue paper was chosen in another
     const saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
