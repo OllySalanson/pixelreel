@@ -848,7 +848,7 @@ export class Door {
   /**
    * Signs in with a link's code, or the number from its email. A link or number used already, in a browser signed in to
    * its own account (the email's link tapped again, or its number typed in another tab), says it is signed in, as it is;
-   * elsewhere, that it was used, not that it has run out (tabs hunt F2, 18 Dec 2026).
+   * elsewhere, that it was used, not that it has run out (tabs hunt F2, 18 Dec 2026). `other` where somebody else is signed in there.
    */
   async #in(req, res, body, caller) {
     const byLink = typeof body.code === 'string';
@@ -866,11 +866,13 @@ export class Door {
       if (!(err instanceof AccountError)) throw err;
       said = err.message;   // used, run out, its tries used up, or no address at all, says so (SignIns.byLink, byNumber)
     }
+    let other = false;
     if (!address && id) {
       const already = await this.who(req);
-      if (already && already.id === id) { json(res, 200, { signedIn: true, email: already.email }); return; }
+      other = Boolean(already) && already.id !== id;
+      if (already && !other) { json(res, 200, { signedIn: true, email: already.email }); return; }
     }
-    if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number) }); return; }
+    if (!address) { json(res, 422, { error: said ?? (byLink ? EMAIL_SAYS.gone : EMAIL_SAYS.number), ...(other ? { other } : {}) }); return; }
     const email = emailOf(address), signed = await this.#signIn(email, caller, { news: body.news === true, from: this.#asked(req, email, body.way) });
     if (!signed) { json(res, 429, { error: SIGNED_SAYS.many }); return; }   // the connection's new accounts, not the address's emails
     if (req.headers['x-reel-count'] !== 'off') this.owner?.mailed('signin', 'used', email.to);   // placeHeaders, place.js
