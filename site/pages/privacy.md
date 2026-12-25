@@ -43,8 +43,8 @@ Anyone with its link, and they can send it on. So leave out anything private.
 
 ## Who else is involved
 
-These companies handle your words, only to make and store your reel. If you give a link, Pixel
-Reel or Anthropic opens the page. That website is not told who you are.
+These companies help run Pixel Reel. Your words go to them only to make and store your reel, or to
+pass on what you write to us. If you give a link, Pixel Reel or Anthropic opens the page. That website is not told who you are.
 
 - **[Anthropic](https://www.anthropic.com/legal/privacy)** runs Claude, the AI that writes and
   checks reels. Its terms say it may not train an AI on what Pixel Reel sends it, and it
@@ -62,7 +62,7 @@ If you use Pixel Reel in Claude, it gets only the reel Claude sends, and none of
 ## This website
 
 {{website}}
-- These stay on your own device: your list of reels, which things to try you have seen,
+- These stay on your own device: your list of reels{{listtoo}}, which things to try you have seen,
   how you like the site to look and sound, which of the people is you, and anything saved to
   work with no internet.
 - What you type in the box stays in the tab you typed it in. It goes when you close
