@@ -56,8 +56,8 @@ describe('the line on that note, judged by itself against the letter (endJudged,
     const raw = letter();
     raw.scenes.push({ title: 'Later', caption: 'After 28 January it is £120. Ring 0800 012 3456 by 10.30.', say: 'Within fourteen days, on Friday, or on Tuesday the fifth of January. By the 24th of January, at 2pm, or at the end of May.' });
     const holds = (line) => holdsAlone(line, raw);
-    for (const line of ['Pay £84.10 by 14 January.', 'Ring them if you cannot pay.', 'You don\'t have to leave yet.', 'It is £120 after 28 January.', 'You may ask for more time.', 'Your landlord wants more a month.', 'Ring 0800 012 3456 by 10.30.']) assert.equal(holds(line), true, line);
-    for (const line of ['Pay by Friday.', 'Pay within 14 days.', 'Pay it now.', 'Be there tomorrow.', 'It starts next week.', 'It is this Friday.', 'Pay £84.10 by 28 January.', 'Pay £120 by 14 January.', 'Ring 0800 012 3457.', 'Be there at 10.20.', 'Be there at 2pm.', 'Pay by the 24th.', 'Pay £84.10 by the 14th.', 'Send it by the end of January.', 'Send it by the end of May.', 'Renew it before MARCH.', 'Pay £84.10 by 14 January 2028.',
+    for (const line of ['Pay £84.10 by 14 January.', 'Ring them if you cannot pay.', 'You don\'t have to leave yet.', 'It is £120 after 28 January.', 'You may ask for more time.', 'Your landlord wants more a month.', 'Ring 0800 012 3456.', 'Be there on 14 January at 10.30.']) assert.equal(holds(line), true, line);
+    for (const line of ['Pay by Friday.', 'Pay within 14 days.', 'Pay it now.', 'Be there tomorrow.', 'It starts next week.', 'It is this Friday.', 'Pay £84.10 by 28 January.', 'Pay £120 by 14 January.', 'Ring 0800 012 3457.', 'Be there at 10.20.', 'Ring 0800 012 3456 by 10.30.', 'Be there at 10.30.', 'Be there by noon.', 'Be there at half past ten.', 'Pay it by 14/1.', 'Pay by mid-March.', 'Ask in a few days.', 'Pay by the weekend.', 'Pay by end of month.', 'Be there at 2pm.', 'Pay by the 24th.', 'Pay £84.10 by the 14th.', 'Send it by the end of January.', 'Send it by the end of May.', 'Renew it before MARCH.', 'Pay £84.10 by 14 January 2028.',
       'Ask again within one month.', 'Ask within a month.', 'You have thirty days.', 'You have a month to ask.', 'You have one month to ask.', 'Pay by the end of the month.', 'Pay in a fortnight.']) assert.equal(holds(line), false, line);
   });
 
@@ -183,6 +183,23 @@ describe('the page of a letter\'s reel, as it ends', () => {
     assert.equal((await ends({ given: 'picture' }, true)).note, LINE);
     assert.equal((await ends({ given: 'picture', help: { says: null, page: PAGE, unchecked: false } }, true)).note, LINE, 'under a link to the official page, as nearly every bill has');
     for (const [why, more] of Object.entries(plain)) assert.equal((await ends({ given: 'picture', ...more }, true)).note, null, why);
+  });
+
+  it('goes as soon as somebody types their own trouble in the box beside it, and the one key under it with it', async () => {
+    const seen = [];
+    const browser = { MutationObserver: class { constructor(tell) { this.tell = tell; } observe(part, how) { if (how?.attributeFilter?.includes('data-ring')) seen.push(this.tell); } disconnect() {} } };
+    const mine = { tab: { [`pixelreel-asked:${id}`]: JSON.stringify({ words: [], given: 'picture', at: 1_000_000 }) }, kept: { 'pixelreel-mine': JSON.stringify([{ id, title: 'x', key, at: 1_000_000 }]) } };
+    await watching({ id, state: 'ready', titled: 'Your council tax reminder', ...mine, browser, answer: (path) => (path.includes('/play.json') ? reelOf({ given: 'picture' }) : { next: [] }) }, async ({ page: player, pass }) => {
+      await pass(300);
+      assert.equal(noteOn(player), LINE);
+      globalThis.document.documentElement.dataset.ring = 'money';
+      for (const tell of seen) tell();
+      assert.equal(noteOn(player), null);
+    });
+    const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
+    assert.match(watch, /const rung = \(\) => \{[^}]*?moment\.rung = true;[^}]*?stripStays\(\);[^}]*?player\.dropAfter\(\);/, 'before its picture is dropped');
+    assert.match(watch, /const stripStays = \(\) => \{\s*if \(!strip \|\| strip\(\)\) return;\s*strip = null;\s*askThere\(false\);/);
+    assert.match(watch, /const askThere = \(on\) => \{\s*if \(root\.classList\.contains\('has-note'\) === on\) return;/, 'and a reel with no note has its key left alone');
   });
 
   it('and for whoever was sent it, where its link may show its name', async () => {
