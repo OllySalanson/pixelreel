@@ -50,7 +50,7 @@
 .shredder[data-thing="words"] .shred-paper { transform: translateY(calc(var(--in) - 6rem)); }
 .shredder[data-thing="words"].is-eating .shred-paper { animation: feed-most 2.2s linear both; }
 @keyframes feed-most { from { transform: translateY(-6%); } to { transform: translateY(calc(var(--in) - 6rem)); } }
-.shredder[data-thing="words"] .shred-strips i { background-position-y: -6rem; }
+.shredder[data-thing="words"] .shred-strips i { height: 16.4rem; background-position-y: -6rem; }
 /* the shelf */
 .keeps { overflow-x: clip; background: var(--tint); padding-block: 3.5rem 4rem; }
 .keeps h2 { max-width: none; }
