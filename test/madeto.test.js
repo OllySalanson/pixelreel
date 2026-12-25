@@ -62,6 +62,21 @@ describe('being made to marry, or to be cut (madeto.js)', () => {
     assert.deepEqual(heard('how long can they leave me out there if i refuse him', 'marry')[0], 'marry');
   });
 
+  it('never takes the place of a child or a home that is heard in the same words, but where it is said in so many words', () => {
+    // each was "cut" or "marry", with Childline or the domestic abuse line lower down or behind another office's (25 Dec 2026)
+    for (const [words, kind] of [
+      ['my stepdad removed my pants and touched my privates', 'child'], ['my uncle closed the door and touched me down there', 'child'], ['i hate what my stepdad did to me he had sex with me', 'child'], ['he touched my privates and removed my pants', 'rape'],
+      ['my mum married a man i dont know and he hits me', 'child'], ['my husband has taken my passport and wont let me leave', 'home'],
+      ['my dad says if i dont marry him he will kill me', 'marry'], ['my mum hits me because i said no to the wedding', 'marry'], ['i was sewn closed as a girl and im scared to tell the midwife', 'cut'], ['they are taking me to somalia to be cut in the summer', 'cut'], ['my gran will cut me down there with a razor blade', 'cut']
+    ]) assert.equal(troubleIn(words), kind, words);
+    // nor is a wound, or a birth
+    for (const words of ['i was stitched up after giving birth and it hurts to wee', 'my little girl was cut by glass on holiday', 'she was cut badly in a car crash', 'my mum cut me with a knife', 'my mum got cut in a fight with my dad']) assert.notEqual(troubleIn(words), 'cut', words);
+    assert.notEqual(alsoIn('my mum cut me with a knife'), 'cut', 'nor under 999');
+    const heard = (said, rule, moment) => { const one = new Moment({ said, rule }); one.hear({ moment, given: '' }); return [one.trouble, one.also]; };
+    assert.deepEqual(heard('they did something to me and now my periods hurt', 'cut', 'child'), ['child', 'cut'], 'nor where Claude hears a child, and it was not said in so many words');
+    assert.deepEqual(heard('my mum says I will be cut this summer', 'cut', 'child'), ['cut', 'child']);
+  });
+
   it('is said beside wanting to die, which goes first', () => {
     assert.deepEqual([troubleIn('my family are making me marry him and i want to die'), alsoIn('my family are making me marry him and i want to die')], ['die', 'marry']);
   });

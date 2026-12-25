@@ -422,9 +422,10 @@ export function speak(lines, settings, threads, onDone) {
  * `onClip(clip, { done, of })` is told as each clip is recorded: the clip ({ text, file,
  * seconds }), and how many are done of how many there are to record. `speaker(lines,
  * settings, threads, onDone)` does the speaking in place of a Python started for this run,
- * for a caller that keeps a voice loaded (service/voice.mjs).
+ * for a caller that keeps a voice loaded (service/voice.mjs). `words` shows the start of each line beside its file, for whoever
+ * records a reel at a terminal; the service's log never has them, as they are what somebody's letter says.
  */
-export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak } = {}) {
+export async function main(args = process.argv.slice(2), { log = console.log, onClip = () => {}, speaker = speak, words = false } = {}) {
   const { values, positionals } = parseArgs({
     args,
     allowPositionals: true,
@@ -470,7 +471,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
       clip.seconds = seconds ?? await audioSeconds(ffmpeg, wav);
       const said = told ?? heardTimes(clip.text, await listened);
       if (said) clip.said = said;
-      log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"`);
+      log(`  ${clip.file}  ${clip.seconds.toFixed(1)}s${words ? `  "${clip.text.slice(0, 60)}${clip.text.length > 60 ? '...' : ''}"` : ''}`);
       onClip(clip, { done: ++done, of: todo.length, characters });
     };
     // one line after another, in the order they were spoken, while the next is spoken; a speaker may wait for its line or go on
@@ -516,5 +517,5 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((err) => { console.error(err.message); process.exitCode = 1; });
+  main(undefined, { words: true }).catch((err) => { console.error(err.message); process.exitCode = 1; });
 }

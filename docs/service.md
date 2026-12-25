@@ -1902,11 +1902,11 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   tracking codes (it "comes out all weird"). Words written after it go with it.
 - **A photo, a PDF or a Word document.** The paperclip opens the device's own chooser (on a phone, the
   camera too). What is chosen waits over the line: a photo as a small picture of itself and
-  the word Photo, a PDF or a Word document by its name. Its X takes it off at once. It is not kept when the
-  page is left.
+  the word Photo, a PDF or a Word document by its name. Its X takes it off at once, though another is just going in beside it. It is not kept when the
+  page is left: stopped, or not made, its reel's words come back to the box with "Your photo was not kept. Add it again.", and the first press makes nothing.
 - **Make it takes what is there**: the link, the words in the line, and the photo or PDF.
   Pressed while words are being said, it finishes hearing them first, then makes the reel.
-  It waits for a photo that is still being made smaller.
+  It waits for a photo that is still being made smaller, and makes nothing by itself where that one could not be read, is blurred, or was one too many: the box says so, and the next press is theirs.
 - **Ask more, from the home page.** For ten minutes after a reel made on this device
   was last watched (its page showed it ready: `seen`), a tick-box under the home page's box
   says Ask more about "<its name>", in the place of the box's three promises, which whoever
@@ -3116,7 +3116,8 @@ their reels are there, and then what a free account gets (`then`, `Door.allowanc
 until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, for a first plan and
 for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
 paying again* takes that back, and an email says so, with what is taken and when (`again`). A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
-then joining it. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
+then joining it. For the hour after a month begins its bill is a draft, and the card is not asked yet: *Stop paying*, or deleting the account, lets go of that bill and ends the plan there and then
+(`#letGo`), and a dearer plan waits until it is paid (`soon`), or both would be taken. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
 £3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
 opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is
 left of the old month is worked out once (`leftOf`, to the second, as Stripe does it) and taken off as a line of its own, as Stripe will not hold
@@ -4206,6 +4207,11 @@ gas, benefits, debt and buying things have one each for Scotland, Wales and Nort
 above), nothing else is said over it (`callsNow` in `site/js/official.js`): to ask a pharmacist or ring 111, beside
 999, would tell somebody there was time, and under it "Nobody has checked this reel yet." made people with a pain in the chest
 doubt the 999 (five of eight fresh readers, 24 December 2026).
+
+**Beside the gentle cards it stands first** (25 Dec 2026). "You can ring just to talk", and the cards for food and a roof, say nothing of what was asked: over "my baby
+hasnt kicked today" the card for talking took "Ring your midwife or maternity unit now" off the page, over "my son is missing" the police, and over
+bailiffs the debt line. So beside those four (`ringsAll` in `site/js/quiet.js`) the service's own line stays, over the card, unless the card has its numbers already (`rungAlready`).
+Beside every other card who to ring is the card's alone.
 
 **After a changed line.** Whoever made a reel can change a line of it ([A line changed](#a-line-changed)), and nobody checks
 their words. So its page says who to ring and that nobody has checked it again, though its facts stood before

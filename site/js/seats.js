@@ -60,7 +60,7 @@ export function seats(px, w, h, t, { words = [], still = false, met = null, keen
   const woken = !still && poked !== null && poked < WAKES_S;
   let spot = null;
   px.rect('#141a2c', 0, foot - (rows - 1) * DEEP - 30, w, h);   // the wall at the back
-  projector(px, w, foot - (rows - 1) * DEEP - 46, words, t, { still, keen });
+  const lamp = projector(px, w, foot - (rows - 1) * DEEP - 46, words, t, { still, keen });
   for (let r = rows - 1; r >= 0; r--) {
     const base = foot - r * DEEP, mid = Math.round(w / 2 - SEAT_W / 2) + (r % 2 ? PITCH / 2 : 0), red = REDS[r];
     if (r < rows - 1) px.rect('rgba(11,18,32,0.2)', 0, 0, w, base + 8);
@@ -83,18 +83,30 @@ export function seats(px, w, h, t, { words = [], still = false, met = null, keen
     if (!r) popcorn(px, mid + PITCH, base);
   }
   px.rect('#2b1622', 0, foot + 1, w, FLOOR);
+  if (lamp) beam(px, lamp, foot, t, { still, keen });
   if (woken) px.bubble(ASKS, Math.min(spot[0] - 2, w - px.textW(ASKS, 12) - 12), spot[1] - 19, 12, spot[0] + 13);
   return { reelie: spot };
 }
 
-/** The projector's window in the back wall, where the words leave room for it: lit, with nothing to show, and bright once somebody is about to put something on. */
+/** The projector's window in the back wall, where the words leave room for it: lit, with nothing to show, and bright once somebody is about to put something on. Gives its middle, or null. */
 function projector(px, w, y, words, t, { still, keen }) {
   const x = Math.round(w * (w > 200 ? 0.74 : 0.5)), clear = words.every(([left, top, wide, high]) => x + 26 < left || x - 26 > left + wide || y + 14 < top || y - 18 > top + high);
-  if (!clear) return;
+  if (!clear) return null;
   const lit = keen || (!still && Math.floor(t * 5) % 23 === 0) ? 1 : 0.55;
   for (const [r, a] of [[26, 0.05], [19, 0.08], [13, 0.13]]) for (let j = -r; j <= r; j++) { const half = Math.round(Math.sqrt(r * r - j * j)); px.rect(`rgba(255,226,150,${a * lit})`, x - half, y + j, half * 2, 1); }
   px.rect(INK, x - 8, y - 5, 16, 11); px.rect(keen ? '#fffdf2' : '#ffdf8f', x - 7, y - 4, 14, 9);
   px.rect('#fffdf2', x - 3, y - 2, 6, 5);
+  return [x, y];
+}
+
+/** What comes out of it, over everybody's heads and wider all the way, with the dust that shows in it: a window lit and no beam was a lamp on a wall. */
+function beam(px, [x, y], foot, t, { still, keen }) {
+  for (const [grows, a] of [[1.05, 0.045], [0.7, 0.05]]) for (let j = y + 6; j < foot; j += 2) { const half = Math.round(7 + (j - y) * grows); px.rect(`rgba(255,232,170,${a * (keen ? 1.8 : 1)})`, x - half, j, half * 2, 2); }
+  const tall = foot - y - 10;
+  for (let i = 0; i < 16; i++) {
+    const down = (rand(i * 7.3) * tall + (still ? 0 : t * (1.5 + rand(i * 3.7) * 2))) % tall, j = y + 8 + down, half = 5 + down * 0.8;
+    px.rect(`rgba(255,246,214,${0.25 + rand(i * 5.1) * 0.35})`, Math.round(x + (rand(i * 11.9) * 2 - 1) * half + (still ? 0 : Math.sin(t * 0.6 + i) * 2)), Math.round(j), 1, 1);
+  }
 }
 
 /** Reelie's own box of popcorn, on the arm between two seats. */

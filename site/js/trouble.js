@@ -9,8 +9,8 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { dangerIn, filmDanger } from './danger.js';
-import { madeTo } from './madeto.js';
-import { isStalked } from './stalked.js';
+import { madeTo, plainlyMadeTo } from './madeto.js';
+import { isStalked, plainlyStalked } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -434,6 +434,9 @@ const BESIDES_PET = has('kids|children|he|hes|him|uncle|stepdad|dad|brother|coac
 
 const ONLINE = / (?:roblox|fortnite|minecraft)(?= )/g;
 
+/** Somebody hit by a hand, where no rule says whose trouble it is: "someone hit my nan" was a car crash (danger.js), and would have had nobody (25 Dec 2026). */
+const HIT_ONE = has(`(?:i|ive|we|weve|he|she|someone|somebody)(?: just| have| has| ve)* hit (?:my|his|her|our) (?:[a-z]+ )?(?:${NAMED}|${PARTNER}|son|daughter)`);
+
 /** The kinds there are, each with somebody to ring (TROUBLE_LINES). */
 export const KINDS = ['child', 'home', 'cared', 'rape', 'die', 'baby', 'food', 'street', 'died', 'held', 'stalked', 'marry', 'cut', 'low', 'talk'];
 
@@ -743,7 +746,10 @@ export const troubleIn = (words) => atOnce(readTrouble(words));
  */
 export function* readTrouble(words) {
   const kind = yield* hears(words);
-  return [null, 'talk', 'child', 'home'].includes(kind) ? madeToIn(words) ?? (kind !== 'child' || !YOUNG.test(` ${mended(words)} `) ? stalkedIn(words) : null) ?? kind : kind;   // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it
+  if (kind === null || kind === 'talk') return madeToIn(words) ?? stalkedIn(words) ?? kind;
+  // whoever they can ring about being made to marry, or cut, goes before those who listen to anybody hurt at home, and has them under it: but only where it is said in so many words. "My stepdad removed my
+  // pants and touched my privates" was taken for a girl being cut, and lost Childline from the top (25 Dec 2026)
+  return ['child', 'home'].includes(kind) ? plainlyIn(words) ?? kind : kind;
 }
 /** What `one` hears in what somebody typed themselves, that is no story and no lesson. */
 function byOwnWords(words, one) {
@@ -755,6 +761,8 @@ function byOwnWords(words, one) {
 const madeToIn = (words) => byOwnWords(words, madeTo);
 /** 'stalked' where somebody will not leave them alone. A child who is followed by another has Childline first. */
 const stalkedIn = (words) => byOwnWords(words, (said) => (isStalked(said) ? 'stalked' : null));
+/** Either, said so plainly that it goes before a child or a home that is heard in the same words, or by Claude (quiet.js). */
+export const plainlyIn = (words) => byOwnWords(words, (said) => plainlyMadeTo(said) ?? (plainlyStalked(said) ? 'stalked' : null));
 
 const heardIn = (words, tidy) => atOnce(hears(words, tidy));
 function* hears(words, tidy = (said) => said) {
@@ -787,7 +795,7 @@ function* hears(words, tidy = (said) => said) {
   if (from) return from;
   if (told !== whole) return null;   // food that was left out, told in plain words (foodOut): nobody who may want to talk
   if (onlyPassedOn(said)) return null;
-  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said))) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
+  if (said.length <= SHORT && ((MAYBE.test(said) && !about) || (SAYS_AFRAID.test(said) && !OF_A_THING.test(said)) || HIT_ONE.test(said)) && (OWN.test(said) || / you[r ]/.test(said)) && !PLAYED.test(said) && !FOR_FUN.test(said)) return 'talk';
   if (said.length <= SHORT && GIVES_AWAY.test(said)) return 'talk';   // whatever the thing is, and whatever reason they give
   return said.length <= SHORT && !about && !EXCUSED.test(said) && !ASKS.test(said) && OWN.test(said) && SOMEBODY_THERE.test(said) && !PLAYED.test(said) && !FOR_FUN.test(said) && !ONLY_STOPPED.test(said) ? 'talk' : null;
 }
