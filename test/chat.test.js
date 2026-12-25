@@ -1,4 +1,5 @@
 // Add to Claude: one question and its two answers, the presses, and what to do when stuck (site/pages/claude.html, service/chat.mjs).
+// Took the place of the tests of the chat of four questions that this page had before (#1369): the page is one question and its two answers now (#1493).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
