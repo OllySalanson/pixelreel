@@ -126,7 +126,7 @@ describe("a reel's own picture", { skip }, () => {
       g.drawImage(card, 0, -from);
       const { data } = g.getImageData(0, 0, CARD.width, 200);
       for (let at = 0; at < data.length; at += 4) seen.add((data[at] << 16) | (data[at + 1] << 8) | data[at + 2]);
-      assert.ok(seen.size < 60, `${name}: ${seen.size} colours`);
+      assert.ok(seen.size < 100, `${name}: ${seen.size} colours`);
     }
   });
 

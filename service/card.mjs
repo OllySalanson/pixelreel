@@ -185,12 +185,12 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
 
   if (whole) {   // the scene itself, everybody in it on their feet, and its words on the ground under them
     const { canvas: still } = stillOf(createCanvas, reel.scenes[0], SCENE);
-    const said = setWords(name, CARD.width - 2 * MARGIN - 118, 140, widthOf, { most: 76 }), top = CARD.height - 170;
+    const said = setWords(name, CARD.width - 2 * MARGIN - 118, 124, widthOf, { most: 76 }), top = CARD.height - 140;   // no taller, or what somebody shouts in a cartoon goes off the top
     g.drawImage(still, (CARD.width - still.width) / 2, top - FEET * SCENE);
     g.fillStyle = COLOURS.ink;
     g.fillRect(0, top, CARD.width, CARD.height - top);
     write(said, MARGIN + 118, Math.round(top + (CARD.height - top - said.lines.length * said.size * LETTERS.line) / 2), COLOURS.cream);
-    drawKey(g, MARGIN + 6, top + 43, 84);
+    drawKey(g, MARGIN + 6, top + 28, 84);
     return canvas.encode('png');
   }
   if (shown !== null) {   // the whole of it, nobody's head or feet cut off, eight pixels to a cell: Play beside it and the question under both
