@@ -24,7 +24,7 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { emergencyIn, goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { goesAway, grownUpTells, KINDS as TROUBLES, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
 import { sayMaybe, sayTrouble } from './trouble-lines.js';
 import { noteUrgent, sayUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -379,6 +379,13 @@ const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), {
 
 /** How long somebody has stopped typing before what is in the box is looked at for an emergency (urgent.js); a press looks at once. */
 const URGENT_MS = 900;
+/** The longest the box reads at a time for who to ring, in ms, before whoever is typing has the page again. */
+const READ_MS = 20;
+/** What the rules hear in `words`, a line at a time (readTrouble): an emergency (`kind`), or else trouble of their own (`heard`), and whether that is no more than an office's `promise`. */
+function* hearing(words) {
+  const kind = yield* readEmergency(words), heard = callsNow(kind) ? null : yield* readTrouble(words);
+  return { kind, heard, promise: heard === 'child' && (yield* readPromise(words)) };
+}
 
 /** The text of the way to the reels that are ready, on a page that has none of its own (sayWithReady). */
 export const READY_LINK = 'Watch one that is ready';
@@ -1012,13 +1019,28 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   let stoodOver = stoppedRing(tab);
   let promised = false;   // whether all it hears is that promise: the reel's page is told, as it is told of any trouble
   let unmade = false, looking = null, told = null, pressedOver = null;   // `pressedOver`: the words turned away once with the line up
+  let read = null;   // the words being read for it, or read last: { words, steps, said }. So Make it pressed over a long page goes on from where that is, and reads nothing twice
+  /** Reads on in what is in the box, for `most` ms or to its end: what is heard in it, or null where there is more to read. */
+  const readOn = (most = Infinity) => {
+    if (read?.words !== box.value) read = { words: box.value, steps: hearing(box.value), said: null };
+    for (const from = performance.now(); !read.said && performance.now() - from < most;) { const { done, value } = read.steps.next(); if (done) read.said = value ?? { kind: null, heard: null, promise: false }; }
+    return read.said;
+  };
+  /** Looks as lookNow does, once they stop, and a little at a time: a long page read all at once left a phone deaf for seconds (25 Dec 2026). */
+  function lookSoon() {
+    looking = null;
+    if (busy) return;
+    if (!box.value.trim() || readOn(READ_MS)) lookNow();
+    else looking = setTimeout(lookSoon, 0);
+  }
   function lookNow() {
     clearTimeout(looking);
     looking = null;
     const before = told, typed = Boolean(box.value.trim());   // an empty box asks no rule: the first time any is asked it is built, and all of them held a slow phone for a tenth of a second as the page opened (24 Dec 2026)
-    const kind = typed ? emergencyIn(box.value) : null, heard = !typed || callsNow(kind) ? null : troubleIn(box.value);   // or it is their own trouble, and there is somebody to ring (trouble.js)
+    if (!typed) read = null;   // nothing of theirs is held once it has left the box
+    const { kind, heard, promise } = typed ? readOn() : { kind: null, heard: null, promise: false };   // or it is their own trouble, and there is somebody to ring (trouble.js)
     // but for a school's letter with a promise in it that nobody will be left out: one calm line leads to who to ring, till Claude has read it (watch.js)
-    const own = heard === 'child' && promiseOnly(box.value) ? null : heard, calm = own !== heard;
+    const own = promise ? null : heard, calm = own !== heard;
     promised = calm && !kind;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     const stands = told ?? stoodOver;   // or who to ring stood over the reel they have just stopped: it stays over this page, whatever is typed next
@@ -1122,7 +1144,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // (not while a reel is asked for: the box empties as its page comes, which says the line itself, and it would blink)
     clearTimeout(looking);
     if (!words && !busy) lookNow();
-    else looking = setTimeout(() => { if (!busy) lookNow(); }, URGENT_MS);
+    else looking = setTimeout(lookSoon, URGENT_MS);
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && cannotRead(box.value);

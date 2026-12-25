@@ -1939,6 +1939,53 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  it('reads a long page for who to ring a little at a time, and reads nothing twice as Make it is pressed', async () => {
+    // read all at once, 60,000 letters of a diary left a phone deaf for seconds, as they stopped typing and again as they pressed (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), { setTimeout: later } = globalThis, { normalize } = String.prototype;
+    const WHO = ['my mum', 'he', 'she', 'my boss', 'our neighbour', 'my nan'], DID = ['forgot', 'bought', 'found', 'fixed', 'paid for'], WHAT = ['the car', 'dinner', 'the bus', 'some bread', 'the keys', 'a coat', 'a cake'];
+    const chat = Array.from({ length: 800 }, (_, i) => `Me: ${WHO[i % 6]} ${DID[i % 5]} ${WHAT[i % 7]} at ${1 + (i % 12)} and I was tired${i % 11 ? '' : ' again'}`), hurt = [...chat.slice(0, 700), 'my dad hits me', ...chat.slice(700)].join('\n');
+    let turns = 0, lines = 0;
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'];
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) turns += 1; return later(does, ms, ...rest); };
+      String.prototype.normalize = function (...how) { lines += 1; return normalize.apply(this, how); };   // each line is made plain first (urgent.js)
+      const type = (words) => { box.value = words; turns = lines = 0; for (const fn of page.heard['mynotes-box:input']) fn({}); };
+      const until = async (so) => { for (let i = 0; i < 1500 && !so(); i += 1) await new Promise((done) => { later(done, 10); }); return so(); };
+      type(hurt);
+      assert.ok(await until(() => !over.hidden), 'who to ring is there for a line in the middle of it');
+      assert.equal(over.dataset.kind, 'own-child');
+      assert.ok(turns >= 2, `the page had ${turns} turns of its own meanwhile`);
+      assert.ok(lines > 200, `${lines} lines made plain`);
+      globalThis.fetch = async (path, asked) => (path === '/try' && asked?.body ? Response.json({ id: 'bbbbbbbbbbbb', key: 'k', watch: '/r/bbbbbbbbbbbb' }) : Response.json({ ready: [] }));
+      globalThis.location.assign = () => {};
+      lines = 0;
+      await page.press();
+      assert.ok(await until(() => urgentOf(globalThis.sessionStorage, 'bbbbbbbbbbbb')), 'its reel\'s page is told');
+      assert.ok(lines < 60, `${lines} lines made plain again`);
+    } finally {
+      globalThis.setTimeout = later;
+      String.prototype.normalize = normalize;
+      page.put();
+    }
+  });
+
+  it('lets go of a long page it is reading as soon as something else is in the box', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    const long = `${Array.from({ length: 900 }, (_, i) => `Me: my mum bought ${i} cakes and I was tired`).join('\n')}\nmy dad hits me`;
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const type = (words) => { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); };
+      type(long);
+      await new Promise((done) => { setTimeout(done, 905); });
+      type('How do trams work');
+      await new Promise((done) => { setTimeout(done, 1700); });
+      assert.deepEqual([over.hidden, over.dataset.kind], [true, undefined], 'who to ring is never over the question after');
+    } finally { page.put(); }
+  });
+
   it('keeps nothing typed under a reel that is on no list, whatever the words are, till its maker puts it on one', async () => {
     // what a child typed under such a reel was there for whoever opened it next from the history (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();

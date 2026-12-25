@@ -198,7 +198,8 @@ describe('where the line is said', () => {
   it('looks at the press before the service is asked for anything, and at words as they are typed', () => {
     const press = notes.slice(notes.indexOf('async function makeFrom('));
     assert.ok(press.indexOf('lookNow()') > 0 && press.indexOf('lookNow()') < press.indexOf('await throughDoor('), 'so a full day, a paused site and no internet make no difference');
-    assert.match(notes, /if \(!words && !busy\) lookNow\(\);\n {4}else looking = setTimeout\(\(\) => \{ if \(!busy\) lookNow\(\); \}, URGENT_MS\);/, 'and holds it still while the reel is asked for');
+    assert.match(notes, /if \(!words && !busy\) lookNow\(\);\n {4}else looking = setTimeout\(lookSoon, URGENT_MS\);/);
+    assert.match(notes, /function lookSoon\(\) \{\n {4}looking = null;\n {4}if \(busy\) return;/, 'and holds it still while the reel is asked for');
   });
 
   it('has the account panel, which covers a phone, open over an emergency only once the same words are pressed again', () => {
