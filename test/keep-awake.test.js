@@ -67,7 +67,8 @@ async function host({ idle = 40 } = {}) {
       port, open: 0, stopped: false, over: false, said: [], stops: 0,
       goOn() { copy.stopped = false; signal('SIGCONT'); },
       rest() { if (!copy.open && !copy.ending && !always) copy.stopping = setTimeout(() => { copy.stopped = true; copy.stops++; signal('SIGSTOP'); copy.onStop?.(); }, idle); },
-      kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGCONT'); signal('SIGKILL'); },
+      // as it lies: let go on for a moment first, one with an email due sent it before it was gone, and the next copy had none to send (25 Dec 2026)
+      kill() { clearTimeout(copy.stopping); copy.ending = true; signal('SIGKILL'); },
       /** As a release does once another copy has the traffic: it is told to stop when its last request is over, and given a processor for ten seconds. */
       replaced: async () => {
         await until(() => !copy.open, 20_000);
