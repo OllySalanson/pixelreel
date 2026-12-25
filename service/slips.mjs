@@ -1,5 +1,6 @@
 // The letter's own words beside each scene: which sentence of a paper somebody was sent says the sum, the day, the time or the number a scene says. By plain rules, so it costs
 // nothing, holds no reel up, and can never make a sentence up: what is shown is cut out of the paper as it stands, and only where a figure of the scene's is in it.
+import { marksIn } from '../site/js/slip.js';
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const MONTH = `(${MONTHS.join('|')}|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)`;
@@ -15,7 +16,7 @@ const sumOf = (sign, whole, part) => `${sign}${Number(whole.replace(/\D/g, '')) 
 const KINDS = [
   [new RegExp(`([£€$]) ?${sum(',.')}(?! ?(?:thousand|million|billion|[km]\\b|bn\\b))`, 'g'), (m) => sumOf(m[1], m[2], m[3])],
   [new RegExp(`\\b${sum(',. ')} ?(pound|euro|dollar|€)(?:s\\b|\\b|(?!\\p{L}))`, 'giu'), (m) => sumOf({ p: '£', d: '$' }[m[3][0].toLowerCase()] ?? '€', m[1], m[2])],
-  [/\b(\d{1,2})p\b/g, (m) => `£${Number(m[1])}`],
+  [/(?<![\d.,])(\d{1,2}(?:\.\d{1,2})?)p\b/g, (m) => `£${Number(m[1])}`],
   [new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${MONTH}\\b(?:,? \\d{4})?`, 'gi'), (m) => `day ${monthOf(m[2])}-${Number(m[1])}`],
   [new RegExp(`\\b${MONTH} (\\d{1,2})(?:st|nd|rd|th)?\\b(?!:)(?:,? \\d{4})?`, 'gi'), (m) => `day ${monthOf(m[1])}-${Number(m[2])}`],
   [/\b(\d{1,2})[/.](\d{1,2})[/.](?:\d{4}|\d{2})\b/g, (m) => (Number(m[2]) <= 12 ? `day ${Number(m[2])}-${Number(m[1])}` : null)],
@@ -60,6 +61,8 @@ const markOf = (line) => (BULLET.test(line) ? (/^\(?\d/.test(line) ? '1' : /^\(?
 const MARK = /^\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)]$/i;
 /** The most letters of a line that a page has broken: longer, nothing broke it. */
 const PAGE_MOST = 100;
+/** What stands between the columns of a row: room in a PDF, a bar, which is not the letter's, in a Word file, or dots. */
+const COLUMNS = / {3}| \| |\t|\.{4}|\u2026{2}|_{4}/;
 /** A head in capitals that leads into the lines under it: "TELL US STRAIGHT AWAY IF". */
 const HEAD = /^[^\p{Ll}]*\p{Lu}{2}[^\p{Ll}]* (?:IF|WHEN|TO|UNTIL|UNLESS|FOR)$/u;
 /**
@@ -71,6 +74,25 @@ function isProse(block) {
   const lines = block.split('\n').map((line) => line.trim()).filter(Boolean), most = Math.max(0, ...lines.map((line) => line.length)), rest = lines.slice(1);
   if (rest.some((line, i) => /[.!?]["'’”)]?$/.test(lines[i]) || (/^\p{Ll}/u.test(line) && /[.!?]["'’”)]? +\p{Lu}/u.test(lines[i])))) return true;
   return most >= 30 && /[.!?]/.test(block) && (rest.length < 2 || rest.some((line, i) => /^\p{Ll}/u.test(line) || RUNS_ON.test(lines[i]))) && rest.every((line, i) => lines[i].length + 1 + line.split(' ', 1)[0].length > most);
+}
+/** A day cut in two by the end of a line: "by 21" and "June 2027 you will lose", "3 June" and "2027, or £35.00". */
+const DAY_CUT = [new RegExp(`(?:^|[^\\d£€$.,/:])\\d{1,2}(?:st|nd|rd|th)?(?: of)?\n${MONTH}\\b`, 'i'), new RegExp(`\\d(?:st|nd|rd|th)?(?: of)? ${MONTH}\n(?:19|20)\\d\\d\\b`, 'i')];
+/**
+ * Which of `lines`, with no gap between them, the page broke off from the one before: true where each is as full as it could be, or nearly, as a PDF's letters are not all as wide, one after another, and a sentence
+ * ends within one of them; 'day' where a day is cut in two there, as no table has it; and 'short' where only a shortened word stands at the end of the line ("Barton Homes Ltd.").
+ */
+function brokenIn(lines) {
+  const wide = Math.max(0, ...lines.map((line) => line.length)), broken = lines.map(() => false);
+  if (wide < SENTENCE || wide > PAGE_MOST) return broken;
+  const cut = (i) => DAY_CUT.some((day) => day.test(`${lines[i - 1].slice(-ENDS)}\n${lines[i].slice(0, ENDS)}`)) && 'day';
+  const goesOn = (i) => i < lines.length && !lines[i - 1].endsWith(':') && ![lines[i - 1], lines[i]].some((line) => COLUMNS.test(line)) && !BULLET.test(lines[i]) && (/[.!?]["'’”)]?$/.test(lines[i - 1]) || !BEGINS.test(lines[i])) && lines[i - 1].length + 1 + lines[i].split(' ', 1)[0].length > wide * (cut(i) ? 0.7 : 0.85);
+  for (let from = 0, to = 0; from < lines.length; from = ++to) {
+    while (goesOn(to + 1)) to++;
+    if (to === from) continue;
+    const cuts = lines.slice(from + 1, to + 1).map((line, i) => cut(from + 1 + i)), whole = cuts.includes('day') || lines.slice(from, to + 1).some((line) => split(line).length > 1);
+    cuts.forEach((is, i) => { broken[from + 1 + i] = is || whole || (cutsShort(lines[from + i].slice(-ENDS), lines[from + 1 + i]) && 'short'); });
+  }
+  return broken;
 }
 /**
  * Whether line `last` of a paper is over, though it ends with no mark, and `line` is another thing: the first word of `line` had room beside it, on a `page` so wide. "dental treatment, but only
@@ -93,30 +115,37 @@ function columnsIn(row) {
 /** What a row of a table begins or ends with, if it does: "£" or "day", the kind of its first figure or of its last, with no more after it than a word or two that say how it stands ("Cancelled", "not paid"). */
 function shapeOf(line) {
   const figures = figuresIn(line), sort = ({ is }) => (/^[£€$]/.test(is) ? '£' : /^(?:day|time)/.test(is) ? 'day' : '');
-  if (!figures.length || (/[.,;:!?]$/.test(line) && !/\d ?[ap]\.m\.$/.test(line)) || RUNS_ON.test(line) || /\p{Ll}[.!?] +\p{Lu}/u.test(line)) return {};   // a line that ends a sentence, or has the end of one in it, is a paragraph's
+  if (!figures.length || (/[.,;:!?]$/.test(line) && !MAY_END.test(line.slice(-ENDS))) || RUNS_ON.test(line) || /[\p{Ll}\d][.!?] +\p{Lu}/u.test(line)) return {};   // a line that ends a sentence, or has the end of one in it, is a paragraph's
   const first = figures[0], last = figures.at(-1);
   return {
     first: /^\W*(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day )?$/i.test(line.slice(0, first.at)) && line.length > first.at + first.said.length ? sort(first) : '',
     last: /^\W*(?:\p{L}{1,12}(?: |$)){0,3}$/u.test(line.slice(last.at + last.said.length)) ? sort(last) : ''
   };
 }
+/** What the rest of a sentence begins with, and no row does, and what a line whose sentence goes on ends with. */
+const GOES = /^(?:of|or|but|which|that|if|you|we|is|are|was|will|by|from|with|within|until|than|as|in|on|at)\b/, LEAVES = /\b(?:if|you|we|they|it|within|each|which|that|but)$/;
 /**
  * Which of `lines`, a paper's with no gap between them, are rows of one table: two or more, one under another, that each begin, or each end, with a figure of the same kind. "Cancelled" at the end of one row
  * was shown at the start of the next, and with a narrow page three fines were one sentence (25 Dec 2026). `row` where that is plain, and `doubt` where the lines are as full as the paragraph they stand in is wide,
- * so that they may be a sentence with two sums in it: nothing is shown of those.
+ * so that they may be a sentence with two sums in it: nothing is shown of those. Two lines of a paragraph that the page broke (`broken`, brokenIn, whose rows are taken out of it here) may both end in a day, and
+ * are none: "If you do not pay £256.80 by 21 / June 2027 you will lose ..." was shown from "June 2027" on (25 Dec 2026).
  */
 const SENTENCE = 24;   // the fewest letters of a line that a paragraph is broken into: shorter ones are heads
-function rowsOf(lines) {
+function rowsOf(lines, broken) {
   const shapes = lines.map(shapeOf), kinds = lines.map(() => '');
   for (const end of ['first', 'last']) for (let from = 0; from < lines.length; from++) {
     let to = from;
     while (shapes[from][end] && to + 1 < lines.length && shapes[to + 1][end] === shapes[from][end]) to++;
-    if (to > from) {
+    const on = broken.slice(from + 1, to + 1), two = to - from === 1, wrapped = on.every((is) => is && is !== 'short');   // a third line that ends so is a table's
+    if (to > from && !(wrapped && (on.includes('day') || broken[to + 1] === 'day' || (two && (GOES.test(lines[to]) || [lines[from], lines[to]].some((line) => LEAVES.test(line))))))) {
+      const unsure = wrapped && two && !/^\p{Lu}/u.test(lines[to]);   // a new thing begins with a capital
+      if (!unsure) broken.fill(false, from, to + 2);
       const others = lines.filter((line, i) => (i < from || i > to) && line.length >= SENTENCE), wide = others.length > 1 ? Math.max(...others.map((line) => line.length)) : 0, run = lines.slice(from, to + 1);
-      const full = (from > 0 && lines[from - 1].length >= SENTENCE && RUNS_ON.test(lines[from - 1])) || (wide && run.every((line, i) => line.length <= wide && (from + i + 1 >= lines.length || line.length + 1 + lines[from + i + 1].split(' ', 1)[0].length > wide)));
+      const full = unsure || (from > 0 && lines[from - 1].length >= SENTENCE && RUNS_ON.test(lines[from - 1])) || (wide && run.every((line, i) => line.length <= wide && (from + i + 1 >= lines.length || line.length + 1 + lines[from + i + 1].split(' ', 1)[0].length > wide)));
       for (let i = from; i <= to; i++) if (kinds[i] !== 'row') kinds[i] = full ? 'doubt' : 'row';
       // what comes straight after the last, short and with a small letter, may be the rest of it
       const after = lines[to + 1];
+      if (two && after && (GOES.test(after) || /^and\b/.test(after))) kinds.fill('doubt', from, to + 1);
       if (after && /^\p{Ll}/u.test(after) && after.length < 0.6 * Math.max(wide, ...run.map((line) => line.length))) kinds[to] = 'doubt';
     }
     from = to;
@@ -126,7 +155,13 @@ function rowsOf(lines) {
 /** How much of the end of a line is looked at for how it ends: a line put together from ten thousand is not read again for each. */
 const ENDS = 12;
 /** What a sentence never ends with, though a dot stands after it: "Mrs. Patel", "approx. £50". */
-const SHORT = /(?:^|[\s(])(?:mr|mrs|ms|miss|dr|prof|rev|st|approx|e\.g|i\.e|ref|tel|ext|vs|incl|min|max|jan|feb|mar|apr|aug|sept?|oct|nov|dec)\.$/i;
+const SHORT = /(?:^|[\s(])(?:mr|mrs|ms|miss|messrs|dr|prof|rev|st|approx|e\.g|i\.e|ref|tel|ext|vs|incl|min|max|jan|feb|mar|apr|aug|sept?|oct|nov|dec)\.$/i;
+/** What a sentence may end with, dot and all, or go on after: "Barton Homes Ltd. £245.00 for the work", "9.15 a.m. Monday". */
+const MAY_END = /(?:^|[\s(\d])(?:ltd|co|bros|inc|plc|corp|assoc|dept|etc|excl|est|rd|ave|mon|tues?|weds?|thu(?:rs?)?|fri|sat|sun|hrs?|mins?|wks?|mths?|yrs?|[ap]\.m|p\.?c\.?m|p\.?w|p\.?a|p\.?p)\.$/i;
+/** What begins the next sentence and is no name, day or street: after one of those, only this says that the last is over. */
+const BEGINS = /^["'‘“(]?(?:You|Your|We|Our|If|Please|This|It|Do|Don['’]t|They|There|When|But|Dear|Yours|Kind regards|Thank you)\b/;
+/** Whether a dot at the end of `before` may be a shortened word's, with `after` the rest of its sentence: "You do not have to pay Barton Homes Ltd. £245.00 for ..." was shown without its "not" (25 Dec 2026). */
+const cutsShort = (before, after) => SHORT.test(before) || (MAY_END.test(before) && !BEGINS.test(after)) || (/(?:^|[\s(.&])\p{Lu}\.$/u.test(before) && !BEGINS.test(after)) || (/\p{L} nos?\.$/iu.test(before) && /^(?:\S*\d|\p{Lu}{2})/u.test(after));
 /** What a line that runs on to the next may end with, however short it is. */
 const RUNS_ON = /\b(?:the|a|an|of|to|and|or|by|for|your|our|with|from|on|in|at|is|are|be|not|than|until|if|have|has|will|must)$/i;
 
@@ -164,7 +199,8 @@ function split(line) {
   let end = '';   // of the piece before
   for (const one of line.split(/(?<=[a-z\d)%"'’][.!?]["'’”)]?) (?=["'‘“(]?[A-Z£€$\d•-])/)) {
     // the mark of a list is no sentence: "We cannot accept: / 1. Payments of £20 in coins." lost its "cannot" to the "1." (25 Dec 2026)
-    if (SHORT.test(end) || (/\bno\.$/i.test(end) && /^\d/.test(one)) || (all.length === 1 && all[0].length === 1 && MARK.test(all[0][0].slice(0, ENDS)))) all.at(-1).push(one); else all.push([one]);
+    // and a word nobody knows, with a sum, a number or a code after its dot, may be a shortened one too: longer is right, and shorter may have lost its "not"
+    if (cutsShort(end, one) || (/\p{L}\.["'’”)]?$/u.test(end) && /^\S*\d/.test(one) && !MARK.test(one.slice(0, ENDS))) || (all.length === 1 && all[0].length === 1 && MARK.test(all[0][0].slice(0, ENDS)))) all.at(-1).push(one); else all.push([one]);
     end = one.slice(-ENDS);
   }
   return all.map((pieces) => pieces.join(' '));
@@ -206,17 +242,18 @@ function linesOf(paper) {
   const all = String(paper ?? '').replace(/\r\n?/g, '\n'), page = Math.max(0, ...all.split('\n').map((one) => one.trim().length).filter((long) => long <= PAGE_MOST));   // how wide its lines are
   const lines = [];   // { pieces, long, wide, last, end, turned, item, row, apart }: how `wide` its widest and its `last` line are, as a short one ends a thing of a list, `apart` where a gap stands before it, `turned` where it has a word that turns it round
   for (const block of all.split(/\n\s*\n/).flatMap(columnsOf)) {
-    const each = block.split('\n').map((words) => words.trim()).filter(Boolean), kinds = rowsOf(each), caps = /\p{Lu}{3}/u.test(block) && !/\p{Ll}/u.test(block), small = (words) => (caps ? words.toLowerCase() : words), prose = isProse(small(block));   // a letter all in capitals: a capital begins nothing in it
+    const each = block.split('\n').map((words) => words.trim()).filter(Boolean), broken = brokenIn(each), kinds = rowsOf(each, broken), caps = /\p{Lu}{3}/u.test(block) && !/\p{Ll}/u.test(block), small = (words) => (caps ? words.toLowerCase() : words), prose = isProse(small(block));   // a letter all in capitals: a capital begins nothing in it
+    const nth = (line, n) => line.startsWith(`${n} `) && /^\d+ \p{L}/u.test(line) && figuresIn(line)[0]?.at !== 0, numbered = each.some((line) => nth(line, 2));   // "2 June 2027 £54.00 paid" is no second thing: it was lost, or run into the line before it (25 Dec 2026)
     let number = 0;   // of a list that is only numbered: "1 send us your payslips", "2 tell us within 21 days if your wages change"
     let listed = false;   // under a lead, lines with no marks of their own are each a thing by themselves
     for (const [i, one] of each.entries()) {
-      const line = one.replace(/ \| |\s+/g, ' '), row = / {3}| \| |\t|\.{4}|\u2026{2}|_{4}/.test(one);   // a row of a table: its columns stand apart in a PDF, and between bars, which are not the letter's, in a Word file; or with dots between: "... then stop Paracetamol 500 mg" was the end of one row and the start of the next (25 Dec 2026)
-      const last = i ? lines.at(-1) : null, counts = new RegExp(`^${number + 1} \\p{L}`, 'u').test(line) && (number > 0 || new RegExp('^\\s*2 \\p{L}', 'mu').test(block)), item = markOf(line) || (counts ? '1' : ''), end = line.slice(-ENDS);
+      const line = one.replace(/ \| |\s+/g, ' '), row = COLUMNS.test(one);   // a row of a table: "... then stop Paracetamol 500 mg" was the end of one row and the start of the next (25 Dec 2026)
+      const last = i ? lines.at(-1) : null, counts = numbered && nth(line, number + 1), item = markOf(line) || (counts ? '1' : ''), end = line.slice(-ENDS);
       if (counts) number++;
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
-      const goesOn = last && kinds[i] !== 'row' && kinds[i - 1] !== 'row' && !item && !row && !last.row && !/[.!?:]$/.test(last.end) && (((last.long > 55 || last.last >= 30) && !stopsAt(last, small(line), page, { listed, prose })) || (RUNS_ON.test(last.end) && !last.heads) || (/^[a-z]/.test(line) && (last.item || last.bare || (!listed && last.turned && !last.heads && !stopsAt(last, small(line), page, { listed, prose })))));
+      const goesOn = last && kinds[i] !== 'row' && kinds[i - 1] !== 'row' && !item && !row && !last.row && (/[.!?:]$/.test(last.end) ? broken[i] && cutsShort(last.end, line) : broken[i] || ((last.long > 55 || last.last >= 30) && !stopsAt(last, small(line), page, { listed, prose })) || (RUNS_ON.test(last.end) && !last.heads) || (/^[a-z]/.test(line) && (last.item || last.bare || (!listed && last.turned && !last.heads && !stopsAt(last, small(line), page, { listed, prose })))));
       if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, wide: Math.max(last.wide, line.length), last: line.length, end, turned: last.turned || turns(line), bare: isBare(line), doubt: last.doubt || kinds[i] === 'doubt' }); }
-      else lines.push({ ...(row ? columnsIn(one) : {}), pieces: [line], long: line.length, wide: line.length, last: line.length, end, turned: turns(line), doubt: kinds[i] === 'doubt', item, row, apart: !i, heads: !i && HEAD.test(line) });
+      else lines.push({ ...(row ? columnsIn(one) : {}), pieces: [line], long: line.length, wide: line.length, last: line.length, end, turned: turns(line), doubt: kinds[i] === 'doubt', table: kinds[i] === 'row', item, row, apart: !i, heads: !i && HEAD.test(line) });
       if (end.endsWith(':') || lines.at(-1).heads) listed = true;
     }
   }
@@ -224,12 +261,14 @@ function linesOf(paper) {
   let lead = null, under = 0, called = false;   // what a list stands under, how many of its lines have been, and whether that is only what it is called
   let bare = false;   // and whether that has no colon: "Not covered"
   let first = null, unsure = false;   // of a list under what turns it round, its first line, and whether the last may be another list's: "Not paid: ... February £75" stood beside a February that was paid
-  for (const [i, { pieces, end, item, row, apart, headless, columns, doubt }] of lines.entries()) {
+  for (const [i, { pieces, end, item, row, apart, headless, columns, doubt, table }] of lines.entries()) {
     const put = (said, unsure = false) => { for (const [n, one] of said.entries()) found.push({ said: one, unsure: unsure || doubt || isBare(one) || /,$/.test(one) || (!/[.!?]$/.test(one) && RUNS_ON.test(one)), columns, before: said[n - 1] ?? '', next: said[n + 1] ?? '', after: said.slice(n + 1, n + 4) }); };
     const said = split(pieces.join(' ').replace(/^[•▪·*\-–●○■□◦‣►➢\uf0b7\uf0a7] /, '')).map((one) => one.trim()).filter(Boolean);
     if (!said.length) continue;
-    if (lead && !(item || !under || (!apart && (!/[.!?]$/.test(end) || (!called && !first.item && /^\p{Ll}/u.test(said[0])))))) lead = null;   // "the late fee of £45, / the interest of £12." is one list, full stop and all
-    const own = said.at(-1), next = lines[i + 1], ends = /[.!?]$/.test(end), states = said.length === 1 && STANDS.test(own);
+    const short = SHORT.test(end) || MAY_END.test(end), ends = /[.!?]$/.test(end) && !(short && table);   // "£396.00 Barton Homes Ltd.", a row under "Not paid:", is no sentence: it, and all after it, lost the "not" (25 Dec 2026)
+    if (lead && !called && under && !apart && !item && short && !table && !/^\p{Ll}/u.test(said[0])) { unsure = true; put(said, true); continue; }   // of that list, or a sentence after it
+    if (lead && !(item || !under || (!apart && (!ends || (!called && !first.item && /^\p{Ll}/u.test(said[0])))))) lead = null;   // "the late fee of £45, / the interest of £12." is one list, full stop and all
+    const own = said.at(-1), next = lines[i + 1], states = said.length === 1 && STANDS.test(own);
     if (called && lead && !item && (states || ends || end.endsWith(':') || !dayAndSum(own))) lead = null;
     if (lead && !called && under) {
       // a list that says no itself is another: "Do not:" after "Do not pay if:"
@@ -263,6 +302,8 @@ export const isLetter = (paper) => String(paper ?? '').split('\n').map((line) =>
 
 /** The most words of a sentence with nothing in it but a number to ring: a longer one is cut after them. Any other is shown whole, up to WHOLE_MOST: longer than that it is no sentence, but a page read as one. */
 export const WORDS_MOST = 20, WHOLE_MOST = 160;
+/** A sum or a day written in a way that figuresIn does not know, once the numbers to ring are out: "03/06", "10.30", "the 14th", "by Friday", "before the end of June". */
+const OTHERWISE = /\d|\b(?:January|February|March|April|May|June|July|August|September|October|November|December|(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day)\b/;
 /**
  * `said`, a sentence, as it is shown where `figures` of its `all` are a scene's: whole, on as many lines as it needs, or null. Nothing is ever taken out of the middle, and no end is put back on: cut to the
  * words round its figures, "you still owe £845.00 in rent for the flat ..., although the service charge ... has been paid" was shown as "you still owe £845.00 in rent ... has been paid" (25 Dec 2026). Only one
@@ -270,7 +311,7 @@ export const WORDS_MOST = 20, WHOLE_MOST = 160;
  */
 function cut(said, figures, all) {
   const words = said.split(' '), whole = words.length <= WHOLE_MOST ? said : null;
-  if (!whole || words.length <= WORDS_MOST || turns(said) || all.some(({ is }) => !is.startsWith('ring'))) return whole;
+  if (!whole || words.length <= WORDS_MOST || turns(said) || all.some(({ is }) => !is.startsWith('ring')) || OTHERWISE.test(all.reduceRight((left, { at, said: { length } }) => left.slice(0, at) + left.slice(at + length), said))) return whole;
   const to = Math.max(WORDS_MOST, said.slice(0, figures[0].at + figures[0].said.length).split(' ').length + 2);
   return to < words.length - 3 ? `${words.slice(0, to).join(' ')} ...` : whole;   // three words are no gap
 }
@@ -318,7 +359,25 @@ const WEIGHT = { '£': 3, '€': 3, $: 3, r: 3, d: 3, t: 2, '%': 2, f: 1 };
 const withNext = (quoted, next) => (quoted && next && (TAKES_BACK.test(next) || MAY.test(next)) ? `${quoted} ${next}` : quoted);
 
 /**
- * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too, or null where the scene says
+ * Where each of `marks` stands in `quoted`, or null where that is what the page finds by itself (marksIn, slip.js): of a figure that is there more than once ("We took £50.00 on 3 May and £50.00 on
+ * 13 May"), the one whose part of the sentence has most of the scene's other words and figures in it, else the first.
+ */
+function placesOf(quoted, marks, { words, days, shared }) {
+  const found = figuresIn(quoted), parts = [...quoted.matchAll(/(?:(?!,? (?:and|but|or|then|while|though|although|so) |[,;:.!?] ).)+/g)].map((part) => ({ from: part.index, to: part.index + part[0].length })), alone = marksIn(quoted, marks);
+  const at = marks.map((mark, i) => {
+    let best = null;
+    for (const one of found) {
+      if (one.said.replace(/[.,;:]+$/, '') !== mark) continue;
+      const { from, to } = parts.findLast((part) => part.from <= one.at) ?? { from: 0, to: quoted.length }, part = quoted.slice(from, to), most = [...meant(part)].filter((word) => words.has(word)).length + [...daysIn(part)].filter((day) => days.has(day)).length + new Set(found.filter((other) => other.is !== one.is && other.at >= from && other.at < to && shared.includes(other.is)).map(({ is }) => is)).size;
+      if (!best || most > best.most) best = { at: one.at, most };
+    }
+    return best?.at ?? alone[i];
+  });
+  return at.some((from, i) => from !== alone[i]) ? at : null;
+}
+
+/**
+ * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too (with `at`, placesOf), or null where the scene says
  * none that the paper has. The caption's figures count for three times the line's, as they are what is on the screen.
  */
 export function quotesFor(scenes, paper) {
@@ -361,6 +420,7 @@ export function quotesFor(scenes, paper) {
       best = { quoted, shared, worth };   // where the best cannot be shown nothing is, and never the next best
     }
     if (!best?.quoted) return null;
-    return { said: best.quoted, marks: [...new Set(best.shared.map((one) => one.said.replace(/[.,;:]+$/, '')))].filter((mark) => best.quoted.includes(mark)) };
+    const marks = [...new Set(best.shared.map((one) => one.said.replace(/[.,;:]+$/, '')))].filter((mark) => best.quoted.includes(mark)), at = placesOf(best.quoted, marks, { words, days, shared: best.shared.map(({ is }) => is) });
+    return { said: best.quoted, marks, ...(at ? { at } : {}) };
   });
 }
