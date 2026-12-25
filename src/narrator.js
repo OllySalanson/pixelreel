@@ -77,7 +77,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     return () => globalThis.removeEventListener('online', fn);
   };
   const narrator = { lastSource: 'none', speak };
-  let loaded = null;   // the clip the audio element has loaded, so resuming it does not fetch it again
+  let loaded = null, held = null;   // the clip the audio element has loaded, so resuming it does not fetch it again, and what the element said it held then
   const silent = new Set();   // the scenes that went on without their sound, by number
 
   function quietly(ms, done) {
@@ -248,7 +248,8 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     let asked = 0;
     const begin = (ms) => {
       const ask = ++asked;   // a refusal heard late, of an ask from before the internet went, is not this one's
-      if (loaded !== clip.url) { audio.src = clip.url; loaded = clip.url; }
+      // something else may have been put in it since (unlock, site/js/player.js: a silence, to let a phone play): the line it was paused in was then silent, and passed over (25 Dec 2026)
+      if (loaded !== clip.url || audio.src !== held) { audio.src = clip.url; loaded = clip.url; held = audio.src; }
       audio.currentTime = ms / 1000;
       const playing = audio.play();
       if (playing?.catch) {
