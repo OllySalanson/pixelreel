@@ -222,10 +222,10 @@ export async function fetchPage(address, { lookup = lookUp, ask = askAt, timeout
 /**
  * The readable words of a page's HTML: { title, text, signIn }, by the rules a page saved as a file is read by in the
  * browser too (pageReader in site/js/pagewords.js). Throws a PageError for a page made to be slow to read. A page of our `own` goes without what it
- * marks as not to be shown elsewhere (data-nosnippet); another site may mark all it says so, to be left out of a search's results.
+ * marks as not to be shown elsewhere (data-nosnippet), and says where it is; another site may mark all it says so, to be left out of a search's results.
  */
 export function wordsOfPage(html, { own = false } = {}) {
-  const reader = pageReader(own ? { leaves: (attribs) => 'data-nosnippet' in attribs } : {});
+  const reader = pageReader(own ? { leaves: (attribs) => ('data-nosnippet' in attribs ? '(see the page)' : null) } : {});
   try {
     const parser = new Parser({
       onopentag: (name, attribs) => reader.open(name, attribs),
@@ -262,6 +262,9 @@ export function ownName(baseUrl) {
 
 /** Whether `host` is the site called `name`, or one of its own. */
 const isOf = (host, name) => Boolean(name) && (host.toLowerCase() === name || host.toLowerCase().endsWith(`.${name}`));
+
+/** Whether `address` is a page of our `own` that marks something so (wordsOfPage), by any of the names it goes by: only read here, as no other reader goes by the mark. */
+export const hasMarks = (address, own) => URL.canParse(address) && isOf(hostOf(new URL(address)), own) && /^\/+(?:terms|tos\b)/i.test(new URL(address).pathname);
 
 /** The line of dashes a page's words are given between. */
 const EDGE = '----------';

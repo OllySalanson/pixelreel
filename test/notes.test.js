@@ -178,7 +178,7 @@ describe('the box', () => {
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     // (and `signup`, where the front door asks somebody to make a free account first, and `account`, whose own reels are all made: door.mjs)
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+\(moment\.away \|\| 'away' in holder\.dataset \? awayMine : rememberMine\)\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else sayIn\(remakeSays, /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+if \(line\) sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded, robot \}\)\);/);
@@ -1431,6 +1431,11 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(box.value, 'What is ', 'left to the browser');
       assert.equal(paste('10<sup>6</sup> people', '106 people'), true);
       assert.equal(box.value, 'What is 10\u2076 people');
+      // and what was crossed out there, which came as if it stood (25 Dec 2026)
+      box.value = 'Take ';
+      box.selectionStart = box.selectionEnd = 5;
+      assert.equal(paste('<s>500 mg</s> 250 mg', '500 mg 250 mg'), true);
+      assert.equal(box.value, 'Take (crossed out: 500 mg) 250 mg');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
@@ -1716,6 +1721,33 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       } finally {
         home.put();
       }
+    }
+  });
+
+  it('sells nothing, and says that nothing is kept that is not, under who to ring', async () => {
+    // "i want to die" had "Get more now" under it, on the way to the plans; and words that are kept nowhere were said to be kept for later (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js');
+    const USED = { error: 'That is all your new reels for this month.', account: true, full: true }, PAUSED = { error: PAUSED_SAYS, full: true, paused: true };
+    for (const [words, answer, says, sells] of [
+      ['How do bees make honey?', USED, USED.error, ['/plans']], ['i want to die', USED, USED.error, []], ['my husband hits me', USED, USED.error, []],
+      ['How do bees make honey?', PAUSED, `${PAUSED_SAYS} ${KEPT_SAYS}`, []], ['i want to die', PAUSED, PAUSED_SAYS, []], ['my husband hits me', PAUSED, PAUSED_SAYS, []]
+    ]) {
+      const page = doorHome({ words, fetch: async (_url, init) => { if (init?.method === 'POST') return Response.json(answer, { status: 429 }); throw new TypeError('Failed to fetch'); } }), line = page.parts['mynotes-says'], put = [];
+      try {
+        const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true, replaceChildren() {} });
+        page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+        page.parts.account.dataset.till = '';
+        const saying = (...what) => put.push(...what);
+        Object.assign(line, { append: saying, replaceChildren: (...what) => { put.length = 0; put.push(...what); } });
+        startNotes('make', { first: true }).ready();
+        for (let i = 0; i < 3 && !put.length && !line.textContent.startsWith('Sorry') && !line.textContent.startsWith('That is'); i += 1) {
+          await page.press();
+          for (let n = 0; n < 40; n += 1) await new Promise((done) => { setTimeout(done, 2); });
+        }
+        const said = [line.textContent, ...put].map((one) => (typeof one === 'string' ? one : one.textContent)).join('');
+        assert.ok(said.includes(says) && said.includes(KEPT_SAYS) === says.includes(KEPT_SAYS), `${words}: ${said}`);
+        assert.deepEqual([urgent.hidden, put.filter((one) => one.href === '/plans').map((one) => one.href)], [words.startsWith('How'), sells], words);
+      } finally { page.put(); }
     }
   });
 
@@ -2093,6 +2125,24 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.deepEqual([box.value, urgent.hidden], ['', true], 'but is not there for whoever presses Back');
     } finally { page.put(); }
     assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : moment\.trouble && !moment\.quietly \? `own-\$\{moment\.trouble\}` : moment\.danger\);/);
+  });
+
+  it('has the helpline of the country chosen in the bar, as soon as it is chosen', async () => {
+    // Scotland was chosen with who to ring over the box, and England's helpline stood there still (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      const doc = { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } }, make = () => ({ ...globalThis.document.createElement('p'), children: [], ownerDocument: doc, append(...parts) { this.children.push(...parts); }, replaceChildren(...parts) { this.children = parts; } });
+      doc.createElement = make;
+      const urgent = page.parts['mynotes-urgent'] = Object.assign(make(), { hidden: true });
+      const wordsOf = (el) => (typeof el === 'string' ? el : `${el.textContent ?? ''}${(el.children ?? []).map(wordsOf).join('')}`), choose = (place) => { globalThis.localStorage.setItem('pixelreel-place', place); for (const fn of page.heard['window:place'] ?? []) fn({}); };
+      choose('GB-ENG');
+      stopAsked(globalThis.sessionStorage, 'r1', { back: true }, 'own-home');
+      startNotes('make', { first: true }).ready();
+      assert.match(wordsOf(urgent), /0808 2000 247/);
+      choose('GB-SCT');
+      assert.match(wordsOf(urgent), /0800 027 1234/);
+      assert.doesNotMatch(wordsOf(urgent), /0808 2000 247/);
+    } finally { page.put(); }
   });
 
   it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {

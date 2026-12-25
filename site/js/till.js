@@ -31,7 +31,10 @@ export const TILL_SAYS = {
 };
 
 /** What it says on the way back from Stripe's page (#paid=...), by how that went (Till.back, service/till.mjs). */
-export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, seen: '' };
+export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
+
+/** What the account page says to somebody who pays where how it stands could not be asked: with no plan on it and no Stop paying, nothing said that anything was missing. */
+export const UNSHOWN_SAYS = 'Your plan did not load. Open this page again to see it, or to stop paying.';
 
 /** The one key of a month that was not paid: to a new card, or, where their bank only wants their yes (`asks`), to where it can ask them (Till.card). */
 const lateKey = ({ asks }) => (asks ? 'Go to the check' : 'Change card');
@@ -259,15 +262,15 @@ function tillKeys(area, says, stale = () => {}, out = async () => false) {
 }
 
 /**
- * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(), stop() }: `show` asks how it stands, and `stop` stops it, as its
- * key does, where there is anything to stop. `changed()` is told as they stop, or start again, for what the page says of the reels left, and `out(what)`
+ * Wakes the plan on the account page (youHtml, service/member.mjs). Gives { show(of), stop(), known(), waits() }: `show` asks how it stands, for the
+ * account whose mark is `of`, and `stop` stops it, as its key does, where there is anything to stop, and says whether nothing is paid any more. `known` is whether what they pay has come, and `waits` whether a payment is on its way. `changed()` is told as they stop, or start again, for what the page says of the reels left, and `out(what)`
  * of a press of `what` where they are signed in no more: whether it has them sign in.
  */
 export function startPlan({ changed = () => {}, out = async () => false } = {}) {
   const $ = (id) => document.getElementById(id), area = $('till'), says = $('till-says');
   const keys = { card: $('till-card'), stop: $('till-stop'), keep: $('till-keep') };
   const signIn = (what) => out(what).then((is) => { if (is) says.textContent = ''; return is; }), press = tillKeys(area, says, undefined, signIn);
-  let shown = null, turn = 0;
+  let shown = null, turn = 0, theirs = null, unshown = false;   // `unshown`: it says that their plan did not load
   // the one question, once they have stopped and for as long as they have: nothing waits on it, and it is asked only of somebody whose answer is counted (came.js)
   const why = $('till-why'), ask = (is) => { if (why) why.hidden = !is || document.documentElement.dataset.came === undefined || uncounted(); };
   for (const key of why?.querySelectorAll('[data-why]') ?? []) key.addEventListener('click', () => {
@@ -319,27 +322,42 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
     if (!now.pay) { first.append(says); says.textContent = STOPPED_SAYS; }
     restsOn(now.pay ? title : says);   // the big words, with how it stands under them read out too (TOLD in member.mjs)
     ask(what === 'stop');
-    await changed();
+    await changed(what);
   });
   for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => change(what));
   says.textContent = paidNow();
   for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
   // asked at once where the page came signed in, and not after who they are: the page is still until this is in it (you.js)
   let early = document.documentElement.dataset.account === 'in' ? tillNow() : null;
-  const show = () => { const asking = early ?? tillNow(), mine = turn; early = null; return asking.then(async (now) => {
-    if (!now?.signedIn || mine !== turn) return;
-    const asked = shown?.pay?.asks;
+  const show = async (of = null) => {
+    if (of !== theirs) {   // somebody else is in now: what the last one pays, and was told of it, is not theirs
+      if (shown) { turn++; paint({ plans: [] })?.catch(() => {}); shown = null; unshown = false; says.textContent = ''; }
+      theirs = of;
+    }
+    return look();
+  };
+  const look = () => { const asking = early ?? tillNow(), mine = turn, first = early !== null; early = null; return asking.then((now) => (first && !now?.signedIn ? tillNow() : now)).then(async (now) => {
+    if (mine !== turn) return;
+    if (!now && !shown && document.documentElement.dataset.paid && !says.textContent) { unshown = true; says.textContent = UNSHOWN_SAYS; }
+    if (!now?.signedIn) return;
+    const asked = shown?.pay?.asks, waited = says.textContent === PAID_SAYS.wait;
     await paint(now);
-    if (!asked || now.pay?.state !== 'on') return;
+    if (unshown) { unshown = false; says.textContent = ''; }
+    if (!(asked || waited) || now.pay?.state !== 'on') return;
     says.textContent = PAID_SAYS.yes;
+    for (const one of area.querySelectorAll('.you-offer')) one.hidden = false;
     await changed();
   }).finally(() => { delete document.documentElement.dataset.paying; }); };   // boot.js
   // come back to with the browser's Back, as Stripe's page to say yes to their bank on leads nowhere
-  addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) show(); });
-  return { show, stop: async () => {
-    if (!['on', 'late'].includes(shown?.pay?.state)) return;
+  addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) look(); });
+  const waits = () => says.textContent === PAID_SAYS.wait;
+  const paying = () => ['on', 'late'].includes(shown?.pay?.state);
+  return { show, waits, known: () => Boolean(shown), stop: async () => {
+    if (!shown) return false;
+    if (!paying()) return true;
     first.append(says);
     await change('stop');
+    return !paying();
   } };
 }
 
