@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { BACK_SAYS, DONE_SAYS, LATE_MS, LOST_SAYS, lineOf, meantBy, pressedIn, sceneWith, sendLine, startLines, wordAt, wordsOf } from '../site/js/line.js';
 import { TAB_WORDS_AT } from '../site/js/unsent.js';
-import { captionOf, createLineCheck, NOT_NOW, TURNED_AWAY } from '../service/line.mjs';
+import { captionOf, createLineCheck, NOT_NOW, renamed, TURNED_AWAY } from '../service/line.mjs';
 import { RateLimit } from '../service/limits.mjs';
 import { Reels } from '../service/reels.mjs';
 import { Saved } from '../service/saved.mjs';
@@ -101,6 +101,34 @@ describe('the words that changed', () => {
   it('are told to the check with a number that is counted to, as it is shown, for it to change where the line says it in words', () => {
     const picture = { type: 'stage', place: 'street', things: [{ id: 'fine', is: 'coins', label: 'The fine' }], moves: [{ do: 'count', on: 'fine', to: 1250, before: '£' }] };
     assert.deepEqual(shownOn(picture), ['The fine', '£1,250']);
+  });
+
+  // "within 5 days" put right to 6 made "Pay £5,000" on the screen "Pay £6,000", and "2 times a day" put right to 3 said 3 tablets (25 Dec 2026)
+  it('are changed where they stand as they stood in the line: never inside another number, for another sum, or a word that was not touched', () => {
+    for (const [say, now, shown, is] of [
+      ['You must pay £5,000 within 5 days.', 'You must pay £5,000 within 6 days.', 'Pay £5,000 within 5 days', 'Pay £5,000 within 6 days'],
+      ['You must pay £5 within 5 days.', 'You must pay £6 within 5 days.', 'Pay £5 in 5 days', 'Pay £6 in 5 days'],
+      ['It opens at 5pm for 5 days.', 'It opens at 5pm for 7 days.', '5:30pm, 5 days, 1/5, 5.50, 5%, 5-10', '5:30pm, 7 days, 1/5, 5.50, 5%, 5-10'],
+      ['Take 2 tablets, 2 times a day.', 'Take 2 tablets, 3 times a day.', '2 tablets, 2 times a day', '2 tablets, 3 times a day'],
+      ['Ring by 5 June, or by 5 July if you are ill.', 'Ring by 5 June, or by 9 July if you are ill.', '5 June, or 5 July', '5 June, or 9 July'],
+      ['Go to room 123 and ring us.', 'Go to room 124 and ring us.', 'Room 123. Ring 0300 123 1234', 'Room 124. Ring 0300 123 1234'],
+      ['Your rent goes up on 5 May.', 'Your rent goes up on 6 May.', '5 May 2027, up 5%', '6 May 2027, up 5%'],
+      ['There are 5 of them.', 'There are 6 of them.', '(5)', '(6)'],
+      // a run of numbers is one number, and a sum is the same in words: twenty-five's own rule had left the wrong number to ring on the picture
+      ['Ring 0300 123 1234 today.', 'Ring 0300 123 1235 today.', '0300 123 1234', '0300 123 1235'],
+      ['Ring 0300 123 1234, or 101.', 'Ring 0300 456 1234, or 101.', 'Call 0300-123-1234. Or 101', 'Call 0300-456-1234. Or 101'],
+      ['Ring 0300 123 1234.', 'Ring 0800 123 1235.', '0300 123 1234, room 1234', '0800 123 1235, room 1234'],
+      ['Open 9 to 5 on Monday.', 'Open 10 to 5 on Monday.', '9-5 Monday, 9:15, 5', '10-5 Monday, 9:15, 5'],
+      ['Open from 9 to 5pm.', 'Open from 9 to 6pm.', '9 - 5pm', '9 - 6pm'],
+      ['It costs 50 pounds now.', 'It costs 60 pounds now.', 'Only £50 (50 pounds), 50 left', 'Only £60 (60 pounds), 50 left'],
+      ['It costs 50 pounds now.', 'It costs £60 now.', 'Only £50', 'Only £60'],
+      ['It costs £50 now.', 'It costs 60 pounds now.', 'Only £50, 50 quid', 'Only £60, 60 quid'],
+      ['Add 5 pounds of flour.', 'Add 6 pounds of flour.', '5 pounds of flour, £5', '6 pounds of flour, £5'],
+      ['Come at 5:30 on Friday.', 'Come at 6:30 on Friday.', 'FRIDAY 5:30pm', 'FRIDAY 6:30pm'],
+      // one change after another: Tuesday, just put in, was changed again
+      ['The bins go on Monday and the boxes on Tuesday.', 'The bins go on Tuesday and the boxes on Wednesday.', 'Bins Monday, boxes Tuesday', 'Bins Tuesday, boxes Wednesday'],
+      ['Turn left at the bank and right at the school.', 'Turn right at the bank and left at the school.', 'Left at the bank, right at the school', 'Right at the bank, left at the school']
+    ]) assert.equal(swapped(shown, swapsIn(say, now)), is, now);
   });
 
   it('open a sentence with a capital, and stand in the middle of one without', () => {
@@ -242,6 +270,25 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await play(both.id)).title, 'Clean fridge two on Monday', 'which may be what it is about');
   });
 
+  // a reader of the code, 25 Dec 2026: "Why cats purr" was "Why Kittens purr", and an appointment on 3 May was on 4 May, for its "at 3" in the line
+  it('gives its name only a day, a date, a sum, a number of the same thing or a doctor put right', () => {
+    for (const [title, was, now, is = title, other = ''] of [
+      ['Pay £70 by 14 March', 'You must pay £70 by 14 March.', 'You must pay £70 by 21 March.', 'Pay £70 by 21 March'],
+      ['Pay £70 by 14 March', 'You must pay £70 within 14 days.', 'You must pay £70 within 28 days.'],
+      ['Your £70 parking fine', 'You have a parking fine of £70 to pay.', 'You have a parking fine of £35 to pay.', 'Your £35 parking fine'],
+      ['Your £70 parking fine', 'You have a parking fine of £70 to pay.', 'You have a parking fine of £35 to pay.', 'Your £70 parking fine', 'It was £70 before.'],
+      ['Your hospital visit on 3 May', 'Your visit is on 3 May, at 3.', 'Your visit is on 3 May, at 4.'],
+      ['Hip appointment, 3 May', 'Be there at 3 with your letter.', 'Be there at 4 with your letter.'],
+      ['1 in 3 people snore', 'About 1 in 3 people snore at night.', 'About 1 in 4 people snore at night.', '1 in 4 people snore'],
+      ['Your letter from Dr Patel', 'Dr Patel wants to see you on 3 May.', 'Dr Khan wants to see you on 3 May.', 'Your letter from Dr Khan'],
+      ['Why cats purr', 'Cats purr by moving a muscle in the throat.', 'Kittens purr by moving a muscle in the throat.'],
+      ['Why do dogs bark?', 'Dogs bark to tell you someone is there.', 'They bark to tell you someone is there.'],
+      ['The Great Fire of London', 'It began in a bakery in London, one night.', 'It began in a bakery in Pudding Lane, one night.'],
+      ['May bank holiday', 'You may get a letter first.', 'You will get a letter first.'],
+      ['Good Friday explained', 'Come on Friday.', 'Come on Sunday.']
+    ]) assert.equal(renamed(title, was, now, [now, other]), is, `${title}: ${now}`);
+  });
+
   it('is changed too in a scene that shows a picture from the bank, which the reel carries as a drawing of its own', async () => {
     // on 23 Dec 2026 the live site said "We cannot change it just now" to every line of such a scene, as it was read without its drawing
     const things = [{ id: 'cold', is: 'freezer', spot: 'left', label: 'Freezer' }];
@@ -256,6 +303,15 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.ok(now.clips.some((clip) => clip.text === TUESDAY));
     const cued = spokenWords(TUESDAY).findIndex(({ word }) => word === 'clean') * 0.4 - 0.25;
     assert.ok(Math.abs(now.reel.scenes[1].picture.moves[0].at - Math.max(0.3, cued)) < 0.06, `and it shakes as "cleaned" is said in the new recording: ${now.reel.scenes[1].picture.moves[0].at}, ${cued}`);
+  });
+
+  it('has the room of its scenes\' names kept as they are now, where the line changed one', async () => {
+    const { id, key } = await made(), was = (await reels.status(id)).longest, title = 'The fridge at the back, by the side door';
+    verdict = { ok: true, kind: '', mend: { title } };
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal((await reels.status(id)).longest, `2. ${title}`);
+    await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY });
+    assert.equal((await reels.status(id)).longest, was, 'and as it was, once it is put back');
   });
 
   it('goes on playing for somebody halfway through it', async () => {

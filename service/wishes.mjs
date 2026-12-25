@@ -85,7 +85,9 @@ const AFTER = re`\s(?:${VOICE}\s+(?!heart\b)(?:an?\s+)?[a-z][\w'’-]*(?:\s+[a-z
 /** A language or a reader turned down: "not in French please", typed by somebody whose last reel came in French, had the next made in French too (25 Dec 2026). The first keeps the language. */
 const NOT = new RegExp(String.raw`(?<![\s,])(?:[\s,]+(?:but|and))?[\s,]*(?:\bnot|\bnever|\bno longer|\banything but|\binstead of|\brather than|\bstop|\b(?:don|isn|can|won)['’]?t)\s+(?:please\s+)?(?:(?:be|do|doing|make|making|have|having|want|read|reading|say)\s+(?:(?:it|this|that|me)\s+)*)?(?:(${IN_ONE})|${VOICE}\s+[\w'’-]+)(?:,?\s+(?:please|pls|plz)\b)?`, 'i');
 /** And English, asked for by somebody whose phone may be set to another: a letter explained "in English please" came in Spanish on a Spanish phone. */
-const ENGLISH = re`\b(?:explain|say|says|mean|means|tell|put|read)\b.*\bin(?:to)?\s+${HOW}english\b`;
+const ENGLISH = re`\b(?:explain|say|says|mean|means|tell|put|read|translate)\b.*\bin(?:to)?\s+${HOW}english\b|^\W*i\s+(?:want|need)\s+(?:it\s+)?(?:in\s+)?english(?:,?\s+(?:please|pls|plz))?[\s.!)]*$`;
+/** But never where another is asked for by name: "in Spanish please, my husband cannot read it in English" (25 Dec 2026). What a letter is written in is not. */
+const ANOTHER = re`(?<!\b(?:wrote|written|writes|is|was|are|came|comes|sent|speaks?)\s+(?:it\s+|this\s+|me\s+)?)\bin(?:to)?\s+${HOW}(?!english\b)${LANGUAGE}\b`;
 /** A kind of voice, or somebody who does not read here: the box can choose neither from words. */
 const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|guy|bloke|child|kid|person|american|australian|irishman|scot|voice|narrator|robot|celebrity)\b|(?!an?\b|the\b|my\b|our\b|your\b|heart\b)[a-z]+${NAMED})|\b(?:in|use|using)\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent)(?=\s*(?:please\b|[,.!?)]|$))|\bwith\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent),?\s+please\b`;
 const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b|(?:^|[,;:(]|\s[-–\u2014])\s*${name},?\s+please\b${LAST}`;
@@ -136,7 +138,7 @@ export function wishIn(source, { languages = [], narrators = [] } = {}) {
     for (const said of note.split(/(?<=[.?!])\s+/).map((one) => one.trim()).filter(Boolean)) {
       const not = NOT.exec(said), words = not ? said.replace(NOT, '') : said;
       if (not?.[1] && !school && !/english$/i.test(not[1])) wish.language ??= 'english';
-      const inEnglish = !school && !TELLS.test(words) && !IS_IN.test(words) && ENGLISH.test(words);
+      const inEnglish = !school && !TELLS.test(words) && !IS_IN.test(words) && ENGLISH.test(words) && !ANOTHER.test(words);
       const asked = school ? null : inEnglish ? 'english' : languageIn(words), language = asked?.perhaps ?? asked;
       if (language === 'english' || languages.includes(language)) { if (!asked.perhaps) wish.language = language; else if (language !== 'english') wish.perhaps = language; }
       else if (language && !asked.unsure) wish.cannot = 'language';   // of one that nobody may have asked for, nothing is said

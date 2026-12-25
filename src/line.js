@@ -74,6 +74,15 @@ export const tidyLine = (words) => String(words ?? '').replace(/\s*[\u2013\u2014
 /** A word without what stands round it: `"Monday,` is `Monday`. */
 const bare = (word) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}%]+$/gu, '');
 const same = (a, b) => bare(a).toLowerCase() === bare(b).toLowerCase();
+/** Money in words: "50 pounds" is £50, wherever either is said and wherever either is shown. But "5 pounds of flour" is no sum. */
+const MONEY = { '£': 'pounds?|quid', $: 'dollars?', '€': 'euros?' };
+const summed = (line) => Object.entries(MONEY).reduce((said, [sign, words]) => said.replace(
+  new RegExp(`(^|[^\\p{L}\\p{N}\\p{Sc}.,])(\\p{N}[\\p{N}.,]*) (?:${words})(?![\\p{L}\\p{N}]| (?:of|in weight)\\b)`, 'giu'), (_, before, sum) => `${before}${sign}${sum}`), line);
+/** What money it is, where a word is a sum: "£" of "£5,000". */
+const signOf = (word) => /^[^\p{L}\p{N}]*?(\p{Sc})\p{N}/u.exec(word)?.[1] ?? '';
+
+/** A word that is a number and no more, "1234" or "5pm"; one that has ended what it is part of; and what stands between the two of "9 to 5". */
+const A_NUMBER = /^[^\p{L}\p{N}]*\p{N}[\p{N}.,:]*(?:[ap]m)?[^\p{L}\p{N}]*$/iu, ENDS = /[^\p{L}\p{N}]$/u, TO = /^(?:to|-)$/i;
 
 /** The most words of a swap that is looked for in what the scene shows: a longer one is a sentence written anew, not a word put right. */
 const SWAP_MOST = 6;
@@ -90,7 +99,7 @@ const telling = (words) => words.split(' ').some((word) => !SMALL.has(word.toLow
  * swap, as nothing the scene shows can be told to say them; nor is any in a line more than half of which is new.
  */
 export function swapsIn(was, now) {
-  const a = tidyLine(was).split(' ').filter(Boolean), b = tidyLine(now).split(' ').filter(Boolean);
+  const a = summed(tidyLine(was)).split(' ').filter(Boolean), b = summed(tidyLine(now)).split(' ').filter(Boolean);
   // the longest run of words the two share, in order: what lies between them is what changed
   const most = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) most[i][j] = same(a[i], b[j]) ? most[i + 1][j + 1] + 1 : Math.max(most[i + 1][j], most[i][j + 1]);
@@ -106,7 +115,32 @@ export function swapsIn(was, now) {
     here[3] = j;
   }
   const words = (list, from, to) => list.slice(from, to).map(bare).filter(Boolean).join(' ');
-  const swap = ([i, k, j, l]) => ({ from: words(a, i, k), to: words(b, j, l) });
+  /** How often the words from `i` to `k` stand in the line that was. */
+  const often = (i, k) => a.filter((_, at) => at + k - i <= a.length && a.slice(at, at + k - i).every((word, n) => same(word, a[i + n]) && signOf(word) === signOf(a[i + n]))).length;
+  /** The numbers on either side of the one from `i` to `k`, where it is part of a run of them that stays as it was: "0300 123 1234", "9 to 5". */
+  const runOf = (i, k, j, l) => {
+    const beside = (step, at, there) => {
+      const run = [];
+      for (;;) {
+        const over = TO.test(a[at] ?? '') && same(a[at], b[there] ?? '') ? 1 : 0, one = a[at + step * over] ?? '';
+        if (!A_NUMBER.test(one) || !same(one, b[there + step * over] ?? '') || (step < 0 && ENDS.test(one)) || (step > 0 && ENDS.test(a[at - step] ?? ''))) return run;
+        run[step > 0 ? 'push' : 'unshift'](bare(one));
+        at += step * (over + 1);
+        there += step * (over + 1);
+      }
+    };
+    if (k <= i || l <= j || !a.slice(i, k).every((word) => A_NUMBER.test(word))) return {};
+    const left = beside(-1, i - 1, j - 1), right = beside(1, k, l);
+    return left.length || right.length ? { run: [left, right] } : {};
+  };
+  const swap = ([i, k, j, l]) => {
+    // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: a word that stands twice goes with the one beside it
+    if (k > i && often(i, k) > 1) {
+      if (k < a.length && l < b.length && same(a[k], b[l])) { k++; l++; } else if (i && j && same(a[i - 1], b[j - 1])) { i--; j--; }
+    }
+    const from = words(a, i, k), sign = /^\d/.test(from) ? signOf(a[i]) : '', part = /\d$/.test(from) && a[k] === '%' && b[l] === '%' ? ' %' : '';   // "6,125 %", as German has it
+    return { from: from + part, to: words(b, j, l) + part, ...(sign ? { sign } : {}), ...runOf(i, k, j, l) };
+  };
   const groups = [];
   for (const change of changes) {
     const last = groups.at(-1)?.at(-1);
@@ -126,13 +160,44 @@ function lettersOf(found, to, opens) {
   return opens && /^\p{Lu}/u.test(found) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
 }
 
-/** `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. */
+/**
+ * Where `from`, words of a swap, stand whole in a text, `before` them what stands there. A number is a whole number, and the same money: "5 days" put right to "6 days" made £5,000 into £6,000,
+ * 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026). A time put right is right with "pm" after it too.
+ */
+const plain = (word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function standing({ from, sign = '' }) {
+  const looked = from.split(' ').map(plain).join('[\\s-]+');
+  const before = /^\p{N}/u.test(from) ? `(?:^|[^\\p{L}\\p{N}\\p{Sc}])${sign.replace('$', '\\$&')}` : '(?:^|[^\\p{L}\\p{N}])';
+  return new RegExp(`(${before})(${looked})(?:${/^\d+[.:]\d\d$/.test(from) ? '(?=\\s?[ap]\\.?m\\b)' : '(?!)'}|(?![\\p{L}\\p{N}]${/\p{N}$/u.test(from) ? "|[.,:/'\u2019\\s\u2013-]\\p{N}|\\s?%" : ''}))`, 'giu');
+}
+/** Where they stand as a sum in words, "50 pounds" of £50; and as part of a run of numbers that has the rest of it (`run`): the 1234 of 0300 123 1234, the 9 of 9-5. */
+const inWords = ({ from, sign }) => new RegExp(`(^|[^\\p{L}\\p{N}\\p{Sc}])(${from.split(' ').map(plain).join('[\\s-]+')})(?=\\s(?:${MONEY[sign]})(?![\\p{L}\\p{N}]))`, 'giu');
+const BETWEEN = '(?:\\s*(?:to|-|\u2013)\\s*|\\s+)\\p{Sc}?';
+const inRun = ({ from, run: [left, right] }) => new RegExp(`((?:^|[^\\p{L}\\p{N}])${left.map((one) => `${plain(one)}${BETWEEN}`).join('')})(${from.split(' ').map(plain).join(BETWEEN)})(?=${right.map((one) => `${BETWEEN}${plain(one)}`).join('')}(?![\\p{L}\\p{N}]|[.,:]\\p{N}))`, 'giu');
+/** Whether a number that stands at `at` in `text` goes on from one before it: the 30 of 5:30, or the 123 of 0300 123 1234. */
+const goesOn = (text, at, found) => /^\p{N}/u.test(found) && /\p{N}[.,:/'\u2019\s\u2013-]$/u.test(text.slice(Math.max(0, at - 2), at));
+
+/**
+ * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. All of them are made at once: one after another,
+ * Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday.
+ */
 export function swapped(text, swaps) {
-  return swaps.reduce((words, { from, to, parts = [] }) => {
-    const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
-    const now = words.replace(new RegExp(`(^|[^\\p{L}\\p{N}])(${looked})(?![\\p{L}\\p{N}])`, 'giu'), (all, before, found, at) => before + lettersOf(found, to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at) + before)));
-    return now === words && parts.length ? swapped(words, parts) : now;
-  }, String(text ?? ''));
+  const words = String(text ?? ''), places = [];
+  const find = (swap) => {
+    let any = false;
+    const looks = [...(swap.run ? [inRun(swap)] : []), standing(swap), ...(MONEY[swap.sign] ? [inWords(swap)] : [])];
+    for (const look of looks) for (const { index, 0: { length }, 1: before, 2: found } of words.matchAll(look)) {
+      const at = index + before.length;
+      if (!(swap.run && look === looks[0]) && goesOn(words, before && /\p{Sc}$/u.test(before) ? at - 1 : at, found)) continue;
+      any = true;
+      if (!places.some((one) => at < one.end && index + length > one.at)) places.push({ at, end: at + found.length, to: lettersOf(found, swap.to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))) });
+    }
+    if (!any) swap.parts?.forEach(find);
+  };
+  swaps.forEach(find);
+  let done = 0, now = '';
+  for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
+  return now + words.slice(done);
 }
 
 /**
