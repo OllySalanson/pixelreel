@@ -920,7 +920,7 @@ function termsComic(html) {
     const [art, is] = RULE_ART[name] ?? [];
     return `<li>${art ? `<img class="rule-art" src="/site/art/terms-${art}.png" width="107" height="61" alt="${escapeHtml(is)}">` : ''}<h2>${name}</h2><p>${words}</p></li>`;
   };
-  return html.replace(/<ul>(.*?)<\/ul>\s*<h2>Questions<\/h2>\s*(<p>.*?<\/p>)/s, (_, rules, write) => `<ol class="strip rules-strip">${rules.replace(/<li><strong>(.*?)<\/strong> (.*?)<\/li>/gs, square)}<li class="rules-ask"><h2>Questions?</h2>${write}</li></ol>`);
+  return html.replace(/<ul>(.*?)<\/ul>\s*<h2>Questions<\/h2>\s*(<p>.*?<\/p>)/s, (_, rules, write) => `<ol class="strip rules-strip">${rules.replace(/<li><strong>(.*?)<\/strong> (.*?)<\/li>/gs, square)}<li class="strip-yours rules-ask"><h2>Questions?</h2>${write}</li></ol>`);
 }
 
 /** The terms' own rule about paying, where there is a till: how it goes on, stops and is given back, who is paid, and whose name a plan's reels may end with. One rule, the sixth, as their reel counts them aloud (site-terms-till). */

@@ -1,5 +1,5 @@
 /* The terms (termsComic in service/site.mjs), on the strip an answer's page has (answer.css): a rule to a square, its picture as wide as the square, and its words as they always were */
-.rules { width: min(100% - 2 * var(--gutter), 74rem); padding-block: clamp(2.25rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
+.rules { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: clamp(2.25rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem); }
 .rules h1 { margin-bottom: 1rem; }
 .rules > h1 + .doc-reel + p { margin: 0 0 1.25rem; font-size: 1.25rem; font-weight: 700; }
 .rules .doc-reel { margin-bottom: 1.25rem; }
@@ -10,7 +10,11 @@
 .rules-strip a { color: inherit; }
 /* the empty square, as the one a comic of somebody's question ends on */
 .rules-ask { justify-content: center; min-height: 14rem; }
-.rules-ask h2 { padding-top: 1.5rem; font: min(3.5rem, 17vw)/1 var(--pixel); text-align: center; }
+.rules-ask h2 { padding-top: 1.5rem; font: min(6.5rem, 17vw)/1 var(--pixel); text-align: center; }
 .rules-ask h2::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
 .rules .rules-strip .rules-ask > p { padding: 0.75rem 1rem 1.5rem; text-align: center; font-size: 1.25rem; }
-@media print { .rules-ask { min-height: 0; } }
+@media print {
+  .rules-ask { min-height: 0; }
+  .rules-strip h2 { padding: 0.6rem 0.6rem 0; font-size: 1.25rem; }
+  .rules .rules-strip li > p { padding: 0.1rem 0.6rem 0.6rem; font-size: 1.0625rem; }
+}

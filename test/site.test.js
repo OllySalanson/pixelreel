@@ -226,7 +226,7 @@ describe('what the pages point at', () => {
       const picture = await loadImage(readFileSync(root(art.slice(1))));
       assert.deepEqual([picture.width, picture.height], [107, 61], art);
     }
-    assert.match(page, /<\/li><li class="rules-ask"><h2>Questions\?<\/h2><p>Write to [\s\S]*<\/p><\/li><\/ol>\s*<p>These terms last changed on /);
+    assert.match(page, /<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to [\s\S]*<\/p><\/li><\/ol>\s*<p>These terms last changed on /);
     assert.equal(page.match(/<h2>/g).length, rules.length + 1, 'and nothing left of the plain list');
     // a plain page's list is one column, 34 letters wide: the squares stood one over another, each as wide as a laptop
     const css = readFileSync(root('site/css/site.css'), 'utf8');
