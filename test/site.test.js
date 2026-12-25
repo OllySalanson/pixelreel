@@ -3063,6 +3063,7 @@ describe('the whole reel on one page', () => {
     const list = (page) => page.match(/<ol class="steps storyboard strip" id="sheet-list"[^>]*>([\s\S]*?)<\/ol>\s*<\/div>\s*<\/section>/)[1];
     assert.match(list(ours), /<\/li><li class="strip-yours strip-box">[\s\S]*What have you always wondered\?[\s\S]*id="mynotes-box"[\s\S]*<\/li>\s*$/, 'the last of them');
     assert.equal(ours.split('id="mynotes-box"').length, 2, 'and the one box on the page');
+    assert.match(ours, /id="mynotes-box"[^>]*maxlength="60000"[^>]*placeholder="A question, a letter, a link"/, 'for anything at all from the first, not a question about this one till the script came');
     assert.match(list(sent), /^\s*<li class="strip-yours"><a href="#mynotes-box"[^>]*><span>What have you always wondered\?<\/span>/);
     for (const page of [ours, sent]) assert.match(page, /aria-labelledby="own-title" hidden/, 'nor is it asked twice');
     // where the service makes no reels there is nothing to ask, so no empty square, and what Pixel Reel is stands after the reel
