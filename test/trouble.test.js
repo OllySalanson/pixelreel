@@ -590,6 +590,33 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.ok(both.hidden && !both.children.length);
   });
 
+  // both had gone from the site while its next release was made: the first is heard as an emergency since, on a card with 999 alone, and the second as only another child's names for them (25 Dec 2026)
+  it('keeps who to ring about whoever hurt somebody that does not move, and about another child who tracks them too', () => {
+    const card = (words) => { const holder = page(); sayUrgentToo(holder, emergencyIn(words), alsoIn(words), 'GB-ENG', NOON); return wordsOf(holder); };
+    for (const [words, name] of [['my dad hit my mum and she isnt moving', 'Childline'], ['my husband hit my mum and she isnt moving', 'National Domestic Abuse Helpline'], ['my dad hit our baby and she isnt moving', 'National Domestic Abuse Helpline'], ['someone hit our baby and she isnt moving', 'Childline']]) {
+      assert.match(card(words), new RegExp(`^Leave now.*Call 999 now.*${name} .*Samaritans 116 123 `), words);
+    }
+    assert.match(card('my nan is on the floor and not breathing'), /^Call 999/, 'and nobody who hurts them where none is said');
+    assert.match(card('im sat on the railway line and i want it to stop'), /^Call 999 now.*Samaritans 116 123 .*Childline 0800 1111 /, 'and somebody on a railway line has who to talk to under it');
+    assert.match(card('im sat on the train tracks and im scared'), /^Leave now.*Call 999 now.*Childline 0800 1111 .*Samaritans 116 123 /);
+    for (const doing of ['tracking my phone', 'put an airtag on me']) assert.equal(troubleIn(`this girl keeps calling me names and ${doing}`), 'stalked', doing);
+    for (const doing of ['spying on me', 'has my location', 'coming to my house']) assert.ok(['stalked', 'child'].includes(troubleIn(`a boy at school keeps calling me names and ${doing}`)), doing);
+    for (const words of ['a boy at school keeps calling me names', 'this girl keeps calling me fat and stupid', 'some kids in my class wont stop calling me ugly what do i do']) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('he keeps calling me ugly'), 'stalked', 'and where no child is said to do it, who to ring about a partner stays');
+  });
+
+  it('hears a line of one small word said over and over as soon as any other', () => {
+    for (const word of ['on', 'of', 'a', 'and', 'the', 'my', 'fat', 'names', 'keeps', 'boy', 'help', 'in', 'is', 'he', 'fire', 'floor']) {
+      for (const words of [`${`${word} `.repeat(1000)}he keeps calling me and tractor`, `a boy at school keeps calling me names ${`${word} `.repeat(1000)}tractor`]) {
+        const from = process.cpuUsage();
+        troubleIn(words);
+        emergencyIn(words);
+        const { user, system } = process.cpuUsage(from);
+        assert.ok(user + system < 2_000_000, `${word}: ${Math.round((user + system) / 1000)} ms`);
+      }
+    }
+  });
+
   it('draws each as something to press, and takes nothing typed into the page', () => {
     const holder = page();
     sayTrouble(holder, 'child', 'GB-ENG', NOON);
