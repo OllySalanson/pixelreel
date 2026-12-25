@@ -4205,7 +4205,7 @@ describe('before the page is drawn', () => {
 
   it('keeps the lines of a heading apart in OpenDyslexic, whose letters are half as tall again, and leaves the pixel letters as they are', () => {
     const files = readdirSync(root('site/css')).map((name) => readFileSync(root(`site/css/${name}`), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
-    const [, but, lead] = /\nhtml\[data-font="opendyslexic"\] :is\(h1, h2, h3\):not\(([^{]+)\) \{ line-height: ([\d.]+); \}/.exec(files.join('\n'));
+    const [, but, lead] = /\nhtml\[data-font="opendyslexic"\] :is\(h1, h2, h3\):not\(([^{\n]+)\),\nhtml\[data-font="opendyslexic"\] :is\(\.asked-one span, \.starter, \.poster-title\):not\(\.asked-big \*\) \{ line-height: ([\d.]+); \}/.exec(files.join('\n'));
     assert.ok(lead >= 1.4, 'it stands 1.12 of its size over the line and hangs 0.3 under it');
     const left = but.split(', '), titled = files.flatMap((css) => [...css.matchAll(/(?:^|\n)\s*([^{}@]+?)\s*\{([^{}]*)\}/g)]).filter(([, , says]) => /var\(--pixel\)/.test(says)).flatMap(([, named]) => named.split(', '));
     for (const one of titled.filter((named) => /\bh[123]$|-title$/.test(named))) assert.ok(left.some((name) => one.endsWith(name)), `${one} is in the pixel letters, which are not OpenDyslexic's`);
