@@ -1902,11 +1902,11 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
   tracking codes (it "comes out all weird"). Words written after it go with it.
 - **A photo, a PDF or a Word document.** The paperclip opens the device's own chooser (on a phone, the
   camera too). What is chosen waits over the line: a photo as a small picture of itself and
-  the word Photo, a PDF or a Word document by its name. Its X takes it off at once. It is not kept when the
-  page is left.
+  the word Photo, a PDF or a Word document by its name. Its X takes it off at once, though another is just going in beside it. It is not kept when the
+  page is left: stopped, or not made, its reel's words come back to the box with "Your photo was not kept. Add it again.", and the first press makes nothing.
 - **Make it takes what is there**: the link, the words in the line, and the photo or PDF.
   Pressed while words are being said, it finishes hearing them first, then makes the reel.
-  It waits for a photo that is still being made smaller.
+  It waits for a photo that is still being made smaller, and makes nothing by itself where that one could not be read, is blurred, or was one too many: the box says so, and the next press is theirs.
 - **Ask more, from the home page.** For ten minutes after a reel made on this device
   was last watched (its page showed it ready: `seen`), a tick-box under the home page's box
   says Ask more about "<its name>", in the place of the box's three promises, which whoever

@@ -999,7 +999,7 @@ describe('making a reel starts on the home page', () => {
     // ticked, Make it makes the next of that reel, and nothing else changes: two choices in the heading's place were the
     // strongest thing in the box, and took away the Make a reel that says what it is for
     assert.match(notes, /const asked = follows \? noteRequest\(follows\.id, notes, \{ data, narrator: readerHere\(\) \}\) : noteRequest\(id, notes, \{ first, storage, data \}\);/);
-    assert.match(notes, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) : null;\n\s+moreTick\.checked = Boolean\(more\);\n\s+\}/);
+    assert.match(notes, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) \?\? offered : null;[^\n]*\n\s+moreTick\.checked = Boolean\(more\);\n\s+\}/);
     // the box still takes a whole letter, ticked or not: one too long for a question about the reel (which the service
     // would turn away with "A note can be 600 letters at most") is a reel of its own, never cut short
     assert.match(notes, /const follows = more && notes\.every\(noteFits\) \? more : null;/);
