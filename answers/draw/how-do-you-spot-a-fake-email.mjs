@@ -8,7 +8,7 @@ export const says = [
   'Fake emails threaten your account, or promise a prize you never entered. Real companies won\'t punish you for pausing to check first.',
   'Watch for a vague greeting, odd spelling, or an attachment you weren\'t expecting. Never pay, or open it, just because the email says so.',
   'Don\'t reply, and don\'t use any phone number in that email. Go straight to the company\'s own app or website, and ask them there.',
-  'If you already clicked or paid, ring your bank straight away, change any password you typed, and report it. If not, still report it, then delete it.'
+  'If you already paid or typed in your details, ring your bank straight away, change any password you typed, and report it. If not, still report it, then delete it.'
 ];
 export const seconds = [6.6, 7.5, 7.1, 7.6, 7.9, 7, 8.7];
 

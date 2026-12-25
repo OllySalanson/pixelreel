@@ -6,7 +6,7 @@ export const says = [
   'Just under the glass, a grid of see-through wires holds a faint charge. The phone checks it again and again, many times a second.',
   'Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.',
   'Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.',
-  'Tiny wires read that dip across the grid and pinpoint the spot. So the phone knows exactly where you touched.',
+  'A tiny chip reads that dip across the grid and pinpoints the spot. So the phone knows exactly where you touched.',
   "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
   'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.'
 ];

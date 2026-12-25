@@ -3,12 +3,12 @@ export const question = 'How do the holes get into Swiss cheese?', title = 'CHEE
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'The holes are bubbles of gas made by friendly bacteria inside ageing cheese. Nobody drills or pokes them in afterwards.',
-  'When cheese is made, soft curds are pressed into a big wheel. Tiny bacteria are already mixed through the milk.',
+  'When cheese is made, soft curds are pressed into a big wheel. Tiny bacteria were mixed into the milk before that.',
   'Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. Some of it leaks out, but a lot stays inside.',
   'Small pockets of gas grow around tiny specks left from the milk, such as hay dust. More specks make more holes.',
   'The wheels rest in a warm room for weeks. The gas pockets swell, and each becomes a round hole.',
   'Big bubbles make big holes, while many tiny ones stay small. So one piece can look much holier than another.',
-  'Those bacteria also give Swiss cheese its nutty taste. So the holes show flavour being made inside, not just gaps.'
+  'The bacteria that made the gas also give Swiss cheese its nutty taste. So the holes aren\'t just gaps: they show flavour was made inside.'
 ];
 export const seconds = [7.4, 7, 6.7, 7, 7.4, 6.6, 7];
 
