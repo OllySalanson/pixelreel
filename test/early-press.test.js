@@ -316,3 +316,32 @@ describe('a phone turned on its side', () => {
     });
   });
 });
+
+describe('a reel asked for again', () => {
+  it('has its recordings where they were lost once, or never answered, and is asked for no more once it is all here', async (t) => {
+    // the loss was kept for good: Try again on a Hear key asked for nothing, and never had a voice to play (25 Dec 2026)
+    const { loadReel } = await import('../site/js/reels.js'), kept = globalThis.fetch, asked = [];
+    const files = { json: JSON.parse(readFileSync(new URL('../reels/pixel-reel/reel.json', import.meta.url), 'utf8')), manifest: { voice: 'peter', clips: [] } };
+    let how = 'lost';
+    globalThis.fetch = (url, { signal } = {}) => {
+      asked.push(url);
+      if (how === 'lost' && url.endsWith('manifest.json')) return Promise.reject(new TypeError('gone'));
+      if (how === 'hangs') return new Promise((_, no) => { signal.addEventListener('abort', () => no(Object.assign(new Error('stopped'), { name: 'AbortError' }))); });
+      return Promise.resolve(Response.json(url.endsWith('manifest.json') ? files.manifest : files.json));
+    };
+    try {
+      await loadReel('lost-once');
+      how = 'comes';
+      await loadReel('lost-once');
+      await loadReel('lost-once');
+      assert.equal(asked.filter((url) => url === '/reels/lost-once/audio/manifest.json').length, 2);
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      how = 'hangs';
+      const hung = assert.rejects(loadReel('hangs-once'));
+      t.mock.timers.tick(15_000);
+      await hung;
+      how = 'comes';
+      assert.equal((await loadReel('hangs-once')).name, 'hangs-once');
+    } finally { t.mock.timers.reset(); globalThis.fetch = kept; }
+  });
+});

@@ -100,6 +100,42 @@ describe('the letter among the things to try, on a phone', () => {
     } finally { t.mock.timers.reset(); never.back(); }
   });
 
+  it('wakes him when his pictures come, however late, and gives each press a wait of its own', async (t) => {
+    // the wait itself was given up after 20 seconds: a second picture that took 22 left him asleep, a flat picture with no keys, for good (25 Dec 2026)
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const shown = await onThePage({ lost: true });
+    try {
+      t.mock.timers.tick(21_000);
+      assert.equal(shown.holder.dataset.on, undefined);
+      shown.press('.munch-page', 'load'); shown.press('answer', 'load');
+      await new Promise(setImmediate);
+      assert.equal(shown.holder.dataset.on, '');
+    } finally { shown.back(); }
+    const phone = await onThePage({ hidden: true, lost: true });
+    try {
+      phone.press('page', 'load');
+      t.mock.timers.tick(500 + 18_000);   // on their way for 18 seconds when the key is pressed
+      const pressed = phone.press('ask');
+      t.mock.timers.tick(4_000);
+      await new Promise(setImmediate);
+      assert.equal(phone.ask.lastElementChild, null, 'One moment. still');
+      phone.press('.munch-page', 'load'); phone.press('answer', 'load');
+      await pressed;
+      assert.deepEqual([phone.did[0], phone.says.textContent], ['letter in the place of ask', '']);
+    } finally { t.mock.timers.reset(); phone.back(); }
+  });
+
+  it('leaves a second letter to the box while he has his mouth full, where it can be seen', async () => {
+    const page = await onThePage();
+    try {
+      page.press('letter', 'drop');
+      await new Promise(setImmediate);
+      page.holder.dataset.own = 'chewing';
+      assert.deepEqual([page.gives({ type: 'image/jpeg' }).defaultPrevented, page.did.includes('he holds image/jpeg')], [false, false]);
+      assert.match(css, /#make\[data-feeding\]:not\(\[data-feeding="chewing"\]\) #mynotes-list \{ display: none; \}/);
+    } finally { page.back(); }
+  });
+
   it('leaves the keyboard with whoever has gone on to write in the box while it came', async () => {
     const page = await onThePage({ writing: true });
     try {

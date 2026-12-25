@@ -33,10 +33,10 @@ async function onThePage({ calm = false } = {}) {
   const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer'].map((part) => [part, node()]));
   const holder = Object.assign(node(), { parentElement: node(), offsetWidth: 352, querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => over, hasAttribute: () => false, toggleAttribute() {} });
   const doc = Object.assign(new EventTarget(), { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, createElement: () => node(made++), documentElement: { dataset: calm ? { motion: 'off' } : {} } });
-  const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'performance'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
+  const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'performance', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
   for (const [one, value] of Object.entries({
     document: doc, Image: function Image() { return node(); }, ResizeObserver: class { observe() {} }, requestAnimationFrame: (fn) => frames.push(fn), cancelAnimationFrame: () => { frames.length = 0; },
-    getComputedStyle: () => ({ position: 'absolute' }), matchMedia: () => ({ matches: calm, addEventListener() {} }), devicePixelRatio: 1, performance: { now: () => clock }
+    getComputedStyle: () => ({ position: 'absolute' }), matchMedia: () => ({ matches: calm, addEventListener() {} }), devicePixelRatio: 1, performance: { now: () => clock }, addEventListener() {}
   })) Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
   startLetter(holder);
   await new Promise(setImmediate);

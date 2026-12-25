@@ -2465,7 +2465,7 @@ describe('Ready to watch', () => {
   it('asks again at the next press where the service was too busy to say which are kept', async () => {
     // its refusal was kept as "none are", so until the page was loaded again each question pressed was only put in the box (25 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js');
-    const page = homePage(SIX), answers = globalThis.fetch, make = page.parts['mynotes-make'], settled = async () => { for (let i = 0; i < 8; i++) await new Promise((done) => { setImmediate(done); }); };
+    const page = homePage(SIX), answers = globalThis.fetch, make = page.parts['mynotes-make'], settled = () => new Promise((done) => { setTimeout(done, 20); });
     let busy = true, played = 0;
     globalThis.fetch = async (url, options) => { const answer = await answers(url, options); return busy ? Response.json({ error: 'Too busy.' }, { status: 503 }) : answer; };
     make.click = () => { played++; };

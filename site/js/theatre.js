@@ -106,7 +106,7 @@ export function startHearing() {
     const rests = (on = false, lost = false) => {
       [coming, missed] = [on, lost];
       button.classList.toggle('is-coming', on);
-      button.replaceChildren(...(lost ? ['Try again'] : label));
+      button.replaceChildren(...(lost ? ['Try again', ...label.filter((part) => part.classList?.contains('sr-only'))] : label));
       button.style.minWidth = '';
     };
     const quiet = () => { if (!coming && !missed) rests(); };

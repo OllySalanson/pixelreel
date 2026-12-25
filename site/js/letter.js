@@ -246,17 +246,21 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
     return got() ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); });
   };
   let coming = null, asked = false;
-  /** Both of them, asked for once, and once more by whoever comes after they were lost or too long on the way. */
-  const fetched = () => {
+  /** Both of them, asked for once, and once more by whoever comes after they were lost or long on the way. He wakes as they come, however late that is. */
+  const fetches = () => {
     if (coming) return coming;
-    let late = 0;
     page.loading = 'eager';
-    const both = Promise.all([inHand(page, page.src, asked), inHand(answer, page.dataset.answer, asked)]);
+    const mine = coming = Promise.all([inHand(page, page.src, asked), inHand(answer, page.dataset.answer, asked)]).then(wakes), forget = () => { if (coming === mine) coming = null; };
     asked = true;
-    coming = Promise.race([both, new Promise((_, lost) => { late = setTimeout(() => lost(new Error('too long on the way')), LATE_MS); })]).then(wakes).finally(() => clearTimeout(late));
-    coming.catch(() => { coming = null; });   // nothing is said of it here: whoever asked for the letter is told, and with no letter the page is as it is
-    return coming;
+    mine.catch(forget);   // nothing is said of it here: whoever asked for the letter is told, and with no letter the page is as it is
+    setTimeout(forget, LATE_MS);
+    return mine;
   };
+  /** The same for somebody who waits for it, LATE_MS from their press at the most. */
+  const fetched = () => new Promise((done, lost) => {
+    const late = setTimeout(() => lost(new Error('too long on the way')), LATE_MS);
+    fetches().then(done, lost).finally(() => clearTimeout(late));
+  });
   const press = holder.querySelector('.munch-press'), feed = () => {
     if (began !== null || !woke || 'own' in holder.dataset) return;
     tell(false);
@@ -271,10 +275,12 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
   // on it, and he eats it. The key gives way only to a letter in hand, and says One moment. until then: it went at once, and on a line that
   // dropped it left a hole there, with nothing in it to press and nothing said, until the page was loaded again (25 Dec 2026)
   const ask = document.getElementById('munch-ask'), hero = holder.parentElement, asks = ask?.lastElementChild, says = document.getElementById('mynotes-try-says');
+  let touched = null;
+  document.addEventListener('pointerdown', ({ target }) => { touched = target; }, { passive: true });
   if (ask) hears(ask, () => fetched().then(() => {
-    if (says?.textContent === LOST_SAYS) says.textContent = '';
+    const at = document.activeElement, elsewhere = (at && at !== document.body && at !== ask) || (touched && !ask.contains(touched));
     ask.replaceWith(holder);
-    if (!document.activeElement?.matches?.('input, textarea')) {   // gone on to write meanwhile, they keep the keyboard, and the page stays
+    if (!elsewhere) {   // gone on meanwhile to write, or to play something, they keep the keyboard, and the page stays
       press.focus({ preventScroll: true });
       holder.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
     }
@@ -291,14 +297,14 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
   const files = document.getElementById('mynotes-files');
   const arm = () => {
     count('letter_yours');
-    fetched().catch(() => {});
+    fetches().catch(() => {});
     feeder ??= feeds().then(({ startFeed }) => { feeding = startFeed({ holder, canvas, x, small, leave: again }); }).catch(() => { feeder = null; });
     armed?.abort();
     const mine = armed = new AbortController();
     document.addEventListener('boxfile', (e) => {
       if (!e.detail) return;
       mine.abort();
-      if (!feeding || !woke) return;
+      if (!feeding || !woke || ['going', 'chewing'].includes(holder.dataset.own)) return;   // or his mouth is full: a second one went out of sight in the box, and with whatever was asked next
       e.preventDefault();   // he has it: the box says nothing of it, and stays as it was
       hero.dataset.feeding = 'held';
       feeding.hold(e.detail);
@@ -312,8 +318,11 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
     }, { signal: arm() });
     files?.click();
   });
+  holder.addEventListener('dragenter', () => { feeds().catch(() => {}); }, { once: true });
   holder.addEventListener('drop', arm);   // or dropped straight on him: the box takes in whatever is dropped on this part of the page (notes.js)
   const wakes = () => {
+    if (says?.textContent === LOST_SAYS) says.textContent = '';
+    if (woke) return;
     holder.append(canvas);
     holder.dataset.on = '';
     woke = performance.now();
@@ -323,7 +332,7 @@ export function startLetter(holder = document.getElementById('munch'), feeds = (
     sizes.observe(words);   // other letters, chosen or only just come, make it another size
     again();
   };
-  const early = () => { fetched().catch(() => {}); };   // before anybody asks for it
+  const early = () => { fetches().catch(() => {}); };   // before anybody asks for it
   page.addEventListener('load', early, { once: true });   // come into sight by itself, as a phone is turned: the one brings the other
   addEventListener('online', () => { if (asked && !woke && holder.offsetWidth) early(); });   // on show, with nothing in it
   if (holder.offsetWidth || document.readyState === 'complete') early();
