@@ -1,33 +1,12 @@
-// What a visit made (scripts/visit.mjs), small enough for a phone's internet: node scripts/visit-sheet.mjs <folder> <small folder>
-// Its pictures go on one sheet, or one for every 24, each over its name; its words are copied, the ends of a long file;
-// and all.txt lists every file it made, films too, with how big each is. Run by .github/workflows/visit.yml, where
-// Playwright is. The files themselves are kept there beside it, for whoever needs one (--all).
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { basename, extname, join, relative } from 'node:path';
-import { chromium } from 'playwright';
-
-const [from, to] = process.argv.slice(2);
-const A_SHEET = 24, ACROSS = 6, WIDE = 1680, WORDS = 100_000;
-const files = readdirSync(from, { recursive: true, withFileTypes: true }).filter((one) => one.isFile()).map((one) => join(one.parentPath ?? one.path, one.name)).sort();
-const named = (file) => relative(from, file), kind = (file) => extname(file).slice(1).toLowerCase();
-const PICTURES = { png: 'png', jpg: 'jpeg', jpeg: 'jpeg', webp: 'webp' }, WRITTEN = ['txt', 'log', 'json', 'md', 'csv'];
-mkdirSync(to, { recursive: true });
-writeFileSync(join(to, 'all.txt'), files.map((file) => `${(statSync(file).size / 1000).toFixed(0)} kB  ${named(file)}\n`).join(''));
-
-for (const file of files.filter((one) => WRITTEN.includes(kind(one)))) {
-  const words = readFileSync(file, 'utf8');
-  writeFileSync(join(to, named(file).replaceAll(/[\\/]/g, '-')), words.length > 2 * WORDS ? `${words.slice(0, WORDS)}\n... ${words.length - 2 * WORDS} letters left out ...\n${words.slice(-WORDS)}` : words);
-}
-
-const pictures = files.filter((one) => PICTURES[kind(one)]);
-if (pictures.length) {
-  const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: WIDE, height: 900 } });
-  const safe = (words) => words.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
-  for (let at = 0; at < pictures.length; at += A_SHEET) {
-    const shown = pictures.slice(at, at + A_SHEET).map((file) => `<figure><img src="data:image/${PICTURES[kind(file)]};base64,${readFileSync(file).toString('base64')}"><figcaption>${safe(named(file))}</figcaption></figure>`);
-    await page.setContent(`<!doctype html><style>body{margin:6px;background:#ddd;font:13px sans-serif;columns:${Math.min(ACROSS, shown.length)};column-gap:6px}figure{margin:0 0 8px;break-inside:avoid}img{display:block;width:100%;max-height:900px;object-fit:contain;object-position:top}</style>${shown.join('')}`);
-    await page.screenshot({ path: join(to, `sheet-${1 + at / A_SHEET}.jpg`), type: 'jpeg', quality: 60, fullPage: true });
-  }
-  await browser.close();
-}
-console.log(`${files.length} files from ${basename(from)}, ${(files.reduce((sum, file) => sum + statSync(file).size, 0) / 1e6).toFixed(1)} MB; small, ${(readdirSync(to).reduce((sum, file) => sum + statSync(join(to, file)).size, 0) / 1e6).toFixed(1)} MB`);
+// What stands under a reel, as it is and as one pinned sheet: the same page given the old styles and then the new; the pair for the judges, then every width, the biggest letters and paper
+import { chromium } from 'playwright'; import { readFileSync } from 'node:fs';
+const [site, out] = process.argv.slice(2), c = await chromium.launch(), old = readFileSync(new URL('./before.css', import.meta.url), 'utf8');
+const say = (what, o) => console.log(`SHEET ${what}: ${(typeof o === 'string' ? o : JSON.stringify(o)).slice(0, 800)}`);
+const open = async (was, w, h, size) => { const x = await c.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: w < 700, deviceScaleFactor: 1, locale: 'en-GB', timezoneId: 'Europe/London', baseURL: site, bypassCSP: true, serviceWorkers: 'block' }); await x.route(/google-analytics|googletagmanager/, (r) => r.abort()); if (was) await x.route(/\/site\/css\/site[^/]*\.css/, (r) => r.fulfill({ contentType: 'text/css', body: old })); await x.addInitScript((s) => { localStorage.setItem('pixelreel-count', 'off'); if (s) localStorage.setItem('pixelreel-easier', JSON.stringify(s)); }, size); return x; };
+const ready = async (p, to) => { await p.goto(to, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready); await p.evaluate(async () => { const top = document.querySelector('.top'); if (top) top.style.visibility = 'hidden'; for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((d) => setTimeout(d, 160)); } }); await p.waitForTimeout(2500); };
+const about = (p) => p.evaluate(() => { const box = (e) => e?.getBoundingClientRect(), s = document.querySelector('#sheet'), all = [...s.querySelectorAll('h2, h3, p, button, a, canvas, .qr')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('.sr-only')); const wide = innerWidth; const off = all.filter((e) => box(e).right > wide + 1 || box(e).left < -1).map((e) => e.innerText?.slice(0, 24)); const cut = all.filter((e) => e.scrollWidth > e.clientWidth + 2 && e.clientWidth > 0 && getComputedStyle(e).display !== 'inline').map((e) => e.innerText?.slice(0, 24)); const over = []; for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) { if (all[i].contains(all[j]) || all[j].contains(all[i])) continue; const a = box(all[i]), b = box(all[j]); if (!a.width || !b.width) continue; const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 2 && h > 2) over.push(`${all[i].innerText?.slice(0, 16) || all[i].tagName}/${all[j].innerText?.slice(0, 16) || all[j].tagName}`); } return { tall: Math.round(box(s).height), off, cut, over: over.slice(0, 5), side: document.documentElement.scrollWidth - innerWidth }; });
+for (const [look, w, h, more] of [['laptop', 1280, 800, 640], ['phone', 390, 844, 560]]) for (const was of [true, false]) { const x = await open(was, w, h), p = await x.newPage(); try { await ready(p, '/watch/volcano'); const at = await p.evaluate(() => ({ top: Math.round(document.querySelector('#sheet').getBoundingClientRect().top + scrollY), end: Math.round(document.querySelector('.cinema').getBoundingClientRect().top + scrollY) })); await p.screenshot({ path: `${out}/${look}-${was ? 'a' : 'b'}.png`, fullPage: true, clip: { x: 0, y: at.top, width: w, height: at.end - at.top + more } }); say(`${look} ${was ? 'before' : 'after'}`, { ...at, ...(await about(p)) }); } catch (e) { say(`${look} ${was}`, `STOPPED ${e.message.slice(0, 200)}`); } await x.close(); }
+const jobs = []; for (const to of ['/watch/volcano', '/watch/pension-letter', '/watch/why-does-popcorn-pop']) for (const [w, h] of [[320, 640], [390, 844], [820, 1180], [1280, 800], [1366, 650], [1920, 1080]]) for (const size of [null, 'most']) jobs.push([to, w, h, size]);
+await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) { const [to, w, h, size] = j, x = await open(false, w, h), p = await x.newPage(); try { const q = p; await q.goto(to, { waitUntil: 'load' }); if (size) await q.evaluate(() => { document.documentElement.dataset.size = '3'; document.documentElement.dataset.space = '3'; }); await q.waitForTimeout(700); say(`${to} ${w}${size ? ' biggest letters' : ''}`, await about(q)); if (to === '/watch/volcano' && size) await q.locator('#sheet').screenshot({ path: `${out}/big-${w}.jpg`, type: 'jpeg', quality: 45 }); } catch (e) { say(`${to} ${w} ${size}`, `STOPPED ${e.message.slice(0, 200)}`); } await x.close(); } }));
+for (const was of [true, false]) { const x = await open(was, 1280, 800), p = await x.newPage(); await ready(p, '/watch/volcano'); await p.emulateMedia({ media: 'print' }); await p.setViewportSize({ width: 718, height: 1040 }); await p.waitForTimeout(400); await p.screenshot({ path: `${out}/paper-${was ? 'a' : 'b'}.jpg`, type: 'jpeg', quality: 45, fullPage: true }); await x.close(); }
+await c.close(); process.exit(0);
