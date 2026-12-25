@@ -25,7 +25,7 @@
 .shred-paper { position: relative; height: 22.4rem; background: #fff url('/site/art/letter.webp') 0 0 / 100% auto no-repeat; box-shadow: inset 0 0 0 3px #141b2d; transform: translateY(12%); }
 .shred-body { position: relative; z-index: 2; height: 6.25rem; margin: 0; padding: 1.6rem 1.25rem 0; background: #2f3547; color: #ffcc4d; font: 1.75rem/1.1 var(--pixel); letter-spacing: 0.03em; text-align: center;
   box-shadow: inset 0 4px 0 #4c546b, inset 0 -6px 0 #1c2130, 0 calc(var(--u) * -1) 0 0 #0b1220, 0 var(--u) 0 0 #0b1220, calc(var(--u) * -1) 0 0 0 #0b1220, var(--u) 0 0 0 #0b1220; }
-.shred-body b { display: grid; place-items: center; min-height: 3.1rem; padding: 0.1rem 0.75rem; background: #0b1220; font-weight: 400; }
+.shred-body b { display: grid; place-items: center; min-height: 3.1rem; padding: 0.1rem 0.75rem; background: #0b1220; font-weight: 400; text-wrap: balance; }
 .shred-slot { position: absolute; left: 3.5rem; right: 3.5rem; top: 0.5rem; height: 0.5rem; background: #060a13; }
 .shred-out { overflow: hidden; height: 13rem; margin: 0 1.5rem; padding: 0 1rem; background: repeating-linear-gradient(90deg, rgba(20, 27, 45, 0.08) 0 4px, transparent 4px 2.4rem), #b9cde0;
   box-shadow: 0 var(--u) 0 0 #0b1220, calc(var(--u) * -1) 0 0 0 #0b1220, var(--u) 0 0 0 #0b1220, inset 0 -8px 0 #8fa6bd; }

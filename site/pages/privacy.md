@@ -13,7 +13,9 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for, the
   website it was made from, and what you typed or pasted: about the first hundred words, and any
   link whole. In a letter, those words can be your name, your address and your account number, so
-  leave them out.
+  leave them out. One that could not be made here leaves a few words: when and how you asked, its country, any website's
+  name, why it was not made, and what trouble it sounded like, if any. If it was written before it failed, its title and
+  the one thing it taught stay too.
 - {{nobody}}
 - {{counted}}
 - **A short note about each reel,** to improve the pictures, and to see what is made and what it costs us: the
@@ -70,8 +72,8 @@ If you use Pixel Reel in Claude, it gets only the reel Claude sends, and none of
   If the page says who to ring, your words go as you leave the page, and no tab brings them back.
 - If you give a letter, lines of it stand beside its reel, for you alone. We keep none of them.
   They stay in that tab, and go when it does, or in a day.
-- When you make a reel, your country, time zone, and choice of voice and language go with it.
-  The time zone is not kept.
+- When you make a reel, your country, time zone, and choice of voice and language go with it, to us and to
+  the AI that writes and checks it, so that it fits you. The time zone is not kept with it.
 - When you press Speak, your browser may send your voice to the company that makes it (Google,
   Microsoft or Apple) to turn it into writing. If your browser cannot do that, Pixel Reel does
   it, and does not keep the recording.
