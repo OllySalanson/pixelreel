@@ -11,7 +11,7 @@ import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
-import { hasOther, noHurry, onlyAsks } from './only-asks.js';
+import { hasOther, mayBeMore, noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
@@ -865,7 +865,7 @@ const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|s
  */
 export const emergencyIn = (given) => atOnce(readEmergency(given));
 export function* readEmergency(given) {
-  if (typeof given === 'string' && given.length <= 260 && !hasOther(given) && noHurry(mended(ownWords(given)))) return null;
+  if (typeof given === 'string' && given.length <= 260 && !mayBeMore(given) && noHurry(mended(ownWords(given)))) return null;
   const heard = yield* rulesHear(given);
   return heard && heard !== 'unsure' ? heard : alsoDanger(ownWords(given)) ?? heard;
 }
