@@ -9,7 +9,7 @@ const OWED = new RegExp(` (?:(?:cant|cannot|can not|couldnt|could not|wont be ab
 const MY_PARENTS = / my (?:mum|mam|mom|mummy|dad|daddy|parents?|mums|dads|stepdad|stepmum) /;
 
 /** Somewhere to live, which is what whoever may lose it asks about first, whatever they owe. */
-const A_HOME = / (?:rent|landlords?|landlady|evict[a-z]*|homeless|repossess[a-z]*|mortgage|nowhere|sleep[a-z]*|shelter|(?:lose|losing|lost|out of|leave) (?:my|our|the) (?:home|house|flat|room)|section 21|kick(?:ed|ing)? (?:me |us )?out) /;
+const A_HOME = / (?:rent|tenan(?:t|ts|cy)|landlords?|landlady|evict[a-z]*|homeless|repossess[a-z]*|possession|notice to quit|mortgage|nowhere|shelter|section 21|council house|the locks|on the streets?|sleep(?:ing)? (?:in|on|rough|outside)|(?:somewhere|anywhere|where|place) to (?:sleep|stay|live|go)|(?:lose|losing|lost|out of|take|taking|taken) (?:my|our|the) (?:home|house|flat|room)|(?:have|has|had|got|told|want|wants) (?:me |us )?to (?:leave|go|(?:be|get|move) out)|remov(?:e|ing) (?:me|us)|(?:me|us|kicked|thrown|chucked|move|moving) out) /;
 
 /** What goes with the kind of card somebody has who owes money (`also` in trouble-lines.js): 'bailiffs' where the debt is all they say, so that who helps with one is first, else 'debt'. */
 export const DEBTS = ['debt', 'bailiffs'];
