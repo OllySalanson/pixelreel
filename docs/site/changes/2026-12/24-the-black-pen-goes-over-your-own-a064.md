@@ -16,6 +16,9 @@
 
 - **Step**: 3. Make
 - **Who and where**: three letters put in the box on a phone and a laptop, before and now; a letter of two pages, from the paperclip to the film's end, in Chrome, Firefox and Safari's engine; 64 photographs of 16
-  hard letters; 110 letters written by eleven others; and REELS. All made up.
+  hard letters; 110 letters written by eleven others; and seven of those letters (council, tax, hospital, parking, energy, water, debt) each made into a film with the numbers
+  to be read and with them black, by the site's own writer. All made up.
 - **Before**: 3. Of 848 words that say who somebody is, on the 64 photographs, 604 were under the black.
-- **After**: 5. 741 are, and nothing more is covered that should be read. On the 110 letters, of 207 numbers to ring, 938 sums, 558 days and 181 opening hours, none went under it but three dates of birth, as meant. FILMS
+- **After**: 5. 741 are, and nothing more is covered that should be read. On the 110 letters, of 207 numbers to ring, 938 sums, 558 days and 181 opening hours, none went under it but three dates of birth, as meant. The films
+  say the same with the numbers black: what is owed, by when, who to ring and how to pay. Where a number is needed they say where it is: "your National Insurance number, shown top right", "under How to pay, where your
+  reference is".
