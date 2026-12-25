@@ -219,7 +219,7 @@ const GENERAL = {
   // a letter that asks for money: what to do where it cannot be paid. "Debt and money" stood under a reminder of one payment missed, and read as calling whoever sent it a debtor (25 Dec 2026)
   bills: { 'GB-SCT': cab(CANT_PAY, 'scotland/debt-and-money/budgeting1/get-help-with-bills'), 'GB-WLS': cab(CANT_PAY, 'wales/debt-and-money/budgeting1/get-help-with-bills'), 'GB-NIR': { ...DEBT_NI, name: CANT_PAY },
     GB: cab(CANT_PAY, 'debt-and-money/budgeting1/get-help-with-bills'), IE: irish, US: usa('Money and credit', 'money') },
-  law: { 'GB-SCT': cab('Your rights in Scotland', 'scotland/law-and-courts'), 'GB-WLS': cab('Your rights in Wales', 'wales/law-and-courts'), 'GB-NIR': { name: 'Crime, justice and the law', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/crime-justice-and-law' }, GB: cab('Your rights', 'law-and-courts'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') }
+  law: { 'GB-SCT': cab('Your rights in Scotland', 'scotland/law-and-courts'), 'GB-WLS': cab('Your rights in Wales', 'wales/law-and-courts'), 'GB-NIR': { name: 'Justice and the law', site: 'nidirect', url: 'https://www.nidirect.gov.uk/information-and-services/crime-justice-and-law' }, GB: cab('Your rights', 'law-and-courts'), IE: irish, US: usa('Free and low-cost legal help', 'legal-aid') }
 };
 
 /** What was typed, as the list's words are matched to it: small letters, no apostrophes, and nothing but letters, numbers and pounds. */
