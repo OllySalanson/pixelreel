@@ -2,6 +2,8 @@
 // never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
 // as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand). Its scene's
 // `title` and `caption` change with it where they are wrong too.
+// One put right a second time keeps what it said in between, in `since`: a reel handed out in those days is said so still, and has the drawing of the
+// line as it is now only by it (answers.mjs), or that one scene goes back to the picture it was first made with (25 Dec 2026).
 // A line with a caption or a title and no `say` has only the words over or under its picture put right, which nobody has to read: those are right in every reel.
 // Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
 // lines here do nothing then, and may go.
@@ -81,8 +83,8 @@ export const MENDS = [
 
   // why is a banknote worth anything: a note is plastic, and costs 7 to 8 pence to make; nobody swaps notes for gold now; tax is paid in the money, not in notes; and a central bank prints the notes people ask for, but watches how much money there is
   { was: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the paper is nearly worthless.',
-    say: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.',
-    caption: 'The note itself costs only pennies to make.' },
+    since: 'A banknote works because everyone expects others to accept it. Governments back that trust, though the note itself costs only pennies to make.',
+    say: 'A banknote works because everyone trusts that others will accept it. It is the job of a country\'s central bank to look after that trust.', caption: 'Everyone trusts that others will take it.' },
   { was: 'Today, most notes cannot be swapped for gold. Governments declare them legal tender, and you must pay taxes with them.',
     say: 'Today, notes cannot be swapped for gold. But the government says they are money, and your taxes must be paid in that same money.',
     caption: 'Taxes must be paid in the same money.' },
@@ -125,6 +127,7 @@ export const MENDS = [
 
   // why do old books smell so good: most paper made now for books has had its lignin taken out; it is the paper of old books that was full of it
   { was: 'Most paper starts as wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
+    since: 'Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
     say: 'Much of the paper in old books was made from wood pulp, full of lignin. A lot of today\'s book paper has had most of that taken out.',
     caption: 'Old paper is often full of lignin, from wood.' },
 
@@ -149,6 +152,7 @@ export const MENDS = [
 
   // how does a toilet flush with no power: the flap drops as the tank empties, and waits for no air; and most British ones have no siphon for air to break
   { was: 'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
+    since: 'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.',
     say: 'When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.',
     caption: 'The tank is empty, and the flow stops.' },
 
@@ -199,11 +203,15 @@ export const MENDS = [
 
   // why does ice cream give you brain freeze: it is the vessels in the mouth and throat that tighten and spring open, as most who study it hold; the brain is not cold
   { was: 'Brain freeze starts when sudden cold hits the back of your throat. Your brain then narrows its blood vessels to protect itself.',
-    say: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.' },
+    since: 'Brain freeze starts when sudden cold hits the back of your mouth. Scientists think blood vessels there squeeze tight, then spring wide open.',
+    say: 'Brain freeze starts when something cold hits the roof of your mouth or the back of your throat. Scientists think blood vessels there squeeze tight, then spring open again.' },
   { was: 'So your brain thinks it may be freezing. It squeezes the blood vessels, like turning a tap down, to keep warm blood safely in.',
     say: "The cold makes small blood vessels there squeeze tight, like turning a tap down, to keep your body's warmth in.",
     caption: 'Small blood vessels squeeze tight to keep warmth in.' },
 
+  // why don't microwaves heat the plate: alone at the top of its page, over the name of an office whose own page says a plate can get hot from the food, "your plate stays cool" could burn somebody
+  { was: 'Your plate stays cool because microwaves pass straight through it. They heat the water in your food instead of the dish itself.',
+    say: 'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.', caption: 'Microwaves pass through most plates.' },
   // why don't microwaves heat the plate: it is not rubbing, but turning water molecules knocking into their neighbours and shaking them; and the mug's own heat never was why the food is ready first
   { was: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions spin and rub until hot.',
     say: 'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
@@ -223,7 +231,8 @@ export const MENDS = [
     say: 'When a herd runs, all those stripes may blur together. That might make it harder for a hunter to pick out one zebra.',
     caption: 'Moving stripes may blur together in a herd.' },
   { was: 'That\'s why zebras thrive where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
-    say: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.' },
+    since: 'That may be why stripes are boldest where biting flies are worst. Their coats aren\'t decoration. They\'re quiet, daily protection.',
+    say: 'That may be why stripes are boldest where biting flies are worst. Their coats may be more than decoration: quiet, daily protection.' },
 
   // what if you fell into a black hole: until the edge you could still call out, and into a very big hole you would cross it in one piece; it is after it that nothing comes back
   { was: 'You\'d be stretched and squashed apart by gravity before you could ever escape or tell anyone.',
@@ -276,8 +285,8 @@ export const MENDS = [
 
   // how do you make a strong password: the line did not hold together; three random words is the official advice (NCSC)
   { was: 'Make it long and random, and different everywhere, so a password manager remembers four odd words joined together.',
-    say: 'Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.',
-    caption: 'Long, and different everywhere.' },
+    since: 'Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.',
+    say: 'Make it long, and different everywhere. Three or more random words joined together are strong enough for many uses, and a password manager can remember them all.', caption: 'Long, and different everywhere.' },
 
   // how do you stop a door squeaking: with more than one pin out a door can drop
   { was: 'Tap the hinge pin up using a hammer and screwdriver. Coat it with oil, then slide it back in.',
@@ -314,16 +323,16 @@ export const MENDS = [
 
   // why do flamingos stand on one leg: the clue to heat is that they do it less as it warms, not the swapping of legs, and it is not settled
   { was: 'Flamingos stand on one leg to keep warm in cold water. Tucking one leg up stops heat escaping so quickly.',
-    say: 'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
-    caption: 'One leg tucked away may save heat.' },
+    since: 'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
+    say: 'Scientists think flamingos stand on one leg partly to keep warm in the water. Tucking one leg up stops heat escaping so quickly.', caption: 'One leg tucked away may save heat.' },
   { was: 'Next time you see a flock at dawn, look for the swapped legs. That steady swapping is the clue they are saving heat.',
     say: 'One clue is the weather. When it is warmer, flamingos stand on one leg less often. That fits with a bird that is saving heat.',
     title: 'Warmer days', caption: 'On warmer days they do it less.' },
 
   // why does cling film cling: many kinds have a sticky helper mixed in
   { was: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. It\'s not glue at all.',
-    say: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
-    title: 'Why it clings', caption: 'Tiny pulls hold smooth plastic to itself.' },
+    since: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
+    say: 'Cling film sticks to itself because tiny chains in its plastic hold each other tight. Many kinds have something sticky mixed in, so they grip bowls too.', title: 'Why it clings', caption: 'Tiny chains in the plastic hold each other.' },
 
   // why does honey never go off: about 17 parts water in 100, little of it free for germs; nobody has a record of the tomb honey, or of anyone tasting it; and it is never for a baby under one (NHS: infant botulism)
   { was: 'Honey hardly ever goes off because it has almost no water. Without water, germs can\'t grow, and that\'s what spoils food.',
@@ -381,14 +390,17 @@ export const MENDS = [
 
   // how does insurance make any money: what is left has to pay its running costs first; claiming is rare in a year, not for ever, and only with some kinds of cover; and a premium buys a promise, not a slice of the pot
   { was: 'Insurance makes money because it collects more in premiums than it pays out in claims. The difference is its profit.',
+    since: 'Insurance mostly makes money by collecting more in premiums than it pays out in claims. After its running costs, what is left is profit.',
     say: 'An insurer charges everybody a little, pays the few who claim, and invests the rest while it waits. What is left after its costs is profit.', caption: 'Many pay a little. A few claim.' },
   { was: 'In any year, most people never make a claim at all. So the pot grows faster than it shrinks.',
+    since: 'In any year, most people with home or car insurance make no claim at all. So in most years, more goes into the pot than comes out.',
     say: 'In any year, most people with home or car insurance make no claim at all. So a small payment from everybody covers the few big bills.', title: 'Few people claim', caption: 'Most people make no claim in a year.' },
   { was: 'When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.',
     say: 'When somebody crashes a car or floods a kitchen, the bill is paid from that shared pot. They pay the first part themselves, called the excess.', caption: 'The pot pays, after the excess.' },
   { was: 'Insurers also invest premiums while they wait, and charge riskier people more. That extra helps top up the pot further.',
     say: 'Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.' },
   { was: 'So your premium is not saving for your claim alone. It buys your share of everyone\'s pot, in case.',
+    since: 'So your premium is not money saved up for you. It buys a promise: if something it covers goes wrong, everyone\'s pot will help you.',
     say: 'So your premium is not money saved up for you. It buys a promise, but only for what your policy covers, so read what it leaves out.', title: 'A promise', caption: 'A promise, but only for what it covers.' },
 
   // how does a phone charge with no wire: water turns a wheel one way, and this goes back and forth; and the link is not wider than a cable, it loses more on the way
@@ -400,7 +412,8 @@ export const MENDS = [
 
   // how do you spot a fake email: hurry is one of five signs; and what to do after a click is to change the password too, and to report it (NCSC, Citizens Advice)
   { was: 'A fake email rushes you before you check who sent it. That rush is the biggest warning sign.',
-    say: 'A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.' },
+    since: 'A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.',
+    say: 'A fake email often tries to rush you into acting without thinking. That rush is a warning sign.', caption: 'Fake emails rush you so you don\'t think.' },
   { was: 'If you already clicked or paid, contact your bank or card provider straight away. Otherwise, delete it, and warn anyone it pretended to be.',
     say: 'If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it.',
     caption: 'Clicked or paid? Ring your bank straight away.' },
@@ -416,6 +429,7 @@ export const MENDS = [
     caption: 'One idea: each year is a smaller part of your life.' },
   // and its doorway is one idea, which a later study hardly found; going back did not bring it back when the people who found it tested that (the British Psychological Society)
   { was: 'That\'s why walking back makes it rush back at once. The old room brings the old place, and its story, back with it.',
+    since: 'You can walk back to where you were, and look at what you were doing. But when scientists tested that, going back did not bring it back.',
     say: 'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.', title: 'Walk back?', caption: 'Going back did not help, when it was tested.' },
   { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
     say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
@@ -432,6 +446,7 @@ export const MENDS = [
     title: 'Nothing to worry about', caption: 'A jolt now and then is harmless.' },
   // why is space dark: there is a little dust
   { was: 'In space there\'s next to no air, and no dust hanging about either. So sunlight just travels straight, instead of spreading out.',
+    since: 'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight, instead of spreading out.',
     say: 'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.' },
   // how did people wake before alarm clocks: a cockerel, as it is told here, and cheap clocks took until the 1940s to put the knockers out of work (Live Science, the BBC)
   { was: 'Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially roosters, also woke households early.',
@@ -465,14 +480,60 @@ export const MENDS = [
     say: 'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.', caption: 'Can\'t pay? A debt charity helps for free.' },
   // decaf's third line as it was put right first: somebody's copy of the reel may say it so
   { was: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
-    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.' }
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.' },
+
+  // the first words of the answers with a page of their own, which name the page they are from: each held to that very page, line by line, by two readers (25 Dec 2026)
+  { was: 'A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your voice box snaps shut.',
+    say: 'A hiccup is a sudden spasm of your diaphragm, under your lungs. Air rushes in, then your vocal cords snap shut.' },
+  { was: 'Paper cuts hurt so much because paper tears your skin, rather than slicing it cleanly, and your fingertips are full of nerves.',
+    say: 'Paper cuts hurt so much because paper\'s edge is rough, not clean like a blade, and your fingers are full of nerves.', caption: 'Paper\'s edge is rough, and fingers are full of nerves.' },
+  { was: 'On a busy road, one driver touching the brakes can be enough to start a whole traffic jam.',
+    say: 'On a busy road, one driver braking too hard can be enough to start a whole traffic jam.', caption: 'One driver braking too hard can start it.' },
+  { was: 'The driver behind takes a moment to notice. By then they\'re closer, so they have to brake harder.',
+    title: 'Braking harder' },
+  { was: 'Zebras have stripes mainly to keep biting flies off. The pattern makes it hard for them to land properly.',
+    say: 'Zebras may have stripes to keep biting flies off. The pattern makes it hard for flies to land.', caption: 'Stripes may keep biting flies off.' },
+  { was: 'Cables tangle because shaking makes loops, and a loose end slips through one. That passing through makes a knot.',
+    say: 'Cables tangle because shaking makes messy coils, and a loose end weaves over and under them. That weaving makes a knot.', title: 'Messy coils make knots', caption: 'Shaking makes messy coils, and an end weaves through.' },
+  { was: 'A song sticks because your brain learns a catchy bit so well that it keeps replaying it.',
+    say: 'A song sticks because its catchy bit repeats, and you know it so well that your brain keeps replaying it.', caption: 'A catchy bit repeats, and your brain keeps replaying it.' },
+  { was: 'Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.',
+    say: 'Stretching can also leave the surface electrically charged. That can pull it to a bowl, but not everybody agrees how much it helps.', caption: 'Stretching can leave it charged.' },
+  { was: 'Toothpaste ruins orange juice because it blocks your sweet taste, so the sour and bitter flavours suddenly shout out instead.',
+    say: 'Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one.', title: 'A bitter taste joins in', caption: 'It dulls the sweet taste and adds a bitter one.' },
+  { was: 'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient coats them. They go quiet for a while.',
+    say: 'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while.', caption: 'A foamy ingredient quietens the sweet taste buds.' },
+  { was: 'Orange juice has acid and bitterness, but sugar normally balances them. Without sweetness, the sour, bitter tastes take over.',
+    say: 'Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over.', caption: 'A bitter taste joins the sour one.' },
+  { was: 'A cut apple turns brown because air reaches the pale flesh inside. The flesh is fine to eat, it has just changed colour.',
+    say: 'A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch.' },
+  { was: 'Space looks dark even though sunlight passes through it, because there\'s almost nothing there for light to bounce off. The light itself is bright.',
+    say: 'Space looks dark even though sunlight passes through it, because there\'s almost nothing there for light to bounce off. So that light never reaches your eyes.' },
+  { was: 'Your call isn\'t sent as sound. It is turned into tiny pieces of data and sent as light.',
+    say: 'Your call isn\'t sent as sound. It is turned into data and sent as light, through cables on the sea floor.' },
+  { was: 'Shaken cola bursts out because shaking forces its dissolved gas into bubbles, and opening lets those bubbles rush up fast.',
+    say: 'Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast.' },
+
+  // what the lines after a mended one still said of the thing it no longer says
+  { was: 'Saliva rinses it away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
+    say: 'Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.' },
+  { was: 'Shake it again, and another end may pass through another loop. Friction grips each crossing, so the knot will not simply fall open.',
+    say: 'Shake it again, and the other end may weave through too. Friction grips each crossing, so the knot will not simply fall open.' },
+  { was: 'So the stripes probably help in more than one small way. Blurring in a herd may be one extra benefit.',
+    say: 'So the stripes may help in more than one small way. Blurring in a herd may be one extra benefit.' },
+  { was: 'That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible.',
+    say: 'Cola has gas squeezed into it under high pressure. A sealed can keeps it dissolved, almost invisible.' },
+  { was: 'Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.',
+    say: 'Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off.' },
+  { was: 'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance.',
+    say: 'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
 
 /** What puts lines right as `list` says. */
 export function mends(list = MENDS) {
-  const by = new Map(list.map((one) => [one.was, one]));
+  const by = new Map(list.map((one) => [one.was, one])), between = new Map(list.flatMap(({ since, say }) => (since ? [[since, say]] : [])));
   /** `raw` with each scene `to` gives another for, or `raw` itself where it gives none. */
   const each = (raw, to) => {
     let any = false;
@@ -485,7 +546,7 @@ export function mends(list = MENDS) {
   };
   return {
     /** What `line` is now: itself, but where it is put right. */
-    now: (line) => by.get(line)?.say ?? line,
+    now: (line) => by.get(line)?.say ?? between.get(line) ?? line,
     /** reel.json `raw` with the words put right that nobody has to read. */
     captioned: (raw) => each(raw, (scene, { say, title = scene.title, caption = scene.caption }) => (say === undefined && (scene.caption !== caption || scene.title !== title) ? { ...scene, title, caption } : null)),
     /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
