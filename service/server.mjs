@@ -235,9 +235,8 @@ async function handleReel(req, res, id, rest, context) {
     // of a letter or a photo less is somebody's own trouble, and who to ring about an eviction is offered under it (goesAway, site/js/trouble.js)
     if (mine && wasGiven(status)) play.given = status.from.what;
     else if (wasGiven(status) && KINDS.includes(said) && !goesAway(said, true)) play.quietly = true;
-    // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js). Of a photo, a
-    // paper or a page only the reel itself can say, whatever was typed beside it
-    if (mine && reels.momentOf && !play.playful && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made)) {
+    // and that nobody has said yet, to its maker: their device does not list it by name until somebody has (freshTitles, site/js/mine.js)
+    if (mine && !play.playful && isUnsaid(reels, status, moment)) {
       play.unsaid = true;
       const fine = reels.fineSoFar(id);
       if (fine) play.fineSoFar = fine;   // but for its first scenes, which somebody has: how many the page it is being made on may show (feed.js)
@@ -398,7 +397,10 @@ async function handleTry(req, res, context) {
   // Asked with ?pressed, it says what became of a press nobody heard back from: its reel, as the lost answer had it, or {} (lookIn in site/js/door.js).
   if (req.method === 'GET') {
     if (new URL(req.url, baseUrl).searchParams.has('pressed')) {
-      const press = pressIn(req), begun = press ? await inTurn(context.presses, press, async () => begunBy(req, context, await context.reels.pressed(press))) : null;
+      const press = pressIn(req), begun = press ? await inTurn(context.presses, press, async () => {
+        const found = await context.reels.pressed(press), told = await begunBy(req, context, found);
+        return told && { ...told, answer: { ...told.answer, ...await tellable(context.reels, found) } };
+      }) : null;
       sendJson(res, 200, begun?.answer ?? {}, begun?.headers);
       return;
     }
@@ -466,6 +468,24 @@ async function begunBy(req, { door }, asPressed, button = null) {
   if (!asPressed?.status) return null;
   const { id, key, status } = asPressed, { headers, told } = door && !button ? await door.again(req, id) : {};
   return { answer: { id, watch: `/r/${id}`, title: status.title, key, ...helpTold(status), ...told }, headers };
+}
+
+/**
+ * Whether reel `id`, found for a press nobody heard back from, may be said to whoever opens the site there next: { away } for one that goes on no list, { unsaid } where
+ * nobody has said yet what kind of moment it is, or {}. The page knows only what its own rules hear, and "I am scared to go home tonight" is heard by Claude (25 Dec 2026).
+ */
+async function tellable(reels, { id, status }) {
+  const moment = reels.moment(status);
+  if (putsAway(await reels.notesOf(id), moment, status)) return { away: true };
+  if (!isUnsaid(reels, status, moment)) return {};
+  if (status.state === 'ready') reels.judgeLate(status);   // Claude was away as it was made: asked now
+  return { unsaid: true };
+}
+
+/** Whether nobody has said yet what kind of moment reel `status` is, and somebody will. Of a photo, a paper or a page only the reel itself can say, whatever was typed beside it. */
+function isUnsaid(reels, status, moment) {
+  const said = makersMoment(moment, status);
+  return Boolean(reels.momentOf) && (!said || isFine(said)) && !(allTyped(status) ? moment.asked : moment.made);
 }
 
 /** Does `work`, after whatever is being done for the same `word` now (`turns` holds them), so that one press sent twice at once is never begun twice. */
