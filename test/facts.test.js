@@ -537,13 +537,14 @@ describe('a reel whose facts are checked', () => {
     const critic = async (raw) => { await looked; return { raw: { ...raw, scenes: raw.scenes.map((scene, i) => (i === 0 ? { ...scene, picture: { type: 'big', text: 'ROCKS' } } : scene)) }, faults: ['scene 1: show rocks'], wishes: [] }; };
     const facts = async () => { await answered; return { words: [{ scene: 4, say: 'So it is slowly growing saltier.', caption: 'Slowly saltier.', shows: {} }], refused: 0, taught: null, questioned: 1, cents: 1 }; };
     const reels = new Reels({ store: freshStore(), record: readingRecord([], async (text) => { if (text === LINES[3]) answer(); }), video, critic, facts, videoAfterVoice: false });
-    const id = await written(reels, { checked: { day: '2026-12-25', pages: ['bbc.co.uk'] } });
+    const { id } = await reels.begin('Why is the sea salty');
+    await reels.write(id, { ...salty(), checked: { on: '2026-12-25', from: [{ site: 'bbc.co.uk', url: 'https://bbc.co.uk/x' }] } }, { asked: 'Why is the sea salty?' });
     await until(async () => (await reels.reel(id))?.scenes[3].say === 'So it is slowly growing saltier.', 'put right');
     look();
     await reels.idle();
     const { scenes } = await reels.reel(id);
     assert.equal(scenes[0].picture.text, 'ROCKS');
-    assert.match(scenes[3].caption, /^Checked on 25 December 2026\. From: /);
+    assert.match(scenes[3].caption, /^Checked on 25 December 2026\. From: bbc\.co\.uk/);
   });
 
   it('has the critic\'s pictures as soon as it answers, though the fact check is still out', async () => {
