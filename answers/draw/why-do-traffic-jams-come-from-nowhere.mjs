@@ -2,7 +2,7 @@
 export const question = 'Why do traffic jams come from nowhere?', title = 'TRAFFIC JAM';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'On a busy road, one driver touching the brakes can be enough to start a whole traffic jam.',
+  'On a busy road, one driver braking too hard can be enough to start a whole traffic jam.',
   'The driver behind takes a moment to notice. By then they\'re closer, so they have to brake harder.',
   'It\'s like people queuing too close, where one little stumble becomes a pile-up further back, until somebody stops dead.',
   'Pulling away again is slow, because each driver waits for space. So cars pile in faster than they escape.',

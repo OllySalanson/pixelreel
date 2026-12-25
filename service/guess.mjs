@@ -19,13 +19,13 @@ export const LABEL_MOST = 18;
 export const GUESSES = {
   'Why does popcorn pop?': { about: 'popcorn', of: [['bubble', 'The air', 'the air'], ['water drop', 'The water', 'the water'], ['cooking oil', 'The hot oil', 'the oil']], did: 1, proof: /water|steam/i },
   'Why do songs get stuck in your head?': { about: 'music', of: [['radio', 'The radio', 'the radio'], ['ear', 'Your ears', 'your ears'], ['brain', 'Your brain', 'your brain']], did: 2, proof: /brain/i },
-  'Why do traffic jams come from nowhere?': { about: 'traffic jam', of: [['car', 'One driver braking', 'one driver braking'], ['traffic cone', 'Roadworks', 'roadworks'], ['traffic light', 'A red light', 'a red light']], did: 0, proof: /brake/i },
+  'Why do traffic jams come from nowhere?': { about: 'traffic jam', of: [['car', 'One driver braking', 'one driver braking'], ['traffic cone', 'Roadworks', 'roadworks'], ['traffic light', 'A red light', 'a red light']], did: 0, proof: /brak/i },
   'Why does toothpaste ruin orange juice?': { about: 'orange juice', of: [['mint leaf', 'The mint', 'the mint'], ['toothbrush', 'The brush', 'the brush'], ['foam', 'The foam', 'the foam']], did: 2, proof: /sweet/i },
   'How does noise-cancelling work?': { about: 'headphones', of: [['vacuum cleaner', 'A tiny hoover', 'a hoover'], ['speaker', 'More sound', 'more sound'], ['cotton wool', 'Cotton wool', 'cotton wool']], did: 1, proof: /second sound/i },
   'Why do stars twinkle?': { about: 'telescope', of: [['star', 'The star', 'the star'], ['eye', 'Your eyes', 'your eyes'], ['wind', 'The air', 'the air']], did: 2, proof: /\bair\b/i },
   "Why can't you tickle yourself?": { about: 'feather', of: [['brain', 'Your brain', 'your brain'], ['hand', 'Your fingers', 'your fingers'], ['foot', 'Your feet', 'your feet']], did: 0, proof: /brain/i },
   'Why do bananas ripen everything near them?': { about: 'bananas', of: [['sun', 'The sunshine', 'the sunshine'], ['gas jar', 'A gas', 'a gas'], ['fruit-fly', 'The fruit flies', 'the flies']], did: 1, proof: /gas|ethylene/i },
-  'How does a QR code still work when torn?': { about: 'qr code', of: [['photocopier', 'Spare data', 'spare data'], ['crystal ball', 'A lucky guess', 'a lucky guess'], ['sticky tape', 'Sticky tape', 'sticky tape']], did: 0, proof: /spare copies|copies/i },
+  'How does a QR code still work when torn?': { about: 'qr code', of: [['photocopier', 'Spare data', 'spare data'], ['crystal ball', 'A lucky guess', 'a lucky guess'], ['sticky tape', 'Sticky tape', 'sticky tape']], did: 0, proof: /spare (?:copies|clues)/i },
   'Why do cables tangle themselves?': { about: 'cable', of: [['cat', 'The cat', 'the cat'], ['bolt', 'Static', 'static'], ['plug', 'A loose end', 'a loose end']], did: 2, proof: /loose end/i },
   'Why do flamingos stand on one leg?': { about: 'flamingo', of: [['fish', 'Hiding from fish', 'hiding from fish'], ['scarf', 'Keeping warm', 'keeping warm'], ['plaster', 'A sore foot', 'a sore foot']], did: 1, proof: /warm|heat/i },
   'How does a compass know where north is?': { about: 'compass', of: [['star', 'The North Star', 'the North Star'], ['sun', 'The Sun', 'the Sun'], ['earth', 'The Earth', 'the Earth']], did: 2, proof: /earth/i },
@@ -36,8 +36,8 @@ export const GUESSES = {
   'What actually is a hiccup?': { about: 'glass of water', of: [['bubble', 'A trapped burp', 'a burp'], ['muscle', 'A muscle twitch', 'a muscle twitch'], ['trumpet', 'A tiny cough', 'a cough']], did: 1, proof: /diaphragm/i },
   'How do touchscreens feel your finger?': { about: 'phone', of: [['radiator', 'Its warmth', 'the warmth'], ['nose', 'Its smell', 'the smell'], ['bolt', 'Electricity', 'electricity']], did: 2, proof: /electric/i },
   'What does a candle flame actually burn?': { about: 'candle', of: [['string', 'Just the wick', 'the wick'], ['smoke', 'Wax turned to gas', 'wax turned to gas'], ['bubble', 'Thin air', 'thin air']], did: 1, proof: /vapour|gas/i },
-  'Why does honey never go off?': { about: 'honey', of: [['water drop', 'Hardly any water', 'the missing water'], ['paint pot', 'Its golden colour', 'the colour'], ['snowflake', 'The cold', 'the cold']], did: 0, proof: /no water|without water/i },
-  'How do banks make money from savings?': { about: 'piggy-bank', of: [['printing press', 'Printing more', 'printing more'], ['pen', 'Selling the pens', 'the pens'], ['handshake', 'Lending it out', 'lending it out']], did: 2, it: 'They lend it out.', proof: /\blend/i },
+  'Why does honey never go off?': { about: 'honey', of: [['water drop', 'Hardly any water', 'the missing water'], ['paint pot', 'Its golden colour', 'the colour'], ['snowflake', 'The cold', 'the cold']], did: 0, proof: /no water|without water|little water/i },
+  'How do banks make money from savings?': { about: 'piggy-bank', of: [['printing press', 'Printing more', 'printing more'], ['pen', 'Selling the pens', 'the pens'], ['handshake', 'Lending it out', 'lending it out']], did: 2, it: 'They lend it out.', proof: /\blend|\bborrowers/i },
   'How does non-stick stick to the pan?': { about: 'frying pan', of: [['nail', 'Tiny nails', 'nails'], ['cheese grater', 'A rough pan', 'a rough pan'], ['magnet', 'Magnets', 'magnets']], did: 1, proof: /rough|pits/i },
   "How does a phone know it's your face?": { about: 'phone', of: [['map', 'A map of it', 'a map'], ['comb', 'Your haircut', 'your haircut'], ['eye', 'Your eye colour', 'your eye colour']], did: 0, it: 'It was a map of your face.', proof: /\bmaps?\b/i },
   'Why do onions make you cry?': { about: 'onion', of: [['paint pot', 'The colour', 'the colour'], ['onion skin', 'The dry skin', 'the skin'], ['gas jar', 'A gas', 'a gas']], did: 2, proof: /\bgas\b/i },
@@ -58,7 +58,7 @@ export const GUESSES = {
   'Why does mint taste cold?': { about: 'mint leaf', of: [['ice cube', 'It really is cold', 'real cold'], ['wind', 'A cool breeze', 'a breeze'], ['tongue', 'A fooled tongue', 'a fooled tongue']], did: 2, proof: /sensors|signal/i },
   'Why does rain smell so good?': { about: 'rain', of: [['umbrella', 'Wet umbrellas', 'umbrellas'], ['soil', 'The dry soil', 'the soil'], ['puddle', 'The puddles', 'the puddles']], did: 1, proof: /soil/i },
   'Why does music give you goosebumps?': { about: 'music', of: [['alarm bell', 'A tiny alarm', 'a tiny alarm'], ['snowflake', 'A cold draught', 'the cold'], ['ghost', 'A passing ghost', 'a ghost']], did: 0, proof: /alarm/i },
-  'Why do plane windows have a tiny hole?': { about: 'plane', of: [['bird', 'A cheeky bird', 'a bird'], ['screw', 'A lost screw', 'a lost screw'], ['pressure gauge', 'Air pressure', 'air pressure']], did: 2, proof: /pressure/i },
+  'Why do plane windows have a tiny hole?': { about: 'plane', of: [['bird', 'A cheeky bird', 'a bird'], ['screw', 'A lost screw', 'a lost screw'], ['pressure gauge', 'Air pressure', 'air pressure']], did: 2, proof: /pressure|cabin air/i },
   'Why do prices end in 99?': { about: 'price tag', of: [['till', 'A broken till', 'the till'], ['number-nine', 'The first number', 'the first number'], ['crown', 'An old tax', 'a tax']], did: 1, proof: /\bnine\b/i },
   'Why does your voice sound odd recorded?': { about: 'microphone', of: [['skull', 'Your skull', 'your skull'], ['parrot', 'A cheeky parrot', 'a parrot'], ['handkerchief', 'A bit of a cold', 'a cold']], did: 0, proof: /skull/i },
   'How does a plane stay up?': { about: 'plane', of: [['jet engine', 'Just the engines', 'just the engines'], ['balloons', 'It is full of gas', 'gas'], ['wing', 'Air on the wings', 'air on the wings']], did: 2, proof: /wings/i },
@@ -80,7 +80,7 @@ export const GUESSES = {
   'Why do cut apples go brown?': { about: 'apple', of: [['sun', 'Sunburn', 'sunburn'], ['wind', 'The air', 'the air'], ['worm', 'A worm', 'a worm']], did: 1, proof: /\bair\b/i },
   'Why do zebras have stripes?': { about: 'zebra', of: [['fly', 'Biting flies', 'the flies'], ['zebra crossing', 'Road safety', 'road safety'], ['mirror', 'Showing off', 'showing off']], did: 0, proof: /flies/i },
   'Why is February so short?': { about: 'calendar', of: [['crown', 'A greedy emperor', 'a greedy emperor'], ['snowflake', 'The cold', 'the cold'], ['cardboard-box', 'Leftover days', 'leftover days']], did: 2, proof: /left/i },
-  'Why does cling film cling?': { about: 'cling film', of: [['hook', 'Little hooks', 'hooks'], ['bolt', 'Electric pulls', 'tiny electric pulls'], ['water drop', 'Damp hands', 'damp hands']], did: 1, proof: /electric/i }
+  'Why does cling film cling?': { about: 'cling film', of: [['hook', 'Little hooks', 'hooks'], ['chain', 'Tiny chains', 'tiny chains'], ['water drop', 'Damp hands', 'damp hands']], did: 1, proof: /chains/i }
 };
 
 /** What the site's other questions are about, each by the bank's name for its picture: it stands on the key to that question, at the end of a reel somebody was sent (starsFor). */

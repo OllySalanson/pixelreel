@@ -23,7 +23,7 @@ const popcorn = () => reelOf('Popcorn pops because water inside turns to steam.'
 const proving = (question) => {
   const words = ['water', 'brain', 'brake', 'sweet', 'second sound', 'air', 'gas', 'copies', 'loose end', 'warm', 'earth', 'fresh', 'bacteria', 'room', 'dry', 'diaphragm', 'electric', 'no water', 'lend', 'rough', 'map',
     'spin', 'size', 'alarm', 'computers', 'paper', 'protein', 'light', 'wash', 'radio', 'bubbles', 'numbers', 'trust', 'magnetic', 'sensors', 'soil', 'pressure', 'nine', 'skull', 'wings', 'rivers', 'doorway', 'babylon', 'cool', 'fast',
-    'moving heat', 'pushes', 'meaning', 'cuts', 'ground', 'scent', 'camera', 'flies', 'left'];
+    'moving heat', 'pushes', 'meaning', 'cuts', 'ground', 'scent', 'camera', 'flies', 'left', 'chains', 'spare clues'];
   return reelOf(words.find((word) => GUESSES[question].proof.test(word)), 'One.', 'Two.', 'Three.');
 };
 
@@ -47,6 +47,11 @@ describe('a guess before a reel somebody was sent', () => {
       places[did]++;
     }
     assert.ok(Math.max(...places) < Object.keys(GUESSES).length / 2, 'whoever always presses the first is not always right');
+  });
+
+  it('has each answer borne out by the first words of its own page, as they are now', () => {
+    const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
+    for (const { question, scenes: [[, , first]] } of pages) if (GUESSES[question]) assert.match(first, GUESSES[question].proof, question);
   });
 
   it('is there only where the reel\'s own words bear it out', () => {
