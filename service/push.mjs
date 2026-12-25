@@ -10,8 +10,8 @@ const hmac = (key, ...parts) => parts.reduce((h, part) => h.update(part), create
 /** The push services of the browsers there are: an alert is sent to no other address, whatever a page says a device's is. */
 const SERVICES = [/^fcm\.googleapis\.com$/, /^(?:[a-z0-9-]+\.)*push\.apple\.com$/, /^(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com$/, /^(?:[a-z0-9-]+\.)*notify\.windows\.com$/];
 
-/** How long a push service keeps an alert for a device that is off, in seconds: a week. At a day, a phone off for a weekend was never told of a card refused on the Friday (25 Dec 2026). */
-const KEPT_S = 7 * 24 * 3600;
+/** How long a push service keeps an alert for a device that is off, in seconds: a day, and a week where it is of money or needs them (`kept`). A phone off for a weekend was never told of a card refused on the Friday (25 Dec 2026). */
+const DAY_S = 24 * 3600, KEPT_S = 7 * DAY_S;
 /** How long one is given to answer, in ms: nobody waits on it, but the service stays awake until it has. */
 const SEND_MS = 10_000;
 
@@ -54,13 +54,13 @@ export function signedFor(endpoint, { keys, from, now = Date.now() }) {
 }
 
 /**
- * Sends `message` (what site/js/sw.js shows: { title, body, tag, url }) to `device`, from the site at `from` with its `keys`.
+ * Sends `message` (what site/js/sw.js shows: { title, body, tag, url }; `kept` a week where it must arrive) to `device`, from the site at `from` with its `keys`.
  * Resolves with true once it is taken, or false where the device has turned alerts off, or gone: it is never to be sent to again.
  */
-export async function push(device, message, { keys, from, fetch = globalThis.fetch, now = Date.now() }) {
+export async function push(device, { kept = false, ...message }, { keys, from, fetch = globalThis.fetch, now = Date.now() }) {
   const res = await fetch(device.endpoint, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(SEND_MS), body: sealed(JSON.stringify(message), device),
-    headers: { authorization: signedFor(device.endpoint, { keys, from, now }), 'content-type': 'application/octet-stream', 'content-encoding': 'aes128gcm', ttl: String(KEPT_S), urgency: 'high' }
+    headers: { authorization: signedFor(device.endpoint, { keys, from, now }), 'content-type': 'application/octet-stream', 'content-encoding': 'aes128gcm', ttl: String(kept ? KEPT_S : DAY_S), urgency: 'high' }
   });
   await res.arrayBuffer().catch(() => {});
   if (res.status === 404 || res.status === 410) return false;

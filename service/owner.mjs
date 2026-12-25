@@ -160,6 +160,8 @@ export class Owner {
     this.next = 0;             // when something next waits to be told: looked for at once as the service starts
     this.timer = null;
     this.notes = new Set();    // the notes seen already
+    this.row = 0;              // how many reels in a row could not be made (ROW), by this copy of the service
+    this.rowOver = false;      // whether some were made since the last such row was told of
   }
 
   /** Whether `account` (Door.who) is the owner's. One a company says is theirs, and has not proved, is not. */
@@ -217,7 +219,7 @@ export class Owner {
     if (isOurs(entry)) return Promise.resolve();
     const topic = tells(entry.topic) ? entry.topic : null;
     // what `stopped` said is over: a kept reel, or one written in Claude, was made all the while
-    const over = entry.how !== 'website' ? [] : /^claude/i.test(entry.writer?.model ?? '') ? ['none', 'some', 'row'] : ['none', 'row'];
+    const over = entry.how !== 'website' ? [] : /^claude/i.test(entry.writer?.model ?? '') ? ['none', 'some'] : ['none'];
     return this.#tell('reels', async () => (today) => ({ title: topic ? `A reel about ${topic}` : 'A reel', body: todaySays(today) }), { topic, over });
   }
 
@@ -228,7 +230,16 @@ export class Owner {
   lost(why, status = null) {
     if (!why || (status && isOurs({ title: status.title, ...status.made }))) return;
     this.numbers.failed(why);
-    if (ROW_OF.includes(why)) this.#tell('trouble', async () => () => ({ title: `The last ${ROW} reels could not be made`, body: `${FAILED[why]}, the last time.` }), { once: 'row', row: ROW });
+    // a link that would not open is no fault of the site's, nor a question its writer would not take, which is said in the writer's own words (Reels.fail)
+    if (!ROW_OF.includes(why) || status?.unread || status?.plain !== true || ++this.row !== ROW) return;
+    this.#tell('trouble', async () => () => ({ title: `The last ${ROW} reels could not be made`, body: `${FAILED[why]}, the last time.` }), { once: 'row', after: 'none', over: this.rowOver ? ['row'] : [] });
+    this.rowOver = false;
+  }
+
+  /** A reel has its voice, anybody's: whatever kept the last ones from being made is over. Not as one is written, as with the voice out each was, and then failed. */
+  voiced() {
+    if (this.row >= ROW) this.rowOver = true;   // and the next such row is told of, however soon
+    this.row = 0;
   }
 
   /** Account `account` had stopped paying, and started again: for their numbers. */
@@ -255,7 +266,7 @@ export class Owner {
     if (this.is(account)) return Promise.resolve();
     if (which === 'paid') {
       this.numbers.paid(given.amount, given.currency, given.first && !given.again, account);
-      if (given.again) this.numbers.count({ payers_back: 1 });   // as good as new to the week, which said that nobody had started
+      if (given.again) this.numbers.count({ payers_back: 1, ...(account.from ? { payers_back_known: 1 } : {}) });   // as good as new to the week, which said that nobody had started
       if (given.resumes) this.numbers.plan('kept');   // stopped, and then a bigger plan bought: they never left
     }
     else this.numbers.plan(which);
@@ -320,10 +331,10 @@ export class Owner {
     return many;
   }
 
-  #tell(kind, says, { topic = null, once = null, row = 0, over = [] } = {}) {
+  #tell(kind, says, { topic = null, once = null, after = null, over = [] } = {}) {
     return this.during('the owner being told', (async () => {
       for (let tries = 1; ; tries++) {
-        try { await this.rounds.ask({ kind, topic, once, row, over, says: await says() }); return; } catch (err) {
+        try { await this.rounds.ask({ kind, topic, once, after, over, says: await says() }); return; } catch (err) {
           if (tries === 3) { this.log(`owner: ${KINDS[kind].name.toLowerCase()} could not be told: ${err.message}`); return; }
           await new Promise((done) => { setTimeout(done, tries * 1000).unref?.(); });
         }
@@ -351,11 +362,10 @@ export class Owner {
     throw new Error('what the owner is told kept changing');
   }
 
-  /** Counts one thing that happened, and gives its alert, if it is to be told at once. One of a `row` is nothing until there are so many, and none where they know that Claude turns the site away. */
-  #take(told, set, { kind, topic, once, row = 0, over = [], says }, now) {
+  /** Counts one thing that happened, and gives its alert, if it is to be told at once: nothing where what it comes of (`after`, told `once`) has been told. */
+  #take(told, set, { kind, topic, once, after = null, over = [], says }, now) {
     for (const what of over) delete told.once?.[what];
-    if (over.includes('row')) delete told.row;
-    if (row && ((told.row = (told.row ?? 0) + 1) < row || told.once?.none > now - ONCE_MS)) return null;
+    if (after && told.once?.[after] > now - ONCE_MS) return null;
     if (once) {
       if (told.once?.[once] > now - ONCE_MS) return null;
       told.once = { ...told.once, [once]: now };
@@ -370,12 +380,13 @@ export class Owner {
     const today = told.today.n[kind] = (told.today.n[kind] ?? 0) + 1;
     if (how.when === 'off' || !(how.email || set.devices.length)) return null;   // nor kept for later, or turning it on would bring a flood
     if (how.when === 'day') { add(told.daily[kind] ??= {}, says(today)); return null; }
-    const one = told.kinds[kind] ??= { sent: [], held: null }, quiet = quietUntil(set.quiet, now), words = says(quiet ? 0 : today);
+    const one = told.kinds[kind] ??= { sent: [], held: null }, quiet = quietUntil(set.quiet, now);
     one.sent = one.sent.filter((at) => at > now - HOUR);
-    if (!quiet && !one.held && one.sent.length < KINDS[kind].few) { one.sent.push(now); return { how: 'each', parts: [{ kind, n: 1, words }] }; }
+    if (!quiet && !one.held && one.sent.length < KINDS[kind].few) { one.sent.push(now); return { how: 'each', parts: [{ kind, n: 1, words: says(today) }] }; }
+    const words = says(quiet ? 0 : today), later = says(0);   // `later` where it is told on another day, when a count of today's is of one that is over
     one.held ??= { due: quiet || now + HOUR, quiet: quiet > 0, since: now };
     add(one.held, words);
-    if (one.held.n === 1) one.held.words = words; else delete one.held.words;
+    if (one.held.n === 1) Object.assign(one.held, { words, later }); else { delete one.held.words; delete one.held.later; }
     return null;
   }
 
@@ -390,7 +401,7 @@ export class Owner {
       const one = told.kinds[kind], { held } = one, { few } = KINDS[kind];
       one.held = null;
       one.sent = Array(held.n >= few ? few : 1).fill(now);   // as busy as that, the next hour's are told together too
-      return { kind, n: held.n, topics: held.topics, ...(held.said ? { said: held.said } : {}), since: held.since, quiet: held.quiet, ...(held.words ? { words: held.words } : {}) };
+      return { kind, n: held.n, topics: held.topics, ...(held.said ? { said: held.said } : {}), since: held.since, quiet: held.quiet, ...(held.words ? { words: clock(held.since).day === clock(now).day ? held.words : held.later ?? held.words } : {}) };
     });
     const night = parts.filter((part) => part.quiet);
     if (night.length) alerts.push({ how: 'quiet', parts: night });
@@ -427,11 +438,11 @@ export class Owner {
     for (const { parts, how, from, to } of alerts) {
       try {
         if (how === 'week') { await this.#week(set); continue; }
-        const heard = set.devices.length ? await this.#push(set.devices, { ...alertSays(parts, how, this.now()), tag: how === 'each' ? `${parts[0].kind}-${this.now()}` : `${how}-${parts[0].kind}` }) : null;
+        const heard = set.devices.length ? await this.#push(set.devices, { ...alertSays(parts, how, this.now()), kept: parts.some(({ kind }) => MUST.includes(kind)), tag: how === 'each' ? `${parts[0].kind}-${this.now()}` : `${how}-${parts[0].kind}` }) : null;
         const mailed = parts.filter(({ kind }) => set.kinds[kind].email || (heard === 0 && MUST.includes(kind)));
         if (!mailed.length) continue;
         const { title, body } = alertSays(mailed, how, this.now());
-        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: heard === 0 || mailed.some(({ kind }) => kind === 'trouble') });
+        await this.post?.owner(this.to, { title, lines: [body, ...(how === 'day' && mailed.some(({ kind }) => kind === 'reels') ? await this.#summary(from, to) : [])].filter(Boolean) }, { now: mailed.some(({ kind }) => kind === 'trouble' || (heard === 0 && kind === 'stops')), once: mailed.some(({ kind }) => kind === 'trouble') ? '' : String(this.now()) });
       } catch (err) {
         this.log(`owner: ${parts.map(({ kind }) => KINDS[kind].name.toLowerCase()).join(', ')} could not be told: ${err.message}`);
       }
@@ -472,8 +483,10 @@ export class Owner {
     }));
     if (gone.length) {
       const set = await this.#change((kept) => ({ ...kept, devices: kept.devices.filter(({ endpoint }) => !gone.includes(endpoint)) }));
-      const last = !set.devices.length, where = deviceSays(gone[0]);
-      await this.post?.owner(this.to, { title: last ? 'Your alerts have stopped' : 'One of your devices gets no more alerts', lines: [last ? 'The last phone or computer they went to has turned them off. Open this page on it to turn them on again.' : `It is ${where}. ${set.devices.length === 1 ? 'One other still gets them' : `${set.devices.length} others still get them`}. Open this page on it to turn them on again.`] }, { now: true });
+      const left = set.devices.length, were = [...new Set(gone.map(deviceSays))].join(', and ');
+      await this.post?.owner(this.to, left
+        ? { title: `${gone.length === 1 ? 'One' : gone.length} of your devices ${gone.length === 1 ? 'gets' : 'get'} no more alerts`, lines: [`It was ${were}. ${left === 1 ? 'One other still gets them' : `${left} others still get them`}. If you have not turned them on there again since, open this page on it to do so.`] }
+        : { title: 'Your alerts have stopped', lines: ['The last phone or computer they went to has turned them off. Open this page on it to turn them on again. Until then, only what you ticked for email reaches you.'] }, { now: true });
     }
     return went.filter(Boolean).length;
   }

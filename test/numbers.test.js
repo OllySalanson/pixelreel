@@ -146,9 +146,10 @@ describe('who came', () => {
 
   it('finds the one thing to look at in a week: whoever pays first, then what keeps people from a reel, then from the site, then where most stop', () => {
     const waits = (many, slow) => ({ all: { many, slow } }), none = { came: 0, pressed: 0, watched: 0, joined: 0, buyers: 0, plans: { stopped: 0, failed: 0 }, failed: [], wrong: [], letters: [], waits: waits(0, 0) };
-    const look = (more, before = null) => lookAt({ ...none, ...more }, before);
+    const look = (more, before = null) => lookAt({ ...none, far: { joined: more.joined ?? 0, paid: (more.buyers ?? 0) + (more.returned ?? 0) }, ...more }, before);
     assert.doesNotMatch(look({ plans: { stopped: 1, failed: 0 }, returned: 1 }), /stopped paying/, 'one stopped, and one who had stopped before is back');
     assert.doesNotMatch(look({ came: 40, pressed: 30, watched: 20, joined: 10, returned: 9 }), /paying/, 'and those who came back paid');
+    assert.match(look({ came: 40, pressed: 30, watched: 20, joined: 19, far: { joined: 2, paid: 0 } }), /^most people stop before making an account\. 20 watched their reel, and 2 made an account\.$/, 'of people followed from the start, as the page says it');
     const busy = { came: 312, pressed: 96, watched: 71, joined: 14, buyers: 3 };
     assert.equal(look({}), 'nothing stands out this week.');
     assert.equal(look(busy), 'most people stop before making an account. 71 watched their reel, and 14 made an account.');
@@ -331,6 +332,14 @@ describe('what they made and paid', () => {
     device()('came', { from: 'google' }); numbers.paid(300, 'gbp', true, { from: 'google' }); numbers.paid(300, 'gbp', true, {}); await settle();
     const { 1: today } = (await numbers.show()).ranges;
     assert.deepEqual([today.reels, today.written, today.joined, today.buyers, today.far], [3, 2, 3, 2, { joined: 1, paid: 1 }]);
+  });
+
+  it('counts what was written on a day kept before that was, once', async () => {
+    const { numbers, db, store } = counted(), day = dayOf(NOON - 3 * DAY);
+    await db.create(`numbers/reels-${day}`, { reels: 1, topics: { cooking: 1 }, places: {} });
+    for (const [id, how] of [['a', 'website'], ['b', 'connector'], ['c', 'a kept copy']]) await book(store, id, entryOf({ title: 'Something typed', scenes: [] }, { how, topic: 'cooking', made: madeOf({ way: 'website', place: 'GB', ...(id === 'b' ? { ours: true } : {}) }) }), NOON - 3 * DAY);
+    assert.equal((await numbers.show()).ranges[7].written, 2);
+    assert.equal((await db.get(`numbers/reels-${day}`)).data.written, 2, 'and is kept so');
   });
 
   it('reads a day that is over once', async () => {

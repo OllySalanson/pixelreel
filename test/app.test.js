@@ -435,7 +435,7 @@ describe('the service worker', () => {
     const told = tell('notificationclick', { notification: { close() {}, data: { url: '/owner' } } });
     await new Promise(setImmediate);
     timers.at(-1).run(); await told;
-    assert.deepEqual([world.opened, timers.at(-1).ms], [['/owner'], 1500]);
+    assert.deepEqual([world.opened, timers.at(-1).ms], [['/owner'], 800]);
   });
 });
 

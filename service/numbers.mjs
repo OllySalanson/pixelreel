@@ -231,13 +231,13 @@ export class Numbers {
     const over = day < dayAt(this.now() - 3600_000);   // an hour, for a reel begun as it ended
     if (this.books.has(day)) return this.books.get(day);
     const doc = `numbers/reels-${day}`, kept = over ? (await this.db.get(doc))?.data : null;
-    if (kept) { this.books.set(day, kept); return kept; }
+    if (kept && 'written' in kept) { this.books.set(day, kept); return kept; }   // one kept before what was written was counted is read again, once
     const everybodys = await entriesFor(this.store, day), entries = everybodys.filter((entry) => !isOurs(entry)), places = {};
     for (const { place } of entries) if (place && place !== 'unknown') places[place.slice(0, 2)] = (places[place.slice(0, 2)] ?? 0) + 1;
     const book = { reels: entries.length, written: everybodys.filter(({ how }) => how !== 'a kept copy').length, topics: Object.fromEntries(topicsOf(entries).map(({ topic, reels }) => [topic, reels])), places };
     if (!over) return book;
     this.books.set(day, book);
-    await this.db.create(doc, book).catch(() => {});
+    await (kept ? this.db.put(doc, book) : this.db.create(doc, book)).catch(() => {});
     return book;
   }
 
@@ -249,7 +249,7 @@ export class Numbers {
       books.push(...await Promise.all(days.slice(i, i + 5).map((day) => this.#book(day).catch((err) => {
         this.log(`numbers: the reels of ${day} could not be read: ${err.message}`);
         unread++;
-        return { reels: 0, topics: {}, places: {} };
+        return { reels: 0, written: 0, topics: {}, places: {} };
       }))));
     }
     return { books, unread };
@@ -416,8 +416,8 @@ function rangeOf(days) {
   return {
     came, robots: Math.max(0, stepped(days, 'opened') - came), pressed: stepped(days, 'pressed'), watched: stepped(days, 'watched'),
     // how far those got who can be counted as they come: with everybody's accounts in it, Europe's too, more joined than had watched (25 Dec 2026)
-    far: { joined: accounts.filter(({ from }) => from).length, paid: sum(Object.values(named('paid'))) + all('payers_back') },
-    reels: sum(days.map(({ reels }) => reels)), written: sum(days.map(({ written, reels }) => written ?? reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), returned: all('payers_back'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
+    far: { joined: accounts.filter(({ from }) => from).length, paid: sum(Object.values(named('paid'))) + all('payers_back_known') },
+    reels: sum(days.map(({ reels }) => reels)), written: sum(days.map(({ written }) => written)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), returned: all('payers_back'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
     taken, spent, left: taken - spent,
     // reels sent, who opened one, and what those of them who were never here before did
     sent: { sent: all('reel_sent'), opened: stepped(days, 'guest'), fresh: all('reel_new'), made: all('reel_made'), joined: accounts.filter(({ sent }) => sent).length, paid: all('reel_paid') },

@@ -3248,7 +3248,7 @@ thing to look at, then who came, reels made, new accounts, money in and what ree
   signed with keys the service makes once and keeps in the front door's database, with the devices (ten at most). The service worker (`site/js/sw.js`) shows it, with
   no page open. **An iPhone shows them only once Pixel Reel is on its home screen**, and opened from there: the page says so first.
 - **A device that has gone** is forgotten, and an email says so: that the alerts have stopped where it was the last, else which kind it was and how many still get them.
-- **What no device took** is told by email, where it is a payment, a card refused, somebody who stopped, a note or what needs them (`MUST`): a reel or a new account waits on the page. A device that is off is told for a week after (`KEPT_S`).
+- **What no device took** is told by email, where it is a payment, a card refused, somebody who stopped, a note or what needs them (`MUST`): a reel or a new account waits on the page. With no phone or computer turned on at all, only what they ticked for email is. A device that is off is told of those for a week after, and of the rest for a day (`KEPT_S`).
 - **After quiet hours** each card refused, each payer who stopped and each thing that needs them is named (`NAMED`), and no count of a day that is over is given.
 - **Pressed where they are signed out**, an alert opens their account to sign in on: their own page is not there for them.
 - **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening

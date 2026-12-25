@@ -360,7 +360,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil((async () => {
     const open = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((one) => new URL(one.url).pathname === to.pathname);
     if (open) return open.focus();
-    const there = await Promise.race([fetch(to.href, { method: 'HEAD' }).then((res) => res.status !== 404, () => true), new Promise((ok) => { setTimeout(() => ok(true), 1500); })]);
+    const there = await Promise.race([fetch(to.href, { method: 'HEAD' }).then((res) => res.status !== 404, () => true), new Promise((ok) => { setTimeout(() => ok(true), 800); })]);
     return self.clients.openWindow(there ? to.href : new URL('/you', to).href);
   })());
 });
