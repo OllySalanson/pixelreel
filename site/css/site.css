@@ -2920,7 +2920,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption, legend
   /* the bar goes up with the page: stuck to the top it took nearly a fifth of a screen this short */
   .top { position: static; }
   html { scroll-padding-top: 1rem; }
-  section[id], .house-board { scroll-margin-top: 0; }
+  section[id] { scroll-margin-top: 0; }
   .mynotes, .mynotes-says { scroll-margin-top: 0; }
   .first-reel .reel { width: min(100%, calc((100svh - 2.5rem) * 16 / 9)); margin-inline: auto; }
   /* the top of the home page: the big words on one line, and the line under them smaller, so the box and Make it are on

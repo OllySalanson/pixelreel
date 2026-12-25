@@ -113,3 +113,4 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
 html[data-font="opendyslexic"] .floor-answer { font-size: min(clamp(2rem, 3.3vw, 2.75rem), 11.5cqi); }
 html[data-font="opendyslexic"] .house-board strong { font-size: min(1.32rem, (100cqi - 5.2rem) / 8.8); }
 @container (max-width: 15rem) { html[data-font="opendyslexic"] .house-board strong { font-size: min(1.2rem, (100cqi - 3.1rem) / 9.4); } }
+@media (orientation: landscape) and (max-height: 500px) { .house-board { scroll-margin-top: 0; } }   /* a phone on its side, where the bar goes up with the page (site.css): here, as this file comes after that one */
