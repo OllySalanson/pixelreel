@@ -103,6 +103,23 @@ describe('the words that changed', () => {
     assert.deepEqual(shownOn(picture), ['The fine', '£1,250']);
   });
 
+  // "within 5 days" put right to 6 made "Pay £5,000" on the screen "Pay £6,000", and "2 times a day" put right to 3 said 3 tablets (25 Dec 2026)
+  it('are changed where they stand as they stood in the line: never inside another number, for another sum, or a word that was not touched', () => {
+    for (const [say, now, shown, is] of [
+      ['You must pay £5,000 within 5 days.', 'You must pay £5,000 within 6 days.', 'Pay £5,000 within 5 days', 'Pay £5,000 within 6 days'],
+      ['You must pay £5 within 5 days.', 'You must pay £6 within 5 days.', 'Pay £5 in 5 days', 'Pay £6 in 5 days'],
+      ['It opens at 5pm for 5 days.', 'It opens at 5pm for 7 days.', '5:30pm, 5 days, 1/5, 5.50, 5%, 5-10', '5:30pm, 7 days, 1/5, 5.50, 5%, 5-10'],
+      ['Take 2 tablets, 2 times a day.', 'Take 2 tablets, 3 times a day.', '2 tablets, 2 times a day', '2 tablets, 3 times a day'],
+      ['Ring by 5 June, or by 5 July if you are ill.', 'Ring by 5 June, or by 9 July if you are ill.', '5 June, or 5 July', '5 June, or 9 July'],
+      ['Go to room 123 and ring us.', 'Go to room 124 and ring us.', 'Room 123. Ring 0300 123 1234', 'Room 124. Ring 0300 123 1234'],
+      ['Your rent goes up on 5 May.', 'Your rent goes up on 6 May.', '5 May 2027, up 5%', '6 May 2027, up 5%'],
+      ['There are 5 of them.', 'There are 6 of them.', '(5)', '(6)'],
+      // one change after another: Tuesday, just put in, was changed again
+      ['The bins go on Monday and the boxes on Tuesday.', 'The bins go on Tuesday and the boxes on Wednesday.', 'Bins Monday, boxes Tuesday', 'Bins Tuesday, boxes Wednesday'],
+      ['Turn left at the bank and right at the school.', 'Turn right at the bank and left at the school.', 'Left at the bank, right at the school', 'Right at the bank, left at the school']
+    ]) assert.equal(swapped(shown, swapsIn(say, now)), is, now);
+  });
+
   it('open a sentence with a capital, and stand in the middle of one without', () => {
     const swaps = swapsIn('If you get stuck, ask Dave.', 'If you get stuck, ask anyone in green.');
     assert.equal(swapped('Stuck? Ask Dave.', swaps), 'Stuck? Ask anyone in green.');
@@ -241,6 +258,15 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.ok(now.clips.some((clip) => clip.text === TUESDAY));
     const cued = spokenWords(TUESDAY).findIndex(({ word }) => word === 'clean') * 0.4 - 0.25;
     assert.ok(Math.abs(now.reel.scenes[1].picture.moves[0].at - Math.max(0.3, cued)) < 0.06, `and it shakes as "cleaned" is said in the new recording: ${now.reel.scenes[1].picture.moves[0].at}, ${cued}`);
+  });
+
+  it('has the room of its scenes\' names kept as they are now, where the line changed one', async () => {
+    const { id, key } = await made(), was = (await reels.status(id)).longest, title = 'The fridge at the back, by the side door';
+    verdict = { ok: true, kind: '', mend: { title } };
+    await change(id, key, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal((await reels.status(id)).longest, `2. ${title}`);
+    await change(id, key, { scene: 2, say: MONDAY, was: TUESDAY });
+    assert.equal((await reels.status(id)).longest, was, 'and as it was, once it is put back');
   });
 
   it('goes on playing for somebody halfway through it', async () => {

@@ -203,6 +203,9 @@ describe('a reel made from a kept copy', () => {
     assert.notEqual(mine.key, yours.key);
     const status = await reels.status(mine.id);
     assert.deepEqual([status.state, status.title, status.scenes, status.seconds, status.video, status.topic], ['ready', 'Why is the sky blue', 2, 14, 'ready', 'science']);
+    // the longest of its scenes' names, whose room its page keeps before its script is there: of the copy's own as it was made, and of one handed out
+    assert.deepEqual([status.longest, (await reels.status(first.id)).longest], Array(2).fill((await reels.reel(first.id)).scenes.map((scene, i) => `${i + 1}. ${scene.title}`).sort((a, b) => b.length - a.length)[0]));
+    assert.match(status.longest, /^[12]\. \S/);
     assert.equal('expires' in status, false, 'kept as any reel is, until whoever was given it deletes it');
     assert.deepEqual(await reels.reel(mine.id), await reels.reel(first.id));
     assert.deepEqual((await reels.manifest(mine.id)).clips.map((clip) => clip.file), ['clip0.mp3', 'clip1.mp3']);
@@ -1627,6 +1630,46 @@ describe('a question somebody typed, asked again while it is written', () => {
     const next = await (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
     assert.equal((await reels.status(next.id)).state, 'ready', 'the next is given the kept one at once');
     assert.equal(asked.length, 2);
+  });
+
+  // what the fact check found was put right in the first one's reel alone: where that was deleted as it was read, everybody beside it had the words as they were before (25 Dec 2026)
+  for (const gone of [false, true]) {
+    it(`has its facts put right for each who asked, ${gone ? 'though the first is deleted before they are checked' : 'and says the same of them as the first'}`, async () => {
+      let answer;
+      const checked = new Promise((ok) => { answer = ok; }), found = { words: [{ scene: 2, say: 'And then the true rest.' }], refused: 0, taught: 'What is true of the sky.', questioned: 1, cents: 1.2 };
+      const { store, reels, server, free } = crowd(`crowd-facts-${gone}`, { facts: () => checked }), local = await listening(server), ask = async () => (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+      const first = await ask();
+      await new Promise((ok) => { setTimeout(ok, 50); });
+      const second = await ask();
+      free();
+      for (let i = 0; i < 400 && !['queued', 'recording'].includes((await reels.status(second.id)).state); i++) await new Promise((ok) => { setTimeout(ok, 5); });
+      assert.equal((await reels.status(second.id)).facts, 'checking', 'the same check, asked for once');
+      if (gone) assert.equal((await fetch(`${local}/r/${first.id}`, { method: 'DELETE', headers: { origin: 'https://reels.example', 'x-reel-key': first.key } })).status, 200);
+      answer(found);
+      await settled(server, reels);
+      const status = await reels.status(second.id);
+      assert.deepEqual([status.state, status.facts, status.taught], ['ready', 'mended', 'What is true of the sky.']);
+      assert.equal((await reels.reel(second.id)).scenes[1].say, 'And then the true rest.');
+      const play = await (await fetch(`${local}/r/${second.id}/play.json`)).json();
+      assert.ok(play.clips.some((clip) => clip.text === 'And then the true rest.'), 'and it is read out so');
+      if (!gone) assert.equal(status.seconds, (await reels.status(first.id)).seconds);
+      const day = new Date().toISOString().slice(0, 10), line = JSON.parse(await store.get(`daybook/${day}/${second.id}.json`));
+      assert.equal(line.facts?.cents ?? 0, 0, 'and it is paid for once');
+    });
+  }
+
+  it('is given to each who asked though the store is in trouble for a moment as it is read', async () => {
+    // it was looked after by one job, which ended at the first error: whoever waited beside the first waited for ever (25 Dec 2026)
+    const { reels, server, free } = crowd('crowd-trouble'), local = await listening(server), ask = async () => (await tryWith(local, { notes: ['Why is the sky blue?'] })).json();
+    await ask();
+    await new Promise((ok) => { setTimeout(ok, 50); });
+    const second = await ask(), follow = reels.follow.bind(reels);
+    let times = 0;
+    reels.follow = async (...given) => { if (times++ < 2) throw new Error('the store could not read: 503'); return follow(...given); };
+    free();
+    await settled(server, reels);
+    assert.equal((await reels.status(second.id)).state, 'ready');
+    assert.ok(times > 2);
   });
 
   it('is written afresh for one asked from another place, or in another voice', async () => {
