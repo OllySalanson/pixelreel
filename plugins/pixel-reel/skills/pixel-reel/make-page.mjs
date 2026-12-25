@@ -10100,13 +10100,39 @@ const FAMOUS = new Set(`cleopatra caesar gandhi napoleon jesus buddha muhammad m
 /** What goes before a name that everybody is told: never Mr, Miss or Dr, who may be anybody's teacher or doctor. */
 const TITLES = new Set('king queen prince princess emperor empress pharaoh president sir lord lady saint pope chairman general admiral tsar'.split(' '));
 /** Words that begin a sentence beside somebody's first name, and are no name themselves: "Dear Maya", "On Monday Maya". */
-const BESIDE = new Set('dear hello hi hey congratulations thanks thank please meet ask tell help give let make send call mr mrs miss ms mx dr sister if but so and because while although since until how why which will can could should would does did has have had is was once this that these those there here it its he she they monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter year class team school'.split(' '));
+const BESIDE = new Set('mum mam mom mummy dad daddy nan nana nanna nanny gran granny grandma grandad granddad grandpa auntie aunty aunt uncle cousin dear hello hi hey congratulations thanks thank please meet ask tell help give let make send call mr mrs miss ms mx dr sister if but so and because while although since until how why which will can could should would does did has have had is was once this that these those there here it its he she they monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december christmas easter year class team school'.split(' '));
 /** What makes two words with capitals an office or a firm, not somebody: Coal Board, British Gas. */
 const OFFICES = /^(?:air|airlines?|airways|agency|army|association|bank|board|broadband|centre|church|club|college|committee|company|corporation|council|court|credit|department|direct|energy|express|gas|government|group|hospital|house|housing|insurance|limited|ltd|media|office|party|pensions|police|power|practice|primary|rail|railway|revenue|school|service|services|society|street|surgery|team|telecom|trust|union|university|water)$/;
 /** Somebody's own letter or paper, in which nobody is anybody the world knows: their doctor, their landlord, Mr Patel at the school. */
 const LETTER = /\b(?:your|our|my) (?:\p{L}+ )?(?:letter|school|nursery|class|teacher|headteacher|landlord|landlady|tenancy|rent|doctor|gp|surgery|appointment|solicitor|employer|manager|payslip|contract|claim|lesson|trip)s?\b|\b(?:the|this) (?:letter|notice|email)\b|\bletter (?:says|from|is)\b/iu;
 /** A film about somebody's own family, whatever year it says. */
 const FAMILY = /\b(?:your|our|my) (?:\p{L}+ )?(?:nan\w*|nana|gran\w*|mum\w*|mom\w*|dad\w*|family|son|daughter|brother|sister|wife|husband|aunt\w*|uncle|cousin|twins?|children|kids?)\b/iu;
+
+/** One or more names in a row: "Tom and Sarah Okafor". */
+const NAMES = "((?:\\p{Lu}[\\p{L}\\p{M}'\u2019-]+(?:,? (?:and|&) | )?)+)";
+/** Somebody's own family by name: "your sister Elsie". */
+const KIN_TO = new RegExp(`\\b(?:[Yy]our|[Oo]ur) (?:\\p{Ll}+ )?(?:mum|mam|mom|mother|dad|father|nan|nana|nanna|gran|granny|grandma|grandmother|grandad|granddad|grandpa|grandfather|son|daughter|brother|sister|twin|wife|husband|aunt|auntie|uncle|cousin|friend|mate) ${NAMES}`, 'gu');
+/** As a family says a name, "Nan Rose", but no Uncle Sam, nor Uncle Joe, who was Stalin; and whoever is wished a happy birthday, or Christmas. */
+const KIN_CALLED = new RegExp(`\\b(?:Mum|Mam|Mom|Mummy|Dad|Daddy|Nan|Nana|Nanna|Gran|Granny|Grandma|Grandad|Granddad|Grandpa|Auntie|Aunty|Uncle(?! (?:Sam|Joe|Tom)\\b)) ${NAMES}`, 'gu');
+const GREETED = new RegExp(`\\b(?:[Hh]appy (?:[\\p{L}\\p{N}]+ ){0,3}(?:[Bb]irthday|[Aa]nniversary|[Rr]etirement|[Cc]hristmas)|[Mm]erry [Cc]hristmas|[Cc]ongratulations),? (?:to )?(?!To You\\b)(?:dear )?${NAMES}`, 'gu');
+/** What only a film made for somebody says to them. */
+const TO_THEM = /\byou (?:\w+ ){0,2}(?:were born|grew up|met|married|worked|served|moved|retired|left school|came here)\b|\byour story\b|\b(?:film|reel) is (?:all )?(?:about|for) you\b|\b(?:from|love from) (?:all of us|us all|everyone|everybody|all the family)\b/i;
+/**
+ * Whose own film reel `raw`, whose words are `texts`, is: { names, gift }, the words of the names in it that are somebody's own, and whether it is a
+ * present. A film that greets somebody is one only where it speaks to them, or greets a first name alone that is said with no other name beside
+ * it and is somebody drawn in it; and never where it tells of a year before 1900 or names somebody everybody knows. "Happy birthday, Rosa Parks"
+ * is no present (24 Dec 2026).
+ */
+function ownIn(raw, texts, paired) {
+  const whole = texts.join('. '), called = (re) => [...whole.matchAll(re)].map(([, names]) => words(names).map(plain).filter((word) => word !== 'and' && !BESIDE.has(word))).filter((names) => names.length);
+  const names = new Set(called(KIN_TO).flat().filter((word) => !FAMOUS.has(word)));
+  if (yearsIn(whole).some((year) => year < 1900) || LONG_AGO.test(whole) || words(whole).some((word) => /^\p{Lu}/u.test(word) && FAMOUS.has(plain(word)))) return { names, gift: false };
+  const kin = called(KIN_CALLED), greeted = called(GREETED), spoken = TO_THEM.test(whole);
+  const people = new Set((raw?.scenes ?? []).flatMap((scene) => scene?.picture?.things ?? []).filter((thing) => isSomebody(thing?.is)).flatMap((thing) => words(thing.label).map(plain)));
+  const alone = greeted.filter((one) => one.length === 1 && !paired.has(one[0]) && people.has(one[0])), mine = [...(spoken ? [...kin, ...greeted.filter((one) => kin.length || !one.some((word) => paired.has(word)))] : []), ...alone];
+  for (const word of mine.flat()) names.add(word);
+  return { names, gift: mine.length > 0 };
+}
 
 /** Somebody's own ("Your daughter", "Her twin") is nobody by name. */
 /** "Nan Rose", in a film of somebody's own family. */
@@ -10118,7 +10144,7 @@ const THEIRS = /^(?:your|my|our|his|her|their|another|other|some)\s/i;
  * asked of a label. A word is a name where it starts with a capital, is no word for anybody at all (ANYBODY), and is nowhere in the reel
  * in small letters. A first name alone is somebody's own, and drawn as anybody is ("Maya has been picked for the gala"), unless the reel
  * also gives it with a surname or a title beside it, tells of a year before 2000, or it is one everybody knows (FAMOUS). Nobody in
- * somebody's own letter (LETTER) is.
+ * somebody's own letter (LETTER) is, nor in a film made for them (ownIn).
  */
 function namesOf(raw) {
   const small = new Set((raw?.scenes ?? []).flatMap((scene) => words(wordsOf(scene))).filter((word) => /^\p{Ll}/u.test(word)).map(plain));
@@ -10131,7 +10157,7 @@ function namesOf(raw) {
   const pairs = (text) => [...text.matchAll(/(\p{Lu}[\p{L}\p{M}'\u2019-]+|\p{Lu}\.?) (?:(?:of|the|de|van|von|da|bin|al) )?(?=(\p{Lu}[\p{L}\p{M}'\u2019-]+))/gu)].map(([, one, two]) => [plain(one), plain(two)])
     .filter(([one, two]) => !OFFICES.test(two) && !BESIDE.has(one) && !BESIDE.has(two) && !known(two) && (TITLES.has(one) || !known(one))).flat();
   const texts = [raw?.title, ...(raw?.scenes ?? []).flatMap((scene) => [scene?.say, scene?.caption])].map((text) => String(text ?? '')), whole = texts.join('. ');
-  const family = FAMILY.test(whole), full = new Set(texts.flatMap(pairs)), old = yearsIn(whole).some((year) => year < 2000), past = !family && raw?.tone === undefined && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
+  const family = FAMILY.test(whole), full = new Set(texts.flatMap(pairs)), { names: own, gift } = ownIn(raw, texts, full), old = yearsIn(whole).some((year) => year < 2000), past = !gift && !family && (old || LONG_AGO.test(whole) || BEFORE_CHRIST.test(whole) || REGNAL.test(whole));
   const theirs = !old && LETTER.test(whole);
   // whoever wrote the reel says who in it the world knows, by the words that are their own: "King", never "Dr"
   const real = Array.isArray(raw?.real) ? new Set(raw.real.flatMap((name) => words(name).map(plain)).filter((word) => !BESIDE.has(word) && !TITLES.has(word) || raw.real.some((name) => plain(name) === word))) : null;
@@ -10144,7 +10170,9 @@ function namesOf(raw) {
     // "Chilly crew" and "School office" only begin with a capital, as any label does
     if (rest.length && rest.every((word) => /^\p{Ll}/u.test(word)) && ANYBODY.has(plain(rest.at(-1))) && !said.has(plain(first))) return false;
     const all = words(text), names = all.filter((word) => /^\p{Lu}./u.test(word) && !known(plain(word)));
-    return names.length > 0 && (past || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
+    if (own.size && names.every((word) => own.has(plain(word)))) return false;
+    // whose reel's writer has said who is real leaves only a name said as one, with its capital in the middle of a sentence: "Israelis", "Rome", never "Townsperson"
+    return names.length > 0 && ((past && (raw?.tone === undefined || names.some((word) => said.has(plain(word))))) || names.some((word) => FAMOUS.has(plain(word)) || (!real && full.has(plain(word)))) || (!real && pairs(text).length > 0));
   };
 }
 

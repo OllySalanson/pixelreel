@@ -438,6 +438,40 @@ describe('somebody\'s own first name', () => {
     const named = namesOf(reel('Nan', scene('One', 'Your nan Rose was born in 1941, by the sea.'), scene('Two', 'Dear Arthur met her there.')));
     for (const label of ['Rose', 'Arthur', 'Young Rose', 'Nan Rose', 'Uncle Arthur']) assert.equal(named(label), false, label);
   });
+
+  /** Who is somebody real in a film named `title` that says `says`, and has `people` drawn in it. */
+  const inFilm = (title, people, ...says) => namesOf(reel(title, ...says.map((say, i) => scene(`${i}`, say, i ? undefined : stage(people.map((label, n) => ({ id: `p${n}`, is: 'woman', spot: 'left', label })))))));
+
+  it('is so in a film made as a present, however long ago it tells of: Nan Rose was a grey figure at her own birthday party', () => {
+    const rose = inFilm('Happy birthday, Nan Rose', ['Rose', 'Elsie'], 'Nan Rose, this little film is all about you, so sit back and get comfy.', 'Your story starts in Hull, because that\'s where you were born, back in 1938.', 'Later on you worked in the fish docks, and your sister Elsie worked there with you.', 'Happy birthday, Rose!');
+    for (const label of ['Rose', 'Nan Rose', 'Elsie', 'Baby Rose', 'Nan']) assert.equal(rose(label), false, label);
+    const dave = inFilm('Dave is sixty', ['Dave', 'Karen'], 'Dave was born in Leeds in 1966, the year England won the World Cup.', 'He met Karen at a disco in 1989.', 'Happy 60th birthday, Dave!');
+    for (const label of ['Dave', 'Karen']) assert.equal(dave(label), false, label);
+    const linda = inFilm('Linda', ['Linda'], 'Your mum Linda Hughes began at the bakery in 1987.', 'Happy retirement, Linda Hughes!');
+    for (const label of ['Linda', 'Linda Hughes']) assert.equal(linda(label), false, label);
+    const jean = inFilm('Merry Christmas, Auntie Jean', ['Jean', 'Winston'], 'Auntie Jean, you came here from Jamaica in 1961.', 'You met Winston on the boat.', 'Merry Christmas from all of us!');
+    for (const label of ['Jean', 'Auntie Jean', 'Winston']) assert.equal(jean(label), false, label);
+  });
+
+  it('is never so of anybody the world knows, who may be greeted too', () => {
+    const CASES = [
+      [['Marilyn', 'Monroe', 'JFK'], 'Marilyn and the President', 'In 1962 Marilyn Monroe sang Happy Birthday, Mr President, in a dress she was sewn into.', 'JFK said he could now retire from politics.'],
+      [['Bevan'], 'Happy birthday, NHS', 'The NHS was born on 5 July 1948.', 'It was the work of Bevan, a miner from Wales.', 'Happy birthday, NHS!'],
+      [['Jefferson'], 'America is 250', 'America declared itself free in 1776.', 'It was Jefferson who held the pen.', 'Happy birthday, America!'],
+      [['Attlee', 'Roosevelt', 'Uncle Joe'], 'The Big Three', 'Churchill and Roosevelt called Stalin Uncle Joe.', 'In 1945 it was Attlee who came home as leader.'],
+      [['Flagg', 'Uncle Sam'], 'The poster', 'Uncle Sam pointed at you from a poster in 1917.', 'It was drawn by Flagg, who used his own face.'],
+      [['Grandma Moses', 'Caldor'], 'Grandma Moses', 'Grandma Moses took up painting at 78, in 1938.', 'A man called Caldor bought them all.'],
+      [['Rosa Parks', 'Parks', 'Blake'], 'Rosa', 'Happy birthday, Rosa Parks. In 1955 she kept her seat.', 'It was Blake who drove the bus.', 'Happy birthday, Rosa!'],
+      [['Sir David', 'Attenborough', 'Richard'], 'Sir David', 'Happy 100th birthday, Sir David Attenborough, born in 1926.', 'His brother Richard Attenborough made films.'],
+      [['Marie Curie', 'Curie', 'Becquerel'], 'Marie', 'Happy birthday, Marie Curie, born in 1867.', 'She worked with Becquerel.'],
+      [['Mildred Hill', 'Patty Hill', 'Mildred'], 'Who wrote Happy Birthday?', 'Two sisters, Patty and Mildred Hill, wrote the tune in 1893.', 'It became Happy Birthday to You, the best known song there is.'],
+      [['Theo', 'Van Gogh', 'Mother Teresa'], 'Vincent van Gogh', 'His brother Theo van Gogh sent him money in 1888.', 'Mother Teresa never met them.']
+    ];
+    for (const [people, title, ...says] of CASES) {
+      const named = inFilm(title, people, ...says);
+      for (const label of people) assert.equal(named(label), true, `${title}: ${label}`);
+    }
+  });
 });
 
 it('changes none of the site\'s own reels', () => {
