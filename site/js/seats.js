@@ -69,8 +69,12 @@ export function seats(px, w, h, t, { words = [], still = false, met = null, keen
   const there = new Map(sitters(rows, reach, on ? w : 0).map((one) => [`${one.r} ${one.c}`, { ...one, at: come(one.n) }]));
   const woken = !still && poked !== null && poked < WAKES_S;
   let spot = null;
-  if (!on) px.rect('#141a2c', 0, foot - (rows - 1) * DEEP - 30, w, h);   // the wall at the back: where reels hang, it is the page they hang on
-  if (!on) projector(px, w, foot - (rows - 1) * DEEP - 46, words, t, { still, keen });
+  // the wall at the back, and the projector's window in it. Where reels hang the page is their wall, as it is for a moment once the last of them is deleted, when there is no room for a window
+  const wall = foot - (rows - 1) * DEEP - 30;
+  if (!on && wall >= WINDOW) {
+    px.rect('#141a2c', 0, wall, w, h);
+    projector(px, w, wall - 16, words, t, { still, keen });
+  }
   for (let r = rows - 1; r >= 0; r--) {
     const base = foot - r * DEEP, mid = Math.round(w / 2 - SEAT_W / 2) + (r % 2 ? PITCH / 2 : 0), red = REDS[r];
     if (r < rows - 1) px.rect('rgba(11,18,32,0.2)', 0, 0, w, base + 8);
@@ -97,6 +101,9 @@ export function seats(px, w, h, t, { words = [], still = false, met = null, keen
   if (woken) px.bubble(says, Math.min(spot[0] - 2, w - px.textW(says, 12) - 12), spot[1] - 19, 12, spot[0] + 13);
   return { reelie: spot };
 }
+
+/** How high the wall has to be for all of the window's light to show. */
+const WINDOW = 42;
 
 /** The projector's window in the back wall, where the words leave room for it: lit, with nothing to show, and bright once somebody is about to put something on. */
 function projector(px, w, y, words, t, { still, keen }) {

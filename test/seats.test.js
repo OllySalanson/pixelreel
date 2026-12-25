@@ -67,6 +67,9 @@ describe('Your reels, with none', () => {
     const said = (how) => house([98, 68, 0], { met: 2, poked: 1, words: [], ...how }).g.texts.map(({ str }) => str);
     assert.ok(said({}).includes('Is it on yet?'));
     assert.deepEqual(said({ full: 2 }), ['Shh!'], 'there is something on, so nobody is asleep, or asks');
+    // the only one deleted, with the word of it still on the page: half of the projector's light was cut off at the top of the hall (25 Dec 2026)
+    const lit = (screen, how) => house(screen, { met: 0, ...how }).g.rects.some(({ c }) => c.startsWith('rgba(255,226,150'));
+    assert.deepEqual([lit([320, 68, 0], { words: [] }), lit([98, 92, 0], { words: [] }), lit(LAPTOP)], [false, false, true], 'a window only where all of its light has room');
     const mine = readFileSync(new URL('../site/js/mine.js', import.meta.url), 'utf8');
     assert.match(mine, /seats\.dataset\.full = reels\.length/, 'as many as are listed on the page: one on no list brings nobody');
   });
