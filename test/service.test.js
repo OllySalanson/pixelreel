@@ -794,6 +794,57 @@ describe('the reels service', () => {
     assert.ok(said.some((l) => l.includes('model missing')), 'the reason goes to the log, not the person');
   });
 
+  // the page of a reel that failed lets go of its key, and nothing goes by time: the first of what was pasted was kept for good, with nobody left who could delete it (25 Dec 2026)
+  it('keeps nothing of what a reel that could not be made was asked with, nor the scenes written of it', async () => {
+    const behind = [], letter = 'Dear Ms Okafor, your tenancy ends on 3 May.', store = freshStore(), kept = async (id) => (await store.list(`reels/${id}`)).map((key) => key.split('/').slice(2).join('/')).sort();
+    const reels = new Reels({ store, record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: () => {}, during: (_, work) => { behind.push(work); } }), done = async () => { await reels.idle(); await Promise.all(behind); };
+    const one = await reels.begin('Your reel', { notes: [letter], owned: true });
+    assert.deepEqual(await kept(one.id), ['notes.json', 'owner.txt', 'status.json'], 'as it is written, they are there');
+    await reels.fail(one.id, 'That did not work. Try again in a minute.');
+    await done();
+    assert.deepEqual([await kept(one.id), await reels.notesOf(one.id)], [['owner.txt', 'status.json'], []], 'what its page says, and what deletes it');
+    // written, and never heard: its scenes say the letter again
+    const two = await reels.begin('Your reel', { notes: [letter], owned: true });
+    await reels.write(two.id, tea);
+    await done();
+    assert.equal((await reels.status(two.id)).state, 'failed');
+    assert.deepEqual(await kept(two.id), ['owner.txt', 'status.json']);
+    // none could be made for anybody: its page still offers the one kept ready that is nearest, though the store has nothing
+    const three = await reels.begin('Your reel', { notes: [letter], owned: true });
+    await reels.fail(three.id, 'No more reels just now.', { paused: true });
+    await done();
+    assert.deepEqual([await kept(three.id), await reels.notesOf(three.id)], [['owner.txt', 'status.json'], [letter]]);
+    // a paper by itself, with nothing typed beside it: no notes, and its scenes say what it said
+    const paper = await reels.begin('Your reel', { from: { what: 'document' }, owned: true });
+    await reels.write(paper.id, tea);
+    await done();
+    assert.deepEqual([(await reels.status(paper.id)).state, await kept(paper.id)], ['failed', ['owner.txt', 'status.json']]);
+    // one Claude sent is as it was: whoever asked for it there has its key still, and its words to send again
+    const four = await reels.create(tea, { owned: true });
+    await done();
+    assert.ok((await kept(four.id)).includes('reel.json'));
+  });
+
+  it('takes away what a reel that failed was asked with once the store can, where it cannot just then', async () => {
+    const store = freshStore(), remove = store.remove.bind(store), reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: () => {} });
+    const { id } = await reels.begin('Your reel', { notes: ['my own letter'] });
+    let times = 0;
+    store.remove = async (key) => { if (key.endsWith('notes.json') && times++ < 2) throw new Error('503'); return remove(key); };
+    reels.againMs = 5;
+    await reels.fail(id, 'That did not work. Try again in a minute.');
+    for (let i = 0; i < 400 && await store.get(`reels/${id}/notes.json`); i++) await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.deepEqual([await store.get(`reels/${id}/notes.json`), times], [null, 3]);
+    // stopped half way, and not able to say whether there are notes at all: the scenes go too
+    const two = await reels.begin('Your reel', { notes: ['my own letter'] }), get = store.get.bind(store);
+    await store.put(`reels/${two.id}/reel.json`, JSON.stringify(tea));
+    let gone = 0, asks = 0;
+    store.remove = async (key) => { if (key.endsWith('/reel.json') && gone++ < 1) throw new Error('503'); return remove(key); };
+    store.get = async (key) => { if (key.endsWith(`${two.id}/notes.json`) && asks++ < 1) throw new Error('503'); return get(key); };
+    await reels.fail(two.id, 'That did not work. Try again in a minute.');
+    for (let i = 0; i < 400 && (await store.list(`reels/${two.id}`)).length > 1; i++) await new Promise((ok) => { setTimeout(ok, 5); });
+    assert.deepEqual((await store.list(`reels/${two.id}`)).map((key) => key.split('/').at(-1)), ['status.json']);
+  });
+
   it('says the reel failed when the store fails as its job begins, rather than leaving it waiting for ever', async () => {
     // a bucket that fails once, after its own retries, as the job copies the reel's files out
     const store = freshStore(), list = store.list.bind(store);
@@ -1910,6 +1961,16 @@ describe('the service limits', () => {
     assert.equal(limit.hit('c'), 'Pixel Reel has made as many reels as it can today. Try again in 24 hours, after midnight UTC.');
     clock += 86400001;
     assert.equal(limit.hit('a'), null, 'a new day, a new hour');
+  });
+
+  it('says how long it really is where more than the hour\'s number were made from one place', () => {
+    // those whom the hour does not hold are counted in it too: told 40 minutes, somebody came back and was turned away again (25 Dec 2026)
+    let clock = 0;
+    const limit = new RateLimit({ perHour: 2, perDay: 100, now: () => clock });
+    for (const minute of [0, 10, 20]) { clock = minute * 60_000; limit.count('a'); }
+    assert.equal(limit.check('a'), 'That is 2 in the last hour from here. Try again in 50 minutes.');
+    clock += 50 * 60_000;
+    assert.equal(limit.check('a'), null);
   });
 
   it('reads a limit set to 0 as none, and gives nobody any, by the hour or by the day', () => {
