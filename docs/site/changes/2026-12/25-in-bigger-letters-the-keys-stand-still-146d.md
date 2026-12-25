@@ -6,7 +6,10 @@
 
 ## Walked
 
-In Chromium, a reel's page opened twice, at 390, 320, 820 and 1366 wide, in the third size of letters and in the biggest OpenDyslexic spaced widest.
+- **Step**: 4. Watch
+- **Who and where**: somebody who reads in bigger letters, opening a reel's page a second time in Chromium at 390, 320, 820 and 1366 wide, in the third size and in the biggest OpenDyslexic spaced widest.
+- **Before**: the keys moved everything under them by 10 to 64 pixels as the page woke.
+- **After**: by none.
 
 | How far the keys moved everything under them, in pixels | Before | Now |
 | --- | --- | --- |
