@@ -2275,7 +2275,7 @@ dialog { color: var(--ink); }
 .easier-one[data-paper="blue"] { background: #e7f0f8; } .easier-one[data-paper="night"] { color: #f4f1dc; background: #101a2e; }
 .easier-one small { margin-top: 0.15rem; font: 700 calc(1rem / var(--size))/1.2 var(--type); }
 /* the one pressed says so with a tick in its corner, as well as by its edge */
-.easier-one { position: relative; }
+.easier-one { position: relative; overflow-wrap: anywhere; }
 .easier-one[aria-pressed="true"]::after { content: '\2713'; position: absolute; top: 0; right: 0; display: grid; place-items: center; width: calc(2rem / var(--size)); height: calc(2rem / var(--size)); font: 700 calc(1.25rem / var(--size))/1 var(--font); color: #141b2d; background: var(--gold); }
 .easier-done { justify-self: stretch; margin-top: 0.35rem; }
 .easier-one:focus-visible { outline: var(--u) solid var(--focus); outline-offset: calc(var(--u) * 2); }
@@ -3044,8 +3044,8 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
    the screen's own highlight colours, and how far a reel has played in its highlight. */
 @media (forced-colors: active) {
   .btn, .top-account, .person-menu, .foot-key, .place-key, .reel-big, .reel-full, .reel-keys button, .poster,
-  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field { border: 2px solid ButtonText; }
-  .place-list button[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
+  .menu-list > a, .menu-list > button, .pick span, .voice-pick > span, .voicing-who, .mynotes-try-one, .place-list button, .place-find input, .account-field, .easier-one { border: 2px solid ButtonText; }
+  .place-list button[aria-pressed="true"], .easier-one[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; border-color: Highlight; }
   .mynotes-try .mynotes-try-one::before { forced-color-adjust: none; background: ButtonText; }   /* its arrow and tick: a forced background put out both */
   .mynotes-try .mynotes-try-one[data-x]:not([aria-pressed='true'])::before { background-color: #a9c3dd; }   /* a picture stays a picture, on the ground it has at night */
   .reel-keys button:disabled, .reel-keys button[aria-disabled="true"], .reel-full:disabled { color: GrayText; border-color: GrayText; }

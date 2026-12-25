@@ -12,24 +12,49 @@ export const LOOKS = [
   { size: '2', space: '1', font: 'lexend', paper: 'night' }
 ];
 export const SAYS = 'Dear Sir, your goat is on the bus.';
-/** The one kind of letters that people come looking for by name, which its card says in the corner. */
+/** What each looks like, for somebody who hears the page: said after the words on its card, which are the same on every one. */
+export const HEARD = [
+  'The usual look.', 'Bigger letters, more room.', 'Biggest letters, more room, mint paper.', 'Atkinson, bigger letters, blue paper.', 'OpenDyslexic, bigger letters.', 'Bigger letters, dark paper.'
+];
+/** The one kind of letters that people come looking for by name, which its card says. */
 const NAMED = { opendyslexic: 'OpenDyslexic' };
 
-/** Wakes it in the panel `root`; `choose(key, value)` puts a choice in force, and `chosen()` says what is. */
-export function startEasier(root = document.querySelector('[data-easier]'), choose = () => {}, chosen = () => ({})) {
+/**
+ * Wakes it in the panel `root`. `put(pressed, look)` puts a look in force, with what was pressed kept where it is on the screen, and `chosen()` says
+ * what is. Somebody who had made their own choices, which none of the six is, has a way back to them once one is pressed.
+ */
+export function startEasier(root = document.querySelector('[data-easier]'), put = () => {}, chosen = () => ({})) {
   if (!root) return;
-  const cards = LOOKS.map((look) => {
+  const looks = root.querySelector('.easier-looks'), back = root.querySelector('[data-easier-back]');
+  const isNow = (look, now = chosen()) => Object.entries(look).every(([key, value]) => (now[key] ?? null) === value);
+  let had = null;   // how they had it, before the first look they tried
+  const cards = LOOKS.map((look, i) => {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'easier-one';
     Object.assign(card.dataset, look);
     card.textContent = SAYS;
+    card.setAttribute('aria-label', `${SAYS} ${HEARD[i]}`);
     if (NAMED[look.font]) card.append(Object.assign(document.createElement('small'), { textContent: NAMED[look.font] }));
-    hears(card, () => { for (const [key, value] of Object.entries(look)) choose(key, value); mark(); });
+    hears(card, () => {
+      const { size, space, font, paper } = chosen();
+      if (!had && !LOOKS.some((one) => isNow(one))) had = { size, space, font, paper };
+      put(card, look);
+      mark();
+    });
     return card;
   });
-  const mark = () => { const now = chosen(); for (const [i, card] of cards.entries()) card.setAttribute('aria-pressed', String(Object.entries(LOOKS[i]).every(([key, value]) => now[key] === value))); };
-  root.querySelector('.easier-looks').append(...cards);
+  const mark = () => {
+    const now = chosen();
+    for (const [i, card] of cards.entries()) card.setAttribute('aria-pressed', String(isNow(LOOKS[i], { ...now, paper: now.paper ?? 'night' })));
+    back.hidden = !had || isNow(had, now);
+  };
+  hears(back, () => {
+    put(back, had);
+    mark();
+    cards[0].focus({ preventScroll: true });   // it goes as it is pressed: the keyboard is not left nowhere
+  });
+  looks.append(...cards);
   addEventListener('comfort', mark);
   mark();
   root.hidden = false;
