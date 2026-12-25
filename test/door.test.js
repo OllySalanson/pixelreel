@@ -28,7 +28,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { starters as drawnStarters } from '../scripts/starters-art.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS, inApp } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -1403,13 +1403,13 @@ describe('the website with the front door on', () => {
       addEventListener(type, handler) { handlers.set(`${where}-key ${type}`, handler); }
     }));
     // and each way in with a company, as the page is sent
-    const companies = [...html.matchAll(/ id="(account-[a-z]+)" data-way="([a-z]+)"/g)].map(([, id, way]) => Object.assign(elements.get(id), { dataset: { way } }));
+    const companies = [...html.matchAll(/ id="(account-[a-z]+)" data-way="([a-z]+)"/g)].map(([, id, way]) => Object.assign(elements.get(id), { dataset: { way }, remove() { this.gone = true; elements.delete(id); } }));
     const stored = new Map(seen ? [[ACCOUNT_SEEN, seen]] : []);
     const kept = Object.fromEntries(['document', 'location', 'history', 'turnstile', 'fetch', 'dispatchEvent', 'addEventListener', 'localStorage', 'sessionStorage', 'navigator'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true }), looks = [], shows = [];
     set('document', {
       documentElement: { dataset: { door: door.sitekey } }, getElementById: (id) => elements.get(id) ?? null, body, activeElement: body, addEventListener: (type, handler) => { if (type === 'visibilitychange') looks.push(handler); }, dispatchEvent() {},
-      querySelectorAll: (selector) => (selector === '[data-open="account"]' ? keys : selector === 'a[data-way]' ? companies : []),
+      querySelectorAll: (selector) => (selector === '[data-open="account"]' ? keys : selector === 'a[data-way]' ? companies : selector === 'a[data-way="google"]' ? companies.filter(({ dataset }) => dataset.way === 'google') : []),
       // Cloudflare's script, where it is not loaded yet (`cloudflare` false), is refused, as with no signal
       createElement: () => { const heard = {}; return { addEventListener: (type, handler) => { heard[type] = handler; }, remove() {}, heard }; },
       head: { append: (script) => setTimeout(() => script.heard.error(), 1) }
@@ -2445,11 +2445,12 @@ describe('the website with the front door on', () => {
   });
 
   // 23 Dec 2026: Google and its two companions leave the page, and whoever they did not sign in comes back to it
-  it('says what happened to somebody a company did not sign in, with every other way in under it', () => {
+  it('says what happened to somebody a company did not sign in, with every other way in under it', async () => {
     for (const [how, said] of [['off', 'You are not signed in. Pick any way you like.'], ['no', 'Facebook did not sign you in. Try again, or use another way.'], ['many', SIGNED_SAYS.many], ['unchecked', 'Facebook has not checked that email address. Use your email instead.'], ['own', SIGNED_SAYS.own], ['__proto__', 'Facebook did not sign you in. Try again, or use another way.']]) {
-      const page = accountPage(signedInAnswer, { hash: `#signed=${how}&by=facebook` });
+      const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path)), { hash: `#signed=${how}&by=facebook` });
       try {
         startDoor();
+        await tick();
         assert.equal(page.elements.get('account').open, true, how);
         assert.equal(page.says.textContent, said);
         for (const id of ['account-companies', 'account-email', 'account-joining']) assert.equal(page.elements.get(id).hidden, false, `${how}: ${id}`);
@@ -2459,7 +2460,56 @@ describe('the website with the front door on', () => {
         page.put();
       }
     }
+    // Back pressed to Google, and chosen again: the first had signed them in
+    const already = accountPage(signedInAnswer, { hash: '#signed=no&by=google', seen: 'in' });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual([already.elements.get('account').open, already.shownIn()], [false, 'in'], '"Google did not sign you in" was said to somebody signed in (25 Dec 2026)');
+    } finally {
+      already.put();
+    }
     assert.equal(signedSays('no', 'constructor'), 'That did not sign you in. Try again, or use another way.', 'a company it does not know is not named');
+  });
+
+  it('has no key to Google inside another app, where Google signs nobody in, and every other way', async () => {
+    const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ', ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
+    const inside = [`${PHONE}Mobile/15E148 [FBAN/FBIOS;FBAV/500.0.0;FBDV/iPhone16,1]`, `${PHONE}Mobile/15E148 Instagram 350.0.0`, `${PHONE}Mobile/15E148`, ANDROID, `${ANDROID.replace('; wv', '')} [FB_IAB/FB4A;FBAV/500.0;]`];
+    assert.deepEqual(inside.map((userAgent) => inApp({ userAgent })), inside.map(() => true));
+    const browsers = [`${PHONE}Version/18.5 Mobile/15E148 Safari/604.1`, `${PHONE}CriOS/131.0.0.0 Mobile/15E148 Safari/604.1`, ANDROID.replace('; wv', '').replace('Version/4.0 ', ''), 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15', ''];
+    assert.deepEqual([...browsers.map((userAgent) => inApp({ userAgent })), inApp({ userAgent: `${PHONE}Mobile/15E148`, standalone: true }), inApp()], [...browsers.map(() => false), false, false], 'nor on our own page on an iPhone\'s home screen');
+    for (const userAgent of [inside[1], browsers[0]]) {
+      const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path)), { userAgent });
+      try {
+        startDoor().signUp();
+        assert.deepEqual(['google', 'facebook', 'microsoft'].map((name) => page.elements.has(`account-${name}`)), [userAgent === browsers[0], true, true]);
+        assert.equal(page.elements.get('account-email').hidden, false);
+      } finally {
+        page.put();
+      }
+    }
+  });
+
+  it('gives the keyboard back to the key pressed where an address or a number was wrong', async () => {
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : path === '/account/in' ? Response.json({ error: 'That number is not right.' }, { status: 422 }) : path === '/account/email' && page.sends ? Response.json({ sent: true, to: 'jo@example.org' }) : Response.json({ error: 'That is not an email address.' }, { status: 422 })));
+    const at = () => globalThis.document.activeElement, off = () => { globalThis.document.activeElement = globalThis.document.body; };   // as a browser does with a key that is switched off
+    try {
+      startDoor().signUp();
+      page.elements.get('account-address').value = 'jo@';
+      off();
+      await page.press('account-email', 'submit');
+      assert.equal(at().id, 'account-email button', 'it was on nothing at all, and what went wrong was said to nobody\'s keyboard (25 Dec 2026)');
+      at().id = 'the field'; await page.press('account-email', 'submit');
+      assert.equal(at().id, 'the field', 'and left where it is, for whoever pressed Return in the box');
+      page.sends = true;
+      await page.press('account-email', 'submit');
+      assert.equal(at().id, 'account-digits');
+      off();
+      await page.press('account-number', 'submit');
+      assert.equal(at().id, 'account-number button');
+    } finally {
+      page.put();
+    }
   });
 
   it('asks for the address a company did not give, or has not checked, and says who is asking as it is proved', async () => {

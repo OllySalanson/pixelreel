@@ -657,6 +657,9 @@ export const SIGNED_SAYS = {
 /** What the panel says of `how` a sign-in with `company` went (SIGNED_SAYS): `no` for anything it does not know. */
 export const signedSays = (how, company) => (Object.hasOwn(SIGNED_SAYS, how) ? SIGNED_SAYS[how] : SIGNED_SAYS.no).replace('{company}', Object.hasOwn(COMPANIES, company) ? COMPANIES[company] : 'That');
 
+/** Whether this is somebody else's app showing the page (a link pressed in Facebook or Instagram): Google signs nobody in there, and its key, the first and biggest, led to an error page of Google's with no way on but Back (25 Dec 2026). Not our own page on an iPhone's home screen (`standalone`), which names no Safari either. */
+export const inApp = ({ userAgent = '', standalone = false } = {}) => /\bFBA[NV]\b|FB_IAB|Instagram|; wv\)/.test(userAgent) || (/iPhone|iPad|iPod/.test(userAgent) && !/Safari\//.test(userAgent) && !standalone);
+
 let door = null, doorOf = null;
 
 /**
@@ -678,6 +681,10 @@ export function startDoor() {
   const addressSays = $('account-address-says'), digitsSays = $('account-digits-says');
   const linkButton = $('account-link'), news = $('account-news'), title = $('account-title');
   const openers = [...document.querySelectorAll('[data-open="account"]')];
+  if (inApp(navigator)) {
+    for (const key of document.querySelectorAll('a[data-way="google"]')) key.remove();
+    if (!$('account-companies')?.querySelector('a[data-way]')) $('account-companies')?.remove();
+  }
   const companies = Object.keys(COMPANIES).map((name) => ({ name, button: $(`account-${name}`) })).filter(({ button }) => button);
   // the company somebody came back from with an address to prove (#signed=ask): the service puts the two together (Door.#asked)
   let cameBy = null;
@@ -818,6 +825,7 @@ export function startDoor() {
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     putLeft(here);
+    for (const el of document.querySelectorAll('[data-whose]')) el.textContent = now.signedIn ? now.email ?? '' : '';   // whose account it is, for whoever is in another of theirs, and wonders where their reels are; never kept on the device
     if (here?.none && !here.paid) mention('last_free');
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
@@ -989,6 +997,12 @@ export function startDoor() {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   $('account-close').addEventListener('click', () => dialog.close());
 
+  /** A key that was off while it asked lets go of the keyboard, and what went wrong was said with the keyboard on nothing (25 Dec 2026): back on it, or on `else` where it has gone. Never into the field, which on a phone brings the keys up over what is said. */
+  const holdOn = (button, otherwise = address) => {
+    const at = document.activeElement;
+    if (!dialog.open || at && at !== document.body && at !== dialog && at !== button) return;
+    (button.getClientRects?.().length === 0 ? otherwise : button).focus();
+  };
   /**
    * Sends the number to the address given, as `button` is pressed: the form's own, or, from where the number is typed, the one that sends
    * it `again`. What is wrong is said beside the address, so with that out of sight it is said over the number.
@@ -1032,6 +1046,7 @@ export function startDoor() {
     } finally {
       button.disabled = false;
       button.textContent = words;
+      holdOn(button);
     }
   };
   // tidied as the key is pressed (Return in the box presses it too), as the browser looks at what is there before any submit
@@ -1070,16 +1085,17 @@ export function startDoor() {
     if (done?.ok) signedIn();
     else if (!done) digitsSays.textContent = lostSays();
     else if (!(await inAlready(done))) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
+    if (step !== 'in') holdOn(numberButton);
   });
   linkButton.addEventListener('click', async () => {
     const done = await signIn(linkButton, { code, ...more() });
     if (done === undefined || step === 'in') return;
     // not reached, the link is kept, for a press once the signal is back
-    if (!done) { says.textContent = lostSays(); return; }
+    if (!done) { says.textContent = lostSays(); holdOn(linkButton); return; }
     code = null;
     keep({ code: undefined });
     if (done.ok) signedIn();
-    else if (!(await inAlready(done))) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    else if (!(await inAlready(done))) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); holdOn(linkButton, companies.length ? title : address); }
   });
   /**
    * Signs out, as the account page asks (you.js), or with `closing` deletes the account (delete.js): { out, closed, said, back }, whether nobody is signed in
@@ -1128,7 +1144,12 @@ export function startDoor() {
       cameBy = by;
       address.value = hash.get('to') ?? '';
       open({ state: 'ask', said: signedSays(address.value ? 'prove' : 'ask', by) });
-    } else open({ said: signedSays(how, by) });
+    } else {
+      // Back pressed to Google, and chosen again: the first had signed them in, and this said it had not (25 Dec 2026). The service is asked, but not for long
+      let said = false;
+      const say = () => { if (!said) { said = true; open({ said: signedSays(how, by) }); } }, late = setTimeout(say, 1500);
+      first.then((now) => { clearTimeout(late); if (!now?.signedIn) say(); else if (said && dialog.open && step === 'email') dialog.close(); });
+    }
   } else if (waiting()?.open) {
     // reloaded with the panel open on a sign-in under way: it opens again on that step, unless signed in meanwhile
     accountNow().then((now) => {

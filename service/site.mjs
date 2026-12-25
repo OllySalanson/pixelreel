@@ -748,6 +748,7 @@ const personHtml = (path) => `
       <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in" hidden data-styled>${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in" hidden data-styled>${PANEL_SAYS.in}: signed in</span></a>
       <div class="person-menu" id="person-menu" hidden>
         <p class="person-left"><strong data-left-says></strong> <span data-left-more></span></p>
+        <p class="person-whose" data-whose></p>
         <ul role="list">
           ${markHere(['/yours">Your reels', '/you">Your plan', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
           <li><button type="button" data-open="comfort" aria-haspopup="dialog">Easier reading</button></li>

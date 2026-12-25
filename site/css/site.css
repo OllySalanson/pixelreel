@@ -262,6 +262,8 @@ html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-
 .person-menu[hidden], .person-menu [hidden] { display: none; }
 .person-left { max-width: none; margin: 0 0 0.75rem; padding: 0 0.4rem; font-size: 1.0625rem; line-height: 1.4; }
 .person-left > * { display: block; }
+.person-whose { max-width: none; margin: -0.5rem 0 0.75rem; padding: 0 0.4rem; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
+.person-whose:empty { display: none; }
 .person-menu ul { margin: 0; padding: 0; list-style: none; border-top: calc(var(--u) / 2) solid var(--tint); }
 .person-menu li { margin: 0; max-width: none; }
 .person-menu li > * { display: flex; align-items: center; width: 100%; min-height: 2.9rem; padding: 0.3rem 0.4rem; font: 600 1.0625rem/1.3 var(--font); letter-spacing: inherit; text-align: left; text-decoration: none; color: inherit; background: none; border: 0; cursor: pointer; }
