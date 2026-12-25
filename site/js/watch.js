@@ -9,7 +9,7 @@ import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref, r
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { awayMine, deleteMine, forgetMine, keepAway, keyHeaders, madeHere, MINE_TOGETHER, mineStorage, openedMine, putAway, readAway, rememberMine, startAway, takeKey, unreached, updateMine, WRITING_TITLE } from './mine.js';
-import { askedBeside, askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
+import { askedBeside, askedFor, askedHere, failedSays, forgetAsked, helpHere, keepHelp, keepWanted, ownHere, PAUSED_HREF, pausedLink, readyHref, readyRequest, rememberTried, saidFor, sayWithReady, settleAsked, startNotes, startOwn, stopAsked, takeWanted, triedHere, waitSide } from './notes.js';
 import { keepLast, sayJoined, sayPlans, SIGN_UP_SAYS, startDoor, STILL_SAYS, throughDoor, TICK_SAYS } from './door.js';
 import { startSendIt } from './sendit.js';
 import { currentPlace, placeHeaders } from './place.js';
@@ -32,7 +32,7 @@ import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
 import { alsoIn, grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
-import { MAYBE_UNDER, sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
+import { MAYBE_UNDER, sayAgain, sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -250,6 +250,7 @@ export function startWatching() {
   const also = own999 || rule === 'die' ? alsoOf(tabStorage(), id) ?? alsoIn(said) : null;   // and who hurts them, where that is said beside it
   if (urgent?.startsWith('own-')) urgent = null;
   const moment = new Moment({ said, rule, also, urgent: own999, playful: 'playful' in holder.dataset, promised });
+  moment.own ||= ownHere(tabStorage(), id);   // what was typed on two lines is not in `said`, and may be a danger as well as what was typed on one
   // its end says whose it is, as the home page's reel ends "That is Pixel Reel." (round 57: at the end of the first reel Jo made, nothing said it was
   // theirs), and what it is, where it is an ordinary question
   const yours = () => (moment.named ? 'That is your pixel reel.' : 'That is your reel.');
@@ -260,12 +261,12 @@ export function startWatching() {
     else if (moment.danger) { if (above.dataset.kind && above.dataset.kind !== moment.danger) sayTrouble(above, null); sayUrgent(above, moment.danger, currentPlace()); }
     else if (moment.unsure) sayMaybe(above, currentPlace());
     else if (moment.given) sayTrouble(above, null);   // an ordinary letter has nothing over it, whatever stood there while nobody had said
-    if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace(), Date.now(), { grown });
+    if (moment.quietly) sayTrouble(maybe, moment.trouble, currentPlace(), Date.now(), { also: moment.also, grown });
     else if (!moment.trouble && ['own-child', 'own-worried'].includes(maybe?.dataset.kind)) sayTrouble(maybe, null);   // Claude has said that a school's letter is an ordinary one: the small line below is there instead
     // and under any reel whose asker may mean themselves, or somebody at home, one small line that leads to who to ring, whatever anybody
     // thinks it is: nobody has to be sure for it to be there. Said once: not where the same stands over it
     if (maybe && above.hidden && moment.lined && !maybe.firstChild) sayMaybe(maybe, currentPlace(), MAYBE_UNDER);
-    if (maybe) maybe.hidden = !above.hidden || !maybe.firstChild;
+    if (maybe) maybe.hidden = (!above.hidden && !moment.quietly) || !maybe.firstChild;   // a letter that tells of a danger and of an eviction has both
     // on a phone Send it and what goes with it come only once there is something to play, over this, and stood just where Who to ring had: a thumb on its way there
     // opened the phone's own list of whom to send it to (24 Dec 2026). So where they are not there yet, and the words may be about somebody, this goes first, and stays where it is
     if (maybe && !maybe.hidden && moment.ringsFirst && maybe.previousElementSibling && !maybe.parentElement.querySelector('.row')?.getClientRects().length) maybe.parentElement.prepend(maybe);
@@ -330,6 +331,7 @@ export function startWatching() {
     sayTrouble(ring, moment.trouble, currentPlace(), Date.now(), { brief: true, grown });
   }
   sayAbove();
+  addEventListener('place', () => { for (const one of [above, maybe, holder.querySelector('.reel-end > .urgent')]) sayAgain(one, currentPlace()); });   // another country was chosen in the bar
   // and once a reel made while this page was open is ready, "Your reel" only to whoever made it (F4: a friend sent the link early was told so)
   const readySaid = readyWords(maker);
   // as boot.js said before the page was drawn, for site.css to name the box and show the remakes for who is looking: said again, as it knows
