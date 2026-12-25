@@ -87,7 +87,7 @@ const NOT = new RegExp(String.raw`(?<![\s,])(?:[\s,]+(?:but|and))?[\s,]*(?:\bnot
 /** And English, asked for by somebody whose phone may be set to another: a letter explained "in English please" came in Spanish on a Spanish phone. */
 const ENGLISH = re`\b(?:explain|say|says|mean|means|tell|put|read|translate)\b.*\bin(?:to)?\s+${HOW}english\b|^\W*i\s+(?:want|need)\s+(?:it\s+)?(?:in\s+)?english(?:,?\s+(?:please|pls|plz))?[\s.!)]*$`;
 /** But never where another is asked for by name: "in Spanish please, my husband cannot read it in English" (25 Dec 2026). What a letter is written in is not. */
-const ANOTHER = re`(?<!\b(?:wrote|written|writes|is|was|are|came|comes|sent|speaks?)\s+(?:it\s+|this\s+|me\s+)?)\bin(?:to)?\s+${HOW}(?!english\b)${LANGUAGE}\b`;
+const ANOTHER = re`(?<!\b(?:wrote|written|writes|is|was|are|came|comes|sent|speaks?)\s+(?:it\s+|this\s+|me\s+)?)\bin(?:to)?\s+${HOW}(?!english\b)${LANGUAGE}\b|^\W*(?!english\b)${LANGUAGE},?\s+(?:please|pls|plz)\b`;
 /** A kind of voice, or somebody who does not read here: the box can choose neither from words. */
 const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|guy|bloke|child|kid|person|american|australian|irishman|scot|voice|narrator|robot|celebrity)\b|(?!an?\b|the\b|my\b|our\b|your\b|heart\b)[a-z]+${NAMED})|\b(?:in|use|using)\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent)(?=\s*(?:please\b|[,.!?)]|$))|\bwith\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent),?\s+please\b`;
 const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b|(?:^|[,;:(]|\s[-–\u2014])\s*${name},?\s+please\b${LAST}`;
@@ -99,6 +99,8 @@ const THERE = re`\d|\b(?:this|that|it|these|they)\s+(?:[\w-]+\s+){0,4}${IN_ONE}`
 const FOR_THEM = [re`${SEP}${IN}${FOR}`, re`\b${IN},?\s+(?:please|pls|plz)\s+${WHO}`];
 /** "What is a smart meter in Punjabi please for my dad" is a wish, or asks for the word: what a thing is, asked with "please" and who for. */
 const THING = re`\bwhat(?:['’]s| is| are)\s+(?:an?|the)\s+(?:(?!in\b)[\w'’-]+\s+){1,3}${IN},?\s+(?:please|pls|plz)\b${FOR}`;
+/** "Spanish please, my mum cannot read it in English". */
+const BEGINS = re`^\W*(${LANGUAGE}),?\s+(?:please|pls|plz)\b`;
 /** Asked straight on of something else than the language, a question may be about it or for it: "how do planes fly in French", "tides (French)". */
 const MAYBE = re`(?:\b${IN}|\(\s*(?:in\s+)?${LANGUAGE}\s*\))[\s.!?)]*$`;
 
@@ -106,6 +108,8 @@ const MAYBE = re`(?:\b${IN}|\(\s*(?:in\s+)?${LANGUAGE}\s*\))[\s.!?)]*$`;
 function languageIn(words) {
   const be = BE.exec(words);
   if (be) return be[1] || be[2] || be[3] || be[5] ? be[4].toLowerCase() : { perhaps: be[4].toLowerCase() };
+  const begins = BEGINS.exec(words);
+  if (begins) return begins[1].toLowerCase();
   if (TELLS.test(words) || IS_IN.test(words)) return null;
   const sent = SENT.exec(words);
   if (sent) return ASKS.test(words) ? { perhaps: sent[1].toLowerCase() } : null;

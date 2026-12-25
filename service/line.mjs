@@ -13,30 +13,26 @@ import { replyJson } from './try.mjs';
 import { warningsLost } from './warnings.mjs';
 
 /** A day of the week, or a month by its name: "May" and "March" with their capital. */
-const DATED = /\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tomorrow|tonight)\b/i;
+const DATED = /\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|tonight)\b/i;
 /** And a day that is part of what a thing is called: "Good Friday", "Sunday roast". */
-const CALLED = /\b(?:good|black|cyber|shrove|ash|palm|easter|whit|maundy|holy|ruby|bloody|super)\s+\w+day\b|\b\w+day\s+(?:roasts?|best|school|papers?)\b/i;
-const MONTH = /\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b/;
-const NUMBER = /^\d[\d.,:]*(?:\s?%|am|pm)?$/i, SOMEBODY = /\b(?:Dr|Mr|Mrs|Ms|Miss|Prof(?:essor)?|Auntie?|Uncle)\.?\s*$/;
+const CALLED = /\b(?:good|black|cyber|shrove|ash|palm|easter|whit|maundy|holy|ruby|bloody|super)\s+\w+day\b|\b\w+day\s+(?:roasts?|best|school|papers?|times|mirror|mail|telegraph|club)\b/i;
+const SOMEBODY = /\b(?:Dr|Mr|Mrs|Ms|Miss|Prof(?:essor)?|Auntie?|Uncle)\.?\s*$/;
+/** A month by its name, with its capital: "may" and "march" are words. */
+const MONTH = /^(?:January|February|March|April|May|June|July|August|September|October|November|December)$/;
 
 /**
- * What a reel is called once its line `said` says `say`: `title`, with a day, a date, a sum, a number of the same thing or a Dr or a Mrs put right in it as they
+ * What a reel is called once its line `said` says `say`: `title`, with a day, a date, a sum, a time, a number of the same thing or a Dr or a Mrs put right in it as they
  * were in the line; or as it was, where one of the reel's `lines`, as they now are, still says what it says. "Monday" on paper, over a line that says Tuesday, is wrong
- * (25 Dec 2026). Any other word is let be: "Why cats purr" became "Why Kittens purr", and an appointment on 3 May one on 4 May, for its "at 3".
+ * (25 Dec 2026). Any other word is let be: "Why cats purr" became "Why Kittens purr", "April starts on Monday" was "She starts", and an appointment on 3 May one on 4 May, for its "at 3".
  */
 export function renamed(title, said, say, lines) {
-  const beside = (words, from) => {   // the word after a number, or the one before it where it is the last: "3 people", "at 7"
-    const all = words.toLowerCase().match(/[\p{L}\p{N}%:.,]*[\p{L}\p{N}%]/gu) ?? [], at = all.indexOf(from.toLowerCase());
-    return at < 0 ? null : all[at + 1] ?? all[at - 1] ?? null;
-  };
-  const name = String(title ?? ''), fact = ({ from, to, sign }) => {
-    if (sign || MONTH.test(from)) return true;
-    if (DATED.test(from)) return DATED.test(to) && !CALLED.test(name);
-    if (NUMBER.test(from)) return beside(name, from) !== null && beside(name, from) === beside(said, from);
-    return /^\p{Lu}/u.test(from) && /^\p{Lu}/u.test(to) && SOMEBODY.test(name.slice(0, Math.max(0, name.indexOf(from)))) && SOMEBODY.test(said.slice(0, Math.max(0, said.indexOf(from))));
-  };
-  const swaps = swapsIn(said, say).flatMap((swap) => (swapped(name, [{ ...swap, parts: [] }]) !== name ? [swap] : swap.parts ?? [])).filter(fact).map((swap) => ({ ...swap, parts: [] }));
-  const now = swapped(name, swaps);
+  const name = String(title ?? ''), dated = ({ text }) => MONTH.test(text) || (DATED.test(text) && !CALLED.test(name));
+  const follows = (from) => SOMEBODY.test(name.slice(0, Math.max(0, name.indexOf(from)))) && SOMEBODY.test(said.slice(0, Math.max(0, said.indexOf(from))));
+  const letters = (from) => /\b(?:dated|letter (?:of|from))\s+$/i.test(name.slice(0, Math.max(0, name.indexOf(from))));   // the day it was written, which is no day in it
+  const fact = ({ from, to, went, came }) => !letters(from) && [went, came].every((pieces) => pieces.every((piece) => piece.kind !== 'word' || dated(piece) || piece.key === 'to')) || (/^\p{Lu}/u.test(from) && /^\p{Lu}/u.test(to) && follows(from));
+  const made = (words, swaps) => swapped(words, swaps, { strictly: true });
+  const swaps = swapsIn(said, say).flatMap((swap) => (made(name, [{ ...swap, parts: [] }]) !== name ? [swap] : swap.parts ?? [])).filter(fact).map((swap) => ({ ...swap, parts: [] }));
+  const now = made(name, swaps);
   if (now === name || now.length > LIMITS.titleChars || swaps.some(({ to }) => name.toLowerCase().includes(to.toLowerCase()))) return title;
   return lines.some((line) => swapped(line, swaps) !== line) ? title : now;
 }

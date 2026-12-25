@@ -285,7 +285,15 @@ describe('a line of a reel changed by whoever made it', () => {
       ['Why do dogs bark?', 'Dogs bark to tell you someone is there.', 'They bark to tell you someone is there.'],
       ['The Great Fire of London', 'It began in a bakery in London, one night.', 'It began in a bakery in Pudding Lane, one night.'],
       ['May bank holiday', 'You may get a letter first.', 'You will get a letter first.'],
-      ['Good Friday explained', 'Come on Friday.', 'Come on Sunday.']
+      ['Good Friday explained', 'Come on Friday.', 'Come on Sunday.'],
+      ['Your £50 bill', 'You owe £50.', 'You owe nothing.'],
+      ["April's first day", 'April starts school on Monday.', 'She starts school on Monday.'],
+      ['2 tablets a day for 2 weeks', 'Take 2 tablets with water.', 'Take 3 tablets with water.', '3 tablets a day for 2 weeks'],
+      ['Open 9 to 5', 'We open 9 to 5 on weekdays.', 'We open 9 to 6 on weekdays.', 'Open 9 to 6'],
+      ['Room 12 at 12', 'Go to room 12 first.', 'Go to room 14 first.', 'Room 14 at 12'],
+      ["Mrs Green's green door", 'Ask Mrs Green for the key.', 'Ask Mrs Brown for the key.', "Mrs Brown's green door"],
+      ['Letter dated 3 May', 'Ring us before 3 May to book.', 'Ring us before 9 May to book.'],
+      ['Ring 0300 123 1234', 'Ring 0300 123 1234 today.', 'Ring 0300 123 1235 today.', 'Ring 0300 123 1235']
     ]) assert.equal(renamed(title, was, now, [now, other]), is, `${title}: ${now}`);
   });
 

@@ -32,7 +32,7 @@ describe('a wish typed in the box', () => {
       assert.deepEqual(wish(note), { language: 'english' }, note);
     assert.deepEqual(wish('How do planes fly, not in English please, in French please'), { language: 'french' });
     // whoever cannot read English says so in the same breath, and had it in English for it (25 Dec 2026)
-    for (const note of ['explain this in Spanish please, I can\'t read well in English', 'in Spanish please, my husband cannot read it in English']) assert.deepEqual(wish(note), { language: 'spanish' }, note);
+    for (const note of ['explain this in Spanish please, I can\'t read well in English', 'in Spanish please, my husband cannot read it in English', 'Spanish please, my mum cannot read it in English']) assert.deepEqual(wish(note), { language: 'spanish' }, note);
     for (const note of ['translate this letter into English please', 'I want English', 'what does this say in English please, my mum wrote it in German']) assert.deepEqual(wish(note), { language: 'english' }, note);
     for (const note of ['Why do cats purr, but not read by Hugh please', 'not read by Hugh please']) assert.deepEqual(wish(note), {}, note);
     const long = performance.now();
