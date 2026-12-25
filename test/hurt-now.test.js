@@ -48,6 +48,7 @@ test('A heart that has stopped has 999, and a baby who has died does not', () =>
     my husbands heart stopped this morning and they couldnt save him
     my wifes heart stopped at 41 and i have two little ones
     he had no pulse when i found him
+    mum went into cardiac arrest at the hospice and we let her go
     our little girls heart stopped at 34 wks
     she was born with no heartbeat and we have to choose a name
     told at 20 weeks no heartbeat how do i tell my mum
@@ -101,6 +102,7 @@ test('Nothing is said to be an emergency in a game, a film, a joke or a quarrel 
     my husband is killing me with his snoring
     im getting kicked in the ribs by baby
     drink is killing my mum
+    a boy is attacking my son every day at school
     hes battering me at darts
     my wife is beating me in the pub quiz
     theres a smell of petrol outside my house
