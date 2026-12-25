@@ -3325,6 +3325,22 @@ describe('following the words', () => {
   });
 });
 
+describe('a reel over the page, on a laptop', () => {
+  it('has its words and buttons beside its picture, wherever a reel on its own page would', () => {
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), wide = '@media (min-width: 70rem) and (max-height: 60rem), (min-width: 62rem) and (max-height: 46rem) {\n  .theatre {';
+    assert.ok(css.includes(wide));
+    const beside = css.slice(css.indexOf(wide)).split('\n}\n')[0], on = (what) => beside.includes(`html .theatre.theatre .reel:not(.is-full) > ${what}`);
+    assert.ok(on('.reel-screen { display: grid; align-content: center; grid-area: 1 / 1 / 3 / 2;') && on(':is(.reel-cap, .reel-keys, .reel-turn) { grid-column: 2;') && on(':is(.reel-keys, .reel-turn) { grid-row: 2 / 4;'), 'what stands there as it plays, and at its end');
+    assert.match(beside, /\.reel\.is-sorry:not\(\.is-full\) > \.reel-cap \{ grid-row: 1 \/ 4; \}/, 'and where it cannot be played');
+    // three keys in a row and the sound's under them, but in bigger letters, where three do not go side by side
+    const rows = [...beside.matchAll(/\n {2}(html\S* [^{]*)> \.reel-sound \{ grid-column: 1 \/ -1;/g)].map(([, which]) => which);
+    assert.equal(rows.length, 1);
+    for (const big of ['[data-size="3"]', '[data-space="2"]', '[data-space="3"]', '[data-font="opendyslexic"]']) assert.ok(rows[0].split(' .theatre')[0].includes(big), big);
+    // every rule for it leaves the whole screen alone, which has its own
+    for (const line of beside.split('\n').filter((one) => /\.reel\b/.test(one) && /\{/.test(one))) assert.match(line, /:not\(\.is-full/, line);
+  });
+});
+
 describe('who reads', () => {
   const others = ['anna', 'vera', 'stuart', 'charles', 'paul'];
   const how = sitePage('how', 'https://reels.example', { narrators: others }), plain = sitePage('how', 'https://reels.example');
