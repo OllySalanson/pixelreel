@@ -33,7 +33,7 @@ import { drawnAs, NOBODY, readYou, youAs } from './looks.js';
 import { startWhich } from './which.js';
 import { sad } from './gentle.js';
 import { MAYBE_MS, Moment, paintQuiet } from './quiet.js';
-import { alsoIn, grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
+import { alsoIn, goesUnder, grownUpTells, PROMISED, promiseOnly, troubleIn } from './trouble.js';
 import { MAYBE_UNDER, sayAgain, sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
 import { fitCanvas, PRESSED, ReelPlayer } from './player.js';
 import { askAgainIn, askedToPlay, askToPlay, CANNOT_PLAY, endOf, LONG_NAME, readable, readReel, readyWords, showOf, steadyReady, stepOf, tellUnheard, waitingFor, wholeSentences, youIn } from './reels.js';
@@ -261,7 +261,7 @@ export function startWatching() {
   const rule = promised ? 'child' : urgent?.startsWith('own-') ? urgent.slice(4) : urgent === 'harm' ? 'die' : own999 ? null : troubleIn(said);
   // a teacher or a grandparent who tells of a child: who to ring is for them. By their own words, and as the tab was told, as those are let go of once there is something to play
   const grown = grownOf(tabStorage(), id) || grownUpTells(said);
-  const also = own999 || rule === 'die' ? alsoOf(tabStorage(), id) ?? alsoIn(said) : null;   // and who hurts them, where that is said beside it
+  const also = own999 || rule ? alsoOf(tabStorage(), id) ?? (own999 ? alsoIn(said) : goesUnder(rule, said)) : null;   // and who hurts them, where that is said beside it, or money they owe
   if (urgent?.startsWith('own-')) urgent = null;
   const moment = new Moment({ said, rule, also, urgent: own999, playful: 'playful' in holder.dataset, promised });
   moment.own ||= ownHere(tabStorage(), id);   // what was typed on two lines is not in `said`, and may be a danger as well as what was typed on one

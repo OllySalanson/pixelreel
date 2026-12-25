@@ -12,6 +12,7 @@ import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
+import { owes } from './debts.js';
 import { hasOther, mayBeMore, noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
@@ -581,6 +582,8 @@ export function alsoIn(words) {
   if (heard) return whose(heard.kind, said);
   return doneTo(said, own) ? (GROWN.test(said) && !YOUNG.test(said) ? 'home' : 'child') : null;
 }
+/** What goes under `kind` where 999 does not go first: who hurts whoever wants to die, or 'debt' (debts.js) for whoever is frightened, or has nothing to live on or nowhere to go, and owes money. Or null. */
+export const goesUnder = (kind, words) => (kind === 'die' ? alsoIn(words) : ['talk', 'low', 'food', 'street'].includes(kind) && owes(words) ? 'debt' : null);
 /** What `steps` come to, all of them at once. */
 function atOnce(steps) {
   for (;;) { const { done, value } = steps.next(); if (done) return value; }

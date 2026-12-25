@@ -4300,6 +4300,10 @@ after a bar: `Ring the police now. Don't wait. {999|in danger} {101|if not}`. A 
 101 if not" broke over three lines round its keys on a phone, for somebody who had lost a child. `ringParts` and `helpLines`
 (`site/js/official.js`) take it apart, for both the page as it is drawn and the page as it goes on.
 
+**Money that is owed.** "I cant pay this im scared", over an enforcement notice, had Samaritans, Childline and the domestic abuse line, and nobody who helps with a debt (25 Dec 2026). Where who to
+ring shows for a fright, a home or food, and what they typed or the letter they put with it says that money is owed (`owes`, `site/js/debts.js`), National Debtline is there too (Advice NI in Northern Ireland):
+first beside a fright, last beside a home or food. It only adds a line, never beside a danger, and never for a child whose parents owe the money, who has Childline first as before (`goesUnder`, `site/js/trouble.js`).
+
 **Never a line that is shut without saying so.** National Debtline shut at 12:30 on 24 December 2026 until 4 January. So each line has its
 hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `site/js/open.js` works
 out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours, and one whose page gives none says
