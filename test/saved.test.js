@@ -24,6 +24,7 @@ import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
 import { fakeContext } from './fake-canvas.js';
 import { docx, para } from './word.js';
+import { isPlayful } from '../service/next.mjs';
 import { EIGHT as THINGS_TO_TRY, TRY_MORE, TRY_ONE } from './ready-fakes.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -918,6 +919,43 @@ describe('the things to try, kept ready', () => {
     say();
     await reels.judged.get(id);
     assert.equal(asks, 1);
+  });
+
+  it('is not asked about where it is one of the site\'s own questions, however often that is pressed, and is on its maker\'s list all the same', async () => {
+    const asks = [], { reels, server, makeReady } = service('our-own', { general: () => false, momentOf: async (words, { made = false } = {}) => { asks.push(made ? 'its reel' : words); return 'ordinary'; } }), local = await listening(server);
+    reels.playful = isPlayful;
+    await makeReady();
+    asks.length = 0;
+    const press = async (words) => {
+      const { id, key } = await (await tryWith(local, { notes: [words] })).json();
+      await server.written();
+      await reels.idle();
+      const play = async () => (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json();
+      await play();
+      await reels.judged.get(id);
+      const { momentAsked, momentMade } = await reels.status(id), { listed, unsaid } = await play();
+      return { momentAsked, momentMade, listed, unsaid };
+    };
+    const known = { momentAsked: 'ordinary', momentMade: 'ordinary', listed: true, unsaid: undefined };
+    for (let n = 0; n < 3; n++) assert.deepEqual(await press(TRY_ONE[0]), known);
+    assert.deepEqual(asks, []);
+    const typed = await press('how do trams work');
+    assert.deepEqual([asks, typed.momentAsked, typed.momentMade], [['how do trams work', 'its reel'], 'ordinary', 'ordinary'], 'and what anybody types themselves is');
+  });
+
+  it('writes nothing over what a line its maker changed was heard to say, while it was being found to be one of the site\'s own', async () => {
+    const { reels, makeReady, server } = service('our-own-changed', { general: () => false }), local = await listening(server);
+    await makeReady();
+    const { id } = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json();
+    await server.written();
+    await reels.idle();
+    const status = await reels.status(id);
+    reels.momentOf = async () => 'ordinary';
+    reels.playful = async () => { reels.moments.set(id, { made: 'home' }); return true; };   // heard this very moment
+    reels.judged.delete(id);
+    reels.judgeLate(status);
+    await reels.judged.get(id);
+    assert.deepEqual([reels.moment(await reels.status(id)).made, reels.moments.get(id).made], ['home', 'home']);
   });
 
   it('is asked about once, though its page was being opened as the answer came', async () => {
