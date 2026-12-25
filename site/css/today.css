@@ -120,7 +120,7 @@
    over their pictures, as the wall has it, the key took a corner of the right one */
 .first-now[data-lamp] .first-who.is-lit { background: #ffcc4d; }
 .first-now[data-lamp] .first-who:not(.is-lit) { background: #b9c3d0; }
-.first-told { grid-area: 1 / 2 / auto / 4; display: grid; align-content: center; justify-items: start; gap: 0.35rem; min-width: 0; padding-left: 0.2rem; visibility: hidden; }
+.first-told { grid-area: 1 / 2 / auto / 4; display: grid; align-content: center; justify-items: start; gap: 0.35rem; min-width: 0; padding-left: 0.2rem; visibility: hidden; pointer-events: none; }   /* it lies over two of the three until then, which are there to be pressed */
 .first-who[data-did]:nth-child(3) ~ .first-told { grid-column: 1 / 3; }
 .first-now[data-said] .first-who[data-did]:nth-child(2) { grid-column: 1; }
 .first-now[data-said] :is(.first-who:not([data-did]), .first-when > span) { visibility: hidden; }
@@ -133,7 +133,7 @@
 .first-told > p > span { visibility: visible; }
 .first-told > p::after { content: attr(data-room); content: attr(data-room) / ''; }
 .first-why { min-height: 2.75rem; max-width: 100%; padding: 0.2rem 0.9rem; }
-.first-now[data-said] .first-why { visibility: visible; }
+.first-now[data-said] .first-why { visibility: visible; pointer-events: auto; }
 .mynotes-try[data-turned] > .first-guess * { visibility: hidden; }
 /* where three in a row would leave their names too small to read, one under another */
 @container (max-width: 18rem) {

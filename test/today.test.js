@@ -112,6 +112,8 @@ describe('a question a day', () => {
       assert.doesNotMatch(all, /undefined|null|NaN/, DAYS[n]);
     }
     assert.equal((page.match(/id="([^"]+)"/g) ?? []).length, new Set(page.match(/id="([^"]+)"/g)).size, 'no two of anything on the page by one name');
+    // the place the answer has lies over two of the three until it is said: a finger went into it, and not on them
+    assert.match(css, /\n\.first-told \{[^}]*visibility: hidden; pointer-events: none; \}/);
     // what a press left there is not on the screen, nor to be pressed, behind the two the arrow brings up
     assert.ok(css.indexOf('\n.mynotes-try[data-turned] > .first-guess * { visibility: hidden; }') > css.lastIndexOf('visibility: visible'));
     // the same question is not on the page twice for whoever sees this one, and it is seen by whoever the letter's key is
