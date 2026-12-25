@@ -988,6 +988,13 @@ export function startWatching() {
     if (!moment.known || unsaid) for (const ms of HEARS_MS) setTimeout(() => hearAgain(), ms);
   };
   let unsaid = false;
+  // once it has ended, nothing changes under anybody's eyes: it is so the next time it plays, by the last thing said
+  let next = null;
+  const onceItPlays = (take) => {
+    if (!player.player?.ended) { take(); return; }
+    if (!next) root.addEventListener('reelplay', () => queueMicrotask(() => { const now = next; next = null; now(); }), { once: true });
+    next = take;
+  };
   const hearAgain = async () => {
     if (moment.known && !unsaid) return;
     try {
@@ -998,16 +1005,15 @@ export function startWatching() {
       if (play.reel) sayPaper(play);
       unsaid = play.unsaid === true;
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
-      if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
+      if (play.named) opened = { ...opened, named: true };
+      if ((moment.known || nobodys(play)) && play.reel) onceItPlays(() => player.takeEnd(endFor(play, player.show)));   // or, to whoever was sent it, that it is nobody's trouble, which is all they are told
     } catch { /* no internet for now: it ends quietly */ }
   };
   // Its end says what the reel says now (`now`, play.json's, or the answer to a line changed): a line put right was said right, and "Your answer:"
-  // under it was still the old one (24 Dec 2026). Once it has ended, nothing changes under anybody's eyes: it is so the next time it plays
+  // under it was still the old one (24 Dec 2026)
   const endAs = ({ reel, taught = null, checked = null, changed = null }) => {
-    opened = { ...opened, reel, taught, checked, changed };
-    const take = () => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); };
-    if (player.player?.ended) root.addEventListener('reelplay', () => queueMicrotask(take), { once: true });
-    else take();
+    opened = { ...opened, reel, taught, checked, changed };   // and `named`, where that was said since it was opened (hearAgain)
+    onceItPlays(() => { talks?.hush(); player.takeEnd(endFor(opened, player.show)); });
   };
   /** Whoever made it has sent a line of their own: "my dad hits me", put in a reel about a cup of tea, brings who to ring by the plain rules, as in the box, before anybody answers. */
   const lineSent = (say) => { const kind = troubleIn(say); if (kind && kind !== 'talk') heed({ moment: kind, given: moment.given || undefined }); };
@@ -1020,10 +1026,15 @@ export function startWatching() {
     endAs(now);
   };
   /**
+   * The same, for whoever was sent it, who is told nothing of what was asked: a typed question's reel that may be called by its name in a message, as neither what was asked nor
+   * what it says is anybody's trouble (`named` in play.json: mayName, service/moment.mjs), which its link shows already. Never a letter's, nor a photo's.
+   */
+  const nobodys = (play) => play.named === true && play.from?.what === 'question' && !moment.trouble && !moment.urgent && !moment.heard && moment.given === '';
+  /**
    * Whether its end may be its own pictures, large words over them: a question that is known to be an ordinary one, told of nothing sad, on a page with nobody to ring. What is not known is plain. Kept
    * off only where a film is grave, it stood over the Titanic, over "Why did my dog die?", and under "Is this happening to you?" (a reader of it, 25 Dec 2026).
    */
-  const ordinary = (play) => moment.named && moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
+  const ordinary = (play) => (maker ? moment.named : nobodys(play)) && moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent && !helped && helpBox?.hidden !== false
     && !root.querySelector('.reel-end .reel-by') && !sad(`${said} ${play.reel.title} ${play.taught ?? ''}`);
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show, label = null) {
@@ -1048,6 +1059,7 @@ export function startWatching() {
     const winds = () => moment.plays && !urgent && !helped && helpBox?.hidden !== false && !sad(`${play.reel.title} ${taught}`) && !talks?.at()?.now;
     const after = theirs ? (film ? lastStrip({ player, show, words: play.changed ? '' : sky }) : undefined) : windUpThen(bow, { player, show, home: reelieHome(cast, taught), winds, language: play.language ?? play.reel.language });
     if (taught && (!theirs || (film && !play.changed))) end.over = holding ? `. ${document.getElementById('watch-next-says').textContent}` : maker ? yours() : 'The end.';
+    if (film && !maker && holder.dataset.here === 'on') holder.querySelector('.reel-end [data-own]')?.replaceChildren(NEXT_SAYS.own);   // as at the end of one of the site's own questions
     if (end?.over && holding) end.own = { says: 'Ask your own', press: () => holder.querySelector('.reel-end [data-own]')?.click() };   // said before it, to press
     return { end, after };
   }
