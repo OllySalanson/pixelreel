@@ -573,9 +573,19 @@ export class SignIns {
   async became(address, held, again = true) {
     const { key, to } = emailOf(address), id = accountIdOf(key), doc = `signins/${id}`, found = await this.db.get(doc), of = hashOf(`${id}:${to}`);
     if (!found || (!held && found.data.back?.of !== of)) return;
+    if (held && !this.#live(found).length && (await this.db.get(`accounts/${id}`))?.data.closed) return;   // the email that says their account is closed, sent back: they are asking for nothing
     const data = { ...found.data, back: { at: this.now(), of } };
     if (!held) delete data.back;
     if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.became(address, held, false);   // it changed as it was read
+  }
+
+  /** Account `id` is closed: that emails to it were held back goes with it. When it was sent some stays, so that closing one is no way to have more sent. */
+  async closed(id, again = true) {
+    const doc = `signins/${id}`, found = await this.db.get(doc);
+    if (!found?.data.back) return;
+    const data = { ...found.data };
+    delete data.back;
+    if (!(await this.db.put(doc, data, { version: found.version })) && again) await this.closed(id, false);
   }
 
   /** Takes back the last link asked for `email`: its email could not be sent, so it does not count. */

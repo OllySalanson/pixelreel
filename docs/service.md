@@ -3309,7 +3309,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   Under it, of each kind of email (`LETTERS`), how many were sent, arrived, came back and were used. Resend tells of the middle two at `/mailed/resend`
   (`service/mailed.mjs`), once its webhook is there (`PIXELREEL_MAILED_HOOK`, [deploy.md](deploy.md)); each email is sent with its kind as a tag, and nothing but the
   count is kept, not who it was to: but that Resend holds back every email there from now on, as one came back for good or was marked as spam, stays with the sign-in asked
-  for there until one arrives or signs them in, and is said for 90 days (`SignIns.became`): it answers each as sent all the same. Whoever asks for another is told so, with the other ways in beside it (`cameBackSays`, `site/js/door.js`). Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
+  for there until one arrives or signs them in, and is said for 90 days (`SignIns.became`), or until their account is deleted: it answers each as sent all the same. Whoever asks for another is told so, with the other ways in beside it (`cameBackSays`, `site/js/door.js`). Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
   link or number taken. No email says whether it was opened.
 - **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the

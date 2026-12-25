@@ -51,6 +51,8 @@ export function offerSays(free) {
  * my back hurt" typed came back to an empty box, and nothing said (25 Dec 2026).
  */
 export const GOES_SAYS = 'With your email, what you wrote stays here. The other ways leave this page, and it goes.';
+/** The same where their number may never come, and leaving is the way in (cameBackSays). */
+export const COPY_SAYS = 'Copy what you wrote first. It goes when you leave this page.';
 
 /**
  * What the panel says as it opens for somebody signed out: why it opened (`why`, what the box said: SIGN_UP_SAYS) and
@@ -166,7 +168,7 @@ export function sayPlans(says, doc = globalThis.document) {
 /** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
 /** Of an address that Resend holds every email back from, as one came back for good or was marked as spam: it was told "Sent" each time (25 Dec 2026). */
-export const cameBackSays = (to, google) => `Our last email to ${to} came back, so this one may not come. ${google ? 'Continue with Google, or write to' : 'Write to'} hello@pixelreel.pro.`;
+export const cameBackSays = (to, google) => `Our emails to ${to} may not reach you. ${google ? 'Continue with Google, or write to' : 'Write to'} hello@pixelreel.pro.`;
 
 /**
  * What is said when signing out, or deleting the account, was not done: `how` is 'offline' (no signal), 'unreached'
@@ -823,7 +825,7 @@ export function startDoor() {
   const arrived = hash.has('in'), before = seen();
   if (arrived) {
     taken();
-    keep(null);   // a number waited for in this tab is waited for no more: its panel stood again over whoever had just come in another way, "Our last email came back" (25 Dec 2026)
+    keep(null);   // a number waited for in this tab is waited for no more: its panel stood again over whoever had just come in another way (25 Dec 2026)
     claimWanted();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
@@ -930,6 +932,7 @@ export function startDoor() {
     top.replaceChildren(...(to ? [to] : []), says);
   };
   let leaves = () => false;   // whether what is in the page's box goes as the page does (GOES_SAYS)
+  const backSays = (to) => { const google = Boolean($('account-google')); return [cameBackSays(to, google), ...(google && leaves() ? [COPY_SAYS] : [])].join(' '); };
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
     says.textContent = state === 'email' && companies.length && leaves() ? [said, GOES_SAYS].filter(Boolean).join(' ') : said;
@@ -956,7 +959,7 @@ export function startDoor() {
     if (news && kept.news) news.checked = true;
     cameBy = kept.way ?? null;
     asker = kept.asker ?? null;
-    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : heldBack ? cameBackSays(kept.to, Boolean($('account-google'))) : `Sent to ${kept.to}`, opener });
+    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : heldBack ? backSays(kept.to) : `Sent to ${kept.to}`, opener });
     keep({ open: true });
     return true;
   };
@@ -1011,7 +1014,7 @@ export function startDoor() {
       sentTo = sent.answer.to || address.value;
       heldBack = sent.answer.back === true;
       keep({ to: sentTo, heldBack: heldBack || undefined, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, asker: undefined, ...more() });
-      says.textContent = heldBack ? cameBackSays(sentTo, Boolean($('account-google'))) : !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
+      says.textContent = heldBack ? backSays(sentTo) : !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();

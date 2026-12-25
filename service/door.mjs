@@ -728,6 +728,7 @@ export class Door {
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
         const paid = await this.accounts.close(account.id);
+        await this.signIns.closed(account.id).catch((err) => this.log(`door: what is kept of a closed account's emails could not be let go of: ${err.message}`));
         this.owner?.closed(account.id, paid);
         if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');

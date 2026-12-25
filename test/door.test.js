@@ -28,7 +28,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { starters as drawnStarters } from '../scripts/starters-art.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -2232,7 +2232,7 @@ describe('the website with the front door on', () => {
   });
 
   it('has the other ways in beside the number where the email may never come, and says so after a reload too, until the address is changed', async () => {
-    const session = new Map(), answer = emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org', back: true })), says = /^Our last email to jo@example\.org came back, so this one may not come\./;
+    const session = new Map(), answer = emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org', back: true })), says = /^Our emails to jo@example\.org may not reach you\. /;
     const at = (page) => [page.elements.get('account-companies').hidden, page.elements.get('account-number').hidden, says.test(page.says.textContent)];
     const first = accountPage(answer, { session });
     try {
@@ -2251,6 +2251,21 @@ describe('the website with the front door on', () => {
       assert.deepEqual([...session.keys()], [WANTED], 'and forgets the one sent to');
     } finally {
       reloaded.put();
+    }
+  });
+
+  it('says that what they wrote goes, beside the number too, where it does and the way in leaves the page', async () => {
+    for (const goes of [true, false]) {
+      const page = accountPage(emailAnswer(() => Response.json({ sent: true, to: 'jo@example.org', back: true })));
+      try {
+        const front = startDoor();
+        front.leaves(() => goes);
+        front.signUp(SIGN_UP_SAYS.more);
+        await page.press('account-email', 'submit');
+        assert.equal(page.says.textContent, `${cameBackSays('jo@example.org', true)}${goes ? ` ${COPY_SAYS}` : ''}`);
+      } finally {
+        page.put();
+      }
     }
   });
 
@@ -2895,6 +2910,7 @@ describe('sign-in emails while Resend has trouble', () => {
     const ask = async (at, email) => { const res = await fetch(`${local}/account/email`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-forwarded-for': `203.0.113.${at}` }, body: JSON.stringify({ check: 'token', email }) }); return said(res); };
     const later = async (key) => { const doc = `signins/${accountIdOf(key)}`, { data, version } = await db.get(doc); await db.put(doc, { ...data, sent: data.sent.map((time) => time - 3_700_000) }, { version }); };   // more than an hour on, as an address is sent only so many
     const plain = (to) => [200, { sent: true, to }], back = (to) => [200, { sent: true, to, back: true }];
+    const numberFor = async (email) => { await later(email); await ask(30, email); return /^(\d{6}) is your/.exec(delivered.at(-1).subject)[1]; };
     assert.deepEqual(await ask(30, 'ned@example.org'), plain('ned@example.org'));
     await door.signIns.became('Ned@example.org', true);
     await later('ned@example.org');
@@ -2915,6 +2931,19 @@ describe('sign-in emails while Resend has trouble', () => {
     const number = /^(\d{6}) is your/.exec(delivered.at(-1).subject)[1];
     assert.equal((await post('/account/in', { email: 'ned@example.org', number }, '203.0.113.30')).status, 200);
     assert.equal((await db.get(`signins/${accountIdOf('ned@example.org')}`)).data.back, undefined);
+    // it goes with their account, and the email that says so, sent back in its turn, does not bring it back; asked for again, it may
+    await door.signIns.became('ned@example.org', true);
+    const [cookie] = (await post('/account/in', { email: 'ned@example.org', number: await numberFor('ned@example.org') }, '203.0.113.30')).headers.getSetCookie().map((one) => one.split(';')[0]), keptOf = async () => (await db.get(`signins/${accountIdOf('ned@example.org')}`)).data;
+    await door.signIns.became('ned@example.org', true);
+    assert.equal((await fetch(`${local}/account/close`, { method: 'POST', headers: { origin: BASE, cookie } })).status, 200);
+    assert.equal((await keptOf()).back, undefined);
+    assert.ok((await keptOf()).sent.length, 'how many it was sent still counts');
+    await door.signIns.became('ned@example.org', true);
+    assert.equal((await keptOf()).back, undefined, 'they are asking for nothing');
+    await later('ned@example.org');
+    assert.deepEqual(await ask(30, 'ned@example.org'), plain('ned@example.org'));
+    await door.signIns.became('ned@example.org', true);
+    assert.ok((await keptOf()).back);
     // nothing is kept of an address nobody has asked to sign in with, nor said of for ever
     await door.signIns.became('kit@example.org', true);
     assert.equal(await db.get(`signins/${accountIdOf('kit@example.org')}`), null);
