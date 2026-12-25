@@ -131,7 +131,7 @@ const usual = speechify ? 'imogen' : 'peter';
 // that is paid for is counted against, and the database its accounts and sums are kept in (db.mjs).
 let doorSet = null;
 try {
-  doorSet = doorSettings(process.env);
+  doorSet = doorSettings(process.env, log);
 } catch (err) {
   log(`the front door stays off: ${err.message}`);
 }

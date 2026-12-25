@@ -1,7 +1,7 @@
 // The page an account is deleted on (/account/delete, site/pages/delete.html), where the front door is on. What goes stands in a skip,
 // and what stays on a ledge: a tick puts the reels they made in the skip too. It was three steps to another page, which called it closing,
 // and said only under them that the reels stay (24 Dec 2026). door.js brings this in, and gives it `door` (startDoor).
-import { OUT_SAYS } from './door.js';
+import { notDoneSays, OUT_SAYS, UNSURE_SAYS } from './door.js';
 import { forgetReel } from './kept.js';
 import { deleteMine, MINE_TOGETHER, mineStorage, readAway, readMine, readWith, unreached } from './mine.js';
 import { reach } from './older.js';
@@ -29,9 +29,9 @@ export const UNLISTED_SAYS = 'The list of your reels did not load. Delete your a
 /** What is said of money where deleting an account got no answer, and it has gone: what they paid ended before it did. */
 const UNHEARD_SAYS = { paid: 'Nothing more will be taken.', unknown: 'If you paid, nothing more will be taken.' };
 /** The question, which says again what becomes of the reels. */
-export const sureSays = (n, too) => (too ? `Delete your account and your ${n ? many(n) : 'reels'}?` : n ? `Delete your account, and leave your ${many(n)} up?` : 'Delete your account?');
+export const sureSays = (n, too) => (too ? `Delete your account and ${n ? `your ${many(n)}` : 'any reels made here'}?` : n ? `Delete your account, and leave your ${many(n)} up?` : 'Delete your account?');
 /** Said once it is done, where they asked for their reels to go and none was listed. */
-const ANY_SAYS = ' Any reels you made here are deleted too. Our spare copy goes in 7 days.';
+const ANY_SAYS = ' Any reels made here are deleted too. Our spare copy goes in 7 days.';
 
 export function startLeaving(door, { clock = () => performance.now(), forget = forgetReel, ask = (...how) => fetch(...how) } = {}) {
   const $ = (id) => document.getElementById(id), page = $('leaving'), part = $('leave-in'), says = $('leave-says');
@@ -52,7 +52,7 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     if (!question.hidden) [$('leave-pay').textContent, $('leave-back').textContent] = money();
     $('leave-reels').hidden = none;
     $('leave-named').textContent = n ? `Your ${many(n)}` : 'Any reels you made';
-    $('leave-which').textContent = `Delete ${n ? `my ${many(n)}` : 'any reels I made here'} too`;
+    $('leave-which').textContent = `Delete ${n ? `my ${many(n)}` : 'any reels made here'} too`;
     $('leave-stay').textContent = staySays(n, all);
     $('leave-sure').textContent = sureSays(n, all);
     yes.textContent = all ? 'Yes, delete it all' : 'Yes, delete it';
@@ -122,11 +122,13 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     const done = why ? null : await door.leave({ closing: true });
     busy = false;
     for (const key of [yes, no]) key.disabled = false;
-    if (done?.closed) { paint(); gone(went, all ? 0 : left, done.unheard ? unheard(done) : done, all); return; }
+    if (done?.closed) { if (!all) paint(); gone(went, all ? 0 : left, done.unheard ? unheard(done) : done, all); return; }
     sure(false);
     paint();
     const so = went ? `${went === 1 ? 'One reel is' : `${went} reels are`} gone. ` : '';
-    says.textContent = why ? `${so}${left === 1 ? 'One reel' : left ? `${left} reels` : 'Your reels'} would not go, so your account is still here. ${why === 'unreached' ? unreached(navigator.onLine) : 'Try again in a minute.'}` : `${so}${done.said}`;
+    // with none on the list still up, it is one on no list that would not go: what the account itself would be answered with is said, or whoever has the tablet, its signal turned off, learns that there is one
+    says.textContent = left && why ? `${so}${left === 1 ? 'One reel' : `${left} reels`} would not go, so your account is still here. ${why === 'unreached' ? unreached(navigator.onLine) : 'Try again in a minute.'}`
+      : `${so}${done?.said ?? (why === 'unreached' ? UNSURE_SAYS : notDoneSays('failed', { closing: true }))}`;
   });
 
   /** What they pay, and until when they may have it back, in words (`back`); null where it could not be asked. */

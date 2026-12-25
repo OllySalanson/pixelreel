@@ -665,8 +665,14 @@ export const SIGNED_SAYS = {
 /** What the panel says of `how` a sign-in with `company` went (SIGNED_SAYS): `no` for anything it does not know. */
 export const signedSays = (how, company) => (Object.hasOwn(SIGNED_SAYS, how) ? SIGNED_SAYS[how] : SIGNED_SAYS.no).replace('{company}', Object.hasOwn(COMPANIES, company) ? COMPANIES[company] : 'That');
 
-/** Whether this is somebody else's app showing the page (a link pressed in Facebook or Instagram): Google signs nobody in there, and its key, the first and biggest, led to an error page of Google's with no way on but Back (25 Dec 2026). Not our own page on an iPhone's home screen (`standalone`), which names no Safari either. */
-export const inApp = ({ userAgent = '', standalone = false } = {}) => /\bFBA[NV]\b|FB_IAB|Instagram|; wv\)/.test(userAgent) || (/iPhone|iPad|iPod/.test(userAgent) && !/Safari\//.test(userAgent) && !standalone);
+/**
+ * What is said where no more sign-in emails can go today (`error`, which names the company `instead`) and that company's key is not on the page, as Google's is not inside another
+ * app: the one that is there (`way`), or none of them.
+ */
+export const roomSays = (error, instead, way) => (way === instead ? error : way ? error.replace(COMPANIES[instead], COMPANIES[way]) : error.replace(`Continue with ${COMPANIES[instead]}, or come`, 'Come'));
+
+/** Whether this is somebody else's app showing the page (a link pressed in Facebook or Instagram): Google signs nobody in there, and its key, the first and biggest, led to an error page of Google's with no way on but Back (25 Dec 2026). Not our own page on an iPhone's home screen (`standalone`), which names no Safari either; nor Google's own app (GSA). */
+export const inApp = ({ userAgent = '', standalone = false } = {}) => !/\bGSA\//.test(userAgent) && (/\bFBA[NV]\b|FB_IAB|Instagram|; wv\)/.test(userAgent) || (/iPhone|iPad|iPod/.test(userAgent) && !/Safari\//.test(userAgent) && !standalone));
 
 let door = null, doorOf = null;
 
@@ -1031,8 +1037,9 @@ export function startDoor() {
         sent = await post('/account/email', { ...given(), check: token });
       }
       // no room for it today: the company's button is there to press, with nothing under it that cannot work
-      const instead = sent.answer.instead && $(`account-${sent.answer.instead}`);
-      if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
+      const { instead } = sent.answer, there = instead && (companies.find(({ name }) => name === instead) ?? companies[0]);
+      if (there) { says.textContent = roomSays(sent.answer.error, instead, there.name); show('company'); there.button.focus(); return; }
+      if (instead) sent.answer.error = roomSays(sent.answer.error, instead);
       // sent a moment ago (sent: "Sent already. Wait a minute."), or as many as may be, the last still good: its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
         if (step === 'number' && !sent.answer.meant) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }

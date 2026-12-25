@@ -5,7 +5,8 @@ import { describe, it } from 'node:test';
 import { leaveSays, skipRows } from '../service/leave.mjs';
 import { sitePage } from '../service/site.mjs';
 import { many, startLeaving, staySays, sureSays, UNLISTED_SAYS } from '../site/js/delete.js';
-import { OUT_SAYS } from '../site/js/door.js';
+import { notDoneSays, OUT_SAYS, UNSURE_SAYS } from '../site/js/door.js';
+import { MINE_WITH } from '../site/js/mine.js';
 import { daySays } from '../site/js/till.js';
 import { onPage, settle } from './small-page.js';
 
@@ -64,9 +65,9 @@ describe('the page an account is deleted on', () => {
     });
     await onPage(page(), { address: '/account/delete', stored: made(0), answer: () => Response.json({}) }, async ({ $ }) => {
       await woken(doorWith());
-      assert.deepEqual([$('leave-reels').hidden, $('leave-which').textContent, $('leave-named').textContent, $('leave-sure').textContent], [false, 'Delete any reels I made here too', 'Any reels you made', 'Delete your account?'], 'with none listed it is asked all the same, as one that showed who to ring is on no list');
+      assert.deepEqual([$('leave-reels').hidden, $('leave-which').textContent, $('leave-named').textContent, $('leave-sure').textContent], [false, 'Delete any reels made here too', 'Any reels you made', 'Delete your account?'], 'with none listed it is asked all the same, as one that showed who to ring is on no list');
       await $('leave-too').press();
-      assert.deepEqual([$('leave-sure').textContent, $('leave-reel').parentElement.id], ['Delete your account and your reels?', 'leave-goes']);
+      assert.deepEqual([$('leave-sure').textContent, $('leave-reel').parentElement.id], ['Delete your account and any reels made here?', 'leave-goes']);
     });
     assert.deepEqual([many(1), staySays(1, false), sureSays(1, true)], ['reel', 'Not ticked, it stays up: anybody with its link can still watch.', 'Delete your account and your reel?']);
   });
@@ -126,7 +127,28 @@ describe('the page an account is deleted on', () => {
     }
     assert.deepEqual([seen[0], seen[2]], [seen[1], seen[3]], 'or whoever deletes it on the family tablet would be told that somebody made one');
     assert.match(seen[0][2], /any made here that are not in Your reels/);
-    assert.match(seen[2][5], /Any reels you made here are deleted too/);
+    assert.match(seen[2][5], /Any reels made here are deleted too/);
+  });
+
+  it('never gives one on no list away by how it fails, and leaves the reels in the skip once they have gone', async () => {
+    const secret = { id: id('away'), key: 'its-key', made: 5 }, JO_OF = { signedIn: true, email: 'jo@example.org', of: 'jos-mark' };
+    // no signal: what is said is what deleting the account alone says then
+    for (const [listed, answer, said] of [[0, () => { throw new TypeError('no network'); }, UNSURE_SAYS], [0, () => new Response('', { status: 500 }), notDoneSays('failed', { closing: true })], [2, (path) => (path.includes(secret.id) ? new Response('', { status: 500 }) : Response.json({ deleted: true })), `2 reels are gone. ${notDoneSays('failed', { closing: true })}`]]) {
+      await onPage(page(), { address: '/account/delete', stored: { ...made(listed), 'pixelreel-mine-away': JSON.stringify([secret]) }, answer: () => Response.json({}) }, async ({ $ }) => {
+        const door = doorWith();
+        await woken(door, { ask: async (path) => answer(path) });
+        await $('leave-too').press(); await $('leave-go').press(); await $('leave-yes').press(); await settle();
+        assert.deepEqual([$('leave-says').textContent, door.asked], [said, []]);
+      });
+    }
+    // and once it is all gone, whose list this was goes from the device: the reels were drawn back among what stays, under "Your 2 reels are deleted too" (25 Dec 2026)
+    for (const listed of [2, 0]) await onPage(page(), { address: '/account/delete', stored: { ...made(listed), [MINE_WITH]: JSON.stringify({ of: 'jos-mark' }) }, answer: () => Response.json({}) }, async ({ $ }) => {
+      const door = doorWith(JO_OF), leave = door.leave;
+      door.leave = async (how) => { localStorage.removeItem(MINE_WITH); return leave(how); };
+      await woken(door, { ask: async () => Response.json({ deleted: true }) });
+      await $('leave-too').press(); await $('leave-go').press(); await $('leave-yes').press(); await settle();
+      assert.deepEqual([$('leave-title').textContent, $('leave-reel').parentElement.id], ['It is gone.', 'leave-goes'], `${listed} listed`);
+    });
   });
 
   it('keeps the account where a reel would not go, says so, and has the rest gone at the next press', async () => {

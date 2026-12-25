@@ -28,7 +28,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { starters as drawnStarters } from '../scripts/starters-art.mjs';
-import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS, inApp } from '../site/js/door.js';
+import { ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, addressIn, answerTo, cameBackSays, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, COPY_SAYS, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, LINK_SAYS, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, roomSays, sayPlans, SIGN_IN_KEPT, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS, GOES_SAYS, inApp } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -81,7 +81,9 @@ describe('the front door\'s settings', () => {
     assert.deepEqual({ without: set.without, plans: set.plans, pot: set.pot, stop: set.stop, google: set.google }, { without: null, plans: { free: null }, pot: null, stop: null, google: null });
     assert.equal(set.perConnection, 40);
     assert.deepEqual([set.mails, doorSettings({ ...on, PIXELREEL_MAILS_A_DAY: ' 1000 ' }).mails], [undefined, 1000], 'and as many emails a day as Resend sends for nothing, till another number is set');
-    for (const wrong of ['0', '-5', 'lots', '1,000', '50000000']) assert.throws(() => doorSettings({ ...on, PIXELREEL_MAILS_A_DAY: wrong }), /PIXELREEL_MAILS_A_DAY must be a whole number/);
+    const told = [];
+    assert.deepEqual(['1,000', '0', '-5', 'lots', '50000000'].map((said) => doorSettings({ ...on, PIXELREEL_MAILS_A_DAY: said }, (words) => told.push(words)).mails), [1000, undefined, undefined, undefined, undefined], 'and a slip in it never shuts the door');
+    assert.deepEqual(told.map((words) => /must be a whole number of emails, such as 1000, not "(.*)": 100 a day it is/.exec(words)?.[1]), ['0', '-5', 'lots', '50000000']);
   });
 
   it('say what is missing or wrong, so the service can stay off and say why', () => {
@@ -2429,6 +2431,11 @@ describe('the website with the front door on', () => {
     }
   });
 
+  it('names the way that is there instead, where Google\'s key is not, as inside another app', () => {
+    const words = 'Sign-in emails have run out for today. Continue with Google, or come back tomorrow.';
+    assert.deepEqual([roomSays(words, 'google', 'google'), roomSays(words, 'google', 'facebook'), roomSays(words, 'google')], [words, words.replace('Google', 'Facebook'), 'Sign-in emails have run out for today. Come back tomorrow.']);
+  });
+
   it('asks for the number of an email sent a moment ago, saying so', async () => {
     const page = accountPage(emailAnswer(() => Response.json({ error: EMAIL_SAYS.often, sent: true, to: 'jo@example.org' }, { status: 422 })));
     try {
@@ -2476,7 +2483,7 @@ describe('the website with the front door on', () => {
     const PHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ', ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36';
     const inside = [`${PHONE}Mobile/15E148 [FBAN/FBIOS;FBAV/500.0.0;FBDV/iPhone16,1]`, `${PHONE}Mobile/15E148 Instagram 350.0.0`, `${PHONE}Mobile/15E148`, ANDROID, `${ANDROID.replace('; wv', '')} [FB_IAB/FB4A;FBAV/500.0;]`];
     assert.deepEqual(inside.map((userAgent) => inApp({ userAgent })), inside.map(() => true));
-    const browsers = [`${PHONE}Version/18.5 Mobile/15E148 Safari/604.1`, `${PHONE}CriOS/131.0.0.0 Mobile/15E148 Safari/604.1`, ANDROID.replace('; wv', '').replace('Version/4.0 ', ''), 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15', ''];
+    const browsers = [`${PHONE}Version/18.5 Mobile/15E148 Safari/604.1`, `${PHONE}CriOS/131.0.0.0 Mobile/15E148 Safari/604.1`, ANDROID.replace('; wv', '').replace('Version/4.0 ', ''), 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15', `${ANDROID} GSA/15.50.40.28.arm64`, ''];
     assert.deepEqual([...browsers.map((userAgent) => inApp({ userAgent })), inApp({ userAgent: `${PHONE}Mobile/15E148`, standalone: true }), inApp()], [...browsers.map(() => false), false, false], 'nor on our own page on an iPhone\'s home screen');
     for (const userAgent of [inside[1], browsers[0]]) {
       const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: false }) : signedInAnswer(path)), { userAgent });

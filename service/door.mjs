@@ -75,18 +75,19 @@ export function poundsOf(value, name) {
   return Math.round(Number(said) * 100);
 }
 
-/** How many emails may go in a day, as set; undefined where it is not, as on Resend's free plan. Throws for anything else. */
-const mailsOf = (value) => {
-  const said = String(value ?? '').trim();
-  if (said && !/^[1-9]\d{1,5}$/.test(said)) throw new Error(`PIXELREEL_MAILS_A_DAY must be a whole number of emails, such as 1000, not "${said}"`);
-  return said ? Number(said) : undefined;
+/** How many emails may go in a day, as set (`value`); undefined where it is not, or is no number of them, as on Resend's free plan: never the end of the door, through which whoever pays stops paying. */
+export const mailsOf = (value, log = () => {}) => {
+  const said = String(value ?? '').replace(/[\s,]/g, '');
+  if (/^[1-9]\d{1,5}$/.test(said)) return Number(said);
+  if (said) log(`PIXELREEL_MAILS_A_DAY must be a whole number of emails, such as 1000, not "${said}": 100 a day it is`);
+  return undefined;
 };
 
 /**
  * The front door's settings, from `env`: null where it is off. Throws an Error that says what is missing or wrong, for
  * the service to say in its log, where it is switched on but cannot work: then it stays off, as live is now.
  */
-export function doorSettings(env) {
+export function doorSettings(env, log) {
   if (env.PIXELREEL_DOOR !== '1') return null;
   const need = (name) => {
     if (!env[name]) throw new Error(`${name} is not set`);
@@ -117,7 +118,7 @@ export function doorSettings(env) {
     facebook: env.PIXELREEL_FACEBOOK_APP_ID || env.PIXELREEL_FACEBOOK_SECRET ? { appId: need('PIXELREEL_FACEBOOK_APP_ID'), appSecret: need('PIXELREEL_FACEBOOK_SECRET') } : null,
     microsoft: env.PIXELREEL_MICROSOFT_CLIENT_ID || env.PIXELREEL_MICROSOFT_SECRET ? { clientId: need('PIXELREEL_MICROSOFT_CLIENT_ID'), clientSecret: need('PIXELREEL_MICROSOFT_SECRET') } : null,
     mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
-    mails: mailsOf(env.PIXELREEL_MAILS_A_DAY),
+    mails: mailsOf(env.PIXELREEL_MAILS_A_DAY, log),
     without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
     plans,
     perConnection: connection ? Number(connection) : PER_CONNECTION,
