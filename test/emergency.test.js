@@ -222,7 +222,7 @@ describe('a question that is itself an emergency', () => {
   it('keeps what a paper itself tells somebody to do with the 999, and not that none is needed', () => {
     const says = (say) => { const sheet = lips(); sheet.scenes[0].say = say; return openingOn(NOW, sheet, [], { beside: true })[0].say; };
     for (const say of ['If he is not breathing, call 999 and push hard on his chest.', 'If she does not wake up, ring 999 and put her on her side.', "If they don't answer you, call 999 straight away."]) assert.equal(says(say), `${NOW} ${say}`);
-    for (const say of ['Only call 999 if it gets worse.', 'If it is mild, you do not need A&E.', 'Do not call 999 unless he stops breathing.']) assert.equal(says(say), NOW);
+    for (const say of ['If he is not better in two days, go back to A&E.', 'If you are not sure, ring 111 before you go to A&E.', 'Only call 999 if it gets worse.', 'If it is mild, you do not need A&E.', 'Do not call 999 unless he stops breathing.']) assert.equal(says(say), NOW);
   });
 
   it('opens with as much of what scene 1 said as the player takes, and in another country on its own number', () => {
