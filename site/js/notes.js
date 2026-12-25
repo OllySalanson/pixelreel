@@ -693,12 +693,12 @@ export const penned = (clip, open, { join = joinPictures, thumb = thumbOf, spots
  * they see it do so before the photo is shown anywhere, or sent. What else had to be said of it still is. False where the photo may not go in after all, its name
  * rubbed out and no picture made of that.
  */
-export async function penFirst(clip, { first = 0, look = spotsOn, open = blackOut, drawn = pagesOf, ...how } = {}) {
+export async function penFirst(clip, { first = 0, theirs = {}, look = spotsOn, open = blackOut, drawn = pagesOf, ...how } = {}) {
   const { told } = clip, pdf = clip.type === 'application/pdf';
   try {
     const pages = pdf ? await drawn(clip.file) : clip.pages ?? [clip.file];
     // it opens over the first page with a name on it, and the rest are looked at while they watch: two photos kept a slow phone seven seconds (24 Dec 2026)
-    const later = (pages ?? []).slice(first).map((file, i) => ({ page: first + i, found: look([file]).then((found) => found.map((one) => ({ ...one, page: first + i })), () => []) }));
+    const later = (pages ?? []).slice(first).map((file, i) => ({ page: first + i, found: look([file], undefined, theirs).then((found) => found.map((one) => ({ ...one, page: first + i })), () => []) }));
     let spots = [];
     while (later.length && !spots.length) spots = await later.shift().found;
     if (!spots.length) return true;
@@ -995,6 +995,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   /** Once nothing is, whatever was begun meanwhile. */
   const clippedOn = async () => { for (let last = null; last !== clipping;) { last = clipping; await last; } };
   let joining = false;   // while the reel being asked for is the one they signed in to make
+  let letter = {};   // whose the letter in the box is, as its pages said so far (spotsOn): its next page may have only their name
   let clipped = cameWith && { ...cameWith, thumb: null };   // the photo or PDF given with it: { file, type, name, thumb }
   // An emergency, said over everything else about the reel, and at once: before the service is asked, or whether it can be reached
   // (urgent.js). As somebody types it waits until they stop, or "my chest" would be told 999 on its way to "my chest of drawers".
@@ -1864,7 +1865,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
       const given = { file: held.file, type: held.type, name: file.name ?? '', told: [told, shut].filter(Boolean).join(' '), ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
       if (pages.length || fileKindOf(given.type) === 'pdf') {
-        const slow = setTimeout(() => { says.textContent = 'One moment.'; }, 500), goes = await penFirst(given, { first: were });
+        const slow = setTimeout(() => { says.textContent = 'One moment.'; }, 500), goes = await penFirst(given, { first: were, theirs: were ? letter : letter = {} });
         clearTimeout(slow);
         says.textContent = '';
         if (!goes) { tell(UNBLACKED_SAYS); return; }
