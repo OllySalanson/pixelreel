@@ -5,6 +5,8 @@
 - **The pictures say what the rules mean, before a word is read**: a wolf in a sheep's coat (use it for good), a dog with half a slipper on somebody's lead (your reels are
   yours), a baby whose cake says 90 (check what matters), a snail with a parcel (no promises), one trolley with every toilet roll in the shop and a sign that says 2 each
   (fair use), and a finger on a bus's Stop bell (if you pay).
+- **The one long rule, about paying, is in short pieces**, each from its first words in bold, so how to stop is found without reading how to pay. All of eight readers had
+  called it a lump.
 - **The last square is empty: "Questions?"**, with the address to write to.
 - **Not one word of the terms has changed.** They are written where they were, `site/pages/terms.md`, and a test holds the page to it: every rule of it is
   there in its own words, each with a picture. Who sells it stands where it did, at the very end.
