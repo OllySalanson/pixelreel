@@ -9,9 +9,10 @@ const NAMES = { groups: [{ group: 'animals', title: 'Animals', names: ['penguin'
 const PICTURES = { pictures: Object.fromEntries(['penguin', 'dog', 'hot-dog', 'snowman', 'zebra', 'granny'].map((name) => [name, ROWS])) };
 
 /** The page open at `address`, `gone(path)` true for what does not come. */
-async function onBank({ address = '/bank', gone = () => false, online = true }, work) {
+async function onBank({ address = '/bank', gone = () => false, waits = () => null, online = true }, work) {
   const answer = async (path) => {
     if (gone(path)) throw new TypeError('Failed to fetch');
+    await waits(path);
     return Response.json(path.endsWith('names.json') ? NAMES : path.endsWith('words.json') ? { words: { dog: 'a puppy' } } : PICTURES);
   };
   const frames = [], stands = {
@@ -55,7 +56,7 @@ describe('the picture bank\'s page', () => {
       assert.match($('bank-loading').textContent, /^You are not online\./);
       await find('dog');
       assert.match($('bank-found').textContent, /^You are not online\./, 'under the box they are typing in');
-      assert.equal(asks('names.json'), 2);
+      assert.equal(asks('names.json'), 1, 'and with no internet nothing is asked at each letter');
       off = false;
       tell('online');
       await settle();
@@ -63,6 +64,30 @@ describe('the picture bank\'s page', () => {
       assert.match($('bank-found').textContent, /^\d+ pictures?$/);
       assert.equal($('bank-loading') ?? null, null, 'and the shelves stand where the line was');
     });
+  });
+
+  it('asks once more where the internet comes back while the first ask is still on the line that had gone', async () => {
+    // "online" was heard while it was asking, and let go; then that ask failed, and nothing asked again until somebody typed (25 Dec 2026)
+    const lost = [];
+    await onBank({ waits: (path) => (lost.length < 2 && /names|cartoon/.test(path) ? new Promise((_, no) => { lost.push(() => no(new TypeError('Failed to fetch'))); }) : null) }, async ({ $, tell, asks }) => {
+      assert.deepEqual([asks('names.json'), asks('cartoon.json'), lost.length], [1, 1, 2]);
+      tell('online');
+      await settle();
+      assert.deepEqual([asks('names.json'), asks('cartoon.json')], [1, 1], 'it may still come');
+      for (const no of lost) no();
+      await settle();
+      assert.deepEqual([asks('names.json'), asks('cartoon.json'), $('bank-loading') ?? null, $('daft').querySelector('.daft-says').textContent], [2, 2, null, '']);
+    });
+  });
+
+  it('reads a word as another only with every word there to look in', async () => {
+    // "puppy" was read as "poppy" where the other words could not be fetched: the dog is found by one of them (25 Dec 2026)
+    await onBank({ gone: (path) => path.endsWith('words.json') }, async ({ $, find }) => {
+      await find('dogg');
+      assert.equal($('bank-results').hidden, true);
+      assert.doesNotMatch($('bank-found').textContent, /Did you mean/);
+    });
+    await onBank({}, async ({ $, find }) => { await find('snowmann'); assert.equal($('bank-found').textContent, 'Did you mean snowman? 1 picture'); });
   });
 
   it('asks again for the cartoon\'s pictures at a press, and takes back that they could not be fetched', async () => {

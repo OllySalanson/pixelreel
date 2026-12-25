@@ -6,7 +6,7 @@ import { readPictures } from '../service/bank.mjs';
 import { daftPictures } from '../service/daft.mjs';
 import { GROUP_NAME, GROUP_TITLES, groupTitle, OWN_NOT_SHOWN, OWN_SHELVES, readShelf, SHELF_FILES, shelfFile, shelfGroup, shelfNames, shelfWords } from '../service/shelf.mjs';
 import { sitePage } from '../service/site.mjs';
-import { fits, found, hayOf, meantBy, nameWords, pictureLabel, picturePixels, searchForms, searchIn, wordsIn } from '../site/js/bank.js';
+import { fits, found, hayOf, meantBy, NEVER_MEANT, nameWords, pictureLabel, picturePixels, searchForms, searchIn, wordsIn } from '../site/js/bank.js';
 import { ICONS } from '../src/icons.js';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
@@ -81,7 +81,8 @@ describe('the picture bank as the website shows it', () => {
     assert.equal(JSON.stringify(words).includes('"rows"'), false, 'no picture in the words');
     assert.equal(sent.includes('"rows"'), false, 'no picture in the names');
     assert.deepEqual(shelfFile(shelf, 'names'), names);
-    assert.deepEqual(shelfFile(shelf, 'words'), { words });
+    assert.deepEqual(shelfFile(shelf, 'words'), { called: shelfWords(shelf).called, words });
+    for (const word of ['bicycle', 'television', 'aeroplane']) assert.ok(shelfWords(shelf).called.split(' ').includes(word), word);
     assert.deepEqual(shelfFile(shelf, first.group), { group: first.group, pictures });
     assert.equal(shelfFile(shelf, 'no-such-group'), null);
     assert.equal(shelfFile(shelf, 'index'), null, 'the names have a new address, as a browser keeps /bank/index.json, in its old shape, for five minutes');
@@ -136,7 +137,7 @@ describe('the picture bank\'s page', () => {
 
   it('finds everyday things, two things at once, and a word spelt as it sounds', () => {
     // the bank's own words as the page has them: until 25 Dec 2026 all of the second and third kinds were told that nobody had drawn it
-    const all = readShelf().groups.flatMap((group) => group.things).map((thing) => [thing[0], hayOf(thing)]), words = wordsIn(all);
+    const all = readShelf().groups.flatMap((group) => group.things).map((thing) => [thing[0], hayOf(thing)]), words = wordsIn(all, shelfWords(readShelf()).called.split(' '));
     const search = (query) => searchIn(query, all, () => words), first = (query) => search(query).hits[0];
     for (const name of ['dog', 'cat', 'house', 'car', 'sun', 'apple', 'phone', 'washing machine', 'piggy bank', 'games controller']) assert.equal(first(name), name.replace(' ', '-'), name);
     assert.deepEqual(search('cats and dogs').hits.slice(0, 2), ['cat', 'dog']);
@@ -149,7 +150,19 @@ describe('the picture bank\'s page', () => {
     // and nothing is guessed at where nothing is near: another thing altogether helps nobody
     for (const query of ['suicide', 'mortgage', 'quokka', 'superman', 'laura', 'perro', 'xyz', 'asdfgh']) assert.deepEqual(search(query), { hits: [], meant: null }, query);
     assert.deepEqual(search(''), { hits: [], meant: null });
+    // plurals, words run together or apart, a word before the thing, and the everyday things' other names
+    for (const [query, name] of Object.entries({ dolfins: 'dolphin', dinosors: 'dinosaur', rabits: 'rabbit', monkys: 'monkey', nife: 'knife', bycicle: 'bike', televison: 'tv', aeroplain: 'plane', 'star fish': 'starfish', 'light house': 'lighthouse', 'snow man': 'snowman', 'the moon': 'moon', 'a bear': 'bear', 'my dog': 'dog', 'a boy on a bike': 'bike' })) assert.equal(first(query), name, query);
+    assert.deepEqual([search('hot dog').hits, search('cup of tea').hits.length < 5], [['hot-dog'], true], 'and where a picture is called just that, not 36 more');
     assert.equal(meantBy('elefant', wordsIn([['giraffe', ' giraffe ']])), null);
+  });
+
+  it('is never unkind: no name, faith or cry is read as a thing, and nobody is answered with a bin', () => {
+    // found by typing 1,100 words into it before it went in, 25 Dec 2026: "louise" was asked whether she meant louse, "allah" was given a carbonara,
+    // "black girl" a black bin, and "hit me" 114 pictures, a meal first
+    const shelf = readShelf(), all = shelf.groups.flatMap((group) => group.things).map((thing) => [thing[0], hayOf(thing)]), words = wordsIn(all, shelfWords(shelf).called.split(' ')), search = (query) => searchIn(query, all, () => words);
+    for (const query of ['allah', 'halal', 'louise', 'louie', 'harry', 'tommy', 'nancy', 'nigel', 'adam', 'tina', 'choking', 'raped', 'slapped', 'hanged', 'scared', 'queer', 'bullying', 'miscarry', 'crying', 'sister', 'black girl', 'black man', 'brown boy', 'fat girl', 'old man', 'gay man', 'hit me', 'kill me', 'hurt me', "you're"]) assert.deepEqual(search(query), { hits: [], meant: null }, query);
+    const said = [...NEVER_MEANT].filter((word) => search(`${word}q`).meant === word);
+    assert.deepEqual(said, []);
   });
 
   it('carries its own script and style, and no other page does', () => {

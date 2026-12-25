@@ -17,7 +17,7 @@ import { EVERYBODY } from '../site/js/seats.js';
  */
 export const GROUP_TITLES = {
   'animals-land': 'Animals',
-  myth: 'Myths and magic',
+  myth: 'Stories, faith and magic',
   'food-made': 'Food and drink',
   space: 'Space',
   'animals-air-water': 'Birds, bugs and sea life',
@@ -84,7 +84,7 @@ export const OWN_NOT_SHOWN = ['woman', 'man', 'girl', 'boy', 'baby', 'person', '
 
 /** What each of the player's icons is, as the library says of its own things. */
 const ICON_SAYS = {
-  bread: 'a loaf of bread', cup: 'a cup of coffee on its saucer', egg: 'a fried egg', moon: 'a new Moon', rocket: 'a rocket', star: 'a gold star', music: 'a note of music', shirt: 'a T-shirt', trophy: 'a gold cup, for winning',
+  bread: 'a slice of bread', cup: 'a cup of coffee on its saucer', egg: 'a fried egg', moon: 'a crescent Moon', rocket: 'a rocket', star: 'a gold star', music: 'a note of music', shirt: 'a T-shirt', trophy: 'a gold cup, for winning',
   bell: 'a gold bell', bin: 'a rubbish bin', gift: 'a present with a bow', key: 'a gold key', lightbulb: 'a light bulb', tap: 'a dripping tap', bolt: 'a bolt of lightning', cloud: 'a cloud', fire: 'a flame', rain: 'rain from a cloud', sun: 'the Sun',
   thermometer: 'a thermometer', water: 'a drop of water', world: 'the Earth', apple: 'a red apple', bottle: 'a bottle', bowl: 'a bowl', pan: 'a pan', eye: 'an eye', heart: 'a red heart', tooth: 'a tooth', battery: 'a battery, nearly full', camera: 'a camera',
   plug: 'a plug', wifi: 'the sign for wifi', book: 'an open book', pencil: 'a pencil', pill: 'a pill', cog: 'a cog', basket: 'a shopping basket', chart: 'a bar chart', money: 'a gold pound coin', hourglass: 'a sand timer', shield: 'a shield',
@@ -144,11 +144,14 @@ export const shelfNames = (shelf) => ({
   groups: shelf.groups.map(({ group, title, place, things }) => ({ group, title, ...(place ? { place } : {}), names: things.map(([name]) => name) }))
 });
 
+/** What else the player's own are called, one line of words, each once: a bike is a bicycle, and a tv a television, and those are what somebody spells by ear (meantBy, site/js/bank.js). */
+const calledOf = ({ own }) => [...new Set([...own].flatMap((name) => ownPicture(name).words).flatMap((words) => words.toLowerCase().split(/[^a-z]+/)))].filter((word) => word.length > 3).join(' ');
+
 /**
- * The words that find each picture besides its name (/bank/words.json), sent once a visitor goes to search: { words },
+ * The words that find each picture besides its name (/bank/words.json), sent once a visitor goes to search: { words, called },
  * each picture's by its name, what it is and its other words as one line, as the search looks in them (hayOf, site/js/bank.js).
  */
-export const shelfWords = (shelf) => ({ words: Object.fromEntries(shelf.groups.flatMap(({ things }) => things.map(([name, says, words]) => [name, [says, ...words].join(' ').trim()]))) });
+export const shelfWords = (shelf) => ({ called: calledOf(shelf), words: Object.fromEntries(shelf.groups.flatMap(({ things }) => things.map(([name, says, words]) => [name, [says, ...words].join(' ').trim()]))) });
 
 /** One group's pictures, by name, as the page asks for them when it comes to that group. Null for a group the bank has no picture in. */
 export function shelfGroup(shelf, group) {
