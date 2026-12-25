@@ -4,11 +4,11 @@ export const question = 'Why can\'t you tickle yourself?', title = 'TICKLING';
 export const says = [
   'You can\'t tickle yourself because your brain expects your own touch and turns its volume down. It simply can\'t surprise itself.',
   'When you lift your hand, your brain keeps a copy of the plan. It predicts where you\'ll touch, and how lightly.',
-  'Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh.',
+  'Tickling works best with a touch your own body didn\'t plan. That comes through at full strength, and can make you squirm and laugh.',
   'Your brain subtracts the expected feeling, like hearing your own voice as you speak and scarcely noticing it. Little gets through.',
-  'Another person\'s fingers wobble and wander in ways you cannot forecast. The mismatch slips past that filter, so it feels new.',
-  'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
-  'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.'
+  'Another person\'s fingers follow their plan, not yours. Your brain has no copy of it, so their touch slips past that filter.',
+  'Let a machine delay your own touch by just a fifth of a second, and it feels tickly. It no longer matches your plan, so it tickles like somebody else\'s touch.',
+  'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, your own fingers hardly ever set you off.'
 ];
 export const seconds = [6.5, 6.4, 6.5, 6.6, 7.8, 7, 7.3];
 

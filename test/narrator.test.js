@@ -170,11 +170,12 @@ describe('createNarrator', () => {
   it('waits for a recording that is on its way, rather than read the line in another voice', () => {
     const audio = fakeAudio(), speech = fakeSpeech(), have = new Map([[scenes[0], { url: 'audio/a.mp3', seconds: 6 }]]);
     const more = true;
-    let arrived = 0, done = 0;
-    const n = createNarrator({ scenes, clipFor: (s) => have.get(s) ?? null, audio, speech, Utterance, expecting: (s) => more && !have.has(s), onArrive: () => arrived++ });
+    let arrived = 0, done = 0, waits = 0;
+    const n = createNarrator({ scenes, clipFor: (s) => have.get(s) ?? null, audio, speech, Utterance, expecting: (s) => more && !have.has(s), onArrive: () => arrived++, onWait: () => waits++ });
     const said = n.speak(1, { muted: false, from: 2000 }, () => done++);
     assert.equal(n.lastSource, 'waiting');
     assert.equal(said.from, 0, 'when it comes it will be said from the top');
+    assert.equal(waits, 1, 'and its picture waits with it');
     mock.timers.tick(250);
     mock.timers.tick(250);
     assert.deepEqual([speech.spoken.length, audio.loads, arrived], [0, 0, 0], 'nothing is said meanwhile');
