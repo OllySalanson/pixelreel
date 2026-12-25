@@ -6,6 +6,7 @@ import { startApp } from './app.js';
 import { startComfort } from './comfort.js';
 import { startCounting } from './count.js';
 import { startKept } from './kept.js';
+import { startLeaving } from './leave.js';
 import { startDoor, startLookingIn } from './door.js';
 import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
@@ -13,7 +14,7 @@ import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
 import { startPlace } from './place.js';
 import { startPocket } from './pocket.js';
-import { startMaking } from './notes.js';
+import { startMaking, startOwn } from './notes.js';
 import { ReelPlayer } from './player.js';
 import { loadReel } from './reels.js';
 import { startPosterMeta } from './posters.js';
@@ -54,6 +55,7 @@ wake(startVoice);   // before the box, so that its first words say who was chose
 wake(startDoor);   // before the box too: where the front door is on, the box asks it for a robot check (door.js)
 wake(dropOldWords);   // before the box, which shows what is left
 wake(startShared, wake(startMaking));   // The box on the home page, then what a phone shared to it
+if (document.body.classList.contains('page-watch') && document.querySelector('#mynotes:not([hidden])')) wake(startOwn);   // and beside one of our own reels, to make one of theirs
 wake(startMine);
 wake(startMineHere);
 wake(startLookingIn);   // after the box and the lists, which say what it finds
@@ -62,6 +64,7 @@ wake(startSending);
 wake(startSheet);   // before the players load their reels, so it hears when one is ready
 wake(startKept);   // before the page a reel is watched on asks for its reel, so it hears when that is ready
 wake(startWatching);
+wake(startLeaving);
 wake(startSignal);
 for (const root of document.querySelectorAll('main .reel[data-reel]')) {
   const player = new ReelPlayer(root);
