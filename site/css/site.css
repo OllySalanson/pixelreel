@@ -869,10 +869,14 @@ html.reel-filling { overflow: hidden; }
 /* each line reads the way its own first letter does: in Arabic and Hebrew its full stop stood at its start */
 .reel-title, .reel-words p { unicode-bidi: plaintext; }
 /* a made reel's player keeps room for words as long as its longest scene's, unseen (`held`, art in service/site.mjs), and
-   for two lines, so its script putting them in moves nothing (round 80, Lee; round 108). Only where the box stands beside
-   the player: on a narrower screen the box stands under it, so the page changes shape anyway, and the room would be empty */
+   for two lines, so its script putting them in moves nothing (round 80, Lee; round 108). On a narrower screen the box stands under
+   the player, and the page of one being made changes shape anyway: no room there for that one. But on the page of a reel that is ready
+   everything under the picture went down as the script came, five seconds in on a slow phone, under the thumb of whoever was sent it (25 Dec 2026) */
 @media (min-width: 62rem) { .reel-words:has(> [data-held]) { min-height: 2lh; } }
-@media (max-width: 61.99rem) { .reel-words > [data-held] { display: none; } }
+@media (max-width: 61.99rem) { #watch:not([data-state="ready"]) .reel-words > [data-held] { display: none; } }
+/* and on a phone, until its script says how much room the names want (holdCaption, player.js, which writes a style on this), for a name on two lines:
+   of a reel's scenes one nearly always takes them ("3. The bees fan it dry") */
+@media (max-width: 30rem) { #watch[data-state="ready"] .reel-cap:has(> .reel-words > [data-held]):not([style]) > .reel-title { min-height: 2lh; } }
 .reel.is-sorry .reel-keys, .reel.is-sorry .reel-seek { display: none; }
 .reel.is-sorry .reel-cap { padding-bottom: 1.25rem; }
 .reel-big .ico { width: 1.4rem; height: 1.6rem; fill: currentColor; }
@@ -1078,6 +1082,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
   & .reel-keys:not(.as-four) > .reel-play > .on::before { content: ''; display: inline-block; width: 0.75em; height: 0.86em; margin-inline-end: 0.55em; vertical-align: -0.06em; background: currentColor;
     clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
   & .reel-keys:not(.as-four, .no-long) > .reel-play > .on::after { content: attr(data-long); display: inline-block; min-width: 4.9em; margin-inline-start: 0.7em; font-weight: 500; font-size: 1.0625rem; text-align: start; }   /* its room kept from the first */
+  & .reel-keys:not(.as-four, .no-long) > .reel-play > .on:not([data-long])::after { content: attr(data-room); visibility: hidden; }   /* and as wide as it will be, before the script says it */
   &.is-pressed .reel-keys:not(.as-four) > .reel-play > .on { visibility: hidden; }
   &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting'; content: 'Starting' / ''; grid-area: 1 / 1; }
 }
