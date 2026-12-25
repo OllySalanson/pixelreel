@@ -69,7 +69,7 @@ export function seats(px, w, h, t, { words = [], still = false, met = null, keen
   const there = new Map(sitters(rows, reach, on ? w : 0).map((one) => [`${one.r} ${one.c}`, { ...one, at: come(one.n) }]));
   const woken = !still && poked !== null && poked < WAKES_S;
   let spot = null;
-  px.rect('#141a2c', 0, foot - (rows - 1) * DEEP - 30, w, h);   // the wall at the back
+  if (!on) px.rect('#141a2c', 0, foot - (rows - 1) * DEEP - 30, w, h);   // the wall at the back: where reels hang, it is the page they hang on
   if (!on) projector(px, w, foot - (rows - 1) * DEEP - 46, words, t, { still, keen });
   for (let r = rows - 1; r >= 0; r--) {
     const base = foot - r * DEEP, mid = Math.round(w / 2 - SEAT_W / 2) + (r % 2 ? PITCH / 2 : 0), red = REDS[r];
