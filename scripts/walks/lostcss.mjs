@@ -1,0 +1,15 @@
+// A page's own stylesheet is lost once, as a weak line loses it: does the page mend itself, say so, or stay bare?
+import { AS_LIVE, browserOf, closeAll, firefox, sleep, stand, webkit } from './kit.mjs';
+import { mkdirSync } from 'node:fs';
+const out = process.argv[3]; mkdirSync(out, { recursive: true }); const here = await stand(9760, AS_LIVE), base = here.url.replace(/\/$/, '');
+const engines = { chrome: await browserOf(), safari: await webkit.launch().catch(() => null), firefox: await firefox.launch().catch(() => null) };
+const one = async (by, path) => { const browser = engines[by]; if (!browser) { console.log(`LOSTCSS ${by}: not here`); return; }
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', locale: 'en-GB' }), page = await context.newPage(); page.setDefaultTimeout(20000);
+  try { const probe = await (await fetch(base + path)).text(), sheets = [...probe.matchAll(/<link[^>]*rel="?stylesheet"?[^>]*>/g)].map((m) => /href="([^"]+)"/.exec(m[0])?.[1]).filter(Boolean), own = sheets.filter((s) => !/\/site[.\w-]*\.css/.test(s)); if (!own.length) { console.log(`LOSTCSS ${by} ${path}: no stylesheet of its own (${sheets.length})`); await context.close(); return; }
+    const name = own[0].split('?')[0]; let lost = 0, loads = 0; await context.route((u) => u.pathname === new URL(name, base).pathname, (r) => { if (lost++ === 0) return r.abort('connectionreset'); return r.continue(); }); page.on('framenavigated', (f) => { if (f === page.mainFrame()) loads++; });
+    await page.goto(base + path, { waitUntil: 'domcontentloaded' }).catch(() => {}); let healed = null; const t = Date.now(); for (let i = 0; i < 48 && healed === null; i++) { await sleep(250); const ok = await page.evaluate((n) => [...document.styleSheets].some((s) => { try { return s.href?.includes(n) && s.cssRules.length > 0; } catch { return false; } }), name).catch(() => false); if (ok) healed = Date.now() - t; }
+    const says = await page.evaluate(() => [...document.querySelectorAll('.reload')].filter((e) => e.checkVisibility()).map((e) => e.innerText.replace(/\s+/g, ' ').slice(0, 80))[0] ?? '').catch(() => ''); await page.screenshot({ path: `${out}/${by}${path.replace(/\W/g, '-')}.jpg`, type: 'jpeg', quality: 45 });
+    console.log(`LOSTCSS ${healed !== null || says ? 'right' : 'WRONG'} ${by} ${path} (${name.split('/').at(-1)}): lost ${Math.min(lost, 1)}, asked ${lost}, page loaded ${loads}; ${healed !== null ? `dressed again after ${healed} ms` : 'still bare after 12 s'}${says ? `; it says "${says}"` : ''}`);
+  } catch (e) { console.log(`LOSTCSS WRONG ${by} ${path} stopped: ${e.message.split('\n')[0].slice(0, 140)}`); } await context.close(); };
+const jobs = ['chrome', 'safari', 'firefox'].flatMap((by) => ['/examples', '/privacy', '/plans', '/how'].map((p) => () => one(by, p)));
+await Promise.all([0, 1, 2].map(async () => { for (let j; (j = jobs.shift());) await j(); })); for (const b of [engines.safari, engines.firefox]) await b?.close(); await closeAll(); await here.stop(); process.exit(0);
