@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { BACKUPS, BUCKET, main, missing, namehero, noteIds, sftpAddress, SFTP_SETTING, stampOf } from '../scripts/bottles-safe.mjs';
+import { BACKUPS, BUCKET, LIST_ASKS, liveIds, main, missing, namehero, noteIds, sftpAddress, SFTP_SETTING, stampOf } from '../scripts/bottles-safe.mjs';
 
 const A = '20261125-101500-0a1b2c3d', B = '20261126-090000-1a2b3c4d', C = '20261127-080000-2a3b4c5d';
 
@@ -106,6 +106,23 @@ describe('keeping the notes safe', () => {
     assert.deepEqual([code, lines], [1, ['bottles-safe: namehero: sftp: connection refused']]);
     assert.equal(Object.keys(t.files.backups).length, 1, 'Pixel Reel is backed up all the same');
     assert.equal((await tool(t)(['nonsense'])).code, 2);
+  });
+
+  it('asks a service for its notes again where no answer comes, as a release comes back to a connection that has died', async () => {
+    let asks = 0;
+    const list = new Response(JSON.stringify({ notes: [{ id: B }, { id: A }] })), dead = (signal) => new Promise((_, no) => {
+      const open = setTimeout(() => {}, 10_000);   // a real connection keeps the program running until its time is up, and so must this
+      signal.addEventListener('abort', () => { clearTimeout(open); no(signal.reason); });
+    });
+    assert.deepEqual(await liveIds({ reader: 'admin', listMs: 20, fetch: async (_, { signal }) => (asks++ ? list : dead(signal)) }), [A, B], 'the first asking is never answered, the second is');
+    assert.equal(asks, 2);
+    asks = 0;
+    const broken = Object.assign(new TypeError('fetch failed'), { cause: new Error('write ETIMEDOUT') });
+    await assert.rejects(liveIds({ reader: 'admin', fetch: async () => { asks++; throw broken; } }), /did not answer when asked for its notes, 3 times: write ETIMEDOUT/);
+    assert.equal(asks, LIST_ASKS);
+    asks = 0;
+    await assert.rejects(liveIds({ reader: 'admin', fetch: async () => { asks++; return new Response('', { status: 401 }); } }), /would not list its notes: 401/);
+    assert.equal(asks, 1, 'an answer that says no is an answer');
   });
 
   it('copies NameHero\'s notes by SFTP into the backups bucket, and puts back only what it lacks', async () => {

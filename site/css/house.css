@@ -105,6 +105,8 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
   .house-last { padding-inline: 1.25rem; }
 }
 @media (max-width: 370px) { main { --c: 2.5px; } }
+/* on most phones a hair smaller, and "2 free every month." and the rest go on one line. Bigger letters somebody chose stay as big */
+@media (min-width: 375px) and (max-width: 480px) { html:not([data-size="2"], [data-size="3"]) .floor-answer { font-size: clamp(1.65rem, 9cqi, 2rem); } }
 /* the biggest letters on a small phone: the answers keep the arrows' room */
 @container (max-width: 15rem) { .house-board a { grid-template-columns: 2.1rem minmax(0, 1fr); column-gap: 0.7rem; } .house-board a::after { display: none; } .house-board strong { font-size: 1.2rem; } }
 /* OpenDyslexic is a third wider: "companies.", the longest word said big, still goes on one line in the narrowest room and on the board */
