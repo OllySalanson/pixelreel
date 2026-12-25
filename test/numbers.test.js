@@ -133,7 +133,10 @@ describe('who came', () => {
 
   it('finds the one thing to look at in a week: whoever pays first, then what keeps people from a reel, then from the site, then where most stop', () => {
     const waits = (many, slow) => ({ all: { many, slow } }), none = { came: 0, pressed: 0, watched: 0, joined: 0, buyers: 0, plans: { stopped: 0, failed: 0 }, failed: [], wrong: [], letters: [], waits: waits(0, 0) };
-    const look = (more, before = null) => lookAt({ ...none, ...more }, before), busy = { came: 312, pressed: 96, watched: 71, joined: 14, buyers: 3 };
+    const look = (more, before = null) => lookAt({ ...none, ...more }, before);
+    assert.doesNotMatch(look({ plans: { stopped: 1, failed: 0 }, returned: 1 }), /stopped paying/, 'one stopped, and one who had stopped before is back');
+    assert.doesNotMatch(look({ came: 40, pressed: 30, watched: 20, joined: 10, returned: 9 }), /paying/, 'and those who came back paid');
+    const busy = { came: 312, pressed: 96, watched: 71, joined: 14, buyers: 3 };
     assert.equal(look({}), 'nothing stands out this week.');
     assert.equal(look(busy), 'most people stop before making an account. 71 watched their reel, and 14 made an account.');
     assert.equal(look({ came: 40 }), 'most people stop before pressing Make it. 40 came, and nobody pressed Make it.');
@@ -144,7 +147,7 @@ describe('who came', () => {
     const mails = { ...slow, letters: [{ sent: 30, back: 4 }, { sent: 10, back: 1 }] };
     assert.equal(look(mails), '5 of 40 emails came back.');
     const broke = { ...mails, wrong: [{ name: 'The front page: notes.js, line 12', phone: 5, computer: 1 }] };
-    assert.equal(look(broke), 'something broke for 6 people. It is under What broke.');
+    assert.equal(look(broke), 'something broke 6 times. It is under What broke.');
     const failed = { ...broke, failed: [{ name: FAILED.full, many: 9 }, { name: FAILED.voice, many: 3 }] };
     assert.equal(look(failed), '12 times, somebody who wanted a reel got none. Most of all: no reels left for anybody.');
     assert.equal(look({ ...failed, plans: { stopped: 0, failed: 3 } }), '3 cards did not pay.');

@@ -171,7 +171,7 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     put('left', moneySays(range.left), 'before the server and Stripe\'s fees');
     $('n-left').toggleAttribute('data-short', range.left < 0);
     for (const [id, says] of [['came'], ['reels'], ['joined'], ['taken', moneySays], ['spent', moneySays]]) line(id, lines[id], many, says);
-    way('owner-way', wayOf({ Came: range.came, 'Pressed Make it': range.pressed, 'Watched their reel': range.watched, 'Made an account': range.joined, Paid: range.buyers }));
+    way('owner-way', wayOf({ Came: range.came, 'Pressed Make it': range.pressed, 'Watched their reel': range.watched, 'Made an account': range.joined, Paid: range.buyers + (range.returned ?? 0) }));
     $('sent-says').textContent = sentSays(range.sent);
     way('owner-sent', sentWay(range.sent));
     const { all: did, ...by } = range.reeled;

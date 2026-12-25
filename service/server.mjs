@@ -789,7 +789,10 @@ async function makeFor(req, res, context, { source, button, press }, mine) {
   moment(begun.id);
   sendJson(res, 200, { id: begun.id, watch: `/r/${begun.id}`, title: begun.title, key: begun.key, ...helpTold(begun), ...(admitted ? context.door.told(admitted) : {}) }, admitted ? context.door.begun(admitted, begun.id) : {});
   // but one that shows who to ring, on no list, nor counted: `known` once that is settled
-  if (admitted) context.during('a reel listed with its account', admitted.known = moment.away(begun.id).then((away) => (away ? context.door.unlisted(admitted, begun.id) : context.door.listed(admitted, begun))));
+  if (admitted) context.during('a reel listed with its account', admitted.known = moment.away(begun.id).then(async (away) => {
+    if (away) return context.door.unlisted(admitted, begun.id);
+    return (await reels.status(begun.id)) ? context.door.listed(admitted, begun) : null;   // stopped before anybody had said what it is: "Your reel" stood on their account, and led nowhere (25 Dec 2026)
+  }));
   const job = context.during('a reel being written', writeReel(context, begun.id, source, tried, matched, admitted).finally(() => context.writing.delete(job)));
   context.writing.set(job, cutOff(context, begun.id, { source, matched, joins, admitted }, tried));
 }
@@ -939,11 +942,13 @@ async function handleForget(req, res, id, { reels, door, writing, baseUrl, log }
   // marks it, so that its writer leaves that to them, and the one press that deletes it gives it back: of two at once the first had marked it,
   // the second deleted it, each left it to the other, and nobody was given it back (24 Dec 2026)
   const status = await reels.status(id), admitted = [...writing.values()].find((one) => one.id === id)?.admitted;
-  const stopped = status?.state === 'writing' && (!admitted?.back || admitted.stopping) ? status.counted : null;
+  // written a moment ago, with not a line of it read yet, it is as good as not: its page asks every second or two, and has Stop on it until it hears (25 Dec 2026)
+  const unread = ['writing', 'queued'].includes(status?.state) || (status?.state === 'recording' && !status.recorded);
+  const stopped = unread && (!admitted?.back || admitted.stopping) ? status.counted : null;
   if (stopped && admitted) Object.assign(admitted, { taken: null, connection: null, back: true, stopping: true });
   const counted = (await reels.remove(id)) ? stopped : null;
   log(`${id}: deleted by whoever made it${counted ? ', before it was written' : ''}`);
-  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) })) ?? {};
+  const { headers = {}, told = {} } = (await door?.stopped(req, id, counted, { notCounted: reels.isUncounted(status) || Boolean(status?.givenBack) })) ?? {};
   door?.over(id);
   sendJson(res, 200, { deleted: true, ...told }, headers);
 }
@@ -1025,9 +1030,11 @@ async function handleVideo(req, res, id, kind, { reels, baseUrl, limits, trustPr
 /** What a reel is called on its page until Claude has given it a title. */
 export { WRITING_TITLE };
 
-/** Pauses Make it right here (Pause, limits.mjs), saying so in the log once a pause, not for every reel turned away in it. */
-function pauseFor({ pause, log }) {
-  if (pause.hold()) log(`try: no new reels for ${Math.round(pause.ms / 60000)} minutes: the Claude API turned the service itself away; the box says so and offers the reels that are ready`);
+/** Pauses Make it right here (Pause, limits.mjs), saying so to its owner, and in the log once a pause, not for every reel turned away in it. */
+function pauseFor({ pause, log, owner = null }) {
+  if (!pause.hold()) return;
+  owner?.stopped();
+  log(`try: no new reels for ${Math.round(pause.ms / 60000)} minutes: the Claude API turned the service itself away; the box says so and offers the reels that are ready`);
 }
 
 /**
@@ -1120,7 +1127,7 @@ export function problemsInShort(problems, most = 6) {
  * Claude away, is written in English by the other writer instead. Never throws.
  */
 async function writeReel(context, id, source, tried, matched = 0, admitted = null) {
-  const { reels, writer, limits, log, pause, saved = null, door = null, money = null } = context;
+  const { reels, writer, limits, log, saved = null, door = null, money = null } = context;
   door?.under(admitted, id);
   // a reel made again keeps the name the service gave it (againTitle), whatever Claude calls it
   const named = source.kind === 'reel' ? (reel) => ({ ...reel, title: source.title }) : (reel) => reel;
@@ -1191,7 +1198,8 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     if (!known) log(`try: ${id} could not be written: ${err.stack ?? err}`);
     const why = err instanceof TryError ? err.message : err instanceof ReelError ? 'Claude could not write that reel. Try again, or try other words.' : 'Something went wrong. Try again in a while.';
     const paused = err instanceof TryError && err.paused;
-    if (paused) pauseFor({ pause, log });
+    if (paused) pauseFor(context);
+    else if (err?.away) context.owner?.stopped({ some: true });
     // `unread`: asked again, the link would do no better, as its page would not open, or its writer would make nothing of it. One turned away for anything of ours stays in the box
     // its page offers the reels that are ready, not the box again, when no reel can be made just now (watch.js)
     await reels.fail(id, why, { paused, givenBack: Boolean(admitted && givenBack), unread: err instanceof TryError && !(err.ours || err.again) && Boolean(err.unread || err.wont), plain: !(err instanceof TryError && err.wont) }).catch((failure) => log(`try: ${id} could not be marked as failed: ${failure.stack ?? failure}`));

@@ -624,7 +624,7 @@ The till ([service.md](service.md#the-till)) is off. In this order, each step ch
 stop. Never only set `PIXELREEL_TILL=0`, or switch off the front door, while anybody pays: Stripe goes on taking their money, and they have
 nowhere to stop it. Cancel every subscription in Stripe first.
 
-**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote (the first plan, or a move to a bigger one;
+**To give somebody their money back**: in Stripe, refund each payment they pressed Pay for in the 14 days before they wrote, to the end of the day the last of them is said to be (the first plan, or a move to a bigger one;
 their account and our emails name the sum), and cancel the subscription at once. Their plan ends with it.
 
 ### The owner's page

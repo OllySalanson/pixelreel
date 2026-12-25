@@ -3182,7 +3182,7 @@ gives more than they have, at its price where they are, which comes with their a
 so is never written in the page. Where nothing can be bought, or the till is off, there is no price and no such key. Whoever pays is
 sold nothing: how it stands ("Small, £1 a month. 10 more on 23 January."), and the keys to it. Whoever has stopped is told until when
 their reels are there, and then what a free account gets (`then`, `Door.allowanceOf`). *Stop paying* is one press: no more is taken, the month paid for is kept, and an email says so, both with
-until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, for a first plan and
+until when they may have what they paid back while they still may (`refund`, and `back`, the sum: 14 days from each time they pressed Pay, to the end of the last of them where they paid (`mindEnds`), for a first plan and
 for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
 paying again* takes that back, and an email says so, with what is taken and when (`again`). A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. For the hour after a month begins its bill is a draft, and the card is not asked yet: *Stop paying*, or deleting the account, lets go of that bill and ends the plan there and then
@@ -3245,7 +3245,7 @@ their account, behind the front door. Only that account, signed in, opens it: ev
 that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
 
 **What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
-something that needs them (the day's money nearly spent, a plan to put right by hand). Each is told each time, once a day at seven in the evening,
+something that needs them (the day's money nearly spent, a plan to put right by hand, Claude turning the website away so that no reels, or not all, can be made). Each is told each time, once a day at seven in the evening,
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
@@ -3253,11 +3253,12 @@ begins with each time for all of them, email for the last alone, and quiet from 
 thing to look at, then who came, reels made, new accounts, money in and what reels cost, and who pays, for the Monday to the Sunday before, each beside the week before that.
 
 - **The one thing to look at** (`lookAt`) is the first of these there is: more people who stopped paying than started, three cards that did not pay, one in ten who wanted a reel and got none,
-  something that broke for three people, one email in ten that came back, a slowest tenth who waited over a minute, half as many people as the week before, and with none of them the step that most people stop before.
+  something that broke three times, one email in ten that came back, a slowest tenth who waited over a minute, half as many people as the week before, and with none of them the step that most people stop before.
 - **It is told once.** That it has been is kept in the database before it is sent, so neither a second copy of the service nor a release tells it again, and a
   week that nobody was told of (it was off, or the service was not there) is not made up for later.
 - **It counts nothing new.** It reads what their page does (`Numbers.week`), and has counts and no shares, as a week has too few people for one.
 
+- **What needs them is named, however late it is told**: five things at most, each once. That Claude turned the website away is told once in twelve hours, by however many copies of the service, and again at once if reels were made in between.
 - **It never becomes a pest.** Past a few of a kind in an hour (`few` in `KINDS`: five reels, twenty accounts), the rest are one
   alert an hour later ("12 reels in the last hour"), and the hours after go on so until it slows.
 - **An alert says what happened and the number it makes**, and of a reel its topic (`TOPICS`, `service/daybook.mjs`): never a name, an address,
@@ -3331,7 +3332,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   Under it, of each kind of email (`LETTERS`), how many were sent, arrived, came back and were used. Resend tells of the middle two at `/mailed/resend`
   (`service/mailed.mjs`), once its webhook is there (`PIXELREEL_MAILED_HOOK`, [deploy.md](deploy.md)); each email is sent with its kind as a tag, and nothing but the
   count is kept, not who it was to: but that Resend holds back every email there from now on, as one came back for good or was marked as spam, stays with the sign-in asked
-  for there until one arrives or signs them in, and is said for 90 days (`SignIns.became`): it answers each as sent all the same. Whoever asks for another is told so, with the other ways in beside it (`cameBackSays`, `site/js/door.js`). Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
+  for there until one arrives or signs them in, and is said for 90 days (`SignIns.became`), or until their account is deleted: it answers each as sent all the same. Whoever asks for another is told so, with the other ways in beside it (`cameBackSays`, `site/js/door.js`). Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
   link or number taken. No email says whether it was opened.
 - **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the

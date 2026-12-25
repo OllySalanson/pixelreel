@@ -51,6 +51,10 @@ export const ACCOUNTS_PER_CONNECTION = 200;
  */
 export const EMAILS_PER_CONNECTION = 40, EMAILS_ALWAYS = 20;
 
+/** How long after a month that is paid for ends the next one's reels are there, with a little over: Stripe makes its bill then, and asks the card for it about an hour later. */
+export const ASKED_MS = 70 * 60_000;
+const DAY_MS = 86_400_000;
+
 /**
  * An allowance as set: "3/day" or "40/month", how many new reels in what period; null where it is unset (no limit).
  * Throws an Error for anything else, saying which setting is wrong.
@@ -208,7 +212,7 @@ export class Door {
   allowanceOf(account) {
     if (this.till && this.accounts.paid(account)) {
       const { until, from, state, zone } = account.pay, free = this.settings.plans.free?.most;
-      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(zone ? { zone } : {}), ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
+      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(zone ? { zone } : {}), ...(state === 'on' ? { goes: true } : {}), ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
     }
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
@@ -616,10 +620,14 @@ export class Door {
     try { return JSON.parse(await readBody(req, most)); } catch { return null; }
   }
 
-  /** When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. */
-  #refilled({ period, until }) {
+  /**
+   * When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. Of a plan that `goes` on, once that is near enough to be said by its hour (backWhen, given.js), when
+   * its card will have paid: Stripe asks it about an hour after the month ends, and told "from 10:13 am" they came back to none, and no word of when (25 Dec 2026).
+   */
+  #refilled({ period, until, goes = false }) {
     if (period !== 'paid') return periodEnds(period, this.now());
-    return until > this.now() ? until : undefined;
+    const comes = goes && until - this.now() < 2 * DAY_MS ? until + ASKED_MS : until;
+    return comes > this.now() ? comes : undefined;
   }
 
   /** Whether another account may be made from `caller` today. */
@@ -728,6 +736,7 @@ export class Door {
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
         const paid = await this.accounts.close(account.id);
+        await this.signIns.closed(account.id).catch((err) => this.log(`door: what is kept of a closed account's emails could not be let go of: ${err.message}`));
         this.owner?.closed(account.id, paid);
         if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');

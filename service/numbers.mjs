@@ -415,12 +415,12 @@ function rangeOf(days) {
   const { unknown, other, ...topics } = added('topics'), all = (name) => sum(days.map(({ counted }) => counted[name] ?? 0));
   return {
     came, robots: Math.max(0, stepped(days, 'opened') - came), pressed: stepped(days, 'pressed'), watched: stepped(days, 'watched'),
-    reels: sum(days.map(({ reels }) => reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
+    reels: sum(days.map(({ reels }) => reels)), joined: accounts.length, payments: all('payments'), buyers: all('buyers'), returned: all('payers_back'), plans: { stopped: stoppedOf(all), failed: all('plan_failed') },
     taken, spent, left: taken - spent,
     // reels sent, who opened one, and what those of them who were never here before did
     sent: { sent: all('reel_sent'), opened: stepped(days, 'guest'), fresh: all('reel_new'), made: all('reel_made'), joined: accounts.filter(({ sent }) => sent).length, paid: all('reel_paid') },
     // how far people got in the shop, and what those did who had no free reel left
-    shop: { prices: stepped(days, 'prices'), plan: stepped(days, 'plan'), stripe: stepped(days, 'stripe'), paid: all('buyers'), unpaid: stepped(days, 'unpaid') },
+    shop: { prices: stepped(days, 'prices'), plan: stepped(days, 'plan'), stripe: stepped(days, 'stripe'), paid: all('buyers') + all('payers_back'), unpaid: stepped(days, 'unpaid') },
     used: { used: stepped(days, 'used'), back: all('then_back'), prices: all('then_prices'), joined: all('then_joined'), paid: all('then_paid') },
     // each place people came from, and each link with a name: who came, and who of them made an account, and paid. An account that no word is kept with is not known
     ways: ranked(named('from'), accounts.map(({ from }) => from ?? NOT_KNOWN), { ...named('paid'), [NOT_KNOWN]: all('buyers') - sum(Object.values(named('paid'))) }, { ...FROM, [NOT_KNOWN]: 'Not known' }),

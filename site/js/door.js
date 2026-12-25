@@ -7,7 +7,7 @@
 
 import { deviceName } from './app.js';
 import { countJoined, mention } from './count.js';
-import { backWhen, zoneHere } from './given.js';
+import { backWhen, untilWhen } from './given.js';
 import { keptReels, letGoOf } from './kept.js';
 import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
@@ -51,6 +51,8 @@ export function offerSays(free) {
  * my back hurt" typed came back to an empty box, and nothing said (25 Dec 2026).
  */
 export const GOES_SAYS = 'With your email, what you wrote stays here. The other ways leave this page, and it goes.';
+/** The same where their number may never come, and leaving is the way in (cameBackSays). */
+export const COPY_SAYS = 'Copy what you wrote first. It goes when you leave this page.';
 
 /**
  * What the panel says as it opens for somebody signed out: why it opened (`why`, what the box said: SIGN_UP_SAYS) and
@@ -73,10 +75,10 @@ export function panelSays(why = '', offer = '') {
 export function leftHere(now, at = {}) {
   if (!Number.isInteger(now?.left)) return null;
   const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, { ...at, kept: now.zone }), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
-  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(now.zone) ?? at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
+  const lasts = stopped && left > 0 && when ? `, until ${untilWhen(back, { ...at, kept: now.zone })}` : '', asked = at.now ?? Date.now();
   return {
     none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}),
-    until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
+    until: Number.isFinite(back) ? back : asked + LEFT_KEEP_MS, ...(when.endsWith(' tomorrow') ? { turns: new Date(asked).setHours(24, 0, 0, 0) } : {}),   // when that is today: drawn from here the next morning, it was a day late (boot.js)
     says: {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for
@@ -166,7 +168,7 @@ export function sayPlans(says, doc = globalThis.document) {
 /** What the account panel says when a sign-in email may not have gone (Resend did not answer): its number is still asked for. */
 export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
 /** Of an address that Resend holds every email back from, as one came back for good or was marked as spam: it was told "Sent" each time (25 Dec 2026). */
-export const cameBackSays = (to, google) => `Our last email to ${to} came back, so this one may not come. ${google ? 'Continue with Google, or write to' : 'Write to'} hello@pixelreel.pro.`;
+export const cameBackSays = (to, google) => `Our emails to ${to} may not reach you. ${google ? 'Continue with Google, or write to' : 'Write to'} hello@pixelreel.pro.`;
 
 /**
  * What is said when signing out, or deleting the account, was not done: `how` is 'offline' (no signal), 'unreached'
@@ -627,6 +629,9 @@ async function post(path, body = {}, ms = ANSWER_MS.page) {
   return { ok: ok && Boolean(answer), status, answer: answer ?? {} };
 }
 
+/** What the panel says to whoever opens the link in their email where no number was asked for: another device's page, or another app's on the same phone, still waits for it. */
+export const LINK_SAYS = 'Asked somewhere else? Type the number there instead.';
+
 /**
  * What the panel says on the page somebody comes back to from a company that did not sign them in (#signed=, Door.#back in
  * service/door.mjs), {company} its name: never a dead end, as the other ways are under it. `off`, they pressed Cancel there;
@@ -637,7 +642,7 @@ async function post(path, body = {}, ms = ANSWER_MS.page) {
 export const SIGNED_SAYS = {
   off: 'You are not signed in. Pick any way you like.',
   no: '{company} did not sign you in. Try again, or use another way.',
-  many: 'Too many new accounts from here today.',
+  many: 'Too many new accounts from here today. Come back tomorrow.',
   unchecked: '{company} has not checked that email address. Use your email instead.',
   own: 'Use an email address of your own.',
   ask: '{company} gave no email address. Type yours, and we will send you a number.',
@@ -823,7 +828,7 @@ export function startDoor() {
   const arrived = hash.has('in'), before = seen();
   if (arrived) {
     taken();
-    keep(null);   // a number waited for in this tab is waited for no more: its panel stood again over whoever had just come in another way, "Our last email came back" (25 Dec 2026)
+    keep(null);   // a number waited for in this tab is waited for no more: its panel stood again over whoever had just come in another way (25 Dec 2026)
     claimWanted();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
@@ -930,6 +935,7 @@ export function startDoor() {
     top.replaceChildren(...(to ? [to] : []), says);
   };
   let leaves = () => false;   // whether what is in the page's box goes as the page does (GOES_SAYS)
+  const backSays = (to) => { const google = Boolean($('account-google')); return [cameBackSays(to, google), ...(google && leaves() ? [COPY_SAYS] : [])].join(' '); };
   const open = ({ state = 'email', said = state === 'email' ? offer : '', opener = null, to = null } = {}) => {
     if (navigator.cookieEnabled === false || !deviceStorage()) { state = 'refused'; said = COOKIES_SAYS; }   // a Chrome that refuses them all can say they are on
     says.textContent = state === 'email' && companies.length && leaves() ? [said, GOES_SAYS].filter(Boolean).join(' ') : said;
@@ -956,7 +962,7 @@ export function startDoor() {
     if (news && kept.news) news.checked = true;
     cameBy = kept.way ?? null;
     asker = kept.asker ?? null;
-    open({ state: kept.code ? 'link' : 'number', said: kept.code ? '' : heldBack ? cameBackSays(kept.to, Boolean($('account-google'))) : `Sent to ${kept.to}`, opener });
+    open({ state: kept.code ? 'link' : 'number', said: kept.code ? (kept.to ? '' : LINK_SAYS) : heldBack ? backSays(kept.to) : `Sent to ${kept.to}`, opener });
     keep({ open: true });
     return true;
   };
@@ -1011,7 +1017,7 @@ export function startDoor() {
       sentTo = sent.answer.to || address.value;
       heldBack = sent.answer.back === true;
       keep({ to: sentTo, heldBack: heldBack || undefined, open: true, ...(sent.ok ? { at: Date.now() } : {}), way: undefined, news: undefined, asker: undefined, ...more() });
-      says.textContent = heldBack ? cameBackSays(sentTo, Boolean($('account-google'))) : !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
+      says.textContent = heldBack ? backSays(sentTo) : !sent.ok ? sent.answer.error : sent.answer.unsure ? MAYBE_SENT_SAYS : `Sent ${again ? 'again ' : ''}to ${sent.answer.to}`;
       show('number');
       digits.value = '';
       digits.focus();
@@ -1108,8 +1114,10 @@ export function startDoor() {
       if (news && hash.get('news') === '1') news.checked = true;
       cameBy = by;
       asker = hash.get('asker');
+      // pressed on their phone, it signs in the phone: the question waits on the computer, whose number is used up by it, and nothing said so (25 Dec 2026)
+      const here = waiting()?.to;
       keep({ code, at: Date.now(), open: true, ...more() });
-      open({ state: 'link' });
+      open({ state: 'link', said: here ? '' : LINK_SAYS });
     } else if (how === 'ask' && by) {
       cameBy = by;
       address.value = hash.get('to') ?? '';

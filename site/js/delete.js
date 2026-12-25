@@ -125,7 +125,7 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
   /** What they pay, and until when they may have it back, in words (`back`); null where it could not be asked. */
   const paying = async () => {
     const { ok, answer } = await reach('/account/plans', { cache: 'no-store' }).catch(() => ({}));
-    return ok ? { ...answer, back: answer.pay ? await import('./till.js').then(({ backSays }) => backSays(answer.pay).trim(), () => '') : '' } : null;
+    return ok ? { ...answer, back: answer.pay ? await import('./till.js').then(({ backSays }) => backSays(answer.pay, undefined, { closing: true }).trim(), () => '') : '' } : null;
   };
 
   /** Asks for the list of their reels again, and draws the page once it has come. */
