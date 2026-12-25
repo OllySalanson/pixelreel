@@ -219,6 +219,17 @@ describe('the words of a page', () => {
     assert.equal(table(row(`<table>${row('a', 'b')}</table>`, 'c')), 'a | b\nc');
   });
 
+  it('are read from answers that open as their question is pressed, open or shut, and from no menu or box that opens', () => {
+    const ask = (q, a, { how = 'hidden', by = 'id' } = {}, n = q.length) => `<h3><button id="q${n}" aria-expanded="false" aria-controls="a${n}">${q}<svg><path/></svg></button></h3><div ${by === 'id' ? `id="a${n}"` : `aria-labelledby="q${n}"`} role="region" ${how}><p>${a}</p></div>`;
+    const read = (html) => wordsOfPage(page(html)).text;
+    assert.equal(read(`<h1>Returns</h1>${ask('How long do I have?', 'You have 28 days.')}${ask('Can I return sale things?', 'No, not those.', { how: 'style="display: none"' })}${ask('Who pays?', 'You do.', { how: 'aria-hidden="true"', by: 'its question' })}`),
+      '# Returns\n# How long do I have?\nYou have 28 days.\n# Can I return sale things?\nNo, not those.\n# Who pays?\nYou do.');
+    assert.equal(read('<p>Hello.</p><div hidden="until-found">Found by the browser.</div>'), 'Hello.\nFound by the browser.');
+    // a menu's button, a box that opens over the page, and what nobody is ever shown
+    assert.equal(read('<p>Hello.</p><button aria-expanded="false" aria-controls="m">Menu</button><div id="m" hidden>Shop now</div><button>Buy</button><h2>News <button>Share</button></h2><p>One.</p><div hidden>Not here</div>'), 'Hello.\n# News\nOne.');
+    assert.equal(read(`<p>Hello.</p><nav>${ask('Shop', 'Hats')}</nav><footer>${ask('Help', 'Write to us')}</footer><div hidden>${ask('Old', 'Gone')}</div>`), 'Hello.');
+  });
+
   it('are read from what is set out by hand as it is set out, and without the marks nobody sees', () => {
     assert.equal(wordsOfPage(page('<pre>Hull   9:10\nLeeds  10:05</pre><p>By\nbus</p>')).text, 'Hull 9:10\nLeeds 10:05\nBy bus');
     assert.equal(wordsOfPage(page('<p>Kranken\u00adversicherung, a super\u200bmarket</p>')).text, 'Krankenversicherung, a supermarket');
