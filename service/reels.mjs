@@ -3004,6 +3004,8 @@ export class Reels {
               letters += why?.characters ?? 0;   // billed for a line that had no voice in it
               this.cannotAway(why);
               if (job.slot === 'away' && !status.spare) job.slot = 'here';
+              // and so is its page, which said it was "adding Harper's voice" all the while Peter read (25 Dec 2026)
+              if (!status.spare) this.during('who reads a reel after all', this.update(id, { narrator: undefined, stoodFor: reader }).catch((err) => this.log(`${id}: who reads it could not be kept yet: ${err.message}`)));
             };
             const recording = this.record(dir, (line) => this.log(`${id}: ${line}`), each, { language: status.language ?? null, voice: NARRATORS[reader] ?? null, ...(status.spare ? { spare: true } : {}), ...(NARRATORS[reader]?.engine === 'speechify' ? { onAway } : {}) });
             const late = {}, wait = status.spare ? Promise.race([beginning, this.wait(SPARE_WAIT * 1000).then(() => late)]) : null;

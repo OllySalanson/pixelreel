@@ -229,6 +229,7 @@ async function handleReel(req, res, id, rest, context) {
       if (instead) play.instead = instead;
     }
     if (status.narrator) play.narrator = languageName(status.narrator);   // who reads it, when it is not Peter
+    if (status.stoodFor) play.stoodFor = languageName(status.stoodFor);   // and whose voice could not be had, so that Peter reads it instead
     if (status.language) play.language = status.language;   // the language it is in, when it is not English: the player's own words follow it
     // once it is written, what it is about (one of TOPICS in daybook.mjs), how many scenes, and the drawings it was missing, for counting (site/js/count.js): never its words
     // a reel that looked something up on the web: the day, and the pages it took its facts from, for its page to say (watch.js)
