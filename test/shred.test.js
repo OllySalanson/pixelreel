@@ -80,6 +80,13 @@ describe('the privacy page', () => {
     assert.match(page(), /<script type="module" src="[^"]*\/shred\.js"><\/script>/, 'and it is there to be played with');
   });
 
+  it('goes under its heading wherever there is no room for "shredder." whole beside it, by the reader\'s own letters and not by the screen alone', () => {
+    // a media query's rem is always 16 pixels, a container's is the page's own: at the biggest letters a screen of 1024 is as thin as one of 788 (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/privacy.css', import.meta.url), 'utf8'), [, most] = /\.shred \{ container-type: inline-size; \}\n@container \(max-width: (\d+)rem\) \{ \.shred \.duo \{ grid-template-columns: minmax\(0, 1fr\); \} \}/.exec(css);
+    // what is left at that width: the page less its edges (3rem each), the shredder (27) and the gap (4.5); "shredder." is about six letters' height wide at the widest letters
+    assert.ok(most - 6 - 27 - 4.5 >= 6 * 3.4, `${most}rem`);
+  });
+
   it('is agreed with by How it works: a question about nobody may be answered twice, and never a letter', () => {
     assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /others may get the same cartoon\. Never one made from your letter\./);
   });
