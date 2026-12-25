@@ -23,8 +23,8 @@ export const nextAt = (day) => [3600_000, 0].map((summer) => Date.parse(day) + 8
 
 /** Says when tomorrow's comes where that is not at midnight: in Los Angeles it is at 4 pm, and whoever came back "tomorrow" morning in Sydney had last night's again. */
 export function saysWhen(wall, at = {}) {
-  const words = wall.querySelector('.today-next .asked-one > span')?.lastChild, comes = backWhen(nextAt(wall.dataset.day), at);
-  if (words && /^from (?!midnight)/.test(comes)) words.data = ` Come back ${comes}.`;
+  const words = wall.querySelector('[data-comes]'), comes = backWhen(nextAt(wall.dataset.day), at);
+  if (words && /^from (?!midnight)/.test(comes)) words.textContent = `Come back ${comes}.`;
 }
 
 /** Wakes the three of `wall`, the list they stand in. Gives `press`, which says who did it once somebody has pressed the one at `at`. */

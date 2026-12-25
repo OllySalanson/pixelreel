@@ -4,7 +4,7 @@ export const question = 'Why does toothpaste ruin orange juice?', title = 'ORANG
 export const says = [
   'Toothpaste ruins orange juice because it dulls the sweet taste a little and adds a bitter taste to the sour one.',
   'Your tongue has buds that notice sweetness, and a foamy toothpaste ingredient upsets them. They go a bit quiet for a while.',
-  'That ingredient also strips your tongue\'s protective coating, like washing-up liquid on hands. Bitter buds are left bare and sensitive.',
+  'That ingredient may also wash away fatty stuff on your tongue, like washing-up liquid on a greasy plate. Some scientists think that fat helps hold some bitter tastes back.',
   'Orange juice is sour, but its sugar normally balances that. After brushing, a bitter taste joins the sour one and takes over.',
   'Saliva rinses the toothpaste away, so sweet taste returns in minutes. The juice hasn\'t changed, but your tongue has changed back.',
   'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.'
@@ -612,7 +612,7 @@ export function draw(scene, t, px) {
     lift(t0, t1);
     // the name goes with the coating as it is carried off
     const m = E(0.5, 0.62);
-    tag("coating", 88, L(20, 8, m), [78, L(21, 9, m), L(73, 68, m), L(25, 9, m)]);
+    tag("fat", 88, L(20, 8, m), [78, L(21, 9, m), L(73, 68, m), L(25, 9, m)]);
     if (t > 0.64) tag("bitter", 84, 20, [75, 21, 66, 20]);
     return;
   }
@@ -678,14 +678,15 @@ export function draw(scene, t, px) {
   for (let x = 13; x < 107; x += 20) px.rect(x, 0, 1, 61, "#bfdad3");
   for (let y = 10; y < 61; y += 20) px.rect(0, y, 107, 1, "#bfdad3");
 
-  // clock: eight, half past eight, nine; each wait fills in as a slice
-  const ck = K([[0, 0], [0.13, 0], [0.27, 1], [0.44, 1], [0.68, 2]]);
+  // in the line's own order: brushed, a little while on the clock, juice; then juice, the clock once round for the hour, and only then the brush
+  // clock: eight, a quarter past, a quarter past nine
+  const ck = K([[0, 0], [0.07, 0], [0.24, 0.5], [0.62, 0.5], [0.8, 2.5]]);
   const QX = 13, QY = 14;
   px.outlined(() => {
     px.ellipse(QX, QY, 11, 11, "#3f7f9e");
     px.ellipse(QX, QY, 9, 9, W);
   });
-  const a0 = t < 0.44 ? 0 : Math.PI, a1 = ck * Math.PI;
+  const a0 = t < 0.5 ? 0 : 0.5 * Math.PI, a1 = ck * Math.PI;
   if (a1 - a0 > 0.08) {
     const pie = [[QX, QY]];
     for (let i = 0; i <= 14; i++) {
@@ -700,18 +701,18 @@ export function draw(scene, t, px) {
   px.line(QX, QY, R(QX + 7.4 * Math.sin(a1)), R(QY - 7.4 * Math.cos(a1)), "#d8463c", 1);
   px.set(QX, QY, OL);
 
-  const m = K([[0, 0], [0.05, 1], [0.12, 1], [0.17, 0], [0.69, 0], [0.75, 1], [0.8, 1], [0.85, 0.2]]);
-  const kh = K([[0, 0], [0.19, 0], [0.25, 1], [0.46, 1], [0.52, 0]]);
-  const bm = K([[0, 0], [0.25, 0], [0.31, 1], [0.41, 1], [0.46, 0]]);
-  const fo = K([[0, 0], [0.31, 0], [0.35, 1], [0.44, 1], [0.64, 0]]);
-  const lv = K([[0, 0.95], [0.05, 0.95], [0.12, 0.7], [0.75, 0.7], [0.8, 0.5]]);
+  const m = K([[0, 0], [0.24, 0], [0.3, 1], [0.38, 1], [0.43, 0], [0.49, 0], [0.54, 1], [0.6, 1], [0.65, 0]]);
+  const kh = K([[0, 1], [0.13, 1], [0.2, 0], [0.7, 0], [0.8, 1]]);
+  const bm = K([[0, 1], [0.07, 1], [0.13, 0], [0.8, 0], [0.86, 1]]);
+  const fo = K([[0, 1], [0.1, 1], [0.25, 0], [0.86, 0], [0.9, 1]]);
+  const lv = K([[0, 0.95], [0.3, 0.95], [0.38, 0.7], [0.54, 0.7], [0.6, 0.45]]);
   const skin = ["#f0bf9c", "#f9d3b4", "#d69a78"];
   const shirt = ["#5a6fc0", "#43549a"];
 
   woman(46, 30, {
     skin, hair: ["#b9bcc8", "#dfe2ea", "#8b8fa0"],
     shirt, blush: "#eb9d88",
-    eyes: m > 0.6 || t > 0.8 ? "happy" : "open", mouth: m > 0.75 ? "sip" : "smile"
+    eyes: m > 0.6 ? "happy" : "open", mouth: m > 0.75 ? "sip" : "smile"
   });
 
   // where the glass is

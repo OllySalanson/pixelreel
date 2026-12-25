@@ -453,7 +453,7 @@ describe('an account\'s own page', () => {
         await work({ ...on, heard });
       });
     };
-    await stopping({}, async ({ $, document, heard, asked }) => {
+    await stopping({ 'pixelreel-place': 'GB' }, async ({ $, document, heard, asked }) => {   // wherever the tests are run
       assert.equal($('till-why').hidden, true, 'nobody is asked before they stop');
       await $('till-stop').press();
       assert.deepEqual([$('till-why').hidden, $('till-keep').hidden, document.activeElement.id], [false, false, 'you-band-title'], 'stopped already, with the way back where it was');
@@ -966,20 +966,52 @@ describe('the page of plans', () => {
     });
   });
 
+  it('keeps the plan they stopped in its own seat until what they paid for is over, and says until when', async () => {
+    const seat = ($) => [$('plans-now').hidden, $('plans-now').dataset.seat, ...['plans-now-price', 'plans-now-each', 'plans-now-have'].map((id) => $(id).textContent)];
+    for (const [now, says] of [
+      [{ ...paying('on'), plans: [big] }, [false, 'adult', '£1', 'a month', 'You have this now.']],
+      [{ ...paying('ends'), plans: [big] }, [false, 'adult', 'Stopped', '', 'Yours until 23 Jan.']],
+      [{ ...paying('ends', { until: Date.now() - 1000 }), plans: [big] }, [true]],
+      [{ ...paying('late'), plans: [] }, [true]]
+    ]) await open(now, async ({ $ }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual(seat($).slice(0, says.length), says, `${now.pay.state}`);
+      assert.equal($('plans-mine').hidden, false);
+    });
+  });
+
   it('has what somebody has now in the seat of whoever it is for, at what they pay, and the whole front of the sofa for a card that did not pay', async () => {
     for (const [now, seat, price, late] of [
       [{ signedIn: true, plans: [small, big] }, 'cat', 'Free every month', false],
       [{ ...paying('on', { reels: small.reels }), plans: [big] }, 'adult', '£1 a month', false],
       [{ ...paying('on', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', '£4 a month', false],
       [{ ...paying('late', { reels: small.reels }), plans: [] }, 'adult', null, true],
-      [{ ...paying('ends', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', null, false]
-    ]) await open(now, async ({ $ }) => {
+      [{ ...paying('ends', { name: 'Big', price: '£4', reels: big.reels }), plans: [] }, 'child', 'Stopped', false],
+      [{ ...paying('over', { name: 'Big', price: '£4', reels: big.reels, until: Date.now() - 1000 }), plans: [] }, 'child', null, false],
+      // a plan that is sold no longer: a seat nobody is in, and never the first, where the way to their account is
+      [{ ...paying('on', { name: 'Old', price: '£3', reels: 77 }), plans: [big] }, 'adult', '£3 a month', false]
+    ]) for (const read of ['in English', 'in Polish']) await open(now, async ({ $, document }) => {
+      // the browser's own translator changes the words on every key before the plans have come
+      if (read === 'in Polish') for (const key of document.querySelectorAll('[data-choose]')) key.textContent = key.textContent.replace('Get', 'Pobierz');
       startPlans(doorWith(JO));
       await settle();
-      assert.deepEqual([$('plans-now').dataset.seat, $('plans-pick').dataset.mine, $('plans-pick').hasAttribute('data-late')], [seat, seat, late]);
-      assert.equal($('plans-pick').hasAttribute('data-alone'), !price, 'and so for the way to the account of somebody who has stopped the biggest');
-      if (price) assert.equal(`${$('plans-now-price').textContent} ${$('plans-now-each').textContent}`, price);
+      assert.deepEqual([$('plans-now').dataset.seat, $('plans-pick').dataset.mine, $('plans-pick').hasAttribute('data-late')], [seat, seat, late], read);
+      assert.equal($('plans-pick').hasAttribute('data-alone'), !price, 'and so for the way to the account of somebody whose biggest is over');
+      if (price) assert.equal(`${$('plans-now-price').textContent} ${$('plans-now-each').textContent}`.trim(), price);
     });
+  });
+
+  it('has a plan that is sold no longer over the way to their account and not under it, and "Stopped" as big as a price where the seats stand one over another', async () => {
+    // the cheapest plan taken off the sofa: every plan on it costs more than theirs, so none is hidden to leave its seat
+    await open({ ...paying('ends', { name: 'Old', price: '£1', reels: 7 }), plans: [small, big] }, async ({ $ }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([$('plans-now').dataset.seat, $('plans-now').hidden, $('plans-mine').hidden], ['cat', false, false]);
+    });
+    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
+    assert.match(css, /\n#plans-pick:has\(#plans-now\[data-seat="cat"\]:not\(\[hidden\]\)\) \.seat-mine > \.btn \{ grid-row: 4; \}/);
+    assert.match(css, /@container plans \(width < 19\.5rem\) \{[^}]*\}[^@]*\.seat-price strong, \.seat\[data-lasts\] \.seat-price strong, :root\[data-font="opendyslexic"\] \.seat\[data-lasts\] \.seat-price strong \{ display: inline; font-size: 2\.2rem; \}/);
   });
 
   it('offers nobody whose card has failed another plan, but the way to put it right', async () => {

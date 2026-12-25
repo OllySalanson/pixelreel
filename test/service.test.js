@@ -756,7 +756,7 @@ describe('the reels service', () => {
     assert.equal(String(await reels.card(id)), 'picture of Tea', 'before the voice is recorded: a link is often sent at once');
     await reels.card(id);
     assert.deepEqual(drawn, [null], 'drawn once, however many ask');
-    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'and that one is not kept with the reel, as it cannot say how long it lasts');
+    assert.equal(await reels.store.get(`reels/${id}/link-2.png`), null, 'and that one is not kept with the reel, as it cannot say how long it lasts');
     letGo();
     await reels.idle();
     await reels.card(id);
@@ -764,7 +764,7 @@ describe('the reels service', () => {
     assert.deepEqual(drawn, [null, (await reels.status(id)).seconds], 'a drawn picture is not drawn again');
     assert.equal(await reels.card('AAAAAAAAAAAAAAAAAAAAAA'), null, 'no reel, no picture');
     await reels.remove(id);
-    assert.equal(await reels.store.get(`reels/${id}/link.png`), null, 'it goes when the reel does');
+    assert.equal(await reels.store.get(`reels/${id}/link-2.png`), null, 'it goes when the reel does');
     assert.equal(await reels.card(id), null);
   });
 
@@ -774,7 +774,7 @@ describe('the reels service', () => {
     const { id } = await reels.create(tea);
     assert.equal(await reels.card(id), null);
     assert.match(said.join('\n'), /its picture could not be drawn: Error: no canvas/);
-    assert.equal(await reels.store.get(`reels/${id}/link.png`), null);
+    assert.equal(await reels.store.get(`reels/${id}/link-2.png`), null);
   });
 
   it('waits for the voice before making a video', async () => {
@@ -2205,13 +2205,27 @@ describe('the service limits', () => {
     ]) assert.match(await says(raw), /^This holds far more than a reel can: /, what);
     for (const [what, raw] of [['scenes', { ...tea, scenes: many(24, scene()) }], ['things', staged({ things: Array.from({ length: 12 }, (_, i) => thing(i)) })]]) assert.doesNotMatch(await says(raw), /far more/, what);
   });
+
+  it('says which part holds far too much, how long it is, and that a reel is never sent as text', async () => {
+    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo }), long = 'tea '.repeat(600), drawn = { type: 'sprite', rows: ['.y.'] };
+    const says = async (raw) => { let problems = null; await assert.rejects(reels.create(raw), (err) => { problems = err.problems; return err instanceof ReelError; }); return problems.join('\n'); };
+    for (const [raw, where] of [
+      [{ ...tea, scenes: JSON.stringify([{ ...scene(), caption: long }]) }, /: scenes is one text of 2\d\d\d letters, and none may pass 2000\. Scenes, pictures and drawings are sent as lists and objects, never as text\.$/],
+      [{ ...tea, source: long }, /: source is one text of 2400 letters/],
+      [{ ...tea, scenes: [scene(), { ...scene(), picture: { ...drawn, rows: long } }] }, /: scene 2, picture, rows is one text of 2400 letters/],
+      [{ ...tea, scenes: [{ ...scene(), picture: { type: 'list', items: ['tea', long] } }] }, /: scene 1, picture, items, number 2 is one text of 2400 letters/],
+      [{ ...tea, scenes: [{ ...scene(), picture: { type: 'list', items: Array.from({ length: 201 }, () => 'tea') } }] }, /: scene 1 has 201 items: at most 12 scenes/],
+      [{ ...tea, scenes: Array.from({ length: 25 }, () => scene()) }, /: it has 25 scenes: at most 12 scenes/]
+    ]) assert.match(await says(raw), where);
+    assert.ok(await reels.create({ ...tea, tone: long, real: [long] }), 'a slip in the tone or the names is left out, however long, and is no reason to write a reel again');
+  });
 });
 
 describe('the site pages', () => {
   it('turns the Markdown they use into HTML, escaping everything else', () => {
     assert.equal(markdownHtml('<!-- a note -->\n# Hi <b>\n\nOne\nline, **bold**, *soft* and [a link](/x).\n\n- `code`\n- `https://a.example/mcp`\n  more\n\n1. first\n2. second'),
       '<h1>Hi &lt;b&gt;</h1>\n<p>One line, <strong>bold</strong>, <em>soft</em> and <a href="/x">a link</a>.</p>\n' +
-      '<ul><li><code>code</code></li><li><code class="address">https:/<wbr>/<wbr>a.example/<wbr>mcp</code> more</li></ul>\n<ol><li>first</li><li>second</li></ol>');
+      '<ul><li><code>code</code></li><li><code class="address" translate="no">https:/<wbr>/<wbr>a.example/<wbr>mcp</code> more</li></ul>\n<ol><li>first</li><li>second</li></ol>');
   });
 
   it('has a page for each address', () => {
@@ -3247,7 +3261,7 @@ describe('the service over HTTP', async () => {
       const lost = await fetch(`${local}${path}`);
       assert.equal(lost.status, 404, path);
       assert.equal(lost.headers.get('x-robots-tag'), 'noindex, nofollow', path);
-      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead"><span class="whole">Wrong link, or it was deleted\.<\/span> <span class="whole">Ask your friend to send it again\.<\/span><\/p>/, path);
+      assert.match(await lost.text(), /<h1 id="lost-title">No reel here<\/h1>\s*<p class="lead"><span class="whole">Wrong link, or it was deleted\.<\/span> <span class="whole">Ask whoever sent it\.<\/span><\/p>/, path);
     }
     assert.match(await (await fetch(`${local}/nothing-like-this`)).text(), /<title>Nothing here - Pixel Reel<\/title>/, 'anything else is still just not there');
   });
@@ -3346,7 +3360,7 @@ describe('the service over HTTP', async () => {
       assert.match(html, /<meta name="robots" content="noindex, nofollow">/, `${path} asks not to be listed, until PIXELREEL_LISTED is set`);
     }
     const claude = await (await fetch(`${local}/claude`)).text();
-    assert.match(claude, /<code class="address" id="address">https:\/\/reels\.example<wbr>\/mcp<\/code>/);
+    assert.match(claude, /<code class="address" id="address" translate="no">https:\/\/reels\.example<wbr>\/mcp<\/code>/);
     assert.ok(claude.includes('href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Pixel%20Reel&amp;connectorUrl=https%3A%2F%2Freels.example%2Fmcp"'), 'the big button opens Claude with the name and address filled in');
   });
 
@@ -3408,6 +3422,16 @@ describe('the service over HTTP', async () => {
     assert.ok(all > 90, `${all} scripts`);
   });
 
+  it('sends one of its own reels to the player inside a chat squeezed, and nothing again to whoever has it', async () => {
+    const at = `${local}/watch/volcano/play.json`, packed = await fetch(at, { headers: { 'accept-encoding': 'br' } }), plain = await fetch(at, { headers: { 'accept-encoding': 'identity' } });
+    assert.deepEqual([packed.headers.get('content-encoding'), plain.headers.get('content-encoding'), packed.headers.get('vary'), packed.headers.get('access-control-allow-origin')], ['br', null, 'accept-encoding', '*']);
+    const whole = Number(plain.headers.get('content-length')), sent = Number(packed.headers.get('content-length'));
+    assert.ok(sent < whole / 2, `${sent} of ${whole} bytes`);
+    assert.deepEqual(await packed.json(), await plain.json());
+    const again = await fetch(at, { headers: { 'if-none-match': packed.headers.get('etag') } });
+    assert.deepEqual([again.status, await again.text()], [304, '']);
+  });
+
   it("serves the site's files, and nothing else in the project", async () => {
     const css = await fetch(`${local}/site/css/site.css`, { headers: { 'accept-encoding': 'gzip' } });
     assert.equal(css.status, 200);
@@ -3439,6 +3463,17 @@ describe('the service over HTTP', async () => {
       '/src/../package.json', '/site/js/..%2F..%2Fpackage.json', '/site/css/', '/src/pixelreel.css', '/reels/pixel-reel/', '/.gitignore', '/site/art/.hidden.png']) {
       assert.equal((await fetch(`${local}${bad}`)).status, 404, bad);
     }
+  });
+
+  it('tells whoever takes nothing squeezed in a few words that nothing is there, and every browser with the whole page', async () => {
+    for (const [path, words] of [['/no-such-page', 'There is no page here'], ['/wp-login.php', 'There is no page here'], ['/r/not-a-reel', 'No reel here']]) {
+      const ask = async (coding) => { const res = await fetch(`${local}${path}`, { headers: { 'accept-encoding': coding } }); return { res, page: await res.text() }; };
+      const [script, browser, older] = await Promise.all(['identity', 'gzip, deflate, br, zstd', 'gzip'].map(ask));
+      for (const { res, page } of [script, browser, older]) { assert.equal(res.status, 404, path); assert.ok(page.includes(words), path); assert.equal(res.headers.get('vary'), 'accept-encoding', path); }
+      assert.ok(script.page.length < 1_500, `${path}: ${script.page.length} letters`);
+      assert.ok(browser.page.length > 20_000 && older.page.length === browser.page.length, path);
+    }
+    assert.ok((await (await fetch(`${local}/`, { headers: { 'accept-encoding': 'identity' } })).text()).length > 20_000, 'a page that is there is sent whole to anybody');
   });
 
   it('has every page ask for its scripts and styles by their version, kept for good, so that it never runs with those of another', async () => {
@@ -3524,8 +3559,8 @@ describe('the service over HTTP', async () => {
       }
       assert.equal(await (await fetch(`${at}/robots.txt`)).text(), robotsTxt('https://reels.example', true));
       const map = await (await fetch(`${at}/sitemap.xml`)).text();
-      // every page but the one shown when there is no internet, which is no use to anyone searching
-      for (const path of Object.keys(SITE_PAGES)) assert.equal(map.includes(`<loc>https://reels.example${path}</loc>`), path !== '/offline', path);
+      // every page but the one shown when there is no internet and Your reels, empty for whoever comes from a search: neither is any use to them
+      for (const path of Object.keys(SITE_PAGES)) assert.equal(map.includes(`<loc>https://reels.example${path}</loc>`), !['/offline', '/yours'].includes(path), path);
     } finally {
       open.close();
     }

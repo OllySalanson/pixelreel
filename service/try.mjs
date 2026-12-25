@@ -32,7 +32,7 @@ export class TryError extends Error {
    * is, but the day's limit keeps it, as what it cost was paid. `unread`: a page they gave would not open, or had nothing in it, so
    * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
    * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it. `wont`: its writer read what was asked, and
-   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, or nothing could be made of the photo or paper they gave, so it is not one of
+   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, or broke off before its end, or nothing could be made of the photo or paper they gave, so it is not one of
    * theirs either, but their hour and the day keep it as they keep `unread`. `again`: its website would not open it just now, so the same link may do better later.
    */
   constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false, again = false } = {}) {
@@ -68,12 +68,34 @@ const endsTrimmed = (words) => words.split('\n').map((line) => {
 /** What is said of writing that is too much for one reel, and of a Word document, which is taken as writing is. */
 const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
 
+const BARE = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.){1,4}(?:com|org|uk|ie|scot|wales|cymru|london|gov|edu|eu|info)(?:\/\S*)?$/i, NO_SITE = /^(?:co|org|gov|ac|nhs|ltd|me|sch)\.uk$/i;
+/**
+ * Names that are words to everybody, and to whoever writes a reel: "booking.com" typed alone asks what it is, and most of these turn a reader of pages away, which would leave no reel
+ * at all (25 Dec 2026). Any other name is opened, as "mybakery.co.uk" taken for words had a bakery made up for it: add only what the whole country knows.
+ */
+const KNOWN = new Set(('airbnb aldi apple argos asda asos autotrader boots booking change chatgpt currys deliveroo disneyplus dropbox duolingo ebay etsy expedia fortnite google gofundme gumtree ikea '
+  + 'johnlewis just-eat justgiving klarna lidl microsoft minecraft moneysavingexpert monzo netflix openai paypal rightmove roblox sainsburys screwfix shein skyscanner snapchat spotify temu tesco '
+  + 'thetrainline ticketmaster tripadvisor trustpilot uber ubereats vinted whatsapp wikipedia zoopla').split(' '));
+const known = (note) => KNOWN.has(/^(?:www\.)?([a-z\d-]+)\.(?:com|co\.uk|org)\/?$/i.exec(note)?.[1].toLowerCase());
+/** A line that asks for something: beside "Come to our sale on Saturday, free cake", an address is a part of what is said. */
+const ASKS = /\?["'\u201d\u2019)]*$|^\W*(?:what|who|how|why|when|where|which|is|are|can|does|do|please|explain|summari[sz]e|tell|show|read|make|turn)\b/i;
+/** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link; but "amazon.com", which nobody here can read, and "booking.com" are the names of things to explain. */
+const addressed = (said) => {
+  const note = said.replace(/[.,]$/, '');
+  return !BARE.test(note) || NO_SITE.test(note) || known(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? said : `https://${note}`;
+};
+/** The notes a note is (apartFromLinks), with such an address on a line beside what is asked of it too. */
+const withAddress = (note) => {
+  const lines = note.split('\n').map((line) => line.trim()), one = lines.some((line) => ASKS.test(line)) || lines.every((line) => BARE.test(line));
+  return [note, ...(one ? [lines.map(addressed).join('\n')] : [])].map(apartFromLinks).find((apart) => apart.length > 1) ?? [addressed(note)];
+};
+
 /** What the visitor asked for, tidied to one line, or a TryError saying why it will not do. */
 export function tidyAbout(about) {
   if (typeof about !== 'string') throw new TryError(NOTHING_SAYS);
   if (farTooLong(about.length, ABOUT_MAX)) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
   // control characters would let a request break out of the line it is quoted on
-  const words = plain(about).replace(/\s+/g, ' ').trim();
+  const words = addressed(plain(about).replace(/\s+/g, ' ').trim());
   if (!saysSomething(words)) throw new TryError(NOTHING_SAYS);
   if (words.length > ABOUT_MAX) throw new TryError(`Keep it to a link, or a few words: ${ABOUT_MAX} letters at most.`);
   // every web address in a few words is read: a video, a site that turns Claude away or a PDF is said now, and costs nothing
@@ -112,7 +134,7 @@ export function tidyNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (notes.some((note) => typeof note === 'string' && farTooLong(note.length, LINK_MAX))) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
-  const tidied = notes.map((note) => (typeof note === 'string' ? plain(note).replace(/\s+/g, ' ').trim() : ''));
+  const tidied = notes.map((note) => (typeof note === 'string' ? addressed(plain(note).replace(/\s+/g, ' ').trim()) : ''));
   if (!tidied.every(noteFits)) throw new TryError(`A note can be ${NOTE_MAX} letters at most.`);
   // a note of only marks ("???") says nothing, and is left out: with nothing else, it is turned away for free (saysSomething)
   const kept = tidied.filter(saysSomething);
@@ -133,7 +155,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
-  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(tidyText(note)));
+  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => withAddress(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
   if (!orNone) refuseLinks(kept);   // as beside a reel
   // the link beside them, one as in the box, is not of the writing, and has a length of its own: the box cut a long text to fit, and was then told it was too much (24 Dec 2026)
@@ -149,6 +171,16 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
 export const AGAIN = {
   simpler: 'in simpler words: shorter sentences, everyday words, and one small idea a scene. Leave out, or explain, any word a ten-year-old might not know. It may have a scene or two more, if that keeps each one simple.',
   shorter: 'much shorter: about half as long, with only the three or four scenes that matter most.'
+};
+
+/**
+ * The same of a letter somebody was sent, or of any careful paper (carefulOf, writer.mjs): whoever watches acts on the reel in place of reading it. "Only the three or four scenes that matter most"
+ * could leave out the day to pay by, or that who has paid already can ignore it, and nothing looked for what had gone (25 Dec 2026).
+ */
+const THEY_ACT = 'It is of a letter or a paper, and whoever watches acts on the reel in place of reading it.';
+export const AGAIN_PAPER = {
+  simpler: `${AGAIN.simpler} ${THEY_ACT} So every day, sum, way out, right and help in it stays, and everything they must not do, with every limit and dose, and whatever would send them to 999, 111 or a hospital, in simpler words, each as sure as it is there, with its "if", "may", "only" or "they say".`,
+  shorter: `shorter, with nothing gone that they would be hurt by not knowing. ${THEY_ACT} What it is and who it is from stay, in the fewest words that say it, and so do all of these that the reel has: whatever would send them to 999, 111 or a hospital, which stays first where it is first; everything they must not do, and every limit and dose; every day they must act by; every sum they may have to pay, and whether it is owed or only asked for; every way out of it, and who can ignore it; every right to question it or say no, and by when; every help it offers, and who to ask; what they must bring, send or turn up to; and what happens if they do nothing. Each stays as sure as it is there, with its "if", "may", "only" or "they say", and a number or an address they need stays in a caption. All the rest goes: what is said twice, what a word means where a plainer word will do, how things came about, and every scene with none of these in it. Two or three of these may share a scene. A little too long is better than one of them lost.`
 };
 
 /** What a reel made again is called for how it was made (againTitle): the word added to its name. */

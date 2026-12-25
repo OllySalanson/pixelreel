@@ -213,6 +213,9 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
     // its own title on the end of the film, as our name is under it
     const film = { n: reel.scenes.length, picture: filmOf(over, { reel, durations, blank: createCanvas, sharp: () => scale, images }), home: NAMED_BY, words: inOurLetters(reel.title), sizes: [24, 20, 18, 16, 14] };
 
+    const drawEnd = () => { if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still: still || Boolean(reel.told) }); };
+    let strip = null;   // the scene, or the moment between two, whose strip over the picture was last drawn
+
     for (let n = 0; n < frames; n++) {
       if (n % (fps * 10) === 0) log(`  ${Math.round((100 * n) / frames)}%`);
       if (n % (fps * 2) === 0) progress(n / frames);
@@ -233,9 +236,16 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
       if (ends && at >= line.total) {
         if (there !== 'the end') {
           there = 'the end';
-          if (theirs) drawEnding(over, pen, ending, scale, theirs, logo); else drawName(over, pen, ending, scale, reel.language ?? language, { still: still || Boolean(reel.told) });
+          drawEnd();
           putPixels(frame, around.data());
         }
+        await write(frame.data);
+        continue;
+      }
+      if (n === 0 && still) {
+        // a chat shows the first frame to whoever looks at the phone, before anybody presses Play: of somebody's own trouble it says only who made it, as its link and its file's name do (25 Dec 2026)
+        drawEnd();
+        putPixels(frame, around.data());
         await write(frame.data);
         continue;
       }
@@ -261,7 +271,8 @@ export async function renderVideo(dir, out, { upright = false, fps = 20, scale =
       const room = `${index}${tall && turning ? ` ${n}` : ''}`, words = `${room} ${shown}`;   // what is round a scene held upright goes from its colours to the next's as they change
       if (there !== words) {
         if (tall) drawUpright(over, tall, { scenes: reel.scenes, index, shown, room: turning ? between(rooms[index - 1], rooms[index], offset / ms) : rooms[index], wrap: wrapLines, font: captionFont }); else drawCaption(over, layout, reel.scenes, index, shown);
-        if (top && !there?.startsWith(`${room} `)) lay(0, top);   // its title, over it, stays as the words are typed
+        if (top && strip !== room) lay(0, top);   // its title, over it, stays as the words are typed
+        strip = room;
         lay(top + layout.picture, height);
         there = words;
       }

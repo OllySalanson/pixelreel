@@ -33,7 +33,7 @@
 .answer.watch { padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
 @media screen {
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
-.strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; background: #fffcf2; color: #1a1a1a; }
+.strip > li { display: flex; flex-direction: column; margin: 0; border: var(--u) solid #0b1322; --focus: #141b2d; background: #fffcf2; color: #1a1a1a; }
 .strip > li.on-paper { display: none; }   /* an answer's first square is its answer, which stands over the cartoon: read twice on one page, six strangers in eight said so */
 .strip > li > p { margin: 0; padding: 0.75rem 1rem 1rem; font-size: 1.125rem; line-height: calc(var(--leading) - 0.15); max-width: none; }
 }
@@ -82,6 +82,7 @@ html:not([data-scripts]) #strip-print { display: none; }
   .strip-paper .strip-line { height: 2.1rem; border-bottom: 1px solid #000; }
   .strip-who { flex: 0 1 16rem; margin: 0; border-bottom: 1px solid #000; font-size: 1.0625rem; }
   .strip-from { margin-top: 0.6rem; font-size: 0.9375rem; }
+  .strip-from a::after { content: ' (' attr(href) ')'; overflow-wrap: anywhere; }   /* a link on paper cannot be pressed */
   .strip-paper svg { width: 5.5rem; height: auto; order: 1; }
   .strip-paper .strip-scan { align-self: end; }
 }
@@ -104,7 +105,7 @@ html:not([data-scripts]) #strip-print { display: none; }
   .sheet-phone { margin-top: 1.5rem; }
   .sheet-part .strip-head > .watch-sent:not(:empty) { flex-basis: 100%; }
   .sheet-part .strip-head > .watch-sent:empty { display: none; }
-  .strip > .strip-box { background: var(--card); color: var(--ink); }   /* the box's own colours, by day and on dark paper: cream on cream, its promises were gone (25 Dec 2026) */
+  .strip > .strip-box { background: var(--card); color: var(--ink); --focus: inherit; }   /* the box's own colours, by day and on dark paper: cream on cream, its promises were gone (25 Dec 2026) */
   .strip-box > .mynotes { flex: 1; justify-content: center; padding-block: 1.5rem; background: none; }
   .strip-box .mynotes-title { margin-bottom: 0.75rem; font: min(2.75rem, 17vw)/1 var(--pixel); text-align: center; text-wrap: balance; }
   .strip-box .promises { justify-content: center; }

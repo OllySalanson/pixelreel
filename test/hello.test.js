@@ -9,6 +9,7 @@ import { addressIn, createHello, FILES_MOST, HELLO_PATH, helloSettings, isSigned
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { Reels } from '../service/reels.mjs';
+import { privacyDoor } from '../service/site.mjs';
 
 const NOW = Date.parse('2026-12-23T18:00:00Z'), HOOK = `whsec_${Buffer.from('a secret made up for a test').toString('base64')}`;
 const SET = { key: 're_made_up', hook: HOOK, to: 'keeper@inbox.example', address: 'hello@reels.example' };
@@ -46,6 +47,12 @@ describe('email to hello@', () => {
   };
   beforeEach(async () => { kept = new Map(); sent = []; asked = []; said = []; fail = 0; sending = false; clock = NOW; await start(); });
   after(() => { server?.close(); server?.closeAllConnections(); });
+
+  it('is said on the privacy page to go through the email company, where it does', () => {
+    const door = { sitekey: 'x', ways: [] };
+    assert.match(privacyDoor({ ...door, hello: true }).doorwho, /What you write to hello@pixelreel\.pro goes through it too, and it keeps a copy\./);
+    assert.doesNotMatch(privacyDoor(door).doorwho, /goes through it too/);
+  });
 
   let ids = 0;
   /** An email arrives, and Resend tells of it `times` times: what it is answered each time. */

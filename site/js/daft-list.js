@@ -1,7 +1,7 @@
 // What the picture bank's cartoon machine can say (/bank, daft.js): somebody, what they do, a thing, and a place, any of
 // them with any other, each one a picture or a move the reels are made of. Chosen by hand from the bank for being funny
-// beside anything at all: no flags, nobody's faith, no weapon, nothing about illness, war or a grave, and no way to say
-// that a thing is blown up. Nothing here touches the page, so Node can test it and the service can draw a cartoon's card.
+// beside anything at all: no flags, nobody's faith, no weapon, nothing about illness, war or a grave, no way to say that a
+// thing is blown up, and nothing that could be taken for an insult beside any of its people or places. Nothing here touches the page, so Node can test it and the service can draw a cartoon's card.
 import { THINGS } from '../../src/library.js';
 
 const an = (words) => `${/^(?!uni)[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`;   // a unicorn, a unicycle
@@ -22,18 +22,18 @@ export const WHO = [...Object.keys(PEOPLE), ...who].map((name) => ({ name, says:
 
 /** What: one of it, and many of it, for when it rains them. */
 const what = {
-  sandwich: 'sandwiches', doughnut: 'doughnuts', pizza: 'pizzas', burger: 'burgers', 'birthday-cake': 'birthday cakes', banana: 'bananas', pineapple: 'pineapples', watermelon: 'watermelons', jelly: 'jellies', 'ice-lolly': 'ice lollies',
+  sandwich: 'sandwiches', doughnut: 'doughnuts', pizza: 'pizzas', burger: 'burgers', 'birthday-cake': 'birthday cakes', pineapple: 'pineapples', jelly: 'jellies', 'ice-lolly': 'ice lollies',
   'hot-dog': 'hot dogs', 'fried-egg': 'fried eggs', crumpet: 'crumpets', 'scotch-egg': 'Scotch eggs', baguette: 'baguettes', turnip: 'turnips', cabbage: 'cabbages', carrot: 'carrots', gherkin: 'gherkins', lollipop: 'lollipops', pretzel: 'pretzels',
   sofa: 'sofas', armchair: 'armchairs', toaster: 'toasters', kettle: 'kettles', teapot: 'teapots', bath: 'baths', 'grandfather-clock': 'grandfather clocks', 'alarm-clock': 'alarm clocks', umbrella: 'umbrellas', bucket: 'buckets', 'lava-lamp': 'lava lamps',
   'washing-machine': 'washing machines', fridge: 'fridges', 'garden-shed': 'garden sheds', lawnmower: 'lawnmowers', wheelbarrow: 'wheelbarrows', trampoline: 'trampolines', 'bouncy-castle': 'bouncy castles', 'rubber-duck': 'rubber ducks', 'teddy-bear': 'teddy bears',
   'double-decker-bus': 'double-decker buses', tractor: 'tractors', 'fire-engine': 'fire engines', 'steam-train': 'steam trains', 'hot-air-balloon': 'hot air balloons', submarine: 'submarines', 'ice-cream-van': 'ice cream vans', 'camper-van': 'camper vans', unicycle: 'unicycles', skateboard: 'skateboards', 'pirate-ship': 'pirate ships',
   'grand-piano': 'grand pianos', trumpet: 'trumpets', tuba: 'tubas', accordion: 'accordions', bagpipes: 'bagpipes', banjo: 'banjos', 'disco-ball': 'disco balls', guitar: 'guitars', xylophone: 'xylophones',
-  'top-hat': 'top hats', wellies: 'wellies', underpants: 'underpants', socks: 'socks', cactus: 'cacti', sunflower: 'sunflowers', 'christmas-tree': 'Christmas trees', toadstool: 'toadstools', 'full-moon': 'moons', iceberg: 'icebergs', snowman: 'snowmen',
+  'top-hat': 'top hats', wellies: 'wellies', socks: 'socks', cactus: 'cacti', sunflower: 'sunflowers', 'christmas-tree': 'Christmas trees', toadstool: 'toadstools', 'full-moon': 'moons', iceberg: 'icebergs', snowman: 'snowmen',
   lighthouse: 'lighthouses', windmill: 'windmills', castle: 'castles', igloo: 'igloos', treehouse: 'treehouses', 'eiffel-tower': 'Eiffel Towers', 'big-ben': 'Big Bens', stonehenge: 'Stonehenges', 'phone-box': 'phone boxes', postbox: 'postboxes', 'road-cone': 'traffic cones', 'traffic-light': 'traffic lights', scarecrow: 'scarecrows',
   jellyfish: 'jellyfish', goldfish: 'goldfish', caterpillar: 'caterpillars', 'paper-plane': 'paper planes', 'rocking-horse': 'rocking horses', kite: 'kites', spaceship: 'spaceships', ufo: 'flying saucers', robot: 'robots', computer: 'computers', 'old-tv': 'old televisions', piggy: 'piggy banks', 'magic-lamp': 'magic lamps', crown: 'crowns', anchor: 'anchors', haystack: 'haystacks'
 };
 const ONE = {
-  'double-decker-bus': 'a double-decker bus', bagpipes: 'some bagpipes', wellies: 'some wellies', underpants: 'some underpants', socks: 'some socks', 'full-moon': 'the Moon', 'eiffel-tower': 'the Eiffel Tower', 'big-ben': 'Big Ben', stonehenge: 'Stonehenge', 'scotch-egg': 'a Scotch egg',
+  'double-decker-bus': 'a double-decker bus', bagpipes: 'some bagpipes', wellies: 'some wellies', socks: 'some socks', 'full-moon': 'the Moon', 'eiffel-tower': 'the Eiffel Tower', 'big-ben': 'Big Ben', stonehenge: 'Stonehenge', 'scotch-egg': 'a Scotch egg',
   'christmas-tree': 'a Christmas tree', 'road-cone': 'a traffic cone', 'old-tv': 'an old television', piggy: 'a piggy bank', ufo: 'a flying saucer'
 };
 const FILED = { piggy: 'piggy-bank' };

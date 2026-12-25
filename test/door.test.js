@@ -19,6 +19,7 @@ import { SEARCH_CENTS } from '../service/daybook.mjs';
 import { EXAMPLE_REEL } from '../service/mcp.mjs';
 import { createLetters } from '../service/letters.mjs';
 import { HOLD, Money, penceOf, SPEECHIFY_CENTS, voiceHold, websiteHold } from '../service/money.mjs';
+import { ReelError } from '../src/reel.js';
 import { Reels } from '../service/reels.mjs';
 import { createRobotCheck, isTestSecret, TURNSTILE_TEST } from '../service/robot.mjs';
 import { createService } from '../service/server.mjs';
@@ -1212,7 +1213,7 @@ describe('the website with the front door off', () => {
     const md = readFileSync(new URL('../site/pages/privacy.md', import.meta.url), 'utf8');
     const off = privacyDoor(null);
     const filled = md.replace(/\{\{(nobody|counted|doorwho|cookies|keyscookie)\}\}/g, (all, key) => off[key]);
-    assert.ok(filled.includes(`- **Nothing that says who you are:** there are no accounts, so no names or email addresses.
+    assert.ok(filled.includes(`- **It never asks who you are:** there are no accounts, so no names or email addresses.
 - **A count, to stop misuse:** your internet address is counted for up to a day. It is never
   written down.
 - **A short note about each reel,**`));
@@ -1302,7 +1303,10 @@ describe('the website with the front door on', () => {
 
   it('says on the privacy page what is new, in plain words', () => {
     const privacy = sitePage('privacy', 'https://reels.example', { door, values: { here: 'on' } });
-    for (const said of ['An account, only if you make one:', 'Cloudflare', 'checks that a person, not a robot', 'Google', 'Resend', 'Two small cookies', 'A code', 'does not say which reels they were', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
+    for (const said of ['An account, only if you make one:', 'the days you joined', 'and last signed in,', 'Cloudflare', 'checks that a person, not a robot', 'asks for a new reel or a sign-in email.', 'Google', 'Resend', 'Two small cookies', 'A code', 'does not say which reels they were', 'Reels made without an account are counted on your device too']) assert.ok(privacy.includes(said), said);
+    // the one thing typed that is kept outside its own tab (keepWanted, site/js/notes.js)
+    assert.match(privacy, /with your words in it\.\s+If you must sign in first, your words wait on your device, so that your reel can be made once you have\.\s+They are used for half an hour at most, and go when you next open Pixel Reel after that\./);
+    assert.doesNotMatch(sitePage('privacy', 'https://reels.example', { values: { here: 'on' } }), /must sign in first|\{\{waits/);
     assert.doesNotMatch(privacy, /there are no accounts/);
     assert.ok(privacy.includes('a list of your reels, so they are on every device you sign in on'));
     assert.match(privacy, /One more cookie keeps the keys to the reels you made without an account, so that you can still\s+delete them if your browser forgets your list/);
@@ -3518,9 +3522,9 @@ describe('a new reel through the front door', () => {
     // the first and the last of the class through the door itself, and the others asked for alone: forty reels here spent the day's money of the tests after this one
     for (let i = 0; i < UNREAD_PER_CONNECTION; i++) assert.equal(i < 4 || i > UNREAD_PER_CONNECTION - 3 ? await back(i % 2 ? shut() : dark()) : door.mayGoBack({ caller: at['x-forwarded-for'] }), true, `${i}`);
     assert.equal(await back(dark()), false);
-    assert.equal(await back(shut()), false, 'links and photos together');
-    assert.equal(await back(new TryError('Try again.', { blank: true })), true, 'one that failed through no doing of theirs still goes back');
-    answers = [dark()];
+    assert.equal(await back(new ReelError(['No scene has anything in it.'])), false, 'nor is one written wrongly twice');
+    assert.equal(await back(new TryError('Try again.', { blank: true })), false, 'and one that no whole reel came of');
+    answers = [new TryError('Try again.', { blank: true })];
     const other = await ask({ 'x-forwarded-for': '192.0.2.84', 'x-reel-check': token() });
     await written();
     assert.equal((await reels.status((await other.json()).id)).givenBack, true, 'and nobody else is held to it');

@@ -275,6 +275,9 @@
     }
     if (left?.late) for (const el of document.querySelectorAll('[data-reels-left]')) el.href = '/you';
     fit();
+    // and whenever its words change: a browser's translator puts longer ones in, and Examples went to a row of its own under the rest (25 Dec 2026). fit changes no word, so it never answers itself
+    const bar = document.querySelector('.top-in');
+    if (bar) new MutationObserver(fit).observe(bar, { childList: true, characterData: true, subtree: true });
   });
   read.observe(root, { childList: true, subtree: true });
   // The prices are sent as the first country they are sold in pays them, with every other's (plansHtml, service/member.mjs). Put right as they are read,
@@ -339,9 +342,12 @@
   document.fonts?.addEventListener('loadingdone', fit);
   // and once the letters it is set in are here, by asking for them, as Safari does not say when those named in the stylesheet come: a
   // second look at the site had no Examples in the bar, though there was room, measured in the ones that stand in for ours (24 Dec 2026)
-  const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(fit, () => {}); };
+  const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(() => { fit(); if (relaid && (scrollY === put || document.querySelector('dialog[open]'))) keepsPlace(true); }, () => {}); };
   fitInOurs();
-  new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+  // and what somebody is reading stays under the bar as they choose other letters, bigger ones or more room, and again once those letters have come, unless they have read on by then: bigger ones chosen half way down the privacy page left
+  // them 2,500 pixels from their line in Chrome and Firefox (25 Dec 2026)
+  let relaid = false;
+  new MutationObserver((changes = []) => { fit(); short(); relaid = changes.some(({ attributeName }) => ['data-font', 'data-size', 'data-space'].includes(attributeName)); if (relaid) keepsPlace(true); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
 
   // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
   // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
@@ -357,8 +363,9 @@
     spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
   };
   addEventListener('scrollend', stops);
-  const keepsPlace = () => {   // the bar is fitted first, as it may take a second row
-    if (!spot || spot.wide === innerWidth || document.fullscreenElement || !spot.one.isConnected) return;
+  addEventListener('click', (e) => { if (e.target?.closest?.('[data-open="comfort"]')) stops(); }, true);   // an older Safari never says that a scroll has ended: as Easier reading is opened, before it lies over the page
+  const keepsPlace = (letters = false) => {   // the bar is fitted first, as it may take a second row
+    if (!spot || (spot.wide === innerWidth && !letters) || document.fullscreenElement || !spot.one.isConnected) return;
     spot.wide = innerWidth;
     const box = spot.one.getBoundingClientRect();
     if (box.height) scrollBy({ top: box.top + spot.part * box.height - spot.gap - edge(), behavior: 'instant' });
@@ -413,7 +420,7 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
@@ -425,7 +432,7 @@
     const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
     key.pixelreelPressed = () => { kept = null; delete key.pixelreelPressed; rests?.(); };
     if (root.dataset.lost) { loadsAgain(); return; }
-    if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+    if (key.matches('.btn:not([data-accent])')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
       Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
       key.replaceChildren('One moment.');
     }

@@ -69,7 +69,7 @@ async function freshOrKept(event, key, asked, { wait = WAIT_MS, late = null, sav
   try {
     const res = await Promise.race([fresh, slow]);
     if (res === kept && late) event.waitUntil(fresh.then(late).catch(() => {}));
-    return res.status >= 500 ? kept : res;
+    return res.status >= 500 || res.status === 429 ? kept : res;
   } catch {
     return kept;
   } finally {

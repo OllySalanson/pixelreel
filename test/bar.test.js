@@ -134,7 +134,7 @@ describe('the menu under the little person', () => {
 
   it('has five ways and no more, their words alone', () => {
     const [, list] = /<div class="person-menu" id="person-menu" hidden>([\s\S]*?)<\/ul>/.exec(page('home', ON));
-    assert.deepEqual(ways(list), [['/yours', 'Your reels'], ['/you', 'Your plan'], ['/how', 'How it works and questions'], ['comfort', 'Easier reading'], ['person-out', 'Sign out']]);
+    assert.deepEqual(ways(list), [['/yours', 'Your reels'], ['/you', 'Your account'], ['/how', 'How it works and questions'], ['comfort', 'Easier reading'], ['person-out', 'Sign out']]);
     assert.match(page('how', ON), /<li><a href="\/how" aria-current="page">How it works and questions<\/a><\/li>/, 'the page they are on, marked');
     assert.doesNotMatch(page('home'), /person-menu|top-account/, 'and none where there are no accounts');
   });

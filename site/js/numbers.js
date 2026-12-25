@@ -204,7 +204,7 @@ export function startNumbers({ ask = () => fetch('/owner/numbers', { cache: 'no-
     most('topics', range.topics, 'No reels yet.');
     most('failed', range.failed, 'Nothing.');
     const from = got.since && got.days.slice(-many)[0] < got.since ? ` People and payments are counted from ${daySays(got.since)}.` : '';
-    $('numbers-small').textContent = `Your own visits, reels and account are left out, and our checks. What reels cost has them in. People in Europe outside the UK are not counted as they come: the law there says to ask first. Whoever we cannot follow from the first page to the last is in New accounts and Money in, and not in How far they got: people there, and an account made by an email opened in another browser.${from}${got.unread ? ` The reels of ${got.unread === 1 ? 'one day' : `${got.unread} days`} could not be read just now, and are missing.` : ''}`;
+    $('numbers-small').textContent = `Your own visits, reels and account are left out, and our checks. What reels cost has them in. People in the EU, Iceland, Liechtenstein, Norway and Switzerland are not counted as they come: the law there says to ask first. Whoever we cannot follow from the first page to the last is in New accounts and Money in, and not in How far they got: people there, and an account made by an email opened in another browser.${from}${got.unread ? ` The reels of ${got.unread === 1 ? 'one day' : `${got.unread} days`} could not be read just now, and are missing.` : ''}`;
   };
 
   const look = async () => {

@@ -12,7 +12,7 @@ import { startCopying } from './maker.js';
 import { holdPart, lineUnderHead, startMakeKey } from './menu.js';
 import { startMine, startMineHere } from './mine.js';
 import { startOnePress } from './onepress.js';
-import { startPlace } from './place.js';
+import { askFirst, startPlace } from './place.js';
 import { startPocket } from './pocket.js';
 import { startMaking, startOwn } from './notes.js';
 import { hushUnseen, ReelPlayer } from './player.js';
@@ -34,7 +34,7 @@ import { startWatching } from './watch.js';
 const wake = (part, ...given) => { try { return part(...given); } catch (fault) { setTimeout(() => { throw fault; }); } };
 
 wake(startOnePress);   // before anything hears a click: the second of a double-click on a button is let go
-wake(startCounting);   // first, so that it hears every reel played
+wake(startCounting, askFirst);   // first, so that it hears every reel played
 const link = /^#sign(in|ed)=/.test(location.hash);   // before the front door takes it out of the address
 if (document.documentElement.dataset.came !== undefined) import('./came.js').then(({ startCame }) => startCame({ link }), () => { /* this page is not counted */ });   // the owner's own count, where they have a page
 wake(startComfort);
@@ -74,8 +74,17 @@ for (const root of document.querySelectorAll('main .reel[data-reel]')) {
   // read first, then drawn, and between the two whatever was pressed is answered: in one go they held a slow phone for a quarter of a second (24 Dec 2026)
   loadReel(reel).then(breath, () => { /* asked for again as it is loaded, which says what went wrong */ }).then(() => player.load(reel)).then(() => player.playPressed(), (err) => console.error(err));
 }
-// On paper a closed question has no answer: open them all for the printing, and close again the ones that were.
+// A picture lost as the signal went, on the Examples' wall or in an answer's comic, is asked for again as it comes back: a browser never does by itself,
+// and it was an empty frame until the page was loaded again (25 Dec 2026)
+const looksAgain = () => {
+  for (const image of document.images) if (image.complete && !image.naturalWidth && image.currentSrc) image.setAttribute('src', image.getAttribute('src'));
+};
+addEventListener('online', looksAgain);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) looksAgain(); });   // on wifi that only stopped passing anything, no signal is ever said to be back
+// On paper a closed question has no answer: open them all for the printing, and close again the ones that were. And a picture nobody has come to yet is
+// fetched there and then: Safari printed an empty square for it.
 addEventListener('beforeprint', () => {
+  for (const image of document.querySelectorAll('img[loading="lazy"]')) image.loading = 'eager';
   for (const closed of document.querySelectorAll('details:not([open])')) { closed.open = true; closed.dataset.forPaper = ''; }
 });
 addEventListener('afterprint', () => {

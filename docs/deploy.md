@@ -808,12 +808,17 @@ To make sure:
   backup [--of namehero]` makes one and checks it holds every note; `npm run deploy` makes one of
   Pixel Reel's before every deploy. `npm run bottles-safe -- list [--of namehero]` lists them.
   Make one of NameHero's before changing anything there.
-- **A check that nothing has gone**: every note in the last backup must still be listed by the
-  service. `npm run bottles-safe -- check` says `LOST: ...` for any that is not, with the command
-  that puts it back. `npm run deploy` checks that the new version lists every note the old one
+- **A check that nothing has gone**: every note backed up since 25 December 2026 must still be listed
+  by the service (until then only the last backup was looked at; all 238 of them were gone through that
+  day, and no note had ever gone). They are in `kept.txt` beside the backups (`namehero/kept.txt` for
+  NameHero's), each with the newest whole backup that has it. `npm run bottles-safe -- check` says
+  `LOST: ...` for any that is not listed, with the command that puts it back, and goes on saying so
+  until it is back, however many backups are made meanwhile. Where somebody asks for a note to be
+  deleted, it goes from its place, from every backup (or `restore` would bring it back) and last from
+  `kept.txt`, by hand. `npm run deploy` checks that the new version lists every note the old one
   did, and stops before deploying if a note is already lost.
 - **Once a day**: `npm run bottles-safe -- daily` (run every hour or so by a watch) does both
-  places: a backup when the last is a day old, and the check; it prints only when a note is lost
+  places: a backup when the last whole one is a day old, and the check; it prints only when a note is lost
   or a check could not be made (each place on its own, so one that cannot be reached is said and
   the other still looked at), never nothing when something is wrong. It needs a gcloud signed in
   to the project and the NameHero SFTP key; each gcloud call can take about a minute,
@@ -822,7 +827,7 @@ To make sure:
   compare <site> [<site> ...]` says, for each site, how many notes each place holds and every
   note only one has or whose state differs.
 - **Putting back**: `npm run bottles-safe -- restore <backup> [--of namehero]` copies back every
-  file of that backup the place no longer has; it never replaces or deletes anything there, so a note marked
+  file of that backup the place no longer has (cut off, run it again until it ends well: a picture may still be missing); it never replaces or deletes anything there, so a note marked
   since is kept as it is now. Between backups, the bucket keeps a deleted or replaced file for 7
   days (soft delete): `gcloud storage ls --soft-deleted gs://pixelreel-515501-reels/bottles/<id>/`
   and `gcloud storage restore` bring one back.

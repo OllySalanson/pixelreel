@@ -250,7 +250,7 @@ describe('the till, as a visitor pays at it', () => {
     // 600 watched in an hour at one school, and a member there with ten left was told "No more reels just now" (24 Dec 2026)
     const kept = new RateLimit({ perHour: 2, perDay: Infinity }), writer = async (_source, { onCost } = {}) => { onCost?.(1); return tea; };
     writer.made = { told: 'as it is told now' };
-    const school = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }), kept }, writer, trustProxy: true, door, money, kept: { examples: ['Why do stars twinkle?'], every: 2, patience: 5000 }, log: (line) => logged.push(line) });
+    const school = createService({ reels, baseUrl: BASE, limits: { tries: new RateLimit({ perHour: 1000, perDay: 1000 }), kept }, writer, trustProxy: true, door, money, kept: { examples: ['Why do stars twinkle?'], every: 2, patience: 60_000 }, log: (line) => logged.push(line) });
     await new Promise((ok) => { school.listen(0, '127.0.0.1', ok); });
     try {
       const { jo } = await member(), had = await jo.left(), ask = (question) => fetch(`http://127.0.0.1:${school.address().port}/try`, { method: 'POST', headers: { ...jo.headers, 'x-reel-check': `good:make:${Math.random()}` }, body: JSON.stringify({ notes: [question] }) });
@@ -1431,7 +1431,8 @@ describe('the pages, with the till off and on', () => {
   it('has a page of plans only while it is on, each with its name, price, reels and what it gives, to choose', () => {
     assert.deepEqual([null, off, on].map((door) => [pagesAt(door)['/you'], pagesAt(door)['/plans']]), [[undefined, undefined], ['you', undefined], ['you', 'plans']]);
     assert.deepEqual([null, off, on].map((door) => sitemapXml(BASE, door).includes('/plans<')), [false, false, true]);
-    assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
+    assert.ok(!sitemapXml(BASE, on).includes('/you<') && !sitemapXml(BASE, on).includes('/yours<'), 'and somebody\'s account, and the reels on their device, are nobody\'s to find');
+    assert.match(page('plans', on), /<meta name="description" content="It is free to try\. You only pay if you want more new reels: from £1 or \$2 a month\. Stop in one press\.">/, 'what somebody who looks up its price wants to know');
     const html = page('plans', on), seats = html.split('<li class="seat').slice(1).map((seat) => seat.split('</li>')[0]), cards = seats.filter((seat) => seat.includes(' data-plan="'));
     assert.deepEqual(cards.map((card) => [/data-plan="([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
     assert.deepEqual(cards.map((card) => [card.includes('Ends with your logo. First in the queue.'), card.includes('Stop any time.')]), [[false, true], [true, false]], 'what the big one gives, on it alone, and one short line on each');
@@ -1450,21 +1451,28 @@ describe('the pages, with the till off and on', () => {
     assert.doesNotMatch(html, /\{\{|undefined/);
     assert.match(page('you', on), /<span class="whole" data-plan-more><\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
-    assert.match(html, /id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>2<\/b> reels<\/p><p class="seat-price"><strong id="plans-now-price">Free<\/strong> <span id="plans-now-each">every month<\/span><\/p><p class="seat-have">You have this now\./, 'what somebody signed in has already, one of the same seats, so not as well as it');
+    assert.match(html, /id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>2<\/b> reels<\/p><p class="seat-price"><strong id="plans-now-price">Free<\/strong> <span id="plans-now-each">every month<\/span><\/p><p class="seat-have" id="plans-now-have">You have this now\./, 'what somebody signed in has already, one of the same seats, so not as well as it');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });
 
   // fresh eyes 5, 23 Dec 2026: nothing a visitor signed out could press led to a price
   it('have the prices a press away, from the foot of every one and from the question of what it costs, its rows whole', () => {
-    const foot = (html) => [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)[1].matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)];
+    const foot = (html) => [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)[1].matchAll(/<a href="([^"]+)"([^>]*)>(.+?)<\/a>/g)];
     for (const name of [...PAGES, 'you', 'plans']) {
       const links = foot(page(name, on));
       assert.ok(links.some(([, href, , words]) => href === '/plans' && words === 'Prices'), name);
       assert.equal(links.filter(([, , only]) => !only.includes('data-in-app')).length % 3, 0, name);
       if (!['you', 'plans'].includes(name)) assert.deepEqual(foot(page(name, off)), foot(page(name, null)), name);
     }
+    // "Email us" alone did nothing at all where a computer has no mail program, and did not say where to write (25 Dec 2026)
+    assert.ok(foot(page('how', on)).some(([, href, , words]) => href === 'mailto:hello@pixelreel.pro' && words.replaceAll('<wbr>', '') === 'hello@pixelreel.pro'));
+    // under the longest name of them all, the second of the first row, so that no column is any wider for it: at the head of a row it had that name on two lines at 1024
+    const at = foot(page('how', on)).filter(([, , only]) => !only.includes('data-in-app')).map(([, href]) => href);
+    assert.deepEqual([at.indexOf('/how') % 3, at.indexOf('mailto:hello@pixelreel.pro') % 3], [1, 1]);
+    // the menu called it "Your plan", where the page, the foot and every email say "Your account"
+    assert.deepEqual([...new Set([...page('how', on).matchAll(/<a href="\/you">([^<]+)<\/a>/g)].map(([, words]) => words))], ['Your account']);
     assert.deepEqual(foot(page('plans', on)).filter(([, , more]) => more.includes('aria-current')).map(([, href]) => href), ['/plans']);
-    assert.match(page('how', on), /a month\. <a href="\/plans">See the prices<\/a><\/p>/);
+    assert.match(page('how', on), /<a href="\/plans">See the prices<\/a><\/p>/);
     assert.doesNotMatch(page('how', off), /\/plans/);
   });
 
@@ -1566,7 +1574,8 @@ describe('the pages, with the till off and on', () => {
     assert.equal(paid.match(/<p>/g).length, 4, 'nothing outside them');
     assert.match(terms, /14 days[\s\S]*<\/li><li class="strip-yours rules-ask"><h2>Questions\?<\/h2><p>Write to <a href="mailto:hello@pixelreel\.pro">/, 'and whom to write to comes after them');
     assert.match(privacyDoor(on).doorwho, /Stripe/);
-    assert.match(page('how', on), /From £1 or \$2 a month/);
+    assert.match(privacyDoor(on).nobody, /If you pay: which plan, until when, what you\s+paid and when, Stripe's numbers for you, and your time zone/);
+    assert.match(page('how', { ...on, till: { ...on.till, least: { reels: 3, prices: { GB: '£1', US: '$2' } } } }), /<span class="whole">Want more\?<\/span> <span class="whole">3 for <span data-cost>£1<\/span> a month\.<\/span>/, 'what it buys, and one country\'s price');
     assert.ok(page('home', on).includes('data-till'));
   });
 

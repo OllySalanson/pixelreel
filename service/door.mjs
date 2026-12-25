@@ -202,7 +202,7 @@ export class Door {
     this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
-    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given (mayGoBack)
+    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given, or no whole reel was written of it (mayGoBack)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
@@ -211,10 +211,10 @@ export class Door {
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, the companies to sign in with (`ways`), and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
-   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs), and how many emails a day there may be, where it is set (`mails`); and the till's own (`till`, Till.page), where it is on.
+   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs), and how many emails a day there may be, where it is set (`mails`); whether hello@ goes through the email company (`hello`, hello.mjs); and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true, ...(this.settings.mails ? { mails: this.settings.mails } : {}) } : {}), ...(this.till ? { till: this.till.page } : {}) };
+    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true, ...(this.settings.mails ? { mails: this.settings.mails } : {}) } : {}), ...(this.hello ? { hello: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
   }
 
   /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`), and the time zone its days are said in (`zone`). */
@@ -425,7 +425,7 @@ export class Door {
   }
 
   /**
-   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read: UNREAD_A_DAY for
+   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read, or no whole reel came back: UNREAD_A_DAY for
    * an account, wherever it is, and UNREAD_PER_CONNECTION for whoever has none. Any more count as every reel does. Counts it if so.
    */
   mayGoBack(admitted) {

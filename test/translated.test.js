@@ -127,14 +127,14 @@ describe('a page the browser has translated', () => {
     page.lang = 'es';
     aloud.sayAll([{ words: 'Cómo funciona.', about: 2 }]);
     assert.deepEqual(last(), ['Cómo funciona.', 'es-ES', 'Monica']);
-    aloud.say('On. Press any words to hear them.', 3, 'en-GB');
-    assert.deepEqual(last(), ['Press any words to hear them.', 'en-GB', 'Daniel'], 'what the site says itself is in English');
+    aloud.say('On. Press a heading or a sentence to hear it.', 3, 'en-GB');
+    assert.deepEqual(last(), ['Press a heading or a sentence to hear it.', 'en-GB', 'Daniel'], 'what the site says itself is in English');
     page.lang = 'pt';
     aloud.say('Como funciona.', 4);
     assert.deepEqual(last(), ['Como funciona.', 'pt', undefined], 'with no voice for it, the device is told the language and picks its own');
     const js = readFileSync(new URL('../site/js/aloud.js', import.meta.url), 'utf8');
     assert.match(js, /lang: \(\) => root\.lang \|\| 'en-GB'/);
-    assert.match(js, /aloud\.say\('On\. Press any words to hear them\.', 'the choice', 'en-GB'\)/);
+    assert.match(js, /aloud\.say\('On\. Press a heading or a sentence to hear it\.', 'the choice', 'en-GB'\)/);
   });
 
   it('finds a picture in the bank by the name on the page, and says a word of another alphabet finds none', async () => {
@@ -148,8 +148,8 @@ describe('a page the browser has translated', () => {
         await settle();
         const find = async (words) => { $('bank-q').value = words; await $('bank-q').tell('input'); await settle(180); return $('bank-results').hidden ? $('bank-none-says').textContent : $('bank-results').querySelectorAll('.bank-tile').map((tile) => tile.dataset.name); };
         assert.deepEqual(await find('dog'), ['dog', 'hot-dog']);
-        assert.equal(await find('perro'), 'Nobody has drawn "perro" yet.');
-        assert.equal(await find('كلب'), 'Nobody has drawn "كلب" yet.', 'and never every picture there is');
+        assert.equal(await find('perro'), 'No picture of "perro" here.');
+        assert.equal(await find('كلب'), 'No picture of "كلب" here.', 'and never every picture there is');
         for (const [name, shown] of [['dog', 'Perro'], ['black-cat', 'قط أسود']]) document.querySelector(`#bank-album [data-name="${name}"] .bank-name`).textContent = shown;
         assert.deepEqual([await find('perro'), await find('قط'), await find('dog'), await find('puppy')], [['dog'], ['black-cat'], ['dog', 'hot-dog'], ['dog']]);
       } finally {
