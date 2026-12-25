@@ -50,9 +50,6 @@ const TURNS = new RegExp(`^[^\\p{L}]*(?:${[
   'non|mai|nessun[ao]?|niente|senza|se', 'não|nenhuma?|sem', 'niet|niets|nooit|geen|zonder|tenzij|als'
 ].join('|')})[^\\p{L}]*$`, 'iu');
 const turns = (words) => words.split(' ').some((word) => TURNS.test(word));
-/** A word that says what became of a thing, and those that lead to it ("has been refused"): a long sentence cut short before it left whoever read it to guess (25 Dec 2026). */
-const BECAME = /^[^\p{L}]*(?:refused|rejected|declined|denied|disallowed|dismissed|(?:un)?successful|approved|accepted|granted|awarded|upheld|overturned|cancell?ed|stopped|suspended|ended|terminated|closed|withdrawn|waived|refunded|(?:un)?paid|overdue|reduced|increased|expired)[^\p{L}]*$/iu;
-const LEADS_TO = /^(?:has|have|had|is|are|was|were|be|been|being|will|now|also|already|therefore)$/i;
 /** What says of a sum whether it is paid or owed: over a list it goes with each of its lines, and a line with one of its own ("Total to pay £80") is under no other. */
 const STANDS = /\b(?:(?:un|re)?paid|to pay|payable|refund(?:s|ed)?|credit(?:s|ed)?|waived|cancell?ed|written off|ow(?:ed?|ing)|(?:over)?due|outstanding|arrears|balance|total)\b/i;
 /** What a line of a list begins with. */
@@ -63,6 +60,9 @@ const ENDS = 12;
 const SHORT = /(?:^|[\s(])(?:mr|mrs|ms|miss|dr|prof|rev|st|approx|e\.g|i\.e|ref|tel|ext|vs|incl|min|max|jan|feb|mar|apr|aug|sept?|oct|nov|dec)\.$/i;
 /** What a line that runs on to the next may end with, however short it is. */
 const RUNS_ON = /\b(?:the|a|an|of|to|and|or|by|for|your|our|with|from|on|in|at|is|are|be|not|than|until|if|have|has|will|must)$/i;
+
+/** How many letters wide the lines of a paragraph are at the least; and a line that ends with a sum. */
+const PROSE = 30, SUMMED = /[£€$] ?[\d,.]+$/;
 
 /** The most letters of a list's lead that go with each of its lines: under a longer one that turns them round, none of them is shown. */
 const LEAD_MOST = 200;
@@ -120,11 +120,15 @@ export function sentencesOf(paper) {
   const lines = [];   // { pieces, long, end, turned, item, row, apart }: `apart` where a gap stands before it, `turned` where it has a word that turns it round
   for (const block of String(paper ?? '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).flatMap(columnsOf)) {
     let listed = false;   // under a lead, lines with no marks of their own are each a thing by themselves
-    for (const [i, one] of block.split('\n').map((words) => words.trim()).filter(Boolean).entries()) {
+    const each = block.split('\n').map((words) => words.trim()).filter(Boolean), wide = Math.max(0, ...each.map((one) => one.length));
+    const prose = wide >= PROSE && each.some((one, i) => i > 0 && /^\p{Ll}/u.test(one) && !/[.!?:]$/.test(each[i - 1].slice(-1)));
+    /** Whether line `i` was full, so that the first word of the next would not have fitted, and is no line of a table: a letter on a phone's screen or in a narrow column breaks every sentence so. */
+    const full = (i) => prose && each[i].length + 1 + each[i + 1].split(' ', 1)[0].length > wide && !(SUMMED.test(each[i].slice(-ENDS)) && SUMMED.test(each[i + 1].slice(-ENDS))) && (!listed || (/^\p{Ll}/u.test(each[i + 1]) && !/[,;]$/.test(each[i].slice(-1))));
+    for (const [i, one] of each.entries()) {
       const line = one.replace(/ \| |\s+/g, ' '), row = / {3}| \| |\t/.test(one);   // a row of a table: its columns stand apart in a PDF, and between bars, which are not the letter's, in a Word file
       const last = i ? lines.at(-1) : null, item = BULLET.test(line), end = line.slice(-ENDS);
       // a list, a table or an address: short lines that do not run on; else a paragraph whose lines do
-      const goesOn = last && !item && !row && !last.row && !/[.!?:]$/.test(last.end) && (last.long > 55 || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));
+      const goesOn = last && !item && !row && !last.row && (!/[.!?:]$/.test(last.end) || SHORT.test(last.end)) && (last.long > 55 || full(i - 1) || RUNS_ON.test(last.end) || (/^[a-z]/.test(line) && (last.item || (!listed && last.turned))));
       if (goesOn) { last.pieces.push(line); Object.assign(last, { long: last.long + line.length + 1, end, turned: last.turned || turns(line) }); }
       else lines.push({ pieces: [line], long: line.length, end, turned: turns(line), item, row, apart: !i });
       if (end.endsWith(':')) listed = true;
@@ -156,45 +160,18 @@ export function sentencesOf(paper) {
 export const isLetter = (paper) => String(paper ?? '').split('\n').map((line) => line.trim())   // a line at a time: a pattern that may cross a gap of any length was tried from each place in it
   .some((line) => /^(?:dear|to whom it may concern)\b|\byours (?:sincerely|faithfully|truly)\b|\bour ref(?:erence)?\b/i.test(line) || /\b(?:yours|sincerely|faithfully|kind regards|best wishes) ?,?$/i.test(line.slice(-16)));
 
-/** The most words of the paper that stand beside a scene: enough for a sentence, few enough to read as a scene goes by. */
-export const WORDS_MOST = 20;
-/** And the most where a word that turns it round would else be lost; and how many of its first words are shown of any that is cut. */
-export const TURNED_MOST = 30;
-const OPENS = 8;
-/** A word that may be the first of a name, with no mark after it. */
-const NAMED = /^[^\p{L}]?\p{Lu}[\p{L}'’&-]*$/u;
+/** The most words of a sentence with nothing in it but a number to ring: a longer one is cut after them. Any other is shown whole, up to WHOLE_MOST: longer than that it is no sentence, but a page read as one. */
+export const WORDS_MOST = 20, WHOLE_MOST = 160;
 /**
- * `said`, a long sentence, cut down to how it begins and the words round its `figures`, and shown to be cut; or null where that cannot be done in few enough words without losing one that
- * turns it round. "You do not have to pay any of the charges listed on the back of this letter, including the late payment fee of £45." was "... including the late payment fee of £45."
+ * `said`, a sentence, as it is shown where `figures` of its `all` are a scene's: whole, on as many lines as it needs, or null. Nothing is ever taken out of the middle, and no end is put back on: cut to the
+ * words round its figures, "you still owe £845.00 in rent for the flat ..., although the service charge ... has been paid" was shown as "you still owe £845.00 in rent ... has been paid" (25 Dec 2026). Only one
+ * that has no sum, day, time or length of time in it, and no word that turns it round, is cut, and ends in its dots.
  */
-function cut(said, figures) {
-  const words = said.split(' '), all = words.length;
-  if (all <= WORDS_MOST) return said;
-  const at = (index) => said.slice(0, index).split(' ').length - 1;
-  const first = at(figures[0].at);
-  let last = first;
-  for (const one of figures) { if (at(one.at) - first >= WORDS_MOST - OPENS) break; last = at(one.at + one.said.length); }
-  /** Where in `words` a gap may be made nearest `i`, going `by` 1 or -1: never inside a name ("Universal Credit"). */
-  const edge = (i, by) => { while (i > 0 && i < all && NAMED.test(words[i - 1]) && /^\p{Lu}/u.test(words[i])) i += by; return Math.min(all, Math.max(0, i)); };
-  for (const room of [WORDS_MOST, 0]) {   // with fewer words round its figures, where what turns it round needs the room
-    const kept = new Set(), keep = (from, to) => { for (let i = edge(from, -1), end = edge(to, 1); i < end; i++) kept.add(i); };
-    if (last < WORDS_MOST - 2) keep(0, Math.max(room, last + 3));
-    else {
-      const most = Math.max(room - OPENS, last - first + 5), to = Math.min(all, last + 3), clause = words.slice(to - most, first).findLastIndex((word) => /[,;:]$/.test(word));   // from where a clause begins, if one does
-      keep(0, OPENS);
-      keep(clause >= 0 && first - (to - most + clause + 1) >= 2 ? to - most + clause + 1 : to - most, to);
-    }
-    for (const [i, word] of words.entries()) {
-      if (BECAME.test(word) && !kept.has(i) && LEADS_TO.test(words[i - 1] ?? '')) { let from = i - 1; while (from > 0 && from > i - 4 && LEADS_TO.test(words[from - 1])) from--; keep(from, i + 1); }
-      if (!TURNS.test(word)) continue;
-      let from = i;
-      while (from > 0 && from > i - 2 && !/[,;:]$/.test(words[from - 1])) from--;   // "you owe nothing", and never back over a comma
-      keep(from, i + 5);
-    }
-    for (let i = 0; i < all; i++) if (!kept.has(i) && kept.has(i - 1) && [1, 2, 3].some((more) => i + more >= all || kept.has(i + more))) keep(i, i + 3);   // three words are no gap
-    if (kept.size <= TURNED_MOST) return words.map((word, i) => (kept.has(i) ? word : kept.has(i - 1) ? '...' : null)).filter(Boolean).join(' ');
-  }
-  return null;
+function cut(said, figures, all) {
+  const words = said.split(' '), whole = words.length <= WHOLE_MOST ? said : null;
+  if (!whole || words.length <= WORDS_MOST || turns(said) || all.some(({ is }) => !is.startsWith('ring'))) return whole;
+  const to = Math.max(WORDS_MOST, said.slice(0, figures[0].at + figures[0].said.length).split(' ').length + 2);
+  return to < words.length - 3 ? `${words.slice(0, to).join(' ')} ...` : whole;   // three words are no gap
 }
 
 const PLAIN = new Set('the a an and or of to in on at by for from with is are was were be been it its this that you your they their we our us i as if not no will can must may have has had do does so up out all any than then there here'.split(' '));
@@ -231,7 +208,7 @@ export function quotesFor(scenes, paper) {
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0) + ([...one.days].some((day) => days.has(day)) ? 1.5 : 0);
       if (best && worth <= best.worth) continue;
-      const quoted = cut(one.said, shared);
+      const quoted = cut(one.said, shared, one.figures);
       if (quoted) best = { quoted, shared, worth };
     }
     if (!best) return null;
