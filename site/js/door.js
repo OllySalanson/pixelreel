@@ -7,7 +7,7 @@
 
 import { deviceName } from './app.js';
 import { countJoined, mention } from './count.js';
-import { backWhen, zoneHere } from './given.js';
+import { backWhen, untilWhen } from './given.js';
 import { keptReels, letGoOf } from './kept.js';
 import { bringBack, keepKeys } from './keys.js';
 import { startPerson } from './menu.js';
@@ -75,10 +75,10 @@ export function panelSays(why = '', offer = '') {
 export function leftHere(now, at = {}) {
   if (!Number.isInteger(now?.left)) return null;
   const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, { ...at, kept: now.zone }), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
-  const lasts = stopped && left > 0 && when ? `, until ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(now.zone) ?? at.zone, day: 'numeric', month: 'long' }).format(back)}` : '';
+  const lasts = stopped && left > 0 && when ? `, until ${untilWhen(back, { ...at, kept: now.zone })}` : '', asked = at.now ?? Date.now();
   return {
     none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}),
-    until: Number.isFinite(back) ? back : (at.now ?? Date.now()) + LEFT_KEEP_MS,
+    until: !Number.isFinite(back) ? asked + LEFT_KEEP_MS : when.endsWith(' tomorrow') ? Math.min(back, new Date(asked).setHours(24, 0, 0, 0)) : back,   // drawn from here the next morning, "tomorrow" was a day late
     says: {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for

@@ -1620,6 +1620,10 @@ describe('the website with the front door on', () => {
     const last = (left) => { const { says } = leftHere({ left, most: 20, period: 'paid', back, called: 'Big', then: 3 }, at); return [says['left-says'], says['left-more'], says.refilled]; };
     assert.deepEqual(last(20), ['20 reels left, until 1 January', '', '3 more on 1 January']);
     assert.deepEqual(last(0), ['No reels left this month', '3 more on 1 January.', '3 more on 1 January']);
+    // "until 5 February" was read on that morning as all of that day, and it was over at 10:13; and "from 4 pm tomorrow" was drawn from here the next morning (25 Dec 2026)
+    const ending = Date.parse('2026-12-21T10:13:00Z'), stopped = (then) => leftHere({ left: 5, most: 20, period: 'paid', back: ending, called: 'Big', then: 3 }, { now: then, zone: 'Europe/London' });
+    assert.deepEqual([now - 3 * 86_400_000, now, ending - 3_600_000].map((then) => stopped(then).says['left-says']), ['5 reels left, until 21 December', '5 reels left, until 10:13 am tomorrow', '5 reels left, until 10:13 am']);
+    assert.deepEqual([now, ending - 3_600_000].map((then) => stopped(then).until), [Math.min(ending, new Date(now).setHours(24, 0, 0, 0)), ending], 'and "tomorrow" is kept no longer than today');
     const sold = [2, 1, 0].map((left) => leftHere({ left, most: 3, period: 'month', back, more: { reels: 20, price: '£1' } }, at));
     assert.deepEqual(sold.map(({ says, more }) => [says['left-says'], says['plan-more'], more]), [['2 free reels left this month', 'Get 20 for £1 a month.', true], ['1 free reel left this month', 'Get 20 for £1 a month.', true], ['No free reels left this month', 'Get 20 for £1 a month.', true]], 'and what more costs, where there is more to buy');
     assert.equal(leftHere({ left: 0, most: 3, period: 'month', back }, at).none, true);

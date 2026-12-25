@@ -286,6 +286,9 @@ export function backWhen(back, { now = Date.now(), zone = undefined, kept = unde
   return `on ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(kept) ?? zone, day: 'numeric', month: 'long' }).format(back)}`;
 }
 
+/** Until when what they have lasts: its day, and once that is near its hour, "10:13 am", "10:13 am tomorrow". "Until 5 February" was read on that morning as all of that day, and it was over at 10:13 (25 Dec 2026). */
+export const untilWhen = (until, at = {}) => backWhen(until, at).replace(/^(?:from|on) /, '');
+
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */
 export const refusalSays = (answer, fallback, { now = Date.now(), zone = undefined } = {}) => {
   const error = answer?.error || fallback;

@@ -758,7 +758,8 @@ describe('the page of plans', () => {
   });
 
   it('has whoever\'s card is refused for a dearer plan change it there and then', async () => {
-    await onPage(page('plans'), { address: '/plans', answer: (path) => {
+    const session = {};
+    await onPage(page('plans'), { address: '/plans', session, answer: (path) => {
       if (path === '/account/plans') return Response.json({ ...paying('on'), plans: [big] });
       if (path.endsWith('/sum')) return Response.json({ today: '£3.13', at: 1766, card: '4242' });
       return path.endsWith('/card') ? Response.json({ go: 'https://stripe.example/card' }) : Response.json({ error: TILL_SAYS.refused, card: true }, { status: 402 });
@@ -777,6 +778,7 @@ describe('the page of plans', () => {
       await $('till-go').press();
       await $('till-change').press();
       assert.deepEqual([asked.at(-1), went], [['/account/plan/card', { change: true }], ['https://stripe.example/card']]);
+      assert.equal(JSON.parse(session['pixelreel-plan']).plan, 'big', 'which they come back to');
     });
   });
 
@@ -1116,6 +1118,17 @@ describe('the page of plans', () => {
       onCounted((name, { step }) => heard.push([name, step]));
       assert.deepEqual(heard, [['shop', 'unpaid']]);
     }, { address: '/plans#paid=no' });
+  });
+
+  // back from a new card for a dearer plan on their account, with not a word of it, they could think they had paid (25 Dec 2026)
+  it('has whoever put a new card in for a dearer plan back on that plan, told that nothing is taken yet', async () => {
+    const session = { 'pixelreel-plan': JSON.stringify({ plan: 'big', at: Date.now() }) }, now = { signedIn: true, plans: [big], seller: SELLER, pay: { name: 'Small', price: '£1', reels: 3, state: 'on', until: Date.now() + 9 * 86_400_000, left: 1 } };
+    await open(now, async ({ $ }) => {
+      startPlans(doorWith(JO));
+      await settle();
+      assert.deepEqual([$('till-pay').hidden, $('till-says').textContent, $('till-change').hidden], [false, PAID_SAYS.fresh, true]);
+    }, { address: '/plans#paid=fresh', session });
+    assert.match(PAID_SAYS.fresh, /Nothing is taken until you press Pay\./);
   });
 });
 

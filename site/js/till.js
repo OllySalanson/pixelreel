@@ -5,7 +5,7 @@
 // service's too.
 
 import { count, countPaid, mention } from './count.js';
-import { backWhen, dayEnds, zoneHere } from './given.js';
+import { backWhen, dayEnds, untilWhen, zoneHere } from './given.js';
 import { placeHeaders, uncounted } from './place.js';
 import { unreached } from './mine.js';
 import { ANSWER_MS, reach, within } from './older.js';
@@ -31,7 +31,7 @@ export const TILL_SAYS = {
 };
 
 /** What it says on the way back from Stripe's page (#paid=...), by how that went (Till.back, service/till.mjs). */
-export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
+export const PAID_SAYS = { yes: 'Thank you. That is paid.', wait: 'Your payment is on its way. Look again in a minute.', no: 'Nothing was taken.', card: TILL_SAYS.refused, bank: TILL_SAYS.bank, fresh: 'Your new card is in. Nothing is taken until you press Pay.', lost: 'No answer came about your card. If this month is still not paid in a minute, press Change card again.', seen: '' };
 
 /** What the account page says to somebody who pays where how it stands could not be asked: with no plan on it and no Stop paying, nothing said that anything was missing. */
 export const UNSHOWN_SAYS = 'Your plan did not load. Open this page again to see it, or to stop paying.';
@@ -71,15 +71,15 @@ export const ASKS_SAYS = 'Your bank wants to check it is you';
 const lateSays = ({ asks }) => (asks ? ASKS_SAYS : LATE_SAYS);
 
 /** Until when somebody who has stopped may go on, and with how much. */
-const lastsSay = ({ left, until, zone }) => `${left > 0 ? `${left} reel${left === 1 ? '' : 's'} left,` : 'What you paid for lasts'} until ${daySays(until, zone)}.`;
+const lastsSay = ({ left, until, zone }, now) => `${left > 0 ? `${left} reel${left === 1 ? '' : 's'} left,` : 'What you paid for lasts'} until ${untilWhen(until, { now, kept: zone })}.`;
 
 /** How what somebody pays stands (`pay`, Till.shown), in words; `headed` where that they have stopped, and how many reels are left, is over them, big, as on their account. */
 export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = false } = {}) {
   if (!pay) return '';
-  const day = pay.until ? daySays(pay.until, zone) : '';
-  if (pay.state === 'ends') return `${headed ? NO_MORE : `${STOPPED_SAYS} ${lastsSay({ ...pay, zone })}`}${backSays({ ...pay, zone }, now)}`;
-  if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${day}.` : ''}`;
-  if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}${pay.holds ? ` until ${daySays(pay.holds, zone)}` : ''}.` : ''}`;
+  const day = pay.until ? daySays(pay.until, zone) : '', till = (at) => untilWhen(at, { now, kept: zone });
+  if (pay.state === 'ends') return `${headed ? NO_MORE : `${STOPPED_SAYS} ${lastsSay({ ...pay, zone }, now)}`}${backSays({ ...pay, zone }, now)}`;
+  if (pay.state === 'over') return `${STOPPED_SAYS}${pay.until > now ? ` What you paid for lasts until ${till(pay.until)}.` : ''}`;
+  if (pay.state === 'late') return `We could not take this month's ${pay.price}. ${pay.asks ? 'Say yes to your bank' : 'Change your card'}, or you go back to free.${pay.left ? ` You can still make ${reelsSay(pay.left)}${pay.holds ? ` until ${till(pay.holds)}` : ''}, unless you stop.` : ''}`;
   return `${pay.name}, ${pay.price} a month. ${pay.until > now ? `${pay.reels} more on ${day}.` : 'This month\'s payment is on its way.'}`;
 }
 
@@ -88,12 +88,20 @@ export function paySays(pay, { now = Date.now(), zone = pay?.zone, headed = fals
  * counted from the first alone, so somebody who had paid for three weeks was promised it back as they moved up, and never could have it (24 Dec 2026).
  */
 export const MIND_MS = 14 * 86_400_000;
+/** The last moment of it for whoever pressed Pay `at`: the end of that day where they paid (`zone`), as only its day is ever said. Told "by 19 January", somebody who stopped that afternoon was told nothing of it (25 Dec 2026). */
+export function mindEnds(at, zone) {
+  const days = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: zoneHere(zone) ?? 'Europe/London' }), last = at + MIND_MS, day = days.format(last), quarter = 15 * 60_000;   // every zone's midnight is on a quarter of an hour
+  let ends = Math.floor(last / quarter) * quarter + quarter;
+  while (days.format(ends) === day) ends += quarter;
+  return ends - 1;
+}
 
-/** Until when somebody may have what they paid back (`back`, the sum), and whom to ask: said wherever they stop, as long as they still may (`refund`). */
-export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now()) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.` : '');
+const PLAN_ENDS = ' Your plan then ends at once.';   // but for an account that is deleted, which has none
+/** Until when somebody may have what they paid back (`back`, the sum), and whom to ask: said wherever they stop, as long as they still may (`refund`), with what it does to what they have: beside "until 5 February", it read as both (25 Dec 2026). */
+export const backSays = ({ refund = null, back = 'money', seller, zone }, now = Date.now()) => (refund > now ? ` Want your ${back} back? Email ${seller} by ${daySays(refund, zone)}.${PLAN_ENDS}` : '');
 
 /** What is said once somebody who paid has deleted their account, with what Till.close gave, and until when they may have the money back: they can look no more, so all of it is said here, and by email. */
-export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now).trim() });
+export const closedSays = (ended, now) => ({ said: 'Nothing more will be taken. Your email address and the list of your reels are deleted.', back: backSays(ended, now).replace(PLAN_ENDS, '').trim() });
 
 /** What leads to who sells, at the end of the terms, the one place that says their name and address (whoSells, service/site.mjs). */
 export const WHO_SAYS = 'Who you buy from';
@@ -597,12 +605,12 @@ export function startPlans(door) {
       location.assign(answer.go ?? '/#paid=yes');
     });
   });
-  change.addEventListener('click', () => press('card', { change: true }, (answer) => location.assign(answer.go)));
+  change.addEventListener('click', () => { const plan = chosen; press('card', { change: true }, (answer) => { keep(plan); location.assign(answer.go); }); });   // back on this step, with the new card in or not
   const pressOver = tillKeys(pick, says, undefined, wayIn);
   card.addEventListener('click', () => pressOver('card', {}, (answer) => location.assign(answer.go)));
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) load(); });   // as on the account page (startPlan)
   $('till-back').addEventListener('click', () => choose(null));
   const back = paidNow();
   if (back === PAID_SAYS.no) mention('shop', { step: 'unpaid' });
-  if (back) loaded.then(() => { says.textContent = back; });
+  if (back) loaded.then(() => { (chosen ? $('till-says') : says).textContent = back; });
 }

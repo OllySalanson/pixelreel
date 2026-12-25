@@ -220,6 +220,7 @@ export class Owner {
 
   /** What became of what account `account` pays (Till): paid (`given.taken`, in words), stopped, failed or ended. */
   paid(account, which, given) {
+    if (which === 'returned') { if (!given.stops) return Promise.resolve(); which = 'stopped'; }   // ended early: told of already, where they had stopped before it
     if (this.is(account)) return Promise.resolve();
     if (which === 'paid') this.numbers.paid(given.amount, given.currency, given.first, account);
     else this.numbers.plan(which);
