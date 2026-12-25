@@ -117,5 +117,5 @@ html[data-font="opendyslexic"] .house-board strong { font-size: min(1.32rem, (10
 main { --focus: #141b2d; }
 .house-board, .house-car, .house-last { --focus: #ffffff; }
 @media (min-width: 960.02px) { .floor:is(.floor-check, .floor-voice, .floor-play, .floor-vault) { --focus: #ffffff; } }
-/* a printer leaves the walls out, and pale words with them */
-@media print { .house-board :is(a, strong, .board-yes), .floor, .house-last { color: #000; } .floor-voices { display: none; } }
+/* a printer leaves the walls out, and pale words with them. Out they go wherever it is asked to print them, too: black words on them would be no better */
+@media print { .house-board, .floor { background: none; } .house-board :is(a, strong, .board-yes), .floor, .house-last { color: #000; } .floor-voices, .house-ground { display: none; } }
