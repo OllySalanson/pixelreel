@@ -54,11 +54,11 @@ export const threeOf = (day) => [-1, 0, 1].map((n) => askedOn(day, n));
 
 /**
  * Today's question again, small, among the things to try under the box on a phone (notesHtml, site.mjs): over the wall it is three screens down there, and nobody new came to it. It stands in
- * the place of the two questions under the letter until the arrow round is pressed, and the one over the wall is out of the way meanwhile (today.css).
+ * the place of the two questions under the letter until the arrow round is pressed, and the one over the wall is out of the way meanwhile (oneOfTwo, today.js).
  */
 export function firstGuessHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {}) {
   const now = askedOn(day), up = lineUpOf(now, bank), seconds = lasts?.get(now), it = up.it.replace(/, .*(?=\.$)/, '');   // who did it, and not why: that is what is watched
-  const longest = up.of.map((_, i) => `${saidOf(up, i)} ${it}`).sort((a, b) => b.length - a.length)[0], pixels = ({ rows, colours = {} }, scale = 3) => spriteSvg(rows, { colours, scale });
+  const longest = [GUESSES_FIRST, ...up.of.map((_, i) => `${saidOf(up, i)} ${it}`)].sort((a, b) => b.length - a.length)[0], pixels = ({ rows, colours = {} }, scale = 3) => spriteSvg(rows, { colours, scale });
   const three = up.of.map(({ is, label }, i) => `<button class="first-who" type="button" data-says="${escapeHtml(saidOf(up, i))}"${i === up.did ? ' data-did' : ''}>${pixels(drawingOf(is, up.drawings))}<span>${escapeHtml(label)}</span>${i === up.did ? pixels(TICK) : ''}</button>`).join('');
   return `<div class="first-guess" data-day="${day}">
       <div class="first-now" data-gives>

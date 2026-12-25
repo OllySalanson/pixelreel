@@ -71,6 +71,21 @@ export function startBoth(wall, first, more = {}) {
   return both;
 }
 
+/** On the screen, and not only on the page. */
+const isSeen = (one) => one.getClientRects().length > 0 && getComputedStyle(one).visibility === 'visible';
+
+/**
+ * The wall's three are out of the way for as long as the same three are to be seen under the box (`first`), and back whenever they are not: with something in the box, the arrow round
+ * pressed, a wider window, smaller letters, or a browser that cannot lay them out there. Two rules of one width each said it wrongly in the letters of Easier reading (25 Dec 2026).
+ */
+export function oneOfTwo(wall, first, { seen = isSeen } = {}) {
+  const look = () => { wall.hidden = seen(first); }, trying = first.parentElement, watch = new MutationObserver(look);
+  new ResizeObserver(look).observe(first);
+  watch.observe(trying, { attributes: true, attributeFilter: ['hidden', 'data-turned'] });
+  watch.observe(trying.parentElement, { attributes: true, attributeFilter: ['hidden', 'data-closed'] });
+  look();
+}
+
 /**
  * Asks for the page again where the question on it is another day's. It is, in a tab left open overnight, and in one the browser brings back from what it had kept, which it does without
  * asking anybody. Once an hour at most, as a device may have its clock wrong and a slow line may bring the kept one again; and only once the service answers (`reach`), as a laptop
@@ -116,7 +131,9 @@ export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-
 
 const wall = globalThis.document?.querySelector('.asked-wall.today');
 if (wall) {
-  startBoth(wall, document.querySelector('.first-guess'));
+  const first = document.querySelector('.first-guess');
+  startBoth(wall, first);
+  if (first) oneOfTwo(wall, first);
   saysWhen(wall);
   // the front page is not loaded again, so when it last asked is kept for as long as it is open: in the tab's own place it was the examples page's too, and a browser that keeps nothing never asked
   const asks = new Map();

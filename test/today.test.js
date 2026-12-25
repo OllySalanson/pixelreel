@@ -14,7 +14,7 @@ import { sitePage, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { askedOn, dayIn, DAYS, firstGuessHtml, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
-import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, saysWhen, startBoth, startToday, TODAY } from '../site/js/today.js';
+import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, oneOfTwo, saysWhen, startBoth, startToday, TODAY } from '../site/js/today.js';
 
 const canvas = await import('@napi-rs/canvas').catch(() => null);
 
@@ -115,8 +115,8 @@ describe('a question a day', () => {
     assert.equal((page.match(/id="([^"]+)"/g) ?? []).length, new Set(page.match(/id="([^"]+)"/g)).size, 'no two of anything on the page by one name');
     // what a press left there is not to be seen or pressed behind the two the arrow brings up: nothing in it is shown again under what is hidden
     assert.doesNotMatch(css.slice(css.indexOf('.first-guess {')), /visibility: visible/);
-    // the same question is not on the page twice for whoever sees this one, and it is seen by whoever the letter's key is
-    assert.match(css, /\n@media \(max-width: 35rem\) \{\n[^\n]*:has\([^\n]*> \.mynotes-try:not\(\[data-turned\]\) > \.first-guess\) :is\(\.asked-cut > \.today, \.promise-today\) \{ display: none; \}/);
+    // laid out only where the browser knows how: one without :has() drew it and the two others on top of each other, and one without containers lost the question from the page
+    assert.doesNotMatch(css.slice(css.indexOf('.first-guess {')), /:has\(/);
     const letter = /\n@container hero not \(min-width: 34rem\) \{\n {2}(\S+ \S+ > \S+) \.munch-ask \{ display: flex; \}/.exec(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'))[1];
     assert.ok(css.includes(`@container hero not (min-width: 34rem) {\n  ${letter} .first-guess { display: block; }`));
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /first-guess/, 'and none where there is no question');
@@ -288,7 +288,7 @@ describe('the front page', () => {
   it('has it for everybody, whoever is new too, and nothing on the page waits for its script', () => {
     // all eight readers new to the page chose it with one to guess at, and no job there was harder (25 Dec 2026)
     const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
-    assert.deepEqual([...css.matchAll(/^[^\n]*\{ display: none; \}/gm)].filter(([rule]) => /\.today(?![-\w])/.test(rule)).map(([rule]) => rule.replace(/:has\(.*first-guess\)/, ':has(the small one)')), ['.asked-cut > .today[hidden] { display: none; }', '  :root[data-scripts]:not([data-account="in"]):has(the small one) :is(.asked-cut > .today, .promise-today) { display: none; }'], 'but on a phone, which has it under the box');
+    assert.deepEqual([...css.matchAll(/^[^\n]*\{ display: none; \}/gm)].filter(([rule]) => /\.today(?![-\w])/.test(rule)).map(([rule]) => rule), ['.asked-cut > .today[hidden] { display: none; }']);
     assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', ...aloneOn('2026-12-27') } }), /<script[^>]*today\.js|modulepreload[^>]*today\.js/);
   });
 
@@ -304,6 +304,18 @@ describe('the front page', () => {
     assert.ok(!DAYS.some((question) => TRY_ONE.includes(question)), 'and none is one of the four that always stand by the box');
   });
 
+  it('is over the wall whenever it is not to be seen under the box, and never at both', () => {
+    const had = [globalThis.MutationObserver, globalThis.ResizeObserver], told = [];
+    globalThis.MutationObserver = globalThis.ResizeObserver = class { constructor(look) { this.look = look; } observe(one, { attributeFilter = ['its size'] } = {}) { told.push([one.is, attributeFilter, this.look]); } };
+    try {
+      const wall = {}, first = { is: 'first', parentElement: { is: 'trying', parentElement: { is: 'box' } } };
+      let seen = true;
+      oneOfTwo(wall, first, { seen: () => seen });
+      assert.equal(wall.hidden, true);
+      assert.deepEqual(told.map(([is, what]) => [is, what]), [['first', ['its size']], ['trying', ['hidden', 'data-turned']], ['box', ['hidden', 'data-closed']]]);
+      for (const [, , look] of told) { seen = !seen; look(); assert.equal(wall.hidden, seen); }
+    } finally { [globalThis.MutationObserver, globalThis.ResizeObserver] = had; }
+  });
   it('gives the way on the place of one that was not pressed, and crosses out the one that was', async () => {
     calmly(true);
     for (const [did, at, gives] of [[2, 0, 1], [2, 1, 0], [1, 1, 2], [0, 2, 1]]) {
