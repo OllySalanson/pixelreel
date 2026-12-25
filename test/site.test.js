@@ -5493,20 +5493,20 @@ describe('press words to hear them', () => {
   });
 
   /** A page of these paragraphs with a Read this page to me on it, awake, while `work` runs: its button, what the voice is given, and choose(), a choice made in Easier reading. */
-  async function readingPage(paragraphs, work, { tall = 60, open = false } = {}) {
-    const said = [], heard = {}, scrolls = [], root = { lang: 'en-GB', dataset: { pace: 'usual' } }, awake = [];
+  async function readingPage(paragraphs, work, { tall = 60, open = false, out = false } = {}) {
+    const said = [], heard = {}, scrolls = [], moves = [], shut = new Set(), comfort = { addEventListener: (type, run) => { comfort[type] = run; } }, root = { lang: 'en-GB', dataset: { pace: 'usual' } }, awake = [];
     const key = () => { const marks = new Set(), one = { textContent: '', offsetHeight: 48, hidden: false, addEventListener: (type, run) => { one.press = run; }, focus: () => { given.document.activeElement = one; }, getBoundingClientRect: () => ({ top: 640 }), classList: { toggle(name, on) { marks[on ? 'add' : 'delete'](name); }, contains: (name) => marks.has(name) } }; return one; };
-    const button = key(), stop = key();
+    const button = Object.assign(key(), { textContent: 'Read this page to me' }), stop = key();
     class Element { constructor(given) { Object.assign(this, given); } }
     const parts = paragraphs.map((words) => {
       const classes = new Set();
-      return new Element({ ...block('P', words), offsetParent: {}, querySelector: () => null, offsetHeight: tall, scrollIntoView: (how) => { scrolls.push(`${words.split(' ')[0]} ${how.block}`); }, classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) } });
+      return new Element({ ...block('P', words), offsetParent: {}, matches: (what) => what === 'details:not([open])' && shut.has(words), querySelector: () => null, offsetHeight: tall, scrollIntoView: (how) => { scrolls.push(`${words.split(' ')[0]} ${how.block}`); }, classList: { add: (name) => classes.add(name), remove: (name) => classes.delete(name), contains: (name) => classes.has(name) } });
     });
     const speech = { cancelled: 0, speaking: false, pending: false, getVoices: () => [], speak(u) { said.push(u); this.speaking = true; }, cancel() { this.cancelled++; this.speaking = false; } };
     const given = {
       window: { speechSynthesis: speech, SpeechSynthesisUtterance: class { constructor(words) { this.text = words; } } }, Element,
-      document: { documentElement: root, visibilityState: 'visible', body: { appendChild: (one) => one }, createElement: () => stop, createRange: () => ({ setStart() {}, setEnd() {}, getBoundingClientRect: () => ({ top: 200, bottom: 230 }) }), activeElement: button, addEventListener() {}, querySelector: (what) => (what === 'main' ? { querySelectorAll: () => parts } : what === 'dialog[open]' && open ? {} : null), querySelectorAll: (what) => (what === '.is-aloud' ? parts.filter((one) => one.classList.contains('is-aloud')) : [button]) },
-      matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener: (type, run) => { (heard[type] ??= []).push(run); }, innerHeight: 700, scrollBy() {},
+      document: { documentElement: root, visibilityState: 'visible', body: { appendChild: (one) => one }, createElement: () => stop, createRange: () => ({ setStart() {}, setEnd() {}, getBoundingClientRect: () => (out ? { top: 2000, bottom: 2030 } : { top: 200, bottom: 230 }) }), activeElement: button, addEventListener() {}, getElementById: (id) => (id === 'comfort' ? comfort : null), querySelector: (what) => (what === 'main' ? { querySelectorAll: () => parts } : what === 'dialog[open]' && open ? {} : null), querySelectorAll: (what) => (what === '.is-aloud' ? parts.filter((one) => one.classList.contains('is-aloud')) : [button]) },
+      matchMedia: () => ({ matches: false, addEventListener() {} }), addEventListener: (type, run) => { (heard[type] ??= []).push(run); }, innerHeight: 700, scrollY: 0, scrollBy: ({ top }) => { moves.push(top); },
       navigator: { wakeLock: { request: async () => { awake.push('on'); return { release: async () => { awake.push('off'); } }; } } }
     };
     const were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -5514,9 +5514,9 @@ describe('press words to hear them', () => {
     try {
       (await import('../site/js/aloud.js')).startAloud();
       const tell = (type, event = {}) => { for (const run of heard[type]) run(event); };
-      await work({ button, stop, said, speech, scrolls, awake, tell, has: () => (given.document.activeElement === stop ? 'stop' : 'button'), choose: (choice, detail = null) => { Object.assign(root.dataset, choice); tell('comfort', { detail }); }, reading: () => parts.findIndex((one) => one.classList.contains('is-aloud')) });
+      await work({ button, stop, said, speech, scrolls, moves, comfort, shut: (n) => shut.add(paragraphs[n]), awake, tell, has: () => (given.document.activeElement === stop ? 'stop' : 'button'), choose: (choice, detail = null) => { Object.assign(root.dataset, choice); tell('comfort', { detail }); }, reading: () => parts.findIndex((one) => one.classList.contains('is-aloud')) });
     } finally {
-      if (!stop.hidden) stop.press();   // nothing is left reading, or waiting to have read
+      if (stop.textContent === 'Stop reading' && !stop.hidden) stop.press();   // nothing is left reading, or waiting to have read
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
   }
@@ -5562,15 +5562,82 @@ describe('press words to hear them', () => {
     said[2].onstart();
     assert.equal(scrolls.length, 2, 'they have it now');
     tell('keydown', { key: 'Escape' });
-    assert.deepEqual([stop.hidden, button.textContent, has()], [true, 'Go on reading', 'button']);
-    button.press();
+    assert.deepEqual([stop.hidden, stop.textContent, button.textContent, has()], [false, 'Go on reading', 'Read this page to me', 'stop'], 'the way on is in sight too');
+    stop.press();
     assert.deepEqual(said.slice(3).map((u) => u.text), ['Three is last.'], 'not from the top');
     said[3].onstart();
     said[3].onend();
-    assert.deepEqual([stop.hidden, button.textContent], [true, 'Read this page to me'], 'and once it has all been said, from the top again');
+    assert.deepEqual([stop.hidden, has()], [true, 'button'], 'and once it has all been said the key goes');
     await new Promise(setImmediate);
     assert.deepEqual([awake.at(0), awake.at(-1), awake.length % 2], ['on', 'off', 0], 'the phone stays awake for it, and no longer');
   }));
+
+  it('goes on from the very sentence, or from the top by the page\'s own key, and the way on goes once they have gone on by themselves or play a reel', () => readingPage(['One is first. It is long. It goes on.', 'Two is next.'], ({ button, stop, said, tell }) => {
+    // a long paragraph was said again from its beginning, 84 seconds of it on the privacy page, and once begun a page could not be had from its top (25 Dec 2026)
+    button.press();
+    said[0].onstart();
+    said[1].onstart();
+    stop.press();
+    stop.press();
+    assert.deepEqual(said.slice(4).map((u) => u.text), ['It is long.', 'It goes on.', 'Two is next.']);
+    said[4].onstart();
+    stop.press();
+    button.press();
+    assert.equal(said[7].text, 'One is first.');
+    for (const goes of [() => { globalThis.scrollY = 720; tell('scroll'); }, () => tell('reelplay')]) {
+      stop.press();
+      assert.equal(stop.hidden, true, 'nothing to go on from in its first sentence');
+      button.press();
+      said.at(-3).onstart();
+      stop.press();
+      assert.deepEqual([stop.hidden, stop.textContent], [false, 'Go on reading']);
+      goes();
+      assert.equal(stop.hidden, true);
+      button.press();
+    }
+  }));
+
+  it('goes back to the voice as Easier reading shuts, whatever was moved in the panel, and to no answer that is shut', () => readingPage(['One is first.', 'Two is next. It has an answer.', 'Three is last.'], ({ button, said, scrolls, moves, tell, comfort, shut }) => {
+    // Slower, chosen while it read, left the voice going on out of sight for good (25 Dec 2026)
+    button.press();
+    said[0].onstart();
+    tell('wheel');
+    said[1].onstart();
+    assert.deepEqual(scrolls, ['One center'], 'moved by hand, it stays where it was put');
+    comfort.close();
+    shut(1);
+    said[2].onstart();
+    assert.deepEqual(moves, [], 'a shut question\'s answer is said, and is nowhere to be gone to');
+    said[3].onstart();
+    assert.deepEqual(scrolls, ['One center', 'Three center']);
+  }, { out: true }));
+
+  it('brings the next sentence of a long paragraph up as the voice comes to it', () => readingPage(['One is first. It is long.'], ({ button, said, moves }) => {
+    button.press();
+    said[0].onstart();
+    said[1].onstart();
+    assert.equal(moves.length, 1);
+  }, { tall: 900, out: true }));
+
+  it('moves where Moving is chosen, whatever the device asks, and is still where nothing is', async () => {
+    // on a phone set to less motion Moving was ticked, with everything still, and choosing it did nothing (25 Dec 2026)
+    const was = ['document', 'matchMedia'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+    const looks = async (motion, still) => {
+      Object.defineProperty(globalThis, 'document', { value: { documentElement: { dataset: motion ? { motion } : {} } }, configurable: true });
+      Object.defineProperty(globalThis, 'matchMedia', { value: () => ({ matches: still, addEventListener() {} }), configurable: true });
+      return (await import(`../site/js/calm.js?asks=${still}`)).calm();   // a copy of its own, as it asks the device once
+    };
+    try {
+      assert.deepEqual([await looks('on', true), await looks(null, true), await looks('off', false), await looks(null, false)], [false, true, true, false]);
+    } finally { for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } }
+    const css = readFileSync(root('site/css/site.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const [rule] of css.matchAll(/@media \(prefers-reduced-motion: reduce\)[^{]*\{\s*[^{]*\{[^}]*\}/g)) if (/animation(?:-[a-z]+)?: ?(?:none|0)/.test(rule)) assert.match(rule, /data-motion="on"/, rule.slice(0, 160));
+  });
+
+  it('is read the first step of Add to Claude, and two words on each side of a gap', () => {
+    assert.match(sitePage('claude', 'https://reels.example'), /Press <[^>]*>Open Claude<|Press Open Claude\./);
+    assert.doesNotMatch(readFileSync(root('site/pages/delete.html'), 'utf8'), /[a-z.]<\/(?:strong|b|span)><(?:strong|b|span)>[A-Za-z]/);
+  });
 
   it('begins a paragraph longer than the screen at its beginning, and leaves Escape to a panel that stands open', () => readingPage(['One is first.', 'Two is next.'], ({ button, stop, scrolls, tell }) => {
     button.press();
@@ -5746,7 +5813,7 @@ describe('press words to hear them', () => {
 
   it('shows a hand over words that a press reads, and marks what is being read', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\nhtml\[data-aloud="on"\] :is\(h1, h2, h3, p, li, summary, dt, dd, figcaption\):not\([^{]*\) \{ cursor: pointer; \}/, 'which is also what has a phone send the press');
+    assert.match(css, /\nhtml\[data-aloud="on"\] :is\(h1, h2, h3, p, li, summary, dt, dd, figcaption, legend\):not\([^{]*\) \{ cursor: pointer; \}/, 'which is also what has a phone send the press');
     assert.match(css, /\n\.is-aloud \{ outline: var\(--u\) solid var\(--gold-lip\);/);
   });
 });

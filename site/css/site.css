@@ -2713,7 +2713,7 @@ html:has(> .page-embed) { scroll-behavior: auto; }
 /* With it on (Easier reading), words that a press reads show a hand to a mouse, which is also
    what has a phone send the press at all. What is being read has an edge round it until
    the voice has finished. */
-html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:is(a, button, label, .reel, [aria-hidden="true"]) *, [aria-hidden="true"]) { cursor: pointer; }
+html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption, legend):not(:is(a, button, label, .reel, [aria-hidden="true"]) *, [aria-hidden="true"]) { cursor: pointer; }
 .is-aloud { outline: var(--u) solid var(--gold-lip); outline-offset: calc(var(--u) * 2); }
 .night .is-aloud, html[data-paper="night"] .is-aloud { outline-color: var(--gold); }
 /* the one key that stops a page being read stands at the foot of the screen, over whatever is there; the one that began it keeps its room */

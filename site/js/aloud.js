@@ -13,11 +13,11 @@ import { addTalker, hush } from './player.js';
 import { speechWatchdogMs } from '../../src/timing.js';
 
 /** What can be pressed to be read: the nearest of these round the press. */
-export const READABLE = 'h1, h2, h3, p, li, summary, dt, dd, figcaption';
+export const READABLE = 'h1, h2, h3, p, li, summary, dt, dd, figcaption, legend';
 /** What is never read on a press: things that do something of their own when pressed, the players, and what is not for reading. */
 export const NOT_READ = 'a, button, input, textarea, select, label, canvas, .reel, [aria-hidden="true"]';
 
-const BLOCKS = new Set(['H1', 'H2', 'H3', 'P', 'LI', 'DIV', 'SUMMARY', 'DT', 'DD', 'FIGCAPTION', 'UL', 'OL', 'DETAILS']);
+const BLOCKS = new Set(['H1', 'H2', 'H3', 'P', 'LI', 'DIV', 'SUMMARY', 'DT', 'DD', 'FIGCAPTION', 'LEGEND', 'UL', 'OL', 'DETAILS']);
 // what has no words to see, and what does something when pressed: a button's words are what it does, not something to read out with the words round it
 // (nor is a set of choices, which is read without the one that opens it)
 const UNSEEN = new Set(['SCRIPT', 'STYLE', 'SVG', 'CANVAS', 'NOSCRIPT', 'BUTTON', 'LABEL', 'INPUT', 'SELECT', 'TEXTAREA', 'FIELDSET']);
@@ -121,7 +121,7 @@ export function voiceFor(voices, lang) {
  * starts, and calls `onChange(about)` then, and `onChange(null)` when it is
  * stopped, or `onChange(null, true)` when all of it has been said; `about` is what it is reading now, and `sentences` how many it is holding.
  * `sayAll(parts)` reads several things one after another, each with its `words` and what
- * it is `about`, and calls `onChange` as it comes to each, and `onSentence(about, n)` as
+ * it is `about`, from sentence `from` of the first of them, and calls `onChange` as it comes to each, and `onSentence(about, n)` as
  * it begins sentence n of one (then `onSentence(null, -1)` at the end). The words go a sentence at a
  * time, since some browsers cut a long speech short, and all of them are handed over at
  * once, in the press that asked: a browser may refuse a voice that starts later. `repace()` is for when `rate()` may have changed.
@@ -173,16 +173,16 @@ export function createAloud({ speech, Utterance, lang = () => 'en-GB', rate = ()
     });
     // some browsers never say that the voice has finished: never leave it marked for ever
     if (watchdog !== null) timer.clear(watchdog);
-    watchdog = timer.set(() => over(mine), speechWatchdogMs(lines.slice(from).map((line) => line.sentence).join(' ')) / pace);
+    watchdog = timer.set(() => over(mine, going.at === lines.length - 1), speechWatchdogMs(lines.slice(from).map((line) => line.sentence).join(' ')) / pace);
   };
-  const sayAll = (parts, spoken = lang()) => {
+  const sayAll = (parts, spoken = lang(), from = 0) => {
     stop();
     // each sentence, what it is part of, and whether it is the first of that part
     const lines = parts.flatMap(({ words, about: what }) => sentencesOf(words).map((sentence) => sentence.trim()).filter(Boolean).map((sentence, nth) => ({ sentence, what, nth, first: nth === 0 })));
     if (!lines.length) return;
     about = lines[0].what;
     onChange(about);
-    handOver(lines, 0, spoken);
+    handOver(lines, Math.min(from, lines.length - 1), spoken);
   };
   // A pace chosen while it reads is taken up at once, as a player takes it up. A voice handed its words keeps the rate it was
   // given with them, so the sentence it is in is said again from its start, and the rest of them after it, at the new one.
@@ -198,20 +198,21 @@ export function startAloud() {
   const on = () => root.dataset.aloud === 'on';
   // "Read this page to me": the buttons that read the whole page, and whether one of them is
   const readers = [...document.querySelectorAll('button[data-read-page]')], awake = screenKeeper();   // and the screen stays on for it, as it does for a reel
-  let wholePage = false, leads = false, first = null, rests = null;   // leads: it brings what it reads into sight, until they move the page themselves; rests: the part it had come to when it was stopped
+  // leads: it brings what it reads into sight, until they move the page themselves; rests: the part and the sentence it had come to when it was stopped, and `left` how far down the page was
+  let wholePage = false, leads = false, first = null, rests = null, left = 0;
   // The key that stops it stays in sight at the foot of the screen. The one that began it is the last thing on a page, which goes to its top as the voice
-  // begins: whoever scrolled down to stop it was taken back up at each new part, every two or three seconds (25 Dec 2026)
+  // begins: whoever scrolled down to stop it was taken back up at each new part, every two or three seconds (25 Dec 2026). Stopped, the same key goes on from
+  // that very sentence, and goes once they have gone a screen on by themselves; the page's own key always begins at the top
   const halt = readers.length ? document.body.appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-paper stop-reading', textContent: 'Stop reading', hidden: true })) : null;
   const label = () => {
     awake.keep(wholePage);
-    for (const button of readers) {
-      button.textContent = rests ? 'Go on reading' : 'Read this page to me';
-      button.classList.toggle('is-reading', wholePage);   // out of sight, its room kept: one key stops it, not two
-    }
-    if (!halt || halt.hidden === !wholePage) return;
+    for (const button of readers) button.classList.toggle('is-reading', wholePage);   // out of sight, its room kept: one key stops it, not two
+    if (!halt) return;
     const held = document.activeElement;
-    halt.hidden = !wholePage;
-    if (wholePage ? readers.includes(held) : held === halt) (wholePage ? halt : readers[0]).focus({ preventScroll: true });
+    halt.textContent = wholePage ? 'Stop reading' : 'Go on reading';
+    halt.hidden = !wholePage && !rests;
+    // where a phone gives the keyboard to nothing that is tapped, a screen reader stood on a key that had gone
+    if (wholePage ? readers.includes(held) || held === document.body : halt.hidden && held === halt) (wholePage ? halt : readers[0]).focus({ preventScroll: true });
   };
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
   // The sentence being said is marked in the words themselves, as a reel marks it in its
@@ -220,6 +221,7 @@ export function startAloud() {
   let placed = null;   // the part being read: where its letters are, and where its sentences begin and end
   const mark = (block, nth) => {
     if (!(block instanceof Element)) { marks?.delete('aloud'); placed = null; return; }
+    if (wholePage) rests = block === first && !nth ? null : { block, nth };
     const follows = wholePage && leads && nth > 0;   // a paragraph longer than the screen: its next sentence is brought up as the voice comes to it
     if (!marks && !follows) return;
     if (placed?.block !== block) {
@@ -232,49 +234,54 @@ export function startAloud() {
     range.setStart(letters[0].node, letters[0].offset);
     range.setEnd(letters.at(-1).node, letters.at(-1).offset + 1);
     marks?.set('aloud', new window.Highlight(range));
-    if (!follows) return;
+    if (!follows || block.matches('details:not([open])')) return;   // a shut question's answer is said, and is nowhere on the page to be gone to
     const { top, bottom } = range.getBoundingClientRect(), bar = barFoot();
-    if (top < bar || bottom > halt.getBoundingClientRect().top) scrollBy({ top: top - bar - (innerHeight - bar) / 4, behavior: calm() ? 'auto' : 'smooth' });
+    if (bottom > top && top < bar || bottom > halt.getBoundingClientRect().top) scrollBy({ top: top - bar - (innerHeight - bar) / 4, behavior: calm() ? 'auto' : 'smooth' });
   };
   const aloud = createAloud({
     speech, Utterance, lang: () => root.lang || 'en-GB', rate: () => rateOf(root.dataset.pace), onSentence: mark,
     onChange: (block, said) => {
       for (const was of document.querySelectorAll('.is-aloud')) was.classList.remove('is-aloud');
-      if (block === null && wholePage) { wholePage = false; if (said) rests = null; label(); }
+      if (block === null && wholePage) { [wholePage, left] = [false, scrollY]; if (said) rests = null; label(); }
       if (!(block instanceof Element)) return;
       block.classList.add('is-aloud');
       // reading the whole page, it keeps what it is reading in sight
       if (!wholePage) return;
-      rests = block === first ? null : block;
       const room = innerHeight - barFoot() - 2 * halt.offsetHeight;
       if (leads) block.scrollIntoView({ block: block.offsetHeight > room ? 'start' : 'center', behavior: calm() ? 'auto' : 'smooth' });   // one longer than that by its beginning
     }
   });
-  for (const button of readers) {
-    button.addEventListener('click', () => {
-      const parts = partsOf(document.querySelector('main')), from = Math.max(0, parts.findIndex(({ about }) => about === rests));
-      if (!parts.length) return;
-      hush();   // any reel that is talking
-      [wholePage, leads, first] = [true, true, parts[0].about];
-      label();
-      aloud.sayAll(parts.slice(from));   // from where it was stopped, for a knock at the door: the privacy page is 14 minutes long
-    });
-  }
-  halt?.addEventListener('click', () => aloud.stop());
-  for (const by of ['wheel', 'touchmove']) addEventListener(by, () => { leads = false; }, { passive: true });
+  const begins = (at = null) => {
+    const parts = partsOf(document.querySelector('main')), from = parts.findIndex(({ about }) => about === at?.block);
+    if (!parts.length) return;
+    hush();   // any reel that is talking
+    [wholePage, leads, first, rests] = [true, true, parts[0].about, null];
+    label();
+    aloud.sayAll(parts.slice(Math.max(0, from)), undefined, from < 0 ? 0 : at.nth);   // from where it was stopped, for a knock at the door: the privacy page is 14 minutes long
+  };
+  for (const button of readers) button.addEventListener('click', () => begins());
+  halt?.addEventListener('click', () => { if (wholePage) aloud.stop(); else begins(rests); });
+  // the page moved by its reader, and not what is in a panel over it: Slower, chosen there, left the voice reading on out of sight
+  const moved = () => { if (!document.querySelector('dialog[open]')) leads = false; };
+  for (const by of ['wheel', 'touchmove']) addEventListener(by, moved, { passive: true });
+  addEventListener('pointerdown', ({ clientX }) => { if (clientX >= root.clientWidth) moved(); });   // its scroll bar
+  document.getElementById('comfort')?.addEventListener('close', () => { leads = true; });   // that panel's key may be at the page's foot: shut, the page goes back to the voice
+  addEventListener('scroll', () => { if (rests && !wholePage && Math.abs(scrollY - left) > innerHeight) { rests = null; label(); } }, { passive: true });
   addEventListener('keydown', ({ key }) => {
-    if (/^(?:Arrow(?:Up|Down)|Page(?:Up|Down)|Home|End)$/.test(key)) leads = false;
+    if (/^(?:Arrow(?:Up|Down)|Page(?:Up|Down)|Home|End)$/.test(key)) moved();
     if (key === 'Escape' && wholePage && !document.querySelector('dialog[open]')) aloud.stop();
   });
   addTalker({ pause: aloud.stop });   // a reel that starts to play stops it
+  addEventListener('reelplay', () => { if (rests) { rests = null; label(); } });   // with no key left lying over the reel
   document.addEventListener('click', (e) => {
     if (!on() || String(getSelection?.() ?? '')) return;   // someone selecting words is not asking to hear them
     const found = pressed(e.target);
     if (!found) return;
     if (aloud.about === found.block || !found.words) { aloud.stop(); return; }   // pressed again, or a question closed: stop
     hush();   // any reel that is talking
-    if (wholePage) { wholePage = false; label(); }   // a press on some words takes over from the whole page
+    if (wholePage) { [wholePage, left] = [false, scrollY]; label(); }   // a press on some words takes over from the whole page, which can be gone on with after them
     aloud.say(found.words, found.block);
+    found.block.closest('dialog')?.addEventListener('close', aloud.stop, { once: true });   // a panel shut is read no more
   });
   // Choosing it, in Easier reading or with a button on the page, says so aloud, so it is plain
   // at once that it works; switching it off stops it. (A choice is always a press.) Any other choice stops nothing: with this
