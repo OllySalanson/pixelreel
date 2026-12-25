@@ -818,6 +818,41 @@ describe('Your reels, open in two tabs', () => {
     }
   });
 
+  it('goes on asking where one ask is lost, or while something else is looked for in the list', async () => {
+    mock.timers.enable({ apis: ['setTimeout'] });
+    let asked = 0, now = 'recording';
+    const page = minePage(['mine', 'mine-list', 'mine-said', 'mine-none', 'mine-find', 'mine-find-box', 'mine-found'],
+      { answer: (path) => { if (!path.includes(id(1))) return { ok: true, status: 200, json: async () => ({ state: 'ready' }) }; asked += 1; if (now === 'lost') throw new TypeError('no signal'); return { ok: true, status: 200, json: async () => ({ state: now }) }; } });
+    const pass = async (ms) => { mock.timers.tick(ms); for (let n = 0; n < 4; n += 1) await new Promise((done) => setImmediate(done)); };
+    try {
+      const find = page.elements.get('mine-find-box'), look = (words) => { find.value = words; find.heard.get('input')(); };
+      find.value = '';
+      for (const [n, title] of ['The water cycle', 'Volcanoes', 'Tea', 'Owls', 'Rain', 'Bees', 'Snow', 'Salt'].entries()) rememberMine(page.stored, { id: id(n + 1), title, key: `k${n}` }, NOW + n);
+      startMine();
+      await pass(0);
+      assert.equal(asked, 1);
+      now = 'lost';
+      await pass(MADE_MS);
+      now = 'recording';
+      const before = asked;
+      await pass(MADE_MS);
+      assert.ok(asked > before, 'asked again after the one that was lost');
+      look('volcanoes');
+      const away = asked;
+      await pass(MADE_MS); await pass(MADE_MS);
+      assert.equal(asked, away, 'not while it is out of the list');
+      look('');
+      now = 'ready';
+      await pass(MADE_MS);
+      assert.equal(asked, away + 1, 'and again once it is back');
+      await pass(MADE_MS); await pass(MADE_MS);
+      assert.equal(asked, away + 1);
+    } finally {
+      page.put();
+      mock.timers.reset();
+    }
+  });
+
   it('gives up on one that never comes to anything', async () => {
     mock.timers.enable({ apis: ['setTimeout'] });
     let asked = 0;

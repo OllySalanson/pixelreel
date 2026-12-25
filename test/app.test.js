@@ -708,6 +708,19 @@ describe('a reel kept on the device', () => {
     await assert.rejects(ask(`/r/${ID}/play.json`), 'so there is nothing to play it from, with no internet');
   });
 
+  // a reader of the code, 25 Dec 2026: the reel saved for school went, page and all, as the school's own filter said "not found"
+  it('is kept where something other than the service says "not found"', async () => {
+    const { world, tell, visit, ask, hands } = withReel();
+    await tell('install');
+    await keepReel(ID, hands);
+    for (const path of [`/r/${ID}`, `/r/${ID}/play.json`]) world.site[path] = { status: 404, body: PAGE('This website is not for school') };
+    for (const answer of [visit(`/r/${ID}`), ask(`/r/${ID}/play.json`)]) {
+      await answer;
+      await answer.settled();
+      assert.ok(await isKept(ID, hands));
+    }
+  });
+
   it('is forgotten as its page says there is no reel here, and only then', async () => {
     const { world, tell, visit, hands } = withReel();
     await tell('install');
@@ -725,6 +738,7 @@ describe('a reel kept on the device', () => {
     world.online = true;
     // its maker deleted it: a deleted reel's page never asks for its play.json
     world.site[`/r/${ID}`] = { status: 404, body: PAGE('No reel here'), headers: { 'cache-control': 'no-store' } };
+    world.site[`/r/${ID}/play.json`] = { status: 404, body: '{"state":"gone"}' };
     const told = visit(`/r/${ID}`);
     assert.equal(await titleOf(await told), 'No reel here');
     await told.settled();
@@ -789,6 +803,34 @@ describe('a reel kept on the device', () => {
           await settle();
           assert.deepEqual([says(), await isKept(ID, hands)], [[KEEP_WORDS, 'Taken off this computer.'], false]);
         });
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  it('is let go of, with the words that said it was saved, where nobody asked for it and it turns out to be on no list', async () => {
+    const { hands, caches } = withReel();
+    const had = ['caches', 'window'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      for (const byHand of [false, true]) {
+        await onPage(`<body><div id="watch" data-watch="${ID}"></div><button id="watch-keep"><span class="on">${KEEP_WORDS}</span><span>Take it off</span></button><p id="watch-keep-says"></p></body>`,
+          { address: `/r/${ID}`, answer: (path, body, init) => hands.get(path, init) }, async ({ $, document }) => {
+            set('caches', caches); set('window', globalThis);
+            Object.assign(navigator, { userAgent: '', serviceWorker: { ready: Promise.resolve() } });
+            document.documentElement.dataset.app = byHand ? 'off' : 'on';   // on the home screen every reel is kept without asking
+            startKept();
+            const watch = document.getElementById('watch');
+            watch.dispatchEvent(new Event('reelready'));
+            await settle();
+            if (byHand) $('watch-keep').dispatchEvent(new Event('click'));
+            await settle();
+            assert.deepEqual([$('watch-keep-says').textContent, await isKept(ID, hands)], [KEPT_HERE_SAYS, true]);
+            watch.dataset.away = '';
+            watch.dispatchEvent(new Event('reelaway'));   // Claude's word, seconds later (watch.js)
+            await settle();
+            assert.deepEqual([$('watch-keep-says').textContent, await isKept(ID, hands)], [byHand ? KEPT_HERE_SAYS : '', byHand]);
+          });
+      }
     } finally {
       for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }

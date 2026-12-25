@@ -126,7 +126,7 @@ async function page(event, path) {
   // the browser may have started asking for the page while this was waking up
   const asked = Promise.resolve(event.preloadResponse).then((early) => early ?? fetch(event.request)), reel = reelFile(path)?.[1];
   // a deleted reel's page says so, and never asks for its play.json: told "No reel here", its friend's phone kept it, and played it with no internet (24 Dec 2026)
-  if (reel) event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(reel) : null), () => { /* not reached, so nothing is known of it */ }));
+  if (reel) event.waitUntil(asked.then((res) => (res.status === 404 ? forgetGone(reel) : null), () => { /* not reached, so nothing is known of it */ }));
   try {
     // a reel somebody chose to keep is not among the pages, but opens as soon as they do: on a classroom's wifi that let nothing through, or while
     // the service was in trouble, the one page they had saved never came (24 Dec 2026)
@@ -142,6 +142,18 @@ async function page(event, path) {
     const kept = reel && (await keptReel(path));   // a reel that was kept still has its page
     return kept ?? (await (await caches.open(PAGES)).match(OFFLINE)) ?? Response.error();
   }
+}
+
+/**
+ * Forgets a kept reel that the service says has gone, in its own words for it: `said` is what it said of the reel, or else it is asked. Whatever else says "not found" is not the
+ * service: a school's filter has a page of its own for what it does not let through, and the reel saved for that very day went, with its page (25 Dec 2026).
+ */
+async function forgetGone(id, said = null) {
+  if (!(await keptReel(`/r/${id}/play.json`))) return;
+  try {
+    const res = said ?? (await fetch(`/r/${id}/play.json`, { cache: 'no-store' }));
+    if (res.status === 404 && (await res.json())?.state === 'gone') await forgetReel(id);
+  } catch { /* not reached, or not the service's own answer: nothing is known of it */ }
 }
 
 /** Forgets a kept reel: its page, what its player asks for, and its recordings. */
@@ -174,7 +186,7 @@ async function keptReel(path) {
  */
 async function reelPlay(event, path, id) {
   const asked = fetch(event.request);
-  event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(id) : null), () => { /* not reached, so nothing is known of it */ }));
+  event.waitUntil(asked.then((res) => (res.status === 404 ? forgetGone(id, res.clone()) : null), () => { /* not reached, so nothing is known of it */ }));
   if (event.request.headers.has('x-reel-fresh')) return asked;
   const wait = shownKept.delete(id) ? 0 : WAIT_MS;
   return freshOrKept(event, path, asked, { wait, saved: await keptReel(path) });

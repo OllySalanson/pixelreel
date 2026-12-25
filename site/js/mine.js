@@ -582,7 +582,7 @@ export function startMine() {
     drawPicture(poster, id, plays);
     playOf(id).then((play) => {
       if (typeof play?.taught === 'string') poster.querySelector('.poster-taught').textContent = play.taught;
-      follow(poster, id, play?.state);
+      follow(poster, id, play ? play.state : making.has(id) ? 'recording' : null);   // one ask lost says nothing of it: it is asked after again
     });
   };
   // one still being made is asked after again, till it is ready: whoever left its page to wait here found WRITING on it until they loaded the page again (25 Dec 2026)
@@ -595,8 +595,8 @@ export function startMine() {
       return;
     }
     const later = () => {
-      if (!block.contains(poster)) return;   // drawn afresh: the new one is asked after as it comes near
-      if (document.hidden) { making.set(id, { timer: setTimeout(later, MADE_MS), asks }); return; }
+      // out of the list while something else is looked for in it, it is asked after once it is back. Drawn afresh, the new one is as it comes near (clearTimeout, above)
+      if (document.hidden || !block.contains(poster)) { making.set(id, { timer: setTimeout(later, MADE_MS), asks }); return; }
       making.set(id, { asks: asks + 1 });
       picture(poster, id);
     };

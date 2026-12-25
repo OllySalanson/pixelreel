@@ -64,8 +64,9 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
   const filmed = () => { holder.dataset.filmed = ''; updateMine(mineStorage(), id, { filmed: true }); };
   const counted = (method) => count('reel_shared', { method, reel: reelName(id) });
   const share = phoneShare();
-  let ready = holder.dataset.state === 'ready', file = null, busy = false, waits = null;   // waits: which of its films is in line to be made, with nobody known to want it
+  let ready = holder.dataset.state === 'ready', file = null, unsure = false, busy = false, waits = null;   // waits: which of its films is in line to be made, with nobody known to want it
 
+  // `unsure`: whether the film had may be from before a line of it was changed on their other device (stillIt).
   // The video, had before Send it is pressed: a phone opens its way of sending things only straight after a press, too
   // soon to fetch a file then. Only on a phone that can send one, and once its visitor is watching: has pressed something
   // on the page, or the reel has begun to play (a made reel plays by itself, with no press on its page). It is asked for
@@ -92,6 +93,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
             file = new File([await res.blob()], fileName(), { type: 'video/mp4' });
             whole = film === own;
             had = { film, kind: whole ? kind : 'video' };
+            unsure = false;
           }
         }
         waits = state === 'queued' ? kind : null;
@@ -116,11 +118,20 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     holder.addEventListener('reelline', drop);
     // and one changed on their other device, while this page was out of sight: its film has another address since, and the one had here went on being sent, wrong time and all (25 Dec 2026). Asked of the service itself:
     // the reel as it was saved on the device may be from before its film was made, or from before the line was changed
+    // Till it has answered the link goes, which has the new words, and it is asked again where it did not
+    let checking, checks = 0;
     const stillIt = async () => {
+      clearTimeout(checking);
+      if (!had || document.hidden) return;
+      unsure = true;
       const { film, kind: which } = had, play = await inquire(`/r/${id}/play.json`, { cache: 'no-store', headers: FRESH }).catch(() => null);
-      if (play?.state === 'ready' && had?.film === film && play[which] !== film) drop();
+      if (had?.film !== film) return;   // dropped meanwhile, or had afresh
+      if (play?.state !== 'ready') { if ((checks += 1) < TRIES) checking = setTimeout(stillIt, AGAIN_MS); return; }
+      unsure = false;
+      checks = 0;
+      if (play[which] !== film) drop();
     };
-    document.addEventListener('visibilitychange', async () => { if (document.hidden) return; if (had) await stillIt(); fetchVideo(); });   // asked for again when back
+    document.addEventListener('visibilitychange', async () => { if (document.hidden) return; await stillIt(); fetchVideo(); });   // asked for again when back
   } else {
     holder.addEventListener('reelready', () => { ready = true; });
   }
@@ -144,7 +155,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
       if (share) {
         // the link goes this time: its video is made sooner, for whoever opens that link, and for the next press
         if (waits && !file) { askForVideo(id, { kind: waits }).catch(() => {}); waits = null; }
-        const how = await shareReel(title(), url(), { share, file });
+        const how = await shareReel(title(), url(), { share, file: unsure ? null : file });
         if (how === 'video') { filmed(); counted('video'); } else countSent(how, location.pathname);
         if (how !== 'failed') return;
       }

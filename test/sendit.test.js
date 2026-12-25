@@ -84,7 +84,7 @@ describe('Send it', () => {
     // the video is had before the press (the phone below shows when): a phone opens its way only straight after one
     assert.match(sendit, /if \(share && sharesFiles\(\)\) \{/);
     // on a phone, the phone's own way first, and the panel only if it fails; on a computer, the link copied, then the panel
-    assert.match(sendit, /if \(share\) \{\n[\s\S]*? {8}const how = await shareReel\(title\(\), url\(\), \{ share, file \}\);[\s\S]*?if \(how !== 'failed'\) return;\n {6}\}\n {6}const how = \(await copyText\(url\(\)\)\) \? 'copied' : 'failed';/);
+    assert.match(sendit, /if \(share\) \{\n[\s\S]*? {8}const how = await shareReel\(title\(\), url\(\), \{ share, file: unsure \? null : file \}\);[\s\S]*?if \(how !== 'failed'\) return;\n {6}\}\n {6}const how = \(await copyText\(url\(\)\)\) \? 'copied' : 'failed';/);
   });
 
   it('is the menu\'s panel, from the same side, its rows the menu\'s, its words never in gold on its paper', () => {
@@ -112,10 +112,11 @@ describe('Send it', () => {
       globalThis.matchMedia = () => ({ matches: true });
       globalThis.location = new URL('https://pixelreel.pro/r/AbCd');
       globalThis.addEventListener = win.addEventListener.bind(win);
-      let plays = 0, film = 'https://pixelreel.pro/r/AbCd/video.mp4';
+      let plays = 0, film = 'https://pixelreel.pro/r/AbCd/video.mp4', reached = true;
       globalThis.fetch = async (url, { method = 'GET' } = {}) => {
         asked.push(method === 'GET' ? url : `${method} ${url}`);
         if (url === '/r/AbCd/play.json') {
+          if (!reached) throw new TypeError('no signal');
           plays += 1;
           const upright = uprightFrom === null ? {} : plays >= uprightFrom && (videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead')) ? { upright: 'https://pixelreel.pro/r/AbCd/upright.mp4' } : { uprightState: videoFrom === null || asked.includes('POST /r/AbCd/upright?ahead') ? 'queued' : 'none' };
           return Response.json({ state: 'ready', ...(film && videoFrom !== null && plays >= videoFrom ? { video: film } : { videoState: videoFrom === null ? 'none' : 'queued' }), ...upright });
@@ -132,6 +133,7 @@ describe('Send it', () => {
       const settle = () => new Promise((done) => setImmediate(done));
       return {
         filmed: () => 'filmed' in holder.dataset,   // whether the page knows that its video has gone to somebody (line.js)
+        reach: (on) => { reached = on; },
         film: (now) => { film = now; },   // where the film is, or null while it is made again with a line changed
         wanted: () => asked.filter((url) => url === 'POST /r/AbCd/video').length,
         asked: () => asked.filter((url) => url.endsWith('play.json')).length,
@@ -205,6 +207,24 @@ describe('Send it', () => {
         page.film('https://pixelreel.pro/r/AbCd/video.mp4?v=2');
         await page.wait(20000);
         assert.equal(await (await page.sendIt()).files[0].text(), 'a new mp4');
+      } finally {
+        page.done();
+      }
+    });
+
+    it('sends the link while it cannot say yet whether the film it has is from before a line was changed, and asks again', async () => {
+      const page = phone({ videoFrom: 1 });
+      try {
+        await page.tell('reelplay');
+        await page.tell('reelready');
+        await page.hide(true);
+        page.reach(false);
+        await page.hide(false);
+        assert.equal((await page.sendIt()).url, 'https://pixelreel.pro/r/AbCd');
+        page.reach(true);
+        await page.wait(20000);
+        assert.equal((await page.sendIt()).files?.length, 1, 'the same film, as nothing was changed');
+        assert.equal(page.every().filter((url) => url.endsWith('.mp4')).length, 1, 'not had again');
       } finally {
         page.done();
       }

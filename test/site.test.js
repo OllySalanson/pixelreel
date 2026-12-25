@@ -1746,7 +1746,7 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(!watched(1000, 1000 + 60000), 'not for a minute: nobody is');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /for \(const kind of \['pointerdown', 'keydown', 'wheel', 'scroll', 'input'\]\) addEventListener\(kind, touch, \{ capture: true, passive: true \}\);/);
-    assert.match(watch, /const asked = waited && pressed && may, itself = asked && \(document\.hidden \? moment\.returns : watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays, where it is an ordinary question (come-back.test.js)');
+    assert.match(watch, /const asked = waited && pressed && may, itself = asked && returns\(\) && \(document\.hidden \|\| watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays, where it is an ordinary question (come-back.test.js)');
     assert.match(watch, /says\.textContent = waited && !itself \? readySaid : '';/, 'waiting, it says Press Play, as a reel not asked for does');
     assert.match(watch, /else if \(itself\) come\(\);[^\n]*\n {4}else if \(asked && !document\.hidden\) chime\(\);\n/, 'and chimes only where it would have played its sound anyway');
     // the chime: two quiet notes, its sound let go after

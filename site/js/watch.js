@@ -78,18 +78,13 @@ export function madeBar(seek) {
 /** How long after a reel is ready somebody may come back to its page, in ms, and have it start by itself. Later than that they have come for something else, or are somebody else. */
 export const BACK_MS = 5 * 60_000;
 
-/**
- * Does `fn` now if the page is in view, or as soon as it is: a reel does not start by itself in a tab nobody is looking at. But it does `not()` where that is long after (BACK_MS), or
- * `may()` says no by then: a phone locked while a reel about somebody's own trouble was made read it out as soon as it was next unlocked, hours on, whoever was holding it (25 Dec 2026).
- * By the time of day, as a page's own clock may stand still while the phone sleeps.
- */
-function whenSeen(fn, may, not) {
+/** Does `fn` now if the page is in view, or as soon as it is: a reel does not start by itself in a tab nobody is looking at. */
+function whenSeen(fn) {
   if (!document.hidden) { fn(); return; }
-  const since = Date.now();
   const seen = () => {
     if (document.hidden) return;
     document.removeEventListener('visibilitychange', seen);
-    if (Date.now() - since < BACK_MS && may()) fn(); else not();
+    fn();
   };
   document.addEventListener('visibilitychange', seen);
 }
@@ -227,7 +222,15 @@ export function startWatching() {
   for (const kind of ['click', 'keydown']) addEventListener(kind, woken, true);
   // when the page was last pressed, scrolled or typed in, or opened: a reel made while nobody is at it does not start by itself
   let touched = performance.now();
-  const cameAt = touched, touch = () => { touched = performance.now(); };
+  // When the page last went out of sight, till somebody has pressed something on it since: a phone locked while a reel about somebody's own trouble was made read it out as soon as it
+  // was next unlocked, hours on, whoever was holding it (25 Dec 2026). So it starts by itself only soon after (BACK_MS), and only one known to be nobody's own trouble. By the time of
+  // day, as the page's own clock may stand still while the phone sleeps; and asked as it would start, not only while the page is hidden, as a page on a locked phone does nothing at all:
+  // it finds its reel ready once it is unlocked
+  let left = document.hidden ? Date.now() : null;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) left = Date.now(); });
+  const returns = () => left === null || (Date.now() - left < BACK_MS && moment.returns);
+  // (a page can scroll by itself, so that says nothing of who is there)
+  const cameAt = touched, touch = (e) => { touched = performance.now(); if (!document.hidden && e.type !== 'scroll') left = null; };
   for (const kind of ['pointerdown', 'keydown', 'wheel', 'scroll', 'input']) addEventListener(kind, touch, { capture: true, passive: true });
   // boot.js kept the big Play out of sight for that moment: it is back as soon as the reel will not start by itself
   const unasked = () => { delete document.documentElement.dataset.asked; };
@@ -290,7 +293,7 @@ export function startWatching() {
   let wordsRead = false;   // whether what this page needs of those words has been read
   function onNoList() {
     if (globalThis.navigator?.onLine === false || !putAway(mine, id)) return;
-    holder.dataset.away = '';
+    if (!('away' in holder.dataset)) { holder.dataset.away = ''; holder.dispatchEvent(new Event('reelaway')); }   // a copy kept without anybody asking goes (kept.js)
     startNoList();
     if (noList) noList.hidden = !madeHere(mine, id);   // as it is known by now, which may be since the page began (below)
     if (wordsRead) forgetAsked(tabStorage(), id);
@@ -901,7 +904,7 @@ export function startWatching() {
     // asked for, and the browser lets it make a sound by now: it plays by itself, and says nothing of Play. But only to
     // someone at the page: pressed, scrolled or typed in lately, or coming back to its tab. Otherwise it waits with its
     // Play, and a soft chime says it is ready (Sam missed two thirds of one draining pasta, and Maureen was startled)
-    const asked = waited && pressed && may, itself = asked && (document.hidden ? moment.returns : watched(touched, performance.now()));
+    const asked = waited && pressed && may, itself = asked && returns() && (document.hidden || watched(touched, performance.now()));
     says.textContent = waited && !itself ? readySaid : '';
     if (stage) tab('Ready: ');
     playable(true);
@@ -918,7 +921,7 @@ export function startWatching() {
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
     if (coming) player.takeClips(clips, true, play.guesses);
     const go = () => { if (player.intro && !player.player?.playing) player.start(); };
-    const come = () => whenSeen(go, () => moment.returns, () => { if (waited) says.textContent = readySaid; });
+    const come = () => whenSeen(() => { if (returns()) go(); else if (waited) says.textContent = readySaid; });
     if (player.pressed) player.playPressed();   // Play pressed before it had come
     else if (itself) come();   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
     else if (asked && !document.hidden) chime();

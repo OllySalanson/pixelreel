@@ -245,6 +245,7 @@ function startKeeping(holder) {
   if (!button) return;
   const here = `this ${deviceName(navigator)}`;
   let kept = false, busy = false, off = false;   // `off`: taken off while a fresh copy of it was still coming
+  let byHand = false;   // kept because its maker said so, and not only as Pixel Reel is on the home screen
   // both of its labels are in the button, one unseen (site.css, .btn-two), so it keeps one width: "Remove it from this
   // computer" was wider than the one it took the place of, and pushed Make another reel to a row of its own (round 75, Jo)
   if (button.children.length !== 2) {   // a page kept from before it had them
@@ -274,15 +275,25 @@ function startKeeping(holder) {
       kept = await isKept(id);
       if (kept) tell();   // before a fresh copy is asked for: on wifi that lets nothing through its key said Save, and a press took it off (24 Dec 2026)
       // kept before, or Pixel Reel is on the home screen: kept now, afresh, as a reel can be changed after it is made
-      const byHand = kept;
+      byHand ||= kept;
       if (kept || (document.documentElement.dataset.app === 'on' && !('away' in holder.dataset))) await keep();   // but one that is on no list only where its maker says
-      if (!byHand && kept && 'away' in holder.dataset) { await forgetReel(id); kept = false; }   // found to be on none as it came
+      if ('away' in holder.dataset) await letGo();   // found to be on none as it came
     } catch (err) {
       if (lockedOut(err)) { notOffered(button); return; }
       // it could not be kept just now: an older copy is still there, and so is the button, to try again
     }
     tell();
   }, { once: true });
+  // one found to be on no list, as it came or since (onNoList, watch.js): the copy nobody asked for goes, and what the page said of it
+  const letGo = async () => {
+    if (byHand || !kept) return;
+    kept = false;
+    await forgetReel(id);
+    updateMine(deviceStorage(), id, { saved: false });
+    sayInRow(says, '');
+    show();
+  };
+  holder.addEventListener('reelaway', () => { letGo().catch(() => { /* it is kept, and its key says so the next time */ }); });
   // a line of it changed here (line.js): the copy kept says the old one, so it is kept again
   holder.addEventListener('reelline', () => { if (kept) keep().catch(() => { /* no internet just now: kept again the next time its page is opened */ }); });
   button.addEventListener('click', async () => {
@@ -297,6 +308,7 @@ function startKeeping(holder) {
         sayInRow(says, `Taken off ${here}.`);
       } else {
         sayInRow(says, 'Saving it. One moment.');
+        byHand = true;
         await keep();
       }
     } catch (err) {
