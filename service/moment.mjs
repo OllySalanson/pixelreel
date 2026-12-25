@@ -12,7 +12,7 @@ import { askWhole } from './costs.mjs';
 import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
 import { callsFirst } from '../site/js/trouble-lines.js';
-import { goesAway, KINDS, ofNobody, ownWords, personal, readBeside, readEmergency, readPromise, readTrouble, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, readBeside, readEmergency, readPromise, readTrouble, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
