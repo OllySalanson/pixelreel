@@ -568,6 +568,19 @@ describe('an account\'s own page', () => {
     });
   });
 
+  it('thanks them once it is there, though a browser has put the words of the wait into another language meanwhile', async () => {
+    let now = { signedIn: true, plans: [small, big], seller: SELLER };
+    await onPage(page('you'), { address: '/you#paid=wait', answer: () => Response.json(now) }, async ({ $ }) => {
+      const plan = startPlan(), says = $('till-says'), translate = (line) => { for (const [at, node] of line.nodes.entries()) if (typeof node === 'string') line.nodes[at] = `(po polsku) ${node}`; else translate(node); };
+      await plan.show();
+      translate(says);
+      assert.deepEqual([says.textContent, plan.waits()], [`(po polsku) ${PAID_SAYS.wait}`, true]);
+      now = { ...now, pay: { name: 'Small', plan: 'small', price: '£1', reels: 10, left: 10, state: 'on', until: Date.now() + 20 * 86_400_000 } };
+      await plan.show();
+      assert.deepEqual([says.textContent, $('you-offer').hidden, plan.waits()], [PAID_SAYS.yes, false, false], 'it said that it was on its way for good (25 Dec 2026)');
+    });
+  });
+
   it('sells nothing again to somebody whose payment is still on its way', async () => {
     await onPage(page('you'), { address: '/you#paid=wait', answer: () => Response.json({ signedIn: true, plans: [small, big], seller: SELLER }) }, async ({ $ }) => {
       await startPlan().show();

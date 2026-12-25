@@ -159,9 +159,9 @@ describe('a page the browser has translated', () => {
   });
 
   it('asks no line on the page what it says by the words in it', () => {
-    for (const file of ['notes', 'watch', 'till', 'mine']) {
+    for (const file of ['notes', 'watch', 'till', 'mine', 'onepress']) {
       const js = readFileSync(new URL(`../site/js/${file}.js`, import.meta.url), 'utf8');
-      assert.doesNotMatch(js, /includes\((?:says|remakeSays)\.textContent\)|(?:says|remakeSays)\.textContent(?:\.startsWith| [!=]== (?!PAID_SAYS\.wait))|textContent === UNSUMMED|heading\.textContent [!=]== (?!WRITING_TITLE)/, file);
+      assert.doesNotMatch(js, /includes\((?:says|remakeSays)\.textContent\)|(?:says|remakeSays)\.textContent(?:\.startsWith| [!=]== )|textContent === UNSUMMED|heading\.textContent [!=]== (?!WRITING_TITLE)/, file);
     }
   });
 

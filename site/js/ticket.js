@@ -53,7 +53,7 @@ export function ticketOf(seat) {
   const canvas = make('canvas', { ariaHidden: 'true' }), g = canvas.getContext('2d'), px = createKit(g), begun = performance.now();
   const ticket = make('div', { className: 'ticket' }, canvas, ...[['.seat-many', 'b'], ['.seat-price', 'strong']].map(([line, large]) => {
     const all = seat.querySelector(line).textContent, big = seat.querySelector(`${line} ${large}`).textContent;
-    return make('p', {}, make('b', { textContent: big }), all.slice(big.length));
+    return all.startsWith(big) ? make('p', {}, make('b', { textContent: big }), all.slice(big.length)) : make('p', { textContent: all });   // a browser that translates the page may have put the price last
   }));
   let w = 0, h = 0, cell = 0, end = 0, still = null, hopped = -1e6, pointer = null, ticking = false, seen = false;
   const paint = (now = performance.now()) => {
