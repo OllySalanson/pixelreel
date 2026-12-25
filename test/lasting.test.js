@@ -375,6 +375,12 @@ describe('the lasting pages, served', () => {
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
     const sound = await ask(`/reels/${NAME}/audio/${clips[2].file}`);
     assert.deepEqual([sound.headers.get('content-type'), (await sound.text()).endsWith(said[2])], ['audio/mpeg', true]);
+    // a page open since before its voice changed asks by the names it had (soundBefore, saved.mjs)
+    const { soundBefore } = server.saved, asked = [];
+    server.saved.soundBefore = async (...before) => { asked.push(before); return Buffer.from('as it was'); };
+    assert.equal(await (await ask(`/reels/${NAME}/audio/0123456789abcdef.mp3`)).text(), 'as it was');
+    server.saved.soundBefore = soundBefore;
+    assert.deepEqual([asked, (await ask(`/reels/${NAME}/audio/0123456789abcdef.mp3`)).status], [[[QUESTION, '0123456789abcdef.mp3']], 404]);
     // what the player inside a chat asks for, as Claude looks the page up (get_reel in mcp.mjs)
     const chat = await ask(`/watch/${NAME}/play.json`), played = await chat.json();
     assert.deepEqual([chat.headers.get('access-control-allow-origin'), played.state, played.title, played.reel, played.clips.map(({ text }) => text)], ['*', 'ready', QUESTION, reel, said]);
