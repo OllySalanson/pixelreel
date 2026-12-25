@@ -3142,8 +3142,8 @@ export class Reels {
         try {
           const out = join(dir, file);
           try {
-            // about somebody's own trouble, nothing plays at its end, whatever else is so of it
-            const how = this.troubled(status) ? { still: true } : await this.playful(this, id, status) ? { wound: true } : {};
+            // about somebody's own trouble, as Claude or the plain rules heard it, nothing plays at its end, whatever else is so of it, and it opens on none of its words
+            const how = this.private.has(id) || this.troubled(status) ? { still: true } : await this.playful(this, id, status) ? { wound: true } : {};
             await this.video(dir, out, onPart, { language: status.language ?? null, ...(status.end ? { end: status.end } : {}), ...how, ...(kind === 'upright' ? { upright: true } : {}) });
           } finally {
             await progress;
