@@ -10,7 +10,7 @@ import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readRe
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
-import { putRight, saidNow, scenesOf, takeScenes } from '../../src/late.js';
+import { againIn, againSays, saidNow, scenesOf, takeScenes } from '../../src/late.js';
 import { titleFoot } from '../../src/pictures.js';
 import { Player, sceneNews } from '../../src/player.js';
 import { INTRO } from '../../src/reel.js';
@@ -695,7 +695,9 @@ export class ReelPlayer {
   open(show) {
     this.stop();
     const late = new Map(), clipFor = (scene) => late.get(scene.say) ?? show.clipFor(scene);
-    this.begun = new Map();   // what each scene said when it was last begun, by number, and
+    this.begun = new Map();   // what each scene said when it was last begun, by number,
+    this.owed = new Set();   // those that were wrong then and have not been told of it yet, and
+    this.beganAt = null;
     this.righting = null;   // the scene that is being said again, as it was put right after somebody had heard it (saidWrong)
     this.late = late;
     this.coming = Boolean(show.coming);
@@ -712,7 +714,7 @@ export class ReelPlayer {
     const { timer, now } = this.clock;
     // show.lang: the reel's language, when the page knows it is not English (see watch.js), for the browser's own voice
     this.narrator = createNarrator({
-      scenes: reel.scenes, clipFor: (scene) => (scene === reel.scenes[this.righting] ? late.get(putRight(scene.say)) : null) ?? clipFor(scene), audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
+      scenes: reel.scenes, clipFor: (scene) => (scene === reel.scenes[this.righting] ? againIn(late, scene.say) : null) ?? clipFor(scene), audio: this.audio, speech: window.speechSynthesis, Utterance: pacedUtterance(this.clock), lang: show.lang, timer, now,
       expecting: (scene) => this.coming && !clipFor(scene),   // still being recorded: waited for, not read in the browser's voice
       only: () => reel.scenes.some((scene) => clipFor(scene)),   // a reel that has recordings is never read by the device between them
       onMissing: (index, how) => this.unheard(index, how),
@@ -721,7 +723,7 @@ export class ReelPlayer {
       onGoOn: () => this.start(),   // and gave it back (the call has ended)
       onHalt: (ms) => this.player?.pause(ms)   // the phone stopped the sound (a call, headphones out): paused where the words stopped, and Play carries on from there
     });
-    this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now, again: () => this.saidWrong() });
+    this.player = new Player({ count: reel.scenes.length, narrator: this.narrator, durations, onChange: (state) => this.changed(state), timer, now, again: (next) => this.saidWrong(next), longer: () => this.over });
     this.player.muted = isQuiet();   // as it was left, on the reel before or the visit before
     this.intro = true;
     this.played = false;
@@ -771,6 +773,7 @@ export class ReelPlayer {
     if (saying === null) this.begun.delete(this.player.index);   // it waits for its line: nobody has heard a word of it
     this.catchUp({ held: [saying, this.fade?.from], shown: this.player.index });
     this.takeClips(clips, more, guesses);
+    if (this.player.ended) this.tellAtEnd();
   }
 
   /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
@@ -831,6 +834,8 @@ export class ReelPlayer {
   takeScenes(scenes, clips) {
     if (!this.player || scenes.length !== this.show.reel.scenes.length) return;
     this.now = null;   // what it was as it was made is behind it
+    this.begun.clear();
+    this.owed.clear();   // and what its maker changes, or puts back, told nobody anything wrong
     this.show.reel.scenes.splice(0, scenes.length, ...scenes);
     this.takeClips(clips, false);
     this.allWords = null;   // the words under the picture are written again, with the new ones
@@ -844,14 +849,16 @@ export class ReelPlayer {
 
   /**
    * The number of a scene that somebody has heard, or begun to, as it was before it was put right (the fact check, while the reel is still being made), or null: it is said
-   * once more before the reel goes on, and says that it was wrong (putRight, late.js). Only where that has been recorded.
+   * once more before the reel goes on to scene `next`, and says that it was wrong (putRight, late.js). Only where that has been recorded, and only of what is behind: a scene still to come says so as it comes (begins).
    */
-  saidWrong() {
+  saidWrong(next = this.show.reel.scenes.length) {
     const { scenes } = this.show.reel;
     for (const [i, said] of this.begun) {
       const { say } = this.now?.[i] ?? scenes[i];
-      if (said === say || !this.late.has(putRight(say))) continue;
+      if ((said === say && !this.owed.has(i)) || i >= next || !againIn(this.late, say)) continue;
       if (i === this.shown) { this.catchUp({ held: [] }); this.shown = -1; }   // the one that has just been said is what it is now
+      this.owed.add(i);
+      this.beganAt = null;
       return i;
     }
     return null;
@@ -859,11 +866,26 @@ export class ReelPlayer {
 
   /** Marks what scene `i` says as it begins to, and whether it is said to put right what was said before. */
   begins(i) {
-    const { say } = this.show.reel.scenes[i], said = this.begun.get(i);
-    if (said === say && (this.righting === null || this.righting === i)) return;
-    this.righting = said !== undefined && said !== say && this.late.has(putRight(say)) ? i : null;
+    const { say } = this.show.reel.scenes[i], said = this.begun.get(i), anew = i !== this.beganAt;
+    this.beganAt = i;
+    if (said === say && !(anew && this.owed.has(i))) { if (this.righting !== i) this.righting = null; return; }
+    const wrong = said !== undefined && (said !== say || this.owed.has(i)), again = wrong && againIn(this.late, say);
+    this.righting = again ? i : null;
+    this.owed[wrong && !again && this.coming ? 'add' : 'delete'](i);   // put right, with what tells them so still to be read: they have still to be told
     this.begun.set(i, say);
-    this.markRight();
+  }
+
+  /** Somebody at the end already, who heard a line as it was, is told in words under the picture: nothing starts to talk by itself. */
+  tellAtEnd() {
+    const says = (i) => (this.now?.[i] ?? this.show.reel.scenes[i]).say, wrong = [...this.begun].filter(([i, said]) => (said !== says(i) || this.owed.has(i)) && againSays(this.late, says(i))).map(([i]) => i);
+    if (!wrong.length) return;
+    const words = wrong.map((i) => againSays(this.late, says(i))).join(' ');
+    for (const i of wrong) { this.begun.set(i, says(i)); this.owed.delete(i); }
+    this.dropAfter();
+    this.show.end = { taught: words };
+    this.allWords = null;   // the words under the picture are written again, with these for the end
+    this.changed(this.player.state);
+    this.live.textContent = words;
   }
 
   /** "Put right" over the corner of the picture while a scene is said again, for whoever has the sound off, or was not listening the first time. */
@@ -873,13 +895,16 @@ export class ReelPlayer {
       this.rightMark = Object.assign(document.createElement('p'), { className: 'reel-right', textContent: 'Put right' });
       this.canvas.after(this.rightMark);
     }
-    this.rightMark.hidden = this.righting === null;
+    this.rightMark.hidden = this.righting === null || this.intro || this.player.ended || this.player.index !== this.righting;
   }
 
-  /** How long the words that say a line was wrong take before the line itself, in ms: its picture waits for them. */
-  get lead() {
-    if (this.righting === null || this.righting !== this.player.index || this.player.muted) return 0;
-    const scene = this.show.reel.scenes[this.righting], told = this.late.get(putRight(scene.say)), own = this.show.clipFor(scene);
+  /** How long the words that say a line was wrong take before the line itself, in ms: its picture waits for them, but with the sound off, where nothing says them. */
+  get lead() { return this.player.muted ? 0 : this.over; }
+
+  /** And how much longer the scene is for them: past its own length the end of the line, where what was put right is, is still being said. */
+  get over() {
+    if (this.righting === null || this.righting !== this.player?.index) return 0;
+    const scene = this.show.reel.scenes[this.righting], told = againIn(this.late, scene.say), own = this.show.clipFor(scene);
     return told && own ? Math.max(0, told.seconds - own.seconds) * 1000 : 0;
   }
 
@@ -1138,9 +1163,10 @@ export class ReelPlayer {
       const kind = calm() || this.scrubbing || this.shown < 0 ? 'cut' : scenes[state.index].transition;
       this.fade = transitionMs(kind) ? { from: this.shown, kind, start: now, ms: transitionMs(kind), t: this.lastT, still: this.lastStill } : null;
       this.shown = state.index;
+      if (state.playing) this.begins(state.index);
       if (!this.intro) this.tellScene(state);
-    }
-    if (state.playing) this.begins(state.index);
+    } else if (state.playing) this.begins(state.index);
+    this.markRight();
     // The next scene's voice is fetched as soon as this one plays, so it starts at once. Asked
     // for only as a scene came, scene 2's never was: scene 1 is shown before Play is pressed,
     // and on a slow line the reel stood a second at scene 2 (bug hunt on phones, 12 Dec 2026).

@@ -11,6 +11,12 @@ import { reelFromData } from './format.js';
  * a player finds its recording by these words (clipLookup), so a reel with none simply goes on.
  */
 export const putRight = (say) => `One thing I told you was wrong. ${say}`;
+/** And one that was right as far as it went, with what had been left out of it now in: "You owe £58.73, and it has to arrive by 8 June". */
+export const leftOut = (say) => `One thing I left out. ${say}`;
+/** Which of the two `clips` (a Map by the words said) has for line `say`, to say it again to somebody who heard it as it was, or null. */
+export const againSays = (clips, say) => [putRight(say), leftOut(say)].find((words) => clips.has(words)) ?? null;
+/** And that recording, or null. */
+export const againIn = (clips, say) => clips.get(againSays(clips, say)) ?? null;
 
 /** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. `read` is how that player reads a reel. */
 export function scenesOf(raw, count, read = reelFromData) {

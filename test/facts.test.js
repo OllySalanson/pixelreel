@@ -513,6 +513,25 @@ describe('a reel whose facts are checked', () => {
     assert.deepEqual([(await reels.status(id)).state, raw.scenes[0].picture.text, raw.scenes[2].say, raw.scenes[2].picture.text], ['ready', 'ROCKS', SUN, 'WARMING']);
   });
 
+  it('is whole and right before what tells whoever heard it is read, by whoever read the rest, and is lost to nothing in that', async () => {
+    let answer;
+    const answered = new Promise((ok) => { answer = ok; }), how = [], reading = readingRecord([], async (text) => { if (text === LINES[3]) answer(); });
+    const record = async (dir, log, onLine, given) => {
+      const says = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')).scenes.map((scene) => scene.say);
+      if (says.includes(putRight(SUN))) {
+        how.push([given.spare, (await reels.reel(id))?.scenes[2].say, (await reels.manifest(id)).clips.some((clip) => clip.text === SUN)]);
+        throw new Error('no voice for that one');
+      }
+      return reading(dir, log, onLine);
+    };
+    const reels = new Reels({ store: freshStore(), record, video, facts: findsThree(answered), videoAfterVoice: false });
+    const { id } = await reels.begin('Why is the sea salty');
+    await reels.write(id, salty(), { asked: 'Why is the sea salty?' });
+    await reels.idle();
+    assert.deepEqual(how, [[true, SUN, true]], 'the reel is right, with its recording, before that is begun, and nobody else reads it instead');
+    assert.deepEqual([(await reels.status(id)).state, (await reels.reel(id)).scenes[2].say, (await reels.manifest(id)).clips.map((clip) => clip.text)], ['ready', SUN, [LINES[0], LINES[1], SUN, LINES[3]]]);
+  });
+
   it('loses no reel to a picture its new words will not go on, and shows the critic\'s pictures as it answers', async () => {
     // a sum put right, on a label the critic makes a number that counts up to the wrong one: the two together will not play
     const say = 'The fine is seventy pounds, and it goes up if you wait.', right = 'The fine is at least ninety pounds, and it goes up if you wait.', street = { type: 'stage', place: 'street' };

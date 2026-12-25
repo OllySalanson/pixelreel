@@ -2972,6 +2972,32 @@ export class Reels {
           }
         };
         const hasRead = (line) => sofar.some(({ text }) => text === line);
+        /** Notes a line read once every line had been: its recording, and that it is there. */
+        const noteAgain = (_done, _of, clip = null) => {
+          inTurn(async () => {
+            if (!clip?.file || !(await this.status(id))) return;
+            await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
+            sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) });
+            await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
+          }, 'note a line read again');
+        };
+        /**
+         * Reads what somebody who heard a line as it was in reel `was` is told of it (withPutRight), once the reel is whole: by whoever read the rest, or by nobody. No reel waits for it longer
+         * than its pictures are looked at anyway, changes its voice for it or is lost to it.
+         */
+        const tellAgain = async (was) => {
+          const told = withPutRight(facts.raw, was, hasRead, { language: status.language, kinds: check.found?.kinds });
+          if (told === facts.raw) return;
+          try {
+            const now = await this.status(id);
+            if (!now) return;
+            await writeFile(join(dir, 'reel.json'), JSON.stringify(told));
+            await this.record(dir, (line) => this.log(`${id}: ${line}`), (done, of, clip, billed = 0) => { if (billed) this.spend(billed * SPEECHIFY_CENTS, { reel: id }); return noteAgain(done, of, clip); }, { language: status.language ?? null, voice: NARRATORS[now.narrator] ?? null, spare: true });
+            await progress;
+            if (await this.status(id)) await this.put(id, 'audio/manifest.json', await readFile(join(dir, 'audio', 'manifest.json')));
+          } catch (err) { this.log(`${id}: what was put right could not be told again: ${err.message}`); }
+        };
+        let telling = null;
         const keepVoice = async () => {
           // the list of them last: a recording is there before anybody is told of it
           for (const name of (await readdir(join(dir, 'audio'))).sort((a, b) => (a === 'manifest.json') - (b === 'manifest.json'))) {
@@ -2995,8 +3021,9 @@ export class Reels {
               facts = await this.takeFacts(id, await this.written(id), check, looksAt);
               if (facts) await this.put(id, 'reel.json', JSON.stringify(facts.raw));
             }
-            await writeFile(join(dir, 'reel.json'), JSON.stringify(facts ? withPutRight(facts.raw, whole, hasRead, status.language) : whole));
+            await writeFile(join(dir, 'reel.json'), JSON.stringify(facts?.raw ?? whole));
             await read(heard);
+            if (facts) telling = () => tellAgain(whole);
           } else if ((await read(onLine)) === GIVEN) return;   // a kept reel read afresh for somebody who chose nobody, given as it was kept
           this.giveWay(job);   // the voice is free for the next reel: this one waits only for its critic, and perhaps the fact check
           if (!(await this.status(id))) return;   // deleted while it was recording
@@ -3019,23 +3046,18 @@ export class Reels {
             const was = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8'));
             facts = await this.takeFacts(id, await this.written(id), check, looksAt);
             if (facts) {
-              await writeFile(join(dir, 'reel.json'), JSON.stringify(withPutRight(facts.raw, was, hasRead, status.language)));
-              await read((_done, _of, clip = null) => {
-                inTurn(async () => {
-                  if (!clip?.file || !(await this.status(id))) return;
-                  await this.put(id, `audio/${clip.file}`, await readFile(join(dir, 'audio', clip.file)));
-                  sofar.push({ text: clip.text, file: clip.file, seconds: clip.seconds, ...(clip.said ? { said: clip.said } : {}) });
-                  await this.put(id, 'audio/manifest.json', JSON.stringify({ clips: sofar }));
-                }, 'note a line read again');
-              });
+              await writeFile(join(dir, 'reel.json'), JSON.stringify(facts.raw));
+              await read(noteAgain);
               if (!(await this.status(id))) return;   // deleted meanwhile
               // in its turn, and with the pictures put right meanwhile: a right one went back to the wrong one until the critic had answered (25 Dec 2026)
               let lost = null;
               await inTurn(() => (righted && righted.looked.raw !== righted.written ? keepPictures(righted.looked.raw) : this.put(id, 'reel.json', JSON.stringify(facts.raw))).catch((err) => { lost = err; }), 'put its facts right');
               if (lost) throw lost;
               await keepVoice();
+              telling = () => tellAgain(was);
             }
           }
+          const told = telling?.();   // while the pictures are still being looked at
           const answer = seen && (await seen);
           if (answer === late) this.log(`${id}: the critic did not answer within ${CRITIC_WAIT}s of the voice, so its pictures stand as they were ${righted && righted.looked.raw !== righted.written ? 'put right before it looked' : 'written'}`);
           dropped = answer === late;
@@ -3045,6 +3067,7 @@ export class Reels {
           if (looked?.faults?.length) this.log(`${id}: the critic found ${looked.faults.length}: ${looked.faults.join(' | ')}`);
           if (looked && looked.raw !== written) await keepPictures(looked.raw);
           if (looked?.faults) await this.bookLook(id, { faults: looked.faults ?? [], mended: looked.raw !== righted.looked.raw, wishes: looked.wishes });
+          await told;
           // now the voice has a length, the pictures are timed to it: the page, the player in the chat and the video all play this.
           // A picture that was drawn too late to wait for is in by now, more often than not: it goes in too.
           const manifest = await this.manifest(id), raw = paceReel(this.fitted(id, await this.written(id), drawn.pictures), manifest);
