@@ -275,6 +275,7 @@ export function nearestThing(name, drawn = {}) {
   if (plain.length < 4) return null;
   let best = null, bestDistance = plain.length < 7 ? 2 : 3;
   for (const known of names) {
+    if (Math.abs(plain.length - known.length) >= bestDistance) continue;   // two names are at least as far apart as one is longer
     const distance = editDistance(plain, known);
     if (distance < bestDistance) { best = known; bestDistance = distance; }
   }
@@ -395,7 +396,10 @@ export function stageProblems(p, looks = () => [], drawn = {}) {
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
     } else if (isPlaceName(th.is, drawn) && !isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is a place, not a thing to stand on a stage: make it the stage's place`);
-    else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    else if (!isThingName(th.is, drawn)) {
+      const near = nearestThing(th.is, drawn);
+      problems.push(`${where}: "${th.is.slice(0, 60)}" is not something the stage can draw${near ? ` (did you mean "${near}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    }
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);

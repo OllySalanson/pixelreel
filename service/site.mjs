@@ -43,7 +43,7 @@ import { codeVersion, ofVersion } from './static.mjs';
 export const SITE_PAGES = { '/': 'home', '/examples': 'examples', '/how': 'how', '/yours': 'yours', '/claude': 'claude', '/app': 'app', '/press': 'press', '/privacy': 'privacy', '/terms': 'terms', '/credits': 'credits', '/bank': 'bank', '/offline': 'offline' };
 
 /** Pages that are no use to a search engine: the one shown when there is no internet (see site/js/sw.js), and those about somebody's own account. */
-const UNLISTED_PAGES = new Set(['/offline', '/you', '/stop', '/account/delete', '/owner']);
+const UNLISTED_PAGES = new Set(['/offline', '/you', '/yours', '/stop', '/account/delete', '/owner']);
 
 /** The pages that say there is nothing at an address, whatever the address: sent with a 404, and never to be listed. */
 const NOTHING_THERE = new Set(['not-found', 'reel-gone']);
@@ -132,9 +132,10 @@ export const SITE_POLICY = "default-src 'none'; script-src 'self'; style-src 'se
 /**
  * What a made reel's page on another website (/r/<id>/embed) may load: the site's own files, as every page, and it is the one
  * page any other website may show in a frame. Every other page keeps frame-ancestors 'none', so no website can put the
- * box, Your reels or a reel's own page, with its delete key, inside a frame of its own. Nothing is counted there.
+ * box, Your reels or a reel's own page, with its delete key, inside a frame of its own. Nothing is counted there. It names nobody:
+ * "frame-ancestors *" is every address on the web, and not the page in a file on somebody's own computer, where they try the lines first.
  */
-export const EMBED_POLICY = SITE_POLICY.replace("frame-ancestors 'none'", 'frame-ancestors *');
+export const EMBED_POLICY = SITE_POLICY.replace("; frame-ancestors 'none'", '');
 
 /** Where Google Analytics' script comes from, and where it sends what it counts (Google's own list for a content security policy). */
 const GOOGLE_SCRIPT = 'https://*.googletagmanager.com', GOOGLE_COUNTS = 'https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com';
@@ -534,7 +535,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <p class="reel-time" aria-hidden="true"></p>
     <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}${longest?.name ? `
-    <div class="cap-room" aria-hidden="true"><span class="cap-name"><span class="cap-two">${escapeHtml(inTwoLines(longest.name))}</span><span class="cap-all">${escapeHtml(longest.name)}</span></span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(ROOM)}</span></div>` : ''}
+    <div class="cap-room" aria-hidden="true"><span class="cap-name"><span class="cap-two">${escapeHtml(inTwoLines(longest.name))}</span><span class="cap-all">${escapeHtml(longest.name)}</span></span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(longest.says || ROOM)}</span></div>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys at-first">
@@ -1056,7 +1057,7 @@ function art(kind, name, scale, values = {}) {
   // the page holds none of its words, and drawn with only its first line it grew a line as its script put them in,
   // moving its buttons and all under them 31 pixels down (round 108, 1280 x 800)
   const made = name === 'named' && values.reelstate === 'ready';
-  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
+  if (kind === 'player') return name === 'empty' || name === 'named' ? playerHtml(null, { titleHtml: name === 'named' ? values.reeltitle ?? null : null, waiting, off: name === 'named' && !made, held: made ? [values.reellongest?.says || ROOM] : [], long: made ? values.reellong : null, longest: made ? values.reellongest : null }) : playerHtml(name);
   // in the last square of a comic: under one of the site's reels the whole square, and on an answer's page what stands in it, which its paper shares. With no scripts the box cannot ask, so what this is stands there instead (answer.css)
   if (kind === 'mynotes' && name === 'yours') return values.here === 'on' ? `<li class="strip-yours strip-box" lang="en">${art(kind, 'square', scale, values)}</li>` : '';
   if (kind === 'mynotes' && name === 'square') return values.here === 'on' ? `${art(kind, 'next', scale, { ...values, asks: YOURS_ASKS })}<a class="strip-still" href="/how"><span>${YOURS_ASKS}</span><strong class="btn btn-gold">See what it is</strong></a>` : yoursLink('/#make');
@@ -1326,7 +1327,7 @@ export const voiceSaid = (narrators = []) => (narrators.some((narrator) => NARRA
  * as reading the whole bank holds every visitor up for a second or two.
  */
 const BANKED = {
-  photo: 'school-art', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home',
+  photo: 'school-art', clipboard: 'money-work', 'cassette-tape': 'music-stage', 'film-reel': 'music-stage', 'sticky-note': 'money-work', rainbow: 'weather-earth', letterbox: 'home',
   // the apps on the drawn phone (service/pocket.mjs)
   'storm-cloud': 'weather-earth', 'bank-book': 'money-work', dumbbell: 'sport-play', 'alarm-clock': 'home', salad: 'food-made', shoe: 'clothes', croissant: 'food-made', torch: 'travel-outdoors', 'film-camera': 'music-stage', compass: 'science',
   // what goes and what stays as an account is deleted (service/leave.mjs)
@@ -1346,8 +1347,8 @@ const banked = (name) => {
  * as writersSaid has it), and the email address an account is kept with (`door`, Door.page or null).
  */
 export const shredSays = ({ door = null, other = null } = {}) => ({
-  airuns: `Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''} runs that AI, and deletes its copy within 30 days.`,
-  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
+  airuns: `An AI reads it, and makes your cartoon. The AI belongs to Anthropic${other ? ` or ${PLAINLY[other]?.whose ?? 'another company'}` : ''}, not us, and its copy is deleted within 30 days.`,
+  keepsemail: door ? `\n      <li><span class="keeps-pic">${spriteSvg(banked('letterbox').rows, { colours: banked('letterbox').colours, scale: 4 })}</span><h3>Your email address</h3><p>Only if you make an account, with your list of reels. <strong>Close it, and they go at once.</strong></p></li>` : ''
 });
 
 /**
@@ -1368,7 +1369,7 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     reader: voices ? 'You choose.' : 'Peter.', whoreads: whoReads(narrators, usual),
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
-    nophotos: here ? 'We never keep a photo or a file of it. ' : '',
+    nophotos: here ? 'We never keep a photo or a PDF of it. ' : '',
     pen: here ? ' There is a pen for it under your photo.' : '',
     sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
     deletereel: here ? 'Delete it any time, under Your reels.' : 'Ask Claude to delete it any time, in the chat where it was made.'
@@ -1391,7 +1392,7 @@ export const namedLong = (title = '') => (String(title).replace(/&#?\w+;/g, "'")
  * for a page that stands for many, such as a reel's. `shared` is what a link to it is called in a message, where that is not its `title`. `video` ({ url, width, height }) names
  * a made reel's MP4 for a link's preview, where a message app plays one (ogVideo).
  */
-export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, theirs = false, door = null } = {}) {
+export function sitePage(name, baseUrl, { listed = false, values = {}, title = null, shared = null, description = null, path = null, image = null, imagealt = null, link = null, video = null, end = null, fetch = null, narrators = [], usual = 'peter', counting = null, other = null, looks = false, theirs = false, door = null } = {}) {
   // the front door (door.mjs) where it is on: its robot check's key on <html>, the account panel and the bar's way to it;
   // off, none of it is there, and every page is as it was to the letter
   const doorOn = door && values.here === 'on' ? door : null;
@@ -1474,6 +1475,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
     page: escapeHtml(name),
     watchable: WATCH.join(' '),
     canonical: escapeHtml(`${baseUrl}${path}`),
+    link: escapeHtml(link ?? `${baseUrl}${path}`),   // its address as one sent: Facebook takes all with the same for one thing, and shows them all as the first
     robots: listed && !NOTHING_THERE.has(name) && !isUnlisted(path, doorOn) ? 'index, follow' : 'noindex, nofollow',
     main
   }), code);
@@ -1511,7 +1513,8 @@ export function embedPage(baseUrl, { id, title, ours = false, lang = null, end =
     reelend: by && `\n<div class="reel-end" hidden>${by}\n  <button class="btn btn-paper" type="button" data-again>Play again</button>\n</div>`,
     from: end && !end.ours ? '' : fill(EMBED_FROM, { home: `${escapeHtml(baseUrl)}/` }),
     reelid: escapeHtml(id),
-    player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM] }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
+    // no Play to press yet, so nothing is said of it ("Sound will start.")
+    player: playerHtml(null, { titleHtml: named, off: true, held: [ROOM], reel: { intro: 'One moment.' } }).replace('<p class="reel-title"', `<p class="reel-title"${lang ? ` lang="${escapeHtml(lang)}"` : ''}`),
     scripts: scriptsAhead('/site/js/embed.js')
   }), code);
 }
@@ -1657,7 +1660,7 @@ export function lastingPage(name, baseUrl, { listed = false, here = false, mic =
     shared: question,
     description: says,
     image: `${baseUrl}/watch/${name}/card.png`,
-    imagealt: scenes[0].caption,
+    imagealt: `${question} ${scenes[filmOf(question)?.scene ?? 0].caption}`,
     fetch: `/reels/${name}/reel.json /reels/${name}/audio/manifest.json`,
     values: {
       here: here ? 'on' : 'off', mic: here && mic ? 'on' : 'off',   // whether the service makes reels itself, for the box in the comic's last square, and whether it hears

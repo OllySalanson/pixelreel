@@ -497,7 +497,7 @@ export class ReelPlayer {
       drop: () => {
         const { resume } = this.scrubbing;
         this.scrubbing = null;
-        if (resume) this.player.play();
+        if (resume) this.start();
       }
     });
     this.seek.addEventListener('keydown', (e) => {
@@ -508,7 +508,7 @@ export class ReelPlayer {
       e.preventDefault();
       if (this.heldDown(e, true)) return;
       this.intro = false;
-      asking(this, () => this.player.seek(to));
+      asking(this, () => this.seekTo(to));
     });
   }
 
@@ -769,6 +769,20 @@ export class ReelPlayer {
     this.takeClips(clips, more, guesses);
   }
 
+  /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
+  seekTo(ms) {
+    const again = this.player.playing && this.isOld();
+    if (again) this.player.pause();
+    this.player.seek(ms);
+    if (again) this.start();
+  }
+
+  /** Whether the line of the scene that is on has been put right since the player had it. */
+  isOld() {
+    const at = this.player.index;
+    return Boolean(this.now) && this.now[at].say !== this.show.reel.scenes[at].say;
+  }
+
   /** Gives every scene but those `held` what it is by now (takeReel); the words under the picture are written again where they are others. True if any are. */
   catchUp(but) {
     const other = takeScenes(this.show.reel.scenes, this.now, but);
@@ -971,6 +985,8 @@ export class ReelPlayer {
     hush(this);
     const first = this.intro;
     this.intro = false;
+    // paused in the middle of a line that has been put right since: it is said again from its top, never on from the middle of what was wrong (25 Dec 2026)
+    if (!this.player.ended && this.isOld()) { this.player.goTo(this.player.index); this.catchUp({ held: [this.fade?.from] }); this.retime(); }
     this.player.play();
     if (first) this.tellScene(this.player.state);   // the first scene, told nothing while it waited for Play: its words, with the sound off
   }
@@ -1485,7 +1501,7 @@ export class ReelPlayer {
   /** Whether the picture is one held still (sceneTime), so a move that is plain only part of the way through is drawn there (px.still in src/kit.js). */
   holds(still = calm()) {
     const p = this.player;
-    return still || !(p.playing || p.ended || p.held);
+    return still || !(p.playing || p.ended || p.held) || (p.playing && this.narrator.lastSource === 'waiting');
   }
 
   paint(now) {

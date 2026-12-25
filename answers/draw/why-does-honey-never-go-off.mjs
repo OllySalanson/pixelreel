@@ -7,7 +7,7 @@ export const says = [
   'The sugar helps too, because sugar loves water and holds tight to what\'s left. So even that water is locked away, like water soaked into a dry sponge.',
   'Honey is also slightly sour, and germs dislike that acidity. It\'s another reason mould and bacteria struggle to get started in the jar.',
   'Kept sealed, no damp air gets in to feed germs. If honey turns cloudy or grainy, that\'s just sugar crystallising, not going off.',
-  'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years.',
+  'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has good proof that anyone tasted it, but honey does keep for years and years.',
   'So keep the lid tight and use a dry spoon. One warning: never give honey to a baby under one. It can hold germs that make them very ill.'
 ];
 export const seconds = [7.8, 7.7, 8.2, 8.2, 7.9, 7.2, 5.9];

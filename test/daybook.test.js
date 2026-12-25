@@ -3,7 +3,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { CHECK_TITLE, daySummary, entryOf, isOurs, madeOf, whereFrom, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryText, topicOf, unnamed, wantedOver } from '../service/daybook.mjs';
+import { CHECK_TITLE, daySummary, entryOf, isOurs, madeOf, whereFrom, handleDaybook, hadRight, NO_MAIL, plainName, sendSummary, summaryHtml, summaryOf, summaryText, topicOf, unnamed, wantedOver } from '../service/daybook.mjs';
 import { EXAMPLE_REEL, EXAMPLE_STAGE_REEL } from '../service/mcp.mjs';
 import { Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -250,6 +250,27 @@ describe('a reel nobody has said yet what kind of moment it is', () => {
       await said();
       assert.deepEqual([(await line(id)).line[0], told.map(([name]) => name), reels.private.has(id)], [title, [title, title], kind === 'child'], String(kind));
     }
+  });
+
+  it('says that one writer gave it up, and not why, which says what it was about; and the summary has no empty brackets', () => {
+    const writer = { model: 'claude-sonnet-5-5', cents: 1, from: { model: 'meta/muse-ember-1.1', why: 'a reel about law' } }, line = { id: 'a1b2c3d4e5', at: '2026-12-25T08:00:00.000Z', ...entryOf(film('Your court order', 'It keeps him away.'), { writer }) };
+    assert.deepEqual(unnamed(line).writer, { ...writer, from: { model: writer.from.model, why: '' } });
+    assert.equal(line.writer.from.why, 'a reel about law', 'and the line it was made from is as it was');
+    const said = (entry) => summaryText(summaryOf([entry], '2026-12-25'));
+    assert.match(said(line), /gave up \(a reel about law\)/);
+    assert.match(said(unnamed(line)), /gave up, /);
+    assert.doesNotMatch(said(unnamed(line)), /law|court|\(\)/i);
+  });
+
+  it('has why again once it may be named', async () => {
+    let say;
+    const answer = new Promise((done) => { say = done; }), store = new DiskStore(join(tmp, 'why')), { reels, said } = booking(() => answer, { store }), from = { model: 'meta/muse-ember-1.1', why: 'a question about now' };
+    const { id } = await reels.begin('Your reel', { from: { what: 'picture' } }), why = async () => JSON.parse(await store.get((await store.list('daybook')).find((key) => key.includes(id)))).writer.from.why;
+    await reels.write(id, film('Secrets', 'Some secrets are too heavy to keep.'), { writer: { model: 'claude-sonnet-5-5', cents: 1, from } });
+    assert.equal(await why(), '');
+    say('ordinary');
+    await said();
+    assert.equal(await why(), from.why);
   });
 
   it('is still known as a release\'s own check, which its owner is not told of', () => {
