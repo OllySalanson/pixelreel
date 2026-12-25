@@ -15,8 +15,8 @@ import { clipLookup, ReelError } from '../src/reel.js';
 import { drawsNobody, moods, nobodyIn, realIn, stillKept } from '../src/grave.js';
 import { drawingOf, STAGE_MAX } from '../src/stage.js';
 import { secondsToStart, staysAhead } from './ahead.mjs';
-import { flagsNow, plainCards, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
-import { leftBehind, reworded, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
+import { flagsNow, plainCards, saysName, weathered, wishedFor, withPicturesThatFit } from './bank.mjs';
+import { leftBehind, reworded, shownOn, swapped, swapsIn, tidyLine, withLine } from '../src/line.js';
 import { asItIs } from './keep-awake.mjs';
 import { laidOut, layoutInShort, roomFor, stepInWords } from './layout.mjs';
 import { DRAW } from './drawer.mjs';
@@ -613,15 +613,29 @@ function wholeCopy(files) {
   }
 }
 
+/** stillKept (src/grave.js), with the drawings that no scene of it shows any more left out: with the ones it gives back a dark reel had more than a reel carries, and could not be recorded. */
+function keptStill(before, after) {
+  const kept = stillKept(before, after);
+  return kept === after ? after : tidied(kept);
+}
+
+/** Every name and word that `picture` shows: what stands, goes and hangs in it, and what is written there. */
+const shownIn = (picture) => [...shownOn(picture), picture?.place, ...(picture?.things ?? []).map((thing) => thing?.is), ...(picture?.moves ?? []).map((move) => move?.what), ...(picture?.items ?? []).map((item) => item?.icon), picture?.icon].filter((one) => typeof one === 'string');
+
 /**
- * Reel `raw`, whose pictures were looked at and changed since it was `before` (the swapper, the critic), with each scene whose words the
- * fact check puts right (`words`, mendsOf in facts.mjs) as it was pictured before: what was changed was for words that are going. A pat of
- * butter stood beside a burnt hand as the voice said to hold it under cool water (25 Dec 2026).
+ * Reel `raw`, whose pictures were looked at and changed since it was `before` (the swapper, the critic), with a scene as it was pictured
+ * before where what was changed was for words that go as the fact check puts it right (`words`, mendsOf in facts.mjs): a pat of butter stood
+ * beside a burnt hand as the voice said to hold it under cool water (25 Dec 2026). Every other change stays: a trophy that is a belt now is one still where "nine years" becomes "eight".
  */
 function asPictured(raw, before, words) {
   if (!before || raw === before || before.scenes?.length !== raw?.scenes?.length) return raw;
-  const mended = withWords(before, words), same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const goes = (scene, i) => !same(mended.scenes[i], before.scenes[i]) && !same(scene.picture, before.scenes[i].picture);   // one looked at with its words already put right stays
+  const mended = withWords(before, words), said = (scene, shows) => [scene.title, scene.caption, scene.say, ...shows].filter(Boolean).join(' . ');
+  const goes = (scene, i) => {
+    const line = words.find((one) => one.scene === i + 1), was = before.scenes[i];
+    if (!line || JSON.stringify(scene.picture) === JSON.stringify(was.picture)) return false;
+    const old = said(was, Object.keys(line.shows ?? {})), now = said(mended.scenes[i], Object.values(line.shows ?? {})), there = new Set(shownIn(was.picture));
+    return shownIn(scene.picture).some((one) => !there.has(one) && one.split(/[^\p{L}\p{N}]+/u).some((word) => (word.length > 2 || /\d/.test(word)) && saysName(old, word) && !saysName(now, word)));
+  };
   if (!raw.scenes.some(goes)) return raw;
   const back = tidied({ ...raw, drawings: { ...raw.drawings, ...before.drawings }, scenes: raw.scenes.map((scene, i) => (goes(scene, i) ? { ...scene, picture: before.scenes[i].picture } : scene)) });
   try {
@@ -2824,13 +2838,13 @@ export class Reels {
           ? drawn.inTime.then(async () => {
             const written = looksAt = await this.written(id);
             if (!written) return null;
-            const raw = this.swapper ? stillKept(written, (await this.swapper(written, { id, troubled: this.private.has(id) })).raw) : written;   // a dark scene shows only still things
+            const raw = this.swapper ? keptStill(written, (await this.swapper(written, { id, troubled: async () => this.private.has(id) || this.troubled(await this.status(id) ?? { id }) })).raw) : written;   // a dark scene shows only still things
             righted = { written, looked: { raw } };
             // shown at once: whoever plays it while it is recorded has each from the next scene on (takePictures in site/js/reels.js)
             if (raw !== written) inTurn(() => (dropped ? null : keepPictures(raw)), 'put its pictures right');
             if (!this.critic) return righted;
             const looked = await this.critic(raw, { id });
-            return { written, looked: { ...looked, raw: stillKept(raw, looked.raw) } };
+            return { written, looked: { ...looked, raw: keptStill(raw, looked.raw) } };
           }).catch((err) => { this.log(`${id}: its pictures could not be looked at: ${err.message}`); return righted; })
           : null;
         let begun;

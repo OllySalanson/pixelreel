@@ -272,14 +272,14 @@ export async function swapped(raw, swaps, filled, front = () => null) {
 
 /**
  * The look (see above): swap(raw, { id, troubled }) resolves to { raw, swaps }, the reel with its wrong pictures put
- * right and what its lines name brought on, or as it was, and what was changed (`swaps`, [{ scene, picture, from, to }], and `adds`, [{ scene, name, says, label, up, small }]). Nothing is brought on in a reel about somebody's own trouble (`troubled`): what a line only names was to stand there beside them, a rope and a razor blade too (25 Dec 2026). `names()` is every picture's
+ * right and what its lines name brought on, or as it was, and what was changed (`swaps`, [{ scene, picture, from, to }], and `adds`, [{ scene, name, says, label, up, small }]). Nothing is brought on in a reel about somebody's own trouble (`troubled()`, asked once it has looked, as that may be heard meanwhile): what a line only names was to stand there beside them, a rope and a razor blade too (25 Dec 2026). `names()` is every picture's
  * name (chooserNames in hints.mjs), the same to the byte while the bank is, `says(name)` what one shows, `senses(name)`
  * the other pictures its name may mean, `front(name)` which way it faces, if it has a front (bank.mjs), and `filled` hands a reel the pictures it names (the bank's fill). At most `perDay` looks a day; `spend(cents, { reel })`
  * is told what each cost. Never throws.
  */
 export function createSwapper({ client = claudeClient({ timeout: SWAP_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', effort = 'low', names, says, senses = () => [], meanings = () => undefined, front = () => null, filled, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
-  async function swap(raw, { id = '', troubled = false } = {}) {
+  async function swap(raw, { id = '', troubled = () => false } = {}) {
     try {
       const cards = plainCards(raw);
       if (!raw.scenes.some((scene) => scene.picture?.type === 'stage' || picturesOf(scene, cards).length)) return { raw, swaps: [] };
@@ -294,7 +294,7 @@ export function createSwapper({ client = claudeClient({ timeout: SWAP_WITHIN_MS,
       spend(cents, { reel: id || null });
       const reply = replyJson(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''));
       const known = new Set(there), asked = swapsIn(reply, raw, known, senses, front), { raw: right, made } = await swapped(raw, asked, filled, front);
-      const wanted = troubled ? [] : addsIn(reply, right, known, meanings(right)), { raw: full, made: added } = await broughtOn(right, wanted, filled);
+      const wanted = await troubled() ? [] : addsIn(reply, right, known, meanings(right)), { raw: full, made: added } = await broughtOn(right, wanted, filled);
       log(`swap: ${id} ${made.length} ${made.length === 1 ? 'picture' : 'pictures'} put right${made.length ? ` (${made.map(({ scene, from, to }) => `scene ${scene + 1}: ${from} to ${to}`).join(', ')})` : ''}${made.length < asked.length ? `, ${asked.length - made.length} more would not play` : ''}${wanted.length ? `, ${added.length} of ${wanted.length} brought on${added.length ? ` (${added.map(({ scene, name }) => `scene ${scene + 1}: ${name}`).join(', ')})` : ''}` : ''}, ${now() - started} ms, ${tokensIn(response.usage)} tokens in, ${response.usage.output_tokens} out (${response.model})${keptSays(response.usage)}, ${cents} cents`);
       return { raw: full, swaps: made, adds: added };
     } catch (err) {

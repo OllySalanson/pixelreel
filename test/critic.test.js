@@ -205,6 +205,18 @@ describe('the critic', () => {
     assert.deepEqual(mendedReel(reel, { pictures: better().slice(1) }).problems, ['"pictures" must have one picture for each of the 6 scenes, in order']);
   });
 
+  // told to leave out those it did not mend it lost count, 3 times in 30; one lost among those it copies puts every one after it over the wrong words
+  it('never puts one scene\'s picture over another\'s words, nor a card for a stage', () => {
+    const right = better(), late = [right[0], right[0], ...right.slice(1, -1)], early = [...right.slice(1), right.at(-1)];
+    for (const pictures of [late, early]) assert.deepEqual(mendedReel(reel, { pictures }).mended.scenes.map((scene) => scene.picture), reel.scenes.map((scene) => scene.picture));
+    assert.deepEqual(mendedReel(reel, { pictures: right }).mended.scenes[1].picture, right[1], 'and its own is taken');
+    const card = right.map((picture, i) => (i === 1 ? { type: 'icon', icon: 'coins' } : picture));
+    assert.deepEqual(mendedReel(reel, { pictures: card }).mended.scenes[1].picture, reel.scenes[1].picture);
+    // two scenes nearly alike: one that is made as the other already is stays its own
+    const twins = { ...reel, scenes: [reel.scenes[1], { ...reel.scenes[1], picture: { ...reel.scenes[1].picture, moves: reel.scenes[1].picture.moves.slice(0, 1) } }] };
+    assert.deepEqual(mendedReel(twins, { pictures: [twins.scenes[0].picture, twins.scenes[0].picture] }).mended.scenes[1].picture, twins.scenes[0].picture);
+  });
+
   it('may move a stage to a place from the picture bank, which the reel is handed', async () => {
     const LAB = Array.from({ length: PLACE_SIZE.rows }, (_, i) => (i < 49 ? 'e' : i === 49 ? 'k' : 'c').repeat(PLACE_SIZE.cols));
     const bank = createBank([{ name: 'laboratory', group: 'places', says: 'a laboratory', words: ['science lab'], rows: LAB }]);
