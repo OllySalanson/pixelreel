@@ -184,6 +184,10 @@ Read what it wrote, how many tries it took, and what it said to the person after
   the picture, from the picture bank or drawn then and there ([bank.md](bank.md)). Before the
   bank Claude was told to draw what the library lacked by hand, which took it longer and
   looked worse, and more often it stood a near thing in: a person labelled "Worker bee".
+- **Who is real, and what is grave.** Claude, who has read the question, says so in the reel: `real` lists the labels that name somebody the
+  world knows, and `tone` is `grave` or `calm` (`GRAVE_ADVICE` in `service/mcp.mjs`). The player's own rules stand behind it, for a reel that
+  says nothing ([library.md](library.md#real-people-and-grave-subjects)). A slip in either is left out, not sent back (`tidySaid`). A build from before
+  24 Dec 2026 cannot read a reel that says them.
 - **No timing to guess.** `make_reel` does not offer the pictures' `start`, `every` and `times`: see below.
 - **A change records only what changed.** Asked to change a reel ("make the last scene
   funnier"), Claude sends the whole reel again with `improves` set to the earlier reel's
@@ -628,6 +632,9 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
   it, and only while the page can be seen and someone is at it: pressed, scrolled or typed in
   during the last minute (`WATCHED_MS` in `site/js/watch.js`; 20 seconds until 16 Dec 2026, which asked
   a visitor who waited as told to press Play), or coming back to its tab.
+  Once the page has been out of sight, as when a phone locks, and nobody has pressed anything on it
+  since, that is so only of a reel known to be nobody's own trouble (`Moment.returns` in `site/js/quiet.js`),
+  and only for five minutes (`BACK_MS`): whoever picks the phone up next may be the person it is about (25 Dec 2026).
   Otherwise it waits with its Play and a soft chime, played only where its sound would have
   been, says it is ready (decided after the 12 Dec 2026 usability test). Chrome lets it, as the press on the page before
   carries over (checked with Chrome's own rule and finger taps). Safari does not carry a press
@@ -2291,6 +2298,12 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
   too. No longer kept by then, it is made from their own free ones; those used up, the page goes to
   the home page's **Ready to watch**, which says why.
 
+**Its own pictures on their film, where nobody takes a bow.** Anything typed is quiet until it is known to be a moment to play (`quiet.js`), so its end
+was black. The reel's own scenes stand there instead, one frame each on the strip its wait hung (`site/js/laststrip.js`), under what it said: nobody moves,
+nobody jokes, and nothing is in it that was not in the reel. Only on the page of whoever asked a question that is known to be an ordinary one, told of nothing sad,
+with nobody to ring anywhere on it (`ordinary` in `site/js/watch.js`): whatever nobody has said yet, a letter, a worry, the Titanic, a dog that died, is plain, and
+it goes at once if something is heard of it after. A reel with a line changed has the film and not the words over it, as what it taught may be so no longer.
+
 **The cast answer back, at the end of a reel somebody made.** Everything that took the bow stays on with a
 mark over it, and each one pressed says a line for itself, in the sky where what the reel taught was
 ("Nobody ever thanks the pan. Ask me how non-stick sticks."). Where that leaves a question, **Watch it now**
@@ -2814,7 +2827,7 @@ as it was, byte for byte but one `modulepreload` line for `site/js/door.js`, whi
    A reel that showed who to ring and so is on no list (`putsAway`, `service/moment.mjs`) is not counted, as a number one lower told a whole
    family that somebody had made one (`Door.unlisted`, `Accounts.quietly`): not even as it is begun where the plain rules know it, with none
    left too; and where only Claude or the reel itself says so, it is given back then, once. Three a day (`QUIET_A_DAY`), for an account or, without one, a
-   connection, and any more count. The account keeps what became of its last twelve (`quietly`), and Keep it counts one. The email that
+   connection, and any more count. The account keeps what became of its last twelve (`quietly`), until each is deleted (`forgetQuiet`; on a device that is signed out, from the next day, as whoever made it opens a page), and Keep it counts one. The email that
    says a month's are all made waits until it is known. The day's money and the hour's limit count every one.
 4. **The money** (`service/money.mjs`): `PIXELREEL_FREE_POT`, pounds a day that reels for people without an account come
    out of, with what their kept reels cost (one read afresh in another voice, or a typed question checked for one that
@@ -2932,10 +2945,12 @@ read. Outlook on Windows knows neither a greatest width nor a link's own room, a
 
 **An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
 `service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
-those have gone too, or Resend would not take one, it is kept (`waiting/<id>` in the database: whose it is and what it says, never an address), tried
+those have gone too, or Resend would not take one, it is kept (`waiting/<id>` in the database: whose it is, what it says and its own key, never an address), tried
 again every ten minutes as somebody visits, and sent once it can be, by whichever copy of the service marks it first (`Post.look`). By then it may be so
 no longer, and is let go: nobody is told to change a card that has paid since (`STILL`). The owner is told that some wait, once a day, and what they are told
-that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or had a card refused after about 95 emails was told nothing, then or later.
+that needs them waits the same way. Until 24 Dec 2026 whoever paid, stopped or had a card refused after about 95 emails was told nothing, then or later. Resend sends the very same email once a day (its
+Idempotency-Key), so each of these to whoever pays has a key of its own (`once`), kept with it as it waits: a second stop that day is told as the first was, and only the last of several that wait. What the
+owner is told has none, so that two copies of the service, or a restart, never say the same twice in a day.
 
 | Email | When | To |
 | --- | --- | --- |
@@ -3149,7 +3164,7 @@ until when they may have what they paid back while they still may (`refund`, and
 for a dearer one, and what that payment was; a month that comes round by itself is not one. Each is kept with the plan, `pay.pressed`). *Start
 paying again* takes that back, and an email says so, with what is taken and when (`again`). A dearer plan begins at once, less what is left of the month; a cheaper one is had by stopping,
 then joining it. For the hour after a month begins its bill is a draft, and the card is not asked yet: *Stop paying*, or deleting the account, lets go of that bill and ends the plan there and then
-(`#letGo`), and a dearer plan waits until it is paid (`soon`), or both would be taken. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
+(`#letGo`); in the seconds the card is being asked nothing can, so it is said not to have worked, and no other month is taken (`#end`); and a dearer plan waits until it is paid (`soon`), or both would be taken. Moving up takes money with no page of Stripe's between, so on that step alone Pay waits for a tick, "Yes, move me up:
 £3.13 today, then £4 a month", with the last four numbers of the card it is taken from. Both are worked out as the step
 opens (`POST /account/plan/sum`, `Till.sum`), and the four numbers are kept nowhere. The sum shown is the sum taken, for half an hour: what is
 left of the old month is worked out once (`leftOf`, to the second, as Stripe does it) and taken off as a line of its own, as Stripe will not hold
@@ -3293,7 +3308,8 @@ watched their reel, made an account, paid), with the step most stop at marked; a
 - **Are there enough emails?** How many of the day's 100 have gone, the busiest day before it, and a line of the last 30 days, a whole bar being all 100 (`days/<day>`'s `mails`).
   Under it, of each kind of email (`LETTERS`), how many were sent, arrived, came back and were used. Resend tells of the middle two at `/mailed/resend`
   (`service/mailed.mjs`), once its webhook is there (`PIXELREEL_MAILED_HOOK`, [deploy.md](deploy.md)); each email is sent with its kind as a tag, and nothing but the
-  count is kept, not who it was to. Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
+  count is kept, not who it was to: but that Resend holds back every email there from now on, as one came back for good or was marked as spam, stays with the sign-in asked
+  for there until one arrives or signs them in, and is said for 90 days (`SignIns.became`): it answers each as sent all the same. Whoever asks for another is told so, with the other ways in beside it (`cameBackSays`, `site/js/door.js`). Used is its button pressed, which its address says (`?mail=welcome`) and the page tells as it tells the rest, or, to sign in, its
   link or number taken. No email says whether it was opened.
 - **The numbers, handed over** (`npm run numbers`, `scripts/numbers.mjs`; `test/numbers-command.test.js`): each of the last 30 days by itself, for whoever plans what to
   try next, and what each link with a name brought. Said as a table, or put in a file with `-- --to <file>`, whose shape is at the top of the script. It reads the
@@ -3566,8 +3582,8 @@ and lets it send. Without it a page loads nothing from anywhere else and says so
 | `reel_shared` | Send it, Copy link or another Send worked, or a way on was taken from Send it's panel | `method` (`share` a link or `video` handed to a phone's sheet, `copy`, `video_saved` downloaded, `whatsapp`, `email`, `print`, or `website`, Put it on my website's line copied), `reel` |
 | `cartoon_changed`, `cartoon_sent` | In the picture bank, a line of the cartoon turned over, or the cartoon was sent | `part` (`who`, `does`, `what`, `where` or `all`), or `method` (`share` or `copy`) |
 | `add_to_claude` | A press on a link to `/claude` (`step: page`) or to Claude itself (`step: add`) | `step`, `where` (`bar`, `menu`, `foot`, `theatre`, `reel end` or `page`) |
-| `make_button` | A press on a link to the box (`/#make`, or the old `/make`) | `where` |
-| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel: `how`, same, on the subject of the reel somebody was sent, or other, or cast, the one that somebody in their own reel left them with), `cast_pressed` (somebody in it pressed at the end of a reel, to hear what they say) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or `again`) |
+| `make_button` | A press on a link to the box (`/#make`, `#mynotes-box` where it is on the page itself, or the old `/make`) | `where` |
+| `make_step` | The make funnel: `note_added` (`how`: typed, said, link, or tried: one of the things to try under the empty box on the home page), `mic_on`, `file_added`, `make_pressed` (`how`: button, enter, tried (a thing to try whose reel is ready, played by the one press), shared, simpler, shorter; `notes`, how many things were sent: a link and words are two; `file`; `more`, true when it asked more about the reel just watched from the home page), `reel_begun`, `make_failed` (`why`: full, when the day's reels were all made; hour, when the visitor's hour was used up; busy, when too much was waiting to be recorded, or reels under way held the rest of the day's money; paused, when the Claude API had turned the service away; robot, when the robot check could not be passed, or the network blocks it), `make_stopped` (Stop pressed while the reel was written), `instead_pressed` (Watch this one instead pressed on the page of a reel that could not be made: the nearest kept ready), `next_pressed` (a question tapped at the end of a reel: `how`, same, on the subject of the reel somebody was sent, or other, or cast, the one that somebody in their own reel left them with), `cast_pressed` (somebody in it pressed at the end of a reel, to hear what they say) | `step`, `from` (`make`, `notes` in the box beside a reel for whoever made it, `own` in the box beside a reel for whoever was sent it, or in the last square of the comic under one of the site's own or on an answer's own page, or `again`) |
 
 - **Two of Google's own events** say that somebody made an account (`sign_up`, nothing with it) and that a plan was paid for (`purchase`,
   its name and price, on the way back from Stripe): `countJoined` and `countPaid`, never who, nor an id. Whoever owns the site is not counted (`OURS`).

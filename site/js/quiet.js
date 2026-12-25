@@ -32,7 +32,7 @@ const LEAVES = ['talk', 'low', 'street', 'food'];
  */
 export class Moment {
   constructor({ said = '', rule = null, urgent = false, playful = false, promised = false, also = null } = {}) {
-    Object.assign(this, { said, own: Boolean(said) && ownWords(said) === said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, hurts: also, also: rule === 'die' ? also : null, heard: null, given: null, danger: null, waited: false, rung: false });
+    Object.assign(this, { said, own: Boolean(said) && ownWords(said) === said, urgent, playful, rule, promised: Boolean(promised && rule), trouble: rule, hurts: also, also: rule === 'die' ? also : null, heard: null, fine: false, given: null, danger: null, waited: false, rung: false, drawn: false });
     // how the reel is told, 'grave', 'calm' or 'plain' (toldAs, src/grave.js): by what was asked, then by its scenes as they come, then by all of it
     this.told = said && said.length <= QUESTION_MOST ? toldAs({ title: said, scenes: [{}] }) : null;
   }
@@ -42,8 +42,10 @@ export class Moment {
     const was = this.mark();
     if (play?.moment) this.heard = play.moment;
     if (play?.reel) this.told = toldAs(play.reel) ?? 'plain';
-    else if (play?.pictures?.scenes?.length) this.told = toldBy(play.pictures.scenes.map((scene) => scene?.tone)) ?? 'plain';
+    else if (play?.pictures?.scenes?.length) Object.assign(this, { drawn: true, told: toldBy(play.pictures.scenes.map((scene) => scene?.tone)) ?? 'plain' });
+    else if (['grave', 'calm'].includes(play?.tone) && !this.drawn) this.told = play.tone;   // as its writer says, before there is a scene to go by
     if (play?.playful === true) this.playful = true;
+    if (play?.fine === true) this.fine = true;   // a letter, a photo or a page that Claude has read and found ordinary (play.json, service/server.mjs)
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // a danger now that the rules did not hear, by what was typed: 999 first, as where they do. Never in place of somebody's own trouble whose lines say 999 first too; but those for a home, food or
     // a death have none in them, and "sleeping in the car and my wife has gone really quiet" had only the line for rent (25 Dec 2026)
@@ -95,6 +97,8 @@ export class Moment {
   }
   /** Whether it is a moment to play: not once the page has said who to ring (`rung`), to somebody who typed their own trouble beside one of the site's own reels. */
   get plays() { return this.playful && !this.trouble && !this.urgent && !this.rung; }
+  /** Whether its reel may start by itself, aloud, as its page is come back to: only one known to be nobody's own trouble, nor a danger. Whoever picks up the phone may be the person it is about. */
+  get returns() { return !this.trouble && !this.danger && !this.urgent && !this.rung && (this.playful || this.fine || FINE.includes(this.heard)); }
   /** And one to ask "Which one is you?" over: never over what sounds sad, though it is nobody's own. */
   get asksWho() { return this.plays && Boolean(this.said) && !sad(this.said); }
   /**

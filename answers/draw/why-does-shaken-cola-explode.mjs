@@ -2,8 +2,8 @@
 export const question = 'Why does shaken cola explode?', title = 'SHAKEN COLA';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Shaken cola bursts out because shaking mixes tiny bubbles through it, and opening lets dissolved gas rush into them fast.',
-  'That gas is squeezed into the cola under high pressure. A sealed can keeps it dissolved, almost invisible.',
+  'Shaken cola bursts out because shaking mixes in tiny gas bubbles, and opening lets them swell and rush up fast.',
+  'Cola has gas squeezed into it under high pressure. A sealed can keeps it dissolved, almost invisible.',
   'Shaking creates thousands of tiny bubbles all through the drink. Those bubbles give escaping gas many places to gather.',
   'Gas finds it easiest to join a bubble that is already there. So each tiny bubble is ready to become a growing pocket.',
   'Opening suddenly drops the pressure, so each pocket expands and shoots upward. They carry cola with them as foam.',

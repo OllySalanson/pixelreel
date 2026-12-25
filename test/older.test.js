@@ -65,7 +65,7 @@ describe('what an older iPhone never got', () => {
       await refused(ask('/r/x/play.json'), { name: 'TypeError' }, 'nor is a page of somebody else\'s an answer');
     } finally { globalThis.fetch = fetched; }
     // every page that asks until something is ready does so by it: watch.js the reel's own, feed.js where Reelie eats, embed.js on another website, sendit.js its video
-    for (const [name, many] of [['watch', 1], ['feed', 1], ['embed', 1], ['sendit', 1]]) assert.equal(readFileSync(new URL(`../site/js/${name}.js`, import.meta.url), 'utf8').match(/await inquire\(`/g)?.length, many, name);
+    for (const [name, many] of [['watch', 1], ['feed', 1], ['embed', 1], ['sendit', 2]]) assert.equal(readFileSync(new URL(`../site/js/${name}.js`, import.meta.url), 'utf8').match(/await inquire\(`/g)?.length, many, name);
   });
 
   it('sends a form as a press of its button does, in a browser that can and in one that cannot', () => {

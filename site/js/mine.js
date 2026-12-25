@@ -116,7 +116,8 @@ export function tidyMine(reel) {
     seen: Number.isFinite(reel.seen) ? reel.seen : 0,
     ...(Number.isFinite(reel.named) && reel.named > 0 ? { named: reel.named } : {}),
     ...(reel.kept === true ? { kept: true } : {}),
-    ...(reel.saved === true ? { saved: true } : {})   // kept to play with no internet (kept.js): never dropped off the end of the list
+    ...(reel.saved === true ? { saved: true } : {}),   // kept to play with no internet (kept.js): never dropped off the end of the list
+    ...(reel.filmed === true ? { filmed: true } : {})   // its video has been sent, or saved (sendit.js), so a line changed since is not in what somebody else has (line.js)
   };
 }
 
@@ -431,7 +432,7 @@ export function startAway(line, { storage, reel, kept, gone, leave, there = () =
  */
 export function askPlay(plays, id) {
   if (!plays.has(id)) {
-    const asked = reach(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then(({ ok, status, answer }) => (ok ? answer : status === 404 ? { state: 'gone' } : null)).catch(() => null);
+    const asked = reach(`/r/${id}/play.json`, { headers: keyHeaders(id) }).then(({ ok, status, answer }) => (ok || (status === 404 && answer?.state === 'gone') ? answer : null)).catch(() => null);
     plays.set(id, asked);
     asked.then((play) => { if ((!play || play.unsaid || MAKING.includes(play.state)) && plays.get(id) === asked) plays.delete(id); });
     asked.then((play) => putRight(id, play)).catch(() => { /* nothing is kept here, or it is put right the next time */ });
@@ -452,6 +453,9 @@ export async function learnNames(storage, plays, draw, waits = SAID_MS) {
 
 /** The states of a reel still being made. */
 const MAKING = ['writing', 'queued', 'recording'];
+
+/** How often Your reels asks again after one still being made, while it is looked at, and how many times: for about six minutes, and a reel takes one or two. */
+export const MADE_MS = 10_000, MADE_ASKS = 36;
 
 /** What each poster is called with nothing drawn on it. */
 const unsigned = new WeakMap();
@@ -542,8 +546,10 @@ export function startMineHere() {
   if (!document.getElementById('make')) return;
   const storage = mineStorage(), plays = new Map(), { dataset } = document.documentElement;
   const look = () => {
-    if (readMine(storage).length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
+    const reels = readMine(storage);
+    if (reels.length) dataset.mine = 'yes';   // the first, made in another tab (elsewhere)
     else delete dataset.mine;
+    if (reels.some((reel) => reel.key || reel.made)) dataset.begun = 'yes'; else delete dataset.begun;   // one made here, not only sent
   };
   // those the service says have gone come off the list
   const tidy = () => dropGone(storage, (id) => askPlay(plays, id)).then((dropped) => { if (dropped) look(); });
@@ -580,7 +586,27 @@ export function startMine() {
   const playOf = (id) => askPlay(plays, id);
   const picture = (poster, id) => {
     drawPicture(poster, id, plays);
-    playOf(id).then((play) => { if (typeof play?.taught === 'string') poster.querySelector('.poster-taught').textContent = play.taught; });
+    playOf(id).then((play) => {
+      if (typeof play?.taught === 'string') poster.querySelector('.poster-taught').textContent = play.taught;
+      follow(poster, id, play ? play.state : making.has(id) ? 'recording' : null);   // one ask lost says nothing of it: it is asked after again
+    });
+  };
+  // one still being made is asked after again, till it is ready: whoever left its page to wait here found WRITING on it until they loaded the page again (25 Dec 2026)
+  const making = new Map();
+  const follow = (poster, id, state) => {
+    const { timer, asks = 0 } = making.get(id) ?? {};
+    clearTimeout(timer);
+    if (!MAKING.includes(state)) {
+      if (making.delete(id)) { names(); tidy(); }
+      return;
+    }
+    const later = () => {
+      // out of the list while something else is looked for in it, it is asked after once it is back. Drawn afresh, the new one is as it comes near (clearTimeout, above)
+      if (document.hidden || !block.contains(poster)) { making.set(id, { timer: setTimeout(later, MADE_MS), asks }); return; }
+      making.set(id, { asks: asks + 1 });
+      picture(poster, id);
+    };
+    making.set(id, asks < MADE_ASKS ? { timer: setTimeout(later, MADE_MS), asks } : { asks });
   };
   // and only as its poster comes near the screen (`looked`): every reel somebody made is listed, and a list of hundreds would
   // ask of them all, and draw all their pictures, before one was looked at. One it says has gone comes off the list then
@@ -710,7 +736,9 @@ export function startMine() {
           const name = newName(reel, box.value);
           if (!name) { done(''); return; }   // nothing to change: let be, as Cancel does
           updateMine(storage, reel.id, { name });
-          done('Renamed.');
+          // not of one taken off in another tab meanwhile, which has gone from the list by now, nor where the browser reads and will not write
+          const now = readMine(storage).find((one) => one.id === reel.id);
+          done(!now ? '' : now.name === name ? 'Renamed.' : 'This browser cannot keep it.');
         });
         cancel.addEventListener('click', () => done(''));
         box.addEventListener('keydown', (e) => { if (e.key === 'Escape') done(''); });

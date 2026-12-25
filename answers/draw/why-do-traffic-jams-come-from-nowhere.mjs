@@ -2,7 +2,7 @@
 export const question = 'Why do traffic jams come from nowhere?', title = 'TRAFFIC JAM';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'On a busy road, one driver touching the brakes can be enough to start a whole traffic jam.',
+  'On a busy road, one driver braking too hard can be enough to start a whole traffic jam.',
   'The driver behind takes a moment to notice. By then they\'re closer, so they have to brake harder.',
   'It\'s like people queuing too close, where one little stumble becomes a pile-up further back, until somebody stops dead.',
   'Pulling away again is slow, because each driver waits for space. So cars pile in faster than they escape.',
@@ -404,12 +404,12 @@ export function draw(scene, t, px) {
 
   // =====================================================
   if (scene === 0) {
-    // three whole cars with road between them: a tap, a brake, a hard brake
+    // three whole cars with road between them: one brakes too hard, and each behind harder still
     const G = slowAt(170, 0.25, 0.9, t);
     const road = slopeRoad(59, G, false);
     const car = (name, x, g) => quarter(name, x, road(R(x), 0), 1, g, G + x);
-    car("yellow", mix(85, 82, E(0.22, 0.5)), t >= 0.22 ? 1 : 0);
-    car("blue", mix(42, 47, E(0.25, 0.65)), t >= 0.46 ? 2 : 0);
+    car("yellow", mix(85, 82, E(0.22, 0.5)), t >= 0.22 ? 2 : 0);
+    car("blue", mix(42, 47, E(0.25, 0.65)), t >= 0.46 ? 3 : 0);
     car("purple", mix(-2, 12, E(0.35, 0.82)), t >= 0.66 ? 3 : 0);
     return;
   }

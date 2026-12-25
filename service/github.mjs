@@ -87,7 +87,7 @@ export async function readRepo(repo, { get = globalThis.fetch, log = () => {}, t
     try {
       if (details.status === 404) {
         log('try: GitHub says that repository is private or not there');
-        throw new TryError(NOT_THERE, { free: true });
+        throw new TryError(NOT_THERE, { free: true, unread: true });
       }
       if (details.ok) {
         about = JSON.parse(await wordsOf(details));

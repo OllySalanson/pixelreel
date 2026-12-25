@@ -2,7 +2,7 @@
 export const question = 'Why do cut apples go brown?', title = 'BROWN APPLE';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'A cut apple turns brown because air reaches the pale flesh inside. The flesh is fine to eat, it has just changed colour.',
+  'A cut apple turns brown because air reaches the pale flesh inside. The browning is harmless, though the apple may lose some of its crunch.',
   'Inside a whole apple, every tiny cell is shut, and the things that make brown are kept apart. So the flesh stays pale and crisp.',
   'Your knife breaks open thousands of tiny cells inside the apple. Things that were kept apart are suddenly mixed together.',
   'Now oxygen from the air meets natural chemicals and enzymes in the flesh. The enzymes help them join oxygen and make brown pigment.',

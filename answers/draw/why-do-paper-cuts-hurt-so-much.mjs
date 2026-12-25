@@ -2,8 +2,8 @@
 export const question = 'Why do paper cuts hurt so much?', title = 'PAPER CUTS';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Paper cuts hurt so much because paper tears your skin, rather than slicing it cleanly, and your fingertips are full of nerves.',
-  'Fingertips are among the best places for feeling exactly where a pain is. They also pack in far more touch nerves than your back or legs do.',
+  'Paper cuts hurt so much because paper\'s edge is rough, not clean like a blade, and your fingers are full of nerves.',
+  'Your fingers feel touch especially well. They pack in far more nerve endings than your back or your legs do.',
   'A knife slides through softly. Paper drags and frays skin, like a tiny saw through a ripe tomato, leaving a ragged tear.',
   'That ragged tear stays open and exposes the nerves underneath. So even a small movement, or dry air, brushes straight against them.',
   'And because the cut is shallow, it does not bleed much or seal itself quickly. You keep bending the finger, so it keeps reopening.',
