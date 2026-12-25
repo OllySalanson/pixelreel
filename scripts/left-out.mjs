@@ -36,9 +36,9 @@ const spelt = (words) => words.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\
 export const leaveOut = (html, lines = known) => lines.reduce((all, line) => all.replace(new RegExp(spelt(line), 'gi'), SAYS), html.replace(marked, `$1${SAYS}`));
 
 const plain = (html) => html.replace(/<br\b[^<>]*>/gi, '\n').replace(/<[^<>]*>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(n)).replace(/&(?:amp|lt|gt|quot|apos);/g, (one) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&apos;': '\'' })[one]);
-/** What `page` marks, longest first: each whole, and each part of it between commas. Nothing the page says elsewhere, or a visit would lose that as well. */
+/** What `page` marks, longest first: each whole, each part of it between commas, and a street without its number. Nothing the page says elsewhere, or a visit would lose that as well. */
 export function linesOf(page) {
-  const rest = plain(leaveOut(page, [])).toLowerCase(), lines = [...page.matchAll(marked)].flatMap(([, , , inside]) => [plain(inside), ...plain(inside).split(/[,\n]/)]).map((one) => one.replace(/\s+/g, ' ').trim());
+  const rest = plain(leaveOut(page, [])).toLowerCase(), lines = [...page.matchAll(marked)].flatMap(([, , , inside]) => [plain(inside), ...plain(inside).split(/[,\n]/)]).flatMap((one) => [one, one.replace(/^\s*\d+[a-z]?\s+/i, '')]).map((one) => one.replace(/\s+/g, ' ').trim());
   return [...new Set(lines)].filter((one) => one.length > 4 && !rest.includes(one.toLowerCase())).sort((a, b) => b.length - a.length);
 }
 /** What tells GitHub to leave `lines` out of the log, as they are and as a page is written. */

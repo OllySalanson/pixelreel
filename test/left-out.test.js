@@ -33,7 +33,7 @@ test('the words of the terms and of a receipt are kept without who sells, and al
 
 test('it is left out where no mark is left to know it by, and nothing the page says elsewhere goes with it', () => {
   const lines = linesOf(TERMS);
-  assert.deepEqual(lines, ['Jo Example, 1 Quiet Lane', '1 Quiet Lane', 'Jo Example', 'A Seller']);
+  assert.deepEqual(lines, ['Jo Example, 1 Quiet Lane', '1 Quiet Lane', 'Jo Example', 'Quiet Lane', 'A Seller']);
   for (const words of ['You buy from Jo Example, 1 Quiet Lane.', 'jo example\n1 quiet  lane', '&lt;span&gt;Jo Example&lt;/span&gt;', `<b ${MARK}>Jo Exam`.replace('Exam', 'Example')]) assert.doesNotMatch(leaveOut(words, lines), LINE, words);
   assert.equal(leaveOut('Jo made an example reel.', lines), 'Jo made an example reel.');
   assert.deepEqual(linesOf(`<p>Pixel Reel</p><i ${MARK}>Pixel Reel</i><i ${MARK}>Tom &amp; Ann&#39;s, Hex</i>`), ['Tom & Ann\'s, Hex', 'Tom & Ann\'s']);
