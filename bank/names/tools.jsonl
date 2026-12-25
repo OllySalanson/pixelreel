@@ -149,7 +149,7 @@
 {"name":"safety-barrier","says":"a safety barrier","words":["barrier","roadworks barrier","construction barrier"]}
 {"name":"hazard-tape","says":"a strip of hazard tape","words":["barrier tape","warning tape","caution tape","danger tape","barricade tape","hazard warning tape"]}
 {"name":"air-compressor","says":"a tank with a motor and hose that squashes air","words":["compressor","air compressor machine"]}
-{"name":"air-hose","says":"a coiled hose with a metal nozzle for blowing air","words":["air line","air tube","breathing tube","compressor hose","air compressor hose"]}
+{"name":"air-hose","says":"a coiled hose with a metal nozzle for blowing air","words":["air line","air tube","compressor hose","air compressor hose"]}
 {"name":"anvil","says":"a heavy iron anvil with a pointed end","words":["anvil impact","blacksmith anvil","iron anvil"]}
 {"name":"bee-smoker","says":"a metal can with bellows that puffs smoke to calm bees","words":["beekeeper smoker","hive smoker","beekeeping smoker","beehive smoker"]}
 {"name":"bellows","says":"some bellows with two handles that puff air at a fire","words":["fire bellows","fireplace bellows","hand bellows"]}

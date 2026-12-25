@@ -115,6 +115,23 @@ describe('what its writer says of it', () => {
     assert.deepEqual(moods({ ...HOLOCAUST, tone: 'plain' }), HOLOCAUST.scenes.map(() => 'grave'));
   });
 
+  it('is calm where it says so and nobody was killed: what to do when somebody dies, why we wear poppies', () => {
+    const dad = (tone) => moods({ ...reel('When your dad dies', scene('One', 'If your dad dies at home, ring his GP.'), scene('Two', 'Then his death is registered.'), scene('Three', 'There is a Bereavement Service too.')), ...(tone ? { tone } : {}) });
+    assert.deepEqual(dad(), ['grave', 'grave', 'grave']);
+    assert.deepEqual(dad('calm'), ['calm', 'calm', 'calm']);
+    const war = (...said) => moods({ ...reel('How did the First World War start?', ...said.map((say, i) => scene(`Scene ${i + 1}`, say))), tone: 'calm' });
+    assert.deepEqual(war('It began in 1914.', 'A gunman shot Franz Ferdinand in Sarajevo.', 'Millions were killed.'), ['calm', 'calm', 'calm'], 'older history is calm throughout');
+    assert.deepEqual(war('Soldiers crossed open ground.', 'More than a million were killed or wounded.', 'Somebody was hanged.'), ['calm', 'calm', 'calm'], 'with no year said');
+    assert.deepEqual(war('It began in 1948.', 'In 1960 police shot dead 69 people.', 'It ended in 1994.'), ['calm', 'grave', 'calm']);
+    assert.deepEqual(war('In 1955 a man was hanged.', 'In 1960 police shot dead 69 people.', 'It ended in 1994.'), ['grave', 'grave', 'grave'], 'mostly dark is dark throughout');
+  });
+
+  it('names nobody where it says how it is told and no more: "Aged" and "Silenced" are no names', () => {
+    const flu = (more) => namesOf({ ...reel('Why was the 1918 flu so deadly?', scene('One', 'It killed people aged 28 in 1918.'), scene('Two', 'The news was silenced.')), ...more });
+    assert.deepEqual(['Aged 28', 'Harold'].map(flu({})), [false, true]);
+    assert.deepEqual(['Aged 28', 'Harold', 'Harold Gillies'].map(flu({ tone: 'calm' })), [false, false, true]);
+  });
+
   it('names who is real, and so who is not', () => {
     const say = 'Sam Carter and Ada worked on it.', named = (real) => namesOf({ ...reel('Work', scene('One', say)), ...(real ? { real } : {}) });
     assert.deepEqual(['Sam Carter', 'Ada'].map(named()), [true, false]);
@@ -128,6 +145,10 @@ describe('what its writer says of it', () => {
     for (const [key, wrong] of [['tone', 'sad'], ['real', 'Ada'], ['real', [1]]]) assert.throws(() => reelFromData({ ...film, [key]: wrong }), new RegExp(key));
     assert.ok(reelFromData({ ...film, tone: 'calm', real: ['Ada'] }));
     assert.deepEqual(tidySaid({ ...film, tone: 'sad', real: ['Ada', 1, ''] }), { ...film, real: ['Ada'] });
+    // an empty list is the writer's word that everybody in it is somebody's own: a colleague born in 1951 is no history
+    const bob = { ...film, title: 'Happy retirement', scenes: [{ say: 'Bob Jenkins was born in Leeds in 1951.', caption: 'Bob Jenkins, 1951' }, { say: 'He once met Churchill.', caption: 'A story' }] };
+    assert.deepEqual([undefined, ['Churchill'], []].map((real) => ['Bob Jenkins', 'Churchill'].map(namesOf({ ...bob, ...(real ? { real } : {}) }))), [[true, true], [true, true], [false, true]]);
+    assert.deepEqual([tidySaid({ ...film, real: [] }), tidySaid({ ...film, real: [1, ''] })], [{ ...film, real: [] }, film], 'a list with nothing right in it is no word at all');
     assert.deepEqual(tidySaid({ ...film, tone: 'plain' }), film);
   });
 });
@@ -135,8 +156,202 @@ describe('what its writer says of it', () => {
 it('names nobody beside a candle but whoever died', () => {
   const life = (say, ...labels) => { const raw = reel('Winston', scene('One', 'Winston Churchill led the country.', stage([{ id: 'w', is: 'man', spot: 'left', label: 'Winston' }])), scene('Two', say, stage((labels.length ? labels : ['']).map((label, i) => ({ id: `p${i}`, is: 'man', spot: ['left', 'right'][i], ...(label ? { label } : {}) }))))); return mourned(raw, raw.scenes[1]); };
   for (const say of ['He died in 1965.', 'He grew old, and died in 1965.', 'Winston died in 1965.', 'He went on, but was shot dead in 1968.', 'He took his own life.']) assert.equal(life(say), 'Winston', say);
-  for (const say of ['His brother was killed in 1940.', 'He heard that his son had died.', 'He knew many people died in 1940.', 'Police shot dead sixty-nine people in 1960.']) assert.equal(life(say), null, say);
+  for (const say of ['His brother was killed in 1940.', 'He heard that his son had died.', 'He knew many people died in 1940.', 'Police shot dead sixty-nine people in 1960.',
+    // he is alive, and stood grey beside a candle (25 Dec 2026)
+    'He was 15 when Diana died in Paris.', 'He was 38 when John Lennon was shot.', 'He heard that Diana died.', 'He and Diana died.']) assert.equal(life(say), null, say);
   assert.equal(life('He died in 1965.', 'Winston', 'Clementine'), null, 'nobody can tell which');
+});
+
+it('shows a year large, and never part of a number to ring or of a sum', () => {
+  const large = (say) => quietPicture({ title: 'Who to ring', caption: say, say, picture: null }).big;
+  // "Ring Childline free on 0800 1111" was a large 1111 (25 Dec 2026)
+  for (const say of ['Ring Childline free on 0800 1111.', 'Ring 0808 2000 247, day or night.', 'You can get \u00a31500 for it.']) assert.equal(large(say), 'Who to ring', say);
+  for (const [say, year] of [['It happened in 1944.', '1944'], ['In 1987 193 people died.', '1987'], ['It went on from 1914-18.', '1914']]) assert.equal(large(say), year, say);
+});
+
+it('says a number as the stage says it, and which is which in a table', () => {
+  const counted = (more) => quietPicture({ title: 'A', caption: 'A', say: 'A', picture: { type: 'stage', things: [{ id: 'a', is: 'person', label: 'Them' }], moves: [{ do: 'count', on: 'a', ...more }] } }).row[0].count;
+  assert.deepEqual([counted({ to: 1987 }), counted({ to: 1250.5, before: '\u00a3' }), counted({ to: 12500 })], ['1987', '\u00a31,250.50', '12,500']);
+  const lines = (columns, row) => quietPicture({ title: 'A', caption: 'A', say: 'A', picture: { type: 'table', ...(columns ? { columns } : {}), rows: [row] } }).lines;
+  assert.deepEqual(lines(['Benefit', 'Before', 'After'], ['Pension', '\u00a3200', '\u00a3140']), ['Pension  -  Before: \u00a3200  -  After: \u00a3140']);
+  assert.deepEqual([lines(['Who', 'When'], ['Ada', '1852']), lines(null, ['Ada', '1815', '1852'])], [['Ada  -  1852'], ['Ada  -  1815  -  1852']]);
+});
+
+describe('a number in a dark scene', () => {
+  /** Who and what is shown, each with the number over it. */
+  const shown = (say, things, moves = []) => quietPicture({ title: 'A', caption: 'How it was', say, picture: stage(things, moves) }).row?.map((one) => [one.count, one.label].filter(Boolean).join(' '));
+  const JEWS = { id: 'j', is: 'woman', spot: 'far-left', label: 'Jews' }, LAND = { id: 'm', is: 'map', spot: 'middle', label: '1948' }, THEY = { id: 'p', is: 'woman', spot: 'right', label: 'Palestinians' };
+
+  it('stands over the people it counts, and nobody is left out to make room for it', () => {
+    assert.deepEqual(shown('About 700,000 Palestinians had fled.', [JEWS, LAND, THEY], [{ do: 'count', on: 'p', to: 700000 }]), ['Jews', '1948', '700,000 Palestinians']);
+  });
+
+  it('is there for each side, where each is counted, and marked as the words mark it', () => {
+    const both = [{ do: 'count', on: 'j', to: 1200 }, { do: 'count', on: 'p', to: 70000, after: '+' }];
+    assert.deepEqual(shown('It killed about 1,200, and then more than 70,000.', [JEWS, THEY], both), ['1,200 Jews', '70,000+ Palestinians']);
+  });
+
+  it('is as large for one side as for the other, however long it is', () => {
+    const g = fakeContext(), s = reelFromData(reel('Gaza', scene('A', 'It killed about 1,200 people, and then many more than 70,000.', stage([{ ...JEWS, spot: 'left' }, THEY, { id: 'l', is: 'letter', spot: 'middle', label: 'War' }], [{ do: 'count', on: 'j', to: 1200 }, { do: 'count', on: 'p', to: 70000, before: 'over ', after: ' people' }])))).scenes[0];
+    s.draw(9, createKit(g), s);
+    const [few, many] = ['1,200', 'over 70,000 people'].map((words) => g.texts.find((text) => text.str === words));
+    assert.ok(few && many);
+    assert.equal(few.font, many.font);
+  });
+
+  it('is drawn above their head, everybody the same size', () => {
+    const g = fakeContext(), s = reelFromData(reel('Gaza', scene('A', 'Many died in the war. It killed about 1,200 people.', stage([{ ...JEWS, spot: 'left' }, THEY], [{ do: 'count', on: 'p', to: 1200 }])))).scenes[0], px = createKit(g);
+    s.draw(9, px, s);
+    const [number] = g.texts.filter((text) => text.str === '1,200'), theirs = g.texts.find((text) => text.str === 'Palestinians'), grey = g.rects.filter((r) => r.c === FIGURE);
+    assert.ok(number && theirs, g.texts.map((text) => text.str).join(', '));
+    const side = (on) => grey.filter((r) => (r.x > px.W / 2) === on), top = (all) => Math.min(...all.map((r) => r.y));
+    assert.ok(number.x > px.W / 2 && number.y < top(side(true)), 'over whoever stands on the right');
+    assert.equal(top(side(true)), top(side(false)), 'both as tall');
+  });
+
+  it('shows a name once, and nobody without one beside those who have theirs', () => {
+    const man = { ...JEWS, id: 'k', is: 'man', spot: 'left' };
+    assert.deepEqual(shown('Two peoples lived there.', [JEWS, man, THEY]), ['Jews', 'Palestinians']);
+    assert.deepEqual(shown('Many marched.', [{ ...JEWS, label: 'Marchers' }, { id: 'x', is: 'person', spot: 'middle' }, { id: 'y', is: 'person', spot: 'right' }]), ['Marchers']);
+  });
+
+  it('keeps a fourth name, before a thing that has none', () => {
+    const four = [JEWS, LAND, THEY, { id: 'i', is: 'person', spot: 'far-right', label: 'Israel' }];
+    assert.deepEqual(shown('They all had a part.', four), ['Jews', '1948', 'Palestinians', 'Israel']);
+  });
+
+  it('shows the children where only their school is named, both of two who died, and a person before their grave', () => {
+    const children = { id: 'c', is: 'children', spot: 'right' }, school = { id: 's', is: 'school', spot: 'left', label: 'The school' }, pilot = { id: 'a', is: 'man', spot: 'left', label: 'Pilot' };
+    assert.deepEqual(shown('144 people died there.', [school, children]).length, 2);
+    assert.deepEqual(shown('Both pilots died.', [pilot, { ...pilot, id: 'b', spot: 'right' }]), ['Pilot', 'Pilot']);
+    assert.deepEqual(shown('He was murdered.', [{ id: 'g', is: 'gravestone', spot: 'left', label: 'Emmett Till' }, { id: 'e', is: 'boy', spot: 'right', label: 'Emmett Till' }]).length, 2);
+  });
+
+  it('is left to the voice where what it counts is neither named nor drawn, and never runs into a name', () => {
+    const bus = { id: 'b', is: 'bus', spot: 'left' }, tower = { ...bus, label: 'World Trade Center' }, count = [{ do: 'count', on: 'b', to: 2977 }];
+    assert.deepEqual(shown('Many were taken away.', [bus, JEWS], count), ['Jews']);
+    const g = fakeContext(), s = reelFromData(reel('The attack', scene('A', 'Nearly 3,000 people were killed.', stage([tower, { ...LAND, is: 'letter', spot: 'middle' }, THEY], count)))).scenes[0];
+    s.draw(9, createKit(g), s);
+    const number = g.texts.find((text) => text.str === '2977'), name = g.texts.filter((text) => /World|Trade|Center/.test(text.str));
+    assert.ok(name.length > 1, 'its name is over more than one line');
+    assert.ok(Math.min(...name.map((text) => text.y)) > number.y + 30, 'and under the number');
+  });
+
+  it('says a year once, and what happened under it', () => {
+    const q = quietPicture({ title: '1967', caption: 'Israel occupied more land.', say: 'In 1967 there was a war.', picture: { type: 'none' } });
+    assert.deepEqual([q.big, q.sub], ['1967', 'Israel occupied more land.']);
+  });
+});
+
+describe('what to do, in a quiet reel (25 Dec 2026)', () => {
+  const choice = { type: 'compare', heading: 'Somebody has collapsed', bad: { icon: 'cross', label: 'Leave them alone' }, good: { icon: 'phone', label: 'Call 999 now' } };
+  const stage = { type: 'stage', things: [{ id: 'a', is: 'sofa', label: 'Leave them alone' }, { id: 'b', is: 'phone', label: 'Call 999 now' }], moves: [{ do: 'mark', on: 'a', with: 'cross' }, { do: 'mark', on: 'b', with: 'tick' }] };
+  const quietly = (picture) => quietPicture({ title: 'What to do', caption: 'Quickly.', say: 'Do this quickly.', picture });
+
+  it('says which is right, where it is about getting help', () => {
+    // "Leave them alone" and "Call 999 now" stood side by side, both alike
+    assert.equal(calmPicture(choice).calm, undefined);
+    assert.equal(calmPicture(stage).moves.length, 2, 'its tick and its cross');
+    assert.deepEqual([quietly(choice).big, quietly(choice).sub], ['Call 999 now', 'Somebody has collapsed']);
+    assert.deepEqual(quietly(stage).row.map((one) => one.label), ['Call 999 now']);
+    // and whatever else somebody is told to do: "Let them sleep it off" and "Stay with them" had lost their marks with the rest
+    for (const [bad, good] of [['Let them sleep it off', 'Stay with them'], ['Delete the messages', 'Save the messages'], ['Keep quiet', 'Ring 0808 2000 247'], ['Wait', 'Start CPR'], ['Use their bank card', 'Tell the bank']]) {
+      const pair = { type: 'compare', bad: { icon: 'cross', label: bad }, good: { icon: 'phone', label: good } };
+      assert.equal(calmPicture(pair).calm, undefined, good);
+      assert.equal(quietly(pair).big, good);
+    }
+    const five = ['Sofa', 'Door', 'Kettle', 'Lamp', 'Call 999'].map((label, i) => ({ id: `t${i}`, is: 'house', label }));
+    assert.ok(quietly({ type: 'stage', things: five, moves: [] }).row.some((one) => one.label === 'Call 999'), 'the number to ring is never the one left out');
+    const pills = { type: 'stage', things: [{ id: 'a', is: 'kettle', label: 'No aspirin' }, { id: 'b', is: 'phone', label: 'Call 999' }], moves: [{ do: 'mark', on: 'a', with: 'cross' }] };
+    assert.deepEqual(quietly(pills).row.map((one) => one.label), ['No aspirin', 'Call 999']);
+    const popes = { type: 'compare', bad: { icon: 'crown', label: 'The Pope' }, good: { icon: 'crown', label: 'Henry' } };
+    assert.equal(calmPicture(popes).calm, true, 'and judges nothing else');
+  });
+
+  it('puts no candle for the dead under a number to ring', () => {
+    assert.equal(quietly({ type: 'title', text: 'Ring 116 123' }).candle, false);
+    for (const text of ['Call or text 988', 'Dial 9-1-1', 'Childline 08001111', 'Text SHOUT to 85258', 'Call 000 now', 'Samaritans are there']) assert.equal(quietly({ type: 'title', text }).candle, false, text);
+    assert.equal(quietly({ type: 'title', text: 'Cruse', sub: '0808 808 1677' }).candle, false);
+    for (const text of ['Anne Frank', '111 miners', 'Nobody could get out']) assert.equal(quietly({ type: 'title', text }).candle, true, text);
+  });
+
+  it('keeps the numbers of its steps', () => {
+    assert.deepEqual(quietly({ type: 'list', numbered: true, items: ['Ring the GP', '2. Get the certificate'] }).lines, ['1. Ring the GP', '2. Get the certificate']);
+    assert.deepEqual(quietly({ type: 'list', items: ['Ring the GP'] }).lines, ['Ring the GP']);
+  });
+});
+
+describe('a quiet reel that keeps what it says (25 Dec 2026)', () => {
+  const pair = (heading, bad, good) => ({ type: 'compare', heading, bad: { icon: 'cross', label: bad }, good: { icon: 'phone', label: good } });
+  const told = (picture, say = 'One.') => quietPicture({ title: 'Now', caption: 'Now.', say, picture });
+
+  it('never puts the right answer under a heading that asks for the wrong one, and keeps one that says when', () => {
+    // "Stay with them" stood over "What not to do" about a friend who might kill themselves
+    for (const heading of ['What not to do', 'The usual mistake', 'Never do this', 'Was man nicht tun soll', 'À ne pas faire']) assert.deepEqual([told(pair(heading, 'Leave them alone', 'Stay with them')).big, told(pair(heading, 'Leave them alone', 'Stay with them')).sub], ['Stay with them', undefined], heading);
+    for (const heading of ['If they are not breathing', 'Somebody has collapsed', 'In the first hour']) assert.equal(told(pair(heading, 'Wait and see', 'Start CPR')).sub, heading);
+  });
+
+  it('shows both where it is somebody\'s own to choose, with neither of them wrong', () => {
+    const choice = pair('It is up to you', 'Wait a while', 'Tell the police now');
+    assert.deepEqual(told(choice).row.map((one) => one.label), ['Wait a while', 'Tell the police now']);
+    assert.equal(calmPicture(choice).calm, true);
+  });
+
+  it('says which dose is right, and which paper to send, but nothing of a king, a people or whoever has a name', () => {
+    for (const [bad, good] of [['10 tablets', '8 tablets'], ['A photocopy', 'The original'], ['Kitchen spoon', 'The syringe'], ['Fingers in the mouth', 'Five back blows'], ['Shake the baby', 'Five chest thrusts']]) assert.equal(calmPicture(pair('', bad, good)).calm, undefined, bad);
+    for (const [bad, good] of [['The Pope', 'Henry'], ['The king', 'The people'], ['A slave', 'A free man'], ['60 lives', '9 lives'], ['The French', 'The English']]) assert.equal(calmPicture(pair('', bad, good)).calm, true, bad);
+  });
+
+  it('keeps a smile that is one of two answers, and no other', () => {
+    const faces = { type: 'stage', things: [{ id: 'a', is: 'sad-face', label: 'Bottle it up' }, { id: 'b', is: 'happy-face', label: 'Say it out loud' }], moves: [{ do: 'mark', on: 'a', with: 'cross' }, { do: 'mark', on: 'b', with: 'tick' }] };
+    assert.deepEqual(calmPicture(faces), faces);
+    assert.deepEqual(calmPicture({ type: 'stage', things: [{ id: 'a', is: 'person', label: 'You' }, { id: 'b', is: 'happy-face', label: 'Smile' }], moves: [] }).things.map((th) => th.id), ['a']);
+  });
+
+  it('is dark for somebody\'s own who was killed, whatever its writer says, and for the many who died however they are counted', () => {
+    const one = (title, says, more = {}) => moods({ title, scenes: says.map((say) => ({ title: 'Now', caption: 'Now.', say, picture: { type: 'stage', things: [{ id: 'a', is: 'person' }], moves: [] } })), ...more });
+    assert.equal(one('What happens now', ['Your son was killed by a drunk driver.', 'The police will ring you.'], { tone: 'calm' })[0], 'grave');
+    assert.equal(one('Henry VIII', ['He had two of his wives beheaded in 1536.', 'He built ships.'], { tone: 'calm' })[0], 'calm');
+    for (const say of ['About 50% of those who catch it die.', '97 fans, many of them teenagers, died.']) assert.equal(one('What it was', [say, 'More than 400 people died.'])[0], 'grave', say);
+  });
+
+  it('is no tragedy where it is a tale, a game or a joke', () => {
+    const one = (title, ...says) => moods({ title, scenes: says.map((say) => ({ title: 'Now', caption: 'Now.', say, picture: { type: 'stage', things: [{ id: 'a', is: 'person' }], moves: [] } })) });
+    assert.deepEqual(one('Snow White', 'The dwarfs think she is dead.', 'The prince wakes her.'), [null, null]);
+    assert.deepEqual(one('How to beat Bowser', 'Hit him three times and he is dead.', 'Then grab the key.'), [null, null]);
+    assert.notDeepEqual(one('My grandad', 'He is dead.', 'I miss him.'), [null, null]);
+  });
+
+  it('draws nobody\'s face for them because a year stands by their name', () => {
+    const named = namesOf({ title: 'Rosa Parks', scenes: [{ title: 'The bus', caption: 'She sat down.', say: 'In 1955 Rosa Parks sat down on a bus.', picture: { type: 'stage', things: [{ id: 'a', is: 'woman', label: 'Rosa Parks, 1955' }] } }] });
+    for (const label of ['Rosa Parks, 1955', 'Rosa Parks (1955)', 'Rosa Parks 1913-2005', 'Rosa Parks']) assert.equal(named(label), true, label);
+  });
+});
+
+describe('who a reel is told quietly for, and what is no tragedy (25 Dec 2026)', () => {
+  const mood = (say, more) => moods({ title: 'How it works', scenes: [{ title: 'First', caption: 'First.', say: 'Here is how it goes.' }, { title: 'Next', caption: 'Next.', say }], ...more })[1];
+
+  it('is calm with somebody whose trouble it is: no tick, no confetti, no Reelie', () => {
+    for (const say of ['When someone dies, tell the council.', 'You register the death within five days.', 'We lost the baby at ten weeks.', 'You may be thinking of ending your life.', 'I took an overdose.', 'My partner hits me.', 'Domestic abuse is never your fault.', 'Our cat was put down.']) assert.equal(mood(say), 'calm', say);
+    for (const say of ['Your mum is dead.', 'My nan is dying.', 'He was found dead at home.']) assert.ok(mood(say), say);
+  });
+
+  it('is as any other where the words only sound so', () => {
+    for (const say of ['This mistake could cost you hundreds.', 'A leaking roof can cost thousands.', 'Universal Credit is claimed by millions of people.', 'Your 12-volt battery is dead.', 'Your code will be executed line by line.', 'The video was shot on a phone.', 'Farmers grow oilseed rape.', 'A fair die lands on six.',
+      'We lost the baby monitor.', 'Think twice before ending your life insurance.', 'Your sister is dying her hair pink.']) assert.equal(mood(say), null, say);
+    for (const say of ['For a new puppy, put down some newspaper.', 'My dad beats me at chess.', 'If somebody dies in the game, start again.', 'My mum is dying to know who won.', 'My Toyota died on the way.', 'You claimed thousands in tax.', 'We end it all with cake.', 'The first scenes of the film were shot in Leeds.']) assert.equal(mood(say), null, say);
+    // and never so widely that somebody's death is told with a tick and confetti
+    for (const say of ['My Nanna died last week.', 'Your Mummy died on Tuesday.', 'All four people in the car died.', 'Prisoners in the cells died of fever.', 'Passengers in the first two cars died.', 'He will be executed at dawn.', 'The plan failed and they were executed.', 'Covid claimed millions.', 'The flu claimed 50 million.', 'The Somme claimed a million men.', 'The student in the video was shot by police.',
+      '72 of those inside the tower died.', "He's dead.", 'The scan found no heartbeat.', 'He hits me when he is angry.', 'If your husband dies, ring the bank.', 'You are thinking about killing yourself.', 'Self-harm is a way some people cope.', 'Our dog had to be put down.']) assert.ok(mood(say), say);
+    for (const say of ['The flood cost 300 lives.', 'About 1500 people died that night.', 'He was shot on his doorstep.']) assert.ok(mood(say), say);
+  });
+
+  it('does not take the German or the Dutch for "the" for a death', () => {
+    assert.equal(mood('Um 10 Uhr kommt die Post.', { language: 'german' }), null);
+    assert.equal(mood('Voor 15 euro krijg je die kaart.', { language: 'dutch' }), null);
+    assert.ok(mood('In Germany 180 people died.'));
+    assert.ok(mood('Anne van der Berg saw that 60 people die there each year.'), 'and one small word of it is a name');
+  });
 });
 
 describe('older history', () => {
@@ -160,8 +375,16 @@ describe('older history', () => {
     assert.deepEqual(shown(HENRY, 1).moves.map((m) => m.do), ['leave']);
     assert.deepEqual(shown(HENRY, 1).things.map((th) => th.is), ['woman']);
     for (const i of [2, 3]) for (const colour of ['#3fa34d', '#d63a3a']) assert.equal(drawn(HENRY, i).colours.has(colour), false, `scene ${i + 1}`);
-    const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', who: 'v' }])).moves.length;
+    // police turning fire hoses on marchers: nobody has a watering can tipped over them; a plant still has
+    const poured = (is) => calmPicture(stage([{ id: 'a', is: 'man', spot: 'left' }, { id: 'b', is, spot: 'right' }], [{ do: 'pour', from: 'a', to: 'b' }])).moves.length;
+    assert.deepEqual([poured('woman'), poured('person'), poured('plant')], [0, 0, 1]);
+    const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', on: 'v' }])).moves.length;
     assert.deepEqual([bursts('volcano'), bursts('house')], [1, 0]);
+    // what to do when somebody dies has the phone in it, and no smiling face; and a dog being put to sleep never said "zzz"
+    const kept = calmPicture(stage([{ id: 'f', is: 'happy-face', spot: 'left' }, { id: 'p', is: 'phone', spot: 'right' }], [{ do: 'pulse', on: 'f' }, { do: 'pulse', on: 'p' }]));
+    assert.deepEqual([kept.things.map((th) => th.is), kept.moves.map((m) => m.on)], [['phone'], ['p']]);
+    const says = (text) => calmPicture(stage([{ id: 'd', is: 'dog', spot: 'middle' }], [{ do: 'say', who: 'd', text }])).moves.length;
+    assert.deepEqual(['zzz', 'Zzzz...', 'Ha ha!', 'ho ho ho', 'He is here', 'Hello', 'What else helps?'].map(says), [0, 0, 0, 0, 1, 1, 1]);
   });
 
   it('goes quiet for the dead of our own time, and says how many', () => {
@@ -221,6 +444,14 @@ describe('a real person', () => {
     assert.ok(drawn(row, 0).colours.has(FIGURE));
     const grown = about('A girl became Elizabeth, the queen, in 1952.', [{ id: 'girl', is: 'girl', spot: 'middle' }], { moves: [{ do: 'change', who: 'girl', what: 'woman', label: 'Elizabeth', at: 0.2 }] });
     assert.equal(hasSkin(drawn(grown, 0)), false);
+  });
+
+  it('keeps their own look, where it is told, as they take a new name', () => {
+    const ali = (look) => about('In 1964 Cassius Clay became Muhammad Ali.', [{ id: 'ali', is: 'man', spot: 'middle', label: 'Cassius Clay', ...look }], { moves: [{ do: 'change', who: 'ali', what: 'man', label: 'Muhammad Ali', at: 0.2 }] });
+    const told = drawn(ali({ skin: 'deep', hair: 'black' }), 0);
+    assert.ok(told.colours.has(SKINS.deep));
+    assert.equal(told.colours.has(FIGURE), false);
+    assert.equal(hasSkin(drawn(ali({}), 0)), false);
   });
 
   it('is told from anybody at all by the words, a king and a King too', () => {
@@ -316,6 +547,13 @@ describe('the still things of a dark scene', () => {
     const house = changed({ id: 'a', is: 'house', label: 'Home' }, person);
     assert.equal(stillKept(before, house), house, 'another still thing is as good');
     assert.equal(stillKept(before, before), before);
+    // what was sent there is given back as well: named and not drawn, it was a reel that could not be recorded at all
+    const sent = { ...before, drawings: { 'ration-book': drawing }, scenes: [scene('One', said, { ...stage([{ id: 'a', is: 'gate', label: 'No way back' }, { id: 'b', is: 'person', label: 'Refugee' }]), moves: [{ do: 'send', what: 'ration-book', from: 'a', to: 'b', at: 1 }] })] };
+    const other = structuredClone(sent);
+    Object.assign(other.scenes[0].picture.things[0], { is: 'bus' });
+    other.scenes[0].picture.moves[0].what = 'letter';
+    delete other.drawings;
+    assert.deepEqual(stillKept(sent, other), sent);
     const bright = { ...before, title: 'A gate', scenes: [scene('One', 'Here is a gate.', stage([{ id: 'a', is: 'gate' }]))] }, bus = structuredClone(bright);
     bus.scenes[0].picture.things[0].is = 'bus';
     assert.equal(stillKept(bright, bus), bus, 'and any other reel is no business of this');
@@ -409,7 +647,41 @@ describe('somebody\'s own first name', () => {
 
   it('is so in a film about somebody\'s own family, whatever year it says', () => {
     const named = namesOf(reel('Nan', scene('One', 'Your nan Rose was born in 1941, by the sea.'), scene('Two', 'Dear Arthur met her there.')));
-    for (const label of ['Rose', 'Arthur', 'Young Rose']) assert.equal(named(label), false, label);
+    for (const label of ['Rose', 'Arthur', 'Young Rose', 'Nan Rose', 'Uncle Arthur']) assert.equal(named(label), false, label);
+  });
+
+  /** Who is somebody real in a film named `title` that says `says`, and has `people` drawn in it. */
+  const inFilm = (title, people, ...says) => namesOf(reel(title, ...says.map((say, i) => scene(`${i}`, say, i ? undefined : stage(people.map((label, n) => ({ id: `p${n}`, is: 'woman', spot: 'left', label })))))));
+
+  it('is so in a film made as a present, however long ago it tells of: Nan Rose was a grey figure at her own birthday party', () => {
+    const rose = inFilm('Happy birthday, Nan Rose', ['Rose', 'Elsie'], 'Nan Rose, this little film is all about you, so sit back and get comfy.', 'Your story starts in Hull, because that\'s where you were born, back in 1938.', 'Later on you worked in the fish docks, and your sister Elsie worked there with you.', 'Happy birthday, Rose!');
+    for (const label of ['Rose', 'Nan Rose', 'Elsie', 'Baby Rose', 'Nan']) assert.equal(rose(label), false, label);
+    const dave = inFilm('Dave is sixty', ['Dave', 'Karen'], 'Dave was born in Leeds in 1966, the year England won the World Cup.', 'He met Karen at a disco in 1989.', 'Happy 60th birthday, Dave!');
+    for (const label of ['Dave', 'Karen']) assert.equal(dave(label), false, label);
+    const linda = inFilm('Linda', ['Linda'], 'Your mum Linda Hughes began at the bakery in 1987.', 'Happy retirement, Linda Hughes!');
+    for (const label of ['Linda', 'Linda Hughes']) assert.equal(linda(label), false, label);
+    const jean = inFilm('Merry Christmas, Auntie Jean', ['Jean', 'Winston'], 'Auntie Jean, you came here from Jamaica in 1961.', 'You met Winston on the boat.', 'Merry Christmas from all of us!');
+    for (const label of ['Jean', 'Auntie Jean', 'Winston']) assert.equal(jean(label), false, label);
+  });
+
+  it('is never so of anybody the world knows, who may be greeted too', () => {
+    const CASES = [
+      [['Marilyn', 'Monroe', 'JFK'], 'Marilyn and the President', 'In 1962 Marilyn Monroe sang Happy Birthday, Mr President, in a dress she was sewn into.', 'JFK said he could now retire from politics.'],
+      [['Bevan'], 'Happy birthday, NHS', 'The NHS was born on 5 July 1948.', 'It was the work of Bevan, a miner from Wales.', 'Happy birthday, NHS!'],
+      [['Jefferson'], 'America is 250', 'America declared itself free in 1776.', 'It was Jefferson who held the pen.', 'Happy birthday, America!'],
+      [['Attlee', 'Roosevelt', 'Uncle Joe'], 'The Big Three', 'Churchill and Roosevelt called Stalin Uncle Joe.', 'In 1945 it was Attlee who came home as leader.'],
+      [['Flagg', 'Uncle Sam'], 'The poster', 'Uncle Sam pointed at you from a poster in 1917.', 'It was drawn by Flagg, who used his own face.'],
+      [['Grandma Moses', 'Caldor'], 'Grandma Moses', 'Grandma Moses took up painting at 78, in 1938.', 'A man called Caldor bought them all.'],
+      [['Rosa Parks', 'Parks', 'Blake', 'Rosa Parks, 1955'], 'Rosa', 'Happy birthday, Rosa Parks. In 1955 she kept her seat.', 'It was Blake who drove the bus.', 'Happy birthday, Rosa!'],
+      [['Sir David', 'Attenborough', 'Richard'], 'Sir David', 'Happy 100th birthday, Sir David Attenborough, born in 1926.', 'His brother Richard Attenborough made films.'],
+      [['Marie Curie', 'Curie', 'Becquerel'], 'Marie', 'Happy birthday, Marie Curie, born in 1867.', 'She worked with Becquerel.'],
+      [['Mildred Hill', 'Patty Hill', 'Mildred'], 'Who wrote Happy Birthday?', 'Two sisters, Patty and Mildred Hill, wrote the tune in 1893.', 'It became Happy Birthday to You, the best known song there is.'],
+      [['Theo', 'Van Gogh', 'Mother Teresa'], 'Vincent van Gogh', 'His brother Theo van Gogh sent him money in 1888.', 'Mother Teresa never met them.']
+    ];
+    for (const [people, title, ...says] of CASES) {
+      const named = inFilm(title, people, ...says);
+      for (const label of people) assert.equal(named(label), true, `${title}: ${label}`);
+    }
   });
 });
 

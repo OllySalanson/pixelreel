@@ -29,7 +29,9 @@
 // to open one page, and visits have been most of what it answered in a day. A visit that opens
 // several there takes `const browser = keeps(await chromium.launch());` from scripts/once.mjs, and
 // asks for each once. --page= is any other address, or a page on the branch by its path, such as a
-// draft. For stills of a page at a phone's width and a laptop's there is one written already:
+// draft. A visit of the stand has no way to the live site, nor has one that brings a browser of its
+// own: every visit leaves the seller's line out of what it hands back (scripts/left-out.mjs, which says
+// how such a visit may have it too). For stills of a page at a phone's width and a laptop's there is one written already:
 // node scripts/visit.mjs scripts/visit-look.mjs <folder> --page=draft.html
 //
 // --on=main runs a visit that is on main already, as it is there, whatever is checked out here, and --at= as
@@ -91,6 +93,13 @@ if (!on) {
     .find(([tip]) => tip === commit)?.[1]
     .replace('refs/heads/', '');
   if (!branch) stop(`No branch on GitHub ends at ${commit.slice(0, 8)}. Push it first: git push origin HEAD:refs/heads/visit/<a name>`);
+}
+
+// It runs the visit as that branch has it, so one from before every visit left the seller's line out is not started.
+try {
+  api(`contents/scripts/left-out.mjs?ref=${encodeURIComponent(branch)}`);
+} catch {
+  stop(`${branch} has no scripts/left-out.mjs, which every visit goes with. Join main into it and push it again.`);
 }
 
 // GitHub answers with the run it started, so nobody else's can be taken for it.

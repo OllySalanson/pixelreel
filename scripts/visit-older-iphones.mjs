@@ -5,11 +5,12 @@
 /* global document, window, location */
 import { createRequire } from 'node:module';
 import { iphoneLacks, takeAway } from './iphone-lacks.mjs';
+import { quietBrowser } from './left-out.mjs';
 import { keeps } from './once.mjs';
 
 const need = createRequire('/work/visit.mjs'), { webkit, devices } = need('playwright');
 const [site, out] = process.argv.slice(2);
-const browser = keeps(await webkit.launch()), wrong = [];
+const browser = keeps(await quietBrowser(webkit).launch()), wrong = [];
 const engine = `Safari's engine at ${browser.version()}`, gone = iphoneLacks(need('@mdn/browser-compat-data'), browser.version());
 {
   const page = await browser.newPage(), taken = await page.evaluate(takeAway, gone);
