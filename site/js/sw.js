@@ -7,7 +7,7 @@
 // a page asks for, and a page, kept or new, never runs another version's. A page the service says
 // not to keep (no-store, as a made reel's is) is never kept by this. A made reel is kept
 // only when someone asks for it to be (site/js/kept.js puts it in REELS): then this answers
-// from that copy when the service cannot be reached, until the day the reel is deleted.
+// from that copy when the service cannot be reached, is in trouble or is too slow, until the day the reel is deleted.
 // And it shows the alerts the site's owner asked for (service/owner.mjs), which come with no page open.
 // It is not a module and imports nothing, so every browser with service workers can run
 // it; test/app.test.js runs it in Node with stand-ins for the browser's parts.
@@ -25,6 +25,9 @@ const MOST_VERSIONS = 3;             // how many versions of the scripts and sty
 /** The versions of the scripts and styles kept while this has been awake: each new one lets the oldest go (fewVersions). */
 const versionsSeen = new Set();
 
+/** Made reels whose own page has just been shown from the copy kept here: what it plays comes from there too, and is not waited for all over again. */
+const shownKept = new Set();
+
 /** One of the site's own recordings: named after its words, so it never changes. */
 const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.test(path);
 
@@ -32,7 +35,7 @@ const isSound = (path) => /^\/reels\/[a-z0-9-]+\/audio\/[A-Za-z0-9_-]+\.mp3$/.te
 const reelFile = (path) => /^\/r\/([A-Za-z0-9_-]{16,64})(?:\/(play\.json|end\.png|audio\/[A-Za-z0-9_.-]{1,64}\.mp3))?$/.exec(path);
 
 /** One of the files a page loads: styles, scripts, fonts, pictures, the reels the site plays, and what the picture bank's page has shown. Not video, which is large. */
-const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3)$/.test(path) || versionOf(path) ||
+const isFile = (path) => /^\/(?:site|src|fonts)\/[A-Za-z0-9._/-]+\.(?:css|js|woff2|png|jpg|webp|svg|ico|webmanifest|mp3|films)$/.test(path) || versionOf(path) ||
   /^\/reels\/[a-z0-9-]+\/(?:reel|audio\/manifest)\.json$/.test(path) || /^\/bank\/[a-z-]+\.json$/.test(path) || path === '/favicon.ico';
 
 /** The version in the address of a script or styles, `/v/<version>/site/js/main.js`, or null: what is there never changes. */
@@ -49,9 +52,10 @@ const keepable = (res) => res.status === 200 && !/no-store/.test(res.headers.get
  * for later. The kept copy stands in when there is no connection, when the service is in
  * trouble, or when it has not answered in `wait` ms: then `late` is called once it has. With
  * no kept copy, it is the service's answer or nothing: this throws if there is no connection.
+ * `saved` is the copy of a reel somebody chose to keep, which is not among the pages.
  */
-async function freshOrKept(event, key, asked, { wait = WAIT_MS, late = null } = {}) {
-  const cache = await caches.open(PAGES), kept = await cache.match(key);
+async function freshOrKept(event, key, asked, { wait = WAIT_MS, late = null, saved = null } = {}) {
+  const cache = await caches.open(PAGES), kept = saved ?? (await cache.match(key));
   const fresh = asked.then(async (res) => {
     if (keepable(res)) await cache.put(key, res.clone());
     return res;
@@ -124,12 +128,16 @@ async function page(event, path) {
   // a deleted reel's page says so, and never asks for its play.json: told "No reel here", its friend's phone kept it, and played it with no internet (24 Dec 2026)
   if (reel) event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(reel) : null), () => { /* not reached, so nothing is known of it */ }));
   try {
-    const cache = await caches.open(PAGES), kept = await cache.match(path);
+    // a reel somebody chose to keep is not among the pages, but opens as soon as they do: on a classroom's wifi that let nothing through, or while
+    // the service was in trouble, the one page they had saved never came (24 Dec 2026)
+    const cache = await caches.open(PAGES), saved = reel && (await keptReel(path)), kept = saved || (await cache.match(path));
     // one from before scripts had a version in their address would have those of now from a slow service, so it is waited past, however slow
     const wait = kept && (await versionIn(kept)) === 'none' ? Infinity : WAIT_MS;
     // shown from its kept copy, the fresh one is kept when it comes: so is all it names, or with no internet it would open with no styles
     const late = async () => { const now = await cache.match(path); if (now) await keepNamed(cache, await now.text()); };
-    return await freshOrKept(event, path, asked, { wait, late });
+    const answer = await freshOrKept(event, path, asked, { wait, late, saved });
+    if (saved && answer === saved) shownKept.add(reel);
+    return answer;
   } catch {
     const kept = reel && (await keptReel(path));   // a reel that was kept still has its page
     return kept ?? (await (await caches.open(PAGES)).match(OFFLINE)) ?? Response.error();
@@ -158,22 +166,18 @@ async function keptReel(path) {
 /**
  * What a reel's player asks the service for: the service's answer if it can be had, as it
  * says how far a reel has got, and whether it is still there. If the service says the reel
- * has gone, the kept copy goes too. Only when the service cannot be reached does the kept
- * copy answer.
+ * has gone, however late, the kept copy goes too. Where there is one, it answers when the
+ * service cannot be reached, is in trouble, or is too slow to wait for, as with a page;
+ * but never where whoever asks must know what the service itself says (FRESH in older.js):
+ * a reel its maker had deleted would have been taken as there still for another day, and
+ * one saved again after a line of it was changed as it had been (24 Dec 2026).
  */
 async function reelPlay(event, path, id) {
-  let res = null;
-  try {
-    res = await fetch(event.request);
-  } catch {
-    // no connection: the kept copy, if there is one
-  }
-  if (res?.status === 404) event.waitUntil(forgetReel(id));
-  if (res && res.status < 500) return res;
-  const kept = await keptReel(path);
-  if (kept) return kept;
-  if (res) return res;
-  throw new TypeError('no connection, and this reel was not kept');
+  const asked = fetch(event.request);
+  event.waitUntil(asked.then((res) => (res.status === 404 ? forgetReel(id) : null), () => { /* not reached, so nothing is known of it */ }));
+  if (event.request.headers.has('x-reel-fresh')) return asked;
+  const wait = shownKept.delete(id) ? 0 : WAIT_MS;
+  return freshOrKept(event, path, asked, { wait, saved: await keptReel(path) });
 }
 
 /** One of a made reel's recordings: the kept copy, the part of it asked for, or else the service's as if this were not here. */

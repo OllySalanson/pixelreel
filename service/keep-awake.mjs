@@ -76,6 +76,9 @@ export class KeepAwake {
     this.during = this.during.bind(this);
   }
 
+  /** Whether nobody has asked for anything for so long that nothing is held for any more: what is only looked at now and then can wait for somebody too. */
+  get alone() { return this.on && this.now() - this.asked > this.most; }
+
   /** Holds a request open while `work` (a promise) goes on, called `what` in the log: gives `work` back as it is. */
   during(what, work) {
     if (!this.on || typeof work?.then !== 'function') return work;
@@ -107,11 +110,12 @@ export class KeepAwake {
    * other request open, waits a moment to be sent until one of ours is: else the processor could stop before it had begun.
    */
   answer(req, res, answer) {
-    const own = new URL(req.url, 'http://localhost').pathname === AWAKE_PATH;
+    const path = req.url.split(/[?#]/, 1)[0], own = path === AWAKE_PATH;
     // off, it holds nothing, but says to a copy of the release before that asks, which may have been on, that another has its place
     if (!this.on) return own && req.headers['x-reel-awake-copy'] ? this.#take(req, res) : answer(req, res);
     if (own) return this.#take(req, res);
-    this.asked = this.now();
+    // a timer that asks every few minutes whether it is up is nobody: counted, it would have what is held for held for ever
+    if (path !== '/health') this.asked = this.now();
     this.answers.add(res);
     const end = res.end;
     res.end = (...given) => {

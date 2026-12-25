@@ -12,7 +12,7 @@ A `stage` picture shows something happening, not a sign for it: a place, the peo
 
 - `home`: Indoors at home: a wall, a window and a wooden floor.
 - `office`: An office: a big window over the town, and a carpet.
-- `surgery`: A doctors’ surgery or a hospital: a pale wall with a red cross, and a clean floor.
+- `surgery`: A doctors’ surgery or a hospital: a pale wall with a green first aid sign, and a clean floor.
 - `shop`: Inside a shop: shelves of goods along the back.
 - `school`: A classroom: a blackboard and a wooden floor.
 - `kitchen`: A kitchen: tiles, cupboards and a worktop along the back.

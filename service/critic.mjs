@@ -7,7 +7,6 @@
 // while Peter records, and may change pictures only: never a word, so the recording stands.
 // Every look costs money, so the service runs it only where it has a credential for the Claude
 // API, with the stage switched on (PIXELREEL_PICTURES), and at most so many a day.
-import Anthropic from '@anthropic-ai/sdk';
 import { reelFromData, sameTwice } from '../src/format.js';
 import { pictureProblems } from '../src/pictures.js';
 import { ReelError } from '../src/reel.js';
@@ -17,6 +16,7 @@ import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mj
 import { askWhole, centsOf } from './costs.mjs';
 import { drawScenes } from './frames.mjs';
 import { laidOut } from './layout.mjs';
+import { claudeClient } from './libraries.mjs';
 import { formatGuide } from './mcp.mjs';
 import { spokenWords } from './pacing.mjs';
 import { replyJson } from './try.mjs';
@@ -259,7 +259,7 @@ export async function handedPictures(raw, reply, filled) {
  * a thing of the wrong kind for its picture of the right one, or a plain card (handedPictures).
  * `bank` is createBank's, whose find answers at once, for the free checks.
  */
-export function createCritic({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, bank = null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createCritic({ client = claudeClient({ timeout: 120_000, maxRetries: 1 }), model = 'claude-haiku-5-5', effort = 'low', perDay = 100, filled = (reel) => reel, bank = null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function look(raw, { id = '' } = {}) {
     let checks = [];

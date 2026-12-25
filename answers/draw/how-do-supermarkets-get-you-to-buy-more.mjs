@@ -4,7 +4,7 @@ export const question = 'How do supermarkets get you to buy more?', title = 'SUP
 export const says = [
   'They lead you past treats on your way to the basics, so you grab more than you meant to buy.',
   'At the door, bright fruit, warm bread and flowers catch your eye. They put you in a buying mood.',
-  'Milk sits at the far end, so you walk past everything else to reach it. Plenty else catches your eye on the way.',
+  'Milk often sits at the far end, so you walk past everything else to reach it. That is partly because the cold store is at the back.',
   'The shelves you look at straight on hold the pricier brands. Sweets and toys sit low, where children spot them first.',
   'Big trolleys make your shopping look small, so you keep adding things. It is like taking a big bag out for one loaf.',
   'Buy one, get one free and other deals make another pack seem sensible. Soon your cupboard holds things nobody asked for.',

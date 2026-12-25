@@ -50,7 +50,7 @@ export class AccountError extends Error {}
 
 /** The mail companies most people are with: what an address one slip of the finger from one of them was meant to be (meantBy). */
 const EVERYDAY = ['gmail.com', 'hotmail.com', 'hotmail.co.uk', 'outlook.com', 'yahoo.com', 'yahoo.co.uk', 'icloud.com'];
-const NEVER_THERE = new Map([['gmail.co.uk', 'gmail.com'], ['icloud.co.uk', 'icloud.com']]);
+const NEVER_THERE = new Map([['gmail.co.uk', 'gmail.com'], ['icloud.co.uk', 'icloud.com'], ...['gmail', 'hotmail', 'outlook', 'yahoo', 'icloud'].map((name) => [name, `${name}.com`])]);
 
 /** Whether `typed` is `right` with one letter more, one less, one wrong, or two the wrong way round, its first letter right. */
 function oneSlip(typed, right) {
@@ -580,7 +580,7 @@ export class SignIns {
     const [id, secret, sealed, ...more] = String(code ?? '').split('.');
     if (more.length || !/^[A-Za-z0-9_-]{32}$/.test(id ?? '') || !/^[A-Za-z0-9_-]{32}$/.test(secret ?? '')) return null;
     const email = unseal(this.secret, sealed);
-    if (!email) return null;
+    if (!email || accountIdOf(emailOf(email).key) !== id) return null;
     const found = await this.db.get(`signins/${id}`), hashed = hashOf(secret);
     if (!this.#live(found).some((one) => sameHash(one.link, hashed))) {
       if (this.#live(found, 'spent').some((one) => sameHash(one.link, hashed))) throw new AccountError(EMAIL_SAYS.used);

@@ -10,7 +10,9 @@ const OTHERS = ['welsh', 'irish', 'gaelic', 'polish', 'urdu', 'punjabi', 'bengal
   'korean', 'vietnamese', 'thai', 'tagalog', 'filipino', 'indonesian', 'malay', 'afrikaans', 'catalan', 'latin'];
 const SPOKEN = ['english', 'french', 'german', 'spanish', 'italian', 'portuguese', 'dutch'];
 const re = (...parts) => new RegExp(String.raw(...parts), 'i');
-const NAMES = [...SPOKEN, ...OTHERS].join('|'), LANGUAGE = `(${NAMES})`, IN = String.raw`in(?:to)?\s+${LANGUAGE}\b`, IN_ONE = String.raw`in(?:to)?\s+(?:${NAMES})\b`;   // the first keeps which
+/** What may stand before a language's name: "in simple Polish", "in Mandarin Chinese", "in Brazilian Portuguese". */
+const HOW = String.raw`(?:(?:(?:very|really|nice)\s+)?(?:simple|simpler|easy|plain|basic|clear|everyday|mandarin|brazilian|european|canadian|mexican|castilian|modern)\s+)?`;
+const NAMES = [...SPOKEN, ...OTHERS].join('|'), LANGUAGE = `(${NAMES})`, IN = String.raw`in(?:to)?\s+${HOW}${LANGUAGE}\b`, IN_ONE = String.raw`in(?:to)?\s+${HOW}(?:${NAMES})\b`;   // the first keeps which
 /** What sets words apart from the question before them. */
 const SEP = String.raw`(?:[,;:(]|\s[-–\u2014])\s*(?:and\s+|but\s+)?`;
 /** Where a wish ends: at the end, or thanks, or a reader's name after it. "In French, please help" is not one. */
@@ -18,7 +20,7 @@ const END = String.raw`(?=[\s,.!?)]*(?:$|:|thanks?\b|thank you\b|ta\b|(?:and\s+)
 
 /** Or who it is for, and why: "in Arabic please, my mum does not read English", "in Urdu for my dad". Not "in French for my holiday", which is about the language. */
 const PERSON = String.raw`(?:mum|mom|mam|mother|dad|father|nan|nana|gran|granny|grandma|grandad|grandmother|grandfather|grandson|granddaughter|parents|wife|husband|partner|girlfriend|boyfriend|fianc[eé]e?|son|daughter|brother|sister|niece|nephew|aunt|auntie|uncle|cousin|friend|mate|flatmate|housemate|neighbou?r|family|kid|children|carer|nurse|nanny|childminder|au pair|cleaner|builder|gardener|driver|landlord|landlady|lodger|tenant|guest|resident|client|patient|customer|colleague|worker|staff)(?:s|-in-law)?`;
-const WHO = String.raw`(?:(?:my|our)\s+(?:${PERSON}['’]s\s+)?${PERSON}|him|her|them|she|he|they|we|i|somebody|someone|people)\b`;
+const WHO = String.raw`(?:(?:my|our)\s+(?:[\w-]+(?:['’]s)?\s+){0,2}${PERSON}|him|her|them|she|he|they|we|i|somebody|someone|people)\b`;
 const FOR = String.raw`(?=\s*,?\s+(?:please\s+|pls\s+)?(?:for|so(?:\s+that)?|as|because|cos)\s+${WHO}|\s*,\s*${WHO})`;
 /** Why, which is about whoever it is for: "she does not speak English" asks nothing about speaking. */
 const WHY = re`(?:,\s*|\s(?:as|because|cos|so(?:\s+that)?|please|pls|plz)\s+)${WHO}.*$`;
@@ -45,6 +47,9 @@ const GRAMMAR = /\b(?:verbs?|(?:pro)?nouns?|adjectiv\w*|adverbs?|prepositions?|t
 /** "Say it in French", "can you do this one in German for my nan", "I need it in French": it is the reel. */
 const IT = re`^\W*(?:(?:please|can|could|would|will|you|i|we)\W+)*(?:have|get|need|want|say|do|make|put|tell|explain|turn|repeat|redo)\s+(?:me\s+)?(?:it|this|that)(?:\s+(?:all|one|reel|video|again))*\s+${IN}(?=\s+(?:(?:for|please|pls|plz)\b|${WHO})|${END.slice(3)}`;
 
+/** "Please can it be in French", "could the reel be in Spanish": the reel is asked for by that name, or with "please"; else it may be the paper they gave. */
+const BE = re`^\W*(please\W+)?(?:can|could|would|will|may)\s+(?:it|this|that|(the\s+(?:reel|video|film|cartoon)))\s+(please\s+)?be\s+(?:all\s+)?${IN}(,?\s+(?:please|pls|plz)\b)?(?:${END}|${FOR})`;
+
 /** Asking how a thing is said is about the language too, even set apart: "how do you say hello in French please", "what is butterfly in Spanish". */
 const SAYING = /\b(?:say|says|saying|call|called|means?|meaning|translat\w*|spell\w*|pronounc\w*|words? for|count to|speak\w*)\b|\bwhat(?:['’]s| is| are)(?:\s+(?!in\b)[\w'’-]+){1,3}\s+in\b|\bwhat\b.*\b(?:is|are)\s+in\b/i;
 /**
@@ -64,10 +69,22 @@ const TELLS = /^\W*(?:i|we|my|our|he|she|his|her|they|their|it|there)\b(?!\W*(?:
 
 const VOICE = String.raw`(?:read|narrated|spoken|voiced)\s+(?:out\s+|aloud\s+)?(?:to me\s+)?by`;
 /** Set apart too: "a poem read by a president", "my story was read by Emma, my teacher" and "read by George at a funeral" are what the reel is about. */
-const READ_BY = String.raw`(?:^|[,;:(]|\s[-–\u2014]|\band|\b${IN_ONE})\s*(?:please\s+)?${VOICE}\s+`, NAMED = String.raw`(?=\s*(?:please\b|${IN_ONE}|[,.!?):]|$))`;
+const READ_BY = String.raw`(?:^|[,;:(]|\s[-–\u2014]|\band|\b${IN_ONE}|\b(?:have|get|make|want|like|need)\s+(?:it|this|that))\s*(?:please\s+)?${VOICE}\s+`, NAMED = String.raw`(?=\s*(?:please\b|${IN_ONE}|[,.!?):]|$))`;
+/** Where a sentence ends, or the question starts after it. */
+const LAST = String.raw`(?=[\s,]*(?:please\b[\s.!?)]*)?(?:$|:)|[\s.!?)]*$)`;
+/** Somebody known by more than one name, who does not read here: "read by David Attenborough". Never where more is told after it ("a poem, read by Seamus Heaney, about digging"). */
+const KNOWN = re`${READ_BY}(?!an?\b|the\b|my\b|our\b|your\b|his\b|her\b|their\b|some\w*|every\w*|heart\b)[a-z][\w'’-]*(?:\s+[a-z][\w'’-]*){1,2}${LAST}|\b(?:in|use|using)\s+(?!an?\b|the\b|my\b|our\b|your\b|his\b|her\b|their\b|some\w*|every\w*)(?:[a-z][\w'’-]*\s+){0,2}[a-z][\w-]*['’]s?\s+voice${LAST}`;
+/** A kind of voice, by itself or after the question: "Female voice please", "with a female voice". */
+const A_VOICE = re`(?:^|[,;:(]|\s[-–\u2014])\s*(?:and\s+)?(?:(?:an?\s+)?(?:[\w'’-]+\s+){1,2}(?:voice|accent),?\s+please\b|(?:with|in)\s+an?\s+(?:[\w'’-]+\s+){1,3}(?:voice|accent)\b)${LAST}`;
+/**
+ * The same with no comma before it, after a question of what does what: "why do cats purr with a female voice", "why do cats purr read by David Attenborough". Never where the
+ * question is about voices or reading.
+ */
+const ASKS_WHY = /^\W*(?:why|how|when|where|what)\s+(?:do|does|did|can|should)\b/i, OF_VOICES = /\b(?:speak\w*|spoke\w*|talk\w*|sing\w*|sang|sound\w*|say\w*|said|act\w*|voices?|accents?|read\w*|hear\w*|poems?|books?|stor(?:y|ies)|robots?|people|person|men|women|man|woman|actors?|i|we|have|has|get|be)\b/i;
+const AFTER = re`\s(?:${VOICE}\s+(?!heart\b)(?:an?\s+)?[a-z][\w'’-]*(?:\s+[a-z][\w'’-]*){0,2}|(?:with|in)\s+(?:an?\s+(?:[\w'’-]+\s+){1,2}(?:voice|accent)|(?:[a-z][\w'’-]*\s+){0,2}[a-z][\w-]*['’]s?\s+voice))[\s,]*(?:please\b)?[\s.!?)]*$`;
 /** A kind of voice, or somebody who does not read here: the box can choose neither from words. */
-const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|guy|bloke|child|kid|person|american|australian|irishman|scot|voice|narrator|robot|celebrity)\b|(?!an?\b|the\b|my\b|our\b|your\b)[a-z]+${NAMED})|\b(?:in|use|using)\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent)(?=\s*(?:please\b|[,.!?)]|$))|\bwith\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent),?\s+please\b`;
-const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b`;
+const KIND = re`${READ_BY}(?:an?\s+(?:[\w-]+\s+){0,2}(?:man|woman|lady|girl|boy|guy|bloke|child|kid|person|american|australian|irishman|scot|voice|narrator|robot|celebrity)\b|(?!an?\b|the\b|my\b|our\b|your\b|heart\b)[a-z]+${NAMED})|\b(?:in|use|using)\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent)(?=\s*(?:please\b|[,.!?)]|$))|\bwith\s+an?\s+(?:[\w-]+\s+){1,3}(?:voice|accent),?\s+please\b`;
+const reads = (name) => re`${READ_BY}${name}${NAMED}|\b(?:in|with|use|using)\s+${name}['’]?s\s+voice\b|(?:^|[,;:(]|\s[-–\u2014])\s*${name},?\s+please\b${LAST}`;
 const QUESTION = /^\W*(?:why|how|what|who|when|where|which|is|are|was|were|does|do|did|should)\b/i;
 
 /** Why a thing they saw is in French is no wish for it, and nor is what a number is called there: "why is this video in French", "why is 99 so long in French". */
@@ -81,6 +98,8 @@ const MAYBE = re`(?:\b${IN}|\(\s*(?:in\s+)?${LANGUAGE}\s*\))[\s.!?)]*$`;
 
 /** The language that `words`, a sentence of a note, ask for the reel to be in, or null; `{ perhaps }` where that may be the language of what they were sent, `unsure` too where it may be what they ask about. */
 function languageIn(words) {
+  const be = BE.exec(words);
+  if (be) return be[1] || be[2] || be[3] || be[5] ? be[4].toLowerCase() : { perhaps: be[4].toLowerCase() };
   if (TELLS.test(words) || IS_IN.test(words)) return null;
   const sent = SENT.exec(words);
   if (sent) return ASKS.test(words) ? { perhaps: sent[1].toLowerCase() } : null;
@@ -116,10 +135,11 @@ export function wishIn(source, { languages = [], narrators = [] } = {}) {
       else if (language && !asked.unsure) wish.cannot = 'language';   // of one that nobody may have asked for, nothing is said
 
       // "how is the shipping forecast read by the BBC" is a question; "why is the sky blue, read by Hugh" is one with a wish after it
-      const spoken = TELLS.test(words) ? '' : QUESTION.test(words) ? /[,;:(].*$/.exec(words)?.[0] ?? '' : words;
+      const straight = ASKS_WHY.test(words) ? AFTER.exec(words) : null, after = straight && !OF_VOICES.test(words.slice(0, straight.index)) ? `,${straight[0]}` : '';
+      const spoken = TELLS.test(words) ? '' : after || (QUESTION.test(words) ? /[,;:(].*$/.exec(words)?.[0] ?? '' : words);
       const named = [...narrators, 'peter'].find((name) => reads(name).test(spoken));
       if (named) wish.narrator = named;
-      else if (KIND.test(spoken)) wish.cannot ??= 'voice';
+      else if ([KIND, KNOWN, A_VOICE].some((one) => one.test(spoken))) wish.cannot ??= 'voice';
     }
   }
   return wish;
