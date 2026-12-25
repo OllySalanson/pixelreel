@@ -1110,3 +1110,25 @@ describe('a promise that nobody will be left out', () => {
     for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
   });
 });
+
+// a game, a film, homework or a pet in the line made each a tale, and nobody was told who to ring (25 Dec 2026)
+describe('somebody\u2019s own trouble that no rule heard (also-trouble.js)', () => {
+  const said = (list) => list.split(' / ');
+  it('is heard, whatever else is in the line', () => {
+    for (const [kind, list] of [
+      ['child', 'my dad hits me when i lose at football / my dad hits me and the dog / my stepdad touches me in the dark when the film is on / my uncle touches me while im on minecraft / my coach touches me before football / a kid in my class keeps kicking me / a kid in my class strangled me at break / my father is flogging me when i fail exam / mi uncle a touch mi and mi fraid / my brother hits me for real when we play minecraft / the kids next door keep spitting at me'],
+      ['home', 'my missus hits me and i cant tell the boys at rugby / my boyfriend hits me when his football team loses / my son hits me when his team loses at football i am 78'],
+      ['cared', 'the night carer hits me when i ask for the toilet during the film'], ['baby', 'my baby hasnt got a heartbeat / they said the baby hasnt got a heartbeat at the scan'], ['die', 'my essay is due tomorrow and i want to die'], ['talk', 'i hit my kid / someone hit my kid']
+    ]) for (const words of said(list)) assert.equal(troubleIn(words), kind, words);
+    for (const words of said('baby wont stop crying im going to shake him / im scared i will shake my baby / i havent slept in 4 days and i want to shake the twins')) assert.equal(emergencyIn(words), 'harm', words);
+  });
+
+  it('is nobody\u2019s in a sport, a class of one\u2019s own, a saying or a bottle', () => {
+    for (const words of said('my judo partner choked me when i forgot to tap whats the rule / my boxing coach hits me when i drop my guard how do i keep my hands up / in touch rugby she touched me after i passed do i play the ball / a child in my class bit me what accident form do i fill in / my watch cant find my heartbeat how do i wear it / my ex hits me up every time football is on / my husband hits me when i put my cold feet on him during the film / the children in my class hit me with a wall of questions about volcanoes / my dad hit me with a snowball / i hit my child benefit limit do i pay it back')) assert.ok([null, 'talk'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
+    for (const words of said('how do i mix baby paracetamol am i going to shake it / baby loves maracas i am going to shake them / the house is on fire and i might shake my son he wont get up / my husband says he is going to shake the baby and he has his hands round my neck')) assert.notEqual(emergencyIn(words), 'harm', words);
+  });
+
+  it('is asked last, so nothing that is heard today can be lost by it', () => {
+    for (const [words, kind] of [['he raped me and now i want to shake the baby', 'rape'], ['my dad left us and mums got a solicitor now and our dog died too everythings rubbish', 'child'], ['baby has gone quiet i cant feel any kicks', 'baby'], ['my mum left me nothing in her will because i told about my stepdad', 'child']]) assert.equal(troubleIn(words), kind, words);
+  });
+});
