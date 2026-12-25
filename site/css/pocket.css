@@ -111,7 +111,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 .fone-says[data-pile="3"] { box-shadow: 0 0 0 3px #0b1220, 7px 7px 0 -1px #fffcf2, 7px 7px 0 2px #0b1220, -7px 14px 0 -1px #fffcf2, -7px 14px 0 2px #0b1220, 5px 21px 0 -1px #fffcf2, 5px 21px 0 2px #0b1220; }
 .fone:is([data-story="letter"], [data-story="photo"]) .home li:not(.home-gap) { opacity: 0.3; }
 .home-gap { position: relative; z-index: 5; }   /* over the letter, whichever place it has */
-.fone-letter { display: none; position: absolute; z-index: 4; left: 50%; top: 20.5rem; margin-left: -4.5rem; }
+.fone-letter { display: none; position: absolute; z-index: 4; left: 50%; top: 21.4rem; margin-left: -4.5rem; }
 .fone-letter .px { display: block; width: 9rem; height: auto; rotate: -7deg; }
 .fone:is([data-story="letter"], [data-story="photo"]) .fone-letter { display: block; }
 .fone[data-story="letter"] .fone-letter { animation: fone-lands 0.5s steps(6, end); }
@@ -139,6 +139,7 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 @container (max-width: 14rem) {
   .home-tile { width: 2.9rem; height: 2.9rem; }
   .home-app { font-size: 0.72rem; letter-spacing: 0; }
+  .home-gap .home-name { white-space: normal; }
   .fone-letter { margin-left: -3.25rem; }
   .fone-letter .px { width: 6.5rem; }
   .fone-reel strong { font-size: 1.125rem; }

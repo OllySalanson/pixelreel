@@ -113,7 +113,7 @@ describe('the phone that pesters', () => {
   it('has two letters land, each with a screen of its own that says no more than is said of it', () => {
     assert.equal(LETTERS.length, 2);
     LETTERS.forEach(({ says }, i) => {
-      const screen = page.match(new RegExp(`data-reel="${i}"[^>]*>[\\s\\S]*?<strong>([^]*?)</strong>`))[1].replace('<br>', ' ').replace('&nbsp;', ' ');
+      const screen = page.match(new RegExp(`data-letter="${i}"[^>]*>[\\s\\S]*?<strong>([^]*?)</strong>`))[1].replace('<br>', ' ').replace('&nbsp;', ' ');
       assert.ok(says.endsWith(screen), `${says} / ${screen}`);
     });
   });

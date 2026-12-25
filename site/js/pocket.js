@@ -28,7 +28,7 @@ const PESTER_MS = 2600;   // one after another
 const DONE = "I'm in. Now do the same on yours.";
 /** How many of them pester before the gym, which nobody presses either, sees itself out. */
 const HINTS = 4, HINT = 'All right. I can take a hint.', THANKS = 'Thank you. You will not hear from me again.';
-/** The letters that land once Pixel Reel is there, each with a screen of its own (app.html, `data-reel`), and what is said of it to whoever listens. */
+/** The letters that land once Pixel Reel is there, each with a screen of its own (app.html, `data-letter`), and what is said of it to whoever listens. */
 export const LETTERS = [
   { lands: 'A letter. Four pages.', says: 'A letter lands. You take its photo, and a short cartoon plays: Your bin day moves to Friday. That is all it says.' },
   { lands: 'A letter. From the council.', says: 'Another lands. It wants £84 by 14 January. That is all it says.' }
@@ -103,7 +103,7 @@ export function startPocket() {
     over.textContent = words;
   };
   /** What letter `i` says, played over the home screen; -1: nothing is. */
-  const play = (i) => { for (const reel of phone.querySelectorAll('.fone-reel')) reel.hidden = +reel.dataset.reel !== i; };
+  const play = (i) => { for (const reel of phone.querySelectorAll('.fone-reel')) reel.hidden = +reel.dataset.letter !== i; };
   const stop = () => {
     story++;
     going = false;
