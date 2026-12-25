@@ -966,11 +966,11 @@ html[data-made] .watch .reel:not(.is-full, .is-sorry) > .reel-cap:not(:has(> .re
   .has-slips > .reel-cap:not(.time-under) > .reel-change-row:not(.is-told) > .reel-change > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 /* the room kept is the tallest scene's, so on an iPhone every scene had Pause and the sound under the foot of its first screen, beneath an empty stretch (24 Dec 2026): there they
-   stand at the screen's foot until their own place is reached. Not on a screen so short, or in letters so big, that they would lie over the paper itself */
+   stand at the screen's foot until their own place is reached. Only where they lie over no scene's words or paper, which is measured (keys-clear, slip.js), and not in letters so big that they are two rows */
 @media (max-width: 61.99rem) and (min-height: 37.5rem) {
-  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .watch:has(.has-slips) {
+  html:not([data-size="2"], [data-size="3"], [data-space="2"], [data-space="3"], [data-font="opendyslexic"]) .watch:has(.has-slips.keys-clear) {
     overflow: clip;   /* `hidden` makes it what they would stay in sight of */
-    & .has-slips:not(.is-full, .is-changing, .is-sorry) > .reel-keys { position: sticky; bottom: 0; background: var(--navy); }
+    & .has-slips.keys-clear:not(.is-full, .is-changing, .is-sorry) > .reel-keys { position: sticky; bottom: 0; background: var(--navy); }
   }
 }
 .sheet-slip { margin-top: 0.6rem; padding-left: 0.75rem; border-left: 4px solid #b9a57a; font-size: 1rem; line-height: 1.45; }
