@@ -463,7 +463,10 @@ function placesOf(quoted, marks, { words, days, shared }) {
   return at.some((from, i) => from !== alone[i]) ? at : null;
 }
 
-/** The most lines of a paper that is read for what it says: no letter has so many, and everybody else waits while ten thousand are gone through. */
+/**
+ * The most lines of a paper that is read for what it says: next to no letter has so many, and everybody else waits while ten thousand are gone through. Of a longer one no part is read
+ * either: a figure that is there twice is on no slip, and the part left out may have it again.
+ */
 const LINES_MOST = 3000;
 /**
  * `paper` as quotesFor goes through it: { all, said }, its sentences with what each has in it, and in how many of them each figure is. It hangs on the paper alone, so whoever asks again as

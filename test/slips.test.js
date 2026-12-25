@@ -493,14 +493,15 @@ describe('a line of the letter that is cut', () => {
 
 describe('a letter is read once', () => {
   it('for all the scenes of its reel, however many times they are asked for, and says the same of each', () => {
-    const rows = Array.from({ length: 400 }, (_, i) => `${1 + (i % 28)} Nov 2026   CARD PAYMENT TO SHOP ${i}   £${i}.10   £${2000 - i}.00`), paper = `${LETTER}\n\n${rows.join('\n')}`;
+    const rows = Array.from({ length: 400 }, (_, i) => `${1 + (i % 28)} Nov 2026   CARD PAYMENT TO SHOP ${i}   £${i}.10`), paper = `${LETTER}\n\n${rows.join('\n')}`;
     const scenes = Array.from({ length: 8 }, (_, i) => scene(`Shop ${i} had £${i + 40}.10 of yours.`)), reels = new Reels({ store: null });
     const spent = (work) => { const from = process.cpuUsage(), got = work(); return [process.cpuUsage(from).user, got]; };
     quotesFor(scenes, paper);
     reels.letter('a'.repeat(22), paper);
     const [first] = spent(() => reels.slipsOf('a'.repeat(22), scenes.slice(0, 1))), [rest, last] = spent(() => { let got = null; for (let n = 2; n <= scenes.length; n++) got = reels.slipsOf('a'.repeat(22), scenes.slice(0, n)); return got; });
     assert.ok(rest < 4 * first, `seven more askings took ${rest / 1000} ms, and the first ${first / 1000}`);
-    assert.deepEqual(last.map((slip) => slip?.said ?? null), quotesFor(scenes, paper).map((slip) => slip?.said ?? null));
+    assert.ok(last.every((slip, i) => slip?.said.includes(`SHOP ${i + 40}`)), JSON.stringify(last.map((slip) => slip?.said ?? null)));
+    assert.deepEqual(last, quotesFor(scenes, paper).map((slip) => ({ ...slip, letter: true })));
   });
 
   it('and one of more lines than any letter has is not, as everybody else would wait', () => {
