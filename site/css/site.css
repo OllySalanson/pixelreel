@@ -136,7 +136,7 @@ canvas { letter-spacing: 0; word-spacing: 0; }   /* a canvas's own words take th
 html:is(:not([data-scripts]), [data-lost]):not([data-ready]) .reload { display: block; }
 @media (scripting: none) { .reload { display: none !important; } }   /* nobody whose scripts are switched off, for whom every page is all there */
 html:not([data-speech]) [data-needs-speech] { display: none !important; }   /* what needs the browser's voice: boot.js says, before the page is drawn, whether there is one, so nothing appears late and pushes the page down */
-html:not([data-scripts]) :is(button[data-send], button[data-website]), html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send it and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
+html:not([data-scripts]) :is(button[data-send], button[data-website], .foot-keys), html:not([data-scripts]) .reel-full { display: none !important; }   /* and what needs the scripts, Send it, the foot's two keys and the button to fill the screen: boot.js says, before the page is drawn, that they are on (round 108) */
 html:not([data-made]) :is(#watch-again, .mynotes-mine), html[data-made] :is(#own, .mynotes-own) { display: none !important; }   /* and what a reel's page offers whoever made it, and not: boot.js says, before the page is drawn, whether that is who is looking (round 108) */
 .px { image-rendering: pixelated; flex: none; }
 button { font: inherit; letter-spacing: inherit; word-spacing: inherit; color: inherit; }

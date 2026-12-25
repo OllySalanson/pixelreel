@@ -748,7 +748,7 @@ const personHtml = (path) => `
       <div class="person-menu" id="person-menu" hidden>
         <p class="person-left"><strong data-left-says></strong> <span data-left-more></span></p>
         <ul role="list">
-          ${markHere(['/yours">Your reels', '/you">Your plan', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
+          ${markHere(['/yours">Your reels', '/you">Your account', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
           <li><button type="button" data-open="comfort" aria-haspopup="dialog">Easier reading</button></li>
           <li><button type="button" id="person-out">Sign out</button></li>
         </ul>
@@ -882,7 +882,7 @@ export function doorWords(door) {
 }
 
 /** What the foot of every page has as well where there is a till: the prices, for whoever asks what it costs, signed in or not (fresh eyes 5, 23 Dec 2026), and enough beside them to keep its rows whole. */
-const footTill = (door, path) => (door?.till ? markHere(['/plans">Prices', '/you">Your account', 'mailto:hello@pixelreel.pro">Email us'].map((link) => `\n      <a href="${link}</a>`).join(''), path) : '');
+const footTill = (door, path) => (door?.till ? markHere(['/plans">Prices', '/you">Your account', 'mailto:hello@pixelreel.pro">hello@<wbr>pixelreel.pro'].map((link) => `\n      <a href="${link}</a>`).join(''), path) : '');
 
 /**
  * What the pages say it costs, which the till changes (till.mjs): off, that it is free, exactly as they said before there was

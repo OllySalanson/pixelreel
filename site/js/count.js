@@ -197,23 +197,35 @@ function forget() {
   for (const name of googles(document.cookie)) for (const domain of domains) document.cookie = `${name}=; path=/; max-age=0${domain}`;
 }
 
-/** The switch in Easier reading: shown only where visits are counted, by Google (`id`) or the site itself (came.js), and it is the visitor's to keep. */
+/**
+ * The switch in Easier reading: shown only where visits are counted, by Google (`id`) or the site itself (came.js), and it is the visitor's to keep. Off is off in every
+ * tab they have open, and on a page Back brings back: another went on telling Google, and its switch said On (25 Dec 2026).
+ */
 function startSwitch(id) {
   const part = document.querySelector('[data-needs-count]');
   if (!part) return;
   part.hidden = false;
-  const tick = () => { const on = part.querySelector(`input[name="count"][value="${countedOff() ? 'off' : 'on'}"]`); if (on) on.checked = true; };
-  tick();
+  let kept = countedOff();
+  const tick = (off) => { const on = part.querySelector(`input[name="count"][value="${off ? 'off' : 'on'}"]`); if (on) on.checked = true; };
+  tick(kept);
+  const stops = (off) => {
+    if (!id) return;
+    window[`ga-disable-${id}`] = off;
+    if (off) { counting = null; forget(); }
+    else if (!counting) begin(id);
+  };
   part.addEventListener('change', (e) => {
     if (e.target.name !== 'count') return;
     const off = e.target.value === 'off';
     try { if (off) localStorage.setItem(COUNT_OFF, 'off'); else localStorage.removeItem(COUNT_OFF); } catch { /* it lasts until the page is closed */ }
     if (off) { dropCounted(); try { localStorage.removeItem('pixelreel-came'); } catch { /* nothing is kept here */ } }   // the site's own list (CAME, came.js)
-    if (!id) return;
-    window[`ga-disable-${id}`] = off;
-    if (off) { counting = null; forget(); }
-    else if (!counting) begin(id);
+    kept = countedOff();
+    stops(off);
   });
+  // only what has changed since it was last read here: a browser that keeps nothing has nothing to say, and would have been counted again
+  const follow = () => { if (countedOff() === kept) return; kept = !kept; tick(kept); stops(kept); };
+  addEventListener('storage', (e) => { if (e.key === COUNT_OFF || e.key === null) follow(); });
+  addEventListener('pageshow', (e) => { if (e.persisted) follow(); });
 }
 
 /** Starts counting this page: what Google may do first, then the page itself, then Google's script once the page has loaded. */

@@ -1925,7 +1925,7 @@ describe('passing a reel on', () => {
     for (const page of Object.values(html)) assert.doesNotMatch(page, /Send it to someone|Keep it on this/, 'the old words nowhere');
     for (const page of Object.values(html)) assert.doesNotMatch(page, /<button [^>]*data-send="[^"]*"[^>]* hidden>/, 'none waits for the scripts to be seen');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\nhtml:not\(\[data-scripts\]\) :is\(button\[data-send\], button\[data-website\]\), html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send, nor copy the lines for a website');
+    assert.match(css, /\nhtml:not\(\[data-scripts\]\) :is\(button\[data-send\], button\[data-website\], \.foot-keys\), html:not\(\[data-scripts\]\) \.reel-full \{ display: none !important; \}/, 'without the scripts it could not send, nor copy the lines for a website, and the foot\'s two keys opened nothing');
     assert.match(html.reel, /<button class="btn btn-paper" type="button" data-website="Tea">Put it on my website<\/button>/, 'which is there from the start too');
     // and a reel's page being made, or that could not be made, keeps its Send out of sight as it wakes
     assert.match(readFileSync(root('site/js/watch.js'), 'utf8'), /\n {2}if \(\['queued', 'writing', 'recording', 'failed'\]\.includes\(holder\.dataset\.state\)\) for \(const send of sends\) send\.hidden = true;/);

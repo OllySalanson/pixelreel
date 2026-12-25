@@ -1221,13 +1221,17 @@ describe('the pages, with the till off and on', () => {
 
   // fresh eyes 5, 23 Dec 2026: nothing a visitor signed out could press led to a price
   it('have the prices a press away, from the foot of every one and from the question of what it costs, its rows whole', () => {
-    const foot = (html) => [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)[1].matchAll(/<a href="([^"]+)"([^>]*)>([^<]+)<\/a>/g)];
+    const foot = (html) => [.../<nav class="foot-nav"[^>]*>([\s\S]*?)<\/nav>/.exec(html)[1].matchAll(/<a href="([^"]+)"([^>]*)>(.+?)<\/a>/g)];
     for (const name of [...PAGES, 'you', 'plans']) {
       const links = foot(page(name, on));
       assert.ok(links.some(([, href, , words]) => href === '/plans' && words === 'Prices'), name);
       assert.equal(links.filter(([, , only]) => !only.includes('data-in-app')).length % 3, 0, name);
       if (!['you', 'plans'].includes(name)) assert.deepEqual(foot(page(name, off)), foot(page(name, null)), name);
     }
+    // "Email us" alone did nothing at all where a computer has no mail program, and did not say where to write (25 Dec 2026)
+    assert.ok(foot(page('how', on)).some(([, href, , words]) => href === 'mailto:hello@pixelreel.pro' && words.replaceAll('<wbr>', '') === 'hello@pixelreel.pro'));
+    // the menu called it "Your plan", where the page, the foot and every email say "Your account"
+    assert.deepEqual([...new Set([...page('how', on).matchAll(/<a href="\/you">([^<]+)<\/a>/g)].map(([, words]) => words))], ['Your account']);
     assert.deepEqual(foot(page('plans', on)).filter(([, , more]) => more.includes('aria-current')).map(([, href]) => href), ['/plans']);
     assert.match(page('how', on), /a month\. <a href="\/plans">See the prices<\/a><\/p>/);
     assert.doesNotMatch(page('how', off), /\/plans/);
