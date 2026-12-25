@@ -1291,6 +1291,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (big) document.getElementById('mynotes-hint').textContent = hint;   // where it stands under the big words instead
       box.focus();
     });
+    wakes(start);
   }
 
   /**

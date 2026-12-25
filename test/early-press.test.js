@@ -7,6 +7,7 @@ import { runInNewContext } from 'node:vm';
 import { droppedFile } from '../site/js/notes.js';
 import { hears, wakes } from '../site/js/onepress.js';
 import { FORGOTTEN, TAB_WORDS_AT, wordsAt } from '../site/js/unsent.js';
+import { frontSideHtml } from '../service/front.mjs';
 import { sitePage } from '../service/site.mjs';
 import { onPage } from './small-page.js';
 
@@ -115,7 +116,24 @@ describe('a key of the front page, pressed before its script has come', () => {
       });
     }
     const blinks = /\n:is\(([^)]+)\)\.is-pressed \{ animation: starting/.exec(read('site/css/site.css'))[1].split(', ');
-    for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask']) assert.ok(blinks.includes(one), one);
+    for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask', '.starter', '.poster']) assert.ok(blinks.includes(one), one);
+  });
+
+  it('is kept beside the box of somebody signed in too, to begin with or to watch', async () => {
+    // "A letter I got", the first thing there, did nothing and said nothing until the scripts had come: the list of what is kept left these out (25 Dec 2026)
+    await onPage(`<main>${frontSideHtml([{ name: 'gas-meter', scene: 1, title: 'A gas meter' }], { till: true })}</main>`, { address: '/' }, async ({ document }) => {
+      for (const which of ['[data-starter]', '.starter[data-reel]']) {
+        const click = boots(document), key = document.querySelector(which), pressed = [];
+        await click(key);
+        assert.ok(key.classList.contains('is-pressed'), which);
+        key.click = () => { pressed.push(which); };
+        wakes(key);
+        await settle();
+        assert.deepEqual([pressed, key.classList.contains('is-pressed')], [[which], false]);
+      }
+    });
+    assert.match(read('site/js/notes.js'), /\n {4}wakes\(start\);\n/);
+    assert.match(read('site/js/theatre.js'), /for \(const button of document\.querySelectorAll\('button\[data-reel\], button\[data-reels\]'\)\) wakes\(button\);/);
   });
 
   it('makes what is in the box as it wakes, by a press or by Enter, and with nothing in it has the cursor put there', async () => {

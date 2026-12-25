@@ -8,6 +8,8 @@ import { lookAt } from './landscape.js';
 import { hears } from './onepress.js';
 
 const OPENS_MS = 220, LOOKS_MS = 6000;   // how long his mouth takes to open, and how long he looks at a pointer that has stopped
+/** How long the letter's two pictures (68 KB) may take before whoever asked for it is told, in ms; and what the key says then, still a key. */
+export const LATE_MS = 20_000, LOST_SAYS = 'That did not come. Try again.';
 /** How long the whole of it takes, and where in it the letter is gone, the chewing done, and the film out: parts of 1. */
 export const LASTS_MS = 4600, GONE = 0.38, CHEWED = 0.68, OUT = 0.86;
 export const INK = '#141a2e', SIZE = 31;   // and Reelie, in his own pixels: how many of the page's each is is `s` in placesOf
@@ -180,8 +182,8 @@ export function sized(canvas, x) {
   return { box, sharp };
 }
 
-/** Wakes the letter on the home page, where there is one. */
-export function startLetter(holder = document.getElementById('munch')) {
+/** Wakes the letter on the home page, where there is one. `feeds` fetches what holds somebody's own (a test has one of its own). */
+export function startLetter(holder = document.getElementById('munch'), feeds = () => import('./feed.js')) {
   const page = holder?.querySelector('.munch-page'), answer = new Image(), canvas = document.createElement('canvas'), x = canvas.getContext('2d');
   if (!page || !x) return;
   const small = Object.assign(document.createElement('canvas'), { width: SIZE, height: 33 }), said = holder.querySelectorAll('[data-fed-only]');
@@ -237,7 +239,24 @@ export function startLetter(holder = document.getElementById('munch')) {
   document.addEventListener('touchmove', (e) => follow(e.touches[0]), { passive: true });
   // On a phone the letter waits out of sight until it is asked for, and its two pictures, 68 KB, shared the line with the scripts: on a slow one the keys worked a
   // quarter of a second later for them. So there they are fetched once the page has come, or as somebody asks for the letter, whichever is first
-  const fetched = () => { if (answer.src) return; page.loading = 'eager'; answer.src = page.dataset.answer; };
+  /** Asks for a picture's file, again where it was lost, and gives a promise of it. */
+  const inHand = (image, src, again) => {
+    const got = () => image.complete && image.naturalWidth > 0;
+    if (!image.src || (again && !got())) image.src = src;
+    return got() ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); });
+  };
+  let coming = null, asked = false;
+  /** Both of them, asked for once, and once more by whoever comes after they were lost or too long on the way. */
+  const fetched = () => {
+    if (coming) return coming;
+    let late = 0;
+    page.loading = 'eager';
+    const both = Promise.all([inHand(page, page.src, asked), inHand(answer, page.dataset.answer, asked)]);
+    asked = true;
+    coming = Promise.race([both, new Promise((_, lost) => { late = setTimeout(() => lost(new Error('too long on the way')), LATE_MS); })]).then(wakes).finally(() => clearTimeout(late));
+    coming.catch(() => { coming = null; });   // nothing is said of it here: whoever asked for the letter is told, and with no letter the page is as it is
+    return coming;
+  };
   const press = holder.querySelector('.munch-press'), feed = () => {
     if (began !== null || !woke || 'own' in holder.dataset) return;
     tell(false);
@@ -249,35 +268,42 @@ export function startLetter(holder = document.getElementById('munch')) {
   };
   press.addEventListener('click', feed);
   // on a phone, where it is the first of the things to try (letterKeyHtml): the letter comes there in place of its key, with the keyboard
-  // on it, and he eats it as soon as it is in hand
+  // on it, and he eats it. The key gives way only to a letter in hand, and says One moment. until then: it went at once, and on a line that
+  // dropped it left a hole there, with nothing in it to press and nothing said, until the page was loaded again (25 Dec 2026)
   const ask = document.getElementById('munch-ask'), hero = holder.parentElement;
-  if (ask) hears(ask, () => {
+  if (ask) hears(ask, () => fetched().then(() => {
     ask.replaceWith(holder);
-    fetched();
-    ready.then(() => {
+    if (!document.activeElement?.matches?.('input, textarea')) {   // gone on to write meanwhile, they keep the keyboard, and the page stays
       press.focus({ preventScroll: true });
       holder.scrollIntoView({ block: 'nearest', behavior: calm() ? 'instant' : 'smooth' });
-      feed();
-    });
-  });
+    }
+    feed();
+  }, () => {
+    queueMicrotask(() => { ask.lastElementChild.textContent = LOST_SAYS; });   // once the key has its own words back (waits)
+    const says = document.getElementById('mynotes-try-says');
+    if (says) says.textContent = LOST_SAYS;
+  }));
   // Their own: a photo or a PDF of it, by the box's own key for one. It waits in the box as any does, and Reelie holds it up, to be fed to him (feed.js,
-  // fetched as it is asked for: where it cannot be, the box has it all the same). With nothing chosen, on a computer the keyboard is in the box, to paste into
-  let feeder = null, armed = null;
+  // fetched as it is asked for). Where that or his own pictures are not here as it comes, it is the box's, and shows there as any does: he was said to have it
+  // at once, so on a page left open over a release, whose feed.js was gone, the photo was in the box with nothing to show it, and went with whatever was asked
+  // next (25 Dec 2026). With nothing chosen, on a computer the keyboard is in the box, to paste into
+  let feeder = null, feeding = null, armed = null;
   const files = document.getElementById('mynotes-files');
   const arm = () => {
     count('letter_yours');
-    fetched();
-    feeder ??= import('./feed.js').then(({ startFeed }) => startFeed({ holder, canvas, x, small, leave: again }));
+    fetched().catch(() => {});
+    feeder ??= feeds().then(({ startFeed }) => { feeding = startFeed({ holder, canvas, x, small, leave: again }); }).catch(() => { feeder = null; });
     armed?.abort();
-    armed = new AbortController();
-    const arrived = new Promise((done) => { document.addEventListener('boxfile', (e) => {
-        if (!e.detail) return;
-        e.preventDefault();   // he has it: the box says nothing of it, and stays as it was
-        hero.dataset.feeding = 'held';
-        done(e.detail);
-      }, { signal: armed.signal }); });
-    Promise.all([feeder, arrived, ready]).then(([feeding, clip]) => { armed.abort(); feeding.hold(clip); }, () => { feeder = null; delete hero.dataset.feeding; });
-    return armed.signal;
+    const mine = armed = new AbortController();
+    document.addEventListener('boxfile', (e) => {
+      if (!e.detail) return;
+      mine.abort();
+      if (!feeding || !woke) return;
+      e.preventDefault();   // he has it: the box says nothing of it, and stays as it was
+      hero.dataset.feeding = 'held';
+      feeding.hold(e.detail);
+    }, { signal: mine.signal });
+    return mine.signal;
   };
   for (const key of document.querySelectorAll('.munch-yours')) key.addEventListener('click', () => {
     files?.addEventListener('cancel', () => {
@@ -287,11 +313,7 @@ export function startLetter(holder = document.getElementById('munch')) {
     files?.click();
   });
   holder.addEventListener('drop', arm);   // or dropped straight on him: the box takes in whatever is dropped on this part of the page (notes.js)
-  const inHand = (image) => (image.complete && image.naturalWidth ? Promise.resolve() : new Promise((done, lost) => { image.addEventListener('load', done, { once: true }); image.addEventListener('error', lost, { once: true }); }));
-  page.addEventListener('load', fetched, { once: true });   // come into sight by itself, as a phone is turned: the one brings the other
-  if (holder.offsetWidth || document.readyState === 'complete') fetched();
-  else if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(fetched, 500), { once: true });
-  const ready = Promise.all([inHand(page), inHand(answer)]).then(() => {
+  const wakes = () => {
     holder.append(canvas);
     holder.dataset.on = '';
     woke = performance.now();
@@ -300,7 +322,12 @@ export function startLetter(holder = document.getElementById('munch')) {
     sizes.observe(holder);
     sizes.observe(words);   // other letters, chosen or only just come, make it another size
     again();
-  }, () => { /* no letter came: the page says what it said, as it does with no scripts */ });
+  };
+  const early = () => { fetched().catch(() => {}); };   // before anybody asks for it
+  page.addEventListener('load', early, { once: true });   // come into sight by itself, as a phone is turned: the one brings the other
+  addEventListener('online', () => { if (asked && !woke && holder.offsetWidth) early(); });   // on show, with nothing in it
+  if (holder.offsetWidth || document.readyState === 'complete') early();
+  else if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(early, 500), { once: true });
 }
 
 if (globalThis.document) startLetter();   // test/ draws it without a page

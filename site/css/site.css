@@ -181,7 +181,8 @@ a, button, summary, label, input, select, textarea { -webkit-tap-highlight-color
 @media (hover: hover) { .btn:hover { filter: brightness(1.06); } }
 .btn:is(:active, .is-pressed) { transform: translateY(var(--u)); box-shadow: 0 calc(var(--u) * -1) 0 0 var(--edge), calc(var(--u) * -1) 0 0 0 var(--edge), var(--u) 0 0 0 var(--edge), 0 var(--u) 0 0 var(--edge); }
 :is(.btn, .plain-btn).is-pressed { padding-inline: 0; cursor: progress; }   /* it says One moment. in its own place until it is done (waits, onepress.js) */
-:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask).is-pressed { animation: starting 1s step-end infinite; }
+:is(.plain-btn, .foot-key, .place-key, .mynotes-key, .mynotes-comfort, .mynotes-try-one, .munch-ask, .starter, .poster).is-pressed { animation: starting 1s step-end infinite; }
+[data-hear].is-coming { cursor: progress; animation: starting 1s step-end infinite; }   /* its voice is on the way (startHearing, theatre.js) */
 .btn:focus-visible { outline-offset: calc(var(--u) * 3); }
 /* Watch one that is ready, once no reel could be made, with the name of the one it plays under it (playInstead, watch.js) */
 #watch-retry:has(> .retry-name) { flex-direction: column; gap: 0.15rem; }

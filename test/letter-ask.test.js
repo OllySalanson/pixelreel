@@ -9,10 +9,10 @@ const css = readFileSync(new URL('../site/css/letter.css', import.meta.url), 'ut
 const site = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
 
 /** The page as letter.js sees it: the letter, its key among the things to try, and whatever is done to them, in `did`. */
-async function onThePage({ calm = false, hidden = false } = {}) {
+async function onThePage({ calm = false, hidden = false, lost = false, writing = false, feeds = null } = {}) {
   const did = [], frames = [], heard = new Map(), marks = new Set();
   const node = (name) => ({
-    name, style: { setProperty() {} }, hidden: true, complete: true, naturalWidth: 704, naturalHeight: 985, dataset: {}, setAttribute() {}, append() {},
+    name, style: { setProperty() {} }, hidden: true, complete: true, naturalWidth: lost ? 0 : 704, childNodes: [], classList: { add() {}, remove() {} }, replaceChildren() {}, naturalHeight: 985, dataset: {}, setAttribute() {}, append() {},
     addEventListener: (type, fn, how) => { heard.set(`${name} ${type}`, fn); how?.signal?.addEventListener('abort', () => heard.delete(`${name} ${type}`)); }, focus: () => { did.push(`${name} has the keyboard`); }, getBoundingClientRect: () => ({ width: 343, height: 112 }), getContext: () => fakeContext()
   });
   const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer'].map((part) => [part, node(part)]));
@@ -22,7 +22,7 @@ async function onThePage({ calm = false, hidden = false } = {}) {
     querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => false, scrollIntoView: (how) => { did.push(`scrolled ${how.block} ${how.behavior}`); },
     hasAttribute: (mark) => marks.has(mark), toggleAttribute: (mark, on) => { marks[on ? 'add' : 'delete'](mark); }
   });
-  const ask = Object.assign(node('ask'), { replaceWith: (other) => { did.push(`${other.name} in the place of ask`); } });
+  const ask = Object.assign(node('ask'), { lastElementChild: { textContent: 'What does this letter want?' }, replaceWith: (other) => { did.push(`${other.name} in the place of ask`); } });
   const yours = node('yours');
   const box = { 'mynotes-files': Object.assign(node('photos'), { click: () => { did.push('photos asked for'); } }), 'munch-ask': ask, 'mynotes-box': node('box') };
   const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
@@ -35,12 +35,12 @@ async function onThePage({ calm = false, hidden = false } = {}) {
   set('matchMedia', (asks) => ({ matches: /hover: hover/.test(asks) || calm, addEventListener() {} }));
   set('document', undefined);
   const { startLetter } = await import('../site/js/letter.js');
-  const doc = Object.assign(new EventTarget(), { querySelectorAll: () => [yours], querySelector: () => null, getElementById: (id) => box[id] ?? null, createElement: (tag) => node(tag), documentElement: { dataset: calm ? { motion: 'off' } : {} } });
+  const doc = Object.assign(new EventTarget(), { querySelectorAll: () => [yours], querySelector: () => null, getElementById: (id) => box[id] ?? null, createElement: (tag) => node(tag), documentElement: { dataset: calm ? { motion: 'off' } : {} }, activeElement: writing ? { matches: () => true } : null });
   set('document', doc);
-  startLetter(holder);
+  startLetter(holder, feeds ?? (async () => ({ startFeed: () => ({ hold: (clip) => { did.push(`he holds ${clip.type}`); } }) })));
   await new Promise(setImmediate);
   const gives = (clip) => { const e = new CustomEvent('boxfile', { detail: clip, cancelable: true }); doc.dispatchEvent(e); return e; };
-  return { did, holder, gives, page: parts['.munch-page'], answer, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
+  return { did, holder, gives, ask, hero: holder.parentElement, page: parts['.munch-page'], answer, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
 }
 
 describe('the letter among the things to try, on a phone', () => {
@@ -69,11 +69,55 @@ describe('the letter among the things to try, on a phone', () => {
   it('pressed, has the letter come there in its place, with the keyboard on it, to be eaten at once', async () => {
     const page = await onThePage();
     try {
-      page.press('ask');
-      await new Promise(setImmediate);
+      await page.press('ask');
       assert.deepEqual(page.did, ['letter in the place of ask', '.munch-press has the keyboard', 'scrolled nearest smooth']);
       assert.equal(page.holder.dataset.going, '', 'eaten from that press, not from another');
     } finally { page.back(); }
+  });
+
+  it('gives way only to a letter in hand: where its pictures are lost its key is still there, says so, and asks for them again', async (t) => {
+    // the key went at once, and on a line that dropped them there was a hole in its place until the page was loaded again (25 Dec 2026)
+    const page = await onThePage({ hidden: true, lost: true });
+    try {
+      const pressed = page.press('ask');
+      await new Promise(setImmediate);
+      assert.deepEqual(page.did, [], 'nothing has moved');
+      page.press('answer', 'error');
+      await pressed;
+      assert.deepEqual([page.did, page.ask.lastElementChild.textContent], [[], 'That did not come. Try again.']);
+      Object.assign(page.page, { src: '', naturalWidth: 704 }); Object.assign(page.answer, { src: '', naturalWidth: 704 });
+      await page.press('ask');
+      assert.equal(page.answer.src, '/site/art/letter-answer.png', 'asked for again');
+      assert.equal(page.did[0], 'letter in the place of ask');
+    } finally { page.back(); }
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const never = await onThePage({ hidden: true, lost: true });
+    try {
+      const pressed = never.press('ask');
+      t.mock.timers.tick(20_000);
+      await pressed;
+      assert.deepEqual([never.did, never.ask.lastElementChild.textContent], [[], 'That did not come. Try again.'], 'nor does it wait for ever on a line that never answers');
+    } finally { t.mock.timers.reset(); never.back(); }
+  });
+
+  it('leaves the keyboard with whoever has gone on to write in the box while it came', async () => {
+    const page = await onThePage({ writing: true });
+    try {
+      await page.press('ask');
+      assert.deepEqual(page.did, ['letter in the place of ask']);
+    } finally { page.back(); }
+  });
+
+  it('is the box\'s, on show there, where what would hold their own letter has not come', async () => {
+    // on a page left open over a release feed.js was gone, and the photo sat in the box with nothing to show it (25 Dec 2026)
+    for (const feeds of [async () => { throw new TypeError('Failed to fetch dynamically imported module'); }, () => new Promise(() => {})]) {
+      const page = await onThePage({ feeds });
+      try {
+        page.press('yours');
+        await new Promise(setImmediate);
+        assert.deepEqual([page.gives({ type: 'image/jpeg' }).defaultPrevented, page.hero.dataset.feeding], [false, undefined]);
+      } finally { page.back(); }
+    }
   });
 
   it('is fetched there once the page has come, and not beside its scripts, or as it is asked for, if that is sooner', async (t) => {
@@ -105,8 +149,9 @@ describe('the letter among the things to try, on a phone', () => {
     try {
       page.press('yours');
       assert.deepEqual(page.did.splice(0), ['photos asked for'], 'as by the box\'s own key for one, and nothing is made by itself');
+      await new Promise(setImmediate);   // what holds it has come (feed.js)
       const given = page.gives({ type: 'image/jpeg' });
-      assert.equal(given.defaultPrevented, true, 'he has it, and the box says nothing of it');
+      assert.deepEqual([given.defaultPrevented, page.hero.dataset.feeding, page.did.splice(0)], [true, 'held', ['he holds image/jpeg']], 'he has it, and the box says nothing of it');
       page.press('yours');
       page.press('photos', 'cancel');
       assert.deepEqual([page.gives({ type: 'image/jpeg' }).defaultPrevented, page.did.at(-1)], [false, 'box has the keyboard'], 'nothing chosen: he waits for nothing, and whoever is at a computer can paste it in the box');
@@ -117,6 +162,7 @@ describe('the letter among the things to try, on a phone', () => {
     const page = await onThePage();
     try {
       page.press('letter', 'drop');
+      await new Promise(setImmediate);   // what holds it has come (feed.js)
       assert.equal(page.gives({ type: 'image/jpeg' }).defaultPrevented, true);
       assert.equal((await onThePage()).gives({ type: 'image/jpeg' }).defaultPrevented, false, 'and not where it is put in the box');
     } finally { page.back(); }
