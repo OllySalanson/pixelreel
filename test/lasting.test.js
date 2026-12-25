@@ -439,6 +439,25 @@ describe('the lasting pages, served', () => {
     assert.equal(read.length, had + 1);
   });
 
+  it('are not begun on again at every look where they cannot be read, and a store that does not answer keeps nobody waiting', async () => {
+    const says = said.with(1, 'As it was said at first, and it was wrong.'), mended = mends([{ was: says[1], say: said[1] }]);
+    let broken = false, begun = 0;
+    const { ask, reels, server } = await serving('chat-broken', { says, mended, gate: async () => { if (broken) { begun++; throw new Error('no voice'); } } });
+    const look = async () => (await ask('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_reel', arguments: { id: `${BASE}/watch/${NAME}` } } }) })).json();
+    broken = true;
+    for (let n = 0; n < 3; n++) { await look(); await reels.idle(); await server.saved.settled(); await new Promise((ok) => { setTimeout(ok, 600); }); }
+    const once = begun;
+    assert.ok(once > 0);
+    await look(); await reels.idle();
+    assert.equal(begun, once);
+    assert.ok(once <= 3, `${once} tries at a line, for one beginning`);
+    const stuck = await serving('chat-stuck', { says, mended });
+    stuck.server.saved.voiceSoFar = () => new Promise(() => {});
+    const from = Date.now(), { result } = await (await stuck.ask('/mcp', { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_reel', arguments: { id: `${BASE}/watch/${NAME}` } } }) })).json();
+    assert.equal(result.structuredContent.title, QUESTION);
+    assert.ok(Date.now() - from < 20_000);
+  });
+
   it('say so where a line cannot be read now, for the page to go on without it', async () => {
     const says = said.with(1, 'As it was said at first, and it was wrong.'), { press, reels, read } = await serving('cannot', { says, mended: mends([{ was: says[1], say: said[1] }]) }), had = read.length;
     reels.full = () => true;

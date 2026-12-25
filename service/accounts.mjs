@@ -403,15 +403,15 @@ export class Accounts {
   }
 
   /**
-   * Reel `reel` was deleted by whoever made it: nothing here says any more that it showed who to ring. Deleted, it was gone everywhere else, and this went on naming it beside their account (25 Dec 2026). That one was,
-   * today, goes on being counted, by no name, or deleting them would be a way round QUIET_A_DAY; and one not counted goes with those given back, which says nothing of why, so that it is not given back again.
+   * `reels` were deleted by whoever made them: nothing here says any more that they showed who to ring. Deleted, one was gone everywhere else, and this went on naming it beside their account (25 Dec 2026). One of
+   * today's goes on being counted, by no name, or deleting them would be a way round QUIET_A_DAY; and one not counted goes with those given back, which says nothing of why, so that it is not given back again that day.
    */
-  forgetQuiet(id, reel) {
+  forgetQuiet(id, reels) {
     return this.#change(id, (account) => {
-      const was = this.#quiet(account, reel);
-      if (!was) return null;
-      const day = periodOf(this.now(), 'day'), rest = account.quietly.flatMap((one) => (one !== was ? [one] : one.day === day ? [{ day, as: one.as }] : [])).filter((one) => one.reel || one.day === day);
-      return { ...account, quietly: rest, ...(was.as === 'quiet' ? { given: [reel, ...(account.given ?? [])].slice(0, GIVEN_KEPT) } : {}) };
+      const day = periodOf(this.now(), 'day'), goes = (one) => (one.reel ? reels.includes(one.reel) : one.day !== day), was = (account.quietly ?? []).filter(goes);
+      if (!was.length) return null;
+      const quietly = account.quietly.flatMap((one) => (!goes(one) ? [one] : one.reel && one.day === day ? [{ day, as: one.as }] : []));
+      return { ...account, quietly, given: [...was.filter((one) => one.reel && one.as === 'quiet' && one.day === day).map((one) => one.reel), ...(account.given ?? [])].slice(0, GIVEN_KEPT) };
     });
   }
 
@@ -861,20 +861,20 @@ export const MAIL_MS = 10_000;
 /**
  * A `mail(message)` through Resend for the emails of accounts (letters.mjs), { to, subject, text, html, headers, tag }, `tag` the kind Resend says it was as it tells what became of it (mailed.mjs), with the API
  * `key` of the account whose sending domain `from` is on, and a reply to one goes to `replyTo`: each is given up on after `ms`, and
- * carries an Idempotency-Key made from it, so Resend never sends the same email twice. What it throws says whether the
+ * carries an Idempotency-Key made from it, so Resend never sends the same email twice, but for one that is to be sent again though it says the same (`once`, Post in letters.mjs). What it throws says whether the
  * email surely did not go (`unsent`: Resend answered, and not with a yes), or may have (no answer, a line that dropped, or
  * a gateway that gave up waiting on Resend: MAYBE_TAKEN), when its number and link must stay good, as it may yet arrive; and
  * whether the emails of the day, or the month, have all gone (`full`), by Resend's own count.
  * Resend's own faults (500) are taken as not sent: an hour of them counted as sent would leave a school no email.
  */
 export function signInSender({ key, from, replyTo = null, fetch = globalThis.fetch, ms = MAIL_MS }) {
-  return async ({ to, subject, text, html, headers, tag }) => {
+  return async ({ to, subject, text, html, headers, tag, once = '' }) => {
     const body = JSON.stringify({ from, ...(replyTo ? { reply_to: [replyTo] } : {}), to: [to], subject, text, ...(html ? { html } : {}), ...(headers ? { headers } : {}), ...(tag ? { tags: [{ name: 'kind', value: tag }] } : {}) });
     let answered = null, full = false;
     try {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST', body, signal: AbortSignal.timeout(ms),
-        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(body).digest('base64url') }
+        headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'idempotency-key': createHash('sha256').update(`${body}${once}`).digest('base64url') }
       });
       answered = res.status;
       if (!res.ok) {

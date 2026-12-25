@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { askedHere, forgetAsked, helpHere, keepFileKind, keepHelp, keepSaid, keepShort, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
+import { askedHere, broughtOn, forgetAsked, helpHere, keepFileKind, keepHelp, keepSaid, keepShort, keepWanted, readNotes, saidFor, sentFirst, settleAsked, writeNotes } from '../site/js/notes.js';
 import { keepYou } from '../site/js/looks.js';
 import { YOU } from '../site/js/stored.js';
 import { keepTogether } from '../site/js/together.js';
@@ -56,6 +56,16 @@ describe('words typed and never sent', () => {
     assert.match(device.all(), /cats purr/, 'whoever pressed it may still be at their email');
     dropOldWords(tab, NOW + SIGN_IN_KEEP_MS + 1, device);
     assert.equal(device.all(), 'pixelreel-comfort={"size":"3"}');
+  });
+
+  // from a reader of the code, 25 Dec 2026: the pages where they pay let go of the note as they opened, and the home page's box was empty
+  it('are in the box they come back to from paying, whatever pages opened on the way', () => {
+    const reel = 'aB3_efgh-jklmnopqrstuv', asked = ['Can a boat have the same name as mine?'];
+    writeNotes(tab, reel, asked);
+    keepShort(tab, reel);
+    dropOldWords(tab, Date.now(), device);
+    dropOldWords(tab, Date.now(), device);
+    assert.deepEqual([broughtOn(tab, 'make'), readNotes(tab, 'make')], [{ id: reel, notes: asked }, asked]);
   });
 
   it('all go as somebody signs out, from the device and from the tab, and the rest of what it keeps stays', () => {

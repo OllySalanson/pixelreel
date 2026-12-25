@@ -823,6 +823,7 @@ export function startDoor() {
   const arrived = hash.has('in'), before = seen();
   if (arrived) {
     taken();
+    keep(null);   // a number waited for in this tab is waited for no more: its panel stood again over whoever had just come in another way, "Our last email came back" (25 Dec 2026)
     claimWanted();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
