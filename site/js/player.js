@@ -6,7 +6,7 @@ import { screenKeeper } from './awake.js';
 import { calm, onComfortChange } from './calm.js';
 import { sentenceAt, sentencesOf } from './follow.js';
 import { pacedClock, rateOf } from './pace.js';
-import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
+import { beforeKeys, HUSHED, keepSound, keepStarts, lengthSaid, loadReel, readReel, ROOM, SOUND_KEPT, soundKeptOff, STILL, unreached, UNREACHED } from './reels.js';
 import { deviceStorage } from './stored.js';
 import { createKit, H, W } from '../../src/kit.js';
 import { createNarrator } from '../../src/narrator.js';
@@ -74,6 +74,20 @@ export function addTalker(talker) { talkers.add(talker); }
 
 /** Whether the sound is off: as it was last left, or, where the browser keeps nothing, as this page is marked. */
 export const isQuiet = () => soundKeptOff(deviceStorage()) || globalThis.document?.documentElement?.dataset.sound === 'off';
+
+/**
+ * Takes the sound as it was last left somewhere else: in another tab, or on the page this one was left for, which Back comes back from. Switched off there, it was on
+ * here, and the next press on Play spoke out loud in a quiet room (25 Dec 2026). Switched on there, nothing here that is playing starts to talk by itself.
+ */
+export function soundElsewhere(storage = deviceStorage()) {
+  if (!storage) return;   // a browser that keeps nothing: this page alone knows
+  const muted = soundKeptOff(storage);
+  if (!muted && [...talkers].some((talker) => talker.player?.playing)) return;
+  if (muted) document.documentElement.dataset.sound = 'off'; else delete document.documentElement.dataset.sound;
+  for (const talker of talkers) talker.hearSound?.(muted);
+}
+globalThis.addEventListener?.('storage', (e) => { if (e.key === SOUND_KEPT) soundElsewhere(); });
+globalThis.addEventListener?.('pageshow', (e) => { if (e.persisted) soundElsewhere(); });
 
 /**
  * The browser's own voice, which reads a line that has no recording, made to read at a
@@ -622,7 +636,7 @@ export class ReelPlayer {
     this.root.classList.toggle('is-full', on);
     this.root.classList.toggle('is-filling', on && over);
     document.documentElement.classList.toggle('reel-filling', on && over);   // the page under it holds still
-    this.fullKey.setAttribute('aria-pressed', String(on));
+    // its name says what it does, so it is never "pressed" as well: "Leave full screen, pressed" was said to have left it
     this.fullKey.setAttribute('aria-label', on ? 'Leave full screen' : 'Fill the screen');
     for (const icon of this.fullKey.children) icon.classList.toggle('on', (icon === this.fullKey.firstElementChild) !== on);
     this.wake();

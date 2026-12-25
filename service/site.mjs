@@ -524,7 +524,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
   <div class="reel-screen">
     <canvas width="960" height="540" role="img" aria-label="Pictures for: ${title}"></canvas>
     <button class="reel-big" type="button"${off ? ' hidden' : ''}>${PLAY_ICON}<span>Play</span></button>
-    <button class="reel-full" type="button" aria-label="Fill the screen" aria-pressed="false"${keyOff}>${FULL_ICONS}</button>
+    <button class="reel-full" type="button" aria-label="Fill the screen"${keyOff}>${FULL_ICONS}</button>
   </div>
   <div class="reel-seek" role="slider" tabindex="0" aria-label="Where you are in the reel" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><div class="reel-seek-fill"></div></div>
   <div class="reel-cap">

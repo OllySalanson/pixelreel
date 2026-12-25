@@ -74,6 +74,9 @@ export class Player {
     return this._held ?? 0;
   }
 
+  /** True while the scene's recording is still on its way (narrator.js): nothing of it has been said, however long it has been waited for. */
+  get _waits() { return this._gap === null && this.narrator.lastSource === 'waiting'; }
+
   /** True when paused part of the way through a scene: Play carries on from there. */
   get held() { return this._held !== null; }
 
@@ -102,7 +105,7 @@ export class Player {
   pause(at) {
     if (!this.playing) return;
     this._one = false;
-    const held = Number.isFinite(at) ? Math.max(0, at) : this.elapsedMs;
+    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this.elapsedMs;
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
@@ -180,7 +183,7 @@ export class Player {
   setMuted(muted) {
     this.muted = Boolean(muted);
     // carry on from the same moment, so the change is heard (or silenced) at once
-    if (this.playing && this._gap === null) this._narrate(this.elapsedMs);
+    if (this.playing && this._gap === null) this._narrate(this._waits ? 0 : this.elapsedMs);
     else this._changed();
   }
 
