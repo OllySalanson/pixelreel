@@ -32,7 +32,7 @@ describe('the privacy page', () => {
 
   it('says first of all to black out a name, and How it works says where the pen is', () => {
     const all = words(page());
-    assert.ok(all.indexOf('Black out your name, address and account number first.') < all.indexOf('What we do keep.'));
+    assert.ok(all.indexOf('Black out your name, address and account number first , or leave them out of what you paste.') < all.indexOf('What we do keep.'));
     assert.match(words(sitePage('how', AT, { values: { here: 'on' } })), /There is a pen for it under your photo\./);
     assert.match(readFileSync(new URL('../site/js/pen.js', import.meta.url), 'utf8'), /'Black out your name and address'/);
   });
@@ -40,16 +40,20 @@ describe('the privacy page', () => {
   // two readers of three took "we keep no copy" for all of it, though the first of what is pasted is kept (25 Dec 2026)
   it('says at the top that the start of pasted words is kept, as much as really is', () => {
     const all = words(page()), top = all.slice(0, all.indexOf('What we do keep.'));
-    assert.match(top, /We keep no copy ?\. Paste its words in instead, and we do keep about the first hundred ?, until you delete your cartoon\./);
+    assert.match(top, /We keep no copy ?\. Paste the words in instead, and we keep the first hundred words or so, until you delete your cartoon\./);
     assert.ok(NOTE_MAX / 6 >= 80 && NOTE_MAX / 6 <= 120, 'six letters to a word, with its space');
     const code = readFileSync(new URL('../site/js/shred.js', import.meta.url), 'utf8');
     for (const [, key] of page().matchAll(/data-feed="(\w+)"/g)) assert.match(code, new RegExp(`\\b${key}: '`), key);
     assert.match(code, /words: 'First 100 words: kept'/);
+    // nor do the big words, or the sign as the page opens, say it of a letter: whoever has five seconds and is about to paste one believed them
+    assert.match(page(), /<h1 id="shred-title">Your photo goes in the shredder\.<\/h1>/);
+    assert.match(page(), /data-shred-says role="status">Photo or file: never kept</);
+    assert.match(code, /photo: 'Photo or file: never kept'/);
   });
 
   it('puts an email address on the shelf only where there are accounts', () => {
-    assert.match(words(page({ door })), /Your email Only if you make an account/);
-    assert.doesNotMatch(words(page()), /Your email Only if/);
+    assert.match(words(page({ door })), /Your email address Only if you make an account/);
+    assert.doesNotMatch(words(page()), /Your email address Only if/);
   });
 
   it('is only its words where no letter is ever sent to it, as in a chat', () => {

@@ -2,7 +2,7 @@
 import { calm } from './calm.js';
 
 // pasted words go in all but their top, as that much of them is kept with the reel (NOTE_MAX in given.js, about a hundred words)
-const SAYS = { photo: 'Your letter: never kept', words: 'First 100 words: kept', voice: 'Your voice: never kept', reel: 'Not that. That\'s yours.' };
+const SAYS = { photo: 'Photo or file: never kept', words: 'First 100 words: kept', voice: 'Your voice: never kept', reel: 'Not that. That\'s yours.' };
 const machine = document.querySelector('[data-shredder]');
 if (machine) {
   const says = machine.querySelector('[data-shred-says]'), feeds = [...document.querySelectorAll('[data-feed]')], thing = machine.querySelector('.shred-thing');
