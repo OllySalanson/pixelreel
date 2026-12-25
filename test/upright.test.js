@@ -7,8 +7,8 @@ import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { reelFromData } from '../src/format.js';
 import { createKit, H, W } from '../src/kit.js';
-import { between, contrast, drawUpright, roomOf, uprightLayout, writtenOn } from '../scripts/upright.mjs';
-import { wrapLines } from '../scripts/video.mjs';
+import { between, contrast, drawUpright, roomOf, sizeFor, typedOf, uprightLayout, writtenOn } from '../scripts/upright.mjs';
+import { drawCaption, frameLayout, wrapLines } from '../scripts/video.mjs';
 import { Reels, UPRIGHT_SIZE } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { DiskStore } from '../service/store.mjs';
@@ -62,7 +62,7 @@ describe('a film for a phone held upright', () => {
         g.setTransform(3, 0, 0, 3, 0, 0);
         g.clearRect(0, 0, W, H);
         scene.draw(4, Object.assign(createKit(g), { still: true }), scene);
-        const room = roomOf(g, layout), { words, bottom } = drawUpright(frame, layout, { scenes, index, shown: 1e6, room, wrap: wrapLines, font: (size) => `bold ${size}px Lexend, 'DejaVu Sans', sans-serif` });
+        const room = roomOf(g, layout), { words, bottom } = drawUpright(frame, layout, { scenes, index, shown: scene.caption.length, room, wrap: wrapLines, font: (size) => `bold ${size}px Lexend, 'DejaVu Sans', sans-serif` });
         // on a phone 390 wide these are 20 pixels and more: the wide film's were 13
         assert.ok(words * (390 / 960) >= 20, `${name}, scene ${index + 1}: ${words}`);
         assert.ok(bottom <= layout.foot + 1, `${name}, scene ${index + 1}: its words end at ${bottom}, past ${layout.foot}`);
@@ -71,6 +71,39 @@ describe('a film for a phone held upright', () => {
       });
     }
     assert.ok(seen > 100, `${seen} scenes`);
+  });
+});
+
+describe('the words of a film, as they are typed', () => {
+  // letters of one width, `wide` of a pixel for each of a size, on a canvas that keeps what is written on it
+  const canvas = () => { const said = []; return { said, font: '', measureText(text) { return { width: text.length * 0.6 * Number(/(\d+)px/.exec(this.font)[1]) }; }, fillText(text) { said.push(text); }, setTransform() {}, fillRect() {} }; };
+  const room = { sky: '#000000', over: '#000000', ground: '#000000', under: '#000000', title: '#ffffff', words: '#ffffff' }, squashed = (text) => text.replace(/\s/g, '');
+  const LETTERS = ['Challenge it at www.gov.uk/council-tax-appeals or ring 0115 914 8533', 'Ask at citizensadvice.org.uk', 'Government-approved or super-heavyweight gold', 'Email housing.appeals@nottingham-city-council.example.org by 3 May', 'Tea.\nThen  milk.'];
+
+  it('are all there once all are typed, though a word was too long for its line: a number to ring ended three figures short', () => {
+    for (const caption of LETTERS) for (const scale of [1, 3]) {
+      const scenes = [{ title: 'One', caption }], tall = canvas(), wide = canvas();
+      drawUpright(tall, uprightLayout(scale), { scenes, index: 0, shown: caption.length, room, wrap: wrapLines, font: (size) => `bold ${size}px Lexend` });
+      drawCaption(wide, frameLayout(scale), scenes, 0, caption.length);
+      for (const [of, { said }] of [['tall', tall], ['wide', wide]]) assert.ok(squashed(said.join('')).endsWith(squashed(caption)), `${of} at ${scale}: ${said.join(' / ')}`);
+    }
+  });
+
+  it('come one by one, and never before their turn', () => {
+    const caption = LETTERS[0], g = canvas();
+    g.font = '40px a';
+    const lines = wrapLines(g, caption, 300);
+    assert.ok(lines.some((line) => !caption.split(' ').some((word) => line.endsWith(word))), 'one of its words is broken');
+    for (let shown = 0; shown <= caption.length; shown++) assert.equal(typedOf(lines, caption, shown).join('').replace(/\s/g, ''), squashed(caption.slice(0, shown)));
+  });
+
+  it('are whole wherever a smaller size has room for them, and an address too long for any is broken at a mark of its own, as big as it goes', () => {
+    const g = canvas(), at = (text, more) => sizeFor(g, wrapLines, text, (size) => `${size}px a`, { most: 100, least: 30, room: 600, high: 900, lead: 1.3, ...more });
+    assert.deepEqual(at('A government-approved plan').lines, ['A', 'government-approved', 'plan'], 'and not "government-appr" "oved"');
+    const long = at('www.gov.uk/council-tax-appeals-and-refunds', { least: 30 });
+    assert.equal(long.lines.join(''), 'www.gov.uk/council-tax-appeals-and-refunds');
+    assert.deepEqual([long.size, long.lines[0]], [100, 'www.gov.'], JSON.stringify(long));
+    assert.equal(g.font, `${long.size}px a`, 'and it is written in the size it was measured at');
   });
 });
 

@@ -74,6 +74,12 @@ describe('two lists of reels put together', () => {
     }
   });
 
+  it('knows on the laptop that its video was sent from the phone, as a line changed there is not in it', () => {
+    const [reel] = together({ ...none, reels: [made(1, { filmed: true })] }, { ...none, reels: [made(1, { seen: T0 + 50 })] }).reels;
+    assert.equal(reel.filmed, true);
+    assert.equal('filmed' in together({ ...none, reels: [made(1)] }, none).reels[0], false);
+  });
+
   it('leaves out a reel taken off on either, unless it was opened again since', () => {
     const list = { reels: [made(1), made(2)], gone: [] };
     assert.deepEqual(together(list, { reels: [], gone: [{ id: id(1), at: T0 + 10 }] }), { reels: [made(2)], gone: [{ id: id(1), at: T0 + 10 }] });
