@@ -534,9 +534,9 @@ export function startWatching() {
   // own free ones, as anything asked for is. Resolves to the service's answer, or throws with what it said (`answer`); and to nothing at
   // all, ever, once they have left (Leave now): whatever came then, or did not, took them on to a reel or the home page instead of the weather
   async function givenReady(question, still = null) {
-    const gone = (answer) => (leftMeanwhile(answer) ? new Promise(() => {}) : null);
     // kept ready, it needs no robot check: should it not be after all, the front door asks for one and it is fetched then
     const door = startDoor(), asked = JSON.stringify(readyRequest(question, deviceStorage()));
+    const gone = (answer) => (leftMeanwhile(answer) ? new Promise(() => {}) : null);
     const { res, answer } = await throughDoor((headers, { signal }) => fetch('/try', { method: 'POST', headers: { 'content-type': 'application/json', ...placeHeaders(), ...headers }, body: asked, signal }), { check: door?.check(document.getElementById('mynotes-check')) ?? null, kept: true, asked, still, wanted: (on) => (on ? player.leaveFull() : null) }).catch(async (err) => { await gone(null); throw err; });
     await gone(answer);
     if (!res.ok || !answer.watch) throw Object.assign(new Error(refusalSays(answer, 'That did not work. Try again in a minute.')), { answer });
