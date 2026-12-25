@@ -80,6 +80,33 @@ it('a key among the words at the end has its own words, and the rest under the p
   })
 ));
 
+it('the bar says where it is as a key moves it, at each scene and as the reel stops, and not every second over the voice', () => (
+  watching({ id, state: 'ready', answer: (path) => (path.includes('/play.json') ? { state: 'ready', title: 'Your letter', reel, clips } : {}) }, async ({ page, pass }) => {
+    const { seek } = page, told = [], go = async (seconds) => {
+      for (let at = 0; at < seconds * 4; at++) {
+        await pass(250);
+        page.paintProgress();
+        if (seek.getAttribute('aria-valuetext') !== told.at(-1)) told.push(seek.getAttribute('aria-valuetext'));
+      }
+    };
+    await pass(1000);
+    page.start();
+    await go(3);
+    assert.ok(told.length > 2, `with the keyboard elsewhere it is always right: ${told.join(' / ')}`);
+    seek.focus();
+    told.length = 0;
+    await go(6);
+    assert.deepEqual(told.map((words) => words.split(', ')[1]), ['scene 1: S1', 'scene 2: S2'], told.join(' / '));
+    seek.dispatchEvent(Object.assign(new Event('keydown'), { key: 'ArrowLeft' }));
+    await go(1);
+    assert.equal(told.length, 3, told.join(' / '));
+    await go(2);
+    page.pause();
+    await go(1);
+    assert.equal(Number(seek.getAttribute('aria-valuenow')), Math.floor(page.player.positionMs / 1000), 'and right where it stopped');
+  })
+));
+
 it('Send it\'s panel says what happened as it opens, where the link did not copy', () => {
   assert.match(sitePage('reel', 'https://reels.example'), /<dialog class="send" id="send" aria-labelledby="send-title" aria-describedby="send-says">[\s\S]*?<p class="send-says" id="send-says"/);
 });

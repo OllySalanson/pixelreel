@@ -773,6 +773,7 @@ export class ReelPlayer {
 
   /** Goes to `ms` into the reel, by a key of the bar. A line put right since is never said again as it was, wherever in it that lands. */
   seekTo(ms) {
+    this.saidOf = null;   // the bar says where that is
     const again = this.player.playing && this.isOld();
     if (again) this.player.pause();
     this.player.seek(ms);
@@ -1483,13 +1484,17 @@ export class ReelPlayer {
     // before Play and at the end the reel's own name shows, and its length beside it: "0:47 / 0:47" there took the
     // name a line more than "0:47" before Play, and everything under the picture moved down 31 to 37 pixels as each
     // reel ended (round 112)
-    const second = Math.floor(at / 1000), whole = this.intro || this.player.ended;
+    const second = Math.floor(at / 1000), whole = this.intro || this.player.ended, { index, playing } = this.player;
+    // a bar that has the keyboard, as after the arrows moved along it, says where it is then, at each scene and as the reel stops: it said every second of it, over the narrator (25 Dec 2026)
+    if (second !== this.saidAt && !(playing && index === this.saidOf && document.activeElement === this.seek)) {
+      Object.assign(this, { saidAt: second, saidOf: index });
+      this.seek.setAttribute('aria-valuenow', String(second));
+      this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${index + 1}: ${reel.scenes[index].title}`);
+    }
     if (second === this.second && whole === this.wasWhole) return;
     this.second = second;
     this.wasWhole = whole;
     this.time.textContent = whole ? clockTime(line.total) : `${clockTime(at)} / ${clockTime(line.total)}`;
-    this.seek.setAttribute('aria-valuenow', String(second));
-    this.seek.setAttribute('aria-valuetext', `${clockTime(at)} of ${clockTime(line.total)}, scene ${this.player.index + 1}: ${reel.scenes[this.player.index].title}`);
   }
 
   /**
