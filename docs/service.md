@@ -463,10 +463,11 @@ Speechify's voices, in twenty-three accents, or Peter, in place of `PIXELREEL_NA
 Peter's.
 
 - **Peter, when Speechify cannot.** No key, a refusal (its allowance used up: the free plan
-  pauses), an error, no answer in 30 seconds for a line, or, since 18 December 2026, a whole reel
+  pauses), an error, no answer in 16 seconds for a line, asked for again beside the first asking after 8 (`SPEECHIFY_PATIENCE`), or, since 18 December 2026, a whole reel
   slower than 6 seconds a line, and 30 seconds at the least (`SPEECHIFY_LINE_MS`, `SPEECHIFY_REEL_MS`;
   live, a line takes 0.8 seconds, and a whole reel at most 1.9 a line), and Peter reads the whole reel
-  again, every line, so no reel is silent or in two voices (`recordWith`). The log says
+  again, every line, so no reel is silent or in two voices (`recordWith`): first the lines nobody has read, as whoever
+  is listening while it is made has had the others and waits for the next (`had` in `scripts/voices.mjs`). The log says
   "Speechify could not read it (...), so Peter reads it", and the reel no longer names Imogen.
   A line something in front of its voices stumbled over (a 5xx, a web server's own 403 page, a dropped line) is asked for
   again first, three times within 2.5 seconds (`SPEECHIFY_AGAIN` in `scripts/voices.mjs`): on 23 December 2026 that was about one line in
