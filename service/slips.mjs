@@ -20,9 +20,9 @@ const sumOf = (sign, whole, part) => `${sign}${Number(whole.replace(/\D/g, '')) 
 /** Whether "one month" (`m`, a match), or "a month", is how long there is for something, by the words on either side of it. */
 function isALength(m) {
   const before = m.input.slice(Math.max(0, m.index - 24), m.index).toLowerCase(), after = m.input.slice(m.index + m[0].length, m.index + m[0].length + 18).toLowerCase(), long = m[2].toLowerCase() !== 'day';
-  if (/\bwithin (?:just |only )?$/.test(before)) return true;
-  if (m[1].toLowerCase() !== 'one') return false;
-  return /^ notice\b/.test(after) || (long && (/^ (?:(?:from|of|after) (?:the|this|that|today|your|you|when|receiving|getting)|to (?!the |ano|or ))\b/.test(after) || /\b(?:have|only|gives? you|got|least|than|for|in|after|a further) $/.test(before)));
+  if (/\bwithin (?:just |only )?$/.test(before) || /^ notice\b/.test(after)) return true;
+  if (m[1].toLowerCase() !== 'one') return long && /\b(?:have|gives? you) $/.test(before) && /^ (?:to|from)\b/.test(after);
+  return !/s$/i.test(m[0]) && (long && (/^ (?:(?:from|of|after) (?:the|this|that|today|your|you|when|receiving|getting)|to (?!the |ano|or ))\b/.test(after) || /\b(?:have|only|gives? you|got|least|than|for|in|after|is|of|a further) $/.test(before)));
 }
 /** Each kind of figure: how it is written, and what it comes to, so that "£1,200.00" and "1200 pounds", or "31st March" and "31/3/2027", are the same. */
 const KINDS = [
@@ -508,16 +508,19 @@ export function readPaper(paper) {
   return { all, said };
 }
 
+/** "Ask again within one month": how long there is to do it, which "one month's notice" is not. */
+const WITHIN = /\bwithin (?:just |only )?(?:one|an?|1) /i;
+
 /** What a film says of a letter that is a trick: "This is a scam", "It looks like a fake". Nothing of such a letter is shown: "To stop your arrest you must pay £2,998.45 before 4pm today." stood under "Do not pay" (25 Dec 2026). */
-const A_SCAM = /(^|[^\p{L}])(?:this|it|that|(?:this|the|your) (?:letter|message|text|email|call|bill|notice))(?:['’]s| is| looks| may| could| might| sounds| seems| must| has)(?: [\p{L}]+){0,4}? (?:scam|fraud|fake|con|trick)(?![\p{L}])/giu;
-const callsItAScam = (words) => [...String(words).matchAll(A_SCAM)].some((m) => !/\b(?:not|never|no|about|after|because|against|from)\b|n['’]t\b/i.test(m[0]) && !/\b(?:if|whether|think|unless)$/i.test(words.slice(0, m.index + m[1].length).trim()));
+const A_SCAM = /(^|[^\p{L}])(?:this|it|that|(?:this|the|your) (?:letter|message|text|email|call|bill|notice))(?:['’]s| is| looks| may| could| might| sounds| seems| must| has)(?: [\p{L}]+){0,4}? (scam|fraud|fake|con|trick)(?![\p{L}])/giu;
+const callsItAScam = (words, paper) => [...String(words).matchAll(A_SCAM)].some((m) => !/\b(?:not|never|no|about|after|because|against|from)\b|n['’]t\b/i.test(m[0]) && !/\b(?:if|when|whether|think|unless)\b[^.!?]*$|\b(?:if you (?:ever )?(?:get|see) an?|(?:any|some)(?:body|one) (?:who|asks|rings|calls|does))\b/i.test(words.slice(0, m.index + m[1].length)) && !new RegExp(`\\b${m[2]}(?:s|mers?|sters?|ulent)?\\b`, 'i').test(paper));
 
 /**
  * For each of `scenes`, what `paper` itself says of its figures: { said, marks }, `said` cut out of the paper and `marks` the figures of it that the scene says too (with `at`, placesOf), or null where the scene says
  * none that the paper has. The caption's figures count for three times the line's, as they are what is on the screen. The paper is read here, unless it has been (readPaper).
  */
 export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
-  if (scenes.some(({ title = '', caption = '', say = '' }) => [title, caption, say].some(callsItAScam))) return scenes.map(() => null);
+  if (scenes.some(({ title = '', caption = '', say = '' }) => [title, caption, say].some((words) => callsItAScam(words, paper)))) return scenes.map(() => null);
   return scenes.map(({ title = '', caption = '', say = '' }) => {
     const shown = new Set(figuresIn(`${title}. ${caption}`).map((one) => one.is)), heard = new Set(figuresIn(say || '').map((one) => one.is)), words = meant(`${title} ${caption} ${say}`), days = daysIn(`${title} ${caption} ${say}`);
     const flat = caption.replace(/[^.!?]*\?|yes or no/gi, ''), kept = flat.replace(LATE, ' '), denied = SAYS_NO.test(flat) || DENIES.test(flat), dayOff = SAYS_NO.test(kept) || DENIES.test(kept.replace(/\bmissed\b/gi, '')), sums = [...shown].filter((is) => '£€$'.includes(is[0]) && said.has(is)), stands = sums.length && !(FOR_NOW.test(caption) && standing(caption).is === 'clear') ? standing(caption) : { is: '' }, on = [...shown].filter((is) => is.startsWith('day') && said.has(is));
@@ -542,7 +545,7 @@ export function quotesFor(scenes, paper, { all, said } = readPaper(paper)) {
       }
       const alike = [...one.words].filter((word) => words.has(word)).length;
       // a day, a time or a length is often said of two things in one letter: it must be of the same thing, or a line of a list, or be said only once. So must any figure that is only heard
-      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is }) => shown.has(is) && said.get(is) === 1) : alike > 1);
+      const sure = shared.some(({ is }) => shown.has(is) && '£€$r%'.includes(is[0])) || (shared.some(({ is }) => shown.has(is)) ? alike > 0 || different.size > 1 || (one.said.split(' ').length < 8 && !/[.!?]$/.test(one.said)) || shared.some(({ is, said: as }) => shown.has(is) && said.get(is) === 1 && (!/^(?:one|a) /i.test(as) || (WITHIN.test(caption) && WITHIN.test(one.said)))) : alike > 1 || (alike > 0 && different.size > 1));
       if (!sure) continue;
       const worth = [...different].reduce((sum, is) => sum + WEIGHT[is[0]] * (shown.has(is) ? 3 : 1), 0) + Math.min(4, alike) + (one.said.split(' ').length < 5 ? -1 : 0) + ([...one.days].some((day) => days.has(day)) ? 1.5 : 0) - (amiss ? 0.5 : 0);
       if (best && (worth < best.worth || (worth === best.worth && !one.unsure))) continue;

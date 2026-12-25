@@ -26,6 +26,14 @@ test('A number in words is the whole of it', () => {
   assert.equal(is('a hundred and twenty days'), '', 'and not its end, where it is more than is known');
 });
 
+test('It stands beside the scene it is about, and no other', () => {
+  const gym = 'You can cancel by giving us a month’s notice at the front desk.\n\nAny refund will be made within one month.', slip = beside(gym, 'Give one month’s notice', 'Tell the front desk a month before.');
+  assert.doesNotMatch(slip?.said ?? '', /refund/, 'a refund is another month');
+  const again = 'You can ask us to look at it again. This is called a Mandatory Reconsideration. You must contact us within one month of the date at the top of this letter. Call 0800 121 4433.';
+  assert.equal(beside(again, 'Ask again within one month', 'Ask them to look again within one month of 10 January.')?.said, 'You must contact us within one month of the date at the top of this letter.');
+  assert.equal(beside('Please pay the £45 within one month.\n\nWe are here to help.', 'What to do now', 'Pay the £45 within one month.')?.said, 'Please pay the £45 within one month.');
+});
+
 test('What only happens every month, or one day, is none', () => {
   for (const words of ['twice a month', 'two tablets a day', 'open 24 hours a day', 'one day you may', 'from one month to the next', 'one of the days', 'a week’s pay', 'one year ago', 'One day a letter came', 'a month or so', 'once a week']) assert.doesNotMatch(is(words), /for (?:1 (?:day|month|year)|7 day)/, words);
 });
@@ -33,5 +41,7 @@ test('What only happens every month, or one day, is none', () => {
 test('Nothing that a trick says stands beside the warning about it', () => {
   const trick = 'HM Revenue and Customs\n\nTo stop your arrest you must pay £2,998.45 before 4pm today.\n\nCall 020 7946 0392 now.', both = (say) => quotesFor([{ caption: 'The letter', say }, { caption: 'Do not pay £2,998.45', say: 'Do not pay the £2,998.45.' }], trick)[1];
   for (const say of ['This is a scam.', 'This looks like a scam.', 'It is not from HMRC. It is a scam.', 'It’s a con.', 'This could well be a fake.']) assert.equal(both(say), null, say);
+  const council = 'Your first payment of £42 is due on 14 January 2027.\n\nWe never ask for your bank details by text. If somebody does, it is a scam.';
+  assert.match(quotesFor([{ caption: 'Pay £42 by 14 January' }, { caption: 'Watch out', say: 'If somebody asks for your bank details, it is a scam.' }], council)[0].said, /first payment/, 'an office that warns of tricks is not one');
   for (const say of ['This is not a scam.', 'This isn’t a scam.', 'If this is a scam, ring 159.', 'We think it is real.', 'This letter is about a fraud on your card.']) assert.ok(both(say), `${say}: the letter's own words stay`);
 });
