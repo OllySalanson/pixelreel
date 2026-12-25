@@ -140,6 +140,8 @@ describe('a question that is itself an emergency', () => {
     // a heart scan's own letter opened the film of somebody with a tight chest and a numb arm, and 999 was never said (a checker, 25 Dec 2026)
     for (const said of ['Ring 999 now.', 'Please call 999.', 'Take her to A&E straight away.', 'Call 999 or go to A&E now.']) assert.ok(opensWithIt(said, NOW), said);
     for (const said of ['This letter asks you to come to hospital for a heart scan.', 'Come to hospital for a scan.', 'Do you need to go to A&E?', 'Call 999 if she faints.', 'You were told to go to A&E now.']) assert.ok(!opensWithIt(said, NOW), said);
+    for (const said of ['Ffoniwch 999 nawr.', 'Appelez le 112 maintenant.', 'Zadzwo\u0144 pod 999.', 'Llame al 999 ahora.', 'Rufen Sie 112 an.', 'Ring for an ambulance.']) assert.ok(tellsThem(said), said);
+    for (const said of ['Call an ambulance now.', 'Call 999? Not for this.', 'Go straight to the A&E desk with this letter.', 'Get to the hospital early, as parking is now paid.']) assert.ok(!opensWithIt(said, NOW), said);
     for (const said of ['If he cannot breathe, call 999.', 'If the rash does not fade, call 999.', 'If she does not wake, ring 999.']) assert.ok(tellsThem(said, '', { ifs: true }), said);
     const mend = async (was, now, { typed = 'my toddler just drank bleach', emergency = NOW, ...given } = {}) => {
       const reel = lips(); Object.assign(reel.scenes[1], { caption: was, say: was });

@@ -84,8 +84,8 @@ export function sendsThere(words, opening = '') {
   return new RegExp(`${NO_PART}(?:999|112|911|000${number ? `|${number}` : ''})${NO_COUNT}|\\ba&e\\b|\\b(?:to|or|at|in|an) a and e\\b`).test(plain(words));
 }
 
-/** An order to ring, or to go, for help: its verb, before the number or A&E. What another language says of it is not known here, so its number alone is one. */
-const [RING, GO] = [String.raw`\b(?:call|ring|dial|phone)\b(?: [\w']+){0,4}? (?:on )?`, String.raw`\b(?:go|get|(?:take|bring|drive|rush) [\w']+|come)(?: [\w']+){0,3}? to (?:[\w']+ ){0,2}?(?:(?:a ?& ?e|a and e)\b|hospital\b(?=.*\b(?:now|straight away|right away|at once|immediately)\b))`];
+/** An order to ring, or to go, for help: its verb, before the number or A&E, in the languages a film may be in and in Welsh and Polish. Where the opening is in another language, its number alone is one. */
+const [RING, GO] = [String.raw`(?:\b(?:call|ring|dial|phone)\b|(?:^| )(?:ffoniwch|appelez|composez|zadzwo\S{1,2}|llame|llama|rufen sie|w\S{1,2}hlen sie|ligue|chiami|chiama|chiamate|bel)(?= ))(?: [\w']+){0,4}? (?:on )?`, String.raw`\b(?:call|ring|phone) (?:for )?(?:an|the) ambulance\b|\b(?:go|get|(?:take|bring|drive|rush) [\w']+|come)(?: [\w']+){0,3}? to (?:[\w']+ ){0,2}?(?:(?:a ?& ?e|a and e)\b|hospital\b(?=.*\b(?:now|straight away|right away|at once|immediately)\b))`];
 const NOT = /\b(?:not|never|nobody|without|no (?:need|reason|longer)|rather than|too \w+)(?: (?:need|needs|have|has|had|to|should|must|ever|just|always|be|will|would|you|think))*\s*$/, IFS = /(?<!\beven )\b(?:if|unless|only|when|once|should)\b/, BOOKED = /\b\d{1,2}[.:]\d{2}\b|\b\d{1,2} ?[ap]\.?m\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/;
 
 /** The order in `sentence`: its words (`said`), where in them it is (`told`, or null), and whether `opening` is in another language. An appointment at A&E on a day is none. */
@@ -103,9 +103,9 @@ export const tellsThem = (words, opening = '', { ifs = false } = {}) => sentence
 /** Whether `sentence` begins with that order, and it is for now: "This letter asks you to come to hospital for a heart scan" and "Do you need to go to A&E?" open no film on 999. */
 export function opensWithIt(sentence, opening = '') {
   const { said, foreign, told } = orderIn(sentence, opening);
-  if (!told || IFS.test(said)) return false;
+  if (!told || IFS.test(said) || /ambulance/.test(told[0])) return false;   // "Call an ambulance now" does not say what to ring
   if (foreign) return said.startsWith(plain(opening).split(' ')[0]);
-  return /^(?:please )?$/.test(said.slice(0, told.index)) && !/\bfor (?!an ambulance)/.test(said) && (/\d{3}/.test(told[0]) || /\b(?:now|straight|right away|at once|immediately)\b/.test(said));
+  return /^(?:please )?$/.test(said.slice(0, told.index)) && !/\bfor (?!an ambulance)|\b(?:hospital|letter)\b|\?/.test(said) && (/\d{3}/.test(told[0]) || /\b(?:now|straight|right away|at once|immediately)\b/.test(said));
 }
 
 /** The sentence scene 1 should open on, from what whoever has the last word `gave` as "emergency" (EMERGENCY_JUDGED), or "" where it is no emergency, or sends nobody anywhere. */
