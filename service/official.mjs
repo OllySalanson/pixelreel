@@ -343,6 +343,15 @@ export function helpOf(status, draft = null, at = Date.now()) {
 /** The same for somebody who has only its link: by what the reel shows, and nothing of what was typed for it. */
 export const helpSent = (status, draft = null, at = Date.now()) => (status ? helpOf({ ...status, help: status.reads }, draft, at) : null);
 
+/**
+ * What a printed sheet of it says beside its square, { page, unchecked }, or null: what somebody with only its link is told, whoever prints it, as paper
+ * goes to others. A reel about boiled eggs, printed for a fridge, would have said where to get help about a husband who hits her.
+ */
+export function paperOf(status, draft = null, at = Date.now()) {
+  const help = helpSent(status, draft, at);
+  return help && { page: help.page, unchecked: Boolean(help.unchecked) };
+}
+
 /** Every address here, each with the numbers it must show and the words it says its hours in: what `npm run official` opens. */
 export function everyAddress() {
   const all = new Map();

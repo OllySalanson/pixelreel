@@ -27,9 +27,12 @@ describe('what a page stands its words on', () => {
   it('has the line round what the keyboard is on seen on every wall of a page\'s own', () => {
     const of = (name, rule) => new RegExp(`(?:^|\\n)[^\\n]*${rule}[^{\\n]*\\{[^}]*--focus: (#[0-9a-f]{6})`).exec(css(name))?.[1];
     for (const [name, rule, ...walls] of [
-      ['delete', '\\.tip', '#ecc3ad'], ['lost', '\\.lost-top', '#8a5a33'], ['examples', '\\.asked', '#0b1322'], ['answer', '\\.strip > li', '#fffcf2'], ['crowd', '\\.crowd-stand', '#8fd3f7', '#6cbf5b'],
+      ['delete', '\\.tip', '#ecc3ad'], ['delete', '\\.tip\\[data-gone\\]', '#141b2d'], ['lost', '\\.lost-top', '#8a5a33'], ['examples', '\\.asked', '#0b1322'], ['answer', '\\.strip > li', '#fffcf2'], ['crowd', '\\.crowd-stand', '#8fd3f7', '#6cbf5b'],
       ['pocket', '\\.fone-screen', '#d9e2ee', '#fffcf2'], ['pocket', '\\.home-app', '#24476b'], ['house', 'main', '#fffcf2', '#8fd0f5', '#e8b84a'], ['house', '\\.house-car', '#0b0f1c', '#6b4a34'], ['house', '\\.floor:is\\(\\.floor-check', '#26355c', '#4f2a4b', '#574f64']
     ]) for (const wall of walls) assert.ok(contrast(of(name, rule), wall) >= 3, `${name}.css ${rule} on ${wall}: ${contrast(of(name, rule), wall).toFixed(2)}`);
+  });
+  it('gives back the paper\'s own ring to the box in a comic\'s last square, which stands on the paper\'s card', () => {
+    assert.match(css('answer'), /\.strip > \.strip-box \{ background: var\(--card\); color: var\(--ink\); --focus: inherit; \}/, 'its frame is drawn in it while somebody writes: dark on dark, it went');
   });
   it('has Your reels say its name before its list has come: cream only on the night it is empty on', () => {
     for (const [, rule] of site.matchAll(/\n {2}([^\n{]*\.mine-none:not\(\[hidden\]\)[^\n{]*)\{/g)) assert.match(rule, /^:root:not\(\[data-mine\]\) /, rule);
@@ -42,19 +45,19 @@ describe('what a page stands its words on', () => {
 describe('a printed page', () => {
   it('has every pale word dark, as a printer leaves out what they stood on', () => {
     const print = inMedia(site, 'print');
-    for (const one of ['.ask', '.ask-label', 'code.address', '.doc code.address', '.seat', '.poster', '.poster :is(.poster-title, .poster-meta, .poster-meta *)']) {
+    for (const one of ['.ask', '.ask-label', 'code.address', '.doc code.address', '.seat', '.poster', '.poster :is(.poster-title, .poster-meta, .poster-meta *, .poster-taught)', '.you-list > .you-top']) {
       assert.ok([...print.matchAll(/([^{}]+)\{([^}]*)\}/g)].some(([, rule, does]) => rule.split(/,(?![^(]*\))/).map((part) => part.trim()).includes(one) && /background: none; color: #000;/.test(does)), one);
     }
     assert.match(print, /\.sofa > canvas, \.sofa-screen \{ display: none !important; \}/, 'nor a block of dark ink');
-    for (const [name, one] of [['house', '.house-board, .floor { background: none; }'], ['claude', '.chat-you { background: none; color: #000; }'], ['crowd', '.real { background: none; color: #000; }']]) assert.ok(inMedia(css(name), 'print').includes(one), `${name}: with their grounds out too, for whoever prints those: ${one}`);
+    for (const [name, one] of [['house', '.house-board, .house, .floor { background: none; }'], ['claude', '.chat-you { background: none; color: #000; }'], ['crowd', '.real { background: none; color: #000; }']]) assert.ok(inMedia(css(name), 'print').includes(one), `${name}: with their grounds out too, for whoever prints those: ${one}`);
   });
   it('prints the gold under each scene\'s number, as it lies on the corner of its picture', () => {
     assert.match(inMedia(site, 'print'), /\.storyboard \.step-n \{[^}]*print-color-adjust: exact; print-color-adjust: exact; \}/);
   });
   it('has what a reel says of its facts beside its square, and an answer\'s sources written out', () => {
     const page = readFileSync(new URL('../site/pages/reel.html', import.meta.url), 'utf8');
-    assert.match(page, /<p class="sheet-made">[^<]*<\/p>\s*<!--[^]*?-->\s*<p class="on-paper sheet-official" id="sheet-official" hidden><\/p>\s*<\/div>/);
-    assert.match(inMedia(site, 'print'), /\.on-paper:not\(\[hidden\]\) \{ display: block; \}/);
+    assert.match(page, /<p class="sheet-made">[^<]*<span class="sheet-official" id="sheet-official"><\/span><\/p>\s*<\/div>/);
+    assert.match(inMedia(site, 'print'), /\.sheet-made \{ display: block;[^}]*\}\s*\.sheet-official > span \{ display: block;/);
     assert.match(css('answer'), /\.strip-from a::after \{ content: ' \(' attr\(href\) '\)'/);
   });
 });

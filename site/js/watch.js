@@ -5,7 +5,7 @@
 // is at the page (otherwise it waits with its Play, and a soft chime).
 import { calm, onComfortChange } from './calm.js';
 import { checkedOf, checkedParts } from './checked.js';
-import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, ringHref, rungAlready } from './official.js';
+import { callsNow, helpLines, helpSaid, OFFICIAL_SAYS, officialName, paperLines, ringHref, rungAlready } from './official.js';
 import { reelie } from './landscape.js';
 import { aboutReel, count, firstTime, forgetCounted, mention } from './count.js';
 import { leftMeanwhile } from './leave.js';
@@ -462,6 +462,9 @@ export function startWatching() {
     document.getElementById('watch-help-says').textContent = helpSaid(help);   // come while the page was open, so said aloud
     document.getElementById('watch-what').hidden = true;
   };
+  // on paper: a reel about a medicine, printed for a fridge or for somebody else, said neither where the official page is nor that nobody had checked it. It is
+  // what a friend's page is told (play.paper), and never what this page says over its player, which goes by what was typed too (25 Dec 2026)
+  const sayPaper = (paper) => document.getElementById('sheet-official')?.replaceChildren(...paperLines(paper).map(({ words, name }) => Object.assign(document.createElement('span'), { className: name, textContent: words })));
   // asked for in this tab: said from the page's first moment, as the service answered the press
   try { sayHelp(helpHere(sessionStorage, id)); } catch { /* a browser that keeps nothing: said in a moment (play.help) */ }
   // a reel in another language: its own words on the page say so, so that a screen reader, or the browser reading the
@@ -1082,7 +1085,7 @@ export function startWatching() {
     sayChecked(play.checked);
     // an ask that reached nobody says nothing of it: heard as an answer, a letter's reel was made of "a question alone", so who to ring jumped over it, it left Your reels, and the
     // words it was asked with went from the tab (25 Dec 2026)
-    if (play.state !== 'unreachable') heed(play);
+    if (play.state !== 'unreachable') { heed(play); sayPaper(play.paper); }
     sayHelp(play.help);
     if (maker && play.cannot) {
       const line = document.getElementById('watch-logo');

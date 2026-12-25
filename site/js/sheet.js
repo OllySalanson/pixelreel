@@ -76,16 +76,7 @@ export function startSheet() {
   document.addEventListener('reelwords', () => queueMicrotask(() => { shown = null; fill(); }));
   onComfortChange(fill);
   fill();   // the reel may have been ready before this was
-  // printed for a fridge, or for somebody else, a reel about a medicine said neither where the official page is nor that nobody had checked it (25 Dec 2026)
-  const paper = document.getElementById('sheet-official');
-  const onPaper = () => {
-    const link = document.querySelector('#watch-official:not([hidden]) a'), unchecked = document.querySelector('#watch-help:not([hidden]) .watch-unchecked:not(.is-done)');
-    if (!paper) return;
-    paper.textContent = [unchecked?.textContent, link && `${link.parentElement.textContent} ${link.href}`].filter(Boolean).join(' ');
-    paper.hidden = !paper.textContent;
-  };
-  addEventListener('beforeprint', onPaper);
-  document.getElementById('sheet-print')?.addEventListener('click', () => { onPaper(); print(); });
+  document.getElementById('sheet-print')?.addEventListener('click', () => print());
   const says = document.getElementById('sheet-copied');
   document.getElementById('sheet-copy')?.addEventListener('click', async () => {
     const show = holder.pixelreel?.show;

@@ -3,11 +3,11 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
-import { everyAddress, helpAsked, helpFor, helpOf, helpSent, helpWritten, LIST } from '../service/official.mjs';
+import { everyAddress, helpAsked, helpFor, helpOf, helpSent, helpWritten, LIST, paperOf } from '../service/official.mjs';
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { callsNow, helpSaid, officialName, ringHref, ringParts, rungAlready, UNCHECKED_SAYS } from '../site/js/official.js';
+import { callsNow, helpSaid, officialName, paperLines, ringHref, ringParts, rungAlready, UNCHECKED_SAYS } from '../site/js/official.js';
 import { Moment } from '../site/js/quiet.js';
 import { HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
 import { troubleIn } from '../site/js/trouble.js';
@@ -292,10 +292,18 @@ describe('a reel about somebody\'s health', () => {
     const written = await reels.status(id);
     assert.match(helpOf(written).says, /0808 2000 247/);
     assert.equal(helpSent(written), null);
+    assert.equal(paperOf(written), null, 'nor anybody who picks up the sheet its maker printed for the fridge');
     const debt = await reels.begin('Your reel', { ...FROM, notes: ['they say bailiffs will come'] });
     await reels.write(debt.id, about('When bailiffs come', 'You do not have to let bailiffs in.', 'money'), { asked: 'bailiffs' });
     await reels.idle();
-    assert.match(helpSent(await reels.status(debt.id)).says, /National Debtline/, 'and one that shows it says it to anybody');
+    const owed = await reels.status(debt.id);
+    assert.match(helpSent(owed).says, /National Debtline/, 'and one that shows it says it to anybody');
+    const paper = paperOf(owed), said = paperLines(paper);
+    assert.equal(paper.unchecked, true);
+    assert.deepEqual(said.map(({ name }) => name), ['sheet-unchecked', ...(paper.page ? ['sheet-page'] : [])]);
+    assert.equal(said[0].words, UNCHECKED_SAYS);
+    if (paper.page) assert.ok(said[1].words.endsWith(` ${paper.page.url}`), 'its address written out, as a link on paper cannot be pressed');
+    assert.deepEqual([paperLines(null), paperLines(undefined), paperLines({ page: null, unchecked: false })], [[], [], []], 'nothing of an ordinary one');
   });
 
   it('is not called unchecked once its facts are, nor is a copy of it kept for the next to ask', async () => {

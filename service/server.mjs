@@ -45,7 +45,7 @@ import { wishIn } from './wishes.mjs';
 import { cannotOf } from './ending.mjs';
 import { readableSource } from './picture.mjs';
 import { askedWith, carefulOf, fromOf, writeChecked } from './writer.mjs';
-import { helpOf, helpSent } from './official.mjs';
+import { helpOf, helpSent, paperOf } from './official.mjs';
 
 /** The most a request to /mcp may carry. A long reel is a few kilobytes. */
 export const MAX_BODY = 256 * 1024;
@@ -232,6 +232,8 @@ async function handleReel(req, res, id, rest, context) {
     // and one about somebody's health, money, rights or safety: who to ring, the official page, and whether its facts are checked yet
     const help = (mine ? helpOf : helpSent)(status, reels.draftOf(id));
     if (help) play.help = help;
+    const paper = paperOf(status, reels.draftOf(id));   // and on paper: never by what was typed, even for whoever typed it
+    if (paper) play.paper = paper;
     // whether it is a moment to play (moment.mjs): said only where it clearly is, so that a page told nothing is quiet. What kind of
     // trouble it is, by what was typed, is said to nobody but its maker; by what the reel says itself, to anybody watching it
     if (status.state === 'ready') reels.judgeLate(status);   // one from before anybody was asked: its page asks again while it plays

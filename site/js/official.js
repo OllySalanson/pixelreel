@@ -52,5 +52,11 @@ export function helpLines(help) {
   return [...(who.length ? [{ name: 'watch-ring', parts: who }] : []), { name: 'watch-unchecked', parts: [{ text: UNCHECKED_SAYS }] }];
 }
 
+/**
+ * What a printed sheet says of its facts (`paper`, paperOf in official.mjs), each a line of its own, { words, name } with the class it has: that nobody has checked them, and the official page with its
+ * address written out, as a link on paper cannot be pressed.
+ */
+export const paperLines = (paper) => [...(paper?.unchecked ? [{ words: UNCHECKED_SAYS, name: 'sheet-unchecked' }] : []), ...(paper?.page ? [{ words: `${OFFICIAL_SAYS} ${officialName(paper.page)}. ${paper.page.url}`, name: 'sheet-page' }] : [])];
+
 /** The same, said aloud: a stop after each number and its reason, which have a key and a gap round them on the page. */
 export const helpSaid = (help) => helpLines(help).flatMap(({ parts }) => parts.map(({ text, ring, why, page }) => (ring ? `${ring} ${why}`.trim() + '.' : text ?? `${OFFICIAL_SAYS} ${officialName(page)}.`))).join(' ');

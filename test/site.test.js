@@ -4391,7 +4391,7 @@ describe('any page on paper', () => {
     for (const page of [html.reel, html['watch/offside-rule']]) {
       const sheet = page.slice(page.indexOf('<section class="section sheet-part strip-part" id="sheet"'));
       const head = sheet.match(/<div class="head strip-head">(.*?)\n {4}<\/div>\n {4}<ol class="steps storyboard strip"/s)[1];
-      assert.match(head, /<div class="scan sheet-scan">.*<\/div>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">A pixel reel, from pixelreel\.pro<\/p>$/s, 'where it came from, under the words beside the square');
+      assert.match(head, /<div class="scan sheet-scan">.*<\/div>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">A pixel reel, from pixelreel\.pro(<span class="sheet-official" id="sheet-official"><\/span>)?<\/p>$/s, 'where it came from, under the words beside the square');
       assert.doesNotMatch(page, /<\/ol>\s*(<!--[^>]*-->\s*)?<p class="sheet-made">/, 'not under the scenes');
     }
     assert.match(print, /\n {2}\.sheet-part \.head \{ display: grid; grid-template-columns: minmax\(0, 1fr\) auto; grid-template-rows: auto auto 1fr;/);

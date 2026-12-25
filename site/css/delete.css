@@ -49,7 +49,7 @@
 .tip-stays li strong { align-self: end; } .tip-stays li > span:last-child { align-self: start; }
 
 /* gone: the lights are off, the lorry has it, and only what stays is left on its ledge */
-.tip[data-gone] { --kerb: #2f3a50; --road: #0b1020; color: #f4f1dc; background: #141b2d; }
+.tip[data-gone] { --kerb: #2f3a50; --road: #0b1020; --focus: #ffffff; color: #f4f1dc; background: #141b2d; }
 .tip[data-gone]::after { background: linear-gradient(#0b1020 0 4px, #2b3750 4px 1.9rem, #0b1020 1.9rem); }
 .tip[data-gone] :is(.tip-do, .tip-skip) { display: none; }
 .tip[data-gone] .tip-lorry { display: block; }
