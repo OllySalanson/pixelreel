@@ -125,10 +125,12 @@ describe('a lasting page', () => {
     // "wait an hour before you brush", under a clock that went from eight to half past eight (25 Dec 2026)
     const name = 'why-does-toothpaste-ruin-orange-juice', last = lastingOf(name).scenes.length - 1;
     assert.match(lastingOf(name).scenes[last].say, /\bwait an hour\b/);
-    const [waited, brushed] = (await drawScenes(lastingReel(name), { parts: [0.35, 0.6] }))[last].frames, at = (canvas, dx, dy) => [...canvas.getContext('2d').getImageData(3 * (13 + dx), 3 * (14 + dy), 1, 1).data].slice(0, 3).join();
+    // and in the order they come: "a little while" was said over the hour, and "wait an hour" over a quarter of one
+    const said = lastingOf(name).scenes[last].say, part = (words) => (said.indexOf(words) + words.length) / said.length;
+    const [soon, waited] = (await drawScenes(lastingReel(name), { parts: [part('after brushing'), part('before you brush') + 0.02] }))[last].frames, at = (canvas, dx, dy) => [...canvas.getContext('2d').getImageData(3 * (13 + dx), 3 * (14 + dy), 1, 1).data].slice(0, 3).join();
     const filled = '255,217,138', round = [[4, -4], [4, 4], [-4, 4], [-4, -4]];
-    assert.deepEqual(round.map(([dx, dy]) => at(waited, dx, dy) === filled), [true, true, true, true], 'the whole of it, once round');
-    assert.deepEqual(round.map(([dx, dy]) => at(brushed, dx, dy) === filled), [true, false, false, false], 'and only a little while after the brush');
+    assert.deepEqual(round.map(([dx, dy]) => at(waited, dx, dy) === filled), [true, true, true, true], 'the whole of it, once round, and so it is on paper');
+    assert.deepEqual(round.map(([dx, dy]) => at(soon, dx, dy) === filled), [true, false, false, false], 'and only a little while after the brush');
   });
 
   it('says where its facts can be looked up, on the page and on paper', () => {

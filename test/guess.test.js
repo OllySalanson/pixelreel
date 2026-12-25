@@ -49,12 +49,12 @@ describe('a guess before a reel somebody was sent', () => {
     assert.ok(Math.max(...places) < Object.keys(GUESSES).length / 2, 'whoever always presses the first is not always right');
   });
 
-  it('says "probably" where the page itself only thinks so', () => {
+  it('says "probably" or "may be" where the page itself only thinks so', () => {
     // "Not the mirror. It was the flies.", and then the page: "Zebras may have stripes to keep biting flies off" (25 Dec 2026)
     const pages = Object.values(JSON.parse(readFileSync(new URL('../service/lasting.json', import.meta.url), 'utf8')));
-    const wonders = pages.filter(({ question, scenes: [[, , first]] }) => GUESSES[question] && /^(?:\S+ ){0,3}(?:may|might|probably)\b|\bscientists think\b|\bone idea is\b/i.test(first)).map(({ question }) => question);
-    assert.deepEqual(wonders.sort(), ['Why do flamingos stand on one leg?', 'Why do you walk in and forget why?', 'Why do zebras have stripes?']);
-    for (const question of wonders) assert.match(GUESSES[question].it, /\bprobably\b/, question);
+    const wonders = pages.filter(({ question, scenes: [[, , first]] }) => GUESSES[question] && /^(?:\S+ ){0,8}(?:may|might|probably)\b|\bscientists think\b|\bone idea is\b/i.test(first)).map(({ question }) => question);
+    assert.deepEqual(wonders.sort(), ['Why do flamingos stand on one leg?', 'Why do you jolt awake as you fall asleep?', 'Why do you walk in and forget why?', 'Why do zebras have stripes?']);
+    for (const question of wonders) assert.match(GUESSES[question].it ?? '', /\b(?:may be|probably)\b/, question);
   });
 
   it('has each answer borne out by the first words of its own page, as they are now', () => {

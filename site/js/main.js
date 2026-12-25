@@ -72,9 +72,11 @@ for (const root of document.querySelectorAll('main .reel[data-reel]')) {
 }
 // A picture lost as the signal went, on the Examples' wall or in an answer's comic, is asked for again as it comes back: a browser never does by itself,
 // and it was an empty frame until the page was loaded again (25 Dec 2026)
-addEventListener('online', () => {
+const looksAgain = () => {
   for (const image of document.images) if (image.complete && !image.naturalWidth && image.currentSrc) image.setAttribute('src', image.getAttribute('src'));
-});
+};
+addEventListener('online', looksAgain);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) looksAgain(); });   // on wifi that only stopped passing anything, no signal is ever said to be back
 // On paper a closed question has no answer: open them all for the printing, and close again the ones that were. And a picture nobody has come to yet is
 // fetched there and then: Safari printed an empty square for it.
 addEventListener('beforeprint', () => {
