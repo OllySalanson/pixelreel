@@ -198,7 +198,7 @@ const DEEP = 'river|canal|lake|sea|pond|pool|swimming pool|paddling pool|reservo
 const DROPPED = 'phone|keys|ring|ball|wallet|purse|laptop|drone|airpods?|glasses|camera|bag|watch|hat|toy|kite|frisbee|bike|scooter|remote';
 /** Water nobody should go into after somebody, and water at home, where whoever is there must. */
 const OPEN = has('river|canal|lake|sea|reservoir|harbour|harbor|docks?|quarry|ocean|loch|weir|ice|marina|lock|tide|tides|waves?|current|rip|beach|pier|cliffs?|flood|floods|floodwater|boat|kayak|canoe|paddle ?board|dinghy|lilo|overboard|coast|estuary|swept|surf|surfer|shore|bridge');
-const SHALLOW = has('bath|bathtub|bath tub|tub|paddling pool|hot tub|pond|pool|bucket|puddle|stream|toilet|sink|jacuzzi|beck|burn|ditch|fountain|well');
+const SHALLOW = has('bath|bathtub|bath tub|in the tub|paddling pool|hot tub|pond|pool|bucket|puddle|stream|toilet|sink|jacuzzi|beck|burn|ditch|fountain|well');
 /** All that is said, and it is a baby: that is a bath at home, and "Don't go in after them" was said of it (25 Dec 2026). */
 const BABY_ALONE = /^ (?:(?:help|please|omg|quick) )*(?:(?:my|our|the) )?(?:baby|babys|newborn)(?: is)? drowning(?: (?:help|please|now|quick|what do i do|\.))* $/;
 /** Whoever is typing is the one in the water, or cut off by it: "don't go in after them" is nothing to them. */
@@ -340,6 +340,8 @@ const comesNear = (said) => NOT_KNOWN.test(said) && NEARER.test(said) && GOES_ON
  */
 const ON_RAILS = has(`(?:${PERSON}|i|im)(?: (?:is|are|am|has|have|been|just|still|now))* (?:(?:lying|laying|laid|lay|sat|sitting|asleep|sleeping|stood|standing|walking) on (?:the |a |some )?(?:train|railway|rail) ?(?:tracks?|lines?)|jumped in front of (?:a|the|my) (?:train|tube))`);
 const NOT_ALONE = has(`${VEHICLE.replace('|train|tram', '')}|cars|bikes?|scooter|wheelchair|pram|buggy|wires?|cables?|power|pylon|electric|overhead|sparks|sparking|down|snapped|stuck|strapped|trapped|engine|crossing|gates?|barriers?`);
+/** What the cards for a wire and a crossing say of these is right for whoever is on the line too: stay well away, and get off it. */
+const LIVE_RAIL = has('electrocuted|third rail|live rail|shocked|zapped|trains? (?:is |are )?coming');
 export const onTheLine = (said) => ON_RAILS.test(said) && !NOT_ALONE.test(said);
 /** A driver's own small troubles, "the car behind me keeps flashing its lights is my brake light out": taken out of a line only where all the rest of it is one of DRIVERS_WORDS, so whoever is followed is still heard. */
 const BEHIND_ME = new RegExp(` (?:the |a )?(?:car|van|lorry|driver|bus|taxi) behind (?:me|us) (?:(?:kept|keeps|had|has|left) (?:its|his|her|their|the) (?:[a-z]+ ){0,2}(?:lights?|beams?|headlights|horn|indicators?|fog)|(?:is |keeps |was |kept |getting |gets |driving )*(?:beeped|beeping|hooted|hooting|honked|honking|flashed me|flashing|was too close|too close|braked|braking))(?= )`, 'g');
@@ -366,7 +368,7 @@ function heard(words) {
   if (gas || fumes) return PASSED_OUT.test(said) ? 'faint' : fumes || new RegExp(` ${SICKLY}(?= )`).test(said) ? 'fumes' : 'gas';
   if (found(WATER, said, general)) return SINKING.test(said) || (SHALLOW.test(said) && !OPEN.test(said)) || BABY_ALONE.test(said) ? 'trapped' : MYSELF.test(said) || OUR_BOAT.test(said) || LEFT_SHORE.test(said) ? 'adrift' : 'water';
   if (found(WIRE, said, general) && IN_IT.test(said)) return 'cab';
-  if (onTheLine(said) && (found(WIRE, said, general) || found(CROSSING, said, general))) return 'trapped';
+  if (onTheLine(said) && !LIVE_RAIL.test(said) && (found(WIRE, said, general) || found(CROSSING, said, general))) return 'trapped';
   if (found(WIRE, said, general)) return ON_A_CAR.test(said.replace(/ bus (?:shelter|stop)(?= )/g, ' shelter')) ? 'onto' : TOUCHING.test(said) ? 'live' : 'wire';
   if (found(CROSSING, said, general)) return 'crossing';
   if (found(LANE, said, general)) return 'lane';

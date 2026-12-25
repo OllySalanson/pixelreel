@@ -3963,8 +3963,8 @@ another pattern: add one only for what many would type, as the box says it befor
 *The floor.* What `urgent.js` and `danger.js` hear is asked first and stands. Only where they hear nothing, or only `unsure`, is `site/js/also-danger.js` asked (`alsoDanger`, in `emergencyIn`), so a line put there
 can give somebody a card and can never take one away (25 Dec 2026). Until then the rules themselves were mended, and on 818 cries written to try it that lost 95 for the 84 it gained. It holds small sure patterns, most of them
 the whole of what is typed ("dad on floor", "smell gas", "a man hit my dad and he isnt moving"), and it asks the rules again with what silenced them taken out: how long ago the last heart attack was, the dog that barks, the game he was at, or
-mummy for mum. Put a new cry there and never in the rules, and leave out any that needs a list of what it is not. In the rules themselves only what a card says may be put right, where it is wrong for whoever types it: somebody lying on a railway line (`onTheLine`) is told
-nothing of power cables or of leaving the car, and "my baby is drowning", which is a bath as likely as not, is not told to keep out of the water (`BABY_ALONE`).
+mummy for mum. What is left has to name somebody of theirs, or whoever types it (`THEIRS`), as he and she may be the dog. Put a new cry there and never in the rules, and leave out any that needs a list of what it is not. In the rules themselves only what a card says may be put right, where it is wrong for whoever types it: somebody lying on a railway line (`onTheLine`) is told
+nothing of power cables or of leaving the car, unless a wire, a live rail, a crossing or a train coming is said too, and "my baby is drowning", which is a bath as likely as not, is not told to keep out of the water (`BABY_ALONE`).
 
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
