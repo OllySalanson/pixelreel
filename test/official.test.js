@@ -8,6 +8,7 @@ import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { callsNow, helpSaid, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { HELPLINES } from '../site/js/trouble-lines.js';
 import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
@@ -60,6 +61,31 @@ describe('who to ring', () => {
     for (const question of ['why is there a b in debt when nobody says it', 'how does a cuckoo evict the other eggs', 'did roman soldiers get a pension', 'why does the pub landlord ring a bell', 'how do anaesthetics stop pain']) assert.equal(says(question), null, question);
     assert.equal(says('why does my chest feel tight').says, 'Happening now? {999}');
     assert.equal(says('what are the signs of a stroke').says, 'Happening now? {999}', 'asked by whoever is looking at one');
+  });
+
+  // "What is carbon monoxide poisoning", for school, had "Go outside. Then ring" over its reel, and "I'm drowning in debt" had 999 and nobody to talk to about it (25 Dec 2026)
+  it('is nobody where all that is asked is what a thing is, which keeps its page, and as ever the moment it may be somebody\'s', () => {
+    for (const [question, page] of [['what is carbon monoxide poisoning', 'Carbon monoxide poisoning'], ['What is drowning?', 'The emergency numbers'], ['what is sepsis', 'Sepsis']]) assert.deepEqual([says(question).says, says(question).page.name], [null, page], question);
+    const rings = { title: 'Carbon monoxide', topic: 'health', scenes: [{ caption: 'You cannot smell it.', say: 'Feel ill? Go outside and ring 999.' }] };
+    assert.equal(helpWritten(helpAsked('what is carbon monoxide poisoning'), rings).now, undefined, 'though its reel says who to ring');
+    for (const question of ['carbon monoxide alarm going off', 'my carbon monoxide alarm is beeping what do i do', 'i think we have carbon monoxide in the house']) assert.equal(says(question).says, 'Go outside. Then ring, free. {0800 111 999}', question);
+    for (const question of ['what is this rash that wont fade under a glass', 'what is an overdose']) assert.equal(says(question).says, 'Happening now? {999}', question);
+  });
+
+  it('is the debt line for whoever is drowning in debt, and no police where it is school or a tablet that is missing', () => {
+    for (const question of ['im drowning in debt', 'we are drowning in debt', 'drowning in bills', 'im drowning in all these bills']) assert.equal(says(question).says, 'Ask National Debtline, free. {0808 808 4000}', question);
+    for (const question of ['my son is drowning', 'someone is drowning in the canal', 'he is drowning in the sea at work']) assert.equal(helpFor(question), 'water', question);
+    assert.equal(helpFor('im drowning in homework'), null);
+    for (const question of ['my child is missing school what will happen', 'my mum is missing her tablets', 'my dad is missing his pension money', 'my wife is missing a payment', 'my son is missing his dad']) assert.notEqual(helpFor(question), 'missing', question);
+    for (const question of ['my son is missing', 'my mum with dementia has gone missing', 'my son is missing his phone is off', 'my daughter is missing her phone goes to voicemail', 'my daughter is missing the school rang me', 'my daughter is missing school rang me', 'my girl is missing school finished at 3', 'my son is missing any ideas', 'my mum has been missing two days', 'my son has been missing some time now']) assert.equal(helpFor(question), 'missing', question);
+  });
+
+  it('says of a line whose page has no hours that it may be shut, as its other list does', () => {
+    for (const [place, name] of [['GB-SCT', 'adviceScotland'], ['GB-NIR', 'adviceNi']]) {
+      const { rings, then } = ringParts(says('my universal credit is late', place).says), line = HELPLINES[name];
+      assert.deepEqual([rings.map(({ ring }) => ring), then], [[line.ring], 'It may be shut at night and on holidays.']);
+      assert.match(line.when, /it may be shut at night and on holidays$/);
+    }
   });
 
   it('is for the place the reel is for, and never a number that does not ring there', () => {

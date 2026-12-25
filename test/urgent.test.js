@@ -4,6 +4,7 @@ import { describe, it } from 'node:test';
 import { DANGERS } from '../site/js/danger-words.js';
 import { ANYWHERE, isPlace } from '../site/js/place.js';
 import { emergencyIn, troubleIn } from '../site/js/trouble.js';
+import { HELPLINES } from '../site/js/trouble-lines.js';
 import { grownOf, noteUrgent, plainly, sayUrgent, urgentIn, urgentOf, urgentWords } from '../site/js/urgent.js';
 import { TRY_MORE, TRY_ONE } from '../service/site.mjs';
 
@@ -26,6 +27,33 @@ describe('an emergency, told by plain rules before any reel', () => {
 
   it('is not put off by a word that only looks like one of those', () => {
     for (const words of ['my son hit his head in a game of rugby and is really sleepy', 'just wondering if i should worry, half my face has gone numb', 'ate chicken and now my lips are swelling', 'walking the dog and my chest went really tight', 'my daughter has taken an overdose because of her exams', 'my dad had a heart attack last year and now he has chest pain again']) assert.ok(told(words), words);
+  });
+
+  // each of these had nothing beside it, or 999 for nothing (25 Dec 2026)
+  it('hears a small child, and somebody\'s own mum or dad by the name they call them, and no mummy in its wrappings', () => {
+    for (const words of ['mummy has collapsed', 'mummys collapsed in the kitchin', 'mummy is choking on a grape', 'daddy is unconscious', 'why wont daddy wake up', 'why wont mum wake up', 'mummy wont wake up', 'daddy is having a fit on the floor', 'nanny has collapsed', 'why isnt grandad waking up', 'my mam has collapsed']) assert.equal(emergencyIn(words), 'sign', words);
+    for (const words of ['why did egyptians wrap a mummy', 'how do you make a mummy ks2', 'what happened when the mummy woke up in the film', 'the mummy is unconscious in scooby doo what happens next', 'why is mummy tired all the time', 'how do i wake daddy up with a nice breakfast', 'daddy wont wake up till 9 on sundays',
+      'why does daddy snore so loud', 'my mummy is having a baby', 'why is daddy pig always falling over', 'daddy pig has collapsed', 'why is nan bread soft']) assert.equal(emergencyIn(words), null, words);
+  });
+
+  it('reads what is happening beside what is long over, a game, a film or a pet, and nothing where that is all there is', () => {
+    for (const words of ['my dad has chest pain he had a heart attack 2 years ago', 'my nan is slurring her words she had a stroke last year', 'my mum cant breathe she used to have asthma', 'my husbands collapsed he had a heart attack in 2020', 'i have chest pain i had a stent put in last year', 'my dad died of a heart attack and my chest hurts',
+      'my wife collapsed my mum had a stroke last year', 'my son was born in 2025 and he is floppy', 'my son was playing minecraft and hit his head and he wont wake up', 'my brother is having a fit he was on roblox', 'the dog is barking and my dad has collapsed', 'my mum wont wake up and the cat is sat on her', 'my wife collapsed at the vets',
+      'my friend has collapsed in our gcse exam', 'hes choking on a sweet we were watching the film']) assert.equal(emergencyIn(words), 'sign', words);
+    // the same again, called by no name; a pet that is ill and then somebody who is; and a game he is on now
+    for (const words of ['my husband had a stroke 3 years ago and hes having another one', 'my son had a seizure last week and hes having another', 'my dog is unconscious and my dad has collapsed', 'my cat is sick and my daughter wont wake up',
+      'my son is on roblox and hes having a seizure', 'my son is playing minecraft and he cant breathe']) assert.equal(emergencyIn(words), 'sign', words);
+    for (const words of ['my mum had a stroke last year and im scared shell have another one', 'my dad had a heart attack and he had another one last year', 'my dog cant breathe and my husband is driving us to the vets', 'my dog is ill and my wife says he cant breathe',
+      'im on roblox and my character is having a seizure']) assert.equal(emergencyIn(words), null, words);
+    for (const words of ['my dad had a heart attack 2 years ago can he fly', 'my nan had a stroke last year what can she eat', 'my mum had fits when she was little will i', 'i had chest pain 3 years ago and it was nothing', 'i had chest pain at my sons wedding last year', 'my nan died of a heart attack last year', 'my dog has collapsed', 'my dog collapsed at the vets',
+      'my dog is barking and cant breathe', 'my cat is choking on a fur ball', 'my dads dog cant breathe', 'in minecraft my house is on fire', 'my character collapsed in roblox', 'my son was playing minecraft and his character collapsed', 'gcse question a man has chest pain what do you do', 'in my gcse exam a man has chest pain', 'in my story the girl has collapsed',
+      'we were watching a film where a man has chest pain what is it']) assert.equal(emergencyIn(words), null, words);
+  });
+
+  it('has no 999 for a lie-in, or for a bottle a baby at the breast does not want, and keeps it for whoever will not wake or feed', () => {
+    for (const words of ['my breastfed baby wont take a bottle', 'my baby wont take a bottle from her dad', 'my 5 month old wont take a bottle but breastfeeds fine', 'my son cant wake up in the mornings', 'i cant wake up in the morning', 'how do i get my son up he wont wake up in the morning']) assert.ok(!told(words), words);
+    for (const words of ['my son wont wake up', 'its morning and my son wont wake up', 'i cant wake my dad up this morning', 'my dad wont wake up in the morning help', 'i hope i wont wake up in the morning', 'he took pills and wont wake up till 9', 'my baby wont wake up for her feed', 'my breastfed baby wont take a bottle and is floppy', 'my breastfed baby wont take a bottle or the breast',
+      'my breastfed baby wont take a bottle and wont breastfeed', 'my baby wont take a bottle from me', 'my newborn wont feed', 'my sister says shes going to kill me shes got a knife', 'my dad says hes going to kill me for telling mum', 'my boyfriend says hes going to kill me if i leave']) assert.ok(told(words), words);
   });
 
   it('misses few of the emergencies it was made with, and no more than three in ten of those it never saw', () => {
@@ -66,6 +94,11 @@ describe('what is said of an emergency', () => {
   it('gives somebody who may hurt themselves somebody to talk to as well, and asks when it is not sure', () => {
     assert.equal(said(urgentWords('harm', 'GB-SCT')), 'Call 999 or go to A&E now.To talk to somebody, day or night, call Samaritans free on 116 123');
     assert.match(said(urgentWords('harm', 'JP')), /You do not have to be alone with this\.$/);
+    // they had only the ambulance (25 Dec 2026); Lifeline's own page does not say that it is free
+    assert.equal(said(urgentWords('harm', 'AU')), 'Call 000 or go to the nearest hospital now.To talk to somebody, day or night, call Lifeline on 13 11 14');
+    assert.equal(said(urgentWords('harm', 'NZ')), 'Call 111 or go to the nearest hospital now.To talk to somebody, day or night, call 1737 free');
+    assert.deepEqual(['AU', 'NZ', 'GB-ENG'].map((place) => urgentWords('harm', place).then[1].ring), [HELPLINES.lifelineAu.ring.replace(/ /g, ''), HELPLINES.talkNz.ring, '116123']);
+    for (const place of ['AU', 'NZ', 'GB-ENG']) assert.match(said(urgentWords('engine', place)), /Don't go back in\. To talk to somebody, day or night, call /, 'nobody goes back in to them, whoever there is to ring');
     assert.equal(said(urgentWords('unsure', 'GB-ENG')), 'Very ill, or badly hurt?Call 999 or go to A&E now.');
     // over the film of a letter that tells of a danger: who to ring, and nothing to do, as the letter says that itself
     assert.deepEqual([['told-gas', 'GB-ENG'], ['told-gas', 'GB-NIR'], ['told-gas', 'IE'], ['told-gas', 'US'], ['told-wire', 'GB-SCT'], ['told', 'GB-ENG'], ['told', ANYWHERE]].map(([kind, place]) => said(urgentWords(kind, place))), [
@@ -144,8 +177,12 @@ describe('what is said of an emergency', () => {
     sayUrgent(holder, 'sign', 'GB-ENG');
     sayUrgent(holder, 'sign', 'GB-ENG');
     assert.deepEqual([holder.hidden, drawn, holder.children[0].children[0].href], [false, 1, 'tel:999']);
+    // another country chosen in the bar left the last one's number there (25 Dec 2026)
+    sayUrgent(holder, 'sign', 'US');
+    sayUrgent(holder, 'sign', 'US');
+    assert.deepEqual([drawn, holder.children[0].children[0].href], [2, 'tel:911']);
     sayUrgent(holder, null);
-    assert.deepEqual([holder.hidden, holder.children.length, holder.dataset.kind], [true, 0, undefined]);
+    assert.deepEqual([holder.hidden, holder.children.length, holder.dataset], [true, 0, {}]);
     sayUrgent(null, 'sign');
   });
 
