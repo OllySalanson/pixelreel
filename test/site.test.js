@@ -1490,7 +1490,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /let waiting = !ready,/);
     assert.match(watch, /\n {2}if \(waiting\) requestAnimationFrame\(draw\);/, 'no wait drawn for a reel made already');
     // Play pressed before it has come plays it as it comes, and a reel the service cannot hand over waits after all
-    assert.match(watch, /const go = [^\n]*\n {4}if \(player\.pressed\) player\.playPressed\(\);/, 'and Play pressed before it has come plays it as it comes (keepPress, player.js)');
+    assert.match(watch, /const go = [^\n]*\n[^\n]*\n {4}if \(player\.pressed\) player\.playPressed\(\);/, 'and Play pressed before it has come plays it as it comes (keepPress, player.js)');
     assert.match(watch, /if \(!waiting\) \{[^}]*\n {8}waiting = true;\n {8}playable\(false\);\n {8}requestAnimationFrame\(draw\);\n {6}\}/);
   });
 
@@ -1816,9 +1816,9 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(!watched(1000, 1000 + 60000), 'not for a minute: nobody is');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /for \(const kind of \['pointerdown', 'keydown', 'wheel', 'scroll', 'input'\]\) addEventListener\(kind, touch, \{ capture: true, passive: true \}\);/);
-    assert.match(watch, /const asked = waited && pressed && may, itself = asked && \(document\.hidden \|\| watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays');
+    assert.match(watch, /const asked = waited && pressed && may, itself = asked && returns\(\) && \(document\.hidden \|\| watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays, where it is an ordinary question (come-back.test.js)');
     assert.match(watch, /says\.textContent = waited && !itself \? readySaid : '';/, 'waiting, it says Press Play, as a reel not asked for does');
-    assert.match(watch, /else if \(itself\) whenSeen\(go\);[^\n]*\n {4}else if \(asked\) chime\(\);\n/, 'and chimes only where it would have played its sound anyway');
+    assert.match(watch, /else if \(itself\) come\(\);[^\n]*\n {4}else if \(asked && !document\.hidden\) chime\(\);\n/, 'and chimes only where it would have played its sound anyway');
     // the chime: two quiet notes, its sound let go after
     const made = [];
     class Sound {
@@ -1968,7 +1968,7 @@ describe('passing a reel on', () => {
     assert.doesNotThrow(() => sayInRow({ textContent: '' }, 'alone'), 'a line in no row');
     const kept = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.doesNotMatch(kept, /says\.textContent =/, 'every word Keep says, through sayInRow');
-    assert.equal(kept.match(/sayInRow\(says, /g).length, 5);
+    assert.equal(kept.match(/sayInRow\(says, /g).length, 6);
   });
 
   it('says Link copied under the button, not on it, the theatre\'s too', () => {
@@ -4820,8 +4820,8 @@ describe('a reel being made', () => {
     // where the press on the page before does not carry over (Safari), a press on this one while it is made lets it, only for a reel asked for
     assert.match(watch, /const woken = \(\) => \{\n {4}if \(!waiting \|\| !pressed \|\| may\) return;\n {4}player\.unlock\(\);\n {4}may = true;\n {2}\};/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
-    assert.match(begin, /if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n {4}else if \(itself\) whenSeen\(go\);/, 'not in a tab nobody is looking at');
-    assert.match(begin, /else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/, 'a poster pressed in Your reels, as before');
+    assert.match(begin, /if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n {4}else if \(itself\) come\(\);/, 'not in a tab nobody is looking at');
+    assert.match(begin, /else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) come\(\); \}\);/, 'a poster pressed in Your reels, as before');
   });
 });
 
@@ -6114,6 +6114,31 @@ describe('the head of Easier reading and of the other panels', () => {
     }
   });
 
+  it('keeps a choice under the finger as its letters come, unless they have moved on in the panel by then', async () => {
+    const heard = {}, dataset = {}, saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+    let grown = 0, come;
+    const dialog = { scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; }, querySelector: () => ({ addEventListener() {} }) }, label = { getBoundingClientRect: () => ({ top: 200 + grown - dialog.scrollTop }) };
+    try {
+      Object.assign(globalThis, {
+        document: { documentElement: { dataset }, getElementById: (id) => (id === 'comfort' ? dialog : null), querySelectorAll: () => [], fonts: { get ready() { return new Promise((done) => { come = done; }); } } },
+        localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, addEventListener() {}, dispatchEvent() {}
+      });
+      startComfort();
+      for (const [moves, at] of [[() => {}, 240], [() => { heard.wheel(); dialog.scrollTop = 500; }, 500], [() => { heard.touchmove(); dialog.scrollTop = 90; }, 90]]) {
+        Object.assign(dialog, { scrollTop: 0 });
+        grown = 0;
+        heard.change({ target: { name: 'font', value: 'opendyslexic', closest: () => label } });
+        moves();
+        grown = 240;   // the words above it in the new letters
+        come();
+        await new Promise((done) => { setImmediate(done); });
+        assert.equal(dialog.scrollTop, at);
+      }
+    } finally {
+      for (const [key, was] of Object.entries(saved)) { if (was) Object.defineProperty(globalThis, key, was); else delete globalThis[key]; }
+    }
+  });
+
   it('keeps what was chosen in another tab, and follows it there and back', () => {
     // two hunters, 24 Dec 2026: the biggest letters, chosen in one tab, went as blue paper was chosen in another
     const saved = Object.fromEntries(['document', 'localStorage', 'addEventListener', 'dispatchEvent'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -6356,14 +6381,14 @@ describe('a poster pressed in Your reels', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /try \{ pressed = askedToPlay\(sessionStorage, id\); \}/);
     assert.match(watch, /const mayPlay = pressed \? player\.soundAllowed\(\) : Promise\.resolve\(false\);/, 'asked while the reel is fetched');
-    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n {4}if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n[^\n]*\n {4}else if \(asked\) chime\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/);
+    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n[^\n]*\n {4}if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n[^\n]*\n {4}else if \(asked && !document\.hidden\) chime\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) come\(\); \}\);/);
   });
 
   it('shows no Play for the moment before it starts: the page is marked before it is drawn, and unmarked as soon as it is known', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(css, /html\[data-asked\] \.watch \.reel-big \{ visibility: hidden; \}/);
     assert.match(watch, /mayPlay\.then\(\(may\) => \{ if \(!may\) unasked\(\); \}\);/, 'the browser will not: Play is back at once');
-    assert.match(watch, /else if \(pressed\) mayPlay\.then\(\(yes\) => \{ if \(yes\) \(document\.hidden \|\| watched\(touched, performance\.now\(\)\) \? whenSeen\(go\) : chime\(\)\); \}\);/, 'and where the reel is ready before the browser has answered, it starts when it does');
+    assert.match(watch, /else if \(pressed\) mayPlay\.then\(\(yes\) => \{ if \(yes\) \(document\.hidden \|\| watched\(touched, performance\.now\(\)\) \? come\(\) : chime\(\)\); \}\);/, 'and where the reel is ready before the browser has answered, it starts when it does');
     assert.match(watch, /mayPlay\.then\(unasked\);/, 'started, or waiting after all');
   });
 });

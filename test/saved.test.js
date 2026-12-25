@@ -965,6 +965,24 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(told, ['danger', 'danger', 'ordinary', null, 'child', 'ordinary', 'child', 'child'], 'and a promise that nobody will be left out is nobody\'s cry only where he has said that it is ordinary');
   });
 
+  it('of a letter in a photo, is told to whoever made it as an ordinary one only where Claude has read it so, for its reel to start by itself as they come back', async () => {
+    // a hospital's letter about a scan is only a worry, and is on their list: that alone had it read itself out as the phone was unlocked (25 Dec 2026)
+    let says = null;
+    const { reels, server } = service('fine', { general: () => false, momentOf: async () => says }), local = await listening(server), told = [];
+    for (const [claude, typed] of [['ordinary', 'ordinary'], ['everyday', 'ordinary'], ['worry', 'ordinary'], ['unsure', 'ordinary'], [null, 'ordinary'], ['ordinary', 'child'], ['street', 'ordinary']]) {
+      says = null;
+      const { id, key } = await (await tryWith(local, { notes: ['how do trams work'] })).json();
+      await server.written();
+      await reels.idle();
+      await reels.update(id, { from: { what: 'picture' }, momentAsked: typed });
+      says = claude;
+      await reels.judge(id, 'made', 'The letter asks you to come in on Monday.', { given: true });
+      const play = async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).fine;
+      told.push([await play({ 'x-reel-key': key }), await play({})]);
+    }
+    assert.deepEqual(told, [[true, undefined], [true, undefined], ...Array(5).fill([undefined, undefined])]);
+  });
+
   it('is asked again of what was typed where only what the reel says is known, and then the list has its name', async () => {
     // a question typed while Claude was down was "Your reel" for good, so nobody could tell which was which (24 Dec 2026)
     let clock = Date.UTC(2026, 11, 24, 12), away = true, asked = 0;

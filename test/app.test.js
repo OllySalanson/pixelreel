@@ -12,6 +12,7 @@ import { fuzzOver, scenesOn, tunedTo } from '../site/js/aerial.js';
 import { BACK_MS, BACK_WAIT_MS, deviceName, deviceOf, pagesAmong, startBack } from '../site/js/app.js';
 import { CHANNELS, DRAWINGS } from '../site/js/channels.js';
 import { forgetReel, isKept, keepAgain, KEEP_WORDS, KEPT, keepReel, keptReels, KEPT_HERE_SAYS, keptWords, letGoOf, LOOK_MS, LOOK_SOON_MS, LOOKED, lookOver, OPENS_MS, opensOffline, reelPoster, startKept } from '../site/js/kept.js';
+import { AWAY } from '../site/js/mine.js';
 import { SHARED, sharedWords, takeShared } from '../site/js/shared.js';
 import { KEPT_BEFORE } from '../site/js/stored.js';
 import { createKit } from '../src/kit.js';
@@ -749,6 +750,19 @@ describe('a reel kept on the device', () => {
     await assert.rejects(ask(`/r/${ID}/play.json`), 'so there is nothing to play it from, with no internet');
   });
 
+  // a reader of the code, 25 Dec 2026: the reel saved for school went, page and all, as the school's own filter said "not found"
+  it('is kept where something other than the service says "not found"', async () => {
+    const { world, tell, visit, ask, hands } = withReel();
+    await tell('install');
+    await keepReel(ID, hands);
+    for (const path of [`/r/${ID}`, `/r/${ID}/play.json`]) world.site[path] = { status: 404, body: PAGE('This website is not for school') };
+    for (const answer of [visit(`/r/${ID}`), ask(`/r/${ID}/play.json`)]) {
+      await answer;
+      await answer.settled();
+      assert.ok(await isKept(ID, hands));
+    }
+  });
+
   it('is forgotten as its page says there is no reel here, and only then', async () => {
     const { world, tell, visit, hands } = withReel();
     await tell('install');
@@ -766,6 +780,7 @@ describe('a reel kept on the device', () => {
     world.online = true;
     // its maker deleted it: a deleted reel's page never asks for its play.json
     world.site[`/r/${ID}`] = { status: 404, body: PAGE('No reel here'), headers: { 'cache-control': 'no-store' } };
+    world.site[`/r/${ID}/play.json`] = { status: 404, body: '{"state":"gone"}' };
     const told = visit(`/r/${ID}`);
     assert.equal(await titleOf(await told), 'No reel here');
     await told.settled();
@@ -830,6 +845,77 @@ describe('a reel kept on the device', () => {
           await settle();
           assert.deepEqual([says(), await isKept(ID, hands)], [[KEEP_WORDS, 'Taken off this computer.'], false]);
         });
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  it('is let go of, with the words that said it was saved, where nobody asked for it and it turns out to be on no list', async () => {
+    const { hands, caches } = withReel();
+    const had = ['caches', 'window'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    try {
+      for (const byHand of [false, true]) {
+        await onPage(`<body><div id="watch" data-watch="${ID}"></div><button id="watch-keep"><span class="on">${KEEP_WORDS}</span><span>Take it off</span></button><p id="watch-keep-says"></p></body>`,
+          { address: `/r/${ID}`, answer: (path, body, init) => hands.get(path, init) }, async ({ $, document }) => {
+            set('caches', caches); set('window', globalThis);
+            Object.assign(navigator, { userAgent: '', serviceWorker: { ready: Promise.resolve() } });
+            document.documentElement.dataset.app = byHand ? 'off' : 'on';   // on the home screen every reel is kept without asking
+            startKept();
+            const watch = document.getElementById('watch');
+            watch.dispatchEvent(new Event('reelready'));
+            await settle();
+            if (byHand) $('watch-keep').dispatchEvent(new Event('click'));
+            await settle();
+            assert.deepEqual([$('watch-keep-says').textContent, await isKept(ID, hands)], [KEPT_HERE_SAYS, true]);
+            watch.dataset.away = '';
+            watch.dispatchEvent(new Event('reelaway'));   // Claude's word, seconds later (watch.js)
+            await settle();
+            assert.deepEqual([$('watch-keep-says').textContent, await isKept(ID, hands)], [byHand ? KEPT_HERE_SAYS : '', byHand]);
+          });
+      }
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  // a reader of the code, 25 Dec 2026: in a private window it was there, and every press said Pixel Reel could not be reached
+  it('is not offered where this browser can keep nothing, or has nothing to open it with', async () => {
+    const had = ['caches', 'window'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    const never = { open: async () => { throw Object.assign(new Error('The operation is insecure.'), { name: 'SecurityError' }); } }, worker = { ready: Promise.resolve() };
+    try {
+      for (const [has, stores] of [[undefined, withReel().caches], [worker, never], [worker, withReel().caches]]) {
+        await onPage(`<body><div id="watch" data-watch="${ID}"></div><button id="watch-keep" data-coming><span class="on">${KEEP_WORDS}</span><span>Take it off</span></button><p id="watch-keep-says"></p></body>`,
+          { address: `/r/${ID}`, answer: () => ({}) }, async ({ $, document }) => {
+            set('caches', stores); set('window', globalThis);
+            Object.assign(navigator, { userAgent: '', serviceWorker: has });
+            startKept();
+            document.getElementById('watch').dispatchEvent(new Event('reelready'));
+            await settle();
+            assert.deepEqual([Boolean($('watch-keep').hidden), 'coming' in $('watch-keep').dataset], [has !== worker || stores === never, false]);
+          });
+      }
+    } finally {
+      for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
+    }
+  });
+
+  // somebody's own trouble is on no list till they say so. One saved by hand while it was still an ordinary reel to the page stood on the page for no internet by its name
+  it('is shown by name on the page for no internet, unless it is a reel that is on no list', async () => {
+    const scenes = ['one', 'two'].map((say) => ({ title: say, caption: say, say, picture: { type: 'big', text: 'TEA' } })), service = reelOnService(ID)[`/r/${ID}/play.json`];
+    const { hands, caches } = withReel({ [`/r/${ID}/play.json`]: { ...service, body: JSON.stringify({ ...JSON.parse(service.body), reel: { format: 'pixelreel/1', title: 'Your gas bill', scenes } }) } });
+    const had = ['caches', 'window', 'IntersectionObserver', 'ResizeObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    await keepReel(ID, hands);
+    try {
+      for (const away of [false, true]) {
+        await onPage('<body><section id="kept" hidden><ul data-kept></ul></section></body>', { address: '/offline', answer: () => ({}) }, async ({ $, document }) => {
+          set('caches', caches); set('window', globalThis); for (const name of ['IntersectionObserver', 'ResizeObserver']) set(name, class { observe() {} unobserve() {} disconnect() {} });
+          Object.assign(navigator, { userAgent: '', onLine: false, serviceWorker: { ready: Promise.resolve() } });
+          if (away) localStorage.setItem(AWAY, JSON.stringify([{ id: ID, key: 'k1' }]));
+          startKept();
+          await settle();
+          assert.deepEqual([Boolean($('kept').hidden), document.querySelector('ul').children.length, await isKept(ID, hands)], [away, away ? 0 : 1, true]);
+        });
+      }
     } finally {
       for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }

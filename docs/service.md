@@ -632,6 +632,9 @@ critic's last look at its pictures and has them timed to the voice (and, only wh
   it, and only while the page can be seen and someone is at it: pressed, scrolled or typed in
   during the last minute (`WATCHED_MS` in `site/js/watch.js`; 20 seconds until 16 Dec 2026, which asked
   a visitor who waited as told to press Play), or coming back to its tab.
+  Once the page has been out of sight, as when a phone locks, and nobody has pressed anything on it
+  since, that is so only of a reel known to be nobody's own trouble (`Moment.returns` in `site/js/quiet.js`),
+  and only for five minutes (`BACK_MS`): whoever picks the phone up next may be the person it is about (25 Dec 2026).
   Otherwise it waits with its Play and a soft chime, played only where its sound would have
   been, says it is ready (decided after the 12 Dec 2026 usability test). Chrome lets it, as the press on the page before
   carries over (checked with Chrome's own rule and finger taps). Safari does not carry a press
