@@ -2498,9 +2498,8 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   #plans-title { font-size: 4.3cqi; }
   .sofa-lead { font-size: 1.25rem; }
 }
-@media (min-height: 60rem) { @container plans (width >= 1500px) {
+@media (min-height: 60rem) { @container plans (width >= 1600px) {
   .sofa { --cell: 5px; --film: 5px; --ends: 6rem; }
-  #plans-title { font-size: 4.2cqi; }
   .sofa-lead { font-size: 2rem; }
   .seat-many { font-size: 1.75rem; }
   .seat-price { font-size: 1.5rem; }
@@ -2519,7 +2518,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat { padding-top: 1rem; }
 } }
 /* a folding phone opened and held sideways: the words beside the screen, so that the prices are on the first screen */
-@media (30rem < height <= 45rem) { @container plans (720px <= width < 1000px) {
+@media (30rem < height <= 53rem) { @container plans (800px <= width < 1000px) {
   .sofa { --cell: 3px; --film: 2px; --tall: 80; grid-template-columns: auto minmax(0, 1fr); padding-top: 0.75rem; }
   :is(#plans-title, .sofa-lead) { grid-column: 2; margin-left: 2.6cqi; }
   #plans-title { font-size: 4.3cqi; }
