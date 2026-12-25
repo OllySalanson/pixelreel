@@ -41,7 +41,7 @@ The first three are under the [SIL Open Font License](https://openfontlicense.or
 The licences in full are in the picture bank's
 [notices](https://github.com/OllySalanson/pixelreel/blob/main/bank/notices.md).
 
-## What reads a file, and hears you
+## What opens a PDF, and writes down what you say
 
 - **[PDF.js](https://mozilla.github.io/pdf.js/)** by Mozilla opens a PDF you put in the box, under the
   [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

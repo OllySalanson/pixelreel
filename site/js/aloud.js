@@ -29,6 +29,8 @@ const UNSEEN = new Set(['SCRIPT', 'STYLE', 'SVG', 'CANVAS', 'NOSCRIPT', 'BUTTON'
  * stop). Takes a node of the page, or anything shaped like one.
  */
 export function placedWords(node) {
+  // what this phone is not shown is not read either: "Open Safari" and "Chrome", one of them out of sight, was read as "Open SafariChrome" (25 Dec 2026)
+  const unseen = (part) => typeof getComputedStyle === 'function' && getComputedStyle(part).display === 'none';
   const letters = [], at = [];
   const put = (letter, from) => { letters.push(letter); at.push(from); };
   const untrail = () => { while (letters.at(-1) === ' ') { letters.pop(); at.pop(); } };
@@ -43,7 +45,7 @@ export function placedWords(node) {
     }
     if (part.nodeType !== 1) return;
     const tag = String(part.tagName).toUpperCase();
-    if (UNSEEN.has(tag) || part.hidden || part.getAttribute?.('aria-hidden') === 'true' || part.classList?.contains('sr-only')) return;
+    if (UNSEEN.has(tag) || part.hidden || part.getAttribute?.('aria-hidden') === 'true' || part.classList?.contains('sr-only') || unseen(part)) return;
     for (const child of part.childNodes ?? []) walk(child);
     if (!BLOCKS.has(tag) || !letters.length) return;
     untrail();

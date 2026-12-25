@@ -1335,12 +1335,13 @@ export const shredSays = ({ door = null, other = null } = {}) => ({
  * front door and its till (`door`, Door.page or null) and who reads (`narrators`, `usual`). An answer of a few words is said big in its room and on the board over them all, so it is never a sentence.
  */
 export function houseSays({ here = false, door = null, narrators = [], usual = 'peter' } = {}) {
-  const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual);
+  const { free, till } = door ?? {}, said = doorWords(door), costs = tillWords(till ?? null), voices = narratorsHtml(narrators, usual), asked = till?.from && door.signUp;
   return {
     // the number that are free, wherever there is one and more can be paid for, as "Free to try" left people asking how many
-    costs: till?.from && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
-    costsmore: till?.from && door.signUp
-      ? `${offerSays(free) ? 'With a free account: just an email. ' : ''}Want more? From ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
+    costs: asked && offerSays(free) ? `${free.most} free every ${free.period}.` : `${costs.freefact}.`,
+    // and that they want an account, but not to start: with the number alone, whoever had made one was surprised to be asked (25 Dec 2026)
+    costsmore: asked
+      ? `${offerSays(free) ? `That is with a free account. ${NO_SIGN_UP_YET}. ` : ''}Want more? From ${till.from.join(' or ')} a month. <a href="/plans">See the prices</a>`
       : `${costs.freemore} ${said.noaccount}`,
     checks: here ? 'An AI writes it.' : 'Claude, an AI, writes it.',
     // what the wait itself says (reels.js), as new reels on the live site played 10 to 14 seconds after the press (23 Dec 2026)
@@ -1349,8 +1350,8 @@ export function houseSays({ here = false, door = null, narrators = [], usual = '
     readers: voices ? `\n    <details class="floor-voices">\n      <summary>Choose who reads yours</summary>\n${voices}\n    </details>` : '',
     sees: here ? 'The AI that reads it.' : 'Claude does.',
     // a letter's pasted words are kept beside its reel (cutNote, reels.mjs), so "never" is a photo's and a file's alone
-    nophotos: here ? 'We never keep a photo or a file of it. Paste the words, and its first lines are kept until you delete the cartoon. ' : '',
-    pen: here ? ' There is a pen for it under your photo.' : '',
+    nophotos: here ? 'We never keep a photo or a file of it. If you paste the words, the start of them is kept until you delete the cartoon. ' : '',
+    pen: here ? ' On a photo, a black pen helps you.' : '',
     sharing: here ? ' Ask "Why is the sky blue?", and others may get the same cartoon. Never one made from your letter.' : '',
     deletereel: here ? 'Delete it any time, on the device you made it on.' : 'Ask Claude to delete it any time, in the chat where it was made.'
   };
