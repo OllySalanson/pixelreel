@@ -2234,6 +2234,9 @@ half a minute's wait and a few cents, the same reel for every visitor. Now
   (`Saved.alongside`, `Reels.follow`), and nothing more is paid for or counted; where that reading
   fails or is deleted, they have the kept reel as it is. Somebody who chose the voice never joins a
   reading begun for somebody who did not, which may give way to the kept voice.
+- **One of the answers' films costs nothing to somebody who chose no voice** (25 Dec 2026). It is given at once in the first of
+  these voices that has every line of it as it stands today: the one from nearer home, the usual one, Peter's. Never in two
+  voices. Peter has them all, as every line put right is read before a release ([A line put right](#a-line-put-right)).
 - **Somebody who chose no voice is never kept waiting for one** (18 Dec 2026). They are read to
   by a voice from nearer home ([Speechify's voices](#speechifys-voices)), which they did not ask
   for, so a kept reel is read afresh for them only where that can begin this moment
@@ -2470,6 +2473,13 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
 - **A caption alone** (an entry with no `say`) is right in every reel at once, those handed out before too, as nobody has to read it.
 - **Its drawn answer says the new line too**: change `says` in `answers/draw/<name>.mjs` and run `npm run answers -- <name>`
   (`test/mends.test.js` asks). A reel with the line as it was still has that picture.
+- **Peter reads it before the release, and it is kept with the drawings** (`answers/voice`, `service/spoken.mjs`, 25 Dec 2026):
+  run `npm run voices answers/voice` after a line is put right, which reads only what is new. `test/spoken.test.js` fails until it has
+  been, so no release goes out with a film on the wall that has a line to wait for: the first press of "Why does honey never go off?"
+  once stood on "This line is still being recorded" for 15 seconds, and 60 of the 80 films had such a line. A film first read by somebody
+  else (`WHOLE` there) is kept whole, as a line of his in the middle of hers would be two voices. `npm run live-check` names any film
+  that still has a line nobody has read. His recordings from before every narrator was [as loud as the next](voices.md#how-loud-it-is) are
+  brought to the same loudness as they are first asked for, and kept beside themselves so (`Saved.soundOf`).
 - **Look the fact up first**, and hear the line before and the line after it. A line put right again is read again by itself. Once a reel is made again,
   its entries do nothing, and may go.
 

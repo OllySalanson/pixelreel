@@ -5,7 +5,10 @@
 // A line put right, or a new name in WHOLE, is read by `npm run voices answers/voice`, which reads only what is new and takes away what is said no more
 // (docs/voices.md, "The answers' own lines"). test/spoken.test.js fails until it has been, so no release goes out with a line to wait for.
 import { readFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { clipFile, evened } from '../scripts/voices.mjs';
 import { lastingOf } from './lasting.mjs';
 import { MENDS } from './mends.mjs';
 
@@ -23,4 +26,22 @@ export function spoken(folder = HERE) {
   try { manifest = JSON.parse(readFileSync(new URL('manifest.json', folder), 'utf8')); } catch { /* none kept: each is read as it is first asked for */ }
   const files = new Set(manifest.clips.map(({ file }) => file));
   return { manifest, sound: async (file) => (files.has(file) ? readFile(new URL(file, folder)).catch(() => null) : null) };
+}
+
+/**
+ * The clips of `manifest` under the names they have at the loudness of today. One made before every narrator was as loud as the next (scripts/loudness.mjs)
+ * has the name its recording is kept under as `quiet`: Peter's of then are a third as loud, so one of his lines beside one of today would make anybody jump.
+ */
+export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => (clip?.file && clip.file === clipFile(clip.text, manifest, null) ? { ...clip, file: clipFile(clip.text, manifest), quiet: clip.file } : clip));
+
+/** The recording `bytes`, as loud as the rest. */
+export async function louder(bytes) {
+  const dir = await mkdtemp(join(tmpdir(), 'pixelreel-loud-')), [was, now] = ['was.mp3', 'now.mp3'].map((name) => join(dir, name));
+  try {
+    await writeFile(was, bytes);
+    await evened(was, now);
+    return await readFile(now);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
