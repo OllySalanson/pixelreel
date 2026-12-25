@@ -257,6 +257,7 @@ export class Saved {
     this.keeping = new Set();
     this.away = 0;         // until when kept reels are handed out as they are, as Speechify could not read one (AWAY)
     this.improving = new Set();   // the kept reels a better one is being made for, by key (improve())
+    this.doing = new Map();       // what is being done once for everybody who asked for it (once())
     this.reading = new Map();     // the kept reels being read afresh in another voice, by where that reading is to be kept: { id, chosen } (hand())
     this.asked = new Map();       // the typed questions whose reel is being written now, by key and reader: { id, of } (lead())
     this.index = new Map();   // every question a reel is kept for, by its key, for matching by meaning (listed())
@@ -555,7 +556,7 @@ export class Saved {
     const under = `${copied}${mended.mark(copy.reel)}.${narrator}`, of = anew ? { ...entry, taught: mended.taught(copy.reel, entry.taught) } : entry;
     for (const who of new Set(entry.example && !chosen ? [narrator, this.reels.usual, 'peter'] : [narrator])) {
       if (who === own && !anew) return asIs();
-      const whole = `${copied}${mended.mark(copy.reel)}.${who}`, read = (await this.json(`${whole}/${READING}`)) ?? (await this.piece(entry, of, words, who, whole)), before = read ? await this.handOut(entry, whole, read, options) : null;
+      const whole = `${copied}${mended.mark(copy.reel)}.${who}`, read = (await this.json(`${whole}/${READING}`)) ?? (await this.once(whole, () => this.piece(entry, of, words, who, whole))), before = read ? await this.handOut(entry, whole, read, options) : null;
       if (before) return before;
     }
     const name = new RegExp(`\\b${languageName(own)}\\b`);
@@ -574,17 +575,18 @@ export class Saved {
 
   /**
    * Kept `entry`'s reel `raw`, `of` being what is known of it, in the voice of `who`, put together `under` from what they have read of it before and what is kept with the answers' drawings
-   * (readings()): nothing is read aloud for it, and nobody waits. What is known of it, as of a reading that was kept (READING), or null where a line of it has yet to be read.
+   * (readings()): nothing is read aloud for it, and nobody waits. What is known of it, as of a reading that was kept (READING), or null where a line of it has yet to be read,
+   * or cannot be made as loud as the rest just now: it is kept for good, so never with a quiet line in it. It is marked as handed out here (HANDED), once for everybody pressing it.
    */
   async piece(entry, of, raw, who, under) {
     const readings = await this.readings(entry), [had = null] = rested(readings, raw.scenes.map(({ say }) => say), [who]);
     if (!had?.clips.every(Boolean)) return null;
-    const clips = [...new Set(had.clips)], sounds = await readEach(clips, ({ file }) => this.soundOf(had, file));
+    const clips = [...new Set(had.clips)], sounds = await readEach(clips, ({ file }) => this.soundOf(had, file, { quietly: false }));
     if (!sounds.every(Boolean)) return null;
     const manifest = { ...readings.find((one) => one.who === who).manifest, clips: clips.map(({ quiet: _, ...clip }) => clip) }, reel = paceReel(raw, manifest);
     const known = { ...Object.fromEntries(['title', 'scenes', 'topic', 'missing', 'taught', 'facts', 'example'].filter((key) => of[key]).map((key) => [key, of[key]])), seconds: lengthOf(reel, manifest) };
     await Promise.all(clips.map(({ file }, i) => this.store.put(`${under}/audio/${file}`, sounds[i])));
-    for (const [name, value] of [['reel.json', reel], ['audio/manifest.json', manifest], [READING, known]]) await this.store.put(`${under}/${name}`, JSON.stringify(value));   // the last says it is whole
+    for (const [name, value] of [['reel.json', reel], ['audio/manifest.json', manifest], [HANDED, { since: new Date(this.now()).toISOString() }], [READING, known]]) await this.store.put(`${under}/${name}`, JSON.stringify(value));   // the last says it is whole
     return known;
   }
 
@@ -944,18 +946,18 @@ export class Saved {
     if (!entry) return null;
     const copy = `${SAVED}/${entry.key}/${entry.at}`, raw = await this.json(`${copy}/reel.json`), mark = raw ? this.reels.mended.mark(raw) : '';
     for (const at of [...new Set([...narrators.filter(Boolean), '']).values()].map((who) => (who ? `${copy}${mark}.${who}` : copy))) {
-      const clips = evenly(await this.json(`${at}/audio/manifest.json`)), mine = lines.map((line) => clips.find(({ text }) => text === line));
+      const clips = this.played(await this.json(`${at}/audio/manifest.json`)), mine = lines.map((line) => clips.find(({ text }) => text === line));
       if (mine.length && mine.every(Boolean)) return { at, clips: mine };
     }
     return null;
   }
 
-  /** Every reading kept of `entry`'s reel, the one it was made with too, whether or not its lines have been put right since: [{ who, manifest, at, clips }], `who` read it, its manifest and the folder of it in the store, and its recordings (evenly()).
+  /** Every reading kept of `entry`'s reel, the one it was made with too, whether or not its lines have been put right since: [{ who, manifest, at, clips }], `who` read it, its manifest and the folder of it in the store, and its recordings (played()).
    * Peter's have what he has read that is kept with the answers' drawings too, and where he has read none of it that is his reading, in no folder of the store. */
   async readings(entry) {
     const copied = `${SAVED}/${entry.key}/${entry.at}`, keys = await this.store.list(`${SAVED}/${entry.key}`), lists = '/audio/manifest.json';
     const at = keys.filter((key) => key.startsWith(copied) && key.endsWith(lists)).map((key) => key.slice(0, -lists.length)).filter((folder) => folder === copied || keys.includes(`${folder}/${READING}`));
-    const read = await Promise.all(at.map(async (folder) => { const manifest = await this.json(`${folder}${lists}`); return manifest && { who: readerOf(manifest), manifest, at: folder, clips: evenly(manifest) }; }));
+    const read = await Promise.all(at.map(async (folder) => { const manifest = await this.json(`${folder}${lists}`); return manifest && { who: readerOf(manifest), manifest, at: folder, clips: this.played(manifest) }; }));
     const all = read.filter(Boolean), { manifest } = this.ours, who = readerOf(manifest);
     if (!manifest.clips.length) return all;
     if (!all.some((one) => one.who === who)) all.push({ who, manifest, at: null, clips: [] });
@@ -981,15 +983,32 @@ export class Saved {
     return { who: best.who, at: best.at, clips: clips.filter(Boolean), whole: clips.every(Boolean), id };
   }
 
-  /** The recording `file` of `voice` (voiceOf(), voiceSoFar() or one of readings()), or null. One made when Peter was quieter is brought to the loudness of the rest, once, and kept beside itself so. */
-  async soundOf(voice, file) {
+  /**
+   * The clips of `manifest` as soundOf() plays them: by their names of today (evenly()), and one that is kept with the answers' drawings is that recording, and lasts as
+   * long as it. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
+   */
+  played(manifest) {
+    return evenly(manifest).map((clip) => this.ours.manifest.clips.find(({ file }) => file === clip?.file) ?? clip);
+  }
+
+  /** What `work` comes to, done once for everybody who asks for it by `key` while it is being done: thirty pressing one film together each made all of it, and the bucket takes one name about once a second. */
+  once(key, work) {
+    if (!this.doing.has(key)) this.doing.set(key, work().finally(() => this.doing.delete(key)));
+    return this.doing.get(key);
+  }
+
+  /** The recording `file` of `voice` (voiceOf(), voiceSoFar() or one of readings()), or null. One made when Peter was quieter is brought to the loudness of the rest, once, and kept beside itself so; where it cannot be, it is given as it was, or not at all where not `quietly`. */
+  async soundOf(voice, file, { quietly = true } = {}) {
     const { quiet } = voice.clips.find((clip) => clip?.file === file) ?? {}, at = `${voice.at}/audio`;
     const has = (await this.ours.sound(file)) ?? (voice.at ? await this.store.get(`${at}/${file}`) : null) ?? (voice.id ? await this.reels.file(voice.id, `audio/${file}`) : null);
     const was = has || !quiet ? null : await this.store.get(`${at}/${quiet}`);
     if (!was) return has;
-    const now = await this.even(was).catch((err) => { this.log(`saved: ${at}/${quiet} is as quiet as it was: ${err.message}`); return null; });
-    if (now) this.afterwards(() => this.store.put(`${at}/${file}`, now), 'a recording could not be kept as loud as the rest');
-    return now ?? was;
+    const now = await this.once(`${at}/${file}`, async () => {
+      const loud = await this.even(was);
+      this.afterwards(() => this.store.put(`${at}/${file}`, loud), 'a recording could not be kept as loud as the rest');
+      return loud;
+    }).catch((err) => { this.log(`saved: ${at}/${quiet} is as quiet as it was: ${err.message}`); return null; });
+    return now ?? (quietly ? was : null);
   }
 
   /**

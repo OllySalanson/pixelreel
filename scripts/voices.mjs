@@ -193,11 +193,12 @@ function runFfmpeg(ffmpeg, args, failed) {
   });
 }
 
-/** Writes recording `was` to `to` as loud as the rest (loudness.mjs): one made before every narrator was. */
+/** Writes recording `was` to `to` as loud as the rest (loudness.mjs): one made before every narrator was. Gives how loud it was, or null where that could not be told, and it is as it was. */
 export async function evened(was, to) {
-  const ffmpeg = findFfmpeg(), level = levelled(await loudnessOf(ffmpeg, was));
+  const ffmpeg = findFfmpeg(), loud = await loudnessOf(ffmpeg, was), level = levelled(loud);
   if (level) await runFfmpeg(ffmpeg, ['-y', '-i', was, '-af', level, '-ac', '1', '-b:a', RELEVELLED, to], `ffmpeg could not level ${was}`);
   else copyFileSync(was, to);
+  return loud;
 }
 
 /** How long an audio file lasts, in seconds, worked out by decoding it with ffmpeg. */
