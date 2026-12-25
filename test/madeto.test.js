@@ -26,7 +26,7 @@ describe('being made to marry, or to be cut (madeto.js)', () => {
     for (const words of [
       'what is forced marriage', 'what is fgm', 'how do arranged marriages work', 'can i marry my cousin', 'who can marry you in a church', 'should i marry my boyfriend', 'my girlfriend wants to get married', 'why did henry viii get married six times',
       'my mum is making me go to my cousins wedding', 'my mum wants me to do a speech at the wedding and i dont want to', 'who does juliets dad want her to marry', 'my nan got married at 18', 'im 12 and my sister is getting married what do i wear',
-      'my mum says my hair will be cut this summer', 'my mum says my pocket money will be cut', 'i got cut from the team', 'they cut our bus this summer', 'my mum had me cut the cake', 'is my son too old to be circumcised', 'i cut my finger when i was making tea'
+      'my mum says my hair will be cut this summer', 'my mum says my pocket money will be cut', 'i got cut from the team', 'they cut our bus this summer', 'my mum had me cut the cake', 'is my son too old to be circumcised', 'i cut my finger when i was making tea', 'my sister has cut herself really deep and wont go to hospital'
     ]) assert.ok(!['marry', 'cut'].includes(troubleIn(words)), `${words}: ${troubleIn(words)}`);
   });
 
