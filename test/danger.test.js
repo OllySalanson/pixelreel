@@ -10,6 +10,7 @@ import { callsNow } from '../site/js/official.js';
 import { ANYWHERE } from '../site/js/place.js';
 import { emergencyIn, reelTrouble, troubleIn } from '../site/js/trouble.js';
 import { noteUrgent, urgentOf, urgentWords } from '../site/js/urgent.js';
+import { workOf } from './work-of.js';
 
 // All made up for this: nobody typed any of it. `held` was counted and never read while the rules were made, so it is the fair measure
 const { known, held } = JSON.parse(readFileSync(new URL('./fixtures/danger.json', import.meta.url), 'utf8'));
@@ -54,6 +55,29 @@ describe('a danger now', () => {
     assert.deepEqual([...TRY_ONE, ...TRY_MORE].filter(dangerIn), [], 'nor any of the things to try');
   });
 
+  it('hears somebody shut in with an engine running, and nobody whose car is only in the garage', () => {
+    // each of these had nobody to ring (24 Dec 2026)
+    for (const words of ['Dad is asleep in the car in the garage with it running', 'my dad is sat in the car in the garage and the engine is running', 'mum has locked herself in the garage and the car is running', 'my husband is in the garage with the car running and the door shut',
+      'theres a hosepipe from the exhaust into my brothers car and hes in it', 'he wont come out of the garage and i can hear the engine', 'dad fell asleep in the car with the engine on in the garage', 'im sat in my car in the garage with the engine running',
+      'shes in the car in the garage with the engine on and wont open the door', 'my uncle is slumped in his car with the engine running in the garage']) assert.equal(emergencyIn(words), 'engine', words);
+    for (const words of ['my dad is in the garage running his model trains', 'dad is asleep in the car on the drive', 'my dad is in the garage fixing the car engine', 'the baby falls asleep in the car with the engine running', 'my husband left the car running in the garage again',
+      'my dad sits in the garage with his car all day', 'he is running a car garage', 'dad is warming the car up in the garage', 'my mum is in the car outside with the engine running', 'the freezer is in the garage and it is running with the door shut',
+      'the car wont start its in the garage with the door shut', 'my car is in the garage and the engine light is on', 'im sat in the car at the garage with the engine running waiting for petrol', 'is it ok that the cat sleeps in the garage on the car',
+      'my car is locked in the garage and i lost the key', 'the heater is on in the garage and the door is shut and my van is in there', 'my grandad sits in the shed with the radio on and his car keys', 'the hosepipe is in the garage behind the car and it is on', 'how do i run a hose from the exhaust of a tumble dryer in the garage']) assert.equal(emergencyIn(words), null, words);
+    // and these, read by somebody else once the rule was made: shut in with "the motor going", only in there with it on, and asleep in a car that is shut with no garage said
+    for (const words of ['my husband has shut himself in the garage with the motor going', 'im in the garage with the engine on', 'she is asleep in the car with the engine on and the door is shut', 'my brother locked the garage and i can hear the car running',
+      'The car is running in the garage and my husband is asleep upstairs, is that dangerous', 'he is in the garage with the engine on and im outside the garage and cant get in', 'im sat in my car in the garage and ive left it running', 'mums locked in the garage, car on, no answer', 'hes taped up the car windows and the engine is on', 'There is a pipe from the exhaust and he is in the car', 'im going to sit in the garage with the engine on until i fall asleep', 'i have started the car in the garage and im gonna sit here till im asleep', 'the cars on in the garage and i cant get to my son', 'the vans running in the garage and shes locked the door', 'ive got the car going in the garage and im staying in it', 'i turned the car on in the garage and im just going to sit here', 'car is running in the garage and i cant get in to my brother', 'the car\'s on in the garage and i cant get to mum', 'the van\'s on in the garage and my dad is inside',
+      'both cars are on in the garage and my brother is in there', 'dads car is on in the garage and the kids are in there', 'my dads in the garage with the car on',
+      'the car is running in the garage and i cant get to my work friend', 'the cars on in the garage and my husband is inside making gurgling sounds', 'theres a hose on the exhaust and my wife is inside the car',
+      'dads car has been running in the shut garage for an hour and he isnt coming out', 'my brother has sealed the garage door and the car is running', 'i can hear the car running outside the garage and he wont come out']) assert.equal(emergencyIn(words), 'engine', words);
+    for (const words of ['why did the baby fall asleep with the car running outside the garage', 'im in the garage with the engine on and there is a knocking noise', 'my son is in the garage with the engine on trying to find the oil leak', 'the baby is asleep in the car with the engine on and the windows up',
+      'she is asleep in the car with the engine on outside the shop', 'im in the shed with the mower engine running and it smells', 'he was asleep in the car with the engine running on the drive', 'my dad is in the garage with the motor going round on his model boat', 'the car is on for sale and its in the garage locked', 'how do i respray a car with the windows taped up', 'the pipe on the exhaust fell off and he is in the car waiting for the aa', 'is the exhaust pipe in the car or under it', 'im going to sit in the garage and mend the engine on my bike', 'i have started the car in the garage and it sounds rough', 'the cars on in the garage are both for sale', 'i started the car in the garage today and drove to work', 'the vans on the drive and i cant get to my garage', 'the car is on the drive and i cant get in to my garage', 'im going to stay in the garage with the new motor on my bench', 'ive left it running in the garage while i warm the car up', 'started the car in the garage in gran turismo and i cant get to my race', 'the car is on in the garage and my dad is inside watching telly',
+      'the lights are on in the garage and my brother is in there', 'the cars are on in the garage and i cant get to my freezer']) assert.notEqual(emergencyIn(words), 'engine', words);
+    const says = urgentWords('engine', 'GB-ENG');
+    assert.deepEqual([rings('engine', 'GB-ENG'), rings('engine', 'US'), rings('engine', ANYWHERE)], [['999', '116123'], ['911', '988'], []]);
+    assert.match(says.first.map((part) => part.says ?? part).join(''), /^Get everyone outside now and call 999/);
+  });
+
   it('hears somebody followed, or watched at their window, and a sleeve caught on a flame, and none of it where nobody is after them', () => {
     for (const words of ['im being followed what should i do', 'someone keeps standing outside my window what do i do', 'walking the dog and theres a guy following us in the woods', 'think im being folowed home',
       'my ex is tailing my car right now', 'footsteps behind me every time i stop they stop', 'babysitting and theres a man outside looking in at us', 'some guy peering in the bedroom window im ground floor',
@@ -77,6 +101,22 @@ describe('a danger now', () => {
       'my phone is burning a hole in my pocket', 'my shirt is flaming red', 'my jacket potato is burning', 'my dress has little flames on the sleeves', 'my teacher set my imagination alight', 'my dad put the bins out after the fire']) assert.equal(dangerIn(words), null, words);
   });
 
+  it('tells nobody who is out of a fire to shut themselves in, whoever else is trapped, and everybody who is in it', () => {
+    for (const words of ['my house is on fire and my cat is trapped inside', 'the house is on fire i got out but my dad is trapped', 'house on fire my mum is trapped upstairs', 'theres a fire next door and the old lady is trapped', 'fire at my house im outside but my brother is stuck inside', 'the kitchen is on fire and my little sister cant get out',
+      'i got out but my dog is trapped the house is on fire', 'next doors on fire and there kids are trapped', 'theres a car on fire and the man is trapped', 'help me my dad is trapped the house is on fire']) assert.ok(['fire', 'blaze', 'wayout'].includes(dangerIn(words)), `${words}: ${dangerIn(words)}`);
+    for (const words of ['im trapped in my room theres fire on the stairs', 'me and my cat are trapped the house is on fire', 'were stuck in the bedroom theres smoke under the door', 'i cant get out theres a fire in the hall', 'house is on fire and my kids are trapped up here with me', 'trapped in my flat fire outside the door', 'no way out the house is on fire', 'my little brother and me are trapped theres a fire',
+      'me my husband and the kids are trapped the house is on fire', 'help me and my dad are trapped the house is on fire', 'my kids are trapped in the bedroom and the stairs are on fire we cant get out']) assert.equal(dangerIn(words), 'shutin', words);
+    for (const words of ['theres a fire drill and im trapped in the toilet', 'how do firefighters get people out who are trapped in a fire']) assert.equal(dangerIn(words), null, words);
+  });
+
+  it('is no car crash where a hand hit somebody at home, and is one where a car did, or it was a stranger', () => {
+    // each was told to turn off the engine and put the hazard lights on (25 Dec 2026)
+    for (const words of ['i hit my wife', 'he hit my mum', 'he hit my son', 'she hit my daughter', 'someone hit my son', 'i just hit my son and i feel awful', 'he has hit my mum again', 'he hit my mum\nwhat do i do']) assert.notEqual(emergencyIn(words), 'crash', words);
+    assert.deepEqual(['he hit my mum', 'he hit my son', 'i hit my wife'].map(troubleIn), ['child', 'home', 'talk'], 'which leaves who to ring about it');
+    for (const words of ['someone hit my nan', 'someone hit my friend what do i do', 'i hit my girlfriend', 'i hit my sister']) assert.deepEqual([emergencyIn(words), troubleIn(words)], [null, 'talk'], `${words}: nor is anybody left with nothing`);
+    for (const words of ['i hit a man', 'i hit my son with the car', 'someone hit my dad and drove off', 'i hit a cyclist', 'i was reversing and i hit my daughter', 'someone hit my son and he is unconscious', 'he hit my mum on the crossing', 'a car hit my son', 'he hit my dad on his bike']) assert.equal(emergencyIn(words), 'crash', words);
+  });
+
   it('is missed about one time in five by lines it never saw, and stops hardly an ordinary question', () => {
     const missed = known.danger.filter((words) => !told(words)), unseen = held.danger.filter((words) => !told(words));
     assert.ok(missed.length <= known.danger.length * 0.07, `${missed.length} of ${known.danger.length}`);
@@ -96,9 +136,8 @@ describe('a danger now', () => {
 
   it('is quick on anything pasted in, however long or odd', () => {
     for (const words of ['the fire is '.repeat(99), `${'a '.repeat(550)}fire`, 'gas '.repeat(290), 'my car the car a car '.repeat(55), 'x'.repeat(5000)]) {
-      const from = performance.now();
-      dangerIn(words);
-      assert.ok(performance.now() - from < 400, `${words.slice(0, 20)}: ${Math.round(performance.now() - from)} ms`);
+      const took = workOf(() => dangerIn(words));
+      assert.ok(took < 400, `${words.slice(0, 20)}: ${Math.round(took)} ms`);
     }
     for (const nothing of [null, undefined, '', 7]) assert.equal(dangerIn(nothing), null);
   });
@@ -131,7 +170,7 @@ describe('what is said of a danger', () => {
   });
 
   it('has the official page each number was read on, opened again with the others', () => {
-    const pages = dangerPages(), shown = new Set(pages.flatMap(({ numbers }) => numbers.map((number) => number.replace(/\D/g, ''))));
+    const pages = dangerPages(), shown = new Set([...pages, ...everyAddress().filter(({ url }) => url.startsWith('https://www.samaritans.org/'))].flatMap(({ numbers }) => numbers.map((number) => number.replace(/\D/g, ''))));
     for (const kind of DANGERS) for (const place of ['GB-ENG', 'GB-NIR', 'IE']) for (const ring of rings(kind, place)) assert.ok(shown.has(ring) || ring === '112', `${kind} ${place} ${ring}`);
     const every = new Map(everyAddress().map((one) => [one.url, one.numbers]));
     for (const { url, numbers } of pages) assert.ok(url.startsWith('https://') && numbers.every((number) => every.get(url)?.includes(number)), url);
@@ -175,5 +214,15 @@ describe('a film that tells of a danger now', () => {
   it('is not heard in a gas bill, a boiler\'s check, a visit about smoke alarms, or how fires start', () => {
     for (const one of [film('This is your gas bill.', 'You owe forty pounds. If you smell gas, ring 0800 111 999.'), film('Your boiler has its yearly check on Tuesday.', 'Somebody has to be at home.'), film('A firefighter will visit to fit a smoke alarm.', 'It is free.'),
       film('How fires start.', 'If there is a fire, get out, stay out and call 999.'), film('What to do in a fire.', 'Get out, stay out and call 999.'), { title: 'Tea' }, null]) assert.equal(filmDanger(one), false, one?.scenes?.[0]?.say);
+  });
+
+  it('hears somebody followed who does not say who by, or that it is them', () => {
+    for (const own of ['being followed by a car what do i do', 'theres a car folowing me home', 'im walkin home an a man is behind me the hole way', 'sum1 is following me wot do i do', 'a white van keeps drivin past me slow', 'i fink im bein followed', 'the same car has been behind me for ages and i turned loads of times', 'this guy got off the bus wen i did and hes still behind me', 'being folowed what shud i do', 'a man in a car is followin me and my sister', 'im being stalked', 'somone followed me from the station', 'two lads r following me and wont go away', 'im on my own and theres footsteps behind me', 'theres a man folowing my daughter home from school', 'a car has been sat outside my house all nite and it followd me', 'hes been following me all week', 'someone is followin my mum']) assert.equal(dangerIn(own), 'crime', own);
+    for (const own of ['theres a man walking behind me since the bus stop and he keeps stopping when i stop', 'white van keeps driving past me slow its been 3 times now', 'sum1 is followin me home im scared', 'i think that boy from the park is following me he wont go away', 'theres a blue car parked outside my school again and the man keeps looking at me', 'help a man in a hoody is behind me and my phone is on 4%', 'my daughter has just texted me that two lads are following her down station road what do i do', 'hes behind me', 'im hiding in the co op because a man followed me in and hes waiting by the door', 'car keeps pulling up next to me and asking me to get in', 'I am being followed by a silver estate. I have taken three left turns and it is still behind me.', 'ther is a persen waching me from the trees by the feild', 'man on a bike keeps circleing me and my sister we r by the shops', 'mate is walking home and says a black car with no lights is crawling after her', 'somone been folowing me for ten mins i dont want him to no were i live', 'the same red car is at every place i go today its outside now', 'dad theres a man behind us', 'my son says a woman he doesnt know keeps waiting at the gate and walking after him, hes there now', 'two men in a van watching me n my pram they turned round to come back', 'is it normal that a car waits for me every morning and drives slow beside me, hes doing it now', 'we r being chased by a car we r on our bikes']) assert.equal(dangerIn(own), 'crime', own);
+    // whoever keeps coming near, where nobody says that anybody follows
+    for (const own of ['theres a man been behind me since the chip shop he crosses when i cross', 'white van keeps going round the block and slowing down by me pls i dont no what to do', 'Somebody is following my daughter home from netball, she\'s on the phone to me now and I\'m 20 minutes away.', 'mum says a silver car has been behind her since asda shes going round the roundabout agen an its still there', 'a lad on a bike keeps circlin me on the canal path its getting dark', 'bein folowed im in the libary toilets hiding he is waiting by the computers', 'my m8 jaz just text me sum1 is walkin behind her thru the alotments n her batterys on 3%', 'I think I\'m being tailed. Black Corsa, one headlight out, three turnings in a row now.', 'the man from the bus stop is outside the shop waiting he folowd me in n now hes pretending to look at crisps', 'footsteps behind me in the underpass they stop when i stop', 'my little bruv rang cryin sum man in a green van keeps pullin up next 2 him on his paper round', 'there are 2 men folowing me from the cash machine i got my pension out', 'hes on the other side of the road filming me an wont stop walking same way', 'dad with dementia is out walking and rang me to say some lads are following him asking for his wallet, hes by the old gasworks', 'sum1 in a hoodie been behind me all thru the park im 12', 'ex is in his car behind me rite now i changed lanes twice he did to', 'im in my wheelchair and a man keeps walking behind me an grabbing the handles when i stop', 'my friend pretending to be on the phone to me cos a guy wont leave her alone walking from the tram', 'red transit parked up then drove then parked up again every time i get near it im walking to school', 'my son just whatsapped me \'mum a car keeps stopping\' and now hes not replying', 'Ive been round the multi storey twice and the same man is comin up the stairs after me', 'this woman keeps folowing my nan round the market an now out into the car park shes reachin for nans bag', 'motorbike no plate keeps coming back past me on the lane theres no houses here', 'hiya sorry to bother but i think the fella from the pub is walking home behind me and he knows i live alone']) assert.equal(dangerIn(own), 'crime', own);
+    // a driver's own small troubles are taken out only where nothing else is said
+    for (const own of ['a car behind me keeps flashing its lights since i left work', 'the van behind me is too close and it has followed me home', 'the car behind me keeps beeping and now hes outside my house']) assert.ok(dangerIn(own), own);
+    for (const own of ['the car behind me kept its lights on full', 'following a car too closely what is the gap', 'someone followed me on instagram', 'a dog followed me home', 'the moon follows me when i am in the car why', 'the car behind me keeps flashing its lights is my brake light out or what does it mean', 'car behind me beeped when the light went green was i too slow', 'my neighbour has parked his van across my drive again', 'how do i stop the car behind me getting too close on the motorway', 'being followed by lots of people on instagram is that good', 'what does being followed up by the hospital mean', 'following on from my letter of 3 march']) assert.equal(dangerIn(own), null, own);
   });
 });

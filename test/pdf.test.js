@@ -79,6 +79,14 @@ describe('how a page is laid out', () => {
     assert.match(pageLines({ items, width: 595 }), /^Gas {5,}£12\.00\nPower {5,}£30\.50$/);
   });
 
+  it('has what stands beside the letter beside it, on a line with nothing else too', () => {
+    // a panel's own line was put at the page's edge, in the middle of the letter's sentence (24 Dec 2026)
+    const at = (text, x, y) => ({ text, x, y, wide: text.length * 5, high: 10, level: true });
+    const lines = pageLines({ items: [at('You do not have to pay the', 40, 100), at('Phone 01273 000000', 400, 107), at('late fee of £45.', 40, 114)], width: 595 }).split('\n');
+    assert.deepEqual([lines[0], lines[1].trim(), lines[2]], ['You do not have to pay the', 'Phone 01273 000000', 'late fee of £45.']);
+    assert.match(lines[1], /^ {65}Phone/);
+  });
+
   it('keeps words written in pieces together, and a small raised "th" with its number', () => {
     const items = [piece('the 4', 40, 100), piece('th', 70, 97, { wide: 8, high: 8 }), piece('of May', 81, 100)];
     assert.equal(pageLines({ items, width: 595 }), 'the 4th of May');

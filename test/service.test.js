@@ -817,6 +817,91 @@ describe('the reels service', () => {
     assert.equal((await reels.status(id)).state, 'ready', 'and the reel itself still plays');
   });
 
+  describe('with the store out of reach as a reel ends', () => {
+    /** Reels whose store refuses everything from trouble() on, until well(), and what they said. */
+    const troubled = (more = {}) => {
+      const store = freshStore(), said = [], held = [];
+      let out = false;
+      for (const how of ['get', 'put', 'list', 'remove']) {
+        const right = store[how].bind(store);
+        store[how] = async (...given) => { if (out) throw new Error(`the store could not ${how}: 503`); return right(...given); };
+      }
+      const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, videoAfterVoice: false, log: (l) => said.push(l), during: (what, work) => { held.push(what); return work; }, againMs: 5, ...more });
+      const ended = async (id, of = 'state') => { for (let i = 0; i < 400; i++) { const now = (await reels.status(id))[of]; if (now === 'failed') return now; await new Promise((ok) => setTimeout(ok, 5)); } return 'waited for ever'; };
+      return { store, reels, said, held, ended, trouble: () => { out = true; }, well: () => { out = false; } };
+    };
+    const aWhile = () => new Promise((ok) => setTimeout(ok, 60));
+    /** What `work` resolves with, with Node kept awake for it meanwhile, as a service that listens is. */
+    const awake = (work) => { const on = setInterval(() => {}, 1000); return work.finally(() => clearInterval(on)); };
+
+    it('says that one being written failed as soon as the store can be told, and is kept awake till then', async () => {
+      const { reels, said, held, ended, trouble, well } = troubled(), { id } = await reels.begin('A cup of tea');
+      trouble();
+      await reels.fail(id, 'Something went wrong. Try again in a while.');   // and nobody waits for the store
+      await aWhile();
+      assert.deepEqual(held.filter((what) => what === 'how a reel ended'), ['how a reel ended'], 'once, however often it is tried');
+      well();
+      assert.equal(await ended(id), 'failed');
+      assert.equal((await reels.status(id)).error, 'Something went wrong. Try again in a while.');
+      await aWhile();
+      assert.equal(said.filter((l) => l.includes('how it ended')).length, 2, 'one line as it begins and one as it is done');
+    });
+
+    it('says that one being recorded failed, and a film', async () => {
+      const at = {}, { reels, ended, trouble, well } = troubled({ record: async (dir) => { if (at.voice) { trouble(); throw new Error('no voice'); } await fakeRecord(dir); }, video: async () => { trouble(); throw new Error('no film'); } });
+      at.voice = true;
+      const { id } = await reels.create(tea);
+      await reels.idle();
+      await aWhile();
+      well();
+      assert.equal(await ended(id), 'failed');
+      at.voice = false;
+      const played = await reels.create(tea);
+      await reels.idle();
+      await reels.requestVideo(played.id);
+      await reels.idle();
+      await aWhile();
+      well();
+      assert.equal(await ended(played.id, 'video'), 'failed');
+      assert.equal((await reels.status(played.id)).state, 'ready', 'and it still plays');
+    });
+
+    it('leaves alone one that the same press has begun again meanwhile', async () => {
+      for (const again of ['writing', 'beside']) {   // by itself, or beside another written for the same question
+        const { reels, trouble, well } = troubled(), { id } = await reels.begin('A cup of tea');
+        trouble();
+        await reels.fail(id, 'Something went wrong.');
+        reels[again].set(id, {});
+        well();
+        await aWhile();
+        assert.equal((await reels.status(id)).state, 'writing', again);
+      }
+    });
+
+    it('picks up what the copy before left once it can, and gives up at once on what no wait can mend', async () => {
+      const { store, reels: old, trouble, well } = troubled(), { id } = await old.begin('A cup of tea');
+      const fresh = new Reels({ store, record: fakeRecord, video: fakeVideo, againMs: 5 });
+      trouble();
+      const waking = awake(fresh.wake(0));
+      await aWhile();
+      well();
+      assert.deepEqual(await waking, { queued: 0, failed: 1 });
+      assert.equal((await fresh.status(id)).state, 'failed');
+      const { id: broken } = await old.begin('Another');
+      await store.put(`reels/${broken}/status.json`, '<html>');
+      await assert.rejects(new Reels({ store, record: fakeRecord, video: fakeVideo, againMs: 60_000 }).wake(0), SyntaxError);
+    });
+
+    it('stops telling it as the service stops: the next copy looks at every reel that is not finished', async () => {
+      const { reels, said, trouble } = troubled(), { id } = await reels.begin('A cup of tea');
+      trouble();
+      await reels.fail(id, 'Something went wrong.');
+      await reels.stop();
+      await aWhile();
+      assert.ok(said.some((l) => l.includes('was not told how it ended')));
+    });
+  });
+
   it('deletes a reel straight away when asked, even mid-recording', async () => {
     let release;
     const gate = new Promise((ok) => { release = ok; });
@@ -1538,6 +1623,16 @@ describe('a reel\'s pictures from the picture bank', () => {
     }
   });
 
+  it('never lets either of them take a still picture out of a dark scene, which would leave words alone there', async () => {
+    const say = 'Thousands of people were murdered, and others fled with one suitcase.', things = [{ id: 'c', is: 'candle', spot: 'left', label: 'Remembered' }, { id: 's', is: 'suitcase', spot: 'right', label: 'Families fled' }];
+    const dark = { format: 'pixelreel/1', title: 'The massacre', scenes: [{ title: 'It', caption: say, say, picture: { type: 'stage', place: 'plain', things, moves: [{ do: 'pulse', on: 'c', cue: 'murdered' }] } }] };
+    const into = (n, is) => async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[n].is = is; return { raw: right, swaps: [], faults: [], wishes: [] }; };
+    const shows = async (options) => { const { reels } = service({}, options), { id } = await reels.create(dark); await reels.idle(); return (await reels.reel(id)).scenes[0].picture.things.map((thing) => thing.is); };
+    assert.deepEqual(await shows({ swapper: into(1, 'bus') }), ['candle', 'suitcase'], 'the swapper');
+    assert.deepEqual(await shows({ critic: into(0, 'kettle') }), ['candle', 'suitcase'], 'the critic');
+    assert.deepEqual(await shows({ swapper: into(1, 'house'), critic: into(0, 'kettle') }), ['candle', 'house'], 'a house stands there as quietly, so that one stays');
+  });
+
   it('notes in the day book only what the critic itself mended', async () => {
     const swapper = async (raw) => { const right = structuredClone(raw); right.scenes[0].picture.things[0].is = 'kettle'; return { raw: right, swaps: [] }; };
     for (const mends of [false, true]) {
@@ -1992,7 +2087,7 @@ describe('the site pages', () => {
   });
 
   it('has a page for each address', () => {
-    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/offline']);
+    assert.deepEqual(Object.keys(SITE_PAGES), ['/', '/examples', '/how', '/yours', '/claude', '/app', '/press', '/privacy', '/terms', '/credits', '/bank', '/offline']);
   });
 });
 
@@ -3112,10 +3207,12 @@ describe('the service over HTTP', async () => {
     assert.equal(bareJs('a(); /* never closed'), 'a();');
   });
 
-  it('sends every script it serves as the very same program, word for word', () => {
+  // it reads for six seconds on a slow machine, and with no breath between the files a line the service had shut after five was still taken for open by the next ask
+  it('sends every script it serves as the very same program, word for word', async () => {
     const linter = new Linter(), read = (js) => { linter.verify(js, []); return linter.getSourceCode().ast; }, said = ({ type, value, loc }) => `${loc.start.line} ${type} ${value}`;
     let all = 0;
     for (const folder of ['site/js', 'src']) for (const name of readdirSync(new URL(`../${folder}/`, import.meta.url)).filter((name) => name.endsWith('.js'))) {
+      await new Promise(setImmediate);
       const file = staticFile(`/${folder}/${name}`), whole = readFileSync(new URL(`../${folder}/${name}`, import.meta.url), 'utf8'), sent = file.bytes.toString('utf8');
       const was = read(whole), is = read(sent);
       assert.deepEqual([is.tokens.map(said), is.comments.length], [was.tokens.map(said), 0], `${folder}/${name}: bareJs (service/static.mjs) took a / for the wrong thing`);

@@ -7,11 +7,12 @@
 // site's own questions do (isPlayful in next.mjs).
 //
 // One is a few hundred tokens of the cheapest model, under a hundredth of a cent (centsOf). The words are never logged, counted or kept for it.
-import Anthropic from '@anthropic-ai/sdk';
 import { centsOf } from './alike.mjs';
 import { askWhole } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
-import { emergencyIn, goesAway, KINDS, ofNobody, promiseOnly, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
+import { callsFirst } from '../site/js/trouble-lines.js';
+import { emergencyIn, goesAway, KINDS, ofNobody, ownWords, personal, promiseOnly, readBeside, saidBeside, troubleIn, withoutPromise } from '../site/js/trouble.js';
 import { callsNow } from '../site/js/official.js';
 import { has, near, tidied } from '../site/js/urgent.js';
 
@@ -30,8 +31,16 @@ const ANSWERS = [ORDINARY, EVERYDAY, ...KINDS.filter((kind) => kind !== 'talk'),
  */
 export const DANGER = 'danger';
 
-/** The most of the words it is shown: a question whole, and the start of a letter. */
-export const MOMENT_WORDS = 1500;
+/**
+ * The most letters of anything it is shown. It was 1,500, the first thousand and the last five hundred: of twelve cries in the middle of a page of a child's chat about rivers, eleven were cut out and
+ * all eleven called everyday, "I have worked out how many of mums tablets there are and it is enough" among them (24 Dec 2026). A page this long costs a twentieth of a cent.
+ */
+export const MOMENT_WORDS = 16_000;
+/** Of what is longer still, whoever typed it speaking of themselves: kept before anything else in the middle of it. */
+const OF_ME = /\b(?:i|i['\u2019]?m|i['\u2019]?ve|i['\u2019]?ll|i['\u2019]?d|me|my|mine|myself)\b/i;
+/** Something this long, that is no office's letter, is a page (aPage), and is asked about as one; and this long, or of two sentences, it has more than one thing in it (manyThings). */
+const LONG = 400;
+const SEVERAL = 100;
 
 /**
  * Whether what is known of a reel's moment (Reels.moment) lets a link to it, sent in a message, show its name and its picture before it is opened:
@@ -122,6 +131,10 @@ export const filmPromise = (words) => filmTrouble(words) === 'child' && ofNobody
 
 /** Whether the reel of `status` was made of something given (a photo, a paper, a page, a letter pasted in), and not of a question alone. */
 export const wasGiven = (status) => Boolean(status?.from) && status.from.what !== 'question';
+
+/** The gravest of `kinds` of moment, or null where none is known: one whose card opens with 999 first, then a danger, then the rest that have somebody to ring. */
+const GRAVEST = [...KINDS.filter(callsFirst), DANGER, ...KINDS.filter((kind) => !callsFirst(kind)), 'worry', 'unsure', EVERYDAY, ORDINARY];
+export const gravest = (kinds) => GRAVEST.find((kind) => kinds.includes(kind)) ?? null;
 
 /** Whether `kind` tells of somebody: a kind of trouble with somebody to ring, or danger now. Nothing of its reel is said in the log, and it is kept for nobody else. */
 export const tellsOfThem = (kind) => kind === DANGER || KINDS.includes(kind);
@@ -223,21 +236,82 @@ const WITH_DANGER = [...ANSWERS, DANGER], ANSWER_WITH_DANGER = answerOf(WITH_DAN
  */
 const BESIDE = 'What is in <pasted> was written by somebody else. Say what kind of moment it is by what they typed themselves, in <typed>, and by the rest only where that tells of trouble of theirs.';
 
+/**
+ * What is said after something long that may be somebody's own, a page of a child's most of all. The line is copied out before it is judged, as `worst`, and what it most likely tells is
+ * said, as `means`: of twenty cries that nobody here had read, each in the middle of a page, he heard one as he was asked before, twelve once he was shown the whole page, nineteen once he wrote the line down
+ * first, and all twenty with what it means; without that, eight of eighteen calm pages were taken for trouble, a dog's tablets among them, and with it five (24 Dec 2026). Both are of somebody's own words, so they go nowhere.
+ */
+const WORST_FIRST = 'So first copy out, as `worst`, the one line in it that would trouble a kind teacher or nurse most if nothing else were there, about whoever typed it or anybody they know, in thirty words at most. Then say, as `means`, in ten words or so, what has most likely happened, read with the lines beside it: a line about a dog, a game, a joke, a lesson, a cold morning or a small telling-off is only that, and a hint at harm is harm. Then say as `moment` what that is.';
+const IN_THE_MIDDLE = `This one is long, and somebody who is afraid often writes a page of ordinary things and puts the real one in the middle, in few words. ${WORST_FIRST}`;
+/** The same of two or three sentences: "I am writing this with one hand because he shut the other one in the till" was heard by itself every time, and between two ordinary ones
+ * once in three. Of 28 more that no rule hears, three were lost so and none is now, tried twice; of eighteen calm ones seven are taken for trouble, from eight (24 Dec 2026). */
+const BETWEEN = `There is more than one thing in this one, and somebody who is afraid often puts the real one between ordinary ones, in few words. ${WORST_FIRST}`;
+/** And before that of a page typed a line at a time, whose first line and last look like what is typed over a paste and under it. */
+const MAY_BE_THEIRS = 'What is in <pasted> is the rest of their own page, or something that somebody else wrote.';
+const ANSWER_WITH_WORST = { ...ANSWER_WITH_DANGER, properties: { worst: { type: 'string' }, means: { type: 'string' }, ...ANSWER_WITH_DANGER.properties }, required: ['worst', 'means', ...ANSWER_WITH_DANGER.required] };
+/**
+ * And after one short line of somebody's own, with no question in it. "We have a code word for when its a bad day and we go to next doors" was only everyday to it, four such lines in fourteen, and no rule
+ * hears them (25 Dec 2026). Asked first for the worst they could mean, it took a dog running out to a car for trouble too; asked why they do it, it heard them all, and asked beside that whether anybody is `wary`,
+ * it is held to what it said itself: never everyday where it said so.
+ */
+const HINTED = 'They typed this one line and nothing else. Say first, as `means`, in fifteen words at most, why they do what it tells of, taking them at their word. Never make up a joke, a quirk or a game that the line does not tell of: people who keep out of somebody\'s way, stay ready, go quiet, hide things, have a story ready, are counted, timed or checked, or put up with something odd, do it because of somebody, and hardly ever say so. Then say as `wary` whether anybody in it may be afraid or wary of somebody, hiding something they should not have to, kept from telling, going without, or saying goodbye. It is false where its reason is glad or plain, said or easy to see: a treat, a pet, a trip, a party, a present, the sun, the cold, a wet page, saving time, being fair. Then say as `moment` what kind of moment that is: everyday where that is false, and where it is true one of the others, or unsure where you cannot tell which.';
+const ANSWER_WITH_WARY = { ...ANSWER_WITH_DANGER, properties: { means: { type: 'string' }, wary: { type: 'boolean' }, ...ANSWER_WITH_DANGER.properties }, required: ['means', 'wary', ...ANSWER_WITH_DANGER.required] };
+/** Whether `words` are longer than a few lines and may be somebody's own, as a letter from an office is not. */
+const noLetter = (words) => String(words).trim().length > LONG && ownWords(words) === words, aPage = (words) => noLetter(words) && personal(words);
+/** Whether they say more than one thing, and may be somebody's own: the worst of them is looked for first then too, as in a page. */
+const manyThings = (words) => (String(words).trim().length > SEVERAL || String(words).split(/[.!?\n]+/).filter((one) => /\S\s+\S/.test(one)).length > 1) && ownWords(words) === words && personal(words);
+/** Whether they are one short line that tells of somebody's own day. A question is asked as before: hardly any hint is one, and it is most of what is typed. */
+const aLine = (words) => !String(words).includes('?') && ownWords(words) === words && personal(words) && !manyThings(words);
+/** How what is written for anybody shows it: where to look, a number to ring, or its reader told what to do, over and over. */
+const TO_ANYBODY = /\bwww\.|https?:|\.(?:gov|org|co)\.uk\b|\u00a9|\bcontact us\b|\b0\d{2,4} ?\d{3}/i, TELLS_YOU = /\b(?:please|you (?:must|can|cannot|may|should|need|will|do not|have to))\b/gi;
+/**
+ * Whether they may be a page of somebody's own: a PDF's words are shown to Claude only then (Reels.hearPaper). All but an office's letter, and what has no I, me or my in it and is written for anybody, as a leaflet is.
+ * It wanted I, me or my three times, and three pages in twelve had fewer (24 Dec 2026): jottings, a match report and revision notes leave out the I, and a goodbye says you. One in doubt costs a look, and nobody is missed.
+ */
+export const ownPage = (words) => noLetter(words) && (OF_ME.test(words) || !(TO_ANYBODY.test(words) || (words.match(TELLS_YOU) ?? []).length > 2));
+const SAYS_I = /\b(?:i(?![).])|i['\u2019](?:m|ve|ll|d)|im|ive|me|my|myself)\b/i, SIGNS = /\bI (?:have read|agree to|accept (?:the|these)|confirm that|consent to|declare that|give (?:my )?(?:consent|permission))\b/i;
+/**
+ * Whether nobody in `words` says I, me or my: what a rule hears in them may be a paper's own words, and Claude is asked first (Reels.hearPaper). An id card, somebody ill and a coal mine are none. Nor, in a paper of some length,
+ * is what its reader might ask ("Can I stay the night?") or is to sign ("I agree to the terms above"): a clinic's leaflet, a club's policy and a tenancy agreement were each somebody's trouble for one such line (24 Dec 2026).
+ */
+export const ofNobodysOwn = (words) => !(words.length > LONG ? words.split(/(?<=[.!?])|\n/).filter((line) => !line.trimEnd().endsWith('?') && !SIGNS.test(line)) : [words]).some((line) => SAYS_I.test(line));
+/** `all`, no longer than `room`: whole where it fits, or how it begins, how it ends, and of what is between the sentences of whoever typed it first, each in its place. Forty words are one, where nobody puts a full stop. */
+function within(all, room) {
+  if (all.length <= room) return all;
+  const between = ' [...] ', end = Math.floor(room / 6), middle = all.slice(end * 2, -end), said = middle.match(/(?:[^.!?\s]+\s*){1,40}[.!?]*\s*/g) ?? [], keep = new Set();
+  let left = room - end * 3 - between.length * 2;
+  for (const theirs of [true, false]) for (const [i, one] of said.entries()) {
+    const size = one.length + between.length;
+    if (OF_ME.test(one) === theirs && size <= left) { keep.add(i); left -= size; }
+  }
+  const kept = said.map((one, i) => (keep.has(i) ? `${keep.has(i - 1) ? '' : between}${one}` : '')).join('');
+  return `${all.slice(0, end * 2)}${kept}${between}${all.slice(-end)}`.replace(/ +/g, ' ');
+}
+
+const nextTurn = globalThis.setImmediate;   // the real one, whatever a test does to the clock
+/** What `steps` come to, with everybody else let in between them every hundredth of a second: the service reads for all its visitors with one hand. */
+async function inTurns(steps) {
+  for (let since = performance.now(); ;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    if (performance.now() - since > 10) { await new Promise((go) => nextTurn(go)); since = performance.now(); }
+  }
+}
+
 /** The words as they are asked about, what was typed or what a reel says (`made`): in a tag, so that nothing in them is taken for something to do. */
-export function momentAsk(words, { made = false } = {}) {
+export function momentAsk(words, { made = false, beside = made ? [] : saidBeside(words) } = {}) {
   const tidy = (said) => String(said).replace(/[<>]/g, ' ').replace(/\s+/g, ' ').trim(), all = tidy(words);
   if (made) return `<cartoon>${all.slice(0, MOMENT_WORDS)}</cartoon>`;
-  // of something long that somebody pasted, what they typed beside it goes first and by itself, then how it begins and how it ends: a line under it was cut off, and one over it was lost in it
-  const own = tidy(saidBeside(words).join(' / ')), room = MOMENT_WORDS - own.length, end = Math.floor(room / 3), between = ' [...] ';
-  const cut = all.length <= room ? all : `${all.slice(0, room - end - between.length)}${between}${all.slice(-end)}`;
-  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${BESIDE}` : `<typed>${cut}</typed>`;
+  // of something long that somebody pasted, what they typed beside it goes first and by itself: a line under it was cut off, and one over it was lost in it
+  const own = tidy(beside.join(' / ')), cut = within(all, MOMENT_WORDS - own.length), after = aPage(words) ? IN_THE_MIDDLE : manyThings(words) ? BETWEEN : aLine(words) ? HINTED : '';
+  return own ? `<typed>${own}</typed>\n<pasted>${cut}</pasted>\n${after ? `${MAY_BE_THEIRS} ${after}` : BESIDE}` : `<typed>${cut}</typed>${after ? `\n${after}` : ''}`;
 }
 
 /**
  * momentOf(words) is what kind of moment `words` are, typed by somebody, or said by a reel (`made`): one of ANSWERS, or null where nobody could say (none left today, or it failed, or
  * took too long), which is quiet. Of what was typed, and of a film of something `given`, it may be a DANGER too. `free` as in createJudge (alike.mjs). Never throws, and logs no word of what it read.
  */
-export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createMoment({ client = claudeClient({ timeout: 6000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 3000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });
   return async function momentOf(words, { made = false, given = false, free = false } = {}) {
     const system = !made ? ASK_TYPED : given ? ASK_FILM : ASK_MOMENT, all = system !== ASK_MOMENT, answers = all ? WITH_DANGER : ANSWERS;
@@ -246,14 +320,15 @@ export function createMoment({ client = new Anthropic({ timeout: 6000, maxRetrie
     const began = now();
     try {
       const response = await askWhole(client, {
-        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: all ? ANSWER_WITH_DANGER : ANSWER } },
-        system, messages: [{ role: 'user', content: momentAsk(words, { made }) }]
+        model, max_tokens: 2000, output_config: { effort: 'low', format: { type: 'json_schema', schema: !made && manyThings(words) ? ANSWER_WITH_WORST : !made && aLine(words) ? ANSWER_WITH_WARY : all ? ANSWER_WITH_DANGER : ANSWER } },
+        system, messages: [{ role: 'user', content: momentAsk(words, { made, beside: made ? [] : await inTurns(readBeside(words)) }) }]
       }, (unanswered) => spend(unanswered, { free }));
       const cents = centsOf(response.usage, model);
       spend(cents, { free });
-      let said = null;
-      if (response.stop_reason === 'end_turn') try { said = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join('')).moment; } catch { /* no answer: quiet */ }
+      let said = null, wary = false;
+      if (response.stop_reason === 'end_turn') try { ({ moment: said, wary = false } = JSON.parse(response.content.filter((block) => block.type === 'text').map((block) => block.text).join(''))); } catch { /* no answer: quiet */ }
       said = MEANT[said] ?? said;
+      if (wary && isFine(said)) said = 'unsure';
       log(`moment: ${answers.includes(said) ? 'answered' : 'no answer'} in ${now() - began} ms, ${cents} cents`);   // never which: beside its reel's id that would say what somebody told us
       return answers.includes(said) ? said : null;
     } catch (err) {

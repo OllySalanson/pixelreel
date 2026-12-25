@@ -180,6 +180,11 @@ When the service takes the reel (`Reels.pictured` in `service/reels.mjs`, `fill`
   picture the reel drew itself are left alone. The service's log says what gave way ("the
   kind the reel means, not a general picture: planet as earth"). A label naming a picture
   that is no kind of the thing changes nothing: "Lift" under a plane is the force, not a lift.
+- **Nothing from after its time** (24 Dec 2026, `service/then.mjs`): in a scene of long ago, what came later gives way to
+  what stood there before, free: our `ship`, a steamer, to the `sailing-ship`, tower blocks to a `village`, and a quay with a
+  container crane, a street with a red bus, a study with a laptop and a ward with screens to places with none of them. The
+  year is the last one the reel said, and goes on only into a scene told in the past; "today", "online" or steam ends it.
+  The table there (`CAME_LATER`) says the year each came: add a thing or a place to it when one is seen too early.
 
 ### Somebody named by what they do
 
@@ -570,7 +575,8 @@ Every picture, whoever draws it, goes the same way:
 1. **Drawn** in the house style from the brief, which `npm run bank -- brief` writes from the
    code itself (the palette, the size a reel may carry, the library's drawings to match), so
    it is never out of step: outlined in black, flat colours, a little shading, known from its
-   shape alone, no words, never a brand, a character or a real person. Drawings are written
+   shape alone, no words, never a brand, a character or a real person, and never a red cross on white
+   (it is the Red Cross's own, by law: first aid is white on green, `test/red-cross.test.js`). Drawings are written
    to a tray: a file with one drawing a line, anywhere outside `bank/`.
 2. **Checked for faults** (`npm run bank -- faults tray.jsonl`): rows of one length, letters
    the palette has, an outline, a size the stage can show, no empty edge.
@@ -690,9 +696,9 @@ under the MIT licence: "Copyright (c) 2013 Panayiotis Lipiridis", its full notic
 `bank/notices.md`, and each picture's `by` names it. `scripts/flags.mjs`
 (`COUNTRIES`, its words) draws each 4:3 flag on a canvas and gives each of the bank's pixels
 the colour most of its patch is, one of the flag's own, so nothing is blended; then outlines
-it on a pole, 24 by 23. Flags whose stars are too small for any pixel to be mostly star (the
-European Union, the United States, Venezuela, Honduras) are mended in its `SIMPLER`, by hand,
-in their own colours. After any change, look at all of them on one sheet before taking them:
+it on a pole, 24 by 23. Flags whose star, cross, crescent or crest is too fine for any
+pixel to be mostly line are mended in its `SIMPLER`, by hand, in their own colours: about sixty have an emblem
+drawn in `scripts/flag-emblems.mjs` (24 Dec 2026), and no two flags may come out alike. After any change, look at all of them on one sheet before taking them:
 
     npm run flags -- --out flags/                        # flags/flags.jsonl and flags/tray.jsonl
     npm run bank -- sheet flags/tray.jsonl --out flags.png
@@ -715,9 +721,19 @@ pass are taken, each looked at by eye first:
 - **Maps** of countries and continents, land in green and outlined, from Natural Earth's
   shapes (public domain) by way of the world-atlas package's 1:50 million shapes, leaving
   out small islands and far-off territories. Their `by` is "Natural Earth, by code". Borders
-  are drawn as they are on the ground, which some countries dispute. Most of those hard to
+  are drawn as they are on the ground, which some countries dispute; but Ukraine's has Crimea,
+  as the United Nations and the British government count it (24 Dec 2026). Most of those hard to
   know by their shape alone (Chile, Norway, Asia, 20 Dec 2026) are framed, as the map of
   Britain is drawn: the sea blue, the country green, the land round it pale.
+- **Israel and Palestine** are on one map, and Gaza and the West Bank have one each (24 Dec 2026): Israel in
+  turquoise, the West Bank and Gaza in orange, the Golan Heights pale, as the United Nations and the
+  British government count them. No side has the picture to itself: `map of israel` and `map of palestine`
+  both find the one of both.
+
+**A map labelled with a place the bank has a map of is that place's map** (`kinds` in `service/bank.mjs`):
+the plain `map` is a pretend one with a pin, and it stood for Gaza and Europe alike. A label with more in it,
+such as "Germany, 1933", keeps the plain one, since borders move, and so does a country in a scene that
+tells of a year before 1949. Continents and islands are the same shape in any year.
 
 The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
 pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'

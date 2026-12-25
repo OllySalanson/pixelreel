@@ -6,7 +6,7 @@ import { tidyLine, withLine } from '../../src/line.js';
 import { calm } from './calm.js';
 import { unreached } from './mine.js';
 import { clearOfKeyboard, KEYBOARD_LEAST } from './notes.js';
-import { submit } from './older.js';
+import { ANSWER_MS, FRESH, reach, submit, within } from './older.js';
 import { readReel } from './reels.js';
 import { tabStorage } from './stored.js';
 import { keepWords, TAB_WORDS_AT, wordsAt } from './unsent.js';
@@ -64,8 +64,10 @@ export async function sendLine({ id, key }, { scene, say, was }, { ask = fetch, 
   let res, answer;
   try {
     // keepalive: it is changed though they shut the page, or put the phone away, as it goes
-    res = await ask(`/r/${id}/line`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', 'x-reel-key': key }, body: JSON.stringify({ scene, say, was }) });
-    answer = await res.json();
+    await within(ANSWER_MS.money, async (signal) => {
+      res = await ask(`/r/${id}/line`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json', 'x-reel-key': key }, body: JSON.stringify({ scene, say, was }), signal });
+      answer = await res.json();
+    });
   } catch {
     throw Object.assign(new Error(unreached(online())), { lost: true });
   }
@@ -114,9 +116,9 @@ export const LOST_SAYS = 'Your link has the new words. Undo puts the old ones ba
 /**
  * Lets whoever made reel `id` (`key`) change its lines on its page, where `player` plays it: they press the words, under the picture or on a
  * scene under the reel (sheet.js), and type over them. `raw` is the reel as play.json gave it, and `were` what the lines changed before said, by
- * scene; `local` gives a recording's address on this page's own, and `onChange` is told how the reel is now, as the service answers.
+ * scene; `local` gives a recording's address on this page's own, `onSay` is told each line as it is sent, and `onChange` how the reel is now, as the service answers.
  */
-export function startLines({ player, id, key, raw, local, were = {}, onChange = () => {} }) {
+export function startLines({ player, id, key, raw, local, were = {}, onSay = () => {}, onChange = () => {} }) {
   const { root } = player, cap = root.querySelector('.reel-cap'), list = document.getElementById('sheet-list');
   // what each scene said before it was changed, here or on a visit before, to put it back; and where words being typed are kept, for a phone that drops the page while the right number is looked up
   const was = new Map(Object.entries(were).map(([scene, words]) => [scene - 1, words])), draft = `${TAB_WORDS_AT.line}${id}`, tab = tabStorage();
@@ -138,6 +140,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onChange = 
   const shown = () => (player.player && !player.intro ? state().index : null);
   const mark = () => {
     const at = shown();
+    if (at !== went) went = null;
     row.classList.toggle('is-off', at === null);
     root.classList.toggle('can-change', at !== null && !state().ended);   // the words of a scene: not what is said before Play, nor at the end
     back.hidden = at === null || !was.has(at);
@@ -150,9 +153,11 @@ export function startLines({ player, id, key, raw, local, were = {}, onChange = 
   async function change(at, say, words = DONE_SAYS) {
     const before = lineOf(reel.scenes[at]);
     player.unlock();   // in the press itself, or a phone would not let the new line be heard when it comes
+    onSay(say);   // what it may say of whoever wrote it, though it be turned away, or never get there (watch.js)
     const now = await sendLine({ id, key }, { scene: at + 1, say, was: before });
     take(at, before, now, words);
     player.hearScene(at);
+    went = at;
     onChange(now);   // what its end says, and what it was checked on (watch.js)
   }
 
@@ -263,11 +268,12 @@ export function startLines({ player, id, key, raw, local, were = {}, onChange = 
   /** After a change whose answer never came: if it went through all the same, the page says so, and shows what everybody with the link has. */
   async function asItIs(at, before) {
     try {
-      const now = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: { 'x-reel-key': key } })).json();
+      const { answer: now } = await reach(`/r/${id}/play.json`, { cache: 'no-store', headers: { 'x-reel-key': key, ...FRESH } });
       if (!open && now.reel && tidyLine(lineOf(now.reel.scenes[at])) !== tidyLine(before)) { take(at, before, now, LOST_SAYS); onChange(now); mark(); }
     } catch { /* still not reached: it is as it was the next time the page is opened */ }
   }
 
+  let went = null;   // the scene the page itself went to, its line just changed: a press there is for it, however long its new words took to come (24 Dec 2026)
   let hand = -Infinity;   // when the reel was last moved, or anything of the page's pressed, by whoever watches
   const byHand = (e) => { if (!row.contains(e.target)) hand = performance.now(); };
   root.addEventListener('pointerdown', byHand, true);
@@ -276,7 +282,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onChange = 
   into.addEventListener('click', () => {
     if (state().ended && list) { document.getElementById('sheet').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); return; }
     const at = shown();
-    start(at === null ? null : meantBy({ at, playing: state().playing, elapsed: player.player.elapsedMs, hand: performance.now() - hand }));
+    start(at === null ? null : meantBy({ at, playing: state().playing, elapsed: player.player.elapsedMs, hand: at === went ? 0 : performance.now() - hand }));
   });
   player.words.addEventListener('click', (e) => { if (root.classList.contains('can-change') && !root.classList.contains('is-full')) start(shown(), { pick: pressedWord(e) }); });
   back.addEventListener('click', async () => {
@@ -295,7 +301,7 @@ export function startLines({ player, id, key, raw, local, were = {}, onChange = 
   // every scene under the reel: its words are pressed there too, and changed in the player, with its picture over them
   const dress = () => {
     for (const [at, card] of [...(list?.children ?? [])].entries()) {
-      const words = card.querySelector('p:last-of-type');
+      const words = card.querySelector('p:not(.step-n)');   // and not what a letter says of it, under them (slip.js)
       if (words.querySelector('.sheet-line')) continue;
       const button = el('button', { type: 'button', className: 'sheet-line' }, pencil(), el('span', { textContent: words.textContent }));
       button.addEventListener('click', (e) => {
