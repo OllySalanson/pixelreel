@@ -15,14 +15,14 @@ import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
-import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, sendsThere, tellsThem } from './emergency.mjs';
+import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, opensWithIt, sendsThere, tellsThem } from './emergency.mjs';
 import { claudeClient } from './libraries.mjs';
 import { EMERGENCY } from './official.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { figuresIn } from './slips.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap, limitProblems } from './limits.mjs';
-import { warningsLost } from './warnings.mjs';
+import { warningsIn, warningsLost } from './warnings.mjs';
 import { callsNow } from '../site/js/official.js';
 import { countryOf } from '../site/js/place.js';
 import { emergencyIn, personal } from '../site/js/trouble.js';
@@ -257,7 +257,7 @@ export function wholeLine(was, mended, { own = false, sent = false } = {}) {
  */
 export function mendsOf(raw, lines, { held = false, own = false, sent = false, theirs = false, emergency = '' } = {}) {
   // a letter's line that softens an emergency is said anew, never kept with the mend after it (wholeLine): "Ring the clinic on Monday. Stay with her until the ambulance comes"
-  const words = [], refused = [], warnings = [], soft = (was) => theirs && emergency !== '' && SOFT.test(was.say ?? was.caption ?? '');
+  const words = [], refused = [], warnings = [], soft = (was) => theirs && emergency !== '' && SOFT.test(was.say ?? was.caption ?? '') && figuresIn(was.say ?? was.caption ?? '').every(({ is }) => is.startsWith('ring '));
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], given = {};
     for (const part of ['title', 'caption', 'say']) {
@@ -331,12 +331,14 @@ function stillShown(was, now) {
  */
 export function openingOn(emergency, raw, words, { beside = false } = {}) {
   const [was] = raw.scenes, mend = { ...words.find((one) => one.scene === 1), scene: 1 }, now = { title: was.title, caption: was.caption, say: was.say ?? was.caption, ...mend };
-  const saysSo = beside ? tellsThem(now.caption, emergency) : sendsThere(now.caption, emergency), opens = beside ? tellsThem(sentencesOf(now.say)[0], emergency) : sendsThere(now.say, emergency);
+  const saysSo = beside ? opensWithIt(now.caption, emergency) : sendsThere(now.caption, emergency), opens = beside ? opensWithIt(sentencesOf(now.say)[0], emergency) : sendsThere(now.say, emergency);
   if (opens && saysSo) return words;
   if (!saysSo) mend.caption = emergency;
   if (!opens) {
-    // nor is "You do not need A&E for this rash" said straight after it
-    const after = sentencesOf(now.say).filter((sentence) => sentence.trim() !== emergency && !(beside && sendsThere(sentence, emergency) && /\b(?:not|never|no need|only)\b|n['\u2019]t\b/i.test(sentence))), opening = () => `${emergency} ${after.join('')}`.trim();
+    // nor is "You do not need A&E for this rash" said straight after it; but "Call 999 now, and do not drive yourself" is
+    const forbids = (sentence) => warningsIn(sentence).some((warning) => NEVER_DO.test(warning) && !SOFTENS.test(warning));
+    const soothes = (sentence) => beside && sendsThere(sentence, emergency) && !tellsThem(sentence, emergency) && !forbids(sentence) && /\b(?:not|never|no need|only)\b|n['\u2019]t\b/i.test(sentence);
+    const after = sentencesOf(now.say).filter((sentence) => sentence.trim() !== emergency && !soothes(sentence)), opening = () => `${emergency} ${after.join('')}`.trim();
     while (after.length && !plays({ title: now.title, caption: mend.caption ?? now.caption, say: opening() })) after.pop();
     mend.say = opening();
   }

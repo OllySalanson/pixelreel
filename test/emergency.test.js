@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CALL_999, EMERGENCY, openingFrom, sendsThere, tellsThem } from '../service/emergency.mjs';
+import { CALL_999, EMERGENCY, openingFrom, opensWithIt, sendsThere, tellsThem } from '../service/emergency.mjs';
 import { createFactCheck, mendsOf, openingOn } from '../service/facts.mjs';
 import { LIMITS } from '../service/limits.mjs';
 import { formatGuide } from '../service/mcp.mjs';
@@ -137,6 +137,10 @@ describe('a question that is itself an emergency', () => {
     for (const said of ['Ring nine nine nine now.', 'Take her to A&E straight away.', 'Call 999 now, even if it feels mild.', 'Phone 999, not 111.', 'Go straight back to the nearest A&E now.', 'Get him to hospital now.']) assert.ok(tellsThem(said, NOW), said);
     for (const said of ['This is the letter about Mia\'s visit to A&E on 3 May.', 'You were seen in A and E.', 'Your blood pressure was 112 over 70.', 'You don\'t need A&E for this rash.', 'Only call 999 if she faints.', 'If she gets worse, call 999.', 'Go to A&E at 9am on 5 June.', 'If he smells gas, ring 0800 111 999.', 'You owe 999 pounds.']) assert.ok(!tellsThem(said, NOW), said);
     assert.ok(tellsThem('If she gets worse, call 999.', '', { ifs: true }) && tellsThem('Appelez le 15 maintenant.', 'Appelez le 15 ou allez aux urgences maintenant.'));
+    // a heart scan's own letter opened the film of somebody with a tight chest and a numb arm, and 999 was never said (a checker, 25 Dec 2026)
+    for (const said of ['Ring 999 now.', 'Please call 999.', 'Take her to A&E straight away.', 'Call 999 or go to A&E now.']) assert.ok(opensWithIt(said, NOW), said);
+    for (const said of ['This letter asks you to come to hospital for a heart scan.', 'Come to hospital for a scan.', 'Do you need to go to A&E?', 'Call 999 if she faints.', 'You were told to go to A&E now.']) assert.ok(!opensWithIt(said, NOW), said);
+    for (const said of ['If he cannot breathe, call 999.', 'If the rash does not fade, call 999.', 'If she does not wake, ring 999.']) assert.ok(tellsThem(said, '', { ifs: true }), said);
     const mend = async (was, now, { typed = 'my toddler just drank bleach', emergency = NOW, ...given } = {}) => {
       const reel = lips(); Object.assign(reel.scenes[1], { caption: was, say: was });
       const { found } = await judged(reel, { emergency, lines: [{ scene: 2, wrong: true, say: now, caption: now }] }, { content: 'The letter.', fetched: [], typed, ...given });
@@ -147,6 +151,13 @@ describe('a question that is itself an emergency', () => {
     assert.deepEqual(await mend('Ring the clinic on Monday, or see your GP.', 'While you wait for the ambulance, stay with her.', { sent: true }), ['While you wait for the ambulance, stay with her.', 0], 'said anew, not after the line that softens it');
     assert.deepEqual(await mend('You must reply by 3 March.', 'Bring your blue card with you.', { sent: true }), ['You must reply by 3 March. Bring your blue card with you.', 0]);
     for (const [was, now] of [['Go to A&E at 9am on 5 June.', 'Go to the eye clinic at 9am on 5 June.'], ['It is at 112 High Street.', 'It is at 12 High Street.']]) assert.deepEqual(await mend(was, now, { typed: 'when is my appointment', emergency: '' }), [now, 0], was);
+    assert.deepEqual(await mend('If he cannot breathe, call 999.', 'If he cannot breathe, ring the ward.', { typed: 'my son bumped his head, what do i watch for', emergency: '' }), ['If he cannot breathe, call 999.', 1]);
+    assert.deepEqual(await mend('Come to the hospital for your scan.', 'Come to the health centre for your scan on 5 May.', { typed: 'what do i need to do for my scan', emergency: '' }), ['Come to the health centre for your scan on 5 May.', 0]);
+    for (const [say, first] of [['This could be a heart attack. Call 999 now, and do not drive yourself.', `${NOW} This could be a heart attack. Call 999 now, and do not drive yourself.`], ['This letter asks you to come to hospital for a heart scan. It is on 5 May.', `${NOW} This letter asks you to come to hospital for a heart scan. It is on 5 May.`]]) {
+      const opens = lips(); Object.assign(opens.scenes[0], { caption: 'Come to hospital for a scan', say });
+      const [one] = (await judged(opens, { emergency: NOW, lines: [] }, { content: 'The letter.', fetched: [], typed: 'my chest is really tight and my left arm has gone numb' })).found.words;
+      assert.deepEqual([one.say, one.caption], [first, NOW]);
+    }
     const reel = lips(); Object.assign(reel.scenes[0], { caption: 'The rash', say: 'You do not need A&E for this rash. It came up on Monday.' });
     assert.equal((await judged(reel, { emergency: NOW, lines: [] }, { content: 'The letter.', fetched: [], typed: 'she wont wake up properly now' })).found.words[0].say, `${NOW} It came up on Monday.`);
   });

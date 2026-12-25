@@ -85,18 +85,28 @@ export function sendsThere(words, opening = '') {
 }
 
 /** An order to ring, or to go, for help: its verb, before the number or A&E. What another language says of it is not known here, so its number alone is one. */
-const [RING, GO] = [String.raw`\b(?:call|ring|dial|phone)\b(?: [\w']+){0,4}? (?:on )?`, String.raw`\b(?:go|get|take [\w']+|bring [\w']+|come)(?: [\w']+){0,3}? to (?:[\w']+ ){0,2}?(?:a ?& ?e|a and e|hospital)\b`];
-const NOT = /\b(?:not|never|nobody|without|no need)\b/, IFS = /(?<!\beven )\b(?:if|unless|only|when|once|should)\b/, BOOKED = /\b\d{1,2}[.:]\d{2}\b|\b\d{1,2} ?[ap]\.?m\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/;
+const [RING, GO] = [String.raw`\b(?:call|ring|dial|phone)\b(?: [\w']+){0,4}? (?:on )?`, String.raw`\b(?:go|get|(?:take|bring|drive|rush) [\w']+|come)(?: [\w']+){0,3}? to (?:[\w']+ ){0,2}?(?:(?:a ?& ?e|a and e)\b|hospital\b(?=.*\b(?:now|straight away|right away|at once|immediately)\b))`];
+const NOT = /\b(?:not|never|nobody|without|no (?:need|reason|longer)|rather than|too \w+)(?: (?:need|needs|have|has|had|to|should|must|ever|just|always|be|will|would|you|think))*\s*$/, IFS = /(?<!\beven )\b(?:if|unless|only|when|once|should)\b/, BOOKED = /\b\d{1,2}[.:]\d{2}\b|\b\d{1,2} ?[ap]\.?m\b|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b\d{1,2}(?:st|nd|rd|th)? (?:of )?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/;
 
+/** The order in `sentence`: its words (`said`), where in them it is (`told`, or null), and whether `opening` is in another language. An appointment at A&E on a day is none. */
+function orderIn(sentence, opening) {
+  const said = plain(sentence), number = numberIn(opening), foreign = Boolean(opening) && !/\b(?:call|ring|dial|phone|go)\b/i.test(opening);
+  const rings = new RegExp(`${foreign ? '' : RING}${NO_PART}(?:999|112|911|000${number ? `|${number}` : ''})${NO_COUNT}`).exec(said), goes = new RegExp(GO).exec(said);
+  const told = rings ?? (goes && !BOOKED.test(said.slice(goes.index)) ? goes : null);
+  return { said, foreign, told: told && !NOT.test(said.slice(0, told.index)) ? told : null };
+}
 /**
  * Whether a sentence of `words` tells somebody to ring 999 or go to A&E now (or the number of `opening`), which "You were seen in A&E", a blood pressure of 112 over 70 and "You don't need A&E" do not (25 Dec
- * 2026). Nor does one that hangs on an "if", but where `ifs` count; nor an appointment there.
+ * 2026). Nor does one that hangs on an "if", but where `ifs` count.
  */
-export const tellsThem = (words, opening = '', { ifs = false } = {}) => sentencesOf(String(words ?? '')).some((sentence) => {
-  const said = plain(sentence), number = numberIn(opening), foreign = opening && !/\b(?:call|ring|dial|phone|go)\b/i.test(opening);
-  const told = new RegExp(`${foreign ? '' : RING}${NO_PART}(?:999|112|911|000${number ? `|${number}` : ''})${NO_COUNT}`).exec(said) ?? (BOOKED.test(said) ? null : new RegExp(GO).exec(said));
-  return told !== null && !NOT.test(said.slice(0, told.index)) && (ifs || !IFS.test(said));
-});
+export const tellsThem = (words, opening = '', { ifs = false } = {}) => sentencesOf(String(words ?? '')).some((sentence) => { const { said, told } = orderIn(sentence, opening); return told !== null && (ifs || !IFS.test(said)); });
+/** Whether `sentence` begins with that order, and it is for now: "This letter asks you to come to hospital for a heart scan" and "Do you need to go to A&E?" open no film on 999. */
+export function opensWithIt(sentence, opening = '') {
+  const { said, foreign, told } = orderIn(sentence, opening);
+  if (!told || IFS.test(said)) return false;
+  if (foreign) return said.startsWith(plain(opening).split(' ')[0]);
+  return /^(?:please )?$/.test(said.slice(0, told.index)) && !/\bfor (?!an ambulance)/.test(said) && (/\d{3}/.test(told[0]) || /\b(?:now|straight|right away|at once|immediately)\b/.test(said));
+}
 
 /** The sentence scene 1 should open on, from what whoever has the last word `gave` as "emergency" (EMERGENCY_JUDGED), or "" where it is no emergency, or sends nobody anywhere. */
 export function openingFrom(gave) {
