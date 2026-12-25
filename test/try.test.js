@@ -519,6 +519,10 @@ describe('the writer', () => {
     await write(words('what does https://example.com/story say about tea?'));
     assert.deepEqual(client.asked[2].tools, page);
     assert.match(client.asked[2].messages[0].content, /what does https:\/\/example\.com\/story say about tea\?\n\n\(Today is /);
+    // and any page of our own site but the one that marks something as not to be shown elsewhere, which the service alone goes by
+    const other = fakeClient(...Array(3).fill(0).map(() => reply(JSON.stringify(tea)))), ours = createWriter({ client: other, own: 'ours.example' });
+    for (const link of ['https://example.com/terms', 'https://ours.example/', 'https://www.ours.example/terms']) await ours(words(link));
+    assert.deepEqual(other.asked.map(({ tools }) => tools), [page, page, [{ ...page[0], blocked_domains: ['ours.example'] }]]);
   });
 
   /** The page reader as a request that names `pages` pages is given it. */

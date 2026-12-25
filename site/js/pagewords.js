@@ -328,9 +328,9 @@ export function tableLines(rows) {
  * page's words: { title, text, signIn }, a line to a paragraph, a heading begun with "# ", a list's items with "- " or their number, a
  * table's row on a line with bars between its cells. The page's own <main> or <article> where it has one with enough in
  * it, else all of it; without its menus, its footer, anything hidden, or its scripts. `signIn` says it asks for a
- * password. Throws TooDeep for a page whose elements stand deeper than DEEPEST.
+ * password. Throws TooDeep for a page whose elements stand deeper than DEEPEST. `leaves(attribs)` gives what to say in the place of an element that is left out, or null.
  */
-export function pageReader() {
+export function pageReader({ leaves = () => null } = {}) {
   let sum = null;   // the sum being read, if one is
   const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
   // the tables being read ({ said: its rows so far, count: how many it has had, hung: by its column, a cell that stands over the rows under it too }), and their rows, each
@@ -393,13 +393,14 @@ export function pageReader() {
       const asks = !dropped && 'aria-expanded' in attribs && opened.some((one) => /^h[1-6]$/.test(one.name)) && !unseen(attribs) && !(name === 'button' && tidy(now.all()));   // beside a heading's own words, it is "Manage"
       if (asks) for (const its of [...(attribs['aria-controls'] ?? '').split(/\s+/), attribs.id]) if (its) opens.add(its);
       const answer = opens.has(attribs.id) || opens.has(attribs['aria-labelledby']);
-      const drop = (NEVER.has(name) && !(asks && name === 'button')) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && !answer && name !== 'body' && name !== 'html');
+      const instead = dropped || unseen(attribs) ? null : leaves(attribs);
+      const drop = Boolean(instead) || (NEVER.has(name) && !(asks && name === 'button')) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && !answer && name !== 'body' && name !== 'html');
       const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name) && !(asks && name === 'button'), held: !drop && !dropped && holds(how, held) };
       opened.push(one);
       if (name === 'input' && attribs.type === 'password') signIn = true;
       if (name === 'meta' && /^(og:title)$/i.test(attribs.property ?? '')) named ||= tidy(attribs.content ?? '');
       if (name === 'title' && !dropped) inTitle = true;
-      if (drop) { if (!dropped && one.line) end(); dropped++; }
+      if (drop) { if (!dropped && one.line) end(); if (instead) say(instead); dropped++; }
       if (dropped) return;
       if (one.line) end();
       if (asks) asked = true;

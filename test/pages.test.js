@@ -4,7 +4,8 @@ import http from 'node:http';
 import { Readable } from 'node:stream';
 import { after, describe, it } from 'node:test';
 import zlib from 'node:zlib';
-import { allowed, askAt, BYTES_MOST, fetchPage, isPublic, PAGE_MOST, PageError, pageText, readPage, REDIRECTS_MOST, WORDS_LEAST, wordsOfPage } from '../service/pages.mjs';
+import { allowed, askAt, BYTES_MOST, fetchPage, hasMarks, isPublic, ownName, PAGE_MOST, PageError, pageText, readPage, REDIRECTS_MOST, WORDS_LEAST, wordsOfPage } from '../service/pages.mjs';
+import { sitePage } from '../service/site.mjs';
 
 const PUBLIC = '93.184.215.14', PUBLIC_6 = '2606:2800:21f:cb07:6820:80da:af6b:8b2c';
 const story = `The council will mend the old bridge in the spring. ${'It carries two thousand people a day over the river. '.repeat(12)}`;
@@ -334,6 +335,26 @@ describe('the words of a page', () => {
     assert.equal(await why(get(page(`<p>${'word '.repeat(WORDS_LEAST - 1)}</p>`))), 'too few words');
     assert.equal(await why(get(page(`<form><p>${'please sign in '.repeat(50)}</p><input type="password"></form>`))), 'it asks for signing in');
     assert.equal((await get(`Notes\r\n\r\n\r\n${story}`, { 'content-type': 'text/plain' })).text, `Notes\n\n${story.trim()}`);
+  });
+
+  it('of our own are given without what they mark as not to be shown elsewhere, and anybody else\'s whole', async () => {
+    const till = { who: 'Jo Example, 1 Quiet Lane', seller: { name: 'A Seller', email: 'help@example.org' }, from: ['£1', '$2'], plans: [{ id: 'small', name: 'Small', reels: 10, prices: ['£1', '$2'] }] };
+    const terms = sitePage('terms', 'https://www.ours.example', { door: { sitekey: 'k', ways: ['google'], signUp: true, free: { most: 2, period: 'month' }, till }, values: { here: 'on' } });
+    const get = (address, own) => readPage(address, { own, lookup: dns(), ask: asker({ body: terms }) });
+    assert.match(terms, /Quiet Lane/);
+    for (const address of ['https://ours.example/terms', 'https://www.ours.example/terms#who', 'https://OURS.example/terms']) {
+      const { text } = await get(address, ownName('https://www.ours.example/'));
+      assert.doesNotMatch(text, /Jo Example|Quiet Lane/, address);
+      assert.match(text, /14 days/, 'and the rest is there');
+      assert.match(text, /You buy Pixel Reel from \(see the page\)\./, 'with where it is said, so that nobody who writes of it fills the gap');
+    }
+    for (const [address, own] of [['https://ours.example.org/terms', 'ours.example'], ['https://notours.example/terms', 'ours.example'], ['https://ours.example/terms', null]]) assert.match((await get(address, own)).text, /Quiet Lane/, address);
+    // and that page alone is not for a reader that does not go by the mark, by whatever name it is asked for: a link to any other page of ours is
+    const marked = (path, own = 'ours.example') => hasMarks(`https://www.ours.example${path}`, own);
+    for (const path of ['/terms', '/Terms/', '/terms.html', '/terms#who', '//terms', '/terms-of-service', '/terms-and-conditions', '/tos']) assert.ok(marked(path), path);
+    for (const path of ['/', '/examples', '/privacy', '/watch/why-does-popcorn-pop', '/toss']) assert.ok(!marked(path), path);
+    assert.deepEqual([marked('/terms', null), hasMarks('https://example.com/terms', 'ours.example'), hasMarks('no address', 'ours.example')], [false, false, false]);
+    assert.deepEqual(['https://www.ours.example/', 'http://localhost:8787', 'http://127.0.0.1:80', undefined].map(ownName), ['ours.example', null, null, null]);
   });
 
   it('cannot end the lines they are given between', () => {
