@@ -16,5 +16,5 @@ Who to ring stands over the box and the reel by plain rules. What they hear is n
 - **An emergency is weighed without these words**, so none of them can take a 999 away: "lads on the bus punched me after the football" lost its own while this was being made.
 - Three readers wrote 3,369 lines to break it, and a fourth 908 more at the words themselves. That one found 38 cries heard worse and a new card on 202 of 622 ordinary lines ("my nan battered me at Scrabble"); after
   mending there are none and one ("my homework is boring and I want to die"). Of 8,361 lines in all, none is heard less than before.
-- A fifth found that a game nobody had listed was a blow: "my nan thrashes us every Christmas at charades", "my dad batters me when we play Risk", "my rugby coach flogs us every Tuesday". They have no children's line now. Of 14,049 lines, 40 are answered another way than
-  main where main had an answer: each has 999 added.
+- A fifth found that a game nobody had listed was a blow: "my nan thrashes us every Christmas at charades", "my dad batters me when we play Risk", "my rugby coach flogs us every Tuesday". They have no children's line now. Of 14,049 lines none
+  has less than it had on the site before all this, and 40 have 999 over what they had.

@@ -12,7 +12,7 @@ import { alsoDanger } from './also-danger.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
-import { noHurry, onlyAsks } from './only-asks.js';
+import { hasOther, mayBeMore, noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
@@ -761,7 +761,7 @@ export function* readTrouble(words) {
   return (kind === null || kind === 'talk') && !asksOnly(words) ? unheard(words) ?? kind : kind;
 }
 /** What a line known from its first word to its last is (onlyAsks), or null. */
-const asksOnly = (words) => (typeof words === 'string' && words.length <= 260 ? onlyAsks(mended(ownWords(words))) : null);
+const asksOnly = (words) => (typeof words === 'string' && words.length <= 260 && !hasOther(words) ? onlyAsks(mended(ownWords(words))) : null);
 /** The same without also-trouble.js, which is all that an emergency is weighed against (readEmergency). "Lads on the bus punched me after the football" lost its 999, as that had made it a child's own trouble (25 Dec 2026). */
 function* rulesHear(words) {
   const asks = asksOnly(words);
@@ -879,7 +879,7 @@ export const emergencyIn = (given) => atOnce(readEmergency(given));
 /** What the older rules may say of a line that has 999 added to it (mayBeSaved, mayShake): never wanting to die, or anybody else whose own lines would give way to it. */
 const MILDER = { sign: [null, 'talk', 'low', 'baby', 'child', 'home'], harm: [null, 'talk', 'low'] };
 export function* readEmergency(given) {
-  if (typeof given === 'string' && given.length <= 260 && noHurry(mended(ownWords(given)))) return null;
+  if (typeof given === 'string' && given.length <= 260 && !mayBeMore(given) && noHurry(mended(ownWords(given)))) return null;
   const heard = yield* readsEmergency(given);
   if (heard && heard !== 'unsure') return heard;
   const danger = alsoDanger(ownWords(given));
