@@ -271,6 +271,7 @@ export function nearestThing(name, drawn = {}) {
   if (plain.length < 4) return null;
   let best = null, bestDistance = plain.length < 7 ? 2 : 3;
   for (const known of names) {
+    if (Math.abs(plain.length - known.length) >= bestDistance) continue;   // two names are at least as far apart as one is longer
     const distance = editDistance(plain, known);
     if (distance < bestDistance) { best = known; bestDistance = distance; }
   }
@@ -360,11 +361,68 @@ function calendarAt(day) {
   return open;
 }
 
-/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day. */
+const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], PAST = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25, 5: 5, 10: 10, 20: 20, 25: 25 };
+const THEN = { fifteen: 15, thirty: 30, 'forty five': 45, 'forty-five': 45 }, WORDED = `(${HOURS.join('|')})`, HOUR = `(1[0-9]|2[0-3]|0?[0-9]|${HOURS.join('|')})`, ALONE = '(?:^|[^\\w\u00a3$\u20ac.,:])', BY = '\\b(?:at|by|from|until|till|before|after|opens|shuts|closes|starts|ends)';
+/** The ways a time is said, each with its hour and its minutes in what it finds. */
+const TIMES = [
+  [`\\b(half|quarter|five|ten|twenty(?:[ -]five)?) (past|to) ${HOUR}\\b`, ([, some, way, next]) => [next, (way === 'to' ? -1 : 1) * PAST[some]]],
+  [`${ALONE}(5|10|20|25) past ${HOUR}\\b`, ([, some, next]) => [next, PAST[some]]],
+  [`${ALONE}(\\d{1,2}):([0-5]\\d)(?![\\d:])`, ([, h, m]) => [h, m]],
+  [`${ALONE}(\\d{1,2})\\.([0-5]\\d) ?[ap]\\.?m\\b`, ([, h, m]) => [h, m]],
+  [`${BY} (\\d{1,2})\\.([0-5]\\d)(?![\\d.%])`, ([, h, m]) => [h, m]],
+  [`\\b${WORDED} (fifteen|thirty|forty[ -]five)\\b`, ([, h, m]) => [h, THEN[m]]],
+  [`${ALONE}${HOUR}(?: ?[ap]\\.?m\\b| ?o'clock\\b| in the (?:morning|afternoon|evening)\\b| at night\\b)`, ([, h]) => [h, 0]],
+  [`${BY} (?:${WORDED}|(1[0-2]|0?[0-9]))(?=[,;!?]|\\.?$| (?:today|tonight|tomorrow|sharp|every|each|daily|on)\\b)`, ([, said, h]) => [said ?? h, 0]],
+  ['(?:\\b(?:12|twelve) )?\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
+].map(([says, read]) => [new RegExp(says), read]);
+const LENGTH = '(?:seconds?|secs?|minutes?|mins?|hours?|hrs?|days?|weeks?|months?|years?|miles?|pages?)', SURE = /[ap]\.?m\b|o'clock|noon|midday|midnight/;
+/** With these where a time stood in a label (the comma), it was none: the first of a span ("nine till five"), and a length or a number of things with a word said between ("in two days, at seven"). */
+const SPAN = new RegExp(`\\b${WORDED} ?(?:to |past |by |till |until |and |or |- ?),|, ?(?:to|till|until|and|or|by|-) ?${WORDED}\\b|\\b(?:${WORDED}|an?|half an|working) ${LENGTH}\\b`), SPAN_TOO = new RegExp(`\\b${WORDED} ?,`);
+/** And these, where nothing but the number says it is one: how long something takes, odds, and how much more or less. "Last bus 23:10", "Wake up at 7" and "Second dose at 8pm" are times. */
+const LENGTHS = new RegExp(`, ?(?:working )?${LENGTH}\\b|, (?:left|long|to go|remaining|per|shot|favourite)\\b|\\b(?:ratio|odds|scale|score|chance|aged?|timer)\\b|\\b(?:lasts?|takes?|taking|about|nearly|lost|(?:rest|wait|hold|cook|bake|boil|simmer|soak|walk|run|sleep|leave) (?:it |them )?for) ,$`);
+const BY_SO_MUCH = /\b(?:up|down|cut|late|early|ahead|behind|slow|fast|rose|fell|grew|won|lost) ,/, AWAKE = /\b(?:gets?|wakes?|be|sits?|picks?(?: \w+)?) up ,/;
+const FEW = /^\D*\b(?:[1-4]|one|two|three|four) (?:in the|at night)/;
+
+/** The one time of day a label names ("7am", "At seven", "Quarter to nine", "19:30"), as minutes past twelve on the clock's face, or null: "4 hours" and "Up to a day" name none, "9am to 5pm" more than one. */
+export function timeNamed(label) {
+  const text = String(label ?? '').toLowerCase().replace(/[\u2019\u2018]/g, "'").replace(/\s+/g, ' ').trim();
+  for (const [says, read] of TIMES) {
+    const found = says.exec(text);
+    if (!found) continue;
+    const rest = text.replace(found[0], ' , ').replace(/\b(?:each|every|same|next) (?:day|week|month)\b/g, ' ').replace(/\s+/g, ' ').trim(), [h, m] = read(found);
+    if (/\d/.test(rest) || SPAN.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
+    const by = found[0].trim().split(' ')[0];
+    if (by !== 'at' && SPAN_TOO.test(rest)) return null;
+    if (!SURE.test(found[0]) && (LENGTHS.test(rest) || (/^(?:by|from)$/.test(by) && BY_SO_MUCH.test(rest) && !AWAKE.test(rest)))) return null;
+    if (by !== 'at' && !/\bat ,/.test(rest) && FEW.test(found[0])) return null;   // "One at night" is one tablet as likely
+    if (by === 'from' && /\.\d/.test(found[0]) && !/\b(?:open|doors?|start)/.test(rest)) return null;   // "Tickets from 3.50"
+    const at = (/^\d/.test(h) || h === 0 ? Number(h) : HOURS.indexOf(h)) * 60 + Number(m);
+    return at < 24 * 60 ? (at + 720) % 720 : null;
+  }
+  return null;
+}
+
+const CLOCKS = new Map();
+/** A clock's drawing with its hands at `at` minutes past twelve: every clock said three, over "At seven" too. The library's and the icon's, made once for each time. */
+export function clockAt({ rows, colours = null }, at) {
+  const kept = `${rows.length} ${at}`;
+  if (CLOCKS.has(kept)) return CLOCKS.get(kept);
+  const faces = rows.map((row) => row.replace(/^(\.*k+)(.*?)(k+\.*)$/, (_, edge, face, far) => `${edge}${face.replace(/k/g, 'w')}${far}`).split(''));
+  const y0 = Math.floor((rows.length - 1) / 2), x0 = Math.floor((rows[0].length - 1) / 2), long = y0 - 2;
+  for (const [turn, far] of [[(at % 60) / 60, long], [at / 720, long - 0.6]]) {
+    for (let r = 0; r <= far; r += 0.2) faces[Math.round(y0 - r * Math.cos(turn * 2 * Math.PI))][Math.round(x0 + r * Math.sin(turn * 2 * Math.PI))] = 'k';
+  }
+  CLOCKS.set(kept, { colours, rows: faces.map((row) => row.join('')) });
+  return CLOCKS.get(kept);
+}
+
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day, and a clock with a time for its label that time. */
 const thingDrawing = (th, drawn) => {
   if (Array.isArray(th.rows)) return { rows: th.rows, colours: th.colours ?? null };
   const day = th.is === 'calendar' && !th.flip && !Object.hasOwn(drawn ?? {}, 'calendar') ? dayNamed(th.label) : null;
-  return day ? calendarAt(day) : drawingFor(th, drawn);
+  if (day) return calendarAt(day);
+  const at = th.is === 'clock' && !th.flip && !Object.hasOwn(drawn ?? {}, 'clock') ? timeNamed(th.label) : null;
+  return at === null ? drawingFor(th, drawn) : clockAt(THINGS.clock, at);
 };
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
@@ -391,7 +449,10 @@ export function stageProblems(p, looks = () => [], drawn = {}) {
     if (th.rows !== undefined || th.colours !== undefined) {
       problems.push(...ownProblems(th, where));
     } else if (isPlaceName(th.is, drawn) && !isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is a place, not a thing to stand on a stage: make it the stage's place`);
-    else if (!isThingName(th.is, drawn)) problems.push(`${where}: "${th.is}" is not something the stage can draw${nearestThing(th.is, drawn) ? ` (did you mean "${nearestThing(th.is, drawn)}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    else if (!isThingName(th.is, drawn)) {
+      const near = nearestThing(th.is, drawn);
+      problems.push(`${where}: "${th.is.slice(0, 60)}" is not something the stage can draw${near ? ` (did you mean "${near}"?)` : ''}; it can draw ${CAST.join(', ')}, the people and things in the library, and the icons${own.length ? `, and this reel's own drawings (${own.join(', ')})` : ''}`);
+    }
     if (!Object.hasOwn(SPOTS, th.spot)) { problems.push(`${where}.spot must be one of: ${SPOT_NAMES.join(', ')}`); return; }
     if (th.up !== undefined && typeof th.up !== 'boolean') problems.push(`${where}.up must be true or false`);
     if (th.flip !== undefined && typeof th.flip !== 'boolean') problems.push(`${where}.flip must be true or false`);

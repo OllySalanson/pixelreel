@@ -94,7 +94,9 @@ describe('the email about something new', () => {
     const service = (env) => JSON.stringify({ metadata: {}, spec: { template: { metadata: {}, spec: { containers: [{ env: Object.entries(env).map(([name, value]) => (value.startsWith('secret ') ? { name, valueFrom: { secretKeyRef: { name: value.slice(7), key: 'latest' } } } : { name, value })) }] } } } });
     const asked = [], live = { PIXELREEL_DOOR: '1', PIXELREEL_URL: BASE, PIXELREEL_SIGN_IN_FROM: 'a@reels.example', PIXELREEL_SELLER_EMAIL: 'hello@reels.example', PIXELREEL_FIRESTORE_PROJECT: 'pretend-project', PIXELREEL_DOOR_SECRET: 'secret the-door', PIXELREEL_RESEND_KEY: 'secret the-key', PIXELREEL_CLAUDE_KEY: 'secret not-asked' };
     const gcloud = (env) => (args) => { asked.push(args.at(-1)); return args[0] === 'run' ? service(env) : `${args.at(-1).slice(9)}!\n`; };
-    const { baseUrl, replyTo, secret, key, db } = liveSide({ gcloud: gcloud(live) });
+    const { baseUrl, replyTo, secret, key, perDay, db } = liveSide({ gcloud: gcloud(live) });
+    assert.deepEqual([perDay, liveSide({ gcloud: gcloud({ ...live, PIXELREEL_MAILS_A_DAY: '1000' }) }).perDay], [undefined, 1000], 'as many a day as the service may send: it kept to 60 of 100 on a bigger plan');
+    asked.length = 0; liveSide({ gcloud: gcloud(live) });
     assert.deepEqual([baseUrl, replyTo, secret, key, String(db)], [BASE, 'hello@reels.example', 'the-door!', 'the-key!', 'Firestore pretend-project pixelreel']);
     assert.deepEqual(asked.filter((one) => one.startsWith('--secret')), ['--secret=the-door', '--secret=the-key']);
     assert.throws(() => liveSide({ gcloud: gcloud({}) }), /accounts are switched off/);

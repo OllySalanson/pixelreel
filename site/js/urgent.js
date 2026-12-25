@@ -269,6 +269,19 @@ export function urgentWords(kind, place = ANYWHERE) {
   return { first: go, then: ['This could be an emergency. Please don\u2019t wait for a reel.'] };
 }
 
+/**
+ * A link to ring `href` that `says` it, in `doc`. A number in more than one piece keeps its order, and a translator leaves it alone: after a word in Arabic, Urdu or Persian a browser puts "116 123" as
+ * "123 116", which rang right when it was pressed, and wrong when it was read off a laptop (25 Dec 2026).
+ */
+export function numberLink(doc, href, says) {
+  const [, words, number] = /^(.*?)(\+?\d[\d ]* \d+)$/.exec(says) ?? [], link = doc.createElement('a'), keeps = { dir: 'ltr', translate: false, textContent: number };
+  link.href = href;
+  if (!number) link.textContent = says;
+  else if (!words) Object.assign(link, keeps);
+  else link.append(words, Object.assign(doc.createElement('span'), keeps));
+  return link;
+}
+
 /** Says `kind` in `holder` (role="alert", so it is read out as it comes), or takes the line away where it is null. */
 export function sayUrgent(holder, kind, place = ANYWHERE) {
   if (!holder || (holder.dataset.kind ?? '') === (kind ?? '')) return;
@@ -276,7 +289,7 @@ export function sayUrgent(holder, kind, place = ANYWHERE) {
   const doc = holder.ownerDocument, { first, then } = urgentWords(kind, place);
   const line = (parts, className) => {
     const p = Object.assign(doc.createElement('p'), { className });
-    p.append(...parts.map((part) => (typeof part === 'string' ? part : Object.assign(doc.createElement('a'), { href: `tel:${part.ring}`, textContent: part.says }))));
+    p.append(...parts.map((part) => (typeof part === 'string' ? part : numberLink(doc, `tel:${part.ring}`, part.says))));
     return p;
   };
   holder.dataset.kind = kind;

@@ -64,7 +64,7 @@ import { KeepAwake } from './keep-awake.mjs';
 import { leaving } from './leaving.mjs';
 import { netUnder } from './net-under.mjs';
 import { loadLibraries } from './libraries.mjs';
-import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
+import { campaignDays, CLAUDE_ADDRESSES, EachDay, KEPT_PER_HOUR, limitSet, RateLimit, REFUSED_CHECKS, Sent, SENT_PER_DAY, triesPerDay, UNHEARD_PER_HOUR } from './limits.mjs';
 import { DAY, Tally } from './tally.mjs';
 import { reelMakers } from './makers.mjs';
 import { HANDOVER_MS, NARRATORS, recordWith, Reels, SPEECHIFY_NARRATORS, videosAtOnce, videoWith } from './reels.mjs';
@@ -131,7 +131,7 @@ const usual = speechify ? 'imogen' : 'peter';
 // that is paid for is counted against, and the database its accounts and sums are kept in (db.mjs).
 let doorSet = null;
 try {
-  doorSet = doorSettings(process.env);
+  doorSet = doorSettings(process.env, log);
 } catch (err) {
   log(`the front door stays off: ${err.message}`);
 }
@@ -147,7 +147,7 @@ const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
 let owner = null;
 if (process.env.PIXELREEL_OWNER && doorSet) {
   try {
-    owner = new Owner({ email: process.env.PIXELREEL_OWNER, db: doorDb, store, baseUrl, during, tally, log });
+    owner = new Owner({ email: process.env.PIXELREEL_OWNER, db: doorDb, store, baseUrl, during, tally, mailsADay: doorSet.mails, log });
     tellOwner = (subject, words) => owner.trouble(subject, words);
     log('the owner has a page of their own, and is told what happens');
   } catch {
@@ -194,7 +194,11 @@ const limits = {
   // checks of meaning for a visitor turned away, who may still be given a reel kept for a question that means the same (server.mjs)
   refusedChecks: new EachDay({ perDay: REFUSED_CHECKS, counter: tally.counter('refused-checks', DAY) }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor
-  hearing: new RateLimit({ perHour: 1200, perDay: 20000, tally, name: 'hearing' })
+  hearing: new RateLimit({ perHour: 1200, perDay: 20000, tally, name: 'hearing' }),
+  // what is sent, in GiB, which Google charges for: to one connection, and its owner is told, once a day for each, where one has had all its share or everybody together far more than a day's
+  sent: new Sent({ perDay: setting('PIXELREEL_SENT_PER_DAY', SENT_PER_DAY), ranges, tally, log, tell: ({ many }) => (many
+    ? owner?.trouble('Far more is being sent than on an ordinary day', `${many} GiB has been sent since midnight, about ten times an ordinary day. It may be a busy day, or a script asking for the same films over and over.`)
+    : owner?.trouble('One internet connection is asked to come back tomorrow', 'It has been sent as much today as thousands of visits. It is most likely a script. If visitors say that they are turned away, everybody may seem to come from one address: see PIXELREEL_TRUST_PROXY.')) })
 };
 
 // Make it right here: off unless asked for, because each reel it writes is paid for
@@ -219,7 +223,7 @@ else if (resendKey || mailFrom) log(`Message in a Bottle sends no email: ${resen
 if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ? '' : ', but only the owner can read the notes: PIXELREEL_BOTTLE_READER is not set'}, ${bottle.mail ? 'sending email through Resend' : 'keeping its emails in the outbox'}`);
 // where the front door is on, every email counts against Resend's free day (MailBudget), and sign-in links come first: the
 // rest may use 60 of the 100, so at least 40 are always left for people signing in
-const mailBudget = doorSet ? new MailBudget({ db: doorDb, near: (many) => owner?.mails(many), log }) : null;
+const mailBudget = doorSet ? new MailBudget({ db: doorDb, perDay: doorSet.mails, near: (many, more) => owner?.mails(many, more), log }) : null;
 // what needs the owner (the day's money nearly spent, a plan paid for twice) is about money, and goes on as those emails do: it was one of the
 // rest, and so said nothing on the busy days it is for (24 Dec 2026)
 const ownerMail = mailBudget && bottle.mail ? mailBudget.wrap(bottle.mail, 'money') : bottle.mail;

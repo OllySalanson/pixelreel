@@ -40,13 +40,14 @@ const cardHtml = (attributes, reel, scene, words) => `
 
 /**
  * What stands beside the box: the ways to begin. With no new reels left, in the box's place, a way to more where there is a till
- * (`till`) and more to be had, or else to the reels they made (`data-nomore`, markLeft in site/js/door.js), and `watch` ({ name, scene, title }) to play. Their own newest reel stood there, by name, for whoever else was signed in
+ * (`till`) and more to be had, or else to the reels they made (`data-nomore`, markLeft in site/js/door.js), or to their card where it did not pay (`data-unpaid`), and `watch` ({ name, scene, title }) to play. Their own newest reel stood there, by name, for whoever else was signed in
  * to the account to read (24 Dec 2026): how many they have is over the box, and they are on Your reels.
  */
 export const frontSideHtml = (watch, { till = false }) => `<div class="used-now" hidden data-styled>
       <p data-used data-quiet></p>${till ? `
       <a class="btn btn-gold btn-big used-more" href="/plans">Get more now</a>
-      <a class="btn btn-paper btn-big used-reels" href="/yours">See your reels</a>` : ''}
+      <a class="btn btn-paper btn-big used-reels" href="/yours">See your reels</a>
+      <a class="btn btn-gold btn-big used-late" href="/you" data-late-do></a>` : ''}
     </div>
     <ul class="starters front-start" role="list" aria-label="Start with">${STARTERS.map(([words, asks], i) => cardHtml(`data-starter="${asks}"`, 'starters', i + 1, words)).join('')}
     </ul>

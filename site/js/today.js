@@ -23,8 +23,8 @@ export const nextAt = (day) => [3600_000, 0].map((summer) => Date.parse(day) + 8
 
 /** Says when tomorrow's comes where that is not at midnight: in Los Angeles it is at 4 pm, and whoever came back "tomorrow" morning in Sydney had last night's again. */
 export function saysWhen(wall, at = {}) {
-  const words = wall.querySelector('.today-next .asked-one > span')?.lastChild, comes = backWhen(nextAt(wall.dataset.day), at);
-  if (words && /^from (?!midnight)/.test(comes)) words.data = ` Come back ${comes}.`;
+  const words = wall.querySelector('[data-comes]'), comes = backWhen(nextAt(wall.dataset.day), at);
+  if (words && /^from (?!midnight)/.test(comes)) words.textContent = `Come back ${comes}.`;
 }
 
 /** Wakes the three of `wall`, the list they stand in, or of the small one under the box on a phone. Gives `press`, which says who did it once somebody has pressed the one at `at`, and tells `tells` which. */
@@ -80,7 +80,7 @@ const isSeen = (one) => one.getClientRects().length > 0 && getComputedStyle(one)
  */
 export function oneOfTwo(wall, first, { seen = isSeen } = {}) {
   const look = () => { wall.hidden = seen(first); }, trying = first.parentElement, watch = new MutationObserver(look);
-  new ResizeObserver(look).observe(first);
+  new ResizeObserver(() => requestAnimationFrame(look)).observe(first);   // in the next frame: at once, Safari said its own watch went round in a ring
   watch.observe(trying, { attributes: true, attributeFilter: ['hidden', 'data-turned'] });
   watch.observe(trying.parentElement, { attributes: true, attributeFilter: ['hidden', 'data-closed'] });
   look();

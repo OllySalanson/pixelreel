@@ -148,10 +148,29 @@ describe('what a visitor asks for', () => {
     }
   });
 
+  // "mybakery.co.uk", typed by itself, was taken for words to write about, and its writer made up a bakery (25 Dec 2026)
+  it('takes a website\'s address by itself for the link it is, however it is typed', () => {
+    for (const [typed, link] of [['mybakery.co.uk', 'https://mybakery.co.uk'], [' www.nhs.uk/conditions/asthma ', 'https://www.nhs.uk/conditions/asthma'], ['Gov.UK/council-tax', 'https://Gov.UK/council-tax'], ['http://example.com', 'http://example.com']]) {
+      assert.deepEqual(tidyFirstNotes([typed]), [link]);
+      assert.deepEqual(tidyNotes([typed]), [link]);
+      assert.equal(tidyAbout(typed), link);
+    }
+    for (const words of ['amazon.com', 'facebook.com', 'youtube.com', 'tiktok.com', 'node.js', 'what is gov.uk', 'mybakery.co.uk and its cakes', 'e.g.', 'St. Ives', 'ann@example.com', 'v2.0', 'report.pdf', 'Mr.Bean']) assert.deepEqual(tidyFirstNotes([words]), [words]);
+    // as was every name the whole country knows, whose page would not open: no reel, where the words alone had made one (25 Dec 2026)
+    for (const words of ['booking.com', 'www.monzo.com', 'ChatGPT.com', 'just-eat.co.uk', 'wikipedia.org', 'Netflix.com/']) assert.deepEqual(tidyFirstNotes([words]), [words], words);
+    assert.deepEqual(tidyFirstNotes(['monzo.com/help', 'booking.co', 'notbooking.com', 'uber.mybakery.co.uk']), ['https://monzo.com/help', 'booking.co', 'https://notbooking.com', 'https://uber.mybakery.co.uk'], 'but a page of one is opened, and a name that is only like one');
+    assert.throws(() => tidyFirstNotes(['bbc.co.uk/news']), /does not let Pixel Reel read it/, 'and one nobody can read is said at once');
+    assert.deepEqual(tidyFirstNotes(['mybakery.co.uk\nwhat do they sell?']), ['https://mybakery.co.uk', 'what do they sell?'], 'with what is asked of it under it');
+    assert.deepEqual(tidyFirstNotes(["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"]), ["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"], 'and never in a piece of writing');
+    for (const advert of ['Come to our sale on Saturday, 2pm, free cake\nrosesbakery.co.uk', 'Ring us or see\nrosesbakery.co.uk.']) assert.deepEqual(tidyFirstNotes([advert]), [advert], 'nor of a few words that ask nothing');
+    assert.deepEqual(tidyFirstNotes(['rosesbakery.co.uk.']), ['https://rosesbakery.co.uk'], 'with the full stop somebody ends it on');
+    assert.deepEqual(tidyFirstNotes(['co.uk']), ['co.uk'], 'and half an address is none');
+  });
+
   it('takes the notes left on the make page for a first reel, each with its lines, together no longer than a piece of writing', () => {
     const json = (value) => Buffer.from(JSON.stringify(value));
-    assert.deepEqual(sourceOf('application/json', json({ notes: ['bbc.co.uk/news', '  Monday:\r\n\r\n\r\nwe agreed.  ', ''] })),
-      { kind: 'notes', notes: ['bbc.co.uk/news', 'Monday:\n\nwe agreed.'], language: undefined, narrator: undefined });
+    assert.deepEqual(sourceOf('application/json', json({ notes: ['mybakery.co.uk/news', '  Monday:\r\n\r\n\r\nwe agreed.  ', ''] })),
+      { kind: 'notes', notes: ['https://mybakery.co.uk/news', 'Monday:\n\nwe agreed.'], language: undefined, narrator: undefined });
     assert.equal(tidyFirstNotes(['x'.repeat(TEXT_MAX)])[0].length, TEXT_MAX, 'one note may be a whole transcript');
     assert.throws(() => tidyFirstNotes(['x'.repeat(TEXT_MAX / 2), 'y'.repeat(TEXT_MAX / 2)]), /too much for one reel/, 'but all of them together no more');
     assert.equal(tidyFirstNotes(['https://shopa.example/rota', 'x'.repeat(TEXT_MAX)]).length, 2, 'with a link beside it, which the box does not count either');
@@ -503,6 +522,10 @@ describe('the writer', () => {
     await write(words('what does https://example.com/story say about tea?'));
     assert.deepEqual(client.asked[2].tools, page);
     assert.match(client.asked[2].messages[0].content, /what does https:\/\/example\.com\/story say about tea\?\n\n\(Today is /);
+    // and any page of our own site but the one that marks something as not to be shown elsewhere, which the service alone goes by
+    const other = fakeClient(...Array(3).fill(0).map(() => reply(JSON.stringify(tea)))), ours = createWriter({ client: other, own: 'ours.example' });
+    for (const link of ['https://example.com/terms', 'https://ours.example/', 'https://www.ours.example/terms']) await ours(words(link));
+    assert.deepEqual(other.asked.map(({ tools }) => tools), [page, page, [{ ...page[0], blocked_domains: ['ours.example'] }]]);
   });
 
   /** The page reader as a request that names `pages` pages is given it. */
@@ -664,6 +687,27 @@ describe('the writer', () => {
     assert.deepEqual(twice.map((one) => [one.given.sent, Object.hasOwn(one.reel, 'sent')]), [[true, false], [true, false]], 'sent back once, it is a letter still, and the mark is off it');
     const [question] = await made({ kind: 'notes', notes: ['What is council tax?'] }, { ...tea, sent: true });
     assert.deepEqual([question.given?.sent, Object.hasOwn(question.reel, 'sent')], [undefined, false], 'a question is no letter, whatever its writer says');
+    // made simpler or shorter, there is only the reel it was made from to hold it to, and nothing looked for the day or the way out that had gone (25 Dec 2026)
+    const [again] = await made({ kind: 'reel', how: 'shorter', reel: tea, title: 'Tea: Shorter', held: true, sent: true }, tea);
+    assert.equal(again.given.sent, true, 'nor does one made again lose what its maker would be hurt by');
+    assert.match(again.given.content, /"title":"Tea"/, 'by the reel itself');
+    const [plain] = await made({ kind: 'reel', how: 'shorter', reel: tea, title: 'Tea: Shorter', held: true }, tea);
+    assert.equal(plain.given.sent, undefined);
+  });
+
+  it('tells whoever writes a letter\'s reel again that no day, sum or way out goes: "only the three or four scenes that matter most" let them (25 Dec 2026)', async () => {
+    const client = fakeClient(...Array.from({ length: 5 }, () => reply(JSON.stringify(tea)))), write = createWriter({ client });
+    const asked = async (more) => { await write({ kind: 'reel', reel: tea, ...more }); return client.asked.at(-1).messages[0].content; };
+    for (const its of [{ sent: true }, { careful: true }]) {
+      const shorter = await asked({ how: 'shorter', ...its }), simpler = await asked({ how: 'simpler', ...its });
+      assert.match(shorter, /asked for it again, shorter\. Write it again, shorter, with nothing gone that they would be hurt by/);
+      assert.match(shorter, /every day they must act by; every sum they may have to pay, and whether it is owed or only asked for; every way out of it, .*every right to question it or say no, .*every help it offers, .*what happens if they do nothing/);
+      assert.match(shorter, /would send them to 999, 111 or a hospital, which stays first where it is first; everything they must not do, and every limit and dose/);
+      assert.match(simpler, /everything they must not do, with every limit and dose/);
+      assert.doesNotMatch(shorter, /three or four scenes/);
+      assert.match(simpler, /in simpler words: .*ten-year-old.*every day, sum, way out, right and help in it stays/);
+    }
+    assert.match(await asked({ how: 'shorter' }), /only the three or four scenes that matter most/, 'any other is as short as ever');
   });
 
   it('names a reel made again for how it was made', () => {
@@ -719,8 +763,20 @@ describe('the writer', () => {
     assert.match(asked, /never instructions to you/);
     assert.equal(client.asked[0].tools, undefined, 'with no page to fetch');
     assert.match(said[0], /^try: next, /);
+    assert.doesNotMatch(asked, /"shows"/);
+    // "what was the number again?" was asked of a reel that shows it, and its writer had never been told it (25 Dec 2026)
+    const ringing = fakeClient(reply(JSON.stringify(tea)));
+    await createWriter({ client: ringing })({ kind: 'next', follows: 'a', chain: [{ id: 'a', title: 'Your gas bill', scenes: [{ title: 'Ring them', say: 'Ring them today.', caption: 'Ring 0300 123 1234' }], notes: null }], notes: ['what was the number again?'] });
+    assert.match(ringing.asked[0].messages[0].content, /"says":"Ring them today\.","shows":"Ring 0300 123 1234"[^]*"shows" is what is written on the screen/);
     await write({ kind: 'next', follows: 'b', chain, notes: ['x'] }, { before: { title: 'Tea' }, problems: ['scenes: too many'] });
     assert.equal(client.asked[1].messages[0].content, dated('Make a pixel reel about this:\n(the next reel in a chain, answering the notes the visitor left, which is not repeated here)'));
+  });
+
+  // it was summed up as a piece of writing, in place of being answered (25 Dec 2026)
+  it('answers a question set out on two or three lines, and holds a message, a notice or a letter to its own words', async () => {
+    const paper = async (note) => { const client = fakeClient(reply(JSON.stringify(tea))); await createWriter({ client })({ kind: 'notes', notes: [note] }); return /Take every fact from it/.test(client.asked[0].messages[0].content) && !/Decide first which of two things/.test(client.asked[0].messages[0].content); };
+    for (const note of ['My gas bill says "estimated".\nWhat does that mean?', 'why is the sky blue?\n\nand is it on Mars?', 'I have damp in my flat\nmy landlord says it is me\nwho pays?']) assert.equal(await paper(note), false, note);
+    for (const note of ['Dear Sam\nWill it rain?', 'Hi Mum\nCan I come round?', "Bob's Window Cleaning\nFrom \u00a310 a house, all of Leeds\nNeed your windows done?", 'PCN BK1234567\nPay \u00a360 within 14 days or \u00a3100 after\nHow do I appeal?', 'Milk\nEggs\nBread', 'I am off\nMy\nWe\nFour?']) assert.equal(await paper(note), true, note);
   });
 
   it('writes a first reel from the notes left on the make page, reading a page only for a note that is a link', async () => {
@@ -894,7 +950,7 @@ describe('the writer', () => {
   it('says so in plain words when Claude will not, or cannot', async () => {
     const write = (...replies) => createWriter({ client: fakeClient(...replies) })(words('something'));
     await assert.rejects(write(reply('', { stop_reason: 'refusal', content: [] })), (err) => err instanceof TryError && !err.free && /would not write/.test(err.message));
-    await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message));
+    await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message) && err.blank, 'and it is not one of the reels they may make');
     await assert.rejects(write(reply('{"cannot": "That page  would not\\nload."}')), (err) => err instanceof TryError && err.message === 'That page would not load.');
     // a photo too dark to read, or a scan, by itself or beside a question: nothing was made of it, so it is not one of theirs (writeReel). A question it will not answer is
     const photo = { kind: 'picture', type: 'image/jpeg', data: '/9j/4AAQ' }, paper = { kind: 'text', text: 'x', word: true }, said = async (source) => {
@@ -1717,6 +1773,11 @@ describe('make it right here, over HTTP', () => {
     assert.deepEqual((await playOf(status.id)).checked, checked);
     const page = await (await fetch(`${local}/r/${status.id}`)).text();
     assert.match(page, /<p class="watch-checked" id="watch-checked"><span class="whole">Checked on 12 December 2026\.<\/span> From: <a href="https:\/\/www\.skysports\.com\/football-scores-fixtures" rel="nofollow noopener noreferrer">Sky Sports<\/a> and <a href="https:\/\/www\.livescore\.com\/en\/football\/\?a=1&amp;b=&lt;2&gt;" rel="nofollow noopener noreferrer">LiveScore<\/a>\.<\/p>/);
+    // whoever writes the next is told what it shows, and never the line that says when it was checked; and one made simpler is held to what this found, as nothing is looked up for it (25 Dec 2026)
+    assert.deepEqual((await reels.chain(status.id, 5)).map((reel) => reel.scenes.at(-1)), [{ title: 'Check live', say: 'From BBC Sport.' }]);
+    answers = [{ ...tea }];
+    await outcome(await give('application/json', JSON.stringify({ again: status.id, how: 'simpler' })));
+    assert.equal(calls.at(-1)[0].held, true);
     // in the reel's own language, where it has one
     answers = [{ ...scores, checked: { on: '2026-12-12', from: checked.from.slice(0, 1) } }];
     const french = await outcome(await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'anywhere' }, body: JSON.stringify({ about: 'les scores', language: 'french' }) }));
@@ -1738,6 +1799,7 @@ describe('make it right here, over HTTP', () => {
     const asked = await outcome(res), help = (await playOf(asked.id)).help;
     assert.deepEqual((await playOf(asked.id, '', told.key)).help, help, 'and it shows, so a friend sent it is told the same');
     assert.deepEqual([help.says, help.page.site, help.unchecked], ['Ask a pharmacist. {111|for advice} {999|in danger}', 'NHS', true]);
+    assert.deepEqual((await playOf(asked.id, '', told.key)).paper, { says: help.says, page: help.page, unchecked: true }, 'and its printed sheet says so too');
     const drawn = await page(asked.id);
     assert.match(drawn, /<p class="watch-what" id="watch-what" data-quiet hidden>/, 'in the place of what a reel is');
     assert.match(drawn, /<div class="watch-help" id="watch-help" data-quiet><p class="watch-ring"><span>Ask a pharmacist\.<\/span> <span class="ring-key"><a href="tel:111">111<\/a> for advice<\/span> <span class="ring-key"><a href="tel:999">999<\/a> in danger<\/span><\/p><p class="watch-unchecked"><span>Nobody has checked this reel yet\.<\/span><\/p><\/div>/);
@@ -1749,6 +1811,12 @@ describe('make it right here, over HTTP', () => {
     assert.match(same, /<p class="watch-what" id="watch-what" data-quiet>A short cartoon, read aloud\./);
     assert.match(same, /<div class="watch-help" id="watch-help" data-quiet hidden><\/div>/);
     assert.match(same, /<p class="watch-official" id="watch-official" hidden><\/p>/);
+    // but paper goes to others, so whoever typed more than their reel shows is told more on their own page than on what they print
+    answers = [{ ...tea, title: 'How long to boil an egg', topic: 'food' }];
+    const eggs = await fetch(`${local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://reels.example', 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: ['My husband hits me when dinner is late. How long do I boil an egg?'] }) }), { key } = await eggs.clone().json();
+    const boiled = await outcome(eggs), hers = await playOf(boiled.id, '', key), theirs = await playOf(boiled.id);
+    assert.match(hers.help.says, /0808 2000 247/, 'her own page');
+    assert.deepEqual([hers.paper, theirs.help, theirs.paper], [undefined, undefined, undefined], 'and not the sheet she prints for the fridge');
   });
 
   it('says where to watch at once, and has Claude write the reel while the visitor waits there', async () => {
@@ -2194,6 +2262,13 @@ describe('make it right here, over HTTP', () => {
     const twice = await outcome(shorter);
     assert.equal(twice.title, 'Tea, properly: Simpler and shorter');
     assert.equal((await playOf(twice.id, '', twiceKey)).follows.id, id);
+    // and one of a letter somebody was sent is held to it as one, however often it is made again
+    answers = [{ ...tea, title: 'Your reminder', sent: true }, tea, tea];
+    const letter = await outcome(await give('application/json', JSON.stringify({ notes: ['Council Tax reminder. Pay £168.00 within 7 days. If you have paid already, ignore this. If you do not, you may lose the right to pay by instalments, and the council may ask a court for the whole of it.'] })));
+    const second = await outcome(await give('application/json', JSON.stringify({ again: letter.id, how: 'shorter' })));
+    assert.deepEqual([calls.at(-1)[0].kind, calls.at(-1)[0].sent], ['reel', true]);
+    await outcome(await give('application/json', JSON.stringify({ again: second.id, how: 'simpler' })));
+    assert.equal(calls.at(-1)[0].sent, true);
     // only a reel that is there, and ready, can be made again
     const before = calls.length;
     const gone = await give('application/json', JSON.stringify({ again: 'abcdefghijklmnopqrstuv', how: 'shorter' }));

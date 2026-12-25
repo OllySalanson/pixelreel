@@ -24,6 +24,7 @@ import { DiskStore } from '../service/store.mjs';
 import { createWriter } from '../service/writer.mjs';
 import { fakeContext } from './fake-canvas.js';
 import { docx, para } from './word.js';
+import { isPlayful } from '../service/next.mjs';
 import { EIGHT as THINGS_TO_TRY, TRY_MORE, TRY_ONE } from './ready-fakes.js';
 
 const root = (path) => new URL(`../${path}`, import.meta.url);
@@ -69,9 +70,9 @@ function service(name, { made = { told: 'as it is told now' }, kept = {}, limits
     return { ...written(about), ...(says === undefined ? {} : { general: says }), ...(reach ? { reach } : {}) };
   };
   writer.made = made;
-  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept } });
+  const server = createService({ reels, baseUrl: 'https://reels.example', writer, limits, trustProxy, log, pause, kept: { examples: THINGS_TO_TRY, every: 2, patience: 60_000, ...kept } });
   // the things to try made as npm run ready makes them (scripts/ready.mjs): the service itself never does
-  const maker = () => keptReady({ reels, writer, log, make: true, examples: THINGS_TO_TRY, every: 2, patience: 5000, ...kept });
+  const maker = () => keptReady({ reels, writer, log, make: true, examples: THINGS_TO_TRY, every: 2, patience: 60_000, ...kept });
   const ready = () => maker().prebuild();
   return { store, reels, asked, hold, writer, server, maker, makeReady: ready };
 }
@@ -195,7 +196,7 @@ describe('a reel made from a kept copy', () => {
     const of = await reels.lend(first.id, 'saved/k/1');
     assert.deepEqual(of, { title: 'Why is the sky blue', scenes: 2, seconds: 14, topic: 'science' });
     // what plays is kept, and nothing that is the first reel's own
-    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'link.png', 'reel.json', 'video.mp4']);
+    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'link-2.png', 'reel.json', 'video.mp4']);
 
     const mine = await reels.adopt('saved/k/1', of, { notes: ['Why is the sky blue?'], owned: true });
     const yours = await reels.adopt('saved/k/1', of, { notes: ['why is the sky blue'], owned: true });
@@ -621,7 +622,8 @@ describe('the things to try, kept ready', () => {
 
   it('and nothing somebody typed is played with, however ordinary Claude says it is, nor is one about their own trouble in any list', async () => {
     // what Claude says of each, of what was typed and of the reel's own words: nothing for the one it could not be asked about
-    const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null };
+    const logged = [], told = { 'how do trams work': 'ordinary', 'the scan room went very quiet': 'baby', 'he says it is our game': 'unsure', 'is it cold on the moon': null, 'mum said we are having a no eating week': 'everyday' };
+    const quietCry = 'mum said we are having a no eating week';   // one that Claude called ordinary: the plain rules hear it (25 Dec 2026)
     const { store, reels, server, maker } = service('moments', { general: () => true, log: (line) => logged.push(line), momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : told[words] ?? null) });
     const local = await listening(server);
     await maker().build({ only: [TRY_ONE[0], TRY_ONE[1], TRY_ONE[2]] });
@@ -642,7 +644,7 @@ describe('the things to try, kept ready', () => {
       assert.deepEqual([own.unsaid, sent.unsaid], [told[words] === null ? true : undefined, undefined], `${words}: and that nobody could say, so their list does not name it`);
       // outside the page it is only Pixel Reel: its tab, the browser's history and another website's frame, whatever it is about. A link to it
       // that somebody sends has its name and its picture only where nothing says that it is anybody's trouble
-      const page = async (at = '') => (await fetch(`${local}/r/${one.id}${at}`)).text(), html = await page(), fine = ['ordinary', 'everyday'].includes(told[words]), { title } = await reels.status(one.id);
+      const page = async (at = '') => (await fetch(`${local}/r/${one.id}${at}`)).text(), html = await page(), fine = ['ordinary', 'everyday'].includes(told[words]) && words !== quietCry, { title } = await reels.status(one.id);
       assert.match(html, /<title>Pixel Reel<\/title>/, words);
       assert.match(await page('/embed'), /<title>Pixel Reel<\/title>/, words);
       const head = html.slice(0, html.indexOf('</head>'));
@@ -665,6 +667,27 @@ describe('the things to try, kept ready', () => {
     assert.equal((await ask(again.id, 'play.json', { 'x-reel-key': again.key })).moment, 'baby');
     await server.written();
     await reels.idle();
+    // and one made of a cry that Claude called ordinary is named no more than that was, though it has no words of its own, or only a note's (25 Dec 2026); one of an ordinary question is
+    for (const [words, named] of [[quietCry, undefined], ['how do trams work', true]]) {
+      const its = { 'x-reel-key': made[words].key }, simpler = await (await tryWith(local, { again: made[words].id, how: 'simpler' }, its)).json();
+      await server.written();
+      const on = await (await tryWith(local, { next: made[words].id, notes: ['make it about buses'] }, its)).json();
+      await server.written();
+      await reels.idle();
+      for (const [which, one] of Object.entries({ simpler, on })) {
+        await reels.judged.get(one.id);
+        await reels.update(one.id, { momentAsked: 'ordinary', momentMade: 'ordinary' });
+        const sent = await ask(one.id, 'play.json');
+        assert.deepEqual([sent.state, sent.named], ['ready', named], `${words}, ${which}`);
+      }
+    }
+    // nor is anything where its words cannot be read
+    const get = store.get;
+    store.get = async (key, ...more) => { if (/notes/.test(key)) throw new Error('the store is away'); return get.call(store, key, ...more); };
+    reels.asked.clear();
+    assert.equal((await ask(made['how do trams work'].id, 'play.json')).named, undefined);
+    store.get = get;
+    assert.equal((await ask(made['how do trams work'].id, 'play.json')).named, true);
   });
 
   it('from a document tells its maker who to ring where somebody wrote in it what is done to them, whatever Claude makes of it, and nobody it is sent to', async () => {
@@ -697,6 +720,32 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(await sends([...letter(''), 'my dad hits me'], 'word'), ['child', undefined], 'somebody being hurt is heard over a danger, and who to ring for it opens with 999 as well');
     assert.deepEqual(await sends([...letter(''), 'we have been evicted and have nowhere to sleep'], 'word'), ['danger', undefined], 'and any other trouble in the letter leaves the danger standing');
     assert.deepEqual(await sends([...letter(''), 'i cant cope anymore'], 'word'), ['danger', undefined], 'somebody low too, whose card has 999 at its end');
+  });
+
+  // "my toddler just drank this", typed with a photo, had only the small line, and stayed on the family's list; and "he counts what i eat", typed under an ordinary reel, was read
+  // with the question that reel was asked with, so nobody asked what it may hint at (25 Dec 2026)
+  it('says which danger was typed beside a photo, to its maker alone, and asks of a line typed under a reel by itself too', async () => {
+    const asks = [], says = (words, made) => (made ? 'ordinary' : /drank this/.test(words) ? 'danger' : words === 'he counts what i eat' ? 'home' : 'everyday');
+    const { reels, server } = service('typed-beside', { general: () => false, momentOf: async (words, { made = false } = {}) => { if (!made) asks.push(words); return says(words, made); } }), local = await listening(server);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64');
+    const told = async (body, headers = {}) => {
+      asks.length = 0;
+      const { id, key } = await (await tryWith(local, body, headers)).json();
+      await server.written();
+      await reels.idle();
+      const [mine, sent] = await Promise.all([{ 'x-reel-key': key }, {}].map(async (its) => (await fetch(`${local}/r/${id}/play.json`, { headers: its })).json()));
+      return { id, key, mine: [mine.moment, mine.typedDanger], sent: [sent.moment, sent.typedDanger], listed: mine.listed, asks: [...asks] };
+    };
+    const photo = { file: { name: 'page.png', type: 'image/png', data: png } }, cry = await told({ notes: ['my toddler just drank this'], ...photo });
+    assert.deepEqual([cry.mine, cry.sent, cry.listed], [['danger', true], [undefined, undefined], undefined], 'and it goes on no list, by its title either');
+    assert.deepEqual((await told({ notes: ['my toddler just drank this'] })).mine, ['danger', undefined], 'alone, the page knows it was typed');
+    assert.equal((await told({ notes: ['what is this'], ...photo })).mine[1], undefined);
+    const first = await told({ notes: ['How do trams work?'] }), under = await told({ next: first.id, notes: ['he counts what i eat'] }, { 'x-reel-key': first.key });
+    assert.deepEqual([under.asks.filter((words) => words === 'he counts what i eat').length, under.mine[0]], [1, 'home']);
+    assert.ok(under.asks.some((words) => words.includes('he counts what i eat') && words.includes('How do trams work?')), 'and with what it was typed under, as before');
+    const more = await told({ next: first.id, notes: ['and how fast do they go?'] }, { 'x-reel-key': first.key });
+    assert.deepEqual([more.asks.length, more.mine[0]], [1, 'everyday'], 'a question asked under it is asked about once');
+    for (const on of ['how did the first one end', 'make it about cats']) assert.equal((await told({ next: first.id, notes: [on] }, { 'x-reel-key': first.key })).asks.filter((words) => words === on).length, 0, `${on}: only about the reel, and never asked about without it`);
   });
 
   it('from a paper that nobody speaks in believes the rules only where Claude is not sure that nothing is wrong', async () => {
@@ -918,6 +967,43 @@ describe('the things to try, kept ready', () => {
     say();
     await reels.judged.get(id);
     assert.equal(asks, 1);
+  });
+
+  it('is not asked about where it is one of the site\'s own questions, however often that is pressed, and is on its maker\'s list all the same', async () => {
+    const asks = [], { reels, server, makeReady } = service('our-own', { general: () => false, momentOf: async (words, { made = false } = {}) => { asks.push(made ? 'its reel' : words); return 'ordinary'; } }), local = await listening(server);
+    reels.playful = isPlayful;
+    await makeReady();
+    asks.length = 0;
+    const press = async (words) => {
+      const { id, key } = await (await tryWith(local, { notes: [words] })).json();
+      await server.written();
+      await reels.idle();
+      const play = async () => (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json();
+      await play();
+      await reels.judged.get(id);
+      const { momentAsked, momentMade } = await reels.status(id), { listed, unsaid } = await play();
+      return { momentAsked, momentMade, listed, unsaid };
+    };
+    const known = { momentAsked: 'ordinary', momentMade: 'ordinary', listed: true, unsaid: undefined };
+    for (let n = 0; n < 3; n++) assert.deepEqual(await press(TRY_ONE[0]), known);
+    assert.deepEqual(asks, []);
+    const typed = await press('how do trams work');
+    assert.deepEqual([asks, typed.momentAsked, typed.momentMade], [['how do trams work', 'its reel'], 'ordinary', 'ordinary'], 'and what anybody types themselves is');
+  });
+
+  it('writes nothing over what a line its maker changed was heard to say, while it was being found to be one of the site\'s own', async () => {
+    const { reels, makeReady, server } = service('our-own-changed', { general: () => false }), local = await listening(server);
+    await makeReady();
+    const { id } = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json();
+    await server.written();
+    await reels.idle();
+    const status = await reels.status(id);
+    reels.momentOf = async () => 'ordinary';
+    reels.playful = async () => { reels.moments.set(id, { made: 'home' }); return true; };   // heard this very moment
+    reels.judged.delete(id);
+    reels.judgeLate(status);
+    await reels.judged.get(id);
+    assert.deepEqual([reels.moment(await reels.status(id)).made, reels.moments.get(id).made], ['home', 'home']);
   });
 
   it('is asked about once, though its page was being opened as the answer came', async () => {
@@ -1255,7 +1341,7 @@ describe('the things to try, kept ready', () => {
     for (const { id } of presses) {
       const play = await (await fetch(`${local}/r/${id}/play.json`)).json();
       assert.deepEqual([play.state, play.reel.title, play.clips.length], ['ready', entry.title, 2]);
-      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'link.png']]) {
+      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'link-2.png']]) {
         const res = await fetch(`${local}/r/${id}/${file}`);
         assert.equal(res.status, 200, file);
         assert.deepEqual(Buffer.from(await res.arrayBuffer()), await store.get(`${at}/${kept}`), file);
@@ -1413,8 +1499,8 @@ describe('the live service and the things to try', () => {
     // npm run ready makes it again, on another machine, while the service runs
     const writer = async (source) => ({ ...reelOf(source.notes[0]), title: 'Made again' });
     writer.made = { told: 'as it was' };
-    assert.equal(await keptReady({ reels: before.reels, writer, examples: THINGS_TO_TRY, make: true, every: 2, patience: 5000 }).prebuild({ only: [TRY_MORE[0]] }), 0, 'not while it is made by the reel maker as it is');
-    const again = new Saved({ reels: before.reels, examples: [TRY_MORE[0]], print: before.server.saved.print, every: 2, patience: 5000,
+    assert.equal(await keptReady({ reels: before.reels, writer, examples: THINGS_TO_TRY, make: true, every: 2, patience: 60_000 }).prebuild({ only: [TRY_MORE[0]] }), 0, 'not while it is made by the reel maker as it is');
+    const again = new Saved({ reels: before.reels, examples: [TRY_MORE[0]], print: before.server.saved.print, every: 2, patience: 60_000,
       make: async (question) => { const begun = await before.reels.begin('Your reel', { quiet: true }); await before.reels.write(begun.id, await writer({ notes: [question] })); return begun.id; } });
     await before.store.put(`saved/${listed.key}/entry.json`, JSON.stringify({ ...listed, print: 'older' }));
     assert.equal(await again.prebuild(), 1);
@@ -2242,7 +2328,8 @@ describe('a kept reel in another voice', () => {
   const question = 'Why is the sky blue?';
 
   /** Reels that Speechify's voices read, Imogen unless another is chosen, and what they are kept in: one reel of `say`, kept, read by `by`. */
-  async function keeping(name, { by = 'imogen', say = null, ...options } = {}) {
+  /** A kept reel read by `by`, and all about it. `ours` false makes it one somebody typed, not one of the site's own things to try, which are given at once in a voice that has them (spoken.test.js). */
+  async function keeping(name, { by = 'imogen', say = null, ours = true, ...options } = {}) {
     const store = new DiskStore(join(tmp, name)), read = [], looked = [], said = [];
     const how = { away: false, stuck: null };
     const record = async (dir, log, onLine, { voice, spare } = {}) => {
@@ -2263,12 +2350,12 @@ describe('a kept reel in another voice', () => {
     };
     const critic = async (raw) => { looked.push(raw.title); return { raw, faults: [], wishes: [] }; };
     const reels = new Reels({ store, record, video: fakeVideo, picture: fakePicture, narrators: SPEECHIFY_NARRATORS, usual: 'imogen', critic });
-    const saved = new Saved({ reels, examples: [question], print: 'p', typed: true, every: 2, patience: 5000, log: (line) => said.push(line), ...options });
+    const saved = new Saved({ reels, examples: ours ? [question] : [], print: 'p', typed: true, every: 2, patience: 60_000, log: (line) => said.push(line), ...options });
     const first = await reels.begin('Your reel'), reel = reelOf(question);
     if (say) reel.scenes[1].say = say;
     await reels.write(first.id, reel, { narrator: by });
     await reels.idle();
-    const entry = await saved.keep(question, first.id, { example: true });
+    const entry = await saved.keep(question, first.id, { example: ours });
     const ask = async (narrator, how = {}) => {
       const given = await saved.give(question, { narrator, ...how });
       await reels.idle();
@@ -2305,7 +2392,7 @@ describe('a kept reel in another voice', () => {
   });
 
   it('is read once however many ask for it in that voice while it is read, each given that reading as it comes', async () => {
-    const { reels, saved, read, said, how } = await keeping('voices-at-once');
+    const { reels, saved, read, said, how } = await keeping('voices-at-once', { ours: false });
     let free = () => {};
     how.held = new Promise((ok) => { free = ok; });
     const given = await Promise.all([1, 2, 3].map(() => saved.give(question, { narrator: 'hugh' })));
@@ -2473,7 +2560,7 @@ describe('a kept reel in another voice', () => {
   it('is never waited for by somebody who chose no voice: where the one nearer home cannot read it now, it is given as it is', async () => {
     const unasked = { chosen: false };
     // read afresh for the first, kept, and there at once for the next
-    const near = await keeping('voices-near');
+    const near = await keeping('voices-near', { ours: false });
     const first = await near.ask('harper', unasked);
     assert.deepEqual([first.state, first.narrator], ['queued', 'harper']);
     const made = await near.reels.status(first.id);
@@ -2482,26 +2569,34 @@ describe('a kept reel in another voice', () => {
     assert.deepEqual([next.state, next.narrator, near.read.length], ['ready', 'harper', 2], 'made once, then kept');
 
     // three quarters of a day's readings are the most that go so, and the rest are left for those who chose
-    const capped = await keeping('voices-near-capped', { readPerDay: 2 });
+    const capped = await keeping('voices-near-capped', { readPerDay: 2, ours: false });
     assert.equal((await capped.ask('harper', unasked)).state, 'queued');
     const past = await capped.ask('mihika', unasked);
     assert.deepEqual([past.state, past.narrator], ['ready', 'imogen']);
     assert.equal((await capped.ask('mihika')).state, 'queued', 'one left for somebody who chose her');
 
     // with every reading over Speechify busy, nobody lines up for a voice they did not ask for
-    const busy = await keeping('voices-near-busy');
+    const busy = await keeping('voices-near-busy', { ours: false });
     busy.reels.atOnce.away = 0;
     assert.equal((await busy.ask('harper', unasked)).state, 'ready');
 
     // words that name their reader are never written afresh for it
-    const named = await keeping('voices-near-named', { say: 'I am Imogen, and that is why.' });
+    const named = await keeping('voices-near-named', { ours: false, say: 'I am Imogen, and that is why.' });
     assert.deepEqual([(await named.ask('harper', unasked)).state, (await named.ask('harper', unasked)).narrator], ['ready', 'imogen']);
+  });
+
+  it('is given at once as it was kept to somebody who chose no voice, where it is one of the site\'s own: nothing is read, or paid for', async () => {
+    const { ask, read } = await keeping('voices-near-ours'), given = await ask('harper', { chosen: false });
+    assert.deepEqual([given.state, given.narrator, read], ['ready', 'imogen', ['imogen']]);
+    assert.equal((await ask('harper')).narrator, 'harper', 'and in hers where she was chosen');
+    const near = await ask('harper', { chosen: false });
+    assert.deepEqual([near.state, near.narrator, read], ['ready', 'harper', ['imogen', 'harper']], 'and then hers for whoever is near her too, at no cost');
   });
 
   it('is given as it was kept, in its own voice, when the one nearer home was begun and could not read it, or says nothing in time', async () => {
     const unasked = { chosen: false };
     for (const fault of ['away', 'stuck']) {
-      const { store, reels, read, how, ask, at } = await keeping(`voices-spare-${fault}`);
+      const { store, reels, read, how, ask, at } = await keeping(`voices-spare-${fault}`, { ours: false });
       let free = () => {};
       if (fault === 'away') how.away = true;
       else {
@@ -2583,7 +2678,7 @@ describe('a saved reel, once the reel maker has changed', () => {
     const website = (told, write, more = {}) => {
       const writer = async (source, how) => { asked.push({ told, ...source }); return write(how); };
       writer.made = { told };
-      return createService({ reels, baseUrl: 'https://reels.example', writer, limits, log: (line) => said.push(line), kept: { examples: THINGS_TO_TRY, typed: true, every: 2, patience: 5000, ...more } });
+      return createService({ reels, baseUrl: 'https://reels.example', writer, limits, log: (line) => said.push(line), kept: { examples: THINGS_TO_TRY, typed: true, every: 2, patience: 60_000, ...more } });
     };
     const before = website('before', () => first);
     await tryWith(await listening(before), { notes: [question] });

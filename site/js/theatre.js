@@ -3,7 +3,7 @@
 // Also "Hear Peter say hello", which plays one line.
 import { wakes } from './onepress.js';
 import { rateOf } from './pace.js';
-import { addTalker, hush, ReelPlayer } from './player.js';
+import { addTalker, hush, ReelPlayer, SILENCE } from './player.js';
 import { loadReel } from './reels.js';
 import { countSent, sendReel, sentWords } from './send.js';
 
@@ -100,27 +100,30 @@ const HEAR_MS = 15_000;
 /** <button data-hear="reel-name">: plays that reel's first line, and stops it if pressed again. */
 export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
-    const audio = new Audio(), label = [...button.childNodes];
+    const audio = new Audio();
+    // its own words, kept as it is pressed: pressed before this script had come, what is in it as this begins is boot.js's "One moment.", and it said that for good once the voice was done (25 Dec 2026)
+    let label = [...button.childNodes], coming = false, missed = false, talking = false;
     /** The key as it is while nothing is heard: `on` its way, when it blinks, or as it was, or saying it was `lost`. */
-    let coming = false, missed = false;
     const rests = (on = false, lost = false) => {
-      [coming, missed] = [on, lost];
+      [coming, missed, talking] = [on, lost, false];
       button.classList.toggle('is-coming', on);
       button.replaceChildren(...(lost ? ['Try again', ...label.filter((part) => part.classList?.contains('sr-only'))] : label));
       button.style.minWidth = '';
     };
-    const quiet = () => { if (!coming && !missed) rests(); };
     let pressed = 0;   // which press it is on: one still being fetched when another voice is asked for, or this is pressed again, does not talk once it comes (24 Dec 2026)
-    const talker = { pause() { pressed++; audio.pause(); audio.currentTime = 0; rests(); } };
+    const stops = (lost = false) => { pressed++; audio.pause(); audio.currentTime = 0; if (coming || missed || talking) rests(false, lost); }, talker = { pause() { stops(); } };
     addTalker(talker);
-    for (const over of ['ended', 'pause']) audio.addEventListener(over, quiet);   // paused by the phone too: a call, or the headphones pulled out
+    for (const over of ['ended', 'pause']) audio.addEventListener(over, () => { if (talking) rests(); });   // paused by the phone too: a call, or the headphones pulled out
     button.addEventListener('click', async () => {
       // on a slow line it said nothing until the voice came, so it was pressed again, and that stopped it as it was about to talk (25 Dec 2026)
       if (coming) return;
-      if (!audio.paused) { talker.pause(); return; }
+      if (talking) { stops(); return; }
       hush(talker);
-      const mine = ++pressed, gone = () => { if (mine !== pressed) return; talker.pause(); rests(false, true); }, late = setTimeout(gone, HEAR_MS);
+      if (!missed) label = [...button.childNodes];
+      const mine = ++pressed, gone = () => { if (mine === pressed) stops(true); }, late = setTimeout(gone, HEAR_MS);
       rests(true);
+      audio.src = SILENCE;   // started in the press itself, as a phone plays nothing that begins once its words have come (unlock, player.js)
+      audio.play()?.catch(() => {});
       try {
         const { reel, clipFor } = await loadReel(button.dataset.hear);
         if (mine !== pressed) return;
@@ -133,9 +136,11 @@ export function startHearing() {
         // (beside the radio, the button after it came up beside Stop, and all under them 40 pixels with it)
         button.style.minWidth = `${button.getBoundingClientRect().width}px`;
         button.textContent = 'Stop';
+        talking = true;
       } catch {
         gone();
       } finally { clearTimeout(late); }
     });
+    wakes(button);   // pressed on a slow line before this had come, it did nothing, then or later (25 Dec 2026)
   }
 }

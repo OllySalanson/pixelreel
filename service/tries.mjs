@@ -74,7 +74,7 @@ export const FILM = { wide: 107, high: 61 };
  */
 export const TRY_FILMS = {
   'how-do-bees-make-honey': 1, 'how-do-fireflies-glow': 5, 'how-do-supermarkets-get-you-to-buy-more': 4, 'how-do-the-holes-get-into-swiss-cheese': 4,
-  'how-do-touchscreens-feel-your-finger': 4, 'how-do-you-keep-cut-flowers-alive-longer': 5, 'how-do-you-make-a-strong-password': 1,
+  'how-do-touchscreens-feel-your-finger': 4, 'how-do-you-keep-cut-flowers-alive-longer': 5, 'how-do-you-make-a-strong-password': 2,
   'how-do-you-open-a-stuck-jar': 3, 'how-do-you-stop-a-door-squeaking': 6, 'how-does-a-compass-know-where-north-is': 1,
   'how-does-a-fridge-keep-cold': 4, 'how-does-a-heavy-ship-float': 5, 'how-does-a-key-know-its-own-lock': 2, 'how-does-a-plane-stay-up': 4,
   'how-does-a-qr-code-still-work-when-torn': 6, 'how-does-a-toilet-flush-with-no-power': 2, 'how-does-a-whole-song-fit-in-a-phone': 6,

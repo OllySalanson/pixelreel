@@ -1,11 +1,11 @@
 // "Why don't microwaves heat the plate?", each scene one big picture of its answer. What it draws on is answers/grid.mjs; after a change here, npm run answers.
-export const question = 'Why don\'t microwaves heat the plate?', title = 'COOL PLATE';
+export const question = 'Why don\'t microwaves heat the plate?', title = 'HOT FOOD';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food.',
   'Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work.',
   'Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot.',
-  'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. Because they cannot set it spinning, they pass through.',
+  'A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through.',
   'So if the plate feels warm afterwards, that heat has travelled across from the food. It did not come from the microwaves themselves.',
   'But not every plate stays cool. Metal rims can spark, and damp clay or some glazes absorb waves, so those plates can heat up themselves.',
   'And that tells you something useful. A hot mug may just have borrowed heat from its drink. The drink heats first, and the mug follows.'
@@ -35,7 +35,7 @@ export function draw(scene, t, px) {
     // waves rain down: they stop in the potato, which gets hot, and go straight on through the plate, which does not
     oven(18, true); const w = E(0.08, 0.34), h = E(0.3, 0.7); plate(44, 43, 29); potato(44, 37, 0.95, h);
     for (const x of [19, 68]) wave(x, 24, 24 + 29 * w); for (const x of [34, 53]) wave(x, 24, 24 + 11 * w);
-    if (h > 0.3) for (const x of [40, 48]) steam(x, 28, 5); if (h > 0.8) px.label('hot', 44, 38); if (t > 0.5) px.label('cool plate', 44, 55); px.rect(0, 0, 107, 17, '#4b3a78');
+    if (h > 0.3) for (const x of [40, 48]) steam(x, 28, 5); if (h > 0.8) px.label('hot', 44, 38); if (t > 0.5) px.label('plate', 44, 55); px.rect(0, 0, 107, 17, '#4b3a78');
     return;
   }
   if (scene === 1) {

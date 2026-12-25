@@ -306,7 +306,7 @@ const limits = {
   hearing: new RateLimit({ perHour: 10000, perDay: 100000 })
 };
 const alike = process.env.PIXELREEL_FLOW_ALIKE;
-const kept = alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {};
+const kept = { ...(unread.length ? { ours: { manifest: { clips: [] }, sound: async () => null } } : {}), ...(alike === 'claude' ? { typed: true, judge: createJudge({ log }) } : alike === 'words' ? { typed: true, judge: sameWords } : {}) };   // `ours`: nor has Peter read any of them before (service/spoken.mjs)
 const hearing = process.env.PIXELREEL_FLOW_HEAR === '1' ? new Hearing({ log }) : null;
 let companies = null;   // the page the companies to sign in with stand in on (frontDoor)
 const door = process.env.PIXELREEL_FLOW_DOOR === '1' ? await frontDoor() : null;

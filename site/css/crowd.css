@@ -1,7 +1,7 @@
 /* The credits page: a crowd who do not exist (service/crowd.mjs), and under them the people who do */
 .crowd { padding-top: 3.25rem; padding-bottom: 2.5rem; overflow-x: clip; }
 .crowd h1 { max-width: none; }
-.crowd-stand { margin-top: 1.75rem; background: linear-gradient(#8fd3f7 0 calc(100% - 3.25rem), #6cbf5b 0); box-shadow: inset 0 var(--u) 0 #141b2d, inset 0 calc(var(--u) * -1) 0 #141b2d; padding-block: 1.75rem 1.25rem; }
+.crowd-stand { margin-top: 1.75rem; --focus: #141b2d; background: linear-gradient(#8fd3f7 0 calc(100% - 3.25rem), #6cbf5b 0); box-shadow: inset 0 var(--u) 0 #141b2d, inset 0 calc(var(--u) * -1) 0 #141b2d; padding-block: 1.75rem 1.25rem; }
 .crowd-stand > .wrap { position: relative; }
 .crowd-in { list-style: none; margin: 0; padding: 3.5rem 0 0; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); justify-items: center; align-items: end; }
 .crowd-in li { margin-top: -1.4rem; }
@@ -43,3 +43,4 @@
   .real-list span { font-size: min(1.25rem, 6.2vw); }
   .real-list small { grid-column: 1; }
 }
+@media print { .real { background: none; color: #000; } .real :is(a, strong) { color: #000; } }   /* a printer leaves the dark out, and pale names with it */

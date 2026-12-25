@@ -9,6 +9,7 @@ import { FACTS_WAIT, factsStand, Reels } from '../service/reels.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { warningsIn, warningsLost } from '../service/warnings.mjs';
 import { reelFromData } from '../src/format.js';
+import { putRight } from '../src/late.js';
 import { ReelError } from '../src/reel.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-facts-'));
@@ -455,9 +456,10 @@ describe('a reel whose facts are checked', () => {
     reels.update = async (id, change) => { if (change.state) states.push([change.state, (await reels.reel(id))?.scenes[2].say]); return update(id, change); };
     const id = await written(reels);
     await reels.idle();
-    assert.deepEqual(said, [...LINES, SUN], 'heard as it was written by whoever watched it then, and read again');
+    assert.deepEqual(said, [...LINES, SUN, putRight(SUN)], 'heard as it was written by whoever watched it then, read again, and read once more to tell them so');
     assert.deepEqual(states.at(-1), ['ready', SUN], 'put right before it is ready: so before it is kept, or made a video of');
-    assert.deepEqual((await reels.manifest(id)).clips.map((clip) => clip.text), [LINES[0], LINES[1], SUN, LINES[3]]);
+    assert.deepEqual((await reels.manifest(id)).clips.map((clip) => clip.text), [LINES[0], LINES[1], SUN, LINES[3], putRight(SUN)]);
+    assert.equal((await reels.reel(id)).scenes.length, LINES.length, 'which is no scene of it');
     assert.equal((await reels.status(id)).facts, 'mended');
   });
 
@@ -493,6 +495,109 @@ describe('a reel whose facts are checked', () => {
     assert.equal(await line({ record: async () => { throw new Error('no voice'); } }), 'voice=no');
     const read = readingRecord([]);
     assert.equal(await line({ record: async (...args) => ({ ...await read(...args), peter: true }) }), 'pictures=off facts=off chosen=off voice=no', 'Peter stood in');
+  });
+
+  it('puts a wrong line right as soon as that is known, though its pictures are still being looked at', async () => {
+    let answer, look;
+    const answered = new Promise((ok) => { answer = ok; }), looked = new Promise((ok) => { look = ok; });
+    const critic = async (raw) => { await looked; return { raw: { ...raw, scenes: raw.scenes.map((scene, i) => (i === 0 ? { ...scene, picture: { type: 'big', text: 'ROCKS' } } : scene)) }, faults: ['scene 1: show rocks'], wishes: [] }; };
+    // every line has been read by the time the check answers, as in a voice faster than the check, and somebody is watching it already
+    const reels = new Reels({ store: freshStore(), record: readingRecord([], async (text) => { if (text === LINES[3]) answer(); }), video, critic, facts: findsThree(answered), videoAfterVoice: false });
+    const id = await written(reels);
+    await until(async () => (await reels.reel(id))?.scenes[2].say === SUN, 'put right while the critic looked');
+    assert.equal((await reels.status(id)).state, 'recording');
+    assert.ok((await reels.manifest(id)).clips.some((clip) => clip.text === SUN), 'with its recording, or the page would wait for it');
+    look();
+    await reels.idle();
+    const raw = await reels.reel(id);
+    assert.deepEqual([(await reels.status(id)).state, raw.scenes[0].picture.text, raw.scenes[2].say, raw.scenes[2].picture.text], ['ready', 'ROCKS', SUN, 'WARMING']);
+  });
+
+  it('is whole and right before what tells whoever heard it is read, by whoever read the rest, and is lost to nothing in that', async () => {
+    let answer;
+    const answered = new Promise((ok) => { answer = ok; }), how = [], reading = readingRecord([], async (text) => { if (text === LINES[3]) answer(); });
+    const record = async (dir, log, onLine, given) => {
+      const says = JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')).scenes.map((scene) => scene.say);
+      if (says.includes(putRight(SUN))) {
+        how.push([given.spare, (await reels.reel(id))?.scenes[2].say, (await reels.manifest(id)).clips.some((clip) => clip.text === SUN)]);
+        throw new Error('no voice for that one');
+      }
+      return reading(dir, log, onLine);
+    };
+    const reels = new Reels({ store: freshStore(), record, video, facts: findsThree(answered), videoAfterVoice: false });
+    const { id } = await reels.begin('Why is the sea salty');
+    await reels.write(id, salty(), { asked: 'Why is the sea salty?' });
+    await reels.idle();
+    assert.deepEqual(how, [[true, SUN, true]], 'the reel is right, with its recording, before that is begun, and nobody else reads it instead');
+    assert.deepEqual([(await reels.status(id)).state, (await reels.reel(id)).scenes[2].say, (await reels.manifest(id)).clips.map((clip) => clip.text)], ['ready', SUN, [LINES[0], LINES[1], SUN, LINES[3]]]);
+  });
+
+  it('is ready without what tells whoever heard it, where that is long in coming, and asks once more where it is turned away', async () => {
+    for (const [way, asks] of [['never', 1], ['turned away', 2]]) {
+      let answer, asked = 0;
+      const answered = new Promise((ok) => { answer = ok; }), reading = readingRecord([], async (text) => { if (text === LINES[3]) answer(); });
+      const record = async (dir, log, onLine) => {
+        if (!JSON.parse(readFileSync(join(dir, 'reel.json'), 'utf8')).scenes.some((scene) => scene.say === putRight(SUN))) return reading(dir, log, onLine);
+        asked++;
+        if (way === 'never') return new Promise(() => {});
+        return asked === 1 ? { unread: true } : reading(dir, log, onLine);
+      };
+      const reels = new Reels({ store: freshStore(), record, video, facts: findsThree(answered), videoAfterVoice: false, wait: (ms) => new Promise((ok) => { setTimeout(ok, ms / 50); }) });
+      const { id } = await reels.begin('Why is the sea salty');
+      await reels.write(id, salty(), { asked: 'Why is the sea salty?' });
+      await reels.idle();
+      const says = (await reels.manifest(id)).clips.map((clip) => clip.text);
+      assert.deepEqual([(await reels.status(id)).state, asked, says.includes(SUN), says.includes(putRight(SUN))], ['ready', asks, true, way !== 'never'], way);
+    }
+  });
+
+  it('loses no reel to a picture its new words will not go on, and shows the critic\'s pictures as it answers', async () => {
+    // a sum put right, on a label the critic makes a number that counts up to the wrong one: the two together will not play
+    const say = 'The fine is seventy pounds, and it goes up if you wait.', right = 'The fine is at least ninety pounds, and it goes up if you wait.', street = { type: 'stage', place: 'street' };
+    const label = { ...street, things: [{ id: 'fine', is: 'letter', spot: 'middle', label: '£70' }], moves: [{ do: 'grow', who: 'fine', cue: 'goes up' }] };
+    const counts = { ...street, things: [{ id: 'fine', is: 'letter', spot: 'middle', label: 'The fine' }], moves: [{ do: 'count', on: 'fine', to: 70, before: '£', cue: 'seventy pounds' }] };
+    const fine = { ...salty(), scenes: salty().scenes.with(2, { title: 'The fine', caption: 'The fine is £70.', say, picture: label }) };
+    let answer, look;
+    const answered = new Promise((ok) => { answer = ok; }), looked = new Promise((ok) => { look = ok; });
+    const mends = { words: [{ scene: 3, say: right, caption: 'The fine is at least £90.', shows: { '£70': 'At least £90' } }], refused: 0, taught: null, questioned: 1, cents: 1 };
+    const critic = async (raw) => { await looked; return { raw: { ...raw, scenes: raw.scenes.map((scene, i) => (i === 2 ? { ...scene, picture: counts } : scene)) }, faults: ['scene 3: count it'], wishes: [] }; };
+    const reels = new Reels({ store: freshStore(), record: readingRecord([], async (text) => { if (text === LINES[3]) answer(); }), video, critic, facts: async () => { await answered; return mends; }, videoAfterVoice: false });
+    const { id } = await reels.begin('Why is the sea salty');
+    await reels.write(id, fine, { asked: 'Why is the sea salty?' });
+    await until(async () => (await reels.reel(id))?.scenes[2].say === right, 'put right');
+    look();
+    await reels.idle();
+    const { caption, picture } = (await reels.reel(id)).scenes[2];
+    assert.deepEqual([(await reels.status(id)).state, caption, picture.things[0].label], ['ready', 'The fine is at least £90.', 'At least £90']);
+  });
+
+  it('leaves a looked-up reel the pages it was checked against, where its last line and its pictures are both put right', async () => {
+    let answer, look;
+    const answered = new Promise((ok) => { answer = ok; }), looked = new Promise((ok) => { look = ok; });
+    const critic = async (raw) => { await looked; return { raw: { ...raw, scenes: raw.scenes.map((scene, i) => (i === 0 ? { ...scene, picture: { type: 'big', text: 'ROCKS' } } : scene)) }, faults: ['scene 1: show rocks'], wishes: [] }; };
+    const facts = async () => { await answered; return { words: [{ scene: 4, say: 'So it is slowly growing saltier.', caption: 'Slowly saltier.', shows: {} }], refused: 0, taught: null, questioned: 1, cents: 1 }; };
+    const reels = new Reels({ store: freshStore(), record: readingRecord([], async (text) => { if (text === LINES[3]) answer(); }), video, critic, facts, videoAfterVoice: false });
+    const { id } = await reels.begin('Why is the sea salty');
+    await reels.write(id, { ...salty(), checked: { on: '2026-12-25', from: [{ site: 'bbc.co.uk', url: 'https://bbc.co.uk/x' }] } }, { asked: 'Why is the sea salty?' });
+    await until(async () => (await reels.reel(id))?.scenes[3].say === 'So it is slowly growing saltier.', 'put right');
+    look();
+    await reels.idle();
+    const { scenes } = await reels.reel(id);
+    assert.equal(scenes[0].picture.text, 'ROCKS');
+    assert.match(scenes[3].caption, /^Checked on 25 December 2026\. From: bbc\.co\.uk/);
+  });
+
+  it('has the critic\'s pictures as soon as it answers, though the fact check is still out', async () => {
+    let answer;
+    const answered = new Promise((ok) => { answer = ok; });
+    const critic = async (raw) => ({ raw: { ...raw, scenes: raw.scenes.map((scene, i) => (i === 0 ? { ...scene, picture: { type: 'big', text: 'ROCKS' } } : scene)) }, faults: ['scene 1: show rocks'], wishes: [] });
+    const reels = new Reels({ store: freshStore(), record: readingRecord([]), video, critic, facts: findsThree(answered), videoAfterVoice: false }), id = await written(reels);
+    await until(async () => (await reels.reel(id))?.scenes[0].picture.text === 'ROCKS', 'shown the critic\'s picture');
+    assert.equal((await reels.status(id)).state, 'recording');
+    answer();
+    await reels.idle();
+    const { scenes } = await reels.reel(id);
+    assert.deepEqual([scenes[0].picture.text, scenes[2].say], ['ROCKS', SUN]);
   });
 
   it('keeps the critic\'s pictures and the fact check\'s words, whichever answers last', async () => {

@@ -6,7 +6,7 @@ import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
 import { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } from './library.js';
-import { drawingOf, drawStage, SHADE_UNDER, stageProblems } from './stage.js';
+import { clockAt, drawingOf, drawStage, SHADE_UNDER, stageProblems, timeNamed } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
@@ -413,8 +413,12 @@ export function personLook(item, i = 0) {
   return { s: SKINS[skin], n: HAIRS[item.hair ?? hairs[Math.floor(h / 3) % hairs.length]] };
 }
 
-/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. */
-const itemDrawing = (item, drawn) => (Object.hasOwn(ICONS, item.icon) ? { rows: ICONS[item.icon] } : drawingOf(item.icon, drawn));
+/** What an item's picture is drawn from: an icon, a thing in the library, or one of the reel's own drawings (`drawn`), as the bank's wellies are where a row names them. A clock over a time shows that time. */
+const itemDrawing = (item, drawn) => {
+  if (!Object.hasOwn(ICONS, item.icon)) return drawingOf(item.icon, drawn);
+  const at = item.icon === 'clock' ? timeNamed(item.label) : null, icon = { rows: ICONS[item.icon] };
+  return at === null ? icon : clockAt(icon, at);
+};
 const wideOf = ({ rows }) => Math.max(...rows.map((row) => row.length));
 /** How light a colour is, 0 to 255. */
 const lightness = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.length === 4 ? hex[(i + 1) / 2].repeat(2) : hex.slice(i, i + 2), 16)); return 0.3 * r + 0.59 * g + 0.11 * b; };

@@ -4,11 +4,11 @@ export const question = 'How do you make a strong password?', title = 'STRONG PA
 export const says = [
   'Make it long, and different everywhere. Three or more random words joined together are strong enough for many uses, and a password manager can remember them all.',
   'Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately.',
-  'Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet\'s name.',
-  'Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.',
+  'Random words beat clever patterns, because nobody can guess them from your birthday or your pet\'s name.',
+  'Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters.',
   'Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else.',
   'Turn on two-step checks too, so a stolen password still isn\'t enough without your phone or security key confirming you.',
-  'That\'s why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there.'
+  'Reuse a password, and a leak from a forgotten old forum can still explain a break-in months later. So give every account its own.'
 ];
 export const seconds = [6.2, 8.5, 7.5, 7.2, 7, 6.2, 7];
 

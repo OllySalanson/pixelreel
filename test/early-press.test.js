@@ -20,13 +20,14 @@ function boots(document, { tab = {}, device = {}, path = '/', page = {} } = {}) 
   const clicks = [], heard = {}, all = {}, timers = [], watchers = [], still = () => ({ matches: false, addEventListener() {} });
   const store = (kept) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; }, removeItem: (key) => { delete kept[key]; } });
   const listens = (type, run) => { if (type === 'click') clicks.push(run); else heard[type] = run; (all[type] ??= []).push(run); };
+  for (const [name, usual] of Object.entries({ scrollY: 0, innerWidth: 1280, innerHeight: 800 })) page[name] ??= usual;
   runInNewContext(read('site/js/boot.js'), Object.assign(page, {
     document: Object.assign(document, { addEventListener: listens }), addEventListener: listens, fetch: async () => {}, TypeError, PointerEvent: class { constructor(type, more) { Object.assign(this, { type, ...more }); } },
     location: { pathname: path, host: 'reels.example', search: '', hash: '', reload() {} }, navigator: { onLine: true }, localStorage: store(device), sessionStorage: store(tab), matchMedia: still,
-    setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
+    setTimeout: (run, ms) => { timers.push({ run, ms }); }, URL, URLSearchParams, MutationObserver: page.MutationObserver ?? class { constructor(run) { watchers.push(run); } observe() {} disconnect() {} }
   }));
   return Object.assign(async (key) => { await key.press(); for (const run of clicks) run({ target: key, preventDefault() {} }); }, {
-    all, heard, timers, isRead: () => { for (const run of watchers) run([]); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
+    all, heard, timers, isRead: (changes = []) => { for (const run of watchers) run(changes); }, hears: (type, event = {}) => { for (const run of all[type] ?? []) run(event); }
   });
 }
 
@@ -115,6 +116,22 @@ describe('a key of the front page, pressed before its script has come', () => {
         assert.deepEqual([pressed.length, key.classList.contains('is-pressed')], [2, false], `${which}: awake, a press is a press`);
       });
     }
+    // and on How it works, a voice to hear, which says so on its own key, and an accent, which has no room to
+    for (const [which, said] of [['[data-hear-mine]', 'One moment.'], ['[data-accent]', null]]) {
+      await onPage(sitePage('how', 'https://reels.example', { values: { here: 'on' }, narrators: ['imogen', 'hugh', 'catriona'], usual: 'imogen' }), { address: '/how' }, async ({ document }) => {
+        const click = boots(document, { path: '/how' }), key = document.querySelector(which);
+        assert.ok(key, which);
+        const words = key.textContent;
+        let pressed = 0;
+        await click(key);
+        assert.deepEqual([key.classList.contains('is-pressed'), key.textContent], [true, said ?? words], which);
+        key.addEventListener('click', () => { pressed++; });
+        wakes(key);
+        await settle();
+        assert.deepEqual([pressed, key.classList.contains('is-pressed'), key.textContent], [1, false, words], which);
+      });
+    }
+    for (const [file, how] of [['theatre', /\n {4}wakes\(button\);/], ['voice', /for \(const accent of accents\) hears\(accent, /]]) assert.match(read(`site/js/${file}.js`), how);
     const blinks = /\n:is\(([^)]+)\)\.is-pressed \{ animation: starting/.exec(read('site/css/site.css'))[1].split(', ');
     for (const one of ['.mynotes-comfort', '.mynotes-key', '.foot-key', '.mynotes-try-one', '.munch-ask', '.starter', '.poster']) assert.ok(blinks.includes(one), one);
   });
@@ -288,6 +305,23 @@ describe('a page whose scripts do not come', () => {
   });
 });
 
+describe('the bar across the top, its words put into another language by the browser', () => {
+  it('is measured again as they change, and watches nothing it changes itself', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const watched = [], bar = document.querySelector('.top-in');
+      const page = { MutationObserver: class { constructor(run) { this.run = run; } observe(what, how) { watched.push({ run: this.run, what, how }); } disconnect() {} } };
+      boots(document, { page });
+      for (const { run, what, how } of [...watched]) if (what === document.documentElement && how.childList) run([]);
+      const [mine, ...more] = watched.filter(({ what }) => what === bar);
+      assert.deepEqual([more.length, { ...mine.how }], [0, { childList: true, characterData: true, subtree: true }], 'its words, and none of the marks it puts on itself');
+      let measured = 0;
+      bar.parentElement.getBoundingClientRect = () => { measured++; return { top: 0, bottom: 72, height: 72 }; };
+      mine.run([]);
+      assert.ok(measured > 0);
+    });
+  });
+});
+
 describe('a phone turned on its side', () => {
   it('has what was being read back under the bar, and one made taller or shorter alone is left as it is', async () => {
     await onPage(home, { address: '/' }, async ({ document }) => {
@@ -343,5 +377,39 @@ describe('a reel asked for again', () => {
       how = 'comes';
       assert.equal((await loadReel('hangs-once')).name, 'hangs-once');
     } finally { t.mock.timers.reset(); globalThis.fetch = kept; }
+  });
+});
+
+describe('bigger letters, chosen half way down a page', () => {
+  it('leave what was being read under the bar, and again as the letters come, and never take back somebody who has read on', async () => {
+    await onPage(home, { address: '/' }, async ({ document }) => {
+      const page = { innerWidth: 1280, innerHeight: 800, scrollY: 0 }, moved = [];
+      const words = { isConnected: true, children: [], at: { top: 80, height: 200 }, getBoundingClientRect() { return { ...this.at, bottom: this.at.top + this.at.height }; } };
+      document.querySelector('.top').getBoundingClientRect = () => ({ top: 0, height: 72, bottom: 72 });
+      document.elementFromPoint = () => words;
+      let come;
+      document.fonts = { addEventListener() {}, load: () => new Promise((done) => { come = done; }) };
+      Object.assign(page, { scrollBy: ({ top }) => { page.scrollY += top; words.at.top -= top; moved.push(Math.round(top)); } });
+      const { hears: tells, isRead: chooses } = boots(document, { page }), bigger = [{ attributeName: 'data-size' }], letters = async () => { come(); await new Promise((done) => { setImmediate(done); }); };
+      page.scrollY = 3000;
+      tells('click', { target: { closest: (which) => (which === '[data-open="comfort"]' ? {} : null) } });   // an older Safari, which has said nothing of the scroll ending
+      chooses([{ attributeName: 'data-account' }]);
+      assert.deepEqual(moved, [], 'who is signed in moves no words');
+      words.at = { top: 2580, height: 300 };
+      chooses(bigger);
+      assert.deepEqual([moved, words.at.top], [[2500], 80], 'where they were, whatever the browser did');
+      words.at.top = 140;
+      page.scrollY += 7;
+      document.querySelector = ((was) => (which) => (which === 'dialog[open]' ? {} : was.call(document, which)))(document.querySelector);
+      await letters();
+      assert.equal(words.at.top, 80, 'and again once the letters are here, though the browser moved the page as they came');
+      delete document.querySelector;
+      document.querySelector('.top').getBoundingClientRect = () => ({ top: 0, height: 72, bottom: 72 });
+      chooses(bigger);
+      const so_far = moved.length;
+      page.scrollY += 400;
+      await letters();
+      assert.equal(moved.length, so_far, 'reading on, with the panel shut');
+    });
   });
 });
