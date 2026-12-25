@@ -89,6 +89,6 @@ html:not([data-scripts]) #strip-print { display: none; }
   .strip-head { gap: 0.75rem; }
   .strip-head #sheet-copy { width: auto; min-height: 2.75rem; padding: 0.4rem 0.75rem; font-size: 1rem; }
 }
-@media print { .strip.storyboard > .strip-yours { display: none; } }
+@media print { .strip.storyboard > .strip-yours { display: none; } .sheet-part .strip-head { row-gap: 0.25rem; } }
 /* with no scripts the box cannot ask: the square leads to what this is instead */
 :root:not([data-scripts]) .strip-box > .mynotes, :root[data-scripts] .strip-box > .strip-still { display: none; }
