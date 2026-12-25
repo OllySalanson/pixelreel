@@ -13,11 +13,12 @@ const marksOf = (say, each = 300, slow = {}) => {
   let at = 0;
   return [...say.matchAll(/\S+/g)].map((m) => { const start = at; at += slow[m[0]] ?? each; return { type: 'word', start: m.index, end: m.index + m[0].length, start_time: start, end_time: at, value: m[0] }; });
 };
-/** A second of quiet, as a WAV. */
+/** A hum, as a WAV: silence is no voice, and is not kept (noVoiceIn). */
 const wavOf = (seconds, rate = 8000) => {
   const n = Math.round(seconds * rate), b = Buffer.alloc(44 + n * 2);
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
   b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(i % 40 < 20 ? 3000 : -3000, 44 + i * 2);
   return b;
 };
 let ffmpeg = null;

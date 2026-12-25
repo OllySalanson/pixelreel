@@ -7,7 +7,7 @@
 // reads from GitHub's API at an address of its own making (service/github.mjs). A link another
 // writer writes about (eitherWriter) is read by the service, which trusts nothing of it (service/pages.mjs).
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
-import { fewWords, isLink, linksAmong, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { BROKEN_PDF_SAYS, fewWords, isLink, linksAmong, LOCKED_PDF_SAYS, LONG_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
 import { AN_HOUR, FIVE_MINUTES, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { brokenOffCents, cents4, centsOf } from './costs.mjs';
@@ -697,6 +697,9 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         log(`try: the Claude API answered ${err.status}: ${err.message}`);
         // a file nobody can open is said so, and never "try again", which can never work (odd-data hunt F3, 18 Dec 2026)
         if (err.status === 400 && /PDF specified is password protected/i.test(err.message)) throw new TryError(LOCKED_PDF_SAYS, { free: true, final: true });
+        // a damaged one, and one of more pages than it takes, were told to try again in a minute, for ever (25 Dec 2026)
+        if (err.status === 400 && /PDF specified was not valid/i.test(err.message)) throw new TryError(BROKEN_PDF_SAYS, { free: true });   // not final: the other writer reads a PDF's words here, and may yet
+        if (err.status === 400 && /maximum of \d+ PDF pages/i.test(err.message)) throw new TryError(LONG_PDF_SAYS, { free: true, final: true });
         // a picture too long for Claude to take, which one cut to be read never is (picture.mjs): said so, and how to give it
         if (err.status === 400 && /image_dimensions_too_large|image dimensions exceed/i.test(err.message)) throw new TryError(LONG_PICTURE_SAYS, { free: true, final: true });
         throw new TryError('Claude could not write that just now. Try again in a minute.', { free: true });
@@ -712,7 +715,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     } catch (err) {
       if (!(err instanceof PageError && err.why === NOT_PUBLIC)) throw err;
       log(`try: ${err.message}`);
-      throw new TryError(PAGE_FAILED.url_not_accessible, { free: true, final: true });
+      throw new TryError(PAGE_FAILED.url_not_accessible, { free: true, unread: true, final: true });
     }
   }
 
@@ -832,7 +835,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         messages
       }, { signal: stop.signal });
       ok(live.on('text', (_more, text) => {
-        const so = writtenSoFar(text), news = `${so.scenes} ${so.done.length} ${so.title}`;
+        const so = writtenSoFar(text), news = `${so.scenes} ${so.done.length} ${so.title}${so.tone ? ` ${so.tone}` : ''}`;
         // each whole scene starts the wait for the next afresh
         if (so.done.length !== whole) { whole = so.done.length; within(gapWithin, 'new scene'); }
         if (news !== shown) { shown = news; onProgress(so); }   // only when there is news
@@ -927,7 +930,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       if (failed.length && failed.length === fetched.length) {
         const why = failed[0].content.error_code;
         log(`try: the page could not be read: ${why}`);
-        throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other, { unread: true });
+        throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other, { unread: true, again: ['too_many_requests', 'unavailable'].includes(why) });   // told to try it again later, they have the link still, and no reel was made of it
       }
       // with today's web searches used up, a question about now it could not answer is Pixel Reel's doing, not the visitor's: given back (server.mjs),
       // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty), and a photo or a paper nothing could be
@@ -967,7 +970,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     const { input_tokens: size } = await call(() => client.messages.countTokens({ model, system: instructions(source.language ?? null, source.narrator ?? null, { pictures, draws }), messages: [{ role: 'user', content: dated(ask(source), now(), source.where, materialRule(source)) }] }, { timeout: COUNT_MS, maxRetries: 0 }));
     if (size <= maxInputTokens) return;
     log(`try: a pdf of ${size} tokens was turned away (the most is ${maxInputTokens})`);
-    throw new TryError('That is too long for one reel. Give it a shorter one, or only the pages that matter.', { free: true });
+    throw new TryError(LONG_PDF_SAYS, { free: true });
   };
   /** Begins choosing the pictures that fit a reel of `source` (hints.mjs), before it is written, as soon as the visitor is let in; what it gives back stops it, for a reel not written after all. */
   if (hints?.ahead && pictures !== 'cards') write.ahead = (source) => hints.ahead(source);

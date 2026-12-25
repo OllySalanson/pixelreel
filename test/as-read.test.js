@@ -27,6 +27,20 @@ describe('a line as the voice is given it', () => {
     ['A £60 penalty, or a £100 energy payment.', 'A sixty pound penalty, or a one hundred pound energy payment.'],
     ['It is £30 a ticket.', 'It is thirty pounds a ticket.'],
     ['Tickets are £5-£10, or £12-15 at weekends.', 'Tickets are five pounds to ten pounds, or twelve pounds to fifteen pounds at weekends.'],
+    // and a number of something after a sum is no sum itself
+    ['The council gave £500 to 14 families.', 'The council gave five hundred pounds to 14 families.'],
+    ['You owe £60 - 14 days to pay it.', 'You owe sixty pounds - 14 days to pay it.'],
+    ['It fell from £200 to 10 per cent of your income.', 'It fell from two hundred pounds to 10 per cent of your income.'],
+    ['It is £500 to 700 after tax, or £50 to 75 (more in London).', 'It is five hundred pounds to seven hundred pounds after tax, or fifty pounds to seventy-five pounds (more in London).'],
+    ['We sent £60 to 1,000 people.', 'We sent sixty pounds to 1,000 people.'],
+    ['Drivers face £70 to 130 fines, and £12 to 15 covers the coach.', 'Drivers face seventy pounds to one hundred and thirty pounds fines, and twelve pounds to fifteen pounds covers the coach.'],
+    ['It cost £20 to 30 two years ago, and £50 to 70 most months.', 'It cost twenty pounds to thirty pounds two years ago, and fifty pounds to seventy pounds most months.'],
+    ['Swimming is £4-5 adults, £2 to 3 children.', 'Swimming is four pounds to five pounds adults, two pounds to three pounds children.'],
+    ['They take £20 to 30 of your benefit.', 'They take twenty pounds to thirty pounds of your benefit.'],
+    ['It gave £500 to 3 primary schools, and £20 to 30 is a family ticket.', 'It gave five hundred pounds to 3 primary schools, and twenty pounds to thirty pounds is a family ticket.'],
+    ['It is £8 - 100 reels a month.', 'It is eight pounds - 100 reels a month.'],
+    ['It is £12 - 14 January is the last day.', 'It is twelve pounds - the fourteenth of January is the last day.'],
+    ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],
     ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
   ]));
   it('has a time as a time, and nothing else as one', () => reads([

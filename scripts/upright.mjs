@@ -8,7 +8,7 @@ const INK = '#141b2d', CREAM = '#f8f7dd', NIGHT = '#0b1220';
 /** How much the words must stand out from what is behind them, and the title, which is bigger (as the web's own rules count it). */
 const CLEAR = { words: 7, title: 4.5 };
 /** How big the words may be, in 1280ths of the frame's width: as big as they go in, between the two. */
-const WORDS = { most: 124, least: 48 }, TITLE = { most: 150, least: 64 };
+const WORDS = { most: 124, whole: 66, least: 48 }, TITLE = { most: 150, least: 64 };
 /** The steps from a scene's own colour to that of the room over and under it: how many, and how deep each is, in 960ths of the width: three of the picture's own pixels. */
 const STEPS = 3, STEP = 9;
 
@@ -53,14 +53,36 @@ export function roomOf(g, { width, picture }) {
 /** The room between scene and scene, `part` of the way from `a` to `b`: the writing is the new scene's from the start, as its words are. */
 export const between = (a, b, part) => (a && part < 1 ? { ...b, ...Object.fromEntries(['sky', 'over', 'under', 'ground'].map((where) => [where, mixed(a[where], b[where], part)])) } : b);
 
-/** The largest size, `most` at most and `least` at least, at which `text` goes in `room` by `high`, and its lines there. */
-function fits(g, wrap, text, font, { most, least }, k, room, high, lead) {
-  for (let size = Math.round(most * k); ; size -= 2) {
+/**
+ * How much of each of `lines` is there once the first `shown` letters of `text` are, the lines `text` was put in to fit. A line may end in the middle of a long word, where there is no space:
+ * one counted there for each such line took the last letters off for good, and "0115 914 8533" ended at 853 (25 Dec 2026).
+ */
+export function typedOf(lines, text, shown) {
+  let left = text.slice(0, shown).replace(/\s+/g, '').length;
+  return lines.map((line) => {
+    let end = 0;
+    while (left > 0 && end < line.length) if (!/\s/.test(line[end++])) left--;
+    return line.slice(0, end);
+  });
+}
+
+/**
+ * The largest size, from `most` down to `least`, at which `text` goes in lines `room` wide by `high` with every word whole, and its lines there: { size, lines }, with `g` left in those letters. Where a word, an address say, is too long
+ * for a line at every size down to `whole`, it is broken, at the largest its lines go in; and what goes at none is at the least. `font(size)` is its letters, and `lead` how far apart its lines are.
+ */
+export function sizeFor(g, wrap, text, font, { most, least, whole = least, room, high, lead }) {
+  let broken = null;
+  for (let size = most; ; size -= 2) {
     g.font = font(size);
-    const lines = wrap(g, text, room);
-    if (lines.length * size * lead <= high || size <= least * k) return { size, lines };
+    const lines = wrap(g, text, room), all = lines.length * size * lead <= high;
+    if (all && text.split(/\s+/).every((word) => g.measureText(word).width <= room)) return { size, lines };
+    if (all) broken ??= { size, lines };
+    if (size > (broken ? whole : least)) continue;
+    if (broken) g.font = font(broken.size);
+    return broken ?? { size, lines };
   }
 }
+
 
 /**
  * What is round the scene on `g`, and room left for it: `wrap` is what parts words into lines, `font(size)` the words' own letters and `room` what
@@ -93,14 +115,11 @@ export function drawUpright(g, layout, { scenes, index, shown, room, wrap, font 
   g.textBaseline = 'top';
   g.textAlign = 'left';
   // the title stands on the picture, and the words hang from it
-  const title = fits(g, wrap, scenes[index].title, (size) => `${size}px ${PICTURE_FONT}`, TITLE, k, across, 160 * k, 1);
+  const title = sizeFor(g, wrap, scenes[index].title, (size) => `${size}px ${PICTURE_FONT}`, { most: Math.round(TITLE.most * k), least: TITLE.least * k, room: across, high: 160 * k, lead: 1 });
   title.lines.forEach((text, i) => g.fillText(text, pad, top - Math.round(34 * k) - (title.lines.length - i) * title.size));
-  const from = top + picture + Math.round(64 * k), words = fits(g, wrap, scenes[index].caption, font, WORDS, k, across, foot - from, 1.3);
+  const from = top + picture + Math.round(64 * k), words = sizeFor(g, wrap, scenes[index].caption, font, { most: Math.round(WORDS.most * k), whole: WORDS.whole * k, least: WORDS.least * k, room: across, high: foot - from, lead: 1.3 });
   g.fillStyle = room.words;
-  let left = shown;
-  words.lines.forEach((text, i) => {
-    const part = text.slice(0, Math.max(0, left));
-    left -= text.length + 1;
+  typedOf(words.lines, scenes[index].caption, shown).forEach((part, i) => {
     if (part) g.fillText(part, pad, from + Math.round(i * words.size * 1.3));
   });
   return { words: words.size, bottom: from + words.lines.length * words.size * 1.3 };
