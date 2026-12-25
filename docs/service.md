@@ -1337,12 +1337,12 @@ last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/wr
 
 **A name is rubbed out with a finger, on the device, before anything is sent** (24 December 2026). How it works told people to cover their name
 and address first, and gave them nothing to do it with. Under a photo in the box is now a key, Black out your name and address, which opens it big
-(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, two fingers make it bigger, and several photos, or
+(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes back the last stroke on the page in front of them, two fingers make it bigger, and several photos, or
 the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
 (`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
 (`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. Its
-gold key is Next page on every page but the last, and Back goes on to a page not looked at yet before it closes the pen: with Done there from the
-first, a letter's second side went with the name still on it (24 December 2026). The
+gold key is Next page until every page has been looked at, those before the one it opened over too, and Back goes on to a page not looked at yet before it closes the pen: with Done there from the
+first, a letter's second side went with the name still on it (24 December 2026), and with Done on the last, so did a first page whose name nothing had read (25 December 2026). The
 pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight made-up readers, each a fresh
 Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
 they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
