@@ -826,7 +826,7 @@ const REELS_WITH_ACCOUNT = '\n      <p class="for-out" data-quiet><span data-out
  * And over the list: that an account keeps it for good, as a browser may forget it (keys.mjs brings back only what was made here); or, where what
  * is saved on a phone stayed as they signed out somewhere else (sayElsewhere, site/js/door.js), why there is no more of it.
  */
-const REELS_STAYED = '\n      <p class="for-out" data-out-keep>These are kept on this device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to keep them for good</button></p>\n      <p class="for-out" data-out-why hidden>You signed out on another device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see all your reels</button></p>';
+const REELS_STAYED = '\n      <p class="for-out" data-out-keep>These are only on this device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to have them on all your devices</button></p>\n      <p class="for-out" data-out-why hidden>You signed out on another device. <button class="plain-btn" type="button" data-open="account" aria-haspopup="dialog">Sign in to see all your reels</button></p>';
 
 /** What the privacy page says of a company somebody may sign in with: its own page, and all it tells Pixel Reel. */
 const companySaid = (way) => `- **[${COMPANIES[way]}](${COMPANY_PRIVACY[way]})**, if you continue with it, tells Pixel Reel your email\n  address and a number of its own for you, and nothing else.\n`;

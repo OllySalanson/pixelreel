@@ -4050,8 +4050,11 @@ describe('before the page is drawn', () => {
 
   it('says what was done to a reel on Your reels where it was done, and to a screen reader even once the last has gone', () => {
     // the page's status line is out of sight and outside the list, which is hidden when it is empty
-    assert.match(html.yours, /<h1 id="mine-title" data-quiet>Your reels<\/h1>\s*<button class="plain-btn mine-edit"[^>]*>Edit<\/button>[\s\S]*?<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
+    assert.match(html.yours, /<h1 id="mine-title" data-quiet>Your reels<\/h1>\s*<button class="plain-btn mine-edit"[^>]*><span>Rename or delete<\/span><\/button>[\s\S]*?<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>/);
     const mine = readFileSync(root('site/js/mine.js'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8');
+    // "Edit" told nobody that it is where a reel is deleted. It says what the page has as it is done with, and never moves the reels under it
+    assert.match(mine, /const EDITS = 'Rename or delete';[\s\S]*edit\.firstElementChild\.textContent = on \? 'Done' : EDITS;/);
+    assert.match(css, /\n\.mine-edit > span, \.mine-edit::after \{ grid-area: 1 \/ 1; \}\n\.mine-edit::after \{ content: attr\(data-room\); content: attr\(data-room\) \/ ''; visibility: hidden; \}\n/);
     // Renamed, or a delete that did not work: under the reel's own buttons
     assert.match(mine, /if \(told && !told\.gone && told\.id === reel\.id\) keys\.append\(el\('span', 'mine-told', told\.words\)\);/);
     assert.match(css, /\n\.mine-told \{ flex-basis: 100%; font-weight: 700; \}/);
@@ -6260,7 +6263,7 @@ describe('Find a reel, on Your reels', () => {
   const page = readFileSync(root('site/pages/yours.html'), 'utf8'), css = readFileSync(root('site/css/site.css'), 'utf8'), mine = readFileSync(root('site/js/mine.js'), 'utf8');
 
   it('is one line to write in, over the list, named for a screen reader', () => {
-    assert.match(page, /id="mine-edit">Edit<\/button>\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>\{\{doorstayed\}\}\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
+    assert.match(page, /id="mine-edit" data-room="Rename or delete"><span>Rename or delete<\/span><\/button>\s*<!--[\s\S]*?-->\s*<form class="mine-find" id="mine-find" role="search">\s*<input class="mine-find-box" id="mine-find-box" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" maxlength="80" aria-label="Find a reel" placeholder="Find a reel">\s*<\/form>\s*<\/div>\s*<p class="sr-only" id="mine-said" role="status"><\/p>\s*<div class="mine" id="mine" hidden>\{\{doorstayed\}\}\s*<p class="mine-found" id="mine-found" hidden>None of your reels is called that\.<\/p>\s*<ul class="posters mine-list"/);
     assert.equal(page.match(/<p class="mine-found" id="mine-found" hidden>([^<]+)</)[1], foundWords(0), 'the page and the screen reader are told the same');
   });
 

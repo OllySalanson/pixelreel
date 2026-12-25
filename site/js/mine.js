@@ -634,10 +634,12 @@ export function startMine() {
     if (found) found.hidden = !sought || finds.length > 0 || Boolean(place);
     if (tells) said.textContent = sought ? foundWords(finds.length) : '';
   }
-  // Rename and Delete stand under every reel once they are asked for, and until they are done with
+  // Rename and Delete stand under every reel once they are asked for, and until they are done with. The key says both: "Edit" told none of eight readers that
+  // it is where a reel is deleted (25 Dec 2026)
+  const EDITS = 'Rename or delete';
   edit?.addEventListener('click', () => {
     const on = block.toggleAttribute('data-edit');
-    edit.textContent = on ? 'Done' : 'Edit';
+    edit.firstElementChild.textContent = on ? 'Done' : EDITS;
   });
   findBox?.addEventListener('input', () => narrow(true));
   finder?.addEventListener('submit', (e) => { e.preventDefault(); list.querySelector('.mine-reel a')?.focus(); });   // Enter goes to the first one found
