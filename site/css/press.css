@@ -28,7 +28,7 @@
 .daily-screen { display: grid; margin-top: 0.9rem; }
 .daily-screen > * { grid-area: 1 / 1; }
 .daily-film video { display: block; width: 100%; height: auto; background: var(--night); }
-.daily-play { place-self: center; margin-top: -14%; }   /* over the picture's middle: under it are the film's own words */
+.daily .daily-play { place-self: center; width: auto; margin-top: -14%; }   /* over the picture's middle: under it are the film's own words */
 .daily-play::before { content: ''; display: inline-block; width: 0.75em; height: 0.86em; margin-inline-end: 0.55em; vertical-align: -0.06em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
 .daily-film p:not(.daily-do) { margin-top: 0.4rem; }
 .daily-film h2:not(:first-child) { margin-top: 1.25rem; padding-top: 1.25rem; border-top: calc(var(--u) / 2) solid var(--line); }
