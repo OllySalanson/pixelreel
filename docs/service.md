@@ -1808,7 +1808,7 @@ is not counted against the visitor's hour either, as that was Claude's doing; th
 counts it, as both calls were paid for, so the day's limit still caps what it can cost. Each
 one is logged with the checks it failed the second time, as the first are (`try: <id> written
 wrongly twice: <problems>`, shortened in the same way).
-A link whose page would not open, or had nothing in it to explain, is not one of the reels a
+A link whose page would not open, or had nothing in it to explain, a photo or a paper that could not be read, and a reel its writer did not finish, is none of the reels a
 visitor may make ([The front door](#the-front-door)), as they have none to show for it; their hour and the day
 still count it, as trying it was paid for (`unread` in `TryError`, `service/try.mjs`; 23 Dec 2026).
 

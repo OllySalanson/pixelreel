@@ -888,7 +888,7 @@ describe('the writer', () => {
   it('says so in plain words when Claude will not, or cannot', async () => {
     const write = (...replies) => createWriter({ client: fakeClient(...replies) })(words('something'));
     await assert.rejects(write(reply('', { stop_reason: 'refusal', content: [] })), (err) => err instanceof TryError && !err.free && /would not write/.test(err.message));
-    await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message));
+    await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && err.blank && /did not finish/.test(err.message));
     await assert.rejects(write(reply('{"cannot": "That page  would not\\nload."}')), (err) => err instanceof TryError && err.message === 'That page would not load.');
     await assert.rejects(write(reply('I am afraid not.'), reply('Still not.')), (err) => err instanceof TryError && err.blank && /did not write a reel that time/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.RateLimitError.prototype)), (err) => err instanceof TryError && err.free && /busy/.test(err.message));
@@ -1025,6 +1025,15 @@ describe('the writer', () => {
     // a page that was read, but had nothing to explain, is Claude's to say
     const read = { type: 'web_fetch_tool_result', tool_use_id: 'srvtoolu_1', content: { type: 'web_fetch_result', url: 'https://example.com/members-only', content: {} } };
     await assert.rejects(write(reply('{"cannot": "That page is empty."}', { content: [read, { type: 'text', text: '{"cannot": "That page is empty."}' }] })), (err) => err.message === 'That page is empty.' && err.unread === true);
+  });
+
+  // a letter photographed in bad light used up one of their reels, and nothing said so (25 Dec 2026)
+  it('counts no reel for a photo or a paper that could not be read, and one still for what Claude would not write', async () => {
+    const cannot = () => createWriter({ client: fakeClient(reply('{"cannot": "The photo is too blurred to read."}')) });
+    for (const source of [{ kind: 'picture', type: 'image/jpeg', data: '/9j/' }, { kind: 'pdf', data: 'JVBERi0=' }]) {
+      await assert.rejects(cannot()(source), (err) => err instanceof TryError && err.blank && err.wont && !err.unread && err.message === 'The photo is too blurred to read.', source.kind);
+    }
+    await assert.rejects(cannot()(words('something nobody would write')), (err) => err instanceof TryError && err.wont && !err.blank && !err.unread && !err.free);
   });
 
   it('logs what the API said when the fault is the service\'s own, and tells the visitor no reel can be made just now', async () => {

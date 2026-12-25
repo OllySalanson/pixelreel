@@ -888,7 +888,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked } : null);
     }
     if (response.stop_reason === 'refusal') throw new TryError('Claude would not write a reel about that. Try something else.', { wont: true });
-    if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.');
+    if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.', { blank: true });
     const texts = response.content.filter((block) => block.type === 'text').map((block) => block.text), text = texts.join('');
     let reply;
     try {
@@ -928,8 +928,9 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
         throw new TryError(PAGE_FAILED[why] ?? PAGE_FAILED.other, { unread: true });
       }
       // with today's web searches used up, a question about now it could not answer is Pixel Reel's doing, not the visitor's: given back (server.mjs),
-      // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty)
-      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || WONT_SAYS, { ours: search === 'spent', unread: pagesIn(source).length > 0, wont: true });
+      // and so is a page that opened with nothing in it to explain (one that wants signing in, or is empty), and a photo or a paper that
+      // could not be read: a letter photographed in bad light used up a reel, and nothing said so (25 Dec 2026)
+      throw new TryError(reply.cannot.replace(/\s+/g, ' ').trim().slice(0, 200) || WONT_SAYS, { ours: search === 'spent', unread: pagesIn(source).length > 0, blank: Boolean(source.file) || ['pdf', 'picture'].includes(source.kind), wont: true });
     }
     // not part of the reel: the language it is in is the one that was asked for, which the service knows
     const reel = { ...reply };
