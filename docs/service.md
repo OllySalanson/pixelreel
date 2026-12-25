@@ -2039,8 +2039,6 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
   letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
 - **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
   goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
-- **What became of a thing goes with it, and what a list is called** (25 Dec 2026). A long sentence cut before "has been refused" left whoever read it to guess, and "January £75" under "Already paid:"
-  was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is shown.
 - **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
   its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
 - **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
@@ -4183,6 +4181,11 @@ gas, benefits, debt and buying things have one each for Scotland, Wales and Nort
 above), nothing else is said over it (`callsNow` in `site/js/official.js`): to ask a pharmacist or ring 111, beside
 999, would tell somebody there was time, and under it "Nobody has checked this reel yet." made people with a pain in the chest
 doubt the 999 (five of eight fresh readers, 24 December 2026).
+
+**Beside the gentle cards it stands first** (25 Dec 2026). "You can ring just to talk", and the cards for food and a roof, say nothing of what was asked: over "my baby
+hasnt kicked today" the card for talking took "Ring your midwife or maternity unit now" off the page, over "my son is missing" the police, and over
+bailiffs the debt line. So beside those four (`ringsAll` in `site/js/quiet.js`) the service's own line stays, over the card, unless the card has its numbers already (`rungAlready`).
+Beside every other card who to ring is the card's alone.
 
 **After a changed line.** Whoever made a reel can change a line of it ([A line changed](#a-line-changed)), and nobody checks
 their words. So its page says who to ring and that nobody has checked it again, though its facts stood before

@@ -234,6 +234,26 @@ const PLACE = /\b(?:church|chapel|cathedral|hall|hotel|club|theatre|museum|libra
 const ROAD = /\b(?:road|street|lane|avenue|close|drive|way|crescent|gardens|terrace|place|court|grove|house|square|row|mews|walk|parade|lodge|cottage|farm|buildings?|floor|park|estate)$/i;
 /** A road that a school or a bank gave its name to, and a house in it: 14 School Lane is no school. */
 const isLane = (text) => HOUSE.test(text) && ROAD.test(text.replace(/[.,]$/, ''));
+/** A sum, a year or a time of day, which no line of an address has. */
+const SUM_OR_DAY = /[£€$]|\b(?:19|20)\d\d\b|\d[.:]\d\d(?!\d)|\d ?[ap]m\b/i;
+/** A house by its number, and never how many or when: "14 Mill Lane", not "8 nights" or "9 am". */
+const HOME = /^(?:(?:[Ff]lat|[Uu]nit|[Aa]p(?:ar)?t(?:ment)?) ?\d|\d{1,4} ?[A-Za-z]?,? +(?!(?:[AaPp][Mm]|[Nn]oon|[Mm]idnight|[Hh](?:ou)?rs?|[Mm]in(?:ute)?s?|[Ww]eeks?|[Nn]ights?|[Tt]ablets?|[Tt]imes)\b)[A-Z])/;
+/** A line that may be the village or the town under it. */
+const TOWN = /^[A-Z][\w'.-]*(?:,? (?:and|by|in|le|next|of|on|the|under|upon|with|[A-Z&][\w'.-]*))*,?$/;
+/**
+ * How many lines of `block`, a name that page one of the letter gave and the short lines under it, are their name and address: none without a house under the name. "Amount due £142.60, Pay by 19 January"
+ * and "Tuesday 12 January, 8.30am, Ward 12" stand there too, and went black (25 Dec 2026).
+ */
+function homeUnder(block) {
+  let at = 1;
+  while (at < 4 && at < block.length && !/\d/.test(block[at].text)) at++;   // "The Old Rectory" over "3 Church Lane"
+  const house = (line) => Boolean(line) && HOUSE.test(line.text) && HOME.test(line.text) && !SUM_OR_DAY.test(line.text);
+  if (!house(block[at])) return 0;
+  while (house(block[at])) at++;   // "Flat 2" over "14 Mill Lane"
+  for (const most = at + 3; at < Math.min(most, block.length) && TOWN.test(block[at].text) && !/\d/.test(block[at].text);) at++;
+  return at;
+}
+
 /** A line that is somebody's name, by itself: two to four words with no figure in them, no office's and no road's. */
 const isName = (text) => TITLE.test(text) || (/^[A-Z][\w'.-]*(?: (?:and )?[A-Z&][\w'.-]*){1,4}$/.test(text) && !/\d/.test(text) && !OFFICE.test(text) && !ROAD.test(text) && !/^(?:the|our|your|this|all|how|what|when|why|dear|yours|thank|total|please)\b/i.test(text));
 
@@ -352,7 +372,7 @@ export function whoseOf(lines, to = null) {
     // it begins with the name: what stands over that is a reference, or "Private and confidential"
     const name = block.findIndex((line) => TITLE.test(line.text) || TO_SOMEBODY.test(line.text) || theirs([line])), first = name >= 0 ? name : block.findIndex(({ text }) => !NAMED.test(text) && (!/\d/.test(text) || HOUSE.test(text)));
     const own = first >= 0 ? block.slice(first) : block, top = own.find(({ text }) => !HOUSE.test(text)) ?? own[0];
-    if (own.length < 2) continue;
+    if (own.length < 2 || (to && own.some(({ text }) => SUM_OR_DAY.test(text)))) continue;
     if (name >= 0) take(own);
     else if (first >= 0 && own[0].bottom < foot / 2 && isName(top.text) && !own.some(({ text }) => (OFFICE.test(text) && !isLane(text)) || PLACE.test(text))) { if (!own.some(({ text }) => OFFICE.test(text))) maybe.push(own); else if (sentTo(own)) lanes.push(own); }
   }
@@ -372,7 +392,8 @@ export function whoseOf(lines, to = null) {
       if (!next || (block.length > 1 && next.bottom - on.bottom > (on.bottom - block[0].bottom) / (block.length - 1) * 1.4)) break;
       block.push(on = next);
     }
-    if (block.length >= 3 && (theirs([top]) || dears.length || HOUSE.test(block[1].text))) { take(block); break; }
+    const home = to ? homeUnder(block) : block.length >= 3 && (theirs([top]) || dears.length || HOUSE.test(block[1].text)) ? block.length : 0;
+    if (home) { take(block.slice(0, home)); break; }
   }
   // and only where nothing says whose any of it is, somebody's name over a postcode, high on the page: a piano teacher's own stood over their bill to somebody else (24 Dec 2026)
   // one in School Lane only where it is the only one there is: a clinic in Hospital Road, where they were to go, was covered beside their own (25 Dec 2026)

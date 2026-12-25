@@ -342,6 +342,24 @@ describe('whose letter it is', () => {
     assert.deepEqual([at(address), dear, at(numbers)], [[[70, 60]], [], [[360, 180], [200, 220]]], 'his name, his account and his meter: never the number to ring, or where the firm is');
   });
 
+  // found on 25 Dec 2026: what is owed, and when to be at the hospital, stood under the name on page two and went black as if it were the address
+  it('goes over the name alone on another page, and over what stands under it only from a house or a postcode on', () => {
+    const lined = (...page) => page.map(([left, y, text]) => ({ left, right: left + text.length * 10, top: y - 15, bottom: y, em: 20, text, at: [...text].flatMap((one, i) => (one === ' ' ? [] : [left + i * 10])) }));
+    const front = whoseOf(lined(...under(70, 100, 'Mrs A Holloway', '5 Elm Row', 'Harrowdene', 'HD3 9LP'), [70, 300, 'Account number 7004418236']));
+    const black = (...page) => {
+      const lines = lined(...under(70, 60, ...page), [70, 500, 'How to pay']), { address, dear, numbers } = whoseOf(lines, front.to), bars = [...address, ...dear, ...numbers];
+      return lines.filter(({ left, right, bottom }) => bars.some((bar) => bar.bottom > bottom && bar.top < bottom - 5 && bar.left < right && bar.right > left)).map(({ text }) => text);
+    };
+    const NAME = 'Mrs A Holloway';
+    assert.deepEqual(black(NAME, 'Account 7004418236', 'Amount due £142.60', 'Pay by 19 January 2027'), [NAME, 'Account 7004418236']);
+    for (const under of [
+      ['Tuesday 12 January 2027', '8.30am', 'Ward 12', 'Ring 0113 496 0000'], ['Room 4', 'Ward 12', '9 am'], ['Appointment', 'Eye clinic', 'Tuesday'], ['8 nights', 'Seaview Hotel', 'Paid'],
+      ['2 Tablets a day', 'With food'], ['Amount due £142.60', 'Pay by 19 January 2027', 'Elm House', 'HD3 9LP']
+    ]) assert.deepEqual(black(NAME, ...under), [NAME], under.join(', '));
+    assert.deepEqual(black(NAME, '14 Mill Lane', 'Thornbury', 'Amount due £142.60', 'Pay by 19 January'), [NAME, '14 Mill Lane', 'Thornbury']);
+    for (const home of [['Flat 2', '14 Mill Lane', 'Newcastle upon Tyne'], ['The Old Rectory', '3 Church Lane', 'Ashby'], ['14 Mill Lane', 'Thornbury', 'BS35 2AB']]) assert.deepEqual(black(NAME, ...home), [NAME, ...home]);
+  });
+
   it('is told on the device: nothing here is asked for or sent', () => {
     assert.doesNotMatch(readFileSync(new URL('../site/js/whose.js', import.meta.url), 'utf8'), /import |fetch\(|XMLHttpRequest/);
   });
