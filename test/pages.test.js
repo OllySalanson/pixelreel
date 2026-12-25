@@ -234,18 +234,15 @@ describe('the words of a page', () => {
     assert.ok(user + system < 8_000_000, `${Math.round((user + system) / 1000)} ms`);
   });
 
-  // and beside the water, which was included (25 Dec 2026)
-  it('are read from a table with each sum beside its own name, where several rows were typed as one with a line left blank', () => {
-    for (const gap of ['<br><br>', '<br>&nbsp;<br>', '</p><p>&nbsp;</p><p>', '</div><div><br></div><div>']) assert.equal(tabled(`<td>${gap.startsWith('</d') ? '<div>' : '<p>'}Rent<br>Water, included<br>Heating</td><td>${gap.startsWith('</d') ? '<div>' : '<p>'}£640${gap}£85</td>`), 'Rent | £640\nWater, included |\nHeating | £85', gap);
-    assert.equal(tabled('<td>Bills</td><td>Rent<br>Water, included<br>Heating</td><td>£640<br><br>£85</td>'), 'Bills | Rent; Water, included; Heating | £640; (blank); £85');
-  });
-
   it('are read from a table with a credit as one, as a minus is a list\'s dash only where it is one', () => {
     assert.equal(tabled('<td>Refund</td><td>- £20.00</td>', '<td>Fee</td><td><ul><li>£5</li></ul></td>', '<td>Bring</td><td>- a pen<br>- 2 photos</td>'), 'Refund | -£20.00\nFee | £5\nBring | a pen; 2 photos');
+    assert.equal(tabled('<td>Band C</td><td>£1,760.00</td>', '<td>Single person discount</td><td>- £440.00</td>', '<td>Paid in April</td><td>- £100.00</td>', '<td>Child passport</td><td>- £61.50</td>', '<td>To be paid</td><td>- £5.00</td>'), 'Band C | £1,760.00\nSingle person discount | -£440.00\nPaid in April | -£100.00\nChild passport | £61.50\nTo be paid | £5.00', 'whatever else its column holds');
+    assert.equal(tabled('<th>Date</th><th>What</th><th>Money out</th>', '<td>1 May</td><td>Rent</td><td>- £640.00</td>'), 'Date | What | Money out\n1 May | Rent | -£640.00');
   });
 
   // a blank line there for a long name's second line, addresses, and lists of sums were read worse than they had been (25 Dec 2026)
   it('are read from a table as it stands where a blank line or a dash in it may be there for something else', () => {
+    for (const gap of ['<br><br>', '<br>&nbsp;<br>', '</p><p>&nbsp;</p><p>']) assert.equal(tabled(`<td><p>Rent<br>Water, included<br>Heating</td><td><p>£640${gap}£85</td>`), 'Rent; Water, included; Heating | £640; £85', gap);
     const club = 'After-school club, Monday to Thursday, with tea', ada = 'Ada Moss (deposit paid by card on 3 May)';
     assert.equal(tabled(`<td><p>${club}</p><p>Swimming</p><p>Trip</p><p>&nbsp;</p></td><td><p>£40</p><p>&nbsp;</p><p>£12</p><p>£15</p></td>`, `<td>${ada}<br>Ben Lee<br>Cara Shah<br><br></td><td>£20.00<br><br>£35.00<br>£40.00</td>`), `${club}; Swimming; Trip | £40; £12; £15\n${ada}; Ben Lee; Cara Shah | £20.00; £35.00; £40.00`);
     assert.equal(tabled('<td>Blue coat<br>Size 12<br>Colour: blue</td><td>£45.00<br><br>£4.50 post</td>', '<td>Flat 2<br>14 Elm Road<br>Leeds LS6 2AB</td><td>Unit 9<br><br>LS1 1AA</td>', '<td>Billing address<br>J Cole<br><br>14 Elm Road</td><td>Delivery address<br>J Cole<br>c/o Moss<br>3 Oak Street</td>'),

@@ -1059,8 +1059,10 @@ are told apart by what the package says its main part is. Its words are read a l
 paragraph, a list's items begun with a dash, a table's rows a line each with its cells between
 bars, each under its own heading where some are merged, tracked changes as the document now reads,
 the boxes ticked and the entries chosen in a form, and signs by the font they are from (`SIGNS`: only
-those that are sure; any other is said to be a sign that could not be read, as a dose or a sum may
-turn on it, but for one before a number to ring). What stands at the top and the foot of its pages, and its notes, are given round its
+those that are sure; any other that stands between words is said to be a sign that could not be read, as a
+dose or a sum may turn on it, but for one before a number to ring). A dash typed before a sum in a table is
+read as a minus only where its row says it is money off or already paid, or the table's first row names a
+statement's columns (`tableLines` in `site/js/pagewords.js`). What stands at the top and the foot of its pages, and its notes, are given round its
 words and marked as that, up to 2,000 letters of each. Hidden text is left out, and so is what is in
 a picture, but where a big one stands is said, and whoever writes the reel is told to say that it was
 not read. Given by itself it is then exactly some writing (`{ kind: 'text' }`); clipped to

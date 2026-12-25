@@ -158,6 +158,8 @@ const HELD = { sup: (before, words) => before + raisedAfter(before, words), sub:
 const heldBy = (name, { style = '' }) => (Object.hasOwn(HELD, name) ? HELD[name] : INLINE.has(name) && /text-decoration(?:-line)?\s*:[^;]{0,60}line-through/i.test(style) ? struck : null);
 /** A tag of some HTML (a stroke where it closes, its name, and what it says of itself), anything else in sharp brackets, or words. */
 const PIECES = /<(\/?)([a-z][a-z\d]{0,15}(?::[a-z\d-]{1,30})?)\b([^<>]{0,3000})>|<[^<>]{0,3000}>|[^<]+|</gi;
+/** What a tag's words say of its style, and of nothing else: a class may be called "hover:line-through" (25 Dec 2026). */
+const STYLE = /(?:^|\s)style\s*=\s*(?:"([^"]*)"|'([^']*)')/i, styleOf = (more) => { const [, one, other] = STYLE.exec(more) ?? []; return one ?? other; };
 /** The most pieces of a paste that stand crossed out and are looked for, and the most places each is looked for in; and a letter or a figure. */
 const STRUCK_MOST = 100, PLACES_MOST = 1_000, LETTER = /[\p{L}\p{N}]/u;
 /**
@@ -178,7 +180,7 @@ function struckOut(html) {
       if (!INLINE.has(tag) && !tag.includes(':')) { done(index); last = ''; }
       if (closes) { if (top?.tag === tag && !top.inside--) open.pop(); }
       else if (top?.tag === tag) top.inside++;
-      else if (heldBy(tag, { style: more }) === struck) open.push({ tag, inside: 0 });
+      else if (heldBy(tag, { style: styleOf(more) }) === struck) open.push({ tag, inside: 0 });
     } else if (said[0] !== '<') {
       if (open.length || (piece && !said.trim())) {
         if (!piece) { from = index; joined = LETTER.test(last) && /^\S/.test(said); }
@@ -265,8 +267,8 @@ function withoutMenus(lines) {
 /** The most letters of a cell of a table that is one, and not what a page or a letter is laid out in, as old pages are, and some letters; and its most lines, where one is a paragraph. */
 const CELL_MOST = 500, CELL_LINES = 3, PARAGRAPH = 100;
 const laidOut = (lines) => lines.reduce((sum, line) => sum + line.length, 0) > CELL_MOST || (lines.length > CELL_LINES && lines.some((line) => line.length > PARAGRAPH));
-/** The most columns a cell is read as standing across (as many as a table in Word may have), and the most cells there may be in several rows typed as one. */
-const COLUMNS_MOST = 63, TYPED_MOST = 1_000;
+/** The most columns a cell is read as standing across, as many as a table in Word may have. */
+const COLUMNS_MOST = 63;
 /** How many columns a cell says it stands across. */
 export const spanOf = (said) => Math.min(Math.max(1, Math.trunc(Number(said)) || 1), COLUMNS_MOST);
 /** What a minus typed before a sum of money in a cell is until the rest of its table is known (tableLines): "- £20.00" may be a credit, and was read as a charge (25 Dec 2026), or a list's or a joining dash. */
@@ -276,60 +278,39 @@ export const dashed = (line) => line.replace(/^- (?=[£$€] ?\d[\d,.]*(?: ?(?:C
 const DASHES = new RegExp(`^(?:- |${DASH})`);
 /** A line with such a minus put back as it was typed. */
 export const undashed = (line) => (line.startsWith(DASH) ? `- ${line.slice(1)}` : line);
-/** A line of a cell that is a sum or a dose, and says nothing else. */
-const SUM_ALONE = /^[-\u2212]? ?(?:[£$€] ?\d[\d,]*(?:\.\d+)?(?: ?(?:CR|DR))?|\d[\d,]*\.\d\d|\d+p|(?:\d+ ?x ?)?\d+(?:\.\d+)? ?(?:mg|mcg|[\u00b5\u03bc]g|g|ml|units?|tablets?)|nil|none|free|included|paid|[-\u2013])$/i;
-/** The longest name that is taken to stand on one line of its cell. */
-const NAME_MOST = 25;
 /** What a cell may say with no letter or figure: a tick, a cross or a box ("Knives | \u2717" lost its cross, 25 Dec 2026), or a dash, which is nothing owed. A bullet or an ornament is none. */
 const TICKED = /^(?:[\u2610-\u2612\u2705\u2713-\u2718\u274c\u274e\u00d7\u221a]\ufe0f?\s?)+$/, DASHED = /^[-\u2012-\u2015\u2212]{1,3}$/;
-/** How many lines a cell has, down to its last that says something. */
-const depth = (lines) => { let deep = lines.length; while (deep && !lines[deep - 1]) deep--; return deep; };
 /**
- * Which lines of a row's cells are rows of its own, typed as one: names, and beside them sums with a line left blank where there is none, as "Rent, Water, Heating"
- * beside "£640", a blank line and "£85" put the £85 with the water (25 Dec 2026). Null where a blank line may be there for anything else: a name long enough to
- * take two lines, as many sums as names, an address, a sentence. { rows, sums }: `sums` says whether a cell is of sums with gaps.
+ * A row of a table as the words of its cells, from the lines of each and the columns they begin in (`at`); or null where it is only what something is laid out in,
+ * whose lines stay as they are.
  */
-function rowsTyped(cells) {
-  const many = cells.filter((lines) => depth(lines) > 1), most = many.reduce((deep, lines) => Math.max(deep, depth(lines)), 0), shown = Array(most).fill(false);
-  for (const lines of many) for (const [i, line] of lines.entries()) if (line) shown[i] = true;
-  const rows = [...shown.keys()].filter((i) => shown[i]), sums = (lines) => { const deep = depth(lines); return deep > 1 && lines.some((line, i) => !line && i < deep && shown[i]); };
-  const gapped = many.filter(sums), names = many.filter((lines) => !sums(lines));
-  if (!gapped.length || !names.length || rows.length * cells.length > TYPED_MOST) return null;
-  const last = gapped.reduce((deep, lines) => Math.max(deep, depth(lines)), 0) - 1;
-  return gapped.every((lines) => lines.length >= most && lines.every((line) => !line || SUM_ALONE.test(line.replace(DASHES, ''))))
-    && names.every((lines) => rows.every((i) => lines[i] && (i >= last || lines[i].length <= NAME_MOST))) ? { rows, sums } : null;
-}
-/**
- * A row of a table as the words of its cells, from the lines of each (an empty one where it has a blank line) and the columns they begin in (`at`), as many rows as
- * it was typed as (rowsTyped); or null where it is only what something is laid out in, whose lines stay as they are.
- */
-export function rowsOf(cells, at = []) {
-  const said = cells.map((lines) => lines.filter(Boolean)), plain = (line) => line.replace(DASHES, '');
+export function rowOf(cells, at = []) {
   // the only cell of its row is one of a table's where it stands under one that is merged and says one thing
-  if ((cells.length < 2 && !(at[0] && said[0].length === 1 && !DASHES.test(said[0][0]))) || said.some(laidOut)) return null;
-  const typed = rowsTyped(cells);
-  if (typed && cells.every((lines) => depth(lines) !== 1)) return typed.rows.map((i) => cells.map((lines) => plain(lines[i] ?? '')));
-  return [cells.map((lines, i) => (said[i].length === 1 && said[i][0].startsWith(DASH) ? said[i][0]
-    : (typed?.sums(lines) ? typed.rows.map((one) => plain(lines[one]) || '(blank)') : said[i].map(plain)).join('; ').replace(/([.,:;!?]); /g, '$1 ')))];
+  if ((cells.length < 2 && !(at[0] && cells[0].length === 1 && !DASHES.test(cells[0][0]))) || cells.some(laidOut)) return null;
+  return cells.map((lines) => (lines.length === 1 && lines[0].startsWith(DASH) ? lines[0] : lines.map((line) => line.replace(DASHES, '')).join('; ').replace(/([.,:;!?]); /g, '$1 ')));
 }
+/** What says of a row that it is money off, or paid already; and the same words where they say nothing of the kind. */
+const OFF = /\b(?:discounts?|refund(?:s|ed)?|credit(?:s|ed)?|rebates?|reductions?|reduced|less|deduct(?:ed|ions?)|relief|support|exemptions?|cashback|overpaid|overpayments?|writ(?:e|ten)[ -]offs?|vouchers?|returned|payments? (?:received|made|to date)|paid)\b/i;
+const NOT_OFF = /\b(?:payments? due|(?:be|if|until|unless|when|once) paid|(?:no|not)(?: yet)?(?: been)? [a-z]+|less than|reduced (?:price|rate|fee|fare|ticket)s?|credit (?:cards?|union)|(?:universal|pension|tax) credits?|(?:income|child) support|support allowance)\b/gi;
+/** The name of a column of a statement, where a minus is money out. */
+const STATEMENT = /^(?:[a-z]+ )?(?:balance|money in|money out|paid in|paid out|withdrawn|transactions?)(?: (?:details|description|type|date|amount))?[^a-z]*$/i;
 /**
  * A table's rows ([{ cells, at }]: the words of each cell, and the column it begins in) as a line each, its cells between bars. In a row with fewer cells than the
  * widest, a merged cell leaves the columns it stands across empty, so that each is still under its own name: "Heating | £85" stood under "Already paid" and not
- * "Still to pay" (25 Dec 2026). A dash typed before a sum is a minus where at least as many sums of its column have none, and else is only a dash.
+ * "Still to pay" (25 Dec 2026). A dash typed before a sum is a minus where its row says it is money off or paid, or the table's first row names a statement's
+ * columns, and else is only a dash: "Deposit - £20".
  */
 export function tableLines(rows) {
-  const widest = rows.reduce((most, { at }) => (at.length > most.length ? at : most), []), bare = [], minus = [];
-  const placed = rows.map(({ cells, at }) => {
+  const widest = rows.reduce((most, { at }) => (at.length > most.length ? at : most), []), names = rows.find(({ cells }) => cells.length > 1)?.cells ?? [];
+  const statement = names.some((name) => STATEMENT.test(name)) && !names.some((name) => /\d/.test(name));
+  return rows.map(({ cells, at }) => {
     const row = [], merged = cells.length < widest.length && widest.length <= COLUMNS_MOST;
     for (const [i, cell] of cells.entries()) {
       while (merged && widest[row.length + 1] <= at[i]) row.push('');
-      const sums = cell.startsWith(DASH) ? minus : /^[£$€] ?\d/.test(cell) ? bare : null;
-      if (sums) sums[row.length] = (sums[row.length] ?? 0) + 1;
-      row.push(cell);
+      row.push(cell.startsWith(DASH) ? `${statement || cells.some((one) => OFF.test(one.replace(NOT_OFF, ' '))) ? '-' : ''}${cell.slice(1)}` : cell);
     }
-    return row;
+    return tidy(row.join(' | '));
   });
-  return placed.map((row) => tidy(row.map((cell, i) => (cell.startsWith(DASH) ? `${(bare[i] ?? 0) >= minus[i] ? '-' : ''}${cell.slice(1)}` : cell)).join(' | ')));
 }
 
 /**
@@ -344,17 +325,16 @@ export function pageReader() {
   let sum = null;   // the sum being read, if one is
   const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
   // the tables being read ({ said: its rows so far, count: how many it has had, hung: by its column, a cell that stands over the rows under it too }), and their rows, each
-  // { table, next: the column its next cell begins in, cells: [{ at, column, alt, blanks }] }, `at` its first line and `blanks` the lines that a blank one stands before
+  // { table, next: the column its next cell begins in, cells: [{ at, column, alt }] }, `at` its first line
   const tables = [], rows = [];
   let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
   const to = () => held.at(-1)?.words ?? now, say = (words) => to().add(words);
   const letGo = () => { const { how, words } = held.pop(); say(how(to().takeBack(), words.all())); };
-  const end = (gap = false) => {
+  const end = () => {
     const over = held.map(({ how }) => how);
     while (held.length) letGo();
     held.push(...over.map((how) => ({ how, words: writing() })));   // crossed out over several lines is crossed out in each
-    const words = now.all(), text = fractions(tidy(words)), cell = rows.at(-1)?.cells.at(-1);
-    if (cell && (gap || words.includes('\u00a0')) && !text) cell.blanks.push(lines.length);
+    const text = fractions(tidy(now.all())), cell = rows.at(-1)?.cells.at(-1);
     const said = /[\p{L}\p{N}]/u.test(text), nil = cell && DASHED.test(text);   // a dash between the links of a menu leaves it a menu
     if (said || nil || (cell && TICKED.test(text))) {
       lines.push({ text: `${mark}${text}`, main: main > 0, link: nil || (mark !== '# ' && linked >= text.replace(/\s/g, '').length), typed: !mark, sign: !said });
@@ -369,22 +349,16 @@ export function pageReader() {
   const asRow = ({ table, cells }) => {
     if (!cells.length) return;
     const from = cells[0].at, all = lines.slice(from), at = cells.map(({ column }) => column);
-    const read = !all.length || all.some((line) => line.row || line.text.startsWith('# ')) ? null : rowsOf(cells.map(({ at: first, blanks }, i) => {
-      const said = [], to = cells[i + 1]?.at ?? lines.length;
-      for (let line = first, gap = 0; line <= to; line++) {
-        for (; blanks[gap] === line; gap++) said.push('');
-        if (line < to) said.push(lines[line].typed ? dashed(lines[line].text) : lines[line].text);
-      }
-      return said;
-    }), at);
+    const read = !all.length || all.some((line) => line.row || line.text.startsWith('# ')) ? null
+      : rowOf(cells.map((cell, i) => lines.slice(cell.at, cells[i + 1]?.at).map((line) => (line.typed ? dashed(line.text) : line.text))), at);
     if (read === null) {   // a tick or a dash alone in a line is what a cell says, and nothing in what is only laid out
       if (all.some((line) => line.sign)) { lines.length = from; for (const line of all) if (!line.sign) lines.push(line); }
       return;
     }
-    const said = read.map((row) => ({ cells: row, at, line: { text: '', main: main > 0, link: all.every((line) => line.link), row: true } }));
+    const row = { cells: read, at, line: { text: '', main: main > 0, link: all.every((line) => line.link), row: true } };
     lines.length = from;
-    for (const row of said) { lines.push(row.line); table?.said.push(row); }
-    if (!table) asTable(said);
+    lines.push(row.line);
+    if (table) table.said.push(row); else asTable([row]);
   };
   const asTable = (said) => { for (const [i, text] of tableLines(said).entries()) said[i].line.text = text; };
   return {
@@ -410,7 +384,7 @@ export function pageReader() {
       if (name === 'title' && !dropped) inTitle = true;
       if (drop) { if (!dropped && one.line) end(); dropped++; }
       if (dropped) return;
-      if (one.line) end(name === 'br');
+      if (one.line) end();
       if (name === 'table') tables.push({ said: [], count: 0, hung: new Map() });
       if (name === 'tr') {
         const table = tables.at(-1);
@@ -420,7 +394,7 @@ export function pageReader() {
       if ((name === 'td' || name === 'th') && rows.length) {
         const row = rows.at(-1), { table } = row, wide = spanOf(attribs.colspan), over = Number(attribs.rowspan) || 1;
         for (let above; (above = table?.hung.get(row.next)) && above.until > table.count;) row.next += above.wide;
-        row.cells.push({ at: lines.length, column: row.next, alt: '', blanks: [] });
+        row.cells.push({ at: lines.length, column: row.next, alt: '' });
         if (table && over > 1 && row.next < COLUMNS_MOST) table.hung.set(row.next, { until: table.count + over, wide });
         row.next += wide;
       }

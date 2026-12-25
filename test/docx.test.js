@@ -162,6 +162,7 @@ describe('a Word document', () => {
     const run = (words) => `<w:r><w:t xml:space="preserve">${words}</w:t></w:r>`, read = (...parts) => wordsOfXml(doc(parts.map((one) => `<w:p>${one}</w:p>`).join('')));
     assert.equal(read(...[['<w:default w:val="0"/><w:checked/>', ' a'], ['<w:default w:val="1"/><w:checked w:val="0"/>', ' b'], ['<w:default w:val="1"/>', ' c'], ['<w:default w:val="0"/>', ' d'], ['', ' e']].map(([set, words]) => box(set) + run(words))), '\u2611 a\n\u2610 b\n\u2611 c\n\u2610 d\n\u2610 e');
     assert.equal(read(run('Outcome of your appeal: ') + list('<w:result w:val="1"/><w:default w:val="0"/>'), list('<w:default w:val="1"/>'), list(''), list('<w:result w:val="9"/>')), 'Outcome of your appeal: Allowed & paid\nAllowed & paid\nRefused\n');
+    assert.equal(read(run('Decision: ') + field('<w:ddList><w:result w:val="0"/><w:listEntry w:val="Refused"/></w:ddList>', 'FORMDROPDOWN', run('Refused')) + run('.')), 'Decision: Refused.', 'said once where the entry stands written there too, as other programs have it');
     assert.equal(read(field('<w:textInput><w:default w:val="Type here"/></w:textInput>', 'FORMTEXT', run('Sam'))), 'Sam', 'a box to write in says what was written, and not what it began with');
   });
 
@@ -175,14 +176,19 @@ describe('a Word document', () => {
     says('\u00a3640 \u2192 \u00a3712 \u2192 \u00a3800', run('\u00a3640 '), sym('Wingdings', 'F0E0'), run(' \u00a3712 '), sym('Symbol', 'F0AE'), run(' \u00a3800'));
     says('\u2713 a \u2717 b \u2611 c \u2612 d \u2612 e \u2610 f', ...[['P', ' a '], ['O', ' b '], ['R', ' c '], ['Q', ' d '], ['T', ' e '], ['\u00a3', ' f']].flatMap(([one, words]) => [sym('Wingdings 2', `F0${one.charCodeAt(0).toString(16)}`), run(words)]));
     says('\u2611 Yes', sym('Segoe UI Symbol', '2611'), run(' Yes'));
-    // one that nobody here is sure of is said to be there, and never lets what is each side of it run together; a line of nothing else is an ornament
+    // one that nobody here is sure of is said to be there where it stands between words, and never lets them run together; at either end of a line, or alone, it is an ornament
     const here = '[a sign that could not be read]';
-    says(`50 ${here} g, BP ${here} 140, ${here} .`, run('50'), sym('Wingdings 3', 'F07D'), run('g, BP '), sym('Webdings', 'F099'), sym('Webdings', 'F099'), run('140, '), sym('Arial', 'F0B3'), run('.'));
-    says(`${here} 140`, sym('Webdings', 'F099'), run('140'));
-    says(`${here} Yes ${here} No`, sym('Webdings', 'F061'), run(' Yes '), run('c', 'Webdings'), run('No'));
+    says(`50 ${here} g, BP ${here} 140, .`, run('50'), sym('Wingdings 3', 'F07D'), run('g, BP '), sym('Webdings', 'F099'), sym('Webdings', 'F099'), run('140, '), sym('Arial', 'F0B3'), run('.'));
+    says(' 14 Elm Road, Leeds', sym('Webdings', 'F048'), run(' 14 Elm Road, Leeds'));
+    says('140', sym('Webdings', 'F099'), run('140'));
+    says('Turn over', run('Turn over '), sym('Wingdings 3', 'F07D'), sym('Wingdings 3', 'F07D'));
+    says(` Yes ${here} No`, sym('Webdings', 'F061'), run(' Yes '), run('c', 'Webdings'), run('No'));
+    says(' Bring lunch\n Bring a coat', sym('Webdings', 'F061'), run(' Bring lunch'), '<w:r><w:br/></w:r>', sym('Webdings', 'F061'), run(' Bring a coat'));
+    says('(crossed out: Bring lunch)', ...[sym('Webdings', 'F061'), run(' Bring lunch')].map((one) => one.replace('<w:r>', '<w:r><w:rPr><w:strike/></w:rPr>')));
     says('See \u2460 and \u2777 \u260e 01273 000000', run('See '), sym('Wingdings', 'F081'), run(' and '), sym('Wingdings', 'F08D'), run(' '), sym('Wingdings', 'F028'), run(' 01273 000000'));
     says('', sym('Webdings', 'F03D'), run(' '), sym('Webdings', 'F03D'));
-    assert.equal(wordsOfXml(doc(`<w:tbl><w:tr><w:tc>${para('Knives')}</w:tc><w:tc><w:p>${sym('Webdings', 'F061')}</w:p></w:tc></w:tr></w:tbl>`)), `Knives | ${here}`, 'but in a cell of its own it is all that cell says');
+    assert.equal(wordsOfXml(doc(`<w:tbl><w:tr><w:tc>${para('Knives')}</w:tc><w:tc><w:p>${sym('Webdings', 'F061')}</w:p></w:tc></w:tr></w:tbl>`)), 'Knives |', 'in a cell of its own too, as a rating\'s stars');
+    says('\u00b7 Bring a coat', run('\u00b7 Bring a coat', 'Symbol'));   // words are words, whatever their font
     // a telephone before its number is nothing, and Symbol's minus before a sum that begins a line is a list's dash
     says(' 0113 496 0000 or (01273) 000000 or +44 113 496 0000', sym('Webdings', 'F0C5'), run(' 0113 496 0000 or '), sym('Webdings', 'F0C5'), run('(01273) 000000 or '), sym('Webdings', 'F0C5'), run('+44 113 496 0000'));
     says('- £20.00 deposit', sym('Symbol', 'F02D'), run('£20.00 deposit'));
@@ -209,21 +215,12 @@ describe('a Word document', () => {
     assert.throws(() => wordsOfXml(`${'<w:tbl><w:tr><w:tc>'.repeat(100_000)}${para('x').repeat(5_000)}`, { until: performance.now() + 100 }), (err) => err instanceof DocxError && err.why === 'big');
   });
 
-  // and beside the water, which was included (25 Dec 2026)
-  it('is read with each sum beside its own name, where several rows of a table were typed as one with a line left blank', () => {
-    assert.equal(table(row(['Rent', 'Water, included', 'Heating', ''], ['£640', '', '£85'])), 'Rent | £640\nWater, included |\nHeating | £85');
-    assert.equal(table(row('Bills', ['Rent', 'Water, included', 'Heating'], ['£640', '', '£85'])), 'Bills | Rent; Water, included; Heating | £640; (blank); £85');
-    assert.equal(table(row(['Ada', 'Ben', 'Cara'], ['Class 3', 'Class 4', 'Class 3'], ['£20', '', '£35'])), 'Ada | Class 3 | £20\nBen | Class 4 |\nCara | Class 3 | £35');
-    assert.equal(table(row(['Aspirin', 'Ramipril', 'Statin', 'Iron', 'Tea'], ['75 mg', '', '2 x 5 ml', 'nil', 'included'])), 'Aspirin | 75 mg\nRamipril |\nStatin | 2 x 5 ml\nIron | nil\nTea | included');
-    assert.equal(table(row(['Rent', 'Refund', 'Fee'], ['£640.00', '', '£5.00'], ['', '£20.00 CR', ''])), 'Rent | £640.00 |\nRefund | | £20.00 CR\nFee | £5.00 |');
-    assert.equal(table(row(['Rent', '', 'Heating'], ['£640', '', '£85'])), 'Rent; Heating | £640; £85', 'a gap in every cell is only a gap');
-    assert.equal(table(row(['Rent', 'Heating'], ['', '£640', '', '£85'])), 'Rent; Heating | £640; £85', 'and so is one that lines up with nothing');
-  });
-
-  // a blank line that is there for a long name's second line, an address beside a reference, and names beside sentences were read across, and Ben's sum was Cara's (25 Dec 2026)
-  it('is read with its cells as they are where a blank line in one may be there for something else', () => {
+  // what a blank line in a cell stands for is not for this to guess: read across, a dose stood beside a medicine that is stopped, and Ben's sum was Cara's (25 Dec 2026)
+  it('is read with its cells as they are, whatever blank lines are in them', () => {
     const long = 'Ada Moss (deposit paid by card on 3 May)', rent = 'Rent for the flat, water and the service charge for the building';
     for (const [cells, said] of [
+      [[['Rent', 'Water, included', 'Heating', ''], ['£640', '', '£85']], 'Rent; Water, included; Heating | £640; £85'],
+      [['Bills', ['Paracetamol 500 mg', 'Ramipril', 'Statin (stopped)'], ['2 tablets', '', '5 mg']], 'Bills | Paracetamol 500 mg; Ramipril; Statin (stopped) | 2 tablets; 5 mg'],
       [[[long, 'Ben Lee', 'Cara Shah', ''], ['£20.00', '', '£35.00', '£40.00', '']], `${long}; Ben Lee; Cara Shah | £20.00; £35.00; £40.00`],
       [[[long, 'Ben Lee', 'Cara Shah'], ['£20.00', '', '£35.00']], `${long}; Ben Lee; Cara Shah | £20.00; £35.00`],
       [[[rent, 'Parking', 'Heating'], ['£640', '', '£20']], `${rent}; Parking; Heating | £640; £20`],
@@ -244,8 +241,14 @@ describe('a Word document', () => {
   it('is read with a credit in a table as one, as a minus is a list\'s dash only where it is one', () => {
     const listed = '<w:p><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>£5</w:t></w:r></w:p>';
     assert.equal(table(row('Refund', '- £20.00'), row('Fee', `<w:tc>${listed}</w:tc>`), row('Bring', ['- a pen', '- 2 photos'])), 'Refund | -£20.00\nFee | £5\nBring | a pen; 2 photos');
+    // whatever else its column holds, as each of two years of council tax is read by itself
+    assert.equal(table(row('Band C', '£1,760.00'), row('Single person discount', '- £440.00'), row('Council Tax Support', '- £300.00'), row('Paid in April', '- £100.00'), row('Payments received', '- £20.00'), row('Written off', '- £5.00')), 'Band C | £1,760.00\nSingle person discount | -£440.00\nCouncil Tax Support | -£300.00\nPaid in April | -£100.00\nPayments received | -£20.00\nWritten off | -£5.00');
+    assert.equal(table(row(cell('Your account', wide(4))), row('Date', 'Details', 'Amount', 'Balance (£)'), row('1 May', 'Rent', '- £640.00', '£360.00'), row('2 May', 'Gas', '- £45.00', '£315.00')), 'Your account\nDate | Details | Amount | Balance (£)\n1 May | Rent | -£640.00 | £360.00\n2 May | Gas | -£45.00 | £315.00', 'under the names of a statement\'s columns all of them are');
     assert.equal(table(row('Charge', 'Amount'), row('Police', '£240.00'), row('Less discount', '- £440.02'), row('Paid', '-£100.00'), row('To pay', '£20.00-')), 'Charge | Amount\nPolice | £240.00\nLess discount | -£440.02\nPaid | -£100.00\nTo pay | £20.00-');
-    // a dash after a label, a list of sums, and a time are none, and are said as they were
+    // where nothing says so it is said as it was: a dash after a label, in a range, or before every sum, a list of sums, a time, and what is still to pay
+    assert.equal(table(row('Deposit by 3 May', '- £20.00'), row('Whole cost', '£60.00'), row('Payment due', '- £5.00'), row('To be paid by June', '- £15.00'), row('If paid late', '- £70.00'), row('Income less than', '- £20,000'), row('Universal Credit', '- £393.45'), row('Unpaid', '- £9.00'), row('Not yet paid', '- £7.00'), row('No refund', '- £8.00')), 'Deposit by 3 May | £20.00\nWhole cost | £60.00\nPayment due | £5.00\nTo be paid by June | £15.00\nIf paid late | £70.00\nIncome less than | £20,000\nUniversal Credit | £393.45\nUnpaid | £9.00\nNot yet paid | £7.00\nNo refund | £8.00');
+    assert.equal(table(row('Income', '', 'Help'), row('£0', '- £20,000', 'All'), row('Over', '£20,000', 'None')), 'Income | | Help\n£0 | £20,000 | All\nOver | £20,000 | None');
+    assert.equal(table(row('Balance', '£45.00'), row('Pet', '- £25.00')), 'Balance | £45.00\nPet | £25.00', 'a balance beside its sum names no column');
     assert.equal(table(row('Adults', '- £12.00'), row('Children', '- £6.50'), row('Under 5s', '- free')), 'Adults | £12.00\nChildren | £6.50\nUnder 5s | free');
     assert.equal(table(row('Deposit', '- £500.00'), row('First month', '- £650.00'), row('Total', '£1,150.00')), 'Deposit | £500.00\nFirst month | £650.00\nTotal | £1,150.00');
     assert.equal(table(row('Rent', '£640'), row('Fees', ['- £45.00', '- £90.00']), row('Late', ['Fee', '- £5'])), 'Rent | £640\nFees | £45.00; £90.00\nLate | Fee; £5');
@@ -283,6 +286,8 @@ describe('a Word document', () => {
     // as older Word has one, and a table put in from Excel (25 Dec 2026)
     const older = (wide, high, id = 'a', of = 'pict') => `<w:p><w:r><w:${of}><v:shape id="${id}" type="#_x0000_t75" style="position:absolute;width:${wide}pt;height:${high}pt;z-index:1"><v:imagedata r:id="rId5" o:title=""/></v:shape></w:${of}></w:r></w:p>`;
     assert.equal(wordsOfDocx(docx(para('What does it say?') + older(450, 300) + older(450.5, 250, 'b', 'object'))), `What does it say?\n${PICTURE_HERE}\n${PICTURE_HERE}`);
+    const beside = (...parts) => `<w:p>${parts.map((one) => (one.startsWith('<') ? one.slice(5, -6) : `<w:r><w:t xml:space="preserve">${one}</w:t></w:r>`)).join('')}</w:p>`;
+    assert.equal(wordsOfDocx(docx(beside(older(450, 300), 'Dear Ada') + beside('Here:', older(450, 300), older(450, 300), 'It is due.'))), `${PICTURE_HERE}\nDear Ada\nHere:\n${PICTURE_HERE}\n${PICTURE_HERE}\nIt is due.`, 'on a line of its own, whatever it stands beside');
     assert.equal(wordsOfDocx(docx(older(140, 85) + para('Dear Sam'), { 'word/header1.xml': `<w:hdr>${older(450, 450, 'WordPictureWatermark1')}${older(90, 40)}</w:hdr>` })), '\nDear Sam', 'a logo is not one, nor what is printed faintly behind the words');
   });
 
