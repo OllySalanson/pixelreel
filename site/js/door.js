@@ -15,7 +15,7 @@ import { MINE_KEPT, MINE_LEARNT, MINE_TOGETHER, mineStorage, readMine, readWith,
 import { ANSWER_MS, reach } from './older.js';
 import { hears } from './onepress.js';
 import { placeHeaders, uncounted } from './place.js';
-import { deviceStorage, OUT_ELSEWHERE, tabStorage, toStop } from './stored.js';
+import { deviceStorage, OUT_ELSEWHERE, tabStorage, toClose, toStop } from './stored.js';
 import { claimWanted, forgetWords, SIGN_IN_KEEP_MS, tabWord } from './unsent.js';
 
 /**
@@ -164,8 +164,11 @@ export const MAYBE_SENT_SAYS = 'If no email comes, send another.';
  */
 export function notDoneSays(how, { closing = false } = {}) {
   const why = { offline: 'You are not online.', unreached: 'Pixel Reel could not be reached.' }[how] ?? 'That did not work.';
-  return `${why} ${closing ? 'Your account is still here.' : 'You are still signed in.'}`;
+  return `${why} ${closing ? 'Your account is not deleted yet. Try again in a minute.' : 'You are still signed in.'}`;
 }
+
+/** What is said where no answer came to deleting an account, and it cannot be asked either: never that it is still there, as it may not be. */
+export const UNSURE_SAYS = 'No answer came. Your account may be deleted, or still here. Open this page again to see.';
 
 /** Where this device remembers whether it was signed in last ('in' or 'out'), to show it on the keys to the panel as a page opens. */
 export const ACCOUNT_SEEN = 'pixelreel-account';
@@ -716,13 +719,15 @@ export function startDoor() {
   const hasTheirs = () => Boolean(readWith(mineStorage()).of);
   // but not under somebody part way through signing in by email, who may be the very one: what they asked for is made once they are in
   const theyLeft = async ({ elsewhere = false } = {}) => {
+    // or it went as they pressed Yes to deleting it here, and its answer never came: the reels stay, as they do where it comes
+    const closing = !elsewhere && toClose.of() === readWith(mineStorage()).of;   // never both empty: it is asked only where a device has an account's (hasTheirs)
     if (hash.has('signin') || waiting()) return;
     const reels = await import('./together.js').catch(() => null);
     if (!reels) return;   // the next page lets go of them
     // what they saved to play with no internet stays on a phone or a tablet, or where Pixel Reel is an app, as each is somebody's own; not on a
     // computer, which may be the very one they are signing out from afar
     const own = deviceName(navigator) !== 'computer' || root.dataset.app === 'on';
-    letGo(reels, { here: false, elsewhere, stay: own ? await keptReels().then((all) => all.map(({ id }) => id), () => []) : [] });
+    letGo(reels, { closing, here: false, elsewhere, stay: own && !closing ? await keptReels().then((all) => all.map(({ id }) => id), () => []) : [] });
   };
   /**
    * Nobody is signed in here any more: lets go of what this device has of whoever was. What they typed and did not send goes, and the
@@ -995,10 +1000,16 @@ export function startDoor() {
   const leave = async ({ closing = false } = {}) => {
     const path = closing ? '/account/close' : '/account/out', reels = await import('./together.js').catch(() => null);
     if (!closing) await reels?.lastWord();
+    const { of } = readWith(mineStorage()), before = closing && toClose.of() === of;   // Yes was pressed here before this, and nothing came back
+    if (closing) toClose.keep(of);
     const done = await post(path, {}, ANSWER_MS[closing ? 'money' : 'page']).catch(() => null);   // to close one that pays, the service asks Stripe
     // nobody signed in here, as they signed out elsewhere: said, with the way to sign in, and the account is left as it is
     const gone = done?.status === 401 && done.answer.signedIn === false;
-    if (!done?.ok && !gone) return { out: false, said: notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
+    // no answer to deleting it may be all that was lost: it is asked whether the account has gone, and never said to be there where that is not known
+    const now = closing && !done?.ok && !gone ? await accountNow() : null, went = Boolean(now?.closed || (gone && before && done.answer.closed));
+    if (!done?.ok && !gone && !went) return { out: false, said: closing && !now?.signedIn ? UNSURE_SAYS : notDoneSays(done ? 'failed' : navigator.onLine === false ? 'offline' : 'unreached', { closing }) };
+    if (closing) toClose.done();
+    if (went) { letGo(reels, { closing: true }); return { out: true, closed: true, unheard: true, said: OUT_SAYS.close }; }
     const left = letGo(reels, { closing: closing && !gone });
     const ended = closing && !gone && done.answer.ended, closed = ended && await import('./till.js').then(({ closedSays }) => closedSays(ended), () => null);
     return { out: true, ...(closing && !gone ? { closed: true } : {}), ...(closed?.back ? { back: closed.back } : {}), said: gone ? done.answer.error || CLOSE_NOT_IN_SAYS : closed?.said || OUT_SAYS[closing ? 'close' : left.length ? 'reels' : 'out'] };

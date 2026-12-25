@@ -1,10 +1,12 @@
 // The page an account is deleted on (/account/delete, site/pages/delete.html), where the front door is on. What goes stands in a skip,
 // and what stays on a ledge: a tick puts the reels they made in the skip too. It was three steps to another page, which called it closing,
 // and said only under them that the reels stay (24 Dec 2026). door.js brings this in, and gives it `door` (startDoor).
+import { OUT_SAYS } from './door.js';
 import { forgetReel } from './kept.js';
-import { deleteMine, MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
+import { deleteMine, MINE_TOGETHER, mineStorage, readMine, readWith, unreached } from './mine.js';
 import { reach } from './older.js';
 import { sameAgain, SHAKY_PX } from './onepress.js';
+import { toClose } from './stored.js';
 
 /** How many reels are deleted at once. */
 const AT_ONCE = 4;
@@ -19,19 +21,28 @@ export const PAY_SAYS = { on: 'Nothing more will be taken. The month you paid fo
 export const staySays = (n, too) => (too
   ? `${n === 1 ? 'Its link stops' : 'Their links stop'} working at once. Our spare copy goes in 7 days.`
   : `Not ticked, ${n === 1 ? 'it stays' : 'they stay'} up: anybody with ${n === 1 ? 'its' : 'a'} link can still watch.`);
+/** What is said over the answers while the reels their account has are not on this device: deleted now, nobody has the way to delete them. */
+export const UNLISTED_SAYS = 'The list of your reels did not load. Delete your account now, and any you made stay up, with no way for you to delete them.';
+/** What is said of money where deleting an account got no answer, and it has gone: what they paid ended before it did. */
+const UNHEARD_SAYS = { paid: 'Nothing more will be taken.', unknown: 'If you paid, nothing more will be taken.' };
 /** The question, which says again what becomes of the reels. */
 export const sureSays = (n, too) => (!n ? 'Delete your account?' : too ? `Delete your account and your ${many(n)}?` : `Delete your account, and leave your ${many(n)} up?`);
 
 export function startLeaving(door, { clock = () => performance.now(), forget = forgetReel, ask = (...how) => fetch(...how) } = {}) {
   const $ = (id) => document.getElementById(id), page = $('leaving'), part = $('leave-in'), says = $('leave-says');
   const first = $('leave-first'), question = $('leave-ask'), too = $('leave-too'), go = $('leave-go'), yes = $('leave-yes'), no = $('leave-no'), reel = $('leave-reel');
-  let asked = 0, pressed = null, busy = false, pay = null, back = '';
+  let asked = 0, pressed = null, busy = false, pay = null, back = '', whose = null;
 
   /** The reels on their list that they made: one they were only sent is not theirs to delete. */
   const theirs = () => readMine(mineStorage()).filter(({ key }) => key);
 
+  /** Whether the list of their reels has not come to this device. */
+  const unlisted = () => Boolean(whose) && readWith(mineStorage()).of !== whose;
+  const money = () => [[unlisted() ? UNLISTED_SAYS : '', pay ? PAY_SAYS[pay.state] ?? '' : pay === undefined ? PAY_SAYS.unknown : ''].filter(Boolean).join(' '), back];
+
   const paint = () => {
     const n = theirs().length, all = too.checked && n > 0;
+    if (!question.hidden) [$('leave-pay').textContent, $('leave-back').textContent] = money();
     $('leave-reels').hidden = !n;
     reel.hidden = part.hidden ? false : !n;
     $('leave-named').textContent = n ? `Your ${many(n)}` : 'Your reels';
@@ -52,7 +63,7 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     first.hidden = is;
     question.hidden = !is;
     says.textContent = '';
-    if (is) [$('leave-pay').textContent, $('leave-back').textContent] = [pay ? PAY_SAYS[pay.state] ?? '' : pay === undefined ? PAY_SAYS.unknown : '', back];
+    if (is) [$('leave-pay').textContent, $('leave-back').textContent] = money();
     (is ? $('leave-sure') : go).focus({ preventScroll: true });
     (is ? question : go).scrollIntoView?.({ block: 'nearest' });   // both answers in sight
   };
@@ -91,6 +102,9 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     page.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
 
+  /** `done` (Door.leave), where no answer came and the account has gone, with what is so of their money. */
+  const unheard = (done) => ({ ...done, said: [pay ? UNHEARD_SAYS.paid : pay === undefined ? UNHEARD_SAYS.unknown : '', done.said].filter(Boolean).join(' '), back });
+
   yes.addEventListener('click', async (e) => {
     if (busy || sameAgain(e, pressed, clock() - asked, SHAKY_PX)) return;   // a double tap on the key that asks: on a laptop with the biggest letters this one opens under the finger
     busy = true;
@@ -101,7 +115,7 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     const done = why ? null : await door.leave({ closing: true });
     busy = false;
     for (const key of [yes, no]) key.disabled = false;
-    if (done?.closed) { paint(); gone(went, all ? 0 : left, done); return; }
+    if (done?.closed) { paint(); gone(went, all ? 0 : left, done.unheard ? unheard(done) : done); return; }
     sure(false);
     paint();
     const so = went ? `${went === 1 ? 'One reel is' : `${went} reels are`} gone. ` : '';
@@ -114,11 +128,25 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
     return ok ? { ...answer, back: answer.pay ? await import('./till.js').then(({ backSays }) => backSays(answer.pay).trim(), () => '') : '' } : null;
   };
 
+  /** Asks for the list of their reels again, and draws the page once it has come. */
+  const listed = (of) => import('./together.js').then(({ startTogether }) => startTogether(of)).catch(() => {}).then(() => { if (!busy && !('gone' in page.dataset)) paint(); });
+
   /** Who is signed in, as the page opens and whenever that changes; `pay` is what they pay, null for nothing, and undefined where it could not be asked. */
   const look = async (fresh) => {
     const late = setTimeout(() => { part.dataset.ready = ''; }, SETTLES_MS);
     const [now, plans] = await Promise.all([door.now({ fresh }), 'till' in page.dataset ? paying() : { pay: null }]);
     clearTimeout(late);
+    if (busy || 'gone' in page.dataset) return;
+    // Yes was pressed here, and the account went without an answer: said now, and not that they are signed out
+    if (now?.closed && toClose.of() !== null) {
+      toClose.done();
+      if (!plans?.pay && !pay) pay = 'till' in page.dataset ? undefined : null;
+      paint();
+      gone(0, theirs().length, unheard({ said: OUT_SAYS.close }));
+      return;
+    }
+    whose = now?.signedIn ? now.of ?? null : null;
+    if (unlisted()) await Promise.race([listed(whose), new Promise((done) => setTimeout(done, SETTLES_MS))]);
     if (busy || 'gone' in page.dataset) return;
     part.hidden = !now?.signedIn && document.documentElement.dataset.account !== 'in';
     pay = plans ? plans.pay ?? null : undefined;
@@ -129,6 +157,6 @@ export function startLeaving(door, { clock = () => performance.now(), forget = f
   };
   addEventListener('pixelreel-account', (e) => { if (!busy) look(true).then(() => { if (e.detail?.signedIn && !part.hidden && question.hidden) go.focus({ preventScroll: true }); }); });
   addEventListener(MINE_TOGETHER, () => { if (!busy && !('gone' in page.dataset)) paint(); });
-  addEventListener('online', () => { if (says.textContent) { says.textContent = ''; look(true); } });
+  addEventListener('online', () => { if (says.textContent || unlisted()) { says.textContent = ''; look(true); } });
   return look(false);
 }

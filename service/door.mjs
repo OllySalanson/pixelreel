@@ -223,6 +223,12 @@ export class Door {
     return Boolean(account) && (account.outs ?? 0) > session.outs;
   }
 
+  /** { closed: true } for a request whose account was deleted while it was signed in to it, {} for any other: the answer to deleting it may never have come. */
+  async #closedHere(req) {
+    const session = this.sessions.of(req);
+    return session && (await this.accounts.closedOver(session.id, session.outs)) ? { closed: true } : {};
+  }
+
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
   renewal(req) {
     const cookie = this.sessions.renewed(req);
@@ -645,7 +651,7 @@ export class Door {
       const nomore = allowance && this.till?.nothingMore(account, allowance.most, place);   // and whether there is nothing to lead them to the plans for
       json(res, 200, account
         ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}) }
-        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
+        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : await this.#closedHere(req)), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
       return;
     }
     const [, company, isBack] = /^\/account\/([a-z]+)(\/back)?$/.exec(path) ?? [], way = req.method === 'GET' && this.ways.get(company);
@@ -675,7 +681,7 @@ export class Door {
       const account = await this.who(req);
       if (!account && path === '/account/close') {
         // nothing closed, so never answered as if it were: the visitor signs in to close it (tabs hunt F4, 18 Dec 2026)
-        json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }, { 'set-cookie': this.sessions.out() });
+        json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false, ...(await this.#closedHere(req)) }, { 'set-cookie': this.sessions.out() });
         return;
       }
       if (account && path === '/account/close') {
