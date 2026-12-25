@@ -2881,7 +2881,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   :root[data-font="opendyslexic"] .steps.storyboard { --column: 14.5rem; }
   .storyboard .step { margin-top: calc(1.25rem + var(--u)); }   /* the gap and the card's own margin: more than the 4 --u its number stands above it */
   .storyboard .step { break-inside: avoid; background: #fff; box-shadow: 0 0 0 1px #000; }
-  .storyboard .step-n { box-shadow: 0 0 0 1px #000; }
+  .storyboard .step-n { box-shadow: 0 0 0 1px #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* its gold is printed: it lies on the corner of a picture, and black on a night sky was no number */
   .storyboard .step h3, .storyboard .step p { color: #000; }
   .sheet-made { display: block; margin-top: 0.5rem; font-size: 1.125rem; color: #000; }   /* under the words beside the square */
   /* the reel's own code, always there on paper: point a phone at the fridge, and it is read out */

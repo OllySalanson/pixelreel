@@ -48,6 +48,9 @@ describe('a printed page', () => {
     assert.match(print, /\.sofa > canvas, \.sofa-screen \{ display: none !important; \}/, 'nor a block of dark ink');
     for (const [name, one] of [['house', '.house-board, .floor { background: none; }'], ['claude', '.chat-you { background: none; color: #000; }'], ['crowd', '.real { background: none; color: #000; }']]) assert.ok(inMedia(css(name), 'print').includes(one), `${name}: with their grounds out too, for whoever prints those: ${one}`);
   });
+  it('prints the gold under each scene\'s number, as it lies on the corner of its picture', () => {
+    assert.match(inMedia(site, 'print'), /\.storyboard \.step-n \{[^}]*print-color-adjust: exact; print-color-adjust: exact; \}/);
+  });
   it('has what a reel says of its facts beside its square, and an answer\'s sources written out', () => {
     const page = readFileSync(new URL('../site/pages/reel.html', import.meta.url), 'utf8');
     assert.match(page, /<p class="sheet-made">[^<]*<\/p>\s*<!--[^]*?-->\s*<p class="on-paper sheet-official" id="sheet-official" hidden><\/p>\s*<\/div>/);
