@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { DRAWN } from '../src/drawn.js';
 import { inOurLetters } from '../scripts/letters.mjs';
 import { contrast, mixed, roomOf, writtenOn } from '../scripts/upright.mjs';
+import { SPRITES } from '../site/js/sprites.js';
 import { reelFromData } from '../src/format.js';
 import { calmPicture, drawsNobody, moods, namesOf } from '../src/grave.js';
 import { createKit, H, PALETTE, W } from '../src/kit.js';
@@ -26,6 +27,7 @@ const GROUND = 500, MARGIN = 64, ROOM = { top: 60, foot: 30, beside: 48 };   // 
 const THING = { most: [560, 510, 460, 410], tall: 560, stands: 582 }, MOON = { r: 270, step: 15, lit: 0.13, full: 0.5 };
 const BESIDE = { tall: 190, wide: 230, clear: 14 };   // how big what stands beside it is at most, and how far from it: touching, a snail and a wire were one animal
 const STILL = { cell: 8, margin: 36, words: 134 };   // the size of a cell of a drawn answer's still, a whole number or lines show between them, and the room its question has under it
+const SCENE = Math.ceil(CARD.width / W);   // how big a whole scene is drawn: a whole number, or pale lines show between its pixels, and a little is lost at each side (25 Dec 2026: at 3.75 every cartoon sent had a grid over it)
 const FEET = 150;   // how far down a scene's picture somebody in it stands, their feet and all
 const LETTERS = { most: 128, good: 88, least: 40, step: 4, line: 1.06 };
 /** Words that are in a name and are never what it is about. */
@@ -71,6 +73,7 @@ function drawingFor(th, drawings) {
  */
 export function subjectOf(raw, bank) {
   if (drawsNobody(raw) || moods(raw).includes('grave')) return null;
+  if (/\bPixel Reel\b/.test(raw.title)) return { ...SPRITES.reelie, i: null, is: 'reelie' };   // him, and not "pixel", a grid of coloured dots
   const drawings = raw.drawings ?? {}, things = thingsOf(raw), named = phrases(raw.title);
   const said = plain(raw.scenes.map((scene) => `${scene.caption} ${scene.say}`).join(' '));
   const oneOf = (phrase, text) => { const keys = new Set(keysOf(phrase)); return keysOf(text).some((key) => keys.has(key)); };
@@ -173,16 +176,18 @@ let banked = null;   // the bank, read once, for whoever has none to hand
 
 /**
  * Draws the card for a reel (reel.json, parsed). Resolves to a PNG. `seconds` is how long it lasts, where that is known, and `bank` where its
- * subject is looked up. `whole` shows its first scene and not one thing out of it: for one whose scene is the joke. `still` is the number of a drawn
+ * subject is looked up, or `things` where they were chosen by hand: the name of its one thing, and of what stands beside it, if anything does. `whole`
+ * shows its first scene, and not one thing out of it: for one whose scene is the joke. `still` is the number of a drawn
  * scene to show, from 0, whatever the bank has: a lasting page's own still (lasting.mjs), and else the first of a reel in which nothing stands alone:
  * its name lay over the top of that, and cut the butterfly's head off (25 Dec 2026).
  */
-export async function drawCard(raw, { seconds = null, bank = (banked ??= createBank()), whole = false, still = null } = {}) {
+export async function drawCard(raw, { seconds = null, bank = (banked ??= createBank()), things = null, whole = false, still = null } = {}) {
   const { createCanvas, GlobalFonts } = await import('@napi-rs/canvas');
   GlobalFonts.registerFromPath(join(ROOT, 'fonts', 'orange-kid.woff2'), 'Orange Kid');
   GlobalFonts.registerFromPath(join(ROOT, 'site', 'fonts', 'lexend.woff2'), 'Lexend');
   // a reel made here carries no images of its own (limits.mjs), so there is nothing to load or fetch
-  const name = inOurLetters(raw.title), reel = reelFromData(raw), about = whole || still !== null ? null : subjectOf(raw, bank);
+  const name = inOurLetters(raw.title), reel = reelFromData(raw), chosen = things?.map((is) => ({ ...(drawingOf(is, raw.drawings) ?? bank.find(is.replace(/-/g, ' '))), i: null, is }));
+  const about = whole || still !== null ? null : chosen ? chosen[0] : subjectOf(raw, bank);
   const drawn = raw.scenes.findIndex(({ picture }) => picture?.type === 'drawn'), shown = still ?? (about || drawn < 0 ? null : drawn);
   const canvas = createCanvas(CARD.width, CARD.height), g = canvas.getContext('2d');
   g.imageSmoothingEnabled = false;
@@ -191,13 +196,13 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
   const write = ({ size, lines }, x, top, colour) => { g.font = face(size); g.fillStyle = colour; lines.forEach((line, i) => g.fillText(line, x, Math.round(top + size * 0.86 + i * size * LETTERS.line))); };
 
   if (whole) {   // the scene itself, everybody in it on their feet, and its words on the ground under them
-    const { canvas: still } = stillOf(createCanvas, reel.scenes[0], CARD.width / W);
-    const said = setWords(name, CARD.width - 2 * MARGIN - 118, 140, widthOf, { most: 76 }), top = CARD.height - 170;
-    g.drawImage(still, 0, top - Math.round((FEET * CARD.width) / W));
+    const { canvas: still } = stillOf(createCanvas, reel.scenes[0], SCENE);
+    const said = setWords(name, CARD.width - 2 * MARGIN - 118, 124, widthOf, { most: 76 }), top = CARD.height - 140;   // no taller, or what somebody shouts in a cartoon goes off the top
+    g.drawImage(still, (CARD.width - still.width) / 2, top - FEET * SCENE);
     g.fillStyle = COLOURS.ink;
     g.fillRect(0, top, CARD.width, CARD.height - top);
     write(said, MARGIN + 118, Math.round(top + (CARD.height - top - said.lines.length * said.size * LETTERS.line) / 2), COLOURS.cream);
-    drawKey(g, MARGIN + 6, top + 43, 84);
+    drawKey(g, MARGIN + 6, top + 28, 84);
     return canvas.encode('png');
   }
   if (shown !== null) {   // the whole of it, nobody's head or feet cut off, eight pixels to a cell: Play beside it and the question under both
@@ -247,7 +252,7 @@ export async function drawCard(raw, { seconds = null, bank = (banked ??= createB
     createKit(g).sprite(about.rows, 0, 0, cell, false, about.colours);
     g.restore();
     drawKey(g, MARGIN + 6, 512, 84);
-    const beside = besideOf(raw, about, bank);
+    const beside = chosen ? chosen[1] : besideOf(raw, about, bank);
     if (beside) {
       // on the ground between how long it lasts and the big one, as tall as the words over it leave room for
       const across = Math.max(...beside.rows.map((row) => row.length)), down = beside.rows.length, from = MARGIN + 118 + 130, edge = left - BESIDE.clear, room = edge - from;

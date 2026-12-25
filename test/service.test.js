@@ -3543,8 +3543,8 @@ describe('the service over HTTP', async () => {
       }
       assert.equal(await (await fetch(`${at}/robots.txt`)).text(), robotsTxt('https://reels.example', true));
       const map = await (await fetch(`${at}/sitemap.xml`)).text();
-      // every page but the one shown when there is no internet, which is no use to anyone searching
-      for (const path of Object.keys(SITE_PAGES)) assert.equal(map.includes(`<loc>https://reels.example${path}</loc>`), path !== '/offline', path);
+      // every page but the one shown when there is no internet and Your reels, empty for whoever comes from a search: neither is any use to them
+      for (const path of Object.keys(SITE_PAGES)) assert.equal(map.includes(`<loc>https://reels.example${path}</loc>`), !['/offline', '/yours'].includes(path), path);
     } finally {
       open.close();
     }

@@ -201,6 +201,8 @@ describe('a lasting page', () => {
     assert.ok(unescaped(html.match(/<meta name="description" content="([^"]+)"/)[1]) === scenes[0].say);
     assert.match(html, /<link rel="canonical" href="https:\/\/reels\.example\/watch\/why-does-popcorn-pop"/);
     assert.match(html, /property="og:image" content="https:\/\/reels\.example\/watch\/why-does-popcorn-pop\/card\.png"/);
+    // whoever hears a link's picture read out was told of the first scene, and it is never the one shown (25 Dec 2026)
+    for (const name of LASTING) { const { question, scenes: told } = lastingOf(name); assert.ok(unescaped(lastingPage(name, BASE).match(/property="og:image:alt" content="([^"]+)"/)[1]) === `${question} ${told[filmOf(question).scene].caption}`, name); }
     assert.doesNotMatch(html, /noindex/);
     assert.match(lastingPage(NAME, BASE, { listed: false }), /noindex/, 'nor listed before the rest of the site is');
   });

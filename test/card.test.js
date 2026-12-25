@@ -156,6 +156,25 @@ describe("a reel's own picture", { skip }, () => {
     assert.ok(!bare.equals(timed) && !bare.equals(whole));
   });
 
+  it('has no pale lines between the pixels of a whole scene, nor of a drawn one', async () => {
+    // at 3.75 to a pixel every cartoon sent from the picture bank had a grid over it, and so had four of the site's own (25 Dec 2026)
+    const { createCanvas, loadImage } = await import('@napi-rs/canvas');
+    for (const [name, how, from] of [['dark-matter', {}, 260], ['gas-meter', { whole: true }, 0]]) {
+      const card = await loadImage(await drawCard(reel(name), how)), g = createCanvas(CARD.width, 200).getContext('2d'), seen = new Set();
+      g.drawImage(card, 0, -from);
+      const { data } = g.getImageData(0, 0, CARD.width, 200);
+      for (let at = 0; at < data.length; at += 4) seen.add((data[at] << 16) | (data[at + 1] << 8) | data[at + 2]);
+      assert.ok(seen.size < 100, `${name}: ${seen.size} colours`);
+    }
+  });
+
+  it('is Reelie where a reel is about Pixel Reel, and what somebody chose for one with nothing in it to say what it is', async () => {
+    assert.deepEqual(subjectOf(reel('pixel-reel'), createBank()).is, 'reelie', 'it was a grid of coloured dots: "pixel" in the bank');
+    const offside = reel('offside-rule');
+    assert.ok(!(await drawCard(offside, { things: ['football'] })).equals(await drawCard(offside)));
+    await assert.doesNotReject(drawCard(reel('time-slows-down'), { things: ['stopwatch', 'twin-ship'] }));
+  });
+
   it('leaves out of its name what there are no letters for, which was drawn as empty boxes', async () => {
     const named = (title) => drawCard({ format: 'pixelreel/1', title, scenes: [{ title: 'One', caption: 'One.' }] });
     assert.ok((await named('Happy birthday Nan \u{1F382}')).equals(await named('Happy birthday Nan')), 'a cake');
