@@ -63,7 +63,7 @@ export function firstGuessHtml({ day = dayIn(), lasts = null, bank = aFewOf() } 
   return `<div class="first-guess" data-day="${day}">
       <div class="first-now" data-gives>
         <p class="first-says" data-room="${escapeHtml(longest)}"><span id="first-says" role="status">${escapeHtml(GUESSES_FIRST)}</span></p>
-        <p class="first-asks" id="first-asks">${escapeHtml(now)}</p>
+        <h2 class="first-asks" id="first-asks">${escapeHtml(now)}</h2>
         <div class="first-three" role="group" aria-labelledby="first-asks">${three}<a class="first-why" href="${lastingAt(now)}" aria-describedby="first-says" data-still="${filmOf(now).name}" data-it="${escapeHtml(it)}" hidden>${pixels(PLAY, 5)}<span>Watch why${seconds > 0 ? ` <small>${seconds} seconds</small>` : ''}</span></a></div>
       </div>
     </div>`;

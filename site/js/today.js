@@ -77,9 +77,17 @@ const isSeen = (one) => one.getClientRects().length > 0 && getComputedStyle(one)
 /**
  * The wall's three are out of the way for as long as the same three are to be seen under the box (`first`), and back whenever they are not: with something in the box, the arrow round
  * pressed, a wider window, smaller letters, or a browser that cannot lay them out there. Two rules of one width each said it wrongly in the letters of Easier reading (25 Dec 2026).
+ * Never away from whoever is looking at it, as this comes late on a slow line and it went from under a finger; and whoever is further down keeps their place as it comes or goes.
  */
 export function oneOfTwo(wall, first, { seen = isSeen } = {}) {
-  const look = () => { wall.hidden = seen(first); }, trying = first.parentElement, watch = new MutationObserver(look);
+  const look = () => {
+    const goes = seen(first), { top, bottom } = wall.getBoundingClientRect(), under = wall.nextElementSibling;
+    if (goes === wall.hidden || (goes && bottom > 0 && top < innerHeight)) return;
+    const was = under.getBoundingClientRect().top;
+    wall.hidden = goes;
+    if (was < innerHeight) scrollBy({ top: under.getBoundingClientRect().top - was, behavior: 'instant' });
+  };
+  const trying = first.parentElement, watch = new MutationObserver(look);
   new ResizeObserver(() => requestAnimationFrame(look)).observe(first);   // in the next frame: at once, Safari said its own watch went round in a ring
   watch.observe(trying, { attributes: true, attributeFilter: ['hidden', 'data-turned'] });
   watch.observe(trying.parentElement, { attributes: true, attributeFilter: ['hidden', 'data-closed'] });

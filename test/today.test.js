@@ -104,7 +104,7 @@ describe('a question a day', () => {
     const day = '2026-12-27', guess = firstGuessHtml({ day, lasts: new Map([['Why is the sea salty?', 52]]) }), css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
     const page = sitePage('home', 'https://reels.example', { values: { here: 'on', guess, today: todayHtml({ day, alone: true }) } });
     assert.match(page, /id="munch-ask"[\s\S]{0,900}?<\/button>\n {4}<div class="first-guess" data-day="2026-12-27">[\s\S]*?\n {4}<\/div>\n {4}<ul class="mynotes-try-list"/);
-    assert.match(guess, /<span id="first-says" role="status">Today's guess\. A new one every day\.<\/span><\/p>\s*<p class="first-asks" id="first-asks">Why is the sea salty\?<\/p>/);
+    assert.match(guess, /<span id="first-says" role="status">Today's guess\. A new one every day\.<\/span><\/p>\s*<h2 class="first-asks" id="first-asks">Why is the sea salty\?<\/h2>/);
     assert.match(guess, /<a class="first-why" href="\/watch\/why-is-the-sea-salty" aria-describedby="first-says" data-still="[a-z-]+" data-it="It was the rivers\." hidden><svg[\s\S]*?<\/svg><span>Watch why <small>52 seconds<\/small><\/span><\/a>/, 'which whoever has the keyboard is taken to, and is read what was said with it');
     for (let n = 0; n < DAYS.length; n++) {
       const all = firstGuessHtml({ day: dayIn(Date.UTC(2026, 11, 26 + n, 12)) });
@@ -304,18 +304,31 @@ describe('the front page', () => {
     assert.ok(!DAYS.some((question) => TRY_ONE.includes(question)), 'and none is one of the four that always stand by the box');
   });
 
-  it('is over the wall whenever it is not to be seen under the box, and never at both', () => {
-    const had = [globalThis.MutationObserver, globalThis.ResizeObserver, globalThis.requestAnimationFrame], told = [];
-    globalThis.requestAnimationFrame = (run) => run();
-    globalThis.MutationObserver = globalThis.ResizeObserver = class { constructor(look) { this.look = look; } observe(one, { attributeFilter = ['its size'] } = {}) { told.push([one.is, attributeFilter, this.look]); } };
+  it('is over the wall whenever it is not to be seen under the box, and never goes from whoever looks at it, nor moves whoever is under it', () => {
+    const names = ['MutationObserver', 'ResizeObserver', 'requestAnimationFrame', 'innerHeight', 'scrollBy'], had = names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]), told = [];
+    // the page as it is laid out: the question 500 high, 2,000 down, and the films under it
+    let at = 0;
+    const wall = { hidden: false, getBoundingClientRect: () => (wall.hidden ? { top: 0, bottom: 0 } : { top: 2000 - at, bottom: 2500 - at }), nextElementSibling: { getBoundingClientRect: () => ({ top: (wall.hidden ? 2000 : 2500) - at }) } };
+    class Watch { constructor(look) { this.look = look; } observe(one, { attributeFilter = ['its size'] } = {}) { told.push([one.is, attributeFilter, this.look]); } }
+    for (const [name, value] of Object.entries({ MutationObserver: Watch, ResizeObserver: Watch, requestAnimationFrame: (run) => run(), innerHeight: 700, scrollBy: ({ top }) => { at += top; } })) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     try {
-      const wall = {}, first = { is: 'first', parentElement: { is: 'trying', parentElement: { is: 'box' } } };
+      const first = { is: 'first', parentElement: { is: 'trying', parentElement: { is: 'box' } } };
       let seen = true;
       oneOfTwo(wall, first, { seen: () => seen });
-      assert.equal(wall.hidden, true);
+      assert.deepEqual([wall.hidden, at], [true, 0]);
       assert.deepEqual(told.map(([is, what]) => [is, what]), [['first', ['its size']], ['trying', ['hidden', 'data-turned']], ['box', ['hidden', 'data-closed']]]);
-      for (const [, , look] of told) { seen = !seen; look(); assert.equal(wall.hidden, seen); }
-    } finally { [globalThis.MutationObserver, globalThis.ResizeObserver, globalThis.requestAnimationFrame] = had; }
+      for (const [, , look] of told) { seen = !seen; look(); assert.deepEqual([wall.hidden, at], [seen, 0]); }
+      const look = told[0][2];
+      // among the films, 300 under the bar: they stay where they are on the screen, whichever way it goes
+      [seen, wall.hidden, at] = [false, true, 1700];
+      look();
+      assert.deepEqual([wall.hidden, wall.nextElementSibling.getBoundingClientRect().top], [false, 300]);
+      [seen, at] = [true, 2600];
+      look();
+      assert.deepEqual([wall.hidden, wall.nextElementSibling.getBoundingClientRect().top], [true, -100]);
+      // and any of the question on the screen, it stays
+      for (const from of [1310, 2000, 2490]) { [wall.hidden, at] = [false, from]; look(); assert.deepEqual([wall.hidden, at], [false, from]); }
+    } finally { for (const [name, was] of had) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; } }
   });
   it('gives the way on the place of one that was not pressed, and crosses out the one that was', async () => {
     calmly(true);
