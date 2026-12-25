@@ -274,6 +274,7 @@ export function startWatching() {
   const stripStays = () => {
     if (!strip || strip()) return;
     strip = null;
+    askThere(false);
     if (player.player?.ended) player.dropAfter(); else player.takeEnd(endFor(opened, player.show));
   };
   let unmade = false;   // whether it has come to nothing: what it said to call then stays, whatever is heard of it after
@@ -378,6 +379,15 @@ export function startWatching() {
     });
     startNext();
   }
+  // Under a note that says "Pay £84.10 by 14 January." the end had Send it and Make another: eight of eight made-up readers with a bill feared that the one sent the money, and the other was done with them. What they
+  // wanted next was to ask what to do if they cannot pay (25 Dec 2026). So there it has one key, to the box that asks about it, and Send it is the one under the reel
+  const another = maker && notes ? holder.querySelector('.reel-end [data-another]') : null, anotherSays = another?.textContent;
+  const askThere = (on) => { root.classList.toggle('has-note', on); if (another) { another.textContent = on ? 'Ask about it' : anotherSays; another.classList.toggle('btn-gold', on); another.classList.toggle('btn-paper', !on); } };
+  another?.addEventListener('click', (e) => {
+    if (!root.classList.contains('has-note')) return;
+    e.preventDefault();
+    player.leaveFull().then(() => notes.focus());
+  });
   // Send it, at the end and under the reel: on a computer its panel, seen only out of full screen
   startSendIt(holder, { leaveFull: () => player.leaveFull() });
   // On a phone the end offers no Send it of its own where the big gold one under the reel is on the screen as the reel ends:
@@ -1044,6 +1054,7 @@ export function startWatching() {
     const theirs = !moment.plays || play.changed || root.querySelector('.reel-end .reel-by');
     const film = (!moment.plays || play.changed) && ordinary(play);
     const note = theirs && taught && noted(play) ? letterEnd(player.px, taught) : null;
+    askThere(Boolean(note) && maker && Boolean(another));
     strip = note ? () => noted(play) : film ? () => ordinary(play) : null;
     const holdsCast = holder.querySelector('#cast');
     // for whoever made it, each of them has something to say, once it is pressed: never on a sad reel, nor where the page says who to ring

@@ -649,6 +649,9 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .watch-in:has(.reel.has-turn.end-shown) > .watch-foot .btn-gold { --bg: #fffcf2; --lip: #c9c4a3; }
 .theatre-in:has(.reel.has-turn.end-shown) > .theatre-foot > .btn-gold:not(:focus) { visibility: hidden; }
 .watch-in:has(.reel.end-shown:not(.send-under) .reel-end [data-send-it], .reel.end-shown:not([data-after="next"].has-after:not(.end-over, .end-plain)) .reel-end [data-own]) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
+/* and where a letter's note says what to pay, no key under it sends anything: the one gold asks about it (askThere in watch.js) */
+.reel.has-note .reel-end [data-send-it] { display: none; }
+.watch-in:has(.reel.has-note.end-shown) > .watch-foot [data-send-it] { --bg: #fffcf2; --lip: #c9c4a3; }
 .end-over-says { display: none; }
 .reel.has-after:not(.end-over, .end-plain) .reel-words > p[data-end]:has(> .end-over-says) > :is(.end-label, .end-taught, .end-from) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .reel.has-after:not(.end-over, .end-plain) .end-over-says { display: inline; }

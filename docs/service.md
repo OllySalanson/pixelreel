@@ -2327,10 +2327,11 @@ their page goes by whether its link may show its name (`named` in `play.json`: `
 it goes at once if something is heard of it after. A reel with a line changed has the film and not the words over it, as what it taught may be so no longer.
 
 **A letter's reel ends on the letter** (25 Dec 2026), its small print too small to read, and on it a yellow note with the one thing it comes to: "Pay £84.10 by 14 January." (`site/js/letterend.js`; before, it was
-black, with that line small under it). Shown to eight made-up readers beside the black, a note on a fridge and the film, six chose it and nobody the black. It stands only where that line was judged by itself
-against the letter (`stands` in `play.json`: "The fact check"), no line of the reel was changed since, all of it goes on the note, nothing is sad and nobody is there to ring (`noted` in `site/js/watch.js`);
-for whoever made it, only where Claude read the letter and found it ordinary (`fine`), and for whoever was sent it, where its link may show its name (`named`). Everywhere else the end is plain, as it was. The line
-is said to a screen reader once, with the rest of the end, and the note says nothing more.
+black, with that line small under it). Shown to eight made-up readers beside the black, a note on a fridge and the film, six chose it and nobody the black. The service says whether it may stand (`stands` in
+`play.json`): the line was judged by itself against the letter ("The fact check"), no line of the reel was changed since and no day in it has gone (`dayGone`); for whoever made it, where there is nobody to ring, a bill
+or a hospital's day that is only a `worry` among them, as nothing in it plays; and for whoever was sent it, where its link may show its name (`named`). Its page keeps it off too where all of the line does not go on the
+note, something in it is sad, who to ring is said, or nobody has checked the reel; a link to the official page alone, which nearly every bill has, says none of that (`noted` in `site/js/watch.js`). Everywhere else the
+end is plain, as it was. The line is said to a screen reader once, with the rest of the end, and the note says nothing more.
 
 **The cast answer back, at the end of a reel somebody made.** Everything that took the bow stays on with a
 mark over it, and each one pressed says a line for itself, in the sky where what the reel taught was
@@ -3940,11 +3941,12 @@ heard over "Pay £70", and kept for the next to ask. Two mends of one scene are 
 another sentence, and only where they clash is the second left out, and the reel `unchecked`.
 
 **The one line a letter's reel ends on is judged by itself** (25 Dec 2026). What a reel taught (`taught`) stands at the end of the reel of a letter somebody was sent in big
-letters, on a note on the letter (below, "A letter's reel ends on the letter"), and whoever reads it does what it says. Neither look had ever judged it: the first was not shown it, and the last only
+letters, on a note on the letter (above, "A letter's reel ends on the letter"), and whoever reads it does what it says. Neither look had ever judged it: the first was not shown it, and the last only
 put it right where it mended a line that said the same. So of a letter somebody was sent (`given.sent`) the last look is always asked for it too, alone, against the letter and the reel as mended, and
-answers in a field of its own, `end` (`lastLine`, `endJudged` in `service/facts.mjs`). Only where it says the line is so, or puts it right, and plain rules find no sum, day or time in it that the
-reel does not say, has the reel `stands` in its status, and only where the check passed the reel too. One for which no line so short would be true has no line. Put to it on nineteen test letters: 19 true
-lines, all of which stood, and 21 wrong ones ("Pay £14" of a gift, "You must leave your home", a day a month late), each caught and put right.
+answers in a field of its own, `end` (`lastLine`, `endJudged` in `service/facts.mjs`). The reel `stands` in its status only where it says that very line is so; one it writes in its place, which nobody has
+judged, is said small and never big, and where it writes none the end says no line at all. Then plain rules, whatever Claude says (`holdsAlone`): not one that is so only on the day it is read ("by Friday",
+"within 14 days", "now"), nor a sum beside a day unless one scene has both, nor any other figure that the reel does not have. Nor where the reel is in another language, or did not pass, or its mends put in the
+worst of the letter. Put to the real check on 22 test letters: none of 26 wrong lines was let through ("Pay £14" of a gift, "You must leave your home", a scam's £1.99), and 18 of 22 true ones were.
 
 **What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
 ("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
