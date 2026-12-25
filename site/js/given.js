@@ -267,11 +267,11 @@ export function backSays(back, at = {}) {
   return when && `More ${when}.`;
 }
 
-/** The hour it is `at`, "4 pm", "10:13 am" or "midnight", in `zone`, their browser's unless given. */
+/** The hour it is `at`, "4 pm", "10:13 am", "midnight" or "midday" (to some "12 pm" is midnight), in `zone`, their browser's unless given. */
 export function hourSays(at, zone = undefined) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at).map((part) => [part.type, part.value]));
   const hour = Number(parts.hour), minute = Number(parts.minute);
-  return hour === 0 && minute === 0 ? 'midnight' : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
+  return minute === 0 && hour % 12 === 0 ? (hour ? 'midday' : 'midnight') : `${hour % 12 || 12}${minute ? `:${parts.minute}` : ''} ${hour < 12 ? 'am' : 'pm'}`;
 }
 
 /**
@@ -290,8 +290,16 @@ export function backWhen(back, { now = Date.now(), zone = undefined, kept = unde
   return `on ${new Intl.DateTimeFormat('en-GB', { timeZone: zoneHere(kept) ?? zone, day: 'numeric', month: 'long' }).format(back)}`;
 }
 
-/** Until when what they have lasts: its day, and once that is near its hour, "10:13 am", "10:13 am tomorrow". "Until 5 February" was read on that morning as all of that day, and it was over at 10:13 (25 Dec 2026). */
-export const untilWhen = (until, at = {}) => backWhen(until, at).replace(/^(?:from|on) /, '');
+/**
+ * Until when what they have lasts, always to its hour: "10:13 am", "10:13 am tomorrow", "10:13 am on 8 March". "Until 5 February" was read on that morning
+ * as all of that day, and it was over at 10:13; somebody who had read "until 8 March" weeks before kept two reels for that evening, and lost them (25 Dec 2026).
+ */
+export function untilWhen(until, at = {}) {
+  const when = backWhen(until, at);
+  if (!when.startsWith('on ')) return when.replace(/^from /, '');
+  const zone = zoneHere(at.kept) ?? at.zone, hour = hourSays(until, zone);
+  return hour === 'midnight' ? `the end of ${backWhen(until - 60_000, at).slice(3)}` : `${hour} ${when}`;
+}
 
 /** What a refusal from the service says (its `error`), with when new reels come back where it says (`back`), or `fallback`. */
 export const refusalSays = (answer, fallback, { now = Date.now(), zone = undefined } = {}) => {
