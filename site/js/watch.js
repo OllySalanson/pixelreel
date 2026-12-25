@@ -917,13 +917,14 @@ export function startWatching() {
     player.open(Object.assign(show, { about: { ...play.about, narrator: play.narrator }, lang: spoken, coming, waited }));
     mention('reel_here', { ...player.facts(), waited });   // what it is about, how long it is and who reads it, for whether it is sent or made again, and that it can be played now, for how long that took (came.js)
     if (coming) player.takeClips(clips, true, play.guesses);
-    const go = () => { if (player.intro && !player.player?.playing) player.start(); }, come = (then) => whenSeen(then, () => moment.returns, () => { if (waited) says.textContent = readySaid; });
+    const go = () => { if (player.intro && !player.player?.playing) player.start(); };
+    const come = () => whenSeen(go, () => moment.returns, () => { if (waited) says.textContent = readySaid; });
     if (player.pressed) player.playPressed();   // Play pressed before it had come
-    else if (itself) come(go);   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
+    else if (itself) come();   // not in a tab nobody is looking at: when they come back to it, with the tab saying Ready
     else if (asked && !document.hidden) chime();
-    else if (pressed && !waited) mayPlay.then((yes) => { if (yes) go(); });
+    else if (pressed && !waited) mayPlay.then((yes) => { if (yes) come(); });
     // the browser has not said yet, as it can take half a second to: a reel ready sooner than that waited for a second press on Play (24 Dec 2026)
-    else if (pressed) mayPlay.then((yes) => { if (yes) (document.hidden || watched(touched, performance.now()) ? come(go) : chime()); });
+    else if (pressed) mayPlay.then((yes) => { if (yes) (document.hidden || watched(touched, performance.now()) ? come() : chime()); });
     mayPlay.then(unasked);   // started, or waiting for Play after all
     // one nobody has said anything of yet, as every reel from before anybody was asked, or not of the reel itself, where that is what tells
     // (`unsaid`): asked again while it plays, so its end is right

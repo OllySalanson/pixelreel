@@ -1455,7 +1455,7 @@ describe('waiting for a reel that is being made', () => {
     assert.match(watch, /let waiting = !ready,/);
     assert.match(watch, /\n {2}if \(waiting\) requestAnimationFrame\(draw\);/, 'no wait drawn for a reel made already');
     // Play pressed before it has come plays it as it comes, and a reel the service cannot hand over waits after all
-    assert.match(watch, /const go = [^\n]*\n {4}if \(player\.pressed\) player\.playPressed\(\);/, 'and Play pressed before it has come plays it as it comes (keepPress, player.js)');
+    assert.match(watch, /const go = [^\n]*\n[^\n]*\n {4}if \(player\.pressed\) player\.playPressed\(\);/, 'and Play pressed before it has come plays it as it comes (keepPress, player.js)');
     assert.match(watch, /if \(!waiting\) \{[^}]*\n {8}waiting = true;\n {8}playable\(false\);\n {8}requestAnimationFrame\(draw\);\n {6}\}/);
   });
 
@@ -1746,9 +1746,9 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(!watched(1000, 1000 + 60000), 'not for a minute: nobody is');
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /for \(const kind of \['pointerdown', 'keydown', 'wheel', 'scroll', 'input'\]\) addEventListener\(kind, touch, \{ capture: true, passive: true \}\);/);
-    assert.match(watch, /const asked = waited && pressed && may, itself = asked && \(document\.hidden \|\| watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays');
+    assert.match(watch, /const asked = waited && pressed && may, itself = asked && \(document\.hidden \? moment\.returns : watched\(touched, performance\.now\(\)\)\);/, 'a hidden tab still waits to be looked at, and then plays, where it is an ordinary question (come-back.test.js)');
     assert.match(watch, /says\.textContent = waited && !itself \? readySaid : '';/, 'waiting, it says Press Play, as a reel not asked for does');
-    assert.match(watch, /else if \(itself\) come\(go\);[^\n]*\n {4}else if \(asked && !document\.hidden\) chime\(\);\n/, 'and chimes only where it would have played its sound anyway');
+    assert.match(watch, /else if \(itself\) come\(\);[^\n]*\n {4}else if \(asked && !document\.hidden\) chime\(\);\n/, 'and chimes only where it would have played its sound anyway');
     // the chime: two quiet notes, its sound let go after
     const made = [];
     class Sound {
@@ -4689,8 +4689,8 @@ describe('a reel being made', () => {
     // where the press on the page before does not carry over (Safari), a press on this one while it is made lets it, only for a reel asked for
     assert.match(watch, /const woken = \(\) => \{\n {4}if \(!waiting \|\| !pressed \|\| may\) return;\n {4}player\.unlock\(\);\n {4}may = true;\n {2}\};/);
     const begin = /const begin = \(play, coming\) => \{([\s\S]*?)\n {2}\};/.exec(watch)[1];
-    assert.match(begin, /if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n {4}else if \(itself\) come\(go\);/, 'not in a tab nobody is looking at');
-    assert.match(begin, /else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/, 'a poster pressed in Your reels, as before');
+    assert.match(begin, /if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n {4}else if \(itself\) come\(\);/, 'not in a tab nobody is looking at');
+    assert.match(begin, /else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) come\(\); \}\);/, 'a poster pressed in Your reels, as before');
   });
 });
 
@@ -6252,14 +6252,14 @@ describe('a poster pressed in Your reels', () => {
     const watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(watch, /try \{ pressed = askedToPlay\(sessionStorage, id\); \}/);
     assert.match(watch, /const mayPlay = pressed \? player\.soundAllowed\(\) : Promise\.resolve\(false\);/, 'asked while the reel is fetched');
-    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n {4}if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n[^\n]*\n {4}else if \(asked\) chime\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) go\(\); \}\);/);
+    assert.match(watch, /const go = \(\) => \{ if \(player\.intro && !player\.player\?\.playing\) player\.start\(\); \};\n[^\n]*\n {4}if \(player\.pressed\) player\.playPressed\(\);[^\n]*\n[^\n]*\n {4}else if \(asked && !document\.hidden\) chime\(\);\n {4}else if \(pressed && !waited\) mayPlay\.then\(\(yes\) => \{ if \(yes\) come\(\); \}\);/);
   });
 
   it('shows no Play for the moment before it starts: the page is marked before it is drawn, and unmarked as soon as it is known', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), watch = readFileSync(root('site/js/watch.js'), 'utf8');
     assert.match(css, /html\[data-asked\] \.watch \.reel-big \{ visibility: hidden; \}/);
     assert.match(watch, /mayPlay\.then\(\(may\) => \{ if \(!may\) unasked\(\); \}\);/, 'the browser will not: Play is back at once');
-    assert.match(watch, /else if \(pressed\) mayPlay\.then\(\(yes\) => \{ if \(yes\) \(document\.hidden \|\| watched\(touched, performance\.now\(\)\) \? come\(go\) : chime\(\)\); \}\);/, 'and where the reel is ready before the browser has answered, it starts when it does');
+    assert.match(watch, /else if \(pressed\) mayPlay\.then\(\(yes\) => \{ if \(yes\) \(document\.hidden \|\| watched\(touched, performance\.now\(\)\) \? come\(\) : chime\(\)\); \}\);/, 'and where the reel is ready before the browser has answered, it starts when it does');
     assert.match(watch, /mayPlay\.then\(unasked\);/, 'started, or waiting after all');
   });
 });
