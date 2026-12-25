@@ -111,6 +111,34 @@ describe('the words that changed', () => {
     assert.equal(swapped('Davenport', swaps), 'Davenport', 'never inside another word');
   });
 
+  // a timetable moved on a day was shown as Friday, Friday, Friday: what one change had put there the next one changed again (25 Dec 2026)
+  it('are changed once each, where one day becomes another that is changed too', () => {
+    const say = 'Swimming on Tuesday, art club on Wednesday, football on Thursday.', now = 'Swimming on Wednesday, art club on Thursday, football on Friday.';
+    const { scene } = withLine({ title: 'Clubs', caption: 'Swimming Tuesday, art club Wednesday, football Thursday.', say, picture: { type: 'table', rows: [['TUESDAY', 'Swimming'], ['WEDNESDAY', 'Art club'], ['THURSDAY', 'Football']] } }, now);
+    assert.equal(scene.caption, 'Swimming Wednesday, art club Thursday, football Friday.');
+    assert.deepEqual(scene.picture.rows.map(([day]) => day), ['WEDNESDAY', 'THURSDAY', 'FRIDAY']);
+    const bins = 'Red bin Monday. Green bin Tuesday.', round = 'Red bin Tuesday. Green bin Monday.';
+    assert.equal(swapped(bins, swapsIn(bins, round)), round, 'two that change places');
+    assert.equal(swapped('Bus 14, and bus 14 days a month', [{ from: '14', to: '9' }, { from: '14 days', to: '20 days' }]), 'Bus 9, and bus 20 days a month', 'the longest first');
+  });
+
+  // 14 days put right to 21 made the £14.50 beside it £21.50, and ten o'clock to nine made half past ten half past nine (25 Dec 2026)
+  it('are never changed inside a longer number, but for one with only noughts after it, which says the same', () => {
+    const as = (from, to) => (text) => swapped(text, swapsIn(`It is ${from} there now.`, `It is ${to} there now.`));
+    for (const [change, was, is] of [
+      [as('14', '21'), 'You have 14 days to pay £14.50.', 'You have 21 days to pay £14.50.'],
+      [as('10', '9'), '10.30 or 10:30, not 10', '10.30 or 10:30, not 9'],
+      [as('14', '21'), '£14, £14.00 and 14.', '£21, £21.00 and 21.'],
+      [as('10', '9'), 'From 10:00am, 10:00.', 'From 9:00am, 9:00.'],
+      [as('14', '14.50'), '£14.00, or £14', '£14.50, or £14.50'],
+      [as('900', '1,200'), '£900.00', '£1,200.00'],
+      [as('10', 'half past nine'), 'At 10, 10:00am', 'At half past nine, 10:00am'],
+      [as('50', '60'), '£14.50, 1,050 and 0.50, and 50', '£14.50, 1,050 and 0.50, and 60'],
+      [as('14', '21'), '14,000 people, 1,014 of them on 14', '14,000 people, 1,014 of them on 21'],
+      [as('14.50', '15.25'), '£14.50 or 14.50.', '£15.25 or 15.25.']
+    ]) assert.equal(change(was), is);
+  });
+
   it('are tidied as they are read: one line, single spaces', () => {
     assert.equal(tidyLine('  Come in\n at  eight. '), 'Come in at eight.');
   });

@@ -126,13 +126,26 @@ function lettersOf(found, to, opens) {
   return opens && /^\p{Lu}/u.test(found) ? to.charAt(0).toUpperCase() + to.slice(1) : to;
 }
 
-/** `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. */
+/** Where the words of one of `swaps` stand whole: the first there, or a number with a mark in it, taken whole so that nothing is found inside it. 14 is not in £14.50, but is in £14.00, which says the same, where a number comes in its place. */
+const places = (swaps) => new RegExp(`(^|[^\\p{L}\\p{N}])(?:${swaps.map(({ from, to }) => {
+  const words = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+'), ends = '(?![\\p{L}\\p{N}])';
+  return `(${words})${!/\d$/.test(from) ? ends : `(?:${/\d$/.test(to) ? '[.,:]00(?![.,:]?\\d)|' : ''}${ends}(?![.,:]\\d))`}`;
+}).join('|')})|\\d+(?:[.,:]\\d+)+`, 'giu');
+
+/**
+ * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole; and, where they do not, each of their parts that does. All in
+ * one go, the longest first, so that no place is changed twice: a timetable moved on a day said Friday, Friday, Friday (25 Dec 2026).
+ */
 export function swapped(text, swaps) {
-  return swaps.reduce((words, { from, to, parts = [] }) => {
-    const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
-    const now = words.replace(new RegExp(`(^|[^\\p{L}\\p{N}])(${looked})(?![\\p{L}\\p{N}])`, 'giu'), (all, before, found, at) => before + lettersOf(found, to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at) + before)));
-    return now === words && parts.length ? swapped(words, parts) : now;
-  }, String(text ?? ''));
+  const words = String(text ?? ''), stands = (swap) => [...words.matchAll(places([swap]))].some(([, before]) => before !== undefined);
+  const made = swaps.flatMap((swap) => (!swap.parts || stands(swap) ? swap : swap.parts)).sort((a, b) => b.from.length - a.from.length);
+  if (!made.length) return words;
+  return words.replace(places(made), (all, before, ...rest) => {
+    if (before === undefined) return all;   // a longer number
+    const which = rest.findIndex((found) => found !== undefined), found = rest[which], { to } = made[which], noughts = all.slice(before.length + found.length);
+    const opens = /(?:^|[.!?:]\s+)$/u.test(words.slice(0, rest[made.length]) + before);
+    return before + lettersOf(found, to, opens) + (/[.,:]\d\d?$/.test(to) || to.includes(noughts[0]) ? '' : noughts);   // £14.00 become 14.50 is £14.50
+  });
 }
 
 /**
