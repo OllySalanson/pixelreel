@@ -228,6 +228,9 @@ describe('what the pages point at', () => {
     }
     assert.match(page, /<\/li><li class="rules-ask"><h2>Questions\?<\/h2><p>Write to [\s\S]*<\/p><\/li><\/ol>\s*<p>These terms last changed on /);
     assert.equal(page.match(/<h2>/g).length, rules.length + 1, 'and nothing left of the plain list');
+    // a plain page's list is one column, 34 letters wide: the squares stood one over another, each as wide as a laptop
+    const css = readFileSync(root('site/css/site.css'), 'utf8');
+    for (const rule of css.match(/^\s*\.doc ul, \.doc ol[^{]*\{[^}]*(?:padding-left|grid-template-columns)/gm)) assert.match(rule, /\.doc ol:where\(:not\(\.strip\)\)/, rule);
   });
   it('has its pictures of the terms as their program draws them', async () => {
     const { DRAWN, termsArt } = await import('../scripts/terms-art.mjs');
