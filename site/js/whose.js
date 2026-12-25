@@ -286,6 +286,8 @@ const DATE = new RegExp(`^(?:${DAY}([ /.-])${NTH}\\1(?:${WHOLE}|\\d\\d)$|${DAY}(
 const WEEK = '(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)', SOON = '20[2-9]\\d', MONTHS = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const TIMED = new RegExp(`^(?:every|on|at|from|to|until|and|noon|midday|${WEEK}(?:days?)?|${MONTHS}|${DAY}(?:st|nd|rd|th)?|${SOON}|${DAY}[/.]${NTH}[/.](?:20)?[23]\\d|(?:[01]?\\d|2[0-4])(?:[.:][0-5]\\d)?(?:[ap]\\.?m)?|[ap]\\.?m)\\.?$`, 'i');
 const A_DAY = new RegExp(`\\b\\d\\d?\\D+${SOON}\\b|\\d[/.]\\d\\d?[/.]\\d\\d\\b|\\d[.:]\\d\\d\\b|\\d ?[ap]\\.?m\\b|days?\\b|\\b${WEEK}\\b.*\\d`, 'i'), isWhen = (text) => A_DAY.test(text) && /^[a-z\d]/i.test(text) && text.split(/[ ,-]+/).every((word) => !word || TIMED.test(word));
+/** A day by itself, of a year or more before last: the birthday under a child's name, and no day to come. */
+const longAgo = (text) => { const [, year] = /^\d\d?(?:st|nd|rd|th)?[ ,/.-]+(?:\d\d?|[a-z]{3,9})[ ,/.-]+((?:19|20)?\d\d)$/i.exec(text) ?? [], now = new Date().getFullYear(); return Boolean(year) && Number(year) + (year.length > 2 ? 0 : Number(year) > now % 100 + 1 ? 1900 : 2000) < now - 1; };
 /** The day somebody was born, wherever it is said on a line, and a long number straight after it, as on a label from a hospital: "Mrs Delyth Prosser DOB 03/03/1950 (441 209 8877)". */
 const WAS_BORN = new RegExp(`(?:^|[ (])(?:d\\.?o\\.?b\\b\\.?|date of birth)[ .,:;#-]*(${DAY}(?:( ?[/.-] ?)${NTH}\\2|(?:st|nd|rd|th)?[ -]${MONTHS},?[ -])(?:${WHOLE}|\\d\\d)(?!\\d))(?! (?:to|or|until) | ?[-–] ?\\d\\d?[/.])(?:([ ,/(-]{1,4})(\\d{9,12}|\\d{3}([ -])\\d{3}\\5\\d{4}|\\d{6} \\d{4})(?![\\d/.:-]*\\d))?`, 'gi');
 /** What is theirs because it says "your" right before it: a mobile number, and an IBAN. */
@@ -318,12 +320,16 @@ const PAID = /transfer|cheque|how (?:to|you(?: can)?) pay|ways to pay|\bpay(?:in
  * And what asks for money just over a sort code: "Our bank details are:", "Make payment to:", "Deposit of £600 to book the work". One letter in twenty that gives a firm's had the bar over it, and whoever
  * was to pay could not see where (25 Dec 2026). Only straight over it, or over the name of whoever is paid, as a letter about somebody's benefits may say what they owe elsewhere; and never of what is the reader's (THEIR_BANK).
  */
-const ASKED = /\bmy (?:bank|account) details (?:are|have)\b|\b(?:to|into) our (?:[a-z]+ )?(?:bank|account)\b|\bour (?:new )?(?:bank|account|bacs) (?:account )?details\b|^(?:or |please )?pay(?: £[\d.,]+ to| to)?:$|^(?:please )?(?:make|send) (?:a |the |your )?payments? (?:to|by)\b|\bdeposit (?:of £[\d.,]+ )?(?:to (?:book|secure|hold|confirm|reserve)|(?:is )?(?:needed|required))\b|\byou owe us £|\bbalance to pay\b|\bto pay by\b|\bways you can pay\b|\bplease settle\b|\bplease pay (?:£[\d.,]+ (?:by|within|to)\b|us\b|within|by\b)|^payable to\b|^bank giro credit:?$/i;
+const ASKED = /\bmy (?:bank|account) details (?:are|have)\b|\b(?:pay|send|transfer|payment|money|£[\d.,]+|it) (?:it )?(?:in)?to our (?:[a-z]+ )?(?:bank|account)\b|\bour (?:new )?(?:bank|account|bacs) (?:account )?details\b|^(?:or |please )?pay(?: £[\d.,]+ to| to)?:$|^(?:please )?(?:make|send) (?:a |the |your )?payments? (?:to|by)\b|\bdeposit (?:of £[\d.,]+ )?(?:to (?:book|secure|hold|confirm|reserve)|(?:is )?(?:needed|required))\b|\bto pay by\b|\bways you can pay\b|\bplease settle\b|\bplease pay (?:£[\d.,]+ (?:by|within|to)\b|us\b|within|by\b)|^payable to\b/i;
 const THEIR_BANK = /\byour (?:own )?(?:bank|building society|account|direct debit|refund|pension|benefits?|wages)\b|\bwe(?:['’]ll| will| have| are)? (?:pay|paid|owe|send|sent|refund|transfer)|\byou (?:gave|told|asked) us\b|\b(?:pay|owe|refund) you\b|\bdirect debit\b|\bwe(?:['’]ll| will)? (?:take|collect)\b|^(?:account|a\/c) holder\b|\breturn(?:ed)?\b|\bback\b|\bfrom:?$/i;
 
 /** What rings here, more than one of them, or from abroad; and `text`, as it is written, in America, or a short one to text. */
 const ringsHere = (bare) => /^(?:1800[12])?(?:0[1-9]\d{8,9}|0[58]00\d{4,6})+$|^00[1-9]\d{8,}$|^44\d{9,10}$/.test(bare);
 const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}$/.test(text) || /^[678]\d{4}$/.test(bare);
+
+/** What may have the number to ring about it after it, in a list of them: "Rent account:", and never "Your account:". */
+const A_LINE = /\w account:?[ .]*$/i, OUR_OWN = /^[ (]*(?:your|our|my|bank) account/i;
+const toRing = (said, its) => A_LINE.test(said) && !OUR_OWN.test(said) && /^(?:0\d{2,4} \d{3} ?\d{3,4}|0\d{4} ?\d{5,6}|0\d{9,10})(?!\d)/.test(its);
 
 /**
  * How many letters of `text` are somebody's own number, where `said` is what stands before it and says so (OWN); nought where it is an amount, a date, a phone number or no number. With nothing to
@@ -342,7 +348,7 @@ export function ownNumber(text, said = '') {
   if (/sort/i.test(said)) return /^\d\d([ -]?)\d\d\1\d\d(?!\d)/.test(its) ? its.length : 0;
   if (DATE.test(its) || short.some((word) => DATE.test(word) || AMOUNT.test(word)) || short.every((word) => YEAR.test(word)) || short.every((word) => HOURS.test(word))) return 0;
   // "Council Tax account: 0345 734 5345 (8am-6pm)", "Rent account: 01632 441209/441210": to ring about it
-  if (/:[ .]*$/.test(said) && / \(|\/\d/.test(its)) { const first = its.split(/ \(|\//)[0]; if (/^0/.test(first) && ringsHere(first.replace(/\D/g, ''))) return 0; }
+  if (/:[ .]*$/.test(said) && toRing(said, its)) return 0;
   if (/^[A-Z]{2}\d{6}[A-D]$/i.test(bare)) return its.length;
   if (!said) return digits >= 9 && digits === bare.length && !/^0[1-9]/.test(bare) && !rings(its, bare) && !/^1?[2-9]\d{9}$/.test(bare) && words.length === all.length && short.some((word) => word.replace(/\D/g, '').length > 2) ? its.length : 0;
   if (WHEEL.test(said) && /^(?=.*\d)(?=.*[A-Z])[A-Z\d]{5,7}$/i.test(bare)) return its.length;
@@ -375,7 +381,7 @@ export function whoseOf(lines, to = null) {
   const over = (line) => read.filter((one) => { const up = line.bottom - one.bottom; return one !== line && up > line.em * 0.7 && up < line.em * 2.2 && (Math.abs(one.left - line.left) < line.em * 0.9 || Math.abs(one.left + one.right - line.left - line.right) < line.em) && one.em / line.em > 0.66 && one.em / line.em < 1.5; }).sort((a, b) => b.bottom - a.bottom)[0] ?? null;
   const theirs = (block) => block.some(({ text }) => text.split(' ').some((word) => /[A-Z]/.test(word) && [...called].some((one) => same(one, plain(word)))));
   const taken = new Set([...dear, ...chis.filter(({ who }) => who)].map(({ line }) => line)), address = [];
-  const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); if (!isWhen(line.text)) address.push(line); } };
+  const take = (block) => { for (const line of block) if (!taken.has(line)) { taken.add(line); if (!isWhen(line.text) || longAgo(line.text)) address.push(line); } };
   const maybe = [], lanes = [], foot = Math.max(0, ...read.map(({ bottom }) => bottom));
   for (const end of read) {
     const lane = OFFICE.test(end.text), found = lane ? (own) => lanes.push(own) : take;
@@ -476,11 +482,11 @@ export function whoseOf(lines, to = null) {
   for (const line of rest) {
     for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
       const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
-      if (!said || (/sort|^[ (]*(?:(?:bank|client) )?account/i.test(said) && firms(line)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
+      if (!said || (/sort|^[ (]*(?:bank )?account/i.test(said) && firms(line)) || (/^[ (]*client account/i.test(said) && firms(line) && /^\W*\d{8}(?!\d)/.test(after)) || /\bcurrent account\W*$/i.test(said) || (/\bclient account\W*$/i.test(said) && (/:/.test(said) || !after)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
       const n = ownNumber(after, said) || ownNumber(after.split(/ \(?d\.?o\.?b\b/i)[0], said);   // "NHS No: 943 476 5919 DOB: 03/03/1950"
       if (n) part(line, to, to + n);
       else if (!from && !after) {
-        const its = free.filter((one) => one !== line && ownNumber(one.text, said) === one.text.length && (!ringsHere(bare(one.text)) || isChi(said, bare(one.text))) && (/nhs|chi|patient|hospital/i.test(said) || H_AND_C.test(said) || !rings(one.text, '')));
+        const its = free.filter((one) => one !== line && !toRing(said, one.text) && ownNumber(one.text, said) === one.text.length && (!ringsHere(bare(one.text)) || isChi(said, bare(one.text))) && (/nhs|chi|patient|hospital/i.test(said) || H_AND_C.test(said) || !rings(one.text, '')));
         const between = (one) => read.some((other) => other !== one && Math.abs(other.bottom - line.bottom) < line.em * 0.7 && other.left > line.right && other.right < one.left), pick = (its) => {
           const beside = its.filter((one) => Math.abs(one.bottom - line.bottom) < line.em * 0.7 && one.left > line.right - line.em * 0.5).sort((a, b) => a.left - b.left)[0];
           return beside && !between(beside) ? beside : its.find((one) => { const down = one.bottom - line.bottom; return down > line.em * 0.7 && down < line.em * 2.6 && Math.min(Math.abs(one.left - line.left), Math.abs(one.right - line.right)) < line.em * 1.5; });

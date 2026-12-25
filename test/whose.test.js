@@ -181,17 +181,28 @@ describe('whose letter it is', () => {
   // six letters in twenty-one that gave a firm's bank had the bar over it, and whoever was to pay could not see where (25 Dec 2026)
   it('leaves a firm\u2019s bank where the line over it asks to be paid in other words, and still goes over theirs', () => {
     const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW'), its = ['Sort code 20-44-81', 'Account number 63019427'];
-    for (const over of [['Our bank details are:'], ['Our bank details are:', 'Tideway Homes'], ['Please send it to our client account:'], ['My bank details are still the same'], ['Make payment to:', 'Ogden Plumbing'], ['Pay £48.20 to:'], ['Or pay:'], ['Bank Giro Credit'], ['Deposit of £600.00 to book the work'], ['You owe us £48.20'], ['To pay by BACS']]) assert.deepEqual(bars(...to, ...under(70, 400, ...over, ...its)), [], over.join(', '));
+    for (const over of [['Our bank details are:'], ['Our bank details are:', 'Tideway Homes'], ['Please send it to our client account:'], ['My bank details are still the same'], ['Make payment to:', 'Ogden Plumbing'], ['Pay £48.20 to:'], ['Or pay:'], ['Deposit of £600.00 to book the work'], ['To pay by BACS']]) assert.deepEqual(bars(...to, ...under(70, 400, ...over, ...its)), [], over.join(', '));
     for (const over of [['We will send your refund to:'], ['Payments will be made to:'], ['You have asked to be paid into:'], ['Your deposit of £600.00 will be returned to:'], ['You owe us £48.20', 'We will collect it from:'], ['Standing order to Hollow Vale Council from:'], ['You owe us £48.20', 'Account name: Mrs S Jones'], ['Our records show:'],
       // money that comes to them, and what a bank says of its own accounts (a checker, 25 Dec 2026)
       ['HMRC will pay £312.40 to:'], ['The Council will pay £92.40 a week to:'], ['We will make your payment to:'], ['We are making a payment of £1,240.00 to:'], ['We make payments every 4 weeks to:'], ['Your deposit of £600.00 will be repaid to:'], ['Deposit due to you: £600.00'], ['Paid by Faster Payment'], ['A refund of £82.50 by Faster Payment'],
-      ['Our payment to you goes by Bank Giro Credit to:'], ['Pay method:'], ['Please pay my pension into this account:'], ['You will pay £48.20 a month'], ['Thank you for opening our Everyday Current Account'], ['Online Banking: www.example.com'], ['£1,240.00 has been sent from our account to:'], ['Invoice 4412 £240.00']]) assert.deepEqual(bars(...to, ...under(70, 400, ...over, ...its)), ['20-44-81', '63019427'], over.join(', '));
+      ['Our payment to you goes by Bank Giro Credit to:'], ['Pay method:'], ['Please pay my pension into this account:'], ['You will pay £48.20 a month'], ['Thank you for opening our Everyday Current Account'], ['Online Banking: www.example.com'], ['Bank Giro Credit'], ['You owe us £48.20'], ['Welcome to our Current Account'], ['You have moved to our Reward account'], ['£1,240.00 has been sent from our account to:'], ['Invoice 4412 £240.00']]) assert.deepEqual(bars(...to, ...under(70, 400, ...over, ...its)), ['20-44-81', '63019427'], over.join(', '));
   });
 
   it('goes over a number called by both words, and an account of theirs with a colon after it', () => {
     const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW');
     for (const [said, its] of [['Customer Reference Number: ', '44120981773'], ['Tenancy reference number ', '40092217'], ['Rent account: ', '1100284'], ['Mortgage account: ', '7044-118820-3'], ['Council Tax account: ', '441209-77'], ['Savings account: ', '30114482']]) assert.deepEqual(bars(...to, [70, 400, `${said}${its}`]), [its], said);
     for (const said of ['Current 1204412', 'Current account interest 2.10', 'Council Tax account: 0345 734 5345 (8am-6pm)', 'Rent account: 01632 441209/441210', 'Rent account summary 2027', 'Savings 1200', 'Current year 2027', 'Payment 12 of 48']) assert.deepEqual(bars(...to, [70, 400, said]), [], said);
+  });
+
+  // a second checker, 25 Dec 2026: a landlord's own "Current account", a solicitor's client account and a council's list of who to ring went black, and a number that ends "/2", or a baby's birthday, did not
+  it('leaves a firm\u2019s current or client account and a number to ring, and covers a number with an ending and a birthday under a name', () => {
+    const to = under(70, 100, 'Mrs Sarah Jones', '3 Chapel Row', 'TY4 9PW');
+    for (const page of [['How to pay', 'Sort code: 20-55-55', 'Current account: 40112233'], ['Please send \u00a31,412.60 by bank transfer to:', 'Marsh & Vane LLP', 'Client Account: 40112233', 'Sort Code: 20-55-55'],
+      ['Council Tax account: 0345 734 5345, 8am-6pm', 'Rent account: 0345 734 5347 8am to 6pm', 'Savings account: 0345 734 5347, 24 hours']]) assert.deepEqual(bars(...to, ...under(70, 400, ...page)), [], page[0]);
+    assert.deepEqual(bars(...to, [70, 400, 'Rent account'], [330, 400, '0345 734 5347, 8am-6pm'], [70, 426, 'Repairs'], [330, 426, '0345 734 5348']), []);
+    for (const [said, its] of [['Account number: ', '0441209811/2'], ['Council Tax account number: ', '0120441209/01'], ['Policy number: ', '0412098114/03'], ['Client account no: ', '4412098114']]) assert.deepEqual(bars(...to, ...under(70, 400, `${said}${its}`, 'Sort code: 20-55-55')).slice(0, 1), [its], said);
+    const block = (day) => blacked(...under(70, 100, 'Miss Ava Whitlock', day, '14 Larkspur Close', 'HD3 9LP')).length, year = new Date().getFullYear();
+    for (const [day, many] of [['3 May 2024', 4], ['14/02/36', 4], [`Tuesday 3 May ${year}`, 3], [`3 May ${year}`, 3], [`3 May ${year + 1}`, 3]]) assert.equal(block(day), day === '3 May 2024' && year < 2026 ? 3 : many, day);
   });
 
   it('covers nothing less on a letter that asks for money, wherever their own number with the firm stands beside its bank', () => {
