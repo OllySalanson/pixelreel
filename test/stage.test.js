@@ -162,6 +162,26 @@ describe('the stage', () => {
     assert.ok(card.length, 'on the card');
   });
 
+  it('walks somebody past another without their labels running together, and names them again once they are clear', () => {
+    // as a real reel had it (24 Dec 2026): a girl walked behind a giraffe, and the two were named "Year Zoo 4"
+    const p = stage({
+      place: 'park',
+      things: [{ id: 'kid', is: 'girl', spot: 'left', label: 'Year 4' }, { id: 'zoo', is: 'tree', spot: 'middle', label: 'Zoo' }],
+      moves: [{ do: 'walk', who: 'kid', to: 'right', at: 2 }]
+    });
+    assert.deepEqual(pictureProblems(p), []);
+    const said = (t) => { const g = fakeContext(); createKit(g).picture(p, t); return g.texts.filter((one) => one.c !== '#1a1a1a').map((one) => `${one.str} ${one.font}`); };
+    const before = said(1.9), zoo = before.find((one) => one.startsWith('Zoo'));
+    assert.ok(zoo && before.some((one) => one.startsWith('Year 4')), 'both are named before anybody moves');
+    for (let t = 2; t < 3.6; t += 0.1) {
+      const names = said(t);
+      assert.ok(names.every((one) => /^(Year 4|Zoo) /.test(one)), `at ${t.toFixed(1)} s no name is broken: ${names.join(' / ')}`);
+      assert.ok(names.includes(zoo), `at ${t.toFixed(1)} s the one it passes is named as it was, no smaller`);
+    }
+    assert.ok(!said(2.8).some((one) => one.startsWith('Year 4')), 'on the way past, they go without theirs');
+    assert.deepEqual(said(4).sort(), before.sort(), 'and past it, they have it again');
+  });
+
   it('puts a label too long for its neighbours onto more lines, so two labels never print over each other', () => {
     const p = stage({
       place: 'home',

@@ -2,7 +2,7 @@
 // never changed, as every reel handed out so far plays from it, in its own voice and words: a reel handed out from now on is said
 // as it is here, read once by each voice as anybody first asks for it in that voice, and that reading kept (Saved.hand). Its scene's
 // `title` and `caption` change with it where they are wrong too.
-// A line with a caption and no `say` has only the words under its picture put right, which nobody has to read: those are right in every reel.
+// A line with a caption or a title and no `say` has only the words over or under its picture put right, which nobody has to read: those are right in every reel.
 // Each fact was looked up before it was changed. A reel made again (npm run ready -- make) is in its writer's new words, so its
 // lines here do nothing then, and may go.
 import { createHash } from 'node:crypto';
@@ -56,7 +56,7 @@ export const MENDS = [
   { was: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. Riper bananas make even more of it.',
     say: 'Bananas give off ethylene, a gas that tells nearby fruit to ripen. They make much more once they start ripening themselves.' },
   { was: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and sweetening too.',
-    say: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.' },
+    say: 'Apples, avocados and tomatoes listen out for that same gas. When it reaches them, they start softening and ripening too.', caption: 'Nearby fruit picks up the gas and responds.' },
 
   // why do flamingos stand on one leg: nothing locks; the bird's weight, above its bent knee, holds the leg as it is
   { was: "It looks unsteady, but a flamingo's knee joints lock quite neatly. So standing on one straight leg is surprisingly stable.",
@@ -71,8 +71,7 @@ export const MENDS = [
 
   // how do they get the caffeine out of coffee: beans in water already full of flavour lose only caffeine; the gas is squeezed until it flows; and roasting drives off the washing liquid, not the caffeine
   { was: 'Swiss Water passes it through charcoal trapping caffeine, letting flavour through. Beans soak the flavour back up.',
-    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
-    caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.', caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
   { was: 'With carbon dioxide, liquid gas under pressure draws caffeine out instead. Releasing pressure sends the gas, and caffeine, away.',
     say: 'Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.',
     caption: 'Squeezed gas pulls the caffeine out.' },
@@ -96,10 +95,10 @@ export const MENDS = [
 
   // why don't spiders stick to their own webs: the sticky spiral goes round the dry spokes, and glue does touch a leg, but slides off
   { was: "Spiders don't stick because they mostly walk on the dry frame threads, not the sticky catching spiral in the middle.",
-    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them." },
+    say: "Spiders don't stick because they mostly walk on the dry spokes of the web, not the sticky spiral wound round them.", title: 'Dry threads' },
   { was: 'Even crossing the sticky spiral, it steps between the glue droplets. Its raised, hairy legs touch as little as possible, so it slips free.',
     say: 'If it must cross the sticky spiral, its hairy legs touch as little as possible. Any glue they meet slides to the hair tips and slips off.',
-    title: 'Glue Slides Off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
+    title: 'Glue slides off', caption: 'On the sticky spiral, its hairy legs barely touch the glue.' },
 
   // why do plane windows have a tiny hole: the air goes through the middle pane, not to it, and that is what leaves the push to the outer one
   { was: 'Planes have a tiny hole to let cabin pressure reach the middle window pane. It stops pressure building up there.',
@@ -126,7 +125,8 @@ export const MENDS = [
 
   // why do old books smell so good: most paper made now for books has had its lignin taken out; it is the paper of old books that was full of it
   { was: 'Most paper starts as wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.',
-    say: 'Much of the paper in old books was made from wood pulp, full of lignin. In new paper, that lignin stays locked tight inside.' },
+    say: 'Much of the paper in old books was made from wood pulp, full of lignin. A lot of today\'s book paper has had most of that taken out.',
+    caption: 'Old paper is often full of lignin, from wood.' },
 
   // how do you keep cut flowers alive longer: most cut stems drink lukewarm water best, as growers and flower schools say; it is the room that should be cool
   { was: 'Cut the stems under water, strip off any leaves that would sit below the water line, and put them straight into clean, cold water.',
@@ -147,9 +147,10 @@ export const MENDS = [
   { was: "That's why mint feels even colder with ice, or in toothpaste foam. Cold and menthol both push those same sensors harder.",
     say: "That's why cold water feels icy after a mint. The cold and the menthol push those same sensors together." },
 
-  // how does a toilet flush with no power: the flap drops as the tank empties, and does not wait for the air
+  // how does a toilet flush with no power: the flap drops as the tank empties, and waits for no air; and most British ones have no siphon for air to break
   { was: 'Air rushes in, breaks the siphon, and the flow stops. Then the flap drops shut, ready for the next flush.',
-    say: 'Air rushes in, breaks the siphon, and the flow stops. By now the flap has dropped shut, ready for the next flush.' },
+    say: 'When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.',
+    caption: 'The tank is empty, and the flow stops.' },
 
   // how does a fridge keep cold: past the tiny hole it is a cold spray, most of which dries into gas in the coils after that
   { was: 'Through a tiny hole, the liquid spreads into cold gas. Evaporating, it soaks up heat, like water drying off skin.',
@@ -262,7 +263,209 @@ export const MENDS = [
   // how do pigeons find their way home: good memory for places is part of it
   { was: 'Pigeons find home because they carry several compasses inside them. It really is built in, not just very good memory.',
     say: 'Pigeons can tell direction in more than one way, as if they carried compasses inside them. And they learn the places around home.',
-    caption: 'Pigeons can tell direction in several ways.' }
+    caption: 'Pigeons can tell direction in several ways.' },
+
+  // how do pigeons find their way home: smell has the best evidence, and how they know where they are is still argued about
+  { was: 'So a pigeon heading home is using sun, magnetism and landmarks together. They have a map sense, and compasses built in.',
+    say: 'So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about.',
+    title: 'All of them together', caption: 'Sun, magnetism, smell and landmarks.' },
+
+  // how do supermarkets get you to buy more: the cold store is at the back too
+  { was: 'Milk sits at the far end, so you walk past everything else to reach it. Plenty else catches your eye on the way.',
+    say: 'Milk often sits at the far end, so you walk past everything else to reach it. That is partly because the cold store is at the back.' },
+
+  // how do you make a strong password: the line did not hold together; three random words is the official advice (NCSC)
+  { was: 'Make it long and random, and different everywhere, so a password manager remembers four odd words joined together.',
+    say: 'Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all.',
+    caption: 'Long, and different everywhere.' },
+
+  // how do you stop a door squeaking: with more than one pin out a door can drop
+  { was: 'Tap the hinge pin up using a hammer and screwdriver. Coat it with oil, then slide it back in.',
+    say: 'Shut the door and do one hinge at a time. Tap its pin up with a hammer and screwdriver, oil it, then slide it back in.',
+    title: 'One hinge at a time', caption: 'Door shut, one hinge at a time.' },
+
+  // how does a phone know its your face: bright sun is no reason: it is made to work outdoors
+  { was: 'If it cannot match you, perhaps in bright sun or with your face covered, it stays locked. Then your PIN is the backup, and that is why it\'s there.',
+    say: 'If it cannot match you, perhaps because your face is covered, it stays locked. Then your PIN is the backup, and that is why it\'s there.' },
+
+  // how does a toilet flush with no power: most British ones do not siphon: the rush of water washes it through
+  { was: 'Once it pours over that bend, flowing water pulls the rest behind it. The bowl empties quickly, with a gulp.',
+    say: 'In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through.',
+    title: 'Over the bend', caption: 'The water rushes over the bend and away.' },
+
+  // how does the moon move the sea: the Sun's pull on the tides is about half the Moon's, not a little
+  { was: 'The Sun helps a little too, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day.',
+    say: 'The Sun helps too, about half as strongly, making bigger tides when it lines up with the Moon. But the two bulges are why most coasts get two high tides a day.' },
+
+  // why cant you tickle yourself: the tickle that makes us laugh is the firmer kind; and the ticklish places are not the ones with the most feeling (448 people asked, 2026)
+  { was: 'Tickling needs a light touch your body cannot quite place. That small surprise is what makes you squirm and laugh.',
+    say: 'Tickling needs a touch your body cannot quite predict. That small surprise is what makes you squirm and laugh.',
+    title: 'Hard to predict', caption: 'Tickling needs a touch you cannot predict.' },
+  { was: 'Delay your own touch with a machine, even briefly, and it feels strange. Then you can tickle yourself, because timing seems wrong.',
+    say: 'Let a machine delay your own touch, even briefly, and it starts to feel tickly. The longer the delay, the more it tickles, because the timing seems wrong.',
+    title: 'Delay makes it tickle', caption: 'A small delay makes your own touch tickle.' },
+  { was: 'Your ribs and feet have especially sensitive skin, full of nerves. Even there, tickling needs surprise before it sets you off.',
+    say: 'Your sides, armpits and feet are the most ticklish places, and nobody is quite sure why. Even there, tickling needs surprise before it sets you off.',
+    title: 'The ticklish places', caption: 'Even ticklish places need the surprise.' },
+
+  // why do bananas ripen everything near them: grapes and strawberries do not ripen that way
+  { was: 'Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So everything ripens faster together.',
+    say: 'Trapped in a bowl or paper bag, the gas hangs around the fruit instead of drifting away. So those all ripen faster together, though grapes and strawberries don\'t.' },
+
+  // why do flamingos stand on one leg: the clue to heat is that they do it less as it warms, not the swapping of legs, and it is not settled
+  { was: 'Flamingos stand on one leg to keep warm in cold water. Tucking one leg up stops heat escaping so quickly.',
+    say: 'Scientists think flamingos stand on one leg mostly to keep warm in cool water. Tucking one leg up stops heat escaping so quickly.',
+    caption: 'One leg tucked away may save heat.' },
+  { was: 'Next time you see a flock at dawn, look for the swapped legs. That steady swapping is the clue they are saving heat.',
+    say: 'One clue is the weather. When it is warmer, flamingos stand on one leg less often. That fits with a bird that is saving heat.',
+    title: 'Warmer days', caption: 'On warmer days they do it less.' },
+
+  // why does cling film cling: many kinds have a sticky helper mixed in
+  { was: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. It\'s not glue at all.',
+    say: 'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
+    title: 'Why it clings', caption: 'Tiny pulls hold smooth plastic to itself.' },
+
+  // why does honey never go off: about 17 parts water in 100, little of it free for germs; nobody has a record of the tomb honey, or of anyone tasting it; and it is never for a baby under one (NHS: infant botulism)
+  { was: 'Honey hardly ever goes off because it has almost no water. Without water, germs can\'t grow, and that\'s what spoils food.',
+    say: 'Honey hardly ever goes off because it is mostly sugar, with little water. Germs need water to grow, and honey leaves them almost none they can use.',
+    title: 'Mostly sugar', caption: 'Honey leaves germs hardly any water to use.' },
+  { was: 'That\'s why honey found in old Egyptian tombs had not rotted. Thousands of years old, and still too dry for germs to use.',
+    say: 'You may hear of honey from Egyptian tombs that was still good to eat. Nobody has a record of anyone tasting it, but honey does keep for years and years.',
+    title: 'Honey in tombs', caption: 'The story of tasty tomb honey has no proof.' },
+  { was: 'So keep the lid tight and use a dry spoon. Do that, and your honey will stay good long after you will.',
+    say: 'So keep the lid tight and use a dry spoon. One warning: never give honey to a baby under one. It can hold germs that make them very ill.',
+    title: 'Not for babies', caption: 'Never give honey to a baby under one.' },
+
+  // why does toothpaste ruin orange juice: juice softens teeth, and brushing straight after wears them: wait an hour (Oral Health Foundation)
+  { was: 'So drink your juice before cleaning your teeth, or wait a while after. Sweetness works again, and the juice tastes right.',
+    say: 'So give it a little while after brushing, and the juice tastes right again. If you have your juice first, wait an hour before you brush, as its acid softens your teeth.',
+    title: 'Wait a while', caption: 'Juice first? Wait an hour before you brush.' },
+
+  // how does a whole song fit in a phone: it is the chip that has billions of switches; a song is a few million bytes
+  { was: 'The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy.',
+    caption: 'A chip of tiny switches holds the song.' },
+
+  // why can you hear the sea in a shell: its heading was no sentence
+  { was: 'The shell favours low sounds, much as a hollow cup does. Bigger shells sound lower, smaller ones sound higher.',
+    title: 'Low sounds win' },
+
+  // why don't spiders stick to their own webs: its headings had a capital on every word, as no other reel has
+  { was: 'A spider knows its web by touch through its legs. Each vibration tells it where something has landed or moved.',
+    title: 'Feeling the threads' },
+  { was: 'The web has two sorts of threads, doing different jobs. Dry threads hold it up, while the spiral carries glue.',
+    title: 'Two kinds of thread' },
+  { was: 'Its feet have claws and fine hairs that grip dry threads. They lift cleanly away, without catching on the glue.',
+    title: 'Special feet' },
+  { was: 'It places each foot carefully, like stepping stones over mud. It grips a dry thread, lifts, and steps again without touching glue.',
+    title: 'Careful steps' },
+  { was: 'So a fly gets trapped in glue meant for it, while the spider runs safely across. The trap was made only for its dinner.',
+    title: 'Safe for dinner' },
+
+  // why don't satellites fall down: two captions that were no sentences
+  { was: 'Go too slowly and it spirals down and burns up. Go fast enough, and the same loop keeps repeating for years.',
+    caption: 'Too slow, and it spirals down and burns.' },
+  { was: 'Gravity pulls on everything, just as it pulls a stone you throw. A satellite is pulled toward Earth all the time.',
+    caption: 'Gravity is always pulling them towards Earth.' },
+
+  // why do onions make you cry: the words under it were not about its heading
+  { was: 'Those tears do the job and carry the irritant away. Sweet onions still sting because they still make some gas, though they taste milder.',
+    caption: 'Tears carry the gas away. Sweet onions sting too.' },
+
+  // why does ice cream give you brain freeze: the line says the roof of the mouth, not the throat
+  { was: 'Eating slower usually stops it happening. If it starts, pressing your warm tongue to the roof of your mouth helps the vessels settle.',
+    caption: 'Slow down, or press your tongue to the roof of your mouth.' },
+
+  // what is the cloud: in the old drawings the computers stood outside the cloud, joined to it; the cloud was for the part nobody needed to see
+  { was: 'Early diagrams drew the internet as a cloud, with computers inside. The name stuck, even though the machines are firmly on the ground.',
+    say: 'Early diagrams drew the internet as a cloud, because what went on inside it didn\'t matter. The name stuck, even though the machines are firmly on the ground.' },
+
+  // how does insurance make any money: what is left has to pay its running costs first; claiming is rare in a year, not for ever, and only with some kinds of cover; and a premium buys a promise, not a slice of the pot
+  { was: 'Insurance makes money because it collects more in premiums than it pays out in claims. The difference is its profit.',
+    say: 'An insurer charges everybody a little, pays the few who claim, and invests the rest while it waits. What is left after its costs is profit.', caption: 'Many pay a little. A few claim.' },
+  { was: 'In any year, most people never make a claim at all. So the pot grows faster than it shrinks.',
+    say: 'In any year, most people with home or car insurance make no claim at all. So a small payment from everybody covers the few big bills.', title: 'Few people claim', caption: 'Most people make no claim in a year.' },
+  { was: 'When somebody crashes a car or floods a kitchen, the company pays their bill from that shared pot. Everyone helped pay.',
+    say: 'When somebody crashes a car or floods a kitchen, the bill is paid from that shared pot. They pay the first part themselves, called the excess.', caption: 'The pot pays, after the excess.' },
+  { was: 'Insurers also invest premiums while they wait, and charge riskier people more. That extra helps top up the pot further.',
+    say: 'Insurers also invest the pot while they wait, which tops it up. And people who are more likely to claim pay more to begin with.' },
+  { was: 'So your premium is not saving for your claim alone. It buys your share of everyone\'s pot, in case.',
+    say: 'So your premium is not money saved up for you. It buys a promise, but only for what your policy covers, so read what it leaves out.', title: 'A promise', caption: 'A promise, but only for what it covers.' },
+
+  // how does a phone charge with no wire: water turns a wheel one way, and this goes back and forth; and the link is not wider than a cable, it loses more on the way
+  { was: 'Your phone has a coil too. The changing field, washing over it like water over a wheel, pushes electricity round it.',
+    say: 'A phone made for this has a coil too. Each time the field changes, it pushes electricity round that coil, one way and then the other.' },
+  { was: 'That\'s why wireless pads work through a case, but are usually slower than a cable. No worn socket, just a weaker, wider link.',
+    say: 'That\'s why a wireless pad works through a thin case, but is usually slower than a cable. Some of the power is lost on the way, as heat.',
+    caption: 'Through a thin case, but slower than a cable.' },
+
+  // how do you spot a fake email: hurry is one of five signs; and what to do after a click is to change the password too, and to report it (NCSC, Citizens Advice)
+  { was: 'A fake email rushes you before you check who sent it. That rush is the biggest warning sign.',
+    say: 'A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.' },
+  { was: 'If you already clicked or paid, contact your bank or card provider straight away. Otherwise, delete it, and warn anyone it pretended to be.',
+    say: 'If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it.',
+    caption: 'Clicked or paid? Ring your bank straight away.' },
+
+  // why do you walk in and forget why: most people, now and then; whoever keeps having trouble with their memory is told whom to ask (NHS)
+  { was: 'It\'s normal, and it happens to everyone every day. If you need the errand, say it aloud, or carry something as a cue.',
+    say: 'Most people do it now and then. Saying your errand aloud can help. If you keep having trouble with your memory, talk to your doctor.',
+    title: 'Most people do it', caption: 'Saying your errand aloud can help.' },
+
+  // why does time speed up as you get older: one idea of several, and none is settled
+  { was: 'Time feels faster as each year becomes a smaller part of your life. At ten it\'s a tenth; at fifty, a fiftieth.',
+    say: 'Nobody is certain why. One idea is that each year becomes a smaller part of your life. At ten it\'s a tenth; at fifty, a fiftieth.',
+    caption: 'One idea: each year is a smaller part of your life.' },
+  // and its doorway is one idea, which a later study hardly found; going back did not bring it back when the people who found it tested that (the British Psychological Society)
+  { was: 'That\'s why walking back makes it rush back at once. The old room brings the old place, and its story, back with it.',
+    say: 'So people often walk back to where they had the thought. It feels as if that should work, but when it was tested, going back didn\'t help much at all.', title: 'Walk back?', caption: 'Going back did not help, when it was tested.' },
+  { was: 'You forget because a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.',
+    say: 'One idea is that a doorway tells your brain one event is ending. The errand belonged back there, not in this new room.', title: 'The doorway', caption: 'A doorway may close the last errand.' },
+  { was: 'Your short memory can only hold a few things. So a cup of tea, a noise, or a step can push it out.',
+    title: 'Short memory', caption: 'Short-term memory holds only a few things.' },
+  // why do you jolt awake as you fall asleep: it comes as you drift off, and nobody says "ignorable"
+  { was: 'Your brain keeps checking those signals, because sudden stillness could mean you\'ve fallen, been knocked over, or lost your balance.',
+    say: 'Nobody is certain why, but one idea is that your brain keeps checking on you, as going suddenly limp could mean you\'ve fallen, or lost your balance.', caption: 'One idea is that your brain checks you are safe.' },
+  { was: 'You jolt awake because your brain may think you\'re falling as you drift off, and orders your muscles to catch you.',
+    caption: 'Your brain may think you are falling as you drift off.' },
+  { was: 'Once you\'re properly asleep, that checking goes quiet, which is why jerks strike only at the edge, not through the night.',
+    say: 'Once you\'re properly asleep, that checking goes quiet, which may be why jerks strike only at the edge, not through the night.', title: 'Only at the edge', caption: 'Deeper sleep may switch the checking off.' },
+  { was: 'An occasional jerk is harmless, so knowing it\'s a false alarm, you can relax and drift back to sleep.',
+    title: 'Nothing to worry about', caption: 'A jolt now and then is harmless.' },
+  // why is space dark: there is a little dust
+  { was: 'In space there\'s next to no air, and no dust hanging about either. So sunlight just travels straight, instead of spreading out.',
+    say: 'In space there\'s next to no air, and hardly any dust either. So sunlight just travels straight on, instead of spreading out.' },
+  // how did people wake before alarm clocks: a cockerel, as it is told here, and cheap clocks took until the 1940s to put the knockers out of work (Live Science, the BBC)
+  { was: 'Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially roosters, also woke households early.',
+    say: 'Winter mornings were darker, so towns relied on church and factory bells. Farm animals, especially cockerels, also woke households early.', title: 'Bells and cockerels' },
+  { was: 'Cheap mechanical alarm clocks arrived in the late eighteen hundreds and spread widely. They rang reliably, without anyone standing by.',
+    say: 'Cheap wind-up alarm clocks came in from the late eighteen hundreds. By the nineteen forties they had put most of the knockers out of work.', caption: 'Cheap alarm clocks came in from the late 1800s.' },
+  // how do vending machines know a coin: a few do look at its picture, one that is the wrong size falls through, and now and then a foreign one of the same size and metal gets by
+  { was: 'It doesn\'t recognise a coin by its picture. Vending machines measure its size and metal, checking them against a genuine coin.',
+    say: 'Most don\'t go by the picture on a coin. They measure its size and metal, and check them against a genuine coin.' },
+  { was: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it is pushed straight back out.',
+    say: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it falls straight through to the tray.' },
+  { was: 'That\'s why a washer or foreign coin is rejected, even when the slot fits. Looking right isn\'t enough; it has to measure right too.',
+    say: 'That\'s why a washer or foreign coin is nearly always turned down, even when the slot fits. Looking right isn\'t enough; it has to measure right too.', caption: 'Most washers and foreign coins fail the test.' },
+  // how does a video call cross the ocean: a very few go by satellite (TeleGeography)
+  { was: 'So you can chat live across the world, with only a tiny delay. It didn\'t fly through the sky; it flashed under the sea.',
+    say: 'So you can chat live across the world, with only a tiny delay. It hardly ever flies through the sky; it flashes under the sea.', caption: 'It flashes under the sea, with a tiny delay.' },
+  // how do banks make money from savings: the gap pays the costs first, and a bank does not hand its savers' money on: it makes new money when it lends (the Bank of England)
+  { was: 'Banks lend savers\' money out for more interest than they pay savers. They keep the difference as profit.',
+    say: 'Banks charge borrowers more interest than they pay savers. That gap pays the bank\'s costs, and what is left is profit.', caption: 'The gap pays the costs. The rest is profit.' },
+  { was: 'Your deposit doesn\'t just sit in a vault. The bank keeps some handy, then lends out most of the rest to earn money.',
+    say: 'Your money doesn\'t just sit in a vault. The bank keeps some handy, and the rest helps it to lend.', caption: 'Savings help the bank to lend.' },
+  // what actually is the cloud: not everybody keeps more than one copy
+  { was: 'It isn\'t saved just once. Firms copy it onto several machines, so if one breaks, another still has it.',
+    say: 'It isn\'t usually saved just once. Most firms keep copies on several machines, so if one breaks, another still has it.' },
+  // how does a small debt grow so big: a minimum payment does take a little off it, a penalty rate is American, and help is free (Citizens Advice, StepChange)
+  { was: 'Paying only the minimum covers interest first, not the debt itself. So the balance falls very slowly, month after month.',
+    say: 'Pay only the minimum, and most of it goes on interest, with only a little off the debt. So the balance falls very slowly, month after month.', caption: 'Most of the minimum goes on interest.' },
+  { was: 'Fall behind, and you may lose a cheap rate. A higher penalty rate then makes every month cost more.',
+    say: 'Fall behind, and you may lose a cheap rate. The card\'s usual rate, often far higher, then makes every month cost more.', title: 'A higher rate', caption: 'Fall behind, and the cheap rate can go.' },
+  { was: 'Pay more than the minimum, pay on time, and ask early for help. Then the balance falls instead of growing.',
+    say: 'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.', caption: 'Can\'t pay? A debt charity helps for free.' },
+  // decaf's third line as it was put right first: somebody's copy of the reel may say it so
+  { was: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
@@ -284,7 +487,7 @@ export function mends(list = MENDS) {
     /** What `line` is now: itself, but where it is put right. */
     now: (line) => by.get(line)?.say ?? line,
     /** reel.json `raw` with the words put right that nobody has to read. */
-    captioned: (raw) => each(raw, (scene, { say, caption }) => (say === undefined && scene.caption !== caption ? { ...scene, caption } : null)),
+    captioned: (raw) => each(raw, (scene, { say, title = scene.title, caption = scene.caption }) => (say === undefined && (scene.caption !== caption || scene.title !== title) ? { ...scene, title, caption } : null)),
     /** reel.json `raw` as it is to be read afresh, each line put right and what the scene shows following it; `raw` itself where none is. */
     respoken: (raw) => each(raw, (scene, { say, title, caption }) => (say === undefined ? null : { ...withLine(scene, say).scene, title: title ?? scene.title, caption: caption ?? scene.caption })),
     /** What reel.json `raw`, as it was, is known to have taught (`taught`), or null where that is what a line put right said before. */

@@ -13,7 +13,7 @@ import { count } from './count.js';
 import { chewSide, clamp, INK, paintCrumbs, paintEating, paintReelie, paintStrip, pictureIn, placesOf, SIZE, sized } from './letter.js';
 import { drawerOf } from './making.js';
 import { FINE, keyHeaders } from './mine.js';
-import { BLACKED_SAYS, FILE_SAYS } from './notes.js';
+import { FILE_SAYS } from './notes.js';
 import { asker } from './older.js';
 import { placeHeaders } from './place.js';
 import { askToPlay, secondsWords, steadyReady } from './reels.js';
@@ -316,7 +316,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
     if (at !== 'held') return;
     if (clip) {
       e.preventDefault();
-      if (clip.told === BLACKED_SAYS) sheet = cleanAs(sheet);   // never the name again, for the moment it takes to draw the black one
+      if (clip.black) sheet = cleanAs(sheet);   // never the name again, for the moment it takes to draw the black one
       if (!await holds(clip)) return;
       fits(clip);
       again();
@@ -356,7 +356,7 @@ export function startFeed({ holder, canvas, x, small, leave }) {
   const fits = (clip) => {
     photo = /^image\//.test(clip.type);
     // whatever else there is to say of a photo first (it is blurred, a fifth was not added), he still asks that, unless it has just been blacked out
-    const asksName = photo && clip.told !== BLACKED_SAYS ? 'Name covered?' : '', before = clip.told || (photo ? (clip.photos > 1 ? `${clip.photos} pages.` : '') : 'Is this it?');
+    const asksName = photo && !clip.black ? 'Name covered?' : '', before = clip.told || (photo ? (clip.photos > 1 ? `${clip.photos} pages.` : '') : 'Is this it?');
     question = [before, asksName].filter(Boolean).join(' ');
     forPhotos();
     say(question);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { datesIn, goneTooSoon, NO_YEAR, stillToCome } from '../service/dates.mjs';
 import { createWriter, writeChecked } from '../service/writer.mjs';
+import { workOf } from './work-of.js';
 
 const DECEMBER = Date.parse('2026-12-23T10:00:00Z'), JANUARY = Date.parse('2027-01-08T10:00:00Z');
 const reelOf = (...lines) => ({ title: 'T', scenes: lines.map((say, i) => ({ title: `S${i}`, caption: `Scene ${i + 1}.`, say, picture: { type: 'card', heading: 'x' } })) });
@@ -76,8 +77,10 @@ describe('a date with no year', () => {
   });
 
   it('takes no time over writing made to be slow to read', () => {
-    const long = 8_000, from = performance.now();
-    for (const text of [' '.repeat(long), `1${' '.repeat(long)}`, '1 '.repeat(long / 2), 'mon '.repeat(long / 4), `mon${' '.repeat(long)}`, 'may the '.repeat(long / 8), 'that '.repeat(long / 5), 'it is now '.repeat(long / 10)]) goneTooSoon(reelOf(text), { given: text, at: DECEMBER });
-    assert.ok(performance.now() - from < 1_000);
+    const long = 8_000;
+    const took = workOf(() => {
+      for (const text of [' '.repeat(long), `1${' '.repeat(long)}`, '1 '.repeat(long / 2), 'mon '.repeat(long / 4), `mon${' '.repeat(long)}`, 'may the '.repeat(long / 8), 'that '.repeat(long / 5), 'it is now '.repeat(long / 10)]) goneTooSoon(reelOf(text), { given: text, at: DECEMBER });
+    });
+    assert.ok(took < 1_000, `${Math.round(took)} ms`);
   });
 });

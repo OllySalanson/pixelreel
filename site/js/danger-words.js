@@ -37,8 +37,8 @@ const PAGES = {
 /** Every page a number or a word here was read on, for `npm run official` to open again. */
 export const dangerPages = () => Object.values(PAGES).map(({ url, numbers }) => ({ url, numbers, hours: [] }));
 
-/** The kinds dangerIn (danger.js) tells: a pan, clothes, somebody shut in by a fire, one whose way out may be blocked by it, one out of doors, any other fire; gas, fumes, and somebody passed out in them; a power line down, somebody touching it, somebody in a car it touches, and a car it touches with nobody known to be in it; somebody else in the water, and whoever is typing in it; and the rest. 'danger' is one that Claude heard and these did not (service/moment.mjs), who never says which. */
-export const DANGERS = ['pan', 'clothes', 'shutin', 'wayout', 'blaze', 'fire', 'gas', 'fumes', 'faint', 'wire', 'live', 'cab', 'onto', 'water', 'adrift', 'crash', 'lane', 'crossing', 'crime', 'trapped', 'danger'];
+/** The kinds dangerIn (danger.js) tells: a pan, clothes, somebody shut in by a fire, one whose way out may be blocked by it, one out of doors, any other fire; gas, fumes, somebody passed out in them, and somebody shut in with an engine running; a power line down, somebody touching it, somebody in a car it touches, and a car it touches with nobody known to be in it; somebody else in the water, and whoever is typing in it; and the rest. 'danger' is one that Claude heard and these did not (service/moment.mjs), who never says which. */
+export const DANGERS = ['pan', 'clothes', 'shutin', 'wayout', 'blaze', 'fire', 'gas', 'fumes', 'faint', 'engine', 'wire', 'live', 'cab', 'onto', 'water', 'adrift', 'crash', 'lane', 'crossing', 'crime', 'trapped', 'danger'];
 
 /** The gas emergency line, by place: Northern Ireland has its own. A visitor whose nation is not known is told of both. */
 const GAS = { 'GB-NIR': '0800 002 001', GB: '0800 111 999', IE: '1800 20 50 50' };
@@ -72,6 +72,8 @@ export function dangerWords(kind, place = ANYWHERE, number = undefined) {
       ? { first: ['Go outside now, then ', line(gas)], then: ['Don\u2019t go back in. Hard to breathe, confused, weak or passed out? ', Call, ...(nation ? [' (In Northern Ireland, the gas line is ', { ring: digits(GAS['GB-NIR']), says: GAS['GB-NIR'] }, ')'] : [])] }
       : { first: ['Go outside now, then ', call()], then: ['Get everyone out into fresh air. Don\u2019t go back in.'] };
     case 'faint': return { first: ['Get everyone outside now and ', call()], then: gas && countryOf(place) === 'GB' ? ['Don\u2019t go back in. Then, for the gas, ', line(gas)] : ['Don\u2019t go back in.'] };
+    // whoever sits there may mean to, and whoever finds them needs somebody too, so who to talk to comes after 999 (urgentWords)
+    case 'engine': return { first: ['Get everyone outside now and ', call()], then: ['Don\u2019t go back in.'] };
     case 'wire': return wire
       ? { first: [countryOf(place) === 'GB' && place !== 'GB-NIR' ? 'Stay at least 10 metres away and ' : 'Stay well away and ', line(wire)], then: ['Treat it as live. In a car it is touching? Stay in the car. If anybody is hurt or in danger, ', call()] }
       : { first: ['Stay well away and ', call()], then: ['Treat it as live. In a car it is touching? Stay in the car.'] };

@@ -120,7 +120,7 @@ function pairKeys(keys) {
 
 function setKeys(keys) {
   fitSteps(keys.querySelector(':scope > .reel-steps'));
-  keys.classList.remove('stacked', 'paired', 'wordy');
+  keys.classList.remove('at-first', 'stacked', 'paired', 'wordy');
   const shown = [...keys.children].filter((button) => button.tagName === 'BUTTON' && button.offsetWidth);   // not the steps over them while a reel is made (watch.js)
   const oneRow = () => new Set(shown.map((button) => button.offsetTop)).size === 1;
   if (shown.length !== 4 || oneRow()) return;
@@ -368,6 +368,8 @@ export class ReelPlayer {
     onComfortChange(() => {
       this.setPace();
       if (this.player) this.changed(this.player.state);   // the words under the picture may have been asked for in full
+      const first = this.words.firstElementChild;
+      if (first && !first.childElementCount) first.textContent = keepStarts(first.textContent.replaceAll('\u00a0', ' '));   // two of its words are kept together in these letters, or not
       this.paint(performance.now());
       this.wake();
     });
@@ -1110,6 +1112,7 @@ export class ReelPlayer {
     }
     this.showWords(state);
     this.onLine?.();   // whoever made it may change the line that is shown (line.js)
+    this.onScene?.();   // and what stands beside a scene goes with it (slip.js)
     if (state.ended && !this.wasEnded) {
       this.live.textContent = this.endLine?.textContent ? `The end. ${this.endLine.textContent}` : 'The end.';
       this.played = false;   // played again, it is counted again

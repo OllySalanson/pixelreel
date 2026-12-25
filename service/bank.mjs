@@ -22,6 +22,7 @@ import { CAST, DRAWN_MAX, drawingOf, isPlaceDrawing, isPlaceName, isThingName, l
 import { buildingIndoors, laidOut } from './layout.mjs';
 import { CALLED, CLOTHES, somebodyAt } from './somebody.mjs';
 import { STUCK } from './stuck.mjs';
+import { asItWas } from './then.mjs';
 import { colourIn, tinted } from './tint.mjs';
 import { movesInRoom, placeInWeather } from './weather.mjs';
 
@@ -587,6 +588,15 @@ export function createBank(pictures, names, { twoMeanings, senses } = {}) {
 }
 
 /**
+ * createBank's, read the first time it is asked for anything: its 6,800 pictures and all their names take half a second of the one thread, on a waking
+ * service nearly a whole one, which whoever woke it for a page waited (calm.mjs).
+ */
+export function bankOnceAsked(make = createBank) {
+  let bank = null;
+  return new Proxy({}, { get: (_, key) => (bank ??= make())[key] });
+}
+
+/**
  * British words that American English spells another way, each with that spelling: the bank's
  * names are British, and whoever looks at a drawing without its name may write either way (it
  * took a plane's wing for an "Airplane wing", and the drawer drew it again). Whole words only:
@@ -694,6 +704,9 @@ const reelWords = (raw, options) => wordsIn(reelTexts(raw, options).join(' '));
 /** Whether a name is somebody, who is never a picture of anything else. */
 const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
 
+/** The maps that are the same shape in any year, and a year before today's borders of so many countries were drawn. */
+const SAME_THEN = /^map-of-(?:africa|asia|australia|britain|england|europe|greenland|iceland|japan|new-zealand|north-america|scotland|south-america|wales)$/, BEFORE_1949 = /\b1(?:[0-8]\d\d|9[0-3]\d|94[0-8])s?\b/;
+
 /**
  * Finds, for a thing a reel names by a general picture, the more exact one it means (18 Dec
  * 2026): a writer may name `planet` for the Earth, or `ball` in a reel on cricket, and the
@@ -701,7 +714,9 @@ const somebody = (name) => CAST.includes(name) || Object.hasOwn(PEOPLE, name);
  * bowled at a batter, while the words teach the right one. `kindOf(value, label)` is the name
  * of the picture of one of the general one's own kinds the reel names, or null:
  *   by the thing's label, when that is a picture whose name or words hold the general one
- *     ("Earth" is the bank's earth, found by "planet earth"), or
+ *     ("Earth" is the bank's earth, found by "planet earth"), or, for a map, when the bank has a map of what the label
+ *     says: one pretend map with a pin stood for Gaza, the West Bank and Europe alike (24 Dec 2026). Borders move, so a label
+ *     with more in it ("Germany, 1933"), or a country in a scene that tells of a year before 1949 (`said`), is left as it is, or
  *   by what the reel is about, when the thing's label names no other picture, its title or
  *     first scene names the rest of one kind's name ("cricket", with ball, is cricket-ball),
  *     that word is a thing of its own (so "hot" never makes a dog a hot dog), the reel says the
@@ -739,12 +754,13 @@ function kinds(raw, bank, own) {
     byTopic.set(general, kind);
     return kind;
   };
-  return (value, label) => {
+  return (value, label, said = '') => {
     // a picture the bank handed the reel before (fill once more, after the critic) is still the bank's, and may give way
     if (typeof value !== 'string' || (Object.hasOwn(own, value) && JSON.stringify(own[value]?.rows) !== JSON.stringify(bank.find(value)?.rows))) return null;
     const general = pictureOf(value);
     if (!general || somebody(general)) return null;
-    const labelled = pictureOf(label);
+    const place = general === 'map' && typeof label === 'string' ? bank.find(`map of ${label}`)?.name : null;
+    const labelled = place && (SAME_THEN.test(place) || !BEFORE_1949.test(said)) ? place : pictureOf(label);
     if (labelled && labelled !== general && !somebody(labelled) && kindIs(labelled, general)) return Object.hasOwn(STUCK, labelled) ? null : labelled;
     return labelled && labelled !== general ? null : topicKind(general);
   };
@@ -855,7 +871,8 @@ export function weathered(given, bank) {
  *             label that says what it is, until it is drawn (withPictures)
  *   unplaced  the places a stage named that neither the player nor the bank has: each stage
  *             in one is in NO_PLACE instead, as the bank never draws a place while a reel waits
- *   narrowed  each general name that gave way to the kind the reel means, as "planet as earth" (kinds)
+ *   narrowed  each general name that gave way to the kind the reel means, as "planet as earth" (kinds), or to what was there then, as
+ *             "ship as sailing-ship" (then.mjs)
  * A name the reel brings a drawing for is the reel's own business, and a name that is not a
  * plain name is left as it is, for the checks to answer. `matched` (a Map, match.mjs) names, for
  * a name nobody has a picture of, a picture of the same thing under another name: the thing
@@ -872,7 +889,10 @@ export function weathered(given, bank) {
  */
 export function fill(given, bank, { matched = null, standIns = null, chosen = false } = {}) {
   if (given === null || typeof given !== 'object' || Array.isArray(given)) return { raw: given, found: [], missing: [], unplaced: [], narrowed: [] };
-  const { raw, found, unplaced } = placesFilled(given, bank);
+  // nothing in a film of long ago is there before its time (then.mjs), and what gave way is no picture of the reel's any more
+  const then = structuredClone(given), late = asItWas(then, { called: (name) => (Object.hasOwn(given.drawings ?? {}, name) && JSON.stringify(given.drawings[name]?.rows) !== JSON.stringify(bank.find(name)?.rows) ? null : builtInFor(name, bank) ?? bank.find(name)?.name ?? name), has: (name) => Boolean(builtInFor(name, bank) ?? bank.find(name)), hasPlace: (name) => Object.hasOwn(PLACES, name) || Boolean(bank.findPlace?.(name)) });
+  if (late.length && then.drawings !== null && typeof then.drawings === 'object') for (const gone of late.map((said) => said.split(' as ')[0])) if (Object.hasOwn(then.drawings, gone) && !JSON.stringify(then.scenes).includes(`"${gone}"`)) delete then.drawings[gone];
+  const { raw, found, unplaced } = placesFilled(late.length ? then : given, bank);
   const drawings = { ...(raw.drawings ?? {}) }, missing = [], cards = new Map();
   let stood = null;   // the name the picture last named stands in for, if it does
   const named = (value) => {
@@ -903,7 +923,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
     return name;
   };
   const brought = given.drawings !== null && typeof given.drawings === 'object' && !Array.isArray(given.drawings) ? given.drawings : {};
-  const kindOf = kinds(raw, bank, brought), meant = chosen ? () => null : meanings(raw, bank, brought), narrowed = [];
+  const kindOf = kinds(raw, bank, brought), meant = chosen ? () => null : meanings(raw, bank, brought), narrowed = [...late];
   const noted = (value, kind) => { const said = `${value} as ${kind}`; if (!narrowed.includes(said)) narrowed.push(said); return kind; };
   const worn = new Set(stagesOf(raw).flatMap(({ things }) => things).filter((thing) => CLOTHES.includes(thing?.is) && typeof thing.label === 'string' && somebodyFor(thing.label, bank)).map((thing) => thing.is));
   /** Who a thing is, if it is somebody: by its name, or as the clothes it names have somebody in them somewhere in the reel ("Driver"), so whoever wears them is somebody all through it. */
@@ -920,7 +940,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
       if (sense) { gaveWay.set(thing.is, sense); means(thing, noted(thing.is, sense), bank); }
       const who = whoIs(thing.is);
       if (who) { becomes(thing, who); continue; }
-      const kind = sense ? null : kindOf(thing.is, thing.label);
+      const kind = sense ? null : kindOf(thing.is, thing.label, said);
       if (kind) { gaveWay.set(thing.is, kind); thing.is = noted(thing.is, kind); }
       thing.is = named(thing.is);
       // a card says nothing by itself: its label does; nor does a picture standing in for a thing say which thing
@@ -949,7 +969,7 @@ export function fill(given, bank, { matched = null, standIns = null, chosen = fa
       else if (there) move.what = there.id;   // food that stands on the stage is that very thing, not another of it, and so is what is put on something
       else if (who) turnsInto(move, who);
       else {
-        const kind = gaveWay.get(move.what) ?? kindOf(move.what, move.do === 'change' ? move.label : undefined);
+        const kind = gaveWay.get(move.what) ?? kindOf(move.what, move.do === 'change' ? move.label : undefined, said);
         move.what = named(kind ? noted(move.what, kind) : move.what);
         // and what a thing turns into is a thing on the stage from then on: a card there needs its label too
         const says = move.do === 'change' ? stood ?? (missing.includes(move.what) ? move.what : null) : null;

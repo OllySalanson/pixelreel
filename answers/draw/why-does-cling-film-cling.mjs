@@ -2,7 +2,7 @@
 export const question = 'Why does cling film cling?', title = 'CLING FILM';
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
-  'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. It\'s not glue at all.',
+  'Cling film clings because tiny electric attractions pull its smooth plastic tight against itself. Many kinds have a little something sticky mixed in to help.',
   'When you pull it, the film stretches very thin. Two smooth layers of it can then sit close enough to hold each other.',
   'All plastic has tiny parts that attract nearby things. When film touches itself, countless tiny pulls add up together.',
   'Stretching can also leave the surface electrically charged. That charge helps it stick to a clean bowl, or to itself.',

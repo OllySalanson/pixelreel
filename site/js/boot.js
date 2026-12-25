@@ -8,7 +8,7 @@
   const { protocol, hostname, port, pathname, search, hash } = globalThis.location ?? {};
   if (hostname?.endsWith('.')) location.replace(`${protocol}//${hostname.replace(/\.+$/, '')}${port ? `:${port}` : ''}${pathname}${search}${hash}`);
   // The page's scripts, all asked for now: a browser runs this once the styles before it are in, so they have the line to themselves (scriptsAhead in service/site.mjs)
-  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = 'modulepreload';
+  for (const link of document.querySelectorAll('link[rel="ahead"]')) link.rel = link.getAttribute('as') ? 'preload' : 'modulepreload';
   // A page and its scripts are of one version, which is in each one's address (service/static.mjs), and a page is loaded anew where
   // they are not: one a browser kept from before pages said theirs (data-code); one of a version that is gone (pixelreelGone,
   // put before this by the service); and one whose script or styles did not come, lost on the way or asked of a copy of the
@@ -157,16 +157,30 @@
   } catch {
     // nothing kept: a first visit
   }
-  // Whether this page's reel (/r/<id>) had its poster pressed a moment ago, to play it (askToPlay,
+  // Whether this page's reel (/r/<id>, or a question's own, /watch/<name>) had its poster pressed a moment ago, to play it (askToPlay,
   // reels.js): its big Play is kept out of sight from the first, rather than drawn for a third of
   // a second and gone as the reel starts. watch.js takes the mark off as soon as the reel starts,
   // or cannot start by itself; so does this, in case that script never comes.
   try {
-    const id = /^\/r\/([A-Za-z0-9_-]{22})$/.exec(globalThis.location?.pathname ?? '')?.[1];
+    const id = /^\/(?:r|watch)\/([A-Za-z0-9_-]+)$/.exec(globalThis.location?.pathname ?? '')?.[1];
     const asked = JSON.parse(sessionStorage.getItem('pixelreel-play') || 'null');
     if (id && asked?.id === id && Date.now() - asked.at < 15000) {
       root.dataset.asked = 'play';
       setTimeout(() => { delete root.dataset.asked; }, 3000);
+    }
+  } catch {
+    // nothing asked
+  }
+  // On the home page, whether it is only on the way to a reel: one of the site's own questions was pressed on the examples' wall a moment ago (WALL_ASKED,
+  // examples.js). What was pressed stays in sight, big, in the dark (site.css), rather than this page for a second and gone. notes.js takes the mark off
+  // where its reel cannot be played at once; so does this, in case that script never comes.
+  try {
+    const asked = globalThis.location?.pathname === '/' && JSON.parse(sessionStorage.getItem('pixelreel-asked:wall') || 'null');
+    if (asked && Date.now() - asked.at < 15000 && /^[a-z0-9-]+$/.test(asked.words[1] ?? '')) {
+      root.dataset.curtain = 'wall';
+      root.style.setProperty('--way-film', `url("/site/art/film-${asked.words[1]}.png")`);
+      root.style.setProperty('--way-words', JSON.stringify(asked.words[0]));
+      setTimeout(() => { delete root.dataset.curtain; }, 8000);
     }
   } catch {
     // nothing asked
@@ -311,13 +325,35 @@
   // Then whenever the room or the letters change, or the space between them, or what the bar holds (somebody signs in or out, has
   // reels here, could buy more or pays, or Make a reel joins it: menu.js): Roomy in Easier reading left Aa on a second row, and held sideways at 844 x 390 the reel's
   // picture under the foot of the screen, until the page was opened again (round P9 on a phone).
-  addEventListener('resize', () => { fit(); short(); });
+  addEventListener('resize', () => { fit(); short(); keepsPlace(); });
   document.fonts?.addEventListener('loadingdone', fit);
   // and once the letters it is set in are here, by asking for them, as Safari does not say when those named in the stylesheet come: a
   // second look at the site had no Examples in the bar, though there was room, measured in the ones that stand in for ours (24 Dec 2026)
   const fitInOurs = () => { if (document.fonts?.load) Promise.all((Object.hasOwn(LETTERS, root.dataset.font ?? '') ? LETTERS[root.dataset.font] : ['700 1em Lexend']).map((face) => document.fonts.load(face))).then(fit, () => {}); };
   fitInOurs();
   new MutationObserver(() => { fit(); short(); fitInOurs(); }).observe(root, { attributes: true, attributeFilter: ['data-font', 'data-size', 'data-space', 'data-account', 'data-mine', 'data-more', 'data-left', 'data-make'] });
+
+  // A phone turned on its side went to the top of the page, on every page of the site (a real Android, 24 Dec 2026): Chrome keeps its place by whatever stands at
+  // the top of the screen, which here is always the bar. So what is being read, under the bar, is remembered as the page comes to rest, and how far down it the
+  // line at the bar's edge is; and it is put back there when the page is laid out to another width. A window made narrower keeps its place too.
+  let spot = null, put = -1;
+  const edge = () => (document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0) + 8;
+  const stops = () => {
+    if (scrollY === put) return;   // only where it was put back: turned upright again, it is the same words that count
+    const line = edge(), under = (one) => { const box = one.getBoundingClientRect(); return box.height > 0 && box.bottom > line; };
+    let one = scrollY > 0 && !document.fullscreenElement ? document.elementFromPoint(innerWidth / 2, line) : null;
+    while (one?.getBoundingClientRect().height > innerHeight / 2) { const next = [...one.children].find(under); if (!next) break; one = next; }
+    const box = one?.getBoundingClientRect();
+    spot = box?.height ? { one, part: Math.min(1, Math.max(0, (line - box.top) / box.height)), gap: Math.max(0, box.top - line), wide: innerWidth } : null;
+  };
+  addEventListener('scrollend', stops);
+  const keepsPlace = () => {   // the bar is fitted first, as it may take a second row
+    if (!spot || spot.wide === innerWidth || document.fullscreenElement || !spot.one.isConnected) return;
+    spot.wide = innerWidth;
+    const box = spot.one.getBoundingClientRect();
+    if (box.height) scrollBy({ top: box.top + spot.part * box.height - spot.gap - edge(), behavior: 'instant' });
+    put = scrollY;
+  };
 
   // The Dark Reader add-on, which darkens every page somebody opens, turns words pale but cannot darken a sky that is a picture:
   // the first words on the site were pale grey on pale blue, and could hardly be read (24 Dec 2026). The site has a dark page of
@@ -335,6 +371,28 @@
   };
   darkening.observe(root, { attributes: true, attributeFilter: ['data-darkreader-mode', 'data-darkreader-scheme'] });
   letBe();
+
+  // A finger kept on a key till something happens, as on a lift's, or held on the microphone to talk: to a phone's browser half a second is a long press, and
+  // no press comes of it. On an Android phone every key did nothing, and a word in it was picked out to be copied (24 Dec 2026). So a key held is pressed as
+  // the finger leaves it. A link keeps the long press it has everywhere, which offers to open it beside this page, and so does a box to type in. An iPhone
+  // presses a key however long it is held, and says no contextmenu; and where a browser presses it as well, that second press is not one.
+  let finger = false, held = null, letGo = -Infinity;
+  addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; held = null; }, true);
+  addEventListener('contextmenu', (e) => {
+    const key = finger ? e.target?.closest?.('button, summary, label, .reel canvas') : null;
+    if (!key || key.disabled || (key.control && !/^(?:checkbox|radio)$/.test(key.control.type))) return;
+    e.preventDefault();
+    held = key;
+  }, true);
+  addEventListener('pointerup', (e) => {
+    const key = held;
+    held = null;
+    if (!key?.contains(document.elementFromPoint(e.clientX, e.clientY))) return;   // the finger slid off it: it was not meant
+    letGo = e.timeStamp;
+    key.dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, composed: true, detail: 1, clientX: e.clientX, clientY: e.clientY, pointerType: 'touch' }));
+  }, true);
+  addEventListener('pointercancel', () => { held = null; }, true);
+  addEventListener('click', (e) => { if (e.isTrusted && e.timeStamp - letGo < 500) { letGo = -Infinity; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 
   // Get 10, Join or sign in, or a key that opens a panel or puts a question in the box, pressed before the script that hears it has come. On a slow phone they are drawn twelve seconds before, and the press
   // did nothing and said nothing (24 Dec 2026). The last one pressed is kept, says One moment. as `waits` has it, and is pressed as that script wakes

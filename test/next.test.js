@@ -112,6 +112,8 @@ describe('what the end of a reel somebody was sent offers next', () => {
     assert.match(watch, /if \(notes && !maker\) \{[\s\S]*?\n {4}startNext\(\);\n {2}\}/, 'for whoever was sent it, where reels are made here');
     assert.match(own, /root\.addEventListener\('reelplay', ask\);/);
     assert.equal(own.match(/next\.json/g).length, 1);
+    // one that never came back was the last asked, and its end had no question ever after, nor a word from the cast (25 Dec 2026)
+    for (const what of ['next', 'cast']) assert.match(watch, new RegExp(`await reach\\(\`/r/\\$\\{id\\}/${what}\\.json\``), `${what}.json is given up in time, so it can be asked for again`);
     assert.match(own, /if \(!offers \|\| !end\.hidden\) return;/, 'nothing on it moves under a finger');
     assert.match(own, /if \(!offers\.length\) return;/, 'none to offer: it ends as it did');
     assert.match(own, /\|\| end\.querySelector\('\.reel-by'\)\) return;/, 'nor on an end with its maker\'s own name or logo');

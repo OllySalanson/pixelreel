@@ -17,8 +17,8 @@
 // One check is a few hundred tokens of the cheapest model, about two hundredths of a cent
 // (centsOf), against the 13 cents a reel costs. At most so many are made in a day (perDay),
 // and one that fails or takes too long is no match.
-import Anthropic from '@anthropic-ai/sdk';
 import { askWhole } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
 
 /** Words that say what kind of question it is, or join it up, rather than what it is about. */
@@ -109,7 +109,7 @@ export function askOf(question, before) {
  * same as `question`: { same: its index, or -1 for none; cents } (what it cost). Null when no
  * check was made: none left today, or it failed, or took too long. Never throws.
  */
-export function createJudge({ client = new Anthropic({ timeout: 8000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createJudge({ client = claudeClient({ timeout: 8000, maxRetries: 0 }), model = 'claude-haiku-5-5', perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now });   // counted in `counter` (a Tally's, tally.mjs), which outlasts a restart
   async function judge(question, before, { free = false } = {}) {
     if (!before.length) return null;

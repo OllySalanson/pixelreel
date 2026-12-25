@@ -14,6 +14,8 @@ code or install on their side. It is a small Node server with two faces:
   once its length is known). A chat shows it about 270 pixels wide, so look at it that
   small. One that nobody may name (`mayName`) shows `site/art/reel-card.png`: a quiet night
   and a big Play key, with nothing of what it is about.
+  What is drawn here has only the letters the image has, so a little picture in a name is left
+  out, there and in the video, and a name in Chinese or Hindi is "A pixel reel" (`scripts/letters.mjs`).
 
 It also serves the website: what Pixel Reel is (`/`), how to add it to Claude (`/claude`, with
 its own address filled in), a page for each of its own example reels to be sent by
@@ -783,7 +785,7 @@ asked, such as `?shared`):
   what was asked back (`sentFirst` and `settleAsked` in `site/js/notes.js`), ready for Try
   something else. A link by itself, or in a few words (one line, 600 letters at most), is
   read (by Claude's page reader, or [by the service](#a-link-read-by-the-service) for another writer); a link inside some writing is not, and no page is read
-  when a file is clipped on. With a link in the box, a second one pasted into the line
+  when a file is clipped on, which the box says of a link beside one (`unopenedSays` in `site/js/notes.js`). With a link in the box, a second one pasted into the line
   goes in with the words, so "compare these two" reads both: see
   [Several links](#several-links).
 - **Try one**: under the empty box, four things to try, two by two (two on a phone). A
@@ -830,6 +832,8 @@ too, and leads to adding Pixel Reel to Claude, which is then the only way to mak
 Many apps copy a link with its headline over it ("Share", then "Copy"). The page takes
 that as the link (`linkWithTitle` in `site/js/given.js`), so that the page is read:
 sent as it came it would be a few lines of writing, and the reel would explain the headline.
+What was over it goes in the line (`besideLink` in `site/js/notes.js`), as no rule tells every
+question from a headline.
 
 The visitor is taken to the reel's own page straight away, and waits there with something to
 watch. The service asks Claude to write the scenes through the Claude API after it has
@@ -1245,7 +1249,9 @@ link back to Claude, exactly as before.
 
 **What is taken from it** (`wordsOfPage`): the page's own main part where it says which that is, with its
 headings, lists and tables, and without its menus, footer, adverts' frames, scripts, or anything hidden from
-people looking at it; the first 60,000 letters, as much as may be pasted in. Up to three pages a reel,
+people looking at it; the first 60,000 letters, as much as may be pasted in, to the end of a line or a sentence
+(`service/first-part.mjs`, as for everything that is cut before it is read: a price cut in half is another price),
+and its writer is told that it goes on. Up to three pages a reel,
 as [below](#several-links). The rules are `pageReader` in `site/js/pagewords.js`, which the website uses too: a page
 saved as a file and given to the box goes in as these words, read by the browser's own parser, never as its code
 (`pageWords` in `site/js/given.js`).
@@ -1340,6 +1346,36 @@ first, a letter's second side went with the name still on it (24 December 2026).
 pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight made-up readers, each a fresh
 Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
 they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
+
+**And the pen goes first, by itself** (24 December 2026). Seventeen of twenty-four made-up readers asked who would see their letter before they would give it, and a sentence that says
+nobody will is one more thing to believe. So as a photo or a PDF goes in the box the pen draws over the name and address on the picture of it, line by line, while they watch, and the
+name after "Dear": what goes to the service is that picture (`penFirst` in `site/js/notes.js`, `spotsOn` and `strokes` in `site/js/pen.js`). The key under it opens the same pen, with
+Undo for a line it should not have drawn. All of it is on the device, and nothing is asked of anybody.
+
+- **Where they are** (`site/js/whose.js`): the lines of print are found by their shapes, and the short ones are read. A name begins with Mrs, or is the line over a road; an address ends in a
+  postcode; the two on a letter agree with the name after "Dear". Shapes alone found the address on 68 of 100 letters nobody here had seen, so it reads. Wherever it is not sure it draws
+  nothing: a bar over the wrong line would hide a figure the film needs. One line of the sender's own address looks like the reader's, and is told apart by where it stands and by what is beside it.
+- **And the numbers that are theirs** (`OWN` and `ownNumber` there), once it is a letter to somebody: what stands after "Account", "Vehicle" or "Date of birth", or after anything that ends in number,
+  no. or reference, on that line, beside it in a table or under it; a long number alone, as on a slip for the bank; and any of them, or their address, said again. An amount, a date, a year, a
+  charity's number, the hours a line is open and a number to ring are nobody's, and the film needs them; nor is the sort code and account a firm is to be paid at. A number to ring and an
+  account number look alike, so `test/whose.test.js` tries each kind, however it is written, after every word a letter puts before one. On 110 letters by others (25 December 2026) stood 207
+  numbers to ring, 938 sums, 558 days and 181 hours, and none was covered but three dates of birth; 135 numbers were, all theirs but a plumber's own for a quote and two planning applications'.
+- **What the writer is told of the black** (`UNDER_BLACK` in `service/writer.mjs`): never to speak of it, show it or guess what is under it, and where they will need such a number, to pay
+  or to ring, what the letter calls it and where on the letter to look.
+- **Its other pages** (`to`, `whoseSeen` and, in `site/js/pen.js`, `toWhom`): the back of a bill has only a name in its corner and the account number, and by itself is to nobody. So a page
+  that says nothing of whose it is waits for one that does, whichever is read first, or takes it from the page photographed before it, and is gone over by that name. Held in memory, on the device.
+- **The reader** (`site/js/reader.js`, its numbers in `site/art/reader.bin`, fetched only once a photo is given): a small network for one line of print, made here from made-up lines
+  of made-up letters, with no picture of anybody's. `scripts/reader/lines.mjs` draws them, `train.py` learns them, `count.mjs` counts what the pen covers on made-up letters photographed by
+  `photo.mjs`. Count it on pages nobody has read before a rule is changed for one of them: seen pages all come right, and tell nothing.
+  On thirty letters nobody here had read, from a hospital's to a landlord's, photographed four times each (24 December 2026), it covered every person's name (116 of 116), all of the address on
+  111 of 120, the name after "Dear" on 90 of 92, and nothing else on any. The one it left bare was to "The Owner/Occupier", and is mended since.
+- **On its side, or upside down**: it reads a few lines as they are, and turns the page where they say nothing (`TURNS`).
+- **Beside the page, two at once** (`site/js/beside.js` starts `site/js/looker.js`, a worker): the pen opens over the first page with a name on it, the others are looked at meanwhile, and no page
+  can be gone past, nor the box closed over it, before it has been (`waits` in `blackOut`). The worker is started as somebody presses the key to choose a photo, and stopped once no photo waits for
+  it. Where a browser will not start one, the page looks itself, one photo after another.
+- **A PDF** of up to four pages is drawn into pictures with PDF.js on the device, so the pen can go over it too (`site/js/pages.js`). One it cannot draw goes as it did, and the pen's key is not under it.
+- **It never holds the page up**: it works in turns of 30 ms with the page's own work between them, and where the reader has not come in time, as on a bad signal, the
+  letter goes in as it always did, with the key under it.
 
 **A photo too blurred to read is said to be, before a reel is spent on it.** From blurred photos of one council tax letter, reels said "by the
 8th of September" for the 9th, and £65.73 for £85.73, as plain facts. The writer cannot tell that it cannot read: told never to guess a
@@ -1449,11 +1485,15 @@ which went either way. It costs a hundredth of a cent and a second before Claude
 
 "Compare these two" needs both pages read. A reel reads every page its request names, each
 once, up to three (`PAGES_MOST` in `service/writer.mjs`): links that are notes of their own,
+links on lines of their own under a question (`apartFromLinks` in `site/js/given.js`, which
+makes them such notes: Shift and Enter before the link once meant that no page was opened),
 and links in a note of a few words (one line, 600 letters at most, as `site/js/given.js`
 tells words from writing: `fewWords`), so a second link pasted beside one already in the
 box counts, and one that cannot be read (a closed site, a video, a PDF) is turned away first,
 for nothing. A link in a piece of writing, such as a meeting's transcript, is part of the
-writing, and a GitHub repository is read by the service, as ever. A request with a page to
+writing, and so is one in a message of two lines or more, which may be good for one press
+only. The notes left on a reel are read in the same way, but never those the reels before it
+were made from. A GitHub repository is read by the service, as ever. A request with a page to
 read never searches the web. Claude is told, in the request and not
 in the instructions every reel is given (so the reels kept ready stay up to date), how
 many pages there are, to read them all and make one reel of them, comparing them where it
@@ -1497,6 +1537,9 @@ beside a reel, its Watch one that is ready opens the home page's box at `/#hour`
 "No more reels just now." (`HOUR_SAYS`), not that the day's are all made (`readyHref` in
 [`site/js/notes.js`](../site/js/notes.js)). For a robot check that did not pass it is `/#check`, with the ready ones and nothing said over them.
 The things to try count towards neither, so they always play.
+
+A question asked beside a reel comes back to the box beside that reel (`sentBeside`), and Stop
+and the page of one that could not be made lead there.
 
 A link that could not be made into a reel comes back to the home page's box (Try something
 else on its page) and is said in one line too, "That link did not work. Try words
@@ -1684,7 +1727,7 @@ added on 12 December 2026, after a question about today's football scores.
   site's own address where that will not do. Anything Claude says was checked is never taken.
   The reel keeps them, and the day in Britain, as `checked` in its status (`{ on, from }`,
   `site/js/checked.js`), and says them twice: in place of its last scene's caption, in its
-  own language ("Checked on 12 December. From: Sky Sports and LiveScore.", `Reels.write`;
+  own language ("Checked on 12 December 2026. From: Sky Sports and LiveScore.", with its year, as reels are kept for good, `Reels.write`;
   a last scene that had its caption read aloud keeps those words to say), and under the
   player on its page, each site a link to its page (`checkedHtml` in `service/site.mjs`, and
   `play.json`'s `checked` for a page opened while it was written, `watch.js`). A reel that
@@ -1983,6 +2026,23 @@ time and a button under them, Make my reel (Make my next reel beside a reel).
 
 `site/js/notes.js` is the panel; `test/notes.test.js` and `test/try.test.js` cover it.
 
+### Where a letter says it
+
+Somebody told "They have charged you £100" by a cartoon cannot tell where the £100 came from. So beside each scene of a reel made from something they were sent stands the
+sentence of it that says so, with the sum, the day or the number marked (`service/slips.mjs`, `site/js/slip.js`). Its rules:
+
+- **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
+  letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
+- **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
+  goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
+- **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
+  its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
+- **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
+  says. The page keeps the slips in its own tab (`TAB_WORDS_AT.slip`), so they go with it, or in a day.
+- It is "Your letter says" over a letter and "What it says" over anything else (`isLetter`). A line changed by whoever made the reel loses its slip. On a computer it stands in the box beside the
+  player, level with the words, where nothing was; on a phone under the words, over the keys, which stay on the first screen. It is in the scenes under the reel too, but not on their paper, which others see and which stays one sheet.
+- A photo has no slip, as its words are only ever read by the writer.
+
 ### Hearing what is said
 
 **On in the image; off from a checkout unless `PIXELREEL_HEAR=1` (it also needs Make it
@@ -2070,6 +2130,12 @@ address: the link they sent plays the new line from then on.
   line in its reel, and what it turns away Claude Sonnet has the last word on. Danger, cruelty, crime, cheating, somebody's private
   matters and swearing are turned away, and so is a warning taken out or turned round. Where it cannot be read, nothing is changed.
   Over 39 harmful changes and 44 harmless ones (23 Dec 2026), no harm got by, and none of the harmless was turned away by both.
+- **It is heard for trouble**, as what is typed in the box is (24 Dec 2026): "My dad hits me.", written into a reel about a cup of tea, brought nobody
+  to ring. By the plain rules the numbers come as it is sent, though the line be turned away or never arrive (`lineSent` in `site/js/watch.js`); and the service has
+  the reel judged again as it now is (`#heardAfresh` in `service/reels.mjs`), by the plain rules, else by Claude: the line
+  by itself, as something typed, and all of it with the line in. What each line of theirs told of is kept (`momentLines` in its status), beside what the reel told of as it was made. A danger Claude hears
+  in a line counts as one, whatever the reel is about. Who to ring goes only as the very line that brought it is changed again or put back, and never for what the reel told of before: judged afresh as a whole, one ordinary change
+  in another scene could take the number away.
 - **Only that line is read aloud**, by whoever read the rest. Where they cannot read it just then, nothing is changed: it is never
   read in another voice.
 - **Somebody halfway through** hears the reel out as it began, as its old recordings stay in the store; as it ends, the page asks for the
@@ -2320,6 +2386,38 @@ answer: a popcorn kernel cut open, the drop of water in it turning to steam unti
 - **What goes in.** Only one that wins a blind test against the pictures the reel has (at least six
   readings of eight, on both questions: which tells the answer, and which is the better watch), and
   whose facts have been read over apart from the drawing of it.
+- **Where else it shows.** Each stands on the wall of the examples page, `/examples` (`service/examples.mjs`), which says
+  "Somebody had to ask." and keeps one frame empty for whoever is looking. A new one needs two things chosen by eye: the
+  scene that is its still (`TRY_FILMS` in `service/tries.mjs`, then `npm run films`), and the same scene among the little
+  reels that play there (`service/wall.mjs`, then `npm run wall`). Choose one big thing that says the question by itself,
+  with nobody's head off the edge. The wall takes them three at a time, so that its last row is always full: one or two
+  over wait. A press keeps the question in the tab, and the box on the home page plays its reel (`WALL_ASKED`).
+
+### A page for each answer
+
+Every drawn answer whose words have been read again has a page that lasts, at `/watch/<its name>`, such as `/watch/why-does-popcorn-pop`: for whoever
+searches for the question, is sent it, or presses it on the examples' wall. Its cartoon comes first, with one Play; then every word of it, written out
+under the pictures it is said over as a page of a comic, whose last frame is empty for whoever is reading; then eight more of the questions. It is in the
+sitemap, called by its question, described by its first line, and shown by its own picture where a link to it is sent (`service/lasting.mjs`,
+`lastingPage` in `service/site.mjs`, `site/pages/answer.html`).
+
+- **The words are `service/lasting.json`**, a list of its own: a question goes in only once somebody who neither wrote nor drew it has read every
+  heading, caption and line of it. They have to be the words said over the drawings, so a line put right later (`service/mends.mjs`) fails
+  `test/lasting.test.js` until it is read again and changed there too. A question that is drawn and not in it has no page.
+- **The voice is the kept reel's** (`Saved.voiceOf`): the usual narrator's reading, else the one it was kept in, else Peter's. Opening a page
+  records nothing, hands out nothing and costs nothing however often it is done.
+- **A line nobody has read is read as Play is pressed there** (`POST /watch/<name>/voice`, `Saved.readRest`), and never before. On 24 Dec 2026 a line
+  or two had been put right in 39 of the 64 since their reels were kept, and Play on those sent its visitor to the home page to ask for the question.
+  Now the page plays what it has, waits at a line still being read as any reel does, and goes on (`site/js/answer.js`). Only those lines are read, by
+  whoever has the least left to read, once, and kept for good: 9,838 letters in the 39, where whole reels were 32,102. It needs no robot check, as a page
+  is read once however many press; nobody is handed a reel, so it is in no day book. The reel stands still for a
+  line twelve seconds at most (Peter takes about eleven, and half a minute more on a site that had been asleep): past that, or where it cannot be had, it is
+  shown in writing, the reel goes on, and it has the voice again as it comes.
+- **To see it on the flow stand**: `PIXELREEL_FLOW_UNREAD=1` has a line or two of every page never read.
+- **The stills are drawn from the answers' own cells** (`service/still.mjs`), the labels over them written in the page, so they stay sharp and are
+  translated with it. Only a service that makes reels itself has these pages, as the voices are in its store.
+- On the flow stand they play in borrowed recordings of about the right length (`borrowed` in `scripts/flow-stand.mjs`), so what is heard there is not
+  what is written.
 
 ### A line put right
 
@@ -2330,7 +2428,7 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
 - **The kept copy is never changed**, as every reel handed out so far plays from it. The next press of that question
   has the reel read afresh with its new lines, by whoever is to read it, as one in another voice is
   ([in whichever voice was chosen](#things-to-try-kept-ready)): for the reading alone, once for each voice, and counted among
-  the day's readings. That reading is kept (`saved/<hash>/<when it was kept>-<a mark of the new lines>.<narrator>/`),
+  the day's readings. A narrator who has read it before reads only the lines that are new (`Saved.readings`). That reading is kept (`saved/<hash>/<when it was kept>-<a mark of the new lines>.<narrator>/`),
   so the press after it has it at once. While none can be made, the reel is handed out as it was.
 - **A caption alone** (an entry with no `say`) is right in every reel at once, those handed out before too, as nobody has to read it.
 - **Its drawn answer says the new line too**: change `says` in `answers/draw/<name>.mjs` and run `npm run answers -- <name>`
@@ -2363,7 +2461,13 @@ made, so the next to type it does not wait (`Saved.later`):
   nothing the reel says depends on what day it is. And by the reel's own words (`countsFromNow` in
   `service/older.mjs`): none that counts from the day it was made, such as "137 years old", "12 days ago" or
   "turns 139 this March" (18 Dec 2026: "how old is the Eiffel Tower?" was kept saying 137 years, and handed out
-  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year. A reel that searched the web, or could not
+  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year.
+  Nor is a reel kept whose answer is only this year's (25 Dec 2026), by its question (`yearly` in `service/saved.mjs`: what a rate or a price is,
+  a day that falls on another date each year, who holds a post: "How much is the minimum wage?", "When is Easter?") or by its own words (`ofItsYear`: it names
+  the year it was made in or one to come, or a day of the week with its date, says "this year", or says a price, a wage or a rate with no year gone by beside it:
+  "A first class stamp costs £1.80". A sum made up to show how a thing works, "say you put £100 in", is nobody's price). One kept before that rule is taken away as it is next asked for, and
+  still plays for whoever has it. How such a thing works is kept ("How does council tax work?"),
+  and any of them asked again while it is written is joined, as it is the same that minute. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
 - **Only once its facts are checked**: a reel the fact check could not read, or whose mend would
@@ -2886,6 +2990,11 @@ a photo clipped on is only ever sent by the tab that has it. Every open tab hear
 pressed Make it in: only that one makes the reel, or the tab the email's link opened, with the same words in its box. Somebody who had asked for nothing is left where they were, with a
 tick on the person in the bar.
 
+A computer may have more than one person at it, so what waits is made only for a sign-in that is its own (24 Dec 2026). Each tab has a word of its own, made up there
+(`tabWord` in `site/js/unsent.js`): it is kept with what waits, and goes in the link of any sign-in email asked for in that tab (`#signin=...&asker=...`). As
+somebody signs in, that is looked at first, before any tab hears of it (`claimWanted`): signed in in the tab Make it was pressed in, or by a link with its word,
+their reel is made. Any other sign-in throws away what waited, as one person's question was made into a reel for whoever signed in there next, and opened in front of them.
+
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
 four ways to begin beside it (small
@@ -2980,13 +3089,19 @@ that page; another plan's page is closed first; and an account that pays is told
 second is ended and the owner emailed to give it back.
 
 **On the plans page**, `/plans` (`service/member.mjs`, `startPlans` in `site/js/till.js`), there only while the till is on: one
-list, what is free (or what they have now) and each plan at its price where its visitor is, with a key at the end of each line, for anybody to read.
-It says how many, how much and what to press, and nothing about us. Then, in the place of all that, two leaves off a calendar (`payingSays`): what is
+long sofa, whose seats are what is free (or what they have now) and each plan at its price where its visitor is, each with its key, for anybody to read. On it, drawn by
+`site/js/sofa.js`, sit whoever each is for: a cat (free), somebody awake at three in the morning, and a four-year-old. On the wall over them what one of
+them asked plays with its question under it, one of our own reels (`service/wall.mjs`), thrown there by Reelie. Point at one, tap them or come to their key, and as many
+come out as their price is for, true to the number, and pile up on everybody; press one of those and it plays big. Whoever has no price to press
+is asleep: all but the one who pays, while a card has not paid, and all but the cat where nothing is sold. Whatever there is to say (`plans-says`) Reelie says, in the place of the screen. With less
+movement asked for, nothing moves and everything is there. Press a key and a ticket tears off out of it (`site/js/ticket.js`), in the words of the seat it is the
+front of, and lands at the head of what comes next: the way in, or the step before paying. That is there and can be pressed while the ticket is still in the air. In the
+place of the sofa, then, that ticket and two leaves off a calendar (`payingSays`): what is
 taken today and what is taken next, then how to stop in big words of its own (everybody asks that first, and in a paragraph nobody
-found it), and how to have it back, all before Pay; under Pay, that the card is given to Stripe, and who sells. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
+found it), and how to have it back, all before Pay; under Pay, who sells, and nothing else. Somebody moving up from one plan to another is told so in words too ("From 40 to 100 reels a month"), under the ticket, which has only what they are moving to. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
-now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
+now, with the day's money spent, its number of reels made, or while none can be written, the step says so by Pay (`Door.noneNow`, `noneSays` in `site/js/till.js`), and nobody is asked to sign in for one. Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
 it (`broughtOn`, `site/js/notes.js`). What is sold is asked for again as another country is chosen (the page's `place` event, `site/js/place.js`),
 on the step before Pay too. A press whose answer never came may have been paid all the same: the next one is told so, thanks them, and names
@@ -3247,7 +3362,9 @@ counts in `service/tally.mjs`, kept in the reels' store under `counts/`:
 - Each copy of the service writes only its own file, `counts/<copy>.json`, two seconds after a change, and when it
   stops. No two copies write the same file, so none can undo another's counts. A starting copy reads them all before
   it answers anybody (at most five seconds): one still running is counted beside its own and read again every minute;
-  one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two.
+  one quiet for 15 minutes is taken into its own counts and its file deleted, so there are seldom more than two. So a
+  copy that has written nothing for nearly that long never writes that file again, as another may have taken it in: it
+  goes on in a new one, with only what it has counted since (24 Dec 2026).
 - Read only every minute, two copies at once (a deploy) could each let in the whole day's reels. So where the front
   door's database is on, each new website reel is also counted in the day's record every copy shares, as the money's
   holds are (`days/<day>`, field `tries`; `RateLimit.claim` in `service/limits.mjs`, each copy's claims decided in rounds
@@ -3812,7 +3929,8 @@ in `site/js/danger.js` hears a fire, gas, carbon monoxide, a power line down, so
 asks it first, as it says what to do as well as who to ring. What is said is in `site/js/danger-words.js`, each kind apart by what to do about it: water is never
 thrown on a pan, somebody whose clothes are alight should not run, somebody in a car that a wire is lying on must not get out, and "don't go in after them" is nothing to
 whoever is in the water. The wrong kind can do harm, so where the words do not say which it is (smoke on the stairs, a wire on a car), what is said is right for
-both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Every number and every
+both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Somebody shut in with a car's
+engine running (`engine`) may mean to be, and whoever finds them needs somebody too, so after 999 it has Samaritans. Every number and every
 word of it is from the official page named beside it, read on the day given there, and `npm run official` opens each again: add nothing that is not on one. Gas has its own number in Great
 Britain, in Northern Ireland and in Ireland, and a visitor whose nation is not known is told of both; a power line has 105, and others there. A country whose own gas or power line was never read is given its emergency
 number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`callsNow`): its reel is on no list, is not counted, and is made with none left.
@@ -3979,6 +4097,9 @@ the last picture, the first number again with a kind word, and Play again (`quie
 tap, no Send it over its end, and nothing gold. Whoever is watching is not drawn in its pictures as the face they once chose (`youIn` in
 `site/js/reels.js`), and Reelie does not smile at the end of its video (`still` in `scripts/video.mjs`). The same for whoever is sent it. Where only the rules thought so and Claude clearly says not ("my sister is dying her hair pink"), who to
 ring stays over it, nothing plays, and it ends as a plain reel does. A sad reel that is nobody's own trouble, how the Titanic sank, ends as any other does.
+So does the gentlest line (`talk`), which anybody telling and not asking has, whatever they tell ("the teacher told me my son is behind in maths"): where the rules or Claude hears something, who to ring is there. Never
+let Claude's reading take it away: of 28 quiet cries he had not met, asked one at a time, he called four ordinary, and, asked more carefully, one more: "mum said we are having a no eating week" (24 Dec 2026).
+A calm line shown once too often costs little.
 
 **Kept out of every list.** Its question is never kept for the next to ask (`impersonal`), nor joined; its line in the day book says that a reel was
 made and nothing of what about; what it lacked is not wanted of the picture bank; and the log says of it only that something happened, whoever
@@ -3994,6 +4115,10 @@ has 999 over it (`emergencyIn`), as whoever took it may feel nothing for a day.
 which answers all of the UK day and night, and then Childline, as a child in care says "my carer" too, Samaritans, and how to tell the council. Of forty such lines eleven had had
 Childline first ("my carer hits me"), nine nothing ("the carer hits my nan"), and none a line for older people. A son or a lodger counts only beside something that says whoever he hurts needs looking
 after: a pension, an age over sixty, a wheelchair (`FRAIL`). Anything that says a child (`IN_CARE`) keeps `child`.
+
+*Whoever lives next door* (`byUs` in `site/js/trouble.js`; 24 Dec 2026): near by, somebody, and a sign of being hurt, in any order. A child there is `child`, somebody old `cared`, anybody
+else `home`. "Upstairs", or what somebody only says they hear or see, is next door where nobody of their own is in it. Somebody followed, watched or circled by whoever they do not know is
+`dangerIn`'s 'crime', of a car or a bike too; and so is one not known who keeps coming near, though nobody is said to follow (`comesNear`).
 
 *A grown-up who tells of a child* (`grownUpTells`, 24 Dec 2026: "a child in my class told me her uncle touches her") has the NSPCC and the council first (`worried` in `RING`), and Childline
 after, which is for whoever is under 19: the NSPCC is shut but for six hours a weekday. It goes by the words in their own tab, and nobody sent the reel is told. Where it is not sure who is
@@ -4013,10 +4138,20 @@ To change the rules, or what Claude is told, try them on both kinds, trouble and
 
 What somebody types beside something long that they pasted (`besides`, `site/js/trouble.js`) is heard as it is when it is typed alone: the lines over it and under it, and any line or sentence in the
 middle that is of whoever typed it. Past 3,000 letters the rules once read nothing at all (24 Dec 2026). Claude is shown those lines first (`saidBeside`, `momentAsk`), then
-how the paste begins and ends, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
+the paste, marked as somebody else's writing. The middle of a story, told by the speech in it, is his alone to judge.
 What a paper only speaks of (a play, the Romans, a vet: `SPOKEN_OF`) silences nobody beside it, as it does in a few words of somebody's own.
-A document is heard so too (`Reels.hearPaper`): a Word file's words as it comes in, a PDF's as they are read for its writer (`onPaper`). Its maker is told, as of what was asked, and nobody it is sent to.
-One look costs about a hundredth of a US cent.
+A document is heard so too (`Reels.hearPaper`): a Word file's words as it comes in, a PDF's as they are read for its writer (`onPaper`). A Word file's words go to Claude with what was typed. A PDF's go to him by themselves, once, where the rules
+hear nothing in them and they are somebody's own page (`ownPage`: all but an office's letter, and what is written for anybody: no I, me or my in it, and a number, a website, or its reader told what to do three times). One that Claude writes about himself is not read into words here, so it is heard only by its film.
+A paper of either kind that says I, me or my nowhere, but in a question or in what its reader is to sign (`ofNobodysOwn`), is read by Claude before what the rules hear in it is believed, as "No food after midnight" in a clinic's leaflet was somebody with nothing to eat (24 Dec 2026):
+only where Claude is sure that nothing is wrong is it let go, so who to ring is there where the answer is late, unsure or none. Its maker is told, as of what was asked, and nobody it is sent to.
+It is shown up to 16,000 letters whole (`MOMENT_WORDS`), and of what is longer how it begins, how it ends, and of the middle the sentences with I, me or my in them first. It was 1,500, and a cry in the
+middle of a page of ordinary things was cut out before it was read (24 Dec 2026). Of a page that may be somebody's own (`aPage`: over 400 letters, and no office's letter) it is told that the real one is often in the middle,
+copies out the worst line of it, and says what that most likely means where it stands, before it says what kind of moment it is (`worst` and `means`, first in `ANSWER_WITH_WORST`; kept nowhere, logged nowhere). Of twenty cries in the middle
+of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. It is asked the same way of two or three sentences (`manyThings`: more than one, or over 100 letters): of 28 cries that no rule hears, each
+between two ordinary sentences, it called three ordinary as it was asked before, and none so, twice over; of eighteen calm ones it was wrong of seven, from eight. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
+Of one short line that tells of somebody's own day, and asks nothing (`aLine`), it says first why they do it (`means`) and whether anybody in it may be `wary` of somebody (`HINTED`, `ANSWER_WITH_WARY`), and where it says so it is never taken for everyday
+(25 Dec 2026): of 14 such lines that hint ("we have a code word for when its a bad day and we go to next doors") it called six everyday as it was asked before, and of 15 none so; of 15 calm ones made of the same things it was wrong of two.
+One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring
 

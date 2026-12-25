@@ -760,6 +760,15 @@ describe('the till, as a visitor pays at it', () => {
     door.paused = () => true;
     assert.equal(await none(), 'paused');
     door.paused = () => false;
+    // and by the day's number of reels, which its door had never been asked about: sold ten more on a day with none left, and told so once paid (24 Dec 2026)
+    door.tries.perDay = 1;
+    assert.equal(await none(), undefined, 'one left');
+    door.tries.count('somebody');
+    assert.equal(await none(), 'stop');
+    door.tries.perDay = 0;
+    assert.equal(await none(), 'paused', 'no midnight changes what the owner has stopped');
+    door.tries.perDay = 1000;
+    assert.equal(await none(), undefined);
     money.stop = 5;
     assert.equal(await none(), 'stop');
     // on the clock in front of them, as the box says it: New York was told "from midnight", five hours after they could (24 Dec 2026)
@@ -1148,17 +1157,15 @@ describe('the till\'s words', () => {
   const plan = { name: 'Small', reels: 3, price: '£1' }, at = Date.parse('2027-01-31T12:00:00Z'), when = { now: at, zone: 'UTC' };
 
   it('say all of it before Pay is pressed: what, how much, when again, and how to stop', () => {
-    const { title, days, lines, by } = payingSays(plan, null, when);
+    const { title, days, lines } = payingSays(plan, null, when);
     assert.equal(title, '3 new reels a month');
     assert.deepEqual(days, [{ on: 'Today', price: '£1', gets: '3 new reels' }, { on: '28 February', price: '£1', gets: '3 more' }], 'a leaf off the calendar for each of the first two');
-    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Changed your mind\? Email us by 14\u00a0February and you get your £1 back\.$/, 'said after, with the day "Stop any time, in one press." (plansHtml)');
-    assert.equal(by, 'You pay on the next page, with Stripe. We never see your whole card number.');
+    assert.match(lines.join(' '), /^It is £1 a month until you do, and you keep the month you paid for\. Unused reels do not carry over\. Changed your mind\? Email us by 14\u00a0February and you get your £1 back\.$/, 'said after, with the day "Stop any time in your account." (plansHtml)');
     // somebody who pays already: a new month from today, with what is left of theirs taken off, from the card they pay with
     const moving = payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'on' }, when);
     assert.equal(moving.title, 'From 3 to 20 reels a month');
     assert.deepEqual(moving.days, [{ on: 'Today', price: '£2', gets: 'less what is left of your £1' }, { on: '28 February', price: '£2', gets: '20 more', was: '£1' }], 'the old price is crossed out: it is not taken as well');
     assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1', reels: 3, state: 'ends' }, when).days[1].was, undefined, 'one they have stopped was not going to be');
-    assert.equal(moving.by, '', 'paid there and then: its tick says from which card');
     assert.equal(moving.lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get what you pay today back.');
     assert.equal(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.65' }).lines.at(-1), 'Changed your mind? Email us by 14\u00a0February and you get your £1.65 back.', 'from this payment, however long they have paid');
     assert.deepEqual(payingSays({ name: 'Big', reels: 20, price: '£2' }, { price: '£1' }, { ...when, today: '£1.40' }).days[0], { on: 'Today', price: '£1.40', gets: '£2, less what is left of your £1' }, 'the sum itself, once it is known');
@@ -1190,25 +1197,25 @@ describe('the pages, with the till off and on', () => {
     assert.deepEqual([null, off, on].map((door) => [pagesAt(door)['/you'], pagesAt(door)['/plans']]), [[undefined, undefined], ['you', undefined], ['you', 'plans']]);
     assert.deepEqual([null, off, on].map((door) => sitemapXml(BASE, door).includes('/plans<')), [false, false, true]);
     assert.ok(!sitemapXml(BASE, on).includes('/you<'), 'and somebody\'s account is nobody\'s to find');
-    const html = page('plans', on), cards = html.split('<li class="plan" data-plan=').slice(1).map((card) => card.split('</li>')[0]);
-    assert.deepEqual(cards.map((card) => [/^"([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
-    assert.deepEqual(cards.map((card) => card.includes('Your name and logo at the end. Made first when it is busy.')), [false, true], 'what the big one gives, on it alone');
+    const html = page('plans', on), seats = html.split('<li class="seat').slice(1).map((seat) => seat.split('</li>')[0]), cards = seats.filter((seat) => seat.includes(' data-plan="'));
+    assert.deepEqual(cards.map((card) => [/data-plan="([^"]+)/, /data-price>([^<]+)/, /data-choose>Get (\d+)</].map((what) => what.exec(card)[1])), [['small', '£1', '3'], ['big', '£4', '9']]);
+    assert.deepEqual(cards.map((card) => [card.includes('Ends with your logo. First in the queue.'), card.includes('Stop any time.')]), [[false, true], [true, false]], 'what the big one gives, on it alone, and one short line on each');
     // seen for five seconds as a line of the list, three of eight knew there was a free one, and one where to press for it (24 Dec 2026)
-    assert.match(html, /<div class="plans-free for-out"><h2>2 free a month<\/h2><p>No card needed\.<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><\/div>\s*<div class="plans-more"><h2 class="for-out" id="plans-more">Want more\?<\/h2><p>Stop any time\.<\/p><\/div>\s*<ul class="plans" id="plans-list"/, 'the free ones first, on their own, for somebody signed out');
+    assert.match(seats[0], /^ for-out" data-seat="cat"><p class="seat-many"><b>2<\/b> reels<\/p><p class="seat-price"><strong>Free<\/strong> every month<\/p><a class="btn btn-gold" href="\/#make">Start free<\/a><p class="seat-more">No card\.<\/p>$/, 'the free ones first, for somebody signed out');
+    assert.deepEqual(seats.map((seat) => /data-seat="(\w+)"/.exec(seat)?.[1]), ['cat', 'cat', 'adult', 'child', undefined], 'each price is somebody\'s seat on the sofa');
+    // none of 22 readings of the prices alone said what is sold: a reel plays over them, with its question, which is there before any script (a test of our own, 24 Dec 2026)
+    assert.match(html, /<figure class="sofa-screen"><canvas width="107" height="61" aria-hidden="true"><\/canvas><figcaption>Why does popcorn pop\?<\/figcaption><\/figure>/);
+    assert.match(html, /<link rel="ahead" as="image" fetchpriority="high" href="[^"]*\/site\/art\/sofa\.png">\n<link rel="ahead" as="fetch" crossorigin fetchpriority="high" href="[^"]*\/site\/art\/wall-3\.films">\n<link rel="ahead"[\s\S]*<script type="module" src="[^"]*\/site\/js\/sofa\.js"><\/script>\n<script type="module" src="[^"]*\/site\/js\/main\.js">/, 'and everybody on it is asked for before the rest of the page is awake');
     // the numbers, the prices and the keys, and nothing about us: the money back, Stripe and who sells are said on the step before Pay, and in the terms (24 Dec 2026)
     const [pick, step] = html.split('id="plans-pick"')[1].split('id="till-pay"');
     assert.doesNotMatch(pick, /14 days|Stripe|who you buy|\bfilms?\b|<svg|<img/i);
-    assert.match(step, /Stop any time, in one press\./);
+    assert.match(step, /Stop any time in your account\./);
     assert.match(payingSays(on.till.plans[0]).lines.join(' '), /Changed your mind\? Email us by .+ and you get your £1\sback\./);
-    assert.match(payingSays(on.till.plans[0]).by, /Stripe/);
-    // the big words and the list stand side by side by the room there is in the reader's own letters, never by the browser's width: "month" was cut in two (24 Dec 2026)
-    const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    assert.match(css, /\n\.plans-page > \.wrap \{ container: plans \/ inline-size; display: flex; flex-wrap: wrap;/);
-    assert.match(css, /\n@container \(width < 28rem\) \{ :root\[data-font="opendyslexic"\] \.plan > p \{ grid-row: 2;/, 'and in OpenDyslexic, which is wider, the words go under sooner');
+    assert.doesNotMatch(step, /Stripe|whole card/, 'nor of the card there: the page after it is Stripe\'s own, and says so');
     assert.doesNotMatch(html, /\{\{|undefined/);
-    assert.match(page('you', on), /<span class="whole" data-plan-more><\/span> <span class="whole">Stop any time, in one press\.<\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
+    assert.match(page('you', on), /<span class="whole" data-plan-more><\/span><\/p>[\s\S]{0,120}<div class="you-ends"><a class="btn btn-gold you-offer" id="you-offer" href="\/plans">Get more reels<\/a>/);
     assert.doesNotMatch(page('you', on), /£|\$/, 'and no price written on it: what it costs comes with their own account');
-    assert.match(html, /id="plans-now" hidden data-styled><b><span data-plan-most>2<\/span><\/b><p>new reels a <span data-plan-period>month<\/span> <strong><span data-plan-name>Free<\/span><\/strong> <small>You have this now\.</, 'what somebody signed in has already, one of the same list, so not as well as it');
+    assert.match(html, /id="plans-now" data-seat="cat" hidden data-styled><p class="seat-many"><b data-plan-most>2<\/b> reels<\/p><p class="seat-price"><strong id="plans-now-price">Free<\/strong> <span id="plans-now-each">every month<\/span><\/p><p class="seat-have">You have this now\./, 'what somebody signed in has already, one of the same seats, so not as well as it');
     assert.doesNotMatch(page('you', off), /href="\/plans"|\{\{|undefined/);
   });
 

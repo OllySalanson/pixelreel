@@ -20,14 +20,14 @@ const YOURS = `<button class="btn btn-gold munch-yours" type="button"><span clas
  * as the rest are, and with nobody's name on it: "Feed me Dracula's letter" lost seven to one there, and whoever chose popcorn over "Dracula
  * got a letter" was puzzled by him. Whose it is, the letter says itself, in yellow, as it comes.
  */
-export const letterKeyHtml = (envelope) => `<button class="mynotes-try-one munch-ask" id="munch-ask" type="button">${envelope}<span>What does this letter want?</span></button>`;
+export const letterKeyHtml = (picture) => `<button class="mynotes-try-one has-film munch-ask" id="munch-ask" type="button">${picture}<span>What does this letter want?</span></button>`;
 
 /**
  * The letter, its button, and what it said, for {{letter}} on the home page: whole with no scripts, where nobody eats it. Beside it, his key for their
  * own: ten verdicts of a magazine's editors put the page higher with it, or left it where it was, and none lower (24 Dec 2026).
  */
 export const letterHtml = () => `<div class="hero-peek munch" id="munch">
-      <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
+      <img class="munch-page" src="/site/art/letter.webp" data-answer="/site/art/letter-answer.png" width="704" height="985" decoding="async" fetchpriority="low" loading="lazy" alt="Count Dracula\u2019s letter. A yellow note stuck over its heading says: Not yours. Phew. The rest is a page of small print about a fine.">
       <button class="munch-press" type="button"><span class="munch-key"><span class="munch-feed"><span class="sr-only">Reelie says: </span>Feed me <span>Dracula\u2019s letter</span></span><span class="munch-again">Again</span></span></button>
       <button class="munch-watch" type="button" data-reel="dracula-letter" data-fed-only hidden><span class="munch-play"><span>Watch it<span class="sr-only">, read aloud</span></span></span></button>
       <div role="status">

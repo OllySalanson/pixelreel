@@ -144,5 +144,6 @@ html[data-paper="night"] .fone { outline: var(--u) solid var(--line); outline-of
 }
 html[data-motion="off"] .fone * { animation: none; }
 @media (prefers-reduced-motion: reduce) { .fone * { animation: none; } }
+@media (forced-colors: active) { :is(.tap-key, .fone-key) > .px { background: #fffefa; } }   /* drawn in dark lines for paper: on a dark theme's black what to press could not be seen */
 @media (forced-colors: active) { .home-tile, .fone-says, .fone-list, .asks, .tap-key { border: 1px solid; } .fone-key.is-next { outline: 4px solid Highlight; } }
 @media print { .fone, .pocket-way { display: none !important; } }

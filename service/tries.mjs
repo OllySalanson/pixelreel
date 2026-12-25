@@ -64,3 +64,47 @@ export function tryPixels() {
   }
   return pixels;
 }
+
+/** How big a still of a drawn answer is, in its own pixels: one to a cell of the drawing it is taken from (answers/). */
+export const FILM = { wide: 107, high: 61 };
+
+/**
+ * Which scene of each drawn answer is its still on the examples' wall (npm run films), counted from 0: one big thing that says the question by
+ * itself. Chosen by eye with all of them side by side, and never the first, which keeps its top clear for the reel's name.
+ */
+export const TRY_FILMS = {
+  'how-do-bees-make-honey': 1, 'how-do-fireflies-glow': 5, 'how-do-supermarkets-get-you-to-buy-more': 4, 'how-do-the-holes-get-into-swiss-cheese': 4,
+  'how-do-touchscreens-feel-your-finger': 4, 'how-do-you-keep-cut-flowers-alive-longer': 5, 'how-do-you-make-a-strong-password': 1,
+  'how-do-you-open-a-stuck-jar': 3, 'how-do-you-stop-a-door-squeaking': 6, 'how-does-a-compass-know-where-north-is': 1,
+  'how-does-a-fridge-keep-cold': 4, 'how-does-a-heavy-ship-float': 5, 'how-does-a-key-know-its-own-lock': 2, 'how-does-a-plane-stay-up': 4,
+  'how-does-a-qr-code-still-work-when-torn': 6, 'how-does-a-toilet-flush-with-no-power': 2, 'how-does-a-whole-song-fit-in-a-phone': 6,
+  'how-does-autocorrect-guess-your-word': 2, 'how-does-noise-cancelling-work': 5, 'how-does-non-stick-stick-to-the-pan': 1,
+  'how-does-soap-actually-clean-things': 5, 'how-does-the-moon-move-the-sea': 1, 'how-does-wi-fi-get-through-walls': 1,
+  'how-does-your-phone-know-which-way-is-up': 1, 'what-actually-is-a-hiccup': 6, 'what-does-a-candle-flame-actually-burn': 4,
+  'what-if-you-fell-into-a-black-hole': 6, 'why-can-you-hear-the-sea-in-a-shell': 6, 'why-cant-a-country-just-print-more-money': 5,
+  'why-cant-you-tickle-yourself': 5, 'why-do-bananas-ripen-everything-near-them': 3, 'why-do-cables-tangle-themselves': 4,
+  'why-do-cut-apples-go-brown': 6, 'why-do-eggs-go-hard-when-you-boil-them': 4, 'why-do-flamingos-stand-on-one-leg': 6,
+  'why-do-kettles-go-quiet-before-they-boil': 5, 'why-do-old-books-smell-so-good': 6, 'why-do-onions-make-you-cry': 5,
+  'why-do-paper-cuts-hurt-so-much': 5, 'why-do-plane-windows-have-a-tiny-hole': 6, 'why-do-songs-get-stuck-in-your-head': 1,
+  'why-do-stars-twinkle': 4, 'why-do-traffic-jams-come-from-nowhere': 2, 'why-do-your-feet-get-pins-and-needles': 3, 'why-do-zebras-have-stripes': 4,
+  'why-does-chilli-feel-hot': 3, 'why-does-cling-film-cling': 6, 'why-does-honey-never-go-off': 1, 'why-does-ice-cream-give-you-brain-freeze': 1,
+  'why-does-mint-taste-cold': 5, 'why-does-popcorn-pop': 4, 'why-does-shaken-cola-explode': 4, 'why-does-toothpaste-ruin-orange-juice': 5,
+  'why-does-turning-it-off-and-on-again-work': 1, 'why-does-your-tummy-rumble': 3, 'why-dont-microwaves-heat-the-plate': 4,
+  'how-do-pigeons-find-their-way-home': 5, 'how-does-a-phone-know-its-your-face': 1, 'why-do-boomerangs-come-back': 2,
+  'why-do-wheels-spin-backwards-in-films': 6, 'why-does-the-tower-of-pisa-lean': 6, 'why-dont-satellites-fall-down': 3, 'why-dont-spiders-stick-to-their-own-webs': 6, 'why-is-the-sea-salty': 2,
+  'why-is-space-dark-if-the-sun-is-so-bright': 4, 'how-do-you-spot-a-fake-email': 2, 'why-do-you-walk-in-and-forget-why': 4,
+  'what-actually-is-inflation': 1, 'why-do-you-jolt-awake-as-you-fall-asleep': 3, 'why-does-time-speed-up-as-you-get-older': 3,
+  'how-do-banks-make-money-from-savings': 4, 'what-actually-is-the-cloud': 1, 'how-does-a-small-debt-grow-so-big': 1,
+  'how-does-insurance-make-any-money': 1, 'how-does-a-phone-charge-with-no-wire': 2,
+  'how-did-people-wake-before-alarm-clocks': 4, 'how-do-vending-machines-know-a-coin': 4, 'how-do-they-get-the-caffeine-out-of-coffee': 5,
+  'how-does-a-video-call-cross-the-ocean': 6, 'why-is-a-banknote-worth-anything': 4
+};
+
+/** The name a thing to try goes by in answers/. */
+export const filmName = (words) => words.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-');
+
+/** The still of a thing to try, out of its own film: { name, scene }, or null where its answer is not drawn yet. */
+export function filmOf(words) {
+  const name = filmName(words);
+  return Object.hasOwn(TRY_FILMS, name) ? { name, scene: TRY_FILMS[name] } : null;
+}
