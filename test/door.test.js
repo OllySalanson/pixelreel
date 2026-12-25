@@ -11,7 +11,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { accountIdOf, Accounts, AccountError, EMAIL_SAYS, emailOf, mailable, MailBudget, meantBy, Sessions, SignIns, signInSender, THROWAWAY, wayIdOf } from '../service/accounts.mjs';
 import { FirestoreDb, fromFields, MemoryDb, Records, toFields } from '../service/db.mjs';
-import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf } from '../service/door.mjs';
+import { ACCOUNTS_PER_CONNECTION, allowanceOf, connectionOf, Door, doorSettings, MADE_COOKIE, madeOn, poundsOf, UNREAD_A_DAY, UNREAD_PER_CONNECTION } from '../service/door.mjs';
 import { backOf, createGoogle, GOOGLE_COOKIE } from '../service/google.mjs';
 import { Handover } from '../service/handover.mjs';
 import { EachDay, RateLimit, triesPerDay } from '../service/limits.mjs';
@@ -27,7 +27,8 @@ import { createFacebook, PENDING_COOKIE, tripCookie } from '../service/ways.mjs'
 import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
-import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
+import { starters as drawnStarters } from '../scripts/starters-art.mjs';
+import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, OUT_SAYS, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor, UNSURE_SAYS } from '../site/js/door.js';
 import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
@@ -303,6 +304,17 @@ describe('sign-in links', () => {
     assert.doesNotMatch(JSON.stringify([...db.docs.values()]), /example\.org|Jo@/i);
     assert.equal(await signIns.byLink(code), 'jo@example.org');
     await assert.rejects(signIns.byLink(code), { message: EMAIL_SAYS.used }, 'once, and used again it says so');
+  });
+
+  it('sign in the address they were sent to and no other, whatever is put together out of two of them', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now });
+    const old = (await signIns.ask(emailOf('jo@example.org'))).code;
+    assert.equal(await signIns.byLink(old), 'jo@example.org');
+    now += 86_400_000;
+    const { code } = await signIns.ask(emailOf('eve@example.org')), [id, secret] = code.split('.');
+    assert.equal(await signIns.byLink([id, secret, old.split('.')[2]].join('.')), null, 'one link with the address of another');
+    assert.equal(await signIns.byLink(code), 'eve@example.org', 'and as it was sent it works');
   });
 
   it('work only as sent, for half an hour, and the number five tries at most', async () => {
@@ -995,7 +1007,7 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
       write = async () => { await held; return writes; };
       const { id } = await (await post('/try', { about: 'tea' }, cookie)).json();
       assert.equal(await made(), count + (state === 'failed' ? 1 : 0));
-      assert.equal(await old.server.finish(20, 4000), 0);
+      assert.equal(await old.server.finish(20, 30_000), 0);   // over as soon as it is taken: on a busy computer four seconds were too few, twice in five (25 Dec 2026)
       assert.deepEqual([old.money.reels.has(id), fresh.money.reels.has(id)], [false, true], 'the copy that writes it holds what it may cost');
       go();
       await fresh.server.written();
@@ -1237,6 +1249,7 @@ describe('the website with the front door on', () => {
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));
     assert.equal(JSON.parse(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8')).scenes.length, STARTERS.length);
+    assert.ok(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8') === drawnStarters(), 'each as its program draws it: npm run starters-art');
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n:root\[data-account="in"\]\[data-left="none"\] #make > \.front-watch \{ display: grid; \}/);
     const watch = /<ul class="starters front-watch"[\s\S]*?<\/ul>/.exec(home)[0];
@@ -1765,9 +1778,87 @@ describe('the website with the front door on', () => {
     });
   });
 
+  // The line dropped just as Yes, delete it was pressed: the account went, and its page said "Your account is still here." and lost the list of every reel they had left up (25 Dec 2026)
+  describe('an account deleted, whose answer never came', () => {
+    const soon = () => new Promise((done) => { setTimeout(done, 60); }), reel = { id: 'abcdefghijklmnopqrstuv', title: 'Why the sky is blue', name: '', key: 'its-key', made: 1000, seen: 0 };
+    /** The page of somebody signed in with one reel: what comes of `work`, where /account answers as `later` says once closing was asked for, and that as `close` does. */
+    const after = async ({ later, close = () => { throw new TypeError('Failed to fetch'); }, marked = null, seen = 'in', work = (front) => front.leave({ closing: true }) }) => {
+      let asked = Boolean(marked);
+      const page = accountPage((path) => { if (path === '/account/close') { asked = true; return close(); } return path === '/account' && asked ? later() : signedInAnswer(path); }, { seen });
+      try {
+        page.stored.set('pixelreel-mine', JSON.stringify([reel]));
+        page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [reel.id], gone: [], at: Date.now() }));
+        if (marked) page.stored.set('pixelreel-to-close', JSON.stringify({ of: marked, at: Date.now() }));
+        const front = startDoor();
+        await soon();
+        const said = await work(front);
+        await soon();
+        return { said, reels: JSON.parse(page.stored.get('pixelreel-mine')).length, shown: page.shownIn(), marked: page.stored.has('pixelreel-to-close') };
+      } finally {
+        page.put();
+      }
+    };
+    const closed = () => Response.json({ signedIn: false, closed: 'jo' }), out = () => Response.json({ signedIn: false }), lost = () => { throw new TypeError('Failed to fetch'); };
+    const deleted = { said: { out: true, closed: true, unheard: true, said: OUT_SAYS.close }, reels: 1, shown: 'out', marked: false };
+
+    it('is said to be deleted, and leaves their reels on the device, once the service says so', async () => {
+      assert.deepEqual(await after({ later: closed }), deleted);
+      assert.deepEqual(await after({ later: closed, close: () => new Response('<p>Blocked</p>') }), deleted, 'nor a page of somebody else\'s, in the place of the answer');
+    });
+
+    it('is never said to be there, or gone, where nobody can say which', async () => {
+      for (const later of [lost, out]) {
+        const { said, reels, marked } = await after({ later });
+        assert.deepEqual([said, reels, marked], [{ out: false, said: UNSURE_SAYS }, 1, true]);
+      }
+    });
+
+    it('is said to be deleted where Yes is pressed again, and not to somebody who never pressed it here', async () => {
+      const again = { close: () => Response.json({ error: CLOSE_NOT_IN_SAYS, signedIn: false, closed: 'jo' }, { status: 401 }), later: () => signedInAnswer('/account') };
+      assert.deepEqual(await after({ ...again, marked: 'jo' }), deleted);
+      const { said, reels } = await after(again);
+      assert.deepEqual([said, reels], [{ out: true, said: CLOSE_NOT_IN_SAYS }, 0]);
+    });
+
+    it('leaves the reels on the device Yes was pressed on as another page finds it out, and takes them off any other', async () => {
+      const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', MIN = 60_000;
+      const opened = async (answer, ago, { of = 'jo', userAgent = '' } = {}) => {
+        const page = accountPage(answer, { seen: 'in', userAgent });
+        try {
+          page.stored.set('pixelreel-mine', JSON.stringify([reel]));
+          page.stored.set('pixelreel-mine-with', JSON.stringify({ of: 'jo', ids: [reel.id], gone: [], at: Date.now() }));
+          if (ago !== null) page.stored.set('pixelreel-to-close', JSON.stringify({ of, at: Date.now() - ago }));
+          startDoor();
+          await soon();
+          return JSON.parse(page.stored.get('pixelreel-mine')).filter(({ key }) => key).length;
+        } finally {
+          page.put();
+        }
+      };
+      assert.deepEqual([await opened(closed, MIN), await opened(closed, 20 * 60 * MIN, { userAgent: phone })], [1, 1], 'a moment ago, or on their own phone, the next day');
+      assert.equal(await opened(closed, null), 0, 'a library\'s computer, left signed in');
+      assert.equal(await opened(closed, 11 * MIN), 0, 'or one where Yes came to nothing, and they deleted it at home: whoever sits down next has no key to a reel of theirs');
+      assert.equal(await opened(closed, MIN, { of: 'another' }), 0, 'nor by a press of somebody else\'s');
+      assert.equal(await opened(() => Response.json({ signedIn: false, elsewhere: true }), MIN), 0, 'signed out on another device is not deleted');
+      assert.equal(await opened(out, 2 * MIN), 0, 'nor is signed out');
+    });
+
+    it('forgets a Yes that came to nothing, once the account is seen to be there long after', async () => {
+      const page = accountPage(signedInAnswer, { seen: 'in' });
+      try {
+        page.stored.set('pixelreel-to-close', JSON.stringify({ of: 'jo', at: Date.now() - 11 * 60_000 }));
+        startDoor();
+        await soon();
+        assert.equal(page.stored.has('pixelreel-to-close'), false);
+      } finally {
+        page.put();
+      }
+    });
+  });
+
   // phones hunt F2, 18 Dec 2026: Sign out pressed with no signal said nothing went wrong, and the account stayed signed in on
   // that phone for the next person to use. Deleting the account was the same (delete.js)
-  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is still here.']]) {
+  for (const [closing, path, line] of [[false, '/account/out', 'You are still signed in.'], [true, '/account/close', 'Your account is not deleted yet. Try again in a minute.']]) {
     const what = closing ? 'Yes, delete it' : 'Sign out';
     for (const [why, online, answer, first] of [
       ['with no signal', false, () => { throw new TypeError('Failed to fetch'); }, 'You are not online.'],
@@ -3025,6 +3116,31 @@ describe('a new reel through the front door', () => {
     }
   });
 
+  it('gives a whole class on one connection theirs back where one link its teacher gave could not be read, an account so many a day, and counts any more', async () => {
+    const at = { 'x-forwarded-for': '192.0.2.83' }, shut = () => new TryError('That page could not be read.', { unread: true }), dark = () => new TryError('It is too dark to read.', { blank: true, wont: true });
+    const back = async (why) => {
+      answers = [why];
+      const asked = await ask({ ...at, 'x-reel-check': token() });
+      assert.equal(asked.status, 200);
+      await written();
+      return (await reels.status((await asked.json()).id)).givenBack === true;
+    };
+    assert.ok(UNREAD_PER_CONNECTION >= 35, 'a class, and a few more');
+    // the first and the last of the class through the door itself, and the others asked for alone: forty reels here spent the day's money of the tests after this one
+    for (let i = 0; i < UNREAD_PER_CONNECTION; i++) assert.equal(i < 4 || i > UNREAD_PER_CONNECTION - 3 ? await back(i % 2 ? shut() : dark()) : door.mayGoBack({ caller: at['x-forwarded-for'] }), true, `${i}`);
+    assert.equal(await back(dark()), false);
+    assert.equal(await back(shut()), false, 'links and photos together');
+    assert.equal(await back(new TryError('Try again.', { blank: true })), true, 'one that failed through no doing of theirs still goes back');
+    answers = [dark()];
+    const other = await ask({ 'x-forwarded-for': '192.0.2.84', 'x-reel-check': token() });
+    await written();
+    assert.equal((await reels.status((await other.json()).id)).givenBack, true, 'and nobody else is held to it');
+    // an account has its own, whoever else is on its connection, and wherever it goes
+    const mine = { account: 'a'.repeat(32), caller: '192.0.2.83' };
+    for (let i = 0; i < UNREAD_A_DAY; i++) assert.equal(door.mayGoBack(i % 2 ? mine : { ...mine, caller: '192.0.2.85' }), true, `${i}`);
+    assert.deepEqual([mine, { ...mine, caller: '192.0.2.86' }, { ...mine, account: 'b'.repeat(32) }].map((one) => door.mayGoBack(one)), [false, false, true]);
+  });
+
   it('signs somebody in with an emailed link or its number, never to a throwaway address', async () => {
     const at = { 'x-forwarded-for': '192.0.2.90' };
     mails.length = 0;
@@ -3225,6 +3341,22 @@ describe('a new reel through the front door', () => {
     assert.deepEqual([again.to, (await whoIs(again.account)).email], ['/r/abc#in=facebook', 'gus@example.org'], 'one press from then on');
   });
 
+  it('gives a company\'s sign-in left half way to nobody who signs in with their email after, and forgets it as somebody signs out', async () => {
+    // a computer two people use: one stopped at "prove it is yours", and the other signed in with a link of their own
+    const at = { 'x-forwarded-for': '192.0.2.118' };
+    await door.accounts.signIn(emailOf('wren@example.org'), 'email');
+    const left = await byFacebook({ id: '508', email: 'wren@example.org' }, { at });
+    assert.ok(left.pending);
+    mails.length = 0;
+    await post('/account/email', { email: 'wren@example.org', check: token('email') }, at);
+    const signed = await post('/account/in', { email: 'wren@example.org', number: /\b(\d{6})\b/.exec(mails[0].text)[1] }, { ...at, cookie: left.pending });
+    assert.equal(signed.status, 200);
+    assert.equal((await db.get(`accounts/${wayIdOf('facebook', '508')}`))?.data.to, undefined, 'whoever pressed Facebook has no way in to it');
+    assert.equal((await byFacebook({ id: '508', email: 'wren@example.org' }, { at })).account, null, 'and is asked to prove it again');
+    const out = await post('/account/out', {}, { ...at, cookie: `${cookieOf(signed, 'pixelreel_account')}; ${left.pending}` });
+    assert.equal(cookieOf(out, PENDING_COOKIE), `${PENDING_COOKIE}=`);
+  });
+
   it('has an address a company gave proved from the account\'s own page, and no emails or prices until it is', async () => {
     const at = { 'x-forwarded-for': '192.0.2.114' };
     const signed = await byFacebook({ id: '504', email: 'ivy@example.org' }, { at }), cookie = signed.account, me = await whoIs(cookie);
@@ -3403,12 +3535,16 @@ describe('a new reel through the front door', () => {
     await post('/account/email', { email: 'max@example.org', check: token('email') }, at);
     const signed = await post('/account/in', { code: /#signin=([\w.-]+)/.exec(mails[0].text)[1] }, at);
     const account = cookieOf(signed, 'pixelreel_account');
+    const { of: mark } = await (await fetch(`${local}/account`, { headers: { cookie: account } })).json();
+    assert.match(mark, /^[0-9a-f]{16}$/);
     const closed = await post('/account/close', {}, { ...at, cookie: account });
     assert.equal(closed.status, 200);
     // tabs hunt F4, 18 Dec 2026: pressed in a tab signed out elsewhere, it answered as if it had closed the account, and kept it
     for (const cookie of [account, undefined]) {
       const again = await post('/account/close', {}, { ...at, ...(cookie ? { cookie } : {}) });
-      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }], 'with no account signed in, it is refused');
+      assert.deepEqual([again.status, await again.json()], [401, { error: CLOSE_NOT_IN_SAYS, signedIn: false, ...(cookie ? { closed: mark } : {}) }], 'with no account signed in, it is refused; and whoever was in as it went is told that it has, as its answer may never have come');
+      const seen = await (await fetch(`${local}/account`, { headers: cookie ? { cookie } : {} })).json();
+      assert.deepEqual([seen.signedIn, seen.closed], [false, cookie ? mark : undefined]);
     }
     const out = await post('/account/out', {}, { ...at, cookie: account });
     assert.match(out.headers.getSetCookie()[0], /^pixelreel_account=; .*Max-Age=0/);

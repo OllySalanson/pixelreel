@@ -130,7 +130,7 @@
 {"name":"monstera","says":"a house plant with big holey leaves","words":["swiss cheese plant","cheese plant","monstera plant","monstera deliciosa","monstera houseplant"]}
 {"name":"cress","says":"a tray of cress seedlings","words":["mustard and cress","cress seedlings","tray of cress","cress tray","cress sprouts"]}
 {"name":"catkin","says":"a twig of hazel catkins","words":["catkins","lambs tails","hazel catkin","catkin twig","hazel twig with catkins"]}
-{"name":"stoma","says":"a stoma, a tiny breathing pore in a leaf","words":["stomata","leaf pore","stomate","stomatal pore"]}
+{"name":"leaf-pore","says":"a stoma, a tiny breathing pore in a leaf","words":["stomata","stomate","stomatal pore"]}
 {"name":"puffball","says":"a puffball puffing out its spores","words":["puffball mushroom","puffball fungus","puffball releasing spores"]}
 {"name":"apple-pip","says":"some small brown apple pips","words":["apple seeds","apple seed","apple pips"]}
 {"name":"autumn-leaf","says":"an orange and red leaf that has turned in autumn","words":["fall leaf","autumnal leaf","autumn coloured leaf","autumn colored leaf"]}

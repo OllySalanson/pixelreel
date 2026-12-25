@@ -1909,7 +1909,7 @@ function labelSize(px, label, room) {
 export const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
 
 /** Whether the plain card `th` stands still and whole at `t`, so that its name is written on it (namedCard) and nothing under it. */
-const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
+const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && t < th.gone && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
 
 /** The plain card `th` with its name written on it, as wide as that needs in `room`: blank, with its name under it, it looked like a picture that had failed to load. */
 function namedCard(px, th, room) {
@@ -2656,7 +2656,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const named = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  const named = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && t < th.gone && th.pose.labelled || isNamedCard(t, th));
   // one on its way past another goes without its label until it is clear of it: both had to shrink and break onto two
   // lines as they met, and a girl walking past a giraffe was named "Year Zoo 4" (24 Dec 2026)
   const level = (th) => th.base ?? th.feet, between = (x, [a, b]) => x > Math.min(a, b) && x < Math.max(a, b);

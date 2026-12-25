@@ -18,6 +18,12 @@ const shown = (is, say, { label, title } = {}) => {
 };
 
 describe('a word with two meanings', () => {
+  it('shows no pore of a leaf, coral, wire or air hose for what a hospital means, and no rat for the rates', () => {
+    for (const word of ['stoma', 'Your stoma', 'polyp', 'polyps', 'coil', 'breathing tube', 'rates', 'fines']) assert.equal(bank.find(word)?.name ?? null, null, word);   // a plain card with the word on it, which is honest
+    assert.equal(bank.find('stomata').name, 'leaf-pore', 'and a leaf has its own');
+    for (const [many, one] of [['boxes', 'box'], ['foxes', 'fox'], ['tomatoes', 'tomato'], ['tubes', 'tube'], ['cubes', 'cube']]) assert.equal(bank.find(many)?.name, bank.find(one)?.name, many);
+  });
+
   it('is what the words said with it make it, both ways round', () => {
     for (const [word, say, is] of [
       // 23 Dec 2026: a tutor's "Year 8 pupil" was a giant eyeball in four reels out of four
@@ -43,6 +49,35 @@ describe('a word with two meanings', () => {
       ['cap', 'He pulled his cap down against the sun.', 'cap'],
       ['cap', 'Screw the cap back on the bottle.', 'bottle-top'],
       // 24 Dec 2026: and eight more that would have been as silly, asked of every picture with a one-word name
+      // 25 Dec 2026: and what a letter from the hospital, the council, the bank or the court says
+      ['tablet', 'Order your tablets in the NHS app.', 'pill'],
+      ['tablet', 'Swipe across the screen of the tablet.', 'tablet-computer'],
+      ['gown', 'Before the operation you put on a gown.', 'hospital-gown'],
+      ['gown', 'She crosses the stage in a black gown to get her degree.', 'gown'],
+      ['mask', 'You breathe the gas through a mask until you are asleep.', 'oxygen-mask'],
+      ['code', 'The bank will never ask for the code it texted you.', 'verification-code'],
+      ['code', 'A programmer writes code in Python.', 'computer-code'],
+      ['gas', 'You used more gas than you paid for, so your bill went up.', 'gas-meter'],
+      ['vat', 'They add VAT to the bill.', 'receipt'],
+      ['seal', 'The court puts its seal on the order.', 'wax-seal'],
+      ['seal', 'A seal dives under the ice for fish.', 'seal'],
+      ['statement', 'The witness signs a statement for the police.', 'document'],
+      ['statement', 'Look at your statement for a payment you do not know.', 'bank-statement'],
+      ['post', 'Send it back by post, or online.', 'letter'],
+      ['post', 'Her post online got a thousand likes.', 'social-media-post'],
+      ['cap', 'The benefit cap limits how much you can get.', 'stop-sign'],
+      ['portal', 'Upload it on the council portal.', 'browser-window'],
+      ['plan', 'A payment plan lets you clear the arrears each month.', 'calendar'],
+      ['plan', 'The architect draws a plan of the house.', 'blueprint'],
+      ['leave', 'Tell your employer when your maternity leave starts.', 'calendar'],
+      ['coach', 'Your work coach at the jobcentre will ring you.', 'person'],
+      ['coach', 'The coach leaves Victoria at nine for Leeds.', 'coach'],
+      ['clamp', 'They put a clamp on the wheel of the car.', 'car'],
+      ['date', 'The date of your hearing is in the letter.', 'calendar'],
+      ['date', 'A date is a sweet fruit from a palm.', 'dates'],
+      ['test', 'The hearing test takes ten minutes.', 'ear'],
+      ['pin', 'Never tell anybody your PIN.', 'password-box'],
+      ['tick', 'Pull the tick out with tweezers, near the bite.', 'biting-tick'],
       ['bag', 'Bring the bag and your receipt back to the shop.', 'carrier-bag'],
       ['bag', 'Send one book to school in a named bag.', 'tote-bag'],
       ['mask', 'Wear a mask if you have a cough.', 'face-mask'],
@@ -158,6 +193,13 @@ describe('a word with two meanings', () => {
     const senses = (name) => bank.senses(name).map(({ is }) => is), known = new Set(['factory', 'computer']);
     const of = (use, ...more) => swapsIn({ swaps: [{ scene: 1, picture: 1, use }] }, raw, known, ...more).map(({ to }) => to);
     assert.deepEqual([of('factory', senses), of('computer', senses), of('factory')], [['factory'], [], []]);
+  });
+
+  it('may be swapped for what its label means, though the picture has that word in its own name', () => {
+    // "Tablets" on a tablet computer was held to be right, as "tablet" is a word of its name (25 Dec 2026)
+    const raw = reel('Take two of them a day.', [{ id: 'a', is: 'tablet-computer', spot: 'middle', label: 'Tablets' }]), senses = (name) => bank.senses(name).map(({ is }) => is);
+    const of = (use) => swapsIn({ swaps: [{ scene: 1, picture: 1, use }] }, raw, new Set(['pill', 'computer']), senses).map(({ to }) => to);
+    assert.deepEqual([of('pill'), of('computer')], [['pill'], []]);
   });
 
   it('is named to the writer as the thing the visitor means', () => {
