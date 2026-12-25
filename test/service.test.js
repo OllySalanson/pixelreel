@@ -3402,6 +3402,16 @@ describe('the service over HTTP', async () => {
     assert.ok(all > 90, `${all} scripts`);
   });
 
+  it('sends one of its own reels to the player inside a chat squeezed, and nothing again to whoever has it', async () => {
+    const at = `${local}/watch/volcano/play.json`, packed = await fetch(at, { headers: { 'accept-encoding': 'br' } }), plain = await fetch(at, { headers: { 'accept-encoding': 'identity' } });
+    assert.deepEqual([packed.headers.get('content-encoding'), plain.headers.get('content-encoding'), packed.headers.get('vary'), packed.headers.get('access-control-allow-origin')], ['br', null, 'accept-encoding', '*']);
+    const whole = Number(plain.headers.get('content-length')), sent = Number(packed.headers.get('content-length'));
+    assert.ok(sent < whole / 2, `${sent} of ${whole} bytes`);
+    assert.deepEqual(await packed.json(), await plain.json());
+    const again = await fetch(at, { headers: { 'if-none-match': packed.headers.get('etag') } });
+    assert.deepEqual([again.status, await again.text()], [304, '']);
+  });
+
   it("serves the site's files, and nothing else in the project", async () => {
     const css = await fetch(`${local}/site/css/site.css`, { headers: { 'accept-encoding': 'gzip' } });
     assert.equal(css.status, 200);
