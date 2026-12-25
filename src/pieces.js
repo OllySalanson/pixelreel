@@ -6,8 +6,8 @@
 const NUM = "\\d+(?:[.,'\u2019]\\d+)*";
 const at = (source) => new RegExp(source, 'iuy');
 const URL = at('(?:https?:\\/\\/)?[\\p{L}\\p{N}][\\p{L}\\p{N}-]{0,40}(?:[.@][\\p{L}\\p{N}-]{1,40}){1,5}(?:\\/[^\\s,;]{0,80}[^\\s,;.!?)])?');
-const WORD = at("\\p{L}[\\p{L}\\p{M}\\p{N}]*(?:['\u2019&](?!s(?![\\p{L}\\p{N}]))[\\p{L}\\p{N}]+)*"), WHOSE = at("['\u2019]s(?![\\p{L}\\p{N}])");   // "Green's" is Green, and whose it is
-const RAW = at('\\d+(?:\\/\\d+)+'), CODED = at('\\d+(?!st\\b|nd\\b|rd\\b|th\\b)(\\p{L}+)[\\p{L}\\p{N}]*'), NUMBER = at(`(${NUM})(st|nd|rd|th)?(?![\\p{N}])`), PERCENT = at(`(${NUM})(\\s?%|\\s?per ?cent(?![\\p{L}]))`);
+const WORD = at("\\p{L}[\\p{L}\\p{M}\\p{N}]*(?:(?:['\u2019](?!s(?![\\p{L}\\p{N}]))|&)[\\p{L}\\p{N}]+)*"), WHOSE = at("['\u2019]s(?![\\p{L}\\p{N}])");   // "Green's" is Green, and whose it is
+const RAW = at('\\d+(?:\\/\\d+)+|\\d*(?!\\d)\\p{N}+'), CODED = at('\\d+(?!st\\b|nd\\b|rd\\b|th\\b)(\\p{L}+)[\\p{L}\\p{N}]*'), NUMBER = at(`(${NUM})(st|nd|rd|th)?(?![\\p{N}])`), PERCENT = at(`(${NUM})(\\s?%|\\s?per ?cent(?![\\p{L}]))`);
 const SIGNED = at(`(\\p{Sc})\\s?(${NUM})`), SUM = at(`(${NUM})(\\s?[\u00a3\u20ac](?!\\d)|\\s(?:pounds?|quid)(?! (?:of|in weight)\\b)(?![\\p{L}\\p{N}])|\\s(?:euros?|dollars?|pence)(?![\\p{L}\\p{N}])|p(?![\\p{L}\\p{N}]))`);
 const CLOCK = at('(\\d{1,2})([:.])([0-5]\\d)(\\s?[ap](?:m|\\.\\s?m\\.?))(?![\\p{L}\\p{N}])'), HOUR = at('(\\d{1,2})(\\s?[ap](?:m|\\.\\s?m\\.?))(?![\\p{L}\\p{N}])'), TIME = at('(\\d{1,2})(:)([0-5]\\d)(?![\\d:])');
 const GROUP = at('([ -])(\\(?\\d+\\)?)(?!\\d|[.,:/]\\d|\\s?%|[\\p{L}])'), FIRST = at('\\+?\\(?\\d+\\)?(?!\\d|[.,:/]\\d|\\s?%|[\\p{L}])');
@@ -60,10 +60,10 @@ export function piecesOf(text) {
   const said = String(text ?? ''), pieces = [], weighed = /\bweigh|\bstone\b|\blbs?\b/i.test(said);
   for (let i = 0; i < said.length;) {
     const read = (pattern) => { pattern.lastIndex = i; return pattern.exec(said)?.[0]; };
-    if (/[^\p{L}\p{N}\p{Sc}+(\u2013'\u2019-]/u.test(said[i])) { i++; continue; }
-    const figure = /[\d+(\p{Sc}]/u.test(said[i]) ? figureAt(said, i, weighed) : null, word = figure ? null : /\p{L}/u.test(read(URL) ?? '') ? read(URL) : read(WORD) ?? read(WHOSE);
+    if (/[^\p{L}\p{N}\p{Sc}+&(\u2013'\u2019-]/u.test(said[i])) { i++; continue; }
+    const figure = /[\p{N}+(\p{Sc}]/u.test(said[i]) ? figureAt(said, i, weighed) : null, word = figure ? null : /\p{L}/u.test(read(URL) ?? '') ? read(URL) : read(WORD) ?? (/\p{L}/u.test(said[i - 1] ?? '') ? read(WHOSE) : undefined) ?? (/^&(?![\p{L}\p{N}])/u.test(said.slice(i, i + 2)) ? '&' : undefined);
     if (figure) pieces.push({ ...figure, at: i, end: i + figure.text.length });
-    else if (word) pieces.push({ kind: 'word', text: word, key: word.toLowerCase().replace(/\u2019/g, "'"), at: i, end: i + word.length });
+    else if (word) pieces.push({ kind: 'word', text: word, key: word === '&' ? 'and' : word.toLowerCase().replace(/\u2019/g, "'"), at: i, end: i + word.length });
     else if (/[\u2013-]/.test(said[i]) && pieces.at(-1) && pieces.at(-1).kind !== 'word' && !said.slice(pieces.at(-1).end, i).trim() && /^\s*[\d\p{Sc}]/u.test(said.slice(i + 1, i + 9))) pieces.push({ kind: 'word', text: said[i], key: 'to', dash: true, at: i, end: i + 1 });
     i = figure || word ? pieces.at(-1).end : i + 1;
   }
@@ -81,10 +81,12 @@ export function piecesOf(text) {
 }
 
 /** What a word is as one of a thing, so that "day" is "days", and a month by its first three letters. */
-const MONTH = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:t|uary|ruary|ch|il|e|y|ust|tember|ober|ember)?$/;
-const oneOf = (word) => MONTH.exec(word)?.[1] ?? (/^lbs?$/.test(word) ? 'pound' : null) ?? (word.length > 4 && word.endsWith('ies') ? `${word.slice(0, -3)}y` : word.replace(/s$/, ''));
+const MONTH = /^(?=(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)$)(\w{3})/;
+/** And as it is written short: "30 min" is of the 30 minutes that are said. */
+const SHORT = new Map(Object.entries({ lb: 'pound', sec: 'second', min: 'minute', hr: 'hour', wk: 'week', mth: 'month', yr: 'year', km: 'kilometre', m: 'metre', cm: 'centimetre', mm: 'millimetre', ft: 'foot', feet: 'foot', inches: 'inch', kg: 'kilogram', kilo: 'kilogram', g: 'gram', mg: 'milligram', l: 'litre', ml: 'millilitre', people: 'person', pill: 'tablet' }));
+const oneOf = (word) => { const one = word.length > 4 && word.endsWith('ies') ? `${word.slice(0, -3)}y` : word.replace(/s$/, ''); return MONTH.exec(word)?.[1] ?? SHORT.get(word) ?? SHORT.get(one) ?? one; };
 /** What is counted so often that a number of one is never a number of another: 5 days are no 5 tablets. */
-const COUNTED = new Set(('second minute min hour hr day night week wk fortnight month year yr time people person adult child kid tablet pill dose spoon teaspoon tablespoon cup glass drop puff unit gram kilogram kilo kg g mg ml litre l mile km kilometre metre m cm mm inch foot feet stone lb pound ' +
+const COUNTED = new Set(('second minute hour day night week fortnight month year time person adult child kid tablet dose spoon teaspoon tablespoon cup glass drop puff unit gram kilogram milligram millilitre litre mile kilometre metre centimetre millimetre inch foot stone pound ' +
   'degree calorie kcal step room floor page question point child payment letter visit jan feb mar apr may jun jul aug sep oct nov dec').split(' '));
 /** The word beside number `i` of `pieces` that says what it counts, or is the month it is a day of: { of, glued }. */
 export function countedBy(pieces, i) {
@@ -116,8 +118,9 @@ const dayHalf = (time) => letter(time.half || time.day);
 const DAY = /^(mon|tue|wed|thu|fri|sat|sun)(?:s|rs?|nes|ur)?(?:day)?$/;
 function shortFor(pieces, j) {
   const { key, text } = pieces[j], after = pieces[j + 1], figure = [pieces[j - 1], after].some((one) => one && one.kind !== 'word');
-  if (!/^\p{Lu}/u.test(text)) return null;
-  return (DAY.test(key) && (figure || !after || after.key === 'to' || DAY.test(after.key)) ? DAY : figure && MONTH.test(key) ? MONTH : null)?.exec(key)[1] ?? null;
+  if (!/^\p{Lu}/u.test(text) || text === 'SATs') return null;
+  const day = DAY.test(key) && (figure || after?.key === 'to' || [pieces[j - 1], after].some((one) => DAY.test(one?.key)) || (!after && !/^s(?:un|at)$/.test(key)));   // "Sun" by itself is in the sky
+  return (day ? DAY : figure && MONTH.test(key) ? MONTH : null)?.exec(key)[1] ?? null;
 }
 
 /** Whether piece `j` of `shown` is what piece `i` of `line` says. `strictly`, a number is one only of the same thing. */

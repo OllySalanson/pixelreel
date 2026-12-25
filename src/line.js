@@ -81,13 +81,18 @@ const SWAP_MOST = 6;
 const BESIDE_MOST = 3;
 /** Two changes with no more words than this between them are one: "under the stairs" became "in the cellar", not "under" "in" and "stairs" "cellar". */
 const JOINED_BY = 2;
-/** Words too common to be looked for by themselves: "in" for "on" would change every "on" there is. */
-const SMALL = new Set(("'s " + 'a an and are as at be but by can do for from get go has have if in into is it its just no not of off on one or our out so than that ' +
+/** Words too common to be looked for by themselves: "in" for "on" would change every "on" there is, and "it's" for "it isn't" whatever else it is. They go with what stands beside them. */
+const SMALL = new Set(("'s isn't aren't wasn't don't doesn't didn't can't won't cannot never " + 'a an and are as at be but by can do for from get go has have if in into is it its just no not of off on one or our out so than that ' +
   'the their them then there they this to too up was we when with you your').split(' '));
 const telling = (pieces) => pieces.some((piece) => piece.kind !== 'word' || !SMALL.has(piece.key));
 
 /** The words of `pieces`, as `text` has them, with one space or nothing between two. */
 const inWords = (text, pieces) => pieces.map((piece, i) => `${i && /\s/.test(text.slice(pieces[i - 1].end, piece.at)) ? ' ' : i ? text.slice(pieces[i - 1].end, piece.at) : ''}${piece.text}`).join('');
+
+/** Whether piece `n` of `pieces` is one word with the one before it: "part-time", "it's". Half of one means something else by itself: "part-time" put right to "full-time" made "Part of the team" full of it. */
+const joined = (text, pieces, n, by = /^-?$/) => n > 0 && n < pieces.length && [pieces[n - 1], pieces[n]].every(({ kind }) => kind === 'word') && by.test(text.slice(pieces[n - 1].end, pieces[n].at));
+/** What "'s" is short for "is" after: "What's in the bag" is nothing of What's. */
+const IS_SHORT = new Set('it he she that there here what who where how when let everyone everything'.split(' '));
 
 /**
  * What was changed between two lines, as the words that went and the words that came in their place: [{ from, to, parts }],
@@ -99,8 +104,9 @@ export function swapsIn(was, now) {
   // the longest run of pieces the two share, in order: what lies between them is what changed
   const most = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) most[i][j] = keys[i] === news[j] ? most[i + 1][j + 1] + 1 : Math.max(most[i + 1][j], most[i][j + 1]);
-  const figuresOnly = a.length === b.length && a.every((piece, i) => keys[i] === news[i] || (piece.kind !== 'word' && piece.kind === b[i].kind));   // "50 pounds" put right to "60 pounds"
-  if (most[0][0] * 2 < a.length && !figuresOnly) return [];
+  const figures = (pieces, others) => pieces.filter((piece) => piece.kind !== 'word' && !others.includes(keyOf(piece))).map(({ kind }) => kind), given = figures(b, keys);
+  const put = figures(a, news).filter((kind) => given.includes(kind) && given.splice(given.indexOf(kind), 1)).length;   // a figure for another is no new word: "Sam pays 50 pounds", "Ann pays 60 pounds"
+  if (most[0][0] * 2 < a.length - put) return [];
   const changes = [];   // [from a, to a, from b, to b], as places in the two
   for (let i = 0, j = 0; i < a.length || j < b.length;) {
     if (i < a.length && j < b.length && keys[i] === news[j]) { i++; j++; continue; }
@@ -111,17 +117,31 @@ export function swapsIn(was, now) {
     here[1] = i;
     here[3] = j;
   }
-  /** How often the pieces from `i` to `k` stand in the line that was. */
-  const often = (i, k) => keys.filter((_, at) => at + k - i <= a.length && keys.slice(at, at + k - i).every((key, n) => key === keys[i + n])).length;
+  // each is of whole words, but for whose a thing is: "Anna's" for "Ben's" is Anna for Ben
+  const whose = ([i, k, j, l]) => k > i && l > j && keys[k] === "'s" && news[l] === "'s" && !IS_SHORT.has(keys[k - 1]);
+  for (const one of changes) {
+    const by = one[0] === one[1] || one[2] === one[3] ? /^[-/]?$/ : undefined;   // "Monday" put right to "Monday/Tuesday"
+    while (one[0] && one[2] && (joined(before, a, one[0], by) || joined(after, b, one[2], by))) { one[0]--; one[2]--; }
+    while (one[1] < a.length && one[3] < b.length && !whose(one) && (joined(before, a, one[1], by) || joined(after, b, one[3], by))) { one[1]++; one[3]++; }
+  }
+  for (let n = changes.length - 1; n > 0; n--) {
+    const [last, one] = [changes[n - 1], changes[n]];
+    if (one[0] < last[1]) { last[1] = Math.max(last[1], one[1]); last[3] = Math.max(last[3], one[3]); changes.splice(n, 1); }
+  }
+  /** Where the pieces from `i` to `k` stand in the line that was. */
+  const standing = (i, k) => keys.map((_, at) => at).filter((at) => at + k - i <= a.length && keys.slice(at, at + k - i).every((key, n) => key === keys[i + n]));
+  const same = (j, l, g, h) => news.slice(j, l).join(' ') === news.slice(g, h).join(' ');
   const swap = ([i, k, j, l]) => {
     // "2 tablets, 2 times a day" put right to "3 times" said 3 tablets on the picture: what stands twice goes with what stands beside it, "2 times"
+    // but not where each is put right alike, "Tom" and "Tom's mum" to Ben; and "in" for "on" goes with what is in it
     let lo = i, hi = k;
-    while (k > i && often(lo, hi) > 1 && hi - lo - (k - i) < BESIDE_MOST) {
+    const alike = standing(i, k).every((at) => changes.some(([f, t, g, h]) => f === at && t === at + k - i && same(j, l, g, h)));
+    while (k > i && ((!alike && standing(lo, hi).length > 1) || !telling(a.slice(lo, hi))) && hi - lo - (k - i) < BESIDE_MOST) {
       if (hi < a.length && keys[hi] === news[l + hi - k]) hi++;
       else if (lo && keys[lo - 1] === news[j - (i - lo) - 1]) lo--;
       else break;
     }
-    return { from: inWords(before, a.slice(i, k)), to: inWords(after, b.slice(j, l)), went: a.slice(i, k), came: b.slice(j, l), line: a, lo, hi, i, k, after };
+    return { from: inWords(before, a.slice(i, k)), to: inWords(after, b.slice(j, l)), went: a.slice(i, k), came: b.slice(j, l), line: a, lo, hi, i, k, before, after };
   };
   const groups = [];
   for (const change of changes) {
@@ -129,7 +149,7 @@ export function swapsIn(was, now) {
     if (last && change[0] - last[1] <= JOINED_BY) groups.at(-1).push(change);
     else groups.push([change]);
   }
-  const good = ({ went, came }) => went.length && came.length && telling(went) && went.length <= SWAP_MOST && came.length <= SWAP_MOST;
+  const good = ({ went, came, line, lo, hi }) => went.length && came.length && telling(line.slice(lo, hi)) && went.length <= SWAP_MOST && came.length <= SWAP_MOST;
   return groups.flatMap((group) => {
     const whole = swap([group[0][0], group.at(-1)[1], group[0][2], group.at(-1)[3]]), parts = group.length > 1 ? group.map(swap).filter(good) : [];
     return good(whole) ? [{ ...whole, ...(parts.length ? { parts } : {}) }] : parts;
@@ -143,11 +163,12 @@ function lettersOf(found, to, opens) {
 }
 
 /** What comes in the place of `found`, the pieces of `text` that a swap's words are: its new words, each figure of them written as the one it takes the place of is ("£60" as "60 pounds"). */
-function inPlace(text, found, { went, came, after }) {
+function inPlace(text, found, { went, came, before, after }) {
+  const gap = (said, pieces, n) => said.slice(pieces[n - 1].end, pieces[n].at);
   const figures = (pieces) => pieces.filter((piece) => piece.kind !== 'word'), [olds, news, theirs] = [figures(went), figures(came), figures(found)];
   const written = new Map(olds.length === news.length ? news.map((piece, n) => [piece, writtenAs(theirs[n], piece, olds[n])]) : []);
   if (went.length === came.length && came.every((piece, n) => (piece.kind === 'word') === (went[n].kind === 'word')))
-    return came.map((piece, n) => `${n ? text.slice(found[n - 1].end, found[n].at) : ''}${written.get(piece) ?? (piece.key === went[n].key ? found[n].text : shortAs(found[n], piece, went[n]))}`).join('');
+    return came.map((piece, n) => `${!n ? '' : gap(before, went, n) === gap(after, came, n) ? gap(text, found, n) : gap(after, came, n)}${written.get(piece) ?? (piece.key === went[n].key ? found[n].text : shortAs(found[n], piece, went[n]))}`).join('');
   return inWords(after, came.map((piece) => ({ ...piece, text: written.get(piece) ?? piece.text })));
 }
 
@@ -158,15 +179,18 @@ function inPlace(text, found, { went, came, after }) {
 export function swapped(text, swaps, { strictly = false } = {}) {
   const words = String(text ?? ''), places = [], shown = swaps.length ? piecesOf(words) : [];
   const find = (swap) => {
-    const { line, lo, hi, i, k } = swap;
+    const { line, lo, hi, i, k, before } = swap;
     let any = false;
+    const beside = (at, n) => { const gap = words.slice(shown[at + n - 1].end, shown[at + n].at); return /^[\s-]*$/.test(gap) || gap === before.slice(line[lo + n - 1].end, line[lo + n].at); };
     for (let at = 0; at + hi - lo <= shown.length; at++) {
       let n = 0;
-      while (n < hi - lo && isThe(line, lo + n, shown, at + n, { strictly }) && (!n || /^[\s-]*$/.test(words.slice(shown[at + n - 1].end, shown[at + n].at)))) n++;
+      while (n < hi - lo && isThe(line, lo + n, shown, at + n, { strictly }) && (!n || beside(at, n))) n++;
       if (n < hi - lo) continue;
       any = true;
       const found = shown.slice(at + i - lo, at + k - lo), begins = found[0].at, end = found.at(-1).end;
-      if (!places.some((one) => begins < one.end && end > one.at)) places.push({ at: begins, end, to: lettersOf(words.slice(begins, end), inPlace(words, found, swap), /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))) });
+      if (places.some((one) => begins < one.end && end > one.at)) continue;
+      const to = lettersOf(words.slice(begins, end), inPlace(words, found, swap), /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(to) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
+      places.push({ at: begins, end: whose ? end + 1 : end, to: whose ? `${to}${words[end]}s` : to });   // "James' book" is "Peter's book"
     }
     if (!any) swap.parts?.forEach(find);
   };

@@ -13,7 +13,7 @@ describe('a line read in pieces', () => {
     assert.deepEqual(kinds("Mrs Green's side-door, gov.uk/pay, 5kg"), ['word Mrs', 'word Green', "word 's", 'word side', 'word door', 'word gov.uk/pay', 'number 5', 'word kg']);
   });
 
-  // 424 changes of a line as people make them, by somebody who had not seen the rules, shown 1,371 ways: the rules before put 671 right, and these 1,278 (25 Dec 2026)
+  // 424 changes of a line as people make them, by somebody who had not seen the rules, shown 1,371 ways: the rules before put 671 right, and these 1,279 (25 Dec 2026)
   it('changes a figure where it is shown, as it is written there, and no other', () => {
     for (const [was, now, shown, is] of [
       // a number to ring, however it is spaced
@@ -51,6 +51,38 @@ describe('a line read in pieces', () => {
       ['Come to SW1A 1AA.', 'Come to SW1A 2AA.', 'SW1A 1AA, flat 1', 'SW1A 2AA, flat 1'],
       ['Come to 12 High Street.', 'Come to 14 High Street.', '12 High Street, 12 March', '14 High Street, 12 March'],
       ["Monday's bins are blue.", "Tuesday's bins are blue.", "Monday's bins", "Tuesday's bins"]
+    ]) assert.equal(swapped(shown, swapsIn(was, now)), is, `${was} ${now}`);
+  });
+
+  // a second somebody, who had not seen the rules either: main had each of these right, and the first of the rules in pieces had not (25 Dec 2026)
+  it('changes a word where it is shown whole, and never half of one', () => {
+    for (const [was, now, shown, is] of [
+      ['Go to Burger King at one.', "Go to McDonald's at one.", 'Burger King', "McDonald's"],
+      ["Use Mum's phone.", 'Use Aunt Jo phone.', "Mum's phone", 'Aunt Jo phone'],
+      ['Bring a T-shirt today.', 'Bring a warm coat today.', 'T-shirt', 'Warm coat'],
+      ['He works part-time in the shop.', 'He works full-time in the shop.', 'Part of the team. Part-time, part time', 'Part of the team. Full-time, full time'],
+      ['We have a one-bedroom flat for you.', 'We have a two-bedroom flat for you.', 'One-bedroom flat, one key', 'Two-bedroom flat, one key'],
+      ['Check-in is at the front desk.', 'Check-out is at the front desk.', 'Check-in. Come in', 'Check-out. Come in'],
+      ['Ring Anne about it.', 'Ring Anne-Marie about it.', 'Ring Anne', 'Ring Anne-Marie'],
+      ["Come to Anna's party.", "Come to Anna and Ben's party.", "Anna's party", "Anna and Ben's party"],
+      ["Tom is here, and Tom's mum is on her way.", "Ben is here, and Ben's mum is on her way.", "Tom. Tom's mum", "Ben. Ben's mum"],
+      ["It's safe to swim here.", "It isn't safe to swim here.", "It's safe. It's sunny", "It isn't safe. It's sunny"],
+      ["What's in the bag?", "Who's in the bag?", "What to do. What's in the bag", "What to do. Who's in the bag"],
+      ["James's book is late.", "Peter's book is late.", "James' book", "Peter's book"],
+      ['Go to M&S for the cake.', 'Go to Boots for the cake.', 'M&S', 'Boots'],
+      ['Mum & Dad must sign.', 'Gran & Grandad must sign.', 'Mum and Dad, Mum & Dad', 'Gran and Grandad, Gran & Grandad'],
+      ['Mum and/or Dad must sign.', 'Mum or Dad must sign.', 'Mum and/or Dad', 'Mum or Dad'],
+      ["Your 'S' size is in.", "Your 'M' size is in.", "'S' size", "'M' size"],
+      ['Put it in the red box now.', 'Put it on the red box now.', 'In the red box. In time', 'On the red box. In time'],
+      ['Sam pays 50 pounds.', 'Ann pays 60 pounds.', 'Sam: £50', 'Ann: £60'],
+      // a unit, however it is written, and a day or a month that is one
+      ['It takes 30 minutes.', 'It takes 40 minutes.', '30 min, 30mins, 30 minutes', '40 min, 40mins, 40 minutes'],
+      ['It is 5 kilometres, or 2 hours.', 'It is 6 kilometres, or 3 hours.', '5 km, 2 hrs, 5 kg', '6 km, 3 hrs, 5 kg'],
+      ['Take 2 tablets a day.', 'Take 3 tablets a day.', '2 pills', '3 pills'],
+      ['Take 1\u00bd tablets a day.', 'Take 2 tablets a day.', '1\u00bd tablets', '2 tablets'],
+      ['It opens on Sunday.', 'It opens on Saturday.', 'Sun', 'Sun'],
+      ['Year 6 sits its tests on Saturday.', 'Year 6 sits its tests on Monday.', 'SATs', 'SATs'],
+      ["Mary's party is on 5 March.", "Anna's party is on 5 March.", 'Mary, 5 March', 'Anna, 5 March']
     ]) assert.equal(swapped(shown, swapsIn(was, now)), is, `${was} ${now}`);
   });
 
