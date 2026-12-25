@@ -542,7 +542,8 @@ each step changing nothing a visitor sees until the last:
    address taken as unchecked. Keep its client ID and a client secret, which runs out: write down when.
 4. **Resend**: verify the sending domain (its DNS records) and choose the sign-in address, such as
    `Pixel Reel <signin@pixelreel.pro>`. The key is Message in a Bottle's `PIXELREEL_RESEND_KEY`, already a secret
-   where it is set; sign-in emails come first on its free 100 a day.
+   where it is set; sign-in emails come first on its free 100 a day. On a bigger plan, say how many may go in a day with
+   `PIXELREEL_MAILS_A_DAY=<number>`: until 25 Dec 2026 the 100 was in the code, so buying one changed nothing.
 5. **Secrets**, each from a file so that it is never typed or shown (as above): `pixelreel-turnstile-secret`,
    `pixelreel-google-secret`, `pixelreel-facebook-secret` and `pixelreel-microsoft-secret` where those are used, and
    `pixelreel-door-secret`, 48 random letters that sign the cookies and seal the sign-in

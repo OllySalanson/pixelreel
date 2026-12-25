@@ -343,8 +343,10 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
     await changed(what);
   });
   for (const what of ['stop', 'keep']) keys[what].addEventListener('click', () => change(what));
-  says.textContent = paidNow();
-  for (const one of area.querySelectorAll('.you-offer')) one.hidden = says.textContent === PAID_SAYS.wait;   // paid a moment ago, and not here yet: nothing is sold to them twice
+  const waits = () => saidIn(says) === PAID_SAYS.wait;   // never by the words there: read in Polish, they were not these, and "Thank you" never came (25 Dec 2026)
+  const back = paidNow();
+  if (back) sayIn(says, back);
+  for (const one of area.querySelectorAll('.you-offer')) one.hidden = waits();   // paid a moment ago, and not here yet: nothing is sold to them twice
   // asked at once where the page came signed in, and not after who they are: the page is still until this is in it (you.js)
   let early = document.documentElement.dataset.account === 'in' ? tillNow() : null;
   const show = async (of = null) => {
@@ -358,7 +360,7 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
     if (mine !== turn) return;
     if (!now && !shown && document.documentElement.dataset.paid && !says.textContent) { unshown = true; says.textContent = UNSHOWN_SAYS; }
     if (!now?.signedIn) return;
-    const asked = shown?.pay?.asks, waited = says.textContent === PAID_SAYS.wait;
+    const asked = shown?.pay?.asks, waited = waits();
     await paint(now);
     if (unshown) { unshown = false; says.textContent = ''; }
     if (!(asked || waited) || now.pay?.state !== 'on') return;
@@ -368,7 +370,6 @@ export function startPlan({ changed = () => {}, out = async () => false } = {}) 
   }).finally(() => { delete document.documentElement.dataset.paying; }); };   // boot.js
   // come back to with the browser's Back, as Stripe's page to say yes to their bank on leads nowhere
   addEventListener('pageshow', (e) => { if (e.persisted && shown?.pay?.asks) look(); });
-  const waits = () => says.textContent === PAID_SAYS.wait;
   const paying = () => ['on', 'late'].includes(shown?.pay?.state);
   return { show, waits, known: () => Boolean(shown), stop: async () => {
     if (!shown) return false;

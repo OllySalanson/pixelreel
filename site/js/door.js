@@ -68,7 +68,8 @@ export function panelSays(why = '', offer = '') {
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
  * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
  * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, `more` where they could buy more
- * (what the cheapest plan gives and costs where they are, Till.offer), `nomore` where the plans page has nothing for them (Till.nothingMore), and `until` when it holds good no longer; null for an account
+ * (what the cheapest plan gives and costs where they are, Till.offer), `nomore` where the plans page has nothing for them (Till.nothingMore), `late` where this month's payment did
+ * not go through, which only an email had told them, and a page they had no reason to open (25 Dec 2026), and `until` when it holds good no longer; null for an account
  * with no allowance. One who has stopped paying is told when what they paid for ends, and then (`then`) what a free account gets
  * (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
  */
@@ -77,20 +78,24 @@ export function leftHere(now, at = {}) {
   const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, { ...at, kept: now.zone }), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
   const lasts = stopped && left > 0 && when ? `, until ${untilWhen(back, { ...at, kept: now.zone })}` : '', asked = at.now ?? Date.now();
   return {
-    none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}),
+    none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}), ...(now.late ? { late: true } : {}),
     until: Number.isFinite(back) ? back : asked + LEFT_KEEP_MS, ...(when.endsWith(' tomorrow') ? { turns: new Date(asked).setHours(24, 0, 0, 0) } : {}),   // when that is today: drawn from here the next morning, it was a day late (boot.js)
     says: {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for
       'left-says': `${left || 'No'} ${more ? 'free ' : ''}reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today' : ' this month')}`, 'left-more': when && !lasts ? `${next} more ${when}.` : '',
       'plan-more': more ? `Get ${more.reels} for ${more.price} a month.` : '',
+      ...(now.late ? { 'reels-left': LATE_DO[now.late], used: LATE_USED[now.late], 'left-more': LATE_USED[now.late], 'late-do': LATE_DO[now.late] } : {}),
       'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
     }
   };
 }
 
+/** What somebody whose payment did not go through is told in the place of how many are left, as that lasts only days, and what to press: their card (`card`), or a yes to their bank (`bank`). */
+const LATE_DO = { card: 'Change your card', bank: 'Say yes to your bank' }, LATE_USED = { card: 'Your card did not pay.', bank: 'Your bank wants to check it is you.' };
+
 /** And with nothing to say, signed out or with no allowance: no number anywhere, and the plan as the page itself has it. */
-const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '', 'left-more': '', 'plan-more': '' };
+const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '', 'left-more': '', 'plan-more': '', 'late-do': '' };
 
 /** How long after it last asked who is signed in a page asks again, as somebody comes back to it. */
 const ASK_AGAIN_MS = 3 * 60_000;
@@ -98,9 +103,17 @@ const ASK_AGAIN_MS = 3 * 60_000;
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
 
-/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, `data-more` where they pay for nothing and could buy more, and `data-nomore` where there is nothing more to buy: on the biggest plan, or where none is sold. */
+/** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
+export function addressBits(email) {
+  const at = email.lastIndexOf('@') + 1, where = document.createElement('span');
+  const parts = (words) => (words.match(/\.?[^.]+|\./g) ?? []).flatMap((bit, n) => (n ? [document.createElement('wbr'), bit] : [bit]));
+  where.className = 'whole'; where.append(...parts(email.slice(at)));
+  return [...parts(email.slice(0, at)), where];
+}
+
+/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, `data-more` where they pay for nothing and could buy more, `data-nomore` where there is nothing more to buy: on the biggest plan, or where none is sold, and `data-late` where their payment did not go through. */
 export function markLeft(root, here) {
-  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
+  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes'], ['unpaid', here?.late && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
 }
 
 /** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
@@ -652,6 +665,15 @@ export const SIGNED_SAYS = {
 /** What the panel says of `how` a sign-in with `company` went (SIGNED_SAYS): `no` for anything it does not know. */
 export const signedSays = (how, company) => (Object.hasOwn(SIGNED_SAYS, how) ? SIGNED_SAYS[how] : SIGNED_SAYS.no).replace('{company}', Object.hasOwn(COMPANIES, company) ? COMPANIES[company] : 'That');
 
+/**
+ * What is said where no more sign-in emails can go today (`error`, which names the company `instead`) and that company's key is not on the page, as Google's is not inside another
+ * app: the one that is there (`way`), or none of them.
+ */
+export const roomSays = (error, instead, way) => (way === instead ? error : way ? error.replace(COMPANIES[instead], COMPANIES[way]) : error.replace(`Continue with ${COMPANIES[instead]}, or come`, 'Come'));
+
+/** Whether this is somebody else's app showing the page (a link pressed in Facebook or Instagram): Google signs nobody in there, and its key, the first and biggest, led to an error page of Google's with no way on but Back (25 Dec 2026). Not our own page on an iPhone's home screen (`standalone`), which names no Safari either; nor Google's own app (GSA). */
+export const inApp = ({ userAgent = '', standalone = false } = {}) => !/\bGSA\//.test(userAgent) && (/\bFBA[NV]\b|FB_IAB|Instagram|; wv\)/.test(userAgent) || (/iPhone|iPad|iPod/.test(userAgent) && !/Safari\//.test(userAgent) && !standalone));
+
 let door = null, doorOf = null;
 
 /**
@@ -673,6 +695,10 @@ export function startDoor() {
   const addressSays = $('account-address-says'), digitsSays = $('account-digits-says');
   const linkButton = $('account-link'), news = $('account-news'), title = $('account-title');
   const openers = [...document.querySelectorAll('[data-open="account"]')];
+  if (inApp(navigator)) {
+    for (const key of document.querySelectorAll('a[data-way="google"]')) key.remove();
+    if (!$('account-companies')?.querySelector('a[data-way]')) $('account-companies')?.remove();
+  }
   const companies = Object.keys(COMPANIES).map((name) => ({ name, button: $(`account-${name}`) })).filter(({ button }) => button);
   // the company somebody came back from with an address to prove (#signed=ask): the service puts the two together (Door.#asked)
   let cameBy = null;
@@ -808,10 +834,12 @@ export function startDoor() {
     markLeft(root, here);
     holds = here?.until ?? Infinity;
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
+    for (const el of document.querySelectorAll('[data-reels-left]')) { if (here?.late) el.href = '/you'; else el.removeAttribute('href'); }
   };
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;
     putLeft(here);
+    for (const el of document.querySelectorAll('.person-whose')) el.replaceChildren(...(now.signedIn && now.email ? addressBits(now.email) : []));   // whose account it is, for whoever is in another of theirs, and wonders where their reels are; never kept on the device
     if (here?.none && !here.paid) mention('last_free');
     try { if (here) localStorage.setItem(REELS_LEFT, JSON.stringify(here)); else localStorage.removeItem(REELS_LEFT); } catch { /* shown on this page all the same */ }
   };
@@ -983,6 +1011,12 @@ export function startDoor() {
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   $('account-close').addEventListener('click', () => dialog.close());
 
+  /** A key that was off while it asked lets go of the keyboard, and what went wrong was said with the keyboard on nothing (25 Dec 2026): back on it, or on `else` where it has gone. Never into the field, which on a phone brings the keys up over what is said. */
+  const holdOn = (button, otherwise = address) => {
+    const at = document.activeElement;
+    if (!dialog.open || at && at !== document.body && at !== dialog && at !== button) return;
+    (button.getClientRects?.().length === 0 ? otherwise : button).focus();
+  };
   /**
    * Sends the number to the address given, as `button` is pressed: the form's own, or, from where the number is typed, the one that sends
    * it `again`. What is wrong is said beside the address, so with that out of sight it is said over the number.
@@ -1003,8 +1037,9 @@ export function startDoor() {
         sent = await post('/account/email', { ...given(), check: token });
       }
       // no room for it today: the company's button is there to press, with nothing under it that cannot work
-      const instead = sent.answer.instead && $(`account-${sent.answer.instead}`);
-      if (instead) { says.textContent = sent.answer.error; show('company'); instead.focus(); return; }
+      const { instead } = sent.answer, there = instead && (companies.find(({ name }) => name === instead) ?? companies[0]);
+      if (there) { says.textContent = roomSays(sent.answer.error, instead, there.name); show('company'); there.button.focus(); return; }
+      if (instead) sent.answer.error = roomSays(sent.answer.error, instead);
       // sent a moment ago (sent: "Sent already. Wait a minute."), or as many as may be, the last still good: its number is asked for all the same
       if (!sent.ok && !sent.answer.sent) {
         if (step === 'number' && !sent.answer.meant) { says.textContent = sent.answer.error || ROBOT_SAYS.check; return; }
@@ -1026,6 +1061,7 @@ export function startDoor() {
     } finally {
       button.disabled = false;
       button.textContent = words;
+      holdOn(button);
     }
   };
   // tidied as the key is pressed (Return in the box presses it too), as the browser looks at what is there before any submit
@@ -1064,16 +1100,17 @@ export function startDoor() {
     if (done?.ok) signedIn();
     else if (!done) digitsSays.textContent = lostSays();
     else if (!(await inAlready(done))) digitsSays.textContent = done.answer.error || ROBOT_SAYS.unreached;
+    if (step !== 'in') holdOn(numberButton);
   });
   linkButton.addEventListener('click', async () => {
     const done = await signIn(linkButton, { code, ...more() });
     if (done === undefined || step === 'in') return;
     // not reached, the link is kept, for a press once the signal is back
-    if (!done) { says.textContent = lostSays(); return; }
+    if (!done) { says.textContent = lostSays(); holdOn(linkButton); return; }
     code = null;
     keep({ code: undefined });
     if (done.ok) signedIn();
-    else if (!(await inAlready(done))) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); }
+    else if (!(await inAlready(done))) { says.textContent = done.answer.error || ROBOT_SAYS.unreached; show('email'); holdOn(linkButton, companies.length ? title : address); }
   });
   /**
    * Signs out, as the account page asks (you.js), or with `closing` deletes the account (delete.js): { out, closed, said, back }, whether nobody is signed in
@@ -1122,7 +1159,12 @@ export function startDoor() {
       cameBy = by;
       address.value = hash.get('to') ?? '';
       open({ state: 'ask', said: signedSays(address.value ? 'prove' : 'ask', by) });
-    } else open({ said: signedSays(how, by) });
+    } else {
+      // Back pressed to Google, and chosen again: the first had signed them in, and this said it had not (25 Dec 2026). The service is asked, but not for long
+      let said = false;
+      const say = () => { if (!said) { said = true; open({ said: signedSays(how, by) }); } }, late = setTimeout(say, 1500);
+      first.then((now) => { clearTimeout(late); if (!now?.signedIn) say(); else if (said && dialog.open && step === 'email') dialog.close(); });
+    }
   } else if (waiting()?.open) {
     // reloaded with the panel open on a sign-in under way: it opens again on that step, unless signed in meanwhile
     accountNow().then((now) => {

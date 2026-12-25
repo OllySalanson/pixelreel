@@ -2978,7 +2978,7 @@ A new email wants one too. Its pictures are the same for everybody, so nothing s
 sky are a shade lighter than the site's (`BEHIND`): a mailbox that darkens emails by itself turned the words on them white and left the site's own as they were, so "Change card" could not be
 read. Outlook on Windows knows neither a greatest width nor a link's own room, and has words of its own for both (`forWord`). None holds anybody up: one that cannot go is a line in the log, and is not tried again, but for those that must arrive.
 
-**An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day, and each kind stops at its own part of them (`ROOM`,
+**An email about money may be late, and is never lost.** Resend's free plan sends 100 in a day (`PIXELREEL_MAILS_A_DAY` on a bigger one), and each kind stops at its own part of them (`ROOM`,
 `service/accounts.mjs`): news at 60, welcomes at 80, signing in at 95, as there are other ways in, and the last five are for those about money alone. Where
 those have gone too, or Resend would not take one, it is kept (`waiting/<id>` in the database: whose it is, what it says and its own key, never an address), tried
 again every ten minutes as somebody visits, and sent once it can be, by whichever copy of the service marks it first (`Post.look`). By then it may be so

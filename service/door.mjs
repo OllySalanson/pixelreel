@@ -75,11 +75,19 @@ export function poundsOf(value, name) {
   return Math.round(Number(said) * 100);
 }
 
+/** How many emails may go in a day, as set (`value`); undefined where it is not, or is no number of them, as on Resend's free plan: never the end of the door, through which whoever pays stops paying. */
+export const mailsOf = (value, log = () => {}) => {
+  const said = String(value ?? '').replace(/[\s,]/g, '');
+  if (/^[1-9]\d{1,5}$/.test(said)) return Number(said);
+  if (said) log(`PIXELREEL_MAILS_A_DAY must be a whole number of emails, such as 1000, not "${said}": 100 a day it is`);
+  return undefined;
+};
+
 /**
  * The front door's settings, from `env`: null where it is off. Throws an Error that says what is missing or wrong, for
  * the service to say in its log, where it is switched on but cannot work: then it stays off, as live is now.
  */
-export function doorSettings(env) {
+export function doorSettings(env, log) {
   if (env.PIXELREEL_DOOR !== '1') return null;
   const need = (name) => {
     if (!env[name]) throw new Error(`${name} is not set`);
@@ -110,6 +118,7 @@ export function doorSettings(env) {
     facebook: env.PIXELREEL_FACEBOOK_APP_ID || env.PIXELREEL_FACEBOOK_SECRET ? { appId: need('PIXELREEL_FACEBOOK_APP_ID'), appSecret: need('PIXELREEL_FACEBOOK_SECRET') } : null,
     microsoft: env.PIXELREEL_MICROSOFT_CLIENT_ID || env.PIXELREEL_MICROSOFT_SECRET ? { clientId: need('PIXELREEL_MICROSOFT_CLIENT_ID'), clientSecret: need('PIXELREEL_MICROSOFT_SECRET') } : null,
     mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
+    mails: mailsOf(env.PIXELREEL_MAILS_A_DAY, log),
     without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
     plans,
     perConnection: connection ? Number(connection) : PER_CONNECTION,
@@ -202,10 +211,10 @@ export class Door {
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, the companies to sign in with (`ways`), and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
-   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs); whether hello@ goes through the email company (`hello`, hello.mjs); and the till's own (`till`, Till.page), where it is on.
+   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs), and how many emails a day there may be, where it is set (`mails`); whether hello@ goes through the email company (`hello`, hello.mjs); and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true } : {}), ...(this.hello ? { hello: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
+    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true, ...(this.settings.mails ? { mails: this.settings.mails } : {}) } : {}), ...(this.hello ? { hello: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
   }
 
   /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`), and the time zone its days are said in (`zone`). */
@@ -697,7 +706,7 @@ export class Door {
       const { place } = whereOf(req.headers), more = allowance && this.till?.offer(account, allowance.most, place);   // what they could buy, and for how much where they are
       const nomore = allowance && this.till?.nothingMore(account, allowance.most, place);   // and whether there is nothing to lead them to the plans for
       json(res, 200, account
-        ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}) }
+        ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}), ...(this.till && account.pay?.state === 'late' ? { late: account.pay.asking ? 'bank' : 'card' } : {}) }
         : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : await this.#closedHere(req)), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
       return;
     }

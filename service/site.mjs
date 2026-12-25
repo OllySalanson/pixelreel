@@ -758,6 +758,7 @@ const personHtml = (path) => `
       <a class="top-account" href="/you" data-open="account">${spriteSvg(ICONS.person, { scale: 2 })}<span class="account-tick account-in" hidden data-styled>${spriteSvg(ICONS.tick, { scale: 1 })}</span><span class="account-out">Sign in</span><span class="sr-only account-in" hidden data-styled>${PANEL_SAYS.in}: signed in</span></a>
       <div class="person-menu" id="person-menu" hidden>
         <p class="person-left"><strong data-left-says></strong> <span data-left-more></span></p>
+        <p class="person-whose"></p>
         <ul role="list">
           ${markHere(['/yours">Your reels', '/you">Your plan', '/how">How it works and questions'].map((link) => `<li><a href="${link}</a></li>`).join('\n          '), path)}
           <li><button type="button" data-open="comfort" aria-haspopup="dialog">Easier reading</button></li>
@@ -946,7 +947,7 @@ const payTerms = (till) => `
   you stop it. **Stop any time,** in one press, on [your account](/you). You keep the month
   you paid for. Reels you do not make are not carried over. **If you change your mind,** email
   [${till.seller.email}](mailto:${till.seller.email}) within 14 days of pressing Pay, and you get
-  that money back. It is the same each time you press Pay, for a bigger plan too. **You pay**
+  that money back, and your plan ends. It is the same each time you press Pay, for a bigger plan too. **You pay**
   [[${till.seller.name}]], through [Stripe](https://stripe.com).${till.own ? `
   **If your reels end with your own name,** only give a name and a logo that are yours to use.` : ''}`;
 
@@ -1004,7 +1005,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
       ${inRow}` : ''}${door ? `
-      <span class="left-tag for-in" data-reels-left></span>` : ''}
+      <a class="left-tag for-in" data-reels-left></a>` : ''}
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>
@@ -1429,7 +1430,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   // (ownnow is its words under Play again as the theatre's reel ends: 11 Dec 2026)
   Object.assign(links, links.here === 'on' ? { examples: '/examples', ownhref: '/#make', owndo: 'Make a pixel reel', ownnow: 'Make your own now' } : { ownhref: '/claude', owndo: 'Add Pixel Reel to Claude', ownnow: 'Add Pixel Reel to Claude' });
   Object.assign(links, reelFoot(links));
-  if (name === 'owner') Object.assign(links, { ownerrange: rangeHtml(), ownernumbers: numbersHtml(), ownerall: ownerHtml() });
+  if (name === 'owner') Object.assign(links, { ownerrange: rangeHtml(), ownernumbers: numbersHtml({ mails: doorOn?.mails }), ownerall: ownerHtml() });
   // what the pages say of accounts and signing up, as the front door is (doorWords), as the privacy page's own words are
   const said = doorWords(doorOn), costs = tillWords(doorOn?.till ?? null);
   Object.assign(links, said, costs);

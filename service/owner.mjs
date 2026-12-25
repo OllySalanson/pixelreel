@@ -140,11 +140,11 @@ function changed(set, given) {
  * has made it (Door). `during(what, promise)` keeps the service awake while one is on its way (keep-awake.mjs). `fetch`, `now` and `wait` are for a test.
  */
 export class Owner {
-  constructor({ email, db, store = null, baseUrl, during = asItIs, fetch = (...asked) => globalThis.fetch(...asked), now = () => Date.now(), wait = (ms) => new Promise((done) => { setTimeout(done, ms); }), tally = null, log = () => {} }) {
+  constructor({ email, db, store = null, baseUrl, during = asItIs, fetch = (...asked) => globalThis.fetch(...asked), now = () => Date.now(), wait = (ms) => new Promise((done) => { setTimeout(done, ms); }), tally = null, mailsADay = undefined, log = () => {} }) {
     const { key, to } = emailOf(email);
     Object.assign(this, { id: accountIdOf(key), to, db, store, baseUrl, during, fetch, now, wait, log });
     this.post = null;
-    this.numbers = new Numbers({ db, store, ours: this.id, during, now, log });
+    this.numbers = new Numbers({ db, store, ours: this.id, during, mailsADay, now, log });
     this.telling = new RateLimit({ perHour: TOLD_HOUR, perDay: Infinity, tally, name: 'came', now });
     this.rounds = new Rounds((asks) => this.#decide(asks));
     this.next = 0;             // when something next waits to be told: looked for at once as the service starts
@@ -257,9 +257,9 @@ export class Owner {
     if (String(to ?? '').trim().toLowerCase() !== this.to.toLowerCase()) this.numbers.mailed(kind, became);
   }
 
-  /** `many` of the day's emails have gone (MailBudget's `near`). */
-  mails(many) {
-    return this.trouble(`${many} of today's ${MAILS_A_DAY} emails have gone`, many < MAILS_NEAR.at(-1)
+  /** `many` of the `of` emails of the day have gone, and whether that is the `last` word of it (MailBudget's `near`). */
+  mails(many, { of = MAILS_A_DAY, last = many >= MAILS_NEAR.at(-1) } = {}) {
+    return this.trouble(`${many} of today's ${of} emails have gone`, !last
       ? 'Once they all have, new people can only join with Google, until tomorrow.'
       : 'Soon new people can only join with Google, until tomorrow. If this comes often, it is time for the bigger email plan.');
   }

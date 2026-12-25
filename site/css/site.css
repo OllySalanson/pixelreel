@@ -271,6 +271,8 @@ html[data-paper="night"] body:is(:root[data-account="in"][data-more] > *, .page-
 .person-menu[hidden], .person-menu [hidden] { display: none; }
 .person-left { max-width: none; margin: 0 0 0.75rem; padding: 0 0.4rem; font-size: 1.0625rem; line-height: 1.4; }
 .person-left > * { display: block; }
+.person-whose { max-width: none; margin: -0.5rem 0 0.75rem; padding: 0 0.4rem; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
+.person-whose:empty { display: none; }
 .person-menu ul { margin: 0; padding: 0; list-style: none; border-top: calc(var(--u) / 2) solid var(--tint); }
 .person-menu li { margin: 0; max-width: none; }
 .person-menu li > * { display: flex; align-items: center; width: 100%; min-height: 2.9rem; padding: 0.3rem 0.4rem; font: 600 1.0625rem/1.3 var(--font); letter-spacing: inherit; text-align: left; text-decoration: none; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -495,6 +497,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .used-now { gap: 1rem; justify-items: start; align-content: start; }
 .used-now p { margin: 0; font-size: 1.375rem; }
 :root[data-nomore] .used-more, :root:not([data-nomore]) .used-reels { display: none; }   /* never a key to more where there is none (front.mjs) */
+:root[data-unpaid] :is(.used-more, .used-reels), :root:not([data-unpaid]) .used-late { display: none; }   /* nor any but to their card, where it did not pay */
 :root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has */
 :root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
 :root[data-account="in"] #make > .mynotes { gap: 0.6rem; margin: calc(var(--u) * 2); padding: 0.9rem 1rem 1rem; }

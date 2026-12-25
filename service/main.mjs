@@ -131,7 +131,7 @@ const usual = speechify ? 'imogen' : 'peter';
 // that is paid for is counted against, and the database its accounts and sums are kept in (db.mjs).
 let doorSet = null;
 try {
-  doorSet = doorSettings(process.env);
+  doorSet = doorSettings(process.env, log);
 } catch (err) {
   log(`the front door stays off: ${err.message}`);
 }
@@ -147,7 +147,7 @@ const spend = money ? (cents, about) => money.spend(cents, about) : () => {};
 let owner = null;
 if (process.env.PIXELREEL_OWNER && doorSet) {
   try {
-    owner = new Owner({ email: process.env.PIXELREEL_OWNER, db: doorDb, store, baseUrl, during, tally, log });
+    owner = new Owner({ email: process.env.PIXELREEL_OWNER, db: doorDb, store, baseUrl, during, tally, mailsADay: doorSet.mails, log });
     tellOwner = (subject, words) => owner.trouble(subject, words);
     log('the owner has a page of their own, and is told what happens');
   } catch {
@@ -223,7 +223,7 @@ else if (resendKey || mailFrom) log(`Message in a Bottle sends no email: ${resen
 if (bottle.key || bottle.reader) log(`Message in a Bottle is on${bottle.reader ? '' : ', but only the owner can read the notes: PIXELREEL_BOTTLE_READER is not set'}, ${bottle.mail ? 'sending email through Resend' : 'keeping its emails in the outbox'}`);
 // where the front door is on, every email counts against Resend's free day (MailBudget), and sign-in links come first: the
 // rest may use 60 of the 100, so at least 40 are always left for people signing in
-const mailBudget = doorSet ? new MailBudget({ db: doorDb, near: (many) => owner?.mails(many), log }) : null;
+const mailBudget = doorSet ? new MailBudget({ db: doorDb, perDay: doorSet.mails, near: (many, more) => owner?.mails(many, more), log }) : null;
 // what needs the owner (the day's money nearly spent, a plan paid for twice) is about money, and goes on as those emails do: it was one of the
 // rest, and so said nothing on the busy days it is for (24 Dec 2026)
 const ownerMail = mailBudget && bottle.mail ? mailBudget.wrap(bottle.mail, 'money') : bottle.mail;

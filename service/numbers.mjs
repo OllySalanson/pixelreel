@@ -113,8 +113,8 @@ const sum = (list) => list.reduce((all, n) => all + n, 0);
  * paying are nobody's. `during` keeps the service awake while something is written (keep-awake.mjs).
  */
 export class Numbers {
-  constructor({ db, store, ours = null, during = asItIs, now = () => Date.now(), log = () => {} }) {
-    Object.assign(this, { db, store, ours, during, now, log });
+  constructor({ db, store, ours = null, during = asItIs, mailsADay = MAILS_A_DAY, now = () => Date.now(), log = () => {} }) {
+    Object.assign(this, { db, store, ours, during, mailsADay, now, log });
     this.rounds = new Rounds(async (asks) => {
       const docs = new Map();
       for (const { doc, counts } of asks) {
@@ -311,7 +311,7 @@ export class Numbers {
     return {
       days, since, unread, accounts: accounts.length, paying,
       ...lasting(counted),
-      mails: { most: MAILS_A_DAY, days: days.map((day) => mails.get(day) ?? 0) },
+      mails: { most: this.mailsADay, days: days.map((day) => mails.get(day) ?? 0) },
       weeks: again(accounts.map(({ data }) => data), counted, dayAt(now)),
       each: Object.fromEntries(['free', 'payer'].map((kind) => [kind, { people: stepped(each, kind), reels: sum(each.map((one) => one.counted[`${kind}_reels`] ?? 0)) }])),
       ranges: Object.fromEntries([1, 7, GAP_MOST].map((many) => [many, rangeOf(each.slice(-many))])),
