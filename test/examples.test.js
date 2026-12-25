@@ -6,6 +6,7 @@ import { bigOnes, cutHtml, fullWall, ON_FRONT, onWall, wallHtml } from '../servi
 import { createService } from '../service/server.mjs';
 import { sitePage, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { staticFile } from '../service/static.mjs';
+import { dayIn, DAYS, threeOf } from '../service/today.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { WALL } from '../service/wall.mjs';
 import { startWall } from '../site/js/examples.js';
@@ -84,6 +85,15 @@ describe('the wall of questions', () => {
         them.splice(3, 0, true);   // the empty frame
         for (const across of [4, 6, 8]) assert.equal(gaps(them, across), 0, `${n}, ${across} across`);
       }
+    }
+  });
+
+  it('leaves out the three over it, whichever day it is, and is as full without them', () => {
+    for (let n = 0; n < DAYS.length; n++) {
+      const three = threeOf(dayIn(Date.UTC(2026, 11, 26 + n, 12))), wall = wallHtml({ besides: three }), up = wall.match(/<li[\s\S]*?<\/li>/g), words = [...wall.matchAll(/data-asked="([^"]+)"/g)].map(([, one]) => one.replace(/&#39;/g, "'"));
+      assert.equal(new Set([...three, ...words]).size, onWall(), `${three[1]}: every one of them is on the page, once`);
+      assert.equal(words.length, onWall() - 3, three[1]);
+      for (const across of [4, 6, 8]) assert.equal(gaps(up.map((one) => one.includes('asked-big')), across), 0, `${three[1]} ${across} across`);
     }
   });
 
@@ -203,11 +213,19 @@ describe('the examples page', () => {
 });
 
 describe('a question on the wall', () => {
+  it('is one with a film: tomorrow\'s, still in the dark, is not played, and pressed does nothing', async () => {
+    await stand(async ({ heard, fetched, frames }) => {
+      const next = { closest: (what) => (what === '.asked-one' ? next : null), matches: () => true, dataset: {} };
+      heard.click({ target: next });
+      heard.pointerover({ target: next, pointerType: 'mouse' });
+      assert.deepEqual([fetched, frames], [[], []]);
+    });
+  });
   const settled = () => new Promise((go) => { setImmediate(go); });
   /** A wall with one question on it, and what is heard and kept, where no film ever comes. */
   async function stand(run, { still = false, saveData = false, pathname = '/' } = {}) {
     const heard = {}, kept = new Map(), frames = [], canvas = { getContext: () => ({}), isConnected: false, remove() { canvas.isConnected = false; } };
-    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (what === '.asked-one' ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
+    const one = { pathname, dataset: { asked: 'Why does popcorn pop?', still: 'why-does-popcorn-pop', film: '0' }, matches: () => true, closest: (what) => (['.asked-one', 'a.asked-one'].includes(what) ? one : null), querySelector: () => ({ after: () => { canvas.isConnected = true; } }) };
     const watched = [];
     const was = ['document', 'sessionStorage', 'fetch', 'requestAnimationFrame', 'cancelAnimationFrame', 'matchMedia', 'navigator', 'IntersectionObserver', 'MutationObserver'].map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     const set = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
