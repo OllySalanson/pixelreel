@@ -1137,8 +1137,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
     const refused = words && !clipped && cannotRead(box.value);   // beside a photo or a document no page is opened, which is said (shut, below), so there is nothing to refuse
-    if (refused) { if (saidIn(says) !== refused) sayIn(says, refused); } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
-    if (outdated(saidIn(says), { words: box.value, link, first })) says.textContent = '';
+    if (refused) { if (saidIn(says) !== refused) { sayIn(says, refused); sayAside(); } } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) { says.textContent = ''; sayAside(); }   // whose key went with it: a shared video's link deleted, and the question it had been put over was gone
+    if (outdated(saidIn(says), { words: box.value, link, first })) { says.textContent = ''; sayAside(); }
     // nor is one opened beside a photo or a document, which is said as soon as both are there
     const shut = clipped && (link || linksAmong(box.value).length) ? unopenedSays(fileKindOf(clipped.type)) : null;
     if (shut && (!says.textContent || (addedNow && saidIn(says) === addedNow))) sayIn(says, shut);
@@ -1859,9 +1859,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // or pasted into the line: it waits in the box until the reel is made. One document at a time:
   // another takes its place. Photos go together, up to PHOTOS_MOST of them, the pages of one letter, and are read as one
   // (joinPictures). A file of plain writing is its words, so it goes in the line.
-  async function clip(file, { andMake = false, more = [], left = [], words = '' } = {}) {
+  async function clip(file, { andMake = false, more = [], left = [], words = '', over = null } = {}) {   // `over`: what the pen has been over already, as it left it
     says.textContent = '';
-    const asGiven = { andMake, more, left, words };
     let there = null, held, whole, pages = [], were = 0, photos = 0, blurred = [];   // `were`: how many pages were there before these
     try {
       held = await fileGiven(file, { shrink: shrinkPicture });
@@ -1905,14 +1904,20 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const shut = link || linksAmong(box.value).length ? unopenedSays(fileKindOf(held.type)) : '';
       const told = blurred.length ? [blurredSays(photos, blurred), ...(left.length ? [leftOutSays(left)] : [])].join(' ') : left.length ? leftOutSays(left) : second ? ONE_FILE_SAYS : '';
       const given = { file: held.file, type: held.type, name: file.name ?? '', told: [told, shut].filter(Boolean).join(' '), ...(photos > 1 ? { pages, photos } : { from: file, whole }), thumb: fileKindOf(held.type) === 'picture' ? await thumbOf(pages[0] ?? held.file) : null };
-      if (pages.length || fileKindOf(given.type) === 'pdf') {
+      if (over?.black) given.black = true;
+      if (!over && (pages.length || fileKindOf(given.type) === 'pdf')) {
         const slow = setTimeout(() => { says.textContent = 'One moment.'; }, 500), goes = await penFirst(given, { first: were, theirs: were ? letter : letter = {} });
         clearTimeout(slow);
         says.textContent = '';
         if (!goes) { halts++; tell(UNBLACKED_SAYS); return; }
       }
       // the one it was to go with was taken out while it was looked at: it goes in alone. Joined to it already, the photo somebody had been told was removed was sent (25 Dec 2026)
-      if (there && clipped !== there && aside?.clipped !== there) { await clip(file, asGiven); return; }
+      // and as the pen left it: read again as it came, a name it had been over, or that they had rubbed out, was sent for anybody to read
+      if (there && clipped !== there && aside?.clipped !== there) {
+        const [one, ...rest] = (given.pages ?? [given.file]).slice(were);
+        await clip(one, { andMake, more: rest, left, words, over: given });
+        return;
+      }
       if (blurred.length || left.length) halts++;
       clipped = given;
       stepOnce('file_added', { file: givenKind(clipped) });
@@ -2111,7 +2116,12 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   addEventListener('pageshow', (e) => {
     // that reel was stopped, or could not be made, and its own page put the words back for this one to read (settleAsked). Kept whole for the browser's Back, this page read
     // none of it, and wrote its empty box over them: "Your words are kept for later" lost a long question for good (25 Dec 2026)
-    if (e.persisted && went && !askedHere(tab, went.id) && went.notes.some((note) => readNotes(tab, id).includes(note))) { location.reload(); return; }
+    if (e.persisted && went && !askedHere(tab, went.id)) {
+      const back = readNotes(tab, id).filter((note) => went.notes.includes(note)), photo = Boolean(clipped || aside?.clipped);
+      went = null;   // once: what they ask next is theirs, though it is the same again
+      if (!photo && (back.length || droppedFile(tab, id))) { location.reload(); return; }
+      if (back.length && !given().some((note) => note)) { ({ link, words: box.value } = keptAs(back, { first })); draw(); grow(); }   // a photo given since is only here
+    }
     if (e.persisted) { busy = offWall = false; offWay(); says.textContent = ''; fileBack(tab, id); settle(); }   // as it was left, the photo in it too
   });
 

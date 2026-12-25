@@ -1074,6 +1074,20 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     return { ...page, sent, went, again: () => again, tell: (type, e = {}) => { for (const fn of page.heard[`window:${type}`] ?? []) fn(e); } };
   };
 
+  /** What sends a photo, so that the box can say how much of it has gone (sendWatched): answered as every other ask here is. Gives what puts back the one there was. */
+  const sendsPhotos = () => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, value: class {
+      upload = {};
+      open(method, url) { this.url = url; }
+      setRequestHeader() {}
+      getResponseHeader() { return 'application/json'; }
+      abort() {}
+      async send(body) { const answer = await fetch(this.url, { method: 'POST', body }); Object.assign(this, { status: answer.status, responseText: await answer.text() }); this.onload(); }
+    } });
+    return () => { if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest; };
+  };
+
   // two readers of the code, 25 Dec 2026: the page of a reel that could not be made puts the words back for the box, and the browser's own Back showed the box as it had been left, empty
   it('begins again when the browser\'s Back brings it as it was left, and its words have come back since', async () => {
     const { settleAsked, startNotes, readNotes } = await import('../site/js/notes.js'), words = 'What do I say to a school that will not answer my letters?', id = 'r'.repeat(22);
@@ -1089,6 +1103,44 @@ describe('the box with the front door on, on a phone\'s signal', () => {
         assert.deepEqual([readNotes(globalThis.sessionStorage, 'make'), page.again()], [kept, again]);
       } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
     }
+  });
+
+  // a reader of those mends, the same night: what they typed or gave since is theirs, and Back leaves it as it was
+  it('and only then: not for the same question asked again, nor over a photo given since, and says that a photo sent with no words was not kept', async () => {
+    const { addedSays, droppedFile, settleAsked, startNotes, readNotes } = await import('../site/js/notes.js'), words = 'What does this letter mean?', id = 'r'.repeat(22);
+    const jpg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], 'letter.jpg', { type: 'image/jpeg' });
+    for (const made of [true, false]) {
+      const page = answered(words);
+      try {
+        const notes = startNotes('make', { first: true });
+        notes.ready();
+        await page.press();
+        await until(() => page.went.length);
+        page.tell('pagehide');
+        if (made) settleAsked(globalThis.sessionStorage, id, true);
+        page.tell('pageshow', { persisted: true });   // back here, with its reel made, or still being written
+        await notes.file(jpg());
+        assert.equal(page.parts['mynotes-says'].textContent, addedSays('picture', 'letter.jpg'));
+        if (made) { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); }
+        if (!made) settleAsked(globalThis.sessionStorage, id, false);
+        page.tell('pageshow', { persisted: true });
+        assert.deepEqual([page.again(), page.parts['mynotes-box'].value, readNotes(globalThis.sessionStorage, 'make')], [0, words, [words]], String(made));
+        await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
+      } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
+    }
+    const page = answered(''), put = sendsPhotos();
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file(jpg());
+      await page.press();
+      await until(() => page.went.length);
+      page.tell('pagehide');
+      settleAsked(globalThis.sessionStorage, id, false);
+      page.tell('pageshow', { persisted: true });
+      assert.deepEqual([page.again(), droppedFile(globalThis.sessionStorage, 'make')], [1, 'picture'], 'it begins again, and says so there');
+      await new Promise((done) => { setTimeout(done, 100); });
+    } finally { put(); page.put(); globalThis.sessionStorage?.clear?.(); }
   });
 
   it('says that a photo did not come back with the words that were about it, and spends no reel on them alone', async () => {
@@ -2015,18 +2067,18 @@ describe('the box with the front door on, on a phone\'s signal', () => {
 
   // the box had just said that no page is opened beside a photo, and refused the photo for the link's sake
   it('takes a photo with a link beside it that nobody could read, and keeps what was shared with a photo that will not open', async () => {
-    const { startNotes } = await import('../site/js/notes.js'), page = answered('Is this real? https://www.facebook.com/groups/1/posts/2');
+    const { cannotRead, startNotes } = await import('../site/js/notes.js'), words = 'https://www.facebook.com/groups/1/posts/2', page = answered(words), put = sendsPhotos();
     try {
       const notes = startNotes('make', { first: true });
       notes.ready();
       await page.press();
-      assert.deepEqual(page.sent, [], 'by itself it is refused, for nothing');
-      await notes.file({ name: 'letter.jpg', type: 'image/jpeg', size: 15, arrayBuffer: async () => new Uint8Array([255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0]).buffer });
+      assert.deepEqual([page.sent, page.parts['mynotes-says'].textContent], [[], cannotRead(words)], 'by itself it is refused, for nothing');
+      await notes.file(new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], 'letter.jpg', { type: 'image/jpeg' }));
       await page.press();
       await until(() => page.went.length);
-      assert.equal(page.sent.length, 1);
+      assert.deepEqual(page.sent.map(({ notes: said, file }) => [said, Boolean(file)]), [[[words], true]]);
       await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
-    } finally { page.put(); }
+    } finally { put(); page.put(); }
     const again = answered('');
     try {
       const notes = startNotes('make', { first: true });
@@ -3099,6 +3151,9 @@ describe('something shared from a phone over other words in the box', () => {
       assert.equal(box.value, link);
       assert.ok(cannotRead(link) && says.textContent.includes(cannotRead(link)), says.textContent);
       assert.equal($('mynotes-make').getAttribute('aria-disabled'), 'true');
+      await type('');   // the link deleted by hand, and not by the key that puts back what was there
+      assert.ok(back(), 'which is still offered: it went with what was said of the link, and their question was gone');
+      await type(link);
       await back().tell('click');
       assert.equal(box.value, OLD);
       assert.equal(says.textContent.includes(cannotRead(link)), false);
