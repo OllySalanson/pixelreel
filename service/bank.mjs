@@ -1333,19 +1333,23 @@ export function keptBank(store, bank = createBank(), { now = () => Date.now(), l
     const name = keptAs.get(keysOf(wanted).find((key) => keptAs.has(key))) ?? bank.named?.(wanted)?.name;
     return name && (waiting.has(name) || reading.has(name)) ? name : null;
   };
-  /** Reads a kept picture into the bank, once; one that is not a sound picture is said and never asked for again. */
+  /** Reads a kept picture into the bank, once; one that is not a sound picture is said and never asked for again, and one the store did not give is, by the next reel that names it. */
   function read(name) {
     if (!waiting.has(name)) return reading.get(name) ?? Promise.resolve();
     waiting.delete(name);
     const done = (async () => {
+      let kept = null, given = false;
       try {
-        const picture = JSON.parse(await store.get(fileOf(name)));
+        kept = await store.get(fileOf(name));
+        given = true;
+        const picture = JSON.parse(kept);
         if (picture?.name !== name || pictureFaults(picture, { place: false }).length) throw new Error('it is not a sound picture of that name');
         bank.add(picture);
       } catch (err) {
         log(`bank: ${fileOf(name)} could not be read: ${err.message}`);
       }
       reading.delete(name);
+      if (!given) waiting.add(name);   // its thing was drawn again, and that one kept no better, for want of one read (25 Dec 2026)
     })();
     reading.set(name, done);
     return done;

@@ -841,6 +841,17 @@ describe('the bank that grows', () => {
     assert.match(said.at(-1), /^bank: bank\/drawn\/soap.json could not be read: /);
     assert.equal(odd.size, 0);
   });
+
+  it('asks again for a kept picture the store did not give, as the next reel names it', async () => {
+    const store = new DiskStore(join(dir, 'hiccup')), said = [];
+    assert.equal(await keptBank(store, createBank([])).keep(teaBag), true);
+    let fails = 1;
+    const kept = keptBank({ list: (under) => store.list(under), put: (...file) => store.put(...file), get: async (key) => { if (fails) { fails -= 1; throw new Error('503'); } return store.get(key); } }, createBank([]), { log: (line) => said.push(line) });
+    assert.equal(await kept.find('tea bag'), null);
+    assert.deepEqual([said, kept.size], [['bank: bank/drawn/tea-bag.json could not be read: 503'], 1]);
+    assert.equal((await kept.find('tea bag'))?.name, 'tea-bag');
+    assert.deepEqual([said.length, kept.size], [1, 1]);
+  });
 });
 
 describe('npm run bank', () => {
