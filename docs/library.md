@@ -42,7 +42,8 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
   - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930
     (`REMEMBERED`), the dead of the world wars too. It has one dark backdrop and still pictures that only fade in (a candle,
     names, a date, a map, a railway line, a thing or a building of any faith: `QUIET`), people as grey figures, anything else as its
-    words alone; so a later look at its pictures (the swapper, the critic) never takes a still one out of it (`stillKept`). Where a reel
+    words alone; so a later look at its pictures (the swapper, the critic) never takes a still one out of it (`stillKept`). A number the scene counts
+    stands over whoever it counts, each side's the same size, and nobody with a name is left out for it (`quietPicture`). Where a reel
     about something else tells of one real person's death, that scene is their name beside a candle (`mourned`).
   - **Calm** is older history (Henry VIII, the Black Death, the Titanic), and Nelson Mandela and the Blitz: its own scenery and
     drawings, with nothing ticked or crossed, nobody cheering, no confetti, no Reelie, and nothing bursting but a volcano

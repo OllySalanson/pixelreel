@@ -105,7 +105,7 @@ export class Player {
   pause(at) {
     if (!this.playing) return;
     this._one = false;
-    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this.elapsedMs;
+    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();

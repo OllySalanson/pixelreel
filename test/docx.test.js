@@ -278,6 +278,12 @@ describe('a Word document', () => {
     assert.match(wordsOfDocx(docx(para('Hello'), { 'word/footnotes.xml': part([note]) })), /^Hello\n\(Its notes: Pay in 14 days or lose the discount\. .{1500,2000}here\. \.\.\.\)$/, 'a long one, all in one paragraph, was left out whole (25 Dec 2026)');
   });
 
+  it('is read as ever with the 600 headers and footers of a long report, and whole where it has far more', () => {
+    const part = (words) => `<w:hdr>${para(words)}</w:hdr>`, tops = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`word/header${i + 1}.xml`, part(i === n - 1 ? 'The last of them' : 'Acme Ltd')]));
+    assert.equal(wordsOfDocx(docx(para('Pay by Friday.'), tops(600))), '(At the top of its pages: Acme Ltd | The last of them)\nPay by Friday.');
+    assert.equal(wordsOfDocx(docx(para('Pay by Friday.'), tops(1_100))), '(At the top of its pages: Acme Ltd)\nPay by Friday.', 'the letter, and the first thousand of them');
+  });
+
   it('says where a picture stood that is big enough to have words in it, which are not read', () => {
     const picture = (wide, high) => `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="${wide * 360000}" cy="${high * 360000}"/><a:graphic><a:graphicData><pic:pic><pic:blipFill/></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
     assert.equal(wordsOfDocx(docx(para('What does it say?') + picture(15, 20))), `What does it say?\n${PICTURE_HERE}`);
