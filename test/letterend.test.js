@@ -107,16 +107,18 @@ const record = async (dir, _log, onLine) => {
 };
 
 describe('what its page is told of that line (play.json)', () => {
-  const told = async (found, then = async () => {}) => {
-    const reels = new Reels({ store: new DiskStore(join(tmp, `store-${++stores}`)), record, video: async (dir, out) => writeFileSync(out, 'an mp4'), facts: async () => found, videoAfterVoice: false });
-    const { id } = await reels.begin('a letter', { from: { what: 'writing' } });
+  const told = async (found, then = async () => {}, { made = 'ordinary', asked = 'everyday', friend = false } = {}) => {
+    const reels = new Reels({ momentOf: async (_words, { made: film = false } = {}) => (film ? made : asked), store: new DiskStore(join(tmp, `store-${++stores}`)), record, video: async (dir, out) => writeFileSync(out, 'an mp4'), facts: async () => found, videoAfterVoice: false });
+    const { id, key } = await reels.begin('a letter', { owned: true, notes: ['a letter'], from: { what: 'writing' } });
     await reels.write(id, { ...letter(), taught: LINE }, { asked: 'a letter', given: GIVEN });
+    if (asked) await reels.tellMoment(id, 'asked', asked);
     await reels.idle();
     await then(reels, id);
     const server = createService({ reels, baseUrl: 'http://127.0.0.1' });
     await new Promise((up) => { server.listen(0, '127.0.0.1', up); });
     try {
-      const { state, taught, stands } = await (await fetch(`http://127.0.0.1:${server.address().port}/r/${id}/play.json`)).json();
+      const answer = await (await fetch(`http://127.0.0.1:${server.address().port}/r/${id}/play.json`, friend ? {} : { headers: { 'x-reel-key': key } })).json();
+      const { state, taught, stands } = answer;
       return { state, taught, stands };
     } finally { server.close(); }
   };
@@ -131,6 +133,16 @@ describe('what its page is told of that line (play.json)', () => {
     assert.deepEqual(await told(found({ stands: true, refused: 1 })), { state: 'ready', taught: LINE, stands: undefined }, 'nor where a mend would not do');
     assert.deepEqual(await told(null), { state: 'ready', taught: LINE, stands: undefined }, 'nor where nobody could check it');
     assert.deepEqual(await told(found({})), { state: 'ready', taught: LINE, stands: undefined }, 'as every reel from before it');
+  });
+
+  it('says it to whoever made it of a bill too, which is only a worry, and never where there is somebody to ring', async () => {
+    const stands = async (more) => (await told(found({ stands: true }), async () => {}, more)).stands;
+    assert.equal(await stands({ made: 'worry' }), true);
+    assert.equal(await stands({ made: 'worry', friend: true }), undefined, 'nobody it is sent to is told more than its link says');
+    assert.equal(await stands({ friend: true }), true);
+    assert.equal(await stands({ asked: null }), undefined, 'nor before anybody has said what was typed');
+    assert.equal(await stands({ asked: 'child' }), undefined);
+    for (const made of ['street', 'child', 'home', 'danger', 'unsure', null]) for (const friend of [false, true]) assert.equal(await stands({ made, friend }), undefined, `${made} ${friend}`);
   });
 
   it('nor where the worst of the letter is what the check put in it, after Claude had said what kind it is', async () => {
@@ -166,11 +178,10 @@ describe('the page of a letter\'s reel, as it ends', () => {
     'somebody died': { title: 'After your dad died', reel: { ...reelOf().reel, title: 'After your dad died' } }, 'a line with no room': { taught: 'Send the form, the photograph, the birth certificate, the bank statements and the letter from your doctor back to them soon.' }
   };
 
-  it('has the note for whoever made it, where Claude read the letter and found it ordinary, and nowhere else', async () => {
-    assert.equal((await ends({ fine: true, given: 'picture' }, true)).note, LINE);
-    assert.equal((await ends({ fine: true, given: 'picture', help: { says: null, page: PAGE, unchecked: false } }, true)).note, LINE, 'under a link to the official page, as nearly every bill has');
-    assert.equal((await ends({ given: 'picture' }, true)).note, null, 'not known to be ordinary');
-    for (const [why, more] of Object.entries(plain)) assert.equal((await ends({ fine: true, given: 'picture', ...more }, true)).note, null, why);
+  it('has the note for whoever made it, and nowhere that something is wrong', async () => {
+    assert.equal((await ends({ given: 'picture' }, true)).note, LINE);
+    assert.equal((await ends({ given: 'picture', help: { says: null, page: PAGE, unchecked: false } }, true)).note, LINE, 'under a link to the official page, as nearly every bill has');
+    for (const [why, more] of Object.entries(plain)) assert.equal((await ends({ given: 'picture', ...more }, true)).note, null, why);
   });
 
   it('and for whoever was sent it, where its link may show its name', async () => {

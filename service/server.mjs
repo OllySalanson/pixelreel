@@ -265,8 +265,10 @@ async function handleReel(req, res, id, rest, context) {
     const unread = reels.landing.has(id) || reels.judging.has(`${id} made`), untold = reels.private.has(id) || Boolean(reels.momentOf && wasGiven(status) && !moment.made);
     if (status.state !== 'writing' && status.state !== 'failed' && !unread) play.about = untold ? { topic: 'other', scenes: status.scenes ?? null, missing: [] } : { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
     // once it is written, for its end to say: what it taught, as the website's writer put it, and what it was made from (endOf, site/js/reels.js)
-    if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {},
-      status.taught && status.stands && !status.changed && !dayGone(status.taught, Date.parse(status.created) || Date.now()) ? { stands: true } : {});   // and whether that line was judged by itself, against a letter somebody was sent (endJudged, facts.mjs), and no day in it has gone
+    if (status.state !== 'writing' && status.state !== 'failed') Object.assign(play, status.taught ? { taught: status.taught } : {}, status.from ? { from: status.from } : {});
+    // and whether that line may stand by itself, big, on a letter somebody was sent (letterend.js): judged alone against it (endJudged, facts.mjs), no line of the reel changed since and no day in it gone. Whoever made it has it
+    // for a bill or a hospital's day too, which is only a `worry`, as nothing in it plays, and never where there is somebody to ring; whoever was sent it, only where its link may show its name
+    if (play.taught && status.stands && !status.changed && !dayGone(status.taught, Date.parse(status.created) || Date.now()) && (mine ? play.listed && [said, moment.made].every((one) => isFine(one) || one === 'worry') : play.named)) play.stands = true;
     // while the voice is being recorded: how many lines are done, of how many
     if (status.state === 'recording' && status.lines) Object.assign(play, { recorded: status.recorded, lines: status.lines });
     // and what there is to play already: a player may start before the last line is recorded, once `playable` says it would stay behind the recorder

@@ -1024,12 +1024,11 @@ export function startWatching() {
   const nothingWrong = (play) => moment.told === 'plain' && !moment.rung && !moment.danger && !moment.unsure && !urgent
     && !root.querySelector('.reel-end .reel-by') && !sad(`${said} ${play.reel.title} ${play.taught ?? ''}`);
   /**
-   * And whether it is of a letter that somebody was sent, whose one line stands on a note on it at the end (letterend.js): only where that line was judged by itself against the letter (`stands`), and the letter
-   * is known to be an ordinary one, by what tells its maker so (`fine`), and whoever was sent it that its link may show its name. A line of it changed by whoever made it was judged by nobody. Nor where it is
-   * said who to ring, or that nobody has checked it; a link to the official page over it, which nearly every bill and every hospital's letter has, says neither.
+   * And whether it is of a letter that somebody was sent, whose one line stands on a note on it at the end (letterend.js): only where the service says that line may (`stands`): it was judged by itself
+   * against the letter, and nothing tells of trouble with somebody to ring. A line of it changed by whoever made it was judged by nobody. Nor where it is said who to ring, or that nobody has checked it; a link to the official page over it, which nearly every bill and every hospital's letter has, says neither.
    */
   const helpSays = () => (helpNow ? Boolean(helpNow.says) || helpNow.unchecked === true : helpBox?.hidden === false);
-  const noted = (play) => play.stands === true && !play.changed && ['writing', 'picture', 'document'].includes(play.from?.what) && (maker ? moment.fine : play.named === true) && !moment.trouble && !moment.urgent && !helpSays() && nothingWrong(play);
+  const noted = (play) => play.stands === true && !play.changed && ['writing', 'picture', 'document'].includes(play.from?.what) && (maker || play.named === true) && !moment.trouble && !moment.urgent && !helpSays() && nothingWrong(play);
   // what the end of `show` shows: { end, after }, as the player takes them
   function endFor(play, show, label = null) {
     // and at its end, under its last picture, what it taught and what it was made from, where its page knows (endOf)
