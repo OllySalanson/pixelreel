@@ -15,13 +15,14 @@ import { ReelError } from '../src/reel.js';
 import { sentencesOf } from '../site/js/follow.js';
 import { addedUsage, AN_HOUR, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, cents4, centsOf } from './costs.mjs';
-import { EMERGENCY_JUDGED, openingFrom, sendsThere } from './emergency.mjs';
+import { EMERGENCY_JUDGED, emergencyBeside, openingFrom, sendsThere } from './emergency.mjs';
 import { claudeClient } from './libraries.mjs';
 import { RULE_ASKED, RULE_JUDGED, rulesJudged } from './rules.mjs';
 import { figuresIn } from './slips.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap, limitProblems } from './limits.mjs';
 import { warningsLost } from './warnings.mjs';
+import { emergencyIn, personal } from '../site/js/trouble.js';
 
 export { shownOn };
 
@@ -247,9 +248,10 @@ export function wholeLine(was, mended, { own = false, sent = false } = {}) {
  * 999 or A&E where its line did not, or that still does in an `emergency` (its opening sentence: emergency.mjs), as all else gives way to that.
  * So does a caption or a title that now sends somebody there as its line does: one said "ring 111" where its line said to call 999, and could
  * not be put right, as "ring 111" was lost (23 Dec 2026). A scene whose line is put right while what it shows still gives the old sum, day or time
- * (stillShown) is in both: the line is mended, and the reel is not taken as checked.
+ * (stillShown) is in both: the line is mended, and the reel is not taken as checked. Where somebody typed what may be `theirs` beside the source, no line that sends
+ * them to 999 or A&E stops doing so, whatever the source says.
  */
-export function mendsOf(raw, lines, { held = false, own = false, sent = false, emergency = '' } = {}) {
+export function mendsOf(raw, lines, { held = false, own = false, sent = false, theirs = false, emergency = '' } = {}) {
   const words = [], refused = [], warnings = [];
   for (const line of lines) {
     const was = raw.scenes[line.scene - 1], given = {};
@@ -268,7 +270,8 @@ export function mendsOf(raw, lines, { held = false, own = false, sent = false, e
     delete mend.scene;
     const before = was.say ?? was.caption, after = mend.say ?? before, sends = (words) => sendsThere(words, emergency);
     const joins = (part) => part !== 'say' && sends(after) && sends(mend[part]) && !sends(was[part]);
-    const lost = held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...Object.entries(shows)].flatMap(([old, now]) => warningsLost(old, now));
+    const gone = theirs && !sends(after) ? Object.keys(mend).filter((part) => sends(was[part]) && !sends(mend[part])).map((part) => was[part]) : [];
+    const lost = gone.length ? gone : held || (sends(after) ? emergency || !sends(before) : emergency && !sends(before)) ? [] : [...Object.keys(mend).filter((part) => !joins(part)).map((part) => [was[part], mend[part]]), ...Object.entries(shows)].flatMap(([old, now]) => warningsLost(old, now));
     warnings.push(...lost);
     if (lost.length || !plays({ title: was.title, caption: was.caption, say: was.say, ...mend })) refused.push(line.scene);
     else if (had) Object.assign(had, one);
@@ -376,7 +379,7 @@ export function sourceParts(given) {
  * right (mendsOf; none where nothing was wrong), the line its end says it `taught`, if that was mended too, how many lines were
  * questioned, and what it cost in US cents. `given` is what it was made from (sourceParts), if anything; one whose source only
  * its writer could read (`unread`: what Claude's own search found) is not checked. `model` asks and `mender` has the last word,
- * whoever wrote the reel. `language` is the one its words are in, if not English. Null where it
+ * whoever wrote the reel. What was `typed` beside it (typedBeside in writer.mjs) is judged by itself, as a question is: an emergency there opens the reel on 999 too. `language` is the one its words are in, if not English. Null where it
  * could not be checked: the reel goes on as it was, and is kept for nobody else. It never throws. `perDay` bounds how many
  * checks there are a day.
  */
@@ -388,7 +391,7 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
     const began = now();
     let cents = 0, took = null;
     try {
-      const source = sourceParts(given);
+      const source = sourceParts(given), typed = source ? given.typed ?? '' : '';
       const opening = source
         ? [{ type: 'text', text: `The source${source.cut ? ', cut short' : ''}, as its writer was given it, with what the visitor asked for and the day it was made, is everything before "The reel to check".\n\n` }, ...source.parts, { type: 'text', text: '\n\nThe reel to check:' }]
         : [{ type: 'text', text: [`The question it answers: ${asked || raw.title}`, rulesJudged(`${asked} ${wordsOf(raw)}`, place)].filter(Boolean).join('\n\n') }];
@@ -413,9 +416,11 @@ export function createFactCheck({ client = claudeClient({ timeout: 45_000, maxRe
       const questioned = (await ask(model, effort, source ? SOURCE_FINDER : FINDER, wordsOf(raw), source ? whoseSource(given) : '')).lines.filter((line) => line.kind !== 'loose');
       const reply = await ask(mender, menderEffort, source ? SOURCE_MENDER : MENDER, wordsOf(raw, { shows: true }), `\n\n${questioned.length
         ? `The lines questioned:\n${questioned.map((line) => (line.kind === 'missing' ? `- scene ${line.scene}: the checker says this is left out: ${line.truth}` : `- scene ${line.scene}: "${line.claim}". The checker says: ${line.truth}`)).join('\n')}`
-        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
-      const emergency = source ? '' : openingFrom(reply.emergency);
-      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source), own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
+        : 'The checker questioned nothing.'}${source ? whoseSource(given) : ''}${typed ? emergencyBeside(typed) : ''}${taught ? `\n\nIts end says, in one line, what it taught: "${taught}". Only where that line says something you mended, add "taught" to your reply: the same line, put right.` : ''}${language ? `\n\nThe reel is in ${language}: whatever you mend stays in ${language}.` : ''}`);
+      const emergency = source && !typed ? '' : openingFrom(reply.emergency);
+      // what they typed beside it was an emergency, by its word or by the plain rules': no mend takes a warning away then, whatever the source says; and where it may only be about them, none takes 999 away
+      const heard = typed ? emergencyIn(typed) : null, urgent = typed !== '' && (emergency !== '' || ![null, 'unsure'].includes(heard)), theirs = typed !== '' && (urgent || heard !== null || personal(typed) || typeof reply.emergency !== 'string');
+      const { words: mends, refused, warnings } = mendsOf(raw, reply.lines.filter((line) => line.wrong === true), { held: Boolean(source) && !urgent, theirs, own: Boolean(source && given.own), sent: Boolean(source && given.sent), emergency });
       const words = emergency ? openingOn(emergency, raw, mends) : mends;
       log(`facts: ${id} ${source ? 'held to what it was made from, ' : ''}${emergency ? 'an emergency, ' : ''}${questioned.length} questioned, ${words.length} mended${words.length ? ` (scene ${words.map((one) => one.scene).join(', ')})` : ''}${refused.length ? `, and the mend of ${refused.length} would not do${warnings.length ? `, as ${warnings.length === 1 ? 'a warning' : `${warnings.length} warnings`} would have gone` : ''}, so it is not taken as checked` : ''}; ${((now() - began) / 1000).toFixed(1)} s, ${tokensIn(took)} tokens in, ${took.output_tokens} out (${model}, ${mender})${keptSays(took)}, ${cents.toFixed(2)} cents`);
       return { words, refused: refused.length, taught: words.length && typeof reply.taught === 'string' ? reply.taught : null, questioned: questioned.length, cents: cents4(cents) };

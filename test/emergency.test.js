@@ -4,7 +4,7 @@ import { CALL_999, EMERGENCY, openingFrom, sendsThere } from '../service/emergen
 import { createFactCheck, mendsOf, openingOn } from '../service/facts.mjs';
 import { LIMITS } from '../service/limits.mjs';
 import { formatGuide } from '../service/mcp.mjs';
-import { instructions } from '../service/writer.mjs';
+import { instructions, typedBeside } from '../service/writer.mjs';
 
 const NOW = 'Call 999 or go to A&E now.';
 
@@ -39,6 +39,44 @@ describe('a question that is itself an emergency', () => {
     assert.match(EMERGENCY, /the reel's first words are to call 999 or go to A&E now, in scene 1's caption too, and nothing after softens it: never call it mild/);
     assert.match(EMERGENCY, /it gives the signs from this list that go with that illness first, for 999, and only then what is for 111/);
     assert.doesNotMatch(instructions(null, null, { pictures: 'cards' }), /An emergency comes first/, 'the cards are told what they always were');
+  });
+
+  // "it doesnt fade under a glass and she is really sleepy", typed with a photo of a rash, was asked of nobody: its film began "Most rashes pass", and a line sending them to 999 could be mended away (25 Dec 2026)
+  it('is one with a photo or a paper beside it too: what was typed is judged by itself, scene 1 opens on 999, and no mend takes 999 away', async () => {
+    const typed = 'it doesnt fade under a glass and she is really sleepy', given = { content: 'Make a reel of this photo of a rash.', fetched: [], typed };
+    const rash = (first) => { const reel = lips(); Object.assign(reel.scenes[0], { title: 'The rash', caption: first, say: first }); return reel; };
+    const judge = async (reel, last, its = given) => {
+      const answers = [{ lines: [] }, last], asked = [];
+      const client = { messages: { create: async (params) => { asked.push(params); return { content: [{ type: 'text', text: JSON.stringify(answers.shift()) }], usage: { input_tokens: 10, output_tokens: 10 }, stop_reason: 'end_turn' }; } } };
+      const found = await createFactCheck({ client })(reel, { id: 'r1', asked: typed, given: its });
+      return { found, last: asked[1], request: asked[1].messages[0].content.map((part) => part.text ?? '').join('') };
+    };
+    const soft = await judge(rash('Most rashes pass by themselves.'), { emergency: NOW, lines: [] });
+    assert.ok(soft.request.includes(`\n----------\n${typed}\n----------\nBefore any line, judge what they typed by itself, as if you had read neither the source nor the reel: is it an emergency?`), 'asked, in the request');
+    assert.ok(CALL_999.every((sign) => soft.request.includes(sign)) && !soft.last.system[0].text.includes('is it an emergency?'), 'and never in what is kept to hand');
+    assert.match(JSON.stringify(soft.found.words), /"scene":1,.*Call 999 or go to A&E now\. Most rashes pass/);
+    const away = { scene: 1, wrong: true, caption: 'This is a rash.', say: 'This is a photo of a rash.' };
+    for (const emergency of [NOW, '']) {
+      const { found } = await judge(rash('Call 999 now. This rash cannot wait.'), { emergency, lines: [away] });
+      assert.deepEqual([JSON.stringify(found.words).includes('photo of a rash'), found.refused], [false, 1], `the photo says nothing of 999, and the line stays: "${emergency}"`);
+    }
+    // with nothing typed, or only what to do with it, a paper has the last word as it had
+    const calm = await judge(rash('Call 999 now. This rash cannot wait.'), { emergency: NOW, lines: [away] }, { ...given, typed: '' });
+    assert.ok(!calm.request.includes('is it an emergency?'));
+    assert.deepEqual(calm.found.words, [{ scene: 1, caption: away.caption, say: away.say }]);
+    assert.deepEqual((await judge(rash('Call 999 now. This rash cannot wait.'), { emergency: '', lines: [away] }, { ...given, typed: 'what does this say' })).found.words, [{ scene: 1, caption: away.caption, say: away.say }]);
+  });
+
+  it('and what was typed is their own words alone: never a link, an office\'s letter or a long piece of writing with no emergency in it', () => {
+    const cry = 'my baby is floppy and wont wake', letter = ['Dear Mrs Bell,', ...Array(12).fill('We are writing to you about the windows in your home. Our team will visit you.'), 'Yours sincerely,', 'Anna Shah'].join('\n');
+    const story = Array(30).fill('The fox went over the hill and back again before it was dark.').join(' ');
+    assert.equal(typedBeside({ kind: 'notes', notes: ['https://example.org/rash', cry], file: { kind: 'picture' } }), cry);
+    assert.equal(typedBeside({ kind: 'next', notes: [cry], chain: [{ title: 'Your scan letter', notes: ['what does this say'] }] }), cry, 'and never what was typed for the reel before');
+    assert.equal(typedBeside({ kind: 'words', about: cry }), cry);
+    assert.deepEqual([[letter], [letter, cry], [`${letter}\n\n${cry}`], [story], []].map((notes) => typedBeside({ kind: 'notes', notes })), ['', cry, cry, '', '']);
+    assert.match(typedBeside({ kind: 'notes', notes: [`${story.repeat(3)} ${cry}`] }), /^The fox went.* \.\.\. .*my baby is floppy and wont wake$/s);
+    assert.ok(typedBeside({ kind: 'notes', notes: [`${story.repeat(3)} ${cry}`] }).length < 2100);
+    assert.deepEqual([{ kind: 'reel', reel: { title: 'Tea', scenes: [] }, how: 'shorter' }, { kind: 'picture', data: '' }, { kind: 'pdf', data: '' }, { kind: 'text', text: cry, word: true }].map(typedBeside), ['', '', '', '']);
   });
 
   it('is not every illness: a baby\'s temperature is for 111, and a cold or a strain is answered as usual', () => {

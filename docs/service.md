@@ -3876,7 +3876,7 @@ only, unless, leave out), that says a thing does harm, or that sends somebody fo
 pharmacist) has to be there still, word for word, with no new "unless" after it. It is judged by the
 words alone, and in doubt the writer's words stay. The scene then stands as it was written, and
 the reel is `unchecked`, so it is kept for nobody else. A mend read against a source may change one, as the
-source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
+source says what is so, but not where what was typed beside it is an emergency (below). Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
 
 **A sum put right is put right everywhere** (25 Dec 2026). Where the mend takes a sum, a day or a time out of what is said, and the scene's title,
@@ -4019,6 +4019,11 @@ on the facts judges the question by itself first, and gives the sentence scene 1
 service puts that sentence there itself where no line of the reel's first scene sends anybody there (`openingOn`), and a mend may take the place of "ring 111" where it sends them to 999.
 Until 23 Dec 2026 "my lips are swelling up after eating nuts" was called mild and offered 111 or a GP, and "stiff neck and headache and light
 hurts my eyes" was told "today", in three reels out of three each, and a sick child who was very sleepy was sent to 111.
+What is typed beside a photo, a paper or a link, or under the reel of a letter about somebody's health, is judged the same way (25 Dec 2026): by itself, in the request (`emergencyBeside`), from their own
+words alone (`typedBeside` in `service/writer.mjs`), and never from the paper. Until then nobody asked it, as such a reel is held to what was given: "it doesnt fade under a glass and she is really sleepy", with
+a photo of a rash, could begin "Most rashes pass", and a line sending them to 999 could be mended away, as the photo said no such thing. Now no mend takes a warning away once it is an emergency, by its judge or by
+the plain rules, nor a line's 999 wherever what was typed may be about them. A danger that only Claude hears in it says 999 first over the reel, and puts it on no list, as the same words do alone (`typedDanger`). And a line
+typed under a reel is asked about by itself as well, and the graver answer stands: with the question that reel was asked with beside it, "he counts what i eat" was taken for a question too.
 
 **What waits for it.** Nothing at first. The check begins as the reel's words are written and pass the
 checks (a draft sent back to its writer is never checked, so is never paid for), and takes about 12 seconds (9 in 10 within 17, the longest 21: 90 reels on 18 Dec 2026). Until it

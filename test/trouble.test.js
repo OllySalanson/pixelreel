@@ -718,6 +718,13 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     assert.ok(one.plays && one.asksWho && one.known && !one.unsure);
   });
 
+  // "my son ate this mushroom", typed with its photo, had only "In danger now?" over the film, and stayed on the family's list (25 Dec 2026)
+  it('says 999 first for a danger only Claude hears that was typed beside a photo, as for the same words alone, and not for one the photo tells of', () => {
+    const heard = (play) => { const one = new Moment({ said: 'my son ate this mushroom' }); one.hear({ moment: 'danger', ...play }); return [Boolean(one.urgent), one.danger, one.away]; };
+    assert.deepEqual(heard({ given: '' }), [true, 'danger', true]);
+    for (const given of ['picture', 'page']) assert.deepEqual([heard({ given, typedDanger: true }), heard({ given })], [[true, 'danger', true], [false, 'told', false]], given);
+  });
+
   it('names the site at the end of an ordinary question, and never of a letter, of trouble, or while nobody has said', () => {
     const end = (moment, { said = 'why do cats purr', given = '', ...more } = {}) => { const one = new Moment({ said, ...more }); one.late(); one.hear({ moment, given }); return one.named; };
     assert.deepEqual([end('ordinary'), end('everyday'), new Moment({ playful: true, said: 'Why are flamingos pink?' }).named], [true, true, true]);
