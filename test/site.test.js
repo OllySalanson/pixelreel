@@ -1898,7 +1898,7 @@ describe('passing a reel on', () => {
     assert.doesNotThrow(() => sayInRow({ textContent: '' }, 'alone'), 'a line in no row');
     const kept = readFileSync(root('site/js/kept.js'), 'utf8');
     assert.doesNotMatch(kept, /says\.textContent =/, 'every word Keep says, through sayInRow');
-    assert.equal(kept.match(/sayInRow\(says, /g).length, 5);
+    assert.equal(kept.match(/sayInRow\(says, /g).length, 6);
   });
 
   it('says Link copied under the button, not on it, the theatre\'s too', () => {
