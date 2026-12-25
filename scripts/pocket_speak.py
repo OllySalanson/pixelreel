@@ -27,6 +27,7 @@ because that name would hide the pocket_tts package it imports.
 
 import gc
 import json
+import logging
 import os
 import sys
 import time
@@ -47,6 +48,7 @@ def load(threads: int, language=None):
     except ImportError as err:
         sys.exit(f"{err}. Run scripts/setup-voices.sh first, or point PIXELREEL_PYTHON at a Python that has pocket-tts and soundfile.")
 
+    logging.getLogger("pocket_tts").setLevel(logging.ERROR)  # its warnings quote the line it reads, which may be somebody's letter
     torch.set_num_threads(threads)
     try:
         model = TTSModel.load_model(language=language) if language and language != "english" else TTSModel.load_model()

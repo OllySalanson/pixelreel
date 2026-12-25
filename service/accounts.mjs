@@ -580,7 +580,7 @@ export class SignIns {
     const [id, secret, sealed, ...more] = String(code ?? '').split('.');
     if (more.length || !/^[A-Za-z0-9_-]{32}$/.test(id ?? '') || !/^[A-Za-z0-9_-]{32}$/.test(secret ?? '')) return null;
     const email = unseal(this.secret, sealed);
-    if (!email) return null;
+    if (!email || accountIdOf(emailOf(email).key) !== id) return null;
     const found = await this.db.get(`signins/${id}`), hashed = hashOf(secret);
     if (!this.#live(found).some((one) => sameHash(one.link, hashed))) {
       if (this.#live(found, 'spent').some((one) => sameHash(one.link, hashed))) throw new AccountError(EMAIL_SAYS.used);

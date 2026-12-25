@@ -82,11 +82,25 @@ export const missing = (before, after) => { const kept = new Set(after); return 
 export const stampOf = (now) => new Date(now).toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
 const timeOf = (stamp) => Date.parse(`${stamp.slice(0, 4)}-${stamp.slice(4, 6)}-${stamp.slice(6, 8)}T${stamp.slice(9, 11)}:${stamp.slice(11, 13)}:${stamp.slice(13, 15)}Z`);
 
-/** Every note a service lists, whole. */
-async function liveNotes({ fetch = globalThis.fetch, service, reader }) {
-  const res = await fetch(`${service}/bottle/notes?state=all`, { headers: { authorization: `Bearer ${reader}` } });
-  if (!res.ok) throw new Error(`${service} would not list its notes: ${res.status}`);
-  return (await res.json()).notes;
+/**
+ * How long a service has to list its notes, in ms, and how often it is asked. Between two askings a release reads a backup back, minutes in which this program does nothing else, and the
+ * connection it comes back to has died: the first asking on it fails after four minutes, and ended two releases that were live and well (25 Dec 2026). The next one has a connection of its own.
+ */
+export const LIST_MS = 30_000, LIST_ASKS = 3;
+
+/** Every note a service lists, whole. Asked again where no answer comes; an answer that says no is an answer. */
+export async function liveNotes({ fetch = globalThis.fetch, service = SERVICE, reader, listMs = LIST_MS }) {
+  for (let ask = 1; ; ask++) {
+    let res;
+    try {
+      res = await fetch(`${service}/bottle/notes?state=all`, { headers: { authorization: `Bearer ${reader}` }, signal: AbortSignal.timeout(listMs) });
+      if (res.ok) return (await res.json()).notes;
+    } catch (err) {
+      if (ask === LIST_ASKS) throw new Error(`${service} did not answer when asked for its notes, ${LIST_ASKS} times: ${err.cause?.message ?? err.message}`, { cause: err });
+      continue;
+    }
+    throw new Error(`${service} would not list its notes: ${res.status}`);
+  }
 }
 
 /**
@@ -110,11 +124,7 @@ export async function compare({ places, sites, out, fetch }) {
 }
 
 /** Every note a service lists, by its id. */
-export async function liveIds({ fetch = globalThis.fetch, service = SERVICE, reader }) {
-  const res = await fetch(`${service}/bottle/notes?state=all`, { headers: { authorization: `Bearer ${reader}` } });
-  if (!res.ok) throw new Error(`${service} would not list its notes: ${res.status}`);
-  return (await res.json()).notes.map((n) => n.id).sort();
-}
+export const liveIds = async (asked) => (await liveNotes(asked)).map((n) => n.id).sort();
 
 /** Every file under `dir`, as paths relative to it. */
 function filesIn(dir, under = '') {
