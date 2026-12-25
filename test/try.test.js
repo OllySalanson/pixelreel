@@ -2705,7 +2705,7 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
   });
 
   it('answers whoever has just asked for a reel before it goes, as one cut off is asked for again and counted twice', async () => {
-    const copies = await twoCopies(async () => tea), [old] = copies, { begin } = old.reels;
+    const copies = await twoCopies(async () => tea, { perHour: 5 }), [old] = copies, { begin } = old.reels;
     let goOn, came;
     const slow = new Promise((ok) => { goOn = ok; }), here = new Promise((ok) => { came = ok; });
     old.reels.begin = async (...given) => { came(); await slow; return begin.apply(old.reels, given); };
@@ -2722,9 +2722,9 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       assert.equal((await old.reels.status(id)).state === 'writing', false, 'and its reel is written before it goes');
       // one who is never answered holds it no longer than it may wait, and not at all a copy that stays (leaving.mjs), as their answer waits for that one's going
       old.server.goOn();
-      old.reels.begin = async () => new Promise(() => {});
+      const asked = new Promise((ok) => { old.reels.begin = () => { ok(); return new Promise(() => {}); }; });
       ask(old.local, 'why do cats purr').catch(() => {});
-      await new Promise((ok) => { setTimeout(ok, 50); });
+      await asked;
       const took = async (...given) => { const from = Date.now(); await old.server.finish(...given); return Date.now() - from; };
       assert.ok(await took(5000, 0, 0) < 1000);
       const waited = await took(0, 0, 300);
