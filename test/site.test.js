@@ -894,7 +894,7 @@ describe('making a reel starts on the home page', () => {
     assert.match(html.home, /<section class="section home-first" id="first" aria-labelledby="first-title">[\s\S]*?<h2 id="first-title">Watch one first\.<\/h2>[\s\S]*?<div class="reel big-shown" data-reel="pension-letter">/);
     assert.ok(html.home.indexOf('id="first"') > html.home.indexOf('id="make"') && html.home.indexOf('id="examples"') > html.home.indexOf('id="first"'), 'the box, then the first, then the examples');
     const css = readFileSync(root('site/css/site.css'), 'utf8');
-    assert.match(css, /\n:root\[data-mine\] \.home-first \{ display: none; \}/, 'boot.js says which before the page is drawn');
+    assert.match(css, /\n:root:is\(\[data-mine\], \[data-account="in"\]\) \.home-first \{ display: none; \}/, 'boot.js says which before the page is drawn; nor is one offered to whoever has signed in');
     assert.match(css, /\n\.examples-new \{ display: none; \}\n:root\[data-mine\] \.examples-new \{ display: inline; \}\n:root\[data-mine\] \.examples-more \{ display: none; \}/);
     assert.match(html.home, /<h2 id="examples-title"><span class="examples-more">More to watch<\/span><span class="examples-new">Something new to watch<\/span><\/h2>/);
     // whole, in OpenDyslexic at the biggest letters on a 320 phone, where "Something" was cut in two (scripts/site-fit.js)
@@ -5164,7 +5164,7 @@ describe('the box', () => {
       const [, called, items] = promises(page);
       assert.equal(called, kind, `${name}: on a reel's page, for whoever was sent it only (site.css hides .mynotes-own from whoever made it)`);
       // labels, each with its picture, two to one as the box's pictures are; no sentence of instruction
-      assert.deepEqual([...items.matchAll(/<li><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
+      assert.deepEqual([...items.matchAll(/<li(?: class="promise-new")?><svg class="px"[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span><\/li>/g)].map(([, words]) => words), ['Free', 'No sign-up', 'Delete any time'], name);
       // straight under the box: after what it says, inside the panel, before the things to try or the remakes
       assert.match(page, /<p class="mynotes-says" id="mynotes-says" role="status"><\/p>\s*(?:<p class="mynotes-get"[^>]*>[^\n]*<\/p>\s*)?<ul class="promises/, name);
     }

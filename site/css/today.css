@@ -52,6 +52,7 @@
 :root:not([data-scripts]) .today-who { visibility: hidden; }
 :root:not([data-scripts]) .today-who > .px, :root:not([data-scripts]) .today-who::before { visibility: visible; }
 :root:not([data-scripts]) .asked-why { visibility: visible; }
+:root:not([data-scripts]) .today-says { visibility: hidden; }
 /* yesterday's, answered, and tomorrow's */
 .today .asked-one > span > .today-when { display: block; margin-bottom: 0.1rem; }
 .today-was em { display: block; margin-top: 0.15rem; font-style: normal; color: #b9c3d8; }
@@ -80,5 +81,5 @@
 @container asked (min-width: 100rem) { .asked-cut > .today { --across: 8; } .asked-wall > .today-now { grid-column: 1 / span 5; } .asked-wall > :is(.today-was, .today-next) { grid-column: span 3; } }
 @container asked (max-width: 19rem) { .today-board { grid-template-columns: minmax(0, 1fr); } .today-about { display: none; } }
 @media (forced-colors: active) { .today-who > span { border: 1px solid; } }
-/* on paper a day's question is no use tomorrow */
-@media print { .today { display: none; } }
+/* on paper nobody can press one, and tomorrow's says nothing: yesterday's, answered, goes with the rest */
+@media print { .asked-wall > :is(.today-now, .today-next) { display: none; } }
