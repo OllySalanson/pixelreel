@@ -27,6 +27,12 @@ describe('a line as the voice is given it', () => {
     ['A £60 penalty, or a £100 energy payment.', 'A sixty pound penalty, or a one hundred pound energy payment.'],
     ['It is £30 a ticket.', 'It is thirty pounds a ticket.'],
     ['Tickets are £5-£10, or £12-15 at weekends.', 'Tickets are five pounds to ten pounds, or twelve pounds to fifteen pounds at weekends.'],
+    // and a number of something after a sum is no sum itself
+    ['The council gave £500 to 14 families.', 'The council gave five hundred pounds to 14 families.'],
+    ['You owe £60 - 14 days to pay it.', 'You owe sixty pounds - 14 days to pay it.'],
+    ['It is £8 - 100 reels a month.', 'It is eight pounds - 100 reels a month.'],
+    ['It is £12 - 14 January is the last day.', 'It is twelve pounds - the fourteenth of January is the last day.'],
+    ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],
     ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
   ]));
   it('has a time as a time, and nothing else as one', () => reads([
