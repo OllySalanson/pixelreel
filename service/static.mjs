@@ -270,6 +270,13 @@ export function sendSqueezed(req, res, status, entry, headers) {
   res.end(req.method === 'HEAD' ? undefined : body);
 }
 
+/** Sends `entry` as sendSqueezed does, with its tag: a browser that has it already is told so, and sent nothing again. */
+export function sendTagged(req, res, entry, headers) {
+  const tagged = { ...headers, etag: (entry.tag ??= tagOf(entry.bytes)) };
+  if (req.headers['if-none-match'] === entry.tag) { res.writeHead(304, tagged).end(); return; }
+  sendSqueezed(req, res, 200, entry, tagged);
+}
+
 /**
  * What draws a PDF's pages in the box (site/js/pages.js): Mozilla's PDF.js as it is installed here, by its version, so it never changes under the same address. It is two megabytes, so
  * it is compressed once, off the service's one thread, and whoever asks waits for that and nobody else does.
