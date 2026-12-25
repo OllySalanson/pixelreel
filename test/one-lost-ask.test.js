@@ -87,3 +87,22 @@ it('whoever made it is told who can watch it, and that it stays', () => waits({ 
   await pass(200);
   assert.equal(part('watch-kept').textContent, 'Only people you send its link to can watch. It stays until you delete it.');
 }));
+
+it('a simpler one of a reel that is on no list is on none either, and of an ordinary one is on the list as ever', async () => {
+  for (const [moment, listed] of [['child', false], ['everyday', true]]) {
+    const next = { id: 'thesimpleronethatisnext', title: 'Your reel', key: 'n'.repeat(32), watch: '/r/thesimpleronethatisnext', state: 'writing' }, device = mine();
+    let answered = 0;
+    await waits({ state: 'ready', device, now: () => ({ state: 'ready', title: 'Tea', moment }), browser: { AbortController, fetch: async (path) => {
+      if (path === '/try') answered++;
+      return { ok: true, status: 200, json: async () => (path === '/try' ? next : { state: 'ready', title: 'Tea', moment }) };
+    } } }, async ({ pass }) => {
+      await pass(1500);
+      globalThis.document.querySelector('[data-remake="simpler"]').click();
+      await pass(500);
+      assert.equal(answered, 1, moment);
+      const list = JSON.parse(device.all['pixelreel-mine'] ?? '[]').map((one) => one.id);
+      assert.equal(list.includes(next.id), listed, moment);
+      assert.ok(Object.values(device.all).some((kept) => kept.includes(next.key)), 'and its key is on the device either way, to delete it by');
+    });
+  }
+});

@@ -1597,7 +1597,10 @@ describe('make it right here, over HTTP', () => {
     for (const note of asks) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     const about = ['why is the Apple logo an apple with a bite', 'how do i add my logo to a t-shirt', 'What does our school logo mean?', 'the history of the Nike logo', 'the company with the best logo', 'Use our name at the end', `Partners may use our logo on their own pages. ${'They must ask us first, in writing. '.repeat(20)}`];
     about.push('how do i add my logo to a t-shirt, please', 'why is my logo blurry, with our logo on the van', 'T-shirts, how to add our logo', 'What does it cost to put our logo on a van, and to paint it', 'Is it legal to use their logo, on my site', 'How we chose our logo', 'Why do films put logos at the end');
+    // a message that came with one is no ask for one (a reader of the code, 25 Dec 2026)
+    about.push('I got a text from Royal Mail with their logo and everything. Is it a scam?', 'It came with the logo of my bank. Is it real?', 'It looks just like the real logo. Should I pay?', 'They use their logo on a fake letter. Is it real?');
     for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
+    for (const note of ['I want the logo on it', "I'd like the logo at the front", 'make it with my shop logo', 'something like our logo at the end']) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     assert.equal(cannotDo({ kind: 'words', about: 'tea' }), null);
     const made = async (note, theirs = false) => {
       const res = await give('application/json', JSON.stringify({ notes: [note] })), { id, key } = await res.clone().json();
