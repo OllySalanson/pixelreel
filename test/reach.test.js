@@ -52,6 +52,16 @@ describe('how far an answer holds, by rule', () => {
     for (const question of ['Why does natural gas smell?', 'What is a noble gas?', 'How does a power station work?', 'How are gems cut?', 'How does a relief map work?']) assert.ok(sameEverywhere(question), question);
   });
 
+  it('is never the whole UK for bailiffs, bail, a will, PIP or an age that each nation sets for itself', () => {
+    // "can bailiffs come in my house", asked in Leeds, was kept for Glasgow too, where there are none (25 Dec 2026)
+    for (const question of ['Can bailiffs come in my house?', 'What can a bailiff take?', 'What do sheriff officers do?', 'What is bail?', 'What is a police caution?', 'How does stop and search work?', 'What is a restraining order?', 'How do small claims work?', 'Can I sue my builder?', 'What is a coroner?', 'What is a CCJ?', 'What does an executor do?',
+      'What is common law marriage?', 'What is a leasehold?', 'How does PIP work?', 'What is Universal Credit?', 'What is the 11 plus?', 'What is an EHCP?', 'What is sixth form?', 'What age can you babysit?', 'What is the age of consent?', 'Can I record a phone call?', 'When should I ring 111?']) {
+      assert.ok(!sameInCountry(question), question);
+      assert.deepEqual(spotOf({ said: 'country', question, reel: says('So it is.'), place: 'GB-ENG' }), { place: 'GB-ENG', whole: false }, question);
+    }
+    for (const question of ['How do you get a passport?', 'What is the King\'s job?', 'How does a sail work?', 'What is a suede shoe?', 'How do I move a wardrobe?', 'What age do babies start walking?', 'What age do puppies lose their teeth?']) assert.ok(sameInCountry(question), question);
+  });
+
   it('is local for a reel that says so, whatever it was asked', () => {
     const asked = 'How does a kettle work?';
     for (const line of ['In Britain a kettle is on every worktop.', 'It costs £20.', 'It is about 20 dollars.', 'Ask your council.', 'Call 999.', 'It is illegal in some places.', 'It differs from country to country.', 'In most countries it is blue.', 'In the US it is slower.', 'See GOV.UK for more.', 'So when it is summer here, it is winter down under.', 'In January, it is deep winter.']) assert.ok(saysLocal(says(line), asked), line);
