@@ -150,6 +150,9 @@ const HAND_OVER = 'Many people who ask for a reel find reading hard work, so onc
  */
 export const PICTURE_MODES = ['stage', 'cards'];
 
+/** What is said with a reel's problems once so many have been sent back that no more names are looked for first (LOOKS_PER_HOUR): somebody under a name we do not have is then a plain card, which "only a person wears anything" says nothing of. */
+const SURE_SAYS = 'Pixel Reel cannot look for new names just now, so "is" has to be a name from reel_format: "person" for anybody.';
+
 /** Pictures Claude is not told of: an image (no pictures from elsewhere, limits.mjs), a drawn answer (thousands of cells to a moment, for a program to give), and with cards, the stage and those that came after it. */
 const untold = (pictures) => (pictures === 'cards' ? ['image', ...SINCE_THE_CARDS] : ['image', 'drawn']);
 
@@ -755,7 +758,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
           back();   // only a reel that is made counts: one sent back to be fixed does not
           if (held) money.end(held.ticket);
           wasted = err?.looked === true;
-          if (err instanceof ReelError) return failure(`This reel has problems. Fix them all, then call make_reel again:\n- ${err.problems.join('\n- ')}`);
+          if (err instanceof ReelError) return failure(`This reel has problems. Fix them all, then call make_reel again:\n- ${err.problems.join('\n- ')}${sure ? `\n${SURE_SAYS}` : ''}`);
           if (err instanceof BusyError) return failure(err.message);
           throw err;
         } finally {

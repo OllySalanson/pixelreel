@@ -2696,6 +2696,7 @@ describe('the service over HTTP', async () => {
       for (let i = 0; i < 2; i++) { const [said, looked] = await make([lady, twice]); assert.match(said, /This reel has problems/); assert.equal(looked, 1); }
       const [said, looked] = await make([lady, twice]);
       assert.match(said, /This reel has problems/);
+      assert.match(said, /cannot look for new names just now, so "is" has to be a name from reel_format/, 'and says why a good one may be');
       assert.equal(looked, 0, 'the third is sent back without one');
       assert.deepEqual(await make([{ id: 'k', is: 'kettle', spot: 'left' }, flying]), ['made', 1], 'and one that is right is looked for as ever');
     } finally {
