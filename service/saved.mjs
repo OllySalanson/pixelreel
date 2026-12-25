@@ -57,7 +57,7 @@ import { asItIs } from './keep-awake.mjs';
 import { layoutInShort, laidOut } from './layout.mjs';
 import { isFine, makersMoment } from './moment.mjs';
 import { voiceHold } from './money.mjs';
-import { countsFromNow, markFor, MARKS, needsReel, ofItsYear, weakness, wontPlay } from './older.mjs';
+import { countsFromNow, markFor, MARKS, needsReel, ofAnOldRule, ofItsYear, weakness, wontPlay } from './older.mjs';
 import { EVERYWHERE, reaches, spotOf } from './reach.mjs';
 import { troubleIn } from '../site/js/trouble.js';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, READING, readerOf } from './reels.mjs';
@@ -383,6 +383,7 @@ export class Saved {
   faultOf(entry, reel = null) {
     const mark = markFor(this.marks, 'faulty', entry, reel);
     if (mark) return mark.why;
+    if (reel && !entry.example && ofAnOldRule(reel)) return 'it tells a rule that has ended, or ends with 2026';
     if (entry.example || !entry.question) return null;
     return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year'
       : reel && ofItsYear(reel, Date.parse(entry.made)) ? 'it says what a thing costs, or what is so, in the year it was made' : null;
@@ -704,7 +705,7 @@ export class Saved {
         const better = status.state === 'ready' ? await this.reels.written(id) : null, still = better ? this.weak(better, source) : [];
         const goes = better ? spotOf({ said: made.reach, question, reel: better, place }) : null;
         const asFar = goes?.place === EVERYWHERE || (spot.place !== EVERYWHERE && (goes?.whole || !spot.whole));
-        const why = !better ? 'it could not be made' : !made.fit ? 'it is not one to share' : !asFar ? 'it is not for as many places' : still.join(', ');
+        const why = !better ? 'it could not be made' : !made.fit ? 'it is not one to share' : this.#passes(better) ? 'it is only right for now' : !asFar ? 'it is not for as many places' : still.join(', ');
         const now = await this.entryAt(entry.key);
         if (now?.at !== entry.at) return;   // gone, or another took its place, meanwhile
         const kept = why ? null : await this.keep(question, id, spot);
@@ -1080,6 +1081,9 @@ export class Saved {
     return 'written';
   }
 
+  /** Whether what `reel` says is only right for now: such a one is never kept, nor put in a kept one's place, where it stood unasked until 25 Dec 2026. */
+  #passes(reel) { return countsFromNow(reel) || ofItsYear(reel, this.now()) || ofAnOldRule(reel); }
+
   later(question, id, { general = false, reach = null, place = null } = {}) {
     if (!this.typed || !general || !impersonal(question) || !timeless(question) || yearly(question)) {
       this.unlead(id);
@@ -1096,7 +1100,7 @@ export class Saved {
       if (await this.found(question, place)) return;
       // nor one whose own words count from the day it was made ("137 years old"), whatever its question and its writer said
       const reel = await this.reels.reel(id);
-      if (countsFromNow(reel) || ofItsYear(reel, this.now()) || !(await this.allowed('typed', this.typedPerDay))) return;
+      if (this.#passes(reel) || !(await this.allowed('typed', this.typedPerDay))) return;
       const spot = spotOf({ said: reach, question, reel, place });
       const kept = await this.keep(question, id, spot);
       if (!kept) return;
