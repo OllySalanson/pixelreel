@@ -78,4 +78,10 @@ describe('Your reels, with none', () => {
     const seats = readFileSync(new URL('../site/js/seats.js', import.meta.url), 'utf8');
     assert.doesNotMatch(seats, /mine|storage|notes|title/i, 'who is in is the same for everybody: a seat could tell on a reel that is on no list');
   });
+  it('empties once the last of their reels is deleted, and they come in again one by one', () => {
+    // counted from when the page was opened, the hall filled at once as the only reel went: where one had sat there were twenty-six
+    const scenery = readFileSync(new URL('../site/js/scenery.js', import.meta.url), 'utf8'), gone = scenery.indexOf('if (scene.full && !full) scene.met = scene.called = null;');
+    assert.ok(gone > 0 && gone < scenery.indexOf('if (scene.met === null && scene.visible && whole) scene.met = now;'), 'before it is said when they were first seen');
+    assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n {2}:root\[data-mine\] \.yours \{ min-height: calc\(100svh - var\(--bar, 5\.25rem\)\);/, 'and is as tall as the window, whatever is in it');
+  });
 });

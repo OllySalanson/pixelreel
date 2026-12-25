@@ -1746,8 +1746,8 @@ html[data-made] .watch:has(.watch-what) { padding-top: 1.25rem; }
   .yours:has(.mine-none:not([hidden])) :is(h1, p) { color: var(--cream); }
   .yours:has(.mine-none:not([hidden])) .btn { --edge: #05080f; }
   .yours .mine-none { gap: 0.75rem; margin-top: 0.75rem; }
-  /* with reels the lights stay down: they hang over the seats, and one more is in a seat for each of them */
-  :root[data-mine] .yours { --ink: #f4f1dc; --ink-soft: #b9c3d8; --line: #ebeac5; --paper: #101a2e; --tint: #0b1322; --card: #19263f; --focus: #ffffff; --hall: 17rem; padding-bottom: calc(var(--hall) + clamp(2rem, 4vw, 3rem)); background: #0b1220; color: var(--cream); color-scheme: dark; }
+  /* with reels the lights stay down: they hang over the seats, and one more is in a seat for each of them. As tall as the window, as with none: on a screen stood on end a band of paper was left between the hall and the page's foot */
+  :root[data-mine] .yours { min-height: calc(100svh - var(--bar, 5.25rem)); --ink: #f4f1dc; --ink-soft: #b9c3d8; --line: #ebeac5; --paper: #101a2e; --tint: #0b1322; --card: #19263f; --focus: #ffffff; --hall: 17rem; padding-bottom: calc(var(--hall) + clamp(2rem, 4vw, 3rem)); background: #0b1220; color: var(--cream); color-scheme: dark; }
   :root[data-mine] .yours > .scene { display: block; inset: auto 0 0; height: var(--hall); }
   :root[data-mine] .yours .btn { --edge: #05080f; }
   @media (max-width: 47.99rem) { :root[data-mine] .yours { --hall: 23rem; } }   /* three rows, as only two or three seats stand beside each other on a phone */

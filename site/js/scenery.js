@@ -64,6 +64,9 @@ export function startScenes() {
     const still = calm();
     // a scene's foot, where anyone in it stands, can be a long scroll below its top
     const whole = scene.spot ? box.top + (scene.spot[1] + scene.spot[3]) * UNIT <= innerHeight : box.bottom - FOOT <= innerHeight;   // and Hello! waits until all of Reelie is there to say it
+    const full = Number(scene.canvas.dataset.full) || 0;
+    if (scene.full && !full) scene.met = scene.called = null;   // the last of their reels is deleted: the hall empties, and fills one by one from then (25 Dec 2026)
+    scene.full = full;
     if (scene.met === null && scene.visible && whole) scene.met = now;
     const met = scene.met === null ? null : (now - scene.met) / 1000;
     const pointer = pointerAt && now - pointerAt.when < WATCH_MS ? inScene(scene, pointerAt.x, pointerAt.y) : null;
@@ -72,7 +75,7 @@ export function startScenes() {
     const keen = Boolean(scene.key?.matches(':hover, :focus-visible'));
     if (keen && met !== null) scene.called ??= met;
     scene.keen = keen;
-    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, full: Number(scene.canvas.dataset.full) || 0, met, pointer, poked, pokes: scene.pokes, nobody: rings(), letter: quietZones(scene, box, '#munch'), fold: (innerHeight - box.top - scrollY) / UNIT })?.reelie ?? null;
+    scene.spot = scene.draw(scene.px, scene.w, scene.h, still ? 6.5 : (now - born) / 1000, { quiet: scene.quiet, words: scene.words, paper: paper(), day: day(), still, keen, called: scene.called, pictures: scene.pictures, full, met, pointer, poked, pokes: scene.pokes, nobody: rings(), letter: quietZones(scene, box, '#munch'), fold: (innerHeight - box.top - scrollY) / UNIT })?.reelie ?? null;
   };
   const size = (scene) => {
     const box = scene.canvas.getBoundingClientRect();
