@@ -139,12 +139,12 @@ function lettersOf(found, to, opens) {
 
 /**
  * Where `from`, words of a swap, stand whole in a text, `before` them what stands there. A number is a whole number, and the same money: "5 days" put right to "6 days" made £5,000 into £6,000,
- * 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026).
+ * 5:30pm into 6:30pm and 1/5 into 1/6, and 123 is no part of a number to ring (25 Dec 2026). With only noughts after it, it says the same: £900 is in £900.00, and ten in 10:00am.
  */
-function standing({ from, sign = '' }) {
+function standing({ from, to, sign = '' }) {
   const looked = from.split(' ').map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s-]+');
   const before = /^\p{N}/u.test(from) ? `(?:^|[^\\p{L}\\p{N}\\p{Sc}])${sign.replace('$', '\\$&')}` : '(?:^|[^\\p{L}\\p{N}])';
-  return new RegExp(`(${before})(${looked})(?![\\p{L}\\p{N}]${/\p{N}$/u.test(from) ? "|[.,:/'\u2019\\s\u2013-]\\p{N}|\\s?%" : ''})`, 'giu');
+  return new RegExp(`(${before})(${looked})(?:${/\d$/.test(from) && /\d$/.test(to) ? '([.,:]00)(?![.,:]?\\p{N})|' : '()(?!)|'}(?![\\p{L}\\p{N}]${/\p{N}$/u.test(from) ? "|[.,:/'\u2019\\s\u2013-]\\p{N}|\\s?%" : ''}))`, 'giu');
 }
 /** Whether a number that stands at `at` in `text` goes on from one before it: the 30 of 5:30, or the 123 of 0300 123 1234. */
 const goesOn = (text, at, found) => /^\p{N}/u.test(found) && /\p{N}[.,:/'\u2019\s\u2013-]$/u.test(text.slice(Math.max(0, at - 2), at));
@@ -157,15 +157,15 @@ export function swapped(text, swaps) {
   const words = String(text ?? ''), places = [];
   const find = (swap) => {
     let any = false;
-    for (const { index, 0: { length }, 1: before, 2: found } of words.matchAll(standing(swap))) {
+    for (const { index, 0: { length }, 1: before, 2: found, 3: noughts = '' } of words.matchAll(standing(swap))) {
       const at = index + before.length;
       if (goesOn(words, before && /\p{Sc}$/u.test(before) ? at - 1 : at, found)) continue;
       any = true;
-      if (!places.some((one) => at < one.end && index + length > one.at)) places.push({ at, end: at + found.length, to: lettersOf(found, swap.to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))) });
+      if (!places.some((one) => at < one.end && index + length > one.at)) places.push({ at, end: at + found.length + (/[.,:]\d\d?$/.test(swap.to) || swap.to.includes(noughts[0]) ? noughts.length : 0), to: lettersOf(found, swap.to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, at))) });
     }
     if (!any) swap.parts?.forEach(find);
   };
-  swaps.forEach(find);
+  [...swaps].sort((a, b) => b.from.length - a.from.length).forEach(find);   // "14 days" before the 14 of a bus
   let done = 0, now = '';
   for (const { at, end, to } of places.sort((a, b) => a.at - b.at)) { now += words.slice(done, at) + to; done = end; }
   return now + words.slice(done);

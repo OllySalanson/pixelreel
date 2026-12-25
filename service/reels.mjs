@@ -1551,7 +1551,7 @@ export class Reels {
   /**
    * Takes what the fact check found of reel `id` (checkFacts): { raw, words }, `raw` the reel that puts it right in the place of its
    * reel.json's `raw` as it is by now, and `words` the words it took (mendsOf in facts.mjs), or null where nothing in it changes. What its status says of its facts is then known, and its line in the day
-   * book has what the check did. One whose mended words the service would not take stays as it was written, unchecked.
+   * book has what the check did. A scene whose mended words the service would not take stays as it was written, and the reel is unchecked.
    */
   async takeFacts(id, raw, check) {
     this.checks.delete(id);
@@ -1564,25 +1564,29 @@ export class Reels {
         const so = withWords(raw, words);
         return status.checked ? withChecked(so, status.checked, status.language ?? 'english') : so;   // its last caption is the service's own
       };
-      // where the words on a picture will not go on it (too many, say), what is said is put right all the same
-      for (const words of [found.words, found.words.map(({ shows: _shows, ...one }) => one)]) {
+      const takes = (words) => {
+        const so = withThem(words);
         try {
-          mended = withThem(words);
-          this.check(mended);
-          took = words;
-          if (facts === 'passed' && words === found.words) facts = 'mended';
-          else facts = 'unchecked';
-          break;
+          this.check(so);
         } catch (err) {
           if (!(err instanceof ReelError)) throw err;
-          this.log(`${id}: with its facts put right${words === found.words ? ', and the words on its pictures,' : ''} it would not do: ${err.problems.length} ${err.problems.length === 1 ? 'problem' : 'problems'}`);
-          mended = null;
-          facts = 'unchecked';
+          this.log(`${id}: with its facts put right (scene ${words.map((one) => one.scene).join(', ')}) it would not do: ${err.problems.length} ${err.problems.length === 1 ? 'problem' : 'problems'}`);
+          return false;
         }
-      }
+        [mended, took] = [so, words];
+        return true;
+      };
+      if (!takes(found.words)) {
+        // then a scene at a time: one that will not do took every other with it (25 Dec 2026). Where only the words on its picture will not go there, what is said is put right all the same
+        facts = 'unchecked';
+        for (const { shows, ...one } of found.words) {
+          if (shows && takes([...took ?? [], { ...one, shows }])) continue;
+          if (Object.keys(one).length > 1) takes([...took ?? [], one]);
+        }
+      } else if (facts === 'passed') facts = 'mended';
     }
     await this.update(id, { facts, ...(mended && taughtOf(found.taught) ? { taught: taughtOf(found.taught) } : {}) });
-    await this.bookMore(id, 'the fact check', (entry) => { entry.facts = { found: facts, questioned: found?.questioned ?? 0, mended: mended ? found.words.length : 0, cents: found?.cents ?? 0 }; });
+    await this.bookMore(id, 'the fact check', (entry) => { entry.facts = { found: facts, questioned: found?.questioned ?? 0, mended: took?.length ?? 0, cents: found?.cents ?? 0 }; });
     return mended ? { raw: mended, words: took } : null;
   }
 

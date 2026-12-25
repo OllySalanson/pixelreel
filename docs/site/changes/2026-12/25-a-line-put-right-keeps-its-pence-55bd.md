@@ -1,0 +1,12 @@
+# A line put right keeps its pence, and one mend too long loses no other
+
+Before a reel is ready its words are checked, and what is not so is mended. Found by reading the code, and shown by a test each.
+
+- **"Give 2.5 ml" became "2. 5 ml"**, and "£14.50" "£14. 50", when a line was put together again: it was cut into sentences at every dot. Read out, that is five. A sentence ends where the voice says it does now.
+- **One mend that was too long threw away every other.** A caption of over 160 letters, or a line of over 70 words, and all that had been put right in the other scenes stayed wrong. Only that scene stays as it was now.
+- **A sum put right in what is said, and still wrong on the picture, counted as right.** "The fine is £90" was heard over "Pay £70", and the reel was kept for the next to ask. It is kept for nobody else now.
+- **Two mends of one scene**: the second was thrown away. They go together where they change different parts of it.
+- **Changing a line by hand changed days one after another.** Swimming on Tuesday, art on Wednesday and football on Thursday, moved on a day, became Friday, Friday, Friday in the caption. All are changed in one go now.
+- **And a number inside another**: 14 days made 21 turned "£14.50" into "£21.50", and 10 made 9 turned "10.30" into "9.30". A number is never changed inside a longer one now.
+
+11,515 texts, of the site's own reels and of the mends the tests keep, went through the old way and the new: every one came out the same.

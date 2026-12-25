@@ -2128,7 +2128,8 @@ address: the link they sent plays the new line from then on.
   changed (409); where it says already what is asked for, it is answered as done, as their first answer was lost on a poor line. A line can be changed once the reel is ready, one after another where two are asked for at once.
 - **What the scene shows follows.** The words that went are looked for in the scene's title, its caption and its picture, and the words
   that came put in their place, in the letters they stood in: Monday to Tuesday makes `EVERY MONDAY` into `EVERY TUESDAY`
-  (`withLine` in `src/line.js`). The page does it as they type, so it is seen before anything is sent, and the service does the same. What
+  (`withLine` in `src/line.js`). All are changed in one go, so a timetable moved on a day does not say Friday three times, and no number is changed inside a longer one
+  (14 to 21 leaves £14.50 alone, and takes £14.00 with it). A 3 that is a room and a 3 that is a day are both changed, as nothing tells them apart. The page does it as they type, so it is seen before anything is sent, and the service does the same. What
   words alone cannot tell ("at seven" to "at half past six", under a big `7:00`) the check below says.
   A line written anew has no words to follow, and the check left the old line's under the picture in 4 of 9 (23 Dec 2026), so it is told
   which of the words shown are the old line's (`leftBehind`), and where its caption still is, the caption is the new line's first
@@ -3860,6 +3861,11 @@ the reel is `unchecked`, so it is kept for nobody else. A mend read against a so
 source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
 
+**A sum put right is put right everywhere** (25 Dec 2026). Where the mend takes a sum, a day or a time out of what is said, and the scene's title,
+caption or picture still shows it, the line is mended and the reel is `unchecked` all the same (`stillShown` in `service/facts.mjs`): "The fine is £90" was
+heard over "Pay £70", and kept for the next to ask. Two mends of one scene are put together where each changes another part of it or
+another sentence, and only where they clash is the second left out, and the reel `unchecked`.
+
 **What it looks at twice** (23 Dec 2026). Each caption is set beside its own spoken line, as the two are read and heard together
 ("billions" said, "millions" written), and a line of history that has people welcomed, willing or happy is asked who was there and
 would say it was not so (the Windrush). Of 54 such faults put in on purpose, 18 reels three times over, 51 were mended where 45 had
@@ -4003,8 +4009,9 @@ it answered is read again once every line is read, before the reel is ready, so 
 shared or made a video of: whoever watched it as it was recorded heard that line as it was
 written. If it has not answered once the voice is done, the reel waits at most 20 seconds more
 (`FACTS_WAIT` in `service/reels.mjs`, beside the critic's wait), and the next reel is read
-meanwhile. A reel it did not answer for, or whose mend would not play, plays as it was written and
-is marked `unchecked`.
+meanwhile. A reel it did not answer for plays as it was written and is marked `unchecked`. So is one with a mend that will not
+do (over 70 words, a caption over 160 letters, words its picture has no room for), but only that scene stays as it was: every other mend is made
+(until 25 Dec 2026 one too long threw them all away).
 
 **What it says.** A reel's status has `facts`: `checking`, `passed`, `mended` or `unchecked`, and
 its line in the day book what it questioned, mended and cost. Only `passed` and `mended` reels
