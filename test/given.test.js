@@ -153,6 +153,21 @@ describe('what someone gives the page', () => {
     assert.deepEqual(givenFrom(transfer({}, [pages[0], letter])), { file: pages[0], left: ['letter.pdf'] });
   });
 
+  // it came in as if it stood, though a page and a Word file say so of it: "500 mg 250 mg" (25 Dec 2026)
+  it('says of pasted words what was crossed out where they were copied', () => {
+    const copied = (html, plain) => givenFrom(transfer({ 'text/html': `<html><body><!--StartFragment-->${html}<!--EndFragment--></body></html>`, 'text/plain': plain }), { words: true })?.words;
+    assert.equal(copied('<p>Take <s>500 mg</s> 250 mg twice a day</p>', 'Take 500 mg 250 mg twice a day'), 'Take (crossed out: 500 mg) 250 mg twice a day');
+    assert.equal(copied('<p>Take <s>50 mg</s> 250 mg, <del>\u00a37</del> \u00a370</p>', 'Take 50 mg 250 mg, \u00a37 \u00a370'), 'Take (crossed out: 50 mg) 250 mg, (crossed out: \u00a37) \u00a370', 'though the same figures are in another number');
+    assert.equal(copied('<span>Take </span><span style="font-size:11pt;text-decoration:line-through;color:#000">50</span><span style="text-decoration:line-through"><b>0\nmg</b></span><span>250 mg</span>', 'Take 500 mg250 mg'), 'Take (crossed out: 500 mg)250 mg', 'as Google Docs marks it, and in one though it is in two');
+    assert.equal(copied('<ul><li><s>Milk<o:p></o:p></s></li><li><strike>Eggs</strike></li><li>Bread</li></ul>', '\u2022 Milk\r\n\u2022 Eggs\r\n\u2022 Bread'), '\u2022 (crossed out: Milk)\r\n\u2022 (crossed out: Eggs)\r\n\u2022 Bread');
+    assert.equal(copied('<p>It is <s>\u00a314<sup>50</sup></s> \u00a312, 10<sup>6</sup> of <del>x<sup>2</sup></del></p>', 'It is \u00a31450 \u00a312, 106 of x2'), 'It is (crossed out: \u00a314.50) \u00a312, 10\u2076 of (crossed out: x\u00b2)');
+    for (const [html, plain] of [['<p><s>\u00a370</s> now, not \u00a370</p>', '\u00a370 now, not \u00a370'], ['<p><s>50 mg</s>3 and 50 mg</p>', '50 mg3 and 50 mg'], ['<p>a<s>5</s>, 5</p>', 'a5, 5'], ['<p><s>gone</s> here</p>', 'here'], ['<p>a <s>-</s> b<s>', 'a - b'], ['<p style="text-decoration: none">Pay \u00a35</p>', 'Pay \u00a35'], ['<p>You owe <a style="text-decoration:none" class="hover:line-through" href="#">\u00a385</a> by June</p>', 'You owe \u00a385 by June'], ['<p>Pay <a style=\'text-decoration:none\' title=\'line-through\'>\u00a35</a></p>', 'Pay \u00a35'], ['<p>Pay <b data-was="text-decoration:line-through">\u00a35</b></p>', 'Pay \u00a35']]) assert.equal(copied(html, plain), plain, html);
+    const began = process.cpuUsage();
+    for (const [html, plain] of [['<s>'.repeat(200_000), 'x'], ['<s>a</s>b '.repeat(50_000), 'ab '.repeat(50_000)], ['<s>a<p>'.repeat(50_000), 'a'.repeat(100_000)], [`<s>${'<'.repeat(200_000)}`, 'x']]) copied(html, plain);
+    const spent = process.cpuUsage(began);
+    assert.ok(spent.user + spent.system < 2_000_000, `and one made to be slow is not: ${(spent.user + spent.system) / 1000} ms`);
+  });
+
   it('knows what can be dropped on it', () => {
     assert.ok(canTake(transfer({}, [file('a.pdf', '', PDF)])));
     assert.ok(canTake(transfer({ 'text/uri-list': 'https://example.com' })));

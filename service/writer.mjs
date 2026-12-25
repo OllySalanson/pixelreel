@@ -512,7 +512,7 @@ const ONLY_PART = `If the picture shows only part of something longer (it says "
 /** And of a letter the black pen has been over (docs/service.md, "And the pen goes first"): a film that told its maker that their own name was blacked out would tell them what they did. */
 const UNDER_BLACK = 'Where a line of it is under a thick black bar, whoever gave it rubbed out what is their own: a name, an address, a number. Never speak of the black, never show it, never say that anything cannot be read for it, and never guess what is under it. Where they will need such a number, say what the letter calls it and where on it to look.';
 
-/** What Claude is told of a Word document's words (`text`) where a big picture stood among them, which only a PDF's are shown with. */
+/** What Claude, or the other writer, is told of a Word document's words (`text`) where a big picture stood among them, which only a PDF's are shown with. */
 const picturesOut = (text) => (text?.includes(PICTURE_HERE) ? `\nThe document's words say where a picture stands in it that was not read. If what is in one may matter, say plainly, early on, that the pictures in the document could not be read, and that they can be if it is saved as a PDF and given again. Never guess what one shows.` : '');
 
 /** Words for Claude, with the file that was clipped to the notes (if one was) put before them. */
@@ -523,7 +523,7 @@ function ask(source, read = [], pages = []) {
   switch (source.kind) {
     case 'words': return `Make a pixel reel about this:\n${isLink(source.about) ? whole(source.about.trim()) : source.about}${repoNotes(read, reposIn(source).length)}${pages.length ? pageNotes(pages, pagesIn(source).length) : pagesNote(source)}`;
     case 'text': return `Make a pixel reel that explains this writing, which the visitor gave. It is everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
-    case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}`;
+    case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
     case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}\n${UNDER_BLACK}` }];
     case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
