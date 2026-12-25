@@ -4,11 +4,11 @@ export const question = 'How does a compass know where north is?', title = 'COMP
 export const says = [
   'Its needle feels Earth\'s magnetic field and swings to line up with it. The red end points roughly north.',
   'The needle is a tiny magnet, balanced so it can spin freely. Earth\'s field twists it round, without touching it at all.',
-  'Deep below us, hot liquid iron swirls in Earth\'s core as the planet turns. That moving iron creates the magnetic field we feel.',
-  'So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles.',
+  'Deep below us, hot liquid iron swirls in Earth\'s core as the planet turns. That moving iron creates the magnetic field your needle feels.',
+  'So Earth acts as if a huge magnet were buried deep inside it. Its field spreads out near one pole and comes back in near the other.',
   'Put a small magnet near a big one and it twists to match, as dropped iron filings swing into lines. Your needle does the same thing.',
   'It points to magnetic north, which sits near, but not exactly at, the top of the Earth. So maps need a small correction for the difference.',
-  'That\'s why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map.'
+  'Iron and steel nearby pull the needle too, so a bridge or a car can send it wrong. Use a compass away from metal, with a map.'
 ];
 export const seconds = [5.8, 7.4, 7.9, 7.2, 7.6, 8.3, 8.1];
 

@@ -71,7 +71,7 @@ export const MENDS = [
 
   // how do they get the caffeine out of coffee: beans in water already full of flavour lose only caffeine; the gas is squeezed until it flows; and roasting drives off the washing liquid, not the caffeine
   { was: 'Swiss Water passes it through charcoal trapping caffeine, letting flavour through. Beans soak the flavour back up.',
-    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.', caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in that water lose little but their caffeine.', caption: 'Charcoal traps the caffeine and lets the flavour stay.' },
   { was: 'With carbon dioxide, liquid gas under pressure draws caffeine out instead. Releasing pressure sends the gas, and caffeine, away.',
     say: 'Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine.',
     caption: 'Squeezed gas pulls the caffeine out.' },
@@ -135,8 +135,6 @@ export const MENDS = [
     say: 'So wash the vase well first, fill it with fresh, lukewarm water, and add flower food if you have some.' },
 
   // how does a whole song fit in a phone: it is a run of loudnesses that is written down, tens of thousands a second, and not a list for each note
-  { was: 'Those loudness notes become a long list of numbers. The phone stores each number as tiny switches, on or off.',
-    caption: 'The notes become a long list of numbers.' },
 
   // why does mint taste cold: a slip of the pen; a bell the wind cannot press; and foam that is not cold
   { was: 'Mint tastes cold because menthol ticks the cold sensors in your mouth. Your brain then reads that signal as cold.',
@@ -465,7 +463,7 @@ export const MENDS = [
     say: 'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.', caption: 'Can\'t pay? A debt charity helps for free.' },
   // decaf's third line as it was put right first: somebody's copy of the reel may say it so
   { was: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
-    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.' },
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in that water lose little but their caffeine.' },
 
   // how do you spot a fake email: the whole address can be made up too (Which?), and it is whoever lost money who is asked first of all to report it (NCSC)
   { was: 'Check the sender\'s full address, not just the friendly name. Odd letters at the end, like a forged return address, give it away.',
@@ -506,7 +504,7 @@ export const MENDS = [
   { was: 'Each added character multiplies the trials, like another dial on a safe lock, far beyond what eight chosen letters can offer.',
     say: 'Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters.', title: 'Each word multiplies', caption: 'One more random word means far more guesses.' },
   { was: 'That\'s why compasses misbehave near steel bridges, power lines and iron, and wander off near the pole. Use one away from metal, with a map.',
-    say: 'That\'s why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map.' },
+    say: 'Iron and steel nearby pull the needle too, so a bridge or a car can send it wrong. Use a compass away from metal, with a map.' },
   { was: 'The deeper the water, the harder it presses. Under the ship it presses up hard enough to hold its whole weight.',
     say: 'Water presses harder the further down you go. Under the ship it presses up hard enough to hold its whole weight.', caption: 'Further down, water presses harder, and holds the ship up.' },
   { was: 'A flat photo fails because the dots land evenly, with no nose or eye sockets to measure. That depth is what makes copying hard.',
@@ -533,7 +531,28 @@ export const MENDS = [
   { was: 'Saving a photo sends it over the internet to a server room. Powerful computers there store it safely, day or night.',
     say: 'Saving a photo to the cloud sends it over the internet to a server room. Powerful computers there store it safely, day or night.' },
   { was: 'Some energy is lost in the wall as waves pass through. Dry walls let most through, damp brick far less.',
-    say: 'Some energy is lost in the wall as waves pass through. Thin hollow walls let most through, solid brick far less.' }
+    say: 'Some energy is lost in the wall as waves pass through. Thin hollow walls let most through, solid brick far less.' },
+  // and ten more a whole reading found: a "that is why" with the wrong why before it, and a repeat that is no chorus
+  { was: 'Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one.',
+    say: 'Young birds learn smells carried home on the wind. Add sun, magnetism and sight, and they rarely rely on just one.' },
+  { was: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.',
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in that water lose little but their caffeine.' },
+  { was: 'Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else.',
+    caption: 'One leak, and thieves try it everywhere.' },
+  { was: 'Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet\'s name.',
+    say: 'Random words beat clever patterns, because nobody can guess them from your birthday or your pet\'s name.' },
+  { was: 'That\'s why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there.',
+    say: 'Reuse a password, and a leak from a forgotten old forum can still explain a break-in months later. So give every account its own.' },
+  { was: 'Deep below us, hot liquid iron swirls in Earth\'s core as the planet turns. That moving iron creates the magnetic field we feel.',
+    say: 'Deep below us, hot liquid iron swirls in Earth\'s core as the planet turns. That moving iron creates the magnetic field your needle feels.' },
+  { was: 'So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles.',
+    say: 'So Earth acts as if a huge magnet were buried deep inside it. Its field spreads out near one pole and comes back in near the other.' },
+  { was: 'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.',
+    say: 'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the right level.' },
+  { was: 'Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.',
+    say: 'Then the file is squeezed, dropping sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.' },
+  { was: 'So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears.',
+    say: 'So a three-minute song may take only a few million bytes. Thousands of songs can fit in a phone, and each still sounds whole to your ears.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

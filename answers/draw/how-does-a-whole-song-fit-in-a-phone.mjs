@@ -5,10 +5,10 @@ export const says = [
   'A song becomes numbers, squeezed very small, and saved in your phone. Pressing play turns those numbers back into sound again.',
   'When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment.',
   'Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off.',
-  'Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.',
+  'Then the file is squeezed, dropping sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot.',
   'The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy.',
   'When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song.',
-  'So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears.'
+  'So a three-minute song may take only a few million bytes. Thousands of songs can fit in a phone, and each still sounds whole to your ears.'
 ];
 export const seconds = [7.4, 7.7, 6.2, 8.5, 7.8, 8.4, 7.8];
 

@@ -21,7 +21,7 @@
   ["The Sun compass", "They use the Sun, allowing for the time.", "They also use the Sun as a compass, allowing for the time of day. That tells them where north is."],
   ["Magnetic sense", "They sense Earth's magnetic field, like a needle.", "They sense Earth's magnetic field, like a compass needle feeling for north. That works even when cloud hides the Sun overhead."],
   ["Familiar landmarks", "Rivers, roads and fields show the way home.", "They learn rivers, roads and fields below from earlier flights. When those landmarks look familiar, they know which way home lies."],
-  ["Smells on wind", "Young birds learn smells carried home by wind.", "Young birds learn smells carried home on the wind. Together, sun, magnetism and sight mean they rarely rely on just one."],
+  ["Smells on wind", "Young birds learn smells carried home by wind.", "Young birds learn smells carried home on the wind. Add sun, magnetism and sight, and they rarely rely on just one."],
   ["Carried far away", "Let go miles away, they still found home.", "That's why birds carried miles away in baskets could still find their way home. Messages were even tied to them in wartime."],
   ["All of them together", "Sun, magnetism, smell and landmarks.", "So a pigeon heading home uses the Sun, magnetism, smell and landmarks together. Just how it knows where it started from, scientists still argue about."]
  ] },
@@ -63,11 +63,11 @@
  "how-do-you-make-a-strong-password": { "question": "How do you make a strong password?", "from": [["the National Cyber Security Centre", "https://www.ncsc.gov.uk/blog-post/three-random-words-or-thinkrandom-0"]], "scenes": [
   ["Strong passwords", "Long, and different everywhere.", "Make it long, and different everywhere. Three or four odd words joined together are strong, and a password manager can remember them all."],
   ["Fast guessing", "Computers test common passwords first.", "Fast computers now try billions of guesses each second, testing common passwords first, so short or predictable choices fall almost immediately."],
-  ["Random words", "Random beats clever patterns.", "Random words beat clever patterns, because guessing means knowing which words, in which order, not your birthday or pet's name."],
+  ["Random words", "Random beats clever patterns.", "Random words beat clever patterns, because nobody can guess them from your birthday or your pet's name."],
   ["Each word multiplies", "One more random word means far more guesses.", "Each extra random word multiplies the guesses, like another dial on a safe lock. So a four-word password goes far beyond eight chosen letters."],
-  ["Never reuse", "One leak tries everywhere else.", "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else."],
+  ["Never reuse", "One leak, and thieves try it everywhere.", "Never reuse it, because after one site leaks it, criminals try that same password on your email, bank, and everywhere else."],
   ["Two-step checks", "A stolen password alone isn't enough.", "Turn on two-step checks too, so a stolen password still isn't enough without your phone or security key confirming you."],
-  ["Why leaks matter", "Old leaks explain later break-ins.", "That's why a leaked password from a forgotten old forum can still explain a break-in months later, unless yours was unique there."]
+  ["Why leaks matter", "Old leaks explain later break-ins.", "Reuse a password, and a leak from a forgotten old forum can still explain a break-in months later. So give every account its own."]
  ] },
  "how-do-you-open-a-stuck-jar": { "question": "How do you open a stuck jar?", "from": [["the NHS, on botulism", "https://www.nhs.uk/conditions/botulism/"]], "scenes": [
   ["Stuck jar", "Tap, grip, twist, and let air in.", "Tap the lid edge, towel grip it, then twist. Warm water or a spoon lift helps air in."],
@@ -89,11 +89,11 @@
  "how-does-a-compass-know-where-north-is": { "question": "How does a compass know where north is?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/how-compasses-work.html"], ["Wikipedia, on compasses", "https://en.wikipedia.org/wiki/Compass"]], "scenes": [
   ["The needle knows", "Earth's field turns the needle north.", "Its needle feels Earth's magnetic field and swings to line up with it. The red end points roughly north."],
   ["A tiny magnet", "The needle is a small, free magnet.", "The needle is a tiny magnet, balanced so it can spin freely. Earth's field twists it round, without touching it at all."],
-  ["Earth's field", "Moving iron in the core makes it.", "Deep below us, hot liquid iron swirls in Earth's core as the planet turns. That moving iron creates the magnetic field we feel."],
-  ["A huge magnet", "Earth's field spreads out from pole to pole.", "So Earth acts like a huge magnet buried deep inside it. Its field spreads out into space and comes back in near the poles."],
+  ["Earth's field", "Moving iron in the core makes it.", "Deep below us, hot liquid iron swirls in Earth's core as the planet turns. That moving iron creates the magnetic field your needle feels."],
+  ["A huge magnet", "Earth's field spreads out from pole to pole.", "So Earth acts as if a huge magnet were buried deep inside it. Its field spreads out near one pole and comes back in near the other."],
   ["It twists to match", "Small magnets twist to match big ones.", "Put a small magnet near a big one and it twists to match, as dropped iron filings swing into lines. Your needle does the same thing."],
   ["Magnetic north", "Magnetic north is near, not at, true north.", "It points to magnetic north, which sits near, but not exactly at, the top of the Earth. So maps need a small correction for the difference."],
-  ["Use it wisely", "Metal nearby can pull a compass off.", "That's why compasses misbehave near steel bridges, cars and iron, and wander off near the pole. Use one away from metal, with a map."]
+  ["Use it wisely", "Metal nearby can pull a compass off.", "Iron and steel nearby pull the needle too, so a bridge or a car can send it wrong. Use a compass away from metal, with a map."]
  ] },
  "how-does-a-fridge-keep-cold": { "question": "How does a fridge keep cold?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/refrigerator.html"]], "scenes": [
   ["Heat moved out", "A fridge moves heat from inside to your kitchen.", "A fridge keeps things cold by moving heat outside. Inside heat ends up as warm air in your kitchen."],
@@ -154,17 +154,17 @@
   ["Water rushes", "Tank water rushes through the bowl jets.", "Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend."],
   ["Over the bend", "The water rushes over the bend and away.", "In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through."],
   ["Flap drops shut", "The tank is empty, and the flow stops.", "When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush."],
-  ["Tank refills", "Mains pressure refills it; the float switches it off.", "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level."],
+  ["Tank refills", "Mains pressure refills it; the float switches it off.", "Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the right level."],
   ["Still works", "A power cut does not stop this toilet.", "So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won't work, so leave it until the power is back."]
  ] },
  "how-does-a-whole-song-fit-in-a-phone": { "question": "How does a whole song fit in a phone?", "from": [["Explain That Stuff", "https://www.explainthatstuff.com/how-mp3players-work.html"], ["Wikipedia, on MP3", "https://en.wikipedia.org/wiki/MP3"]], "scenes": [
   ["A song becomes numbers", "A song is numbers, squeezed very small.", "A song becomes numbers, squeezed very small, and saved in your phone. Pressing play turns those numbers back into sound again."],
   ["Listening very fast", "A microphone samples sound thousands of times a second.", "When a song is recorded, the air shakes a microphone. Thousands of times every second, a chip measures how hard the air is pushing at that moment."],
   ["Numbers on and off", "The sound becomes a long list of numbers.", "Those measurements become a long list of numbers. The phone stores each number as tiny switches, on or off."],
-  ["Squeezed smaller", "Compression drops sounds you hardly hear.", "Then the file is squeezed, dropping repeats and sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot."],
+  ["Squeezed smaller", "Compression drops sounds you hardly hear.", "Then the file is squeezed, dropping sounds your ears barely notice, rather like rolling clothes to pack a suitcase tight. That shrinks it a lot."],
   ["Stored in a chip", "A chip of tiny switches holds the song.", "The squeezed file sits in a flash chip, with billions of tiny switches and no moving parts. That is why it is so small and sturdy."],
   ["Press play", "Play un-squeezes the numbers back into sound.", "When you press play, the phone unsqueezes the numbers and uses them to push a tiny speaker in and out. That shakes the air, and you hear the song."],
-  ["Thousands of songs", "Small files mean thousands of songs fit.", "So a three-minute song may take only a few million bytes. Thousands can fit inside, and each still sounds whole to your ears."]
+  ["Thousands of songs", "Small files mean thousands of songs fit.", "So a three-minute song may take only a few million bytes. Thousands of songs can fit in a phone, and each still sounds whole to your ears."]
  ] },
  "how-does-autocorrect-guess-your-word": { "question": "How does autocorrect guess your word?", "from": [["Peter Norvig, on how to write a spelling corrector", "https://www.norvig.com/spell-correct.html"], ["Wikipedia, on autocorrection", "https://en.wikipedia.org/wiki/Autocorrection"]], "scenes": [
   ["The guess", "It checks what you likely meant.", "Autocorrect guesses your word from the letters you just typed, and checks which word you most likely meant."],
@@ -621,7 +621,7 @@
  "how-do-they-get-the-caffeine-out-of-coffee": { "question": "How do they get the caffeine out of coffee?", "from": [["Scientific American","https://www.scientificamerican.com/article/how-is-caffeine-removed-t/"],["the National Coffee Association of the USA","https://www.aboutcoffee.org/beans/decaf-coffee/"]], "scenes": [
   ["Washed out", "Caffeine is washed out before roasting.", "They wash caffeine out before roasting, while beans are still green. Then they roast them as usual."],
   ["Steep the beans", "Hot water draws caffeine from green beans.", "First they wet the green beans with steam or hot water. In a long hot soak, caffeine dissolves out, like colour from tea."],
-  ["Swiss Water", "Charcoal traps the caffeine and lets the flavour stay.", "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine."],
+  ["Swiss Water", "Charcoal traps the caffeine and lets the flavour stay.", "The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in that water lose little but their caffeine."],
   ["Carbon dioxide", "Squeezed gas pulls the caffeine out.", "Another way squeezes carbon dioxide gas until it flows like a liquid, and pulls the caffeine out. Let the pressure go, and the gas lets go of the caffeine."],
   ["Solvent wash", "Washing grabs the caffeine, and steam cleans the beans.", "Some makers wash the beans again and again with a liquid that grabs caffeine, then steam them clean. Roasting drives off nearly all that is left of that liquid."],
   ["Nearly none", "Decaf is low caffeine, not none at all.", "Then beans are dried and roasted, but some caffeine stays. So decaf means low caffeine, not none at all."]] },

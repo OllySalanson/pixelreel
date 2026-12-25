@@ -7,7 +7,7 @@ export const says = [
   'Tank water rushes down through jets round the bowl. That push drives the water up and over the trap bend.',
   'In some toilets, water pouring over that bend pulls the rest behind it, with a gulp. In most British ones, the rush alone washes it through.',
   'When the tank is empty, the flow stops. By now the flap has dropped shut, ready for the next flush.',
-  'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the level.',
+  'Fresh water enters through a valve, pushed by mains pressure. A float rises and switches it off at the right level.',
   'So in a power cut, that toilet can flush again if water still refills it. One with an electric pump won\'t work, so leave it until the power is back.'
 ];
 export const seconds = [7, 5.2, 6.4, 7, 7.5, 6.9, 6.4];
