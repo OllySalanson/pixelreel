@@ -5994,6 +5994,7 @@ describe('the head of Easier reading and of the other panels', () => {
       const dataset = {}, page = {}, panel = {}, ticked = {};
       let told = 0, reset;
       const dialog = { addEventListener: (name, run) => { panel[name] = run; }, querySelector: (which) => {
+        if (which === '[data-easier]') return null;
         const [, name, value] = /name="(\w+)"\]\[value="(\w+)"/.exec(which) ?? [];
         return name ? { set checked(on) { ticked[name] = value; } } : { addEventListener: (_, run) => { reset = run; } };
       } };
@@ -6050,7 +6051,7 @@ describe('the head of Easier reading and of the other panels', () => {
     // round P7 on a phone, Maureen: Biggest went 240 pixels down the panel from under the finger that pressed it
     const dataset = {}, heard = {};
     let late = 0, letters;
-    const dialog = { scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; }, querySelector: () => ({ addEventListener() {} }) };
+    const dialog = { scrollTop: 0, addEventListener: (name, run) => { heard[name] = run; }, querySelector: (which) => (which === '[data-easier]' ? null : { addEventListener() {} }) };
     const label = { getBoundingClientRect: () => ({ top: (dataset.size === '3' ? 748 : 508) + late - dialog.scrollTop }) };
     const input = { name: 'size', value: '3', closest: (selector) => (selector === 'label' ? label : null) };
     const fonts = { get ready() { return new Promise((done) => { letters = done; }); } };
