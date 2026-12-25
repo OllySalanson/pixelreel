@@ -12,9 +12,12 @@ module: /site/js/chat.js
     <div class="head">
       <h1 id="claude-title"><span class="whole">Ask Claude.</span> <span class="whole">Watch the answer.</span></h1>
       <p class="lead">Add Pixel Reel to Claude for free, and it can answer you with a short cartoon, read out loud.</p>
-      <p data-not-phone><a class="btn btn-gold btn-big" href="{{add}}" target="_blank" rel="noopener">Add it to Claude</a></p>
+      <div class="add-now" data-not-phone>
+        <a class="btn btn-gold btn-big" href="{{add}}" target="_blank" rel="noopener">Add it to Claude</a>
+        <p>Claude is an AI you talk to.{{noclaude}}</p>
+      </div>
       <div class="add-phone" data-on-phone hidden>
-        <p>You add it on a computer, once. Then it works in the Claude app on your phone too.</p>
+        <p>Claude is an AI you talk to. You add Pixel Reel to it on a computer, once. Then it works in the Claude app on your phone too.</p>
         <button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude" data-words="How to add Pixel Reel to Claude. It takes about a minute." data-says="#claude-sent">Send it to my computer</button>
         <p class="said" id="claude-sent" role="status"></p>
         {{nocomputer}}
@@ -52,7 +55,6 @@ module: /site/js/chat.js
       </div>
     </div>
     <p class="add-small">{{claudefree}}</p>
-    {{noclaude}}
   </div>
 </section>
 

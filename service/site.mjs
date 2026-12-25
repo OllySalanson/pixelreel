@@ -1425,7 +1425,7 @@ export function sitePage(name, baseUrl, { listed = false, values = {}, title = n
   if (name === 'claude') Object.assign(links, {
     long: longHtml(escapeHtml), shown: shownHtml(reelTitle, escapeHtml), watched: `${ASKED.seconds} seconds`, longread: `${LONG_MINUTES} minutes`,
     claudefree: 'It is free on every Claude plan. At work? <a href="#at-work">Whoever runs Claude there adds it</a>.',
-    noclaude: links.here === 'on' ? '<p class="add-none">Never used Claude? <a href="/#make">Make a reel right here</a>.</p>' : '',
+    noclaude: links.here === 'on' ? ' Never used it? <a href="/#make">Make a reel right here</a>.' : '',
     nocomputer: links.here === 'on' ? '<p class="add-none">No computer? <a href="/#make">Make a reel right here</a>.</p>' : ''
   });
   const heading = /^# (.+)$/m.exec(body)?.[1];

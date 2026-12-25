@@ -5825,7 +5825,7 @@ describe('press words to hear them', () => {
 
 describe('adding it to Claude from a phone', () => {
   it('tells someone on a phone that it is added on a computer, before anything else there is to do', () => {
-    assert.match(html.claude, /<p data-not-phone><a class="btn btn-gold btn-big" [^>]*>Add it to Claude<\/a><\/p>\s*<div class="add-phone" data-on-phone hidden>\s*<p>You add it on a computer, once\./);
+    assert.match(html.claude, /<div class="add-now" data-not-phone>\s*<a class="btn btn-gold btn-big" [^>]*>Add it to Claude<\/a>\s*<p>[^\n]*<\/p>\s*<\/div>\s*<div class="add-phone" data-on-phone hidden>\s*<p>Claude is an AI you talk to\. You add Pixel Reel to it on a computer, once\./);
     const app = readFileSync(root('site/js/app.js'), 'utf8');
     assert.match(app, /querySelectorAll\('\[data-on-phone\]'\)\) part\.hidden = device === 'computer';/);
     assert.match(app, /querySelectorAll\('\[data-not-phone\]'\)\) part\.hidden = device !== 'computer';/);
