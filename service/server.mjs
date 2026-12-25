@@ -482,7 +482,7 @@ async function begunBy(req, { door }, asPressed, button = null) {
  */
 async function tellable(reels, { id, status }) {
   const moment = reels.moment(status);
-  if (putsAway(await reels.notesOf(id), moment, status)) return { away: true };
+  if (await putsAway(await reels.notesOf(id), moment, status)) return { away: true };
   if (!isUnsaid(reels, status, moment)) return {};
   if (status.state === 'ready') reels.judgeLate(status);   // Claude was away as it was made: asked now
   return { unsaid: true };
