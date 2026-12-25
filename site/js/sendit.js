@@ -125,7 +125,7 @@ export function startSendIt(holder, { leaveFull = () => {} } = {}) {
     panel.querySelector('[data-send-by="email"]').href = links.email;
     video.hidden = !ready;   // made once its voice is
     printer.hidden = document.getElementById('sheet')?.hidden ?? true;   // the pictures, once the page has drawn them (sheet.js)
-    if (site) site.hidden = !onSite || onSite.hidden;   // shown with Send it (watch.js), so here with it
+    if (site) site.hidden = !onSite || onSite.hidden || 'care' in holder.dataset;   // shown with Send it (watch.js), so here with it; and not for somebody's own trouble, whose name the lines would carry
     panel.showModal();
     lineUpRows(rows);
   };

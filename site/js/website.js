@@ -23,6 +23,12 @@ export const EMBED_WIDTH = 720;
  */
 export const EMBED_HEIGHT = 'max(56.25cqw + 251px, 31.25cqw + 380px, 640px - 55cqw)';
 
+/**
+ * How wide it is in a box that is as wide as what is in it, inside a column that centres that box: where its height is worked out from its width a browser takes
+ * it to be empty, and it was nothing. Never a least width, which stuck out of a thin column at the side of a page.
+ */
+const LEAST = 260;
+
 /** And its height in a browser that cannot work it out from its width (one older than 2023): a reel at its widest. */
 const FIXED_HEIGHT = Math.round((EMBED_WIDTH * 9) / 16) + 251;
 
@@ -31,15 +37,16 @@ const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 /**
  * The lines another website's page needs to play the reel `id` called `title`, from the service at `origin`: a frame as
  * wide as its column, up to EMBED_WIDTH, and as tall as the player at that width, with the sound and a full screen
- * allowed. One line, in plain HTML with its looks in it, as a website's own editor takes it: no script, which many will
+ * allowed, and a phone's screen kept on while it plays, which a frame may not ask for itself. In a column that goes by what is in
+ * it (one that centres what it holds), it has a width all the same: with none it was nothing at all, over a gap 640 pixels tall. One line, in plain HTML with its looks in it, as a website's own editor takes it: no script, which many will
  * not take, and nothing from anywhere but the service. `at` is the reel's own address, for one that is not a made reel's
  * (the press page gives away the lines of /watch/pixel-reel).
  */
 export function embedCode(origin, id, title, at = `/r/${encodeURIComponent(id)}`) {
   const src = `${origin}${at}/embed`;
-  return `<div style="max-width:${EMBED_WIDTH}px;container-type:inline-size">` +
+  return `<div style="box-sizing:border-box;width:100%;max-width:${EMBED_WIDTH}px;container-type:inline-size;contain-intrinsic-width:${LEAST}px">` +
     `<iframe src="${escapeAttr(src)}" title="${escapeAttr(`${title}, a pixel reel`)}" width="${EMBED_WIDTH}" height="${FIXED_HEIGHT}" ` +
-    `style="display:block;width:100%;height:${EMBED_HEIGHT};border:0" allow="autoplay; fullscreen" loading="lazy"></iframe></div>`;
+    `style="display:block;width:100%;height:${EMBED_HEIGHT};border:0" allow="autoplay; fullscreen; screen-wake-lock" loading="lazy"></iframe></div>`;
 }
 
 /** What the panel says, once the press has tried to copy the lines (`how`): its name, and under it what to do with them. */

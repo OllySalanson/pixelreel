@@ -726,13 +726,18 @@ and a visitor who made her reel for her business's website looked for it there (
   not take: its height is worked out in CSS from its width (`container-type: inline-size`
   and `cqw`, `EMBED_HEIGHT`), as tall as the player at that width at the usual letters, from
   measurements at 260 to 720 across. A browser older than 2023 uses its `height` attribute.
-  It allows `autoplay` and `fullscreen`, and is `loading="lazy"`.
+  The `<div>` has a width of its own (`width:100%`, and `contain-intrinsic-width` for a box that
+  is as wide as what is in it): in a column that centres what it holds it was 0 wide, over a gap
+  640 pixels tall. Never a least width, which sticks out of a thin column. It allows `autoplay`, `fullscreen` and
+  `screen-wake-lock` (a phone's screen went dark in the middle of a reel), and is `loading="lazy"`.
+  Lines already pasted stay as they were, so think of every browser before changing them.
 - **The page in the frame** (`/r/<id>/embed`: `embedPage` in `service/site.mjs`,
   `site/embed.html`, `site/js/embed.js`) is only the player, filling the frame, and "Made
   with Pixel Reel" under it, which opens pixelreel.pro in a tab of its own. It asks for
   `play.json` as a reel's own page does: a reel still being made waits with Reelie under
   "BEING MADE", asking every 5 seconds for half an hour at most, and plays once it is made;
-  one deleted says "THIS REEL HAS GONE" (with a 404). The frame cannot scroll, so the
+  one deleted says "THIS REEL HAS GONE" (with a 404), aloud too. One that nobody has checked yet
+  (`help` in `play.json`) says so before Play, where the page of its own says who to ring as well. The frame cannot scroll, so the
   player measures it (`fitScreen` in `site/js/player.js`): where all of it is taller than the
   frame, only the picture is made smaller; where the frame is taller, the room is under the
   reel's words. Where even the smallest picture does not fit (the browser's letters set very
@@ -743,7 +748,7 @@ and a visitor who made her reel for her business's website looked for it there (
 - **The site's own reels too** (`/watch/<name>/embed`), with the same page: the press page (`/press`) gives a writer the
   line for What is Pixel Reel?. The page is told where its reel's `play.json` is (`data-at`).
 - **Framing.** It is the one page any website may frame: it is sent with `EMBED_POLICY`
-  (`frame-ancestors *`). Every other page keeps `frame-ancestors 'none'`, so no website can
+  (which has no `frame-ancestors`; a `*` left out a page opened from a file). Every other page keeps `frame-ancestors 'none'`, so no website can
   frame the box, Your reels, or a reel's own page, which may hold its delete key. It loads
   only the service's own files, nothing of Google's, wherever visits are counted.
 - **Counted** as `reel_shared` with `method` `website`, when the line was copied.
