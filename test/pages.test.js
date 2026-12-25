@@ -217,6 +217,23 @@ describe('the words of a page', () => {
     assert.equal(table(row('<h2>News</h2><p>One.</p><p>Two.</p>', '<p>Beside it.</p>')), '# News\nOne.\nTwo.\nBeside it.');
     assert.equal(table(row(`<p>${long}</p><p>Two.</p>`, '<p>Beside it.</p>')), `${long}\nTwo.\nBeside it.`);
     assert.equal(table(row(`<table>${row('a', 'b')}</table>`, 'c')), 'a | b\nc');
+    // the longest a cell of a table is, and a letter longer
+    const cell = (letters) => 'word '.repeat(200).slice(0, letters - 1) + '.';
+    assert.equal(table(row(cell(500), 'Two')), `${cell(500)} | Two`);
+    assert.equal(table(row(cell(501), 'Two')), `${cell(501)}\nTwo`);
+  });
+
+  it('are read from answers that open as their question is pressed, open or shut, and from no menu or box that opens', () => {
+    const ask = (q, a, { how = 'hidden', by = 'id' } = {}, n = q.length) => `<h3><button id="q${n}" aria-expanded="false" aria-controls="a${n}">${q}<svg><path/></svg></button></h3><div ${by === 'id' ? `id="a${n}"` : `aria-labelledby="q${n}"`} role="region" ${how}><p>${a}</p></div>`;
+    const read = (html) => wordsOfPage(page(html)).text;
+    assert.equal(read(`<h1>Returns</h1>${ask('How long do I have?', 'You have 28 days.')}${ask('Can I return sale things?', 'No, not those.', { how: 'style="display: none"' })}${ask('Who pays?', 'You do.', { how: 'aria-hidden="true"', by: 'its question' })}`),
+      '# Returns\n# How long do I have?\nYou have 28 days.\n# Can I return sale things?\nNo, not those.\n# Who pays?\nYou do.');
+    assert.equal(read('<p>Hello.</p><div hidden="until-found">Found by the browser.</div>'), 'Hello.\nFound by the browser.');
+    // one whose answer is not on the page until it is pressed is left out, with no answer to be made up for it
+    assert.equal(read(`<h1>Returns</h1>${ask('Can I cancel?', '')}${ask('How long do I have?', 'You have 28 days.')}${ask('Who pays?', '')}<h2>Shops</h2><p>Hull.</p>${ask('Is it free?', '')}`), '# Returns\n# How long do I have?\nYou have 28 days.\n# Shops\nHull.');
+    // a menu's button, a box that opens over the page, and what nobody is ever shown
+    assert.equal(read('<p>Hello.</p><button aria-expanded="false" aria-controls="m">Menu</button><div id="m" hidden>Shop now</div><button>Buy</button><h2>News <button>Share</button></h2><p>One.</p><div hidden>Not here</div>'), 'Hello.\n# News\nOne.');
+    assert.equal(read(`<p>Hello.</p><nav>${ask('Shop', 'Hats')}</nav><footer>${ask('Help', 'Write to us')}</footer><div hidden>${ask('Old', 'Gone')}</div>`), 'Hello.');
   });
 
   /** What is read of a table, from the cells of each of its rows. */

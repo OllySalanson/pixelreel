@@ -189,7 +189,7 @@ describe('the plan that gives it', () => {
     assert.doesNotMatch(page('you', own), /\{\{/);
     assert.doesNotMatch(privacyDoor(on).nobody + tillWords(on.till).payterms, /own ending|own name/);
     assert.match(privacyDoor(own).nobody, /its name, web address and logo, until you take them off or delete your account/);
-    assert.match(tillWords(own.till).payterms, /If your reels end with your own name, only give a name and a logo that are yours to use/);
+    assert.match(tillWords(own.till).payterms.replaceAll('**', ''), /If your reels end with your own name, only give a name and a logo that are yours to use/);
   });
 });
 

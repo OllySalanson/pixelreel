@@ -32,7 +32,7 @@ export class TryError extends Error {
    * is, but the day's limit keeps it, as what it cost was paid. `unread`: a page they gave would not open, or had nothing in it, so
    * they have no reel: it is not one of the reels they may make (door.mjs), but their hour and the day keep it, as trying it was
    * paid for. `paused`: the box is paused for everyone. `final`: no other writer is to try it. `wont`: its writer read what was asked, and
-   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, so it is not one of
+   * would not, or could not, make a reel of it: its answer, not a slip. `blank`: what its writer sent was no reel at all, or nothing could be made of the photo or paper they gave, so it is not one of
    * theirs either, but their hour and the day keep it as they keep `unread`.
    */
   constructor(message, { free = false, ours = false, unread = false, paused = false, final = false, wont = false, blank = false } = {}) {
@@ -397,7 +397,9 @@ export function whereOf(headers = {}) {
   return { place: guessPlace({ zone, languages }), zone };
 }
 
-const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|with|want|like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this|their)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b/i;
+// "It came with their logo and everything. Is it a scam?" tells of a logo and asks for none: beside `with` and `like` it is asked for only where it is theirs, or attached,
+// or where something is to be made with it; and somebody else's only where that is what is asked to be done, "Add their logo at the end" (25 Dec 2026)
+const LOGO = /\b(?:use|put|add|include|show|insert|place|feature|want|(?:would|['\u2019]d)\s+like|end\s+(?:it\s+)?(?:on|with))\b[^.?!\n]{0,40}?\b(?:(?:my|our|this)\s+(?:[\w'&-]+\s+){0,3}|the\s+(?:attached\s+)?)logos?\b|\b(?:with|like)\b[^.?!\n]{0,40}?\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\b|\b(?:my|our)\s+(?:[\w'&-]+\s+){0,3}logos?\s+(?:at|in|on)\b|\bwith\s+(?:the|an?|their)\s+attached\s+logos?\b|\b(?:make|do|finish|end)\s+(?:it|this|one|a\s+(?:reel|video|cartoon))\b[^.?!\n]{0,30}?\bwith\s+(?:the|their)\s+(?:[\w'&-]+\s+)?logos?\b|(?:^|[.!?,\n]\s*|\b(?:please|then|(?:can|could|would)\s+you)\s+)(?:use|put|add|include|show|insert|place)\s+(?:their|his|her|its)\s+(?:[\w'&-]+\s+){0,3}logos?\b/i;
 const ASKS_ABOUT = /^\W*(?:why|how|what|who|when|where|which|is|are|was|does|do|did|should)\b|\bhow\s+to\b/i;
 
 /** "Logo at the end please", set apart from what was asked; and a title that only sounds as if it asks, "What our cafe sells with our logo". */

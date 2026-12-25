@@ -135,6 +135,12 @@ class ByConnection {
   remove(counted) { this.counter.remove(counted); }
 }
 
+/**
+ * How many reels a day go back because what was given could not be read: to an account, and to all without one on a connection, together. A class that
+ * each pastes one link its teacher gave, to a page that wants signing in, has every one back.
+ */
+export const UNREAD_A_DAY = 10, UNREAD_PER_CONNECTION = PER_CONNECTION;
+
 const json = (res, status, value, headers = {}) => res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow', ...headers }).end(JSON.stringify(value));
 
 /** Whether `req` is somebody opening an address, and not a page's script asking for it: a browser says so, and an older one asks for a page. */
@@ -181,6 +187,7 @@ export class Door {
     this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
+    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given (mayGoBack)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
@@ -221,6 +228,12 @@ export class Door {
   async #outElsewhere(req) {
     const session = this.sessions.of(req), account = session ? await this.accounts.find(session.id) : null;
     return Boolean(account) && (account.outs ?? 0) > session.outs;
+  }
+
+  /** { closed } for a request whose account was deleted while it was signed in to it, by the mark its own devices have for it, {} for any other: the answer to deleting it may never have come. */
+  async #closedHere(req) {
+    const session = this.sessions.of(req);
+    return session && (await this.accounts.closedOver(session.id, session.outs)) ? { closed: whoseMark(session.id) } : {};
   }
 
   /** The headers that renew a signed-in visitor's cookie on a visit to one of the site's pages (Sessions.renewed): none if it needs none. */
@@ -394,6 +407,18 @@ export class Door {
   /** Whether one more reel that showed who to ring, made without an account from `caller` today, may go uncounted. */
   #mayBeQuiet(caller) {
     return this.quietBy.count(caller) < QUIET_A_DAY;
+  }
+
+  /**
+   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read: UNREAD_A_DAY for
+   * an account, wherever it is, and UNREAD_PER_CONNECTION for whoever has none. Any more count as every reel does. Counts it if so.
+   */
+  mayGoBack(admitted) {
+    const who = admitted?.account ? `account ${admitted.account}` : admitted?.caller;
+    if (!who) return true;
+    if (this.unreadBy.count(who) >= (admitted.account ? UNREAD_A_DAY : UNREAD_PER_CONNECTION)) return false;
+    this.unreadBy.add(who);
+    return true;
   }
 
   /** Lets go of everything `admitted` counted: its reel was never begun. */
@@ -595,10 +620,10 @@ export class Door {
     return this.#signed(account, from?.company ?? 'email', caller);
   }
 
-  /** Who a company said is in this browser (createPending), where `email` is the address they are to prove, or, with `company` (the page's own word that this is that step), one they are typing as it gave none. */
+  /** Who a company said is in this browser (createPending), where `company` is the page's own word that this is that step, and `email` the address they are to prove, or one they are typing as it gave none. */
   #asked(req, email, company = '') {
     const from = this.pending.of(req);
-    return from && (from.address ? from.address === accountIdOf(email.key) : from.company === company) ? from : null;
+    return from && from.company === company && (!from.address || from.address === accountIdOf(email.key)) ? from : null;
   }
 
   /** `account`, signed in to `via`: { account, cookies }, counted if it is new. */
@@ -647,7 +672,7 @@ export class Door {
       const nomore = allowance && this.till?.nothingMore(account, allowance.most, place);   // and whether there is nothing to lead them to the plans for
       json(res, 200, account
         ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}) }
-        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : {}), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
+        : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : await this.#closedHere(req)), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
       return;
     }
     const [, company, isBack] = /^\/account\/([a-z]+)(\/back)?$/.exec(path) ?? [], way = req.method === 'GET' && this.ways.get(company);
@@ -677,7 +702,7 @@ export class Door {
       const account = await this.who(req);
       if (!account && path === '/account/close') {
         // nothing closed, so never answered as if it were: the visitor signs in to close it (tabs hunt F4, 18 Dec 2026)
-        json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false }, { 'set-cookie': this.sessions.out() });
+        json(res, 401, { error: CLOSE_NOT_IN_SAYS, signedIn: false, ...(await this.#closedHere(req)) }, { 'set-cookie': this.sessions.out() });
         return;
       }
       if (account && path === '/account/close') {
@@ -688,10 +713,10 @@ export class Door {
         this.owner?.closed(account.id, paid);
         if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');
-        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': this.sessions.out() });
+        json(res, 200, { signedIn: false, ...(ended ? { ended } : {}) }, { 'set-cookie': [this.sessions.out(), this.pending.done()] });
         return;
       } else if (account) await this.accounts.signOut(account.id);
-      json(res, 200, { signedIn: false }, { 'set-cookie': this.sessions.out() });
+      json(res, 200, { signedIn: false }, { 'set-cookie': [this.sessions.out(), this.pending.done()] });
       return;
     }
     const body = await this.body(req);

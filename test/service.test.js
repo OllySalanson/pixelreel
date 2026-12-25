@@ -782,6 +782,19 @@ describe('the reels service', () => {
     assert.equal((await reels.requestVideo(id)).video, 'none', 'not until the voice is recorded');
   });
 
+  it('is ready where its mark in the store will not go just then', async () => {
+    // written ready, and then said to have failed (25 Dec 2026)
+    const store = freshStore(), remove = store.remove.bind(store), said = [];
+    let fails = 1;
+    store.remove = async (key) => { if (fails && key.startsWith('making/')) { fails -= 1; throw new Error('503'); } return remove(key); };
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: (l) => said.push(l) });
+    const { id } = await reels.create(tea);
+    await reels.idle();
+    const { state, video } = await reels.status(id);
+    assert.deepEqual([state, video, fails], ['ready', 'ready', 0]);
+    assert.ok(said.some((l) => l.includes('its mark could not be taken away')));
+  });
+
   it('says plainly when recording fails, and logs why', async () => {
     const said = [], failed = [];
     const reels = new Reels({ store: freshStore(), record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: (l) => said.push(l), failed: (why, { title }) => failed.push([why, title]) });
@@ -2138,6 +2151,22 @@ describe('the service limits', () => {
     await reels.create(tea);   // waits
     await assert.rejects(reels.create(tea), BusyError);
   });
+
+  it('refuses one that holds many times more than a reel can as it stands, and says what is wrong with any less', async () => {
+    const reels = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo }), many = (n, one) => Array.from({ length: n }, () => one);
+    const says = async (raw) => { let problems = null; await assert.rejects(reels.create(raw), (err) => { problems = err.problems; return err instanceof ReelError; }); return problems[0]; };
+    const staged = (picture) => ({ ...tea, scenes: [{ ...scene(), picture: { type: 'stage', place: 'street', ...picture } }] });
+    const thing = (i) => ({ id: `t${i}`, is: 'cat' });
+    for (const [what, raw] of [
+      ['scenes', { ...tea, scenes: many(25, scene()) }],
+      ['things', staged({ things: Array.from({ length: 13 }, (_, i) => thing(i)) })],
+      ['moves', staged({ things: [thing(1)], moves: many(13, { do: 'arrives', who: 't1' }) })],
+      ['rows', { ...tea, scenes: [{ ...scene(), picture: { type: 'list', items: many(201, 'tea') } }] }],
+      ['letters', { ...tea, scenes: [{ ...scene(), say: 'tea '.repeat(5_001) }] }],
+      ['one name', staged({ things: [{ id: 'cat', is: 'c'.repeat(2_001) }] })]
+    ]) assert.match(await says(raw), /^This holds far more than a reel can: /, what);
+    for (const [what, raw] of [['scenes', { ...tea, scenes: many(24, scene()) }], ['things', staged({ things: Array.from({ length: 12 }, (_, i) => thing(i)) })]]) assert.doesNotMatch(await says(raw), /far more/, what);
+  });
 });
 
 describe('the site pages', () => {
@@ -2524,6 +2553,16 @@ describe('the service over HTTP', async () => {
       other.close();
       other.closeAllConnections();
     }
+  });
+
+  it('answers five requests sent as one list, each of them, and no more than five', async () => {
+    const ask = (n) => fetch(`${local}/mcp`, {
+      method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
+      body: JSON.stringify(Array.from({ length: n }, (_, id) => ({ jsonrpc: '2.0', id, method: 'tools/list', params: {} })))
+    });
+    const five = await ask(5), six = await ask(6);
+    assert.deepEqual([five.status, (await five.json()).map(({ id }) => id).sort()], [200, [0, 1, 2, 3, 4]]);
+    assert.deepEqual([six.status, (await six.json()).error.message], [400, 'Send at most 5 requests at once.']);
   });
 
   it('makes no more for one caller than its limit, however they are asked for: thirty at one moment were all made (24 Dec 2026)', async () => {

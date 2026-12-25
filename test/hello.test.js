@@ -195,6 +195,10 @@ describe('email to hello@', () => {
     const odd = made({ from: 'nobody', subject: '', text: '' });
     assert.deepEqual([odd.reply_to, odd.subject, odd.text], [undefined, '(no subject)', '(There were no words in this email.)']);
     assert.match(made({ from: 'a@b.example', text: 'Pay me', authentication: { dmarc: 'fail' } }).text, /^Take care: this may not be from who it says it is\.\n\nPay me$/);
+    // the same, first of what shows in one with a look of its own, wherever its words begin
+    const shown = (html) => made({ from: 'a@b.example', html, authentication: { dmarc: 'fail' } }).html, care = '<p><strong>Take care: this may not be from who it says it is.</strong></p>';
+    assert.equal(shown('<html><head><title>x</title></head><BODY bgcolor="white"\n class="a"><p>Pay $& me</p>'), `<html><head><title>x</title></head><BODY bgcolor="white"\n class="a">${care}<p>Pay $& me</p>`);
+    for (const html of ['<p>Pay me</p>', '<body', '<bodyless>Pay me']) assert.equal(shown(html), `${care}${html}`);
   });
 
   it('is off unless all it needs is set, and says what is missing and never what is there', async () => {

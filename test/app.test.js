@@ -1011,6 +1011,9 @@ describe('what a phone is told about Pixel Reel', () => {
     assert.deepEqual([told.id, told.start_url, told.scope], ['/', '/', '/']);
     assert.equal(told.name, 'Pixel Reel');
     assert.ok(told.short_name.length <= 12, 'a home screen has room for about twelve letters under an icon');
+    // "Look for Reelie on your home screen", and the name under the icon is Pixel Reel (25 Dec 2026)
+    const done = [...readFileSync(root('site/js/app.js'), 'utf8').matchAll(/'Done\. Look for (.+?) (?:among your apps|on your home screen)\.'/g)].map(([, name]) => name);
+    assert.deepEqual(done, [told.short_name, told.short_name]);
   });
 
   it('has icons the site serves, one of each size cut to survive a round or a square mask', () => {

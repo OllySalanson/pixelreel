@@ -75,6 +75,15 @@ describe('timing pictures to the voice', () => {
     assert.deepEqual(Object.keys(picture), ['type', 'columns', 'rows', 'start', 'every', 'times']);
   });
 
+  it('keeps nothing of the recording it was timed to before', () => {
+    // read again to an even beat, its rows still came in as the first recording had said them (25 Dec 2026)
+    const say = 'The High Street at five past nine. The library at twelve minutes past. The station at twenty past.', items = ['High Street', 'Library', 'Station'];
+    const before = pacePicture({ type: 'list', items, times: [5, 6, 20] }, 'Three stops, and nothing said of any.', 9);
+    assert.equal(before.times, undefined);
+    const again = pacePicture({ ...pacePicture({ type: 'list', items }, say, 9), times: [1, 2, 30] }, say, 9);
+    assert.deepEqual(again.times, pacePicture({ type: 'list', items }, say, 9).times);
+  });
+
   it('brings each in on its own word, however unevenly they are said', () => {
     // on one even beat the second row came in four seconds after it was read out, and the third two before (24 Dec 2026)
     const say = 'Parking is limited. The number twelve bus stops outside. The clinic is on the second floor, past the shop and the lifts, and somebody at the desk will tell you which chair to take. Bring your card.';

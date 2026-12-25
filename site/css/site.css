@@ -1374,9 +1374,12 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
   .yours .mine[data-few="one"] .poster-taught { grid-area: 2 / 2; display: block; padding: 0.5rem var(--side) 0; font-size: 1.1875rem; line-height: 1.4; color: var(--cream); text-wrap: balance; }
   .yours .mine[data-few="one"] .poster-meta { grid-area: 3 / 2; align-self: end; margin-bottom: 1.4rem; }
 }
-/* Edit, on the line of the page's name: it shows Rename and Delete under every reel */
+/* Rename or delete, on the line of the page's name: it shows the two keys under every reel. Pressed, it says Done, and has the room it had, or the reels under it moved */
 .mine-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
 :root:not([data-mine]) .mine-edit { display: none; }
+.mine-edit { display: grid; }
+.mine-edit > span, .mine-edit::after { grid-area: 1 / 1; }
+.mine-edit::after { content: attr(data-room); content: attr(data-room) / ''; visibility: hidden; }
 .yours .mine-keys { margin-top: calc(var(--u) * 1.5); margin-bottom: 1rem; }
 .yours .mine:not([data-edit]) .mine-keys > .plain-btn { display: none; }
 /* a month's reels, put by in a reel of film: its line says which month and how many, and opens where it stands */
@@ -1477,7 +1480,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 .doc p, .doc ul, .doc ol { margin-top: 1rem; }
 .doc #who { margin-top: 3rem; font-size: 1.125rem; }   /* who sells, small and last */
 .doc #who + p { margin-top: 0.25rem; font-size: 1rem; color: var(--ink-soft); }
-.doc ul, .doc ol { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 34em; }   /* a column no wider than the page, whatever the longest word in it */
+.doc ul, .doc ol:not(.strip) { padding-left: 1.4em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 34em; }   /* a column no wider than the page, whatever the longest word in it */
 .doc ul { list-style: square; }
 .doc ol { list-style: decimal; }
 .doc li::marker { color: var(--gold-lip); font-weight: 800; }
@@ -3065,7 +3068,7 @@ html[data-aloud="on"] :is(h1, h2, h3, p, li, summary, dt, dd, figcaption):not(:i
   /* and "Homework." a scene under a reel: a little less room at its sides, and slightly smaller letters */
   .step > :not(.shot):not(.step-n) { margin-inline: 1rem; }
   .storyboard .step p:not(.step-n) { font-size: 1.0625rem; }
-  .doc ul, .doc ol { padding-left: 1.1em; }
+  .doc ul, .doc ol:not(.strip) { padding-left: 1.1em; }
   .doc li { font-size: 1rem; }   /* so "OpenDyslexic", in bold on the credits page, fits at the biggest, widest, roomiest letters */
   .pick span { padding-inline: 0.75rem; font-size: 1rem; }   /* so "OpenDyslexic" fits Easier reading when it is the one chosen, at the biggest, widest letters, with room for a scrollbar */
   /* and, where the panel is narrower still (a phone zoomed in: 390 at 150% is 260 wide), "OpenDyslexic", one word in its own

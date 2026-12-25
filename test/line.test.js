@@ -435,6 +435,78 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await one.file(id, 'video.mp4')).toString(), TUESDAY);
   });
 
+  it('throws away a video that was being put in the store as the line was changed, and draws it again', async () => {
+    // looked at just before it was put there, and never after: it was ready, and said the old line for good (25 Dec 2026)
+    const drawn = [], own = new DiskStore(mkdtempSync(join(tmpdir(), 'as-it-lands-'))), put = own.put.bind(own);
+    const one = new Reels({ store: own, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push(said); writeFileSync(out, said); } });
+    let landing = true;
+    own.put = async (key, bytes, ...rest) => { if (landing && key.endsWith('/video.mp4')) { landing = false; await one.change(key.split('/')[1], { scene: 2, say: TUESDAY, was: MONDAY }); } return put(key, bytes, ...rest); };
+    const { id } = await one.create(CAFE, { owned: true });
+    await one.idle();
+    assert.deepEqual(drawn, [MONDAY, TUESDAY]);
+    assert.deepEqual([(await one.file(id, 'video.mp4')).toString(), (await one.status(id)).video], [TUESDAY, 'ready']);
+  });
+
+  it('is done whole though the store fails half way, and never called done where it was not', async () => {
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'half-way-'))), put = own.put.bind(own);
+    const one = new Reels({ store: own, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out) => { writeFileSync(out, JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    await one.idle();
+    one.againMs = 5;
+    let fails = 2;
+    own.put = async (key, bytes, ...rest) => { if (fails && key.endsWith('/status.json') && JSON.parse(bytes).changed) { fails -= 1; throw new Error('503'); } return put(key, bytes, ...rest); };
+    assert.equal((await one.change(id, { scene: 2, say: TUESDAY, was: MONDAY })).changed, 1);
+    await one.idle();
+    assert.deepEqual([fails, (await one.status(id)).changed, (await one.file(id, 'video.mp4')).toString()], [0, 1, TUESDAY]);
+  });
+
+  it('is changed whole before this copy goes at a release, and is never said to be changed by one that has left the reel to the next', async () => {
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'as-it-goes-')));
+    let finish, drawing = false, reading = false, read;
+    const drawn = new Promise((ok) => { finish = ok; }), line = new Promise((ok) => { read = ok; });
+    const one = new Reels({ store: own, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      record: async (...given) => { if (drawing) { reading = true; await line; } return record(...given); },
+      video: async (_at, out) => { drawing = true; await drawn; writeFileSync(out, 'mp4'); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    while (!drawing) await new Promise((ok) => { setTimeout(ok, 5); });
+    const changed = one.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    while (!reading) await new Promise((ok) => { setTimeout(ok, 5); });
+    one.stopped = true;
+    const gone = one.letGo().then(() => one.passed());
+    read();
+    assert.equal((await changed).changed, 1);
+    await gone;
+    assert.deepEqual([JSON.parse(await own.get(`reels/${id}/reel.json`)).scenes[1].say, JSON.parse(await own.get(`reels/${id}/status.json`)).changed], [TUESDAY, 1], 'and it is so for whoever has it next');
+    await assert.rejects(one.change(id, { scene: 2, say: MONDAY, was: TUESDAY }), { message: NOT_NOW });
+    finish();
+  });
+
+  it('is in a film made here, where the traffic is back before the line is read', async () => {
+    // left to the next copy after the traffic had come back, it was made by nobody: its film stood in its queue, and no line of it could be changed again (25 Dec 2026)
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'back-again-')));
+    let finish, drawing = false, reading = false, read;
+    const drawn = new Promise((ok) => { finish = ok; }), line = new Promise((ok) => { read = ok; }), offered = [];
+    const one = new Reels({ store: own, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      record: async (...given) => { if (drawing) { reading = true; await line; } return record(...given); },
+      video: async (at, out) => { drawing = true; const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; await drawn; writeFileSync(out, said); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    while (!drawing) await new Promise((ok) => { setTimeout(ok, 5); });
+    const changed = one.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    while (!reading) await new Promise((ok) => { setTimeout(ok, 5); });
+    one.stop(async (reel) => { offered.push(reel); });
+    const gone = one.letGo();
+    one.goOn();
+    read();
+    assert.equal((await changed).changed, 1);
+    await gone;
+    finish();
+    await one.idle();
+    assert.deepEqual([(await one.status(id)).video, (await one.file(id, 'video.mp4')).toString(), offered], ['ready', TUESDAY, []]);
+    assert.equal((await one.change(id, { scene: 2, say: MONDAY, was: TUESDAY })).changed, 2);
+  });
+
   it('is in the film made for a phone too, where that is the one the reel has, and no other is made', async () => {
     const drawn = [], one = new Reels({ store, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
       video: async (at, out, _progress, { upright = false }) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push([upright, said]); writeFileSync(out, said); } });

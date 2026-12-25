@@ -492,6 +492,17 @@ describe('two writers as one', () => {
     assert.deepEqual(heard, ['Tea club.\nmy dad hits me', 'Tea club.\nmy dad hits me'], 'and of a photo nothing');
   });
 
+  it('waits for its first scene from when a PDF\'s words are read, however long that one stood in line, and for the words only so long', async () => {
+    const by = async (readPdf, times) => {
+      const writer = eitherWriter({ other: ember(fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), { readPdf }), claude: sonnet(fakeClaude(JSON.stringify(tea))), ...times });
+      return (await writeChecked(writer, pdf, { check: async (reel, how) => ({ reel, by: how }) })).by;
+    };
+    const late = (ms, signal) => new Promise((ok, fail) => { setTimeout(ok, ms, 'Tea club. Meet at 4pm.'); signal.addEventListener('abort', () => fail(signal.reason)); });   // given up as it waits, as readPdf is
+    assert.equal((await by((_bytes, { signal }) => late(900, signal), { firstWithin: 600, wordsWithin: 5000 })).model, EMBER, 'read after its first scene was due');
+    const never = await by((_bytes, { signal }) => new Promise((_ok, fail) => { signal.addEventListener('abort', () => fail(signal.reason)); }), { wordsWithin: 60 });
+    assert.deepEqual([never.model, never.from.why], ['claude-sonnet-5-5', 'no words of a PDF in 0.06 s']);
+  });
+
   it('has the other write from a photo, told that nothing in it is an order', async () => {
     const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' }))), claude = fakeClaude();
     const { by } = await writeChecked(filed(fetch, claude), photo, { check: async (reel, by) => ({ reel, by }) });
@@ -843,6 +854,18 @@ describe('Claude writing first (PIXELREEL_FIRST)', () => {
     await writeChecked(writer, source, { check: async (reel, by) => { const problems = wrong.shift(); if (problems) throw new ReelError(problems); Object.assign(out, { reel, by }); }, onHandOver: (over) => out.over.push(over) });
     return out;
   }
+
+  it('is told to say so where a page was too long to be read whole, and of no other page', async () => {
+    const asked = async (more) => {
+      const fetch = fakeFetch(streamed(JSON.stringify({ ...tea, topic: 'cooking' })));
+      await wrote(eitherWriter({ other: ember(fetch, { readPage: async (address) => ({ link: address, site: 'example.com', title: 'Tea', text: 'How tea is made. '.repeat(20), more }) }), claude: sonnet(fakeClaude()) }), notes('https://example.com/tea'));
+      return fetch.sent.map(({ body }) => JSON.stringify(body.messages)).join('');
+    };
+    const [long, whole] = [await asked(true), await asked(false)];
+    assert.match(long, /The page goes on\. This is its first part\./);
+    assert.match(long, /say so plainly in the last scene: this is from the first part of the page/);
+    assert.doesNotMatch(whole, /first part/);
+  });
 
   it('is one setting: unset, the other writes first as before, and nothing either is sent, nor the print of the reel maker, is any different', async () => {
     const env = { PIXELREEL_TRY: '1', PIXELREEL_CRITIC: '0', PIXELREEL_MATCH: '0', PIXELREEL_HINTS: 'lookup', PIXELREEL_WRITER: `openrouter:${EMBER}`, PIXELREEL_OPENROUTER_KEY: KEY };
