@@ -289,13 +289,13 @@ export function startWatching() {
     if (wordsRead) forgetAsked(tabStorage(), id);
   }
   /** The two keys under it, from the first moment this browser knows it made the reel: as the page opens, or later (below). */
-  let keysStarted = false;
+  let keysStarted = false, noReel = false, lookAtKeys = () => {};   // `noReel`: there is nothing to keep (nothingToPlay)
   function startNoList() {
     const reel = madeHere(mine, id);
     if (!noList || !reel || keysStarted) return;
     keysStarted = true;
-    startAway(noList, {
-      storage: mine, reel,
+    lookAtKeys = startAway(noList, {
+      storage: mine, reel, there: () => !noReel,
       kept: () => {
         if (!keepAway(mine, { id, title: named === asked ? WRITING_TITLE : named })) return false;
         delete holder.dataset.away;
@@ -933,6 +933,8 @@ export function startWatching() {
     if (moment.known && !unsaid) return;
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
+      if (play.state === 'gone' && started) deleted();   // with the sound off, or its recordings here already, it went on to its end, and offered Send it (25 Dec 2026)
+      if (wiped) return;
       heed(play);
       unsaid = play.unsaid === true;
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
@@ -995,15 +997,17 @@ export function startWatching() {
     requestAnimationFrame(draw);
     for (const send of sends) send.hidden = true;   // nothing to pass on
     for (const coming of document.querySelectorAll('.watch-foot [data-coming], #watch-again[data-coming]')) { coming.hidden = true; delete coming.dataset.coming; }   // nor to come
-    const keep = noList?.querySelector('button');
-    if (keep) keep.hidden = true;   // nor to keep: Keep it put a reel there is not in Your reels. Delete it stays, for what was asked
+    noReel = true;
+    lookAtKeys();   // nor to keep: Keep it put a reel there is not in Your reels. Delete it stays, for what was asked
     say(words);
     if (started) player.setWords([words], 0);   // the lines under the picture are the player's by now: deleted as a friend watched, it said "Ready. Press Play" with no Play to press (24 Dec 2026)
   };
 
-  /** Whoever made it has deleted it, and somebody was watching: the page says so, and nothing under it goes on offering it. */
+  /** Whoever made it has deleted it, and somebody was watching: the page says so, nothing under it goes on offering it, and no answer from before it went brings any of it back. */
+  let wiped = false;
   const deleted = () => {
-    unmade = started = true;
+    if (wiped) return;
+    wiped = unmade = started = true;
     sayAbove();
     forgetMine(mine, id);
     if (stage) tab('');
@@ -1017,7 +1021,8 @@ export function startWatching() {
   root.addEventListener('reelend', async () => {
     try {
       const play = await (await fetch(`/r/${id}/play.json`, { cache: 'no-store', headers: owned })).json();
-      if (turned || play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
+      if (play.state === 'gone') { deleted(); return; }
+      if (wiped || turned || play.state !== 'ready' || (play.changed ?? 0) === changes || !readable(play.reel)) return;
       changes = play.changed ?? 0;
       player.takeScenes(readReel(play.reel, player.show.plays).scenes, local(play.clips));
       heed(play);
@@ -1050,6 +1055,7 @@ export function startWatching() {
     } catch {
       play = { state: 'unreachable' };
     }
+    if (wiped) return;   // asked before it went, and answered after: it brought back Send it over the sorry
     slips?.take(play.slips);
     if (play.pictures?.scenes) { scenes = play.pictures; draws = drawersOf(scenes, moment.plays ? youAs(readYou(deviceStorage())) : null); }
     if (play.pictures?.things) things = thingsOf(play.pictures);
@@ -1108,6 +1114,7 @@ export function startWatching() {
       }
       return;
     }
+    if (play.state === 'gone' && started) { deleted(); return; }   // while the last of it was being recorded
     if (play.state === 'failed' || play.state === 'gone') {
       unmade = true;
       sayAbove();

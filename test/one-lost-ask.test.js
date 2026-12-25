@@ -14,9 +14,10 @@ const mine = () => keeps({ 'pixelreel-mine': JSON.stringify([{ id, title: 'Your 
 const LOST = Symbol('nobody answers');
 
 /** The page of a reel somebody made, `now()` what the service answers of it, or LOST. */
-const waits = ({ now, state = 'writing', tab = {}, device = mine(), browser = {} }, work) => {
+const waits = ({ now, state = 'writing', tab = {}, device = mine(), browser = {}, rid = [] }, work) => {
   const own = keeps(tab);
   return watching({ id, state, titled: 'Your reel', browser: { localStorage: device, sessionStorage: own, ...browser }, answer: (path) => {
+    if (path === `/r/${id}`) rid.push(path);   // only to be rid of it is it asked for by that
     if (!path.includes('/play.json')) return {};
     const said = now();
     if (said === LOST) throw new TypeError('Failed to fetch');
@@ -66,10 +67,20 @@ it('and the way to somebody to ring is there when the page is opened again, or a
 });
 
 it('a reel that could not be made is not offered to be kept, and one deleted as a friend watched says so', async () => {
-  await waits({ state: 'failed', now: () => ({ state: 'failed', title: 'Your reel', error: 'It did not work.', moment: 'child' }) }, async ({ pass }) => {
+  const rid = [];
+  await waits({ state: 'failed', rid, now: () => ({ state: 'failed', title: 'Your reel', error: 'It did not work.', moment: 'child' }) }, async ({ pass }) => {
     await pass(3000);
     const [keep, remove] = part('watch-away').querySelectorAll('button');
     assert.deepEqual([part('watch-away').hidden, keep.hidden, remove.hidden], [false, true, false]);
+    // a reader of that, the same night: the key that was put away is the one that says "Yes, delete it", so a frightened person had only No
+    remove.click();
+    assert.deepEqual([keep.textContent, keep.hidden, remove.textContent], ['Yes, delete it', false, 'No']);
+    remove.click();
+    assert.deepEqual([keep.hidden, remove.textContent], [true, 'Delete it']);
+    remove.click();
+    keep.click();
+    await pass(200);
+    assert.deepEqual(rid, [`/r/${id}`], 'and Yes deletes it');
   });
   const scene = (say) => ({ title: say, caption: say, say, picture: { type: 'big', text: 'TEA' } }), scenes = ['One.', 'Two.', 'Three.'].map(scene);
   let now = { state: 'ready', title: 'Tea', reel: { format: 'pixelreel/1', title: 'Tea', scenes }, clips: ['One.', 'Two.', 'Three.'].map((text, i) => ({ text, file: `https://reels.example/r/${id}/audio/${i}.mp3`, seconds: 4 })) };

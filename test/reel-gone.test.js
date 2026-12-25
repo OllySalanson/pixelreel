@@ -44,6 +44,48 @@ it('a reel deleted as a friend watches it says so at the first line that cannot 
   });
 });
 
+// a reader of that mend, the same night: only a recording that could not be had told the page, so with them all here already it played on, and offered Send it at its end
+it('and where every recording of it is here already, says so as it ends', () => {
+  let gone = false;
+  const ready = { state: 'ready', title: 'Tea', reel: reelOf(FIVE), clips: clipsOf(FIVE) };
+  return watching({ id, state: 'ready', seconds: () => 4, answer: (path) => (path.includes('/next') ? { next: [] } : path.includes('/play.json') ? (gone ? { state: 'gone' } : ready) : {}) }, async ({ page, pass }) => {
+    page.start();
+    await pass(1000);
+    gone = true;
+    await pass(30_000);
+    const sends = () => globalThis.document.querySelectorAll('.watch-foot [data-send-it]').some((send) => !send.hidden);
+    assert.deepEqual([shown(page), sends(), part('sheet').hidden], [[GONE], false, true]);
+  });
+});
+
+it('and no answer asked for before it went, and come after, brings Send it back', () => {
+  let gone = false, come = null;
+  const ready = { state: 'ready', title: 'Tea', reel: reelOf(FIVE), clips: clipsOf(FIVE) }, begun = { ...ready, state: 'recording', clips: clipsOf(FIVE, 3), playable: true, lines: 5, recorded: 3, guesses: [] };
+  const answer = (path) => (path.includes('/next') ? { next: [] } : !path.includes('/play.json') ? {} : !gone ? begun : path.includes('seen=') ? new Promise((done) => { come = () => done(ready); }) : { state: 'gone' });
+  return watching({ id, answer, seconds: (src) => (gone && !/s[12]\.mp3/.test(src) ? null : 4) }, async ({ page, pass }) => {
+    page.start();
+    await pass(1000);
+    gone = true;
+    await pass(12_000);
+    const looks = () => [shown(page), globalThis.document.querySelectorAll('.watch-foot [data-send-it]').some((send) => !send.hidden)];
+    assert.deepEqual([looks(), typeof come], [[[GONE], false], 'function']);
+    come();
+    await pass(3000);
+    assert.deepEqual(looks(), [[GONE], false]);
+  });
+});
+
+it('one deleted while the last of it is still recorded offers nothing to print or to copy', () => {
+  let now = { state: 'recording', title: 'Tea', reel: reelOf(FIVE), clips: clipsOf(FIVE, 3), playable: true, lines: 5, recorded: 3, guesses: [] };
+  return watching({ id, answer: () => now }, async ({ page, pass }) => {
+    page.start();
+    await pass(1000);
+    now = { state: 'gone' };
+    await pass(5000);
+    assert.deepEqual([shown(page), part('sheet').hidden, part('watch-kept').hidden], [[GONE], true, true]);
+  });
+});
+
 it('the sorry is drawn again where its picture is made another size, as a phone is turned', () => {
   const sized = [];
   let frames = [];

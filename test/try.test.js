@@ -1600,6 +1600,9 @@ describe('make it right here, over HTTP', () => {
     // a message that came with one is no ask for one (a reader of the code, 25 Dec 2026)
     about.push('I got a text from Royal Mail with their logo and everything. Is it a scam?', 'It came with the logo of my bank. Is it real?', 'It looks just like the real logo. Should I pay?', 'They use their logo on a fake letter. Is it real?');
     for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
+    // a reader of that rule, the same night: these ask for one, and nobody was told that it is left out
+    for (const note of ['Tea for my cafe, with the attached logo', 'Make it with the logo', 'Tea for the club. Add their logo at the end', 'can you put their logo on it', 'please add their logo']) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
+    for (const note of ['They put their logo on it, is it real?', 'the letter was made with the logo of my bank', 'It came with the logo and a link. Is it a scam?', 'My son joined a club and they use their logo on everything']) assert.equal(cannotDo({ notes: [note] }), null, note);
     for (const note of ['I want the logo on it', "I'd like the logo at the front", 'make it with my shop logo', 'something like our logo at the end']) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     assert.equal(cannotDo({ kind: 'words', about: 'tea' }), null);
     const made = async (note, theirs = false) => {
