@@ -504,7 +504,7 @@ export const videoWith = ({ named = true, worker = new URL('./video-worker.mjs',
 
 /**
  * A reel that looked something up, with what it looked up said in its last caption, in its own
- * language (checkedLine in site/js/checked.js): "Checked on 12 December. From: Sky Sports." That
+ * language (checkedLine in site/js/checked.js): "Checked on 12 December 2026. From: Sky Sports." That
  * caption is the service's, made from the pages the search really gave, never Claude's. A last
  * scene with no words to say had its caption read aloud, so it keeps those words to say.
  */
@@ -522,7 +522,7 @@ function withChecked(raw, checked, language) {
  */
 function unchecked(raw, checked, language) {
   const last = raw.scenes.at(-1);
-  if (!checked || last.caption !== checkedLine(checked, language)) return raw;
+  if (!checked || ![true, false].some((year) => last.caption === checkedLine(checked, language, { year }))) return raw;   // with the year, or as a reel made before 25 December 2026 has it
   const first = sentencesOf(last.say ?? '')[0]?.trim();
   return { ...raw, scenes: [...raw.scenes.slice(0, -1), { ...last, caption: first && first.length <= LIMITS.captionChars ? first : last.title }] };
 }

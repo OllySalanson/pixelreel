@@ -308,11 +308,20 @@ describe('a line of a reel changed by whoever made it', () => {
     const { id } = await reels.begin('Your reel', { notes: ['when is it'] });
     await reels.write(id, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
     await reels.idle();
-    assert.match((await play(id)).reel.scenes[2].caption, /^Checked on 12 December\. From: nhs\.uk/);
+    assert.match((await play(id)).reel.scenes[2].caption, /^Checked on 12 December 2026\. From: nhs\.uk/);
     await reels.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
     const now = await play(id);
     assert.equal(now.checked, undefined);
     assert.equal(now.reel.scenes[2].caption, 'If you get stuck, ask Dave.');
+    // and one made while that line had no year in it (before 25 December 2026) is known by it still
+    const { id: older } = await reels.begin('Your reel', { notes: ['when is it'] });
+    await reels.write(older, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
+    await reels.idle();
+    const at = `reels/${older}/reel.json`, kept = JSON.parse(await store.get(at));
+    kept.scenes[2].caption = 'Checked on 12 December. From: nhs.uk.';
+    await store.put(at, JSON.stringify(kept), 'application/json');
+    await reels.change(older, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal((await play(older)).reel.scenes[2].caption, 'If you get stuck, ask Dave.');
   });
 
   it('is put back as it was without a word being read or paid for', async () => {
