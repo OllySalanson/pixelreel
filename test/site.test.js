@@ -2701,6 +2701,17 @@ describe('the player\'s four buttons', () => {
     assert.match(css, /\n\.reel-keys\.stacked \.reel-sound > span > span \{ display: block; \}/, 'Turn, then sound off under it');
   });
 
+  it('are so on a phone before the script has measured them, and no longer than that', () => {
+    // two rows till the script woke, then one: all that is under a reel jumped up 55 pixels (25 Dec 2026)
+    assert.match(playerHtml('pension-letter'), /<div class="reel-keys at-first">/);
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), phone = css.split('\n@media (max-width: 40rem) {')[1].split('\n}')[0];
+    assert.ok(phone.includes('\n  .reel-keys.at-first .reel-sound > span > span { display: block; }'), 'on a phone alone: with more room all four share a row as they are');
+    const keys = row({ oneRow: true });
+    keys.classes.add('at-first');
+    assert.equal(pair(keys), 'one row, or as they will');
+    assert.ok(!keys.classes.has('at-first'));
+  });
+
   it('take two lines in a pair where a button\'s words will not fit on one, rather than fall to three uneven rows (Sound off in the biggest OpenDyslexic, spaced widest, at 320)', () => {
     assert.equal(pair(row({ tight: true })), 'paired wordy');
     assert.equal(pair(row({ pairedWidth: 271 })), 'paired wordy', 'not paired out past the player\'s edge');

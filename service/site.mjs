@@ -534,7 +534,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
-  <div class="reel-keys">
+  <div class="reel-keys at-first">
     <button class="reel-back" type="button"${keyOff}>Back</button>
     <button class="reel-play" type="button"${keyOff}><span class="on">Play</span><span>Pause</span><span>Again</span></button>
     <button class="reel-next" type="button"${keyOff}>Next</button>
