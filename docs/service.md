@@ -680,6 +680,7 @@ and its link in the words with it.
   (`Saved.addVideo`), and those waiting behind that one take its film and draw nothing (`#madeMeanwhile`).
 - **It begins with its first scene as it ends**, for one frame, whichever its shape: a chat shows a film's first frame until
   somebody presses it, and every scene begins empty, as things come on, so what a friend saw was a night sky.
+  A film about somebody's own trouble (`still`) has its end there instead, who made it, as its link and its file's name say no more.
 - **It ends by saying what made it**: two seconds after the reel, never over it, of "Made with
   Pixel Reel" (in the reel's language) and "pixelreel.pro", silent and still, as a video sent on
   has lost its link (`drawName` in `scripts/video.mjs`; about 30 KB). Only the MP4 has it: the player,
