@@ -3951,7 +3951,9 @@ asks it first, as it says what to do as well as who to ring. What is said is in 
 thrown on a pan, somebody whose clothes are alight should not run, somebody in a car that a wire is lying on must not get out, and "don't go in after them" is nothing to
 whoever is in the water. The wrong kind can do harm, so where the words do not say which it is (smoke on the stairs, a wire on a car), what is said is right for
 both: "Way out blocked? Stay in a room with a window", and then "Way out clear? Get out and stay out". Keep it so, and try a new kind on somebody it is not meant for. Somebody shut in with a car's
-engine running (`engine`) may mean to be, and whoever finds them needs somebody too, so after 999 it has Samaritans. Every number and every
+engine running (`engine`) may mean to be, and whoever finds them needs somebody too, so after 999, and "Don't go back in", it has Samaritans, or whoever answers where they are (`TALK` in `site/js/urgent.js`).
+"Get into one room and shut the door" is for whoever types it, so it is not said where it is somebody else, or a pet, who is trapped, with no I, we or me beside it (`cannotLeave`): "i got out but my dad is trapped" was told it. A baby in the water is as likely in a bath, so "don't go in after them" is
+never said of one unless the water is open. Somebody on a railway line, with no crossing and nothing on wheels, has only "Call 999 now". Every number and every
 word of it is from the official page named beside it, read on the day given there, and `npm run official` opens each again: add nothing that is not on one. Gas has its own number in Great
 Britain, in Northern Ireland and in Ireland, and a visitor whose nation is not known is told of both; a power line has 105, and others there. A country whose own gas or power line was never read is given its emergency
 number. A new kind goes in `DANGERS`, which is what makes it a "call now" (`callsNow`): its reel is on no list, is not counted, and is made with none left.
@@ -3984,6 +3986,11 @@ another pattern: add one only for what many would type, as the box says it befor
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
+
+*The history beside it.* Whoever is frightened says what went before too, and one word of it silenced the whole line: "my dad has chest pain he had a heart attack 2 years ago", "the dog is barking and my dad has
+collapsed", "i can smell gas the boiler was serviced last week" (25 Dec 2026). So where a word of the past, a game, a film being watched or a pet would silence a line, only the few words that hold it are taken out
+(`pastOf` and `aside` in `site/js/urgent.js`, and `heard` in `site/js/danger.js`), and the rest is read as if they were never said: "my dad can he fly" is nothing, and "my dad has chest pain" is. A mum or dad called by that name alone is somebody's own
+(`BY_NAME`), and a lie-in, or a bottle that a baby at the breast turns down, is taken out so too (`calm`), but never where anything else in the line may be a sign.
 
 *A thing with a word for a body in its name* ("what is my back garden worth", "why does my boiler bang") had the gentlest line, "Very ill, or badly
 hurt?", beside it. It is not a saying, and must never go in `SAYINGS`: with "head teacher" there, "my head teacher touches me" was answered with nothing
@@ -4220,7 +4227,7 @@ after a bar: `Ring the police now. Don't wait. {999|in danger} {101|if not}`. A 
 
 **Never a line that is shut without saying so.** National Debtline shut at 12:30 on 24 December 2026 until 4 January. So each line has its
 hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `site/js/open.js` works
-out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours. The Forced
+out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours, and one whose page gives none says "It may be shut at night and on holidays" (`MAY_BE_SHUT`), as the other list does of the same number. The Forced
 Marriage Unit has another number out of hours, so that one is shown. And a line is only ever given to the nation it answers for: abuse,
 gas, benefits, debt and buying things have one each for Scotland, Wales and Northern Ireland where their own is another.
 
@@ -4228,6 +4235,11 @@ gas, benefits, debt and buying things have one each for Scotland, Wales and Nort
 above), nothing else is said over it (`callsNow` in `site/js/official.js`): to ask a pharmacist or ring 111, beside
 999, would tell somebody there was time, and under it "Nobody has checked this reel yet." made people with a pain in the chest
 doubt the 999 (five of eight fresh readers, 24 December 2026).
+
+**Beside the gentle cards it stands first** (25 Dec 2026). "You can ring just to talk", and the cards for food and a roof, say nothing of what was asked: over "my baby
+hasnt kicked today" the card for talking took "Ring your midwife or maternity unit now" off the page, over "my son is missing" the police, and over
+bailiffs the debt line. So beside those four (`ringsAll` in `site/js/quiet.js`) the service's own line stays, over the card, unless the card has its numbers already (`rungAlready`).
+Beside every other card who to ring is the card's alone.
 
 **After a changed line.** Whoever made a reel can change a line of it ([A line changed](#a-line-changed)), and nobody checks
 their words. So its page says who to ring and that nobody has checked it again, though its facts stood before
@@ -4246,7 +4258,8 @@ Christmas hours, and now and then besides. A page that turns scripts away cannot
 
 1. By the words typed (`helpAsked`), before anything is written: "chest pain", "calpol and
    ibuprofen", "bailiffs", "can't find my little boy". The patterns bear the spelling people use in a fright. A question asked
-   only out of wonder ("why is there a b in debt") is left alone.
+   only out of wonder ("why is there a b in debt") is left alone, and one that asks what a thing is by its name alone
+   ("what is carbon monoxide poisoning", `NAMED`) has its page and nobody to ring, whatever its reel goes on to say.
 2. By the reel itself (`helpWritten`), as its first scene is written, and again with its topic once
    all of it is. People type what they see ("like someone sat on his chest") and the writer knows what
    that is. A first scene that says to ring 999 makes the page say so too. It may make what is said

@@ -119,7 +119,7 @@ const whole = (words) => `(?:${words})(?= )`;
 export const near = (one, two, most = 5) => new RegExp(` ${whole(one)}(?: [a-z0-9]+){0,${most}} ${whole(two)}| ${whole(two)}(?: [a-z0-9]+){0,${most}} ${whole(one)}`);
 export const has = (words) => new RegExp(` ${whole(words)}`);
 
-const SOMEBODY = 'baby|babys|babies|newborn|son|sons|daughter|daughters|child|childs|kid|kids|toddler|toddlers|boy|girl|mum|mums|mom|moms|mother|mothers|dad|dads|father|fathers|husband|husbands|hubby|wife|wifes|partner|partners|boyfriend|girlfriend|bf|gf|friend|friends|mate|mates|brother|brothers|sister|sisters|gran|grans|nan|nans|nana|nanna|granny|grandma|grandmas|grandad|grandads|granddad|grandpa|grandfather|grandmother|uncle|aunt|auntie|aunty|neighbour|neighbours|neighbor|colleague|colleagues|coworker|flatmate|housemate|roommate|man|woman|lady|bloke|guy|someone|somebody|person|passenger|customer|student|pupil|teammate|nephew|niece|cousin|stranger|little one|lo|lad|lads';
+const SOMEBODY = 'baby|babys|babies|newborn|son|sons|daughter|daughters|child|childs|kid|kids|toddler|toddlers|boy|girl|mum|mums|mummy|mummys|mumy|mam|mams|mammy|mama|mom|moms|mother|mothers|dad|dads|daddy|daddys|father|fathers|husband|husbands|hubby|wife|wifes|partner|partners|boyfriend|girlfriend|bf|gf|friend|friends|mate|mates|brother|brothers|sister|sisters|gran|grans|nan|nans|nana|nanna|nanny|granny|grandma|grandmas|grandad|grandads|granddad|grandpa|grandfather|grandmother|uncle|aunt|auntie|aunty|neighbour|neighbours|neighbor|colleague|colleagues|coworker|flatmate|housemate|roommate|man|woman|lady|bloke|guy|someone|somebody|person|passenger|customer|student|pupil|teammate|nephew|niece|cousin|stranger|little one|lo|lad|lads';
 /** Somebody told of by what they do: "the head gardener collapsed". */
 const WORKERS = 'gardener|teacher|headteacher|teaching assistant|builder|driver|waiter|waitress|postman|postwoman|cleaner|plumber|electrician|carer|nurse|player|goalkeeper|referee|boss|manager|worker|workman|farmer|chef|barber|hairdresser|swimmer|runner|guest|visitor|dinner lady|vicar|instructor|coach driver|singer|actor|old boy';
 const THEM = `i|im|ive|me|my|he|hes|him|his|she|shes|her|they|theyre|them|their|${SOMEBODY}`;
@@ -202,16 +202,71 @@ export const isTold = (said) => TOLD.test(said.replace(LATE, ' '));
 const PAST = has('years ago|year ago|months ago|when i was \\d+|when i was (?:five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)|when i was a|when i was little|when i was young|when i was younger|as a child|as a kid|as a teenager|last year|in the past|used to have|used to get|(?:in|since) (?:19|20)\\d\\d|ages ago|recovered nicely|has recovered|fully recovered|survived|died of|died from|passed away');
 const BACK = has('again|and now|now he|now she|now i|now ive|now im|now my|now he has|now has|today|tonight|this morning|right now|this afternoon|this evening');
 /** Somebody's animal, for a vet; unless it hurt them. */
-const PET = has('(?:my|our|the|a|his|her|their|neighbours) (?:[a-z]+ )?(?:dog|dogs|puppy|puppies|pup|cat|cats|kitten|kittens|horse|horses|pony|hamster|rabbit|bunny|guinea pig|guinea pigs|gerbil|parrot|budgie|tortoise|goldfish|hen|hens|cow|cows|sheep|goat|labrador|spaniel|whippet|ferret)(?: (?:has|have|is|are|ate|eaten|wont|cant|keeps|had|got|just|swallowed|drank|collapsed|tongue|gums|was|to|looks|look|seems|breathing|shaking|being|isnt|not))');
+const PETS = 'dog|dogs|puppy|puppies|pup|cat|cats|kitten|kittens|horse|horses|pony|hamster|rabbit|bunny|guinea pig|guinea pigs|gerbil|parrot|budgie|tortoise|goldfish|hen|hens|cow|cows|sheep|goat|labrador|spaniel|whippet|ferret';
+const PET = has(`(?:my|our|the|a|his|her|their|neighbours) (?:[a-z]+ )?(?:${PETS})(?: (?:has|have|is|are|ate|eaten|wont|cant|keeps|had|got|just|swallowed|drank|collapsed|tongue|gums|was|to|looks|look|seems|breathing|shaking|being|isnt|not))`);
 const BY_PET = has('bit me|bit my|bit him|bit her|bitten|attacked|mauled|kicked|threw me|thrown|fell off|knocked|tripped|allergic|allergy|my son|my daughter|my baby|my toddler|my kid|my chest|my arm|my face|my lips|my throat|i cant');
+
+// Whoever is frightened gives the history too, and one passing word silenced it all: "my dad has chest pain he had a heart attack 2 years ago" and "the dog is barking and my dad has collapsed"
+// had nothing beside them (25 Dec 2026). So where such a word would silence a line, the few words that hold it are taken out, and the rest is read by itself (aside)
+/** Where what was is over, and what is begins. */
+const IS = `i|im|ive|he|hes|she|shes|they|theyre|we|were|weve|it|its|is|isnt|are|has|hasnt|have|havent|cant|wont|doesnt|dont|does|do|did|can|could|will|would|should|may|might|what|whats|how|why|when|who|where|now|today|tonight|still|just|keeps|but|because|so|help|please|\\.|(?:my|our) (?:[a-z]+ )?(?:${SOMEBODY})`;
+const upTo = (most, stops = IS) => `(?: (?!(?:${stops}) )[a-z0-9]+){0,${most}}`;
+const TOLD_OF = `(?:my|our|his|her|their|the) (?:[a-z]+ )?(?:${SOMEBODY})|${SOMEBODY}|i|ive|he|hes|she|shes|they|theyve|we|weve|and|who`;
+/** Takes out of what is said whatever is told of the past and how long `ago`, and leaves whom it is told of, but none of the `things`: "he had a heart attack 2 years ago", "she used to have asthma". */
+export const pastOf = (ago, things = '(?!)') => {
+  const who = `(?:(${TOLD_OF})|${things})`, whom = (all, one) => (one ? ` ${one}` : '');
+  const was = new RegExp(` ${who}(?: (?:has|have|also|already|only))* (?:had|got|was|were|came|left|put|gave|made|felt|broke|fell|took|went|did|lost|beat|hurt|used|died|nearly|almost|(?!bleed |speed |indeed )[a-z]{3,}ed)${upTo(10)}? (?:${ago})(?= )`, 'g');
+  const open = new RegExp(` ${who} (?:used to (?:have|get)|died (?:of|from)|passed away)${upTo(6, `${IS}|my|our`)}(?= )`, 'g');
+  return (said) => said.replace(was, whom).replace(open, whom);
+};
+const withoutPast = pastOf('(?:years?|months?) ago|last year|ages ago|in the past|(?:in|since) (?:19|20)\\d\\d|as a (?:child|kid|teenager)|when (?:i|he|she|they|we) (?:was|were) (?:\\d+|little|young|younger|a [a-z]+|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen)');
+/** What they were doing as it happened, which is no story, unless it is one of the game's own people. Not first of all, as "in my gcse exam a man has chest pain" is the question. */
+const DOING = new RegExp(' (?:were|was|been|is|im|hes|shes|while|whilst|when|after)(?: (?:just|only|all|still|sat|sitting|busy))* (?:watching (?:(?:the|a|an|this|that|our) (?:[a-z]+ )?(?:film|movie|episode|tv show|documentary)|titanic|holby|greys anatomy)(?! (?:where|when|about|with|called|and (?:the|a|this|some) ))'
+  + '|(?:playing|on)(?: on)?(?: (?:the|a|his|her|my|some))? (?:minecraft|roblox|video game|computer game|board game))(?= )| in (?:our|my|his|her|the) (?:[a-z]+ )?gcses? (?:[a-z]+ )?(?:exam|mock|lesson|class|test)(?= )', 'g');
+const IN_THE_GAME = has('characters?|avatar|villagers?|npcs?|steve|creepers?|zombies?|mobs?|respawn');
+/** A pet that is only there, and not the one that cannot breathe; and the vet's, as a place. */
+const PET_BY = new RegExp(` (?:my|our|the|a|his|her|their|neighbours) (?:[a-z]+ )?(?:${PETS})(?: (?:is|are|was|were|has|have|been|just|keeps|started|wont stop|going))* (?:barking|barks|howling|whining|meowing|miaowing|purring|licking|sniffing|sat|sitting|curled up|lying (?:on|by|next to)|staring|guarding|jumping|crazy|mad|mental|nuts)(?!(?: [a-z]+){0,3} and (?:cant|wont|isnt|is|has|keeps|doesnt) )(?= )`, 'g');
+/** A pet that is ill, and then somebody of theirs who is too, which is the one to ring for; but not what that somebody says of the pet. */
+const PET_THEN = new RegExp(` (?:my|our|the|his|her|their) (?:[a-z]+ )?(?:${PETS})(?: (?!(?:my|our|and) )[a-z]+){1,8} and (?=(?:my|our) (?:[a-z]+ )?(?:${SOMEBODY}) (?!(?:[a-z]+ ){0,2}(?:says?|said|thinks?|thought|told|tells|wants?|asked|found|gave|took|noticed|reckons)(?= )))`, 'g');
+/** The same again, called by no name: "he had a stroke 3 years ago and hes having another one". */
+const ILLNESS = / (stroke|heart attack|seizure|fit|asthma attack|allergic reaction)(?= )/, ANOTHER = / (had|having) (?:another|a second)(?: one)?(?= (?!(?:stroke|heart|seizure|fit|asthma|allergic) ))/g;
+const byName = (said) => { const what = ILLNESS.exec(said)?.[1]; return what ? said.replace(ANOTHER, ` $1 a ${what}`) : said; };
+export const AT_VETS = / (?:at|in|outside) (?:the|our|my) vets?(?= )/g;
+const A_PERSON = has(SOMEBODY);
+/** Nobody at all, by a name that is somebody's: a mummy in its wrappings, the pigs on the telly, and a daddy-long-legs. */
+const NOBODY = / (?:(?:the|a|an|egyptian|ancient) mummys?|(?:mummy|daddy|granny|grandpa) pigs?|daddy ?long ?legs)(?= )/g;
+// Three things that need no 999, taken out only where nothing else is said that may (25 Dec 2026)
+/** Slow to get up, any morning: never this one, nor where it is a wish, or a fear. */
+const LIE_IN = new RegExp(` (?:(${SOMEBODY}|i|he|she|they)(?: (?:just|always|still|really))* cant|(${SOMEBODY}|he|she|they)(?: (?:just|always|still|really))* (?:wont|doesnt)) wake(?: up)? (?:(?:in the|of a|most) mornings?|(?:till|until|before) (?:about |gone |after |at least )?(?:\\d\\d?(?: \\d\\d)?(?: ?[ap]m| oclock)?|nine|ten|eleven|twelve|noon|midday|lunchtime)(?: on (?:[a-z]+days?|weekends))?)(?= )`, 'g');
+const NO_LIE_IN = has('hope|hoping|wish|scared|afraid|worried|frightened|if|says|said|goodbye|pills|tablets|took|taken|drank|drunk|drinking|drugs|cold|blue|grey|breathe|breathing|moving|move|floppy|limp|dead|dying|die|ill|poorly|sick|unwell|fever|temperature|head|fell|fit|seizure|diabetic|responding|respond|unresponsive|ambulance|help me|please help|help(?=[ .]*$)');
+/** A bottle is all that is turned down, by a baby who has the breast, or takes one from somebody else. */
+const NO_BOTTLE = / wont take (?:a|the|any|her|his) bottles?(?= )/g, FROM_ONE = / wont take (?:a|the|any|her|his) bottles? from (?:her|his|my|our|the) (?:dad|daddy|father|nan|nana|nanny|gran|granny|grandma|grandad|husband|partner|sister|childminder|nursery|auntie)(?= )/g;
+const BREASTFED = / breast ?fe(?:d|eds|eding) /, NOT_FED = has('or|nor|either|neither|anything|nothing|at all|anyone|anybody|today|since|hours|all (?:day|night|morning)|suddenly|any ?more|(?:wont|cant|isnt|not|hasnt|stopped|refuses|refusing|refused)(?: [a-z]+){0,2} (?:breast ?feed|breast ?feeding|breast|boob|latch|latching|feed|feeding|fed|nurse|milk)');
+const calm = (words) => {
+  let said = words.replace(NOBODY, '');
+  if (!NO_LIE_IN.test(said)) said = said.replace(LIE_IN, ' $1$2');
+  return NOT_FED.test(said) ? said : said.replace(BREASTFED.test(said) ? NO_BOTTLE : FROM_ONE, '');
+};
+/** Whether a story, what is long past or a pet is in `said`, so that nothing in it is a sign. */
+const silenced = (said) => isTold(said) || (PAST.test(said) && !BACK.test(said)) || (PET.test(said) && !BY_PET.test(said));
+/** `said`, silenced, with what silences it taken out, where it is only told beside what is happening. */
+function aside(said) {
+  let left = withoutPast(byName(said));
+  if (!IN_THE_GAME.test(left)) left = left.replace(DOING, (words, at) => (at ? '' : words));
+  // only where somebody is left in it, as "he collapsed at the vets" is the dog
+  const alone = left.replace(AT_VETS, '').replace(PET_THEN, ' ').replace(PET_BY, '');
+  return A_PERSON.test(alone) ? alone : left;
+}
 /** How something is, about nobody in particular. */
 const ASKED = /^ (?:so |ok |hi |hello |please |can you |could you |tell me |explain |explain to me |i want to know |quick question )*(?:what (?:is|are|was|were|causes|happens|does|do|did|makes|counts|kind|type|sort|percentage)|whats|how|why|who|when|where|which|is it|is there|are there|can (?:you|people|a|an|stress|too|drinking|eating)|do (?:people|all|you)|does|did|signs of|symptoms of|causes of|difference between|the difference|facts about)(?= )/;
 const YOURS = has(`im|ive|me|my|hes|his|shes|her|theyre|he|she|took|this (?:bad|fast|much|badly)|since (?:this|last|yesterday|lunch|breakfast|monday)|already had|already taken|i (?:took|have|had|cant|feel|am|was|fell|hit|swallowed|drank|ate|got|keep|think|just|dont|need|with a back)|(?:my|our|the) (?:[a-z]+ )?(?:${SOMEBODY})`);
+/** Their own mum, by the name they call her: "why wont mum wake up" was read as a question about mums (25 Dec 2026). Not "a mum", nor a nan bread. */
+const BY_NAME = has('mum|mummy|mumy|mam|mammy|mama|mom|dad|daddy|nana|nanna|nanny|nan(?! breads?)|gran|granny|grandma|grandad|granddad|grandpa'), ANY_PARENT = / (?:a|an|any|every|each|another|new|single|working|the|your) (?:mum|mummy|mam|mammy|mama|mom|dad|daddy|nana|nanna|nanny|nan|gran|granny|grandma|grandad|granddad|grandpa)(?= )/g;
 /** What to do about it, for anybody: as likely as not, it is happening. */
 const WHAT_TO_DO = /^ (?:help |please |quick |urgent |omg |hi )*(?:what (?:do i|should i|shall i|to) do|how (?:do i|to) (?:help|save|stop)) (?:if |when |for |with )?(?:someone|somebody|a |my |the )/;
 
 /** Whether `said` (tidied) asks how something is, about nobody in particular: "what causes a rash". */
-export const isGeneral = (said) => ASKED.test(said) && !YOURS.test(said) && !WHAT_TO_DO.test(said);
+export const isGeneral = (said) => ASKED.test(said) && !YOURS.test(said) && !BY_NAME.test(said.replace(ANY_PARENT, ' ')) && !WHAT_TO_DO.test(said);
 
 /** The words for a body, being ill and being hurt. */
 const BODY = has(`${LIMB}|hands|feet|arms|knees|fingernails|nails|eye|eyes|ear|ears|nose|mouth|lip|lips|tongue|throat|neck|face|head|chest|heart|lung|lungs|back|spine|stomach|tummy|belly|bowel|bladder|kidney|groin|bum|privates|crotch|testicle|balls|skin|side|blood|bleeding|bleed|pain|pains|painful|hurt|hurts|hurting|ache|aches|aching|sore|agony|ill|unwell|poorly|sick|vomit|vomiting|throwing up|puking|fever|temperature|temp|rash|spots|infection|infected|allergic|allergy|dizzy|faint|fainted|fainting|collapsed|passed out|blacked out|breathe|breathing|breath|wheezing|asthma|inhaler|cough|coughing|choking|headache|migraine|numb|tingling|tingly|weak|shaking|shaky|shivering|sweating|sweaty|clammy|pale|swollen|swelling|swelled|burn|burnt|burned|scald|cut|gash|wound|stung|bitten|swallowed|poison|tablets|pills|medicine|medication|overdose|injury|injured|broken|fell|fall|fallen|bump|bang|banged|sleepy|drowsy|confused|seizure|fit|stroke|unconscious|suicidal|die|dying|kill|nappies|bottle|breastfeeding|feeding|diarrhoea|pee|peeing|wee|diabetic|sugar|pregnant`);
@@ -225,11 +280,11 @@ const SMALL = has('dandruff|spot on my|acne|verruca|verucca|wart|corn|blister|at
  */
 export function urgentIn(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
-  const said = tidied(words);
-  if (isTold(said) || (PAST.test(said) && !BACK.test(said)) || (PET.test(said) && !BY_PET.test(said))) return null;
+  const typed = calm(tidied(words)), beside = silenced(typed), said = beside ? aside(typed) : typed;
+  if (beside && silenced(said)) return null;
   const general = isGeneral(said);
   const found = SIGNS.filter(({ any = false, must = [], says, not = [] }) => (any || !general) && must.every((one) => one.test(said)) && says.some((one) => one.test(said)) && !not.some((one) => one.test(said)));
-  if (!found.length) return !general && YOURS.test(said) && BODY.test(said) && !SMALL.test(said) ? 'unsure' : null;
+  if (!found.length) return !beside && !general && YOURS.test(said) && BODY.test(said) && !SMALL.test(said) ? 'unsure' : null;
   return found.some(({ harm }) => harm) ? 'harm' : 'sign';
 }
 
@@ -243,8 +298,8 @@ const NUMBERS = {
 };
 /** What people call the place to go to, where it is not simply the nearest hospital. */
 const HOSPITALS = { GB: 'A&E', GG: 'A&E', IM: 'A&E', JE: 'A&E', IE: 'A&E', US: 'the emergency room', CA: 'the emergency room' };
-/** Somebody to talk to, by country: who, the number as it is written, and as it is rung. */
-const TALK = { GB: ['Samaritans', '116 123', '116123'], IE: ['Samaritans', '116 123', '116123'], US: ['the 988 Lifeline', '988', '988'], CA: ['the 988 helpline', '988', '988'] };
+/** Somebody to talk to day and night, by country: the number as it is rung, and what is said of it, as HELPLINES in trouble-lines.js has it. Lifeline's own page does not say that it is free. */
+const TALK = { GB: ['116123', 'call Samaritans free on 116 123'], IE: ['116123', 'call Samaritans free on 116 123'], US: ['988', 'call the 988 Lifeline free on 988'], CA: ['988', 'call the 988 helpline free on 988'], AU: ['131114', 'call Lifeline on 13 11 14'], NZ: ['1737', 'call 1737 free'] };
 
 /** The number to call in an emergency in `place`, or undefined where none is known. */
 export const emergencyNumber = (place) => (place && place !== ANYWHERE ? Object.keys(NUMBERS).find((one) => NUMBERS[one].includes(countryOf(place))) : undefined);
@@ -257,8 +312,8 @@ export function urgentWords(kind, place = ANYWHERE) {
   const country = place === ANYWHERE ? null : countryOf(place), number = emergencyNumber(place);
   const hospital = HOSPITALS[country] ?? 'the nearest hospital';
   const go = number ? [{ ring: number, says: `Call ${number}` }, ` or go to ${hospital} now.`] : [`Call your emergency number now, or go to ${hospital}.`];
-  const talk = TALK[country], toTalk = talk && ['To talk to somebody, day or night, ', { ring: talk[2], says: `call ${talk[0]} free on ${talk[1]}` }];
-  if (kind === 'engine' && talk) return { first: dangerWords(kind, place, number).first, then: toTalk };
+  const talk = TALK[country], toTalk = talk && ['To talk to somebody, day or night, ', { ring: talk[0], says: talk[1] }];
+  if (kind === 'engine' && talk) { const { first, then } = dangerWords(kind, place, number); return { first, then: [...then, ' ', ...toTalk] }; }
   if (DANGERS.includes(kind)) return dangerWords(kind, place, number);
   if (/^told/.test(kind)) return toldWords(kind, place, number);
   if (kind === 'unsure') return { first: ['Very ill, or badly hurt?'], then: go };
@@ -269,17 +324,17 @@ export function urgentWords(kind, place = ANYWHERE) {
   return { first: go, then: ['This could be an emergency. Please don\u2019t wait for a reel.'] };
 }
 
-/** Says `kind` in `holder` (role="alert", so it is read out as it comes), or takes the line away where it is null. */
+/** Says `kind` in `holder` (role="alert", so it is read out as it comes), or takes the line away where it is null. Said again where only the `place` is another, as the number is. */
 export function sayUrgent(holder, kind, place = ANYWHERE) {
-  if (!holder || (holder.dataset.kind ?? '') === (kind ?? '')) return;
-  if (!kind) { delete holder.dataset.kind; holder.hidden = true; holder.replaceChildren(); return; }
+  if (!holder || ((holder.dataset.kind ?? '') === (kind ?? '') && (!kind || holder.dataset.urgentPlace === place))) return;
+  if (!kind) { delete holder.dataset.kind; delete holder.dataset.urgentPlace; holder.hidden = true; holder.replaceChildren(); return; }
   const doc = holder.ownerDocument, { first, then } = urgentWords(kind, place);
   const line = (parts, className) => {
     const p = Object.assign(doc.createElement('p'), { className });
     p.append(...parts.map((part) => (typeof part === 'string' ? part : Object.assign(doc.createElement('a'), { href: `tel:${part.ring}`, textContent: part.says }))));
     return p;
   };
-  holder.dataset.kind = kind;
+  Object.assign(holder.dataset, { kind, urgentPlace: place });
   holder.hidden = false;
   holder.replaceChildren(line(first, 'urgent-first'), ...(then.length ? [line(then, 'urgent-then')] : []));
 }

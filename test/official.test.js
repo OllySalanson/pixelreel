@@ -7,7 +7,10 @@ import { everyAddress, helpAsked, helpFor, helpOf, helpSent, helpWritten, LIST }
 import { Reels } from '../service/reels.mjs';
 import { helpHtml, officialHtml, TRY_MORE, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { callsNow, helpSaid, officialName, ringHref, ringParts, UNCHECKED_SAYS } from '../site/js/official.js';
+import { callsNow, helpSaid, officialName, ringHref, ringParts, rungAlready, UNCHECKED_SAYS } from '../site/js/official.js';
+import { Moment } from '../site/js/quiet.js';
+import { HELPLINES, troubleWords } from '../site/js/trouble-lines.js';
+import { troubleIn } from '../site/js/trouble.js';
 import { urgentIn } from '../site/js/urgent.js';
 
 const tmp = mkdtempSync(join(tmpdir(), 'pixelreel-official-'));
@@ -60,6 +63,31 @@ describe('who to ring', () => {
     for (const question of ['why is there a b in debt when nobody says it', 'how does a cuckoo evict the other eggs', 'did roman soldiers get a pension', 'why does the pub landlord ring a bell', 'how do anaesthetics stop pain']) assert.equal(says(question), null, question);
     assert.equal(says('why does my chest feel tight').says, 'Happening now? {999}');
     assert.equal(says('what are the signs of a stroke').says, 'Happening now? {999}', 'asked by whoever is looking at one');
+  });
+
+  // "What is carbon monoxide poisoning", for school, had "Go outside. Then ring" over its reel, and "I'm drowning in debt" had 999 and nobody to talk to about it (25 Dec 2026)
+  it('is nobody where all that is asked is what a thing is, which keeps its page, and as ever the moment it may be somebody\'s', () => {
+    for (const [question, page] of [['what is carbon monoxide poisoning', 'Carbon monoxide poisoning'], ['What is drowning?', 'The emergency numbers'], ['what is sepsis', 'Sepsis']]) assert.deepEqual([says(question).says, says(question).page.name], [null, page], question);
+    const rings = { title: 'Carbon monoxide', topic: 'health', scenes: [{ caption: 'You cannot smell it.', say: 'Feel ill? Go outside and ring 999.' }] };
+    assert.equal(helpWritten(helpAsked('what is carbon monoxide poisoning'), rings).now, undefined, 'though its reel says who to ring');
+    for (const question of ['carbon monoxide alarm going off', 'my carbon monoxide alarm is beeping what do i do', 'i think we have carbon monoxide in the house']) assert.equal(says(question).says, 'Go outside. Then ring, free. {0800 111 999}', question);
+    for (const question of ['what is this rash that wont fade under a glass', 'what is an overdose']) assert.equal(says(question).says, 'Happening now? {999}', question);
+  });
+
+  it('is the debt line for whoever is drowning in debt, and no police where it is school or a tablet that is missing', () => {
+    for (const question of ['im drowning in debt', 'we are drowning in debt', 'drowning in bills', 'im drowning in all these bills']) assert.equal(says(question).says, 'Ask National Debtline, free. {0808 808 4000}', question);
+    for (const question of ['my son is drowning', 'someone is drowning in the canal', 'he is drowning in the sea at work']) assert.equal(helpFor(question), 'water', question);
+    assert.equal(helpFor('im drowning in homework'), null);
+    for (const question of ['my child is missing school what will happen', 'my mum is missing her tablets', 'my dad is missing his pension money', 'my wife is missing a payment', 'my son is missing his dad']) assert.notEqual(helpFor(question), 'missing', question);
+    for (const question of ['my son is missing', 'my mum with dementia has gone missing', 'my son is missing his phone is off', 'my daughter is missing her phone goes to voicemail', 'my daughter is missing the school rang me', 'my daughter is missing school rang me', 'my girl is missing school finished at 3', 'my son is missing any ideas', 'my mum has been missing two days', 'my son has been missing some time now']) assert.equal(helpFor(question), 'missing', question);
+  });
+
+  it('says of a line whose page has no hours that it may be shut, as its other list does', () => {
+    for (const [place, name] of [['GB-SCT', 'adviceScotland'], ['GB-NIR', 'adviceNi']]) {
+      const { rings, then } = ringParts(says('my universal credit is late', place).says), line = HELPLINES[name];
+      assert.deepEqual([rings.map(({ ring }) => ring), then], [[line.ring], 'It may be shut at night and on holidays.']);
+      assert.match(line.when, /it may be shut at night and on holidays$/);
+    }
   });
 
   it('is for the place the reel is for, and never a number that does not ring there', () => {
@@ -191,8 +219,25 @@ describe('who to ring, beside the red line that says to call 999 now (urgent.js)
     assert.ok(milder.length > 20, `both speak up, and differ, for ${milder.length} of these questions`);
     const page = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     assert.match(page, /const own999 = callsNow\(urgent\);|own999 = callsNow\(urgent\)/);
-    assert.match(page, /const ringsAbove = \(\) => own999 \|\| Boolean\(\(moment\.trouble && !moment\.quietly\) \|\| moment\.danger\);\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
-    assert.match(page, /if \(ringsAbove\(\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
+    assert.match(page, /const ringsAbove = \(\) => moment\.ringsAll;\n {2}if \(ringsAbove\(\) && helpBox\) \{ helpBox\.hidden = true; helpBox\.replaceChildren\(\); \}/, 'taken off the page as it was drawn');
+    assert.match(page, /if \(ringsAbove\(\) \|\| !besideCard\(help\)\) return;\n {4}const unchecked = /, 'and not put back as its reel is written');
+  });
+
+  it('stands first beside a card that is only for talking, or for a roof or food, unless that has its numbers already', () => {
+    // "my baby hasnt kicked today" had "You can ring just to talk" over its reel, and "Ring your midwife or maternity unit now" was taken off the page for it (25 Dec 2026)
+    const of = (said, extra = {}) => new Moment({ said, rule: troubleIn(said), ...extra }), hrefs = (kind) => troubleWords(kind, 'GB').lines.map(({ ring }) => ring && ringHref(ring)).filter(Boolean);
+    for (const said of ['my baby hasnt kicked today im 30 weeks', 'my son is missing', 'my son has a rash that doesnt fade when i press a glass on it', 'my pip has been stopped', 'bailiffs are coming tomorrow what can they take', 'i cant pay my council tax']) {
+      const { trouble, ringsAll } = of(said), help = says(said);
+      assert.ok(help?.says, `${said}: the service has somebody to ring`);
+      assert.equal(ringsAll, false, `${said}: ${trouble}`);
+      assert.equal(rungAlready(help, hrefs(trouble ?? 'talk'), '999'), false, `${said}: ${help.says}`);
+    }
+    for (const said of ['my dad hits me', 'my husband hits me', 'i want to die']) assert.equal(of(said).ringsAll, true, `${said}: the card is all there is to ring`);
+    assert.equal(of('my pip has been stopped', { urgent: true }).ringsAll, true);
+    const twice = says('im being evicted');
+    assert.equal(rungAlready(twice, hrefs('street'), '999'), true, `and nobody is said twice: ${twice?.says}`);
+    assert.equal(rungAlready({ says: 'Happening now? {999}' }, ['tel:999'], '999'), false);
+    assert.equal(rungAlready(null, []), false);
   });
 
   it('stays where the rules only wonder, or nothing was typed here', () => {

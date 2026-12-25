@@ -37,16 +37,17 @@ const WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
  * Who to ring about it, as said on the page: what to do, then each number in braces, with why it is the one to ring after a bar. `seen` is the helpline's own page, where that is read (GOV.UK's
  * page on abuse gave Wales's number with a digit wrong on 24 Dec 2026). A line that is not always open has its week, whose holidays it
  * keeps and when else it is shut (site/js/open.js), and `hours`, the words its page says that in, which `npm run official` looks for; `after`
- * is who to ring while it is shut. One whose page does not say when it is open says nothing of it here.
+ * is who to ring while it is shut. One whose page does not say when it is open says that it may be shut, as trouble-lines.js does of the same two.
  */
+const MAY_BE_SHUT = 'It may be shut at night and on holidays.';
 export const LINES = {
   acas: { says: 'Ask Acas about work. {0300 123 1100}', seen: 'https://www.gov.uk/pay-and-work-rights', open: WEEKDAYS('08:00', '18:00'), off: EW, hours: 'Monday to Friday, 8am to 6pm',
     days: { '2026-12-24': ['08:00', '16:00'], '2026-12-29': ['08:00', '17:00'], '2026-12-30': ['08:00', '17:00'], '2026-12-31': ['08:00', '16:00'] } },   // read at https://www.acas.org.uk/contact/get-advice
   shelter: { says: 'Ask Shelter, free. {0808 800 4444}', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   england: { says: 'Ask Citizens Advice, free. {0800 144 8848}', seen: 'https://www.citizensadvice.org.uk/about-us/contact-us/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: '9am to 5pm, Monday to Friday' },
   wales: { says: 'Ask Citizens Advice, free. {0800 702 2020}', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], off: EW, hours: '8am to 7pm, Monday to Friday and 9am to 1pm on Saturdays' },
-  scotland: { says: 'Ask Citizens Advice, free. {0800 028 1456}', seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
-  northernIreland: { says: 'Ask Advice NI, free. {0800 915 4604}', seen: 'https://www.adviceni.net/' },
+  scotland: { says: `Ask Citizens Advice, free. {0800 028 1456} ${MAY_BE_SHUT}`, seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
+  northernIreland: { says: `Ask Advice NI, free. {0800 915 4604} ${MAY_BE_SHUT}`, seen: 'https://www.adviceni.net/' },
   ireland: { says: 'Ask Citizens Information. {0818 07 4000}', seen: 'https://www.citizensinformation.ie/en/', open: WEEKDAYS('09:00', '20:00'), off: 'ireland', hours: 'Monday to Friday, 9am to 8pm',
     days: Object.fromEntries(['2026-12-24', '2026-12-30', '2026-12-31'].map((day) => [day, ['09:00', '17:00']])), shut: [['2026-12-28T00:00', '2026-12-30T00:00']] },   // read at https://www.citizensinformation.ie/en/whats-new/citizens-information-opening-hours-over-christmas-2026-and-new-year/
   consumer: { says: 'Ask Citizens Advice, free. {0808 223 1133}', seen: 'https://www.citizensadvice.org.uk/consumer/get-more-help/if-you-need-more-help-about-a-consumer-issue/', open: WEEKDAYS('09:00', '17:00'), off: EW, hours: 'Monday to Friday, 9am to 5pm' },
@@ -91,7 +92,9 @@ const ANYBODY = String.raw`(${YOUNG}|he|she|hes|shes|brother|sister|mums?|moms?|
 const NOT_THEM = String.raw`(?! ((a|an|some|any|the|new|old|good|red|blue|other|left|right|school|football|swimming|birthday|christmas|favourite|first) )*(shoes?|trainers?|boots?|wellies|coats?|jackets?|jumpers?|hats?|gloves?|clothes|costume|uniform|kit|trousers|dress|pyjamas|nappies|toys?|teddy|bear|blanket|dumm(y|ies)|bottles?|bag|rucksack|lunch ?box|books?|phone|ipad|laptop|charger|keys?|passport|(birth )?certificate|glasses|hearing aids?|inhaler|tickets?|cards?|presents?|gifts?|party|schools?|nursery|jobs?|tutor|bike|scooter|helmet|friends?|size)\b)`;
 const NOT_LOST = String.raw`(?! (in|on|with|by) ((her|his|the|a|their|all) )*(maths?|english|science|reading|class|thoughts?|translation|work|fractions|algebra|physics|chemistry|french|spanish|phonics|spellings?|music|words?|it all|subject|exams?|revision)\b)`;
 const NOT_THINGS = String.raw`((?!\b(parcel|package|delivery|order|post|card|letter|bus|train|taxi|bike|car|phone|keys?|luggage|bag|suitcase|money|period|voice|power|signal|colour|smell)s?\b).){0,40}`;
-const MISSING = new RegExp(String.raw`\b${ANYBODY}\b${NOT_THINGS}\b((gone|went|is|been|goes|reported) missing|(hasnt|havent|has not|have not|didnt|not) ((come|got|been|gone)( back| bk| home| seen| round| in| to school)+|turned up|returned)|not (come|got) (home|back)|wandered (off|out|away)|(ran|run|running) (away|off)|disappeared|vanished|(is|has got|got|gets?) lost)\b${NOT_LOST}`
+/** What somebody misses, and is not missing: "my child is missing school", "my mum is missing her tablets" (25 Dec 2026). But "my son is missing his phone is off" is a son. */
+const MISSES = String.raw`(?! (((a|an|the|some|two|three|lots of|loads of|so much|too much|his|her|their) )?(school|college|nursery|work|lessons?|class(es)?|tablets?|pills?|medication|medicine|meds|insulin|doses?|payments?|money)|((a|two|three|\d+) )?days? (of|off)|(his|her|their)(?! (\w+ ){1,5}(is(?! (it|that|this|he|she)\b)|isnt|are|arent|was|wasnt|has|hasnt|goes|went|rings?|rang|called|phoned|says?|said|told|took|got|came|saw|cant|wont|dont|keeps|still|switched|makes?|finish\w*|ended|ends|closed|found|left|gone|off)\b))\b(?! (rang|called|phoned|says?|said|told|just|finish\w*|ended|ends|closed|is(?! (it|that|this|he|she)\b)|has|have|are)\b))`;
+const MISSING = new RegExp(String.raw`\b${ANYBODY}\b${NOT_THINGS}\b((gone|went|is|been|goes|reported) missing${MISSES}|(hasnt|havent|has not|have not|didnt|not) ((come|got|been|gone)( back| bk| home| seen| round| in| to school)+|turned up|returned)|not (come|got) (home|back)|wandered (off|out|away)|(ran|run|running) (away|off)|disappeared|vanished|(is|has got|got|gets?) lost)\b${NOT_LOST}`
   + String.raw`|\b(cant|can t|cannot) find (my|our|the|her|his) ${YOUNG}\b${NOT_THEM}|\b(havent|have not) seen (my|our) ${ANYBODY}\b.{0,30}\b(since|for|all|days?|hours?|today)\b|\blost (my|our) ${YOUNG}\b.{0,40}\b(in|at|on|near|shop\w*|beach|park|crowd)\b|\b(lost|missing) (child|kid|toddler|person|boy|girl)\b`);
 
 /**
@@ -111,7 +114,7 @@ export const LIST = [
   // somebody missing: a child or anybody else, and not somebody who has died ("I lost my dad in March")
   { id: 'missing', words: MISSING, not: /\b(died|dead|death|passed( away)?|funeral|grie(f|ving|ve)|bereave\w*|cancer|years? ago|last (year|month)|in (january|february|march|april|may|june|july|august|september|october|november|december)|custody|teeth|tooth|sock|book|film|game|story|dream|school work|homework|lessons?|out on|weight|interest|cats?|dogs?|pupp\w+|kittens?|rabbit|tortoise)\b/, line: { GB: 'missing' }, now: true, page: { GB: gov('Report a missing person', 'report-missing-person') } },
   { id: 'police', words: /\b(break(ing)? into my|broke into my|(someone|somebody|man|men|he|she|ex|they|stranger|people|neighbour)s? (is |are |has |keeps? |just )*(break(ing)? in|in (my|the) (house|flat|garden|shed)|downstairs|outside my|outside (banging|shouting)|trying to get in|(kick|bang|smash)(ing|ed) (the|my|our|at the) (\w+ )?(door|window)( in)?|following (me|us)|threaten\w* (me|us|to))|being followed|(got|has|with|pulled) a (\w+ )?(knife|gun|machete)|been (stabbed|attacked|mugged|assaulted))\b/, not: /\b(dream|game|film)\b/, now: true, page: { GB: gov('Contact the police', 'contact-police') } },
-  { id: 'water', words: /\b(drown(ed|ing)|(fell|fallen|gone|went) (in|into|through|thru|under)\b.{0,16}\b(water|river|canal|pond|lake|ice|sea)|(ice|pond|river|sea|canal|lake)\b.{0,40}\b(went (under|through)|gone (under|through|thru)|cant get out|swept)|(blown|swept|drift\w*|took|taken|pulled) (right )?out\b.{0,16}\b(sea|beach|shore)|(car|van)\b.{0,40}\b(flood\w*|water|river)\b.{0,30}\b(stuck|trapped|rising|sinking)|water\w*\b.{0,30}\bcar\b.{0,40}\b(stuck|trapped|rising))\b/, now: true, page: { GB: gov('The emergency numbers', 'guidance/999-and-112-the-uks-national-emergency-numbers') } },
+  { id: 'water', words: /\b(drown(ed|ing)(?! (in|under|with|by) ((my|our|his|her|their|all|this|these|so|too|much|many|more|unpaid|council|tax|gas|energy|payday) )*(debts?|bills?|paperwork|work|emails?|homework|revision|admin|laundry|washing(?! up)|marking|loans?|rent|arrears|credit cards?|school ?work)\b)|(fell|fallen|gone|went) (in|into|through|thru|under)\b.{0,16}\b(water|river|canal|pond|lake|ice|sea)|(ice|pond|river|sea|canal|lake)\b.{0,40}\b(went (under|through)|gone (under|through|thru)|cant get out|swept)|(blown|swept|drift\w*|took|taken|pulled) (right )?out\b.{0,16}\b(sea|beach|shore)|(car|van)\b.{0,40}\b(flood\w*|water|river)\b.{0,30}\b(stuck|trapped|rising|sinking)|water\w*\b.{0,30}\bcar\b.{0,40}\b(stuck|trapped|rising))\b/, now: true, page: { GB: gov('The emergency numbers', 'guidance/999-and-112-the-uks-national-emergency-numbers') } },
   { id: 'baby moving', words: /\b(baby|bump|babys)\b.{0,24}\b(mov(e|es|ing|ed|ement|ements)|kick(ing|ed|s)?)\b/, all: /\b(less|not|stopped|isnt|hasnt|fewer|quiet\w*|reduced|slow\w*|havent|dont|cant)\b/, not: /\b(birds?|animals?|kittens?|pupp\w+)\b/, line: { GB: 'maternity', IE: 'maternity' }, now: true, page: { GB: nhs("Your baby's movements", 'pregnancy/keeping-well/your-babys-movements') } },
   { id: 'pregnant and bleeding', words: /\b(bleed\w*|blood|spotting|waters)\b/, all: /\b(pregnan\w*|\d+ weeks( gone)?|bump)\b/, not: /blood (pressure|test)/, line: { GB: 'maternity', IE: 'maternity' }, now: true, page: { GB: nhs('Pregnancy', 'pregnancy') } },
   { id: 'jab', words: /\b(vaccin\w*|immunis\w*|jabs?|mmr|booster)\b/, not: /\b(ache|hurts?|swollen|reaction|allerg\w*|fever|temperature)\b/, care: true, ring: 'page', page: { GB: nhs('Vaccinations', 'vaccinations') } },
@@ -164,7 +167,7 @@ export const LIST = [
   { id: 'savings', words: /\b(fscs|(banks?|savings?|building society)\b.{0,30}\b(go(es)? (bust|under)|collaps\w*|fails?|safe|protected|guarantee\w*)|(safe|protected)\b.{0,16}\b(bank|savings))\b/, line: { GB: 'savings' }, page: { GB: { name: 'What is protected in a bank', site: 'FSCS', url: 'https://www.fscs.org.uk/what-we-cover/banks-building-societies-credit-unions/' }, IE: irish } },
   { id: 'energy bill', words: /\b(energy|electric\w*|gas|heating|british gas|octopus|eon|edf|ovo)\b.{0,30}\b(bills?|cut (me )?off|disconnect\w*|afford|supplier|price cap|direct debit|owe)\b|\b(cant|can t) (pay|afford)\b.{0,20}\b(energy|electric\w*|gas|heating)\b/, line: CONSUMER, page: { GB: cab('Energy', 'consumer/energy'), IE: irish } },
   { id: 'bailiffs', words: /\b(bail+iff?s?|bali?ff?s?|enforcement (agent|officer)s?|repossess\w*)\b/, line: DEBT, page: { GB: gov('What bailiffs can do', 'your-rights-bailiffs'), IE: irish } },
-  { id: 'debt', words: /\b(debts?|in arrears|bankrupt\w*|iva|payday loans?|loan sharks?|ccj|default notice|final demand|(debt|money) collect\w*|collections? agency|(cant|can t|cannot) (pay|afford)|(owe|owing|owes) (them |me |him |her )?(money|£?\d+)|(pay|liable for|inherit)\b.{0,20}\b(his|her|their) (debts?|credit cards?|loans?)|credit cards?\b.{0,30}\b(have to pay|died))\b|\bdied\b.{0,40}\b(credit cards?|debts?|loans?|owed)\b/, not: /national debt|country|government|\brent\b/, line: DEBT, page: { GB: gov('Options for dealing with your debts', 'options-for-dealing-with-your-debts'), IE: irish, US: usa('Money and credit', 'money') } },
+  { id: 'debt', words: /\b(debts?|drowning (in|under) ((my|our|all|these|so|too|many|unpaid|council|tax|gas|energy) )*bills|in arrears|bankrupt\w*|iva|payday loans?|loan sharks?|ccj|default notice|final demand|(debt|money) collect\w*|collections? agency|(cant|can t|cannot) (pay|afford)|(owe|owing|owes) (them |me |him |her )?(money|£?\d+)|(pay|liable for|inherit)\b.{0,20}\b(his|her|their) (debts?|credit cards?|loans?)|credit cards?\b.{0,30}\b(have to pay|died))\b|\bdied\b.{0,40}\b(credit cards?|debts?|loans?|owed)\b/, not: /national debt|country|government|\brent\b/, line: DEBT, page: { GB: gov('Options for dealing with your debts', 'options-for-dealing-with-your-debts'), IE: irish, US: usa('Money and credit', 'money') } },
   { id: 'council tax', words: /\bcouncil tax\b/, page: { GB: gov('How Council Tax works', 'council-tax') } },
   { id: 'inheritance tax', words: /\b(inheritance tax|iht|death duties)\b/, page: { GB: gov('How Inheritance Tax works', 'inheritance-tax'), IE: irish } },
   { id: 'tax return', words: /\b(tax returns?|self ?assessment|file my tax)\b/, page: { GB: gov('Self Assessment tax returns', 'self-assessment-tax-returns'), IE: irish, US: { name: 'Taxes', site: 'IRS', url: 'https://www.irs.gov/' } } },
@@ -241,14 +244,17 @@ const WONDERS = ['science', 'nature', 'weather', 'history', 'news', 'sport', 'ho
 /** The entries that say only that somebody is unwell, which a reel may know better. */
 const VAGUE = ['body', 'health'];
 
+/** What a thing is, asked by its name alone, as homework asks it: nobody is in it, and "what is carbon monoxide poisoning" had "Go outside. Then ring" over its reel (25 Dec 2026). A name only, as "what is this rash" is somebody's. */
+const NAMED = /^((ok|so|hi|please|explain|tell me) )*(what (is|are|was)|whats|what does) (an? |the )?(carbon monoxide( poisoning| gas)?|co poisoning|(dry |secondary |cold water )?drowning|(mini )?strokes?|heart attacks?|cardiac arrest|anaphyla(xis|ctic shock)|sepsis|meningitis|seizures?|gas leaks?|electric shocks?|electrocution|poison(ing)?|(chip pan|house|kitchen|electrical) fires?)( mean| in (science|biology|chemistry|english)| for (kids|children|homework|school)| homework| ks\d)*$/;
+
 /**
  * What a question is about, as `help` in a reel's status: { about, now }, `about` an entry of the list by its `id`, and `now`
- * where it is a sign to ring 999 for. Null for an ordinary question; { wonders: true } for one asked only out of wonder, which
+ * where it is a sign to ring 999 for; { about, named: true } where it only asks what that is, which has its page and nobody to ring. Null for an ordinary question; { wonders: true } for one asked only out of wonder, which
  * whatever word it holds ("why is there a b in debt") is left for the reel to say what it is about, and has nobody to ring.
  */
 export function helpAsked(words) {
   const asked = plain(words), about = curious(asked) ? null : helpFor(words), now = LIST.find((one) => one.id === about)?.now === true;
-  if (about) return { about, ...(now ? { now } : {}) };
+  if (about) return NAMED.test(asked) ? { about, named: true } : { about, ...(now ? { now } : {}) };
   return wonders(asked) ? { wonders: true } : null;
 }
 
@@ -260,6 +266,7 @@ export function helpAsked(words) {
  * they say nothing, what was typed.
  */
 export function helpWritten(asked, { title = '', topic = null, scenes = [] } = {}) {
+  if (asked?.named) return asked;   // its reel says what to do about one, and nobody has one
   const says = (scene) => [scene?.title, scene?.caption, scene?.say].filter((words) => typeof words === 'string').join('. ');
   const first = `${title}. ${says(scenes[0])}`, rings = scenes.some((scene) => RINGS.help.test(says(scene)));
   const reads = rings || (topic !== null && !WONDERS.includes(topic)) ? helpFor(first) : null;
@@ -330,7 +337,7 @@ export function helpOf(status, draft = null, at = Date.now()) {
   // a line of it none of this holds: nobody has checked their words (Reels.change)
   const stands = status.example || status.facts === 'passed' || status.facts === 'mended' || (status.copy && !status.facts) || status.checked?.from?.length > 0;
   const unchecked = !stands || Boolean(status.changed);
-  return unchecked || page ? { says: entry ? saysFor(entry, help?.now === true, place, at) : null, page: page ?? null, unchecked } : null;
+  return unchecked || page ? { says: entry && !help?.named ? saysFor(entry, help?.now === true, place, at) : null, page: page ?? null, unchecked } : null;
 }
 
 /** The same for somebody who has only its link: by what the reel shows, and nothing of what was typed for it. */
