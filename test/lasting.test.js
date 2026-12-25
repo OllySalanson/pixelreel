@@ -124,7 +124,7 @@ describe('a lasting page', () => {
 
   it('leaves no gap in a row of its comic on a laptop, however many squares it has', () => {
     // the terms, six squares where there is nothing to pay for, stood two, three and one alone beside nothing (25 Dec 2026)
-    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8'), wide = css.slice(css.indexOf('min-width: 60rem'));
+    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8').replaceAll(' of :not(.on-paper)', ''), wide = css.slice(css.indexOf('min-width: 60rem'));   // the squares there are on a screen
     const rules = [...wide.matchAll(/^ {2}\.strip:has\(> :last-child:nth-child\(3n \+ (\d)\)\) > li:is\(([^{]*)\):nth-child\(n\) \{ grid-column: span 3; \}$/gm)];
     assert.equal(rules.length, 2);
     const picks = (which, i, n) => [...which.matchAll(/:nth-(last-)?child\((?:-n \+ )?(\d)\)/g)].some(([one, last, at]) => { const place = last ? n - i + 1 : i; return one.includes('-n') ? place <= Number(at) : place === Number(at); });
