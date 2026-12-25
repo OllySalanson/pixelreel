@@ -1092,17 +1092,19 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   });
 
   it('says that a photo did not come back with the words that were about it, and spends no reel on them alone', async () => {
-    const { askedHere, droppedFile, droppedSays, settleAsked, sentFirst, startNotes, stopAsked } = await import('../site/js/notes.js'), words = 'what does this want from me?';
-    for (const [back, line] of [[(tab) => stopAsked(tab, 'r1', { back: true, left: 4 }), 'Stopped. You still have 4\u00a0reels left. Your photo was not kept. Add it again.'], [(tab) => settleAsked(tab, 'r1', false), droppedSays('picture')]]) {
+    const { askedHere, droppedFile, droppedSays, settleAsked, sentBeside, sentFirst, startNotes, stopAsked } = await import('../site/js/notes.js'), words = 'what does this want from me?';
+    const stopped = [(tab) => { sentBeside(tab, 'r1', [words], 'the-first', [], 'picture'); stopAsked(tab, 'r1', { back: true, left: 4 }); return 'the-first'; }, `Stopped. You still have 4\u00a0reels left. ${droppedSays('picture')}`];
+    const failed = [(tab) => { sentFirst(tab, 'r1', [words], [], 'picture'); settleAsked(tab, 'r1', false); return 'make'; }, droppedSays('picture')];
+    for (const [back, line] of [stopped, failed]) {
       const page = answered('');
       try {
-        sentFirst(globalThis.sessionStorage, 'r1', [words], [], 'picture');
-        back(globalThis.sessionStorage);
-        startNotes('make', { first: true }).ready();
+        const at = back(globalThis.sessionStorage);
+        startNotes(at, { first: at === 'make' }).ready();
         assert.deepEqual([page.parts['mynotes-box'].value, page.parts['mynotes-says'].textContent], [words, line]);
         await page.press();
         assert.deepEqual([page.sent, page.parts['mynotes-says'].textContent], [[], droppedSays('picture')], 'the first press only says so');
         await page.press();
+        await until(() => page.sent.length);
         assert.equal(page.sent.length, 1, 'and the next is theirs');
       } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
     }
