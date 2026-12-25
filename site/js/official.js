@@ -33,6 +33,15 @@ export function ringParts(says) {
 }
 
 /**
+ * Whether the card over a reel has every number of `help`'s line in it already (`rung`, as ringHref gives them), so that it would be said twice. A line with nothing to ring but
+ * `emergency`, the number for that, is not: "Happening now? 999" is no gentle card's last words.
+ */
+export function rungAlready(help, rung, emergency = null) {
+  const rings = help?.says ? ringParts(help.says).rings.map(({ ring }) => ring).filter((ring) => ring !== emergency) : [];
+  return rings.length > 0 && rings.every((ring) => rung.includes(ringHref(ring)));
+}
+
+/**
  * What the page says over the player of a reel nobody has checked (`help`, helpOf in official.mjs), as lines, each { name, parts }: the
  * class it has, and its parts in order, each { text } or { ring, why } or { page }.
  */
