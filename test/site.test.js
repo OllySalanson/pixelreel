@@ -326,6 +326,8 @@ describe('an address that is nearly right', () => {
       assert.equal(addressMeant(`/r/${id}${tail}`, isId), `/r/${id}`, JSON.stringify(tail));
       assert.equal(addressMeant(`/watch/why-does-popcorn-pop${tail}`, isId), '/watch/why-does-popcorn-pop', `a lasting page, ${JSON.stringify(tail)}`);
     }
+    // what was sent with it, in letters of another alphabet, is picked up with it often enough; but an address as long as a page of writing is near nothing
+    for (const [letters, meant] of [[40, `/r/${id}`], [400, null]]) assert.equal(addressMeant(`/r/${id}${encodeURIComponent('字'.repeat(letters))}`, isId), meant, `${letters} letters after it`);
     for (const [before, after] of [['*', '*'], ['%2A', '%2A'], ['(', ')'], ['"', '"'], ['.', '']]) assert.equal(addressMeant(`/r/${before}${id}${after}`, isId), `/r/${id}`, `${before}${after}`);   // a star each side is WhatsApp's bold
     assert.equal(addressMeant(`/R/${id}`, isId), `/r/${id}`);
     assert.equal(addressMeant(`/r/${id}`, isId), null, 'a link that is right is left alone');

@@ -101,6 +101,8 @@ const GUESSED = Object.assign(Object.create(null), {
   '/press-kit': '/press', '/presskit': '/press', '/media': '/press', '/download': '/app', '/phone': '/app', '/ios': '/app', '/android': '/app', '/pictures': '/bank', '/delete': '/account/delete', '/delete-account': '/account/delete'
 });
 
+/** How many letters an address may have and still be nearly right: the longest of the site's own, and what is picked up at its ends, where a letter of another alphabet can be nine. */
+const NEAR_MOST = 600;
 /**
  * The address someone meant, for one that is nearly right: a link copied with the full stop
  * or the bracket that came after it, or with a star at each end, typed with a capital letter,
@@ -109,6 +111,7 @@ const GUESSED = Object.assign(Object.create(null), {
  * `isId` says what a reel's id looks like (service/reels.mjs).
  */
 export function addressMeant(path, isId, door = null) {
+  if (path.length > NEAR_MOST) return null;
   let text;
   try { text = decodeURIComponent(path); } catch { return null; }   // not an address at all
   // A reel. Capitals count in its id, so the id is left as it is: only what was picked up
