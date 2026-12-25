@@ -30,6 +30,18 @@ describe('the stage', () => {
     assert.equal(reelFromData(reel(stage())).scenes.length, 1);
   });
 
+  it('under a title has what stands as high as its words behind them, and whoever only reaches the dark in front of it', () => {
+    // 24 Dec 2026: "machines and wrapping" was white on the white foil put on a capsule, and 10 of 62 reels had something in their title's words
+    const shade = 80, opened = (tall) => {
+      const g = fakeContext(), tower = { rows: Array(tall).fill('R'.repeat(12)), colours: { R: '#123456' } };
+      drawStage(9, createKit(g), { place: 'meadow', things: [{ id: 'a', is: 'tower', spot: 'middle' }], moves: [], shade }, () => null, { tower });
+      const dark = g.rects.findIndex(({ c }) => c === 'rgba(11, 18, 32, 0.8)'), its = g.rects.flatMap(({ c, y }, i) => (c === '#123456' ? [{ y, i }] : []));
+      return { top: Math.min(...its.map(({ y }) => y)), behind: its.some(({ i }) => i < dark), over: its.some(({ i }) => i > dark), clips: g.clips };
+    };
+    assert.deepEqual(opened(24), { top: 74, behind: false, over: true, clips: [] }, 'the words end at 73');
+    assert.deepEqual(opened(26), { top: 68, behind: true, over: true, clips: [[[0, 0, 320, shade]], [[0, shade + 1, 320, 180 - shade - 1]]] }, 'and what is in them is dark down to the line');
+  });
+
   it('says how many things and moves a stage needs, not only that they are a list, when a list is empty', () => {
     assert.deepEqual(pictureProblems(stage({ moves: [] })), [`picture.moves must be a list of 1 to ${STAGE_MAX.moves} moves, so the picture shows something happening`]);
     assert.match(pictureProblems(stage({ things: [] }))[0], /^picture\.things must be a list of 1 to \d+ things/);
@@ -148,6 +160,26 @@ describe('the stage', () => {
     assert.ok(g.texts.some((one) => one.str.startsWith('Poppy')), 'by its own name, where it has no label');
     const card = g.rects.filter((r) => r.c === '#fdf6e3' && r.x < said[0].x && r.x + r.w > said[0].x && r.y < said[0].y && r.y + r.h > said[0].y);
     assert.ok(card.length, 'on the card');
+  });
+
+  it('walks somebody past another without their labels running together, and names them again once they are clear', () => {
+    // as a real reel had it (24 Dec 2026): a girl walked behind a giraffe, and the two were named "Year Zoo 4"
+    const p = stage({
+      place: 'park',
+      things: [{ id: 'kid', is: 'girl', spot: 'left', label: 'Year 4' }, { id: 'zoo', is: 'tree', spot: 'middle', label: 'Zoo' }],
+      moves: [{ do: 'walk', who: 'kid', to: 'right', at: 2 }]
+    });
+    assert.deepEqual(pictureProblems(p), []);
+    const said = (t) => { const g = fakeContext(); createKit(g).picture(p, t); return g.texts.filter((one) => one.c !== '#1a1a1a').map((one) => `${one.str} ${one.font}`); };
+    const before = said(1.9), zoo = before.find((one) => one.startsWith('Zoo'));
+    assert.ok(zoo && before.some((one) => one.startsWith('Year 4')), 'both are named before anybody moves');
+    for (let t = 2; t < 3.6; t += 0.1) {
+      const names = said(t);
+      assert.ok(names.every((one) => /^(Year 4|Zoo) /.test(one)), `at ${t.toFixed(1)} s no name is broken: ${names.join(' / ')}`);
+      assert.ok(names.includes(zoo), `at ${t.toFixed(1)} s the one it passes is named as it was, no smaller`);
+    }
+    assert.ok(!said(2.8).some((one) => one.startsWith('Year 4')), 'on the way past, they go without theirs');
+    assert.deepEqual(said(4).sort(), before.sort(), 'and past it, they have it again');
   });
 
   it('puts a label too long for its neighbours onto more lines, so two labels never print over each other', () => {

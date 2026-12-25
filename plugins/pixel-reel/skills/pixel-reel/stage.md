@@ -12,7 +12,7 @@ A `stage` picture shows something happening, not a sign for it: a place, the peo
 
 - `home`: Indoors at home: a wall, a window and a wooden floor.
 - `office`: An office: a big window over the town, and a carpet.
-- `surgery`: A doctors’ surgery or a hospital: a pale wall with a red cross, and a clean floor.
+- `surgery`: A doctors’ surgery or a hospital: a pale wall with a green first aid sign, and a clean floor.
 - `shop`: Inside a shop: shelves of goods along the back.
 - `school`: A classroom: a blackboard and a wooden floor.
 - `kitchen`: A kitchen: tiles, cupboards and a worktop along the back.
@@ -106,4 +106,4 @@ The moves come one after another. To land one on the words, give it `at`: the se
 
 ## a grave reel
 
-Where the reel is `"tone": "grave"`, these are drawn, quietly: people, as grey figures, and `letter`, `document`, `book`, `suitcase`, a drawing of your own called one of `candle`, `map`, `globe`, `railway-track`, `barbed-wire`, `gate`, `fence`, `gravestone`, `war-memorial`, `poppy`, `flower`, `wreath`, `star-of-david`, `scroll`, `newspaper`, `photo`, `picture-frame`, `shoe`, `statue`, `ocean-liner`, `church`, or a map of somewhere (`map-of-wales`). Anything else is its label alone, so put one to three of these in a scene, each with a label that says something.
+Where the reel is `"tone": "grave"`, these are drawn, quietly: people, as grey figures, and `bell`, `letter`, `document`, `book`, `calendar`, `clock`, `suitcase`, `key`, `house`, `tent`, `school`, a drawing of your own called one of `candle`, `lantern`, `map`, `globe`, `railway-track`, `barbed-wire`, `gate`, `fence`, `wire-fence`, `prison`, `shackles`, `chain`, `gravestone`, `grave-flower`, `war-grave`, `war-memorial`, `poppy`, `flower`, `wreath`, `ribbon`, `aids-ribbon`, `statue`, `scroll`, `petition`, `diary`, `law-book`, `newspaper`, `photo`, `picture-frame`, `scales-of-justice`, `courthouse`, `shoe`, `old-key`, `broken-house`, `rubble`, `refugee-camp`, `potato-plant`, `olive-tree`, `olive-branch`, `ocean-liner`, `ship`, `sailing-ship`, `boat`, `church`, `mosque`, `synagogue`, `hindu-temple`, `gurdwara`, `pagoda`, `star-of-david`, `crescent-and-star`, `crucifix`, `bible`, `quran`, `torah-scroll`, `menorah`, `prayer-beads`, or a map of somewhere (`map-of-wales`). Anything else is its label alone, so put one to three of these in a scene, each with a label that says something.

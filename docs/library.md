@@ -22,6 +22,10 @@ name means two things a note.
 
 Since 24 Dec 2026, in every reel however it was made (the website, Claude, the skill, a kept one), as `normalizeReel` reads it (`src/grave.js`):
 
+- **The dress of one people brings a look that goes with it, and so does a label that names one** (`usualLook` in `src/library.js`, 24 Dec
+  2026): somebody in a sari or a Maasai shuka, or called "Egyptian baker", who is given no skin or hair looks as most of them do, not as
+  chance has it. Whoever is described is
+  drawn as described, and a new outfit of one people goes in that list.
 - **A real person is a plain grey figure with their name**, never given a skin, hair or face by chance. A label is taken for a
   name when it is no word for anybody at all (`ANYBODY`: a shopkeeper, your daughter) and is nowhere in the reel in small
   letters; a country in a reel of long ago counts too. A first name alone is somebody's own ("Maya has been picked for the
@@ -39,7 +43,8 @@ Since 24 Dec 2026, in every reel however it was made (the website, Claude, the s
 - **A reel is grave, calm or as it is** (`moods`), scene by scene, by what its words tell of and how long ago it was:
   - **Grave** is an atrocity whenever it was (genocide, slavery, a massacre, a famine, terror) and a death since 1930
     (`REMEMBERED`), the dead of the world wars too. It has one dark backdrop and still pictures that only fade in (a candle,
-    names, a date, a map, a railway line: `QUIET`), people as grey figures, anything else as its words alone. Where a reel
+    names, a date, a map, a railway line, a thing or a building of any faith: `QUIET`), people as grey figures, anything else as its
+    words alone; so a later look at its pictures (the swapper, the critic) never takes a still one out of it (`stillKept`). Where a reel
     about something else tells of one real person's death, that scene is their name beside a candle (`mourned`).
   - **Calm** is older history (Henry VIII, the Black Death, the Titanic), and Nelson Mandela and the Blitz: its own scenery and
     drawings, with nothing ticked or crossed, nobody cheering, no confetti, no Reelie, and nothing bursting but a volcano

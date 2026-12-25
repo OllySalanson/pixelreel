@@ -7,6 +7,7 @@ import { CHOOSE, CHOOSE_WAIT_MS, CHOOSE_WITHIN_MS, chooseAsk, CHOOSER_WORDS, cho
 import { readShelf } from '../service/shelf.mjs';
 import { STUCK } from '../service/stuck.mjs';
 import { THINGS } from '../src/library.js';
+import { workOf } from './work-of.js';
 
 const ROWS = ['kk', 'kk'];
 const picture = (name, says, words = []) => ({ name, says, words, rows: ROWS });
@@ -78,9 +79,7 @@ describe('the words the pictures are chosen from', () => {
   it('are at most so many, in time that grows only with their length', () => {
     assert.equal(wordsGiven({ kind: 'text', text: 'x '.repeat(WORDS_MOST) }).length, WORDS_MOST);
     for (const text of ['a.'.repeat(100_000), `${'a-'.repeat(40)}.`.repeat(2000), 'x'.repeat(200_000), `https://a.example/${'b/'.repeat(100_000)}`]) {
-      const start = performance.now();
-      wordsGiven({ kind: 'text', text }, { pages: [{ title: 't', text }] });
-      const took = performance.now() - start;
+      const took = workOf(() => wordsGiven({ kind: 'text', text }, { pages: [{ title: 't', text }] }));
       assert.ok(took < 100, `${text.length} letters read in ${took.toFixed(0)} ms`);
     }
   });
@@ -149,7 +148,7 @@ describe('the bank\'s own lookup', () => {
     for (const words of ['courthouse '.repeat(WORDS_MOST / 11), 'The council tax bill for the year to March, water rates and the bins. '.repeat(WORDS_MOST / 70), 'a'.repeat(WORDS_MOST)]) {
       looking(words);
       // the best of five: a machine that stops for a moment in the middle of one says nothing about the lookup, and turned a green run red (24 Dec 2026)
-      const took = Math.min(...Array.from({ length: 5 }, () => { const start = performance.now(); looking(words); return performance.now() - start; }));
+      const took = Math.min(...Array.from({ length: 5 }, () => workOf(() => looking(words))));
       assert.ok(took < 100, `${words.length} letters looked up in ${took.toFixed(0)} ms at best`);
     }
   });

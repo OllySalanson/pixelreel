@@ -23,7 +23,7 @@ export const AIR = 62;
 export const PLACES = {
   home: 'Indoors at home: a wall, a window and a wooden floor.',
   office: 'An office: a big window over the town, and a carpet.',
-  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a red cross, and a clean floor.',
+  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a green first aid sign, and a clean floor.',
   shop: 'Inside a shop: shelves of goods along the back.',
   school: 'A classroom: a blackboard and a wooden floor.',
   kitchen: 'A kitchen: tiles, cupboards and a worktop along the back.',
@@ -714,8 +714,9 @@ function place(px, kind, { moon, sun }) {
     px.rect('#5d6f86', 0, GROUND, W, H - GROUND); px.rect('#4f5f74', 0, GROUND, W, 2);
   } else if (kind === 'surgery') {
     px.rect('#d7eee6', 0, 0, W, GROUND); px.rect('#bfe0d4', 0, GROUND - 26, W, 26); px.rect('#9fcbbb', 0, GROUND - 27, W, 1);
-    // the red cross on the right of the wall, clear of anything up high in the middle
-    px.rect(INK, 252, 12, 24, 24); px.rect(LIGHT, 253, 13, 22, 22); px.rect(RED, 261, 16, 6, 16); px.rect(RED, 256, 21, 16, 6);
+    // the first aid sign on the right of the wall, clear of anything up high in the middle: white on green, as a red cross on
+    // white is the Red Cross's own, by law, and means nobody may attack whoever bears it
+    px.rect(INK, 252, 12, 24, 24); px.rect('#2f9a4a', 253, 13, 22, 22); px.rect(LIGHT, 261, 16, 6, 16); px.rect(LIGHT, 256, 21, 16, 6);
     px.rect(INK, 22, 12, 46, 30); px.rect('#c8925a', 23, 13, 44, 28);
     for (const [x, y, c] of [[27, 16, LIGHT], [44, 17, '#ffe08a'], [30, 28, '#8fd3ff'], [48, 29, LIGHT]]) px.rect(c, x, y, 13, 9);
     px.rect('#e9ecef', 0, GROUND, W, H - GROUND); px.rect('#c9ced6', 0, GROUND, W, 2);
@@ -1106,6 +1107,7 @@ function layout(t, p, times, drawn, still = false) {
       delete th.put;   // up out of the chair, or the bed
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
+      th.way = [th.x, to];
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
       // on the way left, what has a front of its own turns to face it, and nothing else is turned round: a 2 from the bank
       // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
@@ -1904,7 +1906,7 @@ function labelSize(px, label, room) {
 }
 
 /** Whether a thing is the plain card that stands for what nobody has a picture of (STAND_IN, service/bank.mjs): white, all over, inside its line. */
-const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
+export const isBlankCard = (th) => th.drawing?.rows?.length === 12 && th.drawing.rows.slice(1, 9).every((row) => row === 'kwwwwwwwwwwwwk');
 
 /** Whether the plain card `th` stands still and whole at `t`, so that its name is written on it (namedCard) and nothing under it. */
 const isNamedCard = (t, th) => isBlankCard(th) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled && th.pose.k === 1 && !th.pose.angle && th.pose.broken === null;
@@ -2534,10 +2536,13 @@ function staged(t, px, stage, drawn) {
   return { still, p, times, things, sky: { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide: p.opens && !still ? gliding(t, p.place, things, drawn) : null };
 }
 
+/** How far the dark behind a title's words goes on under them, in picture pixels. */
+export const SHADE_UNDER = 7;
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
  */
 export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
@@ -2547,8 +2552,13 @@ export function drawStage(t, px, stage, look = () => null, drawn = {}) {
   if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
   else if (lift) px.view({ k: 1, x: 0, y: -lift }, () => drawPlace(px, p.place, calm, { ...sky, under: lift }));
   else drawPlace(px, p.place, calm, sky);
+  const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
+  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
-  px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
+  else act();
 }
 
 /** How often a scene is looked at to tell how much of the picture it takes, in seconds. */
@@ -2631,7 +2641,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  const named = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  // one on its way past another goes without its label until it is clear of it: both had to shrink and break onto two
+  // lines as they met, and a girl walking past a giraffe was named "Year Zoo 4" (24 Dec 2026)
+  const level = (th) => th.base ?? th.feet, between = (x, [a, b]) => x > Math.min(a, b) && x < Math.max(a, b);
+  const wide = (th) => (th.label ? px.textW(th.label, labelSize(px, th.label, SPOT_WIDTH * 2 - 6)) : th.w) + 6;
+  const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
+  const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];

@@ -85,6 +85,8 @@ narrator ([Who reads](#who-reads)).
 | `site/js/menu.js` | The bar across the top: the one menu, under the little person of somebody signed in, and Make a reel, which joins the bar once nothing on the screen says so. Four things at most are in the bar, each a way to make, watch, send or buy; anything else goes in that menu or at the foot (`test/bar.test.js`). `boot.js` keeps it on one row. |
 | `site/js/aloud.js` | Press words to hear them: works out what a press reads (never a button, a link or a player), and says it with the browser's own voice a sentence at a time, at the pace chosen. It takes its turn with the players, so only one thing talks. |
 | `site/js/bank.js`, `service/shelf.mjs` | The picture bank's page (`/bank`): every picture drawn so far, searched, each group's pictures fetched as the page comes near it ([bank.md](../bank.md#on-the-website)). |
+| `site/js/sofa.js`, `site/js/films.js` | The sofa on the prices page (`/plans`): draws everybody on it from one sheet (`site/art/sofa.png`, where each is on it in `sofa-cast.js`), has our own reels play on the wall over them, and as many come out as a price is for ([service.md](../service.md)). The little reels are read out of `site/art/wall-*.films`, which `service/wall.mjs` lists and `scripts/wall.mjs` makes. |
+| `site/js/ticket.js` | The ticket that tears off out of a key on the sofa, and is at the head of the way in and of the step before paying ([service.md](../service.md)): its paper, and Reelie in his cap, are drawn on a canvas under the seat's own words |
 | `site/js/qr.js` | Makes a QR code from an address, with nothing loaded from anywhere else. The service draws it into a page where the page says `{{scan}}`: the code that opens the page about the phone. |
 | `site/js/app.js`, `site/js/sw.js` | Pixel Reel as an app on a phone: [below](#on-a-phones-home-screen). |
 | `site/js/sheet.js` | The whole reel on one page, under the player on a reel's page: every scene's finished picture with its few words, to glance over and to print. The print rules at the foot of `site.css` leave nothing else on the paper. |
@@ -176,8 +178,8 @@ any other app (an installable web app). Three things make it one:
   page (which says "Saved. It plays here with no internet."), or by having Pixel Reel on their home screen, where each reel they
   open is kept for them. A kept reel is its page, its `play.json` and its recordings, in a
   store of its own (`KEPT` there, `REELS` in the worker: the same name). The worker still
-  asks the service first, and answers from the kept copy only when the service cannot be
-  reached. The copy stays until it is taken off, or the service says the reel has gone. Once a day, whichever page is open, the
+  asks the service first, and answers from the kept copy when the service cannot be
+  reached, is in trouble, or has not answered in four seconds, as with any page. The copy stays until it is taken off, or the service says the reel has gone. Once a day, whichever page is open, the
   service is asked of every reel kept (`lookOver`), as whoever saved one may not open it again until they are on a train: it goes
   where its maker has deleted it, and is kept afresh where they have changed a line of it (`putRight`). Home and Your reels, which ask of
   the reels they show anyway, do the same there and then. The page shown when there is no internet lists the kept reels, as posters to press.
@@ -239,8 +241,15 @@ man's voice or a woman's, a button to hear them say hello, and one to choose the
   Charles's and Paul's are modelled on recordings from the CSTR VCTK Corpus, whose licence
   (CC BY 4.0) asks for credit. `NARRATORS` says which (`from`), and a test fails if the
   credits page leaves one out. Every narrator is modelled on a real person's recording, so
-  the site never says otherwise: what it says is that Pixel Reel cannot be made to copy
-  anyone else's voice.
+  the site never says otherwise.
+
+## What a page may say
+
+**A page says what somebody came to it to read, and nothing about us** (24 December 2026, when a quarter of the
+site's words came out). No line on how careful, safe or clever Pixel Reel is, how it works inside, or why it can be
+trusted; no picture that means nothing at a glance. What stays, however short the page: who to ring, what somebody
+must know before they pay or send something, and what the law asks for (the whole of what is kept is on the privacy
+page, the licences are on the credits). A fact is said once, where it is needed.
 
 ## Changing it
 
@@ -294,7 +303,6 @@ connector (ready-made pictures only) and recorded by Peter with `npm run voices`
 | Reel | Where |
 | --- | --- |
 | `pixel-reel` | "Start here", the first poster among the examples under a reel. |
-| `site-house` | How it works as a reel ("Explain this page as a pixel reel"): the same letter, down through the same rooms. Its places and most of its things are drawn by `npm run house-art`, from the page's own rooms. Change what a room says, and change its scene to match. |
 | `site-how` | "Make a pixel reel about this" on Add to Claude, and that page's pictures. |
 | `site-peter` | Peter's hello, among the voices in the recording room of How it works and beside the box. |
 | `site-phone` | "Make a pixel reel about this" on the phone page. |
@@ -518,7 +526,7 @@ The page a shared reel is watched on is where a reel does its work, so it got th
 
 | What a message showed for every reel | What it shows now, for two of them |
 | --- | --- |
-| ![A pixel reel for you. Press Play, and Peter will read it to you.](../../site/art/reel-card.png) | ![Two cards: GAS METER, and a pension letter, each with a play button and its reel's name.](log/v11-cards.jpg) |
+| ![A pixel reel for you. Press Play, and Peter will read it to you.](log/v11-reel-card.jpg) | ![Two cards: GAS METER, and a pension letter, each with a play button and its reel's name.](log/v11-cards.jpg) |
 
 ### Version 12
 

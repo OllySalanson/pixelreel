@@ -198,7 +198,7 @@ describe('a line of a reel changed by whoever made it', () => {
     store = new DiskStore(dir);
     const lines = async (raw, about) => { asked.push(about); return typeof verdict === 'function' ? verdict(raw, about) : verdict; };
     reels = new Reels({ store, record, video, picture: async () => Buffer.from('png'), lines, log: () => {} });
-    const service = createService({ reels, baseUrl: 'https://reels.example', limits: { lines: new RateLimit({ perHour: 40, perDay: 100 }) }, log: () => {} });
+    const service = createService({ reels, baseUrl: 'https://reels.example', limits: { lines: new RateLimit({ perHour: 400, perDay: 400 }) }, log: () => {} });
     server = service.listen(0);
     await new Promise((ok) => { server.once('listening', ok); });
     local = `http://127.0.0.1:${server.address().port}`;
@@ -253,7 +253,9 @@ describe('a line of a reel changed by whoever made it', () => {
 
   it('has its video and its picture for a link made again, with the new line', async (t) => {
     const shown = async (id) => (await (await fetch(`${local}/r/${id}`)).text()).match(/<meta property="og:image" content="([^"]+)"/)[1];
-    assert.equal(await shown((await made()).id), 'https://reels.example/site/art/reel-card.png', 'one nobody has judged is shown before it is opened as Pixel Reel\'s own (mayName, moment.mjs)');
+    const unnamed = (await made()).id;
+    assert.equal(await shown(unnamed), 'https://reels.example/site/art/reel-card.png', 'one nobody has judged is shown before it is opened as Pixel Reel\'s own (mayName, moment.mjs)');
+    assert.match(await (await fetch(`${local}/r/${unnamed}`)).text(), /<meta property="og:description" content="Press to watch: under a minute\. Free, and no need to sign in\.">/, 'with how long it takes, as its picture cannot say');
     reels.momentOf = async () => 'ordinary';   // nobody's trouble
     t.after(() => { reels.momentOf = null; });
     const { id, key } = await made();
@@ -306,11 +308,20 @@ describe('a line of a reel changed by whoever made it', () => {
     const { id } = await reels.begin('Your reel', { notes: ['when is it'] });
     await reels.write(id, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
     await reels.idle();
-    assert.match((await play(id)).reel.scenes[2].caption, /^Checked on 12 December\. From: nhs\.uk/);
+    assert.match((await play(id)).reel.scenes[2].caption, /^Checked on 12 December 2026\. From: nhs\.uk/);
     await reels.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
     const now = await play(id);
     assert.equal(now.checked, undefined);
     assert.equal(now.reel.scenes[2].caption, 'If you get stuck, ask Dave.');
+    // and one made while that line had no year in it (before 25 December 2026) is known by it still
+    const { id: older } = await reels.begin('Your reel', { notes: ['when is it'] });
+    await reels.write(older, { ...CAFE, checked: { on: '2026-12-12', from: [{ site: 'nhs.uk', url: 'https://nhs.uk/x' }] } });
+    await reels.idle();
+    const at = `reels/${older}/reel.json`, kept = JSON.parse(await store.get(at));
+    kept.scenes[2].caption = 'Checked on 12 December. From: nhs.uk.';
+    await store.put(at, JSON.stringify(kept), 'application/json');
+    await reels.change(older, { scene: 2, say: TUESDAY, was: MONDAY });
+    assert.equal((await play(older)).reel.scenes[2].caption, 'If you get stuck, ask Dave.');
   });
 
   it('is put back as it was without a word being read or paid for', async () => {
@@ -432,6 +443,53 @@ describe('a line of a reel changed by whoever made it', () => {
     const res = await change(id, key, { scene: 2, say: 'Tuesday '.repeat(4000), was: MONDAY });
     assert.equal(res.status, 413);
     assert.equal((await play(id)).reel.scenes[1].say, MONDAY);
+  });
+
+  it('brings who to ring where the line is somebody\'s own trouble, for its maker and for whoever has its link', async () => {
+    const asks = [];
+    reels.momentOf = async (words, { made: told }) => { asks.push([words, told]); return /upstairs/.test(words) ? 'child' : 'ordinary'; };   // a line no rule hears
+    try {
+      const { id, key } = await made();
+      await reels.judgedOnce(id);
+      assert.equal((await play(id)).moment, undefined);
+      asks.length = 0;
+      const plain = await (await change(id, key, { scene: 2, say: 'My dad hits me.', was: MONDAY })).json();
+      assert.deepEqual([plain.moment, (await play(id)).moment, asks], ['child', 'child', []], 'by the plain rules, though Claude be away');
+      const next = await (await change(id, key, { scene: 3, say: 'Then put the kettle on.', was: CAFE.scenes[2].say })).json();
+      assert.deepEqual([next.moment, asks], ['child', [['Then put the kettle on.', false]]], 'and it stays, whatever another line is changed to, which is asked about by itself');
+      const back = await (await change(id, key, { scene: 2, say: MONDAY, was: 'My dad hits me.' })).json();
+      assert.deepEqual([back.moment, (await play(id)).moment], [undefined, undefined], 'and it goes as the line does');
+      const hinted = await (await change(id, key, { scene: 2, say: 'Then he goes upstairs again.', was: MONDAY })).json();
+      assert.deepEqual([hinted.moment, asks.slice(-2).map(([words, told]) => [/^Then he goes upstairs again\.$/.test(words), told])], ['child', [[false, true], [true, false]]], 'or by Claude, of all that it now says and of the line by itself');
+    } finally { reels.momentOf = null; }
+  });
+
+  it('takes who to ring away only as the line that brought it is changed, or put back, and never for what the reel told of as it was made', async () => {
+    let says = () => 'ordinary';
+    reels.momentOf = async (words, how) => says(words, how);
+    const [, , THIRD] = CAFE.scenes.map((scene) => scene.say), KETTLE = 'Then put the kettle on.', SOCKS = 'I wear long socks so that games does not see.';
+    try {
+      // heard only by itself, and ordinary to Claude in a reel about a cafe
+      says = (words, { made: told }) => (!told && /socks/.test(words) ? 'child' : 'ordinary');
+      const { id, key } = await made();
+      await reels.judgedOnce(id);
+      const said = async (scene, say, was) => [(await (await change(id, key, { scene, say, was })).json()).moment, (await play(id)).moment];
+      assert.deepEqual(await said(2, SOCKS, MONDAY), ['child', 'child'], 'by itself');
+      assert.deepEqual(await said(3, KETTLE, THIRD), ['child', 'child'], 'and an ordinary change in another scene leaves it');
+      says = () => null;
+      assert.deepEqual(await said(2, 'I wear long ones so games does not see.', SOCKS), ['child', 'child'], 'and so does one that nobody can say of');
+      assert.deepEqual(await said(2, MONDAY, 'I wear long ones so games does not see.'), [undefined, undefined], 'and it goes with the line, whoever is away');
+      says = (words, { made: told }) => (!told && /running/.test(words) ? 'danger' : 'ordinary');
+      assert.deepEqual(await said(2, 'Dad is asleep in there with it running.', MONDAY), ['danger', 'danger'], 'and a danger is one, whatever the reel is about');
+      assert.deepEqual(await said(2, MONDAY, 'Dad is asleep in there with it running.'), [undefined, undefined]);
+      // and what the reel told of before any of it was theirs
+      says = (words, { made: told }) => (told ? 'child' : 'ordinary');
+      const sad = await made();
+      await reels.judgedOnce(sad.id);
+      says = () => 'ordinary';
+      assert.equal((await (await change(sad.id, sad.key, { scene: 3, say: KETTLE, was: THIRD })).json()).moment, 'child');
+      assert.equal((await play(sad.id)).moment, 'child');
+    } finally { reels.momentOf = null; }
   });
 
   it('is changed one line after another where two are asked for at once, and both are kept', async () => {
@@ -619,7 +677,7 @@ describe('the page a line is changed on, as somebody uses it', () => {
   const ID = 'abcdefghijklmnopqrstuv', wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
   const says = (say) => ({ ...CAFE, scenes: CAFE.scenes.map((scene, i) => (i === 1 ? { ...scene, say, caption: say } : scene)) });
   /** The cafe reel open at its second scene, `were` and `session` as the service and the tab have them; `answer` answers what the page asks. */
-  const open = ({ raw = CAFE, were, session = {}, started = true, intro = false, answer = () => { throw new TypeError('no signal'); } }, work) => onPage('<html><body><main><div class="reel"><div class="reel-screen"></div><div class="reel-cap"><div class="reel-words"></div></div></div></main></body></html>',
+  const open = ({ raw = CAFE, were, onSay, session = {}, started = true, intro = false, answer = () => { throw new TypeError('no signal'); } }, work) => onPage('<html><body><main><div class="reel"><div class="reel-screen"></div><div class="reel-cap"><div class="reel-words"></div></div></div></main></body></html>',
     { address: `/r/${ID}`, session, answer }, async (page) => {
       const { document } = page, make = document.createElement, root = document.querySelector('.reel'), told = [];
       const part = (tag) => Object.assign(make(tag), { setSelectionRange() {}, dispatchEvent() { return true; } });
@@ -630,9 +688,9 @@ describe('the page a line is changed on, as somebody uses it', () => {
         lock() {}, unlock() {}, pause() {}, fitScreen() {}, tryScene() {}, hearScene() {}, takeScenes() {}
       };
       root.dispatchEvent = () => true;
-      startLines({ player, id: ID, key: 'the key', raw, were, local: (clips) => clips, onChange: (now) => told.push(now) });
+      startLines({ player, id: ID, key: 'the key', raw, were, onSay, local: (clips) => clips, onChange: (now) => told.push(now) });
       const box = () => document.querySelector('.line-box'), type = async (words) => { box().value = words; await box().tell('input'); };
-      await work({ ...page, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
+      await work({ ...page, player, box, type, told, state, undo: document.querySelector('.reel-putback'), into: document.querySelector('.reel-change'), says: document.querySelector('.reel-change-says'),
         form: () => document.querySelector('.line-form'), wrong: () => document.querySelector('.line-says').textContent });
     });
   const answers = (reel, more = {}) => new Response(JSON.stringify({ reel, clips: [], changed: 1, scene: 2, taught: null, checked: null, ...more }));
@@ -683,6 +741,35 @@ describe('the page a line is changed on, as somebody uses it', () => {
       assert.equal(status.getAttribute('aria-hidden'), 'true', 'said once');
       await into.press(); await type(TUESDAY); await form().tell('submit');
       assert.deepEqual([status.textContent, heard.textContent], [DONE_SAYS, DONE_SAYS]);
+    });
+  });
+
+  it('opens the line just changed, and not the one before it, for a press as it plays, however long its new words took to come', async () => {
+    // it opened scene 2's words after scene 3 was changed: typed over, it would have been the wrong line (24 Dec 2026)
+    await open({ answer: () => answers(says(TUESDAY)) }, async ({ into, type, box, form, state, player, document }) => {
+      const real = performance.now, late = (by) => { performance.now = () => real.call(performance) + by; };
+      try {
+        await into.press(); await type(TUESDAY);
+        late(4000);   // read afresh, it came four seconds after the press
+        await form().tell('submit');
+        state.playing = true; player.player.elapsedMs = 300;
+        late(9000);
+        await into.press();
+        assert.equal(box().value, TUESDAY);
+        await document.querySelector('.line-leave').press();
+        // and once the reel has gone on, the one just gone is meant, as ever
+        state.index = 2; player.onLine();
+        await into.press();
+        assert.equal(box().value, TUESDAY);
+      } finally { performance.now = real; }
+    });
+  });
+
+  it('hears each line as it is sent, though it be turned away', async () => {
+    const sent = [];
+    await open({ onSay: (say) => sent.push(say), answer: () => new Response(JSON.stringify({ error: TURNED_AWAY.unkind }), { status: 422 }) }, async ({ into, type, form, wrong }) => {
+      await into.press(); await type('My dad hits me.'); await form().tell('submit');
+      assert.deepEqual([sent, wrong()], [['My dad hits me.'], TURNED_AWAY.unkind]);
     });
   });
 

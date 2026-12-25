@@ -97,14 +97,17 @@ export function startHearing() {
   for (const button of document.querySelectorAll('button[data-hear]')) {
     const audio = new Audio(), label = [...button.childNodes];
     const quiet = () => { button.replaceChildren(...label); button.style.minWidth = ''; };
-    const talker = { pause() { audio.pause(); audio.currentTime = 0; quiet(); } };
+    let pressed = 0;   // which press it is on: one still being fetched when another voice is asked for, or this is pressed again, does not talk once it comes (24 Dec 2026)
+    const talker = { pause() { pressed++; audio.pause(); audio.currentTime = 0; quiet(); } };
     addTalker(talker);
     for (const over of ['ended', 'pause']) audio.addEventListener(over, quiet);   // paused by the phone too: a call, or the headphones pulled out
     button.addEventListener('click', async () => {
       if (!audio.paused) { talker.pause(); return; }
       hush(talker);
+      const mine = ++pressed;
       try {
         const { reel, clipFor } = await loadReel(button.dataset.hear);
+        if (mine !== pressed) return;
         audio.src = clipFor(reel.scenes[0]).url;
         audio.playbackRate = rateOf(document.documentElement.dataset.pace);   // at the pace chosen in Easier reading
         await audio.play();

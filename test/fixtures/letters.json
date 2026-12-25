@@ -1,0 +1,63 @@
+[
+  { "from": "Marlbeck Council, council tax", "numbers": ["7716 4420 93"], "font": "sans", "items": [
+    {"is": "box", "x": 50, "y": 56, "w": 48, "h": 48, "fill": "#1f5c3a", "edge": null},
+    {"is": "text", "kind": "body", "x": 110, "y": 60, "size": 20, "bold": true, "lines": ["Marlbeck", "Council"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 740, "y": 60, "size": 11, "bold": false, "lines": ["Revenues Service", "Civic House, Marl Street", "Marlbeck", "MK9 1BD"], "gap": 1.35, "right": true},
+    {"is": "text", "kind": "theirs", "x": 62, "y": 196, "size": 13, "bold": false, "lines": ["MR D P OYEWOLE & MS K HALLIDAY", "FLAT 3 TANNERY COURT", "MARLBECK", "MK9 6QT"], "gap": 1.35, "right": false},
+    {"is": "box", "x": 430, "y": 190, "w": 310, "h": 90, "fill": "#e9f2ec", "edge": "#1f5c3a"},
+    {"is": "text", "kind": "body", "x": 444, "y": 200, "size": 12, "bold": false, "lines": ["Date of issue", "Account number", "Band"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 600, "y": 200, "size": 12, "bold": true, "lines": ["9 March 2026", "7716 4420 93", "C"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 330, "size": 22, "bold": true, "lines": ["Council tax bill 2026 to 2027"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 380, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 454, "size": 12, "bold": false, "lines": ["Please read this before you decide what to do. If you do not agree with what we say here,", "you have 28 days from the date of this letter to ask us to look at it again, and nothing", "changes while we do. We can send this to you in large print or in another language."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 528, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 640, "size": 12, "bold": false, "lines": ["Payment 1", "Payment 2", "Payment 3"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 260, "y": 640, "size": 12, "bold": false, "lines": ["1 April", "1 May", "1 June"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 420, "y": 640, "size": 12, "bold": false, "lines": ["£128.40", "£128.00", "£128.00"], "gap": 1.35, "right": false}
+  ] },
+  { "from": "Eastholme Hospitals, an appointment", "numbers": ["E204 118"], "font": "serif", "items": [
+    {"is": "text", "kind": "body", "x": 62, "y": 60, "size": 24, "bold": true, "lines": ["Eastholme Hospitals"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 96, "size": 12, "bold": false, "lines": ["Eye clinic, level 2", "01632 960 118"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "theirs", "x": 470, "y": 170, "size": 14, "bold": false, "lines": ["Miss Priyanka Rowbotham", "27 Quayside Terrace", "Eastholme", "EH43 7LW"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 300, "size": 12, "bold": false, "lines": ["Hospital number: E204 118", "Date: 14 October 2026"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "dear", "x": 62, "y": 360, "size": 14, "bold": false, "lines": ["Dear Miss Rowbotham,"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 395, "size": 15, "bold": true, "lines": ["Your appointment is on Tuesday 3 November at 10.20am"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 440, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 514, "size": 12, "bold": false, "lines": ["Please read this before you decide what to do. If you do not agree with what we say here,", "you have 28 days from the date of this letter to ask us to look at it again, and nothing", "changes while we do. We can send this to you in large print or in another language."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 588, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 690, "size": 13, "bold": false, "lines": ["Yours sincerely"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 750, "size": 13, "bold": false, "lines": ["Bookings team"], "gap": 1.35, "right": false}
+  ] },
+  { "from": "Larkfield Primary School, a trip", "numbers": [], "font": "sans", "items": [
+    {"is": "box", "x": 0, "y": 0, "w": 794, "h": 90, "fill": "#24476b", "edge": null},
+    {"is": "text", "kind": "body", "x": 62, "y": 30, "size": 24, "bold": true, "lines": ["Larkfield Primary School"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 120, "size": 11, "bold": false, "lines": ["School Lane, Larkfield", "LK2 8HP"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 740, "y": 120, "size": 12, "bold": false, "lines": ["6 May 2026"], "gap": 1.35, "right": true},
+    {"is": "text", "kind": "dear", "x": 62, "y": 190, "size": 14, "bold": false, "lines": ["Dear Parent or Carer,"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 226, "size": 18, "bold": true, "lines": ["Year 4 trip to the lifeboat station"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 270, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 344, "size": 12, "bold": false, "lines": ["Please read this before you decide what to do. If you do not agree with what we say here,", "you have 28 days from the date of this letter to ask us to look at it again, and nothing", "changes while we do. We can send this to you in large print or in another language."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 418, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 492, "size": 12, "bold": false, "lines": ["Please read this before you decide what to do. If you do not agree with what we say here,", "you have 28 days from the date of this letter to ask us to look at it again, and nothing", "changes while we do. We can send this to you in large print or in another language."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 600, "size": 13, "bold": false, "lines": ["Mrs A Whitcombe", "Head teacher"], "gap": 1.35, "right": false}
+  ] },
+  { "from": "A landlord, a rent rise", "numbers": [], "font": "serif", "items": [
+    {"is": "text", "kind": "body", "x": 740, "y": 60, "size": 12, "bold": false, "lines": ["Colin Thwaite", "The Old Forge", "Nether Stowbridge", "NS14 3PA"], "gap": 1.35, "right": true},
+    {"is": "text", "kind": "theirs", "x": 62, "y": 180, "size": 14, "bold": false, "lines": ["Tom Beddowes and Keeley Marsh", "14a Quarry Lane", "Stowbridge"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 270, "size": 12, "bold": false, "lines": ["2 September 2026"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "dear", "x": 62, "y": 310, "size": 14, "bold": false, "lines": ["Dear Tom and Keeley,"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 350, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 424, "size": 12, "bold": false, "lines": ["Please read this before you decide what to do. If you do not agree with what we say here,", "you have 28 days from the date of this letter to ask us to look at it again, and nothing", "changes while we do. We can send this to you in large print or in another language."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 498, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 600, "size": 13, "bold": false, "lines": ["Yours,"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 650, "size": 13, "bold": false, "lines": ["Colin Thwaite"], "gap": 1.35, "right": false}
+  ] },
+  { "from": "A recipe, sent to nobody", "numbers": [], "font": "sans", "items": [
+    {"is": "text", "kind": "body", "x": 62, "y": 60, "size": 28, "bold": true, "lines": ["Lentil soup"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 120, "size": 14, "bold": false, "lines": ["200g red lentils", "1 onion", "2 carrots", "1 litre of stock"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 230, "size": 18, "bold": true, "lines": ["Method"], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 270, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 344, "size": 12, "bold": false, "lines": ["Please read this before you decide what to do. If you do not agree with what we say here,", "you have 28 days from the date of this letter to ask us to look at it again, and nothing", "changes while we do. We can send this to you in large print or in another language."], "gap": 1.35, "right": false},
+    {"is": "text", "kind": "body", "x": 62, "y": 418, "size": 12, "bold": false, "lines": ["We have looked at your account and found that a payment is still owed to us for last", "quarter. If you have paid this since we wrote, please take no notice of this letter and", "accept our thanks. You can pay online, by phone, or at any post office with this page."], "gap": 1.35, "right": false}
+  ] }
+]

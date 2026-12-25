@@ -312,6 +312,16 @@ describe('two writers as one', () => {
     assert.match(asked, /compare them side by side\. They gave 4 web addresses, and only the first 3 were read/);
   });
 
+  it('gives it the page named in the notes left on a reel', async () => {
+    const link = 'https://example.com/tea', fetch = fakeFetch(streamed(JSON.stringify(tea))), claude = fakeClaude();
+    const chain = [{ id: 'a', title: 'Coffee', scenes: [{ title: 'Beans', say: 'Coffee is a bean.' }], notes: ['coffee'] }];
+    const { by } = await written(linked(fetch, claude, { [link]: 'Warm the pot.' }), { kind: 'next', follows: 'a', chain, notes: [`and this? ${link}`] });
+    assert.equal(by.model, EMBER);
+    const asked = fetch.sent[0].body.messages[1].content;
+    assert.match(asked, /A web address in the notes is a page read for you below: what they ask of it is answered from what it says\./);
+    assert.match(asked, /The page at https:\/\/example\.com\/tea:\n-{10}\nTitle: Tea\nWarm the pot\.\n-{10}/);
+  });
+
   it('hands a page the service could not read to Claude, which reads it as it always has, and never asks OpenRouter', async () => {
     const link = 'https://example.com/app', fetch = fakeFetch(), claude = fakeClaude(JSON.stringify(tea));
     const { by, told } = await written(linked(fetch, claude, { 'https://example.com/tea': 'Tea.', [link]: new PageError('too few words') }), notes('https://example.com/tea', link));
@@ -723,7 +733,7 @@ describe('looking something up', () => {
   it('takes each page once, and only web pages with words', () => {
     const got = pagesFound(JSON.parse(answer(cite('https://a.example/'), cite('https://a.example/', 'Again'), cite('javascript:alert(1)'), cite('https://b.example/', ''), cite('https://c.example/', 'x'.repeat(EXCERPT_MOST + 9)))));
     assert.deepEqual(got.map(({ url }) => url), ['https://a.example/', 'https://c.example/']);
-    assert.equal(got[1].text.length, EXCERPT_MOST);
+    assert.ok(got[1].more && got[1].text.length < EXCERPT_MOST, 'what was cut is said to go on');
     assert.deepEqual(pagesFound({}), []);
   });
 
@@ -784,15 +794,9 @@ describe('the website', () => {
 
   it('says on How it works that an AI writes the reels made here, whichever writer is on, and never which', () => {
     const how = (other) => sitePage('how', 'https://reels.example', { values: { here: 'on' }, other });
-    // the same page but for the companies a letter goes to, which it names as the privacy page does
-    const but = (page) => page.replace(/<ul class="floor-list">[\s\S]*?<\/ul>/, '').replace(/(Two|Three|Four|Five) companies\./g, '');
-    assert.equal(but(how(EMBER)), but(how(null)), 'the same page, whichever writer is on');
-    assert.match(how(EMBER), /<h2 id="write-title">Who writes it\?<\/h2>\s*<p class="floor-answer">An AI\.<\/p>/);
-    assert.match(how(EMBER), /<li><b>OpenRouter<\/b> passes some letters to another AI to write\.<\/li>/);
+    assert.equal(how(EMBER), how(null), 'the same page, whichever writer is on');
+    assert.match(how(EMBER), /<p class="floor-answer">Yes\.<\/p>\s*<p>An AI writes it\./);
     assert.doesNotMatch(how(EMBER), /Claude (writes|wrote)|Muse|Ember/);
-    const reel = readFileSync(new URL('../reels/site-house/reel.json', import.meta.url), 'utf8');
-    assert.match(reel, /Then an AI reads the whole letter/);
-    assert.doesNotMatch(reel, /Claude|Muse|Ember/, 'nor does its reel');
   });
 
   it('names the voice company on its privacy page only where its voices read', () => {

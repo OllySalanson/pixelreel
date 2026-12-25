@@ -5,9 +5,12 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { bustOf } from '../src/busts.js';
 import { reelFromData } from '../src/format.js';
-import { FIGURE, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, tidySaid } from '../src/grave.js';
+import { FIGURE, QUIET, calmPicture, graveScenes, moods, mourned, namesOf, nobodyIn, offBack, quietPicture, stillKept, tidySaid, yearsIn } from '../src/grave.js';
+import { ICONS } from '../src/icons.js';
 import { createKit } from '../src/kit.js';
+import { THINGS } from '../src/library.js';
 import { SKINS } from '../src/pictures.js';
+import { createBank, STAND_IN } from '../service/bank.mjs';
 import { fakeContext } from './fake-canvas.js';
 
 const FORMAT = 'pixelreel/1';
@@ -56,6 +59,16 @@ describe('a grave subject', () => {
     assert.ok(drawn(HOLOCAUST, 1).colours.has(FIGURE), 'a grey figure');
     assert.ok(drawn(HOLOCAUST, 1).words.includes('Hitler'), 'with his name');
     assert.deepEqual(drawn(HOLOCAUST, 2).words, ['Taken away', 'Death camp'], 'no train through sunny hills: the words alone');
+  });
+
+  it('has the words alone for a map or a wreath nobody has a picture of, never an empty white card', () => {
+    const aberfan = { ...reel('What happened at Aberfan?', scene('Aberfan', 'In 1966 a coal tip slid onto a school at Aberfan, and 144 people were killed.', stage([{ id: 'map', is: 'map-of-wales', spot: 'left', label: 'South Wales' }, { id: 'c', is: 'person', spot: 'right', label: '144 people' }]))), drawings: { 'map-of-wales': STAND_IN } };
+    const seen = drawn(aberfan, 0), drawnMap = drawn({ ...aberfan, drawings: { 'map-of-wales': { rows: ['.kkkk.', 'kggggk', '.kggk.', '..kk..'] } } }, 0);
+    assert.deepEqual(graveScenes(aberfan), [true]);
+    assert.deepEqual(seen.words, ['South Wales', '144 people']);
+    const nothing = drawn({ ...aberfan, scenes: [{ ...aberfan.scenes[0], picture: { ...aberfan.scenes[0].picture, things: [{ ...aberfan.scenes[0].picture.things[0], is: 'bus' }, aberfan.scenes[0].picture.things[1]] } }] }, 0);
+    assert.equal(seen.all, nothing.all, 'as a bus is: its words and no more');
+    assert.notEqual(drawnMap.all, nothing.all, 'a map that is drawn is shown');
   });
 
   it('keeps every word that is said', () => {
@@ -294,6 +307,69 @@ describe('the Prophet Muhammad', () => {
   it('is told from anybody else of that name', () => {
     assert.deepEqual(graveScenes(reel('Who was Muhammad Ali?', scene('One', 'Muhammad Ali was a boxer.'), scene('Two', 'He changed his name when he joined the Nation of Islam.'))), [false, false]);
     assert.deepEqual(graveScenes(reel('A birthday', scene('One', 'Mohammed is six today.'))), [false]);
+  });
+});
+
+describe('the still things of a dark scene', () => {
+  it('can all be seen on the dark, in colours of their own', () => {
+    // 24 Dec 2026: the Star of David was slate on near black, 2.7 to 1, and two readers thought it defaced
+    const bank = createBank();
+    for (const name of QUIET) {
+      if (name === 'candle') continue;   // lit, and drawn for the dark
+      const found = bank.find(name), drawings = found && !Object.hasOwn(THINGS, name) ? { [name]: { rows: found.rows, ...(found.colours ? { colours: found.colours } : {}) } } : {};
+      const [{ rows, colours }] = quietPicture({ title: 'A', caption: 'A', picture: { type: 'stage', things: [{ id: 'a', is: name, label: 'A' }] } }, drawings).row;
+      const times = {};
+      for (const ch of rows.join('').replace(/[. ]/g, '')) times[ch] = (times[ch] ?? 0) + 1;
+      for (const ch of Object.keys(times)) assert.ok(offBack(colours[ch]) >= 2, `${name}: ${ch} is lost in the dark`);
+      const [main] = Object.keys(times).filter((ch) => offBack(colours[ch]) >= 3).sort((a, b) => times[b] - times[a]);
+      assert.ok(offBack(colours[main]) >= 3 && Object.keys(times).some((ch) => offBack(colours[ch]) >= 4.5), `${name} can be seen`);
+      if (name === 'star-of-david') { const [red, , blue] = [1, 3, 5].map((i) => parseInt(colours[main].slice(i, i + 2), 16)); assert.ok(blue - red >= 24, 'the star is blue'); }
+    }
+  });
+
+  it('have a place in them for every faith, and only things there is a picture of', () => {
+    for (const each of [['star-of-david', 'synagogue', 'torah-scroll'], ['crucifix', 'church', 'bible'], ['crescent-and-star', 'mosque', 'quran'], ['hindu-temple'], ['gurdwara'], ['pagoda']]) for (const name of each) assert.ok(QUIET.has(name), name);
+    const bank = createBank();
+    for (const name of QUIET) assert.ok(name === 'candle' || Object.hasOwn(THINGS, name) || Object.hasOwn(ICONS, name) || bank.find(name)?.name === name, `${name} is drawn`);
+  });
+
+  it('are given back where a later look at the pictures lost one', () => {
+    const said = 'Thousands of people were murdered in the war.', drawing = { rows: ['kkkkkk', 'kwwwwk', 'kwwwwk', 'kwwwwk', 'kwwwwk', 'kkkkkk'] };
+    const before = { ...reel('The massacre', scene('One', said, stage([{ id: 'a', is: 'gate', label: 'No way back' }, { id: 'b', is: 'person', label: 'Refugee' }])), scene('Two', said, stage([{ id: 'c', is: 'candle', label: 'Remembered' }]))), drawings: { gate: drawing } };
+    const changed = (...things) => { const after = structuredClone(before); after.scenes[0].picture.things = things; delete after.drawings; return after; }, person = before.scenes[0].picture.things[1];
+    const back = stillKept(before, changed({ id: 'a', is: 'bus', label: 'No way back' }, person));
+    assert.deepEqual([back.scenes[0].picture, back.drawings], [before.scenes[0].picture, before.drawings], 'with its drawing');
+    assert.deepEqual(stillKept(before, changed(before.scenes[0].picture.things[0], person, { id: 'x', is: 'bus', label: 'Bus' })).scenes[0].picture, before.scenes[0].picture, 'nor are bare words added');
+    const house = changed({ id: 'a', is: 'house', label: 'Home' }, person);
+    assert.equal(stillKept(before, house), house, 'another still thing is as good');
+    assert.equal(stillKept(before, before), before);
+    const bright = { ...before, title: 'A gate', scenes: [scene('One', 'Here is a gate.', stage([{ id: 'a', is: 'gate' }]))] }, bus = structuredClone(bright);
+    bus.scenes[0].picture.things[0].is = 'bus';
+    assert.equal(stillKept(bright, bus), bus, 'and any other reel is no business of this');
+  });
+});
+
+describe('a number that is no year', () => {
+  const said = (title, ...lines) => moods(reel(title, ...lines.map((say, i) => scene(`Scene ${i + 1}`, say, { type: 'title', text: 'A' }))));
+
+  it('is how many died, and not when: a disaster of this week is no old history', () => {
+    // "It killed 1500" was the year 1500, and nobody's death: the film ticked and cheered, where "It killed 1,500 people" was grave (24 Dec 2026)
+    for (const many of ['It killed 1500.', 'It killed 1,500 people.', 'It killed more than 1500 in one night.', 'It killed 43 and hurt 1200.']) {
+      assert.deepEqual(said('The earthquake', 'It struck the city on Tuesday night.', many, 'Tents went up in the park.'), ['grave', 'grave', 'grave'], many);
+    }
+    assert.deepEqual(said('The Titanic', 'The Titanic sank in 1912.', 'About 1500 died that night.'), ['calm', 'calm'], 'and what is old history still is');
+  });
+
+  it('is nobody\'s death where it is germs, a goal or money', () => {
+    for (const say of ['It kills 99.9% of germs.', 'It kills 99 in every hundred.', 'You claimed 1200 in tax.', 'My best move won 3 pieces.']) assert.deepEqual(said('Something light', say, 'And that is that.'), [null, null], say);
+  });
+
+  it('is not counted as one: money, a helpline, pi, a time, how far or how many', () => {
+    for (const say of ['Rent is £1800 a month.', 'Pay £1200 by Friday.', 'Ring 1300 555 018.', 'Or 1800-555-0190.', 'Pi is about 3.1416.', 'The meeting is at 1400.', 'It is 1200 metres deep.', 'In 1500 metres, turn left.', 'It can carry 1500 containers.', 'It lasted 1100 years.', 'It uses 1500 watts.', 'She walked 1900 miles.']) assert.deepEqual(yearsIn(say), [], say);
+  });
+
+  it('is one where it says when', () => {
+    for (const [say, ...years] of [['On 4 July 1776 it was signed.', 1776], ['It lasted from 1914 to 1918.', 1914, 1918], ['The 1919 treaty ended it.', 1919], ['The 1500s were cold.', 1500], ['1759: he died.', 1759], ['About 1850 it was built.', 1850], ['In 1918 more people died of flu.', 1918], ['In 1864 children worked here.', 1864], ['By 1912 it had sunk.', 1912], ['It opens in 2027.', 2027]]) assert.deepEqual(yearsIn(say), years, say);
   });
 });
 

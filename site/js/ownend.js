@@ -55,9 +55,9 @@ async function logoFrom(file) {
 /**
  * Wakes the step. `says` is the panel's line, for while it opens; its own is beside its Save, where the press was. `opened(is)` hides the
  * account behind it, or shows it again. Gives { show(is, ended), close() }: `show` puts the way to it on the account, or takes it off,
- * and `ended` is for somebody whose plan for it has.
+ * and `ended` is for somebody whose plan for it has. `out()` is the way in, where they are signed in no more: whether it is.
  */
-export function startOwnEnd({ says, opened }) {
+export function startOwnEnd({ says, opened, out = async () => false }) {
   const $ = (id) => document.getElementById(`own-end${id}`);
   const step = $(''), key = $('-key'), form = $('-form'), name = $('-name'), web = $('-web'), look = $('-look'), off = $('-off'), pick = $('-pick'), file = $('-file'), own = $('-says');
   const layout = frameLayout(2), g = look.getContext('2d'), px = createKit(g);
@@ -88,8 +88,8 @@ export function startOwnEnd({ says, opened }) {
     paint();
   };
   const ask = async (body) => {
-    const { ok, answer } = await reach('/account/end', { cache: 'no-store', headers: { ...placeHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
-    if (!ok) throw Object.assign(new Error('no'), { said: answer?.error || OWN_END_SAYS.lost });
+    const { ok, status, answer } = await reach('/account/end', { cache: 'no-store', headers: { ...placeHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}) });
+    if (!ok) throw Object.assign(new Error('no'), { said: answer?.error || OWN_END_SAYS.lost, status });
     return answer ?? {};
   };
   /** Does `what` with every key of the step off, and says what went wrong if it did. */
@@ -101,7 +101,7 @@ export function startOwnEnd({ says, opened }) {
     try {
       line.textContent = (await what()) ?? '';
     } catch (err) {
-      line.textContent = err.said ?? unreached(navigator.onLine);
+      line.textContent = err.status === 401 && await out() ? '' : err.said ?? unreached(navigator.onLine);
     } finally {
       for (const one of keys) one.disabled = false;
     }

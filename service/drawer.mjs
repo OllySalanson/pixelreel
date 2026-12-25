@@ -9,13 +9,13 @@
 // without its name joins the bank for every later reel (keptBank in bank.mjs). It costs
 // a few cents a picture on the service's Claude key, so it is bounded twice: so many pictures
 // a reel (DRAW), and so many a day (perDay).
-import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { PALETTE } from '../src/palette.js';
 import { DRAWN_MAX } from '../src/stage.js';
 import { namesIt, pictureFaults, trimmed } from './bank.mjs';
 import { keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { askWhole, centsOf } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { replyJson } from './try.mjs';
 import { DayCap } from './limits.mjs';
 
@@ -122,7 +122,7 @@ async function png(picture, scale = 6) {
  * stands, which it is asked to keep to. Once `given()` is true (its reel has stopped waiting
  * for it) it is not drawn again: the best drawing so far is handed over.
  */
-export function createDrawer({ client = new Anthropic({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
+export function createDrawer({ client = claudeClient({ timeout: 120_000, maxRetries: 1 }), model = 'claude-sonnet-5-5', looker = 'claude-sonnet-5-5', perDay = 200, listed = () => null, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} } = {}) {
   const cap = new DayCap({ perDay, counter, now }), system = drawerSystem();   // counted in `counter` (a Tally's, tally.mjs)
   const text = (response) => response.content.filter((block) => block.type === 'text').map((block) => block.text).join('');
 

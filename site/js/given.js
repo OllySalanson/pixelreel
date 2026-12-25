@@ -1,7 +1,7 @@
 // Make it right here: working out what someone has given the page to explain (typed,
 // pasted, dropped or chosen) and what to send the service for it. Nothing here touches the
 // page, so Node can test it, and the service reads its limits from here too (service/try.mjs).
-import { raisedIn, wordsOfDocument } from './pagewords.js';
+import { raisedIn, wordsOfDocument, wordsSaved } from './pagewords.js';
 
 /** The most a visitor may type as a request: a link, or a few words. */
 export const ABOUT_MAX = 600;
@@ -177,6 +177,17 @@ export const UNREAD_SAYS = [SAYS.video, SAYS.closed, SAYS.pdfLink];
  * one in a piece of writing, such as a meeting's transcript, is part of the writing.
  */
 export const fewWords = (words) => String(words ?? '').trim().length <= ABOUT_MAX && !String(words ?? '').trim().includes('\n');
+
+/**
+ * Some words as the notes they are: a question, or a few words, with links on lines of their own beside it is that line and each link, as the box sends a link
+ * it was given and what is asked of it; anything else is one note, as it came. With Shift and Enter before the link, "What does this page want from me?" was
+ * taken for a piece of writing, no page was opened, and nobody was told (24 Dec 2026). Two lines or more beside the links are writing: a pasted message,
+ * whose links are part of it.
+ */
+export function apartFromLinks(words) {
+  const lines = String(words ?? '').split('\n').map((line) => line.trim()).filter(Boolean), said = lines.filter((line) => !isLink(line));
+  return said.length < 2 && said.length < lines.length && fewWords(said[0]) ? lines : [words];
+}
 
 /**
  * `link` as it stood in a sentence, without the full stop, comma or bracket that is the sentence's own. A closing bracket the link opened itself
@@ -536,7 +547,7 @@ export function languageFor(preferred = [], offered = []) {
 export async function fileGiven(file, { shrink = null, parse = undefined } = {}) {
   // an empty file has no first bytes to say what it is: it is told it is empty, never to save a PDF as a PDF (odd-data hunt F7, 18 Dec 2026)
   if (!file.size) throw new GivenError(EMPTY_FILE_SAYS);
-  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head);
+  const head = new Uint8Array(await file.slice(0, 12).arrayBuffer()), kind = fileKind(head), saved = async (page) => wordsSaved(new Uint8Array(await file.arrayBuffer()), { page });
   if (kind === 'application/pdf') {
     if (file.size > PDF_MAX) throw new GivenError(SAYS.bigPdf);
     return { type: kind, file };
@@ -557,11 +568,11 @@ export async function fileGiven(file, { shrink = null, parse = undefined } = {})
   if (isPage(file)) {
     // a page saved whole is mostly its styles and scripts: as big as a PDF may be, for the words in it
     if (file.size > PDF_MAX) throw new GivenError(SAYS.long);
-    return { words: pageWords(await file.text(), parse) };
+    return { words: pageWords(await saved(true), parse) };
   }
   if (!isWriting(file)) throw new GivenError(otherSays(file, head));
   if (file.size > TEXT_MAX * 4) throw new GivenError(SAYS.long);
-  return { words: await file.text() };
+  return { words: await saved() };
 }
 
 /** A file's bytes written as base64, which is how a file goes inside JSON (with the notes it is clipped to). */

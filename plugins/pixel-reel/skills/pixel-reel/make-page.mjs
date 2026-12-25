@@ -1743,7 +1743,7 @@ const HATS = {
   pointed: ['....kk.....', '...kCCk....', '...kCCk....', '..kCCyCk...', '..kCyyyCk..', '.kCCCCCCk..', 'kkkkkkkkkkk'],
   wreath: ['.gGgGgGg.', 'gG.....Gg'],
   plume: ['..rr.', '.rRr.', '.rr..', '..k..'],
-  'nurse-cap': ['.kkkkk.', 'kwwrwwk', 'kwrrrwk', 'kkkkkkk'],
+  'nurse-cap': ['.kkkkk.', 'kwwgwwk', 'kwgggwk', 'kkkkkkk'],
   cowboy: ['....kkkkk....', '...knnknnk...', 'k..knnnnnk..k', 'knkkNNNNNkknk', '.knnnnnnnnnk.', '..kkkkkkkkk..'],
   sailor: ['...kkkkk...', '..kwwwwwk..', '.kwwwwwwwk.', '.kwwwwwwwk.', 'kweeeeeeewk', '.kkkkkkkkk.'],
   'top-hat': ['.kkkkkkk.', '.kZZZZZk.', '.kZZZZZk.', '.kAAAAAk.', 'kZZZZZZZk', 'kkkkkkkkk'],
@@ -1879,6 +1879,32 @@ const HATS = {
   'xhosa-wrap': ['...kkkkkkk...', '.kkCCkkCCkkk.', 'kCCkkCCkkCCkk', 'kkkCCkkCCkkCk', 'kCCkkkCCkkCCk', '.kwkwkwkwkwk.', '..kkkkkkkkk..'],
   'band-shako': ['....www..', '...www...', '.kkkkkkk.', '.kAAyAAk.', '.kAyyyAk.', '.kyyyyyk.', 'kkkkkkkkk']
 };
+
+/** How most of one people look, for somebody a reel gives no skin or hair (usualLook). */
+const DEEP = { skins: ['deep'], hairs: ['black'] }, BROWN = { skins: ['medium', 'deep'], hairs: ['black'] }, TAN = { skins: ['medium'], hairs: ['black'] }, FAIR = { skins: ['light', 'medium'], hairs: ['black'] };
+/** The dress of one people. A kilt, a hijab and everyday clothes go with anybody. */
+const DRESS_LOOKS = {
+  ...Object.fromEntries(['maasai', 'gele', 'agbada', 'xhosa-dress', 'kente'].map((name) => [name, DEEP])),
+  ...Object.fromEntries(['sari', 'gandhi-cap', 'chaniya-choli', 'galabeya', 'thobe', 'pharaoh', 'ancient-egyptian'].map((name) => [name, BROWN])),
+  ...Object.fromEntries(['barong', 'thai-dance', 'hula'].map((name) => [name, TAN])),
+  ...Object.fromEntries(['kimono', 'samurai', 'hanbok', 'ao-dai', 'tang-suit', 'chinese-emperor', 'rice-farmer'].map((name) => [name, FAIR]))
+};
+/** The people a label names somebody as one of. Those who look every way, as the British, Romans, South Africans and Israelis do, are left to chance, and so is a girl called Maya. */
+const NAMED_LOOKS = [
+  [/\b(?:west indian|african|nigerian|ghanaian|kenyan|ugandan|tanzanian|ethiopian|somali|sudanese|congolese|rwandan|senegalese|zimbabwean|zulu|xhosa|yoruba|maasai|caribbean|jamaican|haitian|barbadian|windrush|aboriginal)s?\b/i, DEEP],
+  [/\b(?:indian|pakistani|bengali?|bangladeshi|punjabi|tamil|sri lankan|egyptian)s?\b/i, BROWN],
+  [/\b(?:nepali|nepalese|sherpa|thai|filipino|filipina|indonesian|malay|hawaiian|samoan|polynesian|m[a\u0101]ori|aztec|mayan|inca|native american)s?\b/i, TAN],
+  [/\b(?:chinese|japanese|korean|mongol|mongolian|tibetan|vietnamese|inuit)s?\b/i, FAIR]
+];
+/**
+ * The look that goes with somebody's dress or the people their label names, or null: by chance alone nearly half were pale, and a Maasai
+ * herder was blond and so was an Egyptian baker (24 Dec 2026). Whoever is described is drawn as described, whatever they wear.
+ */
+function usualLook({ wears, label }) {
+  if (Object.hasOwn(DRESS_LOOKS, wears ?? '')) return DRESS_LOOKS[wears];
+  const says = String(label ?? '').replace(/\bsouth africans?\b/gi, '');
+  return NAMED_LOOKS.find(([people]) => people.test(says))?.[1] ?? null;
+}
 
 /**
  * What a person can wear, which says what they do: the colours of their top (C), trousers or
@@ -5943,9 +5969,9 @@ const THINGS = {
       '.kkkkkkkkkkbbkkkkk.........',
       '.kwwwwwwwwwwwwwwwwkk.......',
       '.kwwwwwwwwwwwwwwwwkbk......',
-      '.kwwwwwwrrwwwwwwwwkbbk.....',
-      '.kwwwwwrrrrwwwwwwwkbbbk....',
-      '.kwwwwwwrrwwwwwwwwkkkkkkk..',
+      '.kwwwwwwggwwwwwwwwkbbk.....',
+      '.kwwwwwggggwwwwwwwkbbbk....',
+      '.kwwwwwwggwwwwwwwwkkkkkkk..',
       '.kwwwwwwwwwwwwwwwwwwwwwwk..',
       '.kyyyyyyyyyyyyyyyyyyyyyyyk.',
       '.kgggyyygggyyygggyyygggyyk.',
@@ -5959,10 +5985,10 @@ const THINGS = {
   hospital: {
     group: 'Health', says: 'a hospital or a doctors’ surgery',
     rows: [
-      '..........kkkkkk..........',
-      '..........kwrrwk..........',
-      '..........krrrrk..........',
-      '..........kwrrwk..........',
+      '.........kkkkkkkk.........',
+      '.........kbwbbwbk.........',
+      '.........kbwwwwbk.........',
+      '.........kbwbbwbk.........',
       'kkkkkkkkkkkkkkkkkkkkkkkkkk',
       'kwwwwwwwwwwwwwwwwwwwwwwwwk',
       'kwwkkkwwkkkwwwwkkkwwkkkwwk',
@@ -6983,7 +7009,7 @@ const ONLY = Object.freeze({
   server: 'a computer', bank: 'for money', bed: 'to sleep in'
 });
 
-return { PEOPLE, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
+return { PEOPLE, DRESS_LOOKS, usualLook, WEARS, outfitOn, personRows, TOPS, LEGS, THINGS, THING_GROUPS, ONLY };
 })();
 
 __m['palette.js'] = (() => {
@@ -7296,7 +7322,7 @@ const AIR = 62;
 const PLACES = {
   home: 'Indoors at home: a wall, a window and a wooden floor.',
   office: 'An office: a big window over the town, and a carpet.',
-  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a red cross, and a clean floor.',
+  surgery: 'A doctors\u2019 surgery or a hospital: a pale wall with a green first aid sign, and a clean floor.',
   shop: 'Inside a shop: shelves of goods along the back.',
   school: 'A classroom: a blackboard and a wooden floor.',
   kitchen: 'A kitchen: tiles, cupboards and a worktop along the back.',
@@ -7987,8 +8013,9 @@ function place(px, kind, { moon, sun }) {
     px.rect('#5d6f86', 0, GROUND, W, H - GROUND); px.rect('#4f5f74', 0, GROUND, W, 2);
   } else if (kind === 'surgery') {
     px.rect('#d7eee6', 0, 0, W, GROUND); px.rect('#bfe0d4', 0, GROUND - 26, W, 26); px.rect('#9fcbbb', 0, GROUND - 27, W, 1);
-    // the red cross on the right of the wall, clear of anything up high in the middle
-    px.rect(INK, 252, 12, 24, 24); px.rect(LIGHT, 253, 13, 22, 22); px.rect(RED, 261, 16, 6, 16); px.rect(RED, 256, 21, 16, 6);
+    // the first aid sign on the right of the wall, clear of anything up high in the middle: white on green, as a red cross on
+    // white is the Red Cross's own, by law, and means nobody may attack whoever bears it
+    px.rect(INK, 252, 12, 24, 24); px.rect('#2f9a4a', 253, 13, 22, 22); px.rect(LIGHT, 261, 16, 6, 16); px.rect(LIGHT, 256, 21, 16, 6);
     px.rect(INK, 22, 12, 46, 30); px.rect('#c8925a', 23, 13, 44, 28);
     for (const [x, y, c] of [[27, 16, LIGHT], [44, 17, '#ffe08a'], [30, 28, '#8fd3ff'], [48, 29, LIGHT]]) px.rect(c, x, y, 13, 9);
     px.rect('#e9ecef', 0, GROUND, W, H - GROUND); px.rect('#c9ced6', 0, GROUND, W, 2);
@@ -8379,6 +8406,7 @@ function layout(t, p, times, drawn, still = false) {
       delete th.put;   // up out of the chair, or the bed
       const k = Math.min(1, (t - at) / 1.6), to = SPOTS[m.to];
       th.walking = k < 1;
+      th.way = [th.x, to];
       th.x = Math.round(th.x + (to - th.x) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2));
       // on the way left, what has a front of its own turns to face it, and nothing else is turned round: a 2 from the bank
       // walked in back to front, and a sheep, which faces left already, walked backwards (reels-judged F7, 23 Dec 2026)
@@ -9807,10 +9835,13 @@ function staged(t, px, stage, drawn) {
   return { still, p, times, things, sky: { moon: !brings(p, 'moon'), sun: !brings(p, 'sun'), drawn }, glide: p.opens && !still ? gliding(t, p.place, things, drawn) : null };
 }
 
+/** How far the dark behind a title's words goes on under them, in picture pixels. */
+const SHADE_UNDER = 7;
+
 /**
  * Draws stage `p` at time t, with `look(thing, i)` giving a person's colours (personLook in
  * pictures.js) and `drawn` the reel's own drawings by name.
- * One with a `shade` has a title's words over it: that many rows from the top are dark, behind its things, and it has no labels.
+ * One with a `shade` has a title's words over it: that many rows from the top are dark, and it has no labels.
  */
 function drawStage(t, px, stage, look = () => null, drawn = {}) {
   const now = staged(t, px, stage, drawn), { still, p, things, sky, glide } = now, by = glide?.place ?? 0, shot = shotAt(t, px, stage, look, drawn, still);
@@ -9820,8 +9851,13 @@ function drawStage(t, px, stage, look = () => null, drawn = {}) {
   if (by) { drawPlace(px, p.place, calm, { ...sky, strip: by < 0 ? [px.W + by, px.W] : [0, by] }); px.shift(by, 0, () => drawPlace(px, p.place, calm, sky)); }
   else if (lift) px.view({ k: 1, x: 0, y: -lift }, () => drawPlace(px, p.place, calm, { ...sky, under: lift }));
   else drawPlace(px, p.place, calm, sky);
+  const act = () => px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  // whoever only reaches the dark is in front of it; where anything stands as high as the words, all of it that high is behind them
+  const behind = stage.shade && [...things.values()].some((th) => th.top < stage.shade - SHADE_UNDER);
+  if (behind) px.clip([[0, 0, px.W, stage.shade]], act);
   if (stage.shade) { px.rect('rgba(11, 18, 32, 0.8)', 0, 0, px.W, stage.shade); px.rect(GOLD, 0, stage.shade, px.W, 1); }
-  px.view(shot, () => drawActed(t, px, stage, now, look, drawn, stage.lasts ? shot : null));
+  if (behind) px.clip([[0, stage.shade + 1, px.W, px.H - stage.shade - 1]], act);
+  else act();
 }
 
 /** How often a scene is looked at to tell how much of the picture it takes, in seconds. */
@@ -9904,7 +9940,13 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   drawDeeds(t, px, p, times, things, false, { look, drawn, still });
 
   // the labels, each as big as fits between its neighbours and inside the picture
-  const shown = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  const named = [...things.values()].filter((th) => (stage.shade ? false : th.label) && t >= th.from + 0.5 && th.gone === Infinity && th.pose.labelled || isNamedCard(t, th));
+  // one on its way past another goes without its label until it is clear of it: both had to shrink and break onto two
+  // lines as they met, and a girl walking past a giraffe was named "Year Zoo 4" (24 Dec 2026)
+  const level = (th) => th.base ?? th.feet, between = (x, [a, b]) => x > Math.min(a, b) && x < Math.max(a, b);
+  const wide = (th) => (th.label ? px.textW(th.label, labelSize(px, th.label, SPOT_WIDTH * 2 - 6)) : th.w) + 6;
+  const passes = (th) => th.walking && !isNamedCard(t, th) && named.some((o) => o !== th && level(o) === level(th) && between(o.x, th.way) && Math.abs(o.x - th.x) < Math.max(wide(o), wide(th)));
+  const shown = named.filter((th) => !passes(th));
   for (const th of shown) {
     const near = shown.filter((o) => o !== th && (o.base ?? o.feet) === (th.base ?? th.feet)).map((o) => Math.abs(o.x - th.x));
     const edges = [2 * (th.x - LABEL_MARGIN), 2 * (px.W - th.x - LABEL_MARGIN)];
@@ -9972,7 +10014,7 @@ function drawActed(t, px, stage, { still, p, times, things, sky, glide }, look, 
   });
 }
 
-return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, stainLost, stainOn, countSays, drawStage, shotOf };
+return { GROUND, AIR, PLACES, PLACE_SIZE, isPlaceDrawing, isPlaceName, SKY, openingStage, SPOTS, SIZES, CAST, MOVES, BRINGS, TAKES, takenBy, leftBy, WEATHER, weatherOf, LIQUIDS, liquidOf, STAINS, stainOf, LINES, lineOf, MARKS, STAGE_MAX, isThingName, nearestThing, drawingOf, thingWidth, crowded, OWN_MAX, DRAWN_MAX, dayNamed, stageProblems, drawingsProblems, moveTimes, stillSo, arrivals, carriedOn, GOES, isSomeone, isBlankCard, stainLost, stainOn, countSays, SHADE_UNDER, drawStage, shotOf };
 })();
 
 __m['grave.js'] = (() => {
@@ -9983,7 +10025,7 @@ __m['grave.js'] = (() => {
 const { ICONS } = __m['icons.js'];
 const { PEOPLE } = __m['library.js'];
 const { PALETTE } = __m['palette.js'];
-const { drawingOf } = __m['stage.js'];
+const { drawingOf, isBlankCard } = __m['stage.js'];
 
 /** How a reel is to be told, as its writer says: as any reel is, calmly (calmPicture) or with the quiet pictures alone (quietPicture). */
 const TONES = ['plain', 'calm', 'grave'];
@@ -10009,8 +10051,21 @@ const wordsOf = (scene) => [scene?.say, scene?.caption, scene?.title].filter((te
 
 /** Words for long ago; a year before Christ; and a king or queen by number. */
 const LONG_AGO = /\b(?:medieval|middle ages|ancient|romans?|vikings?|tudors?|victorians?|pharaohs?|aztecs?|behead\w*|guillotin\w*|1?\d(?:st|nd|rd|th)[ -]centur(?:y|ies))\b/i, BEFORE_CHRIST = /\b\d+ ?(?:BC|BCE|AD)\b|\bAD ?\d/, REGNAL = /\b(?:Henry|Edward|Richard|Charles|James|George|Louis|William|Catherine|Philip|Rameses) (?:I|II|III|IV|V|VI|VII|VIII|IX|X|XIV|XVI)\b/;
+/**
+ * What says that a number is no year: money, part of a longer number, a helpline ("1300 555 018"), a time ("at 1400"), how much or how far, and how many, but where it says when ("In
+ * 1864 children worked here"). "It killed 1500" was the year 1500, so an earthquake of this week was old history, and its film ticked and cheered (24 Dec 2026).
+ */
+const PART_BEFORE = /(?:[\u00a3$\u20ac] ?|\d[.,]|\d{3,} |\bat )$/, PART_AFTER = /^(?:[.,]\d|[ -]\d{3}(?!\d)|[\u00b0%]| ?(?:mph|km|kg|mg|ml|cm|mm|kwh|[mgl])\b| (?:square |cubic )?(?:miles?|metres?|meters?|kilometres?|kilometers?|feet|foot|yards|inches|tonnes?|tons?|kilos?|grams?|litres?|liters?|degrees|calories|watts|volts|pounds|dollars|euros|pence)\b| (?:a|an|per|each|every) (?:hour|day|week|month|year|person|night)\b)/i;
+const WHEN = /\b(?:in|since|until|till|during) $/i;
+const MANY_BEFORE = /\b(?:kill(?:s|ed|ing)?|drown(?:s|ed)?|claim(?:s|ed)?|injur(?:es|ed)|hurt|wound(?:s|ed)|carr(?:y|ies|ied|ying)|costs?|weigh(?:s|ed)?|holds?|more than|less than|fewer than|at least|at most|up to|over|nearly|almost|another|some|only|an extra) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another) )?$/i;
+const MANY_AFTER = /^ (?:people|men|women|children|soldiers|passengers|lives|of|died|dead|deaths|drowned|(?:were|are) (?:killed|dead|hurt|injured|wounded|missing)|years|months|weeks|days|hours|minutes|seconds|times|cars|homes|houses|containers|ships|words|pages|jobs|animals|species|others|more)\b/i;
+
 /** Every year `text` says. */
-const yearsIn = (text) => [...text.matchAll(/\b(1\d{3}|20[0-2]\d)s?\b(?! (?:people|men|women|children|soldiers|passengers|lives|of ))/g)].map((m) => Number(m[1]));
+const yearsIn = (text) => [...text.matchAll(/\b(?:1\d{3}|20[0-2]\d)(?=s?\b)/g)].filter(({ index }) => {
+  const before = text.slice(Math.max(0, index - 40), index), after = text.slice(index + 4, index + 40);
+  if (/^s\b/.test(after)) return !PART_BEFORE.test(before);
+  return !PART_BEFORE.test(before) && !PART_AFTER.test(after) && (WHEN.test(before) || !(MANY_BEFORE.test(before) || MANY_AFTER.test(after)));
+}).map(({ 0: said }) => Number(said));
 
 // ---------- who is a real person ----------
 
@@ -10135,6 +10190,7 @@ const DEATHS = new RegExp([
   '\\b(?:killed|killing|claimed|deaths? of|cost)\\b[^.!?]{0,40}\\b(?:people|men|women|children|soldiers|civilians|passengers|lives|thousands|millions?|hundreds)\\b',
   `\\b(?:people|men|women|children|fans|workers|crew|passengers|pupils|families|them|\\d{2,}|${NUMBERS})\\b[^.!?]{0,50}\\b(?:(?:never|not|didn't|n't) (?:make it|made it|come|came|get|got|go|went|returned?|reach(?:ed)?)\\b[^.!?]{0,20}(?:home|back|out|shore|returned?|again)|never (?:returned|came home))\\b|\\b(?:\\d{2,}|${NUMBERS}) (?:people |children )?were crushed(?=[.!?,;]|$| to death)`,
   `\\b(?:lives were lost|(?:${NUMBERS}|all|both|everyone|everybody)\\b[^.!?]{0,30}\\bwere (?:all |both )?(?:lost|killed))\\b|\\b(?:${NUMBERS}) (?:[a-z]+ ){0,3}(?:died|perished)\\b`,
+  '\\bkill(?:s|ed|ing) (?:(?:about|around|over|nearly|almost|some|up to|more than|at least|another|an estimated) )?\\d[\\d,]*(?![\\d%]|[.,]\\d)(?: (?:million|thousand|hundred))?(?=[.!?,;]|$| (?:in(?! (?:every|each|an? hundred|a thousand)\\b)|on|and|that|when|here|there)\\b)',
   '\\bwere (?:\\w+ly |all |both )?(?:executed|killed|shot|stabbed|drowned|burned alive|buried alive)\\b',
   '\\bshot dead (?:\\w+[ -]){0,2}(?:\\d+|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\w+teen|\\w+ty(?:-\\w+)?|dozens|hundreds|of them)\\b',
   '\\b(?:most|many|more|some|few|half|all) (?:of (?:them|us|those) |people [^.!?]{0,20})?died\\b'
@@ -10256,9 +10312,37 @@ function calmPicture(p) {
 // ---------- the quiet pictures ----------
 
 const BACK = '#10141d', INKY = '#05070b', PALE = '#d9d6cc', SOFT = '#9aa1ad';
-/** The things a grave scene may have in it, by name: what stands still and says what happened, or remembers it. */
-const QUIET = new Set(['candle', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'gravestone', 'war-memorial', 'poppy', 'flower', 'wreath', 'star-of-david', 'letter', 'document', 'scroll', 'book', 'newspaper', 'photo', 'picture-frame', 'suitcase', 'shoe', 'statue', 'ocean-liner', 'church']);
+/**
+ * The things a grave scene may have in it, by name: what stands still and says what happened, or remembers it, of every faith alike. Each was looked at by eye
+ * in the dark: `ruins` are a Roman temple's, `box-of-belongings` is for leaving an office and `cross` is a wrong mark, so none of them is here.
+ */
+const QUIET = new Set(['candle', 'lantern', 'map', 'globe', 'railway-track', 'barbed-wire', 'gate', 'fence', 'wire-fence', 'prison', 'shackles', 'chain',
+  'gravestone', 'grave-flower', 'war-grave', 'war-memorial', 'poppy', 'flower', 'wreath', 'ribbon', 'aids-ribbon', 'bell', 'statue',
+  'letter', 'document', 'scroll', 'petition', 'book', 'diary', 'law-book', 'newspaper', 'photo', 'picture-frame', 'calendar', 'clock', 'scales-of-justice', 'courthouse',
+  'suitcase', 'shoe', 'key', 'old-key', 'house', 'broken-house', 'rubble', 'tent', 'refugee-camp', 'school', 'potato-plant', 'olive-tree', 'olive-branch',
+  'ocean-liner', 'ship', 'sailing-ship', 'boat', 'church', 'mosque', 'synagogue', 'hindu-temple', 'gurdwara', 'pagoda',
+  'star-of-david', 'crescent-and-star', 'crucifix', 'bible', 'quran', 'torah-scroll', 'menorah', 'prayer-beads']);
 const isQuiet = (name) => QUIET.has(name) || /^map-of-|-map$/.test(name ?? '');
+/** How many of a scene's things a grave scene shows as pictures, and how many as their words alone. */
+const shownIn = (scene) => { const things = (scene?.picture?.things ?? []).filter((th) => th?.is !== 'reelie'), pictures = things.filter((th) => isSomebody(th?.is) || isQuiet(th?.is)).length; return { pictures, words: things.length - pictures }; };
+/**
+ * Reel `after`, whose pictures somebody looked at and changed since it was `before` (the swapper, the critic), with each grave scene that lost by it as
+ * it was: a suitcase became a refugee camp and a fence a barricade, which such a scene did not show, and words stood there alone. It
+ * had happened in 43 of 86 dark trial cartoons (24 Dec 2026). The same reel where none lost.
+ */
+function stillKept(before, after) {
+  if (after === before || !Array.isArray(after?.scenes)) return after;
+  const grave = graveScenes(after), drawings = { ...(after.drawings ?? {}) };
+  const scenes = after.scenes.map((scene, i) => {
+    const was = before?.scenes?.[i];
+    if (!grave[i] || was?.picture?.type !== 'stage' || scene.picture === was.picture) return scene;
+    const [then, now] = [shownIn(was), shownIn(scene)];
+    if (scene.picture?.type === 'stage' && now.pictures >= then.pictures && now.words <= then.words) return scene;
+    for (const { is } of was.picture.things ?? []) if (Object.hasOwn(before.drawings ?? {}, is)) drawings[is] = before.drawings[is];
+    return { ...scene, picture: was.picture };
+  });
+  return scenes.every((scene, i) => scene === after.scenes[i]) ? after : { ...after, scenes, ...(Object.keys(drawings).length ? { drawings } : {}) };
+}
 const CHILD = new Set(['girl', 'boy', 'baby', 'children']);
 /** A candle, lit: the one thing every grave reel has to hand. */
 const CANDLE = {
@@ -10271,6 +10355,18 @@ const channels = (hex) => { const h = hex.length === 4 ? [...hex.slice(1)].map((
 const mixed = (a, b, k) => { const [x, y] = [channels(a), channels(b)]; return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('')}`; };
 /** A colour with most of its brightness of colour gone, as an old photograph is. */
 const faded = (hex) => { const [r, g, b] = channels(hex), v = Math.round(r * 0.3 + g * 0.59 + b * 0.11).toString(16).padStart(2, '0'); return mixed(mixed(hex, `#${v}${v}${v}`, 0.72), PALE, 0.12); };
+/** How light a colour is, and how far one stands off the backdrop, from 1 (not at all) to 21, as the web's rules for contrast count it. */
+const light = (hex) => { const [r, g, b] = channels(hex).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const offBack = (hex) => (Math.max(light(hex), light(BACK)) + 0.05) / (Math.min(light(hex), light(BACK)) + 0.05);
+/** Colour `hex`, faded, and lightened towards a pale one of its own until it stands off the backdrop by `least`: a blue stays blue. */
+const lifted = (hex, least) => { const pale = mixed(hex, '#ffffff', 0.7); let c = faded(hex); for (let i = 0; offBack(c) < least && i < 40; i++) c = mixed(c, pale, 0.08); return c; };
+/** The colours of a drawing's `rows` in the dark, by letter: faded, and light enough to be seen: what most of it is drawn in the most, and its outline the least, though a church's cross is nothing else. The Star of David was slate on near black, and looked defaced (24 Dec 2026). */
+function darkColours(rows, colourOf) {
+  const count = {};
+  for (const ch of rows.join('')) if (ch !== '.' && ch !== ' ') count[ch] = (count[ch] ?? 0) + 1;
+  const outline = (ch) => light(colourOf(ch)) < 0.02, [main] = Object.keys(count).filter((ch) => !outline(ch)).sort((a, b) => count[b] - count[a]);
+  return Object.fromEntries(Object.keys(count).map((ch) => [ch, lifted(colourOf(ch), outline(ch) ? 2 : ch === main ? 4.5 : 3)]));
+}
 
 /** Somebody said to have died, themselves: "he was shot", never "his brother was shot" or "he heard that people had died". */
 const DIED = '(?:died|was (?:\\w+ly )?(?:shot|killed|murdered|assassinated|executed|hanged)|took (?:his|her) own life)\\b';
@@ -10311,9 +10407,8 @@ function quietThing({ is, label }, drawn, people) {
   if (isSomebody(is)) return { rows: PEOPLE.person.rows, colours: { F: FIGURE, C: FIGURE, T: FIGURE }, small: CHILD.has(is), ...name };
   if (is === 'candle') return { ...CANDLE, ...name };
   const drawing = isQuiet(is) ? drawingOf(is, drawn) ?? (Object.hasOwn(ICONS, is) ? { rows: ICONS[is] } : null) : null;
-  if (!drawing?.rows) return name.label ? name : null;
-  const letters = new Set(drawing.rows.join(''));
-  return { rows: drawing.rows, colours: Object.fromEntries([...letters].filter((ch) => ch !== '.' && ch !== ' ').map((ch) => [ch, faded(drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE)])), ...name };
+  if (!drawing?.rows || isBlankCard({ drawing })) return name.label ? name : null;   // a map nobody has drawn (Wales, for Aberfan) is its name, not an empty white square
+  return { rows: drawing.rows, colours: darkColours(drawing.rows, (ch) => drawing.colours?.[ch] ?? PALETTE[ch] ?? PALE), ...name };
 }
 
 /**
@@ -10389,7 +10484,7 @@ function quiet(t, px, q) {
   if (q.candle) put(CANDLE, W / 2, H - 8, H - 8 - foot - (q.sub ? 36 : 6) >= 66 ? 3 : 2, 1);
 }
 
-return { TONES, REAL_MAX, tidySaid, FIGURE, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
+return { TONES, REAL_MAX, tidySaid, FIGURE, yearsIn, namesOf, greyItem, drawsNobody, moods, graveScenes, nobodyIn, calmPicture, QUIET, stillKept, offBack, mourned, toldAs, toldBy, realIn, quietPicture, quiet };
 })();
 
 __m['drawn.js'] = (() => {
@@ -10843,8 +10938,8 @@ const { bustOf } = __m['busts.js'];
 const { FIGURE } = __m['grave.js'];
 const { ICON_SIZE, ICONS } = __m['icons.js'];
 const { PALETTE } = __m['palette.js'];
-const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } = __m['library.js'];
-const { drawingOf, drawStage, stageProblems } = __m['stage.js'];
+const { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } = __m['library.js'];
+const { drawingOf, drawStage, SHADE_UNDER, stageProblems } = __m['stage.js'];
 const { drawn: drawnAnswer, drawnProblems, DRAWN } = __m['drawn.js'];
 const { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } = __m['demos.js'];
 
@@ -10947,7 +11042,7 @@ function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
@@ -10960,11 +11055,15 @@ function title(t, px, p, drawn = {}) {
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
 }
 
-/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
-function nameOver(t, px, name, { y: rest, size }) {
+/**
+ * A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). Over a picture with nothing dark put behind
+ * them (`bare`) they have a dark line all round, not on one side only: a pale sky is as light as gold.
+ */
+function nameOver(t, px, name, { y: rest, size }, bare = false) {
   const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(name, W / 2, y + 2, size, INK, 'center');
-  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  if (bare) px.ringed(name, W / 2, y, size, GOLD, 'center', INK);
+  else px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -11491,6 +11590,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
@@ -11521,7 +11621,7 @@ function samePeople(pictures, says = [], you = null, named = () => false) {
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -11544,7 +11644,8 @@ function stageLook(th) {
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const skin = th.skin ?? th.known?.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
+  const usual = th.known?.usual ?? usualLook(th), skins = usual?.skins ?? Object.keys(SKINS);
+  const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
@@ -11562,7 +11663,7 @@ function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] 
 /** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
 function wholePicture(t, px, p) {
   drawnAnswer(t, px, p);
-  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }), true);
 }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */
@@ -11911,16 +12012,17 @@ function tellingWords(label) {
  * A letter takes one beat, the gap between words a little, and a comma or a full stop a
  * pause, which is close to how a steady narrator spends the time. A figure takes the beats of the words it is said in, and
  * the point in "8.45" is no full stop: counted as five letters, "3,215" had every picture after it in early (24 Dec 2026).
+ * `beats` is what the word itself takes, and `pause` what is rested after it.
  */
 function wordsOf(say) {
   const words = [];
   let beats = 0;
   // letters of any alphabet: a word with an accent in it is one word, and so is a number with commas in it
   for (const { index, 1: sign, 2: word, 3: after } of String(say ?? '').matchAll(/([£$€]?)((?:\p{N}{1,3}(?:,\p{N}{3})+(?!\p{N})|\d+)(?:[.:]\d+)*[\p{L}\p{N}]*|[\p{L}\p{N}'’]+)([^\p{L}\p{N}'’£$€]*)/gu)) {
-    words.push({ word, at: beats, from: index });
-    beats += word.replace(/^\d[\d,.:]*/, figuresSaid).length + (sign ? ' pounds'.length : 0) + (after.startsWith('%') ? ' per cent'.length : 0) + 0.6;
-    if (/[.!?]/.test(after)) beats += 7;
-    else if (/[,;:]|\s-\s/.test(after)) beats += 3.5;
+    const own = word.replace(/^\d[\d,.:]*/, figuresSaid).length + (sign ? ' pounds'.length : 0) + (after.startsWith('%') ? ' per cent'.length : 0) + 0.6;
+    const pause = /[.!?]/.test(after) ? 7 : /[,;:]|\s-\s/.test(after) ? 3.5 : 0;
+    words.push({ word, at: beats, from: index, beats: own, pause });
+    beats += own + pause;
   }
   return words.map((w) => ({ ...w, at: beats ? w.at / beats : 0 }));
 }
@@ -12041,7 +12143,7 @@ function withNames(p, say) {
   return named.length ? { ...p, named } : p;
 }
 
-return { LEAD, wordTimes, spokenWords, spokenAt, seenFor, withNames };
+return { LEAD, wordsOf, wordTimes, spokenWords, spokenAt, seenFor, withNames };
 })();
 
 __m['transitions.js'] = (() => {

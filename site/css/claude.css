@@ -23,27 +23,6 @@
 .chat-reel { position: relative; overflow: hidden; }
 .chat .poster { --cast: transparent; --foot: 0.8rem; }
 @keyframes chat-in { from { opacity: 0; transform: translateY(14px); } }
-/* the answer as it would have been: lines and lines of it. Then Reelie rolls over them, and what is left behind is a reel. So
-   there is something in the chat from the very first moment; and where nothing may move, only the reel */
-.chat-wall, .chat-ball { display: none; position: absolute; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .chat-wall { display: flex; flex-direction: column; justify-content: space-between; inset: 0; padding: 0.35rem 0 0.6rem; background: var(--card); animation: chat-wall 1.25s 1s steps(20) both; }
-  html:not([data-motion="off"]) .chat-ball { display: block; top: 50%; left: 0; animation: chat-ball 1.25s 1s steps(20) both; }
-}
-.chat.is-early :is(.chat-wall, .chat-ball, .chat-ball svg) { animation-play-state: paused !important; }
-@media print { .chat-reel > :is(.chat-wall, .chat-ball) { display: none !important; } }
-.chat-wall i { height: 0.55rem; background: var(--ink-soft); opacity: 0.45; }
-.chat-wall i:nth-child(2) { width: 94%; }
-.chat-wall i:nth-child(3) { width: 98%; }
-.chat-wall i:nth-child(4) { width: 58%; }
-.chat-wall i:nth-child(6) { width: 91%; }
-.chat-wall i:nth-child(7) { width: 96%; }
-.chat-wall i:nth-child(9) { width: 40%; }
-.chat-ball svg { display: block; animation: chat-roll 0.6s 1s steps(4) 3; }
-@keyframes chat-wall { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 0 100%); } }
-@keyframes chat-ball { from { transform: translate(-110%, -50%); } to { left: 100%; transform: translate(10%, -50%); } }
-@keyframes chat-roll { to { transform: rotate(360deg); } }
-
 /* its box, with the next question written in it, and a key to send it */
 .chat-box { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.35rem 0.75rem; width: calc(100% - 2.2rem); min-height: 3.25rem; margin: 1rem 1.1rem 1.1rem; padding: 0.35rem 0.4rem 0.35rem 0.9rem; border: 2px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; font-size: 1.0625rem; font-weight: 600; line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; }
 .chat-foot, .chat-asks { display: grid; }

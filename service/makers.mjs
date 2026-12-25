@@ -3,7 +3,7 @@
 // makes the reels kept ready on a Claude Code login (scripts/ready.mjs): so the two make reels
 // alike from the same settings, and a reel the command makes has the print the service looks
 // for (printOf in saved.mjs).
-import { createBank, keptBank, meanings, readTwoMeanings } from './bank.mjs';
+import { bankOnceAsked, keptBank, meanings, readTwoMeanings } from './bank.mjs';
 import { PICTURE_MODES } from './mcp.mjs';
 import { limitSet, SearchAllowance } from './limits.mjs';
 import { createRefresh, REFRESH_HOURS } from './refresh.mjs';
@@ -11,9 +11,9 @@ import { DAY } from './tally.mjs';
 
 /**
  * The reel makers, from `env` (the settings: process.env, or the live service's own, for
- * scripts/ready.mjs): { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, searchesPerDay }. Each of the
+ * scripts/ready.mjs): { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, searchesPerDay, ready }. Each of the
  * nine is null where it is off, or could not be made, which `log` is told (no credential for
- * the Claude API, most likely). `store` is where the pictures drawn here are kept (keptBank).
+ * the Claude API, most likely). `ready()` does ahead what the first reel would wait for (the bank read, and the hints' lookup), for whoever has a moment. `store` is where the pictures drawn here are kept (keptBank).
  * `client(stage)`, if given, is what the critic, the swapper, the matcher, the picker, the drawer, the writer and the fact check each ask Claude
  * through ('critic', 'swapper', 'matcher', 'picker', 'drawer', 'writer', 'facts'); otherwise each asks the Claude API with the
  * service's key. `fetch` is what another writer asks OpenRouter with (otherWriter). `spend(cents, { reel })` is told what each
@@ -35,7 +35,7 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
   // The picture bank hands every reel the pictures its stages name that the player lacks (bank.mjs):
   // the ones in bank/, and the ones drawn here, which are kept in the store beside the reels.
   // It asks the store which pictures are kept once the service answers: every reel that needs it waits for that, nobody else.
-  const banked = pictures === 'stage' ? createBank() : null;   // the bank's own pictures, and those drawn here as they are read (keptBank)
+  const banked = pictures === 'stage' ? bankOnceAsked() : null;   // the bank's own pictures, and those drawn here as they are read (keptBank)
   const bank = banked ? keptBank(store, banked, { log }) : null;
   let critic = null;
   if (pictures === 'stage' && env.PIXELREEL_CRITIC !== '0') {
@@ -120,14 +120,14 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
     }
   }
   // Make it right here: off unless asked for, because each reel it writes is paid for
-  let writer = null, refresh = null;
+  let writer = null, refresh = null, hints = null;
   // each search is paid for (about a cent), so everyone's together are capped in a day; 0 turns searching off
   const searchesPerDay = limitSet(env, 'PIXELREEL_SEARCHES_PER_DAY', 100, log);
   if (env.PIXELREEL_TRY === '1') {
     try {
       const { createWriter, eitherWriter } = await import('./writer.mjs');
       const searches = searchesPerDay ? new SearchAllowance({ perDay: searchesPerDay, counter: counter('searches') }) : null;
-      const hints = banked ? await writerHints(env, { bank: banked, asks, spend, counter, log }) : null;
+      hints = banked ? await writerHints(env, { bank: banked, asks, spend, counter, log }) : null;
       writer = createWriter({ ...asks('writer'), model: env.PIXELREEL_TRY_MODEL || undefined, effort: env.PIXELREEL_TRY_EFFORT || undefined, pictures, draws: Boolean(drawer), log, searches, hints, onKept: (told) => refresh?.used(told) });
       const claude = writer;
       // PIXELREEL_WRITER=openrouter:<model> has another writer, through OpenRouter, write what it may, and Claude the rest
@@ -178,7 +178,11 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
       log(`no line of a reel can be changed: ${err.message}`);   // no credential for the Claude API, most likely
     }
   }
-  return { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay };
+  const ready = async () => {
+    await bank?.ready();
+    hints?.ready();
+  };
+  return { pictures, critic, bank, swapper, matcher, picker, drawer, writer, refresh, facts, lines, searchesPerDay, ready };
 }
 
 /**
@@ -187,14 +191,17 @@ export async function reelMakers(env, { store, log = () => {}, client = null, fe
  * day, about a twentieth of a US cent a reel, waited for at most PIXELREEL_HINTS_WAIT_MS (CHOOSE_WAIT_MS, a second),
  * then the bank's own lookup on the visitor's words, free and in a few milliseconds. PIXELREEL_HINTS=lookup is the
  * lookup alone, as is any service without a credential for the Claude API. `bank` is createBank's, whose find
- * answers at once (keptBank's waits on the store): the lookup knows its pictures as the service wakes, so one drawn
- * here since is found by name, as ever, but never named.
+ * answers at once (keptBank's waits on the store): the lookup knows its pictures as it is first asked, or hints.ready() is, so
+ * one drawn here since is found by name, as ever, but never named.
  */
 export async function writerHints(env, { bank, asks = () => ({}), spend = () => {}, counter = () => null, log = () => {} }) {
   if (env.PIXELREEL_HINTS === '0') { log('the writer is told no pictures the bank has that fit its reel (PIXELREEL_HINTS=0)'); return null; }
   if (env.PIXELREEL_HINTS && env.PIXELREEL_HINTS !== 'lookup') log(`PIXELREEL_HINTS: "${env.PIXELREEL_HINTS}" is not 0 or lookup; Claude Haiku and the bank's own lookup choose the pictures that fit a reel`);
   const { chooserNames, createChooser, createHints, createLookUp } = await import('./hints.mjs');
-  const lookUp = createLookUp(bank.things(), { find: (wanted) => bank.find(wanted), senses: (wanted) => bank.senses(wanted), twoMeanings: readTwoMeanings() });
+  // put together the first time it is asked, or once nobody is waiting (hints.ready): every picture's words are half a second's work, which held up a service that was waking
+  let made = null;
+  const looker = () => (made ??= createLookUp(bank.things(), { find: (wanted) => bank.find(wanted), senses: (wanted) => bank.senses(wanted), twoMeanings: readTwoMeanings() }));
+  const lookUp = Object.assign((...asked) => looker()(...asked), { oneMeaning: (words) => looker().oneMeaning(words) });
   let choose = null;
   if (env.PIXELREEL_HINTS !== 'lookup') {
     try {
@@ -210,7 +217,7 @@ export async function writerHints(env, { bank, asks = () => ({}), spend = () => 
   } else log('the bank\'s own lookup alone chooses the pictures that fit a reel (PIXELREEL_HINTS=lookup)');
   // how long a writer waits for Claude Haiku, which its visitor waits too: the command that makes the reels kept ready, which nobody waits for, waits longer (scripts/ready.mjs)
   const wait = Number(env.PIXELREEL_HINTS_WAIT_MS) || undefined;
-  return createHints({ lookUp, choose, wait });
+  return Object.assign(createHints({ lookUp, choose, wait }), { ready: () => { looker(); } });
 }
 
 /**

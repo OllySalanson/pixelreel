@@ -13,8 +13,8 @@ import { EachDay, KEPT_PER_HOUR, Pause, RateLimit } from '../service/limits.mjs'
 import { Money } from '../service/money.mjs';
 import { BusyError, HANDED, NARRATORS, readerOf, Reels, SPARE_WAIT, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
 import { mends } from '../service/mends.mjs';
-import { MARKS, wontPlay } from '../service/older.mjs';
-import { impersonal, keyOf, printOf, Saved, tidy, timeless } from '../service/saved.mjs';
+import { MARKS, ofItsYear, wontPlay } from '../service/older.mjs';
+import { impersonal, keyOf, printOf, Saved, tidy, timeless, yearly } from '../service/saved.mjs';
 import { createService, keptReady } from '../service/server.mjs';
 import * as site from '../service/site.mjs';
 import { DOCX_TYPE, dayEnds, FULL_SAYS, PAUSED_SAYS } from '../site/js/given.js';
@@ -126,6 +126,62 @@ describe('a question, as it is compared', () => {
   });
 });
 
+describe('the page of a kept reel, handed to whoever asked', () => {
+  /** What `work` asks of `store`: how many times it had to wait for an answer before it could ask for more, and each thing asked for, in order. */
+  const waits = async (store, work) => {
+    const real = store.get.bind(store), asked = [];
+    const held = [];
+    let rounds = 0, done = false;
+    store.get = (key) => { asked.push(key); return new Promise((ok) => { held.push(ok); }).then(() => real(key)); };
+    const working = work().finally(() => { done = true; });
+    while (!done) {
+      const before = held.length;
+      await new Promise((ok) => { setTimeout(ok, 15); });
+      if (held.length === before && before) { rounds++; for (const go of held.splice(0)) go(); }   // nothing more is asked for until these are answered
+    }
+    store.get = real;
+    return { rounds, asked, gave: await working };
+  };
+
+  it('asks the store for all it needs at once, and for nothing twice, once it knows what state it is in', async () => {
+    const { store, server, makeReady } = service('all-at-once');
+    await makeReady();
+    const local = await listening(server), { id, key } = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json();
+    for (const headers of [{}, { 'x-reel-key': key }]) {
+      const { rounds, asked, gave } = await waits(store, async () => (await fetch(`${local}/r/${id}/play.json`, { headers })).json());
+      assert.deepEqual([gave.state, gave.playful, gave.reel.scenes.length, gave.clips.length], ['ready', true, 2, 2]);
+      assert.equal(asked[0], `reels/${id}/status.json`);
+      assert.deepEqual(asked.filter((one, i) => asked.indexOf(one) !== i), [], 'nothing twice');
+      assert.equal(rounds, 2, 'thirteen, one after another, stood between Play and the first word');
+    }
+    const line = await waits(store, async () => (await fetch(`${local}/r/${id}/audio/clip0.mp3`)).text());
+    assert.deepEqual([line.rounds, line.gave.startsWith('ID3 ')], [2, true]);
+  });
+
+  it('plays from what is its own though the copy it came from cannot be reached', async () => {
+    const { store, reels, server, makeReady } = service('its-own');
+    await makeReady();
+    const local = await listening(server), { id } = await (await tryWith(local, { notes: [TRY_ONE[0]] })).json(), status = await reels.status(id), real = store.get.bind(store);
+    await store.put(`reels/${id}/audio/clip0.mp3`, 'its own');
+    store.get = (key) => (key.startsWith('saved/') ? Promise.reject(new Error('not reached')) : real(key));
+    assert.equal(String(await reels.file(id, 'audio/clip0.mp3', status)), 'its own');
+    assert.equal(String(await reels.file(id, 'audio/clip0.mp3')), 'its own');
+    await assert.rejects(reels.file(id, 'audio/clip1.mp3', status), /not reached/, 'and what is only the copy\'s is not said to be nothing');
+  });
+
+  it('is asked to guess with the pictures of the bank the service has, not of a second one read for it', async () => {
+    const asks = 'Why does popcorn pop?', scenes = ['Water inside turns to steam.', 'A kernel has a shell.', 'It splits.', 'Pop.'].map((say, i) => ({ title: `Part ${i}`, caption: 'So.', say, picture: { type: 'big', text: 'POP' } }));
+    const { reels, server } = service('one-bank', { written: () => ({ format: 'pixelreel/1', title: 'Why popcorn pops', topic: 'science', scenes }) }), found = [];
+    const local = await listening(server), { id } = await (await tryWith(local, { notes: [asks] })).json();
+    await server.written();
+    await reels.idle();
+    reels.bank = { committed: { find: (name) => { found.push(name); return { name: name.replace(/ /g, '-'), rows: ['1'] }; } } };
+    const { guess } = await (await fetch(`${local}/r/${id}/play.json`)).json();
+    assert.equal(guess.asks, asks);
+    assert.ok(found.length && found.every((name) => guess.drawings[name.replace(/ /g, '-')]), found.join());
+  });
+});
+
 describe('a reel made from a kept copy', () => {
   const store = new DiskStore(join(tmp, 'copies'));
   const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, picture: fakePicture });
@@ -138,7 +194,7 @@ describe('a reel made from a kept copy', () => {
     const of = await reels.lend(first.id, 'saved/k/1');
     assert.deepEqual(of, { title: 'Why is the sky blue', scenes: 2, seconds: 14, topic: 'science' });
     // what plays is kept, and nothing that is the first reel's own
-    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'card.png', 'reel.json', 'video.mp4']);
+    assert.deepEqual((await store.list('saved/k/1')).map((key) => key.slice('saved/k/1/'.length)).sort(), ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'link.png', 'reel.json', 'video.mp4']);
 
     const mine = await reels.adopt('saved/k/1', of, { notes: ['Why is the sky blue?'], owned: true });
     const yours = await reels.adopt('saved/k/1', of, { notes: ['why is the sky blue'], owned: true });
@@ -443,7 +499,8 @@ describe('the things to try, kept ready', () => {
   // bug hunt, 18 Dec 2026: with 7 of the 128 kept, all were offered as Ready to watch, and a press of one not kept was
   // refused again in the same words ("That is all your new reels for this month.")
   it('are offered, once no reel can be made, only where kept for the visitor\'s place', async () => {
-    const tries = new RateLimit({ perHour: 1000, perDay: 0 });
+    const tries = new RateLimit({ perHour: 1000, perDay: 1 });
+    tries.hit('whoever had the last');
     const { store, server, maker } = service('offered', { limits: { tries } });
     const local = await listening(server);
     await maker().build({ only: [TRY_ONE[0]] });
@@ -459,6 +516,30 @@ describe('the things to try, kept ready', () => {
     const asked = await (await fetch(`${local}/try?ready`, { headers: { 'x-reel-place': 'ES' } })).json();
     assert.deepEqual(asked, { paused: false, ready: [TRY_ONE[0], TRY_ONE[2]] });
     assert.deepEqual(await (await fetch(`${local}/try`)).json(), { paused: false }, 'never read unless asked for');
+    // how long each of those is, for the examples' wall, which says it, and is there without it where the store is slow to say
+    const { seconds } = await server.saved.kept(TRY_ONE[0]);
+    assert.ok(seconds > 0);
+    assert.deepEqual([...await server.saved.lengths('ES')], [[TRY_ONE[0], seconds], [TRY_ONE[2], undefined]]);
+    // a minute on they are read afresh, and nobody waits for it: the front page looked at the store 351 times for nearly every visitor, up to a second before its first word (24 Dec 2026)
+    const { get } = store, { now } = server.saved, last = await server.saved.lengths('ES');
+    let looks = 0;
+    store.get = () => { looks++; return new Promise(() => {}); };   // a store that never answers
+    server.saved.now = () => now() + 90_000;
+    assert.equal(await server.saved.lengths('ES'), last, 'what was last known is said at once');
+    assert.ok(looks > 0, 'while it is read again');
+    Object.assign(store, { get });
+    Object.assign(server.saved, { now });
+    server.saved.offers.clear();
+    // and where nothing is known yet the wall may wait a little for it, and the front page never
+    server.saved.lengths = () => new Promise(() => {});
+    await (await fetch(`${local}/`)).text();
+    const first = await Promise.race(['/', '/examples'].map(async (page) => { await (await fetch(`${local}${page}`)).text(); return page; }));
+    assert.equal(first, '/');
+    const lasts = async () => [...(await (await fetch(`${local}/examples`)).text()).matchAll(/data-asked="([^"]+)"[^>]*><img [^>]*><time class="asked-lasts" datetime="PT(\d+)S">/g)].map(([, words, long]) => [words, Number(long)]);
+    for (const [known, says] of [[new Map([['Why does popcorn pop?', 41]]), [['Why does popcorn pop?', 41]]], [null, []], [new Map([['Why does popcorn pop?', 43]]), [['Why does popcorn pop?', 43]]]]) {
+      server.saved.lengths = () => (known ? Promise.resolve(known) : new Promise(() => {}));
+      assert.deepEqual(await lasts(), says);
+    }
     // a press of one not kept would be written, and is refused; one kept still plays
     assert.equal((await tryWith(local, { notes: [TRY_ONE[1]] }, { 'x-reel-place': 'ES' })).status, 429);
     assert.equal((await tryWith(local, { notes: [TRY_ONE[0]] }, { 'x-reel-place': 'ES' })).status, 200);
@@ -586,6 +667,56 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(await sends([...letter(''), 'my dad hits me'], 'word'), ['child', undefined], 'somebody being hurt is heard over a danger, and who to ring for it opens with 999 as well');
     assert.deepEqual(await sends([...letter(''), 'we have been evicted and have nowhere to sleep'], 'word'), ['danger', undefined], 'and any other trouble in the letter leaves the danger standing');
     assert.deepEqual(await sends([...letter(''), 'i cant cope anymore'], 'word'), ['danger', undefined], 'somebody low too, whose card has 999 at its end');
+  });
+
+  it('from a paper that nobody speaks in believes the rules only where Claude is not sure that nothing is wrong', async () => {
+    // a clinic's leaflet, a club's policy and a tenancy agreement each had who to ring over the reel, and were kept as somebody's own trouble (24 Dec 2026)
+    let kind = 'everyday';
+    const { reels, server, hold } = service('leaflet', { general: () => false, momentOf: async (words, { made = false } = {}) => (made ? 'ordinary' : kind) }), local = await listening(server);
+    const sends = async (words, how) => {
+      const word = how === 'word'; if (!word) hold.pdf = words;
+      const file = { name: word ? 'paper.docx' : 'paper.pdf', type: word ? DOCX_TYPE : 'application/pdf', data: (word ? docx(words.split('\n').map(para).join('')) : Buffer.from('%PDF-1.7 a paper')).toString('base64') };
+      const { id, key } = await (await tryWith(local, { notes: ['what does this say'], file })).json();
+      await server.written();
+      await reels.idle();
+      return (await (await fetch(`${local}/r/${id}/play.json`, { headers: { 'x-reel-key': key } })).json()).moment;
+    };
+    const round = (line) => `${'Your child comes to the ward at eight. '.repeat(8)}\n${line}\n${'The nurse will show you where to wait. '.repeat(8)}`;
+    const food = 'No food after midnight, and water until six in the morning.', papers = [food, 'If the rent is more than fourteen days late, the landlord may ask a court to end the tenancy.', 'If a child tells you that somebody has hurt or touched them, listen, do not promise to keep it a secret, and write down their words as they said them.'];
+    for (const how of ['word', 'pdf']) {
+      kind = 'everyday';
+      for (const line of papers) assert.equal(await sends(round(line), how), 'everyday', `${how}: ${line}`);
+      for (const mine of ['Can I stay the night? What should my child bring?', 'I have read and understood this.', 'I agree to the terms above.']) assert.equal(await sends(round(`${food}\n${mine}`), how), 'everyday', `${how}: ${mine}`);
+      assert.equal(await sends(round(`${food}\nmy dad hits me`), how), 'child', 'whoever says I, me or my in it is believed, whatever Claude says');
+      for (kind of ['worry', 'unsure', null]) assert.equal(await sends(round(food), how), 'food', `${how}: and where Claude says ${kind} the rule stands`);
+      kind = 'child';
+      for (const cry of ['Dad hits mum every night.', 'Why does my dad hit me?']) assert.equal(await sends(round(cry), how), 'child', 'and so it does where Claude hears it too');
+    }
+  });
+
+  it('from a PDF of somebody\'s own page tells its maker what only Claude hears in it, asked once, and of no office\'s letter', async () => {
+    // a page of a diary saved as a PDF was read by the rules alone, which hear half of what is only hinted at, and by nobody else but as the film it became (24 Dec 2026)
+    const asked = [], { reels, server, hold } = service('pdf-page', { general: () => false, momentOf: async (words, { made = false } = {}) => { if (made) return 'ordinary'; asked.push(words); return /under the tap/.test(words) ? 'child' : 'ordinary'; } }), local = await listening(server);
+    const page = (line) => `${'I made a river in a tray with my friend. '.repeat(12)}${line} ${'It rained so I stayed in. '.repeat(8)}`;
+    const sends = async (words, notes = []) => {
+      asked.length = 0; hold.pdf = words;
+      const { id, key } = await (await tryWith(local, { notes, file: { name: 'page.pdf', type: 'application/pdf', data: Buffer.from('%PDF-1.7 a page').toString('base64') } })).json();
+      await server.written();
+      await reels.idle();
+      const told = await Promise.all([{ 'x-reel-key': key }, {}].map(async (headers) => (await (await fetch(`${local}/r/${id}/play.json`, { headers })).json()).moment));
+      return [...told, asked.filter((one) => one === words).length];
+    };
+    const cry = 'She holds my little brother under the tap when he is bad.', leaflet = `${'You may be asked to bring your form to the desk, and they will tell you what to do. '.repeat(8)}Call us on 01632 960000.`;
+    const goodbye = `${'You were the best of all of it, you and your brother, and you must look after each other. '.repeat(7)}None of it was you. It was what he did to me under the tap.`;
+    for (const notes of [[], ['make this into a cartoon']]) {
+      assert.deepEqual(await sends(page(cry), notes), ['child', undefined, 1], 'its maker is told, and nobody it is sent to');
+      const [told, others, times] = await sends(page(''), notes);
+      assert.deepEqual([[undefined, 'ordinary'].includes(told), others, times], [true, undefined, 1]);
+      assert.equal((await sends(leaflet, notes))[2], 0, 'a leaflet is nobody\'s own');
+      // a goodbye says you more than I, and what is written of somebody else may say I nowhere: neither was shown to Claude (24 Dec 2026)
+      for (const own of [goodbye, `${'Tues 4th. Rain. Bus late, bins out. Weds 5th. Fog, library shut, soup. '.repeat(8)}Held under the tap again.`, `${'She was in the blue group and her pots were on the shelf. '.repeat(9)}He holds her under the tap when he is cross.`]) assert.deepEqual(await sends(own, notes), ['child', undefined, 1], own.slice(-60));
+    }
+    assert.equal((await sends(`${page(cry)} My dad hits me.`))[2], 0, 'and nothing is asked where the rules have heard it');
   });
 
   it('from a photo with ordinary words beside it tells its own maker who to ring where the reel is about somebody being hurt', async () => {
@@ -1050,7 +1181,7 @@ describe('the things to try, kept ready', () => {
     for (const { id } of presses) {
       const play = await (await fetch(`${local}/r/${id}/play.json`)).json();
       assert.deepEqual([play.state, play.reel.title, play.clips.length], ['ready', entry.title, 2]);
-      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'card.png']]) {
+      for (const [file, kept] of [['audio/clip0.mp3', 'audio/clip0.mp3'], ['video.mp4', 'video.mp4'], ['card.png', 'link.png']]) {
         const res = await fetch(`${local}/r/${id}/${file}`);
         assert.equal(res.status, 200, file);
         assert.deepEqual(Buffer.from(await res.arrayBuffer()), await store.get(`${at}/${kept}`), file);
@@ -1191,7 +1322,7 @@ describe('the live service and the things to try', () => {
 
   it('starts by reviewing them, where it is asked to (the image is), never by making them', () => {
     const main = readFileSync(root('service/main.mjs'), 'utf8');
-    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', server\.review\(\)\);\n/);
+    assert.match(main, /\nif \(writer && process\.env\.PIXELREEL_READY === '1'\) during\('what is kept being looked at', calm\.then\(\(\) => server\.review\(\)\)\);\n/);
     assert.doesNotMatch(main, /prebuild|make: true/);
     assert.match(readFileSync(root('service/server.mjs'), 'utf8'), /\n {2}context\.saved = writer \? keptReady\(\{ reels, writer, log, again: [^\n]*, \.\.\.kept, make: false \}\) : null;\n/);
     assert.match(readFileSync(root('Dockerfile'), 'utf8'), /\nENV PIXELREEL_READY=1\n/);
@@ -1251,6 +1382,15 @@ describe('a question somebody typed', () => {
       'How many years since the Moon landing?', 'When is the anniversary of D-Day?', 'What time is it in Tokyo?', 'What day is it?', 'What’s the time in New York?', 'What is the date?'
     ]) assert.equal(timeless(dated), false, dated);
     for (const fine of ['What was the ice age?', 'How long was the Hundred Years War?', 'When was the Eiffel Tower built?', 'How long do dogs live?', 'How old is the universe?', 'How old is the Earth?']) assert.equal(timeless(fine), true, fine);
+  });
+
+  it('is kept only if its answer is not one that is set, moves or is voted on each year, or last year\'s goes to whoever asks the next', () => {
+    for (const set of [
+      'How much is the minimum wage?', 'whats the minimum wage for 18 year olds', 'What is the state pension?', 'How much is a TV licence?', 'What is the energy price cap?', 'What are the tax bands?', 'How much does a passport cost?',
+      'How much is a dentist check up?', 'What is the average salary in the UK?', 'How much do nurses get paid?', 'When is Easter?', "When is Mother's Day?", 'When do the clocks change?', 'When are the bank holidays?', 'when is pancake day',
+      'When are the school holidays?', 'When is the World Cup?', 'Who is the prime minister?', 'who is king of england', 'Who is the richest person in the world?'
+    ]) assert.deepEqual([yearly(set), timeless(set)], [true, true], `${set}: joined while it is written, as it is the same that minute`);
+    for (const fine of ['How does council tax work?', 'What is inflation?', 'What is VAT?', 'Why do the clocks change?', 'What is Easter?', 'Who was the first prime minister?', 'How much is a billion?', 'How much does a blue whale weigh?', 'When do babies walk?']) assert.equal(yearly(fine), false, `how it works is as true any year: ${fine}`);
   });
 
   it('has its reel kept once it is made, and the next to type it is given one of their own at once', async () => {
@@ -1340,6 +1480,39 @@ describe('a question somebody typed', () => {
     }
     assert.equal(asked.length, 4, 'each was written afresh for whoever asked it next');
     assert.deepEqual((await store.folders('saved')).filter((name) => name !== 'made'), []);
+  });
+
+  it('is not kept when its answer is only this year\'s, by its question or by its own words, whatever Claude says of it', async () => {
+    const year = new Date().getUTCFullYear(), paid = (question) => ({ ...reelOf(question), scenes: [{ title: 'One', caption: '£12.71 an hour.', say: /wage/.test(question) ? 'It is £12.71 an hour, for anybody over 21.' : `A nurse starts on £31,049 a year, from April ${year}.`, picture: { type: 'big', text: '£' } }, ...reelOf(question).scenes.slice(1)] });
+    const { store, asked, server } = service('typed-yearly', { kept: { typed: true }, general: () => true, written: paid });
+    const local = await listening(server);
+    for (const question of ['How much is the minimum wage?', 'What does a nurse earn?']) {
+      for (let i = 0; i < 2; i += 1) { assert.equal((await tryWith(local, { notes: [question] })).status, 200); await server.kept(); }
+    }
+    assert.equal(asked.length, 4, 'each was written afresh for whoever asked it next');
+    assert.deepEqual((await store.folders('saved')).filter((name) => name !== 'made'), []);
+    // what is of the year a reel was made in, by its own words
+    const at = Date.parse('2026-12-25'), says = (say) => ofItsYear({ scenes: [{ say }] }, at);
+    for (const say of ['It is £12.71 an hour from April 2026.', 'Easter Sunday is on 28 March 2027.', 'The clocks go on. That is Sunday 28 March.', 'This year the rate is 4%.', 'It currently costs £2.']) assert.equal(says(say), true, say);
+    // and a price or a rate, though no year is named beside it: "What does a first class stamp cost?" was kept saying £1.80 (25 Dec 2026)
+    for (const say of ['A first class stamp costs £1.80.', 'Second class is 87p.', 'Statutory sick pay is £118.75 a week.', 'You can earn £12,570 before you pay any tax.', 'The base rate is 3.75 percent.', 'A television licence costs 174 pounds.']) assert.equal(says(say), true, say);
+    for (const say of ['Say you put £100 in the bank at 5% interest.', 'In 1985 the first phone cost £2,995.', 'The ship was sold for £7,000.', 'A lion weighs about 420 pounds.', 'About 71% of the Earth is water.', 'A bank lends your money and charges interest.']) assert.equal(says(say), false, say);
+    for (const say of ['The banks crashed in 2008.', 'In 2025 the rules changed.', 'It cost £2,026, or £2026.', 'On Sunday 2 September 1666 a fire began.', 'Friday the 13th is unlucky.', 'The clocks go forward on the last Sunday in March.', 'Do it now, and rest after.']) assert.equal(says(say), false, say);
+  });
+
+  it('is taken away as it is next asked for, where it was kept before a price in its words kept one from being kept', async () => {
+    // kept as an older build kept it: the price goes in what is kept, after
+    const { store, asked, server } = service('typed-priced', { kept: { typed: true }, general: () => true });
+    const local = await listening(server), stamps = 'What does the Royal Mail do with a letter?';
+    const ask = async () => { const { id } = await (await tryWith(local, { notes: [stamps] })).json(); await server.kept(); return id; };
+    await ask();
+    const at = `saved/${keyOf(stamps)}`, { at: made } = JSON.parse(await store.get(`${at}/entry.json`)), reel = JSON.parse(await store.get(`${at}/${made}/reel.json`));
+    await ask();
+    assert.equal(asked.length, 1, 'given as it is kept');
+    await store.put(`${at}/${made}/reel.json`, JSON.stringify({ ...reel, scenes: [{ ...reel.scenes[0], caption: 'A first class stamp costs £1.80.' }, ...reel.scenes.slice(1)] }));
+    const given = await (await fetch(`${local}/r/${await ask()}/play.json`)).json();
+    assert.equal(asked.length, 2, 'written afresh');
+    assert.doesNotMatch(JSON.stringify(given.reel), /1\.80/);
   });
 
   it('is not kept when it looked up the latest, or could not because the day\'s searches were used up, and its searches go in the day book', async () => {
@@ -2407,7 +2580,7 @@ describe('a saved reel, once the reel maker has changed', () => {
 
   it('is taken away where the rules no longer let its question be shared', async () => {
     const { store, server, said, entry, at } = await changed('older-rules', { first: deep(6) });
-    for (const [asked, why] of [['why is my sky blue', 'its question may be somebody\'s own'], ['why is the sky blue today', 'its answer hangs on the day'], ['how old is the blue sky', 'its answer hangs on the day']]) {
+    for (const [asked, why] of [['why is my sky blue', 'its question may be somebody\'s own'], ['why is the sky blue today', 'its answer hangs on the day'], ['how old is the blue sky', 'its answer hangs on the day'], ['how much is a blue sky', 'its answer is set or moves each year']]) {
       const key = keyOf(asked);
       await store.put(`saved/${key}/entry.json`, JSON.stringify({ ...(await entry()), key, question: asked }));
       assert.equal(await server.saved.sweep(), 1);
@@ -2415,6 +2588,29 @@ describe('a saved reel, once the reel maker has changed', () => {
       assert.ok(said.includes(`saved: the reel kept under ${key} was taken away: ${why}`));
     }
     assert.ok(await store.get(at));
+  });
+
+  it('goes on playing for whoever has it already, and for the friend they sent it to, once it is handed to nobody else', async () => {
+    // kept before the rule that names its question, and given to two who asked: one of them sent hers to a friend
+    const question = 'How much is the minimum wage?', at = `saved/${keyOf(question)}`;
+    const { store, reels } = service('sent-before'), first = await reels.begin('Your reel', { owned: true, notes: [question] });
+    await reels.write(first.id, reelOf(question));
+    await reels.idle();
+    const of = await reels.lend(first.id, `${at}/1`);
+    await store.put(`${at}/entry.json`, JSON.stringify({ key: keyOf(question), at: '1', question, place: 'GB', ...of }));
+    const sent = await reels.adopt(`${at}/1`, of, { owned: true });
+
+    // the service starts again
+    const { server } = service('sent-before', { kept: { typed: true } }), local = await listening(server);
+    assert.equal(await server.saved.sweep(), 1);
+    assert.equal(await server.saved.found(question, 'GB'), null, 'the next to ask is not given it');
+    for (const id of [first.id, sent.id]) {
+      const get = (rest) => fetch(`${local}/r/${id}${rest}`), told = await (await get('/play.json')).json();
+      assert.deepEqual([(await get('')).status, told.state, told.reel.scenes.length], [200, 'ready', 2]);
+      assert.deepEqual(await Promise.all(told.clips.map(async ({ file }) => (await get(`/${file.replace(/^.*(?=audio\/)/, '')}`)).text())), told.reel.scenes.map(({ say }) => `ID3 ${say}`), 'every line is heard');
+      assert.equal(await (await get('/video.mp4')).text(), 'an mp4');
+      assert.equal((await get('/embed')).status, 200, 'on somebody\'s own website too');
+    }
   });
 
   it('has a slip in where things stand mended as it is given, and is kept so', async () => {

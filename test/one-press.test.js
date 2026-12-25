@@ -19,6 +19,7 @@ import { lookIn, PRESS_KEEP_MS, PRESSES, pressOf, startLookingIn, throughDoor } 
 import { openedMine, readMine } from '../site/js/mine.js';
 import { FOUND_SAYS, startNotes } from '../site/js/notes.js';
 import { keepTogether } from '../site/js/together.js';
+import { claimWanted } from '../site/js/unsent.js';
 import { onPage, settle } from './small-page.js';
 
 const online = globalThis.fetch;   // a page's own fetch takes its place while it is open (onPage)
@@ -218,7 +219,7 @@ describe('one press of Make it', () => {
     }
     assert.equal(sam.got.length, 1);
     sam.session = own;
-    await sam.open(async ({ hears, went }) => { await hears(true); assert.deepEqual(went, [`/r/${sam.got[1]}`], 'and theirs goes to the reel, with nothing more to press'); });
+    await sam.open(async ({ hears, went }) => { claimWanted(); await hears(true); assert.deepEqual(went, [`/r/${sam.got[1]}`], 'and theirs goes to the reel, with nothing more to press'); });
     assert.equal(sam.got.length, 2, 'one reel');
   });
 

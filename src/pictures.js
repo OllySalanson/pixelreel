@@ -5,8 +5,8 @@ import { bustOf } from './busts.js';
 import { FIGURE } from './grave.js';
 import { ICON_SIZE, ICONS } from './icons.js';
 import { PALETTE } from './palette.js';
-import { outfitOn, PEOPLE, THINGS, TOPS, LEGS, WEARS } from './library.js';
-import { drawingOf, drawStage, stageProblems } from './stage.js';
+import { outfitOn, PEOPLE, THINGS, TOPS, LEGS, usualLook, WEARS } from './library.js';
+import { drawingOf, drawStage, SHADE_UNDER, stageProblems } from './stage.js';
 import { drawn as drawnAnswer, drawnProblems, DRAWN } from './drawn.js';
 import { GOES, leaves, squeeze, tosses, TOSSES_MAX, tossesShape, waves, WAVES_MAX, ways } from './demos.js';
 
@@ -109,7 +109,7 @@ export function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + 7 }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
@@ -122,11 +122,15 @@ function title(t, px, p, drawn = {}) {
   if (p.sub) typedBlock(px, p.sub, W / 2, y + size + 8, t, 1.3, 14, LIGHT, W - 60);
 }
 
-/** A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). */
-function nameOver(t, px, name, { y: rest, size }) {
+/**
+ * A reel's name in big gold letters, dropping in to `y`, where it is `size` big (titleAt). Over a picture with nothing dark put behind
+ * them (`bare`) they have a dark line all round, not on one side only: a pale sky is as light as gold.
+ */
+function nameOver(t, px, name, { y: rest, size }, bare = false) {
   const { W } = px, y = Math.round(px.tween(t, 0.15, 1, -50, rest, 'bounce'));
   px.text(name, W / 2, y + 2, size, INK, 'center');
-  px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
+  if (bare) px.ringed(name, W / 2, y, size, GOLD, 'center', INK);
+  else px.text(name, W / 2, y, size, GOLD, 'center', '#7a4a24');
 }
 
 const TICK = ['.........g', '........gg', 'g......gg.', 'gg....gg..', '.gg..gg...', '..gggg....', '...gg.....'];
@@ -653,6 +657,7 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
       who.skin ??= th.skin;
       who.hair ??= th.hair;
       if (th.wears && WEARS[th.wears]) who.dressed = true;
+      who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
@@ -683,7 +688,7 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
       const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
-      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
+      return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })
   }));
 }
@@ -706,7 +711,8 @@ export function stageLook(th) {
   // an outline is one colour all over, its head (F) and legs too, unless what it wears says otherwise
   if (person.outline) return { C: top, F: top, T: wears?.T ?? top, ...accents };
   const clothes = { C: top, T: wears?.T ?? LEGS[Math.floor(h / 61) % LEGS.length], U: wears?.U ?? INK, ...accents };
-  const skin = th.skin ?? th.known?.skin ?? Object.keys(SKINS)[h % 3], hairs = person.older ? ['grey'] : HAIR_FOR[skin];
+  const usual = th.known?.usual ?? usualLook(th), skins = usual?.skins ?? Object.keys(SKINS);
+  const told = th.skin ?? th.known?.skin, skin = told ?? skins[h % skins.length], hairs = person.older ? ['grey'] : !told && usual ? usual.hairs : HAIR_FOR[skin];
   return { S: SKINS[skin], H: HAIRS[th.hair ?? (person.older ? undefined : th.known?.hair) ?? hairs[Math.floor(h / 3) % hairs.length]], ...clothes };
 }
 
@@ -724,7 +730,7 @@ function stage(t, px, p, drawn) { drawStage(t, px, p, (th, i) => (PEOPLE[th.is] 
 /** A drawn answer (drawn.js), with the reel's name over the top of it where it opens the reel, as a title picture has it. */
 function wholePicture(t, px, p) {
   drawnAnswer(t, px, p);
-  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }));
+  if (p.title) nameOver(t, px, p.title, titleAt(px, { text: p.title, over: true }), true);
 }
 
 /** What is wrong with a stage beyond its fields' being there: stage.js checks it, and a person's skin and hair are checked here. */

@@ -21,9 +21,12 @@ const skip = (!ffmpeg && 'needs ffmpeg') || (!canvas && 'needs @napi-rs/canvas (
 /** What ffprobe says about a video's streams and length. */
 function probe(file) {
   const ffprobe = ffmpeg.replace(/ffmpeg(\.exe)?$/, 'ffprobe$1');
-  const run = spawnSync(ffprobe, ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,width,height,r_frame_rate:format=duration', '-of', 'json', file], { encoding: 'utf8' });
+  const run = spawnSync(ffprobe, ['-v', 'error', '-show_entries', 'stream=codec_type,codec_name,width,height,r_frame_rate,color_range,color_space,color_transfer,color_primaries:format=duration', '-of', 'json', file], { encoding: 'utf8' });
   return JSON.parse(run.stdout);
 }
+
+/** What a film says of its colours, without which a player guesses (FILM_COLOURS in film-frame.mjs). */
+const coloursOf = (stream) => [stream.color_primaries, stream.color_transfer, stream.color_space, stream.color_range], COLOURS_SAID = ['bt709', 'bt709', 'bt709', 'tv'];
 
 describe('frameLayout', () => {
   it('puts the picture on top at a whole-number scale, and the caption under it', () => {
@@ -78,6 +81,7 @@ describe('npm run video', { skip }, () => {
     const info = probe(out), video = info.streams.find((s) => s.codec_type === 'video');
     assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', VIDEO_SIZE.width, VIDEO_SIZE.height, '20/1']);
     assert.ok(Math.abs(Number(info.format.duration) - lasts - NAME_MS / 1000) < 0.5);
+    assert.deepEqual(coloursOf(video), COLOURS_SAID, 'and says how its colours are to be read');
     assert.ok(told.length > 2 && told[0] === 0 && told.every((part, i) => !i || part > told[i - 1]), `it says how far it has got: ${told}`);
     await assert.rejects(videoWith()(join(dir, 'nowhere'), out), /There is no reel|no reel/i, 'and why it could not be');
   });
@@ -87,6 +91,7 @@ describe('npm run video', { skip }, () => {
     await videoWith()(reel, out, () => {}, { upright: true });
     const info = probe(out), video = info.streams.find((s) => s.codec_type === 'video');
     assert.deepEqual([video.codec_name, video.width, video.height, video.r_frame_rate], ['h264', UPRIGHT_SIZE.width, UPRIGHT_SIZE.height, '20/1']);
+    assert.deepEqual(coloursOf(video), COLOURS_SAID);
     assert.ok(info.streams.some((s) => s.codec_type === 'audio'), 'with its recordings');
     assert.ok(Math.abs(Number(info.format.duration) - lasts - NAME_MS / 1000) < 0.5);
   });
@@ -100,6 +105,17 @@ describe('npm run video', { skip }, () => {
       assert.ok(apart(frames[0], frames[1]) > 0.5, 'then the scene begins as it did');
       assert.ok(apart(frames[0], frames[last]) < apart(frames[1], frames[last]), `the first is as the scene ends: ${upright}`);
     }
+  });
+
+  it('leaves a little picture out of its words, which was drawn as an empty box', async () => {
+    const made = [];
+    for (const [cake, folder] of [['', 'without'], [' \u{1F382}', 'with']]) {
+      const at = join(dir, folder); mkdirSync(at);
+      writeFileSync(join(at, 'reel.json'), JSON.stringify({ format: 'pixelreel/1', title: `Nan${cake}`, scenes: [{ title: `Nan${cake}`, caption: `Happy birthday${cake}`, say: 'Happy birthday.', picture: { type: 'big', text: 'NAN' } }] }));
+      await renderVideo(at, join(dir, `${folder}.mp4`), { fps: 2, scale: 1, end: { name: `Cakes${cake}` } });
+      made.push(framesOf(join(dir, `${folder}.mp4`)));
+    }
+    assert.ok(made[0].length > 0 && made[1].length === made[0].length && made[0].every((frame, i) => frame.equals(made[1][i])), 'every frame the same as without it');   // said in one line: a list of what differs in two films takes minutes
   });
 
   it('says what made it after the reel, never over it, and not at all when told not to', async () => {

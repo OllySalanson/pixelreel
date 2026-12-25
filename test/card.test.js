@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { CARD, drawCard, fitTitle } from '../service/card.mjs';
-import { SPRITES } from '../site/js/sprites.js';
+import { createBank } from '../service/bank.mjs';
+import { besideOf, CARD, drawCard, lasting, phrases, setWords, subjectOf } from '../service/card.mjs';
+import { inOurLetters, noPictures } from '../scripts/letters.mjs';
+import { drawingOf } from '../src/stage.js';
 
 const canvas = await import('@napi-rs/canvas').then(() => true, () => false);
 const skip = !canvas && 'needs @napi-rs/canvas (npm install)';
@@ -11,24 +13,80 @@ const reel = (name) => JSON.parse(readFileSync(new URL(`../reels/${name}/reel.js
 /** A PNG's width and height, from its first chunk. */
 const sizeOf = (png) => ({ width: png.readUInt32BE(16), height: png.readUInt32BE(20) });
 
-describe('fitTitle', () => {
-  const widthOf = (text, size) => text.length * size * 0.5;   // near enough to the pixel font
+describe('the words on it', () => {
+  const widthOf = (text, size) => text.length * size * 0.5;   // near enough to its letters
 
-  it('uses the largest letters a title fits in', () => {
-    assert.deepEqual(fitTitle('Tea', 800, widthOf), { text: 'Tea', size: 56 });
-    assert.deepEqual(fitTitle('How to read your gas meter, left to right', 800, widthOf), { text: 'How to read your gas meter, left to right', size: 36 });
+  it('are as big as they go, a few to a line, and no word is ever broken', () => {
+    assert.deepEqual(setWords('Tea', 500, 400, widthOf), { size: 128, lines: ['Tea'] });
+    const { size, lines } = setWords('How supermarkets sell more', 500, 400, widthOf);
+    assert.deepEqual(lines.join(' '), 'How supermarkets sell more');
+    assert.ok(size > 70 && lines.every((line) => widthOf(line, size) <= 500), `${size}: ${lines}`);
   });
 
-  it('cuts a title too long for the smallest letters at a whole word, with three dots', () => {
-    const { text, size } = fitTitle('Everything the council tax letter says about bands, discounts and when it is due', 800, widthOf);
-    assert.equal(size, 36);
-    assert.equal(text, 'Everything the council tax letter says...');
-    assert.ok(widthOf(text, size) <= 800);
+  it('end in three dots where even the smallest letters are too many, and one very long word is cut where it must be', () => {
+    const long = setWords('Everything the council tax letter says about bands, discounts and when it is due, and what to do about all of it if you cannot pay by then, or at all', 300, 200, widthOf);
+    assert.equal(long.size, 40);
+    assert.ok(long.lines.at(-1).endsWith('...') && long.lines.every((line) => widthOf(line, long.size) <= 300), long.lines.join('|'));
+    const { size, lines } = setWords('A'.repeat(200), 500, 400, widthOf);
+    assert.ok(lines.length === 1 && lines[0].endsWith('...') && widthOf(lines[0], size) <= 500 && lines[0].length > 20);
   });
 
-  it('cuts one very long word where it must', () => {
-    const { text, size } = fitTitle('A'.repeat(200), 800, widthOf);
-    assert.ok(text.endsWith('...') && widthOf(text, size) <= 800 && text.length > 20);
+  it('say how long it lasts as the player does', () => {
+    assert.deepEqual([lasting(42), lasting(60), lasting(125)], ['0:42', '1:00', '2:05']);
+  });
+});
+
+describe('what a reel is about', () => {
+  const bank = createBank();
+  const stage = (...things) => ({ type: 'stage', place: 'room', things: things.map(([is, label], i) => ({ id: `t${i}`, is, label })), moves: [] });
+  const about = (title, ...pictures) => subjectOf({ format: 'pixelreel/1', title, scenes: pictures.map((picture, i) => ({ caption: `Scene ${i}.`, say: `Scene ${i}.`, picture })) }, bank);
+
+  it('reads a name for what it may be about, longest first, and passes over the words no picture could show', () => {
+    assert.deepEqual(phrases('What moves in an electric wire?'), ['moves in an electric', 'electric wire', 'moves', 'electric', 'wire']);
+    assert.deepEqual(phrases('What is it?'), []);
+    assert.equal(phrases('How to read your gas meter')[0], 'gas meter');
+  });
+
+  it('is what its name names, and not what it is compared to', () => {
+    const wire = subjectOf(reel('electric-wire'), bank);
+    assert.deepEqual(wire.rows, bank.find('electric wire').rows, 'a wire, and not the snail in its first scene');
+    assert.deepEqual(about('Why keys fit', stage(['cat']), stage(['key'])).rows, drawingOf('key').rows);
+    assert.equal(about('Why keys fit', stage(['cat']), stage(['key'])).i, 1, 'and stands where its own scene is set');
+  });
+
+  it('is a thing before somebody only labelled with it', () => {
+    assert.deepEqual(subjectOf(reel('pension-letter'), bank).rows, drawingOf('letter').rows, 'the letter, and not the man labelled "Your pension"');
+  });
+
+  it('never guesses from one word where the reel has things of its own: jams of cars are no jar of jam', () => {
+    const cars = about('Jams from nowhere', stage(['car']), stage(['car']));
+    assert.deepEqual(cars.rows, drawingOf('car').rows);
+  });
+
+  it('has beside it the other thing its reel begins with: what is alive first, and nothing there is no word for, nor anybody', () => {
+    const wire = reel('electric-wire');
+    assert.deepEqual(besideOf(wire, subjectOf(wire, bank), bank).rows, wire.drawings?.snail?.rows ?? drawingOf('snail').rows, 'the snail, before the switch and the lamp');
+    const beside = (...things) => { const raw = { format: 'pixelreel/1', title: 'Why keys fit', scenes: [{ caption: 'A.', say: 'A.', picture: stage(['key', 'Key'], ...things) }] }; return besideOf(raw, subjectOf(raw, bank), bank); };
+    assert.equal(beside(['tree'], ['woman', 'You'], ['reelie']), null, 'a tree with no name, somebody, and Reelie');
+    assert.deepEqual(beside(['tree'], ['padlock', 'Lock'])?.rows, drawingOf('padlock')?.rows ?? undefined);
+  });
+
+  it('is nothing at all where somebody has died, or nobody is to be drawn', () => {
+    assert.equal(about('How Grandad died', stage(['house'])), null);
+    assert.equal(about('Who was the Prophet Muhammad?', stage(['book'])), null);
+  });
+});
+
+describe('the letters there are to draw a name in', () => {
+  it('are left as they are where all of it can be written', () => {
+    for (const name of ['Why is the sky blue?', 'Dlaczego niebo jest niebieskie? \u017b\u00f3\u0142\u0107', '\u0427\u043e\u043c\u0443 \u043d\u0435\u0431\u043e?', '\u0644\u0645\u0627\u0630\u0627', 'Caf\u00e9 \u00a32.50 \u00a9 20\u00b0C', 'V\u00ec sao tr\u1eddi xanh?', '\u05dc\u05de\u05d4 \u05d4\u05e9\u05de\u05d9\u05dd \u05db\u05d7\u05d5\u05dc\u05d9\u05dd?', '\u10e0\u10d0\u10e2\u10dd\u10db?', '\u053b\u0576\u0579\u0578\u0582']) assert.equal(inOurLetters(name), name);
+  });
+
+  it('lose a little picture and the gap it leaves, a flag or a family whole', () => {
+    assert.equal(noPictures('Happy \u{1F382} birthday, Nan \u{1F389}!'), 'Happy birthday, Nan!');
+    assert.equal(noPictures('Hello \u{1F1EC}\u{1F1E7} from us \u{1F468}\u200d\u{1F469}\u200d\u{1F467}'), 'Hello from us');
+    assert.equal(noPictures('Step 1\ufe0f\u20e3 of 3'), 'Step 1 of 3');
+    assert.equal(noPictures(null), '');
   });
 });
 
@@ -55,20 +113,21 @@ describe("a reel's own picture", { skip }, () => {
     assert.deepEqual(sizeOf(await drawCard(tea)), CARD);
   });
 
-  it('has nobody smiling beside our name on it where the reel is told quietly', async () => {
-    const { createCanvas, loadImage } = await import('@napi-rs/canvas');
-    /** How much of Reelie's silver is in the band under the picture, at its right end. */
-    const silver = async (tone) => {
-      const image = await loadImage(await drawCard({ format: 'pixelreel/1', title: 'Tea', ...(tone ? { tone } : {}), scenes: [{ title: 'Kettle', caption: 'Boil it.', picture: { type: 'title', text: 'TEA' } }] }));
-      const c = createCanvas(CARD.width, CARD.height), g = c.getContext('2d');
-      g.drawImage(image, 0, 0);
-      const { data } = g.getImageData(800, 556, 400, 74), [r0, g0, b0] = [1, 3, 5].map((i) => parseInt(SPRITES.reelie.colours.l.slice(i, i + 2), 16));
-      let n = 0;
-      for (let i = 0; i < data.length; i += 4) if (data[i] === r0 && data[i + 1] === g0 && data[i + 2] === b0) n++;
-      return n;
-    };
-    assert.ok(await silver(null) > 100);
-    assert.equal(await silver('grave'), 0);
-    assert.equal(await silver('calm'), 0);
+  it('says how long it lasts only once that is known, and draws a whole scene where the scene is the joke', async () => {
+    const wire = reel('electric-wire'), [bare, timed, whole] = [await drawCard(wire), await drawCard(wire, { seconds: 42 }), await drawCard(wire, { whole: true })];
+    assert.ok(!bare.equals(timed) && !bare.equals(whole));
+  });
+
+  it('leaves out of its name what there are no letters for, which was drawn as empty boxes', async () => {
+    const named = (title) => drawCard({ format: 'pixelreel/1', title, scenes: [{ title: 'One', caption: 'One.' }] });
+    assert.ok((await named('Happy birthday Nan \u{1F382}')).equals(await named('Happy birthday Nan')), 'a cake');
+    const plain = await named('A pixel reel');
+    for (const name of ['\u4e3a\u4ec0\u4e48\u5929\u7a7a\u662f\u84dd\u8272\u7684\uff1f', '\u0906\u0938\u092e\u093e\u0928 \u0928\u0940\u0932\u093e', '\u{1F382}\u{1F389}']) assert.ok((await named(name)).equals(plain), name);
+    assert.ok(!(await named('Dlaczego niebo jest niebieskie?')).equals(plain));
+  });
+
+  it('is drawn for a reel with nothing in it to show, as one that tells of a death', async () => {
+    const quiet = { format: 'pixelreel/1', title: 'How Grandad died', scenes: [{ title: 'Grandad', caption: 'Grandad died in March.' }] };
+    assert.deepEqual(sizeOf(await drawCard(quiet, { seconds: 30 })), CARD);
   });
 });

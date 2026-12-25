@@ -6,9 +6,10 @@ import { sitePage } from '../service/site.mjs';
 import { fakeContext } from './fake-canvas.js';
 
 const css = readFileSync(new URL('../site/css/letter.css', import.meta.url), 'utf8');
+const site = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
 
 /** The page as letter.js sees it: the letter, its key among the things to try, and whatever is done to them, in `did`. */
-async function onThePage({ calm = false } = {}) {
+async function onThePage({ calm = false, hidden = false } = {}) {
   const did = [], frames = [], heard = new Map(), marks = new Set();
   const node = (name) => ({
     name, style: { setProperty() {} }, hidden: true, complete: true, naturalWidth: 704, naturalHeight: 985, dataset: {}, setAttribute() {}, append() {},
@@ -17,16 +18,17 @@ async function onThePage({ calm = false } = {}) {
   const parts = Object.fromEntries(['.munch-page', '.munch-press', '.munch-watch', '.munch-answer'].map((part) => [part, node(part)]));
   parts['.munch-page'].dataset.answer = '/site/art/letter-answer.png';
   const holder = Object.assign(node('letter'), {
-    parentElement: node('hero'),
+    parentElement: node('hero'), offsetWidth: hidden ? 0 : 352,
     querySelector: (part) => parts[part], querySelectorAll: () => [], matches: () => false, scrollIntoView: (how) => { did.push(`scrolled ${how.block} ${how.behavior}`); },
     hasAttribute: (mark) => marks.has(mark), toggleAttribute: (mark, on) => { marks[on ? 'add' : 'delete'](mark); }
   });
   const ask = Object.assign(node('ask'), { replaceWith: (other) => { did.push(`${other.name} in the place of ask`); } });
   const yours = node('yours');
   const box = { 'mynotes-files': Object.assign(node('photos'), { click: () => { did.push('photos asked for'); } }), 'munch-ask': ask, 'mynotes-box': node('box') };
-  const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
+  const was = ['document', 'Image', 'ResizeObserver', 'requestAnimationFrame', 'cancelAnimationFrame', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'addEventListener'].map((one) => [one, Object.getOwnPropertyDescriptor(globalThis, one)]);
   const set = (one, value) => Object.defineProperty(globalThis, one, { value, configurable: true, writable: true });
-  set('Image', function Image() { return node('answer'); });
+  const answer = node('answer');
+  set('Image', function Image() { return answer; }); set('addEventListener', (type, fn) => { heard.set(`page ${type}`, fn); });
   set('ResizeObserver', class { observe() {} });
   set('requestAnimationFrame', (fn) => frames.push(fn)); set('cancelAnimationFrame', () => {});
   set('getComputedStyle', () => ({ position: 'absolute' })); set('devicePixelRatio', 1);
@@ -38,23 +40,30 @@ async function onThePage({ calm = false } = {}) {
   startLetter(holder);
   await new Promise(setImmediate);
   const gives = (clip) => { const e = new CustomEvent('boxfile', { detail: clip, cancelable: true }); doc.dispatchEvent(e); return e; };
-  return { did, holder, gives, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
+  return { did, holder, gives, page: parts['.munch-page'], answer, press: (name, how = 'click') => heard.get(`${name} ${how}`)(), back: () => { for (const [one, had] of was) { if (had) Object.defineProperty(globalThis, one, had); else delete globalThis[one]; } } };
 }
 
 describe('the letter among the things to try, on a phone', () => {
-  it('is first of them, a question as they are, with an envelope, and no name on it', () => {
+  it('is first of them, a question as they are, with somebody holding it up, and no name on it', () => {
     const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } });
     const [, between] = /<div class="mynotes-try" id="mynotes-try">[\s\S]*?Easier reading<\/span><\/button>\s*<\/div>([\s\S]*?)<ul class="mynotes-try-list"/.exec(home);
-    assert.match(between, /^\s*<button class="mynotes-try-one munch-ask" id="munch-ask" type="button"><svg class="px"[^>]*aria-hidden="true"[\s\S]*?<\/svg><span>What does this letter want\?<\/span><\/button>\s*$/);
+    assert.match(between, /^\s*<button class="mynotes-try-one has-film munch-ask" id="munch-ask" type="button"><span class="film"><img src="\/site\/art\/film-letter\.png" width="107" height="61" alt="" loading="lazy"><\/span><span>What does this letter want\?<\/span><\/button>\s*$/);
     assert.equal(home.split('id="munch-ask"').length, 2);
   });
 
   it('is on a phone alone, where the letter itself waits out of sight', () => {
-    assert.match(css, /\n\.mynotes-try-one\.munch-ask \{ display: none; \}/);
-    const phone = css.split('@container hero not (min-width: 34rem) {\n')[1].split('\n}')[0];
-    assert.match(phone, /> \.mynotes:not\(\[data-closed\]\) ~ \.munch \{ display: none; \}/);
-    assert.match(phone, /> \.mynotes:not\(\[data-closed\]\) \.munch-ask \{ display: flex;/);
-    assert.equal(phone.split(':root[data-scripts]:not([data-account="in"]) #make[data-here="on"]').length, 3, 'neither with no scripts, nor signed in, nor where no reels are made');
+    const whose = ':root[data-scripts]:not([data-account="in"]) #make[data-here="on"] > .mynotes:not([data-closed])', narrow = '@container hero not (min-width: 34rem) {\n';
+    assert.ok(css.split(narrow)[1].split('\n}')[0].includes(`${whose} ~ .munch { display: none; }`));
+    assert.ok(site.includes(`\n.mynotes-try-one.munch-ask { display: none; }\n${narrow}  ${whose} .munch-ask { display: flex; }\n}`), 'neither with no scripts, nor signed in, nor where no reels are made');
+  });
+
+  it('is said to be so before the box is drawn, or a computer draws it with this in it, and the list under it jumps a row as it goes', () => {
+    const home = sitePage('home', 'https://reels.example', { values: { here: 'on' } }), box = home.indexOf('id="mynotes-try"');
+    const before = [...home.matchAll(/<link rel="stylesheet" href="\/(?:v\/[^/"]+\/)?(site\/css\/[\w-]+\.css)"/g)].filter(({ index }) => index < box).map(([, file]) => file);
+    const inTime = before.map((file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')).join('\n');
+    assert.match(inTime, /\.munch-ask \{ display: none; \}/);
+    assert.match(inTime, /\.munch-ask \{ display: flex; \}/);
+    assert.doesNotMatch(css, /\.munch-ask[^{}]*\{[^}]*display:/, 'and nothing after the box says otherwise');
   });
 
   it('pressed, has the letter come there in its place, with the keyboard on it, to be eaten at once', async () => {
@@ -65,6 +74,27 @@ describe('the letter among the things to try, on a phone', () => {
       assert.deepEqual(page.did, ['letter in the place of ask', '.munch-press has the keyboard', 'scrolled nearest smooth']);
       assert.equal(page.holder.dataset.going, '', 'eaten from that press, not from another');
     } finally { page.back(); }
+  });
+
+  it('is fetched there once the page has come, and not beside its scripts, or as it is asked for, if that is sooner', async (t) => {
+    assert.match(sitePage('home', 'https://reels.example', { values: { here: 'on' } }), /<img class="munch-page" [^>]* loading="lazy"/, 'out of sight it is not fetched by itself: 56 KB came down the line with the scripts');
+    const theirs = '/site/art/letter-answer.png';
+    const shown = await onThePage();
+    try { assert.deepEqual([shown.answer.src, shown.page.loading], [theirs, 'eager'], 'on a computer it is on show, and there at once'); } finally { shown.back(); }
+    const waits = await onThePage({ hidden: true });
+    try {
+      assert.deepEqual([waits.answer.src, waits.page.loading], [undefined, undefined]);
+      t.mock.timers.enable({ apis: ['setTimeout'] });
+      waits.press('page', 'load');
+      t.mock.timers.tick(499);
+      assert.equal(waits.answer.src, undefined, 'nor in the moment the page is made ready to press');
+      t.mock.timers.tick(1);
+      assert.deepEqual([waits.answer.src, waits.page.loading], [theirs, 'eager'], 'so it is in hand before most ask for it');
+    } finally { t.mock.timers.reset(); waits.back(); }
+    for (const [who, how] of [['ask', 'click'], ['yours', 'click'], ['.munch-page', 'load']]) {
+      const page = await onThePage({ hidden: true });
+      try { page.press(who, how); assert.deepEqual([page.answer.src, page.page.loading], [theirs, 'eager'], `${who} ${how}: nobody waits for the rest of the page`); await new Promise(setImmediate); } finally { page.back(); }
+    }
   });
 
   it('then has his key for their own under it, in a place kept for it from the first', async () => {
@@ -98,5 +128,39 @@ describe('the letter among the things to try, on a phone', () => {
     assert.ok(under.w > beside.w * 1.4, `the picture has the film to itself: ${under.w}, not ${beside.w}`);
     assert.ok(under.x + under.w <= at.film.x + at.film.w, 'and stays on it');
     assert.match(css, /@container hero not \(min-width: 21rem\) \{[\s\S]*?\.munch-answer \{ position: static;[\s\S]*?\.munch-answer\[hidden\] \{ display: block !important; visibility: hidden; \}/);
+  });
+});
+
+describe('what the letter said, on the tall film', () => {
+  /** His words, `lines` high at their own size, and what was done to them. */
+  const words = () => { const marks = new Set(), node = { fit: 1, marks, style: { setProperty: (_, fit) => { node.fit = Number(fit); } }, toggleAttribute: (mark, on) => { marks[on ? 'add' : 'delete'](mark); } }; return node; };
+
+  it('stays as it was drawn where there is room, and is smaller only by as much as it must be', async () => {
+    const { fitWords, SAYS_FIT } = await import('../site/js/letter.js');
+    const roomy = words(); fitWords(roomy, () => true);
+    assert.deepEqual([roomy.fit, [...roomy.marks]], [1, []]);
+    const tight = words(); fitWords(tight, () => tight.fit <= 0.9);
+    assert.deepEqual([tight.fit, [...tight.marks]], [0.85, ['data-tight']]);
+    assert.deepEqual(SAYS_FIT, [...SAYS_FIT].sort((a, b) => b - a));
+  });
+
+  it('leaves out whose letter it was, and nothing else, before the words are little', async () => {
+    const { fitWords, SAYS_FIT } = await import('../site/js/letter.js');
+    const less = words(); fitWords(less, () => less.fit <= (less.marks.has('data-less') ? 0.92 : 0.8));
+    assert.deepEqual([less.fit, less.marks.has('data-less')], [0.92, true]);
+    const never = words(); fitWords(never, () => false);   // and never goes round for ever
+    assert.equal(never.fit, SAYS_FIT.at(-1));
+    assert.match(css, /\.munch-answer\[data-less\] > \.munch-from \{ display: none; \}/);
+  });
+
+  it('is never smaller than can be read, and what their own letter said begins under its picture', () => {
+    const tall = css.split('@container hero (min-width: 72rem) {\n')[1].split('\n}')[0];
+    for (const [part, least] of [['says', 24 * 0.64], ['after', 16], ['from', 14]]) {
+      const [, size] = new RegExp(`\\.munch-answer > \\.munch-${part} \\{[^}]*font-size: ([^;]+);`).exec(tall);
+      assert.match(size, /var\(--fit, 1\)/, part);
+      const floor = /max\(([\d.]+)rem/.exec(size)?.[1] * 16 || Number(/calc\(([\d.]+)rem/.exec(size)[1]) * 16 * 0.64;
+      assert.ok(floor >= least && floor >= 14, `${part}: ${floor}`);
+    }
+    assert.match(css, /\n\.munch-own-answer \{[^}]*bottom: auto;[^}]*align-content: normal;/, 'in the middle of the room, at bigger letters, it was across his head');
   });
 });

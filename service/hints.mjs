@@ -17,12 +17,12 @@
 //   it thinks before it answers, so it takes seconds that the visitor waits.
 // Each picture is named once, in the request, never in what every reel is told, which is kept to
 // hand (cached.mjs).
-import Anthropic from '@anthropic-ai/sdk';
 import { THINGS } from '../src/library.js';
 import { stem, wordsOf } from './alike.mjs';
 import { senseIn } from './bank.mjs';
 import { AN_HOUR, keptSays, keptToHand } from './cached.mjs';
 import { centsOf } from './costs.mjs';
+import { claudeClient } from './libraries.mjs';
 import { DayCap } from './limits.mjs';
 import { STUCK } from './stuck.mjs';
 
@@ -256,7 +256,7 @@ export const CHOOSE_WITHIN_MS = 3000;
  * choose(words).stop() stops it, for a reel that will not be written after all (hints.ahead). Never throws.
  * `spend(cents)` is told what each costs (money.mjs), a stopped one's as near as can be told.
  */
-export function createChooser({ client = new Anthropic({ timeout: CHOOSE_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', names, within = CHOOSE_WITHIN_MS, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
+export function createChooser({ client = claudeClient({ timeout: CHOOSE_WITHIN_MS, maxRetries: 0 }), model = 'claude-haiku-5-5', names, within = CHOOSE_WITHIN_MS, perDay = 1000, spend = () => {}, counter = null, now = () => Date.now(), log = () => {} }) {
   const cap = new DayCap({ perDay, counter, now });
   function choose(words) {
     const asked = String(words ?? '').replace(/\s+/g, ' ').trim().slice(0, CHOOSER_WORDS);

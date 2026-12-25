@@ -4,6 +4,33 @@
 // raw code, 60,000 letters of styles and scripts and none of its article (odd-data hunt F6, 18 Dec 2026). Nothing here
 // touches the page or Node, so either can load it.
 
+/** Where a page, or its header, says what letters it is written in. */
+export const CHARSET = /charset\s*=\s*["']?([\w:.-]+)/i;
+
+/** What Windows' older letters have from 0x80 to 0x9f: Node 22 reads each as a sign nobody can see, and an older page lost its euros, its dashes and every curly quote (24 Dec 2026). */
+const OLDER = '\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178';
+/** `bytes` as words, written in the letters called `letters` ('utf-8', 'iso-8859-1'). Throws where nobody has heard of them. */
+export function readAs(letters, bytes) {
+  const reader = new TextDecoder(letters), words = reader.decode(bytes);
+  return reader.encoding === 'windows-1252' ? words.replace(/[\u0080-\u009f]/g, (one) => OLDER[one.charCodeAt(0) - 0x80]) : words;
+}
+
+/**
+ * The words of a file or a page (`bytes`), in the letters it was saved in: UTF-16, as Notepad's "Unicode" is and what a Windows command line writes; what a
+ * `page` says of itself; UTF-8, as nearly all are; else the older letters of Windows. Read as UTF-8 whatever it was, a rent letter saved by an older
+ * Notepad, or a bank's list of payments, lost every pound sign ("goes up by \ufffd45"), and the other was nonsense from end to end (24 Dec 2026).
+ */
+export function wordsSaved(bytes, { page = false } = {}) {
+  const as = (letters) => readAs(letters, bytes), [one, two] = bytes;
+  if ((one === 0xff && two === 0xfe) || (one && two === 0)) return as('utf-16le');
+  if ((one === 0xfe && two === 0xff) || (one === 0 && two)) return as('utf-16be');
+  const said = page ? CHARSET.exec(new TextDecoder('latin1').decode(bytes.subarray(0, 2048)))?.[1] : null;
+  try { if (said && !/^utf-?8$/i.test(said)) return as(said); } catch { /* letters nobody has heard of */ }
+  const words = as('utf-8'), lost = words.split('\ufffd').length - 1;
+  // a byte or two spoiled in a newer file does not make it an older one, which has next to nothing that reads as UTF-8 but its plain letters
+  return lost > (words.match(/[\u0080-\ufffc]/g) ?? []).length ? as('windows-1252') : words;
+}
+
 /** Fewer words than this are not a page to explain: one that needs scripts, signing in or a cookie's leave shows about as many. */
 export const WORDS_LEAST = 100;
 
@@ -157,7 +184,8 @@ const listOf = (name, { type = '1', start = '1' }) => ({ name, at: name === 'ol'
 /** A sum shown as a picture says what it is in words for whoever cannot see it, as Wikipedia's do: "{\\displaystyle x^{2}}". */
 const sumIn = (alt = '') => /^\{\\displaystyle\s*([^]{1,400})\}$/.exec(alt.trim())?.[1].trim();
 
-const tidy = (words) => words.replace(/\s+/g, ' ').trim();
+/** Without what nobody sees: where a long word may be broken (a soft hyphen, in nearly every long word of a German page). */
+const tidy = (words) => words.replace(/[\u00ad\u200b\u2060]/g, '').replace(/\s+/g, ' ').trim();
 const count = (lines) => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
 
 /** The lines without any run of three or more that are links and nothing else: menus, and what else there is to read. A heading that is a link is a story's, on a page of them, and stays. */
@@ -172,6 +200,13 @@ function withoutMenus(lines) {
   return kept;
 }
 
+/** The most letters of a cell of a table that is one, and not what a page or a letter is laid out in, as old pages are, and some letters; and its most lines, where one is a paragraph. */
+const CELL_MOST = 500, CELL_LINES = 3, PARAGRAPH = 100;
+const laidOut = (lines) => lines.reduce((sum, line) => sum + line.length, 0) > CELL_MOST || (lines.length > CELL_LINES && lines.some((line) => line.length > PARAGRAPH));
+/** A row of a table as one line, its cells (the lines of each) between bars; or null where it is only what something is laid out in, whose lines stay as they are. */
+export const rowOf = (cells) => (cells.length < 2 || cells.some(laidOut) ? null
+  : tidy(cells.map((lines) => lines.map((line) => line.replace(/^- /, '')).join('; ').replace(/([.,:;!?]); /g, '$1 ')).join(' | ')));
+
 /**
  * A reader of a page, told its elements as they open and close and the words between them, in the order they stand
  * (`open(name, attribs)` with the element's name in small letters, `text(words)`, `close(name)`); `done()` gives the
@@ -183,7 +218,8 @@ function withoutMenus(lines) {
 export function pageReader() {
   let sum = null;   // the sum being read, if one is
   const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
-  let signIn = false, begun = false, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
+  const rows = [];   // of the tables being read, each { cells: [{ at, alt }] }, `at` its first line
+  let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
   const to = () => held.at(-1)?.words ?? now, say = (words) => to().add(words);
   const letGo = () => { const { how, words } = held.pop(); say(how(to().takeBack(), words.all())); };
   const end = () => {
@@ -195,7 +231,18 @@ export function pageReader() {
       lines.push({ text: `${mark}${text}`, main: main > 0, link: mark !== '# ' && linked >= text.replace(/\s/g, '').length });
       mark = '';   // its first line alone: a list's item may be a paragraph, or several
     }
-    now = writing(); linked = 0; begun = false;
+    now = writing(); linked = 0;
+  };
+  /**
+   * A row of a table is one line, its cells between bars, whatever each is written in: a page pasted from Word has a paragraph in every cell, and was read as
+   * "Knives", "Not allowed", "Food", "Allowed", a line each (24 Dec 2026). A row of a table a page is laid out in stays the lines it is.
+   */
+  const asRow = ({ cells }) => {
+    const said = cells.map(({ at }, i) => lines.slice(at, cells[i + 1]?.at)), all = said.flat();
+    const text = all.length && !all.some((line) => line.row || line.text.startsWith('# ')) ? rowOf(said.map((cell) => cell.map((line) => line.text))) : null;
+    if (text === null) return;
+    lines.length = cells[0].at;
+    lines.push({ text, main: main > 0, link: all.every((line) => line.link), row: true });
   };
   return {
     open(name, attribs) {
@@ -208,7 +255,10 @@ export function pageReader() {
       const how = heldBy(name, attribs), isMain = name === 'main' || name === 'article' || attribs.role === 'main';
       // a page's own heading is often in the <header> of its article; the website's is not in one
       const shown = name === 'img' && !dropped ? sumIn(attribs.alt) : null;   // hidden from who has it read out, who has the sum itself
-      if (shown) { say(shown); begun = true; }
+      if (shown) say(shown);
+      // a tick or a cross that is a picture is all its cell says
+      const cell = !dropped && !unseen(attribs) && rows.at(-1)?.cells.at(-1), pictured = cell && (name === 'img' ? attribs.alt : (name === 'svg' || attribs.role === 'img') && attribs['aria-label']);
+      if (pictured) cell.alt ||= tidy(pictured);
       const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
       const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(how, held) };
       opened.push(one);
@@ -217,8 +267,10 @@ export function pageReader() {
       if (name === 'title' && !dropped) inTitle = true;
       if (drop) { if (!dropped && one.line) end(); dropped++; }
       if (dropped) return;
-      if (name === 'td' || name === 'th') { if (begun) say(' | '); return; }
       if (one.line) end();
+      if (name === 'tr') rows.push({ cells: [] });
+      if (name === 'td' || name === 'th') rows.at(-1)?.cells.push({ at: lines.length, alt: '' });
+      if (name === 'pre') pre++;
       if (isMain) main++;
       if (one.link) links++;
       if (one.held) held.push({ how, words: writing() });
@@ -233,26 +285,35 @@ export function pageReader() {
       if (sum) { sum.text(words); return; }
       if (inTitle) { heading += words; return; }
       if (dropped) return;
-      say(words);
-      begun ||= /\S/.test(words);
-      if (links) linked += words.replace(/\s/g, '').length;
+      for (const [i, line] of (pre ? words.split('\n') : [words]).entries()) {   // as it is set out, in a <pre>
+        if (i) end();
+        say(line);
+        if (links) linked += line.replace(/\s/g, '').length;
+      }
     },
     close(name) {
-      const one = opened.pop();
+      const one = opened.at(-1);
+      if (one?.name !== name) return;   // a page that ends inside a tag, cut off on its way or with a quote left open: it is closed, and never was opened
+      opened.pop();
       if (one.sum) {
         const words = sum.close();
         if (words === null) return;
         sum = null;
         const before = to().takeBack();
         say(`${before}${/^\d/.test(words) && MIXED.test(before) ? ' ' : ''}${words}`);
-        begun ||= Boolean(words);
         return;
       }
       if (name === 'title') inTitle = false;
       if (one.drop) { dropped--; return; }
-      if (dropped || name === 'td' || name === 'th') return;
+      if (dropped) return;
       if (one.held) letGo();
       if (one.line) end();
+      if (name === 'pre') pre--;
+      if (name === 'td' || name === 'th') {
+        const { at, alt } = rows.at(-1)?.cells.at(-1) ?? {};
+        if (alt && at === lines.length) lines.push({ text: alt, main: main > 0, link: false });
+      }
+      if (name === 'tr') asRow(rows.pop());
       if (name === 'ol' || name === 'ul') lists.pop();
       if (name === 'li' || /^h[1-6]$/.test(name)) mark = '';
       if (one.main) main--;
