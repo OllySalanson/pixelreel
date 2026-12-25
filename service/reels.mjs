@@ -280,35 +280,58 @@ export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((sce
  */
 const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
 
-/** How long any one text or name in a reel may be before it is no reel at all, and how deep one thing may lie in another: in real ones 264 letters is the longest, and 6 the deepest. */
-const ONE_TEXT = 2_000, DEEP = 20;
+/**
+ * How long any one text or name in a reel may be before it is no reel at all, how much may lie in one list or thing, and how deep one may lie in another: in
+ * real ones 264 letters is the longest, 128 the most, and 6 the deepest.
+ */
+const ONE_TEXT = 2_000, WIDE = 400, DEEP = 20;
 
-/** True if `value`, or anything in it, is a text or has a name longer than ONE_TEXT, or lies too deep. A drawn picture's `moments` are longer: each has a letter for every one of its cells. */
-const sprawls = (value, name = '', deep = 0) => {
-  if (typeof value === 'string') return value.length > ONE_TEXT && name !== 'moments';
-  if (value === null || typeof value !== 'object') return false;
-  return deep > DEEP || Object.entries(value).some(([key, one]) => key.length > ONE_TEXT || sprawls(one, Array.isArray(value) ? name : key, deep + 1));
+/**
+ * What is far too much for a reel in `value` or in anything in it, and where, in a few words, or null: a text or a name longer than ONE_TEXT, a list of more than
+ * WIDE, or a thing that lies too deep. A drawn picture's `moments` are longer: each has a letter for every one of its cells.
+ */
+const sprawls = (value, at = 'the reel', name = '', deep = 0) => {
+  if (typeof value === 'string') return value.length > ONE_TEXT && name !== 'moments' ? `${at} is one text of ${value.length} letters, and none may pass ${ONE_TEXT}. Scenes, pictures and drawings are sent as lists and objects, never as text` : null;
+  if (value === null || typeof value !== 'object') return null;
+  if (deep > DEEP) return `${at.slice(0, 120)} lies inside too many others`;
+  const listed = Array.isArray(value), all = Object.entries(value);
+  if (all.length > WIDE) return `${at} holds ${all.length} things, and none may hold more than ${WIDE}`;
+  for (const [key, one] of all) {
+    if (key.length > ONE_TEXT) return `${at} has a name of ${key.length} letters in it`;
+    const found = sprawls(one, listed ? `${at}, number ${Number(key) + 1}` : `${deep ? `${at}, ` : ''}${key.slice(0, 40)}`, listed ? name : key, deep + 1);
+    if (found) return found;
+  }
+  return null;
 };
 
 /**
- * True if a reel somebody sent (create()) holds so much more than a reel can that it is not even looked through: more scenes, more on a stage or more words than
- * any reel that is taken has, several times over, or any other text or name that long. Of anything less check() says what is wrong with it.
+ * What a reel somebody sent (create()) holds so much more of than a reel can that it is not even looked through, in a few words, or null: more scenes, more on a stage or more
+ * words than any reel that is taken has, several times over, or any other text or name that long. Of anything less check() says what is wrong with it.
  */
 const overfull = (raw) => {
   if (raw === null || typeof raw !== 'object' || !Array.isArray(raw.scenes)) return sprawls(raw);
-  const { scenes, title: named, ...beside } = raw;
-  if (scenes.length > LIMITS.scenes * 2 || sprawls(beside)) return true;
+  const { scenes, title: named, ...beside } = raw, many = `at most ${LIMITS.scenes} scenes, and ${STAGE_MAX.things} things and ${STAGE_MAX.moves} moves on a stage`;
+  if (scenes.length > LIMITS.scenes * 2) return `it has ${scenes.length} scenes: ${many}`;
   let letters = 0;
   /** What is read out or written large is counted together, as check() says of a long one how many words it may have. */
-  const counted = (texts) => texts.some((text) => { if (typeof text !== 'string') return sprawls(text); letters += text.length; return letters > 20_000; });
-  return counted([named]) || scenes.some((scene) => {
-    if (scene === null || typeof scene !== 'object') return sprawls(scene);
-    const { title, caption, say, picture, ...more } = scene;
-    if (counted([title, caption, say]) || sprawls(more)) return true;
-    if (picture === null || typeof picture !== 'object') return sprawls(picture);
-    const { text, sub, ...shown } = picture;
-    return counted([text, sub]) || sprawls(shown) || Object.entries(shown).some(([name, list]) => Array.isArray(list) && list.length > (['things', 'moves', 'ways'].includes(name) ? 12 : 200));
-  });
+  const counted = (texts, at) => {
+    for (const text of texts) {
+      if (typeof text !== 'string') { const found = sprawls(text, at, '', 1); if (found) return found; } else letters += text.length;
+      if (letters > 20_000) return `its title and what its scenes say and show in words come to more than 20,000 letters by ${at}`;
+    }
+    return null;
+  };
+  const inScene = (scene, i) => {
+    const at = `scene ${i + 1}`;
+    if (scene === null || typeof scene !== 'object') return sprawls(scene, at, '', 1);
+    const { title, caption, say, picture, ...more } = scene, found = counted([title, caption, say], at) ?? sprawls(more, at, '', 1);
+    if (found || picture === null || typeof picture !== 'object') return found ?? sprawls(picture, `${at}, picture`, '', 1);
+    const { text, sub, ...shown } = picture, [name, list] = Object.entries(shown).find(([key, one]) => Array.isArray(one) && one.length > (['things', 'moves', 'ways'].includes(key) ? 12 : 200)) ?? [];
+    return counted([text, sub], at) ?? (list ? `${at} has ${list.length} ${name.slice(0, 40)}: ${many}` : sprawls(shown, `${at}, picture`, '', 1));
+  };
+  let found = counted([named], 'its title') ?? sprawls(beside);
+  for (let i = 0; !found && i < scenes.length; i++) found = inScene(scenes[i], i);
+  return found;
 };
 
 /** A new reel id: 16 random bytes, so a link to a reel cannot be guessed. */
@@ -593,8 +616,8 @@ export function taughtOf(taught) {
   return line && line.length <= TAUGHT_MOST ? line : null;
 }
 
-/** `text` with each long dash (an em dash, or an en dash with a space either side) as a plain one with a space either side. The short one in a range, 9 to 5, stays. */
-const dashed = (text) => text.replace(/\s*\u2014\s*|\s+\u2013\s+/g, ' - ');
+/** `text` with each long dash (an em dash, or an en dash with a space either side) as a plain one with a space either side. The short one in a range, 9 to 5, stays. Spaces are looked at from the first of them only, so many in a row take no time. */
+const dashed = (text) => text.replace(/(?<!\s)\s*\u2014\s*|\u2014\s*|(?<!\s)\s+\u2013\s+/g, ' - ');
 
 /** Any part of a picture with its words' long dashes plain, a letter for a letter, as a label or a table's cell has only so much room; but a cue as the line it is in has it. */
 const plainIn = (part, key) => (typeof part === 'string' ? (key === 'cue' ? dashed(part) : part.replace(/\u2014|(?<=\s)\u2013(?=\s)/g, '-')) : Array.isArray(part) ? part.map((one) => plainIn(one)) : part !== null && typeof part === 'object' ? Object.fromEntries(Object.entries(part).map(([name, value]) => [name, plainIn(value, name)])) : part);
@@ -804,8 +827,9 @@ export class Reels {
    * With `owned`, what comes back has a `key` too, as begin() gives one: only its holder may delete the reel.
    */
   async create(given, { improves = null, language = null, narrator = null, wishes = null, topic = null, owned = false } = {}) {
-    if (overfull(given)) throw new ReelError([`This holds far more than a reel can: at most ${LIMITS.scenes} scenes, and ${STAGE_MAX.things} things and ${STAGE_MAX.moves} moves on a stage.`]);
-    const pictured = await this.pictured(tidySaid(plainDashes(given)));
+    const taken = tidySaid(given), much = overfull(taken);
+    if (much) throw new ReelError([`This holds far more than a reel can: ${much}.`]);
+    const pictured = await this.pictured(tidySaid(plainDashes(taken)));
     const { missing, unplaced, stoodIn, drawing } = pictured, { raw, steps: laid } = laidOut(pictured.raw);   // a slip in where things stand is mended here
     const reel = this.check(raw, { slips: true });   // whoever sent it can mend anything else and send it again, at no cost
     if (narrator && narrator !== 'peter' && !(this.narrators.includes(narrator) && NARRATORS[narrator])) {
