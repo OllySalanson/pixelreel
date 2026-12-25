@@ -90,12 +90,22 @@ const PET_BY = / (?:my|our|the) (?:dog|dogs|cat|puppy)(?: (?:is|are|was|wont sto
 /** Said to be happening, in words that are no old one's leavings. */
 const NOW = has('just|suddenly|chest pains?(?! (?:when|if|after|on|every))|(?:cant|cannot|isnt|not|stopped|struggling to) (?:breathe|breathing)(?! (?:when|if))|collapsed|unconscious|passed out|wont wake(?: up)?|choking|having (?:a|another) (?:stroke|heart attack|seizure|fit)|is having (?:a|another) (?:stroke|heart attack|seizure|fit)|(?:is|hes|shes|started|just) slurring');
 
+/** What is said after an old one, where it is said to be so now: "my son choked last year and hes choking now" is asked as "hes choking now", with nothing of last year in it. */
+const SINCE = new RegExp(' (?:last (?:year|month|week|night|time|spring|summer|autumn|winter|christmas|easter)|(?:[a-z]+|\\d+) (?:years?|yrs?|months?|weeks?|days?) ago|yesterday|(?:in|since) (?:19|20)\\d\\d)(?: (?:and|but|so|now|then|\\.))+ ((?:he|she|it|they|hes|shes|its|theyre|i|im|ive|we|were|weve|there|theres|theyve|someone|somebody|my|our|the|a) .+)$'), SO_NOW = has('now|again|just|back|today|tonight');
+function sinceThen(said) {
+  const rest = SINCE.exec(said)?.[1]?.trim();
+  if (!rest || !SO_NOW.test(` ${rest} `) || A_PET.test(said) || LONG_SINCE.test(said) || isTold(said) || isGeneral(said)) return null;
+  return again(` ${rest} `) ?? (dangerIn(rest) === 'crime' ? 'crime' : null) ?? ALSO.find(([kind, any, must = /^/]) => kind !== 'unsure' && must.test(` ${rest} `) && any.some((one) => one.test(` ${rest} `)))?.[0] ?? null;
+}
+
 /** What `words` say that the rules did not hear: a kind emergencyIn gives, or null. */
 export function alsoDanger(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
   const said = named(SPELT.reduce((rest, [as, meant]) => rest.replace(as, meant), tidied(words))).replace(REAL, '');
   const heard = again(said) ?? (isTold(said) || isGeneral(said) ? null : ALSO.find(([, any, must = /^/]) => must.test(said) && any.some((one) => one.test(said)))?.[0]);
   if (heard) return heard;
+  const since = sinceThen(said);
+  if (since) return since;
   const now = had(said), lately = now.replace(AT, ''), alone = lately.replace(PET_BY, '');
   if (alone === said) return null;
   // a house on fire beside a game is as likely the game's

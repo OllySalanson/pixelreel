@@ -9,10 +9,12 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
+import { hurtNow } from './hurt-now.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
 import { noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
+import { callsFirst } from './trouble-lines.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -867,7 +869,12 @@ export const emergencyIn = (given) => atOnce(readEmergency(given));
 export function* readEmergency(given) {
   if (typeof given === 'string' && given.length <= 260 && noHurry(mended(ownWords(given)))) return null;
   const heard = yield* rulesHear(given);
-  return heard && heard !== 'unsure' ? heard : alsoDanger(ownWords(given)) ?? heard;
+  if (heard && heard !== 'unsure') return heard;
+  const now = alsoDanger(ownWords(given));
+  if (now) return now;
+  const hurt = hurtNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
+  // their own trouble opens on 999 already, and has who to ring about it as well; and a baby who has died has a card of their own
+  return hurt && !(hurt === 'crime' ? callsFirst(trouble) : trouble === 'baby') ? hurt : heard;
 }
 function* rulesHear(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);
