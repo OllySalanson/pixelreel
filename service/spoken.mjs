@@ -34,12 +34,12 @@ export function spoken(folder = HERE) {
  */
 export const evenly = (manifest) => (manifest?.clips ?? []).map((clip) => (clip?.file && clip.file === clipFile(clip.text, manifest, null) ? { ...clip, file: clipFile(clip.text, manifest), quiet: clip.file } : clip));
 
-/** The recording `bytes`, as loud as the rest. */
+/** The recording `bytes`, as loud as the rest. Throws where that cannot be told of it, as with too many at it at once: a quiet one kept for a loud one would be quiet for good. */
 export async function louder(bytes) {
   const dir = await mkdtemp(join(tmpdir(), 'pixelreel-loud-')), [was, now] = ['was.mp3', 'now.mp3'].map((name) => join(dir, name));
   try {
     await writeFile(was, bytes);
-    await evened(was, now);
+    if ((await evened(was, now)) === null) throw new Error('how loud it is could not be told');
     return await readFile(now);
   } finally {
     await rm(dir, { recursive: true, force: true });
