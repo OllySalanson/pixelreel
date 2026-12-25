@@ -656,7 +656,7 @@ export class Reels {
   constructor({ store, record = recordWith(), video = videoWith(), picture = drawPicture, now = () => Date.now(), maxQueue = 20, languages = [], narrators = [], usual = 'peter', pictures = 'stage', critic = null, facts = null, lines = null, bank = null, drawer = null, swapper = null, matcher = null, picker = null, wanted = null, wait = waitFor, videoAfterVoice = true, answers = drawnAnswers(), mended = mends(), momentOf = null, atOnce = {}, playful = async () => false, spend = () => {}, ended = () => {}, booked = () => {}, failed = () => {}, voiced = () => {}, during = asItIs, log = () => {}, againMs = AGAIN_MS }) {
     // `spend(cents, { reel })` is told what a reel's voice cost, where Speechify read it, and `ended(id)` when a reel is
     // ready, has failed or is deleted: the front door's money counts them (money.mjs), where it is on. `booked(entry)` is told of each reel
-    // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing') and `voiced(status)` of each that has its voice, for the site's owner (owner.mjs)
+    // made, as its line in the day book has it, and `failed(why, status)` of each that failed ('voice' or 'writing') and `voiced()` as one is read, for the site's owner (owner.mjs)
     Object.assign(this, { store, record, video, picture, now, maxQueue, languages, narrators, usual: narrators.includes(usual) ? usual : 'peter', pictures, critic, facts, lines, bank, drawer, swapper, matcher, picker, wait, videoAfterVoice, answers, mended, momentOf, atOnce: { ...AT_ONCE, ...atOnce }, playful, spend, ended, booked, failed, voiced, log, during, againMs });
     this.settled = () => {};   // told of each reel as it can be watched, or has failed: the front door's too (Door.over)
     this.saidLate = async () => {};   // told of a reel whose kind of moment was said only as it was watched (judgeLate). The front door's too
@@ -1685,9 +1685,10 @@ export class Reels {
    * could be made for anyone just then (the Claude API turned the service itself away), so its page offers the ready ones;
    * `givenBack` if it is not counted as one of its maker's reels, as it failed through no doing of theirs (door.mjs);
    * `unread` if the page it was given would not open, or had nothing in it to make one of, so its maker's box can say that of the link and of no other (settleAsked, site/js/notes.js);
+   * `given` where what it was given could not be read at all, whatever the page says of it, as the site's owner has that counted (FAILED, numbers.mjs);
    * `plain` unless `error` is its writer's own words, which may say again what was asked (whyNot()).
    */
-  async fail(id, error, { paused = false, givenBack = false, unread = false, plain = true } = {}) {
+  async fail(id, error, { paused = false, givenBack = false, unread = false, given = false, plain = true } = {}) {
     this.writing.delete(id);
     this.beside.delete(id);
     this.notes.delete(id);
@@ -1698,7 +1699,7 @@ export class Reels {
     if (this.handed.has(id)) return;
     await this.tell(id, async () => {
       if (this.writing.has(id) || this.beside.has(id) || (await this.status(id))?.state !== 'writing') return;   // the same press may have begun it again meanwhile
-      await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}), ...(unread ? { unread: true } : {}) });
+      await this.update(id, { state: 'failed', error, ...(plain ? { plain: true } : {}), ...(paused ? { paused: true } : {}), ...(givenBack ? { givenBack: true } : {}), ...(unread ? { unread: true } : {}), ...(given ? { given: true } : {}) });
     });
   }
 
@@ -2538,9 +2539,8 @@ export class Reels {
       if (changes.state === 'failed' || (changes.state === 'ready' && (status.momentMade || !this.momentOf))) delete status.counted;
       await this.save(status);
       if (changes.state === 'ready' || changes.state === 'failed') { this.ended(id); this.settled(id); }
-      if (changes.state === 'ready') this.voiced(status);
       if (changes.state === 'failed') {
-        this.failed(changes.error === VOICE_FAILED.error ? 'voice' : 'writing', status);
+        this.failed(changes.error === VOICE_FAILED.error ? 'voice' : changes.given ? 'given' : 'writing', status);
         this.during('what a reel that could not be made was asked with', this.untilTaken(() => this.forget(id, status)).catch((err) => this.log(`${id}: what it was asked with could not be taken away: ${err.stack ?? err}`)));
       }
       return status;
@@ -3034,6 +3034,7 @@ export class Reels {
           const then = await this.status(id), film = ownFilm(then), video = this.videoAfterVoice && !then?.lasting && ['none', 'failed', undefined].includes(then?.[film]);
           // its video is lined up before anyone can read that it is ready, so that whoever asks for it then finds it waiting
           // (requestVideo); the video's own changes to the status still come after this one, as a reel's are made in turn (update)
+          this.voiced();
           const ready = this.update(id, { ...VOICE_DONE, seconds, longest: longestName(raw), ...(video ? { [film]: 'queued' } : {}) });
           if (video) this.enqueue({ id, kind: film });
           await ready;

@@ -161,7 +161,7 @@ if (process.env.PIXELREEL_TRY === '1' && process.env.ANTHROPIC_API_KEY) {
   const { createMoment } = await import('./moment.mjs');
   momentOf = createMoment({ spend, counter: tally.counter('moment', DAY), log });
 }
-reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, playful: isPlayful, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, voiced: () => { owner?.voiced(); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0', before }) });
+reels = new Reels({ momentOf, store, during, log, languages, narrators, usual, pictures, critic, facts, lines, bank, swapper, matcher, picker, drawer, playful: isPlayful, spend, ended: (id) => money?.end(id), booked: (entry) => { owner?.reel(entry); }, failed: (why, status) => { owner?.lost(why, status); }, voiced: () => { owner?.went('voice'); }, atOnce: { video: videosAtOnce() }, record: recordWith(voice ? (...job) => voice.speak(...job) : null), video: videoWith({ named: process.env.PIXELREEL_VIDEO_NAME !== '0', before }) });
 
 const setting = (name, usual) => limitSet(process.env, name, usual, log);   // 0 is none
 // everyone using Claude calls from a few addresses of Anthropic's, so they share one, bigger, allowance

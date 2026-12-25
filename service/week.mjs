@@ -49,7 +49,7 @@ export function lookAt(last, before) {
   const way = wayOf({ ...Object.fromEntries(Object.keys(STEPS).map((step) => [step, last[step]])), joined: last.far.joined, buyers: last.far.paid }), stop = way.findIndex((step) => step.stop);
   if (stop < 0) return 'nothing stands out this week.';
   const [had, got] = [way[stop - 1], way[stop]];
-  return `most people stop before ${STEPS[got.name][1]}. ${manySays(had.many)} ${STEPS[had.name][0]}, and ${got.many ? manySays(got.many) : 'nobody'} ${STEPS[got.name][0]}.`;
+  return `most people stop before ${STEPS[got.name][1]}. ${['joined', 'buyers'].includes(got.name) ? 'Of those we can follow, ' : ''}${manySays(had.many)} ${STEPS[had.name][0]}, and ${got.many ? manySays(got.many) : 'nobody'} ${STEPS[got.name][0]}.`;
 }
 
 /** What is told of a week, { title, lines }, six of them. `week` is Numbers.week's: { from, to, earlier, since, unread, paying, last, before }. */

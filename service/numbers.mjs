@@ -236,9 +236,10 @@ export class Numbers {
     for (const { place } of entries) if (place && place !== 'unknown') places[place.slice(0, 2)] = (places[place.slice(0, 2)] ?? 0) + 1;
     const book = { reels: entries.length, written: everybodys.filter(({ how }) => how !== 'a kept copy').length, topics: Object.fromEntries(topicsOf(entries).map(({ topic, reels }) => [topic, reels])), places };
     if (!over) return book;
-    this.books.set(day, book);
-    await (kept ? this.db.put(doc, book) : this.db.create(doc, book)).catch(() => {});
-    return book;
+    const whole = { ...book, ...kept };   // what was kept of it stays as it is: a file that could not be read just now is left out without a word
+    this.books.set(day, whole);
+    await (kept ? this.db.put(doc, whole) : this.db.create(doc, whole)).catch(() => {});
+    return whole;
   }
 
   /** The reels of each of `days`, five days at a time, as each reel is a file of its own to read, and how many of the days could not be read. */

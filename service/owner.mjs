@@ -14,7 +14,7 @@ import { dayOf, entriesFor, isOurs, summaryLines, summaryOf } from './daybook.mj
 import { Rounds } from './db.mjs';
 import { asItIs } from './keep-awake.mjs';
 import { RateLimit } from './limits.mjs';
-import { broughtBy, FAILED, Numbers, TOLD_HOUR } from './numbers.mjs';
+import { broughtBy, Numbers, TOLD_HOUR } from './numbers.mjs';
 import { deviceOf, push, pushKeys } from './push.mjs';
 import { weekSays } from './week.mjs';
 import { hourSays } from '../site/js/given.js';
@@ -52,8 +52,8 @@ const SAID = 5, NAMED = ['stops', 'trouble'];
 /** The kinds that are emailed, whatever they chose, where no phone or computer of theirs took the alert: a card refused as a push service stumbled was told of nowhere (25 Dec 2026). */
 const MUST = ['payments', 'stops', 'notes', 'trouble'];
 
-/** How many reels in a row that could not be made (ROW_OF, FAILED in numbers.mjs), with none made between, are told of. */
-const ROW = 3, ROW_OF = ['writing', 'voice'];
+/** How many reels in a row that could not be made, for the same reason (FAILED in numbers.mjs), with none that could between, are told of, and in what words. */
+const ROW = 3, ROW_SAYS = { writing: 'could not be written', voice: 'could not be read aloud' };
 
 /** How long after they are told that Claude turned the site away they are told of it again, where it still does. */
 const ONCE_MS = 12 * HOUR;
@@ -160,8 +160,8 @@ export class Owner {
     this.next = 0;             // when something next waits to be told: looked for at once as the service starts
     this.timer = null;
     this.notes = new Set();    // the notes seen already
-    this.row = 0;              // how many reels in a row could not be made (ROW), by this copy of the service
-    this.rowOver = false;      // whether some were made since the last such row was told of
+    this.row = {};             // how many reels in a row could not be made (ROW), for each reason, by this copy of the service
+    this.rowOver = new Set();  // the reasons that some have got past since such a row was told of
   }
 
   /** Whether `account` (Door.who) is the owner's. One a company says is theirs, and has not proved, is not. */
@@ -216,6 +216,7 @@ export class Owner {
 
   /** Reel `entry` (its line in the day book, daybook.mjs) was made. */
   reel(entry) {
+    if (entry.how === 'website') this.went('writing');
     if (isOurs(entry)) return Promise.resolve();
     const topic = tells(entry.topic) ? entry.topic : null;
     // what `stopped` said is over: a kept reel, or one written in Claude, was made all the while
@@ -230,16 +231,16 @@ export class Owner {
   lost(why, status = null) {
     if (!why || (status && isOurs({ title: status.title, ...status.made }))) return;
     this.numbers.failed(why);
-    // a link that would not open is no fault of the site's, nor a question its writer would not take, which is said in the writer's own words (Reels.fail)
-    if (!ROW_OF.includes(why) || status?.unread || status?.plain !== true || ++this.row !== ROW) return;
-    this.#tell('trouble', async () => () => ({ title: `The last ${ROW} reels could not be made`, body: `${FAILED[why]}, the last time.` }), { once: 'row', after: 'none', over: this.rowOver ? ['row'] : [] });
-    this.rowOver = false;
+    // nor of a question its writer would not take, which is said in the writer's own words (`plain`, Reels.fail)
+    if (!ROW_SAYS[why] || status?.plain !== true || (this.row[why] = (this.row[why] ?? 0) + 1) < ROW) return;
+    const once = `row-${why}`, over = this.rowOver.delete(why) ? [once] : [];
+    this.#tell('trouble', async () => () => ({ title: `${ROW} reels in a row ${ROW_SAYS[why]}`, body: 'Make one yourself, to see whether it goes on.' }), { once, over, after: why === 'writing' ? ['none', 'some'] : [] });
   }
 
-  /** A reel has its voice, anybody's: whatever kept the last ones from being made is over. Not as one is written, as with the voice out each was, and then failed. */
-  voiced() {
-    if (this.row >= ROW) this.rowOver = true;   // and the next such row is told of, however soon
-    this.row = 0;
+  /** A reel could be made as far as `why` (ROW_SAYS), anybody's: whatever kept the last from it is over, and the next such row is told of, however soon. One is written before it is read: with the voice out each was, and then failed. */
+  went(why) {
+    this.row[why] = 0;
+    this.rowOver.add(why);
   }
 
   /** Account `account` had stopped paying, and started again: for their numbers. */
@@ -331,7 +332,7 @@ export class Owner {
     return many;
   }
 
-  #tell(kind, says, { topic = null, once = null, after = null, over = [] } = {}) {
+  #tell(kind, says, { topic = null, once = null, after = [], over = [] } = {}) {
     return this.during('the owner being told', (async () => {
       for (let tries = 1; ; tries++) {
         try { await this.rounds.ask({ kind, topic, once, after, over, says: await says() }); return; } catch (err) {
@@ -363,9 +364,9 @@ export class Owner {
   }
 
   /** Counts one thing that happened, and gives its alert, if it is to be told at once: nothing where what it comes of (`after`, told `once`) has been told. */
-  #take(told, set, { kind, topic, once, after = null, over = [], says }, now) {
+  #take(told, set, { kind, topic, once, after = [], over = [], says }, now) {
     for (const what of over) delete told.once?.[what];
-    if (after && told.once?.[after] > now - ONCE_MS) return null;
+    if (after.some((what) => told.once?.[what] > now - ONCE_MS)) return null;
     if (once) {
       if (told.once?.[once] > now - ONCE_MS) return null;
       told.once = { ...told.once, [once]: now };
@@ -486,7 +487,7 @@ export class Owner {
       const left = set.devices.length, were = [...new Set(gone.map(deviceSays))].join(', and ');
       await this.post?.owner(this.to, left
         ? { title: `${gone.length === 1 ? 'One' : gone.length} of your devices ${gone.length === 1 ? 'gets' : 'get'} no more alerts`, lines: [`It was ${were}. ${left === 1 ? 'One other still gets them' : `${left} others still get them`}. If you have not turned them on there again since, open this page on it to do so.`] }
-        : { title: 'Your alerts have stopped', lines: ['The last phone or computer they went to has turned them off. Open this page on it to turn them on again. Until then, only what you ticked for email reaches you.'] }, { now: true });
+        : { title: 'Your alerts have stopped', lines: [`The last phone or computer they went to has turned them off: ${were}. Open this page on it to turn them on again. Until then, only what you ticked for email reaches you.`] }, { now: true, once: gone.join() });
     }
     return went.filter(Boolean).length;
   }

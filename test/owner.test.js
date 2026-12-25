@@ -306,26 +306,32 @@ describe('what the owner is told', () => {
   });
 
   // the voice out, or a key refused: every reel failed, and nothing said so till Monday (25 Dec 2026)
-  it('is told once as three reels in a row could not be made: written each time, none had its voice; and not of a link that would not open, nor again till some were made', async () => {
-    const { owner, alerts } = await owned(), says = () => alerts.splice(0).map(([title]) => title).filter((title) => !title.startsWith('A reel'));
-    const fail = async (why, more = {}) => { await owner.reel(reel()); owner.lost(why, { title: 'Tea', made: { way: 'website' }, plain: true, ...more }); await settle(); };
-    for (const why of ['voice', 'writing']) await fail(why);
-    owner.voiced();
-    for (const why of ['voice', 'given', 'robot', 'voice']) await fail(why);
-    // what somebody gave would not open, or their question was turned down, in the writer's own words
-    await fail('writing', { unread: true }); await fail('writing', { plain: undefined });
-    assert.deepEqual(says(), [], 'one was made between, and the rest were no fault of the site');
+  it('is told once as three reels in a row could not be read aloud, though each was written, or not be written, and again once some were made between', async () => {
+    const { owner, alerts, later } = await owned(), says = () => alerts.splice(0).map(([title]) => title).filter((title) => !title.startsWith('A reel'));
+    const fail = async (why, more = {}) => { if (why === 'voice') await owner.reel(reel()); owner.lost(why, { title: 'Tea', made: { way: 'website' }, plain: true, ...more }); await settle(); };
+    const VOICE = '3 reels in a row could not be read aloud', WRITING = '3 reels in a row could not be written';
+    await fail('voice'); await fail('voice');
+    owner.went('voice');
+    // a link that would not open, or a robot, is no fault of the site's, nor a question that was turned down in its writer's own words
+    for (const [why, more] of [['voice'], ['given'], ['robot'], ['writing', { plain: undefined }], ['voice'], ['writing'], ['writing', { plain: undefined }]]) await fail(why, more);
+    assert.deepEqual(says(), [], 'one was made between, and there are two of neither');
     await fail('voice');
-    assert.deepEqual(alerts.splice(0).at(-1), ['The last 3 reels could not be made', 'It could not be read aloud, the last time.']);
-    for (const why of ['voice', 'voice', 'writing']) await fail(why);
+    assert.deepEqual(alerts.splice(0).at(-1), [VOICE, 'Make one yourself, to see whether it goes on.']);
+    for (let i = 0; i < 4; i++) await fail('voice');
     assert.deepEqual(says(), [], 'told of already');
-    owner.voiced();
+    // mended, and out again five hours later
+    owner.went('voice'); await later(5 * HOUR); alerts.length = 0;
+    for (let i = 0; i < 3; i++) await fail('voice');
+    assert.deepEqual(says(), [VOICE]);
     for (let i = 0; i < 3; i++) await fail('writing');
-    assert.deepEqual(says(), ['The last 3 reels could not be made']);
-    // known already, as Claude turns the site away
-    owner.voiced(); await owner.stopped();
-    for (let i = 0; i < 4; i++) { owner.lost('writing', { title: 'Tea', made: { way: 'website' }, plain: true }); await settle(); }
-    assert.deepEqual(says(), ['New reels could not be made']);
+    assert.deepEqual(says(), [WRITING]);
+    // known already, as Claude turns the site away, or some of it
+    for (const some of [false, true]) {
+      await owner.reel(reel()); await owner.stopped({ some }); says();
+      for (let i = 0; i < 4; i++) await fail('writing');
+      assert.deepEqual(says(), []);
+      await later(13 * HOUR); alerts.length = 0;
+    }
   });
 
   // "14 today." was said at eight in the morning of a reel made the evening before, and "1 stopped or refused" of a payer who left and of a card to put right alike (25 Dec 2026)
