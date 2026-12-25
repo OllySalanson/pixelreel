@@ -342,6 +342,7 @@ function numbersIn(xml, until) {
     else if (list && level && name === 'numFmt') level.way = Object.hasOwn(WAYS, val) ? WAYS[val] : null;
     else if (list && level && name === 'lvlText') level.text = unescaped((val ?? '').slice(0, MARK_MOST));
     else if (list && level && name === 'lvlRestart') level.stays = val === '0';
+    else if (list && level && name === 'pStyle') level.styled = true;   // paragraphs of that style have its number with no mark of their own, so those with one cannot be counted
     else if (list && level && name === 'isLgl') level.plain = val !== '0';
   }
   return (id, at) => {
@@ -352,8 +353,8 @@ function numbersIn(xml, until) {
     one.starts.splice(0).forEach((from, i) => { so[i] = from - 1; });   // a list begun afresh, once
     so[at] = (so[at] ?? levels[at].start - 1) + 1;
     for (let i = at + 1; i < LEVELS; i++) if (!levels[i]?.stays) so[i] = undefined;
-    if (!levels[at].way || [...levels[at].text.matchAll(/%([1-9])/g)].some(([, n]) => so[n - 1] === undefined)) return null;
-    const mark = levels[at].text.replace(/%([1-9])/g, (_, n) => { const count = so[n - 1]; return count > 0 && count < 1000 ? (levels[at].plain ? String : levels[n - 1]?.way ?? String)(count) : ''; }).trim();
+    if (!levels[at].way || levels.slice(0, at + 1).some((one) => one?.styled) || [...levels[at].text.matchAll(/%([1-9])/g)].some(([, n]) => !(so[n - 1] > 0 && so[n - 1] < 1000))) return null;
+    const mark = levels[at].text.replace(/%([1-9])/g, (_, n) => (levels[at].plain ? String : levels[n - 1]?.way ?? String)(so[n - 1])).trim();
     return /[\p{L}\p{N}]/u.test(mark) ? `${mark} ` : null;
   };
 }

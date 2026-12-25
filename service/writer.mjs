@@ -465,7 +465,9 @@ const OWN_WORDS = `Decide first which of two things the visitor gave. Most ask: 
  */
 export function askedOnLines(note) {
   const lines = String(note ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
-  return lines.length > 1 && lines.length < 4 && fewWords(lines.join(' ')) && /\?["'\u201d\u2019)]*$/.test(lines.at(-1)) && lines.slice(0, -1).every((line) => /\?$|\b(?:i|my|we|our)\b/i.test(line))
+  return lines.length > 1 && lines.length < 4 && fewWords(lines.join(' ')) && /\?["'\u201d\u2019)]*$/.test(lines.at(-1)) && !/\bany(?:one|body)\b/i.test(lines.at(-1))
+    // an office says "our records" too, and then asks for what it wants: "we" and "our" are somebody's own where what is asked has them, or "I"
+    && lines.slice(0, -1).every((line) => /\?$|\b(?:i|my)\b/i.test(line) || (/\b(?:we|our)\b/i.test(line) && /\b(?:i|my|me|we|our|us)\b/i.test(lines.at(-1))))
     && !/^\W*(?:dear|hi|hello|hey)\b|\byou(?:rs?)?\b/i.test(lines.join(' ')) && !linksAmong(note).length;
 }
 

@@ -153,6 +153,9 @@ describe('what a visitor asks for', () => {
     assert.throws(() => tidyFirstNotes(['bbc.co.uk/news']), /does not let Pixel Reel read it/, 'and one nobody can read is said at once');
     assert.deepEqual(tidyFirstNotes(['mybakery.co.uk\nwhat do they sell?']), ['https://mybakery.co.uk', 'what do they sell?'], 'with what is asked of it under it');
     assert.deepEqual(tidyFirstNotes(["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"]), ["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"], 'and never in a piece of writing');
+    for (const advert of ['Come to our sale on Saturday, 2pm, free cake\nrosesbakery.co.uk', 'Ring us or see\nrosesbakery.co.uk.']) assert.deepEqual(tidyFirstNotes([advert]), [advert], 'nor of a few words that ask nothing');
+    assert.deepEqual(tidyFirstNotes(['rosesbakery.co.uk.']), ['https://rosesbakery.co.uk'], 'with the full stop somebody ends it on');
+    assert.deepEqual(tidyFirstNotes(['co.uk']), ['co.uk'], 'and half an address is none');
   });
 
   it('takes the notes left on the make page for a first reel, each with its lines, together no longer than a piece of writing', () => {

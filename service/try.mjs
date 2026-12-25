@@ -67,11 +67,19 @@ const endsTrimmed = (words) => words.split('\n').map((line) => {
 /** What is said of writing that is too much for one reel, and of a Word document, which is taken as writing is. */
 const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
 
-const BARE = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.){1,4}(?:com|org|uk|ie|scot|wales|cymru|london|gov|edu|eu|info)(?:\/\S*)?$/i;
+const BARE = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.){1,4}(?:com|org|uk|ie|scot|wales|cymru|london|gov|edu|eu|info)(?:\/\S*)?$/i, NO_SITE = /^(?:co|org|gov|ac|nhs|ltd|me|sch)\.uk$/i;
+/** A line that asks for something: beside "Come to our sale on Saturday, free cake", an address is a part of what is said. */
+const ASKS = /\?["'\u201d\u2019)]*$|^\W*(?:what|who|how|why|when|where|which|is|are|can|does|do|please|explain|summari[sz]e|tell|show|read|make|turn)\b/i;
 /** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link; but "amazon.com", which nobody here can read, is the name of a thing to explain. */
-const addressed = (note) => (!BARE.test(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? note : `https://${note}`);
+const addressed = (said) => {
+  const note = said.replace(/[.,]$/, '');
+  return !BARE.test(note) || NO_SITE.test(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? said : `https://${note}`;
+};
 /** The notes a note is (apartFromLinks), with such an address on a line beside what is asked of it too. */
-const withAddress = (note) => [note, note.split('\n').map(addressed).join('\n')].map(apartFromLinks).find((apart) => apart.length > 1) ?? [addressed(note)];
+const withAddress = (note) => {
+  const lines = note.split('\n').map((line) => line.trim()), one = lines.some((line) => ASKS.test(line)) || lines.every((line) => BARE.test(line));
+  return [note, ...(one ? [lines.map(addressed).join('\n')] : [])].map(apartFromLinks).find((apart) => apart.length > 1) ?? [addressed(note)];
+};
 
 /** What the visitor asked for, tidied to one line, or a TryError saying why it will not do. */
 export function tidyAbout(about) {

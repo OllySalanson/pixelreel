@@ -190,14 +190,20 @@ const count = (lines) => lines.reduce((sum, line) => sum + line.text.split(' ').
 
 /** The lines without any run of three or more that are links and nothing else: menus, and what else there is to read. A heading that is a link is a story's, on a page of them, and stays. */
 const OF_THE_SITE = /\b(?:share|follow|find us|connect|related|recommended|popular|trending|latest|top|more|also|next|articles|stories|news|posts|videos|events|touch|partners|sponsors|cookies|websites?|tags?|tagged|topics?|categor\w+|filed|posted|contents|pages?|sections?|article|guide|jump|skip|menu|browse|languages?|subscribe|sites?|links?|navigation)\b/i;
+const ITEM = /^(?:- |\w{1,3}\. )/;
 /** True for list items that are links where the line before them ends in a colon and asks for them, as "You will need these forms:" does, and not as "Share this:" does. */
-const isAskedFor = (before, run) => Boolean(before) && !before.link && /:$/.test(before.text) && before.text.split(' ').length >= 3 && !OF_THE_SITE.test(before.text) && run.length <= 20 && run.every((line) => /^(?:- |\w{1,3}\. )/.test(line.text));
+const isAskedFor = (before, run) => Boolean(before) && !before.link && /:$/.test(before.text) && before.text.split(' ').length >= 3 && !OF_THE_SITE.test(before.text) && run.length <= 20;
 function withoutMenus(lines) {
   const kept = [];
   for (let at = 0; at < lines.length;) {
     let end = at;
     while (end < lines.length && lines[end].link) end++;
-    if (end - at < 3 || isAskedFor(kept.at(-1), lines.slice(at, end))) kept.push(...lines.slice(at, Math.max(end, at + 1)));
+    // the list that was asked for, and not a lone link after it: with "Next step" under them, all the forms went
+    let items = at;
+    while (items < end && ITEM.test(lines[items].text)) items++;
+    const asked = end - at > 2 && items - at > 1 && isAskedFor(kept.at(-1), lines.slice(at, items));
+    if (asked) end = items;
+    if (asked || end - at < 3) kept.push(...lines.slice(at, Math.max(end, at + 1)));
     at = Math.max(end, at + 1);
   }
   return kept;

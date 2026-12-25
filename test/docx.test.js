@@ -191,6 +191,11 @@ describe('a Word document', () => {
     assert.deepEqual(read({ 'word/numbering.xml': numbering }), ['Tenancy', '1. Pay the rent.', '2. Keep no pets.', '2.1 A caged bird is allowed.', '(a) It must be small.', '(b) Nor two.', '3. Do not sublet.', '- A bullet', 'Part III Money', 'Part IV Rules', '1. Begun again', '2. and on', '- Nobody knows']);
     // a clause under a heading numbered some other way has no number that can be known: "1.3" stood where Word shows "2.1"
     assert.equal(wordsOfDocx(docx(para('Rent') + item('Pay it.', 1, 1) + para('Pets') + item('Keep none.', 1, 1), { 'word/numbering.xml': numbering })), 'Rent\n- Pay it.\nPets\n- Keep none.');
+    // nor has one in a list whose headings have their number from their style, which says no more of it here: "(c)" stood where Word shows "(a)" of the next heading
+    const styled = `<w:numbering xmlns:w="x">${list(0, level(0, 'decimal', '%1.').replace('<w:numFmt', '<w:pStyle w:val="Heading1"/><w:numFmt'), level(1, 'lowerLetter', '(%2)'))}${num(1, 0)}</w:numbering>`;
+    assert.equal(wordsOfDocx(docx(para('Rent') + item('Pay it.', 1, 1) + para('Pets') + item('Keep none.', 1, 1), { 'word/numbering.xml': styled })), 'Rent\n- Pay it.\nPets\n- Keep none.');
+    const nought = `<w:numbering xmlns:w="x">${list(0, level(0, 'decimal', 'Step %1', 0))}${num(1, 0)}</w:numbering>`;
+    assert.equal(wordsOfDocx(docx(item('Wash.') + item('Dry.'), { 'word/numbering.xml': nought })), '- Wash.\nStep 1 Dry.', 'nor one with a mark that has no number here');
     // and a file of a kilobyte that says a list has thirty million levels takes no longer than any other
     const began = performance.now(), many = (n) => `<w:numbering xmlns:w="x">${list(0, level(n, 'decimal', '%1.'), level(0, 'decimal', '%1'.repeat(100_000)))}${num(1, 0, `<w:lvlOverride w:ilvl="${n}"><w:startOverride w:val="1"/></w:lvlOverride>`)}</w:numbering>`;
     for (const n of [30_000_000, 4_294_967_294, -1, 'x']) assert.match(wordsOfDocx(docx(item('Pay it.').repeat(300) + item('Pay it.', 1, n), { 'word/numbering.xml': many(n) })), /Pay it\.$/);
