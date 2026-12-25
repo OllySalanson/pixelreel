@@ -28,7 +28,7 @@ import { doorReel, privacyDoor, SITE_PAGES, SITE_POLICY, sitePage, sitePolicy } 
 import { DiskStore } from '../service/store.mjs';
 import { STARTERS } from '../service/front.mjs';
 import { addressIn, answerTo, ACCOUNT_FULL_SAYS, ACCOUNT_SEEN, CHECK_SLOW_MS, CLOSE_NOT_IN_SAYS, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS, keepLast, LAST, leftHere, numberIn, offerSays, panelSays, photoLost, PRESSES, REELS_LEFT, ROBOT_SAYS, RobotCheck, sayPlans, SIGN_UP_SAYS, SIGNED_SAYS, signedSays, startDoor, throughDoor } from '../site/js/door.js';
-import { BUSY_SAYS, dayEnds, FULL_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BUSY_SAYS, dayEnds, FULL_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { KEPT_BEFORE, OUT_ELSEWHERE } from '../site/js/stored.js';
 import { FORGOTTEN, TAB_WORDS_AT, tabWord, WANTED, WORDS_FORGOTTEN } from '../site/js/unsent.js';
 import { freePort } from './free-port.js';
@@ -3536,6 +3536,38 @@ describe('a new reel through the front door', () => {
     assert.equal(await crowd(opened(3), 5), 3, 'a count that is set still holds, for whoever wants to slow it');
   });
 
+  // the day's one reel made, its maker asked for another and was told "Sign in to make more.": they did, and there were none (24 Dec 2026)
+  it('asks nobody to sign in for a reel that nobody can have today', async () => {
+    const at = { headers: { 'x-forwarded-for': '198.18.77.1' } }, made = 'days/2026-12-18';
+    for (const how of ['one here', 'another copy', 'money', 'stopped', 'open']) {
+      const own = new MemoryDb(), purse = new Money({ stop: 200, pot: 100, db: own, now: () => now });
+      const entry = new Door({ settings: { ...settings, without: { most: 1, period: 'day' } }, db: own, money: purse, reels, baseUrl: BASE, mail: async () => ({ id: 'm' }), budget: new MailBudget({ db: own, now: () => now }), robot: createRobotCheck({ secret: 'live-secret', hostname: 'reels.example', fetch: cloudflare.fetch, now: () => now }), google: null, now: () => now });
+      const tries = new RateLimit({ perHour: 50, perDay: how === 'one here' ? 1 : 5, now: () => now, name: 'tries', db: own });
+      const day = createService({ reels, baseUrl: BASE, limits: { tries }, writer: async () => tea, trustProxy: true, door: entry, money: purse });
+      await new Promise((ok) => day.listen(0, '127.0.0.1', ok));
+      try {
+        const there = `http://127.0.0.1:${day.address().port}`;
+        const make = async (cookie = '') => {
+          const res = await fetch(`${there}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'anywhere', 'x-reel-check': token(), ...at.headers, cookie }, body: JSON.stringify({ notes: [`What is ${how}?`] }) });
+          return { status: res.status, cookie: cookieOf(res, MADE_COOKIE) ?? cookie, said: await res.json() };
+        };
+        let one = await make();
+        assert.equal(one.status, 200, how);
+        await day.written();
+        if (how === 'another copy') await own.add(made, { tries: 4 });
+        if (how === 'money') await purse.spend(200 / penceOf(1));
+        if (how === 'stopped') tries.perDay = 0;
+        one = await make(one.cookie);
+        const said = { ...one.said };
+        delete said.ready;
+        if (how === 'open') { assert.deepEqual([one.status, said], [401, { error: SIGN_UP_SAYS.more, signup: true }]); continue; }
+        assert.deepEqual([how, one.status, said], [how, 503, how === 'stopped' ? { error: PAUSED_SAYS, full: true, paused: true } : { error: FULL_SAYS, full: true, back: dayEnds(now) }]);
+        const found = await (await fetch(`${there}/try`)).json();
+        assert.equal(found.paused, how === 'stopped', 'said over the box as somebody comes, only where nobody is to have any');
+      } finally { day.close(); day.closeAllConnections(); }
+    }
+  });
+
   it('says on every page that it is on, and lets Cloudflare\'s check in', async () => {
     const home = await fetch(`${local}/`);
     assert.match(home.headers.get('content-security-policy'), /frame-src https:\/\/challenges\.cloudflare\.com/);
@@ -3595,7 +3627,8 @@ describe('the service as it starts', () => {
 
   it('makes no new reel where a limit is set to 0, on a campaign day too, and keeps the usual where what is set is no number', async () => {
     // launch day F4, 23 Dec 2026: a 0 set to stop new reels in a hurry was read as not set, so 30 a day went on being made, and 200 on a campaign day
-    const none = [[429, 'That is all the new reels for today.'], [429, 'That is all the new reels for today.']], today = new Date().toISOString().slice(0, 10);
+    // and it is told as a stop: "from midnight" was promised of a day with none after it (24 Dec 2026)
+    const none = [[503, PAUSED_SAYS], [503, PAUSED_SAYS]], today = new Date().toISOString().slice(0, 10);
     const [day, hour, campaign, slip] = await Promise.all([{ PIXELREEL_TRIES_PER_DAY: '0' }, { PIXELREEL_TRIES_PER_HOUR: '0' },
       { PIXELREEL_TRIES_PER_DAY: '0', PIXELREEL_CAMPAIGN_DAYS: `${today}..2099-01-01`, PIXELREEL_CAMPAIGN_TRIES_PER_DAY: '200' }].map((env) => starts(env, true))
       .concat(starts({ PIXELREEL_TRIES_PER_DAY: 'thirty', PIXELREEL_FACTS_PER_DAY: '0' })));

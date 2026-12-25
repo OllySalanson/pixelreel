@@ -1247,7 +1247,9 @@ link back to Claude, exactly as before.
 
 **What is taken from it** (`wordsOfPage`): the page's own main part where it says which that is, with its
 headings, lists and tables, and without its menus, footer, adverts' frames, scripts, or anything hidden from
-people looking at it; the first 60,000 letters, as much as may be pasted in. Up to three pages a reel,
+people looking at it; the first 60,000 letters, as much as may be pasted in, to the end of a line or a sentence
+(`service/first-part.mjs`, as for everything that is cut before it is read: a price cut in half is another price),
+and its writer is told that it goes on. Up to three pages a reel,
 as [below](#several-links). The rules are `pageReader` in `site/js/pagewords.js`, which the website uses too: a page
 saved as a file and given to the box goes in as these words, read by the browser's own parser, never as its code
 (`pageWords` in `site/js/given.js`).
@@ -1714,7 +1716,7 @@ added on 12 December 2026, after a question about today's football scores.
   site's own address where that will not do. Anything Claude says was checked is never taken.
   The reel keeps them, and the day in Britain, as `checked` in its status (`{ on, from }`,
   `site/js/checked.js`), and says them twice: in place of its last scene's caption, in its
-  own language ("Checked on 12 December. From: Sky Sports and LiveScore.", `Reels.write`;
+  own language ("Checked on 12 December 2026. From: Sky Sports and LiveScore.", with its year, as reels are kept for good, `Reels.write`;
   a last scene that had its caption read aloud keeps those words to say), and under the
   player on its page, each site a link to its page (`checkedHtml` in `service/site.mjs`, and
   `play.json`'s `checked` for a page opened while it was written, `watch.js`). A reel that
@@ -2020,6 +2022,8 @@ sentence of it that says so, with the sum, the day or the number marked (`servic
 
 - **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
   letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
+- **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
+  goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
 - **It is for whoever made the reel, alone.** `play.json` gives `slips` only to an ask with the reel's key, never of a reel that is somebody's own trouble (`Reels.private`), and only where
   its writer said what was given was sent to them (`sent`, writer.mjs). What somebody typed beside a file is not what the file says, and is never shown as it.
 - **Nothing of it is kept.** The words are held in the service's memory while the reel is made and for a minute after it is handed over (`Reels.letter`), and never in the store, as the privacy page
@@ -2389,9 +2393,16 @@ sitemap, called by its question, described by its first line, and shown by its o
 - **The words are `service/lasting.json`**, a list of its own: a question goes in only once somebody who neither wrote nor drew it has read every
   heading, caption and line of it. They have to be the words said over the drawings, so a line put right later (`service/mends.mjs`) fails
   `test/lasting.test.js` until it is read again and changed there too. A question that is drawn and not in it has no page.
-- **The voice is the kept reel's** (`Saved.voiceOf`), only ever read: a page records nothing, hands out nothing and costs nothing however often it
-  is watched. Where a line was put right and nobody has had it read since, Play asks for the question on the home page, as the wall did before; that
-  reads it, and the page has the new reading from then on (`site/js/answer.js`).
+- **The voice is the kept reel's** (`Saved.voiceOf`): the usual narrator's reading, else the one it was kept in, else Peter's. Opening a page
+  records nothing, hands out nothing and costs nothing however often it is done.
+- **A line nobody has read is read as Play is pressed there** (`POST /watch/<name>/voice`, `Saved.readRest`), and never before. On 24 Dec 2026 a line
+  or two had been put right in 39 of the 64 since their reels were kept, and Play on those sent its visitor to the home page to ask for the question.
+  Now the page plays what it has, waits at a line still being read as any reel does, and goes on (`site/js/answer.js`). Only those lines are read, by
+  whoever has the least left to read, once, and kept for good: 9,838 letters in the 39, where whole reels were 32,102. It needs no robot check, as a page
+  is read once however many press; nobody is handed a reel, so it is in no day book. The reel stands still for a
+  line twelve seconds at most (Peter takes about eleven, and half a minute more on a site that had been asleep): past that, or where it cannot be had, it is
+  shown in writing, the reel goes on, and it has the voice again as it comes.
+- **To see it on the flow stand**: `PIXELREEL_FLOW_UNREAD=1` has a line or two of every page never read.
 - **The stills are drawn from the answers' own cells** (`service/still.mjs`), the labels over them written in the page, so they stay sharp and are
   translated with it. Only a service that makes reels itself has these pages, as the voices are in its store.
 - On the flow stand they play in borrowed recordings of about the right length (`borrowed` in `scripts/flow-stand.mjs`), so what is heard there is not
@@ -2406,7 +2417,7 @@ A line of a reel kept ready that is wrong is put right in `service/mends.mjs`, b
 - **The kept copy is never changed**, as every reel handed out so far plays from it. The next press of that question
   has the reel read afresh with its new lines, by whoever is to read it, as one in another voice is
   ([in whichever voice was chosen](#things-to-try-kept-ready)): for the reading alone, once for each voice, and counted among
-  the day's readings. That reading is kept (`saved/<hash>/<when it was kept>-<a mark of the new lines>.<narrator>/`),
+  the day's readings. A narrator who has read it before reads only the lines that are new (`Saved.readings`). That reading is kept (`saved/<hash>/<when it was kept>-<a mark of the new lines>.<narrator>/`),
   so the press after it has it at once. While none can be made, the reel is handed out as it was.
 - **A caption alone** (an entry with no `say`) is right in every reel at once, those handed out before too, as nobody has to read it.
 - **Its drawn answer says the new line too**: change `says` in `answers/draw/<name>.mjs` and run `npm run answers -- <name>`
@@ -2439,7 +2450,11 @@ made, so the next to type it does not wait (`Saved.later`):
   nothing the reel says depends on what day it is. And by the reel's own words (`countsFromNow` in
   `service/older.mjs`): none that counts from the day it was made, such as "137 years old", "12 days ago" or
   "turns 139 this March" (18 Dec 2026: "how old is the Eiffel Tower?" was kept saying 137 years, and handed out
-  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year. A reel that searched the web, or could not
+  as that a year on); a rough or great count ("over 130 years old", "66 million years ago") is as true any year.
+  Nor is a reel kept whose answer is only this year's (25 Dec 2026), by its question (`yearly` in `service/saved.mjs`: what a rate or a price is,
+  a day that falls on another date each year, who holds a post: "How much is the minimum wage?", "When is Easter?") or by its own words (`ofItsYear`: it names
+  the year it was made in or one to come, or a day of the week with its date, or says "this year"). How such a thing works is kept ("How does council tax work?"),
+  and any of them asked again while it is written is joined, as it is the same that minute. A reel that searched the web, or could not
   because the day's searches were used up, is never kept either: it is about the day it was
   made ([A question about now](#a-question-about-now-web-search)).
 - **Only once its facts are checked**: a reel the fact check could not read, or whose mend would
@@ -3073,7 +3088,7 @@ taken today and what is taken next, then how to stop in big words of its own (ev
 found it), and how to have it back, all before Pay; under Pay, who sells, and nothing else. Somebody moving up from one plan to another is told so in words too ("From 40 to 100 reels a month"), under the ticket, which has only what they are moving to. Somebody not signed in is asked to first, and goes on with the plan they chose; an address nobody has checked is checked
 first, and `start` refuses it until it is. Every Get more now, and Get more reels, leads there, by a link, never by a panel that opens
 itself, and so do Prices at the foot of every page and the question of what it costs on How it works. Where nobody can have a new reel made just
-now, with the day's money spent or while none can be written, the step says so by Pay (`Door.noneNow`, `NONE_SAYS` in `site/js/till.js`). Paid, they land on the home
+now, with the day's money spent, its number of reels made, or while none can be written, the step says so by Pay (`Door.noneNow`, `noneSays` in `site/js/till.js`), and nobody is asked to sign in for one. Paid, they land on the home
 page, at the box they wanted more reels from, which says so (`#paid=yes`), with the question they were told no to beside a reel in
 it (`broughtOn`, `site/js/notes.js`). What is sold is asked for again as another country is chosen (the page's `place` event, `site/js/place.js`),
 on the step before Pay too. A press whose answer never came may have been paid all the same: the next one is told so, thanks them, and names

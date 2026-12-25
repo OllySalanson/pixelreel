@@ -8,7 +8,7 @@ export const says = [
   'Packets become flashes of light racing through glass, like runners in separate lanes. Light is fast, so crossing takes only moments.',
   'Radio waves fade fast in seawater, so they can\'t carry a signal along the seabed. Cable ships lay these heavy cables along the seabed.',
   'Far-side computers catch the packets, sort them into order, and rebuild them. Your face and voice appear there, almost as you send them.',
-  'So you can chat live across the world, with only a tiny delay. It didn\'t fly through the sky; it flashed under the sea.'
+  'So you can chat live across the world, with only a tiny delay. It hardly ever flies through the sky; it flashes under the sea.'
 ];
 export const seconds = [5.4, 8.8, 10.1, 8.9, 8.8, 7.7, 6.9];
 

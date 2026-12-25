@@ -16,9 +16,9 @@ import { lastingPage, sitemapXml } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { filmOf } from '../service/tries.mjs';
 import { reelFromData } from '../src/format.js';
-import { startAnswer } from '../site/js/answer.js';
+import { LINES, startAnswer } from '../site/js/answer.js';
+import { BUSY_SAYS } from '../site/js/given.js';
 import { askToPlay } from '../site/js/reels.js';
-import { WALL_ASKED, wordsAt } from '../site/js/unsent.js';
 
 const BASE = 'https://reels.example', NAME = 'why-does-popcorn-pop', QUESTION = 'Why does popcorn pop?';
 const drawn = JSON.parse(readFileSync(new URL('../answers/index.json', import.meta.url), 'utf8'));
@@ -106,6 +106,13 @@ describe('a lasting page', () => {
     assert.match(html, /<div class="on-paper strip-paper"><p>In your own words: why does popcorn pop\?<\/p><p class="strip-line"><\/p>[\s\S]*?<p>What would you ask next\?<\/p><p class="strip-line"><\/p>[\s\S]*?<svg/);
   });
 
+  it('has its last words no wider than a phone, where somebody has their browser\'s own letters doubled', () => {
+    // "wondered?" is one word, in letters that grew with theirs: the whole page went 82 pixels off the side at 320, and 12 at 390 (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/answer.css', import.meta.url), 'utf8');
+    assert.match(css, /\.strip-yours span \{ font: min\(2\.75rem, 17vw\)\/1 var\(--pixel\);/);
+    assert.match(css, /\.strip-yours > a \{[^}]*padding: 1\.5rem min\(1\.5rem, 5vw\);/);
+  });
+
   it('has the answer itself in writing under the question, before anybody presses Play', () => {
     // eight in eight who had searched for a question wanted a sentence, and met "Sound will start." and a film (24 Dec 2026)
     const first = lastingOf('why-does-popcorn-pop').scenes[0].say;
@@ -116,7 +123,7 @@ describe('a lasting page', () => {
   it('says where its facts can be looked up, on the page and on paper', () => {
     const flamingos = lastingPage('why-do-flamingos-stand-on-one-leg', 'https://reels.example');
     assert.match(flamingos, /<p class="strip-from">See for yourself: <a href="https:\/\/[^"]+">[^<]+<\/a>; <a href="https:\/\/[^"]+">[^<]+<\/a>\.<\/p>/);
-    for (const name of LASTING) assert.ok([1, 2].includes(lastingOf(name).from.length), name);
+    for (const name of LASTING) assert.ok([1, 2, 3].includes(lastingOf(name).from.length), name);
     for (const name of LASTING) for (const { name: who, url } of lastingOf(name).from) {
       assert.match(url, /^https:\/\/[a-z0-9.-]+\.[a-z]+\/\S*$/, `${name}: ${url}`);
       assert.ok(who.length > 2 && who.length < 70 && !/https?:|www\./.test(who), `${name}: ${who}, as a person would say it`);
@@ -188,12 +195,62 @@ describe('the lasting page in a browser', () => {
     assert.deepEqual([one.played, one.page.dataset.asked], [[], undefined], 'with its big Play in sight');
   });
 
-  it('asks for its question on the home page where a line put right has not been read yet, rather than have the device read it', async () => {
-    const storage = store(), one = page({ clips: false });
-    await startAnswer(one.root, NAME, { storage, page: one.page, go: one.go });
-    assert.deepEqual(one.went, [], 'nothing until Play is pressed');
-    one.root.pixelreel.start();
-    assert.deepEqual([one.played, one.went, wordsAt(storage, WALL_ASKED)], [[], ['/#make'], [QUESTION, NAME]]);
+  /** A page with its second line never read: its player, saying what it was told to do, and the service, whose answers are `says`' by turns, the last again and again. */
+  const unread = (says) => {
+    const did = [], root = new EventTarget(), later = [...says];
+    const player = root.pixelreel = {
+      show: { reel: { title: QUESTION, scenes: [{ say: 'One.' }, { say: 'Two.' }] }, clipFor: ({ say }) => (say === 'One.' ? {} : null) }, coming: false,
+      open(show) { this.coming = show.coming; did.push('open'); }, unlock: () => did.push('unlock'), start: () => did.push('start'), soundAllowed: async () => true,
+      takeClips(clips, more) { this.coming = more; did.push(`clips ${clips.map(({ file }) => file)} ${more}`); }, takeReel(raw, clips, more) { this.coming = more; did.push(`reel ${raw} ${clips.map(({ file }) => file)} ${more}`); }
+    };
+    const ask = async (path, { method = 'GET' } = {}) => {
+      if (!path.endsWith('manifest.json')) did.push(`${method} ${path}`);
+      const answer = path.endsWith('reel.json') ? 'drawn' : later.length > 1 ? later.shift() : later[0];
+      if (answer instanceof Error) throw answer;
+      return { ok: answer !== null, status: answer === null ? 503 : 200, json: async () => answer };
+    };
+    let at = 0;
+    return { root, player, did, how: { storage: store(), page: { dataset: {} }, ask, now: () => at, wait: async (ms) => { at += ms; await null; } } };
+  };
+  const settled = () => new Promise((ok) => { setTimeout(ok, 5); });
+  const one = { file: 'one.mp3' }, two = { file: 'two.mp3' };
+
+  it('has a line nobody has read read as Play is pressed, and plays it as it comes, on the page it was pressed on', async () => {
+    const { root, player, did, how } = unread([{ reading: true }, { clips: [one], more: true }, new TypeError('a tunnel'), { clips: [one], more: true }, { clips: [one, two] }]), start = player.start;
+    await startAnswer(root, NAME, how);
+    assert.deepEqual(did, ['open'], 'nothing is asked for until Play is pressed');
+    assert.equal(player.coming, true, 'and a line it lacks will be waited for');
+    player.start();
+    assert.deepEqual(did.slice(1), ['unlock', `POST /watch/${NAME}/voice`, 'start'], 'what it has plays in the press itself');
+    await settled();
+    assert.deepEqual(did.slice(4), [`clips /reels/${NAME}/audio/one.mp3 true`, `GET /reels/${NAME}/reel.json`, `reel drawn /reels/${NAME}/audio/one.mp3,/reels/${NAME}/audio/two.mp3 false`]);
+    assert.equal(player.start, start, 'and pressed again, it has them all');
+  });
+
+  it('stands still for a line no longer than Peter takes over one, goes on in writing, and has the voice again as it comes', async () => {
+    // the site had been asleep: his first line is there after forty seconds
+    const { root, player, did, how } = unread([{ reading: true }, ...Array(40).fill({ clips: [], more: true }), { clips: [one], more: true }, { clips: [one, two] }]);
+    player.narrator = { lastSource: 'waiting' };
+    const { takeClips } = player, at = [];
+    player.takeClips = function (clips, more) { if (!more) { at.push(how.now()); this.narrator.lastSource = 'unsaid'; } takeClips.call(this, clips, more); };
+    await startAnswer(root, NAME, how);
+    player.start();
+    await settled();
+    assert.deepEqual(at, [LINES.held], 'once, as long as a line takes him');
+    assert.deepEqual(did.slice(4), ['clips  true', 'clips  false', `clips /reels/${NAME}/audio/one.mp3 true`, `GET /reels/${NAME}/reel.json`, `reel drawn /reels/${NAME}/audio/one.mp3,/reels/${NAME}/audio/two.mp3 false`].flatMap((x, i) => (i === 2 ? [`GET /reels/${NAME}/reel.json`, `reel drawn /reels/${NAME}/audio/one.mp3 true`] : [x])));
+  });
+
+  it('goes on in writing where a line cannot be read now, or does not come, and asks again at the next press', async () => {
+    for (const says of [[null], [new TypeError('no internet')], [{ reading: true }, { clips: [one], more: true }]]) {
+      const { root, player, did, how } = unread(says);
+      await startAnswer(root, NAME, how);
+      player.start();
+      await settled();
+      assert.deepEqual([did.at(-1), player.coming], ['clips  false', false], 'its words are on the screen, and nobody is left waiting');
+      did.length = 0;
+      player.start();
+assert.deepEqual(did, ['unlock', 'clips  true', `POST /watch/${NAME}/voice`, 'start']);
+    }
   });
 });
 
@@ -203,17 +260,27 @@ describe('the lasting pages, served', () => {
   const { question, scenes } = lastingOf(NAME), said = scenes.map(({ say }) => say);
 
   /** The service with the popcorn kept ready, as `says` it, read by whoever is asked for; and `ask` for one of its addresses. */
-  async function serving(folder, { says = said, mended = null } = {}) {
-    const read = [];
-    const record = async (dir, log, onLine, { voice }) => {
-      const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8')), clips = reel.scenes.map(({ say }, i) => ({ text: say, file: `clip${i}.mp3`, seconds: 6 }));
+  async function serving(folder, { says = said, mended = null, gate = async () => {}, ...more } = {}) {
+    const read = [], films = [];
+    const record = async (dir, log, onLine, { voice: given }) => {
+      const voice = given ?? { engine: 'pocket', voice: 'peter_yearsley' };
+      const reel = JSON.parse(await readFile(join(dir, 'reel.json'), 'utf8')), list = join(dir, 'audio', 'manifest.json');
+      // as the real one does: what the folder has already is not read again (planClips in scripts/voices.mjs)
+      const had = (await readFile(list, 'utf8').then(JSON.parse, () => ({ clips: [] }))).clips, clips = [];
       await mkdir(join(dir, 'audio'), { recursive: true });
-      for (const { file, text } of clips) await writeFile(join(dir, 'audio', file), `${voice.voice} ${text}`);
-      await writeFile(join(dir, 'audio', 'manifest.json'), JSON.stringify({ ...voice, clips }));
-      read.push(voice.voice);
+      for (const { say: text } of reel.scenes) {
+        const before = had.find((clip) => clip.text === text), clip = before ?? { text, file: `${createHash('sha256').update(`${voice.voice} ${text}`).digest('hex').slice(0, 16)}.mp3`, seconds: 6 };
+        clips.push(clip);
+        if (before) continue;
+        await gate();
+        await writeFile(join(dir, 'audio', clip.file), `${voice.voice} ${text}`);
+        read.push(`${voice.voice} ${text}`);
+        onLine(clips.length, reel.scenes.length, clip);
+      }
+      await writeFile(list, JSON.stringify({ ...voice, clips }));
       return {};
     };
-    const reels = new Reels({ store: new DiskStore(join(tmp, folder)), record, video: async (dir) => { await writeFile(join(dir, 'video.mp4'), 'film'); }, picture: async (raw) => Buffer.from(`card of ${raw.title}`), narrators: SPEECHIFY_NARRATORS, usual: 'imogen' });
+    const reels = new Reels({ store: new DiskStore(join(tmp, folder)), record, video: async (dir) => { films.push(dir); await writeFile(join(dir, 'video.mp4'), 'film'); }, picture: async (raw) => Buffer.from(`card of ${raw.title}`), narrators: SPEECHIFY_NARRATORS, usual: 'imogen', ...more });
     const writer = async () => ({ format: 'pixelreel/1', title: question, general: true, scenes: scenes.map(({ title, caption }, i) => ({ title, caption, say: says[i], picture: { type: 'big', text: 'POP' } })) });
     writer.made = {};
     const log = () => {}, kept = { examples: [question], every: 2, patience: 5000 };
@@ -222,7 +289,8 @@ describe('the lasting pages, served', () => {
     const server = createService({ reels, writer, log, kept, listed: true, baseUrl: BASE });
     await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
     after(() => { server.close(); server.closeAllConnections(); });
-    return { reels, read, server, ask: (path) => fetch(`http://127.0.0.1:${server.address().port}${path}`) };
+    const ask = (path, how) => fetch(`http://127.0.0.1:${server.address().port}${path}`, how);
+    return { reels, read, films, server, writer, log, kept, ask, press: (origin = BASE) => ask(`/watch/${NAME}/voice`, { method: 'POST', headers: { origin } }) };
   }
 
   it('have the voice their question is kept in, and record and hand out nothing', async () => {
@@ -244,19 +312,67 @@ describe('the lasting pages, served', () => {
     for (const path of [`/watch/${NAME}/1.png`, `/watch/${NAME}/card.png`]) assert.deepEqual([(await ask(path)).status, (await ask(path)).headers.get('content-type')], [200, 'image/png'], path);
     for (const path of [`/watch/${NAME}/99.png`, `/watch/${NAME}/0.png`, `/watch/${NAME}/more`, `/reels/${NAME}/audio/other.mp3`, `/reels/${NAME}/audio/..%2Freel.json`, `/reels/${NAME}`, '/watch/why-is-nothing-here']) assert.equal((await ask(path)).status, 404, path);
     assert.match(await (await ask('/sitemap.xml')).text(), /\/watch\/why-does-popcorn-pop</);
-    assert.deepEqual([read.length, (await reels.store.list('saved')).length], [1, before]);
+    assert.deepEqual([read.length, (await reels.store.list('saved')).length], [said.length, before]);
   });
 
-  it('have no voice while a line put right is still to be read, and the new one as soon as somebody has had it read', async () => {
+  it('have the lines nobody has read read when Play is pressed there, those alone, once, and in no count', async () => {
+    const says = said.with(1, 'As it was said at first, and it was wrong.').with(4, 'And this was wrong too.'), mended = mends([1, 4].map((i) => ({ was: says[i], say: said[i] })));
+    let open = null;
+    const shut = () => { let go; const until = new Promise((ok) => { go = ok; }); open = () => { open = null; go(); }; return until; }, gates = [];
+    const { ask, press, reels, read, films, server, writer, log, kept } = await serving('rest', { says, mended, videoAfterVoice: true, gate: async () => { await gates.shift()?.(); } });
+    const list = async (from = ask) => (await from(`/reels/${NAME}/audio/manifest.json`)).json(), texts = async () => { const { clips, more = false } = await list(); return [clips.map(({ text }) => text), more]; };
+    const book = await reels.store.list('daybook'), had = read.length, drew = films.length, until = async (is) => { for (let i = 0; i < 200 && !(await is()); i++) await new Promise((ok) => { setTimeout(ok, 20); }); };
+    assert.ok(book.length, 'the reel it was kept from is in the day book');
+    assert.deepEqual(await texts(), [said.filter((_, i) => i !== 1 && i !== 4), true], 'what has been read is there, and never the old line under the new words');
+    await reels.idle();
+    assert.equal(read.length, had, 'nothing is read for somebody who only looks');
+
+    assert.equal((await press('https://elsewhere.example')).status, 403, 'nor for another website');
+    server.saved.readPerDay = 0;   // visitors have had all the day's readings: these are not of them
+    gates.push(async () => {}, shut);
+    assert.deepEqual((await Promise.all([press(), press(), press()])).map(({ status }) => status), [202, 202, 202]);
+    await until(async () => (await texts())[0].length === said.length - 1 && open);
+    assert.deepEqual(await texts(), [said.filter((_, i) => i !== 4), true], 'the first is there while the second is being read');
+    const { file } = (await list()).clips[1];
+    assert.equal(await (await ask(`/reels/${NAME}/audio/${file}`)).text(), `${read[had]}`);
+    open();
+    await until(async () => !(await texts())[1]);
+    assert.deepEqual(await texts(), [said, false]);
+    await reels.idle();
+    await server.saved.settled();
+    const reader = read[0].split(' ')[0];
+    assert.deepEqual(read.slice(had), [said[1], said[4]].map((line) => `${reader} ${line}`), 'three people pressed, and each line was read once, by whoever had read the rest');
+    assert.deepEqual([await reels.store.list('daybook'), films.length], [book, drew], 'nobody was handed a reel, so it is in no day book, and no film was drawn');
+
+    // the next copy of the service has it, and reads nothing
+    const next = createService({ reels, writer, log, kept, listed: true, baseUrl: BASE });
+    await new Promise((ok) => next.listen(0, '127.0.0.1', ok));
+    after(() => { next.close(); next.closeAllConnections(); });
+    const there = (path, how) => fetch(`http://127.0.0.1:${next.address().port}${path}`, how);
+    assert.deepEqual([(await list(there)).clips.length, (await list(there)).more], [said.length, undefined]);
+    assert.equal((await there(`/watch/${NAME}/voice`, { method: 'POST', headers: { origin: BASE } })).status, 202);
+    await reels.idle();
+    assert.equal(read.length, had + 2);
+  });
+
+  it('say so where a line cannot be read now, for the page to go on without it', async () => {
+    const says = said.with(1, 'As it was said at first, and it was wrong.'), { press, reels, read } = await serving('cannot', { says, mended: mends([{ was: says[1], say: said[1] }]) }), had = read.length;
+    reels.full = () => true;
+    const answer = await press();
+    assert.deepEqual([answer.status, await answer.json(), read.length], [503, { error: BUSY_SAYS }, had]);
+  });
+
+  it('have a line put right as soon as somebody has had it read anywhere else', async () => {
     const says = said.with(1, 'As it was said at first, and it was wrong.'), mended = mends([{ was: says[1], say: said[1] }]);
-    const { ask, reels, server } = await serving('put-right', { says, mended }), clips = async () => (await (await ask(`/reels/${NAME}/audio/manifest.json`)).json()).clips;
-    assert.deepEqual(await clips(), [], 'never the old line under the new words');
+    const { ask, reels, read, server } = await serving('put-right', { says, mended }), had = read.length, clips = async () => (await (await ask(`/reels/${NAME}/audio/manifest.json`)).json()).clips;
+    assert.equal((await clips()).length, said.length - 1);
     assert.equal((await ask(`/watch/${NAME}`)).status, 200, 'its page is there all the same, to read');
     const pressed = await fetch(`http://127.0.0.1:${server.address().port}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: BASE, 'x-reel-place': 'GB' }, body: JSON.stringify({ notes: [question] }) });
     assert.equal(pressed.status, 200, await pressed.clone().text());
     await reels.idle();
     await server.kept?.settled?.();
-    for (let i = 0; i < 50 && !(await clips()).length; i++) await new Promise((ok) => setTimeout(ok, 20));
+    for (let i = 0; i < 50 && (await clips()).length < said.length; i++) await new Promise((ok) => setTimeout(ok, 20));
     assert.deepEqual((await clips()).map(({ text }) => text), said);
+    assert.deepEqual(read.slice(had).map((line) => line.slice(line.indexOf(' ') + 1)), [said[1]], 'and there too the new line alone was read');
   });
 });
