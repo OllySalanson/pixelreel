@@ -1671,6 +1671,11 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (how === 'shared' && !clip) holdShared(notes);
     busy = true;
     settle();
+    // pressed as soon as something long was pasted, it is read to its end first, for who to ring, and the page says so and is alive meanwhile
+    for (const words = box.value; words.trim() && box.value === words && !readOn(READ_MS);) {
+      if (saidIn(says) !== 'One moment.') sayIn(says, 'One moment.');
+      await new Promise((done) => { setTimeout(done, 0); });
+    }
     const kind = lookNow();
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     if (clip) tellPage('boxsending', 0);

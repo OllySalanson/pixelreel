@@ -1971,6 +1971,29 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  it('has read all of a long page before the service is asked, where Make it is pressed the moment it is pasted, and is alive meanwhile', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), { setTimeout: later } = globalThis, order = [];
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'];
+      box.value = `${Array.from({ length: 900 }, (_, i) => `Me: she fixed ${i} cars and I was tired`).join('\n')}\nmy dad hits me`;
+      for (const fn of page.heard['mynotes-box:input']) fn({});
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) order.push(page.parts['mynotes-says'].textContent); return later(does, ms, ...rest); };
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { order.push(`asked, ${over.dataset.kind}`); return Response.json({ id: 'cccccccccccc', key: 'k', watch: '/r/cccccccccccc' }); } return Response.json({ ready: [] }); };
+      globalThis.location.assign = () => {};
+      await page.press();
+      for (let i = 0; i < 1500 && !urgentOf(globalThis.sessionStorage, 'cccccccccccc'); i += 1) await new Promise((done) => { later(done, 10); });
+      assert.equal(urgentOf(globalThis.sessionStorage, 'cccccccccccc'), 'own-child', 'its reel\'s page is told');
+      const asked = order.findIndex((one) => one.startsWith('asked'));
+      assert.equal(order[asked], 'asked, own-child', 'who to ring is there first');
+      assert.ok(asked >= 3 && order.slice(1, 3).every((said) => said === 'One moment.'), JSON.stringify(order.slice(0, 6)));
+    } finally {
+      globalThis.setTimeout = later;
+      page.put();
+    }
+  });
+
   it('lets go of a long page it is reading as soon as something else is in the box', async () => {
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
     const long = `${Array.from({ length: 900 }, (_, i) => `Me: my mum bought ${i} cakes and I was tired`).join('\n')}\nmy dad hits me`;
