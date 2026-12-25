@@ -57,6 +57,13 @@
 .keeps-shelf p { margin-top: 0.5rem; font-size: 1.0625rem; }
 .doc-small { padding-top: 3rem; border-top: var(--u) solid var(--tint-line); }
 .doc-small .doc-all { margin: 0 0 1.25rem; font-size: 2.25rem; }
+/* a tablet on its side: the four things to feed it in one row, as on a computer */
+@media (max-width: 1100px) {
+  .shred .duo { gap: 2.5rem 3rem; }
+  .feeds { gap: 0.75rem; }
+  .feeds li { flex: 0 1 min(7.25rem, max(25% - 0.75rem, (23.25rem - 100%) * 999)); min-width: 0; }
+  .feed { width: 100%; }
+}
 /* and one above the other wherever the heading would have no room for "shredder." beside it: at the biggest letters its half was 110 to 430 pixels
    on a tablet on its side or a small laptop, and the word broke in two (25 Dec 2026) */
 .shred { container-type: inline-size; }

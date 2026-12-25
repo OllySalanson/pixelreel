@@ -101,6 +101,12 @@ export function titleFoot(px, p) {
   return subRows ? y + size + 8 + (subRows - 1) * 17 + 14 : y + 2 + size;
 }
 
+/** Where a title picture's words are, at rest: how far down its title comes and then its second line, and how far across each goes. */
+function wordsOver(px, p) {
+  const { y, size, subRows } = titleAt(px, p), box = (foot, wide) => ({ foot, x0: (px.W - wide) / 2, x1: (px.W + wide) / 2 });
+  return [box(y + size, px.textW(p.text, size)), ...(subRows ? [box(titleFoot(px, p), Math.max(...px.wrap(p.sub, px.W - 60, 14).map((line) => px.textW(line, 14))))] : [])];
+}
+
 /**
  * A title. The one a reel opens on is drawn `over` its own first place (openingOf, reel.js), so
  * the reel, and its link's picture, show what it is about: 1,857 of 1,966 opened on these same dark hills, a bike shop's
@@ -109,7 +115,7 @@ export function titleFoot(px, p) {
 function title(t, px, p, drawn = {}) {
   const { W } = px;
   if (p.over) {
-    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER }, drawn);
+    stage(t, px, { ...p.over, shade: titleFoot(px, p) + SHADE_UNDER, words: wordsOver(px, p) }, drawn);
   } else {
     px.sky(NIGHT, '#2f5d8a');
     px.stars(t);
@@ -151,7 +157,11 @@ function dotted(px) {
  */
 const DONE = 'run|done|tested|tried|checked|built|finished|started|made|written|sent|signed|merged|fixed|released|deployed|reviewed|measured|confirmed|proven|answered|paid|found';
 const NOT = `\\s(?:not|never)(?: yet)? (?:been )?(?:${DONE})[.]?$`;   // no look-behind here: an older iPhone cannot read a file with one (test/hygiene.test.js)
-const NOT_DONE = new RegExp(`^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
+/** What went wrong, said with no "not": "Your claim was refused" had a green tick (25 Dec 2026). */
+const BAD = '^(?:your|the|this|an?) (?:[a-z]+ ){1,3}(?:was|were|is|are|has been|have been) (?:refused|rejected|declined|denied|suspended|cut off)[.]?$|^(?:[a-z]+ )?(?:claim|card|payment|application|appeal|loan|visa) (?:refused|rejected|declined|denied|suspended)[.]?$|^(?:[a-z]+ ){0,2}(?:claim|benefits?|pension|wages|universal credit) (?:(?:was|were|has been|have been) )?stopped[.]?$';
+/** And what is a trouble in its name alone, in a list of such ("We can help with: unpaid bills, debt letters"): a tick on one and a dash on the next says the one is good, so none has a tick. */
+const TROUBLE = /^(?:missed|overdue|unpaid|late|failed|bounced) (?:payments?|fees?|bills?|rent|deadlines?|appointments?|deliver(?:y|ies)|charges?|instalments?|tax|direct debits?)[.]?$/i;
+const NOT_DONE = new RegExp(`${BAD}|^(?!(?:do|does|please|must|should)${NOT}).*${NOT}|^nothing (?:${DONE})(?: yet)?[.]?$|\\bnot\\b.* yet[.]?$`, 'i');
 
 /**
  * When each of picture `p`'s `n` items arrives, in seconds into the scene: at its own of `times`, as the narrator names it
@@ -171,7 +181,7 @@ function list(t, px, p) {
   const n = p.items.length, rowH = Math.min(30, Math.floor(room / n));
   const size = Math.max(10, Math.min(20, rowH - 8) & ~1);
   const first = top + Math.floor((room - rowH * n) / 2);   // the list sits in the middle of the space left
-  const { at: times, lit } = arrivals(p, n, t, 1.4);
+  const { at: times, lit } = arrivals(p, n, t, 1.4), dots = p.calm || p.items.some((item) => TROUBLE.test(String(item).trim()));
   p.items.forEach((item, i) => {
     const at = times[i];
     if (t < at) return;
@@ -180,7 +190,7 @@ function list(t, px, p) {
     if (p.numbered) {
       px.circle(GOLD, x + 6, y + 6, 7);
       px.text(String(i + 1), x + 6, y, 12, INK, 'center');
-    } else if (p.calm) {   // nothing to tick off in what is told quietly (calmPicture, grave.js)
+    } else if (dots) {   // nothing to tick off in what is told quietly (calmPicture, grave.js), nor in a list of troubles
       px.circle(GOLD, x + 6, y + 6, 2);
     } else {
       px.window(x, y, 13, 13, LIGHT);
@@ -291,7 +301,7 @@ function chatLayout(px, p) {
   const first = p.messages[0].from;
   let y = 0, last = null;
   return p.messages.map((m) => {
-    const lines = px.wrap(m.text, 112, 12);
+    const lines = px.wrap(m.text, 112, 12).flatMap((line) => inRows(px, line, 12, 164));
     const w = Math.max(...lines.map((l) => px.textW(l, 12))) + 10, h = lines.length * 12 + 5;
     const named = m.from !== last;
     if (named) y += last === null ? 0 : 4;
@@ -596,6 +606,17 @@ const lettersOf = (text) => String(text ?? '').toLowerCase().replace(/[^\p{L}]/g
 const GROWN = new Set(Object.keys(PEOPLE).filter((name) => !PEOPLE[name].outline && PEOPLE[name].rows.length === PEOPLE.person.rows.length));
 /** The words a line calls a woman and a man by. */
 const CALLED = { woman: /\b(she|her|hers|herself)\b/i, man: /\b(he|him|his|himself)\b/i };
+/** The words of a label that say which somebody is, whatever the line says of anybody else: "Your dad" was a woman where "the nurse will ring when she can" (25 Dec 2026). */
+const LABELLED = {
+  woman: /\b(?:mums?|mummy|mam|mother|wife|widow|daughter|sister|niece|aunt(?:ie|y)?|gran(?:ny|dma|dmother|ddaughter)?|nan(?:a|na|ny)?|girl(?:friend)?|lady|woman|bride|queen|princess|nun|mrs|miss|ms)\b/i,
+  man: /\b(?:dads?|daddy|father|husband|widower|son|brother|nephew|uncle|grand(?:ad|dad|pa|father|son)|boy(?:friend)?|lad|man|groom|bridegroom|king|prince|monk|mr)\b/i
+};
+/** Which of LABELLED `label` is, or null; "Your son's teacher" is no son. */
+const labelledAs = (label) => { const own = String(label ?? '').replace(/^.*['\u2019]s?\s+(?=\S)/u, ''), [is, more] = Object.keys(LABELLED).filter((kind) => LABELLED[kind].test(own)); return is && !more ? is : null; };
+/** What a letter to somebody is about that tells which they are: "You", in a gown for a smear test, was drawn as a man (25 Dec 2026). Never where it is about somebody of theirs. */
+const ABOUT = { woman: /\b(?:cervical|cervix|smear tests?|mammograms?|breast (?:screening|clinic)|pregnant|pregnancy|maternity|antenatal|postnatal|midwi(?:fe|ves)|womb|ovar(?:y|ies|ian)|menopaus\w+|gynaecolog\w+|endometriosis)\b/i, man: /\b(?:prostate|testic\w+|vasectomy)\b/i };
+const OF_THEIRS = /\b(?:your|my|his|her|their) (?:wife|partner|husband|girlfriend|boyfriend|mum|dad|mother|father|daughter|son|sister|brother|friend)\b/i;
+function aboutWhom(says) { const all = says.join(' '), [is, more] = Object.keys(ABOUT).filter((kind) => ABOUT[kind].test(all)); return is && !more && !OF_THEIRS.test(all) ? is : null; }
 /** Ids that say only that somebody is there, so two scenes may use one for two people: a kind of person, or a crowd (and `a`, `b` or `p1`, which have one letter). */
 const ANYBODY = new Set([...Object.keys(PEOPLE), 'people', 'somebody', 'someone', 'crowd', 'group'].map(lettersOf));
 const tellsWho = (id) => lettersOf(id).length > 1 && !ANYBODY.has(lettersOf(id));
@@ -626,8 +647,8 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * says (`wears`) are that scene's own. Two people stood in one scene are never made to look alike.
  *
  * Whoever is dressed for a job is somebody, with a face, skin and hair of their own: a faceless outline is all one colour, so a
- * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as `says` has them, what is said
- * in each scene ("she", "his"), or else as often the one as the other, by who they are, and the same all through the reel.
+ * nurse's uniform gave a nurse a blue head with no eyes (24 Dec 2026). They are a woman or a man as their label says ("Your dad"), or as `says` has them, what is said
+ * in each scene ("she", "his"; for whoever is watching, what it is about: a smear test), or else as often the one as the other, by who they are, and the same all through the reel.
  *
  * The person called You, in any scene, or known as `you`, is whoever is watching, in every scene, its words and whatever is under them there aside. Where they have said how they look, `you` draws them, dressed as a scene has them:
  * you(wears) gives { rows, colours }, all through the reel, but never You as a baby or a child, long ago. Where they have not, they are anybody, as above (24 Dec 2026: of 215
@@ -638,7 +659,7 @@ const bare = (label) => label?.replace(/^(your|my|our|his|her|their|the)\s+(?=\S
  * somebody's skin and their hair are told are they drawn so.
  */
 export function samePeople(pictures, says = [], you = null, named = () => false) {
-  const byLabel = new Map(), byId = new Map();
+  const byLabel = new Map(), byId = new Map(), about = aboutWhom(says);
   const cast = pictures.map((p, i) => {
     if (p?.type !== 'stage') return [];
     const labels = p.things.map((th) => (Object.hasOwn(PEOPLE, th.is) ? th.label?.trim().toLowerCase() : undefined));
@@ -659,6 +680,7 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
       if (th.wears && WEARS[th.wears]) who.dressed = true;
       who.usual ??= usualLook(th) ?? undefined;
       if (lettersOf(th.id) === 'you' || IS_YOU.test(th.label?.trim() ?? '')) who.you = true;
+      who.told ??= labelledAs(th.label) ?? undefined;
       for (const [kind, said] of Object.entries(CALLED)) if (said.test(says[i] ?? '')) who.called.add(kind);
       if (!PEOPLE[th.is].outline) who.kinds.add(th.is);
       return who;
@@ -666,11 +688,12 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
   });
   // and where one real person is, so is everybody but whoever is watching: who the others were is part of what happened
   const real = cast.some((all) => all.some((who) => who?.real)), grey = (who) => Boolean(who) && real && !who.you && !(who.skin && who.hair);
-  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too. */
+  /** A move that turns somebody into a real person, or a real person into somebody else (older, crowned), has them the plain grey figure too, unless their own look is told (Cassius Clay, as he becomes Muhammad Ali). */
   const turned = (p, i) => (move) => {
     if (move.do !== 'change' || !Object.hasOwn(PEOPLE, move.what)) return move;
     const at = p.things.findIndex((th) => th.id === move.who);
-    if (!grey(cast[i][at]) && !named(move.label)) return move;
+    const who = cast[i][at];
+    if (!grey(who) && (!named(move.label) || (who?.skin && who.hair))) return move;
     return { ...move, what: 'person', wears: undefined, grey: true };
   };
   return pictures.map((p, i) => (p?.type !== 'stage' ? p : {
@@ -685,7 +708,8 @@ export function samePeople(pictures, says = [], you = null, named = () => false)
         return { ...th, is: 'person', wears: undefined, skin: undefined, hair: undefined, grey: true, ...(GROWN.has(th.is) || PEOPLE[th.is].outline ? {} : { size: 'small' }), known: { as: who.as } };
       }
       const [kind] = who.kinds, outline = PEOPLE[th.is].outline === true, [called] = who.called;
-      const somebody = who.called.size === 1 ? called : hash(`${who.as} at work`) % 2 ? 'woman' : 'man';
+      const seenAs = who.told ?? (who.you || /^(?:the )?patient$/i.test(who.as) ? about : who.called.size === 1 ? called : null);   // what a line says of "she" is of somebody else than whoever is watching
+      const somebody = seenAs ?? (hash(`${who.as} at work`) % 2 ? 'woman' : 'man');
       const seen = outline && who.named && who.kinds.size === 1 && GROWN.has(kind) ? kind : outline && who.dressed ? somebody : th.is;
       return { ...th, is: seen, known: { as: who.as, skin: who.skin, hair: who.hair, ...(who.usual ? { usual: who.usual } : {}), ...(you && who.you && (outline || GROWN.has(th.is)) ? { you: you(th.wears ?? null) } : {}) } };
     })

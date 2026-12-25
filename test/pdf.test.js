@@ -117,6 +117,14 @@ describe('how a page is laid out', () => {
     assert.ok(user + system < 3_000_000, `a page made to be slow is not: ${(user + system) / 1000} ms`);
   });
 
+  it('reads a line of thousands of pieces whole, with what is raised in it and what stands across the page from it', () => {
+    const items = Array.from({ length: 3000 }, (_, i) => piece(`w${i}`, i * 30, 100, { wide: 20 }));
+    items.push(piece('10', 90_000, 100, { wide: 12 }), piece('6', 90_012, 96, { wide: 5, high: 7 }), piece('people', 90_060, 100));
+    const said = pageLines({ items, width: 595 }), words = Array.from({ length: 3000 }, (_, i) => `w${i}`);
+    assert.ok(said.length > 10_000);
+    assert.deepEqual(said.split(/ +/), [...words, '10\u2076', 'people']);
+  });
+
   it('puts words up the side of a page last, and a blank line where there is a gap', () => {
     const items = [piece('Side', 10, 300, { level: false }), piece('One', 40, 100), piece('Two', 40, 160)];
     assert.equal(pageLines({ items, width: 595 }), 'One\n\nTwo\n\nSide');

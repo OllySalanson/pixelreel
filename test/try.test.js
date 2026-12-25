@@ -8,7 +8,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Handover } from '../service/handover.mjs';
 import { LIMITS, Pause, RateLimit, SearchAllowance } from '../service/limits.mjs';
 import { REACH_ASK } from '../service/reach.mjs';
-import { EMPTY_FILE_SAYS, LINK_MAX, LOCKED_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
+import { BROKEN_PDF_SAYS, EMPTY_FILE_SAYS, LINK_MAX, LOCKED_PDF_SAYS, LONG_PDF_SAYS, LONG_PICTURE_SAYS, NOTHING_SAYS, PAUSED_SAYS, RELOAD_SAYS } from '../site/js/given.js';
 import { CHECKED_WORDS, checkedLine, checkedOf, SITE_MOST } from '../site/js/checked.js';
 import { Reels, undoneOf } from '../service/reels.mjs';
 import { ReelError } from '../src/reel.js';
@@ -135,6 +135,12 @@ describe('what a visitor asks for', () => {
     // but a link alone, with a newsletter's tracking on its end, is one short line in the box, and there is nothing there to shorten (24 Dec 2026)
     const link = (length) => 'https://shop.example/spring?utm_content='.padEnd(length, 'a1B2');
     assert.deepEqual(tidyNotes([link(LINK_MAX), 'what is the offer']), [link(LINK_MAX), 'what is the offer']);
+    // a link nobody can read is turned away by itself, and never for its sake a photo or a document beside it, where no page is opened (25 Dec 2026)
+    const shut = ['Is this real?', 'https://www.facebook.com/groups/1/posts/2'];
+    for (const tidy of [tidyNotes, tidyFirstNotes]) {
+      assert.throws(() => tidy(shut), TryError);
+      assert.deepEqual(tidy(shut, { orNone: true }), shut);
+    }
     for (const long of [link(LINK_MAX + 1), `${link(NOTE_MAX)} and why`]) assert.throws(() => tidyNotes([long]), new RegExp(`${NOTE_MAX} letters at most`));
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyNotes(bad), /Say what you want explained/);
     for (const bad of [{ next: '../etc', notes: ['a'] }, { next: 7, notes: ['a'] }]) {
@@ -865,7 +871,7 @@ describe('the writer', () => {
     await assert.rejects(createWriter({ client: refusing })(words('https://example.com/gone')), (err) => err instanceof TryError && err.message === 'That page would not load.');
     // and it is asked only once
     const stubborn = fakeClient(reply(cut), reply(cut));
-    await assert.rejects(createWriter({ client: stubborn })(words('tea')), (err) => err instanceof TryError && /did not write a reel that time/.test(err.message));
+    await assert.rejects(createWriter({ client: stubborn })(words('tea')), (err) => err instanceof TryError && err.blank && /did not write a reel that time/.test(err.message));
     assert.equal(stubborn.asked.length, 2);
     assert.deepEqual(stubborn.asked[1].system, stubborn.asked[0].system, 'a reel sent back to be mended has the same words, kept to hand by the request before it');
     assert.equal(toldOf(stubborn.asked[1]), toldOf(stubborn.asked[0]));
@@ -890,7 +896,14 @@ describe('the writer', () => {
     await assert.rejects(write(reply('', { stop_reason: 'refusal', content: [] })), (err) => err instanceof TryError && !err.free && /would not write/.test(err.message));
     await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message));
     await assert.rejects(write(reply('{"cannot": "That page  would not\\nload."}')), (err) => err instanceof TryError && err.message === 'That page would not load.');
-    await assert.rejects(write(reply('I am afraid not.'), reply('Still not.')), (err) => err instanceof TryError && /did not write a reel that time/.test(err.message));
+    // a photo too dark to read, or a scan, by itself or beside a question: nothing was made of it, so it is not one of theirs (writeReel). A question it will not answer is
+    const photo = { kind: 'picture', type: 'image/jpeg', data: '/9j/4AAQ' }, paper = { kind: 'text', text: 'x', word: true }, said = async (source) => {
+      const err = await createWriter({ client: fakeClient(reply('{"cannot": "I can\'t read this. It is too dark."}')) })(source).catch((failure) => failure);
+      return [err.message, err.blank, err.wont, err.unread];
+    };
+    for (const given of [photo, paper, { kind: 'notes', notes: ['What does it say?'], file: photo }]) assert.deepEqual(await said(given), ["I can't read this. It is too dark.", true, true, false]);
+    assert.deepEqual(await said({ kind: 'notes', notes: ['How do I pick a lock?'] }), ["I can't read this. It is too dark.", false, true, false]);
+    await assert.rejects(write(reply('I am afraid not.'), reply('Still not.')), (err) => err instanceof TryError && err.blank && /did not write a reel that time/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.RateLimitError.prototype)), (err) => err instanceof TryError && err.free && /busy/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.APIConnectionError.prototype)), (err) => err instanceof TryError && err.free && /could not be reached/.test(err.message));
     const broken = new Error('something else');
@@ -1017,7 +1030,7 @@ describe('the writer', () => {
     await assert.rejects(write(failed('url_not_accessible')), (err) => err instanceof TryError && !err.free && err.message === PAGE_FAILED.url_not_accessible);
     assert.match(PAGE_FAILED.url_not_accessible, /private, or need signing in/);
     await assert.rejects(write(failed('url_not_accessible')), (err) => err.unread === true, 'nor is it one of the visitor\'s reels');
-    await assert.rejects(write(failed('too_many_requests')), (err) => err.message === PAGE_FAILED.too_many_requests);
+    await assert.rejects(write(failed('too_many_requests')), (err) => err.message === PAGE_FAILED.too_many_requests && err.unread === true && err.again === true, 'nor is that, though the link may open later');
     await assert.rejects(write(failed('something_new')), (err) => err.message === PAGE_FAILED.other);
     // a fetch that paused the turn, then failed, is still the page that failed
     const paused = { model: 'claude-sonnet-5-5', stop_reason: 'pause_turn', content: turnedAway('https://example.com/members-only', 'url_not_allowed'), usage: { input_tokens: 10, output_tokens: 5 } };
@@ -1057,6 +1070,21 @@ describe('the writer', () => {
     counting.size = locked;
     await assert.rejects(createWriter({ client: counting }).fits(pdf), isLocked);
     await assert.rejects(createWriter({ client: fakeClient(locked) })(pdf), isLocked);
+  });
+
+  it('says it cannot open a PDF that nobody can, and that one of too many pages is too long, and never "try again"', async () => {
+    const pdf = { kind: 'pdf', data: Buffer.from('%PDF-1.4 half of a').toString('base64') };
+    // the other writer, which reads a PDF's words here, may yet read one that Claude cannot: only of the long one is Claude's the last word
+    for (const [said, says, final] of [['The PDF specified was not valid.', BROKEN_PDF_SAYS, false], ['A maximum of 100 PDF pages may be provided.', LONG_PDF_SAYS, true]]) {
+      const refused = Object.assign(Object.create(Anthropic.BadRequestError.prototype), { status: 400, message: `400 {"type":"error","error":{"type":"invalid_request_error","message":"messages.0.content.0.pdf.source.base64.data: ${said}"}}` });
+      const told = (err) => err instanceof TryError && err.free && Boolean(err.final) === final && err.message === says;
+      const counting = fakeClient();
+      counting.size = refused;
+      await assert.rejects(createWriter({ client: counting }).fits(pdf), told, said);
+      await assert.rejects(createWriter({ client: fakeClient(refused) })(pdf), told, said);
+      await assert.rejects(createWriter({ client: fakeClient(refused) })({ kind: 'notes', notes: ['when is it?'], file: pdf }), told, `${said} clipped to a question`);
+      assert.doesNotMatch(says, /try again/i);
+    }
   });
 
   it('shows Claude a long picture cut to be read as its pieces, in order, told they are one picture', async () => {
@@ -1597,7 +1625,13 @@ describe('make it right here, over HTTP', () => {
     for (const note of asks) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     const about = ['why is the Apple logo an apple with a bite', 'how do i add my logo to a t-shirt', 'What does our school logo mean?', 'the history of the Nike logo', 'the company with the best logo', 'Use our name at the end', `Partners may use our logo on their own pages. ${'They must ask us first, in writing. '.repeat(20)}`];
     about.push('how do i add my logo to a t-shirt, please', 'why is my logo blurry, with our logo on the van', 'T-shirts, how to add our logo', 'What does it cost to put our logo on a van, and to paint it', 'Is it legal to use their logo, on my site', 'How we chose our logo', 'Why do films put logos at the end');
+    // a message that came with one is no ask for one (a reader of the code, 25 Dec 2026)
+    about.push('I got a text from Royal Mail with their logo and everything. Is it a scam?', 'It came with the logo of my bank. Is it real?', 'It looks just like the real logo. Should I pay?', 'They use their logo on a fake letter. Is it real?');
     for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
+    // a reader of that rule, the same night: these ask for one, and nobody was told that it is left out
+    for (const note of ['Tea for my cafe, with the attached logo', 'Make it with the logo', 'Tea for the club. Add their logo at the end', 'can you put their logo on it', 'please add their logo']) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
+    for (const note of ['They put their logo on it, is it real?', 'the letter was made with the logo of my bank', 'It came with the logo and a link. Is it a scam?', 'My son joined a club and they use their logo on everything']) assert.equal(cannotDo({ notes: [note] }), null, note);
+    for (const note of ['I want the logo on it', "I'd like the logo at the front", 'make it with my shop logo', 'something like our logo at the end']) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     assert.equal(cannotDo({ kind: 'words', about: 'tea' }), null);
     const made = async (note, theirs = false) => {
       const res = await give('application/json', JSON.stringify({ notes: [note] })), { id, key } = await res.clone().json();
@@ -1864,7 +1898,7 @@ describe('make it right here, over HTTP', () => {
       return { id, key };
     };
     const { id, key } = await made({ notes: [letter] });
-    assert.deepEqual((await playOf(id, '', key)).slips, [{ said: line, marks: ['£100'], letter: true }, null]);
+    assert.deepEqual((await playOf(id, '', key)).slips, [{ said: `We have not received your tax return. ${line}`, marks: ['£100'], letter: true }, null]);
     assert.equal((await playOf(id)).slips, undefined, 'a link tells nobody else what the letter says');
     assert.equal((await playOf(id, '', 'a guess')).slips, undefined);
     const inStore = spawnSync('grep', ['-rl', 'we have charged you a penalty', join(tmp, 'store')], { encoding: 'utf8' }).stdout.trim().split('\n');
@@ -2668,6 +2702,29 @@ describe('a deploy, as the copy that was running hands over to the next', () => 
       assert.ok(!/hedge/.test(everything.replace(/"notes?".*/g, '')), 'what they gave was never put in the store on the way');
     } finally {
       closeAll(copies);
+    }
+  });
+
+  it('hands over what was heard of a reel with it, so that somebody\'s own trouble is told to nobody by the new copy either', async () => {
+    // the new copy knew nothing of it: its maker was told nobody to ring, and it was named in the day book and to the site's owner (25 Dec 2026)
+    for (const [words, heard, kind] of [['the scan room went very quiet', 'baby', 'baby'], ['my dad hits me', null, undefined], ['how do submarines dive', 'ordinary', 'ordinary']]) {
+      const copies = await twoCopies(null, { handover: handingTo(() => copies[1].local), writers: [() => new Promise(() => {}), async () => tea] });
+      const [old, fresh] = copies;
+      try {
+        for (const [{ reels }, typed] of [[old, heard], [fresh, null]]) reels.momentOf = async (_words, { made = false } = {}) => (made ? 'ordinary' : typed);   // it is asked once, by the copy that let it in
+        const { id } = await (await fetch(`${old.local}/try`, { method: 'POST', headers: { 'content-type': 'application/json', origin: baseUrl, 'x-reel-place': 'anywhere' }, body: JSON.stringify({ notes: [words] }) })).json();
+        for (let n = 0; n < 200 && old.reels.judging.size; n++) await new Promise((ok) => setTimeout(ok, 5));
+        old.reels.stop();
+        assert.equal(await old.server.finish(20, 4000), 0);
+        await fresh.server.written();
+        await fresh.reels.idle();
+        for (let n = 0; n < 200 && fresh.reels.judging.size; n++) await new Promise((ok) => setTimeout(ok, 5));
+        const status = await fresh.reels.status(id), store = fresh.reels.store, line = async () => JSON.parse(await store.get((await store.list('daybook')).find((key) => key.includes(id))));
+        for (let n = 0; n < 200 && kind === 'ordinary' && !(await line()).title; n++) await new Promise((ok) => setTimeout(ok, 5));
+        assert.deepEqual([status.state, status.momentAsked, fresh.reels.private.has(id), (await line()).title], ['ready', kind, kind !== 'ordinary', kind === 'ordinary' ? 'Tea' : ''], words);
+      } finally {
+        closeAll(copies);
+      }
     }
   });
 

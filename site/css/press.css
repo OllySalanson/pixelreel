@@ -25,7 +25,11 @@
 .daily-save { margin-left: auto; padding: 0.3rem 0.9rem 0.4rem; font-weight: 700; text-decoration: none; background: var(--gold); color: #141b2d; box-shadow: inset 0 calc(var(--u) * -1) 0 0 var(--gold-lip); }
 @media (hover: hover) { .daily-save:hover { filter: brightness(1.06); } }
 .daily-film h2, .daily-items h2 { font-size: 1.625rem; line-height: 1.2; letter-spacing: -0.01em; max-width: none; }
-.daily-film video { display: block; width: 100%; height: auto; margin-top: 0.9rem; background: var(--night); }
+.daily-screen { display: grid; margin-top: 0.9rem; }
+.daily-screen > * { grid-area: 1 / 1; }
+.daily-film video { display: block; width: 100%; height: auto; background: var(--night); }
+.daily .daily-play { place-self: center; width: auto; margin-top: -14%; }   /* over the picture's middle: under it are the film's own words */
+.daily-play::before { content: ''; display: inline-block; width: 0.75em; height: 0.86em; margin-inline-end: 0.55em; vertical-align: -0.06em; background: currentColor; clip-path: polygon(0 0, 28.6% 0, 28.6% 12.5%, 57.2% 12.5%, 57.2% 25%, 85.8% 25%, 85.8% 37.5%, 100% 37.5%, 100% 62.5%, 85.8% 62.5%, 85.8% 75%, 57.2% 75%, 57.2% 87.5%, 28.6% 87.5%, 28.6% 100%, 0 100%); }
 .daily-film p:not(.daily-do) { margin-top: 0.4rem; }
 .daily-film h2:not(:first-child) { margin-top: 1.25rem; padding-top: 1.25rem; border-top: calc(var(--u) / 2) solid var(--line); }
 .daily .said:empty { display: none; }
@@ -77,6 +81,8 @@
   .daily-photos li:is(:first-child, :last-child) { grid-area: auto / 1 / auto / span 2; }
   .daily-reelie, .daily-items article:last-child:nth-child(odd) { grid-column: 1 / -1; }   /* the odd one out has the row to itself, so no box is missing its corner */
 }
+/* the big headline on two lines, not three with one word on the last */
+@media (min-width: 360px) and (max-width: 430px) { html:not([data-size="2"], [data-size="3"]) .daily-lead h2 { font-size: min(2.25rem, 8.6vw); } }
 @media (max-width: 40rem) {
   .daily-top { grid-template-columns: minmax(0, 1fr); }
   .daily-top h1, .daily-ear:not(.daily-write), .daily-write { grid-area: auto; text-align: left; }

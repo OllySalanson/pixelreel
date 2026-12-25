@@ -71,6 +71,25 @@ const wordsIn = (reel) => [reel?.title, ...(Array.isArray(reel?.scenes) ? reel.s
 /** True if anything `reel` (reel.json) says or shows counts from the day it was made (FROM_NOW): such a reel is never kept for anybody else (Saved.later). */
 export const countsFromNow = (reel) => wordsIn(reel).some((words) => FROM_NOW.test(words));
 
+/**
+ * Rules of Great Britain that end, or have (RULES_WHEN in rules.mjs), as a reel tells them the old way, with no date: kept, it would tell somebody who may claim that
+ * they may not, for good. Being sacked is unfair only after two years in the job, until 1 January 2027, and then after six months; and to go to a
+ * tribunal there were three months, until 1 October 2026, and there are six. Wide on purpose: a right one caught with them is written again for each who asks, and no more.
+ */
+const SOMEBODY = '(?:you|me|us|him|her|them|someone|somebody|anyone|anybody|people|staff|workers?)';
+const OLD_RULES = [
+  {
+    of: new RegExp(`\\b(?:sack(?:ed|ing|s)?|dismiss(?:als?|ed|es|ing)?|fired|firing|unfair(?:ly)?|fires? ${SOMEBODY}|(?:let|lets|letting) ${SOMEBODY} go|(?:get|gets|getting) rid of ${SOMEBODY}|los(?:e|es|ing) (?:your|their|a|the) jobs?)\\b`, 'i'),
+    says: /\b(?:(?:two|2)(?:\+| or more| full| whole| complete| continuous| straight)?[\s-]years?|(?:24|twenty[ -]four) months)\b/i
+  },
+  { of: /\btribunals?\b/i, says: /\b(?:three|3)[ -]months?\b/i, not: /\b(?:six|6)[ -]months?\b/i }
+];
+/** True if `reel` tells one of them: it is never kept for anybody else, and is taken away where it was (Saved.later, faultOf). */
+export function ofAnOldRule(reel) {
+  const said = wordsIn(reel).join('\n');
+  return OLD_RULES.some(({ of, says, not }) => of.test(said) && says.test(said) && !not?.test(said));
+}
+
 /** A year from 2000 on, in figures, and no sum of money or part of a longer number. */
 const YEAR = /(?<![\p{Sc}\d,.])\b20\d\d\b(?![,.]\d)/gu;
 /** What is said of the time it was made in, with no year named. */

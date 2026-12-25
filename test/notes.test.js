@@ -178,7 +178,7 @@ describe('the box', () => {
     // { error: PAUSED_SAYS, full: true, paused: true }): the remakes under a reel take it as the box does
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
     // (and `signup`, where the front door asks somebody to make a free account first, and `account`, whose own reels are all made: door.mjs)
-    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+rememberMine\(mine, answer\);/);
+    assert.match(watch, /if \(!res\.ok \|\| !answer\.watch\) throw Object\.assign\(new Error\(refusalSays\(answer, '[^']+'\)\), \{ full: answer\.full === true, hour: answer\.hour === true, paused: answer\.paused === true, busy: answer\.busy === true, robot: answer\.robot === true, account: answer\.account === true, signUp: answer\.signup === true \}\);\n\s+\(moment\.away \|\| 'away' in holder\.dataset \? awayMine : rememberMine\)\(mine, answer\);/);
     assert.match(watch, /\n\s+if \(err\.full\) sayWithReady\(remakeSays, err\.message, document, readyHref\(err\)\);\n\s+else sayIn\(remakeSays, /);
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /if \(!trying\) \{\n\s+if \(line\) sayWithReady\(says, line, document, readyHref\(\{ paused: none, hour, busy: crowded, robot \}\)\);/);
@@ -246,12 +246,12 @@ describe('the box', () => {
     assert.equal(failedSays('The voice could not be recorded. Try again in a while.', { givenBack: true }), 'Sorry, this reel could not be made. The voice could not be recorded. Try again in a while. It did not use up one of your reels.');
     assert.equal(failedSays(PAUSED_SAYS, { paused: true, kept: true, givenBack: true }), 'Sorry, Pixel Reel cannot make new reels just now. Your words are kept for later.', 'said once, in as few words as can be');
     const watch = readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8');
-    assert.match(watch, /const back = settled \? settleAsked\(tabStorage\(\), id, play\.state === 'ready', \{ paused: play\.paused === true \}\) : \[\];/);
+    assert.match(watch, /const back = settled \? settleAsked\(tabStorage\(\), id, play\.state === 'ready', \{ paused: play\.paused === true, fine: play\.unread !== true \}\) : \[\];/);
     assert.match(watch, /failedSays\(play\.error, \{ paused: play\.paused === true, kept: back\.length > 0, givenBack: play\.givenBack === true \}\)/);
     // the box: the line says the words wait, only when there are some of the visitor's own, and Make it is not gold for them,
     // but is for a thing to try picked over them, which still plays; what the things to try are called does not say "now"
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /if \(none\) \{\n\s+paused = true;\n\s+if \(link \|\| box\.value\.trim\(\)\) line = `\$\{line\} \$\{KEPT_SAYS\}`;/);
+    assert.match(notes, /if \(none\) \{\n\s+paused = true;\n\s+if \(\(link \|\| box\.value\.trim\(\)\) && !unkept\(\)\) line = `\$\{line\} \$\{KEPT_SAYS\}`;/);
     assert.equal(READY_TITLE, 'Ready to watch');
   });
 
@@ -273,7 +273,7 @@ describe('the box', () => {
     // nothing can be made from the box at all (no credit, the day's or the hour's reels all made), but a link that did not
     // work leaves words that still make one, so its promises stay
     assert.match(offer, /\{ paused: none = false, hour = false, busy: crowded = false, robot = false, still = false, open = false, ready = null \} = \{\}/);
-    assert.match(offer, /offering = true;\n\s+offerOnly\(ready\);(\s*\/\/[^\n]*)*\s*panel\.toggleAttribute\('data-closed', !open\);/);
+    assert.match(offer, /panel\.toggleAttribute\('data-closed', !open\);\n\s+if \(!trying\) \{[\s\S]+offering = true;\n\s+offerOnly\(ready\);/);
     assert.match(notes, /offerReady\(LINK_SAYS, \{ open: true \}\);/);
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
     assert.match(css, /\n\.mynotes\[data-closed\] > \.promises \{ display: none; \}/);
@@ -300,7 +300,10 @@ describe('the box', () => {
     assert.deepEqual(settleAsked(s, 'r1', false, { paused: true }), []);
     sentFirst(s, 'r2', ['tides']);
     assert.deepEqual(settleAsked(s, 'r2', true), []);
-    // any other failure is said once, as before
+    // nor is it at fault where the voice failed, or anything else but the page itself (25 Dec 2026)
+    sentFirst(s, 'r0', ['https://petalandstem.example/']);
+    assert.deepEqual([settleAsked(s, 'r0', false, { fine: true }), cameBack(s), readNotes(s, 'make')[0]], [['https://petalandstem.example/'], [], 'https://petalandstem.example/']);
+    // a page that would not open is said once, as before
     sentFirst(s, 'r3', ['https://petalandstem.example/']);
     assert.deepEqual(settleAsked(s, 'r3', false), ['https://petalandstem.example/']);
     assert.deepEqual(cameBack(s), ['https://petalandstem.example/']);
@@ -382,7 +385,7 @@ describe('the box', () => {
     assert.equal(linkCameIn('', long, { held: true }), null, 'a link already held keeps the line for words');
     assert.equal(linkCameIn('', 'https://youtu.be/abc'), null, 'a video stays in the line');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /addEventListener\('beforeinput', \(\) => \{ wasIn = box\.value; \}\)/, 'what the line held is taken before each change, where the browser says');
+    assert.match(notes, /addEventListener\('beforeinput', \(e\) => \{\n {4}wasIn = box\.value;/, 'what the line held is taken before each change, where the browser says');
     assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(all\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
   });
 
@@ -428,7 +431,7 @@ describe('the box', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const shut = [^\n]*\n {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}const given = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
     assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)* {6}if \(!taken\) \{\n {8}const now = \[told \|\| addedSays\(/, 'said once the new one is in the list');
-    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '' \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
+    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '', over = null \} = \{\}\) \{[^\n]*\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
   it('can make a reel from a link, from a photo or a PDF alone, or from words in the line', () => {
@@ -470,7 +473,7 @@ describe('the box', () => {
     for (const path of ['../site/js/notes.js', '../site/js/boot.js', '../site/js/watch.js', '../site/js/given.js']) {
       assert.doesNotMatch(read(path), /effort|EFFORT|pixelreel-draw|dataset\.draw|mynotes-draw/, path);
     }
-    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, wanted, still: /);
+    assert.match(read('../site/js/notes.js'), /: noteRequest\(id, notes, \{ first, storage, data \}\);\n[\s\S]{0,1500}?\n\s+const \{ res, answer \} = await throughDoor\(\(headers, \{ signal, moved \}\) => send\(\{ method: 'POST', headers: \{ 'content-type': 'application\/json', \.\.\.placeHeaders\(\), \.\.\.owned, \.\.\.headers \}, body, signal \}, moved\), \{ check, kept: Boolean\(picked\(\)\), asked, away, wanted, still: /);
   });
 
   it('brings the reel\'s key with a question about it, so that its writer may be told what was typed for it, and none with a first reel', () => {
@@ -859,6 +862,20 @@ describe('asking more about the reel just made, in the box on the home page', ()
 
   // flow round of 16 Dec 2026: back on the home page straight after a reel, a question about it made a new reel that knew
   // nothing of the one before, where the box beside the reel would have carried it on
+  // two readers of the code, 25 Dec 2026: the tick undid itself at every press, on a page left open past the ten minutes
+  it('ticks for the reel it offers, though its ten minutes ran out as it stood there, and has gone once the page is come back to', () => {
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /offered = about;\n\s+moreTick\.checked = Boolean\(more\);[^\n]*\n\s+moreSet\.hidden = !about;/);
+    assert.match(js, /more = on \? moreAbout\(readMine\(mineStorage\(\)\)\) \?\? offered : null;/);
+    assert.match(js, /addEventListener\('visibilitychange', \(\) => \{ if \(document\.visibilityState === 'visible' && !more\) offerMore\(\); \}\);/);
+  });
+
+  it('stops listening as a thing to try is pressed, and has no X on a link that has gone already', () => {
+    const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
+    assert.match(js, /if \(busy \|\| trying\.hidden\) return;[^\n]*\n\s+handOver\(\);[^\n]*\n\s+const again = picked\(\) === one;/, 'or silence, heard after it, took it out of the box again');
+    assert.match(js, /querySelectorAll\?\.\('\.is-link \.mynotes-x'\) \?\? \[\]\) key\.disabled = busy;/);
+  });
+
   it('is offered for ten minutes after it was watched here, once it is made', () => {
     const watched = [{ id, title: 'Why the sky is blue', name: '', key: 'k', made: now - 120_000, seen: now - 60_000 }, { id: other, title: 'Older', name: '', key: 'k', made: now - 300_000, seen: now - 30_000 }];
     assert.equal(MORE_MS, 10 * 60 * 1000);
@@ -883,11 +900,11 @@ describe('a link in the line that cannot be read (a video, a site that turns the
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) sayIn\(says, refused\); \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
+    assert.match(js, /const refused = words && !clipped && cannotRead\(box\.value\);[^\n]*\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
-    assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
-    assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ put\(words\); return; \}/, 'and shared from a phone, it waits in the line to be said');
+    assert.match(js, /const refused = clipped \? null : cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
+    assert.match(js, /if \(cannotRead\(note\) \|\| !saysSomething\(note\)\) \{ holdShared\(all\); lookNow\(\); sayAside\(\); sightOf\(\); return; \}/, 'and shared from a phone, it waits in the line to be said');
   });
 });
 
@@ -899,7 +916,7 @@ describe('words typed before the page\'s scripts arrive', () => {
     const parts = {}, said = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute(name, value) { said[`${id}:${name}`] = value; }, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener() {}
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files']) parts[id] = part(id);
@@ -966,7 +983,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const parts = {}, heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [], getBoundingClientRect: () => ({ top: 0, bottom: 0, height: 0 }), ...holdsWords, append() {}, remove() {}, focus() { globalThis.document.activeElement = this; }, select() {}, scrollIntoView() {}, showModal() {}, close() {},
       addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-check', 'account']) parts[id] = part(id);
@@ -1048,6 +1065,143 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.deepEqual([said.textContent, sent], ['One moment.', 1]);
     } finally {
       page.put();
+    }
+  });
+
+  /** The home page as its box is pressed and answered: the reels asked for (`sent`, what each was made from), where the page went, and how often it began again. */
+  const answered = (words) => {
+    const sent = [], went = [];
+    let again = 0;
+    const page = doorHome({ words, fetch: async (path, { body } = {}) => { if (path !== '/try' || !body) return new Response('{}'); sent.push(JSON.parse(body)); return new Response(JSON.stringify({ id: 'r'.repeat(22), key: 'k', watch: `/r/${'r'.repeat(22)}`, title: 'Your reel' })); } });
+    Object.assign(globalThis.location, { assign: (to) => went.push(to), reload: () => { again += 1; } });
+    return { ...page, sent, went, again: () => again, tell: (type, e = {}) => { for (const fn of page.heard[`window:${type}`] ?? []) fn(e); } };
+  };
+
+  /** What sends a photo, so that the box can say how much of it has gone (sendWatched): answered as every other ask here is. Gives what puts back the one there was. */
+  const sendsPhotos = () => {
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, value: class {
+      upload = {};
+      open(method, url) { this.url = url; }
+      setRequestHeader() {}
+      getResponseHeader() { return 'application/json'; }
+      abort() {}
+      async send(body) { const answer = await fetch(this.url, { method: 'POST', body }); Object.assign(this, { status: answer.status, responseText: await answer.text() }); this.onload(); }
+    } });
+    return () => { if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest; };
+  };
+
+  // two readers of the code, 25 Dec 2026: the page of a reel that could not be made puts the words back for the box, and the browser's own Back showed the box as it had been left, empty
+  it('begins again when the browser\'s Back brings it as it was left, and its words have come back since', async () => {
+    const { settleAsked, startNotes, readNotes } = await import('../site/js/notes.js'), words = 'What do I say to a school that will not answer my letters?', id = 'r'.repeat(22);
+    for (const [made, paused, kept, again] of [[false, true, [words], 1], [false, false, [words], 1], [true, false, [], 0]]) {
+      const page = answered(words);
+      try {
+        startNotes('make', { first: true }).ready();
+        await page.press();
+        await until(() => page.went.length);
+        page.tell('pagehide');
+        settleAsked(globalThis.sessionStorage, id, made, { paused });
+        page.tell('pageshow', { persisted: true });
+        assert.deepEqual([readNotes(globalThis.sessionStorage, 'make'), page.again()], [kept, again]);
+      } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
+    }
+  });
+
+  // a reader of those mends, the same night: what they typed or gave since is theirs, and Back leaves it as it was
+  it('and only then: not for the same question asked again, nor over a photo given since, and says that a photo sent with no words was not kept', async () => {
+    const { addedSays, droppedFile, settleAsked, startNotes, readNotes } = await import('../site/js/notes.js'), words = 'What does this letter mean?', id = 'r'.repeat(22);
+    const jpg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], 'letter.jpg', { type: 'image/jpeg' });
+    for (const made of [true, false, 'typed']) {
+      const page = answered(words);
+      try {
+        const notes = startNotes('make', { first: true });
+        notes.ready();
+        await page.press();
+        await until(() => page.went.length);
+        page.tell('pagehide');
+        if (made === true) settleAsked(globalThis.sessionStorage, id, true);
+        page.tell('pageshow', { persisted: true });   // back here, with its reel made, or still being written
+        await notes.file(jpg());
+        assert.equal(page.parts['mynotes-says'].textContent, addedSays('picture', 'letter.jpg'));
+        if (made === 'typed') { page.parts['mynotes-box'].value = 'And in Welsh?'; for (const fn of page.heard['mynotes-box:input']) fn({}); }
+        if (made === true) { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); }
+        if (made !== true) settleAsked(globalThis.sessionStorage, id, false);
+        page.tell('pageshow', { persisted: true });
+        assert.deepEqual([page.again(), page.parts['mynotes-box'].value, readNotes(globalThis.sessionStorage, 'make')], made === 'typed' ? [0, `${words}\nAnd in Welsh?`, [words, 'And in Welsh?']] : [0, words, [words]], String(made));
+        await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
+      } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
+    }
+    const page = answered(''), put = sendsPhotos();
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file(jpg());
+      await page.press();
+      await until(() => page.went.length);
+      page.tell('pagehide');
+      settleAsked(globalThis.sessionStorage, id, false);
+      page.tell('pageshow', { persisted: true });
+      assert.deepEqual([page.again(), droppedFile(globalThis.sessionStorage, 'make')], [1, 'picture'], 'it begins again, and says so there');
+      await new Promise((done) => { setTimeout(done, 100); });
+    } finally { put(); page.put(); globalThis.sessionStorage?.clear?.(); }
+  });
+
+  it('says that a photo did not come back with the words that were about it, and spends no reel on them alone', async () => {
+    const { askedHere, droppedFile, droppedSays, settleAsked, sentBeside, sentFirst, startNotes, stopAsked } = await import('../site/js/notes.js'), words = 'what does this want from me?';
+    const stopped = [(tab) => { sentBeside(tab, 'r1', [words], 'the-first', [], 'picture'); stopAsked(tab, 'r1', { back: true, left: 4 }); return 'the-first'; }, `Stopped. You still have 4\u00a0reels left. ${droppedSays('picture')}`];
+    const failed = [(tab) => { sentFirst(tab, 'r1', [words], [], 'picture'); settleAsked(tab, 'r1', false); return 'make'; }, droppedSays('picture')];
+    for (const [back, line] of [stopped, failed]) {
+      const page = answered('');
+      try {
+        const at = back(globalThis.sessionStorage);
+        startNotes(at, { first: at === 'make' }).ready();
+        assert.deepEqual([page.parts['mynotes-box'].value, page.parts['mynotes-says'].textContent], [words, line]);
+        await page.press();
+        assert.deepEqual([page.sent, page.parts['mynotes-says'].textContent], [[], droppedSays('picture')], 'the first press only says so');
+        await page.press();
+        await until(() => page.sent.length);
+        assert.equal(page.sent.length, 1, 'and the next is theirs');
+      } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
+    }
+    const tab = storage();
+    sentFirst(tab, 'r2', [words], [], 'picture');
+    settleAsked(tab, 'r2', true);
+    assert.deepEqual([...tab.kept.keys()], [], 'made, nothing is kept of it');
+    // a photo with no words had no Stop under its wait at all: there was nothing to put back
+    sentFirst(tab, 'r3', [], [], 'picture');
+    assert.equal(askedHere(tab, 'r3'), true);
+    stopAsked(tab, 'r3', { back: true, left: 4 });
+    assert.deepEqual([askedHere(tab, 'r3'), droppedFile(tab, 'make')], [false, 'picture']);
+  });
+
+  it('makes nothing without a photo that could not be read, where Make it was pressed while it was looked at', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = answered('What must I do?'), said = page.parts['mynotes-says'];
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      const looked = notes.file({ name: 'letter.jpg', type: 'image/jpeg', size: 15, arrayBuffer: () => new Promise((_, no) => { setTimeout(() => no(new Error('gone')), 20); }) });
+      await page.press();
+      await looked;
+      assert.deepEqual([page.sent, page.went], [[], []]);
+      assert.notEqual(said.textContent, '');
+      await page.press();
+      await until(() => page.went.length);
+      assert.equal(page.sent.length, 1, 'the next press is theirs');
+    } finally { page.put(); }
+  });
+
+  it('never says that words are kept for later where they are not: with who to ring over them they are in no box and on no device', async () => {
+    const { KEPT_SAYS, PAUSED_SAYS, readNotes, startNotes } = await import('../site/js/notes.js');
+    for (const [words, kept] of [['my uncle keeps coming into my room at night', false], ['How do bees make honey?', true]]) {
+      const page = doorHome({ words, fetch: async () => new Response(JSON.stringify({ error: PAUSED_SAYS, full: true, paused: true }), { status: 503 }) }), said = page.parts['mynotes-says'];
+      page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      try {
+        startNotes('make', { first: true }).ready();
+        await page.press();
+        await until(() => said.textContent.startsWith('Sorry'));
+        assert.deepEqual([said.textContent.includes(KEPT_SAYS), readNotes(globalThis.sessionStorage, 'make').length > 0], [kept, kept], words);
+      } finally { page.put(); globalThis.sessionStorage?.clear?.(); }
     }
   });
 
@@ -1183,13 +1337,51 @@ describe('the box with the front door on, on a phone\'s signal', () => {
   // odd-data hunt F4, 18 Dec 2026: a letter's two pages, photographed as two photos and dropped on the box together, said
   // "Photo added." and the second page was dropped without a word, so the reel explained half a letter. Since 24 Dec 2026
   // they go in together, up to four, one under the other
+  // two readers of the code, 25 Dec 2026: joined to the next one already, it came back, and Make it sent it
+  it('leaves out a photo taken out while the next was still being looked at', async () => {
+    const { startNotes, addedSays } = await import('../site/js/notes.js'), page = doorHome(), { document } = globalThis, make = document.createElement, had = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
+    const drawn = [], jpg = (name) => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], name, { type: 'image/jpeg' });
+    let out = null;
+    Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1500, height: 2000, close() {} }) });
+    document.createElement = (tag) => {
+      if (tag !== 'canvas') return make.call(document, tag);
+      const on = [], canvas = Object.assign(make.call(document, 'div'), { getContext: () => ({ fillRect() {}, drawImage: (picture) => on.push(picture.name), getImageData: () => { throw new Error('none here'); } }), toBlob: (done) => { drawn.push(on); if (on.length >= 2) { const press = out; out = null; press?.(); } done(new Blob([new Uint8Array(3)], { type: 'image/jpeg' })); } });
+      return canvas;
+    };
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file(jpg('wrong.jpg'));
+      out = page.heard['button:click'].at(-1);   // its X
+      await notes.file(jpg('right.jpg'));
+      assert.deepEqual([out, drawn.filter((on) => on.length === 2)], [null, [['wrong.jpg', 'right.jpg']]], 'taken out as the two were put together');
+      assert.equal(page.parts['mynotes-says'].textContent, addedSays('picture', 'right.jpg'));
+      out = page.heard['button:click'].at(-1);
+      await notes.file(jpg('more.jpg'));
+      assert.deepEqual(drawn.filter((on) => on.length === 2).at(-1), ['right.jpg', 'more.jpg'], 'and the one after goes with that one alone');
+      // a reader of the mend, the same night: a fifth photo, with the four before it taken out, was lost ("That could not be read"), and so was one there had been no room for
+      await notes.file(jpg('three.jpg'), { more: [jpg('four.jpg')] });
+      out = page.heard['button:click'].at(-1);
+      await notes.file(jpg('five.jpg'));
+      assert.deepEqual([out, page.parts['mynotes-says'].textContent], [null, addedSays('picture', 'five.jpg')], 'a fifth goes in alone, once there is room');
+      await notes.file(jpg('six.jpg'), { more: [jpg('seven.jpg')] });
+      out = page.heard['button:click'].at(-1);
+      await notes.file(jpg('eight.jpg'), { more: [jpg('nine.jpg')] });
+      assert.deepEqual([out, drawn.filter((on) => on.length >= 2).at(-1).length, drawn.filter((on) => on.length === 2).at(-1)], [null, 2, ['eight.jpg', 'nine.jpg']], 'and so does one there was no room for beside the three');
+    } finally {
+      document.createElement = make;
+      if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
+      page.put();
+    }
+  });
+
   it('puts photos given together, or one after another, into one long picture, up to four, and names any left out', async () => {
     const { startNotes, leftOutSays } = await import('../site/js/notes.js');
     assert.equal(leftOutSays(['page 5.jpg']), 'One document for a reel, or up to 4 photos. "page 5.jpg" was not added.');
     assert.equal(leftOutSays(['b.pdf', 'c.pdf', 'd.pdf']), 'One document for a reel, or up to 4 photos. The other 3 were not added.');
     assert.equal(leftOutSays(['']), 'One document for a reel, or up to 4 photos. The other was not added.', 'one with no name');
     const page = doorHome(), section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } };
-    page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    page.parts.mynotes.closest = (what) => (what.split(', ').includes('section') ? section : null);
     // a browser's pictures: each 1500 by 2000, and what is drawn of them, and how big the picture they are drawn on is
     const drawn = [], canvases = [], { document } = globalThis, make = document.createElement, had = Object.getOwnPropertyDescriptor(globalThis, 'createImageBitmap');
     Object.defineProperty(globalThis, 'createImageBitmap', { configurable: true, value: async (file) => ({ name: file.name, width: 1500, height: 2000, close() {} }) });
@@ -1253,6 +1445,11 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       assert.equal(box.value, 'What is ', 'left to the browser');
       assert.equal(paste('10<sup>6</sup> people', '106 people'), true);
       assert.equal(box.value, 'What is 10\u2076 people');
+      // and what was crossed out there, which came as if it stood (25 Dec 2026)
+      box.value = 'Take ';
+      box.selectionStart = box.selectionEnd = 5;
+      assert.equal(paste('<s>500 mg</s> 250 mg', '500 mg 250 mg'), true);
+      assert.equal(box.value, 'Take (crossed out: 500 mg) 250 mg');
     } finally {
       document.createElement = make;
       if (had) Object.defineProperty(globalThis, 'createImageBitmap', had); else delete globalThis.createImageBitmap;
@@ -1265,7 +1462,7 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     const { startNotes } = await import('../site/js/notes.js'), asked = [];
     const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST') asked.push(JSON.parse(init.body)); throw new TypeError('Failed to fetch'); } });
     const section = { heard: {}, addEventListener(type, fn) { (this.heard[type] ??= []).push(fn); } }, list = page.parts['mynotes-list'], box = page.parts['mynotes-box'];
-    page.parts.mynotes.closest = (what) => (what === 'section' ? section : null);
+    page.parts.mynotes.closest = (what) => (what.split(', ').includes('section') ? section : null);
     page.parts['mynotes-link'].content.firstElementChild.cloneNode = () => ({});
     let items = [];
     list.replaceChildren = (...now) => { items = now; };
@@ -1538,6 +1735,33 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       } finally {
         home.put();
       }
+    }
+  });
+
+  it('sells nothing, and says that nothing is kept that is not, under who to ring', async () => {
+    // "i want to die" had "Get more now" under it, on the way to the plans; and words that are kept nowhere were said to be kept for later (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js');
+    const USED = { error: 'That is all your new reels for this month.', account: true, full: true }, PAUSED = { error: PAUSED_SAYS, full: true, paused: true };
+    for (const [words, answer, says, sells] of [
+      ['How do bees make honey?', USED, USED.error, ['/plans']], ['i want to die', USED, USED.error, []], ['my husband hits me', USED, USED.error, []],
+      ['How do bees make honey?', PAUSED, `${PAUSED_SAYS} ${KEPT_SAYS}`, []], ['i want to die', PAUSED, PAUSED_SAYS, []], ['my husband hits me', PAUSED, PAUSED_SAYS, []]
+    ]) {
+      const page = doorHome({ words, fetch: async (_url, init) => { if (init?.method === 'POST') return Response.json(answer, { status: 429 }); throw new TypeError('Failed to fetch'); } }), line = page.parts['mynotes-says'], put = [];
+      try {
+        const urgent = Object.assign(globalThis.document.createElement('p'), { hidden: true, replaceChildren() {} });
+        page.parts['mynotes-urgent'] = Object.assign(urgent, { ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+        page.parts.account.dataset.till = '';
+        const saying = (...what) => put.push(...what);
+        Object.assign(line, { append: saying, replaceChildren: (...what) => { put.length = 0; put.push(...what); } });
+        startNotes('make', { first: true }).ready();
+        for (let i = 0; i < 3 && !put.length && !line.textContent.startsWith('Sorry') && !line.textContent.startsWith('That is'); i += 1) {
+          await page.press();
+          for (let n = 0; n < 40; n += 1) await new Promise((done) => { setTimeout(done, 2); });
+        }
+        const said = [line.textContent, ...put].map((one) => (typeof one === 'string' ? one : one.textContent)).join('');
+        assert.ok(said.includes(says) && said.includes(KEPT_SAYS) === says.includes(KEPT_SAYS), `${words}: ${said}`);
+        assert.deepEqual([urgent.hidden, put.filter((one) => one.href === '/plans').map((one) => one.href)], [words.startsWith('How'), sells], words);
+      } finally { page.put(); }
     }
   });
 
@@ -1869,6 +2093,31 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  // the box had just said that no page is opened beside a photo, and refused the photo for the link's sake
+  it('takes a photo with a link beside it that nobody could read, and keeps what was shared with a photo that will not open', async () => {
+    const { cannotRead, startNotes } = await import('../site/js/notes.js'), words = 'https://www.facebook.com/groups/1/posts/2', page = answered(words), put = sendsPhotos();
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await page.press();
+      assert.deepEqual([page.sent, page.parts['mynotes-says'].textContent], [[], cannotRead(words)], 'by itself it is refused, for nothing');
+      await notes.file(new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1]), new Uint8Array(2_000)], 'letter.jpg', { type: 'image/jpeg' }));
+      await page.press();
+      await until(() => page.went.length);
+      assert.deepEqual(page.sent.map(({ notes: said, file }) => [said, Boolean(file)]), [[[words], true]]);
+      await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
+    } finally { put(); page.put(); }
+    const again = answered('');
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file({ name: 'letter.jpg', type: 'image/jpeg', size: 15, arrayBuffer: async () => { throw new Error('gone'); } }, { andMake: true, words: 'Is this letter real? Mum got it today.' });
+      assert.deepEqual([again.sent, again.parts['mynotes-box'].value], [[], 'Is this letter real? Mum got it today.']);
+      assert.notEqual(again.parts['mynotes-says'].textContent, '');
+      await new Promise((done) => { setTimeout(done, 100); });
+    } finally { again.put(); globalThis.sessionStorage?.clear?.(); }
+  });
+
   it('keeps nothing of somebody\'s own trouble while who to ring stands over it, and is empty for whoever presses Back', async () => {
     // on the family's tablet it was all there for whoever opened Pixel Reel next (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
@@ -1917,6 +2166,24 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     assert.match(readFileSync(new URL('../site/js/watch.js', import.meta.url), 'utf8'), /stopAsked\(tabStorage\(\), id, stopped, own999 \? urgent : moment\.trouble && !moment\.quietly \? `own-\$\{moment\.trouble\}` : moment\.danger\);/);
   });
 
+  it('has the helpline of the country chosen in the bar, as soon as it is chosen', async () => {
+    // Scotland was chosen with who to ring over the box, and England's helpline stood there still (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      const doc = { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } }, make = () => ({ ...globalThis.document.createElement('p'), children: [], ownerDocument: doc, append(...parts) { this.children.push(...parts); }, replaceChildren(...parts) { this.children = parts; } });
+      doc.createElement = make;
+      const urgent = page.parts['mynotes-urgent'] = Object.assign(make(), { hidden: true });
+      const wordsOf = (el) => (typeof el === 'string' ? el : `${el.textContent ?? ''}${(el.children ?? []).map(wordsOf).join('')}`), choose = (place) => { globalThis.localStorage.setItem('pixelreel-place', place); for (const fn of page.heard['window:place'] ?? []) fn({}); };
+      choose('GB-ENG');
+      stopAsked(globalThis.sessionStorage, 'r1', { back: true }, 'own-home');
+      startNotes('make', { first: true }).ready();
+      assert.match(wordsOf(urgent), /0808 2000 247/);
+      choose('GB-SCT');
+      assert.match(wordsOf(urgent), /0800 027 1234/);
+      assert.doesNotMatch(wordsOf(urgent), /0808 2000 247/);
+    } finally { page.put(); }
+  });
+
   it('has one calm line over a school\'s letter that promises nobody is left out, and the numbers as soon as somebody speaks', async () => {
     // "In danger now? Call 999" stood over a letter about a trip to the zoo (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), rings = [];
@@ -1936,6 +2203,192 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       await page.press();
       for (let i = 0; i < 150 && !urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'); i += 1) await new Promise((done) => { setTimeout(done, 20); });
       assert.equal(urgentOf(globalThis.sessionStorage, 'aaaaaaaaaaaa'), 'own-promised', page.parts['mynotes-says'].textContent);
+    } finally { page.put(); }
+  });
+
+  it('reads a long page for who to ring a little at a time, and reads nothing twice as Make it is pressed', async () => {
+    // read all at once, 60,000 letters of a diary left a phone deaf for seconds, as they stopped typing and again as they pressed (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), { setTimeout: later } = globalThis, { normalize } = String.prototype;
+    const WHO = ['my mum', 'he', 'she', 'my boss', 'our neighbour', 'my nan'], DID = ['forgot', 'bought', 'found', 'fixed', 'paid for'], WHAT = ['the car', 'dinner', 'the bus', 'some bread', 'the keys', 'a coat', 'a cake'];
+    const chat = Array.from({ length: 800 }, (_, i) => `Me: ${WHO[i % 6]} ${DID[i % 5]} ${WHAT[i % 7]} at ${1 + (i % 12)} and I was tired${i % 11 ? '' : ' again'}`), hurt = [...chat.slice(0, 700), 'my dad hits me', ...chat.slice(700)].join('\n');
+    let turns = 0, lines = 0;
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'];
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) turns += 1; return later(does, ms, ...rest); };
+      String.prototype.normalize = function (...how) { lines += 1; return normalize.apply(this, how); };   // each line is made plain first (urgent.js)
+      const type = (words) => { box.value = words; turns = lines = 0; for (const fn of page.heard['mynotes-box:input']) fn({}); };
+      const until = async (so) => { for (let i = 0; i < 1500 && !so(); i += 1) await new Promise((done) => { later(done, 10); }); return so(); };
+      type(hurt);
+      assert.ok(await until(() => !over.hidden), 'who to ring is there for a line in the middle of it');
+      assert.equal(over.dataset.kind, 'own-child');
+      assert.ok(turns >= 2, `the page had ${turns} turns of its own meanwhile`);
+      assert.ok(lines > 200, `${lines} lines made plain`);
+      globalThis.fetch = async (path, asked) => (path === '/try' && asked?.body ? Response.json({ id: 'bbbbbbbbbbbb', key: 'k', watch: '/r/bbbbbbbbbbbb' }) : Response.json({ ready: [] }));
+      globalThis.location.assign = () => {};
+      lines = 0;
+      await page.press();
+      assert.ok(await until(() => urgentOf(globalThis.sessionStorage, 'bbbbbbbbbbbb')), 'its reel\'s page is told');
+      assert.ok(lines < 60, `${lines} lines made plain again`);
+    } finally {
+      globalThis.setTimeout = later;
+      String.prototype.normalize = normalize;
+      page.put();
+    }
+  });
+
+  it('has read all of a long page before the service is asked, where Make it is pressed the moment it is pasted, and is alive meanwhile', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), { setTimeout: later } = globalThis, order = [];
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'];
+      box.value = `${Array.from({ length: 900 }, (_, i) => `Me: she fixed ${i} cars and I was tired`).join('\n')}\nmy dad hits me`;
+      for (const fn of page.heard['mynotes-box:input']) fn({});
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) order.push(page.parts['mynotes-says'].textContent); return later(does, ms, ...rest); };
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { order.push(`asked, ${over.dataset.kind}`); return Response.json({ id: 'cccccccccccc', key: 'k', watch: '/r/cccccccccccc' }); } return Response.json({ ready: [] }); };
+      globalThis.location.assign = () => {};
+      await page.press();
+      for (let i = 0; i < 1500 && !urgentOf(globalThis.sessionStorage, 'cccccccccccc'); i += 1) await new Promise((done) => { later(done, 10); });
+      assert.equal(urgentOf(globalThis.sessionStorage, 'cccccccccccc'), 'own-child', 'its reel\'s page is told');
+      const asked = order.findIndex((one) => one.startsWith('asked'));
+      assert.equal(order[asked], 'asked, own-child', 'who to ring is there first');
+      assert.ok(asked >= 3 && order.slice(1, 3).every((said) => said === 'One moment.'), JSON.stringify(order.slice(0, 6)));
+    } finally {
+      globalThis.setTimeout = later;
+      page.put();
+    }
+  });
+
+  /** A home page whose box has a long chat in it, with a line of somebody's own trouble at its foot, told of as typed: { page, over, box, words, turns(), until }. */
+  const longBox = async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), words = `${Array.from({ length: 1500 }, (_, i) => `Me: she fixed ${i} cars and I was tired`).join('\n')}\nmy dad hits me`;
+    const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+    const notes = startNotes('make', { first: true }), box = page.parts['mynotes-box'], until = async (so) => { for (let i = 0; i < 1500 && !so(); i += 1) await new Promise((done) => { setTimeout(done, 10); }); return so(); };
+    notes.ready();
+    globalThis.location.assign = () => {};
+    return { page, notes, over, box, words, until, type: () => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); } };
+  };
+
+  it('lets nobody type over a long page while it is read as Make it is pressed, so what is read is what is sent', async () => {
+    // cleared as it said "One moment.", the page was sent and the empty box was listened to: nobody was told who to ring (a second reader, 25 Dec 2026)
+    const { page, over, box, words, until, type } = await longBox(), { setTimeout: later } = globalThis, shut = [];
+    try {
+      type();
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) later(() => shut.push(box.readOnly), 0); return later(does, ms, ...rest); };
+      let sent = null;
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = [box.readOnly, over.dataset.kind, asked.body.includes(JSON.stringify(words).slice(1, -1).slice(-200))]; return Response.json({ id: 'dddddddddddd', key: 'k', watch: '/r/dddddddddddd' }); } return Response.json({ ready: [] }); };
+      await page.press();
+      assert.ok(await until(() => sent));
+      assert.equal(shut[0], true, 'nobody types in it as it is read');
+      assert.deepEqual(sent.slice(0, 2), [false, 'own-child'], 'nor is it shut a moment longer');
+    } finally { globalThis.setTimeout = later; page.put(); }
+  });
+
+  it('reads the rest of a long page at once where the page is put away as it is read, and asks for its reel', async () => {
+    // a page out of sight has about one turn a second: pressed, and the phone put down, the reel was asked for a minute later or never (a second reader, 25 Dec 2026)
+    const { page, over, box, until, type } = await longBox(), { setTimeout: later } = globalThis, away = [];
+    try {
+      const { addEventListener: hears } = globalThis.document;
+      globalThis.document.addEventListener = (what, does, ...how) => { if (what === 'visibilitychange') away.push(does); else hears?.(what, does, ...how); };
+      type();
+      globalThis.setTimeout = (does, ms, ...rest) => (ms === 0 ? later(() => {}, 0) : later(does, ms, ...rest));   // no turn comes by itself
+      let sent = null;
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = [over.dataset.kind, box.readOnly]; return Response.json({ id: 'eeeeeeeeeeee', key: 'k', watch: '/r/eeeeeeeeeeee' }); } return Response.json({ ready: [] }); };
+      const pressed = page.press();
+      assert.ok(await until(() => away.length));
+      assert.equal(sent, null);
+      globalThis.document.hidden = true;
+      globalThis.setTimeout = later;
+      for (const does of [...away]) does();
+      await pressed;
+      assert.ok(await until(() => sent));
+      assert.deepEqual([sent, away.length], [['own-child', false], 1], 'told once, however many turns it took');
+    } finally { globalThis.setTimeout = later; page.put(); }
+  });
+
+  it('keeps nothing of a long page left before it was read to its end, where it shows who to ring', async () => {
+    const { page, box, words, type } = await longBox();
+    try {
+      type();
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [words], 'kept as it is typed');
+      for (const fn of page.heard['window:pagehide'] ?? []) fn({ persisted: true });
+      assert.deepEqual([readNotes(globalThis.sessionStorage, 'make'), box.value], [[], '']);
+    } finally { page.put(); }
+  });
+
+  it('makes no reel of a photo or a PDF whose X is pressed while the long page beside it is read', async () => {
+    const { page, notes, until, type } = await longBox(), had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    let asked = 0;
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; asked += 1; } open() {} setRequestHeader() {} send() {} abort() { this.onabort?.(); } } });
+    try {
+      await notes.file(new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(12_000)], 'letter.pdf', { type: 'application/pdf' }), {});
+      type();
+      const says = page.parts['mynotes-says'], pressed = page.press();
+      assert.ok(await until(() => says.textContent === 'One moment.'));
+      for (const press of page.heard['button:click']) press();   // its X
+      await pressed;
+      assert.ok(await until(() => !page.parts['mynotes-make'].disabled), 'and Make it is there again');
+      assert.deepEqual([asked, says.textContent], [0, 'PDF removed.']);
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+      page.put();
+    }
+  });
+
+  it('looks once at a page a keyboard puts in line by line, and not at every line of it', async () => {
+    // a phone's own clipboard key: one change before, of all of it, and then two for each line. A thousand lines were looked at two thousand times, and held a slow phone for 23 seconds (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    try {
+      startNotes('make', { first: true }).ready();
+      const box = page.parts['mynotes-box'], beat = () => new Promise((done) => { setTimeout(done, 5); });
+      let looks = 0, stopped = false;
+      Object.defineProperty(box, 'scrollHeight', { get() { looks += 1; return 24; } });
+      globalThis.getComputedStyle = () => ({ visibility: 'visible', fontSize: '20px', lineHeight: '24px', paddingTop: '0', paddingBottom: '0', borderTopWidth: '0', borderBottomWidth: '0' });
+      const tell = (type, more = {}) => { stopped = false; for (const fn of page.heard[`mynotes-box:${type}`] ?? []) { if (!stopped) fn({ ...more, stopImmediatePropagation() { stopped = true; }, preventDefault() {} }); } };
+      box.dispatchEvent = (e) => { tell(e.type); return true; };
+      const byKeyboard = (words) => { tell('beforeinput', { inputType: 'insertText', data: words }); for (const line of words.split('\n')) { box.value += box.value ? `\n${line}` : line; tell('input', { inputType: 'insertText', data: line }); } };
+      tell('beforeinput', { inputType: 'insertText', data: 'H' });
+      box.value = 'H';
+      tell('input', { inputType: 'insertText', data: 'H' });
+      const one = looks;
+      assert.ok(one > 0, 'a letter typed is looked at as it comes');
+      box.value = '';
+      looks = 0;
+      const words = Array.from({ length: 300 }, (_, i) => `Me: my mum bought ${i} cakes`).join('\n');
+      byKeyboard(words);
+      assert.equal(looks, 0);
+      await beat();
+      assert.ok(looks > 0 && looks <= one * 2, `${looks} looks, where one letter takes ${one}`);
+      assert.deepEqual([box.value, readNotes(globalThis.sessionStorage, 'make')], [words, [words]], 'and all of it is there and kept');
+      // and where the browser lets it be, it is put in at once, as a paste is: over what is marked, and no more than there is room for
+      let put = null, kept = false;
+      Object.assign(box, { maxLength: 60, value: 'Is this true: that?', selectionStart: 14, selectionEnd: 18, setRangeText(said, from, to) { put = said; this.value = this.value.slice(0, from) + said + this.value.slice(to); } });
+      for (const fn of page.heard['mynotes-box:beforeinput']) fn({ inputType: 'insertText', data: 'one line\nand another'.repeat(9), cancelable: true, preventDefault() { kept = true; } });
+      assert.deepEqual([kept, put.length, box.value.length, box.value.slice(0, 23), box.value.at(-1)], [true, 45, 60, 'Is this true: one line\n', '?']);
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [box.value], 'told of at once');
+      box.value = words;
+      looks = 0;
+      tell('beforeinput', { inputType: 'insertText', data: '!' });
+      box.value += '!';
+      tell('input', { inputType: 'insertText', data: '!' });
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [`${words}!`], 'and the next letter is looked at as it comes again');
+    } finally { page.put(); }
+  });
+
+  it('lets go of a long page it is reading as soon as something else is in the box', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
+    const long = `${Array.from({ length: 900 }, (_, i) => `Me: my mum bought ${i} cakes and I was tired`).join('\n')}\nmy dad hits me`;
+    try {
+      const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+      startNotes('make', { first: true }).ready();
+      const type = (words) => { page.parts['mynotes-box'].value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); };
+      type(long);
+      await new Promise((done) => { setTimeout(done, 905); });
+      type('How do trams work');
+      await new Promise((done) => { setTimeout(done, 1700); });
+      assert.deepEqual([over.hidden, over.dataset.kind], [true, undefined], 'who to ring is never over the question after');
     } finally { page.put(); }
   });
 
@@ -2015,7 +2468,7 @@ describe('Ready to watch', () => {
     const parts = {}, asked = [], heard = {};
     const part = (id) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       replaceChildren() {}, append() {}, focus() {}, select() {}, scrollIntoView() {}, addEventListener(type, fn) { (heard[`${id}:${type}`] ??= []).push(fn); }
     });
     for (const id of ['mynotes', 'mynotes-list', 'mynotes-add', 'mynotes-box', 'mynotes-mic', 'mynotes-make', 'mynotes-says', 'mynotes-file', 'mynotes-files', 'mynotes-try', 'mynotes-try-title', 'mynotes-turn']) parts[id] = part(id);
@@ -2038,7 +2491,8 @@ describe('Ready to watch', () => {
     });
     const put = () => { for (const [name, had] of was) { if (had) Object.defineProperty(globalThis, name, had); else delete globalThis[name]; } };
     const offered = () => items.filter((li) => li.there).map((li) => li.text);
-    return { parts, asked, offered, put };
+    const press = (at) => { for (const run of heard['try:click'].slice(at, at + 1)) run({ detail: 1, preventDefault() {} }); };
+    return { parts, asked, offered, press, put };
   }
   const SIX = ['Why do cats knead blankets?', 'Why do songs get stuck in your head?', 'How does noise-cancelling work?', 'How does a plane stay up?', 'Why is the sea salty?', 'How do bees make honey?'];
 
@@ -2096,6 +2550,52 @@ describe('Ready to watch', () => {
       page.put();
     }
   });
+
+  // found by reading, 25 Dec 2026: the ask was kept for good, so where a line died half way every thing to try pressed after it was only put in the box, and none played
+  it('plays one pressed after a line died before the service had said which are kept', async () => {
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX), answers = globalThis.fetch, { setTimeout: later, clearTimeout: never } = globalThis;
+    const make = page.parts['mynotes-make'], asks = () => page.asked.filter(({ url }) => url === '/try?ready').length;
+    const settled = async () => { for (let i = 0; i < 4; i++) await new Promise((done) => { setImmediate(done); }); };
+    // a clock of its own, moved on by hand: node's loses count at a timer with no time named, as a press sets
+    let now = 0, timers = [], dead = true, played = 0;
+    const pass = async (ms) => {
+      const until = now + ms;
+      for (let next; (next = timers.filter(({ at }) => at <= until).sort((one, other) => one.at - other.at)[0]);) {
+        timers = timers.filter((one) => one !== next);
+        now = next.at;
+        next.run();
+        await settled();
+      }
+      now = until;
+      await settled();
+    };
+    const press = (at) => { page.press(at); return pass(1); };
+    Object.assign(globalThis, {
+      setTimeout: (run, ms = 0) => { const one = { run, at: now + ms }; timers.push(one); return one; },
+      clearTimeout: (one) => { timers = timers.filter((other) => other !== one); },
+      fetch: (url, options = {}) => {
+        const answer = answers(url, options);
+        return dead ? new Promise((_, no) => { options.signal?.addEventListener('abort', () => no(Object.assign(new Error('stopped'), { name: 'AbortError' }))); }) : answer;
+      }
+    });
+    make.click = () => { played++; };
+    try {
+      startNotes('make', { first: true }).ready();
+      page.asked.length = 0;
+      await press(0);
+      dead = false;
+      await pass(19_000);
+      await press(2);
+      assert.deepEqual([asks(), played], [1, 0], 'it may only be slow, so it is waited for');
+      await pass(1_000);
+      await press(3);
+      assert.deepEqual([asks(), page.parts['mynotes-box'].value, played], [2, SIX[3], 1], 'then asked again, and the one pressed plays');
+    } finally {
+      Object.assign(globalThis, { setTimeout: later, clearTimeout: never });
+      page.put();
+    }
+  });
 });
 
 describe('the box beside a reel still being made', () => {
@@ -2104,7 +2604,7 @@ describe('the box beside a reel still being made', () => {
     const heard = new Map();
     const part = (id, more = {}) => ({
       id, value: '', placeholder: '', textContent: '', className: '', hidden: false, disabled: false, title: '', dataset: {}, style: {}, scrollTop: 0, scrollHeight: 40, offsetHeight: 40,
-      classList: { toggle() {} }, setAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
+      classList: { add() {}, remove() {}, toggle() {} }, setAttribute() {}, toggleAttribute() {}, hasAttribute: () => false, closest: () => null, querySelectorAll: () => [], getClientRects: () => [],
       ...holdsWords, append() {}, focus() {}, select() {}, scrollIntoView() {},
       addEventListener(type, run) {   // every listener, as a page keeps them, run in turn
         const key = `${id}:${type}`, had = heard.get(key);
@@ -2393,6 +2893,14 @@ describe('putting right a word the microphone heard wrong', () => {
   });
 
   // Firefox's own, not yet downloaded, says nothing at all once started (162, 24 Dec 2026): the box said "Listening" for ever
+  it('says so too where Make it was pressed over that silence, and there is nothing to make', () => withPage(async ({ parts, fire, speech }) => {
+    fire('mynotes-mic', 'click');
+    fire('mynotes-add', 'submit');
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    speech[0].onend();
+    assert.equal(parts['mynotes-says'].textContent, NOTHING_HEARD);
+  }));
+
   it('gives up on a browser that never says it has begun, nor why not, and says so', () => withPage(({ parts, fire, speech }) => {
     mock.timers.enable({ apis: ['setTimeout'] });
     try {
@@ -2519,7 +3027,7 @@ describe('the microphone in Brave, where the service hears what is said', () => 
   // 16 Dec 2026, in Brave: "the record audio button's a bit laggy... it might confuse people". Pressed, the key
   // was drawn off (faded) until the microphone opened; the first words came seconds later, as the service loaded its
   // model only then; and pressed to stop, it was faded again, with Make it, while everything said was sent again.
-  async function inBrave(run, { refuse = false, still = false } = {}) {
+  async function inBrave(run, { refuse = false, still = false, speech = null } = {}) {   // `speech`: a browser with a hearing of its own
     const { startNotes, LISTENING_HINT } = await import('../site/js/notes.js');
     const ears = [], posted = [], tracks = [], answers = [];
     let open, worklet;
@@ -2543,13 +3051,14 @@ describe('the microphone in Brave, where the service hears what is said', () => 
       addEventListener() {},
       MutationObserver: class { observe() {} },
       navigator: {
-        brave: {}, language: 'en-GB',
+        ...(speech ? {} : { brave: {} }), language: 'en-GB',
         // the microphone opens only when the test says, as a browser asking first would have it
         mediaDevices: { getUserMedia: () => new Promise((ok, fail) => { open = () => (refuse ? fail(Object.assign(new Error('no'), { name: 'NotAllowedError' })) : ok({ getTracks: () => [{ stop() { tracks.push('stopped'); } }] })); }) }
       },
       AudioContext: class { constructor() { this.sampleRate = 48000; this.state = still ? 'suspended' : 'running';   // still: with nothing to play sound through, Firefox never begins
         this.audioWorklet = { addModule: async () => {} }; } resume() { return Promise.resolve(); } close() { return Promise.resolve(); } createMediaStreamSource() { return { connect() {} }; } },
       AudioWorkletNode: class { constructor() { this.port = {}; worklet = this; } },
+      ...(speech ? { webkitSpeechRecognition: speech } : {}),
       // a piece said is answered when the test says, as the service does a second or so later
       fetch: (url, init) => {
         posted.push({ url, bytes: init.body.byteLength });
@@ -2695,6 +3204,50 @@ describe('the microphone in Brave, where the service hears what is said', () => 
     }
   }));
 
+  // two readers of the code, 25 Dec 2026: on a slow line the last of it was given up on after 8 seconds, and what was in the box by then was made into a reel
+  it('nor where the end of it is only slow to come', () => inBrave(async ({ parts, fire, open, says, answers }) => {
+    const { LOST_SAYS } = await import('../site/js/notes.js');
+    let pressed = 0;
+    parts['mynotes-make'].click = () => { pressed += 1; };
+    fire('mynotes-mic', 'click');
+    await open();
+    says(1.2);
+    await until(() => answers.length);
+    answers[0]('how do I tell my mum');
+    await until(() => parts['mynotes-box'].value);
+    says(1);
+    mock.timers.enable({ apis: ['setTimeout'] });
+    try {
+      fire('mynotes-add', 'submit');
+      for (let i = 0; i < 50; i += 1) await Promise.resolve();
+      mock.timers.tick(FINISH_MOST);
+    } finally { mock.timers.reset(); }
+    assert.deepEqual([parts['mynotes-box'].value, parts['mynotes-says'].textContent, parts['mynotes-mic'].title, pressed], ['how do I tell my mum', LOST_SAYS, 'Speak', 0]);
+  }));
+
+  it('says nothing was heard where Make it was pressed over silence, and there is nothing to make', () => inBrave(async ({ parts, fire, open }) => {
+    fire('mynotes-mic', 'click');
+    await open();
+    fire('mynotes-add', 'submit');
+    await until(() => parts['mynotes-mic'].title === 'Speak');
+    assert.equal(parts['mynotes-says'].textContent, NOTHING_HEARD);
+  }));
+
+  it('is heard by the service where the browser\'s own hearing is switched off, as with Dictation on an iPhone, and not told that the microphone is', async () => {
+    const asked = [];
+    await inBrave(async ({ parts, fire, open, says, answers }) => {
+      fire('mynotes-mic', 'click');
+      asked[0].onerror({ error: 'service-not-allowed' });
+      await open();
+      assert.equal(parts['mynotes-says'].textContent, '');
+      says(1.2);
+      await until(() => answers.length === 1);
+      answers[0]('why is my tomato plant');
+      await until(() => parts['mynotes-box'].value);
+      assert.equal(parts['mynotes-box'].value, 'why is my tomato plant');
+    }, { speech: class { constructor() { asked.push(this); } start() {} stop() {} abort() {} } });
+  });
+
   it('stops at once when pressed again before the microphone opened, and closes it as it opens', () => inBrave(async ({ parts, fire, open, tracks }) => {
     const mic = parts['mynotes-mic'];
     fire('mynotes-mic', 'click');
@@ -2762,6 +3315,19 @@ describe('Make it, pressed beside a reel by somebody whose new reels are all mad
     assert.deepEqual([readNotes(own, 'make'), readNotes(own, REEL)], [['My own words'], ASKED]);
     assert.equal(broughtOn(short(), 'make', 1001 + SIGN_IN_KEEP_MS), null);
     assert.equal(broughtOn(storage(), 'make'), null, 'nor from nowhere');
+  });
+
+  // a reader of the code, 25 Dec 2026: asked from the home page's own box with "Ask more about your last reel" ticked, the words were there after paying and the tick was not
+  it('knows which reel it was more about, where it was asked in that very box', () => {
+    const own = storage();
+    writeNotes(own, 'make', ASKED);
+    keepShort(own, 'make', 1000, REEL);
+    assert.deepEqual([broughtOn(own, 'make', 2000), readNotes(own, 'make')], [{ id: REEL, notes: ASKED }, ASKED]);
+    keepShort(own, 'make', 1000);
+    assert.equal(broughtOn(own, 'make', 2000), null, 'nor of any other question');
+    keepShort(own, 'make', 1000, REEL);
+    writeNotes(own, 'make', ['Why is the sea salty?']);
+    assert.equal(broughtOn(own, 'make', 2000), null, 'typed since, and never asked');
   });
 });
 
@@ -2867,12 +3433,33 @@ describe('something shared from a phone over other words in the box', () => {
         await settle();
       };
       const key = (at) => at.nodes.flatMap((one) => (one.nodes ? [one, ...key(one)] : [])), back = () => key(says).find((one) => one.textContent === ASIDE_SAYS.back && one.tag === 'button');
-      await work({ ...page, box, says, back, type: async (words) => { box.value = words; await box.tell('input'); }, share: (words) => done(() => notes.add(words, { andMake: true })), file: (one) => done(() => notes.file(one, { andMake: true })), press: () => done(() => page.$('mynotes-add').tell('submit')) });
+      await work({ ...page, box, says, back, notes, type: async (words) => { box.value = words; await box.tell('input'); }, share: (words) => done(() => notes.add(words, { andMake: true })), file: (one) => done(() => notes.file(one, { andMake: true })), press: () => done(() => page.$('mynotes-add').tell('submit')) });
     } finally {
       for (const [name, was] of were) { if (was) Object.defineProperty(globalThis, name, was); else delete globalThis[name]; }
     }
   });
   const lost = () => { throw new TypeError('Failed to fetch'); }, sent = [], made = ({ notes }) => { sent.push(notes); return Response.json({ id: 'aaaaaaaaaaaa', key: 'k', watch: '/r/aaaaaaaaaaaa' }); };
+
+  // a reader of the code, 25 Dec 2026: put in after them with no space, "how do trams workhttps://youtu.be/..." was nobody's address, and nothing said so
+  it('is a link that cannot be read, and is said to be one, with what was there put aside for it', async () => {
+    await open({}, made, async ({ box, says, type, share, back, notes, $ }) => {
+      const link = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+      await type(OLD);
+      await share(link);
+      assert.equal(box.value, link);
+      assert.ok(cannotRead(link) && says.textContent.includes(cannotRead(link)), says.textContent);
+      assert.equal($('mynotes-make').getAttribute('aria-disabled'), 'true');
+      await type('');   // the link deleted by hand, and not by the key that puts back what was there
+      assert.ok(back(), 'which is still offered: it went with what was said of the link, and their question was gone');
+      await type(link);
+      await notes.file(new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(2_000)], 'bill.pdf', { type: 'application/pdf' }));
+      assert.ok(back(), 'and whatever else is given meanwhile');
+      await back().tell('click');
+      assert.equal(box.value, OLD);
+      assert.equal(says.textContent.includes(cannotRead(link)), false);
+    });
+    assert.deepEqual(sent, [], 'and no reel is made of it');
+  });
 
   // it was in no box and on no device: told that the internet had gone, they had the old words before them, and no letter
   it('is in the box where its reel could not be begun, and what was there comes back once it is', async () => {
