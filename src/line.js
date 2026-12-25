@@ -166,7 +166,7 @@ export function swapsIn(was, now) {
   const numbered = (group) => group.some(([i, k]) => a.slice(i, k).some(({ kind }) => kind === 'number'));   // "tablets" become "tablet" goes with its number, or not at all
   return groups.flatMap((group) => {
     const numbers = group.flatMap(([i, k, j, l]) => (k - i === 2 && l - j === 2 && a[i].kind === 'number' && a[i + 1].kind === 'word' && b[j + 1].kind === 'word' && oneOf(a[i + 1].key) === oneOf(b[j + 1].key) ? [[i, i + 1, j, j + 1]] : []));
-    const whole = swap([group[0][0], group.at(-1)[1], group[0][2], group.at(-1)[3]]), parts = [...(group.length > 1 ? group : []), ...numbers].map(swap).filter((one) => good(one) && !(numbered(group) && one.went.length === 1 && one.came.length === 1 && one.went[0].kind === 'word' && oneOf(one.went[0].key) === oneOf(one.came[0].key)));
+    const whole = swap([group[0][0], group.at(-1)[1], group[0][2], group.at(-1)[3]]), parts = [...(group.length > 1 ? group : []), ...numbers].map(swap).filter((one) => good(one) && !(numbered(group) && one.went.length === 1 && one.came.length === 1 && one.went[0].kind === 'word' && one.came[0].kind === 'word' && oneOf(one.went[0].key) === oneOf(one.came[0].key)));
     return good(whole) ? [{ ...whole, ...(parts.length ? { parts } : {}) }] : parts;
   });
 }
@@ -203,10 +203,10 @@ const stale = (swaps, words, shown, places) => swaps.some(({ went, line, i, now 
 function follow(text, swaps, strictly = false) {
   const words = String(text ?? ''), places = [], shown = swaps.length ? piecesOf(words) : [];
   let doubt = false;
-  const put = (from, last, to) => {
+  const put = (from, last, to, figure = shown[from].kind !== 'word') => {
     const begins = shown[from].at, { end } = shown[last - 1];
     if (places.some((one) => begins < one.end && end > one.at)) return;
-    const written = lettersOf(words.slice(begins, end), shown[from].kind !== 'word' && /^\p{Ll}/u.test(words[begins]) ? to.charAt(0).toLowerCase() + to.slice(1) : to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
+    const written = lettersOf(words.slice(begins, end), figure && /^\p{Ll}/u.test(words[begins]) ? to.charAt(0).toLowerCase() + to.slice(1) : to, /(?:^|[.!?:]\s+)$/u.test(words.slice(0, begins))), whose = /s$/i.test(words.slice(begins, end)) && !/s$/i.test(written) && /^['\u2019] \p{L}/u.test(words.slice(end, end + 3)) && !/['\u2018]/.test(words[begins - 1] ?? '');
     places.push({ at: begins, end: whose ? end + 1 : end, to: whose ? `${written}${words[end]}s` : written });   // "James' book" is "Peter's book"
   };
   const find = (swap) => {
@@ -228,7 +228,7 @@ function follow(text, swaps, strictly = false) {
         if (n < hi - lo || (went.length === 1 && went[0].kind === 'number' && came[0].kind === 'time' && countsSomething(shown, at + i - lo)) || !points(at + i - lo)) continue;   // "it is 10" become half past nine is no 10 people
         any = true;
         const [from, last] = [at + i - lo, at + k - lo];
-        put(from, last, inPlace(words, shown.slice(from, last), swap));
+        put(from, last, inPlace(words, shown.slice(from, last), swap), came[0].kind !== 'word');
       }
     }
     /** Of `found`, places that say what went, those that are it: all, or, of two alike, the one that is meant. */
@@ -254,7 +254,7 @@ function follow(text, swaps, strictly = false) {
       const found = places.filter((at) => went.every((_, n) => shown[at + n] && isThe(line, i + n, shown, at + n, { strictly }) && (!n || next(at, n, i)))
         && !(went.length === 1 && went[0].kind === 'number' && came[0].kind === 'time' && countsSomething(shown, at)));
       const alike = went.length > 1 ? found : places.filter((at) => found.includes(at) || alikeAs(shown[at], went[figure]));
-      for (const at of those(found, alike).filter(points)) { any = true; put(at, at + went.length, inPlace(words, shown.slice(at, at + went.length), swap)); }
+      for (const at of those(found, alike).filter(points)) { any = true; put(at, at + went.length, inPlace(words, shown.slice(at, at + went.length), swap), came[0].kind !== 'word'); }
     }
     // and where all of it stands once, each of its figures wherever else it does
     swap.parts?.forEach((part) => { if (!any || part.went.some(({ kind }) => kind !== 'word')) find(part); });

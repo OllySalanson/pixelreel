@@ -245,6 +245,13 @@ describe('a line read in pieces', () => {
     assert.equal(sum.caption, '8 units at breakfast and 10 units at tea is 18 units a day.');
   });
 
+  it('takes any line for any other, as somebody is still typing it', () => {
+    assert.doesNotThrow(() => swapsIn('5 ml night.', 'ml 2'));
+    const lines = ['Take 2 tablets in the morning and 2 at night.', 'Take two tablets at 8am and one at 8pm.', 'Pay £14.50 by 3 May.', 'Ring 01632 960124 at half past nine.', '5 ml night.', 'Half a tablet, 24/7'];
+    for (const was of lines) for (const line of lines) for (let n = 0; n <= line.length; n++) for (const now of [line.slice(0, n), line.slice(n), `${was.slice(0, n)}${line.slice(n)}`]) assert.doesNotThrow(() => swapped('8pm: half a tablet. 2 tablets, £14.50', swapsIn(was, now)), `${was} > ${now}`);
+    assert.equal(swapped('8pm: half a tablet', swapsIn('Half a tablet at 8am. Half a tablet at 8pm.', 'Half a tablet at 8am. One tablet at 8pm.')), '8pm: one tablet', 'no capital in the middle');
+  });
+
   it('is read in no time, whatever is typed', () => {
     const began = process.cpuUsage();   // its own time, however busy the machine is
     for (const one of ['1234 ', 'a-1.', 'a', 'a-', '£5 to ', "'s", '1/', '(1) ', '+0 ']) piecesOf(one.repeat(8000 / one.length));
