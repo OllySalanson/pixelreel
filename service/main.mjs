@@ -195,11 +195,10 @@ const limits = {
   refusedChecks: new EachDay({ perDay: REFUSED_CHECKS, counter: tally.counter('refused-checks', DAY) }),
   // pieces of a note said aloud, a few seconds each: about half an hour of speaking an hour, for each visitor
   hearing: new RateLimit({ perHour: 1200, perDay: 20000, tally, name: 'hearing' }),
-  // what is sent, in GiB, which Google charges for: to one connection, and its owner is told once a day where it is far more than a day's to everybody
-  sent: new Sent({ perDay: setting('PIXELREEL_SENT_PER_DAY', SENT_PER_DAY), ranges, log, tell: (many) => {
-    log(`sent: ${many} GiB to everybody today`);
-    owner?.trouble('Far more is being sent than on an ordinary day', `${many} GiB has been sent since midnight, about ten times an ordinary day. It may be a busy day, or a script asking for the same films over and over.`);
-  } })
+  // what is sent, in GiB, which Google charges for: to one connection, and its owner is told, once a day for each, where one has had all its share or everybody together far more than a day's
+  sent: new Sent({ perDay: setting('PIXELREEL_SENT_PER_DAY', SENT_PER_DAY), ranges, tally, log, tell: ({ many }) => (many
+    ? owner?.trouble('Far more is being sent than on an ordinary day', `${many} GiB has been sent since midnight, about ten times an ordinary day. It may be a busy day, or a script asking for the same films over and over.`)
+    : owner?.trouble('One internet connection is asked to come back tomorrow', 'It has been sent as much today as thousands of visits. It is most likely a script. If visitors say that they are turned away, everybody may seem to come from one address: see PIXELREEL_TRUST_PROXY.')) })
 };
 
 // Make it right here: off unless asked for, because each reel it writes is paid for

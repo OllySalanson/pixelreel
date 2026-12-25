@@ -1616,8 +1616,8 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
   const counted = async (req, res) => {
     const { sent } = context.limits ?? {}, { socket } = req;
     if (!sent) { await answer(req, res); return; }
-    const caller = callerOf(req, context.trustProxy), before = socket.bytesWritten, path = req.url.split(/[?#]/, 1)[0];
-    res.once('close', () => sent.sent(caller, socket.bytesWritten - before));
+    const caller = callerOf(req, context.trustProxy), before = socket.bytesWritten, path = URL.parse(req.url.replace(/^[/\\]+/, '/'), 'http://localhost')?.pathname ?? '/';
+    res.once('close', () => sent.sent(caller, path, socket.bytesWritten - before));
     if (path === '/health' || sent.room(caller, path)) { await answer(req, res); return; }
     req.resume();
     sendPage(res, 429, notice('Come back tomorrow', 'So much of Pixel Reel has been sent to this internet connection today that this is not sent again until tomorrow.'), { 'retry-after': '3600' });

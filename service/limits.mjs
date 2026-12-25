@@ -141,8 +141,8 @@ export function connectionOf(address) {
   return `${whole.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, '')).join(':')}::/64`;
 }
 
-/** A connection as what is sent to it is counted: as connectionOf, but an IPv6 one's first three parts (its /48), as a home may be given many a /64. */
-const lineOf = (address) => connectionOf(address).replace(/^([^:]*:[^:]*:[^:]*):.*::\/64$/, '$1::/48');
+/** A connection as what is sent to it is counted: as connectionOf, but an IPv6 one's first three parts (its /48), as a home may be given many a /64. A copy, as a part of a header kept keeps all of it. */
+const lineOf = (address) => String(Buffer.from(connectionOf(address).replace(/^([^:]*:[^:]*:[^:]*):.*::\/64$/, '$1::/48')));
 
 const GIB = 2 ** 30;
 
@@ -277,36 +277,63 @@ export const SENT_PER_DAY = 20, SENT_TELLS = 30;
 /** The largest things here, which a visit needs least: films, the press pack and what reads a PDF. */
 const LARGE = /\.(?:mp4|webm|mov|zip)$|^\/site\/pdf\//;
 
+/** A connection's day is kept in so many parts, each counted once it is all sent: no visitor fills one, so nothing is written down for them. */
+const PARTS = 80;
+
+/** Addresses that are nobody's on the internet: a computer's own, a private network's, and what a proxy that says nothing leaves. */
+const NOBODYS = ['0.0.0.0/8', '10.0.0.0/8', '100.64.0.0/10', '127.0.0.0/8', '169.254.0.0/16', '172.16.0.0/12', '192.168.0.0/16'];
+const isSomebodys = (address) => isIP(address) > 0 && !inRanges(address, NOBODYS) && !/^(?:::1?$|f[cd]|fe[89ab])/i.test(address);
+
 /**
- * What has been sent to each connection in a UTC day, in bytes, and whether one has had its share: room(caller, path), and sent(caller, bytes) once an answer has
- * gone. Google charges for what is sent, so nothing here is sent to one connection without end. The largest things (LARGE) stop at half its share: a whole mobile
- * network may share an address, and where one phone in it asks for a film all day, everybody else's pages and reels still come. Whoever calls from `ranges` is
- * never full, as everybody who comes through Claude shares those. Counted in memory: a count is lost only where the copy stops, and one still sending does not.
- * `perDay` is in GiB, 0 for no limit; `tell` is called once a day with the GiB sent to everybody, once it is `tells`.
+ * What has been sent to each connection in a UTC day, and whether one has had its share: room(caller, path), and sent(caller, path, bytes) once an answer has gone.
+ * Google charges for what is sent, so nothing here is sent to one connection without end. The largest things (LARGE) stop at half its share: a whole mobile
+ * network may share an address, and where one phone in it asks for a film all day, everybody else's pages and reels still come. Nobody who asks through Claude
+ * (/mcp, from `ranges`) is refused, as they all share a few addresses, nor anybody whose address is not one of the internet's, as then everybody would seem one.
+ *
+ * Counted in `tally`, so that a release does not clear it, or in memory. `perDay` is in GiB, 0 for no limit. `tell` is called with what its owner should know, once
+ * a day for each: { many } GiB sent to everybody, once it is `tells`, or { one } true, where a connection has had all of its share.
  */
 export class Sent {
-  constructor({ perDay = SENT_PER_DAY, ranges = CLAUDE_ADDRESSES, tells = SENT_TELLS, tell = () => {}, log = () => {}, now = () => Date.now() } = {}) {
-    Object.assign(this, { most: perDay * GIB, ranges, tells: tells * GIB, tell, log, now, day: 0, all: 0, each: new Map() });
+  constructor({ perDay = SENT_PER_DAY, ranges = CLAUDE_ADDRESSES, tells = SENT_TELLS, tally = null, tell = () => {}, log = () => {}, now = () => Date.now() } = {}) {
+    Object.assign(this, { perDay, part: (perDay || SENT_PER_DAY) * GIB / PARTS, ranges, tells, tell, log, now, day: 0, over: 0, left: new Map() });
+    Object.assign(this, { each: counterOf(tally, 'sent', DAY, now), all: counterOf(tally, 'sent-all', DAY, now), told: counterOf(tally, 'sent-told', DAY, now) });
   }
 
   room(caller, path = '') {
-    this.#today();
-    if (!this.most || inRanges(caller, this.ranges)) return true;
-    return (this.each.get(lineOf(caller)) ?? 0) < (LARGE.test(path) ? this.most / 2 : this.most);
+    return !this.perDay || !this.#counted(caller, path) || this.each.since(this.#today(), lineOf(caller)) < (LARGE.test(path) ? PARTS / 2 : PARTS);
   }
 
-  sent(caller, bytes) {
-    this.#today();
-    const line = lineOf(caller), had = this.each.get(line) ?? 0, now = had + bytes, before = this.all;
-    this.each.set(line, now);
-    this.all += bytes;
-    if (this.most && !inRanges(caller, this.ranges)) for (const [share, what] of [[this.most / 2, 'no more films'], [this.most, 'nothing more']]) if (had < share && now >= share) this.log(`sent: one connection has been sent ${share / GIB} GiB today, and is sent ${what} until tomorrow`);
-    if (before < this.tells && this.all >= this.tells) this.tell(Math.round(this.all / GIB));
+  sent(caller, path, bytes) {
+    const today = this.#today();
+    for (this.over += bytes; this.over >= GIB; this.over -= GIB) this.all.add();
+    const many = this.all.since(today);
+    if (many >= this.tells) this.#once('all', { many }, `${many} GiB to everybody today`);
+    if (!this.#counted(caller, path)) return;
+    const line = lineOf(caller), had = this.each.since(today, line);
+    let left = (this.left.get(line) ?? 0) + bytes, parts = had;
+    for (; left >= this.part; left -= this.part, parts++) this.each.add(line);
+    if (left) this.left.set(line, left);
+    if (!this.perDay) return;
+    if (had < PARTS / 2 && parts >= PARTS / 2) this.log(`sent: one connection has been sent ${this.perDay / 2} GiB today, and is sent no more films until tomorrow`);
+    if (had < PARTS && parts >= PARTS) { this.log(`sent: one connection has been sent ${this.perDay} GiB today, and is sent nothing more until tomorrow`); this.#once('one', { one: true }); }
   }
 
+  #counted(caller, path) {
+    return isSomebodys(String(caller ?? '')) && !(path === '/mcp' && inRanges(caller, this.ranges));
+  }
+
+  #once(what, says, line = null) {
+    if (this.told.since(this.#today(), what)) return;
+    this.told.add(what);
+    if (line) this.log(`sent: ${line}`);
+    this.tell(says);
+  }
+
+  /** What to count from: the last moment of yesterday. */
   #today() {
     const day = dayStart(this.now());
-    if (day !== this.day) { this.day = day; this.all = 0; this.each.clear(); }
+    if (day !== this.day) { this.day = day; this.over = 0; this.left.clear(); }
+    return day - 1;
   }
 }
 
