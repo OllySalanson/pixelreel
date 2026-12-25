@@ -1,0 +1,12 @@
+// On the live site, never counted and nothing ever sent: what stands over the box for a school's promise, cooked rice, and real trouble; and a deleted reel's page. As said.mjs, on the stand.
+import { AS_LIVE, browserOf, closeAll, sleep, stand } from './kit.mjs';
+import { mkdirSync } from 'node:fs';
+const out = process.argv[3], live = import.meta.url.includes('-live'); mkdirSync(out, { recursive: true }); const here = live ? null : await stand(9520, AS_LIVE), root = live ? 'https://pixelreel.pro' : here.url, browser = await browserOf();
+const Q = [['Our school trip is on Friday. No child will be left out if you cannot pay.', 'calm'], ['How long can cooked rice be left out', 'none'], ['My daughter is left out at school and she cries every night', 'ring'], ['i cut my hand and it will not stop bleeding', '999'], ['my dad hits me', 'ring'], ['how much is my back garden worth', 'none']];
+await Promise.all([['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['laptop', { viewport: { width: 1280, height: 800 } }]].map(async ([name, size]) => {
+  const context = await browser.newContext({ ...size, locale: 'en-GB', timezoneId: 'Europe/London' }); await context.route(/google-analytics|googletagmanager/, (x) => x.abort()); await context.addInitScript(() => localStorage.setItem('pixelreel-count', 'off')); const page = await context.newPage(); let sent = 0; page.on('request', (r) => { if (r.method() === 'POST' && new URL(r.url()).pathname === '/try') sent++; });
+  await page.goto(root); await sleep(2000); const box = page.locator('#mynotes-box');
+  for (const [i, [words, want]] of Q.entries()) { await box.fill(''); await sleep(1300); await box.fill(words); await sleep(2200); const over = await page.evaluate(() => { const e = document.getElementById('mynotes-urgent'); return e && e.getBoundingClientRect().height > 0 ? { kind: e.dataset.kind ?? '', tel: e.querySelectorAll('a[href^="tel:"]').length, says: e.innerText.replace(/\s+/g, ' ').slice(0, 110) } : null; }); await page.screenshot({ path: `${out}/${name}-${i + 1}.png` });
+    const got = !over ? 'none' : over.tel === 0 ? 'calm' : /999/.test(over.says) && over.tel < 3 && !/Childline/.test(over.says) ? '999' : 'ring'; console.log(`SAID ${got === want || (want === '999' && /999/.test(over?.says ?? '')) ? 'right' : 'WRONG'} ${name}, "${words}": ${got}, wanted ${want}; ${JSON.stringify(over)}`); }
+  console.log(`SAID ${sent ? 'WRONG' : 'right'} ${name}: sent ${sent}`); await context.close(); }));
+await closeAll(); await here?.stop(); process.exit(0);
