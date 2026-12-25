@@ -4136,6 +4136,8 @@ middle of a page of ordinary things was cut out before it was read (24 Dec 2026)
 copies out the worst line of it, and says what that most likely means where it stands, before it says what kind of moment it is (`worst` and `means`, first in `ANSWER_WITH_WORST`; kept nowhere, logged nowhere). Of twenty cries in the middle
 of a page it heard one, twelve once it was shown the whole page, and all twenty so; of eighteen calm pages with a line that only sounds like trouble it was wrong of five. It is asked the same way of two or three sentences (`manyThings`: more than one, or over 100 letters): of 28 cries that no rule hears, each
 between two ordinary sentences, it called three ordinary as it was asked before, and none so, twice over; of eighteen calm ones it was wrong of seven, from eight. The lines beside a long paste are looked for a hundredth of a second at a time (`inTurns`), so nobody else waits on them.
+Of one short line that tells of somebody's own day, and asks nothing (`aLine`), it says first why they do it (`means`) and whether anybody in it may be `wary` of somebody (`HINTED`, `ANSWER_WITH_WARY`), and where it says so it is never taken for everyday
+(25 Dec 2026): of 14 such lines that hint ("we have a code word for when its a bad day and we go to next doors") it called six everyday as it was asked before, and of 15 none so; of 15 calm ones made of the same things it was wrong of two.
 One look costs about a hundredth of a US cent, and at the very longest about a twentieth.
 
 ## Who to ring
