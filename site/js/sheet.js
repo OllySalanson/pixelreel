@@ -1,7 +1,7 @@
-// The whole reel on one page: every scene as its finished picture with its few words, under
-// the player on the page a reel is watched on. It is there to glance back over, and to
-// print: how to read the gas meter, stuck on the fridge. It fills itself in once the reel
-// is ready to play, from the reel the page's own player has loaded.
+// The whole reel as a page of a comic: every scene as its finished picture with all that is said over it, under the player on
+// the page a reel is watched on, for whoever would rather read. Its last square is empty: whoever is reading. On paper it is
+// each scene's number, title and few words, as it always was: how to read the gas meter, stuck on the fridge. It fills itself
+// in once the reel is ready to play, from the reel the page's own player has loaded.
 // The top half touches no page, so Node can test it.
 import { onComfortChange } from './calm.js';
 import { createKit, H, W } from '../../src/kit.js';
@@ -21,16 +21,19 @@ export const plainWordsOf = (show) => `${[show.reel.title, ...sheetOf(show, true
 export function startSheet() {
   const part = document.getElementById('sheet'), holder = document.querySelector('main .reel');
   if (!part || !holder) return;
-  const list = document.getElementById('sheet-list'), title = document.getElementById('sheet-name');
+  const list = document.getElementById('sheet-list'), title = document.getElementById('sheet-name'), root = document.documentElement;
+  // the empty square asks for a reel of one's own: not of whoever made this one, who has Ask more about it, nor under one about somebody's own trouble
+  const yours = list.querySelector('.strip-yours'), asks = () => yours && root.dataset.made === undefined && !document.querySelector('.watch-in[data-care]');
   let shown = null, every = false;
   const fill = () => {
     const show = holder.pixelreel?.show;
     // every word he says, where somebody chose that in Easier reading, as the player's own box has (24 Dec 2026)
-    const all = document.documentElement.dataset.words === 'all';
+    const all = root.dataset.words === 'all';
     if (!show || (show === shown && all === every)) return;
     shown = show;
     every = all;
     title.textContent = show.reel.title;
+    const said = sheetOf(show, true);
     list.replaceChildren(...sheetOf(show, all).map(({ n, title: name, words, at }) => {
       const item = Object.assign(document.createElement('li'), { className: 'step' });
       const picture = Object.assign(document.createElement('canvas'), { className: 'shot', width: W * 3, height: H * 3 });
@@ -38,14 +41,14 @@ export function startSheet() {
       const number = Object.assign(document.createElement('p'), { className: 'step-n', textContent: String(n) });
       number.setAttribute('aria-hidden', 'true');
       const slip = holder.pixelreel?.slips?.[n - 1];   // where the letter it was made from says that, for whoever made it (slip.js)
-      item.append(picture, number, Object.assign(document.createElement('h3'), { textContent: name }), Object.assign(document.createElement('p'), { textContent: words }), ...(slip ? [slipElement(slip, 'sheet-slip')] : []));
+      item.append(picture, number, Object.assign(document.createElement('h3'), { textContent: name }), Object.assign(document.createElement('p'), { className: 'on-screen', textContent: said[n - 1].words }), Object.assign(document.createElement('p'), { className: 'on-paper', textContent: words }), ...(slip ? [slipElement(slip, 'sheet-slip')] : []));
       // the scene as it stands when Peter has finished saying it
       const g = picture.getContext('2d'), scene = show.reel.scenes[n - 1];
       g.setTransform(3, 0, 0, 3, 0, 0);
       g.imageSmoothingEnabled = false;
       try { scene.draw(at, createKit(g), scene); } catch (err) { console.error(`scene ${n} could not draw:`, err); }
       return item;
-    }));
+    }), ...(asks() ? [yours] : []));
     part.hidden = false;
   };
   document.addEventListener('reelopen', (e) => { if (e.target === holder) fill(); });

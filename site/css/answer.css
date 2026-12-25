@@ -4,7 +4,7 @@
 .reel-still { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
 .answer .reel-screen canvas { position: relative; }
 
-/* the strip: a page of a comic, black round every picture and its words in a cream box under it. Eight frames stand 3, 2 and 3, and seven 2, 3 and 2; the last is empty */
+/* the strip: a page of a comic, black round every picture and its words in a cream box under it; the last is empty */
 .strip-part { padding-block: clamp(2.25rem, 4vw, 3.5rem); background: var(--paper); }
 .answer.watch { padding-bottom: clamp(1.75rem, 3vw, 2.5rem); }
 .strip { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--u) * 2); margin: 0; padding: 0; list-style: none; }
@@ -22,9 +22,10 @@
 @media (min-width: 40rem) { .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .strip > li:last-child:nth-child(odd) { grid-column: span 2; } }
 @media (min-width: 60rem) {
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  /* three to a row, and one row or two of only two, whichever leaves no gap: seven stand 2, 3 and 2, and eight 3, 2 and 3 */
   .strip > li, .strip > li:last-child:nth-child(odd) { grid-column: span 2; }
-  .strip:has(> :nth-child(8)) > li:nth-child(4), .strip:has(> :nth-child(8)) > li:nth-child(5) { grid-column: span 3; }
-  .strip:not(:has(> :nth-child(8))) > li:is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7)):nth-child(n) { grid-column: span 3; }
+  .strip:has(> :last-child:nth-child(3n + 1)) > li:is(:nth-child(-n + 2), :nth-last-child(-n + 2)):nth-child(n) { grid-column: span 3; }
+  .strip:has(> :last-child:nth-child(3n + 2)) > li:is(:nth-child(4), :nth-child(5)):nth-child(n) { grid-column: span 3; }
 }
 /* eight small ones and one big, which stands where it leaves no gap in rows of four and of six; on a phone it is last, in a row of its own */
 @container asked (min-width: 36rem) { .asked-next .asked-rest { grid-area: 2 / 3 / span 2 / span 2; } }
@@ -56,4 +57,31 @@ html:not([data-scripts]) #strip-print { display: none; }
   .strip-from { margin-top: 0.6rem; font-size: 0.9375rem; }
   .strip-paper svg { width: 5.5rem; height: auto; order: 1; }
   .strip-paper .strip-scan { align-self: end; }
+}
+
+/* The same under any reel (sheet.js), where six white cards stood under its name: every word of it, as a comic. On paper its squares are each scene's
+   number, title and few words, as they were (site.css), so all of this is for a screen */
+.strip.storyboard > .step > .shot { aspect-ratio: 16 / 9; }
+@media screen {
+  .strip.storyboard { gap: calc(var(--u) * 2); padding: 0; }
+  .strip.storyboard > .step { padding: 0; box-shadow: none; }
+  .strip.storyboard > .step > .step-n { display: none; }
+  .strip.storyboard > .step > h3 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* only heard, to go from one square to the next by */
+  .strip.storyboard > .step > p.on-screen { margin: 0; font-size: 1.125rem; color: inherit; }
+  .strip.storyboard > .step > .sheet-slip { margin: 0 1rem 1rem; }
+  .strip.storyboard .sheet-line { padding: 0; }
+  .sheet-part .strip-head { margin-bottom: 1.25rem; }
+  .sheet-part .strip-head > .row { margin: 0; justify-self: auto; }
+  .sheet-part .strip-head > .sheet-scan { display: none; }
+  .sheet-part .strip-head > .watch-sent:not(:empty) { flex-basis: 100%; }
+  .sheet-part .strip-head > .watch-sent:empty { display: none; }
+  .strip-box { background: var(--card); }
+  .strip-box > .mynotes { flex: 1; justify-content: center; background: none; }
+  .strip-box .mynotes-title { font: min(2.75rem, 17vw)/1 var(--pixel); text-align: center; text-wrap: balance; }
+  .strip-box .mynotes-title::after { content: ''; display: inline-block; width: 0.42em; height: 0.7em; margin-left: 0.2em; background: #ffcc4d; }
+}
+@media (max-width: 40rem) { .strip-head #sheet-print { display: none; } }   /* a phone's paper is seldom near, and its browser prints */
+@media print {
+  .strip.storyboard > .step:nth-child(n) { display: block; border: 0; }
+  .strip.storyboard > .strip-yours { display: none; }
 }
