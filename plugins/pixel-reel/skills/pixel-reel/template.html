@@ -14400,12 +14400,15 @@ class Player {
    * @param {number} [o.gapMs]          pause between scenes
    * @param {number[]} [o.durations]    how long each scene's narration lasts, in ms: for seeking
    * @param {() => number} [o.now]      a clock in milliseconds
+   * @param {() => (number | null)} [o.again]  asked as each scene is over: the number of one to say again before the reel goes on, or null
    */
-  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now }) {
+  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now, again = () => null, longer = () => 0 }) {
     if (!(count > 0)) throw new Error('a player needs at least one scene');
     this.count = count;
     this.narrator = narrator;
     this.onChange = onChange;
+    this.again = again;
+    this.longer = longer;
     this.timer = timer ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
     this.gapMs = gapMs;
     this.durations = durations;
@@ -14425,6 +14428,7 @@ class Player {
     this._gap = null;
     this._turn = 0;
     this._one = false;       // playing one scene by itself (playOne): it stops where that ends
+    this._then = null;       // saying a scene again (`again`): the one the reel goes on with after it
   }
 
   get state() {
@@ -14469,7 +14473,7 @@ class Player {
   pause(at) {
     if (!this.playing) return;
     this._one = false;
-    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
+    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] + this.longer() - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
@@ -14493,6 +14497,7 @@ class Player {
     this.index = Math.max(0, Math.min(this.count - 1, Math.trunc(i) || 0));
     this.ended = false;
     this._one = false;
+    this._then = null;
     this._gapLeft = null;
     from = Math.max(0, Number(from) || 0);
     if (!this.playing) {
@@ -14505,7 +14510,13 @@ class Player {
     this._narrate(from);
   }
 
-  next() { this.goTo(this.index + 1); }
+  next() {
+    const to = this._then ?? this.index + 1;
+    if (to < this.count || this._then === null || !this.playing) { this.goTo(to); return; }
+    this._silence();
+    this._advance();   // the last scene had been said when an earlier one was said again: what is next is the end
+  }
+
   back() { this.goTo(this.index - 1); }
 
   /** Jumps to `ms` into the whole reel. */
@@ -14569,7 +14580,7 @@ class Player {
   _narrate(from) {
     this._silence();
     const words = this.durations?.[this.index];
-    if (words != null && from >= words) { this._rest(from, words + this.gapMs - from); return; }
+    if (words != null && from >= words + this.longer()) { this._rest(from, words + this.gapMs - from); return; }
     this._base = this.now() - from;
     this._changed();
     const turn = this._turn;
@@ -14602,7 +14613,10 @@ class Player {
 
   _advance() {
     if (this._one) { this.pause(this.durations?.[this.index]); return; }
-    if (this.index < this.count - 1) { this.index++; this._narrate(0); return; }
+    const next = this._then ?? this.index + 1, again = this.again(next);
+    this._then = again === null ? null : next;
+    if (again !== null || next < this.count) { this.index = again ?? next; this._narrate(0); return; }
+    this.index = this.count - 1;
     this.playing = false;
     this.ended = true;
     this._silence();
@@ -14620,8 +14634,21 @@ __m['late.js'] = (() => {
 // scene says before it is recorded, or after (service/facts.mjs), the words follow on its picture, and the picture check
 // gives it another. A scene's recording is found by its words (clipLookup in reel.js), so a player handed the new recordings
 // and not the new words found none for that scene, and read what had been wrong in the device's own voice, in the middle of
-// a reel in another (Olly, 23 December 2026). So its words, its picture and its recording are taken together, here.
+// a reel in another (23 December 2026). So its words, its picture and its recording are taken together, here.
 const { reelFromData } = __m['format.js'];
+
+/**
+ * Line `say` as it is said to somebody who has heard it as it was before it was put right. Of sixteen fresh readers of a council letter's reel, the four told nothing went away sure they had
+ * 14 days to pay, where it was 28; four told in small words under the player had it right and doubted it; four told out loud had it right and were the surest (25 Dec 2026). The service has it read as a line of its own (reels.mjs), and
+ * a player finds its recording by these words (clipLookup), so a reel with none simply goes on.
+ */
+const putRight = (say) => `One thing I told you was wrong. ${say}`;
+/** And one that was right as far as it went, with what had been left out of it now in: "You owe £58.73, and it has to arrive by 8 June". */
+const leftOut = (say) => `One thing I left out. ${say}`;
+/** Which of the two `clips` (a Map by the words said) has for line `say`, to say it again to somebody who heard it as it was, or null. */
+const againSays = (clips, say) => [putRight(say), leftOut(say)].find((words) => clips.has(words)) ?? null;
+/** And that recording, or null. */
+const againIn = (clips, say) => clips.get(againSays(clips, say)) ?? null;
 
 /** The scenes of reel `raw` (play.json's `reel`) as a player has them, or null where it cannot be read or has not the `count` scenes it began with. `read` is how that player reads a reel. */
 function scenesOf(raw, count, read = reelFromData) {
@@ -14654,7 +14681,7 @@ function takeScenes(scenes, now, { held = [], shown = null } = {}) {
 const saidNow = (player, narrator) => (
   (player.playing ? !['waiting', 'missing'].includes(narrator.lastSource) : player.ended || player.held) ? player.index : null);
 
-return { scenesOf, takeScenes, saidNow };
+return { putRight, leftOut, againSays, againIn, scenesOf, takeScenes, saidNow };
 })();
 
 __m['touch.js'] = (() => {
