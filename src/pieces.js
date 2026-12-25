@@ -272,13 +272,25 @@ export function surely(line, i, shown, j) {
   return sameLead(line, i, shown, j) || paired(line, i, shown, j) || theSame(a.nouns, b.nouns) || Boolean(a.name && a.name === b.name) || (a.date && b.date) || (a.clock && b.clock) || (a.address && b.address) || (/^(?:1\d|20)\d\d$/.test(line[i].num) && !b.counts && !b.name);
 }
 
-/** Whether they surely are not, though they are the same number: "Step 2", "Type 2", "2 High Street", "2 June" and "2 kg", of "2 tablets". Anything else, "2 friends", may be. */
+/** Who is counted, and never by the hour or the spoon. */
+const PEOPLE = new Set(['person', 'adult', 'child', 'kid']);
+/** Whether they surely are not, though they are the same number: "Step 2", "Type 2", "2 High Street", "2 June", "2pm", "\u00a32" and "2 kg", of "2 tablets". Anything else, "2 friends", may be. */
 export function another(line, i, shown, j) {
   if (surely(line, i, shown, j)) return false;
-  const [a, b] = [roleOf(line, i), roleOf(shown, j)], plain = !a.counts && !a.name && !a.date && !a.clock, units = (one) => one.nouns.some((noun) => MEASURES.has(noun) || DOSED.has(noun));
-  if (line[i].kind !== shown[j].kind && a.counts && ['sum', 'percent'].includes(shown[j].kind)) return true;   // 20% is no 20 minutes
-  if (b.name) return !(plain && AGED.has(b.name)) && !a.nouns.includes(b.name) && !ANY.has(a.name);
-  return (b.address && !a.address) || (b.date && !a.date && !plain) || Boolean(b.ordinal && !a.ordinal) || (a.date && b.counts) || (units(a) && units(b)) || (a.clock && units(b)) || (b.clock && units(a) && shown[j].kind === 'time');
+  const [a, b] = [roleOf(line, i), roleOf(shown, j)], [one, two] = [line[i].kind, shown[j].kind], plain = !a.counts && !a.name && !a.date && !a.clock && one === 'number';
+  const units = ({ nouns }) => nouns.some((noun) => MEASURES.has(noun) || DOSED.has(noun)), counted = ({ nouns }) => nouns.some((noun) => COUNTED.has(noun)), people = ({ nouns }) => nouns.some((noun) => PEOPLE.has(noun));
+  if (b.name) return !(plain && AGED.has(b.name)) && !a.nouns.includes(b.name) && !ANY.has(a.name) && !(b.name === 'dose' && units(a) && shown[j].amount > 3);   // "Dose 10" is of 10 units, and "Dose 2" the second
+  // an hour, a price and a share say what they are
+  if (two === 'time') return !a.clock && !(plain && a.span);
+  if (one !== two && ['sum', 'percent'].includes(two)) return !plain || a.nouns.length > 0;
+  if (['sum', 'percent'].includes(one)) return one !== two && (b.counts || b.date || b.clock);
+  if (a.date) return !b.date && !b.nth && (b.nouns.length > 0 || (shown.length > 1 && !DATE_AFTER.test(b.lead ?? '')));
+  if (a.address || a.name) return !b.address && Boolean(b.counts || b.date || b.clock) && !(AGED.has(a.name) && b.nouns.includes('year'));
+  if (b.address || b.ordinal) return !a.ordinal;
+  if (b.date) return !plain;
+  if (a.clock) return b.counts && !isDose(shown, j);
+  if (plain && a.lead === 'is') return units(b) && !b.nouns.includes('year');
+  return (units(a) && (units(b) || people(b))) || (counted(a) && units(b));
 }
 
 /** Whether piece `j` of `shown` is what piece `i` of `line` says. `strictly`, a number is one only of the same thing. */
@@ -300,7 +312,7 @@ export function isThe(line, i, shown, j, { strictly = false } = {}) {
     if (a.nth && !b.nth && COUNTED.has(so.of) && !MONTH.test(so.of)) return false;
     if (of.of === so.of) return true;
     if (MONTH.test(so.of ?? '') && of.of && !a.nth) return false;   // 12 High Street is no 12 March
-    if (HOURS.has(line[i - 1]?.key) && !COUNTED.has(of.of) && COUNTED.has(so.of) && !MONTH.test(so.of)) return false;   // "at 5" is no 5 people
+    if (HOURS.has(line[i - 1]?.key) && a.amount <= 24 && !COUNTED.has(of.of) && COUNTED.has(so.of) && !MONTH.test(so.of)) return false;   // "at 5" is no 5 people
     if (/^(?:room|ward|gate|bus|platform|flat|step|page|question|class|number|no|size|door|level|stop|box|chapter|junction|bay|table|option|press|zone|terminal|group|team|part)$/.test(line[i - 1]?.key) && !COUNTED.has(of.of) && COUNTED.has(so.of) && shown[j - 1]?.key !== line[i - 1].key) return false;
     if (strictly) return Boolean(besideOf(shown, j, -1) ?? besideOf(shown, j, 1)) || (line[i - 1]?.kind === 'word' && line[i - 1].key === shown[j - 1]?.key && !HOURS.has(line[i - 1].key));   // the same span, or "room 12"
     return !so.glued && !(COUNTED.has(of.of) && COUNTED.has(so.of));

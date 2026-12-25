@@ -246,6 +246,31 @@ describe('a line read in pieces', () => {
   });
 
   // a third reader, of a hundred scenes: "Morning: 10" stayed without a word, over a voice that said 12
+  it('shows the start of a line too long to be shown whole, and never one dose changed beside another left as it was', () => {
+    const said = (say, now, caption, title = 'Your doses') => withLine({ title, caption, say }, now).scene;
+    const long = (one, two) => `Give yourself ${one} units of the fast insulin into your tummy about ten minutes before you sit down to breakfast, and ${two} units of the slow insulin into your leg just before you go up to bed.`;
+    const { caption } = said(long('twelve', 'eight'), long('fourteen', 'six'), 'Twelve in the morning, eight at night.');
+    assert.match(caption, /^Give yourself fourteen units .*\u2026$/);
+    assert.ok(caption.length <= 160 && long('fourteen', 'six').startsWith(caption.slice(0, -1)), caption);
+    const bus = (many) => `Have ${many} pound coins ready in your hand for the bus, because the driver will not give you any change.`;
+    assert.equal(said(bus('three'), bus('four'), 'Keep this', 'Three coins for the bus').title, 'Have four pound coins ready in your hand for the bus\u2026');
+    const tablet = (many) => `Take ${many} of the small white tablets with a big glass of water every night, just before you go to sleep.`;
+    assert.match(said(tablet('two'), tablet('one'), 'Keep this', 'Two at bedtime').title, /^Take one of the small white tablets/);
+  });
+
+  it('puts a table and a comparison right too, which have no label that could go', () => {
+    const shown = (picture, say, now) => JSON.stringify(withLine({ title: 'A card', caption: 'Keep this', say, picture }, now).scene.picture);
+    assert.match(shown({ type: 'compare', bad: { icon: 'fire', label: '200 degrees' }, good: { icon: 'thermometer', label: '160 degrees' } }, 'Do not roast it at 200 degrees. Roast it at 160.', 'Do not roast it at 200 degrees. Roast it at 150.'), /200 degrees.*150 degrees/);
+    assert.match(shown({ type: 'icons', items: [{ icon: 'thermometer', label: '180 degrees' }, { icon: 'clock', label: '40 minutes' }] }, 'Bake it at 180 for forty minutes.', 'Bake it at 160 for forty minutes.'), /160 degrees.*40 minutes/);
+  });
+
+  it('knows a dose by its size, a street by its number, and two weeks from two tests', () => {
+    const after = (say, now, ...labels) => withLine({ title: 'A card', caption: 'Keep this', say, picture: { type: 'stage', things: labels.map((label, i) => ({ id: `card-${i}`, is: 'card', label })) } }, now).scene.picture.things.map(({ label }) => label);
+    assert.deepEqual(after('Take 10 units with breakfast.', 'Take 14 units with breakfast.', 'Dose 10', 'Dose 2'), [undefined, 'Dose 2']);
+    assert.deepEqual(after("Leave the key at 12 Church Road before 12 o'clock.", "Leave the key at 15 Church Road before 12 o'clock.", '12 Church Road', 'Before 12'), ['15 Church Road', 'Before 12']);
+    assert.deepEqual(after('You have two blood tests. The second one is two weeks after the first.', 'You have two blood tests. The second one is four weeks after the first.', 'Two weeks later', 'Two blood tests'), ['Four weeks later', 'Two blood tests']);
+  });
+
   it('never leaves an old figure in silence: where nothing says what it is of, its label goes and the line is shown', () => {
     const after = (say, now, ...labels) => { const { scene } = withLine({ title: 'A card', caption: 'Keep this', say, picture: { type: 'stage', things: labels.map((label, i) => ({ id: `card-${i}`, is: 'card', label })) } }, now); return [scene.caption, ...scene.picture.things.map(({ label }) => label)]; };
     const [units, more] = ['Take 10 units before breakfast and 14 units before tea.', 'Take 12 units before breakfast and 16 units before tea.'];

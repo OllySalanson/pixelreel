@@ -178,6 +178,9 @@ export function meant(by, text, shown, found, alike = found) {
   const differ = (place, at) => {
     const [there, here] = by.size === 1 ? [roleOf(by.line, place), roleOf(shown, at)] : [];
     if (there?.name && !['age', 'under', 'over'].includes(there.name) && !here.name && (here.counts || here.clock)) return true;   // Ward 6 is no 6 hours
+    if (there?.address && !here.address && (here.counts || here.clock)) return true;   // nor 12 Church Road 12 o'clock
+    // nor two blood tests two weeks
+    if (there?.nouns.length && isCounted(shown[at + 1]?.key ?? '') && !there.nouns.some((noun) => here.nouns.includes(noun)) && by.line.slice(place + 1, place + 1 + there.nouns.length).some(({ key }) => /[^su]s$/.test(key))) return true;
     const [a, b] = [by.line[place], shown[at]], [one, two] = [thing(by.line, place, by.text), thing(shown, at, text)];
     return Boolean((dayHalf(a) && dayHalf(b) && dayHalf(a) !== dayHalf(b)) || (one && two && one !== two && isCounted(by.line[place + 1].key) && isCounted(shown[at + 1].key)) || (clock(shown, at) && (one || (a.kind === 'number' && (NAMED.has(nameOf(by.line[place - 1]?.key ?? '')) || isMonth(by.line[place + 1]) || isMonth(by.line[place - 1]))))) || ((clock(by.line, place) || a.nth) && two && isCounted(shown[at + 1].key)));
   };

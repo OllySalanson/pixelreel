@@ -36,9 +36,9 @@ function recounted(move, change) {
   return counts;
 }
 
-/** Picture `at` with each of its words that are seen as `change(words)` gives them back; one given back as null goes, where it may (a thing's label). */
+/** Picture `at` with each of its words that are seen as `change(words)` gives them back; one given back as null goes, where it may (a thing's label), and else is as `change(words, true)` has it: a table has no holes. */
 export function reworded(at, change, seen = false) {
-  if (typeof at === 'string') return seen ? change(at) ?? at : at;
+  if (typeof at === 'string') return seen ? change(at) ?? change(at, true) ?? at : at;
   if (Array.isArray(at)) return at.map((each) => reworded(each, change, seen)).filter((each, i) => each !== null || at[i] === null);
   if (!at || typeof at !== 'object') return at;
   if (at.do === 'count' && typeof at.to === 'number') return recounted(at, change);
@@ -188,10 +188,10 @@ function inPlace(text, found, { went, came, before, after }) {
 }
 
 /**
- * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole, and each figure as what it is (isThe in pieces.js; `strictly`, a number only of the same thing); and, where they do
+ * `text` with each of `swaps` (swapsIn) made in it, where its words stand there whole, and each figure as what it is (isThe in pieces.js; `strictly`, a number only of the same thing; where the words must stay, `stays`, beside what the line never says too); and, where they do
  * not, each of their parts that does. All of them are made at once: one after another, Monday and Tuesday put right to Tuesday and Wednesday were both Wednesday.
  */
-export function swapped(text, swaps, { strictly = false } = {}) { return follow(text, swaps, strictly).words; }
+export function swapped(text, swaps, { strictly = false, stays = false } = {}) { return follow(text, swaps, strictly, stays).words; }
 
 /** Whether `text` has a figure that one of `swaps` put right in one place of the line and not in another, and does not say which it is: "10 units", of "10 units before breakfast and 10 units before tea". */
 export const inDoubt = (text, swaps) => follow(text, swaps).doubt;
@@ -214,7 +214,7 @@ const stale = (swaps, words, shown, places) => swaps.some(({ went, line, i, now 
 const MORE_OF = new Map([['person', 'people'], ['child', 'children'], ['patch', 'patches'], ['glass', 'glasses'], ...['tablet', 'capsule', 'pill', 'puff', 'drop', 'unit', 'dose', 'sachet', 'spray', 'injection', 'teaspoon', 'spoonful', 'scoop', 'cup', 'slice', 'minute', 'hour', 'day', 'week', 'month', 'year', 'time', 'ticket', 'bottle'].map((one) => [one, `${one}s`])]);
 const ONE_OF = new Map([...MORE_OF].map(([one, more]) => [more, one]));
 
-function follow(text, swaps, strictly = false) {
+function follow(text, swaps, strictly = false, stays = false) {
   const words = String(text ?? ''), places = [], shown = swaps.length ? piecesOf(words) : [];
   let doubt = false;
   const loud = /\p{L}{2}/u.test(words) && words === words.toUpperCase();
@@ -238,7 +238,7 @@ function follow(text, swaps, strictly = false) {
       if ((piece.kind === there.kind && piece.kind !== 'number') || surely(line, i + n, shown, at + n)) return true;
       // nor is one that stands once in the line and is said by nobody by chance: 3.45, 2,900
       const role = roleOf(shown, at + n), known = alone && (piece.amount >= 100 || !Number.isInteger(piece.amount)) && !role.name && !role.counts;
-      if (!alone || known || !strange(alone, words, shown, at)) return Boolean(piece.said) === Boolean(there.said);
+      if (!alone || known || stays || !strange(alone, words, shown, at)) return Boolean(piece.said) === Boolean(there.said);
       doubt ||= !another(line, i + n, shown, at + n);
       return false;
     });
@@ -322,15 +322,31 @@ function sentencesOf(say) {
   }
   return [...said, say.slice(from).trim()].filter(Boolean);
 }
+/** As much of `say` as `most` letters hold, in whole parts of its sentences, from the first that `has` what was put right: "Ten at breakfast, eight at lunch…". What is cut ends in dots, and says nothing that the line does not. */
+function cutShort(say, most, has) {
+  const parts = [];
+  let from = 0;
+  for (const { 0: end, index } of say.matchAll(/(?:[.!?]+['"\u2019\u201d)]*|[,;:]|\s-)\s+/g)) { parts.push(say.slice(from, index + end.length)); from = index + end.length; }
+  parts.push(say.slice(from));
+  const first = Math.max(0, parts.findIndex(has)), room = most - 1;
+  let [begins, to] = [first, first + 1];
+  const words = () => parts.slice(begins, to).join('').trim(), ends = () => /[.!?]+['"\u2019\u201d)]*\s*$/.test(parts[to - 1]) || to === parts.length;
+  while (to < parts.length && words().length + parts[to].trimEnd().length + 1 <= room) to++;
+  while (begins > 0 && !/[.!?]+['"\u2019\u201d)]*\s*$/.test(parts[begins - 1]) && words().length + parts[begins - 1].length <= room) begins--;
+  const said = words(), cut = said.length <= room ? said : said.slice(0, said.lastIndexOf(' ', room));
+  const shown = `${cut.charAt(0).toUpperCase()}${cut.slice(1)}`;
+  return said.length <= room && ends() ? shown : `${shown.replace(/[\s,;:-]+$/, '')}\u2026`;
+}
 /** Line `say` in its own words, as they are shown where a figure of the picture is in doubt: all of it, or its sentences with what was put right, whole; null where there is no room for them. */
 function ownWords(say, most, swaps) {
   if (say.length <= most) return say;
-  const said = sentencesOf(say), told = said.map((one, n) => (swaps.some(({ came }) => came.some((piece) => piece.kind !== 'word' && piecesOf(one).some((there) => keyOf(there) === keyOf(piece)))) ? n : -1)).filter((n) => n >= 0);
+  const tells = (one) => swaps.some(({ came }) => came.map(asOne).some((piece) => piece.kind !== 'word' && piecesOf(one).some((there) => keyOf(asOne(there)) === keyOf(piece))));
+  const said = sentencesOf(say), told = said.map((one, n) => (tells(one) ? n : -1)).filter((n) => n >= 0);
   if (!told.length) return null;
   // from the first of them to the last, with as many of those before and after as there is room for: "Then pay £25 a week" says nothing without who it is for
   let [from, to] = [told[0], told.at(-1) + 1];
   const fits = (a, b) => a >= 0 && b <= said.length && said.slice(a, b).join(' ').length <= most;
-  if (!fits(from, to)) { const some = told.map((n) => said[n]).join(' '); return some.length <= most ? some : null; }
+  if (!fits(from, to)) { const some = told.map((n) => said[n]).join(' '); return some.length <= most ? some : cutShort(say, most, tells); }
   while (fits(from - 1, to)) from--;
   while (fits(from, to + 1)) to++;
   return said.slice(from, to).join(' ');
@@ -346,7 +362,7 @@ export function withLine(scene, say) {
   let gone = false;
   if (scene.picture) {
     // of two doses that are the same, a label that does not say which it is of is not guessed at: it goes, where it may, and the caption says what the line does
-    const picture = reworded(scene.picture, (words) => { const open = unsure(words); gone ||= open; return open ? null : swapped(words, swaps); });
+    const picture = reworded(scene.picture, (words, stays) => { const open = unsure(words); gone ||= open; return open && !stays ? null : swapped(words, swaps, { stays }); });
     if (JSON.stringify(picture) !== JSON.stringify(scene.picture)) moved.push('picture');
     now.picture = recued(picture, scene.say ?? scene.caption ?? '', say);
   }
