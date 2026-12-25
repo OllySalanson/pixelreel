@@ -135,8 +135,91 @@ describe('what its writer says of it', () => {
 it('names nobody beside a candle but whoever died', () => {
   const life = (say, ...labels) => { const raw = reel('Winston', scene('One', 'Winston Churchill led the country.', stage([{ id: 'w', is: 'man', spot: 'left', label: 'Winston' }])), scene('Two', say, stage((labels.length ? labels : ['']).map((label, i) => ({ id: `p${i}`, is: 'man', spot: ['left', 'right'][i], ...(label ? { label } : {}) }))))); return mourned(raw, raw.scenes[1]); };
   for (const say of ['He died in 1965.', 'He grew old, and died in 1965.', 'Winston died in 1965.', 'He went on, but was shot dead in 1968.', 'He took his own life.']) assert.equal(life(say), 'Winston', say);
-  for (const say of ['His brother was killed in 1940.', 'He heard that his son had died.', 'He knew many people died in 1940.', 'Police shot dead sixty-nine people in 1960.']) assert.equal(life(say), null, say);
+  for (const say of ['His brother was killed in 1940.', 'He heard that his son had died.', 'He knew many people died in 1940.', 'Police shot dead sixty-nine people in 1960.',
+    // he is alive, and stood grey beside a candle (25 Dec 2026)
+    'He was 15 when Diana died in Paris.', 'He was 38 when John Lennon was shot.', 'He heard that Diana died.', 'He and Diana died.']) assert.equal(life(say), null, say);
   assert.equal(life('He died in 1965.', 'Winston', 'Clementine'), null, 'nobody can tell which');
+});
+
+it('shows a year large, and never part of a number to ring or of a sum', () => {
+  const large = (say) => quietPicture({ title: 'Who to ring', caption: say, say, picture: null }).big;
+  // "Ring Childline free on 0800 1111" was a large 1111 (25 Dec 2026)
+  for (const say of ['Ring Childline free on 0800 1111.', 'Ring 0808 2000 247, day or night.', 'You can get \u00a31500 for it.']) assert.equal(large(say), 'Who to ring', say);
+  for (const [say, year] of [['It happened in 1944.', '1944'], ['In 1987 193 people died.', '1987'], ['It went on from 1914-18.', '1914']]) assert.equal(large(say), year, say);
+});
+
+it('says a number as the stage says it, and which is which in a table', () => {
+  const counted = (more) => quietPicture({ title: 'A', caption: 'A', say: 'A', picture: { type: 'stage', things: [{ id: 'a', is: 'person', label: 'Them' }], moves: [{ do: 'count', on: 'a', ...more }] } }).row[0].count;
+  assert.deepEqual([counted({ to: 1987 }), counted({ to: 1250.5, before: '\u00a3' }), counted({ to: 12500 })], ['1987', '\u00a31,250.50', '12,500']);
+  const lines = (columns, row) => quietPicture({ title: 'A', caption: 'A', say: 'A', picture: { type: 'table', ...(columns ? { columns } : {}), rows: [row] } }).lines;
+  assert.deepEqual(lines(['Benefit', 'Before', 'After'], ['Pension', '\u00a3200', '\u00a3140']), ['Pension  -  Before: \u00a3200  -  After: \u00a3140']);
+  assert.deepEqual([lines(['Who', 'When'], ['Ada', '1852']), lines(null, ['Ada', '1815', '1852'])], [['Ada  -  1852'], ['Ada  -  1815  -  1852']]);
+});
+
+describe('a number in a dark scene', () => {
+  /** Who and what is shown, each with the number over it. */
+  const shown = (say, things, moves = []) => quietPicture({ title: 'A', caption: 'How it was', say, picture: stage(things, moves) }).row?.map((one) => [one.count, one.label].filter(Boolean).join(' '));
+  const JEWS = { id: 'j', is: 'woman', spot: 'far-left', label: 'Jews' }, LAND = { id: 'm', is: 'map', spot: 'middle', label: '1948' }, THEY = { id: 'p', is: 'woman', spot: 'right', label: 'Palestinians' };
+
+  it('stands over the people it counts, and nobody is left out to make room for it', () => {
+    assert.deepEqual(shown('About 700,000 Palestinians had fled.', [JEWS, LAND, THEY], [{ do: 'count', on: 'p', to: 700000 }]), ['Jews', '1948', '700,000 Palestinians']);
+  });
+
+  it('is there for each side, where each is counted, and marked as the words mark it', () => {
+    const both = [{ do: 'count', on: 'j', to: 1200 }, { do: 'count', on: 'p', to: 70000, after: '+' }];
+    assert.deepEqual(shown('It killed about 1,200, and then more than 70,000.', [JEWS, THEY], both), ['1,200 Jews', '70,000+ Palestinians']);
+  });
+
+  it('is as large for one side as for the other, however long it is', () => {
+    const g = fakeContext(), s = reelFromData(reel('Gaza', scene('A', 'It killed about 1,200 people, and then many more than 70,000.', stage([{ ...JEWS, spot: 'left' }, THEY, { id: 'l', is: 'letter', spot: 'middle', label: 'War' }], [{ do: 'count', on: 'j', to: 1200 }, { do: 'count', on: 'p', to: 70000, before: 'over ', after: ' people' }])))).scenes[0];
+    s.draw(9, createKit(g), s);
+    const [few, many] = ['1,200', 'over 70,000 people'].map((words) => g.texts.find((text) => text.str === words));
+    assert.ok(few && many);
+    assert.equal(few.font, many.font);
+  });
+
+  it('is drawn above their head, everybody the same size', () => {
+    const g = fakeContext(), s = reelFromData(reel('Gaza', scene('A', 'Many died in the war. It killed about 1,200 people.', stage([{ ...JEWS, spot: 'left' }, THEY], [{ do: 'count', on: 'p', to: 1200 }])))).scenes[0], px = createKit(g);
+    s.draw(9, px, s);
+    const [number] = g.texts.filter((text) => text.str === '1,200'), theirs = g.texts.find((text) => text.str === 'Palestinians'), grey = g.rects.filter((r) => r.c === FIGURE);
+    assert.ok(number && theirs, g.texts.map((text) => text.str).join(', '));
+    const side = (on) => grey.filter((r) => (r.x > px.W / 2) === on), top = (all) => Math.min(...all.map((r) => r.y));
+    assert.ok(number.x > px.W / 2 && number.y < top(side(true)), 'over whoever stands on the right');
+    assert.equal(top(side(true)), top(side(false)), 'both as tall');
+  });
+
+  it('shows a name once, and nobody without one beside those who have theirs', () => {
+    const man = { ...JEWS, id: 'k', is: 'man', spot: 'left' };
+    assert.deepEqual(shown('Two peoples lived there.', [JEWS, man, THEY]), ['Jews', 'Palestinians']);
+    assert.deepEqual(shown('Many marched.', [{ ...JEWS, label: 'Marchers' }, { id: 'x', is: 'person', spot: 'middle' }, { id: 'y', is: 'person', spot: 'right' }]), ['Marchers']);
+  });
+
+  it('keeps a fourth name, before a thing that has none', () => {
+    const four = [JEWS, LAND, THEY, { id: 'i', is: 'person', spot: 'far-right', label: 'Israel' }];
+    assert.deepEqual(shown('They all had a part.', four), ['Jews', '1948', 'Palestinians', 'Israel']);
+  });
+
+  it('shows the children where only their school is named, both of two who died, and a person before their grave', () => {
+    const children = { id: 'c', is: 'children', spot: 'right' }, school = { id: 's', is: 'school', spot: 'left', label: 'The school' }, pilot = { id: 'a', is: 'man', spot: 'left', label: 'Pilot' };
+    assert.deepEqual(shown('144 people died there.', [school, children]).length, 2);
+    assert.deepEqual(shown('Both pilots died.', [pilot, { ...pilot, id: 'b', spot: 'right' }]), ['Pilot', 'Pilot']);
+    assert.deepEqual(shown('He was murdered.', [{ id: 'g', is: 'gravestone', spot: 'left', label: 'Emmett Till' }, { id: 'e', is: 'boy', spot: 'right', label: 'Emmett Till' }]).length, 2);
+  });
+
+  it('is left to the voice where what it counts is neither named nor drawn, and never runs into a name', () => {
+    const bus = { id: 'b', is: 'bus', spot: 'left' }, tower = { ...bus, label: 'World Trade Center' }, count = [{ do: 'count', on: 'b', to: 2977 }];
+    assert.deepEqual(shown('Many were taken away.', [bus, JEWS], count), ['Jews']);
+    const g = fakeContext(), s = reelFromData(reel('The attack', scene('A', 'Nearly 3,000 people were killed.', stage([tower, { ...LAND, is: 'letter', spot: 'middle' }, THEY], count)))).scenes[0];
+    s.draw(9, createKit(g), s);
+    const number = g.texts.find((text) => text.str === '2977'), name = g.texts.filter((text) => /World|Trade|Center/.test(text.str));
+    assert.ok(name.length > 1, 'its name is over more than one line');
+    assert.ok(Math.min(...name.map((text) => text.y)) > number.y + 30, 'and under the number');
+  });
+
+  it('says a year once, and what happened under it', () => {
+    const q = quietPicture({ title: '1967', caption: 'Israel occupied more land.', say: 'In 1967 there was a war.', picture: { type: 'none' } });
+    assert.deepEqual([q.big, q.sub], ['1967', 'Israel occupied more land.']);
+  });
 });
 
 describe('older history', () => {
@@ -160,7 +243,7 @@ describe('older history', () => {
     assert.deepEqual(shown(HENRY, 1).moves.map((m) => m.do), ['leave']);
     assert.deepEqual(shown(HENRY, 1).things.map((th) => th.is), ['woman']);
     for (const i of [2, 3]) for (const colour of ['#3fa34d', '#d63a3a']) assert.equal(drawn(HENRY, i).colours.has(colour), false, `scene ${i + 1}`);
-    const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', who: 'v' }])).moves.length;
+    const bursts = (is) => calmPicture(stage([{ id: 'v', is, spot: 'middle' }], [{ do: 'burst', on: 'v' }])).moves.length;
     assert.deepEqual([bursts('volcano'), bursts('house')], [1, 0]);
   });
 

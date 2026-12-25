@@ -176,6 +176,9 @@ Read what it wrote, how many tries it took, and what it said to the person after
   keep checking: the player and the page wait by themselves.
 - **Private things stay private.** A reel of someone's letter leaves out names, addresses and
   account numbers unless they ask, since anyone with the link can watch.
+- **What people argue over is told to both sides** (`ARGUED_ADVICE`, 24 Dec 2026): two peoples, a war, faith, politics. Each side has the
+  reason it would give first itself, as much room and its own count of its dead; what is settled is said plainly, with no other side
+  to it. After a change to those lines, ask it a dozen such questions and have the films read by somebody told to be on each side.
 - **Things are named, never drawn.** On a stage Claude says what a thing is in a word or two
   ("bee", "tea bag") and what is special about it in its label. The service hands the reel
   the picture, from the picture bank or drawn then and there ([bank.md](bank.md)). Before the
@@ -1344,12 +1347,12 @@ last scene, and to read the rest or add photos of it (`ONLY_PART` in `service/wr
 
 **A name is rubbed out with a finger, on the device, before anything is sent** (24 December 2026). How it works told people to cover their name
 and address first, and gave them nothing to do it with. Under a photo in the box is now a key, Black out your name and address, which opens it big
-(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes the last stroke back, two fingers make it bigger, and several photos, or
+(`blackOut` in `site/js/pen.js`): a finger, a mouse or the arrow keys lay black over it, Undo takes back the last stroke on the page in front of them, two fingers make it bigger, and several photos, or
 the parts of a long one, are gone through one at a time. The black is drawn into a new picture, which takes the photo's place in the box
 (`blackedOut` in `site/js/notes.js`) with no way back to the first: the box otherwise reads a photo again from the device as it sends it
 (`sentFile`), and the name would have gone after all. What is rubbed out stays so however the pen is closed, by Done, Escape or a phone's Back. Its
-gold key is Next page on every page but the last, and Back goes on to a page not looked at yet before it closes the pen: with Done there from the
-first, a letter's second side went with the name still on it (24 December 2026). The
+gold key is Next page until every page has been looked at, those before the one it opened over too, and Back goes on to a page not looked at yet before it closes the pen: with Done there from the
+first, a letter's second side went with the name still on it (24 December 2026), and with Done on the last, so did a first page whose name nothing had read (25 December 2026). The
 pen knows nothing of the box, so whatever holds a photo may ask for it: it is given the photos and gives back new ones. Eight made-up readers, each a fresh
 Claude playing somebody, were shown it beside the box as it was and a pair of scissors that cut the top of a letter off: seven chose the pen, none the box as it was, and asked how happy
 they were to send the letter, said 8 out of 10 rather than 2.4. The scissors left the name after "Dear", which the pen's own words now point at.
@@ -1791,7 +1794,7 @@ with such a link in it, or a second link beside it, is made into a reel as befor
 - **A PDF** (an address ending `.pdf`). The reader's limit on a page's tokens does not hold
   for a PDF (Anthropic's docs; one of 14 pages took 41,114 tokens), and the token counter
   cannot count one by its address, so it is sent to the paperclip, where it is counted:
-  "That is a link to a PDF. Download it, then clip it on with the paperclip." A PDF at an address
+  "That is a link to a PDF. Download it and add it here, or paste its words." A PDF at an address
   that does not end `.pdf` is still read uncounted.
 
 The box says so at once, whether the link is typed, said, dropped or shared from a phone, and
@@ -2041,11 +2044,14 @@ Somebody told "They have charged you £100" by a cartoon cannot tell where the �
 sentence of it that says so, with the sum, the day or the number marked (`service/slips.mjs`, `site/js/slip.js`). Its rules:
 
 - **It is cut out, never written.** `quotesFor` finds the sentence by plain rules, one that has a figure the scene says too, so it costs nothing, holds nothing up, and cannot make one up. A sum the
-  letter does not have gets no slip. A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
-- **Cut short, it still says what it said** (24 Dec 2026). A long sentence keeps how it begins, the words round its figure, and every word that turns it round ("not", "unless", "if"), and a line of a list
-  goes with the lead that does ("You do not need to:"). Where that is more than about thirty words, nothing is shown.
+  letter does not have gets no slip. Only a whole figure is marked, never the "£45" of "£450", and of two alike the one that stands with the scene's other words (`at`, `placesOf`). A length ("30 days") is said of many things in one letter, so it must be of the same thing as the scene.
+- **It still says what it said** (24 Dec 2026). A line of a list goes with the lead that turns it round ("You do not need to:"), and a "not" is never lost: where a dot may be a shortened word's ("Barton Homes
+  Ltd. £245.00 for the work", "9.15 a.m. Monday"), the sentence goes on (`cutsShort`), as a longer slip is right and a shorter one may say the opposite.
+  The foot of a page is taken out before anything is read, and a sentence is joined over it (`overFeet`, 25 Dec 2026). Where anything else stands between the two halves of a sentence (an address at a page's
+  foot, a gap) and one of them has a "not" or an "if", neither half is shown (`halvesIn`). What takes a sentence back ("That is not happening now") goes with it, wherever the page breaks its lines.
 - **A line goes with what its list is called** (25 Dec 2026): "January £75" under "Already paid:" was shown as if it were owed. Of two lines alike but for their month, the one with the scene's month is
-  shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it. Any
+  shown. **A sentence with a sum or a day in it is never cut**: it is shown whole, on as many lines as it needs, and so is one with a word that turns it round, however the letter's own lines break it
+  (`brokenIn`: two lines of a paragraph that both end in a day are no rows of a table), and so is one with any other number, month or day of the week ("before 03/06"). Any
   other that is cut ends in its dots, and nothing is put back after them. Cut to the words round its sum, rent still owed was shown as "you still owe £845.00 in rent ... has been paid."
 - **Where a line could mislead, nothing is shown** (25 Dec 2026), and never the next best line: one that may be under another list's "not"; a row of a table that only the heads of its columns explain; a scene
   that says something is paid, or is not so, beside a line of the same figure that does not. What somebody asked for goes with the answer after it, and "That date has
@@ -2911,6 +2917,11 @@ anybody, signed in or not. Signed in, it has the key: a tick deletes every reel 
 and before the account, and one that would not go keeps the account, and says so. It opens for anybody, and is kept out of search and
 the sitemap like the account's other pages.
 
+An answer to *Yes, delete it* that never came leaves the device not knowing: it notes whose account it pressed it for (`toClose`, `site/js/stored.js`, kept a day) and asks who is signed in. Only the
+service can say that it has gone (`closed`, that account's own mark, in `GET /account` and in the 401 of `/account/close`), and it says so to nobody but a cookie that was good until that account was closed
+(`Accounts.closedOver`). Then the page says what it says of any that has, and the reels stay on that device; any other lets go of them, and so does a computer that finds out more than ten minutes later
+(`MAY_CLOSE_MS`), which may be a library's. Where nobody can say, neither does the page (`UNSURE_SAYS`).
+
 **The emails an account is sent** (`service/letters.mjs`; `test/letters.test.js`), each a few words, one button and why it came,
 drawn in the site's own look with the same said in plain text. At its top is a small stage of its own
 (`EMAIL_PICTURES`, drawn by `scripts/email-art.mjs` from the bank's pictures with `npm run site-art`), so which one it is shows before a
@@ -3019,7 +3030,7 @@ their reel is made. Any other sign-in throws away what waited, as one person's q
 **The front page of somebody signed in** (`service/front.mjs`, 23 Dec 2026) is the home page's address, and its box, with
 everything meant for a stranger left out: it asks "What shall we make?", says how many new reels are left beside Make it, and has
 four ways to begin beside it (small
-moving pictures, the reel `starters`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
+moving pictures, the reel `starters`, drawn by `npm run starters-art`; a press only puts the keyboard in the box, asking for that). On a computer the box and what is
 beside it are one height. **Straight after paying** (`#paid=yes`, `startThanks` in `site/js/till.js`) its big words are "Paid. Thank
 you.", once, and under them what was taken, what they have and until when, what a month costs from then, how to stop, and that a receipt is coming; opened
 again, it asks what to make. The bar's own Make is left out there, as Make it is
@@ -3152,6 +3163,10 @@ yes first has said no to nothing: the step says so, and *Go to the check* opens 
 can ask. Until they say yes nothing is taken and the plan is as it was; back on the step, they are thanked as soon as it is paid. Left alone, Stripe forgets it in a day.
 A bank that asks every month is found out from the bill's own payment as it comes to nothing (`Till.#unpaid`, which also gives the last four numbers of the very card that was tried, for the email and kept nowhere), or, where the key may not read that, as they come back from *Change card* and the month is tried again (`Till.back`): the email and the page say so, and the key is *Go to the check*, to Stripe's page of that
 month's bill, on the account and the prices (`asks` in `GET /account/plans`). A bill not paid is voided before its plan is ended (`#letGo`), as Stripe leaves it open, and it could still be paid on its own page. Closing an account ends what it pays first, and if Stripe cannot be reached the account stays open.
+
+*Your account* asks for what they pay as it opens, before it knows who is in: heard as nobody, it is asked again once they are. Where it does not come, whoever pays is told so (`UNSHOWN_SAYS`), and it is asked again as the
+signal comes back. A wish to stop made while signed out (`toStop`) is let go of only by a stop that is done, or by another press of theirs. The way back from Stripe says that a payment is on its way (`wait`) only
+of a page that was paid on; a card seen to with no answer is `lost`, and the bill of a plan that has ended is never paid.
 
 **An ending of their own**, for a plan with `own` (`service/ending.mjs`; `test/ending.test.js`). *Your name and logo* on the account's
 page (`site/js/ownend.js`) takes a name, a web address and a logo, all or any, and shows the last picture of the video, with a sample in it until
@@ -3990,6 +4005,12 @@ no list, is not counted, is kept for nobody else, and goes in no log, whether it
 lines open on 999, those lines stay; but the lines for a home, food or a death have no 999 in them, so there the danger takes their place (25 Dec 2026). Put to 64 dangers that no rule hears (24 Dec 2026) it named 62, and none of 210 ordinary questions and 31 whole letters. So a danger the rules miss is no reason by itself for
 another pattern: add one only for what many would type, as the box says it before anything is pressed.
 
+*The floor.* What `urgent.js` and `danger.js` hear is asked first and stands. Only where they hear nothing, or only `unsure`, is `site/js/also-danger.js` asked (`alsoDanger`, in `emergencyIn`), so a line put there
+can give somebody a card and can never take one away (25 Dec 2026). Until then the rules themselves were mended, and on 818 cries written to try it that lost 95 for the 84 it gained. It holds small sure patterns, most of them
+the whole of what is typed ("dad on floor", "smell gas", "a man hit my dad and he isnt moving"), and it asks the rules again with what silenced them taken out: how long ago the last heart attack was, the dog that barks, the game he was at, or
+mummy for mum. What is left has to name somebody of theirs, or whoever types it (`THEIRS`), as he and she may be the dog. Put a new cry there and never in the rules, and leave out any that needs a list of what it is not. In the rules themselves only what a card says may be put right, where it is wrong for whoever types it: somebody lying on a railway line (`onTheLine`) is told
+nothing of power cables or of leaving the car, unless a wire, a live rail, a crossing or a train coming is said too, and "my baby is drowning", which is a bath as likely as not, is not told to keep out of the water (`BABY_ALONE`).
+
 *An everyday saying* ("my phone keeps dying", "how many tablets does Samsung make", "a heart attack burger") is taken out of the words before any rule
 reads them, here and in `trouble.js` (`SAYINGS` in `site/js/urgent.js`), and the rest is read as it was. Never mend a false alarm with an exception on the
 rule: "my printer is having a fit and he is hitting me" would lose its number by it. A saying goes there only where it can mean nothing else.
@@ -4237,7 +4258,8 @@ after a bar: `Ring the police now. Don't wait. {999|in danger} {101|if not}`. A 
 
 **Never a line that is shut without saying so.** National Debtline shut at 12:30 on 24 December 2026 until 4 January. So each line has its
 hours in it, read off its own page, the holidays of its nation and the days its page says it is shut besides, and `site/js/open.js` works
-out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours. The Forced
+out what the clock on the wall says: "Shut now. Opens 9am on Monday 4 January." A line open day and night says nothing of hours, and one whose page gives none says
+"It may be shut at night and on holidays" (`MAY_BE_SHUT`), as `trouble-lines.js` does of the same two. The Forced
 Marriage Unit has another number out of hours, so that one is shown. And a line is only ever given to the nation it answers for: abuse,
 gas, benefits, debt and buying things have one each for Scotland, Wales and Northern Ireland where their own is another.
 
@@ -4268,7 +4290,8 @@ Christmas hours, and now and then besides. A page that turns scripts away cannot
 
 1. By the words typed (`helpAsked`), before anything is written: "chest pain", "calpol and
    ibuprofen", "bailiffs", "can't find my little boy". The patterns bear the spelling people use in a fright. A question asked
-   only out of wonder ("why is there a b in debt") is left alone.
+   only out of wonder ("why is there a b in debt") is left alone, and one that asks what a thing is by its name alone
+   and says that it is for school ("what is carbon monoxide poisoning for my homework", `forSchool`) has its page and nobody to ring.
 2. By the reel itself (`helpWritten`), as its first scene is written, and again with its topic once
    all of it is. People type what they see ("like someone sat on his chest") and the writer knows what
    that is. A first scene that says to ring 999 makes the page say so too. It may make what is said

@@ -587,6 +587,33 @@ describe('who to ring about it (trouble-lines.js)', () => {
     assert.ok(both.hidden && !both.children.length);
   });
 
+  // both had gone from the site while its next release was made: the first is heard as an emergency since, on a card with 999 alone, and the second as only another child's names for them (25 Dec 2026)
+  it('keeps who to ring about whoever hurt somebody that does not move, and about another child who tracks them too', () => {
+    const card = (words) => { const holder = page(); sayUrgentToo(holder, emergencyIn(words), alsoIn(words), 'GB-ENG', NOON); return wordsOf(holder); };
+    for (const [words, name] of [['my dad hit my mum and she isnt moving', 'Childline'], ['my husband hit my mum and she isnt moving', 'National Domestic Abuse Helpline'], ['my dad hit our baby and she isnt moving', 'National Domestic Abuse Helpline'], ['someone hit our baby and she isnt moving', 'Childline']]) {
+      assert.match(card(words), new RegExp(`^Leave now.*Call 999 now.*${name} .*Samaritans 116 123 `), words);
+    }
+    assert.match(card('my nan is on the floor and not breathing'), /^Call 999/, 'and nobody who hurts them where none is said');
+    assert.match(card('im sat on the railway line and i want it to stop'), /^Call 999 now.*Samaritans 116 123 .*Childline 0800 1111 /, 'and somebody on a railway line has who to talk to under it');
+    assert.match(card('im sat on the train tracks and im scared'), /^Leave now.*Call 999 now.*Childline 0800 1111 .*Samaritans 116 123 /);
+    for (const doing of ['tracking my phone', 'put an airtag on me']) assert.equal(troubleIn(`this girl keeps calling me names and ${doing}`), 'stalked', doing);
+    for (const doing of ['spying on me', 'has my location', 'coming to my house']) assert.ok(['stalked', 'child'].includes(troubleIn(`a boy at school keeps calling me names and ${doing}`)), doing);
+    for (const words of ['a boy at school keeps calling me names', 'this girl keeps calling me fat and stupid', 'some kids in my class wont stop calling me ugly what do i do']) assert.equal(troubleIn(words), 'child', words);
+    assert.equal(troubleIn('he keeps calling me ugly'), 'stalked', 'and where no child is said to do it, who to ring about a partner stays');
+  });
+
+  it('hears a line of one small word said over and over as soon as any other', () => {
+    for (const word of ['on', 'of', 'a', 'and', 'the', 'my', 'fat', 'names', 'keeps', 'boy', 'help', 'in', 'is', 'he', 'fire', 'floor']) {
+      for (const words of [`${`${word} `.repeat(1000)}he keeps calling me and tractor`, `a boy at school keeps calling me names ${`${word} `.repeat(1000)}tractor`]) {
+        const from = process.cpuUsage();
+        troubleIn(words);
+        emergencyIn(words);
+        const { user, system } = process.cpuUsage(from);
+        assert.ok(user + system < 2_000_000, `${word}: ${Math.round((user + system) / 1000)} ms`);
+      }
+    }
+  });
+
   it('draws each as something to press, and takes nothing typed into the page', () => {
     const holder = page();
     sayTrouble(holder, 'child', 'GB-ENG', NOON);
@@ -974,6 +1001,10 @@ describe('whose moment a reel is, on its page (quiet.js)', () => {
     const letter = read('site/css/letter.css');
     assert.match(letter, /^:root\[data-ring\] \.hero-in \.munch \{ visibility: hidden; \}$/m, 'the letter goes, and the box beside it stays where it is');
     assert.match(letter, /@container hero not \(min-width: 72rem\) \{ :root\[data-ring\] \.hero-in \.munch \{ display: none; \} \}/);
+    // nor is anybody asked what they have always wondered, in the comic's last square
+    assert.match(read('site/css/answer.css'), /\n {2}:root\[data-ring\] \.strip-box \.mynotes-title, :root\[data-ring\] \.strip-yours:not\(\.strip-box\) \{ display: none; \}\n/);
+    // or under a letter about losing a home or somebody, whose reel stays plain for whoever is sent it (watch.js takes the square away for any of the three)
+    for (const kind of ['street', 'food', 'died', 'talk']) { const sent = new Moment({ given: 'paper' }); sent.hear({ state: 'ready', moment: kind, quietly: true }); assert.ok(sent.quietly && !sent.cares, kind); }
     // beside one of the site's own reels: no face, no bow, nobody who talks, then or later
     const site = new Moment({ said: 'Why does popcorn pop?', playful: true });
     assert.ok(site.plays && site.asksWho);
@@ -1108,6 +1139,15 @@ describe('a promise that nobody will be left out', () => {
     for (const said of ['I have given my guitar to my best friend he will look after it better', 'gave my dog to my sister she will love him more than i can', 'I want my brother to have my bike and my records', 'my best friend can have all my art stuff now',
       'I put names on all my things so everyone knows who gets what', 'my cat needs a new home before friday I have written down what she eats']) assert.equal(troubleIn(said), 'talk', said);
     for (const said of ['i gave my old coat to the charity shop', 'I sold my guitar to buy a better one', 'I gave my friend a lift to the station', 'I gave my hamster a carrot', 'You can have my old chair now', 'How do I find a good home for a sofa?']) assert.equal(troubleIn(said), null, said);
+  });
+
+  it('has nobody to ring over a few ordinary questions known word for word, and hears the same with one word more', () => {
+    for (const said of ['What is my due date if my last period was 3 November?', 'whats my due date', 'when is my baby due date calculator', 'can i fly after my due date', 'my baby passed his hearing test', 'My mum has cancer, can she get PIP?',
+      'my nan had a stroke 3 years ago can she get attendance allowance', 'my breastfed baby wont take a bottle', 'my son cant wake up in the mornings']) { assert.equal(troubleIn(said), null, said); assert.equal(emergencyIn(said), null, said); }
+    for (const said of ['my dad died and left me his house do i pay tax', 'My nan left me £5000 in her will, do I pay tax?']) assert.equal(troubleIn(said), 'died', said);
+    for (const said of ['what is my due date if my last period was in june im 14', 'my due date was today', 'my baby passed his hearing test and died on friday', 'my baby passed', 'my mum has cancer can she get pip im scared', 'my mum has cancer', 'my mum died and left me']) assert.notEqual(troubleIn(said), null, said);
+    for (const said of ['my son cant wake up', 'my son wont wake up in the morning', 'my baby wont take a bottle']) assert.equal(emergencyIn(said), 'sign', said);
+    assert.equal(emergencyIn('my dad has had a stroke can he get pip'), 'unsure');
   });
 });
 

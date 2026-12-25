@@ -17,6 +17,12 @@
   further down; and beside November's rent the row for October, "Paid". Where the scene and the line disagree, nothing is shown, or the line goes with the sentence that puts it right: "... we put a £75.00 fee on your
   account ... so we have cancelled the fee."
 - **"It" and "That date" go with what they are**: "That date has passed, but we will still take £35" by itself read as too late.
+- **A sentence with a sum or a day in it is whole, on as many lines as it needs.** It was cut where a page's own line ended with a full stop, or at "Ltd.", "a.m." or "no.", and lost its "not" there. One without
+  either that is too long ends in its dots.
+- **The mark goes round the whole figure**, and round the one the scene is about where the letter says it twice: "£24.50p" was marked at its 50.
 - Tried on 41 lists, seven whole letters, 1,080 rows of tables and 19 joins by a tester made to break it: 20 of the first 74 lines were wrong on the site, and none of any is now. Then on 88 letters by six who had not
   seen this, 528 scenes, 111 of which show nothing. Fresh readers found wrong lines in every set but the last; each is mended and in the tests. The last two sets, 14 letters full of traps and 14 with tables of
-  several fines or bills, some cancelled and some not, were read again by two who had seen none of it: no line was wrong. On 110 more, every line that changed is a whole sentence that was half of one.
+  several fines or bills, some cancelled and some not, were read again by two who had seen none of it: no line was wrong. On 110 more, every line that changed is a whole sentence that was half of one. And on ten letters at every width a page may have,
+  2,867 scenes: 2,248 had their whole sentence before, and all have it now; of 24,018 rows of made-up tables 3,524 were wrong before, and none is.
+- **A page's foot never stands in a sentence, nor cuts it**: "you do not have to / Page 1 of 2 / pay the £45.00 fee" was shown from "pay the £45.00 fee". It is one sentence again, and where that is not sure nothing is shown.
+  Twenty-five more letters, by a reader who had not seen this, on plain and on spoilt pages: 119 of 2,801 lines were wrong, and 20 of 2,875 are now, none of them for a lost "not" at a foot.

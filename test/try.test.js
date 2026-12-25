@@ -79,7 +79,7 @@ describe('what a visitor asks for', () => {
     assert.equal(tidyAbout('what is youtube.com/watch about'), 'what is youtube.com/watch about', 'words about a video are still words');
     // a site that turns Claude's reader away, another video site and a PDF, anywhere in the words, as each address in them is read
     for (const [about, said] of [['https://www.bbc.co.uk/news/articles/c0000000', /^That site does not let Pixel Reel read it\. Paste its words here instead\.$/], ['explain www.reddit.com/r/AskUK simply', /does not let Pixel Reel read it/],
-      ['https://vimeo.com/76979871', /cannot watch a video/], ['https://example.com/report.pdf', /^That is a link to a PDF\. Download it, then clip it on with the paperclip\.$/]]) {
+      ['https://vimeo.com/76979871', /cannot watch a video/], ['https://example.com/report.pdf', /^That is a link to a PDF\. Download it and add it here, or paste its words\.$/]]) {
       assert.throws(() => tidyAbout(about), (err) => err instanceof TryError && said.test(err.message), about);
     }
     assert.equal(tidyAbout('what does the bbc say about tea'), 'what does the bbc say about tea', 'words about a site are still words');
@@ -890,6 +890,13 @@ describe('the writer', () => {
     await assert.rejects(write(reply('', { stop_reason: 'refusal', content: [] })), (err) => err instanceof TryError && !err.free && /would not write/.test(err.message));
     await assert.rejects(write(reply('{"title":', { stop_reason: 'max_tokens' })), (err) => err instanceof TryError && /did not finish/.test(err.message));
     await assert.rejects(write(reply('{"cannot": "That page  would not\\nload."}')), (err) => err instanceof TryError && err.message === 'That page would not load.');
+    // a photo too dark to read, or a scan, by itself or beside a question: nothing was made of it, so it is not one of theirs (writeReel). A question it will not answer is
+    const photo = { kind: 'picture', type: 'image/jpeg', data: '/9j/4AAQ' }, paper = { kind: 'text', text: 'x', word: true }, said = async (source) => {
+      const err = await createWriter({ client: fakeClient(reply('{"cannot": "I can\'t read this. It is too dark."}')) })(source).catch((failure) => failure);
+      return [err.message, err.blank, err.wont, err.unread];
+    };
+    for (const given of [photo, paper, { kind: 'notes', notes: ['What does it say?'], file: photo }]) assert.deepEqual(await said(given), ["I can't read this. It is too dark.", true, true, false]);
+    assert.deepEqual(await said({ kind: 'notes', notes: ['How do I pick a lock?'] }), ["I can't read this. It is too dark.", false, true, false]);
     await assert.rejects(write(reply('I am afraid not.'), reply('Still not.')), (err) => err instanceof TryError && err.blank && /did not write a reel that time/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.RateLimitError.prototype)), (err) => err instanceof TryError && err.free && /busy/.test(err.message));
     await assert.rejects(write(Object.create(Anthropic.APIConnectionError.prototype)), (err) => err instanceof TryError && err.free && /could not be reached/.test(err.message));
@@ -1597,7 +1604,13 @@ describe('make it right here, over HTTP', () => {
     for (const note of asks) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     const about = ['why is the Apple logo an apple with a bite', 'how do i add my logo to a t-shirt', 'What does our school logo mean?', 'the history of the Nike logo', 'the company with the best logo', 'Use our name at the end', `Partners may use our logo on their own pages. ${'They must ask us first, in writing. '.repeat(20)}`];
     about.push('how do i add my logo to a t-shirt, please', 'why is my logo blurry, with our logo on the van', 'T-shirts, how to add our logo', 'What does it cost to put our logo on a van, and to paint it', 'Is it legal to use their logo, on my site', 'How we chose our logo', 'Why do films put logos at the end');
+    // a message that came with one is no ask for one (a reader of the code, 25 Dec 2026)
+    about.push('I got a text from Royal Mail with their logo and everything. Is it a scam?', 'It came with the logo of my bank. Is it real?', 'It looks just like the real logo. Should I pay?', 'They use their logo on a fake letter. Is it real?');
     for (const note of about) assert.equal(cannotDo({ notes: [note] }), null, note);
+    // a reader of that rule, the same night: these ask for one, and nobody was told that it is left out
+    for (const note of ['Tea for my cafe, with the attached logo', 'Make it with the logo', 'Tea for the club. Add their logo at the end', 'can you put their logo on it', 'please add their logo']) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
+    for (const note of ['They put their logo on it, is it real?', 'the letter was made with the logo of my bank', 'It came with the logo and a link. Is it a scam?', 'My son joined a club and they use their logo on everything']) assert.equal(cannotDo({ notes: [note] }), null, note);
+    for (const note of ['I want the logo on it', "I'd like the logo at the front", 'make it with my shop logo', 'something like our logo at the end']) assert.equal(cannotDo({ notes: [note] }), 'logo', note);
     assert.equal(cannotDo({ kind: 'words', about: 'tea' }), null);
     const made = async (note, theirs = false) => {
       const res = await give('application/json', JSON.stringify({ notes: [note] })), { id, key } = await res.clone().json();

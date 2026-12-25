@@ -179,6 +179,80 @@ describe('the words that changed', () => {
     ]) assert.equal(swapped(shown, swapsIn(say, now)), is, `${now} ${shown}`);
   });
 
+  it('move both ends of a range or neither: £15-20 for "£15 to £20" is never £25-20', () => {
+    for (const [was, now, shown] of [
+      ['Bills rise by £15 to £20 a month.', 'Bills rise by £25 to £30 a month.', { '£15-20 a month': '£25-30 a month', '£15-£20': '£25-£30', '£15 to £20': '£25 to £30' }],
+      ['You can pay between 5 and 10 pounds a week.', 'You can pay between 6 and 12 pounds a week.', { '£5 to £10': '£6 to £12', '£5-10': '£6-12', '5 to 10 pounds': '6 to 12 pounds', 'From £5': 'From £6' }],
+      ['The rate is between 5 and 10 per cent.', 'The rate is between 6 and 12 per cent.', { '5% to 10%': '6% to 12%', '5-10%': '6-12%' }],
+      ['Rates rise from 5% to 10%.', 'Rates rise from 6% to 12%.', { '5-10%': '6-12%' }],
+      ['It costs between 2 and 3 million pounds.', 'It costs between 4 and 5 million pounds.', { '£2-3 million': '£4-5 million', '£2 million to £3 million': '£4 million to £5 million' }],
+      ['We open from half past 9 to 5.', 'We open from half past 8 to 4.', { '9:30-5:00': '8:30-4:00', '9.30am, 5pm': '8.30am, 4pm' }],
+      ['Lunch is from 12 to 1.', 'Lunch is from 12 to 2.', { '12-1': '12-2' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('put right a number to ring, however short, and keep how it is written', () => {
+    for (const [was, now, shown] of [
+      ['Ring Childline on 0800 1112.', 'Ring Childline on 0800 1111.', { '0800 1112': '0800 1111', 'Childline: 0800 1112': 'Childline: 0800 1111' }],
+      ['Ring 116 132, day or night.', 'Ring 116 123, day or night.', { '116 132': '116 123' }],
+      ['Ring 0300 123 1234, 24 hours a day.', 'Ring 0300 123 1235, 24 hours a day.', { '0300 123 1234': '0300 123 1235', '24 hours a day': '24 hours a day' }],
+      ['Ring (020) 7946 0018 for help.', 'Ring (020) 7946 0081 for help.', { '(020) 7946 0018': '(020) 7946 0081', '7946 0018': '7946 0081' }],
+      ['Your number is 943 476 5919.', 'Your number is 943 476 5920.', { '943-476-5919': '943-476-5920' }],
+      ['The numbers are 101, 102, 103 and 104.', 'The numbers are 101, 102, 103 and 105.', { '101, 102, 103, 104': '101, 102, 103, 105', '104': '105' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('tell two numbers of one line apart by what is said beside each: 5 mg of iron is not the zinc', () => {
+    for (const [was, now, shown] of [
+      ['Take 5 mg of iron and 5 mg of zinc.', 'Take 10 mg of iron and 5 mg of zinc.', { '5 mg of iron': '10 mg of iron', '5 mg of zinc': '5 mg of zinc', 'Iron 5 mg': 'Iron 10 mg', 'Zinc 5 mg': 'Zinc 5 mg', '5 mg': '5 mg' }],
+      ['Take 50 mg of iron and 10 mg of zinc.', 'Take 50 micrograms of iron and 10 mg of zinc.', { '10 mg of zinc': '10 mg of zinc', '50 mg of iron': '50 micrograms of iron' }],
+      ['You get £500 in April and £500 in May.', 'You get £500 in April and £550 in May.', { 'May: £500': 'May: £550', 'April: £500': 'April: £500' }],
+      ['It is 5 per cent for 5 years.', 'It is 6 per cent for 5 years.', { '5%': '6%', '5 years': '5 years' }],
+      ['A £12.30 ticket is for the 12.30 train.', 'A £12.50 ticket is for the 12.30 train.', { 'The 12.30 train': 'The 12.30 train', '£12.30': '£12.50' }],
+      ['On 1 May they won 2-1.', 'On 3 May they won 2-1.', { 'Won 2-1': 'Won 2-1', '1 May': '3 May' }],
+      ['Bus 10 leaves at 10:00.', 'Bus 12 leaves at 10:00.', { 'Bus 10, 10:00': 'Bus 12, 10:00' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('follow a sum said in words, and its money', () => {
+    for (const [was, now, shown] of [
+      ['The bridge cost 5 million pounds.', 'The bridge cost 6 million pounds.', { '£5 million': '£6 million', '£5,000,000': '£6,000,000', '£5 a head': '£6 a head' }],
+      ['It costs 5 pounds 50.', 'It costs 6 pounds 50.', { '£5.50': '£6.50' }],
+      ['It is 5 pounds 50.', 'It is 6 pounds 20.', { '£5.50': '£5.50' }],
+      ['We shut at half past 5.', 'We shut at half past 6.', { '5:30': '6:30', '5.30pm': '6.30pm' }],
+      ['Das kostet 5 Prozent mehr.', 'Das kostet 6 Prozent mehr.', { '+5 %': '+6 %', '5%': '6%' }],
+      ['A coffee is $5 there.', 'A coffee is £4 there.', { '$5': '£4' }],
+      ['A stamp costs 95p now.', 'A stamp costs £1.05 now.', { '95p': '£1.05' }],
+      ['Entry is £5 today.', 'Entry is free today.', { 'Entry £5': 'Entry free' }],
+      ['Come on 24 December.', 'Come on 27 December.', { '24/12': '27/12', '24 Dec': '27 Dec' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('take no day, price or number of things for the hour, the age or the stop that is written with the same figure', () => {
+    for (const [was, now, shown] of [
+      ['The fair is on 9 December in the church hall.', 'The fair is on 10 December in the church hall.', { 'Open 9-12': 'Open 9-12', '9:00': '9:00', '9 December, 9-12': '10 December, 9-12', '9 people': '9 people' }],
+      ['Lunch for 12 people at noon.', 'Lunch for 14 people at noon.', { 'Lunch 12:00': 'Lunch 12:00', '12 people': '14 people' }],
+      ['Come at 9 for coffee.', 'Come at 10 for coffee.', { '9:00': '10:00', 'From 9.00am': 'From 10.00am' }],
+      ['Doors open at 7:30 and tickets cost £7.30.', 'Doors open at 7:30 and tickets cost £7.50.', { 'Doors 7.30': 'Doors 7.30', 'Tickets £7.30': 'Tickets £7.50' }],
+      ['Bus 5 goes from stop 5 every 15 minutes.', 'Bus 8 goes from stop 5 every 15 minutes.', { 'Stop 5': 'Stop 5', 'Bus 5': 'Bus 8', 'Bus 5, stop 5': 'Bus 8, stop 5' }],
+      ['Morning surgery is 9 to 12. Afternoon surgery is 12 to 5.', 'Morning surgery is 9 to 12. Afternoon surgery is 1 to 5.', { 'Morning surgery 9-12': 'Morning surgery 9-12', 'Afternoon surgery 12-5': 'Afternoon surgery 1-5' }],
+      ['The shop is open from 8 to 8, 7 days a week.', 'The shop is open from 7 to 8, 7 days a week.', { '8 to 8': '7 to 8', '8-8': '7-8' }],
+      ['We have 5 places left, for children up to 10.', 'We have 6 places left, for children up to 10.', { 'Ages 5-10': 'Ages 5-10', '5 places': '6 places' }],
+      ['We open at 9 and shut at 5.', 'We open at 9 and shut at 6.', { '9-5': '9-6' }],
+      ['Send 20 pounds to the school account.', 'Send 25 pounds to the school account.', { 'Sort code 20 45 12': 'Sort code 20 45 12', '£20': '£25' }],
+      ['You need 5 pounds of potatoes.', 'You need 6 pounds of potatoes.', { '£5': '£5' }],
+      ['Pay 5 pounds at the door.', 'Pay six pounds at the door.', { '£5 at the door': '£6 at the door' }],
+      ['The team has twenty five players.', 'The team has twenty six players.', { 'Twenty-five': 'Twenty-six', 'Five subs': 'Five subs' }],
+      ['Bring a twenty pound note.', 'Bring a fifty pound note.', { 'Twenty-pound note': 'Fifty-pound note' }]
+    ]) for (const [before, after] of Object.entries(shown)) assert.equal(swapped(before, swapsIn(was, now)), after, `${was} > ${now}: ${before}`);
+  });
+
+  it('are no part of a word, and a month is none that may be', () => {
+    assert.equal(swapped('Twenty-five days', swapsIn('Take five a day for twenty-five days.', 'Take six a day for twenty-five days.')), 'Twenty-five days');
+    assert.equal(swapped('Don\'t wait, ask Don', swapsIn('Ask Don at the desk.', 'Ask Dan at the desk.')), 'Don\'t wait, ask Dan');
+    assert.equal(swapped('From 3 May', swapsIn('You may lose your money.', 'You will lose your money.')), 'From 3 May');
+  });
+
   it('are tidied as they are read: one line, single spaces', () => {
     assert.equal(tidyLine('  Come in\n at  eight. '), 'Come in at eight.');
   });
@@ -359,6 +433,78 @@ describe('a line of a reel changed by whoever made it', () => {
     await one.idle();
     assert.deepEqual(drawn, [MONDAY, TUESDAY]);
     assert.equal((await one.file(id, 'video.mp4')).toString(), TUESDAY);
+  });
+
+  it('throws away a video that was being put in the store as the line was changed, and draws it again', async () => {
+    // looked at just before it was put there, and never after: it was ready, and said the old line for good (25 Dec 2026)
+    const drawn = [], own = new DiskStore(mkdtempSync(join(tmpdir(), 'as-it-lands-'))), put = own.put.bind(own);
+    const one = new Reels({ store: own, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push(said); writeFileSync(out, said); } });
+    let landing = true;
+    own.put = async (key, bytes, ...rest) => { if (landing && key.endsWith('/video.mp4')) { landing = false; await one.change(key.split('/')[1], { scene: 2, say: TUESDAY, was: MONDAY }); } return put(key, bytes, ...rest); };
+    const { id } = await one.create(CAFE, { owned: true });
+    await one.idle();
+    assert.deepEqual(drawn, [MONDAY, TUESDAY]);
+    assert.deepEqual([(await one.file(id, 'video.mp4')).toString(), (await one.status(id)).video], [TUESDAY, 'ready']);
+  });
+
+  it('is done whole though the store fails half way, and never called done where it was not', async () => {
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'half-way-'))), put = own.put.bind(own);
+    const one = new Reels({ store: own, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out) => { writeFileSync(out, JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    await one.idle();
+    one.againMs = 5;
+    let fails = 2;
+    own.put = async (key, bytes, ...rest) => { if (fails && key.endsWith('/status.json') && JSON.parse(bytes).changed) { fails -= 1; throw new Error('503'); } return put(key, bytes, ...rest); };
+    assert.equal((await one.change(id, { scene: 2, say: TUESDAY, was: MONDAY })).changed, 1);
+    await one.idle();
+    assert.deepEqual([fails, (await one.status(id)).changed, (await one.file(id, 'video.mp4')).toString()], [0, 1, TUESDAY]);
+  });
+
+  it('is changed whole before this copy goes at a release, and is never said to be changed by one that has left the reel to the next', async () => {
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'as-it-goes-')));
+    let finish, drawing = false, reading = false, read;
+    const drawn = new Promise((ok) => { finish = ok; }), line = new Promise((ok) => { read = ok; });
+    const one = new Reels({ store: own, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      record: async (...given) => { if (drawing) { reading = true; await line; } return record(...given); },
+      video: async (_at, out) => { drawing = true; await drawn; writeFileSync(out, 'mp4'); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    while (!drawing) await new Promise((ok) => { setTimeout(ok, 5); });
+    const changed = one.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    while (!reading) await new Promise((ok) => { setTimeout(ok, 5); });
+    one.stopped = true;
+    const gone = one.letGo().then(() => one.passed());
+    read();
+    assert.equal((await changed).changed, 1);
+    await gone;
+    assert.deepEqual([JSON.parse(await own.get(`reels/${id}/reel.json`)).scenes[1].say, JSON.parse(await own.get(`reels/${id}/status.json`)).changed], [TUESDAY, 1], 'and it is so for whoever has it next');
+    await assert.rejects(one.change(id, { scene: 2, say: MONDAY, was: TUESDAY }), { message: NOT_NOW });
+    finish();
+  });
+
+  it('is in a film made here, where the traffic is back before the line is read', async () => {
+    // left to the next copy after the traffic had come back, it was made by nobody: its film stood in its queue, and no line of it could be changed again (25 Dec 2026)
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'back-again-')));
+    let finish, drawing = false, reading = false, read;
+    const drawn = new Promise((ok) => { finish = ok; }), line = new Promise((ok) => { read = ok; }), offered = [];
+    const one = new Reels({ store: own, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      record: async (...given) => { if (drawing) { reading = true; await line; } return record(...given); },
+      video: async (at, out) => { drawing = true; const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; await drawn; writeFileSync(out, said); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    while (!drawing) await new Promise((ok) => { setTimeout(ok, 5); });
+    const changed = one.change(id, { scene: 2, say: TUESDAY, was: MONDAY });
+    while (!reading) await new Promise((ok) => { setTimeout(ok, 5); });
+    one.stop(async (reel) => { offered.push(reel); });
+    const gone = one.letGo();
+    one.goOn();
+    read();
+    assert.equal((await changed).changed, 1);
+    await gone;
+    finish();
+    await one.idle();
+    assert.deepEqual([(await one.status(id)).video, (await one.file(id, 'video.mp4')).toString(), offered], ['ready', TUESDAY, []]);
+    assert.equal((await one.change(id, { scene: 2, say: MONDAY, was: TUESDAY })).changed, 2);
   });
 
   it('is in the film made for a phone too, where that is the one the reel has, and no other is made', async () => {

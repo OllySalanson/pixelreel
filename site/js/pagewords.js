@@ -53,7 +53,7 @@ const NEVER_ROLES = new Set(['navigation', 'banner', 'contentinfo', 'complementa
 const INLINE = new Set(['math', 'a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite', 'code', 'data', 'del', 'dfn', 'em', 'font', 'i', 'img', 'ins', 'kbd', 'label', 'mark', 'q', 's', 'samp', 'small', 'span', 'strong', 'strike', 'sub', 'sup', 'time', 'tt', 'u', 'var', 'wbr']);
 
 /** True for an element nobody looking at the page sees: what it holds is not what the page says (and may be there to be read by a machine alone). */
-const unseen = (attribs) => 'hidden' in attribs || attribs['aria-hidden'] === 'true' || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attribs.style ?? '');
+const unseen = (attribs) => ('hidden' in attribs && attribs.hidden !== 'until-found') || attribs['aria-hidden'] === 'true' || /display\s*:\s*none|visibility\s*:\s*hidden/i.test(attribs.style ?? '');
 
 const RAISED = { 0: '\u2070', 1: '\u00b9', 2: '\u00b2', 3: '\u00b3', 4: '\u2074', 5: '\u2075', 6: '\u2076', 7: '\u2077', 8: '\u2078', 9: '\u2079', '+': '\u207a', '-': '\u207b', '\u2212': '\u207b', '\u2013': '\u207b' };
 /**
@@ -327,7 +327,10 @@ export function pageReader() {
   // the tables being read ({ said: its rows so far, count: how many it has had, hung: by its column, a cell that stands over the rows under it too }), and their rows, each
   // { table, next: the column its next cell begins in, cells: [{ at, column, alt }] }, `at` its first line
   const tables = [], rows = [];
-  let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false;
+  // the parts of the page that a question in a heading opens as it is pressed, by their names: each is read as if it were open. A page of answers that open was read
+  // without any of its questions, nor the answers still shut, and nobody was told (25 Dec 2026)
+  const opens = new Set();
+  let signIn = false, pre = 0, dropped = 0, main = 0, links = 0, now = writing(), linked = 0, mark = '', heading = '', named = '', inTitle = false, asked = false;   // asked: the line being read is a question that opens
   const to = () => held.at(-1)?.words ?? now, say = (words) => to().add(words);
   const letGo = () => { const { how, words } = held.pop(); say(how(to().takeBack(), words.all())); };
   const end = () => {
@@ -337,10 +340,10 @@ export function pageReader() {
     const text = fractions(tidy(now.all())), cell = rows.at(-1)?.cells.at(-1);
     const said = /[\p{L}\p{N}]/u.test(text), nil = cell && DASHED.test(text);   // a dash between the links of a menu leaves it a menu
     if (said || nil || (cell && TICKED.test(text))) {
-      lines.push({ text: `${mark}${text}`, main: main > 0, link: nil || (mark !== '# ' && linked >= text.replace(/\s/g, '').length), typed: !mark, sign: !said });
+      lines.push({ text: `${mark}${text}`, main: main > 0, link: nil || (mark !== '# ' && linked >= text.replace(/\s/g, '').length), typed: !mark, sign: !said, asked });
       mark = '';   // its first line alone: a list's item may be a paragraph, or several
     }
-    now = writing(); linked = 0;
+    now = writing(); linked = 0; asked = false;
   };
   /**
    * A row of a table is one line, its cells between bars, whatever each is written in: a page pasted from Word has a paragraph in every cell, and was read as
@@ -349,7 +352,9 @@ export function pageReader() {
   const asRow = ({ table, cells }) => {
     if (!cells.length) return;
     const from = cells[0].at, all = lines.slice(from), at = cells.map(({ column }) => column);
-    const read = !all.length || all.some((line) => line.row || line.text.startsWith('# ')) ? null
+    // a cell that holds more than a cell of a row does settles it, and no more of it is looked at than says so
+    const much = cells.some(({ at: first }, i) => { let sum = 0; for (let n = first, end = cells[i + 1]?.at ?? lines.length; n < end; n++) if ((sum += lines[n].text.length) > CELL_MOST) return true; return false; });
+    const read = much || !all.length || all.some((line) => line.row || line.text.startsWith('# ')) ? null
       : rowOf(cells.map((cell, i) => lines.slice(cell.at, cells[i + 1]?.at).map((line) => (line.typed ? dashed(line.text) : line.text))), at);
     if (read === null) {   // a tick or a dash alone in a line is what a cell says, and nothing in what is only laid out
       if (all.some((line) => line.sign)) { lines.length = from; for (const line of all) if (!line.sign) lines.push(line); }
@@ -376,8 +381,11 @@ export function pageReader() {
       // a tick or a cross that is a picture is all its cell says
       const cell = !dropped && !unseen(attribs) && rows.at(-1)?.cells.at(-1), pictured = cell && (name === 'img' ? attribs.alt : (name === 'svg' || attribs.role === 'img') && attribs['aria-label']);
       if (pictured) cell.alt ||= tidy(pictured);
-      const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
-      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(how, held) };
+      const asks = !dropped && 'aria-expanded' in attribs && opened.some((one) => /^h[1-6]$/.test(one.name)) && !unseen(attribs);
+      if (asks) for (const its of [...(attribs['aria-controls'] ?? '').split(/\s+/), attribs.id]) if (its) opens.add(its);
+      const answer = opens.has(attribs.id) || opens.has(attribs['aria-labelledby']);
+      const drop = (NEVER.has(name) && !(asks && name === 'button')) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && !answer && name !== 'body' && name !== 'html');
+      const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name) && !(asks && name === 'button'), held: !drop && !dropped && holds(how, held) };
       opened.push(one);
       if (name === 'input' && attribs.type === 'password') signIn = true;
       if (name === 'meta' && /^(og:title)$/i.test(attribs.property ?? '')) named ||= tidy(attribs.content ?? '');
@@ -385,6 +393,7 @@ export function pageReader() {
       if (drop) { if (!dropped && one.line) end(); dropped++; }
       if (dropped) return;
       if (one.line) end();
+      if (asks) asked = true;
       if (name === 'table') tables.push({ said: [], count: 0, hung: new Map() });
       if (name === 'tr') {
         const table = tables.at(-1);
@@ -451,7 +460,8 @@ export function pageReader() {
     done() {
       end();
       const inMain = lines.filter((line) => line.main), all = count(inMain) >= WORDS_LEAST ? inMain : lines;
-      const kept = withoutMenus(all);
+      // a question whose answer the page fetches only as it is pressed is left out: with nothing under it, whoever explains the page might make one up
+      const kept = withoutMenus(all.filter((line, i) => !(line.asked && (all[i + 1]?.text ?? '# ').startsWith('# '))));
       return { title: (named || tidy(heading)).slice(0, 300), text: kept.map((line) => line.text).join('\n'), signIn };
     }
   };

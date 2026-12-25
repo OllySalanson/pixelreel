@@ -46,9 +46,29 @@ export function finishGoing({ storage = mineStorage(), ask = fetch, now = Date.n
   }));
 }
 
+/** Lets go of a reel's number wherever this device or this tab keeps it. */
+function forgetNumber(id, storage, tab) {
+  forgetMine(storage, id); forgetAsked(tab, id); noteUrgent(tab, id, null); forgetCounted(id); forgetReel(id).catch(() => {});
+  if (readAway(storage).some((one) => one.id === id)) writeAway(storage, readAway(storage).filter((one) => one.id !== id));
+}
+
+/**
+ * Whether they left (leaveNow) while Make it waited for its `answer`, { id, key }, which came before the weather did, on a slow phone: the browser went to the reel's page, with what
+ * they had typed, for whoever had come in (25 Dec 2026). Nothing of the answer is kept then, and the reel is asked to be deleted, as one on the page is.
+ */
+export function leftMeanwhile(answer, { doc = document, storage = mineStorage(), tab = tabStorage(), ask = fetch, online = () => navigator.onLine } = {}) {
+  if (doc.documentElement.dataset.leaving === undefined) return false;
+  if (typeof answer?.id === 'string' && typeof answer.key === 'string') {
+    forgetNumber(answer.id, storage, tab);
+    writeGoing(storage, [{ id: answer.id, key: answer.key, made: Date.now() }, ...readGoing(storage).filter((one) => one.id !== answer.id)]);
+    if (online()) finishGoing({ storage, ask });
+  }
+  return true;
+}
+
 /** Lets go of everything of this page, and leaves it. `path` is the page's own address, for the reel made here, if it is one. */
 export function leaveNow({ doc = document, path = location.pathname, storage = mineStorage(), tab = tabStorage(), ask = fetch, go = (to) => location.replace(to), online = () => navigator.onLine } = {}) {
-  doc.documentElement.dataset.left = '';   // nothing of it is seen while the weather is on its way (site.css)
+  doc.documentElement.dataset.leaving = '';   // nothing of it is seen while the weather is on its way (site.css)
   doc.title = 'Weather';
   for (const reel of doc.querySelectorAll('.reel')) reel.pixelreel?.player?.pause?.();
   globalThis.speechSynthesis?.cancel?.();
@@ -56,9 +76,8 @@ export function leaveNow({ doc = document, path = location.pathname, storage = m
   forgetPresses();   // Make it pressed a moment ago, and nothing heard yet: the front page said to whoever opened it next that the reel was made, with a link (25 Dec 2026)
   const id = /^\/r\/([\w-]+)/.exec(path)?.[1], made = id ? madeHere(storage, id) : null;
   // its number too, wherever this device or this tab kept it: a number is a link, and one note beside it says somebody was shown who to ring
-  if (id) { forgetMine(storage, id); forgetAsked(tab, id); noteUrgent(tab, id, null); forgetCounted(id); forgetReel(id).catch(() => {}); }
+  if (id) forgetNumber(id, storage, tab);
   if (made) {
-    writeAway(storage, readAway(storage).filter((one) => one.id !== id));
     writeGoing(storage, [{ id, key: made.key, made: Date.now() }, ...readGoing(storage).filter((one) => one.id !== id)]);
   }
   if (online()) finishGoing({ storage, ask });   // with no internet, the next time a page of ours is opened with some

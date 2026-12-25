@@ -192,6 +192,12 @@ export class Accounts {
     return found && !found.data.closed && !found.data.to ? { id, ...found.data } : null;
   }
 
+  /** Whether a cookie from when account `id` had signed out `outs` times was good until the very moment that account was closed. */
+  async closedOver(id, outs) {
+    const { data } = await this.db.get(`accounts/${id}`) ?? {};
+    return Boolean(data?.closed) && data.outs === outs + 1;
+  }
+
   /**
    * Signs in the owner of `email` (emailOf), who has proved it is theirs, by `via` (a company of ways.mjs's, or 'email'): their
    * account, made if it is new ({ ..., new: true } then, and `again` where it was closed before). `news`, whether they ticked the box for emails about new things.
