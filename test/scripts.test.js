@@ -688,8 +688,27 @@ describe('npm run voices with Speechify', { skip: !ffmpeg && 'needs ffmpeg' }, (
     assert.equal(noVoiceIn(toneWav(0.2), 'Hello there.'), null, 'a line of a word or two is too short to tell by');
     const wav = join(dir, 'still.wav');
     await assert.rejects(speakSpeechify([{ text, wav }], ENGINES.speechify, () => assert.fail('taken as good'), { key: 'k3y', fetch: async () => Response.json({ audio_data: still.toString('base64') }) }),
-      (err) => err instanceof SpeechifyError && err.message === 'Speechify sent silence');
+      (err) => err instanceof SpeechifyError && err.message === 'Speechify sent silence, twice' && err.billed === 2 * text.length);
     assert.throws(() => readFileSync(wav), { code: 'ENOENT' });
+  });
+
+  // every line of a reel went to Peter for one of them, and what was paid for it was in no count (25 Dec 2026)
+  it('asks once more for a line with no voice in it, and counts what both cost', async () => {
+    const text = 'A line that is long enough to tell by, as it has a good many letters in it.', whole = toneWav(text.length * 0.05), still = Buffer.from(whole), wav = join(dir, 'again.wav'), told = [];
+    still.fill(0, 44);
+    const nothingYet = Buffer.from(whole);
+    nothingYet.writeUInt32LE(0, 40);
+    assert.equal(noVoiceIn(nothingYet, text), null, 'its length not said');
+    const answers = [still, whole];
+    await speakSpeechify([{ text, wav }], ENGINES.speechify, (_wav, _seconds, { characters }) => told.push(characters), { key: 'k3y', fetch: async () => Response.json({ audio_data: answers.shift().toString('base64'), billable_characters_count: 80 }) });
+    assert.deepEqual([told, readFileSync(wav).equals(whole)], [[160], true]);
+    const away = [], peter = [];
+    const speaker = (todo, settings, threads, onDone) => {
+      if (settings.engine === 'speechify') return speakSpeechify(todo, settings, onDone, { key: 'k3y', fetch: async () => Response.json({ audio_data: still.toString('base64'), billable_characters_count: 30 }) });
+      for (const line of todo) { writeFileSync(line.wav, toneWav(line.text.length * 0.05)); peter.push(line.text); onDone(line.wav); }
+    };
+    assert.deepEqual(await recordWith(speaker)(reelIn('still'), () => {}, () => {}, { voice: { engine: 'speechify', voice: 'imogen_32' }, onAway: (why) => away.push(why) }), { peter: true });
+    assert.deepEqual([away, peter.length], [[{ account: false, characters: 60 }], 2]);
   });
 
   it('has Peter read a reel Speechify answers with no audio, and a kept reel read afresh given as it was', async () => {

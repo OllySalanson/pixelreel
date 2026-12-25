@@ -315,8 +315,8 @@ export const isId = (id) => typeof id === 'string' && ID.test(id);
  * A reel Speechify cannot read (no key, its allowance used up, no answer) is read by Peter
  * instead, every line of it, so a reel is never left silent: it resolves to { peter: true } then,
  * and { characters } with what Speechify billed otherwise. With `spare`, whoever waits has another recording to be given,
- * so Peter reads nothing: it resolves to { unread: true }. `onAway({ account })` is told the moment Speechify could not read it,
- * before Peter begins: `account` where it turned the account itself away (no letters left this month, or its key refused).
+ * so Peter reads nothing: it resolves to { unread: true }. `onAway({ account, characters })` is told the moment Speechify could not read it,
+ * before Peter begins: `account` where it turned the account itself away (no letters left this month, or its key refused), and `characters` what it billed for the line given up on.
  */
 export const recordWith = (speaker = null) => async (dir, log, onLine, { language = null, voice = null, spare = false, onAway = () => {} } = {}) => {
   const { main, SpeechifyError } = await import('../scripts/voices.mjs');
@@ -327,7 +327,7 @@ export const recordWith = (speaker = null) => async (dir, log, onLine, { languag
     return await run(['--engine', 'speechify', '--voice', voice.voice]);
   } catch (err) {
     if (!(err instanceof SpeechifyError)) throw err;
-    onAway({ account: [401, 402, 403].includes(err.status) });
+    onAway({ account: [401, 402, 403].includes(err.status), ...(err.billed ? { characters: err.billed } : {}) });
     if (spare) {
       log(`Speechify could not read it (${err.message}), so it is given as it was`);
       return { unread: true };
@@ -2843,6 +2843,7 @@ export class Reels {
             // told at once, not when Peter has read it all: until then the reels after it were lined up for Speechify too, three more
             // of them begun, and twice as many again let in to wait as Peter's line takes. From here on it is one of Peter's
             const onAway = (why) => {
+              letters += why?.characters ?? 0;   // billed for a line that had no voice in it
               this.cannotAway(why);
               if (job.slot === 'away' && !status.spare) job.slot = 'here';
             };
