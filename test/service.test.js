@@ -782,6 +782,19 @@ describe('the reels service', () => {
     assert.equal((await reels.requestVideo(id)).video, 'none', 'not until the voice is recorded');
   });
 
+  it('is ready where its mark in the store will not go just then', async () => {
+    // written ready, and then said to have failed (25 Dec 2026)
+    const store = freshStore(), remove = store.remove.bind(store), said = [];
+    let fails = 1;
+    store.remove = async (key) => { if (fails && key.startsWith('making/')) { fails -= 1; throw new Error('503'); } return remove(key); };
+    const reels = new Reels({ store, record: fakeRecord, video: fakeVideo, log: (l) => said.push(l) });
+    const { id } = await reels.create(tea);
+    await reels.idle();
+    const { state, video } = await reels.status(id);
+    assert.deepEqual([state, video, fails], ['ready', 'ready', 0]);
+    assert.ok(said.some((l) => l.includes('its mark could not be taken away')));
+  });
+
   it('says plainly when recording fails, and logs why', async () => {
     const said = [], failed = [];
     const reels = new Reels({ store: freshStore(), record: async () => { throw new Error('model missing'); }, video: fakeVideo, log: (l) => said.push(l), failed: (why, { title }) => failed.push([why, title]) });

@@ -2040,26 +2040,34 @@ export class Reels {
     await this.put(id, LINES, JSON.stringify(kept.slice(-LINES_KEPT).map(({ made: _, ...one }, i) => (i || !made ? one : { ...one, made }))));
     // whoever asks for it between these two finds every line it says in the recordings, before and after
     await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips: [...clips, ...(old && !says.has(old.text) ? [old] : [])] }));
-    await this.put(id, 'reel.json', JSON.stringify(next));
-    await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips }));
-    for (const name of SAYS_IT_ALL) await this.store.remove(`reels/${id}/${name}`);
+    // from here it says the new line, so the rest is done until the store takes it: left half way, the press after was told that it was done, and the video went
+    // on saying the old one (25 Dec 2026)
+    await this.untilTaken(async () => {
+      await this.put(id, 'reel.json', JSON.stringify(next));
+      await this.put(id, 'audio/manifest.json', JSON.stringify({ ...manifest, clips }));
+      for (const name of SAYS_IT_ALL) await this.store.remove(`reels/${id}/${name}`);
+    });
     const reel = reelFromData(next), clipFor = clipLookup({ clips });
     const changed = (status.changed ?? 0) + 1;
     // each film it had, or was to have, is made again
     const had = FILM_KINDS.filter((kind) => then[kind] && then[kind] !== 'none'), films = !this.videoAfterVoice ? [] : had.length ? had : [ownFilm(status)];
-    await this.update(id, {
+    await this.untilTaken(() => this.update(id, {
       changed, checked: checked ?? undefined, seconds: Math.round(timeline(reel.scenes.map((scene) => narrationMs(scene, clipFor(scene)))).total / 1000),
       ...(status.copy ? { copy: { ...status.copy, changed: true } } : {}),
       // what its end says it taught, where that says what the line did
       ...(taught ? { taught } : {}),
       ...Object.assign({}, ...FILM_KINDS.map((kind) => ({ [kind]: films.includes(kind) ? 'queued' : kind === 'video' ? 'none' : undefined, [FILMS[kind].part]: undefined })))
-    });
-    for (const kind of films) this.enqueue({ id, kind });   // one being drawn as it was is drawn again after (work())
+    }));
+    for (const kind of films) {
+      const inHand = [...this.active].find((job) => job.id === id && job.kind === kind);
+      if (inHand) inHand.again = true;   // one being drawn, or put in the store, as it was is drawn again after (work())
+      else this.enqueue({ id, kind });
+    }
     this.log(`${id}: scene ${number} was ${back ? 'put back as it was' : 'changed'} by whoever made it`);
     const momentLines = await heard, kind = gravest([momentLines.film, ...Object.values(momentLines.lines)]) ?? undefined;
     this.moments.set(id, { ...this.moments.get(id), made: kind });
     if (tellsOfThem(kind)) this.private.add(id);
-    await this.update(id, { momentLines, momentMade: kind });
+    await this.untilTaken(() => this.update(id, { momentLines, momentMade: kind }));
     const moment = makersMoment(this.moment(await this.status(id) ?? { id }), status);
     return now(next, clips, { changed, taught, checked, moment: tellsOfThem(moment) ? moment : null });
   }
@@ -2367,7 +2375,12 @@ export class Reels {
     const making = unfinished(status);
     if (making && !this.removed.has(status.id)) await this.mark(status.id);
     await this.put(status.id, 'status.json', JSON.stringify(status, null, 2));
-    if (!making && this.marked.has(status.id)) await this.unmark(status.id);
+    if (making || !this.marked.has(status.id)) return;
+    // its status is there by now, whatever becomes of its mark: a video that was ready was said to have failed, as its mark would not go just then (25 Dec 2026)
+    await this.unmark(status.id).catch((err) => {
+      this.marked.set(status.id, Promise.resolve());   // asked for again as its status is next written, or by resume()
+      this.log(`${status.id}: its mark could not be taken away just then: ${err.message}`);
+    });
   }
 
   /**
@@ -2930,7 +2943,12 @@ export class Reels {
             return;
           }
           await this.put(id, file, await readFile(out));
-          await this.update(id, { [kind]: 'ready', [drawnPart]: undefined, [asked]: undefined });
+          const done = await this.update(id, { [kind]: 'ready', [drawnPart]: undefined, [asked]: undefined });
+          if (done && done.changed !== status.changed) {   // or as it was put there: it was ready, saying the old line for good (25 Dec 2026)
+            job.again = true;
+            await this.update(id, { [kind]: 'queued' });
+            await this.store.remove(`reels/${id}/${file}`);
+          }
         } catch (err) {
           if (this.removed.has(id)) return;
           this.log(`${id}: video failed: ${err.stack ?? err}`);

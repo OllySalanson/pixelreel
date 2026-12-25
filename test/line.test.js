@@ -284,6 +284,33 @@ describe('a line of a reel changed by whoever made it', () => {
     assert.equal((await one.file(id, 'video.mp4')).toString(), TUESDAY);
   });
 
+  it('throws away a video that was being put in the store as the line was changed, and draws it again', async () => {
+    // looked at just before it was put there, and never after: it was ready, and said the old line for good (25 Dec 2026)
+    const drawn = [], own = new DiskStore(mkdtempSync(join(tmpdir(), 'as-it-lands-'))), put = own.put.bind(own);
+    const one = new Reels({ store: own, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push(said); writeFileSync(out, said); } });
+    let landing = true;
+    own.put = async (key, bytes, ...rest) => { if (landing && key.endsWith('/video.mp4')) { landing = false; await one.change(key.split('/')[1], { scene: 2, say: TUESDAY, was: MONDAY }); } return put(key, bytes, ...rest); };
+    const { id } = await one.create(CAFE, { owned: true });
+    await one.idle();
+    assert.deepEqual(drawn, [MONDAY, TUESDAY]);
+    assert.deepEqual([(await one.file(id, 'video.mp4')).toString(), (await one.status(id)).video], [TUESDAY, 'ready']);
+  });
+
+  it('is done whole though the store fails half way, and never called done where it was not', async () => {
+    const own = new DiskStore(mkdtempSync(join(tmpdir(), 'half-way-'))), put = own.put.bind(own);
+    const one = new Reels({ store: own, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
+      video: async (at, out) => { writeFileSync(out, JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say); } });
+    const { id } = await one.create(CAFE, { owned: true });
+    await one.idle();
+    one.againMs = 5;
+    let fails = 2;
+    own.put = async (key, bytes, ...rest) => { if (fails && key.endsWith('/status.json') && JSON.parse(bytes).changed) { fails -= 1; throw new Error('503'); } return put(key, bytes, ...rest); };
+    assert.equal((await one.change(id, { scene: 2, say: TUESDAY, was: MONDAY })).changed, 1);
+    await one.idle();
+    assert.deepEqual([fails, (await one.status(id)).changed, (await one.file(id, 'video.mp4')).toString()], [0, 1, TUESDAY]);
+  });
+
   it('is in the film made for a phone too, where that is the one the reel has, and no other is made', async () => {
     const drawn = [], one = new Reels({ store, record, picture: async () => Buffer.from('png'), lines: async () => ({ ok: true, kind: '', mend: {} }), log: () => {},
       video: async (at, out, _progress, { upright = false }) => { const said = JSON.parse(readFileSync(join(at, 'reel.json'), 'utf8')).scenes[1].say; drawn.push([upright, said]); writeFileSync(out, said); } });
