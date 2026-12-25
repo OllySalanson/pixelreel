@@ -208,7 +208,7 @@ export class KeepAwake {
           // it has the processor while one of those before is open still: so none is let go of, and no more are asked for
           if (!this.gone) this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand');
           this.gone = true;
-          this.going = this.replaced().finally(() => { this.going = this.holding = null; for (const one of this.open) if (one.late) one.end(); this.#changed(); });
+          this.going = this.replaced().finally(() => { this.going = this.holding = null; for (const one of this.open) if (one.late) setTimeout(one.end, this.longest); this.#changed(); });
           this.#changed();
           return;
         }
@@ -252,6 +252,7 @@ export class KeepAwake {
     this.taken++;
     res.once('close', () => { clearTimeout(timer); this.open.delete(one); });
     this.#changed();
+    this.#look();   // one that comes where nothing is held for is let go of with the work, as any other is
   }
 
   /**
