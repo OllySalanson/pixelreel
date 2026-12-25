@@ -427,8 +427,8 @@ export function startWatching() {
     if (!help || !helpBox) return;
     const now = JSON.stringify(help);
     if (now === helped) return;
-    helped = now;
     helpNow = help;
+    helped = now;
     talks?.hush();   // nobody jokes over who to ring
     if (help.page) {
       official.replaceChildren(...officialParts(help.page));
