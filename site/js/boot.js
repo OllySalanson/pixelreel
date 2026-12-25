@@ -411,7 +411,7 @@
   let kept = null, rests = null;
   const loadsAgain = () => document.querySelector('.reload a')?.focus();
   addEventListener('click', (e) => {
-    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who');
+    const key = e.target?.closest?.('button[data-choose], button[data-open], button[data-reel], button[data-reels], button[data-starter], #mynotes-file, #mynotes-turn, .mynotes-try-one, #munch-ask, #mynotes-make, .today-who, button[data-hear], button[data-accent]');
     if (!key || key.pixelreel) return;
     if (lost || (key === kept && root.dataset.lost)) { loadsAgain(); return; }
     if (key === kept) return;
@@ -423,7 +423,7 @@
     const own = [...key.childNodes], seen = !says?.classList.contains('sr-only');
     key.pixelreelPressed = () => { kept = null; delete key.pixelreelPressed; rests?.(); };
     if (root.dataset.lost) { loadsAgain(); return; }
-    if (key.matches('.btn')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
+    if (key.matches('.btn:not([data-accent])')) {   // one that is a word or two among others blinks instead (site.css): there is no room for more
       Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
       key.replaceChildren('One moment.');
     }

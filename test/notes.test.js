@@ -287,6 +287,7 @@ describe('the box', () => {
     assert.match(css, /\n\.mynotes, \.mynotes-says \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
     // where the bar goes up with the page (a phone on its side), as the parts of the page a link leads to have
     assert.match(css, /\n {2}section\[id\] \{ scroll-margin-top: 0; \}\n {2}\.mynotes, \.mynotes-says \{ scroll-margin-top: 0; \}/);
+    assert.match(readFileSync(new URL('../site/css/house.css', import.meta.url), 'utf8'), /\n@media \(orientation: landscape\) and \(max-height: 500px\) \{ \.house-board \{ scroll-margin-top: 0; \} \}/, 'and the board in How it works, in its own file, as that one has the last word');
   });
 
   it('puts a link back in the home page\'s box as it was, saying nothing of it, when no reel could be made for anyone', () => {

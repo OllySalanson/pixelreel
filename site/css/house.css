@@ -15,7 +15,7 @@ main { --c: 6px; --earth: #6b4a34; --brick: #2a2333; background: #8fd0f5; }
 .house-pigeon { position: absolute; z-index: 1; top: 0; left: calc(var(--c) * 6); width: calc(var(--c) * 30); height: auto; }
 .house-sheet { height: calc(var(--c) * 17); overflow: hidden; background: #fffefa; color: #54575f; border: 3px solid #141b2d; border-bottom: 0; padding: 0.9rem 1.1rem 0; font-family: Georgia, 'Times New Roman', serif; font-size: 0.78rem; line-height: 1.45; letter-spacing: 0; word-spacing: 0; }
 .house-sheet p { max-width: none; margin: 0 0 0.5rem; }
-.house-board { background: #141b2d; border: 6px solid #c98a12; color: #f8f7dd; padding: 0.6rem 1rem 0.8rem; margin-bottom: calc(var(--c) * -3); position: relative; z-index: 1; scroll-margin-top: 6rem; }
+.house-board { background: #141b2d; border: 6px solid #c98a12; color: #f8f7dd; padding: 0.6rem 1rem 0.8rem; margin-bottom: calc(var(--c) * -3); position: relative; z-index: 1; scroll-margin-top: calc(var(--bar, 6rem - var(--u)) + var(--u) - 6rem); }   /* right under the bar, as section[id] in site.css: the bar's room was kept twice, and on a small phone its last row was off the screen */
 .house-board ol { list-style: none; margin: 0; padding: 0; }
 .house-board li + li { border-top: 2px solid #2b3650; }
 .house-board a { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr) auto; column-gap: 0.9rem; align-items: center; padding: 0.4rem 0.3rem 0.45rem 0; color: #f8f7dd; text-decoration: none; }
@@ -120,3 +120,4 @@ main { --focus: #141b2d; }
 @media (min-width: 960.02px) { .floor:is(.floor-check, .floor-voice, .floor-play, .floor-vault) { --focus: #ffffff; } }
 /* a printer leaves the walls out, and pale words with them. Out they go wherever it is asked to print them, too: black words on them would be no better */
 @media print { .house-board, .house, .floor { background: none; } .house-board :is(a, strong, .board-yes), .floor, .house-last { color: #000; } .floor-voices, .house-ground { display: none; } }
+@media (orientation: landscape) and (max-height: 500px) { .house-board { scroll-margin-top: 0; } }   /* a phone on its side, where the bar goes up with the page (site.css): here, as this file comes after that one */
