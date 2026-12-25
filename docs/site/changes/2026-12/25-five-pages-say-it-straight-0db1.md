@@ -9,6 +9,6 @@
 - **Credits says what the last four did,** the phone page says "home screen" on a computer too, and the press page says where the logo and colours are.
 - **The press film is made again:** its captions were in a computer's own letters and not the site's.
 
-| What the picture shows: before, then now |
+| The privacy page on a phone and the delete page on a laptop, before and now |
 | --- |
 | ![The privacy page on a phone, before and now, and the delete page on a laptop, before and now](../../log/2026-12-25-five-pages-say-it-straight-0db1.jpg) |
