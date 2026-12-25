@@ -100,6 +100,8 @@ function shapeOf(line) {
     last: /^\W*(?:\p{L}{1,12}(?: |$)){0,3}$/u.test(line.slice(last.at + last.said.length)) ? sort(last) : ''
   };
 }
+/** The kind of figure `line` begins with, if it does, whatever it ends in: "9 November £65.00 Cancelled for" goes on with "Mill Lane", and the next row begins as it did. */
+const startsWith = (line) => { const [one] = figuresIn(line); return one && /^\W*(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day )?$/i.test(line.slice(0, one.at)) && line.length > one.at + one.said.length ? (/^[£€$]/.test(one.is) ? '£' : /^(?:day|time)/.test(one.is) ? 'day' : '') : ''; };
 /**
  * Which of `lines`, a paper's with no gap between them, are rows of one table: two or more, one under another, that each begin, or each end, with a figure of the same kind. "Cancelled" at the end of one row
  * was shown at the start of the next, and with a narrow page three fines were one sentence (25 Dec 2026). `row` where that is plain, and `doubt` where the lines are as full as the paragraph they stand in is wide,
@@ -123,7 +125,7 @@ function rowsOf(lines) {
   }
   // a row on two lines or more, "Penalty charge for Mill Lane / 9 November £65.00 Cancelled", has nothing alike in the line next to it: the figures come round again further down, and each time something new begins
   for (const [end, anew] of [['last', (i) => /^[\p{Lu}\d]/u.test(lines[i + 1] ?? 'A')], ['first', (i) => i === 0 || !(RUNS_ON.test(lines[i - 1]) || /day$/i.test(lines[i - 1]))]]) for (const kind of ['£', 'day']) {
-    const those = shapes.flatMap((shape, i) => (shape[end] === kind && !kinds[i] && anew(i) ? [i] : []));
+    const those = lines.flatMap((line, i) => ((end === 'first' ? startsWith(line) : shapes[i].last) === kind && !kinds[i] && anew(i) ? [i] : []));
     if (those.length > 1) for (const i of those) kinds[i] ||= end === 'last' ? 'ends' : 'begins';   // nothing is shown of what would run on past it (linesOf)
   }
   return kinds;
