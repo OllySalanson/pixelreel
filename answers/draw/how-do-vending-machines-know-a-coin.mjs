@@ -3,7 +3,7 @@ export const question = 'How do vending machines know a coin?', title = 'THE COI
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'Most don\'t go by the picture on a coin. They measure its size and metal, and check them against a genuine coin.',
-  'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it falls straight through to the tray.',
+  'A coin too wide or too thick won\'t fit the slot, and one too small can drop straight to the tray. The right size rolls on.',
   'Then it rolls past an electrical sensor, rather like a metal detector at the beach. Its metal makes tiny swirling currents, strong or weak by type.',
   'The machine compares that pattern with its stored pattern for each coin it accepts. A close match means the size and metal are right together.',
   'If they match, it adds the value and unlocks your drink. If they don\'t, it drops the coin into the return cup below.',

@@ -3,10 +3,10 @@ export const question = 'How do touchscreens feel your finger?', title = 'TOUCHS
 /** The line said over each scene, and about how long it lasts in seconds. */
 export const says = [
   'Touchscreens feel your finger because your body completes a tiny electric circuit. The screen notices where that circuit changes.',
-  'Just under the glass, a layer holds a faint charge spread evenly across the screen. Nothing moves until you arrive.',
+  'Just under the glass, a grid of see-through wires holds a faint charge. The phone checks it again and again, many times a second.',
   'Your body carries electricity easily, unlike dry air. So as your finger comes close, the charge under the glass feels its pull.',
   'Touch the glass, and your finger pulls hardest, straight through it, like a magnet through paper. The charge at that spot dips slightly.',
-  'Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched.',
+  'Tiny wires read that dip across the grid and pinpoint the spot. So the phone knows exactly where you touched.',
   "Thick gloves don't work, because they hold your finger too far away to pull on the charge. A special stylus pulls just as a finger does.",
   'So every tap pulls on a tiny charge at one spot. The screen simply reports where that was.'
 ];
@@ -396,8 +396,13 @@ export function draw(scene, t, px) {
     const cam = ob(0.085, 0.5, 39);
     px.rect(R(cam[0]) - 1, R(cam[1]), 3, 2, K);
     if (l > 0.02 && l < 0.95) rim(ly, "#5b8fd0");
-    // the charge, spread evenly, and then quite still
-    const sweep = px.ease(0.3, 0.58) * 1.1;
+    // a grid of wires, a charge at every crossing, and the phone reading one wire after another for as long as it is on
+    const sweep = px.ease(0.3, 0.58) * 1.1, wire = (u, v, u2, v2, c) => { const [ax, ay] = ob(u, v, ly), [bx, by] = ob(u2, v2, ly); crease(R(ax), R(ay), R(bx), R(by), c); };
+    if (l > 0.6) {
+      const read = t > 0.6 ? Math.floor(S * 4) % 10 : -1;
+      for (let i = 0; i < 10; i++) wire(0.065 + i * 0.094, 0.1, 0.065 + i * 0.094, 0.93, i === read ? RING : "#4a7fc0");
+      for (let j = 0; j < 4; j++) { const [x, y] = ob(0.04, (2 + j * 3) / 13, ly); px.rect(R(x), R(y), 64, 1, "#7fb0e0"); }
+    }
     for (let j = 0; j < 4; j++)
       for (let i = 0; i < 10; i++) {
         const u = 0.065 + i * 0.094, v = (2 + j * 3) / 13;

@@ -402,7 +402,7 @@ export const MENDS = [
   { was: 'A fake email rushes you before you check who sent it. That rush is the biggest warning sign.',
     say: 'A fake email rushes you before you check who sent it. That rush is one of the surest warning signs.' },
   { was: 'If you already clicked or paid, contact your bank or card provider straight away. Otherwise, delete it, and warn anyone it pretended to be.',
-    say: 'If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it.',
+    say: 'If you already clicked or paid, ring your bank straight away, change any password you typed, and report it. If not, still report it, then delete it.',
     caption: 'Clicked or paid? Ring your bank straight away.' },
 
   // why do you walk in and forget why: most people, now and then; whoever keeps having trouble with their memory is told whom to ask (NHS)
@@ -442,7 +442,7 @@ export const MENDS = [
   { was: 'It doesn\'t recognise a coin by its picture. Vending machines measure its size and metal, checking them against a genuine coin.',
     say: 'Most don\'t go by the picture on a coin. They measure its size and metal, and check them against a genuine coin.' },
   { was: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it is pushed straight back out.',
-    say: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it falls straight through to the tray.' },
+    say: 'A coin too wide or too thick won\'t fit the slot, and one too small can drop straight to the tray. The right size rolls on.' },
   { was: 'That\'s why a washer or foreign coin is rejected, even when the slot fits. Looking right isn\'t enough; it has to measure right too.',
     say: 'That\'s why a washer or foreign coin is nearly always turned down, even when the slot fits. Looking right isn\'t enough; it has to measure right too.', caption: 'Most washers and foreign coins fail the test.' },
   // how does a video call cross the ocean: a very few go by satellite (TeleGeography)
@@ -465,7 +465,29 @@ export const MENDS = [
     say: 'If you can, pay more than the minimum, and on time. If you can\'t, a debt charity will help you for free, and the sooner you ask, the easier it is.', caption: 'Can\'t pay? A debt charity helps for free.' },
   // decaf's third line as it was put right first: somebody's copy of the reel may say it so
   { was: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose only their caffeine.',
-    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.' }
+    say: 'The Swiss Water way runs that water through charcoal, which traps the caffeine but lets the flavour stay. Fresh beans soaked in it lose little but their caffeine.' },
+
+  // how do you spot a fake email: the whole address can be made up too (Which?), and it is whoever lost money who is asked first of all to report it (NCSC)
+  { was: 'Check the sender\'s full address, not just the friendly name. Odd letters at the end, like a forged return address, give it away.',
+    say: 'Check the sender\'s full address, not just the friendly name. Odd letters at the end are a bad sign, but even an address that looks right can be faked.', caption: 'The friendly name can hide the real address.' },
+  { was: 'If you already clicked or paid, ring your bank straight away, and change any password you typed. If not, report it, then delete it.',
+    say: 'If you already clicked or paid, ring your bank straight away, change any password you typed, and report it. If not, still report it, then delete it.' },
+
+  // how do vending machines know a coin: one too big never goes in, and only one too small drops through (US patents 4,726,457 and 4,126,217)
+  { was: 'Narrow guides feel the coin as it drops in. Too wide, too thick or too small, and it falls straight through to the tray.',
+    say: 'A coin too wide or too thick won\'t fit the slot, and one too small can drop straight to the tray. The right size rolls on.', caption: 'Its size is checked first.' },
+
+  // how do touchscreens feel your finger: a phone has a grid of wires, read over and over, and not one still layer (Wikipedia, on capacitive sensing)
+  { was: 'Just under the glass, a layer holds a faint charge spread evenly across the screen. Nothing moves until you arrive.',
+    say: 'Just under the glass, a grid of see-through wires holds a faint charge. The phone checks it again and again, many times a second.', caption: 'A grid of wires sits under the glass.' },
+  { was: 'Tiny wires read that dip across the layer and pinpoint the spot. So the phone knows exactly where you touched.',
+    say: 'Tiny wires read that dip across the grid and pinpoint the spot. So the phone knows exactly where you touched.' },
+
+  // how do the holes get into Swiss cheese: most of the gas gets out, and what stays gathers at specks of hay (Agroscope, the Swiss government's food scientists)
+  { was: 'Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. That gas has nowhere to go.',
+    say: 'Bacteria feed on the cheese as it rests, giving off carbon dioxide gas. Some of it leaks out, but a lot stays inside.' },
+  { was: 'Small pockets of gas form, like bubbles rising in bread dough. Inside the firm wheel, they cannot drift away.',
+    say: 'Small pockets of gas grow around tiny specks left from the milk, such as hay dust. More specks make more holes.', title: 'Tiny specks', caption: 'Gas gathers around tiny specks from the milk.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();
