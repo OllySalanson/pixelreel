@@ -361,11 +361,53 @@ function calendarAt(day) {
   return open;
 }
 
-/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day. */
+const HOURS = ['twelve', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'], PAST = { quarter: 15, half: 30, five: 5, ten: 10, twenty: 20, 'twenty five': 25, 'twenty-five': 25 };
+const HOUR = `(1[0-9]|2[0-3]|0?[0-9]|${HOURS.join('|')})`, ALONE = '(?:^|[^\\w£$€.,:])';
+/** The ways a time is said, each with its hour and its minutes in what it finds. */
+const TIMES = [
+  [`\\b(half|quarter|five|ten|twenty(?:[ -]five)?) (past|to) ${HOUR}\\b`, ([, some, way, next]) => [next, (way === 'to' ? -1 : 1) * PAST[some]]],
+  [`${ALONE}(\\d{1,2}):([0-5]\\d)(?![\\d:])`, ([, h, m]) => [h, m]],
+  [`${ALONE}(\\d{1,2})\\.([0-5]\\d) ?[ap]\\.?m\\b`, ([, h, m]) => [h, m]],
+  [`${ALONE}${HOUR}(?: ?[ap]\\.?m\\b| ?o'clock\\b)`, ([, h]) => [h, 0]],
+  [`\\b(?:at|by|from|until|till|before|opens|shuts|closes|starts|ends) ${HOUR}(?=[,;!?]|\\.?$)`, ([, h]) => [h, 0]],
+  ['\\b(?:noon|midday|midnight)\\b', () => [0, 0]]
+].map(([says, read]) => [new RegExp(says), read]);
+
+/** The one time of day a label names ("7am", "At seven", "Quarter to nine", "19:30"), as minutes past twelve on the clock's face, or null: "4 hours" and "Up to a day" name none, "9am to 5pm" more than one. */
+export function timeNamed(label) {
+  const text = String(label ?? '').toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
+  for (const [says, read] of TIMES) {
+    const found = says.exec(text);
+    if (!found) continue;
+    const rest = text.replace(found[0], ' , '), [h, m] = read(found);
+    if (/\d/.test(rest) || TIMES.some(([another]) => another.test(rest))) return null;
+    const at = (/^\d/.test(h) || h === 0 ? Number(h) : HOURS.indexOf(h)) * 60 + Number(m);
+    return at < 24 * 60 ? (at + 720) % 720 : null;
+  }
+  return null;
+}
+
+const CLOCKS = new Map();
+/** A clock's drawing with its hands at `at` minutes past twelve: every clock said three, over "At seven" too. The library's and the icon's, made once for each time. */
+export function clockAt({ rows, colours = null }, at) {
+  const kept = `${rows.length} ${at}`;
+  if (CLOCKS.has(kept)) return CLOCKS.get(kept);
+  const faces = rows.map((row) => row.replace(/^(\.*k+)(.*?)(k+\.*)$/, (_, edge, face, far) => `${edge}${face.replace(/k/g, 'w')}${far}`).split(''));
+  const y0 = Math.floor((rows.length - 1) / 2), x0 = Math.floor((rows[0].length - 1) / 2), long = y0 - 2;
+  for (const [turn, far] of [[(at % 60) / 60, long], [at / 720, long - 0.6]]) {
+    for (let r = 0; r <= far; r += 0.2) faces[Math.round(y0 - r * Math.cos(turn * 2 * Math.PI))][Math.round(x0 + r * Math.sin(turn * 2 * Math.PI))] = 'k';
+  }
+  CLOCKS.set(kept, { colours, rows: faces.map((row) => row.join('')) });
+  return CLOCKS.get(kept);
+}
+
+/** What a thing on a stage is drawn from: the thing's own rows, or the reel's drawing of that name, the library's or an icon's; and a calendar with a date for its label shows that day, and a clock with a time for its label that time. */
 const thingDrawing = (th, drawn) => {
   if (Array.isArray(th.rows)) return { rows: th.rows, colours: th.colours ?? null };
   const day = th.is === 'calendar' && !th.flip && !Object.hasOwn(drawn ?? {}, 'calendar') ? dayNamed(th.label) : null;
-  return day ? calendarAt(day) : drawingFor(th, drawn);
+  if (day) return calendarAt(day);
+  const at = th.is === 'clock' && !th.flip && !Object.hasOwn(drawn ?? {}, 'clock') ? timeNamed(th.label) : null;
+  return at === null ? drawingFor(th, drawn) : clockAt(THINGS.clock, at);
 };
 const MOVE_KEYS = ['do', 'cue', 'at', 'who', 'what', 'from', 'to', 'on', 'count', 'with', 'text', 'before', 'after', 'again', 'wears', 'label'];
 
