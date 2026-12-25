@@ -1,4 +1,4 @@
-/* One question a day, over the wall on the examples page (service/today.mjs, today.js): three stand under a lamp each against a wall with lines to measure them by, as they do
+/* One question a day, over the wall on the front page and the examples page (service/today.mjs, today.js): three stand under a lamp each against a wall with lines to measure them by, as they do
    where a question is sent on (guess.js), and yesterday's and tomorrow's stand beside them */
 .today { padding-bottom: 0; }
 .asked-cut > .today[hidden] { display: none; }   /* its script was lost (examples.js) */
@@ -84,6 +84,7 @@
   .asked-wall > .today-now:only-child { grid-area: 1 / 1 / auto / -1; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
   .today-now:only-child > .today-board { border: 0; border-right: 4px solid #ffcc4d; padding: 1.5rem 1.5rem 0 max(var(--gutter), (100cqi - var(--page)) / 2); }
   .today-now:only-child h2 { font-size: min(3.5rem, 3.9cqi); }
+  .today-now:only-child .today-who > span { font-size: min(1.1875rem, (50cqi / 3 - 1.4rem) / (var(--longest) + var(--airy))); }   /* the three have half of it here: sized for the whole, "Electricity" was cut in two in the widest letters */
 }
 @container asked (min-width: 100rem) { .asked-wall > .today-now:not(:only-child) { grid-column: 1 / span 5; } .asked-wall > :is(.today-was, .today-next) { grid-column: span 3; } }
 @container asked (max-width: 19rem) { .today-board { grid-template-columns: minmax(0, 1fr); } .today-about { display: none; } }

@@ -1,4 +1,4 @@
-// The question of the day on the examples page (service/today.mjs): press one of the three, the lamp goes along them and stops at whoever did it, and the way to hear
+// The question of the day, on the front page and the examples page (service/today.mjs): press one of the three, the lamp goes along them and stops at whoever did it, and the way to hear
 // why comes in the place of their names. Which was pressed is kept in this tab alone, so that coming back from the answer it is still answered.
 import { calm } from './calm.js';
 import { backWhen } from './given.js';
@@ -80,10 +80,15 @@ export function keepsToday(wall, { storage = tabStorage(), now = Date.now, again
   if (came !== 'reload') look();
 }
 
-/** The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. */
+/**
+ * The day's own three put in the place of `wall`'s, from the page asked for again: the front page is not loaded afresh, as somebody may have a letter in its box. The day's own question is not
+ * on the wall under it, where another stands for it: that one goes with it, or on some days the new question stood twice.
+ */
 export async function freshToday(wall, { ask = (url) => fetch(url, { cache: 'no-cache' }), read = (html) => new DOMParser().parseFromString(html, 'text/html') } = {}) {
   const res = await ask('/').catch(() => null), now = res?.ok ? read(await res.text()).querySelector('.asked-wall.today') : null;
   if (!now || now.dataset.day === wall.dataset.day) return false;
+  const under = [...now.nextElementSibling?.children ?? []], asked = (li) => li.querySelector('[data-asked]')?.dataset.asked;
+  [...wall.nextElementSibling?.children ?? []].forEach((li, i) => { if (under[i] && asked(li) !== asked(under[i])) li.replaceWith(under[i]); });
   wall.replaceChildren(...now.children);
   wall.dataset.day = now.dataset.day;
   startToday(wall);
@@ -95,5 +100,7 @@ const wall = globalThis.document?.querySelector('.asked-wall.today');
 if (wall) {
   startToday(wall);
   saysWhen(wall);
-  keepsToday(wall, wall.closest('.asked-cut') ? { again: () => freshToday(wall) } : {});
+  // the front page is not loaded again, so when it last asked is kept for as long as it is open: in the tab's own place it was the examples page's too, and a browser that keeps nothing never asked
+  const asks = new Map();
+  keepsToday(wall, wall.closest('.asked-cut') ? { storage: { getItem: (name) => asks.get(name) ?? null, setItem: (name, at) => asks.set(name, at) }, again: () => freshToday(wall) } : {});
 }

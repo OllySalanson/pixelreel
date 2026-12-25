@@ -1,5 +1,5 @@
-// One question a day, over the wall of them on the examples page: three stand in a line-up, one of them did it, and a press on any says who. Beside it
-// yesterday's, answered, and tomorrow's, still in the dark: what the wall lacked was a reason to come back to it (25 Dec 2026). Everybody has the same one on the
+// One question a day, over the wall of them on the front page and the examples page: three stand in a line-up, one of them did it, and a press on any says who. On the
+// examples page yesterday's is beside it, answered, and tomorrow's, still in the dark: what the wall lacked was a reason to come back to it (25 Dec 2026). Everybody has the same one on the
 // same day, from midnight in London, so that two people can talk of it.
 import { drawingOf } from '../src/stage.js';
 import { saidOf } from '../site/js/guess.js';

@@ -93,7 +93,7 @@ export function cutHtml({ lasts = null, today = '', besides = [] } = {}) {
   ${today}`}
   <ul class="asked-wall">
     ${films.join('\n    ')}
-    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
+    <li class="asked-big asked-yours asked-rest"><a href="/examples"><span class="asked-line">And ${onWall() - ON_FRONT.length - besides.length} more.</span><strong class="btn btn-gold">See them all</strong></a></li>
   </ul>
   <script type="module" src="/site/js/examples.js"></script>
   <div class="wrap">
