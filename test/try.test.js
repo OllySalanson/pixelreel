@@ -497,6 +497,10 @@ describe('the writer', () => {
     await write(words('what does https://example.com/story say about tea?'));
     assert.deepEqual(client.asked[2].tools, page);
     assert.match(client.asked[2].messages[0].content, /what does https:\/\/example\.com\/story say about tea\?\n\n\(Today is /);
+    // and none of our own site's, which the service reads
+    const other = fakeClient(reply(JSON.stringify(tea)));
+    await createWriter({ client: other, own: 'ours.example' })(words('https://example.com/story'));
+    assert.deepEqual(other.asked[0].tools, [{ ...page[0], blocked_domains: ['ours.example'] }]);
   });
 
   /** The page reader as a request that names `pages` pages is given it. */

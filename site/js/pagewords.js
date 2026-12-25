@@ -213,9 +213,9 @@ export const rowOf = (cells) => (cells.length < 2 || cells.some(laidOut) ? null
  * page's words: { title, text, signIn }, a line to a paragraph, a heading begun with "# ", a list's items with "- " or their number, a
  * table's row on a line with bars between its cells. The page's own <main> or <article> where it has one with enough in
  * it, else all of it; without its menus, its footer, anything hidden, or its scripts. `signIn` says it asks for a
- * password. Throws TooDeep for a page whose elements stand deeper than DEEPEST.
+ * password. Throws TooDeep for a page whose elements stand deeper than DEEPEST. `leaves(attribs)` says which elements more are left out.
  */
-export function pageReader() {
+export function pageReader({ leaves = () => false } = {}) {
   let sum = null;   // the sum being read, if one is
   const opened = [], lines = [], lists = [], held = [];   // held: what is raised or crossed out, until it ends
   const rows = [];   // of the tables being read, each { cells: [{ at, alt }] }, `at` its first line
@@ -259,7 +259,7 @@ export function pageReader() {
       // a tick or a cross that is a picture is all its cell says
       const cell = !dropped && !unseen(attribs) && rows.at(-1)?.cells.at(-1), pictured = cell && (name === 'img' ? attribs.alt : (name === 'svg' || attribs.role === 'img') && attribs['aria-label']);
       if (pictured) cell.alt ||= tidy(pictured);
-      const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || (unseen(attribs) && name !== 'body' && name !== 'html');
+      const drop = NEVER.has(name) || NEVER_ROLES.has(attribs.role) || (name === 'header' && !main) || ((unseen(attribs) || leaves(attribs)) && name !== 'body' && name !== 'html');
       const one = { name, drop, main: isMain, link: name === 'a', line: !INLINE.has(name), held: !drop && !dropped && holds(how, held) };
       opened.push(one);
       if (name === 'input' && attribs.type === 'password') signIn = true;

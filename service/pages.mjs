@@ -221,10 +221,11 @@ export async function fetchPage(address, { lookup = lookUp, ask = askAt, timeout
 
 /**
  * The readable words of a page's HTML: { title, text, signIn }, by the rules a page saved as a file is read by in the
- * browser too (pageReader in site/js/pagewords.js). Throws a PageError for a page made to be slow to read.
+ * browser too (pageReader in site/js/pagewords.js). Throws a PageError for a page made to be slow to read. A page of our `own` goes without what it
+ * marks as not to be shown elsewhere (data-nosnippet); another site may mark all it says so, to be left out of a search's results.
  */
-export function wordsOfPage(html) {
-  const reader = pageReader();
+export function wordsOfPage(html, { own = false } = {}) {
+  const reader = pageReader(own ? { leaves: (attribs) => 'data-nosnippet' in attribs } : {});
   try {
     const parser = new Parser({
       onopentag: (name, attribs) => reader.open(name, attribs),
@@ -242,16 +243,25 @@ export function wordsOfPage(html) {
 
 /**
  * Reads the page at `address` for the writer: { link, site, title, text, more }, its words no more than PAGE_MOST letters
- * (`more` says there were more). Throws a PageError if it cannot be fetched (fetchPage), or has fewer than WORDS_LEAST words.
+ * (`more` says there were more). `own` is our own site's name (ownName), if it has one. Throws a PageError if it cannot be fetched (fetchPage), or has fewer than WORDS_LEAST words.
  */
-export async function readPage(address, options = {}) {
+export async function readPage(address, { own = null, ...options } = {}) {
   const { url, type, words } = await fetchPage(address, options);
-  const { title, text, signIn = false } = type === 'text/plain' ? { title: '', text: words.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() } : wordsOfPage(words);
+  const { title, text, signIn = false } = type === 'text/plain' ? { title: '', text: words.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim() } : wordsOfPage(words, { own: isOf(hostOf(new URL(url)), own) });
   const long = (text.match(/[\p{L}\p{N}]+/gu) ?? []).length;
   if (long < WORDS_LEAST) throw new PageError('too few words');
   if (signIn && long < WORDS_LEAST * 3) throw new PageError('it asks for signing in');   // a long page may have a box to sign in as well
   return { link: address, site: new URL(url).hostname.replace(/^www\./, ''), title, text: firstPart(text, PAGE_MOST), more: text.length > PAGE_MOST };
 }
+
+/** The name of our own site from the address people reach it at, or null for one that only this computer has. */
+export function ownName(baseUrl) {
+  const host = URL.canParse(baseUrl ?? '') ? hostOf(new URL(baseUrl)) : '';
+  return /^(?!www\.)[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}$/i.test(host.replace(/^www\./, '')) ? host.replace(/^www\./, '').toLowerCase() : null;
+}
+
+/** Whether `host` is the site called `name`, or one of its own. */
+const isOf = (host, name) => Boolean(name) && (host.toLowerCase() === name || host.toLowerCase().endsWith(`.${name}`));
 
 /** The line of dashes a page's words are given between. */
 const EDGE = '----------';

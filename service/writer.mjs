@@ -662,6 +662,7 @@ export const turnedAway = (err) => err instanceof Anthropic().APIError && (err.s
  * reel from it, its searches counted in `searches` as Claude's are; a question about somebody's health, money or rights (CAREFUL), one there
  * are no searches left for, one nothing is found for, and a reel that names none of the pages found are still given up to Claude.
  * `onLookUp()` is told as the looking up begins.
+ * `own`, our own site's name (ownName in pages.mjs), is one whose pages Claude is not to open for itself.
  * Such a writer cannot open a page either: with `readPage` (pages.mjs) the pages a request names are read here and
  * given to it as words (write.reads says so), and one that cannot be read throws its PageError, for Claude to read instead;
  * nor can it be given a PDF: with `readPdf` (pdf.mjs) it may write from a file (write.files says so), a PDF's words read here, and one
@@ -676,7 +677,7 @@ export const turnedAway = (err) => err instanceof Anthropic().APIError && (err.s
  * `draws` is whether a picture the bank lacks is drawn while the reel is recorded (PIXELREEL_DRAW=1): only then is a writer told that any it lacks is drawn.
  * `onKept(told)` is told what a reply was told, each time that was kept to hand for an hour (refresh.mjs).
  */
-export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', draws = false, log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
+export function createWriter({ client = null, model = 'claude-sonnet-5-5', effort = 'low', maxInputTokens = 50_000, pictures = 'stage', draws = false, log = () => {}, get = globalThis.fetch, searches = null, now = () => Date.now(), handsOver = false, leaves = [], readPage = null, own = null, readPdf = null, lookUp = null, hints = null, thin = pictures === 'cards' ? null : thinness, padded = pictures === 'cards' ? null : padding, firstWithin = CLAUDE_FIRST_SCENE_MS, gapWithin = CLAUDE_SCENE_GAP_MS, onKept = () => {} } = {}) {
   client ??= claudeClient({ timeout: 120_000, maxRetries: 1 });
   /** Runs one call to the Claude API. What goes wrong before Claude has read anything is told to the visitor in plain words, and costs them nothing. */
   const call = async (run) => {
@@ -796,7 +797,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       // as many pages as were named, at most PAGES_MOST, and no more of each than pageTokens: this bounds what a single request can cost.
       // Only a request that names a page may read one, so nothing in a document can send Claude off to fetch.
       // What a turn carried on after a pause has fetched already is not fetched again.
-      ...(pages ? [{ type: PAGE_READER, name: 'web_fetch', max_uses: Math.max(1, pages - fetches), max_content_tokens: pageTokens(pages) }] : []),
+      ...(pages ? [{ type: PAGE_READER, name: 'web_fetch', max_uses: Math.max(1, pages - fetches), max_content_tokens: pageTokens(pages), ...(own ? { blocked_domains: [own] } : {}) }] : []),   // a page of our own is read here alone (readPage)
       // no more searches than were held for this reel: what a turn carried on after a pause has made already is not made again
       ...(search === 'on' ? [{ type: SEARCHER, name: 'web_search', max_uses: Math.max(1, taken - made), ...searchedFrom(source.where) }] : [])
     ];
