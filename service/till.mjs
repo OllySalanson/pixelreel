@@ -286,9 +286,12 @@ export class Till {
   /**
    * Lets go of every bill of subscription `id` not paid yet, so that none ever can be. Once its plan has ended Stripe tries the card for one no more, but
    * leaves it open, to be paid on its own page, where Stripe's emails lead and a bank asks its yes (card). Tried on its practice side, 24 Dec 2026.
+   * A month's bill is a draft for the hour after that month begins, which only one made final can be let go of from: made so without asking the card.
    */
   async #letGo(id) {
     try {
+      const { data: drafts } = await this.stripe('GET', 'invoices', { subscription: id, status: 'draft' });
+      for (const bill of drafts) await this.stripe('POST', `invoices/${bill.id}/finalize`, { auto_advance: false }).catch((err) => { if (err.unanswered) throw err; this.log(`till: a draft of ${id} was not made final: ${err.message}`); });   // it may be so already, by itself
       const { data: bills } = await this.stripe('GET', 'invoices', { subscription: id, status: 'open' });
       for (const bill of bills) await this.stripe('POST', `invoices/${bill.id}/void`);
     } catch (err) {
@@ -339,7 +342,7 @@ export class Till {
     let sub = await this.#subscription(subscription);
     const id = sub.metadata?.account;
     if (!/^[A-Za-z0-9_-]{32}$/.test(id ?? '')) { this.log(`till: ${sub.id} is not one of this website's`); return null; }
-    if (!isLive(sub) && sub.latest_invoice?.status === 'open') await this.#letGo(sub.id);   // ended by Stripe itself, once it had tried the card enough, or by its seller there
+    if (!isLive(sub) && ['draft', 'open'].includes(sub.latest_invoice?.status)) await this.#letGo(sub.id);   // ended by Stripe itself, once it had tried the card enough, or by its seller there
     for (let tries = 0; tries < 8; tries++) {
       const found = await this.db.get(`accounts/${id}`), was = found?.data.pay ?? null;
       sub = await this.#subscription(subscription);
@@ -516,16 +519,18 @@ export class Till {
     if (!offer) return { today: null, at: null, card: null };
     const card = this.#cardOf(pay.sub);
     const sub = await this.#subscription(pay.sub), at = Math.floor(this.now() / 1000);
+    if (sub.latest_invoice?.status === 'draft') throw new Refused(409, TILL_SAYS.soon);
     return { today: priceSays(offer.amount - leftOf(sub, at), offer.currency), at, card: lastFour(await card) };
   }
 
   /**
    * Moves whoever pays `pay` to the dearer `offer`, now, for the sum worked out `at` (sum) and no other: a new month at its price, less what
-   * is left of the old one, as a line of its own. Stripe would work that out itself, but only for the moment it is asked, and refuses to be told
+   * is left of the old one, as a line of its own, and never in the hour before the old one's own bill is paid, which would be taken as well. Stripe would work that out itself, but only for the moment it is asked, and refuses to be told
    * another where a new month begins (`proration_date`), so a page read for a minute could take a penny more than it said. A card refused leaves all as it was.
    */
   async #dearer(id, pay, offer, at) {
     const sub = await this.#subscription(pay.sub), item = sub.items.data[0], now = Math.floor(this.now() / 1000);
+    if (sub.latest_invoice?.status === 'draft') throw new Refused(409, TILL_SAYS.soon);
     // the sum they said yes to is out of date: a while ago, or in a month that has ended since. Or none was said
     if (!(Number.isInteger(at) && at <= now + 60 && now - at < SUM_S && at >= item.current_period_start)) throw new Refused(409, TILL_SAYS.old, { changed: true });
     const left = leftOf(sub, at), move = {
@@ -568,13 +573,16 @@ export class Till {
     return { bank };
   }
 
-  /** Stops what `account` pays: no more is taken, and the month paid for is kept to its end. A month its card never paid for ends now. */
+  /**
+   * Stops what `account` pays: no more is taken, and the month paid for is kept to its end. A month not paid for ends now: its card never paid, or it began less than an hour ago
+   * and its bill is a draft, which was taken all the same from somebody just told that nothing more would be (25 Dec 2026).
+   */
   async stop(account) {
     if (!this.#paying(account)) throw new Refused(409, TILL_SAYS.none);
-    const { sub, state } = account.pay;
-    if (state === 'late') await this.#letGo(sub);
+    const { sub } = account.pay, owed = account.pay.state === 'late' || (await this.#subscription(sub)).latest_invoice?.status === 'draft';   // never one only open: a dearer plan's, which waits on their bank
+    if (owed) await this.#letGo(sub);
     // one whose month was paid after all, on the bill's own page a moment ago, has that month, as anybody who stops does
-    if (state === 'late' && (await this.#subscription(sub)).latest_invoice?.status !== 'paid') await this.#end(sub);
+    if (owed && (await this.#subscription(sub)).latest_invoice?.status !== 'paid') await this.#end(sub);
     else await this.stripe('POST', `subscriptions/${sub}`, { cancel_at_period_end: true });
     return this.apply(sub);
   }
