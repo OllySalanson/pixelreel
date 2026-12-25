@@ -369,7 +369,7 @@ export const failedSays = (error, { paused = false, kept = false, givenBack = fa
  * What the box beside a reel still being made says when Enter is pressed in it: Make it is out of sight until the reel can
  * be followed (site.css), and Enter pressed nothing, saying nothing (whole-jobs bug hunt, 12 Dec 2026, Sam). Its words stay.
  */
-export const WAIT_SAYS = 'This reel is still being made. Ask once it is done.';
+export const WAIT_SAYS = 'The end of this reel is still being made. Press again in a moment.';
 
 /** Where a page with no things to try sends the visitor for the reels that are ready: the home page's box, offering them (startMaking). */
 export const READY_HREF = '/#ready';
