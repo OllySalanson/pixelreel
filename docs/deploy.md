@@ -803,9 +803,12 @@ To make sure:
   backup [--of namehero]` makes one and checks it holds every note; `npm run deploy` makes one of
   Pixel Reel's before every deploy. `npm run bottles-safe -- list [--of namehero]` lists them.
   Make one of NameHero's before changing anything there.
-- **A check that nothing has gone**: every note in the last backup must still be listed by the
-  service. `npm run bottles-safe -- check` says `LOST: ...` for any that is not, with the command
-  that puts it back. `npm run deploy` checks that the new version lists every note the old one
+- **A check that nothing has gone**: every note ever backed up must still be listed by the
+  service. They are in `kept.txt` beside the backups (`namehero/kept.txt` for NameHero's), each with
+  the newest backup that has it, written once a backup is whole. `npm run bottles-safe -- check` says
+  `LOST: ...` for any that is not listed, with the command that puts it back, and goes on saying so
+  until it is back, however many backups are made meanwhile. A note somebody asks us to delete goes
+  from the backups and from that file too. `npm run deploy` checks that the new version lists every note the old one
   did, and stops before deploying if a note is already lost.
 - **Once a day**: `npm run bottles-safe -- daily` (run every hour or so by a watch) does both
   places: a backup when the last is a day old, and the check; it prints only when a note is lost

@@ -1,7 +1,7 @@
 // Keeping Message in a Bottle's notes safe (scripts/bottles-safe.mjs): backups, the check that no
 // note kept before has gone, and putting back what has, with gcloud and the service stood in for.
 import assert from 'node:assert/strict';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -19,6 +19,8 @@ function stand(kept, backups = {}, name = 'pixelreel') {
     liveNotes: () => noteIds([...files.place].join('\n')),
     backupNotes: (stamp) => noteIds([...(files.backups[stamp] ?? [])].join('\n')),
     copy: (stamp) => { files.backups[stamp] = new Set(files.place); },
+    kept: () => new Map(files.kept),
+    keep: (notes) => { files.kept = [...notes]; },
     putBack: (stamp) => { for (const f of files.backups[stamp]) files.place.add(f); }
   };
   return { files, store };
@@ -83,6 +85,31 @@ describe('keeping the notes safe', () => {
     assert.equal((await run(['restore', '20261101-000000', '--of', 'namehero'])).code, 1, 'no such backup');
   });
 
+  it('goes on saying a note is lost once later backups are without it, by the one that has it, until it is back', async () => {
+    const t = stand([A, B, C]), run = tool(t), at = (time) => Date.parse(`2026-11-${time}Z`);
+    await run(['backup'], at('27T09:30:00'));
+    t.files.place.delete(`bottles/${B}/note.json`);
+    assert.equal((await run(['backup'], at('28T10:00:00'))).code, 1, 'said as the next backup is made');
+    t.files.place.delete(`bottles/${C}/note.json`);
+    assert.equal((await run(['daily'], at('29T11:00:00'))).code, 1);
+    const said = await run(['check']);
+    assert.equal(said.code, 1);
+    assert.deepEqual(said.text.split('\n').filter((line) => /^LOST/.test(line)).map((line) => /backup of (\S+) .*: (\S+)$/.exec(line).slice(1)), [['20261127-093000', B], ['20261128-100000', C]]);
+    await run(['restore', '20261127-093000']);
+    assert.match((await run(['check'])).text, /^Every note in pixelreel's backup of 20261129-110000 is kept \(3 kept now\)\.$/);
+  });
+
+  it('is not misled by a backup that was cut off part way', async () => {
+    const t = stand([A, B, C]), run = tool(t);
+    await run(['backup']);
+    t.store.copy = (stamp) => { t.files.backups[stamp] = new Set([`bottles/${A}/note.json`]); throw new Error('the connection was lost'); };
+    assert.equal((await run(['backup'], Date.parse('2026-11-27T12:00:00Z'))).code, 1);
+    t.files.place.delete(`bottles/${C}/note.json`);
+    const said = await run(['check']);
+    assert.equal(said.code, 1);
+    assert.match(said.text, new RegExp(`^LOST: 1 note in pixelreel's backup of 20261127-093000 .*: ${C}\n`));
+  });
+
   it('once a day backs up both places, and between says nothing unless a note is lost', async () => {
     const t = stand([A]), nh = stand([B, C], {}, 'namehero'), run = tool(t, nh);
     assert.deepEqual(await run(['daily']), { code: 0, text: '' }, 'the first backups, quietly');
@@ -140,6 +167,7 @@ describe('keeping the notes safe', () => {
         else if (cmd === 'get') cpSync(join(there, args[0]), args[1]);
         else if (cmd === '-mkdir') mkdirSync(join(there, args[0]), { recursive: true });
         else if (cmd === 'put') cpSync(args[1], join(there, args[2]));
+        else if (cmd === 'rename') renameSync(join(there, args[0]), join(there, args[1]));
       }
     };
     // gcloud storage as far as the tool uses it, with the bucket a folder
@@ -150,6 +178,11 @@ describe('keeping the notes safe', () => {
         if (!existsSync(local(args[2]))) throw Object.assign(new Error('Command failed'), { stderr: 'ERROR: (gcloud.storage.ls) One or more URLs matched no objects.' });
         return readdirSync(local(args[2])).map((n) => `${args[2]}${n}/`).join('\n');
       }
+      if (args[1] === 'cat') {
+        if (!existsSync(local(args[2]))) throw Object.assign(new Error('Command failed'), { stderr: 'ERROR: (gcloud.storage.cat) The following URLs matched no objects or files:' });
+        return readFileSync(local(args[2]), 'utf8');
+      }
+      if (args[1] === 'cp' && args[2] !== '-r') { cpSync(args[2], local(args[3])); return ''; }
       if (args[1] === 'cp') { const [from, to] = args.slice(-2); const src = from.startsWith('gs://') ? local(from) : from; const dst = to.startsWith('gs://') ? local(to) : to; mkdirSync(dst, { recursive: true }); cpSync(src, join(dst, 'bottles'), { recursive: true }); return ''; }
       throw new Error(`gcloud ${args.join(' ')}`);
     };
@@ -161,13 +194,20 @@ describe('keeping the notes safe', () => {
     store.copy('20261127-093000');
     assert.deepEqual(store.backups(), ['20261127-093000']);
     assert.deepEqual(store.backupNotes('20261127-093000'), [A]);
+    assert.deepEqual([...store.kept()], [], 'nothing is in the list of every note ever backed up');
+    store.keep(new Map([[B, '20261126-093000'], [A, '20261127-093000']]));
+    writeFileSync(join(bucket, 'namehero', 'kept.txt'), `${readFileSync(join(bucket, 'namehero', 'kept.txt'), 'utf8')}not a note\n`);
+    assert.deepEqual([...store.kept()], [[A, '20261127-093000'], [B, '20261126-093000']], 'kept, and read back without what is no note');
+    assert.deepEqual(store.backups(), ['20261127-093000'], 'the list is no backup');
     // lost on NameHero, and the site's list changed since: only the lost files go back
     rmSync(join(there, `bottle-data/bottles/${A}`), { recursive: true });
     writeFileSync(join(there, 'bottle-data/bottles/sites/client/site.json'), 'changed since');
     store.putBack('20261127-093000');
     assert.deepEqual(store.liveNotes(), [A]);
     assert.equal(readFileSync(join(there, 'bottle-data/bottles/sites/client/site.json'), 'utf8'), 'changed since', 'nothing there is replaced');
-    assert.ok(!sent.at(-1).includes('site.json'));
+    const put = sent.find((batch) => batch.includes('put -p'));
+    assert.ok(!put.includes('site.json'));
+    assert.match(put, new RegExp(`put -p \\S+note\\.json bottle-data/bottles/${A}/note\\.json\\.part\nrename bottle-data/bottles/${A}/note\\.json\\.part bottle-data/bottles/${A}/note\\.json\n`), 'whole before it has its name');
     for (const dir of [there, bucket]) rmSync(dir, { recursive: true, force: true });
   });
 
