@@ -3270,7 +3270,7 @@ their account, behind the front door. Only that account, signed in, opens it: ev
 that leads nowhere gives, it is in no list of pages, and Your account has a way to it for them alone.
 
 **What they are told of**: a new account, a reel made, a payment, somebody who stopped paying or a card refused, a new note, and
-something that needs them (the day's money nearly spent, a plan to put right by hand, Claude turning the website away so that no reels, or not all, can be made). Each is told each time, once a day at seven in the evening,
+something that needs them (the day's money nearly spent, a plan to put right by hand, Claude turning the website away so that no reels, or not all, can be made, three reels in a row that could not be written or read). Each is told each time, once a day at seven in the evening,
 or never, by email too where they tick it, and nothing is sent in their quiet hours: that waits, and comes as one alert after them. It
 begins with each time for all of them, email for the last alone, and quiet from ten at night to eight.
 
@@ -3294,7 +3294,10 @@ thing to look at, then who came, reels made, new accounts, money in and what ree
   Chrome on Android and a computer, Apple's for an iPhone, Mozilla's for Firefox), with no account anywhere. Each is sealed so that only that device can read it, and
   signed with keys the service makes once and keeps in the front door's database, with the devices (ten at most). The service worker (`site/js/sw.js`) shows it, with
   no page open. **An iPhone shows them only once Pixel Reel is on its home screen**, and opened from there: the page says so first.
-- **A device that has gone** is forgotten, and where it was the last, one email says that the alerts have stopped.
+- **A device that has gone** is forgotten, and an email says so: that the alerts have stopped where it was the last, else which kind it was and how many still get them.
+- **What no device took** is told by email, where it is a payment, a card refused, somebody who stopped, a note or what needs them (`MUST`): a reel or a new account waits on the page. With no phone or computer turned on at all, only what they ticked for email is. A device that is off is told of those for a week after, and of the rest for a day (`KEPT_S`).
+- **After quiet hours** each card refused, each payer who stopped and each thing that needs them is named (`NAMED`), and no count of a day that is over is given.
+- **Pressed where they are signed out**, an alert opens their account to sign in on: their own page is not there for them.
 - **Once a day, by email** has the day book's summary in it, in place of the one of its own that goes in the evening
   ([library.md](library.md#every-day-the-day-book)): never two.
 - **Where the service sleeps** ([deploy.md](deploy.md#paid-for-only-while-it-works)), what is told as it happens is work it stays awake for. What waits (for quiet hours to
@@ -3314,7 +3317,8 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   seconds with it in front of them; the difference is said in small words. Of 162 "people" Google Analytics had in 28 days, 124 stayed 3 seconds (24 Dec 2026).
 - **Left out**: the owner's own account and reels, and every device they have signed in on (`OURS`, `site/js/count.js`), the
   site's own reels and checks, anybody who switched counting off or whose browser asks not to be tracked, and, as they come, people where the law wants them asked first (`ASK_FIRST`).
-  What reels cost has every reel in it, as the money does.
+  What reels cost has every reel in it, as the money does, and what one cost is that money by every reel that was written, the owner's and the site's own too, and none that was a kept copy.
+- **How far they got** is of people counted as they come, from the first step to the last: an account or a payment that no word is kept with (`from`) is in New accounts and Money in, and not there.
 - **Does a sent reel bring people?** Under the first screen: reels sent, people who opened one, how many of them were never here
   before, and of those how many made a reel of their own, an account, and paid; with one line over them, "10 reels sent bring 3 new people".
   - A reel is **sent** the first time each device sends it: by a phone's own sheet, Copy link, WhatsApp or email. Printed, saved as a video or
@@ -3335,12 +3339,12 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   Names are kept as small letters and numbers (`linkOf`, `site/js/came.js`), counted in `links/<day>`, and at most 60 different ones a day (`LINKS_DAY`), as
   anybody can write one. The page makes them (`linkFor`): "Reddit post, 28 December" comes back as an address to copy, with the place named in it as its `utm_source` too, since
   many an app says nothing of where a link was pressed, and has its line at once, at nought (`POST /owner/link`). An account made before this was kept, or by somebody who is not counted, is "Not known". Who paid is counted the first time they pay.
-- **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan, went to Stripe's page, and paid for the first time; and how many came back from Stripe
+- **How far do people get in the shop?** Who saw the prices (`/plans`), chose a plan (not one to move up to, which goes to no page of Stripe's), went to Stripe's page, and paid for the first time; and how many came back from Stripe
   without paying. Each is counted once in any run of days, as people are.
-- **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day, saw the
+- **What do people do after their last free reel?** How many had none left, signed in or not, and how many of them ever came back another day (than the first with none left, `out`), saw the
   prices, made an account and paid, each told once a device (`then_...`, `ONCE`). Somebody whose reels of a month paid for are used up is not in it.
-- **Do they come back?** Of the accounts made in each of the last eight weeks (Monday to Sunday), how many made a reel in the next week, and in the fourth: "Not yet" while that
-  week is not over, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
+- **Do they come back?** Of the accounts made in each of the last eight weeks (Monday to Sunday), how many made a reel a week to two weeks after they joined, by the days, and four to five after: "Not yet" while that
+  is not over for whoever joined on its Sunday, and "Not known" where it began before this was counted. And how many reels each made in 30 days, free and paying. An account keeps the last day it made a reel
   of each kind, and which of those two weeks it made one in (`Accounts.reeled`), for nothing else. A page whose visitor is not to be counted says so as it asks for a reel (`x-reel-count`,
   `placeHeaders`): their account then keeps that alone, and is in none of these.
 - **How long do people wait for a reel?** From pressing Make it until it can be played, for whoever waited with the page in front of them: the middle wait and the slowest tenth, on a phone (or
@@ -3364,7 +3368,7 @@ watched their reel, made an account, paid), with the step most stop at marked; a
   live database and bucket with a maintainer's own sign-in and can write in neither (`onlyReads`), and has only counts: no name, address or id. A day from
   before people were counted says so, not nought, and reels made in testing are among the reels.
 - **Of fewer than thirty people no share is said**, only how many (`ENOUGH`, `site/js/numbers.js`).
-- **It has a brake**: a connection may tell of 60 things in an hour, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
+- **It has a brake**: a connection may tell of 600 things in an hour, as a whole school may share one, and everybody of 20,000 in a day (`TOLD_HOUR`, `TOLD_DAY`). Past that nothing is counted.
 - Google Analytics' own figures are not on it: reading them needs a key of its own, and its people are not only people.
   How many found the site on Google Search has its place in the list of what new people came from, once Search Console can be asked.
 

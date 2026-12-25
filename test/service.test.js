@@ -806,6 +806,12 @@ describe('the reels service', () => {
     assert.deepEqual(failed, [['voice', tea.title]], 'and the site\'s owner has it counted, once (numbers.mjs)');
     assert.equal(status.error, 'The voice could not be recorded. Try again in a while.');
     assert.ok(said.some((l) => l.includes('model missing')), 'the reason goes to the log, not the person');
+    // and one that has its voice is told of too, once: only then is whatever kept the last from being made over (Owner.voiced)
+    const voiced = [], well = new Reels({ store: freshStore(), record: fakeRecord, video: fakeVideo, log: () => {}, failed: () => voiced.push('failed'), voiced: () => voiced.push('read') });
+    await well.create(tea);
+    assert.deepEqual(voiced, [], 'not as it is written');
+    await well.idle();
+    assert.deepEqual(voiced, ['read']);
   });
 
   // the page of a reel that failed lets go of its key, and nothing goes by time: the first of what was pasted was kept for good, with nobody left who could delete it (25 Dec 2026)
