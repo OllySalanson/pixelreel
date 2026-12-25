@@ -5,12 +5,12 @@ import { fileURLToPath } from 'node:url';
 import { momentsOf } from '../answers/grid.mjs';
 import { LETTERS, written } from '../src/drawn.js';
 
-/** Each picture's scene: its title, how many seconds it goes on for before it rests, and what it shows. */
+/** Each picture's scene: its title, how many seconds it goes on for before it rests, and what it shows. Nobody hears its line, which is there because a reel has one: a new one would have to be recorded. */
 export const SCENES = [
-  { title: 'A letter', shows: letter, seconds: 5, say: 'Dear Sir or Madam, blah blah blah, blah blah, yours faithfully.' },
-  { title: 'Homework', shows: homework, seconds: 5, say: 'The cat is lying on the volcano homework, and will not be moved.' },
-  { title: 'Work', shows: work, seconds: 5, say: 'This is page one of four hundred and twelve, and it is due today.' },
-  { title: 'Wonder', shows: wonder, seconds: 5, say: 'It is seven minutes past three at night, and you want to know why.' }
+  { title: 'A letter', shows: letter, seconds: 5, say: 'A letter lands on the mat, and I have a question about it now.' },
+  { title: 'Homework', shows: homework, seconds: 5, say: 'This book is about volcanoes, and I have it now.' },
+  { title: 'Work', shows: work, seconds: 5, say: 'The boss sends the plan over to everybody, and it is done now.' },
+  { title: 'Wonder', shows: wonder, seconds: 5, say: 'Every night I look up and ask myself why the stars twinkle.' }
 ];
 
 const K = '#1a1a24', WH = '#ffffff', R = Math.round;
