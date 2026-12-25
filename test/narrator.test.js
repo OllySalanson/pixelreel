@@ -319,6 +319,55 @@ describe('createNarrator', () => {
     assert.equal(done, 1);
   });
 
+  it('says so and asks again where the bytes of a recording stop with no error, and leaves a slow line alone', () => {
+    // on a train the reel stood still for ever, and pressing Pause and Play did nothing (25 Dec 2026)
+    let end = 1, waits = 0;
+    const audio = Object.assign(fakeAudio(), { readyState: 2, buffered: { length: 1, end: () => end } });
+    const n = createNarrator({ scenes, clipFor, audio, onWait: () => waits++, online: () => true });
+    n.speak(0, { muted: false }, () => {});
+    audio.currentTime = 1;
+    for (let i = 0; i < 20; i++) { end += 0.1; mock.timers.tick(1000); }
+    assert.deepEqual([audio.loads, waits], [1, 0], 'a little of it each second is coming');
+    for (let i = 0; i < 8; i++) mock.timers.tick(1000);
+    assert.deepEqual([waits, n.lastSource, audio.paused], [1, 'offline', true]);
+    for (let i = 0; i < 60; i++) mock.timers.tick(1000);
+    assert.ok(audio.loads > 1 && audio.currentTime === 1, 'asked for again, from where it stopped');
+  });
+
+  it('asks again on Play for a recording that broke while it was paused', () => {
+    const audio = fakeAudio(), n = createNarrator({ scenes, clipFor, audio });
+    const { stop } = n.speak(0, { muted: false }, () => {});
+    stop();
+    audio.error = { code: 2 };
+    n.speak(0, { muted: false, from: 3000 }, () => {});
+    assert.deepEqual([audio.loads, audio.currentTime], [2, 3]);
+  });
+
+  it('is not started from outside once it is paused, but for another sound of the page\u2019s', () => {
+    const audio = fakeAudio(), n = createNarrator({ scenes, clipFor, audio });
+    n.speak(0, { muted: false }, () => {}).stop();
+    audio.play();
+    audio.onplay();
+    assert.equal(audio.paused, true, 'a headset\u2019s own key');
+    audio.src = 'data:audio/wav;base64,silence';
+    audio.play();
+    audio.onplay?.();
+    assert.equal(audio.paused, false);
+    n.speak(0, { muted: false }, () => {});
+    audio.onplay?.();
+    assert.equal(audio.paused, false, 'and Play plays it');
+  });
+
+  it('says that nothing says it, where a device has no voice at all or its voice fails', () => {
+    const told = [], ask = (more) => createNarrator({ scenes, clipFor, onMissing: (...one) => told.push(one), ...more }).speak(1, { muted: false }, () => {});
+    ask({});
+    assert.deepEqual(told.splice(0), [[1, 'silent']]);
+    const speech = fakeSpeech();
+    ask({ speech, Utterance });
+    speech.spoken[0].onerror();
+    assert.deepEqual(told, [[1, 'device'], [1, 'silent']]);
+  });
+
   it('asks again now and then for a recording that stopped coming while the device says it is online, a few times at most', () => {
     const audio = fakeAudio(), speech = fakeSpeech(), hooks = new Set();
     const n = createNarrator({ scenes, clipFor, audio, speech, Utterance, online: () => true, whenOnline: (fn) => { hooks.add(fn); return () => hooks.delete(fn); } });

@@ -35,6 +35,8 @@ const HEARD_MS = 200;
 /** How often a narrator looks whether a sound that says it plays moves on, in ms, and how many times it may be found where it was. */
 const STILL_MS = 1000;
 const STILL_TIMES = 4;
+/** How many looks in a row with nothing more of a recording come before it is asked for again: a slow line that still moves is left alone. */
+const DRY_TIMES = 6;
 
 /**
  * @param {object} o
@@ -94,7 +96,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
   }
 
   /** Reads the scene with the browser's voice, which can only start a line from the top. */
-  function aloud(scene, done) {
+  function aloud(scene, done, failed = () => {}) {
     const u = new Utterance(scene.say);
     narrator.lastSource = 'browser-voice';
     const voice = pickVoice();
@@ -113,7 +115,7 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     // some browsers never report the end of speech at all, so never wait forever
     const watchdog = timer.set(finish, speechWatchdogMs(scene.say));
     u.onend = finishNoSooner(Math.round(estimateSpeechMs(scene.say) * 0.4));
-    u.onerror = finishNoSooner(narrationMs(scene, null));
+    u.onerror = () => { failed(); finishNoSooner(narrationMs(scene, null))(); };
     speech.cancel();
     speech.speak(u);
     return () => { over = true; timer.clear(watchdog); timer.clear(hold); u.onend = u.onerror = null; speech.cancel(); };
@@ -121,8 +123,9 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
 
   function unrecorded(index, from, done) {
     const scene = scenes[index];
-    if (speech && Utterance) { onMissing(index, 'device'); return { stop: aloud(scene, done), from: 0 }; }
+    if (speech && Utterance) { onMissing(index, 'device'); return { stop: aloud(scene, done, () => onMissing(index, 'silent')), from: 0 }; }
     narrator.lastSource = 'timer';
+    onMissing(index, 'silent');   // no voice at all: whoever shows it writes out every word
     return { stop: quietly(narrationMs(scene, null) - from, done), from };
   }
 
@@ -174,8 +177,8 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       // The internet went (a tunnel, a lift): the pictures wait for it, and the line carries on in the same voice. The
       // browser's own voice read a whole scene in another, robot voice (bug hunt on phones, 18 Dec 2026): it is only
       // for a recording that is not there.
+      if (audio.error?.code === PLAY_ERROR) { unheard(); return; }   // first, as a saved reel is played with no internet, on a computer with no speakers
       if (!online() || audio.error?.code === NETWORK_ERROR) { lost(); return; }
-      if (audio.error?.code === PLAY_ERROR) { unheard(); return; }
       if (only()) { fallback = missed(index, missing, done).stop; return; }
       fallback = unrecorded(index, 0, done).stop;   // the clip is missing or would not play: read it aloud instead
       onSound(0);
@@ -196,11 +199,16 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
       onSound(at);
     };
     /** Looks now and then whether the sound moves on: a device may say that it plays, and nothing more. */
-    let was = null, still = 0;
+    let was = null, still = 0, had = -1, dry = 0;
     const look = () => {
       if (stopped || fallback) return;
       still = heard() && !audio.paused && audio.readyState >= 3 && audio.currentTime === was ? still + 1 : 0;
       was = audio.currentTime;
+      // and whether any more of it comes: on a train its bytes may stop with no error at all, and the reel stood still for ever and said nothing (25 Dec 2026)
+      const got = audio.buffered?.length ? audio.buffered.end(audio.buffered.length - 1) : 0;
+      dry = heard() && !audio.paused && audio.readyState < 3 && got === had ? dry + 1 : 0;
+      had = got;
+      if (dry >= DRY_TIMES) { dry = 0; loaded = null; lost(); audio.pause(); }   // nor may it go on by itself while the pictures wait
       if (still < STILL_TIMES) watch = timer.set(look, STILL_MS);
       else unheard();
     };
@@ -249,7 +257,11 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
     const begin = (ms) => {
       const ask = ++asked;   // a refusal heard late, of an ask from before the internet went, is not this one's
       // something else may have been put in it since (unlock, site/js/player.js: a silence, to let a phone play): the line it was paused in was then silent, and passed over (25 Dec 2026)
-      if (loaded !== clip.url || audio.src !== held) { audio.src = clip.url; loaded = clip.url; held = audio.src; }
+      if (loaded !== clip.url || audio.src !== held || audio.error) {   // or it broke while it was paused: Play then did nothing, for good
+        audio.src = clip.url;
+        loaded = clip.url;
+        held = audio.src;
+      }
       audio.currentTime = ms / 1000;
       const playing = audio.play();
       if (playing?.catch) {
@@ -269,6 +281,8 @@ export function createNarrator({ scenes, clipFor, audio, speech, Utterance, lang
         timer.clear(watch);
         audio.onended = audio.onerror = audio.onwaiting = audio.onplaying = audio.ontimeupdate = audio.onpause = null;
         audio.pause();
+        const mine = audio.src;
+        audio.onplay = () => { if (audio.src === mine) audio.pause(); };   // a headset's own key plays the sound by itself, and the voice ran on over a still picture (25 Dec 2026)
         if (fallback) fallback();
         if (cut) cut.stop();
       }
