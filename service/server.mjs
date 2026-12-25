@@ -249,7 +249,7 @@ async function handleReel(req, res, id, rest, context) {
       if (fine) play.fineSoFar = fine;   // but for its first scenes, which somebody has: how many the page it is being made on may show (feed.js)
     }
     // or that it is known, and goes on their list: one that was taken off before it was known to be ordinary comes back (freshTitles)
-    else if (mine && reels.momentOf && status.state === 'ready' && !putsAway(await notes(), moment, status)) play.listed = true;
+    else if (mine && reels.momentOf && status.state === 'ready' && !await putsAway(await notes(), moment, status)) play.listed = true;
     if (mine && reels.isUncounted(status)) play.notCounted = true;   // it is not counted, so its page asks afresh how many are left (watch.js)
     if (mine && status.cannot) play.cannot = status.cannot;   // what it was asked for that no reel can do (cannotDo in try.mjs, wishIn in wishes.mjs), for whoever made it
     if (status.state !== 'writing' && status.state !== 'failed') play.about = { topic: status.topic ?? null, scenes: status.scenes ?? null, missing: status.missing ?? [] };
@@ -664,7 +664,7 @@ async function letIn(req, res, context, { source, button, press }) {
   let admitted = null;
   if (context.door) {
     // it holds the most it is likely to cost, by what it is made from (websiteHold): a reel made again is written from the reel
-    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }), quiet: asPressed && putsAway(wordsGiven(source), {}, { from }) ? asPressed.id : null });
+    const asked = await context.door.admit(req, { caller, button: Boolean(button), hold: websiteHold(source.kind === 'reel' ? null : from, { careful: source.careful === true }), quiet: asPressed && await putsAway(wordsGiven(source), {}, { from }) ? asPressed.id : null });
     if (asked.refused) { await away(asked.refused.status, asked.refused.body); return; }
     admitted = asked.admitted;
   }
@@ -759,7 +759,7 @@ function askedMoment({ reels, during }, source, { free = false } = {}) {
   const said = words ? reels.momentOf(words, { free }) : Promise.resolve(null);
   const note = (id) => (words ? during('what kind of moment a reel is', reels.askOnce(id, 'asked', async () => { const moment = await said; if (moment) await reels.tellMoment(id, 'asked', moment); })) : null);
   // and whether it goes on no list: one made again as the reel it was made from does, and a copy as the reel it is of
-  const away = async (id) => { if (putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway(given, { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };
+  const away = async (id) => { if (await putsAway(given, {}, await reels.status(id))) return true; const asked = await said.catch(() => null), status = await reels.status(id) ?? { id }; return putsAway([], { ...reels.moment(status), ...(asked ? { asked } : {}) }, status); };   // the rules have read them, and heard nothing
   return Object.assign(note, { away });
 }
 
@@ -1103,7 +1103,7 @@ async function writeReel(context, id, source, tried, matched = 0, admitted = nul
     // what was typed may be ordinary, and the reel be about somebody being hurt: then it comes off its account's list too, and so off every device
     // that has it from there, and is not counted. Its own page takes it off the device it is open on, and one that was shut never heard (24 Dec 2026)
     if (written && admitted) {
-      const known = Promise.resolve(admitted.known).catch(() => {}).then(() => reels.judgedOnce(id)).then((moment) => (putsAway(wordsGiven(source), moment, written) ? door.unlisted(admitted, id) : null));
+      const known = Promise.resolve(admitted.known).catch(() => {}).then(() => reels.judgedOnce(id)).then(async (moment) => (await putsAway(wordsGiven(source), moment, written) ? door.unlisted(admitted, id) : null));
       context.during('a reel taken off its account\'s list', known);
       door?.written(admitted, { id, ...source.where, counted: !source.uncounted, known: known.catch(() => {}) });
     }
@@ -1417,7 +1417,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
     reels.saidLate = async (id) => {
       const status = await reels.status(id);
       if (!status?.counted) return;
-      const away = putsAway(await reels.notesOf(id), reels.moment(status), status);
+      const away = await putsAway(await reels.notesOf(id), reels.moment(status), status);
       if (away) await context.door.unlisted(status.counted, id);
       if (away || status.momentMade) await reels.update(id, { counted: undefined });   // said once, either way
     };

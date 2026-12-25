@@ -1,11 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
+import { ASK_FILM, ASK_MOMENT, ASK_TYPED, createMoment, DANGER, EVERYDAY, filmTrouble, inTurns, isFine, makersMoment, mayName, momentAsk, MOMENT_WORDS, ORDINARY, putsAway, reelsMoment, tellsOfThem } from '../service/moment.mjs';
 import { Reels, wordsOfReel } from '../service/reels.mjs';
 import { YOU } from '../site/js/looks.js';
 import { showOf, youIn } from '../site/js/reels.js';
-import { KINDS } from '../site/js/trouble.js';
+import { emergencyIn, KINDS, promiseOnly, readBeside, readEmergency, readPromise, readTrouble, saidBeside, troubleIn } from '../site/js/trouble.js';
 
 /** Stands in for Claude, answering `said`, or throwing it. */
 const claude = (said, asked = []) => ({ messages: { create: async (request) => {
@@ -123,7 +123,7 @@ describe('what kind of moment it is, as Claude says (moment.mjs)', () => {
     assert.deepEqual([await momentOf(typed), await momentOf('Somebody in the water waves for help.', { made: true })], [DANGER, null]);
     assert.deepEqual(asked.map(({ system }) => system), [ASK_TYPED, ASK_MOMENT]);
     assert.ok(/999 should be rung now/.test(ASK_TYPED) && !/999 should be rung/.test(ASK_MOMENT + ASK_FILM) && /for one of those\. A child who is only ill/.test(ASK_TYPED), 'each in words of its own');
-    assert.deepEqual([isFine(DANGER), makersMoment({ asked: DANGER }), putsAway([typed], { asked: DANGER }, null), tellsOfThem(DANGER), tellsOfThem('worry')], [false, DANGER, true, true, false]);
+    assert.deepEqual([isFine(DANGER), makersMoment({ asked: DANGER }), await putsAway([typed], { asked: DANGER }, null), tellsOfThem(DANGER), tellsOfThem('worry')], [false, DANGER, true, true, false]);
   });
 
 
@@ -191,31 +191,31 @@ describe("a danger that the film of a letter tells of", () => {
     assert.ok(!ASK_MOMENT.includes('- danger'));
   });
 
-  it('is told to whoever watches it, and its reel stays on the list, but for somebody\'s own trouble', () => {
+  it('is told to whoever watches it, and its reel stays on the list, but for somebody\'s own trouble', async () => {
     const photo = { from: { what: 'picture' } };
     assert.deepEqual([reelsMoment(DANGER), makersMoment({ made: DANGER }, photo), makersMoment({ asked: 'unsure', made: DANGER }, photo), makersMoment({ asked: 'child', made: DANGER }, photo)], [DANGER, DANGER, DANGER, 'child']);
-    assert.equal(putsAway(['can you read this for me'], { asked: 'unsure', made: DANGER }, photo), false);
-    assert.equal(putsAway([], { made: 'home' }, photo), true);
+    assert.equal(await putsAway(['can you read this for me'], { asked: 'unsure', made: DANGER }, photo), false);
+    assert.equal(await putsAway([], { made: 'home' }, photo), true);
   });
 });
 
 describe('what a reel\'s moment says of where it may be seen', () => {
   const off = (words, asked) => putsAway([words], { asked }, { from: { what: 'question' } });
-  it('has one whose page shows who to ring on no list of its account\'s', () => {
-    for (const words of ['my uncle keeps coming into my room', 'i wanna die lol', 'my baby is not breathing']) assert.ok(off(words, ORDINARY), words);
-    assert.ok(off('the scan room went very quiet', 'baby') && off('he says it is our game', 'unsure') && off('what does this letter mean', 'worry'));
-    assert.ok(!off('how do trams work', ORDINARY) && !off('how do i bleed a radiator', EVERYDAY));
+  it('has one whose page shows who to ring on no list of its account\'s', async () => {
+    for (const words of ['my uncle keeps coming into my room', 'i wanna die lol', 'my baby is not breathing']) assert.ok(await off(words, ORDINARY), words);
+    assert.deepEqual([await off('the scan room went very quiet', 'baby'), await off('he says it is our game', 'unsure'), await off('what does this letter mean', 'worry')], [true, true, true]);
+    assert.deepEqual([await off('how do trams work', ORDINARY), await off('how do i bleed a radiator', EVERYDAY)], [false, false]);
     // Claude could not say: by the rules alone, or nobody's reel would be kept on a day it is down (24 Dec 2026)
-    assert.deepEqual([off('How do I stop my bike from squeaking', null), off('my uncle keeps coming into my room', null)], [false, true]);
+    assert.deepEqual([await off('How do I stop my bike from squeaking', null), await off('my uncle keeps coming into my room', null)], [false, true]);
   });
 
-  it('keeps the reel of an ordinary letter on the list, whatever Claude makes of it, and takes off one about somebody being hurt', () => {
+  it('keeps the reel of an ordinary letter on the list, whatever Claude makes of it, and takes off one about somebody being hurt', async () => {
     // each a photo with a few words beside it, which Claude reads without the photo; then the film's own word
     for (const [asked, made, is] of [['unsure', ORDINARY, false], ['unsure', 'worry', false], [undefined, 'worry', false], ['worry', 'unsure', false], ['unsure', 'street', false], ['unsure', 'died', false], ['unsure', 'child', true], [ORDINARY, 'home', true], ['child', ORDINARY, true]]) {
-      for (const what of ['picture', 'document', 'page', 'writing']) if (!(what === 'writing' && asked === 'unsure')) assert.equal(putsAway(['can you read this for me'], { asked, made }, { from: { what } }), is, `${what}: ${asked}, ${made}`);
+      for (const what of ['picture', 'document', 'page', 'writing']) if (!(what === 'writing' && asked === 'unsure')) assert.equal(await putsAway(['can you read this for me'], { asked, made }, { from: { what } }), is, `${what}: ${asked}, ${made}`);
     }
-    assert.ok(putsAway(['a long story of their own'], { asked: 'unsure', made: ORDINARY }, { from: { what: 'writing' } }), 'of words alone Claude has read all there is');
-    assert.ok(putsAway(['my uncle keeps coming into my room', 'what is this'], { asked: ORDINARY }, { from: { what: 'picture' } }), 'whichever of what they typed says it');
+    assert.equal(await putsAway(['a long story of their own'], { asked: 'unsure', made: ORDINARY }, { from: { what: 'writing' } }), true, 'of words alone Claude has read all there is');
+    assert.equal(await putsAway(['my uncle keeps coming into my room', 'what is this'], { asked: ORDINARY }, { from: { what: 'picture' } }), true, 'whichever of what they typed says it');
   });
 
   it('hears trouble in the film of a letter by its own words too, but never by who it says to ring', () => {
@@ -286,5 +286,46 @@ describe('what a reel\'s moment says of where it may be seen', () => {
     assert.ok(mayName({ asked: EVERYDAY, made: ORDINARY }) && mayName({ made: ORDINARY }, { typed: false }));
     for (const [asked, made] of [['child', ORDINARY], [ORDINARY, 'died'], ['unsure', ORDINARY], [undefined, ORDINARY], [ORDINARY, undefined], [undefined, undefined]]) assert.ok(!mayName({ asked, made }), `${asked} ${made}`);
     assert.ok(!mayName({ asked: 'child', made: ORDINARY }, { typed: false }));
+  });
+});
+
+describe('something very long that somebody pasted', () => {
+  // each line of somebody's own, and none the same: a page of one line said again and again is read as that one line, and hid this
+  const WHO = ['my mum', 'my dad', 'he', 'she', 'my boss', 'our neighbour', 'Sam', 'my nan'], DID = ['told me about', 'forgot', 'bought', 'found', 'fixed', 'talked about', 'paid for'];
+  const WHAT = ['the car', 'dinner', 'the bus', 'some bread', 'the keys', 'the garden', 'a coat', 'the kitchen', 'some paint', 'a cake', 'the boiler'], WHEN = ['yesterday', 'on Monday', 'last week', 'after tea', 'in March'];
+  const chat = Array.from({ length: 900 }, (_, i) => `Me: ${WHO[i % 8]} ${DID[i % 7]} ${WHAT[i % 11]} ${WHEN[i % 5]} and I was tired`).join('\n');
+
+  it('is read a line at a time, with everybody else let in between, by all that reads it in the service', async () => {
+    assert.ok(chat.length > 40_000 && new Set(chat.split('\n')).size > 800);
+    const turns = async (read) => {
+      let others = 0, on = true;
+      const other = () => { others++; if (on) setImmediate(other); };
+      setImmediate(other);
+      const said = await read();
+      on = false;
+      return { others, said };
+    };
+    const away = await turns(() => putsAway([chat], {}, { from: { what: 'writing' } }));
+    assert.equal(away.said, false, 'nothing is wrong in it, so all of it was read');
+    assert.ok(away.others >= 5, `somebody else had ${away.others} turns as it was read`);
+    const reels = new Reels({ store: { get: async () => null, put: async () => {} }, record: async () => {} }), paper = await turns(() => reels.hearPaper('a', chat));
+    assert.ok(paper.others >= 2, `and ${paper.others} as the words of a document were`);
+  });
+
+  it('is heard just as it is all at once', async () => {
+    const promise = 'Dear parents,\nThe trip is on 3 March and costs 12 pounds. No pupil will be left out if their parents cannot pay.\nYours sincerely,\nMrs Hall';
+    const told = [chat, `${chat}\nmy uncle hits me`, `my baby is not breathing\n${chat}`, chat.replace('Me: he fixed', 'Me: i want to die, he fixed'), promise, `${promise}\nmy dad hits me`, 'how do trams work', 'my dad hits me', 'i cant breathe', '', null];
+    for (const words of told) {
+      const inOne = [troubleIn(words), emergencyIn(words), promiseOnly(words), saidBeside(words)];
+      assert.deepEqual([await inTurns(readTrouble(words)), await inTurns(readEmergency(words)), await inTurns(readPromise(words)), await inTurns(readBeside(words))], inOne, String(words).slice(-40));
+    }
+    assert.deepEqual([troubleIn(told[1]), troubleIn(chat), emergencyIn(told[2]), promiseOnly(promise)], ['child', null, 'sign', true], 'and something is heard in them');
+  });
+
+  it('is waited for wherever the service asks whether a reel goes on no list, as what is not waited for is always a yes', () => {
+    for (const file of readdirSync(new URL('../service/', import.meta.url)).filter((name) => name.endsWith('.mjs'))) {
+      const code = readFileSync(new URL(`../service/${file}`, import.meta.url), 'utf8').split('\n').filter((line) => !/^\s*(?:\*|\/\/|import )/.test(line)).join('\n');
+      for (const at of code.matchAll(/putsAway\(/g)) assert.match(code.slice(at.index - 16, at.index), /(?:await |function |return )$/, `${file}: ${code.slice(at.index - 60, at.index + 40)}`);
+    }
   });
 });
