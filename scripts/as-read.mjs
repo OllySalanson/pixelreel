@@ -64,6 +64,8 @@ export function asRead(say) {
     .replace(new RegExp(`([£$€])(\\d[\\d,.]*(?:k|m|bn)?)(?: ?[-–] ?| to )(?=\\d[\\d,.]*(?:k|m|bn)?\\b(?![.,]?\\d)${NOT_COUNTED})`, 'g'), '$1$2 to $1')
     .replace(new RegExp(`([£$€])(\\d{1,3}(?:,\\d{3})+|\\d{1,12})(?:\\.(\\d+))?(?: ?(k|m|bn|tn|thousand|million|billion|trillion)\\b)?(?![\\d\\p{L}])(?=( (?:(?!(?:an?|and|as|by|each|every|for|if|in|no|of|on|or|per|the|to|with|your)\\b)[a-z]+ )?(?:${COSTS})\\b)?)`, 'gu'), (_, sign, whole, part, size, of) => money(sign, whole, part, size, of))
     // times: 10:05 always is one, and 8.45 where the words round it say so
+    .replace(/((?<![\d.,:£$€])(?:[01]?\d|2[0-3]):[0-5]\d(?: ?[ap]\.?m\b\.?)?) ?[-–] ?(?=(?:[01]?\d|2[0-3]):[0-5]\d(?![\d:]))/gi, '$1 to ')
+    .replace(/(?<![\d.,:£$€])([01]?\d|2[0-3]):([0-5]\d) ?(?=[ap]\.?m\b)/gi, (_, hour, minutes) => `${time(hour, minutes, true)} `)
     .replace(/(?<![\d.,:£$€])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/g, (_, hour, minutes) => time(hour, minutes))
     .replace(/(?<![\d.,£$€])(1?\d)\.([0-5]\d)(?=(?: ?(?:to|and|until|till|or|[-–]) ?1?\d(?:\.[0-5]\d)?)? ?[ap]\.?m\b)( ?)/gi, (_, hour, minutes) => `${time(hour, minutes, true)} `)
     .replace(new RegExp(`\\b(at )(1\\d|2[0-3]|\\d)\\.([0-5]\\d)(?![\\d%])(?:${ENDS})`, 'gi'), (_, before, hour, minutes) => before + time(hour, minutes))
