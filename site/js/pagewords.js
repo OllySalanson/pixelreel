@@ -189,7 +189,7 @@ const tidy = (words) => words.replace(/[\u00ad\u200b\u2060]/g, '').replace(/\s+/
 const count = (lines) => lines.reduce((sum, line) => sum + line.text.split(' ').length, 0);
 
 /** The lines without any run of three or more that are links and nothing else: menus, and what else there is to read. A heading that is a link is a story's, on a page of them, and stays. */
-const OF_THE_SITE = /\b(?:share|follow|find us|connect|related|recommended|popular|trending|latest|more|also|next|tags?|tagged|topics?|categor\w+|filed|posted|contents|page|section|article|guide|jump|skip|menu|browse|languages?|subscribe|sites?|links?|navigation)\b/i;
+const OF_THE_SITE = /\b(?:share|follow|find us|connect|related|recommended|popular|trending|latest|top|more|also|next|articles|stories|news|posts|videos|events|touch|partners|sponsors|cookies|websites?|tags?|tagged|topics?|categor\w+|filed|posted|contents|pages?|sections?|article|guide|jump|skip|menu|browse|languages?|subscribe|sites?|links?|navigation)\b/i;
 /** True for list items that are links where the line before them ends in a colon and asks for them, as "You will need these forms:" does, and not as "Share this:" does. */
 const isAskedFor = (before, run) => Boolean(before) && !before.link && /:$/.test(before.text) && before.text.split(' ').length >= 3 && !OF_THE_SITE.test(before.text) && run.length <= 20 && run.every((line) => /^(?:- |\w{1,3}\. )/.test(line.text));
 function withoutMenus(lines) {

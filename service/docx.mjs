@@ -27,6 +27,8 @@ export const LIST_MAX = 1024 * 1024;
  * megabytes of tags and nothing else would take longer.
  */
 export const READ_MS = 250;
+/** And its lists' numbers, beside that. */
+const LISTS_MS = 50;
 
 /** The most headers, footers and notes looked at in one document: a long report with new ones for each of its hundred parts has 600. */
 const BESIDE_PARTS = 1000;
@@ -315,7 +317,13 @@ export function wordsOfXml(xml, { most = Infinity, until = Infinity, numberOf = 
 const LETTER = (n) => String.fromCharCode(97 + ((n - 1) % 26)).repeat(Math.ceil(n / 26));
 const ROMAN = (n) => [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']].reduce((so, [worth, sign]) => { while (n >= worth) { so += sign; n -= worth; } return so; }, '');
 const WAYS = { decimal: String, lowerLetter: LETTER, upperLetter: (n) => LETTER(n).toUpperCase(), lowerRoman: ROMAN, upperRoman: (n) => ROMAN(n).toUpperCase() };
-/** What a list's items are numbered by, from word/numbering.xml: numberOf(num, level) counts one more and gives its mark ("2. ", "(b) "), or null for a bullet. */
+/** The levels a list may have, as Word has nine, and the most letters of a mark: a small file that said it had thirty million held the service for half a minute (25 Dec 2026). */
+const LEVELS = 9, MARK_MOST = 40;
+const levelOf = (said) => (/^[0-8]$/.test(said ?? '') ? Number(said) : null);
+/**
+ * What a list's items are numbered by, from word/numbering.xml: numberOf(num, level) counts one more and gives its mark ("2. ", "(b) "), or null for a bullet, and for
+ * any whose number is not known for certain: a clause under a heading numbered some other way read "1.3" where Word shows "2.1", which is worse than a dash.
+ */
 function numbersIn(xml, until) {
   const lists = new Map(), nums = new Map(), counts = new Map();
   let list = null, level = null, num = null;
@@ -324,26 +332,28 @@ function numbersIn(xml, until) {
     const tag = xml.slice(start, end), val = valueOf(tag, 'val');
     if (closing) { if (name === 'abstractNum') list = null; else if (name === 'num') num = null; else if (name === 'lvl') level = null; continue; }
     if (name === 'abstractNum') lists.set(valueOf(tag, 'abstractNumId'), list = []);
-    else if (name === 'num') nums.set(valueOf(tag, 'numId'), num = { list: null, starts: [], at: 0 });
+    else if (name === 'num') nums.set(valueOf(tag, 'numId'), num = { list: null, starts: [], at: null, odd: false });
     else if (num && name === 'abstractNumId') num.list = val;
-    else if (num && name === 'lvlOverride') num.at = Number(valueOf(tag, 'ilvl'));
-    else if (num && name === 'startOverride') num.starts[num.at] = Number(val);
-    else if (list && name === 'lvl') list[Number(valueOf(tag, 'ilvl'))] = level = { start: 1, way: null, text: '' };
+    else if (num && name === 'lvlOverride') num.at = levelOf(valueOf(tag, 'ilvl'));
+    else if (num && name === 'startOverride') { if (num.at !== null) num.starts[num.at] = Number(val) || 0; }
+    else if (num && name === 'lvl') num.odd = true;   // its own way of numbering a level
+    else if (list && name === 'lvl') { const n = levelOf(valueOf(tag, 'ilvl')); level = { start: 1, way: null, text: '', stays: false, plain: false }; if (n !== null) list[n] = level; }
     else if (list && level && name === 'start') level.start = Number(val) || 0;
     else if (list && level && name === 'numFmt') level.way = Object.hasOwn(WAYS, val) ? WAYS[val] : null;
-    else if (list && level && name === 'lvlText') level.text = unescaped(val ?? '');
+    else if (list && level && name === 'lvlText') level.text = unescaped((val ?? '').slice(0, MARK_MOST));
+    else if (list && level && name === 'lvlRestart') level.stays = val === '0';
+    else if (list && level && name === 'isLgl') level.plain = val !== '0';
   }
   return (id, at) => {
     const one = nums.get(id), levels = lists.get(one?.list);
-    if (!levels?.[at]) return null;
+    if (!levels?.[at] || one.odd) return null;
     if (!counts.has(one.list)) counts.set(one.list, []);
     const so = counts.get(one.list);
     one.starts.splice(0).forEach((from, i) => { so[i] = from - 1; });   // a list begun afresh, once
     so[at] = (so[at] ?? levels[at].start - 1) + 1;
-    so.length = at + 1;
-    if (!levels[at].way) return null;
-    for (let i = 0; i < at; i++) so[i] ??= levels[i]?.start ?? 1;
-    const mark = levels[at].text.replace(/%([1-9])/g, (_, n) => { const count = so[n - 1]; return count > 0 && count < 1000 ? (levels[n - 1]?.way ?? String)(count) : ''; }).trim();
+    for (let i = at + 1; i < LEVELS; i++) if (!levels[i]?.stays) so[i] = undefined;
+    if (!levels[at].way || [...levels[at].text.matchAll(/%([1-9])/g)].some(([, n]) => so[n - 1] === undefined)) return null;
+    const mark = levels[at].text.replace(/%([1-9])/g, (_, n) => { const count = so[n - 1]; return count > 0 && count < 1000 ? (levels[at].plain ? String : levels[n - 1]?.way ?? String)(count) : ''; }).trim();
     return /[\p{L}\p{N}]/u.test(mark) ? `${mark} ` : null;
   };
 }
@@ -363,8 +373,7 @@ const WORDY = /wordprocessingml\.(document|template)\.main\+xml|ms-word\.(docume
  */
 export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   if (!isZip(bytes)) return null;
-  const until = performance.now() + READ_MS;
-  let entries;
+  let until = performance.now() + READ_MS, entries;
   try {
     entries = entriesOf(bytes);
   } catch (err) {
@@ -386,11 +395,13 @@ export function wordsOfDocx(bytes, { most = Infinity } = {}) {
   if (!entry) throw broken();
   let numberOf;
   const lists = entries.get(`${part.slice(0, part.lastIndexOf('/') + 1)}numbering.xml`);
+  const began = performance.now();
   try {
-    if (lists) numberOf = numbersIn(textOf(unpacked(bytes, lists, LIST_MAX)), until);
+    if (lists) numberOf = numbersIn(textOf(unpacked(bytes, lists, LIST_MAX)), began + LISTS_MS);
   } catch (err) {
-    if (!(err instanceof DocxError)) throw err;   // one that cannot be read leaves dashes
+    if (!(err instanceof DocxError)) throw err;   // one that cannot be read, or is too long about it, leaves dashes
   }
+  until += Math.min(performance.now() - began, LISTS_MS);   // which take nothing from the letter's own time
   const xml = textOf(unpacked(bytes, entry)), words = wordsOfXml(xml, { most, until, numberOf });
   // a letter's own heading may say who it is from, and that it is the last notice; one that cannot be read is no reason to turn the letter away
   const folder = part.slice(0, part.lastIndexOf('/') + 1);

@@ -214,7 +214,7 @@ describe('the words of a page', () => {
   it('have a list of links a line asks for, and not one of where else to go', () => {
     const links = (...names) => `<ul>${names.map((name) => `<li><a href="/x">${name}</a></li>`).join('')}</ul>`, read = (html) => wordsOfPage(page(`<main><p>${story}</p>${html}</main>`)).text.slice(story.trim().length + 1);
     assert.equal(read(`<p>You will need these forms:</p>${links('SSCS1', 'Mandatory reconsideration notice', 'Proof of address')}<p>Send them.</p>`), 'You will need these forms:\n- SSCS1\n- Mandatory reconsideration notice\n- Proof of address\nSend them.');
-    for (const row of ['Share this page:', 'Related articles to read:', 'In this section:', 'More from us']) assert.equal(read(`<p>${row}</p>${links('One', 'Two', 'Three')}<p>Bye.</p>`), `${row}\nBye.`);
+    for (const row of ['Share this page:', 'Related articles to read:', 'In this section:', 'More from us', 'Read these articles:', 'Top stories this week:', 'Stay in touch with us:']) assert.equal(read(`<p>${row}</p>${links('One', 'Two', 'Three')}<p>Bye.</p>`), `${row}\nBye.`);
     assert.equal(read(`<p>All of our many shops:</p>${links(...Array(21).fill('Shop'))}<p>Bye.</p>`), 'All of our many shops:\nBye.', 'nor a whole menu');
   });
 

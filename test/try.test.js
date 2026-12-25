@@ -149,15 +149,10 @@ describe('what a visitor asks for', () => {
       assert.deepEqual(tidyNotes([typed]), [link]);
       assert.equal(tidyAbout(typed), link);
     }
-    for (const words of ['node.js', 'what is gov.uk', 'mybakery.co.uk and its cakes', 'e.g.', 'St. Ives', 'ann@example.com', 'v2.0', 'report.pdf', 'Mr.Bean']) assert.deepEqual(tidyFirstNotes([words]), [words]);
+    for (const words of ['amazon.com', 'facebook.com', 'youtube.com', 'tiktok.com', 'node.js', 'what is gov.uk', 'mybakery.co.uk and its cakes', 'e.g.', 'St. Ives', 'ann@example.com', 'v2.0', 'report.pdf', 'Mr.Bean']) assert.deepEqual(tidyFirstNotes([words]), [words]);
     assert.throws(() => tidyFirstNotes(['bbc.co.uk/news']), /does not let Pixel Reel read it/, 'and one nobody can read is said at once');
-  });
-
-  // a question over two lines was a piece of writing, and was summed up in place of being answered (25 Dec 2026)
-  it('takes a question set out on two or three lines for the question it is, and a message or a letter for what it is', () => {
-    assert.deepEqual(tidyFirstNotes(['My gas bill says "estimated".\nWhat does that mean?']), ['My gas bill says "estimated". What does that mean?']);
-    assert.deepEqual(tidyFirstNotes(['why is the sky blue\n\nand is it on Mars?']), ['why is the sky blue and is it on Mars?']);
-    for (const other of ['Dear Sam\nWill it rain?', 'Hi Mum\nCan I come round?', 'We owe you \u00a350.\nWill Friday do?', 'Milk\nEggs\nBread', 'One\nTwo\nThree\nFour?', 'Read this\nhttps://example.com/a?', `${'x'.repeat(ABOUT_MAX)}\nwhy?`]) assert.equal(tidyFirstNotes([other]).join('\n'), other);
+    assert.deepEqual(tidyFirstNotes(['mybakery.co.uk\nwhat do they sell?']), ['https://mybakery.co.uk', 'what do they sell?'], 'with what is asked of it under it');
+    assert.deepEqual(tidyFirstNotes(["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"]), ["Bob's Cleaning\nbobsclean.co.uk\n07700 900123"], 'and never in a piece of writing');
   });
 
   it('takes the notes left on the make page for a first reel, each with its lines, together no longer than a piece of writing', () => {
@@ -738,6 +733,13 @@ describe('the writer', () => {
     assert.match(ringing.asked[0].messages[0].content, /"says":"Ring them today\.","shows":"Ring 0300 123 1234"[^]*"shows" is what is written on the screen/);
     await write({ kind: 'next', follows: 'b', chain, notes: ['x'] }, { before: { title: 'Tea' }, problems: ['scenes: too many'] });
     assert.equal(client.asked[1].messages[0].content, dated('Make a pixel reel about this:\n(the next reel in a chain, answering the notes the visitor left, which is not repeated here)'));
+  });
+
+  // it was summed up as a piece of writing, in place of being answered (25 Dec 2026)
+  it('answers a question set out on two or three lines, and holds a message, a notice or a letter to its own words', async () => {
+    const paper = async (note) => { const client = fakeClient(reply(JSON.stringify(tea))); await createWriter({ client })({ kind: 'notes', notes: [note] }); return /Take every fact from it/.test(client.asked[0].messages[0].content) && !/Decide first which of two things/.test(client.asked[0].messages[0].content); };
+    for (const note of ['My gas bill says "estimated".\nWhat does that mean?', 'why is the sky blue?\n\nand is it on Mars?', 'I have damp in my flat\nmy landlord says it is me\nwho pays?']) assert.equal(await paper(note), false, note);
+    for (const note of ['Dear Sam\nWill it rain?', 'Hi Mum\nCan I come round?', "Bob's Window Cleaning\nFrom \u00a310 a house, all of Leeds\nNeed your windows done?", 'PCN BK1234567\nPay \u00a360 within 14 days or \u00a3100 after\nHow do I appeal?', 'Milk\nEggs\nBread', 'I am off\nMy\nWe\nFour?']) assert.equal(await paper(note), true, note);
   });
 
   it('writes a first reel from the notes left on the make page, reading a page only for a note that is a link', async () => {

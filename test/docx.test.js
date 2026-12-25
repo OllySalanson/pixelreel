@@ -189,6 +189,12 @@ describe('a Word document', () => {
     const body = para('Tenancy') + item('Pay the rent.') + item('Keep no pets.') + item('A caged bird is allowed.', 1, 1) + item('It must be small.', 1, 2) + item('Nor two.', 1, 2) + item('Do not sublet.') + item('A bullet', 2) + item('Money', 3) + item('Rules', 3) + item('Begun again', 4) + item('and on', 4) + item('Nobody knows', 9);
     const read = (files) => wordsOfDocx(docx(body, files)).split('\n');
     assert.deepEqual(read({ 'word/numbering.xml': numbering }), ['Tenancy', '1. Pay the rent.', '2. Keep no pets.', '2.1 A caged bird is allowed.', '(a) It must be small.', '(b) Nor two.', '3. Do not sublet.', '- A bullet', 'Part III Money', 'Part IV Rules', '1. Begun again', '2. and on', '- Nobody knows']);
+    // a clause under a heading numbered some other way has no number that can be known: "1.3" stood where Word shows "2.1"
+    assert.equal(wordsOfDocx(docx(para('Rent') + item('Pay it.', 1, 1) + para('Pets') + item('Keep none.', 1, 1), { 'word/numbering.xml': numbering })), 'Rent\n- Pay it.\nPets\n- Keep none.');
+    // and a file of a kilobyte that says a list has thirty million levels takes no longer than any other
+    const began = performance.now(), many = (n) => `<w:numbering xmlns:w="x">${list(0, level(n, 'decimal', '%1.'), level(0, 'decimal', '%1'.repeat(100_000)))}${num(1, 0, `<w:lvlOverride w:ilvl="${n}"><w:startOverride w:val="1"/></w:lvlOverride>`)}</w:numbering>`;
+    for (const n of [30_000_000, 4_294_967_294, -1, 'x']) assert.match(wordsOfDocx(docx(item('Pay it.').repeat(300) + item('Pay it.', 1, n), { 'word/numbering.xml': many(n) })), /Pay it\.$/);
+    assert.ok(performance.now() - began < 2000, `${Math.round(performance.now() - began)} ms`);
     for (const files of [{}, { 'word/numbering.xml': '<w:p' }, { 'word/numbering.xml': ' '.repeat(LIST_MAX + 1) }]) assert.deepEqual(read(files).slice(0, 3), ['Tenancy', '- Pay the rent.', '- Keep no pets.'], 'with no numbers to be had, dashes');
   });
 

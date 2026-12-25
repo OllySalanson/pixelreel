@@ -459,11 +459,22 @@ const mayBeOwn = (source) => !paperIn(source) && !pagesIn(source).length && !rep
 const OWN_WORDS = `Decide first which of two things the visitor gave. Most ask: a question, or a subject they want explained ("the water cycle, for year 4", "my boiler keeps cutting out, what is wrong?"). Answer that from what you know, as ever, and nothing else in this paragraph is about it. But some give words of their own, or of their firm, club or school, for others to be told: a notice, an advert, an offer, a policy, rules, opening hours, a message to customers, parents, members, staff or a boss, a note about some work. "Explain this to customers:" may go before them, and one line of them may be a question ("Can you help?"). Of words of their own: ${ONLY_MATERIAL} ${NOTHING_ADDED} ${ITS_RULES} ${ITS_DAYS} Add "own" to the reel, right after "general": true for words of their own, false for a question or a subject. Never leave "own" out.`;
 
 /**
+ * A question somebody set out on two or three lines: 'My gas bill says "estimated".' and under it "What does that mean?". Each line before the last asks something, or
+ * says I or my; with a greeting, a link or a "you" in it, it is a message or a notice, which only a paste puts here. Taken for a paper, it was told back in its own words, and
+ * never answered (25 Dec 2026). It stays on its lines, so whatever reads what somebody typed for trouble reads it as it was.
+ */
+export function askedOnLines(note) {
+  const lines = String(note ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+  return lines.length > 1 && lines.length < 4 && fewWords(lines.join(' ')) && /\?["'\u201d\u2019)]*$/.test(lines.at(-1)) && lines.slice(0, -1).every((line) => /\?$|\b(?:i|my|we|our)\b/i.test(line))
+    && !/^\W*(?:dear|hi|hello|hey)\b|\byou(?:rs?)?\b/i.test(lines.join(' ')) && !linksAmong(note).length;
+}
+
+/**
  * True where what the visitor gave has a paper in it, or may: a file, or writing pasted in, or a careful paper's reel to make
  * again or follow on from (`careful`, carefulOf), which is all there is of the paper now. A question or a few words are not one,
  * unless their writer said they are somebody's own (`own`: writeChecked).
  */
-const paperIn = (source) => source.careful === true || source.own === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note)));
+const paperIn = (source) => source.careful === true || source.own === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note) && !askedOnLines(note)));
 
 /**
  * Whether a reel is a careful paper's (`careful` in its status, Reels.write): one made from a paper about somebody's health, money or

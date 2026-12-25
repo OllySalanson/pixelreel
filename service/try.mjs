@@ -2,7 +2,7 @@
 // or not it has been given a writer to write one (service/writer.mjs, which needs the Claude
 // API and so is only loaded when the feature is switched on). A visitor gives one thing to
 // explain: a link or a few words, some writing, a PDF, a Word document or a picture.
-import { ABOUT_MAX, apartFromLinks, linksAmong, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, isLink, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
+import { ABOUT_MAX, apartFromLinks, CHAIN_MAX, EMPTY_FILE_SAYS, fewWords, fileKind, isLink, linkSays, linksSay, LINK_MAX, NOTE_MAX, NOTES_MAX, noteFits, NOTHING_SAYS, PDF_MAX, PICTURE_MAX, saysSomething, TEXT_MAX } from '../site/js/given.js';
 import { ANYWHERE, guessPlace, isPlace } from '../site/js/place.js';
 import { DocxError, PICTURE_HERE, wordsOfDocx } from './docx.mjs';
 import { LIMITS } from './limits.mjs';
@@ -67,17 +67,11 @@ const endsTrimmed = (words) => words.split('\n').map((line) => {
 /** What is said of writing that is too much for one reel, and of a Word document, which is taken as writing is. */
 const TOO_MUCH = 'That is too much for one reel. Give it less: a few pages at most.';
 
-/**
- * A question set out on two or three lines, as the one line it would have been: what is so of it in one line (OWN_WORDS in writer.mjs) is so of it on two.
- * Not with a link in it, nor with a greeting or "you" before the question, as a message somebody was sent has.
- */
-const asOneLine = (note) => {
-  const lines = note.split('\n').map((line) => line.trim()).filter(Boolean), before = lines.slice(0, -1).join(' ');
-  return lines.length > 1 && lines.length <= 3 && note.length <= ABOUT_MAX && /\?["'\u201d\u2019)]*$/.test(lines.at(-1)) && !linksAmong(note).length && !/^\W*(?:dear|hi|hello)\b|\byou(?:rs?|'re|'ll|'ve)?\b/i.test(before) ? lines.join(' ') : note;
-};
 const BARE = /^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.){1,4}(?:com|org|uk|ie|scot|wales|cymru|london|gov|edu|eu|info)(?:\/\S*)?$/i;
-/** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link. */
-const addressed = (note) => (BARE.test(note) ? `https://${note}` : note);
+/** A note that is a website's address and nothing else, typed as people say it ("mybakery.co.uk"), with the "https://" that makes it a link; but "amazon.com", which nobody here can read, is the name of a thing to explain. */
+const addressed = (note) => (!BARE.test(note) || /^(?:(?:www|m)\.)?youtube\.com\/?$/i.test(note) || (!/\/./.test(note) && linkSays(`https://${note}`)) ? note : `https://${note}`);
+/** The notes a note is (apartFromLinks), with such an address on a line beside what is asked of it too. */
+const withAddress = (note) => { const apart = apartFromLinks(note.split('\n').map(addressed).join('\n')); return apart.length > 1 ? apart : [addressed(note)]; };
 
 /** What the visitor asked for, tidied to one line, or a TryError saying why it will not do. */
 export function tidyAbout(about) {
@@ -144,7 +138,7 @@ export function tidyFirstNotes(notes, { orNone = false } = {}) {
   if (!Array.isArray(notes)) throw new TryError(NOTHING_SAYS);
   if (notes.length > NOTES_MAX) throw new TryError(`That is too many notes for one reel: ${NOTES_MAX} at most.`);
   if (farTooLong(notes.reduce((sum, note) => sum + (typeof note === 'string' ? note.length : 0), 0), TEXT_MAX)) throw new TryError(TOO_MUCH);
-  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => apartFromLinks(asOneLine(addressed(tidyText(note)))));
+  const kept = notes.filter((note) => typeof note === 'string' && saysSomething(note)).flatMap((note) => withAddress(tidyText(note)));
   if (!kept.length && !orNone) throw new TryError(NOTHING_SAYS);
   refuseLinks(kept);
   // the link beside them, one as in the box, is not of the writing, and has a length of its own: the box cut a long text to fit, and was then told it was too much (24 Dec 2026)
