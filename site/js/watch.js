@@ -322,6 +322,7 @@ export function startWatching() {
     if (!on) { delete holder.dataset.care; ring?.remove(); return; }
     holder.dataset.care = '';
     document.getElementById('own')?.setAttribute('hidden', '');
+    document.querySelector('.strip-yours')?.remove();   // nor is anybody asked what they have always wondered under it
     if (!ring) {
       ring = Object.assign(document.createElement('div'), { className: 'urgent' });
       holder.querySelector('.reel-end p')?.after(ring);
