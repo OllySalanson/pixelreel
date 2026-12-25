@@ -3208,15 +3208,15 @@ describe('a new reel through the front door', () => {
   it('gives a company\'s sign-in left half way to nobody who signs in with their email after, and forgets it as somebody signs out', async () => {
     // a computer two people use: one stopped at "prove it is yours", and the other signed in with a link of their own
     const at = { 'x-forwarded-for': '192.0.2.118' };
-    await door.accounts.signIn(emailOf('hal@example.org'), 'email');
-    const left = await byFacebook({ id: '508', email: 'hal@example.org' }, { at });
+    await door.accounts.signIn(emailOf('wren@example.org'), 'email');
+    const left = await byFacebook({ id: '508', email: 'wren@example.org' }, { at });
     assert.ok(left.pending);
     mails.length = 0;
-    await post('/account/email', { email: 'hal@example.org', check: token('email') }, at);
-    const signed = await post('/account/in', { email: 'hal@example.org', number: /\b(\d{6})\b/.exec(mails[0].text)[1] }, { ...at, cookie: left.pending });
+    await post('/account/email', { email: 'wren@example.org', check: token('email') }, at);
+    const signed = await post('/account/in', { email: 'wren@example.org', number: /\b(\d{6})\b/.exec(mails[0].text)[1] }, { ...at, cookie: left.pending });
     assert.equal(signed.status, 200);
     assert.equal((await db.get(`accounts/${wayIdOf('facebook', '508')}`))?.data.to, undefined, 'whoever pressed Facebook has no way in to it');
-    assert.equal((await byFacebook({ id: '508', email: 'hal@example.org' }, { at })).account, null, 'and is asked to prove it again');
+    assert.equal((await byFacebook({ id: '508', email: 'wren@example.org' }, { at })).account, null, 'and is asked to prove it again');
     const out = await post('/account/out', {}, { ...at, cookie: `${cookieOf(signed, 'pixelreel_account')}; ${left.pending}` });
     assert.equal(cookieOf(out, PENDING_COOKIE), `${PENDING_COOKIE}=`);
   });
