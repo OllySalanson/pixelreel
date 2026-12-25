@@ -280,20 +280,34 @@ export const wordsOfReel = (raw) => [raw?.title, ...(raw?.scenes ?? []).map((sce
  */
 const BESIDE = ['title', 'scenes', 'seconds', 'language', 'narrator', 'topic', 'missing', 'general', 'reach', 'checked', 'taught', 'careful'];
 
+/** How long any one text or name in a reel may be before it is no reel at all, and how deep one thing may lie in another: in real ones 264 letters is the longest, and 6 the deepest. */
+const ONE_TEXT = 2_000, DEEP = 20;
+
+/** True if `value`, or anything in it, is a text or has a name longer than ONE_TEXT, or lies too deep. A drawn picture's `moments` are longer: each has a letter for every one of its cells. */
+const sprawls = (value, name = '', deep = 0) => {
+  if (typeof value === 'string') return value.length > ONE_TEXT && name !== 'moments';
+  if (value === null || typeof value !== 'object') return false;
+  return deep > DEEP || Object.entries(value).some(([key, one]) => key.length > ONE_TEXT || sprawls(one, Array.isArray(value) ? name : key, deep + 1));
+};
+
 /**
  * True if a reel somebody sent (create()) holds so much more than a reel can that it is not even looked through: more scenes, more on a stage or more words than
- * any reel that is taken has, several times over. Of anything less check() says what is wrong with it.
+ * any reel that is taken has, several times over, or any other text or name that long. Of anything less check() says what is wrong with it.
  */
 const overfull = (raw) => {
-  if (!Array.isArray(raw?.scenes)) return false;
-  if (raw.scenes.length > LIMITS.scenes * 2) return true;
-  let letters = String(raw.title ?? '').length;
-  return raw.scenes.some((scene) => {
-    const picture = scene?.picture ?? {};
-    for (const text of [scene?.title, scene?.caption, scene?.say, picture.text, picture.sub]) if (typeof text === 'string') letters += text.length;
-    const lists = Object.entries(picture).filter(([, list]) => Array.isArray(list));
-    return letters > 20_000 || lists.some(([name, list]) => list.length > (['things', 'moves', 'ways'].includes(name) ? 12 : 200)
-      || list.some((one) => one !== null && typeof one === 'object' && Object.values(one).some((text) => typeof text === 'string' && text.length > 2_000)));
+  if (raw === null || typeof raw !== 'object' || !Array.isArray(raw.scenes)) return sprawls(raw);
+  const { scenes, title: named, ...beside } = raw;
+  if (scenes.length > LIMITS.scenes * 2 || sprawls(beside)) return true;
+  let letters = 0;
+  /** What is read out or written large is counted together, as check() says of a long one how many words it may have. */
+  const counted = (texts) => texts.some((text) => { if (typeof text !== 'string') return sprawls(text); letters += text.length; return letters > 20_000; });
+  return counted([named]) || scenes.some((scene) => {
+    if (scene === null || typeof scene !== 'object') return sprawls(scene);
+    const { title, caption, say, picture, ...more } = scene;
+    if (counted([title, caption, say]) || sprawls(more)) return true;
+    if (picture === null || typeof picture !== 'object') return sprawls(picture);
+    const { text, sub, ...shown } = picture;
+    return counted([text, sub]) || sprawls(shown) || Object.entries(shown).some(([name, list]) => Array.isArray(list) && list.length > (['things', 'moves', 'ways'].includes(name) ? 12 : 200));
   });
 };
 
