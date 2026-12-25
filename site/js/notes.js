@@ -1001,7 +1001,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // What stops a reel is said under the box, which with a photo or a long letter in it is under the foot of the screen: a file turned
   // away, or no internet, looked as if the button did nothing (looks round, 18 Dec 2026, 320 to 390 wide; 24 Dec 2026, 11 presses of 36)
   const sightOf = (block = 'nearest') => says.scrollIntoView({ block, behavior: calm() ? 'auto' : 'smooth' });
-  const tell = (words) => { sayIn(says, words); sightOf(); };
+  const tell = (words) => { sayIn(says, words); sayAside(); sightOf(); };
   /** Where the bar over the page ends, from the top of the screen: on a phone on its side it goes up with the page. */
   const barFoot = () => Math.max(0, document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0);
   let followable = false, busy = false, went = null;   // and the reel last asked for here, for a page kept whole for Back
@@ -1521,6 +1521,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     listening = listener;
     finishing = false;
     says.textContent = '';
+    sayAside();
     saidIt = true;
     stepOnce('mic_on');
     looks();
@@ -1858,6 +1859,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // (joinPictures). A file of plain writing is its words, so it goes in the line.
   async function clip(file, { andMake = false, more = [], left = [], words = '', over = null } = {}) {   // `over`: what the pen has been over already, as it left it
     says.textContent = '';
+    const unread = left;   // what was left out before this came to be read
     let there = null, held, whole, pages = [], were = 0, photos = 0, blurred = [];   // `were`: how many pages were there before these
     try {
       held = await fileGiven(file, { shrink: shrinkPicture });
@@ -1908,8 +1910,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       // the one it was to go with was taken out while it was looked at: it goes in alone. Joined to it already, the photo somebody had been told was removed was sent (25 Dec 2026)
       // and as the pen left it: read again as it came, a name it had been over, or that they had rubbed out, was sent for anybody to read
       if (there && clipped !== there && aside?.clipped !== there) {
-        const [one, ...rest] = (given.pages ?? [given.file]).slice(were);
-        await clip(one, { andMake, more: rest, left, words, over: given });
+        const pens = (given.pages ?? [given.file]).slice(were), [next, ...later] = [file, ...more].slice(pens.length);   // and there is room now for any there was none for
+        if (pens.length) await clip(pens[0], { more: pens.slice(1), left: next ? [] : unread, words, over: given });
+        if (next) await clip(next, { more: later, left: unread, words });
         return;
       }
       if (blurred.length || left.length) halts++;
@@ -1925,6 +1928,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (!taken) {
         const now = [told || addedSays(givenKind(clipped), clipped.name, photos, clipped.black), shut].filter(Boolean).join(' ');
         sayIn(says, now);
+        sayAside();
         addedNow = shut ? null : now;
         list.querySelector('.is-file')?.scrollIntoView({ block: 'nearest' });
         sightOf();   // and then what is said of it: on a phone that it was blurred, or that a letter's other side may go in too, was under the foot of the screen
@@ -2114,7 +2118,9 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const back = readNotes(tab, id).filter((note) => went.notes.includes(note)), photo = Boolean(clipped || aside?.clipped);
       went = null;   // once: what they ask next is theirs, though it is the same again
       if (!photo && (back.length || droppedFile(tab, id))) { location.reload(); return; }
-      if (back.length && !given().some((note) => note)) { ({ link, words: box.value } = keptAs(back, { first })); draw(); grow(); }   // a photo given since is only here
+      // a photo given since is only here: it stays, and what was asked goes in front of what is there, as settleAsked puts it
+      const now = given();
+      if (back.some((note) => !now.includes(note))) { ({ link, words: box.value } = keptAs([...back.filter((note) => !now.includes(note)), ...now], { first })); draw(); grow(); }
     }
     if (e.persisted) { busy = offWall = false; offWay(); says.textContent = ''; fileBack(tab, id); settle(); }   // as it was left, the photo in it too
   });
