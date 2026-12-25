@@ -59,9 +59,12 @@ const YOURS_AFTER = 3;
 /** One question on a wall: its still, how long its reel is, and its words. It leads to its lasting page (lasting.mjs), where it has one. */
 const oneHtml = (words, { big, late, ask, lasts }) => `<li${big ? ' class="asked-big"' : ''}><a class="asked-one" href="${lastingAt(words) ?? ask}" data-asked="${escapeHtml(words)}" data-still="${filmOf(words).name}" data-film="${WALL.findIndex((film) => film.words === words)}"><img src="/site/art/film-${filmOf(words).name}.png" width="107" height="61" alt=""${late ? ' loading="lazy"' : ''}>${lastsHtml(lasts?.get(words))}<span>${escapeHtml(words)}</span></a></li>`;
 
-/** The wall, for {{wall}}. `lasts` is how many seconds each question's reel is (Saved.lengths), and `free` what is said under the key of the empty frame. */
-export function wallHtml({ ask = '/#make', lasts = null, free = '' } = {}) {
-  const { asked, big } = fullWall(DRAWN), isBig = new Set(bigOnes(asked, big));
+/**
+ * The wall, for {{wall}}. `lasts` is how many seconds each question's reel is (Saved.lengths), `free` what is said under the key of the empty frame, and `besides` the
+ * questions that stand over it already: the day's three (today.mjs). Three fewer fill its rows as well as all of them, and no question is on the page twice.
+ */
+export function wallHtml({ ask = '/#make', lasts = null, free = '', besides = [] } = {}) {
+  const { asked, big } = fullWall(DRAWN.filter((words) => !besides.includes(words))), isBig = new Set(bigOnes(asked, big));
   const films = asked.map((words, i) => oneHtml(words, { big: isBig.has(words), late: i > 23, ask, lasts }));
   films.splice(YOURS_AFTER, 0, `<li class="asked-big asked-yours"><a href="${ask}"><span class="asked-line">What about you?</span><strong class="btn btn-gold">Ask your own</strong>${free}</a></li>`);
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
