@@ -618,8 +618,8 @@ export class SignIns {
   /** How long until an address that was sent emails at each of `sent` may be sent another, and how many (`most`) it had when it reached its limit: { most, wait }, with a `wait` of 0 where it may be now. */
   #wait(sent) {
     const at = this.now(), until = (most, ms) => ({ most, wait: Math.max(0, (sent.at(-most) ?? -Infinity) + ms - at) });
-    const day = until(EMAILS_A_DAY, 86_400_000);
-    return day.wait ? day : until(EMAILS_AN_HOUR, 3_600_000);
+    const day = until(EMAILS_A_DAY, 86_400_000), hour = until(EMAILS_AN_HOUR, 3_600_000);
+    return day.wait > hour.wait ? day : hour;   // the longer: three sent as the day's first ran out are an hour's own wait
   }
 
   /**
