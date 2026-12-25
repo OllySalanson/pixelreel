@@ -3,7 +3,7 @@
 - **"Hear the first line" was always the same voice.** The page says "You choose", and most reels here are read by somebody else. The key says "Hear Imogen" now, or whoever will read yours, and she says hello. Choose another under it and the key is theirs.
 - **"From £2 or $3 a month" did not say what that buys**, and gave everybody two countries' money. The first room says how many reels for how much, in your own money, with the way to the prices. Where nothing is sold it says nothing of it.
 - **The lift stopped too low.** It left room for the bar twice, so on a small phone the last answers on the board were under the foot of the screen.
-- **On a slow line a press on Hear, or on an accent, was lost** if it came before the page's scripts. It is kept now, says so, and is pressed as they come.
+- **On a slow line a press on Hear, or on an accent, was lost** if it came before the page's scripts. It is kept now, says so, and is pressed as they come. And the sound begins in the press itself, as an iPhone may refuse one that begins once its words have come. That was read in the code, and not seen on a real iPhone.
 
 | The price on an American phone, before and now, and the recording room now |
 | --- |

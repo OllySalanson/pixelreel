@@ -5840,12 +5840,13 @@ describe('press words to hear them', () => {
     haveReel({ name: 'quick-voice', ...said('/quick.mp3') });
     haveReel({ name: 'slow-voice', then(ok) { come = () => ok(said('/slow.mp3')); } });
     const talking = new Set(), hearOf = (name) => { const key = { dataset: { hear: name }, childNodes: ['Hear'], textContent: 'Hear', style: {}, getBoundingClientRect: () => ({ width: 80 }), replaceChildren(...nodes) { this.textContent = nodes.join(''); }, addEventListener: (type, run) => { key.press = run; } }; return key; };
-    class Audio { constructor() { this.paused = true; } addEventListener() { /* nothing stops it here */ } async play() { this.paused = false; talking.add(this.src); } pause() { this.paused = true; talking.delete(this.src); } }
+    class Audio { constructor() { this.paused = true; } set src(url) { talking.delete(this.from); this.paused = true; this.from = url; } get src() { return this.from; } addEventListener() { /* nothing stops it here */ } async play() { this.paused = false; talking.add(this.src); } pause() { this.paused = true; talking.delete(this.src); } }
     const slow = hearOf('slow-voice'), quick = hearOf('quick-voice'), given = { Audio, document: { documentElement: { dataset: {} }, querySelectorAll: () => [slow, quick] } }, were = Object.keys(given).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
     for (const [name, value] of Object.entries(given)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
     try {
       startHearing();
       const first = slow.press();
+      assert.deepEqual([...talking], ['/site/art/silence.mp3'], 'begun in the press itself, before its words have come: an iPhone plays nothing that begins later');
       await new Promise((done) => { setImmediate(done); });
       await quick.press();
       come();
