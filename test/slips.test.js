@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { Reels } from '../service/reels.mjs';
 import { pageLines } from '../service/pdf.mjs';
-import { figuresIn, isLetter, quotesFor, sentencesOf, TURNED_MOST, WORDS_MOST } from '../service/slips.mjs';
+import { figuresIn, isLetter, quotesFor, sentencesOf, WHOLE_MOST } from '../service/slips.mjs';
 import { DiskStore } from '../service/store.mjs';
 import { MINE } from '../site/js/mine.js';
 import { keepSlips, keptSlips, slipParts, slipPlace, slipsOf } from '../site/js/slip.js';
@@ -53,7 +53,7 @@ describe('the letter beside its scenes', () => {
     for (const { said, marks } of [sum, day, ring]) {
       for (const part of said.split('...')) assert.ok(plain.includes(part.trim()), part);
       for (const mark of marks) assert.ok(said.includes(mark));
-      assert.ok(said.split(' ').length <= WORDS_MOST + 2, said);
+      assert.ok(said.split(' ').length <= WHOLE_MOST, said);
     }
   });
 
@@ -82,26 +82,23 @@ describe('the letter beside its scenes', () => {
 describe('a line of the letter that is cut', () => {
   const quote = (paper, caption) => quotesFor([scene(caption)], `Dear Sam,\n\n${paper}\n\nYours sincerely,`)[0]?.said ?? null;
 
-  it('keeps how it begins, and every word that turns it round', () => {
-    for (const [paper, caption, said] of [
-      ['You do not have to pay any of the charges that are listed on the back of this letter, including the late payment fee of £45.', 'A £45 late fee', 'You do not have to pay any of the charges that are listed on the back ... including the late payment fee of £45.'],
-      ['If you have not told us by then why you cannot pay, and have not rung us, we will go to court and £85.00 of costs will be added to what you owe.', '£85 of costs', null],
-      ['You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it, unless you are getting Universal Credit, in which case you owe nothing.', '£120 by 14 January',
-        'You must pay £120 by 14 January, and if you do we will close the case and ... unless you are getting Universal Credit, in which case you owe nothing.'],
-      ['We have decided to take off all of the charges that were put on your account between May and September of last year, including the £45.', 'The £45', 'We have decided to take off all of the charges that were ... including the £45.']
+  // with its middle left out and an end put after the dots, "You must pay the £80 for March, even though the £75 for February has now been paid" said that the £80 was paid (25 Dec 2026)
+  it('is never cut where it has a sum or a day in it, or a word that turns it round, and else ends in its dots', () => {
+    for (const [paper, caption] of [
+      ['You do not have to pay any of the charges that are listed on the back of this letter, including the late payment fee of £45.', 'A £45 late fee'],
+      ['If you have not told us by then why you cannot pay, and have not rung us, we will go to court and £85.00 of costs will be added to what you owe.', '£85 of costs'],
+      ['You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it, unless you are getting Universal Credit, in which case you owe nothing.', '£120 by 14 January'],
+      ['You must pay the £80 that you owe us for the month of March by the end of this week, even though the £75 that you owed us for the month of February has now been paid.', 'You must pay £80'],
+      ['Your rent of £640 for the flat, the garage and the shared garden at the back of the building in which you live should have been paid to our office at the top of this page by Friday 5 June.', 'Your rent is £640'],
+      ['Your claim for Personal Independence Payment which we received on 12 March and which you asked us to look at again in your letter to our Leeds office was unsuccessful.', 'They had it on 12 March'],
+      ['You can come back to see any of the nurses at the health centre on the high street in the next 14 days with your letter and the names of what you take, unless your temperature goes up in that time.', 'Come back in 14 days']
     ]) {
-      const got = quote(paper, caption);
-      if (said) assert.equal(got, said);
-      for (const word of paper.match(/\b(?:not|cannot|if)\b/gi) ?? []) assert.ok(new RegExp(`\\b${word}\\b`).test(got ?? word), `${got}: ${word}`);
-      for (const part of (got ?? '').split('...')) assert.ok(paper.includes(part.trim()), part);
+      assert.equal(quote(paper, caption), paper);
+      assert.equal(quote(paper.replace(/(.{1,39})(?: |$)/g, '$1\n').trim(), caption), paper, 'and as a narrow page breaks it');
     }
-    // every figure of a long one, wherever it stands: nothing shown, or nothing lost
-    const long = 'You must pay £120 by 14 January, and if you do we will close the case and write to you to confirm it at once, unless you are getting Universal Credit or a pension of less than £240 a week, in which case you owe nothing and need not ring us on 01273 000000 before 3 March.';
-    for (const { said } of figuresIn(long)) {
-      const got = quote(long, `About ${said}`);
-      if (got) for (const word of ['if you do we', 'unless you are getting Universal Credit', 'owe nothing']) assert.ok(got.includes(word), `${said}: ${got}`);
-      assert.ok(!got || got.split(' ').length <= TURNED_MOST + 4, got);
-    }
+    const long = 'Your nurse will see you every 14 days at the health centre on the high street, where there is a lift at the side door and a place to leave a pram, and will weigh you, take your blood pressure and ask how you are.';
+    const got = quote(long, 'See your nurse every 14 days');
+    assert.ok(got.endsWith(' ...') && long.startsWith(got.slice(0, -4)) && got.split(' ').length <= WHOLE_MOST, got);
   });
 
   it('is whole where a dot ends no sentence, or a narrow page breaks it', () => {
@@ -118,18 +115,6 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote(list, 'Rent is £620'), 'Your rent is still £620 a month.', 'and nothing after the list does');
     assert.equal(quote('To pay, you can:\n- send £45 by post', 'Pay £45'), 'send £45 by post');
     assert.equal(quote('Unless we hear from you, we may\n\n1. add a fee of £45', 'A £45 fee'), 'Unless we hear from you, we may 1. add a fee of £45');
-  });
-
-  it('says what became of a thing, however far in it is said', () => {
-    const paper = (verdict) => `Your claim for Personal Independence Payment which we received on 12 March and which you asked us to look at again in your letter to our Leeds office ${verdict}`;
-    for (const verdict of ['has been refused.', 'has been refused by our team.', 'has now been approved.', 'was unsuccessful.', 'will be stopped.']) {
-      const got = quote(paper(verdict), 'They had it on 12 March');
-      assert.ok(got.startsWith('Your claim for Personal Independence Payment which we received on 12 March') && got.endsWith(`... ${verdict}`), got);
-    }
-    const got = quote('Your claim which we received on 12 March and which has been refused after a long look by two of the people at our Leeds office who had not seen it before can be looked at again.', 'They had it on 12 March');
-    assert.match(got, /has been refused/);
-    // a word that only describes says nothing of what became of it
-    assert.equal(quote('We may charge you a fee of £60 on any day of the week and at any time of the year, whether it is large or small, for each unpaid month on the account you hold.', 'A £60 fee').includes('unpaid'), false);
   });
 
   it('goes with what its list is called, so what is paid is never shown as if it were owed', () => {
@@ -199,7 +184,31 @@ describe('a line of the letter that is cut', () => {
     assert.equal(quote('I know I said in the summer it would go to £830 in the new year. Forget that, it stays where it is until June.', 'Your rent is not going up to £830'),
       'I know I said in the summer it would go to £830 in the new year. Forget that, it stays where it is until June.');
     assert.equal(quote('The charge of £70 that was put on your account on 3 May by one of our newer members of staff when they were working from the wrong list has been taken off again.', 'There was a £70 charge'),
-      'The charge of £70 that was put on your account on 3 May by one of our newer members of staff when they were ... has been taken off again.');
+      'The charge of £70 that was put on your account on 3 May by one of our newer members of staff when they were working from the wrong list has been taken off again.');
+  });
+
+  it('shows no line that says something else beside the scene, as a second reader found of eight', () => {
+    const table = 'Prednisolone, once a day after breakfast\n\nFrom           Dose     5 mg tablets\n14 December    20 mg    4\n28 December    15 mg    3';
+    assert.equal(quote(table, 'Go down to 15 mg on 28 December'), null, 'three tablets, not three times: only the head of the column says so');
+    const choices = 'Your choices\nPay in full by 3 December 2026\nPay 30% less (£449.53) if we get it by that date\nOffer monthly payments of at least £20';
+    assert.equal(quote(choices, 'Pay £449.53 by 3 December to settle for less'), 'Pay 30% less (£449.53) if we get it by that date', 'and never "Pay in full"');
+    const keeps = 'We keep £115.00, which is about one month\'s winter use, so you do not fall behind. You can still have it: just say so and send a reading dated within the last 5 days.';
+    assert.match(quote(keeps, 'Want the other £115.00? Send a reading.') ?? 'You can still have it', /You can still have it/);
+    const cover = 'The policy renews on 1 February 2027. Here is what is in it and what is not,\nand what has changed.\n\nIN\nvet\'s fees up to £4,000 a year\ndental treatment, but only after an accident, up to £600\nkennels if you are in hospital for more than 4 days in a row\n£750 if he is lost or stolen and not back within 45 days';
+    assert.equal(quote(cover, 'Teeth are covered up to £600, only after an accident'), 'dental treatment, but only after an accident, up to £600');
+    const costs = '  Other costs from 1 July\n  Changing your funds: free, up to 6 times a year, then £15 each time\n  Moving your pension to another firm: free (it was £150)\n  Paper statements: free';
+    assert.equal(quote(costs, 'It used to cost £150 to move your pension. Now it is free.'), 'Moving your pension to another firm: free (it was £150)');
+    const parked = 'Stayed  3 hours 35 minutes\nFree stay  3 hours';
+    assert.equal(quote(parked, 'You were allowed to park for 3 hours'), 'Free stay 3 hours');
+    const door = 'The £35 we charged you in January for a lost door fob, which you told us had in fact been handed in at the office, should not have been put on your account and we have now cancelled it.';
+    assert.match(quote(door, 'A £35 charge for a door fob') ?? '', /we have now cancelled it\.$/);
+    const course = 'YOUR FINAL PAY\nRedundancy pay                        £2,436.00\nLess: training course repayment       -£175.00\n\nWe said that you would pay back £175.00. We will not take it after all.';
+    assert.notEqual(quote(course, 'The £175 course cost will not be taken after all'), 'Less: training course repayment -£175.00');
+    assert.equal(quote('MOVING COSTS\nYou asked for £640. We cannot pay this, as you are not moving to a smaller home.', 'The council said no to £640'), 'You asked for £640. We cannot pay this, as you are not moving to a smaller home.');
+    const must = 'You must\n1 send your last 2 payslips by 12 November. Without them the 65% may drop to 40%\n2 tell us within 21 days if your wages change, or somebody moves in or out\n3 keep a note of the homes you look at';
+    assert.equal(quote(must, 'Tell them within 21 days if your wages change'), '2 tell us within 21 days if your wages change, or somebody moves in or out');
+    const excuse = 'You can appeal within 30 days if you had a reasonable excuse, for example\nserious illness\na bereavement close to the deadline\nfailure of our online service\nLack of money is not a reasonable excuse for filing late.';
+    assert.doesNotMatch(quote(excuse, 'Appeal within 30 days if you had good reason') ?? '', /\.\.\. (?:money )?is not/);
   });
 
   it('is read down the letter, not across into what stands beside it', () => {
@@ -209,7 +218,7 @@ describe('a line of the letter that is cut', () => {
     const panel = ['Contact us', 'Phone 01273 000000', 'Monday to Friday', '9:00 to 17:00', 'Your account number', '4471 2290'];
     for (const apart of [14, 11.5]) {   // its lines level with the letter's, and set closer than them
       const paper = pageLines({ width: 595, items: [...letter.map((words, i) => at(words, 50, 200 + i * 14)), ...panel.map((words, i) => at(words, 400, 200 + i * apart, 9))] });
-      assert.equal(quote(paper, 'No £45 late fee'), 'You do not have to pay the late fee of £45 that we told you about in our last letter, ...');
+      assert.equal(quote(paper, 'No £45 late fee'), 'You do not have to pay the late fee of £45 that we told you about in our last letter, and we are sorry for the mistake.');
       assert.equal(quote(paper, '£132.50 a month from 3 May'), 'Your new monthly payment is £132.50 from 3 May, which we will take by Direct Debit.');
       assert.equal(quote(paper, 'Ring 01273 000000'), 'Phone 01273 000000');
     }
