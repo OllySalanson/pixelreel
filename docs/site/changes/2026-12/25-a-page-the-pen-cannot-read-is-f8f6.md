@@ -4,7 +4,10 @@
   page it can read a name on. Where that was the second page, the ones after it were gone through, the last had Done, and the first page went into the box with nobody shown
   it or asked about it: a note by hand, "Dear Mrs Okafor", which only a person can read. Now the key is Next page until each has been looked at, the ones before included, and
   a phone's Back goes to the next one not seen yet. None is shown twice but to somebody who goes back for it.
-- **Undo says what it has gone back to.** Where the line it takes back was on another page, that page came up with the words of the one before still over it.
+- **Nor does a page count as seen while it only says "One moment."**, as the pen is still looking at it; and a phone's Back pressed twice, which a browser lets nobody put off,
+  opens the pen again at a page not seen yet, while there is one.
+- **Undo takes back what was done to the page in front of them**, theirs before the pen's own, and then what was done last on another. The lines of a page still being looked at are drawn
+  after whatever somebody rubbed out meanwhile, and Undo took back those, out of sight, in its place. The words over the page it goes back to are that page's own.
 
 | What the picture shows: the key at each page, before (two on the left); and now (three on the right) |
 | --- |
