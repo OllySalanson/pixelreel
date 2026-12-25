@@ -893,7 +893,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
       onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked } : null);
     }
     if (response.stop_reason === 'refusal') throw new TryError('Claude would not write a reel about that. Try something else.', { wont: true });
-    if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.');
+    if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.', { blank: true });
     const texts = response.content.filter((block) => block.type === 'text').map((block) => block.text), text = texts.join('');
     let reply;
     try {
