@@ -2267,6 +2267,11 @@ of them did, and 12 of those 13 taps were on the one about the same subject (23 
   too. No longer kept by then, it is made from their own free ones; those used up, the page goes to
   the home page's **Ready to watch**, which says why.
 
+**Its own pictures on their film, where nobody takes a bow.** Anything typed is quiet until it is known to be a moment to play (`quiet.js`), so its end
+was black. The reel's own scenes stand there instead, one frame each on the strip its wait hung (`site/js/laststrip.js`), under what it said: nobody moves,
+nobody jokes, and nothing is in it that was not in the reel. Not where the page says who to ring, nor where people died, nor over an ending of its maker's own:
+there it is plain (`film` in `site/js/watch.js`). A reel with a line changed has the film and not the words over it, as what it taught may be so no longer.
+
 **The cast answer back, at the end of a reel somebody made.** Everything that took the bow stays on with a
 mark over it, and each one pressed says a line for itself, in the sky where what the reel taught was
 ("Nobody ever thanks the pan. Ask me how non-stick sticks."). Where that leaves a question, **Watch it now**
