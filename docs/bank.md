@@ -733,7 +733,8 @@ pass are taken, each looked at by eye first:
 **A map labelled with a place the bank has a map of is that place's map** (`kinds` in `service/bank.mjs`):
 the plain `map` is a pretend one with a pin, and it stood for Gaza and Europe alike. A label with more in it,
 such as "Germany, 1933", keeps the plain one, since borders move, and so does a country in a scene that
-tells of a year before 1949. Continents and islands are the same shape in any year.
+tells of a year before 1949. Continents and islands are the same shape in any year. A plain flag with a
+country's whole name under it is that country's flag, unless the scene tells of a year before 1990.
 
 The code that made them lives outside the repository, with the 3.5 MB of shapes it reads: the
 pictures are kept as they are, and nothing remakes them. `bank/notices.md` holds the flags'
