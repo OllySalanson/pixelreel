@@ -437,7 +437,7 @@ export class Till {
     const before = was?.sub === pay.sub ? was : null, price = priceSays(pay.amount, pay.currency), invoice = sub.latest_invoice, count = this.reelsOf({ pay });   // as the pages say it, once their plan gives more than it was sold as
     const tell = (which, given) => { this.post?.money(account, which, given); };
     if (pay.state === 'on' && invoice?.status === 'paid' && invoice.amount_paid > 0 && (pay.from !== before?.from || pay.plan !== before.plan)) {
-      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count, next: pay.until, first: !before, ...(pay.plan === before?.plan ? {} : this.#refund(pay, pressedOf(pay).slice(-1))) });
+      tell('paid', { plan: pay.name, taken: priceSays(invoice.amount_paid, pay.currency), amount: invoice.amount_paid, currency: pay.currency, price, count, next: pay.until, first: !before, ...(was?.began && !before ? { again: true } : {}), ...(before?.state === 'ends' ? { resumes: true } : {}), ...(pay.plan === before?.plan ? {} : this.#refund(pay, pressedOf(pay).slice(-1))) });
     } else if (pay.state === 'late' && ['on', 'ends'].includes(before?.state)) tell('failed', { plan: pay.name, price, left: this.accounts.paid(account) ? this.#left(account) : 0, holds: this.accounts.holds(account), count, asks: this.#asks(pay), card });
     else if (pay.state === 'over' && before?.state === 'late' && sub.cancellation_details?.reason !== 'cancellation_requested') tell('ended', { plan: pay.name, price });
     else if (pay.state === 'over' && ['on', 'ends'].includes(before?.state) && pay.until < before.until) tell('returned', { stops: before.state === 'on' });

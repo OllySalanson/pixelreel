@@ -38,7 +38,7 @@ export function lookAt(last, before) {
   const lost = all(failed, ({ many }) => many);
   if (lost >= A_FEW && lost * 10 >= last.pressed) return `${manySays(lost)} times, somebody who wanted a reel got none. Most of all: ${failed[0].name[0].toLowerCase()}${failed[0].name.slice(1)}.`;
   const [worst] = wrong, met = worst ? worst.phone + worst.computer : 0;
-  if (met >= A_FEW) return `something broke for ${manySays(met)} people. It is under What broke.`;
+  if (met >= A_FEW) return `something broke ${manySays(met)} times. It is under What broke.`;
   const sent = all(letters, (one) => one.sent), back = all(letters, (one) => one.back);
   if (back >= A_FEW && back * 10 >= sent) return `${manySays(back)} of ${manySays(sent)} emails came back.`;
   if (waits.all.many >= WAITS && waits.all.slow > LONG_WAIT) return `some people wait long for a reel. One in ten waited ${secondsSays(waits.all.slow)}${waits.all.slow > 300 ? '' : ' or longer'}.`;
