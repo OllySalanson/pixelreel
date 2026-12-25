@@ -321,10 +321,45 @@ describe('the slip on the page', () => {
   it('leaves the keys in sight on a phone, whatever room its tallest scene takes', () => {
     // on an iPhone Pause and Turn sound off were under the foot of the first screen, beneath an empty stretch (24 Dec 2026)
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8');
-    const rule = /\n@media \(max-width: 61\.99rem\) and \(min-height: 37\.5rem\) \{\n([^\n]*) \.watch:has\(\.has-slips\) \{\n([\s\S]*?)\n {2}\}/.exec(css);
+    const rule = /\n@media \(max-width: 61\.99rem\) and \(min-height: 37\.5rem\) \{\n([^\n]*) \.watch:has\(\.has-slips\.keys-clear\) \{\n([\s\S]*?)\n {2}\}/.exec(css);
     assert.match(rule?.[1] ?? '', /:not\(\[data-size="2"\], \[data-size="3"\]/, 'not in letters so big that two rows of keys would lie over the paper');
-    assert.match(rule[2], /& \.has-slips:not\(\.is-full, \.is-changing, \.is-sorry\) > \.reel-keys \{ position: sticky; bottom: 0; background: var\(--navy\); \}/);
+    assert.match(rule[2], /& \.has-slips\.keys-clear:not\(\.is-full, \.is-changing, \.is-sorry\) > \.reel-keys \{ position: sticky; bottom: 0; background: var\(--navy\); \}/);
     assert.match(rule[2], /overflow: clip;/, 'or they stay in sight of .watch, which hides what is past its edge, and not of the screen');
+  });
+
+  it('and never over a scene\'s words or its paper, whatever stands over the reel and however long the letter\'s line is', () => {
+    const all = [], long = { ...slip, said: Array.from({ length: TURNED_MOST }, (_, i) => `word${i}`).join(' ') };
+    class Sized { constructor(work) { Object.assign(this, { work, on: new Set() }); all.push(this); } observe(part) { this.on.add(part); } disconnect() { this.on.clear(); } }
+    return watching({ id, answer: () => play('ready', { slips: [slip, long] }), ...mine, browser: { ResizeObserver: Sized, innerWidth: 390, innerHeight: 664, scrollY: 0 } }, async ({ page, pass }) => {
+      page.start();
+      await pass(500);
+      const papers = [...page.root.querySelector('.slips').children], keys = page.root.querySelector('.reel-keys'), whole = page.root.closest('.watch-in');
+      assert.ok(all.some((one) => one.on.has(whole)), 'told as a line comes over the picture, which moves all of it down');
+      Object.assign(keys, { offsetHeight: 64 });
+      let over = 0, up = 0;   // what stands over the picture, and how far down the page somebody is
+      const at = (bottom) => () => ({ top: 0, height: bottom ? 40 : 0, bottom: bottom ? bottom + over - up : 0 });
+      page.lines.forEach((line) => { line.getBoundingClientRect = at(460); });
+      const clear = (screen, papersEnd) => {
+        Object.assign(globalThis, { innerWidth: screen[0], innerHeight: screen[1], scrollY: up });
+        papers.forEach((paper, i) => { paper.getBoundingClientRect = at(papersEnd[i]); });
+        for (const one of all) if (one.on.has(whole)) one.work();
+        return page.root.classList.contains('keys-clear');
+      };
+      assert.equal(clear([390, 664], [500, 560]), true);
+      over = 60;   // the official page's line
+      assert.equal(clear([390, 664], [500, 560]), false, 'the longest of them, whichever is up now');
+      assert.equal(clear([390, 664], [500, 520]), true);
+      [over, up] = [0, 300];
+      assert.equal(clear([390, 664], [500, 560]), true, 'the same from further down the page');
+      assert.equal(clear([390, 664], [500, 595]), false);
+      up = 0;
+      assert.equal(clear([390, 745], [500, 600]), false, 'nor as a phone puts its own bars away: they come back');
+      assert.equal(clear([412, 745], [500, 600]), true, 'a phone turned, or another');
+      for (const screen of [[360, 640], [375, 667], [390, 664], [393, 659]]) assert.equal(clear(screen, [500, screen[1] - 40]), false);
+      assert.equal(clear([390, 664], [0, 0]), true, 'and by its words where it has no paper');
+      page.lines.forEach((line) => { line.getBoundingClientRect = at(0); });
+      assert.equal(clear([390, 664], [0, 0]), false, 'where nothing is drawn nothing is known');
+    });
   });
 
   it('leaves the page of a reel with none as it was', () => watching({ id, answer: () => play('ready'), ...mine }, async ({ page, pass }) => {
