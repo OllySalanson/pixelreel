@@ -1115,9 +1115,8 @@ html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-f
   &.is-pressed .reel-keys:not(.as-four) > .reel-play > .on { visibility: hidden; }
   &.is-pressed .reel-keys:not(.as-four) > .reel-play::after { content: 'Starting'; content: 'Starting' / ''; grid-area: 1 / 1; }
 }
-/* on a phone the sound key, its words on two lines from the first (.stacked, over this), is no taller for them, and on the
-   narrower ones Play's are a little smaller: how long it takes is what eight fresh readers of eight chose it for */
-@container reel (18.5rem <= width < 26rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) .reel-sound { padding-block: 0.15rem; } }
+/* on the narrower phones Play's words are a little smaller: how long it takes is what eight fresh readers of eight chose it for. The sound key, its words on two
+   lines from the first (.stacked, over this), is as tall as it will be among the four: with less of a rim, all under the keys went down 2 pixels as the script came (25 Dec 2026) */
 @container reel (18.5rem <= width < 20.5rem) { html:not([data-made], [data-asked], [data-low]) .watch .reel.big-shown:not(.is-full, .play-low) .reel-keys:not(.as-four, .paired) > .reel-play { padding-inline: 0.4rem; font-size: 1.25rem; & > .on::before { margin-inline-end: 0.4em; } & > .on::after { min-width: 4.7em; margin-inline-start: 0.5em; font-size: 0.9375rem; } } }
 /* and narrower still, where the four will take two rows (pairKeys, player.js), its two stand one over the other until the script has measured them: on a phone 320
    wide, and in the biggest letters, all under them went down a row, five seconds in, on a slow phone (25 Dec 2026) */
