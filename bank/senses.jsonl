@@ -51,7 +51,7 @@
 {"word":"cane","is":"sugar-cane","near":["sugar","rum","molasses","plantation"]}
 {"word":"canteen","is":"lunch-tray","near":["school","lunch","dinner","staff","office","workers"]}
 {"word":"cap","is":"bottle-top","near":["bottle","lid"]}
-{"word":"cap","is":"stop-sign","near":["connection","database","limit","request","server","quota","usage","spending cap","salary cap","reached the cap","over the cap"]}
+{"word":"cap","is":"stop-sign","near":["connection","database","limit","request","server","quota","usage","spending cap","salary cap","reached the cap","over the cap","benefit","benefits"]}
 {"word":"cap","is":"price-tag","near":["price cap","energy","ofgem","tariff","bills"]}
 {"word":"capsule","is":"pill","near":["medicine","dose","swallow","vitamin","painkiller"]}
 {"word":"card","is":"playing-cards","near":["poker","magician","deck","shuffle","ace","jack"]}
@@ -79,12 +79,15 @@
 {"word":"chips","is":"microchip","near":["computer","silicon","processor","transistor","semiconductor","nvidia","laptop","gpu"]}
 {"word":"chips","is":"casino-chip","near":["casino","poker","roulette"]}
 {"word":"circuit","is":"race-track","near":["race","laps","formula one","f1","drivers"]}
+{"word":"clamp","is":"car","near":["car","vehicle","parking","wheel","bailiff","windscreen"]}
 {"word":"clip","is":"video-player","near":["video","footage","youtube","tiktok","watched"]}
 {"word":"cloud","is":"server","near":["aws","azure","data centre","servers"]}
 {"word":"club","is":"golf-club","near":["golf","golfer","tee","fairway"]}
 {"word":"club","is":"wooden-club","near":["caveman","stone age","weapon"]}
 {"word":"club","is":"stadium","near":["football","premier","league","fans","supporters"]}
-{"word":"coach","is":"person","near":["team","player","athlete","gym","training","mentor","coaching","footballer"]}
+{"word":"coach","is":"person","near":["team","player","athlete","gym","training","mentor","coaching","footballer","jobcentre","job centre","universal credit","work coach"]}
+{"word":"code","is":"verification-code","near":["text","texted","scam","scammer","never share","tell nobody","never tell","read it out","sign in","log in","one-time","security","passcode","six digit","bank"]}
+{"word":"code","is":"payslip","near":["tax code","hmrc","paye","payslip"]}
 {"word":"contacts","is":"address-book","near":["phone","email","address","number"]}
 {"word":"container","is":"food-container","near":["food","leftovers","fridge","lunchbox","microwave"]}
 {"word":"court","is":"tennis-court","near":["tennis","badminton","racket","wimbledon"]}
@@ -95,6 +98,7 @@
 {"word":"cream","is":"ointment-tube","near":["skin","eczema","rash","itchy","steroid","sunburn"]}
 {"word":"crown","is":"tooth-crown","near":["dentist","tooth","dental","molar"]}
 {"word":"crust","is":"bread-loaf","near":["bread","loaf","pizza","bake","dough","oven","toast"]}
+{"word":"date","is":"calendar","near":["hearing","appointment","due","deadline","payment","court","letter","blood test"]}
 {"word":"date","is":"dates","near":["fruit","ramadan","iftar","dried","sweet","palm","fasting"]}
 {"word":"dates","is":"calendar","near":["calendar","deadline","diary","meeting","booking","term","appointment"]}
 {"word":"delta","is":"virus","near":["covid","variant"]}
@@ -136,10 +140,11 @@
 {"word":"fork","is":"tuning-fork","near":["tuning","vibrate","hum","musician"]}
 {"word":"fork","is":"crossroads","near":["road","junction","path"]}
 {"word":"fork","is":"computer-code","near":["github","repository","code"]}
-{"word":"gas","is":"gas-meter","near":["heating","boiler","tariff","meter","cooker"]}
+{"word":"gas","is":"gas-meter","near":["heating","boiler","tariff","meter","cooker","bill","energy","smart meter","supplier","ofgem","electricity"]}
 {"word":"gas","is":"petrol-pump","near":["gallon","pump","tank","gasoline"]}
 {"word":"gate","is":"circuit-board","near":["transistor","logic","binary","circuit"]}
 {"word":"glasses","is":"clinking-glasses","near":["champagne","wine","cheers","toast"]}
+{"word":"gown","is":"hospital-gown","near":["hospital","operation","nurse","surgeon","theatre","ward","procedure","patient","x-ray","scan"]}
 {"word":"gum","is":"teeth","near":["teeth","tooth","dentist","floss","toothbrush","bleeding"]}
 {"word":"hand","is":"clock","near":["clock","oclock","midnight","noon","dial"]}
 {"word":"hand","is":"playing-cards","near":["poker","dealer","dealt","blackjack"]}
@@ -175,6 +180,7 @@
 {"word":"knight","is":"chess-knight","near":["chess","checkmate","pawn","chessboard"]}
 {"word":"lead","is":"dog-lead","near":["dog","collar","walkies"]}
 {"word":"lead","is":"lead-block","near":["metal","poisonous","periodic","radiation","dense"]}
+{"word":"leave","is":"calendar","near":["maternity","paternity","annual","sick","parental","compassionate","unpaid leave","employer"]}
 {"word":"letter","is":"abc-letters","near":["alphabet","spelling","vowel","consonant","phonics"]}
 {"word":"library","is":"computer-code","near":["code","python","function","javascript","programmer","software","npm"]}
 {"word":"license","is":"certificate","near":["software","copyright","alcohol","marriage","tv","open source"]}
@@ -188,6 +194,7 @@
 {"word":"market","is":"market-stall","near":["stall","stallholder","vegetables","traders","weekly"]}
 {"word":"market","is":"share-chart","near":["shares","investors","stock","trading"]}
 {"word":"mask","is":"face-mask","near":["cough","germs","virus","flu","surgical","hospital","dust","covid","infection","nurse","pollution","catch a cold"]}
+{"word":"mask","is":"oxygen-mask","near":["breathe","oxygen","asleep","anaesthetic","breathing"]}
 {"word":"mass","is":"church","near":["catholic","priest","congregation","communion"]}
 {"word":"match","is":"lit-match","near":["flame","candle","strike","lit","spark"]}
 {"word":"match","is":"football","near":["football","team","goal","referee","league","kickoff"]}
@@ -222,11 +229,12 @@
 {"word":"panama","is":"flag-panama","near":["country","central america"]}
 {"word":"pick","is":"guitar-pick","near":["guitar","strum"]}
 {"word":"pile","is":"foundation-pile","near":["foundation","riverbed","skyscraper","driven"]}
-{"word":"pin","is":"password-box","near":["cashpoint","bank","cash machine","card"]}
+{"word":"pin","is":"password-box","near":["cashpoint","bank","cash machine","card","unlock","phone","number","never tell","never share"]}
 {"word":"pin","is":"pin-cushion","near":["sewing","fabric","dressmaker"]}
 {"word":"pins","is":"bowling-pin","near":["bowling","alley"]}
 {"word":"pipeline","is":"flow-chart","near":["sales","data","deals","deploy","hiring","leads","software","candidates","customers"]}
 {"word":"pivot","is":"spreadsheet","near":["pivot table","spreadsheet","excel","rows","columns"]}
+{"word":"plan","is":"calendar","near":["payment","instalments","arrears","debt","pay","month"]}
 {"word":"plane","is":"wood-plane","near":["carpenter","shavings","timber","joiner"]}
 {"word":"plant","is":"factory","near":["factory","assembly","manufacturing","workers","sewage","carmaker"]}
 {"word":"plant","is":"nuclear-power-station","near":["nuclear","reactor","uranium"]}
@@ -250,8 +258,9 @@
 {"word":"pop","is":"balloons","near":["balloon","burst"]}
 {"word":"port","is":"usb-port","near":["usb","computer","cable","laptop","charger","router","server"]}
 {"word":"port","is":"glass-of-wine","near":["wine","stilton","cheese"]}
-{"word":"portal","is":"browser-window","near":["website","online","login","patient","account","password","log in"]}
+{"word":"portal","is":"browser-window","near":["website","online","login","patient","account","password","log in","council","school","upload","tenant"]}
 {"word":"portfolio","is":"pie-chart","near":["investment","investor","shares","stocks","bonds","pension"]}
+{"word":"post","is":"letter","near":["by post","in the post","royal mail","envelope","stamp","first class","letter"]}
 {"word":"post","is":"social-media-post","near":["instagram","facebook","likes","blog","online","followers","tiktok"]}
 {"word":"post","is":"fence-post","near":["fence","concrete","garden"]}
 {"word":"processor","is":"blender","near":["food processor","blend","kitchen"]}
@@ -288,7 +297,7 @@
 {"word":"scanner","is":"document-scanner","near":["document","photocopier"]}
 {"word":"school","is":"shoal-of-fish","near":["shoal","swim","shark","predator"]}
 {"word":"script","is":"computer-code","near":["code","python","bash","automate","server"]}
-{"word":"seal","is":"wax-seal","near":["wax","envelope","royal","document","stamped","magna carta"]}
+{"word":"seal","is":"wax-seal","near":["wax","envelope","royal","document","stamped","magna carta","court","official","letter","stamp"]}
 {"word":"seed","is":"banknote","near":["funding","investor","startup","start up","venture","seed round"]}
 {"word":"shell","is":"eggshell","near":["yolk","chick","hen","egg"]}
 {"word":"shell","is":"snail-shell","near":["snail","slug"]}
@@ -310,6 +319,7 @@
 {"word":"squash","is":"tennis-racket","near":["racket","court","serve"]}
 {"word":"stage","is":"theatre-stage","near":["theatre","actor","audience","perform","play"]}
 {"word":"stake","is":"pie-chart","near":["company","shares","investor","shareholder"]}
+{"word":"statement","is":"document","near":["witness","police","court","evidence","solicitor"]}
 {"word":"station","is":"railway-station","near":["train","rail","railway","commuters"]}
 {"word":"station","is":"petrol-station","near":["petrol","diesel","fuel"]}
 {"word":"station","is":"police-station","near":["police","arrested","officer"]}
@@ -334,8 +344,8 @@
 {"word":"table","is":"hundred-square","near":["times table","multiplication","multiply"]}
 {"word":"table","is":"league-table","near":["league","relegation","promotion"]}
 {"word":"table","is":"periodic-table","near":["periodic","elements","mendeleev"]}
-{"word":"tablet","is":"tablet-computer","near":["ipad","app","touchscreen","screen","swipe"]}
-{"word":"tablet","is":"pill","near":["medicine","dose","headache","pharmacist","prescription","painkiller","doctor"]}
+{"word":"tablet","is":"pill","near":["medicine","dose","headache","pharmacist","prescription","painkiller","doctor","nhs","gp","repeat","chemist","swallow","twice a day","a day","blood pressure"]}
+{"word":"tablet","is":"tablet-computer","near":["ipad","touchscreen","screen","swipe"]}
 {"word":"tablet","is":"stone-tablet","near":["moses","carved","commandments","ancient"]}
 {"word":"tag","is":"luggage-tag","near":["luggage","suitcase","airport"]}
 {"word":"tails","is":"coin-toss","near":["heads","coin"]}
@@ -351,7 +361,10 @@
 {"word":"temple","is":"greek-temple","near":["greek","greece","athena","zeus","parthenon","roman"]}
 {"word":"test","is":"exam-paper","near":["exam","school","revise","revision","marks"]}
 {"word":"test","is":"lateral-flow-test","near":["covid","swab"]}
-{"word":"tick","is":"insect","near":["bite","blood","lyme","tweezers"]}
+{"word":"test","is":"ear","near":["hearing test","hear","hearing aid"]}
+{"word":"test","is":"blood-sample","near":["blood test","blood tests","needle"]}
+{"word":"test","is":"eye-chart","near":["eye test","sight test","optician"]}
+{"word":"tick","is":"biting-tick","near":["bite","blood","lyme","tweezers"]}
 {"word":"ticket","is":"form","near":["helpdesk","help desk","support team","it team","it support","bug","software","developer","raise a ticket"]}
 {"word":"token","is":"abc-letters","near":["chatbot","language model","llm","word","prompt"]}
 {"word":"top","is":"spinning-top","near":["spin","spinning","gyroscope"]}
@@ -367,7 +380,7 @@
 {"word":"tube","is":"underground-train","near":["london","commute","underground","passengers"]}
 {"word":"tube","is":"test-tube","near":["chemistry","lab","test tube"]}
 {"word":"turkey","is":"flag-turkey","near":["istanbul","ankara","ottoman","country","erdogan","bosphorus","turkish","nato"]}
-{"word":"vat","is":"receipt","near":["tax","hmrc","invoice","price","twenty percent"]}
+{"word":"vat","is":"receipt","near":["tax","hmrc","invoice","price","twenty percent","add","bill","charge","total","quote","builder"]}
 {"word":"vessel","is":"blood-vessel","near":["blood","artery","vein","heart","clot"]}
 {"word":"vessel","is":"ship","near":["sea","cargo","sail","captain","harbour","crew"]}
 {"word":"virus","is":"computer-virus","near":["malware","computer","hacker","software","antivirus","download","laptop","attachment"]}
