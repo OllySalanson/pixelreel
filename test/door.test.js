@@ -2016,6 +2016,16 @@ describe('the website with the front door on', () => {
     }
   });
 
+  it('waits for no number once they are back from Google, signed in there by another address', async () => {
+    const session = new Map([['pixelreel-sign-in', JSON.stringify({ to: 'old@example.org', at: Date.now(), open: true })]]);
+    const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: 'jo@gmail.com', of: 'jos', left: 2, period: 'month' }) : signedInAnswer(path)), { seen: 'in', hash: '#in=google', session });
+    try {
+      startDoor();
+      await tick();
+      assert.deepEqual([page.elements.get('account').open, session.has('pixelreel-sign-in'), page.shownIn()], [false, false, 'in']);
+    } finally { page.put(); }
+  });
+
   it('tells a page of one person signed in for another, once', async () => {
     let of = 'anns';
     const page = accountPage((path) => (path === '/account' ? Response.json({ signedIn: true, email: `${of}@example.org`, of, left: 2, period: 'month' }) : signedInAnswer(path)), { seen: 'in' }), { now } = Date;

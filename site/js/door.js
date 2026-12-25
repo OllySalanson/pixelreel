@@ -807,6 +807,7 @@ export function startDoor() {
   const arrived = hash.has('in'), before = seen();
   if (arrived) {
     taken();
+    keep(null);   // a number asked for before that is waited for no more, at whatever address: with Google by another, as the first one's emails came back, the panel opened again over them signed in (25 Dec 2026)
     claimWanted();
     try { localStorage.setItem(ACCOUNT_SEEN, 'in'); } catch { /* nothing seen, so the service is asked */ }
   }
