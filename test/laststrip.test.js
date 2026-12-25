@@ -76,6 +76,17 @@ describe('the end of a typed question\'s reel for whoever was sent it: the same 
     return has;
   };
 
+  it('comes too where nobody had said so yet as they opened it, and it is said while it plays', async () => {
+    let now = reelOf('Why the sky is blue', { named: undefined });
+    await watching({ id, state: 'ready', titled: 'Why the sky is blue', answer: (path) => (path.includes('/play.json') ? now : { next: [] }) }, async ({ page: player, pass }) => {
+      await pass(300);
+      assert.equal(player.show.after ?? null, null);
+      now = reelOf('Why the sky is blue');
+      await pass(20_000);
+      assert.ok(player.show.after);
+    });
+  });
+
   it('is there where nothing says that it is anybody\'s trouble, as its link shows already, and nowhere else', async () => {
     assert.deepEqual(await ends('Why the sky is blue'), { film: true, said: 'The end.' });
     const plain = {

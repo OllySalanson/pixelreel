@@ -48,6 +48,12 @@ const SEVERAL = 100;
  */
 export const mayName = ({ asked, made }, { typed = true } = {}) => isFine(made) && (asked || typed ? isFine(asked) : true);
 
+/** Whether the plain rules hear anything at all in `notes`, what a reel was asked for with, the gentlest line (`talk`) too. Read in turns with everybody else's (inTurns). */
+export async function rulesHear(notes) {
+  for (const words of [notes].flat()) if (await inTurns(readTrouble(words)) || callsNow(await inTurns(readEmergency(words)))) return true;
+  return false;
+}
+
 /** Who a film's sentence is about: whoever is watching it. */
 const YOU = has('you|your|youre|youve|youd|yourself|(?:the|this) letter');
 /** What it says only might be, or of anybody: "if you're pregnant, tell the surgery", in a film of a blood test's letter. */

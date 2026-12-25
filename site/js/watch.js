@@ -984,7 +984,7 @@ export function startWatching() {
       heed(play);
       unsaid = play.unsaid === true;
       if (!unsaid && !moment.away) updateMine(mine, id, { title: play.title });   // and by its name on the list, now
-      if (moment.known && play.reel) player.takeEnd(endFor(play, player.show));
+      if ((moment.known || nobodys(play)) && play.reel) player.takeEnd(endFor(play, player.show));   // or, to whoever was sent it, that it is nobody's trouble, which is all they are told
     } catch { /* no internet for now: it ends quietly */ }
   };
   // Its end says what the reel says now (`now`, play.json's, or the answer to a line changed): a line put right was said right, and "Your answer:"
