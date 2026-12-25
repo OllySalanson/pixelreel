@@ -69,7 +69,7 @@ const PEOPLE = new Set('me im you youre he she we us man men woman women girl gi
 export const NEVER_MEANT = new Set('louse lice nit nits flea niger nigeria china cancer cooking hanger sacred roped wrapped condom nose anus hairy ugly monster slug toad pig rat cow goat dead death dying grave skull'.split(' '));
 
 /** A word as it is said, near enough, so that "elefant" and "elephant" are one word: only for telling how near two spellings are. */
-const HEARD = [[/sch/g, 'sk'], [/ph/g, 'f'], [/gh/g, 'g'], [/tch/g, 'ch'], [/ck/g, 'k'], [/c(?=[eiy])/g, 's'], [/z/g, 's'], [/qu/g, 'kw'], [/[cq]/g, 'k'], [/x/g, 'ks'], [/wh/g, 'w'], [/\bkn/g, 'n'], [/\bwr/g, 'r'], [/au/g, 'o'], [/ai/g, 'a'], [/ea|ee/g, 'e'], [/oa/g, 'o'], [/oo/g, 'u'], [/ey\b/g, 'i'], [/irl\b/g, 'irel'], [/y/g, 'i'], [/(.)\1+/g, '$1'], [/(?<=..)e\b/g, '']];
+const HEARD = [[/sch/g, 'sk'], [/ph/g, 'f'], [/gh/g, 'g'], [/tch/g, 'ch'], [/ck/g, 'k'], [/c(?=[eiy])/g, 's'], [/z/g, 's'], [/qu/g, 'kw'], [/[cq]/g, 'k'], [/x/g, 'ks'], [/wh/g, 'w'], [/\bkn/g, 'n'], [/\bwr/g, 'r'], [/au/g, 'o'], [/ai/g, 'a'], [/ea|ee/g, 'e'], [/oa/g, 'o'], [/oo/g, 'u'], [/ey\b/g, 'i'], [/irl\b/g, 'irel'], [/y/g, 'i'], [/(.)\1+/g, '$1'], [/(..)e\b/g, '$1']];
 export const sound = (word) => HEARD.reduce((said, [letters, as]) => said.replace(letters, as), word);
 
 /** How many letters have to be changed, put in, left out or swapped with the next to make one word the other, or more than `most`. */
