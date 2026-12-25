@@ -2518,7 +2518,7 @@ html[data-priced="wait"] [data-prices] strong { visibility: hidden; }   /* what 
   .seat { padding-top: 1rem; }
 } }
 /* a folding phone opened and held sideways: the words beside the screen, so that the prices are on the first screen */
-@media (30rem < height <= 53rem) { @container plans (820px <= width < 1000px) {
+@media (min-height: 30.01rem) and (max-height: 53rem) { @container plans (820px <= width < 1000px) {
   .sofa { --cell: 3px; --film: 2px; --tall: 80; grid-template-columns: auto minmax(0, 1fr); padding-top: 0.75rem; }
   :is(#plans-title, .sofa-lead) { grid-column: 2; margin-left: 2.6cqi; }
   #plans-title { font-size: 4.3cqi; }
