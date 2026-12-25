@@ -141,6 +141,9 @@ describe('a film on the wall whose lines were put right', () => {
     // and Peter's own by its name of before he was as loud as the rest, kept in the store or, since, with the drawings
     const his = await onTheWall('open-his', { here: now.slice(0, 1) });
     assert.deepEqual([String(await his.saved.soundBefore(question, clipFile(now[0], PETER, null))), String(await his.saved.soundBefore(question, clipFile(now[2], PETER, null)))], [`kept here: ${now[0]}`, `peter_yearsley: ${now[2]}`]);
+    // nor is a line with a number in it lost, which Peter was given in figures then (as-read.mjs)
+    const line = 'Popcorn bursts at 180 degrees.', figures = await onTheWall('open-figures', { as: now.with(0, line), here: [line] });
+    assert.equal(String(await figures.saved.soundBefore(question, clipFile(line, PETER, undefined, false))), `kept here: ${line}`);
     assert.deepEqual([await his.saved.soundBefore(question, '0123456789abcdef.mp3'), await his.saved.soundBefore('What nobody asked?', old)], [null, null]);
   });
 
@@ -192,6 +195,15 @@ describe('a film on the wall whose lines were put right', () => {
     await store.put(list, JSON.stringify({ ...his, clips: his.clips.map((clip) => ({ ...clip, seconds: 8 })) }));
     const voice = await saved.voiceOf(question, now, ['peter']), { file } = voice.clips[1];
     assert.deepEqual([voice.clips.map(({ seconds }) => seconds), String(await saved.soundOf(voice, file))], [[8, 3, 8], BY_PETER[1]]);
+  });
+
+  it('plays what he has read since of a line, where what he read before it is in the store: he had 206 bones as 26', async () => {
+    const line = 'There are 206 bones in you.', { saved } = await onTheWall('figures', { here: [line] }), before = clipFile(line, PETER, null, false);
+    assert.notEqual(before, clipFile(line, PETER, null), 'it was given in figures then');
+    const [quiet] = evenly({ ...PETER, clips: [{ text: line, file: before, seconds: 2 }] });
+    assert.deepEqual([quiet.quiet, quiet.file === clipFile(line, PETER)], [before, false], 'known for a quiet one, and never taken for the new');
+    assert.deepEqual(saved.played({ ...PETER, clips: [{ text: line, file: before, seconds: 2 }] }), clips([line], PETER, true));
+    assert.equal(saved.played({ ...IMOGEN, clips: [{ text: line, file: 'hers.mp3', seconds: 2 }] })[0].file, 'hers.mp3', 'and hers is hers');
   });
 
   it('has only the recordings of before under another name', () => {

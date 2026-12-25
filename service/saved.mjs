@@ -64,6 +64,7 @@ import { paceReel } from './pacing.mjs';
 import { BusyError, factsStand, FILM_KINDS, FILMS, HANDED, languageName, lengthOf, READING, readerOf } from './reels.mjs';
 import { evenly, louder, spoken } from './spoken.mjs';
 import { oneQuestion } from './try.mjs';
+import { namesBefore } from '../scripts/voices.mjs';
 
 const hex = (text) => createHash('sha256').update(text).digest('hex');
 
@@ -975,10 +976,8 @@ export class Saved {
    * long as it. Peter reads a line a little differently each time: a line listed as 9.0 seconds lasted 8.1, and its pictures were timed to the other (25 Dec 2026).
    */
   played(manifest) {
-    return evenly(manifest).map((clip) => {
-      const here = this.ours.manifest.clips.find(({ file }) => file === clip?.file);
-      return here ? { ...here, ...(clip.quiet ? { quiet: clip.quiet } : {}) } : clip;
-    });
+    const same = readerOf(manifest) === readerOf(this.ours.manifest);
+    return evenly(manifest).map((clip) => (same && this.ours.manifest.clips.find(({ text }) => text === clip?.text)) || clip);
   }
 
   /**
@@ -988,7 +987,7 @@ export class Saved {
   async soundBefore(question, file) {
     const entry = await this.offering(question, UK);
     for (const one of entry ? await this.readings(entry) : []) {
-      const clip = one.clips.find((clip) => clip && [clip.file, clip.quiet].includes(file)), sound = clip && await this.soundOf(one, clip.file);
+      const clip = one.clips.find((clip) => clip && [clip.file, ...namesBefore(clip.text, one.manifest)].includes(file)), sound = clip && await this.soundOf(one, clip.file);
       if (sound) return sound;
     }
     return null;
