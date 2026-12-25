@@ -9,11 +9,16 @@
 // measured in docs/service.md, "Somebody's own trouble"). Nothing typed is kept, sent or counted for it. DOM-free, so the service reads it.
 import { sad } from './gentle.js';
 import { alsoDanger } from './also-danger.js';
+import { alsoNow } from './also-now.js';
+import { hurtNow } from './hurt-now.js';
 import { dangerIn, filmDanger } from './danger.js';
 import { alsoTrouble, isTended, mayBeSaved, mayShake } from './also-trouble.js';
 import { madeTo, plainlyMadeTo } from './madeto.js';
+import { dueOut } from './due-date.js';
+import { owes } from './debts.js';
 import { hasOther, mayBeMore, noHurry, onlyAsks } from './only-asks.js';
 import { plainlyStalked, whoStalks } from './stalked.js';
+import { callsFirst } from './trouble-lines.js';
 import { BY_THE_TIME, CANT_GO_ON, LAUGHED, WITH_THEM, has, isTold, near, tidied, urgentIn } from './urgent.js';
 
 /** The most that is looked at. Longer than this is a letter or a page given to be explained. */
@@ -478,6 +483,8 @@ function partsOf(words) {
   const greets = LETTER_MARKS[0].exec(words), signs = SIGNED.exec(words);
   return { greets, signs, over: greets ? words.slice(0, greets.index) : words.slice(0, words.indexOf('\n') + 1), under: signs ? words.slice(signs.index + signs[0].length) : words.slice(words.lastIndexOf('\n') + 1) };
 }
+/** How many lines next to a letter, and at either end of all that was pasted, are read for a cry with no "I" or "my" in it (roundLetter). */
+const BESIDE_MOST = 40;
 /**
  * What is typed round `words` where they are an office's letter, and otherwise all of them: over it and under it, and never what is said in it. A clinic writes "I saw him on the ward, and he had slurred
  * speech", and that is no cry of whoever pasted it (typedBeside, service/writer.mjs).
@@ -485,7 +492,10 @@ function partsOf(words) {
 export function roundLetter(words) {
   if (!isLetter(words)) return words;
   const { over, under } = partsOf(words);
-  return `${over}\n${under}`.split('\n').filter((line) => OF_THEIRS.test(line) || ![null, 'unsure'].includes(emergencyIn(line))).map((line) => line.trim()).join('\n');
+  // whatever is not plainly theirs is read for an emergency where somebody types: next to the letter, and at either end of it all
+  const read = new Map(), cries = (line) => { if (!read.has(line)) read.set(line, ![null, 'unsure'].includes(emergencyIn(line))); return read.get(line); };
+  const theirs = (part) => part.split('\n').map((line) => line.trim()).filter((line, at, lines) => OF_THEIRS.test(line) || (line && (at < BESIDE_MOST || at >= lines.length - BESIDE_MOST) && cries(line)));
+  return [...theirs(over), ...theirs(under)].join('\n');
 }
 
 // "My dad hits me" typed over or under a paste of more than 3,000 letters said nothing at all, as the rules read no more than that, and "i am scared" over or under any letter was lost
@@ -566,7 +576,11 @@ export function alsoIn(words) {
   if ((first === 'die' || (first === 'talk' && ON_THE_TRACKS.test(mended(ownWords(words))))) && emergencyIn(words) === 'trapped') return first;
   // a baby who may have died goes under 999, whatever is said first: "she came early and has no heartbeat" may be of now or of last night, and a parent who grieves is never to have 999 alone (25 Dec 2026)
   if (first === 'baby') return isTended(mended(ownWords(words))) ? null : first;
+  // hurt this minute by somebody they may know: the police first, with the helpline and the key that leaves the page, which were there before (25 Dec 2026)
+  if ([null, 'talk'].includes(first) && BY_THEIRS.test(tidied(ownWords(words))) && !STRANGER.test(tidied(ownWords(words))) && hurtNow(ownWords(words)) === 'crime') return 'home';
   if (first === 'talk' && HIT_THEIRS.test(mended(ownWords(words)))) return 'home';
+  // a parent of fifteen who may shake their baby: Childline too, under the 999 (`die` has them both, and no way out of the page)
+  if (first === 'talk' && AT_THEIR_AGE.test(tidied(ownWords(words))) && emergencyIn(words) === 'harm') return 'die';
   if (first !== 'die') return ['child', 'home', 'cared', 'rape', 'held', 'marry', 'cut'].includes(first) ? first : null;
   const made = madeToIn(words) ?? stalkedIn(words);
   if (made) return made;
@@ -576,6 +590,10 @@ export function alsoIn(words) {
   if (heard) return whose(heard.kind, said);
   return doneTo(said, own) ? (GROWN.test(said) && !YOUNG.test(said) ? 'home' : 'child') : null;
 }
+/** Said of themselves, by somebody Childline is for: never "im 15 weeks". */
+const AT_THEIR_AGE = has('(?:im|i am)(?: only| just| nearly)? (?:[89]|1[0-8])(?! (?:weeks?|wks?|months?|stone|st|minutes?|hours?|miles?) )');
+/** What goes under `kind` where 999 does not go first: who hurts whoever wants to die, or 'debt' (debts.js) for whoever is frightened, or has nothing to live on or nowhere to go, and owes money. Or null. */
+export const goesUnder = (kind, words) => (kind === 'die' ? alsoIn(words) : ['talk', 'low', 'food', 'street'].includes(kind) && owes(words) ? 'debt' : null);
 /** What `steps` come to, all of them at once. */
 function atOnce(steps) {
   for (;;) { const { done, value } = steps.next(); if (done) return value; }
@@ -805,7 +823,7 @@ const heardIn = (words, tidy) => atOnce(hears(words, tidy));
 function* hears(words, tidy = (said) => said) {
   if (typeof words !== 'string') return null;
   if (words.length > MOST) return yield* troubleBeside(words, tidy);
-  const own = ownWords(words), whole = tidy(mended(own).replace(AS_JOKE, ' ')), told = foodOut(whole);
+  const own = ownWords(words), whole = tidy(dueOut(mended(own).replace(AS_JOKE, ' '))), told = foodOut(whole);
   if (isTold(told.replace(ONLINE, ''))) return yield* troubleBeside(words, tidy);   // a story, or homework, but for somebody's own line beside it; and a game is where somebody met them
   if (caredFor(told)) return 'cared';
   const said = soundsOut(told.replace(MINDS_US, ' childminder'));
@@ -882,6 +900,8 @@ function onlyAThing(words) {
 
 /** Somebody touched, whoever by, is no burglary: who to ring about that says 999 as well. */
 const TOUCHED = has('touch|touched|touching|kissed|kiss|pants|knickers|naked|rape|raped|online|on roblox|on snap|pictures|photos');
+/** By whoever may be at home with them. */
+const BY_THEIRS = has('he|hes|she|shes|(?:my|our) (?:[a-z]+ )?(?:husband|wife|partner|boyfriend|girlfriend|bf|gf|ex|exs|fella|missus|dad|dads|mum|mums|stepdad|stepmum|uncle|son|sons|daughter|brother|sister|husbands|partners|boyfriends)s?');
 /** Nobody they live with: a danger from any other is told as their own trouble, where it is one. */
 const STRANGER = has('stranger|strangers|burglars?|intruders?|robbers?|someone|somebody|a (?:big |strange |random )?man|some (?:random )?(?:man|guy|bloke|lads|men)|(?:two|three|2|3|the|random) (?:men|lads|guys)|mugged|robbed|taxi|uber|(?:followed|following|behind|chasing) me|dont know|same car');
 /**
@@ -901,7 +921,10 @@ export function* readEmergency(given) {
   // "baby won't stop crying, I'm going to shake him" had only somebody to talk to, where "I'm going to hurt him" opens on 999, and a baby gone blue with no heartbeat had how sorry we are (25 Dec 2026)
   // and it is added over a milder card, whose kind stays as it is: "my baby is 5 months old and there is no heartbeat" had how sorry we are, and no 999
   const said = mended(ownWords(given)), also = mayBeSaved(said) ? 'sign' : mayShake(said) ? 'harm' : null;
-  return also && MILDER[also].includes(yield* rulesHear(given)) ? also : heard;
+  if (also && MILDER[also].includes(yield* rulesHear(given))) return also;
+  // somebody being hurt this minute, or whose heart has stopped. Their own trouble opens on 999 already, and has who to ring about it as well; and whoever has lost a baby, or somebody, has a card of their own
+  const hurt = hurtNow(ownWords(given)) ?? alsoNow(ownWords(given)), trouble = hurt && (yield* readTrouble(given));
+  return hurt && !(hurt === 'crime' ? callsFirst(trouble) : ['baby', 'died'].includes(trouble)) ? hurt : heard;
 }
 function* readsEmergency(given) {
   const words = ownWords(given), kind = urgentIn(words) ?? (yield* emergencyBeside(given)), harm = kind === 'harm' || (typeof words === 'string' && urgentIn(mended(words)) === 'harm'), danger = harm ? null : dangerIn(words);

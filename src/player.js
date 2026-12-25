@@ -36,12 +36,15 @@ export class Player {
    * @param {number} [o.gapMs]          pause between scenes
    * @param {number[]} [o.durations]    how long each scene's narration lasts, in ms: for seeking
    * @param {() => number} [o.now]      a clock in milliseconds
+   * @param {() => (number | null)} [o.again]  asked as each scene is over: the number of one to say again before the reel goes on, or null
    */
-  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now }) {
+  constructor({ count, narrator, onChange = () => {}, timer, gapMs = GAP_MS, durations = null, now, again = () => null, longer = () => 0 }) {
     if (!(count > 0)) throw new Error('a player needs at least one scene');
     this.count = count;
     this.narrator = narrator;
     this.onChange = onChange;
+    this.again = again;
+    this.longer = longer;
     this.timer = timer ?? { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) };
     this.gapMs = gapMs;
     this.durations = durations;
@@ -61,6 +64,7 @@ export class Player {
     this._gap = null;
     this._turn = 0;
     this._one = false;       // playing one scene by itself (playOne): it stops where that ends
+    this._then = null;       // saying a scene again (`again`): the one the reel goes on with after it
   }
 
   get state() {
@@ -105,7 +109,7 @@ export class Player {
   pause(at) {
     if (!this.playing) return;
     this._one = false;
-    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
+    const held = Number.isFinite(at) ? Math.max(0, at) : this._waits ? null : this._gap === null && Number.isFinite(this.durations?.[this.index]) ? Math.min(this.elapsedMs, this.durations[this.index] + this.longer() - 1) : this.elapsedMs;   // never past its end while it is still being said: Play then left out the rest of the line
     const gapLeft = this._gap !== null ? Math.max(0, this._gapEnds - this.now()) : null;
     this.playing = false;
     this._silence();
@@ -129,6 +133,7 @@ export class Player {
     this.index = Math.max(0, Math.min(this.count - 1, Math.trunc(i) || 0));
     this.ended = false;
     this._one = false;
+    this._then = null;
     this._gapLeft = null;
     from = Math.max(0, Number(from) || 0);
     if (!this.playing) {
@@ -141,7 +146,13 @@ export class Player {
     this._narrate(from);
   }
 
-  next() { this.goTo(this.index + 1); }
+  next() {
+    const to = this._then ?? this.index + 1;
+    if (to < this.count || this._then === null || !this.playing) { this.goTo(to); return; }
+    this._silence();
+    this._advance();   // the last scene had been said when an earlier one was said again: what is next is the end
+  }
+
   back() { this.goTo(this.index - 1); }
 
   /** Jumps to `ms` into the whole reel. */
@@ -205,7 +216,7 @@ export class Player {
   _narrate(from) {
     this._silence();
     const words = this.durations?.[this.index];
-    if (words != null && from >= words) { this._rest(from, words + this.gapMs - from); return; }
+    if (words != null && from >= words + this.longer()) { this._rest(from, words + this.gapMs - from); return; }
     this._base = this.now() - from;
     this._changed();
     const turn = this._turn;
@@ -238,7 +249,10 @@ export class Player {
 
   _advance() {
     if (this._one) { this.pause(this.durations?.[this.index]); return; }
-    if (this.index < this.count - 1) { this.index++; this._narrate(0); return; }
+    const next = this._then ?? this.index + 1, again = this.again(next);
+    this._then = again === null ? null : next;
+    if (again !== null || next < this.count) { this.index = again ?? next; this._narrate(0); return; }
+    this.index = this.count - 1;
     this.playing = false;
     this.ended = true;
     this._silence();

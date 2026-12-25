@@ -78,7 +78,7 @@
     if (voice && pick('aloud', 'on').offsetParent !== null) {
       pick('aloud', 'on').click();
       await wait(60);
-      check('choosing to hear words did not say so aloud', said.splice(0).join(' ') === 'On. Press any words to hear them.');
+      check('choosing to hear words did not say so aloud', said.splice(0).join(' ') === 'On. Press a heading or a sentence to hear it.');
       comfort.close();
       const words = [...document.querySelectorAll('main p')].find((p) => p.offsetWidth > 0 && p.textContent.trim().length > 20 && !p.closest('.reel, .poster, .mynotes') && !p.querySelector('button'));   // (a row of keys has no words to read)
       if (words) {
@@ -136,17 +136,18 @@
     check('Close did not close the account panel', !account.open);
   }
 
-  // "Read this page to me": it reads the page, says "Stop reading" while it does, and a second press stops it
+  // "Read this page to me": it reads the page, a key at the foot of the screen says "Stop reading" while it does and stops it, and then goes on from there
   const reader = [...document.querySelectorAll('button[data-read-page]')].find((button) => button.offsetWidth > 0);
   if (reader && voice) {
     did.push('the page read out');
     reader.click();
     await wait(80);
     check('"Read this page to me" read nothing', said.splice(0).length > 0 && document.querySelector('.is-aloud') !== null);
-    check('the button did not say "Stop reading" while it read', reader.textContent === 'Stop reading');
-    reader.click();
+    const halt = document.querySelector('.stop-reading');
+    check('no key in sight said "Stop reading" while it read', seen(halt) && halt.textContent === 'Stop reading');
+    halt?.click();
     await wait(80);
-    check('a second press did not stop the reading', document.querySelector('.is-aloud') === null && reader.textContent === 'Read this page to me');
+    check('Stop reading did not stop it', document.querySelector('.is-aloud') === null && getComputedStyle(reader).visibility === 'visible');
     scrollTo({ top: 0, behavior: 'instant' });
   }
 

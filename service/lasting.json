@@ -528,7 +528,7 @@
   ["Just moving", "Usually normal. Persistent symptoms? Get checked.", "So a rumble usually just means things are moving. If pain, vomiting or diarrhoea won't settle, get checked promptly."]
  ] },
  "why-dont-microwaves-heat-the-plate": { "question": "Why don't microwaves heat the plate?", "from": [["the US Food and Drug Administration", "https://www.fda.gov/radiation-emitting-products/resources-you-radiation-emitting-products/microwave-ovens"]], "scenes": [
-  ["Cool plate", "Microwaves pass through most plates.", "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food."],
+  ["Hot food", "Microwaves pass through most plates.", "Microwaves pass straight through most plates. They heat the water in your food, and the plate only gets warm from the food."],
   ["Soaked up by water", "Microwaves make water molecules spin.", "Microwaves are invisible waves that water soaks up well. Your oven sends them flying through the food, and that is where they do their work."],
   ["Twisting molecules", "Twisting molecules knock together and heat up.", "Each water molecule has two ends, positive and negative. The waves flip them back and forth, so billions twist and knock into each other until hot."],
   ["Little to grab", "A plate has hardly any water.", "A glass or ceramic plate holds hardly any water, so the waves have almost nothing to grab. With so little water to flip about, most of them pass through."],

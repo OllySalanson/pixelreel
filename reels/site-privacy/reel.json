@@ -34,9 +34,9 @@
       }
     },
     {
-      "title": "Not who you are",
+      "title": "Who you are",
       "caption": "No accounts. No names. No email addresses.",
-      "say": "It keeps nothing that says who you are. There are no accounts, so no names, and no email addresses.",
+      "say": "It never asks who you are. There are no accounts, so no names, and no email addresses.",
       "picture": {
         "type": "list",
         "items": [

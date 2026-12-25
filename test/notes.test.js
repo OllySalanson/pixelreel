@@ -287,6 +287,7 @@ describe('the box', () => {
     assert.match(css, /\n\.mynotes, \.mynotes-says \{ scroll-margin-top: calc\(var\(--bar, 6rem - var\(--u\)\) \+ var\(--u\) - 6rem \+ 0\.75rem\); \}/);
     // where the bar goes up with the page (a phone on its side), as the parts of the page a link leads to have
     assert.match(css, /\n {2}section\[id\] \{ scroll-margin-top: 0; \}\n {2}\.mynotes, \.mynotes-says \{ scroll-margin-top: 0; \}/);
+    assert.match(readFileSync(new URL('../site/css/house.css', import.meta.url), 'utf8'), /\n@media \(orientation: landscape\) and \(max-height: 500px\) \{ \.house-board \{ scroll-margin-top: 0; \} \}/, 'and the board in How it works, in its own file, as that one has the last word');
   });
 
   it('puts a link back in the home page\'s box as it was, saying nothing of it, when no reel could be made for anyone', () => {
@@ -2544,6 +2545,28 @@ describe('Ready to watch', () => {
       notes.offer('That is all the new reels for today.', { still: true });
       assert.equal(page.asked.length, 1, 'asked once');
     } finally {
+      page.put();
+    }
+  });
+
+  it('asks again at the next press where the service was too busy to say which are kept', async () => {
+    // its refusal was kept as "none are", so until the page was loaded again each question pressed was only put in the box (25 Dec 2026)
+    const { startNotes } = await import('../site/js/notes.js');
+    const page = homePage(SIX), answers = globalThis.fetch, make = page.parts['mynotes-make'], settled = () => new Promise((done) => { setTimeout(done, 20); });
+    let busy = true, played = 0;
+    globalThis.fetch = async (url, options) => { const answer = await answers(url, options); return busy ? Response.json({ error: 'Too busy.' }, { status: 503 }) : answer; };
+    make.click = () => { played++; };
+    try {
+      startNotes('make', { first: true }).ready();
+      page.press(0);
+      await settled();
+      assert.deepEqual([page.parts['mynotes-box'].value, played], [SIX[0], 0], 'in the box, to be made');
+      busy = false;
+      page.press(3);
+      await settled();
+      assert.deepEqual([page.parts['mynotes-box'].value, played], [SIX[3], 1], 'and the next is asked about, and plays');
+    } finally {
+      globalThis.fetch = answers;
       page.put();
     }
   });

@@ -4,7 +4,7 @@
 // pages still give, was in the hands of its charity's administrators that day.
 import { HOLIDAYS, mayBeShut, shutSays, untilSays } from './open.js';
 import { ANYWHERE, countryOf, NATIONS } from './place.js';
-import { emergencyNumber, sayUrgent } from './urgent.js';
+import { emergencyNumber, numberLink, sayUrgent } from './urgent.js';
 
 const EVERY_DAY = (from, to) => [[1, 7, from, to]], WEEKDAYS = (from, to) => [[1, 5, from, to]], EW = 'england-and-wales';
 const ALWAYS = 'free, day and night';
@@ -67,6 +67,8 @@ export const HELPLINES = {
   adviceScotland: { who: 'Citizens Advice Scotland', ring: '0800 028 1456', when: MAY_BE_SHUT, seen: 'https://www.citizensadvice.org.uk/scotland/about-us/contact-us/' },
   adviceWales: { who: 'Citizens Advice', ring: '0800 702 2020', when: 'free, 8am to 7pm on weekdays', seen: 'https://www.citizensadvice.org.uk/wales/about-us/contact-us/', open: [[1, 5, '08:00', '19:00'], [6, 6, '09:00', '13:00']], unsaid: 1, off: EW },
   adviceNi: { who: 'Advice NI', ring: '0800 915 4604', when: MAY_BE_SHUT, seen: 'https://www.adviceni.net/' },
+  // money owed; the line that official.mjs names for a question about it, and its hours
+  debtline: { who: 'National Debtline', for: 'about a bill or a debt', ring: '0808 808 4000', when: 'free, 9am to 8pm on weekdays', seen: 'https://nationaldebtline.org/', open: [[1, 5, '09:00', '20:00'], [6, 6, '09:30', '13:00']], unsaid: 1, off: EW, hours: 'Monday to Friday: 9am-8pm Saturday: 9:30am-1pm', shut: [['2026-12-24T12:30', '2027-01-04T09:00']] },
   // nowhere to sleep, or about to have none
   shelter: { who: 'Shelter', for: 'about your home or your rent', ring: '0808 800 4444', when: 'free, 8am to 5pm on weekdays', seen: 'https://england.shelter.org.uk/get_help/helpline', open: WEEKDAYS('08:00', '17:00'), off: EW, hours: 'Mon to Fri, 8am to 5pm' },
   housingNi: { who: 'Housing Rights', for: 'about your home or your rent', ring: '028 9024 5640', when: '9:30am to 4:30pm on weekdays', seen: 'https://www.housingrights.org.uk/housing-advice', open: WEEKDAYS('09:30', '16:30'), off: 'northern-ireland', hours: 'from 9:30am to 4:30pm Monday to Friday. We are closed on public holidays' },
@@ -113,7 +115,8 @@ const RING = {
   marry: [{ GB: ['fmu'], 'GB-SCT': ['homeScotland', 'fmu'], else: ['fmuAway', 'anywhere'] }, HOME, CHILD, ANYBODY],
   cut: [CHILD, { GB: ['fgm', 'fgmClinics'], 'GB-SCT': ['fgm'], 'GB-WLS': ['fgm'], 'GB-NIR': ['fgm'] }, ANYBODY],
   low: [ANYBODY, YOUNG],
-  talk: [YOUNG, ANYBODY, HOME]
+  talk: [YOUNG, ANYBODY, HOME],
+  debt: [{ GB: ['debtline'], 'GB-NIR': ['adviceNi'] }]   // never by itself: under whichever is heard (goesUnder in trouble.js)
 };
 
 /** What is said over the numbers, and under them. Short, and true of everybody it may be said to. */
@@ -148,6 +151,12 @@ const linesOf = (names, now, others = null) => names.map((name) => {
   return { who: line.who, about, shut: Boolean(shut || unknown), ...(line.ring ? { ring: line.ring } : { find: line.find }), ...(others?.of === name ? { others: { asks: others.asks, lines: others.lines } } : {}) };
 }).sort((a, b) => a.shut - b.shut);
 
+/** When a line is open as a rule, where nothing knows what time it is, as on paper: '' for one that always is, and nothing of what it costs. */
+const usualOf = ({ when = '' }) => when.replace(/^free, (?:but )?/, '').replace(/^day and night(?:, but )?/, '').replace(/\. Whoever answers.*$/, '');
+
+/** Which of HELPLINES answer somebody in `place` about `kind`, and about `also`. */
+const namesOf = (kind, place, also = null) => { const names = [...new Set((also === 'debt' && LAST.includes(kind) ? RING[kind].flatMap((by) => (by === YOUNG ? [by, ...RING.debt] : [by])) : [...RING[kind] ?? RING.talk, ...RING[also] ?? []]).flatMap((by) => nearest(by, place) ?? []))]; return names.length ? names : ['anywhere']; };
+
 /**
  * The other nations' own lines about `kind`, where only the UK is known, as a browser's clock says no more (guessPlace, place.js): "my husband hits me" from Glasgow had England's number, and no word that
  * it was (25 Dec 2026). { of, asks, lines }: the line of England's they go under, and each nation's { who, ring, about }, `about` only where it is shut now. Null where one line answers all of them.
@@ -155,7 +164,7 @@ const linesOf = (names, now, others = null) => names.map((name) => {
 function othersOf(kind, place, now) {
   if (place !== 'GB' || !['home', 'rape', 'food', 'street'].includes(kind)) return null;
   const by = RING[kind][0], own = Object.entries(NATIONS).flatMap(([nation, who]) => { const name = by[nation]?.find((one) => !by.GB.includes(one) && HELPLINES[one].ring); return name ? [{ who, line: HELPLINES[name] }] : []; });
-  return { of: by.GB.at(-1), asks: by['GB-WLS'] ? 'Not in England?' : 'Not in England or Wales?', lines: own.map(({ who, line }) => { const shut = shutSays(line, now); return { who, ring: line.ring, ...(shut ? { about: `${shut.charAt(0).toUpperCase()}${shut.slice(1).replace(/\.$/, '')}.` } : {}) }; }) };
+  return { of: by.GB.at(-1), asks: by['GB-WLS'] ? 'Not in England?' : 'Not in England or Wales?', lines: own.map(({ who, line }) => { if (now === null) return { who, ring: line.ring, when: usualOf(line) }; const shut = shutSays(line, now); return { who, ring: line.ring, ...(shut ? { about: `${shut.charAt(0).toUpperCase()}${shut.slice(1).replace(/\.$/, '')}.` } : {}) }; }) };
 }
 
 /**
@@ -166,8 +175,7 @@ function othersOf(kind, place, now) {
 export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = null) {
   const helps = !['food', 'street'].includes(kind) || nearest(RING[kind][0], place), says = (helps && SAYS[kind]) || SAYS.talk, number = emergencyNumber(place), call = number ? { ring: number, says: `Call ${number}` } : 'Call your emergency number';
   const danger = kind === 'die' ? ['Hurt yourself, or taken something? Or might you? ', call, '.'] : ['In danger now? ', call, '.'];
-  const others = othersOf(kind, place, now), names = [...new Set([...RING[kind] ?? RING.talk, ...RING[also] ?? []].flatMap((by) => nearest(by, place) ?? []))];
-  const lines = linesOf(names.length ? names : ['anywhere'], now, others);
+  const lines = linesOf(namesOf(kind, place, also), now, othersOf(kind, place, now));
   const bleeding = kind === 'baby' && countryOf(place) === 'GB' ? ['Pregnant, and bleeding a lot or in bad pain? ', call, '.'] : null;
   return {
     first: NOW.includes(kind) ? danger : says.first ? [says.first] : null,
@@ -176,14 +184,26 @@ export function troubleWords(kind, place = ANYWHERE, now = Date.now(), also = nu
   };
 }
 
+/**
+ * The same lines to be read off paper, at whatever hour somebody finds it: { who, ring, when } or { who, find }, `who` with who it is for and `when` it is open as a rule, `night` the other number of one
+ * that has two, and `others` as above. The number for nights was printed by itself on a sheet made in the evening, and rung by day (25 Dec 2026).
+ */
+export function troubleOnPaper(kind, place = ANYWHERE) {
+  const others = othersOf(kind, place, null);
+  return namesOf(kind, place).map((name) => {
+    const { who, ring, find, shutToo, ...line } = HELPLINES[name], night = HELPLINES[shutToo];
+    return { who: line.for ? `${who}, ${line.for}` : who, ...(ring ? { ring, when: usualOf(line) } : { find }), ...(night ? { night: { ring: night.ring, when: usualOf(night) } } : {}), ...(others?.of === name ? { others: { asks: others.asks, lines: others.lines } } : {}) };
+  });
+}
+
 const digits = (number) => number.replace(/[^\d+]/g, '');
 const link = (doc, href, words) => Object.assign(doc.createElement('a'), { href, textContent: words });
 const make = (doc, tag, className, ...inside) => { const el = Object.assign(doc.createElement(tag), className ? { className } : {}); el.append(...inside); return el; };
 /** `lines` (linesOf), each to be pressed. */
 function listOf(doc, lines) {
-  const besides = ({ asks, lines: own }) => make(doc, 'span', 'helpline-about helpline-others', asks, ...own.flatMap((one) => [' ', make(doc, 'span', '', `${one.who} `, link(doc, `tel:${digits(one.ring)}`, one.ring), ...(one.about ? [` ${one.about}`] : []))]));
+  const besides = ({ asks, lines: own }) => make(doc, 'span', 'helpline-about helpline-others', asks, ...own.flatMap((one) => [' ', make(doc, 'span', '', `${one.who} `, numberLink(doc, `tel:${digits(one.ring)}`, one.ring), ...(one.about ? [` ${one.about}`] : []))]));
   const list = make(doc, 'ul', 'helplines', ...lines.map(({ who, about, ring, find, others }) => make(doc, 'li', '',
-    ...(ring ? [make(doc, 'span', 'helpline-who', who), ' ', link(doc, `tel:${digits(ring)}`, ring)] : [Object.assign(link(doc, find, who), { rel: 'noopener noreferrer' })]),
+    ...(ring ? [make(doc, 'span', 'helpline-who', who), ' ', numberLink(doc, `tel:${digits(ring)}`, ring)] : [Object.assign(link(doc, find, who), { rel: 'noopener noreferrer' })]),
     ...(about ? [' ', make(doc, 'span', 'helpline-about', about)] : []), ...(others ? [' ', besides(others)] : []))));
   list.setAttribute('role', 'list');
   return list;
@@ -206,7 +226,7 @@ function wayOut(doc) {
  * way out. "my husband hits me and I want to die" had 999 and the Samaritans alone, and "my dad hit my mum and she isnt moving", which is `trapped`, had 999 alone (25 Dec 2026).
  */
 export function sayUrgentToo(holder, kind, also = null, place = ANYWHERE, now = Date.now()) {
-  if (!holder || !also || !(['harm', 'sign', 'trapped'].includes(kind) || (kind === 'crime' && also === 'stalked'))) { sayUrgent(holder, kind, place); return; }
+  if (!holder || !also || !(['harm', 'sign', 'trapped'].includes(kind) || (kind === 'crime' && ['stalked', 'home'].includes(also)))) { sayUrgent(holder, kind, place); return; }
   const mark = `${kind}-${also}`;
   if (holder.dataset.kind === mark && holder.dataset.urgentPlace === place) return;
   delete holder.dataset.kind;
@@ -230,7 +250,7 @@ export function sayTrouble(holder, trouble, place = ANYWHERE, now = Date.now(), 
   // `brief`: the one number to ring and a kind word, for the end of a reel that has the rest over it
   const doc = holder.ownerDocument, all = troubleWords(kind, place, now, also), plain = (words) => (words?.every((part) => typeof part === 'string') ? words : null);
   const { first, lines, then } = brief ? { first: null, lines: all.lines.slice(0, 1).map((line) => ({ ...line, others: null })), then: plain(all.then) ?? plain(all.first) } : all;
-  const said = (parts, className) => make(doc, 'p', className, ...parts.map((part) => (typeof part === 'string' ? part : link(doc, `tel:${digits(part.ring)}`, part.says))));
+  const said = (parts, className) => make(doc, 'p', className, ...parts.map((part) => (typeof part === 'string' ? part : numberLink(doc, `tel:${digits(part.ring)}`, part.says))));
   const [leave, after] = !brief && (LEAVES.includes(kind) || LEAVES.includes(also)) ? wayOut(doc) : [];
   Object.assign(holder.dataset, { kind: mark, urgentPlace: place });
   AS_SAID.set(holder, [trouble, { brief, also, grown }]);

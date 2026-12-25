@@ -12,6 +12,8 @@
 // page has moved the keyboard since the first. On the same key it counts, as quick presses of Next do. A second one may come later than that, from a slow
 // hand or somebody who saw nothing change: so what cannot be taken back, or would undo what was just done, never leaves the keyboard on a key (restsOn).
 
+import { saidIn, sayIn } from './says.js';
+
 /** What a click presses. */
 export const PRESSABLE = 'a[href], button, summary, label, input[type="checkbox"], input[type="radio"], [role="button"]';
 /**
@@ -79,13 +81,13 @@ export function waits(key, says = null) {
   Object.assign(key.style, { width: `${key.offsetWidth}px`, height: `${key.offsetHeight}px` });
   key.classList.add('is-pressed');
   key.replaceChildren(words);
-  if (says) { says.classList.add('sr-only'); says.textContent = words; }
+  if (says) { says.classList.add('sr-only'); sayIn(says, words); }
   return () => {
     key.replaceChildren(...own);
     key.classList.remove('is-pressed');
     Object.assign(key.style, { width: '', height: '' });
     says?.classList.remove('sr-only');
-    if (says?.textContent === words) says.textContent = '';
+    if (says && saidIn(says) === words) says.textContent = '';   // never by its words: a page a browser has put into Polish kept it for good (25 Dec 2026)
   };
 }
 

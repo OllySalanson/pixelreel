@@ -25,7 +25,7 @@ import { saidAs, saidIn, sayIn } from './says.js';
 import { deviceStorage, tabStorage } from './stored.js';
 import { keepWords, onForgotten, SIGN_IN_KEEP_MS, tabWord, TAB_WORDS_AT, WALL_ASKED, WANTED, wordsAt } from './unsent.js';
 import { callsNow } from './official.js';
-import { alsoIn, goesAway, grownUpTells, KINDS as TROUBLES, ownWords, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
+import { alsoIn, goesUnder, goesAway, grownUpTells, KINDS as TROUBLES, ownWords, PROMISED, readEmergency, readPromise, readTrouble } from './trouble.js';
 import { sayAgain, sayMaybe, sayTrouble, sayUrgentToo } from './trouble-lines.js';
 import { noteUrgent } from './urgent.js';
 import { readerHere, readNarrator } from './voice.js';
@@ -1080,7 +1080,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     promised = calm && !kind;
     told = own ? `own-${own}` : kind === 'unsure' && !unmade && !paused ? null : kind;
     const stands = told ?? stoodOver;   // or who to ring stood over the reel they have just stopped: it stays over this page, whatever is typed next
-    if (stands?.startsWith('own-')) sayTrouble(urgent, stands.slice(4), currentPlace(storage), Date.now(), { also: stands === 'own-die' ? alsoIn(box.value) : null, grown: grownUpTells(box.value) });
+    if (stands?.startsWith('own-')) sayTrouble(urgent, stands.slice(4), currentPlace(storage), Date.now(), { also: goesUnder(stands.slice(4), box.value), grown: grownUpTells(box.value) });
     else if (calm && !stands) {
       if (!['own-maybe', 'own-talk'].includes(urgent?.dataset.kind)) sayTrouble(urgent, null);   // (its key pressed, who to ring stays)
       sayMaybe(urgent, currentPlace(storage));
@@ -1309,6 +1309,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (big) document.getElementById('mynotes-hint').textContent = hint;   // where it stands under the big words instead
       box.focus();
     });
+    wakes(start);
   }
 
   /**
@@ -1787,7 +1788,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (away) awayMine(mineStorage(), answer);
       else rememberMine(mineStorage(), answer);
       if (trying) rememberTried(storage, notes, [...trying.querySelectorAll('button[data-try-note]')].map(asks));
-      noteUrgent(tab, answer.id, promised ? PROMISED : kind, { grown: grownUpTells(notes.join(' ')), also: callsNow(kind) || kind === 'own-die' ? alsoIn(notes.join(' ')) : null });
+      noteUrgent(tab, answer.id, promised ? PROMISED : kind, { grown: grownUpTells(notes.join(' ')), also: callsNow(kind) ? alsoIn(notes.join(' ')) : kind?.startsWith('own-') ? goesUnder(kind.slice(4), notes.join(' ')) : null });
       keepSaid(tab, answer.id, notes);
       keepHelp(tab, answer.id, answer.help);
       // what it was made from leaves the box, and is not there if this page is come back to; on the home page it waits
@@ -2113,7 +2114,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // words and all, and taking it out puts it back.
   let readyTries = null;
   const readyNow = () => (readyTries ??= reach('/try?ready', { cache: 'no-store', headers: placeHeaders() })   // which gives up in the end, to be asked again by the next press: a line that died half way was waited on for good
-    .then(({ ok, answer }) => (ok && Array.isArray(answer?.ready) ? answer.ready : [])).catch(() => { readyTries = null; return []; }));
+    .then(({ ok, answer }) => { if (!ok || !Array.isArray(answer?.ready)) throw new Error('not told'); return answer.ready; })   // an answer that is no list was kept as none ready, until the page was loaded again
+    .catch(() => { readyTries = null; return []; }));
   for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
   // and the pictures of the next few are fetched, before the arrow round brings them up: out of sight, none is until it is asked for (site.css)
   const nextFilms = () => {

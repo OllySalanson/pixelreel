@@ -2219,7 +2219,7 @@ describe('the site pages', () => {
   it('turns the Markdown they use into HTML, escaping everything else', () => {
     assert.equal(markdownHtml('<!-- a note -->\n# Hi <b>\n\nOne\nline, **bold**, *soft* and [a link](/x).\n\n- `code`\n- `https://a.example/mcp`\n  more\n\n1. first\n2. second'),
       '<h1>Hi &lt;b&gt;</h1>\n<p>One line, <strong>bold</strong>, <em>soft</em> and <a href="/x">a link</a>.</p>\n' +
-      '<ul><li><code>code</code></li><li><code class="address">https:/<wbr>/<wbr>a.example/<wbr>mcp</code> more</li></ul>\n<ol><li>first</li><li>second</li></ol>');
+      '<ul><li><code>code</code></li><li><code class="address" translate="no">https:/<wbr>/<wbr>a.example/<wbr>mcp</code> more</li></ul>\n<ol><li>first</li><li>second</li></ol>');
   });
 
   it('has a page for each address', () => {
@@ -3354,7 +3354,7 @@ describe('the service over HTTP', async () => {
       assert.match(html, /<meta name="robots" content="noindex, nofollow">/, `${path} asks not to be listed, until PIXELREEL_LISTED is set`);
     }
     const claude = await (await fetch(`${local}/claude`)).text();
-    assert.match(claude, /<code class="address" id="address">https:\/\/reels\.example<wbr>\/mcp<\/code>/);
+    assert.match(claude, /<code class="address" id="address" translate="no">https:\/\/reels\.example<wbr>\/mcp<\/code>/);
     assert.ok(claude.includes('href="https://claude.ai/customize/connectors?modal=add-custom-connector&amp;connectorName=Pixel%20Reel&amp;connectorUrl=https%3A%2F%2Freels.example%2Fmcp"'), 'the big button opens Claude with the name and address filled in');
   });
 
@@ -3414,6 +3414,16 @@ describe('the service over HTTP', async () => {
       all++;
     }
     assert.ok(all > 90, `${all} scripts`);
+  });
+
+  it('sends one of its own reels to the player inside a chat squeezed, and nothing again to whoever has it', async () => {
+    const at = `${local}/watch/volcano/play.json`, packed = await fetch(at, { headers: { 'accept-encoding': 'br' } }), plain = await fetch(at, { headers: { 'accept-encoding': 'identity' } });
+    assert.deepEqual([packed.headers.get('content-encoding'), plain.headers.get('content-encoding'), packed.headers.get('vary'), packed.headers.get('access-control-allow-origin')], ['br', null, 'accept-encoding', '*']);
+    const whole = Number(plain.headers.get('content-length')), sent = Number(packed.headers.get('content-length'));
+    assert.ok(sent < whole / 2, `${sent} of ${whole} bytes`);
+    assert.deepEqual(await packed.json(), await plain.json());
+    const again = await fetch(at, { headers: { 'if-none-match': packed.headers.get('etag') } });
+    assert.deepEqual([again.status, await again.text()], [304, '']);
   });
 
   it("serves the site's files, and nothing else in the project", async () => {

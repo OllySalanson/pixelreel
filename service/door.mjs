@@ -51,6 +51,10 @@ export const ACCOUNTS_PER_CONNECTION = 200;
  */
 export const EMAILS_PER_CONNECTION = 40, EMAILS_ALWAYS = 20;
 
+/** How long after a month that is paid for ends the next one's reels are there, with a little over: Stripe makes its bill then, and asks the card for it about an hour later. */
+export const ASKED_MS = 70 * 60_000;
+const DAY_MS = 86_400_000;
+
 /**
  * An allowance as set: "3/day" or "40/month", how many new reels in what period; null where it is unset (no limit).
  * Throws an Error for anything else, saying which setting is wrong.
@@ -71,11 +75,19 @@ export function poundsOf(value, name) {
   return Math.round(Number(said) * 100);
 }
 
+/** How many emails may go in a day, as set (`value`); undefined where it is not, or is no number of them, as on Resend's free plan: never the end of the door, through which whoever pays stops paying. */
+export const mailsOf = (value, log = () => {}) => {
+  const said = String(value ?? '').replace(/[\s,]/g, '');
+  if (/^[1-9]\d{1,5}$/.test(said)) return Number(said);
+  if (said) log(`PIXELREEL_MAILS_A_DAY must be a whole number of emails, such as 1000, not "${said}": 100 a day it is`);
+  return undefined;
+};
+
 /**
  * The front door's settings, from `env`: null where it is off. Throws an Error that says what is missing or wrong, for
  * the service to say in its log, where it is switched on but cannot work: then it stays off, as live is now.
  */
-export function doorSettings(env) {
+export function doorSettings(env, log) {
   if (env.PIXELREEL_DOOR !== '1') return null;
   const need = (name) => {
     if (!env[name]) throw new Error(`${name} is not set`);
@@ -106,6 +118,7 @@ export function doorSettings(env) {
     facebook: env.PIXELREEL_FACEBOOK_APP_ID || env.PIXELREEL_FACEBOOK_SECRET ? { appId: need('PIXELREEL_FACEBOOK_APP_ID'), appSecret: need('PIXELREEL_FACEBOOK_SECRET') } : null,
     microsoft: env.PIXELREEL_MICROSOFT_CLIENT_ID || env.PIXELREEL_MICROSOFT_SECRET ? { clientId: need('PIXELREEL_MICROSOFT_CLIENT_ID'), clientSecret: need('PIXELREEL_MICROSOFT_SECRET') } : null,
     mailFrom: env.PIXELREEL_SIGN_IN_FROM || null,
+    mails: mailsOf(env.PIXELREEL_MAILS_A_DAY, log),
     without: allowanceOf(env.PIXELREEL_REELS_WITHOUT_ACCOUNT, 'PIXELREEL_REELS_WITHOUT_ACCOUNT'),
     plans,
     perConnection: connection ? Number(connection) : PER_CONNECTION,
@@ -189,7 +202,7 @@ export class Door {
     this.pending = createPending({ sessions: this.sessions, secure, now });   // whoever came from one with an address to prove
     this.connections = new ByConnection(counterOf(tally, 'door-reels', DAY, now), now);    // new reels without an account, for the day
     this.quietBy = new ByConnection(counterOf(tally, 'door-quiet', DAY, now), now);        // those that showed who to ring, and so are not counted (unlisted)
-    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given (mayGoBack)
+    this.unreadBy = new ByConnection(counterOf(tally, 'door-unread', DAY, now), now);      // those given back as nobody could read what was given, or no whole reel was written of it (mayGoBack)
     this.emailsBy = new ByConnection(counterOf(tally, 'door-emails', DAY, now), now);      // sign-in emails asked for
     this.joinedBy = new ByConnection(counterOf(tally, 'door-accounts', DAY, now), now);    // accounts made
   }
@@ -198,17 +211,17 @@ export class Door {
    * What the pages are told (sitePage, service/site.mjs): the robot check's site key, the companies to sign in with (`ways`), and
    * whether somebody without an account may be asked to make one (an allowance without one, or a free pot), which the
    * box's promise under it says, and a free account's allowance (`free`: { most, period }, or null for none), which the
-   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs); and the till's own (`till`, Till.page), where it is on.
+   * account panel says it gives; whether people are counted for the owner's numbers (`counts`, numbers.mjs), and how many emails a day there may be, where it is set (`mails`); whether hello@ goes through the email company (`hello`, hello.mjs); and the till's own (`till`, Till.page), where it is on.
    */
   get page() {
-    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
+    return { sitekey: this.settings.sitekey, ways: [...this.ways.keys()], signUp: Boolean(this.settings.without) || (Boolean(this.money) && this.settings.pot !== null), free: this.settings.plans.free ?? null, ...(this.owner ? { counts: true, ...(this.settings.mails ? { mails: this.settings.mails } : {}) } : {}), ...(this.hello ? { hello: true } : {}), ...(this.till ? { till: this.till.page } : {}) };
   }
 
   /** The allowance of `account`'s plan: a plan not set is held to a free account's. One that pays has its month's (`until` and `from` say which), and, where it has stopped paying and so that is its last, what a free account gets after it (`then`), and the time zone its days are said in (`zone`). */
   allowanceOf(account) {
     if (this.till && this.accounts.paid(account)) {
       const { until, from, state, zone } = account.pay, free = this.settings.plans.free?.most;
-      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(zone ? { zone } : {}), ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
+      return { most: this.till.reelsOf(account), period: 'paid', until, from, ...(zone ? { zone } : {}), ...(state === 'on' ? { goes: true } : {}), ...(free && ['ends', 'over'].includes(state) ? { then: free } : {}) };
     }
     return Object.hasOwn(this.settings.plans, account.plan) ? this.settings.plans[account.plan] : this.settings.plans.free;
   }
@@ -412,7 +425,7 @@ export class Door {
   }
 
   /**
-   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read: UNREAD_A_DAY for
+   * Whether the reel `admitted` was counted for goes back, where the page, the photo or the paper given could not be read, or no whole reel came back: UNREAD_A_DAY for
    * an account, wherever it is, and UNREAD_PER_CONNECTION for whoever has none. Any more count as every reel does. Counts it if so.
    */
   mayGoBack(admitted) {
@@ -616,10 +629,14 @@ export class Door {
     try { return JSON.parse(await readBody(req, most)); } catch { return null; }
   }
 
-  /** When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. */
-  #refilled({ period, until }) {
+  /**
+   * When an account whose `allowance` is all made gets more: with the next month paid for, or the calendar's; none where a month past its end waits on its card. Of a plan that `goes` on, once that is near enough to be said by its hour (backWhen, given.js), when
+   * its card will have paid: Stripe asks it about an hour after the month ends, and told "from 10:13 am" they came back to none, and no word of when (25 Dec 2026).
+   */
+  #refilled({ period, until, goes = false }) {
     if (period !== 'paid') return periodEnds(period, this.now());
-    return until > this.now() ? until : undefined;
+    const comes = goes && until - this.now() < 2 * DAY_MS ? until + ASKED_MS : until;
+    return comes > this.now() ? comes : undefined;
   }
 
   /** Whether another account may be made from `caller` today. */
@@ -689,7 +706,7 @@ export class Door {
       const { place } = whereOf(req.headers), more = allowance && this.till?.offer(account, allowance.most, place);   // what they could buy, and for how much where they are
       const nomore = allowance && this.till?.nothingMore(account, allowance.most, place);   // and whether there is nothing to lead them to the plans for
       json(res, 200, account
-        ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}) }
+        ? { signedIn: true, ...(made.length ? { made } : {}), email: account.email, of: whoseMark(account.id), ...(this.owner?.is(account) ? { owner: true } : {}), via: account.via, ...(account.joined === periodOf(this.now()) ? { joined: true } : {}), plan: account.plan, called: this.till && this.accounts.paid(account) ? account.pay.name : 'Free', ...(account.unchecked ? { unchecked: true } : { emails: { used: !account.quiet, news: Boolean(account.news) } }), ...(allowance ? { left: Math.max(0, allowance.most - this.accounts.made(account, allowance)), period: allowance.period, most: allowance.most, back: this.#refilled(allowance), ...(allowance.zone ? { zone: allowance.zone } : {}), ...(allowance.then ? { then: allowance.then } : {}) } : {}), ...(more ? { more } : {}), ...(nomore ? { nomore } : {}), ...(this.till && account.pay?.state === 'late' ? { late: account.pay.asking ? 'bank' : 'card' } : {}) }
         : { signedIn: false, ...((await this.#outElsewhere(req)) ? { elsewhere: true } : await this.#closedHere(req)), ways: [...this.ways.keys()], ...(made.length ? { made } : {}) });
       return;
     }
@@ -728,6 +745,7 @@ export class Door {
         await this.endings.forget(account.id);
         await this.lists.forget(account.id);
         const paid = await this.accounts.close(account.id);
+        await this.signIns.closed(account.id).catch((err) => this.log(`door: what is kept of a closed account's emails could not be let go of: ${err.message}`));
         this.owner?.closed(account.id, paid);
         if (ended && !account.unchecked) this.post.closed(account, ended);
         this.log('door: an account closed');

@@ -5,50 +5,65 @@
   "scenes": [
     {
       "title": "On your phone",
-      "caption": "Room for a little one?",
-      "say": "Is there room on your phone for a little one? Pixel Reel can sit on the home screen, between the weather and the bank.",
+      "caption": "Which app do you never open?",
+      "say": "There's an app on your phone that you never open. Put Pixel Reel there instead. When a letter lands, take its photo, and a short cartoon tells you what it says.",
       "picture": {
-        "type": "sprite",
-        "label": "ON YOUR PHONE",
-        "colours": {
-          "D": "#13203a"
-        },
-        "rows": [
-          "..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk..",
-          ".kkkkkkkkkkkkkkeeeeeeeekkkkkkkkkkkkkk.",
-          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkDDwwwwwDDDDDDDDDDDDDDDDDDDggggDDkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkDDDDDDDDDDDyyyyyyyyyyDDDDDDDDDDDkkk",
-          "kkkDDttttttttDyeeeeeeeeyDbbbbbbbbDDkkk",
-          "kkkDDttttttttDyeeyyyyeeyDbbbbbbbbDDkkk",
-          "kkkDDttwwwwttDyeykyykyeyDbbwwwwbbDDkkk",
-          "kkkDDttttttttDyeyyyyyyeyDbbbbbbbbDDkkk",
-          "kkkDDttwwwtttDyeykyykyeyDbbwwwbbbDDkkk",
-          "kkkDDttttttttDyeyykkyyeyDbbbbbbbbDDkkk",
-          "kkkDDttttttttDyeeyyyyeeyDbbbbbbbbDDkkk",
-          "kkkDDttttttttDyeeeeeeeeyDbbbbbbbbDDkkk",
-          "kkkDDDDDDDDDDDyyyyyyyyyyDDDDDDDDDDDkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkDDooooooooDDppppppppDDrrrrrrrrDDkkk",
-          "kkkDDooooooooDDppppppppDDrrrrrrrrDDkkk",
-          "kkkDDooyyyyooDDppwwwwppDDrrwwwwrrDDkkk",
-          "kkkDDooooooooDDppppppppDDrrrrrrrrDDkkk",
-          "kkkDDooyyyoooDDppwwwpppDDrrwwwrrrDDkkk",
-          "kkkDDooooooooDDppppppppDDrrrrrrrrDDkkk",
-          "kkkDDooooooooDDppppppppDDrrrrrrrrDDkkk",
-          "kkkDDooooooooDDppppppppDDrrrrrrrrDDkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDkkk",
-          "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
-          "kkkkkkkkkkkkkkkkeeeeeekkkkkkkkkkkkkkkk",
-          "kkkkkkkkkkkkkkkkeeeeeekkkkkkkkkkkkkkkk",
-          ".kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.",
-          "..kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.."
+        "type": "stage",
+        "place": "home",
+        "things": [
+          {
+            "id": "phone",
+            "is": "phone",
+            "spot": "far-left",
+            "size": "big",
+            "label": "Your phone"
+          },
+          {
+            "id": "reel",
+            "is": "reelie",
+            "spot": "left",
+            "label": "Pixel Reel"
+          },
+          {
+            "id": "gym",
+            "is": "dumbbell",
+            "spot": "middle",
+            "label": "Never opened"
+          },
+          {
+            "id": "letter",
+            "is": "letter",
+            "spot": "right",
+            "size": "big"
+          }
+        ],
+        "moves": [
+          {
+            "do": "leave",
+            "who": "gym",
+            "cue": "never open",
+            "at": 1.9
+          },
+          {
+            "do": "arrive",
+            "who": "reel",
+            "cue": "Put Pixel Reel there",
+            "at": 3.0
+          },
+          {
+            "do": "arrive",
+            "who": "letter",
+            "cue": "lands",
+            "at": 5.7
+          },
+          {
+            "do": "change",
+            "who": "letter",
+            "what": "cartoon",
+            "label": "What it says",
+            "cue": "a short cartoon",
+            "at": 8.2
+          }
         ]
       }
     },
@@ -63,7 +78,11 @@
           "iPhone: a few presses",
           "This page shows each"
         ],
-        "times": [2, 5.3, 7.7]
+        "times": [
+          2,
+          5.3,
+          7.7
+        ]
       }
     },
     {
@@ -102,7 +121,10 @@
             "label": "Still plays"
           }
         ],
-        "times": [0.7, 5.9]
+        "times": [
+          0.7,
+          5.9
+        ]
       }
     },
     {
@@ -121,5 +143,42 @@
         "every": 1.4
       }
     }
-  ]
+  ],
+  "drawings": {
+    "dumbbell": {
+      "rows": [
+        "kkkk............kkkk",
+        "keek............keek",
+        "keekkk........kkkeek",
+        "keekeekkkkkkkkeekeek",
+        "keekeeeeeeeeeeeekeek",
+        "keekeekkkkkkkkeekeek",
+        "keekkk........kkkeek",
+        "keek............keek",
+        "kkkk............kkkk"
+      ]
+    },
+    "cartoon": {
+      "rows": [
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "kddddddddddddddddddddddddddk",
+        "kdccccccccccccccccccccccccdk",
+        "kdccccccccccccccccccccyyccdk",
+        "kdccwwwcccccccccccccccyyccdk",
+        "kdcwwwwwccccccccccccccccccdk",
+        "kdccccccccccccrrccccccccccdk",
+        "kdcccccccccccrrrrcccggccccdk",
+        "kdccccccccccrrrrrrcggggcccdk",
+        "kdccccccccccwwwwwwcggggcccdk",
+        "kdccggggccccwbwwnwccggccccdk",
+        "kdggggggggggwwwwnwggnngggcdk",
+        "kdggggggggggggggggggggggggdk",
+        "kdggggggggggggggggggggggggdk",
+        "kddddddddddddddddddddddddddk",
+        "kkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+        "............kkkk............",
+        "..........kkkkkkkk.........."
+      ]
+    }
+  }
 }
