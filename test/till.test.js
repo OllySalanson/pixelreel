@@ -242,6 +242,7 @@ describe('the till, as a visitor pays at it', () => {
     Object.assign(stripe.subs.get(sub.id), { status: 'past_due' });
     await stripe.tell('customer.subscription.updated', stripe.subs.get(sub.id));
     assert.equal((await jo.account()).pay.state, 'late');
+    assert.equal(await jo.get('/account').then((res) => res.json()).then(({ late }) => late), 'card', 'and any page of the site can say so');
     assert.deepEqual(await said(jo), [undefined, undefined, false], 'but where their card was refused, the plans are where it is changed');
   });
 
@@ -1529,7 +1530,7 @@ describe('the pages, with the till off and on', () => {
   });
 
   it('have a way to more, on the home page of somebody whose reels are all made, only while it is on', () => {
-    assert.match(page('home', on), /<div class="used-now" hidden data-styled>\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big used-more" href="\/plans">Get more now<\/a>\s*<a class="btn btn-paper btn-big used-reels" href="\/yours">See your reels<\/a>/);
+    assert.match(page('home', on), /<div class="used-now" hidden data-styled>\s*<p data-used data-quiet><\/p>\s*<a class="btn btn-gold btn-big used-more" href="\/plans">Get more now<\/a>\s*<a class="btn btn-paper btn-big used-reels" href="\/yours">See your reels<\/a>\s*<a class="btn btn-gold btn-big used-late" href="\/you" data-late-do><\/a>/);
     assert.doesNotMatch(page('home', off), /Get more now|See your reels/);
     // one or the other, never both
     assert.match(readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), /\n:root\[data-nomore\] \.used-more, :root:not\(\[data-nomore\]\) \.used-reels \{ display: none; \}/);

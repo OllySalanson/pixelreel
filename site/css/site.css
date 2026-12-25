@@ -486,6 +486,7 @@ html:is(.translated-ltr, .translated-rtl) :is(.hero-lead, .mynotes-get) > font:h
 .used-now { gap: 1rem; justify-items: start; align-content: start; }
 .used-now p { margin: 0; font-size: 1.375rem; }
 :root[data-nomore] .used-more, :root:not([data-nomore]) .used-reels { display: none; }   /* never a key to more where there is none (front.mjs) */
+:root[data-late] :is(.used-more, .used-reels), :root:not([data-late]) .used-late { display: none; }   /* nor any but to their card, where it did not pay */
 :root[data-account="in"] #make { width: min(100% - 2 * var(--gutter), var(--page)); padding-block: 1.5rem calc(13rem + var(--u) * 4); row-gap: 1rem; }   /* the hills and Reelie under it, on a little less room than somebody new has */
 :root[data-account="in"] #hero-title { font-size: clamp(1.9rem, 2vw + 1.4rem, 3rem); line-height: 1.1; }
 :root[data-account="in"] #make > .mynotes { gap: 0.6rem; margin: calc(var(--u) * 2); padding: 0.9rem 1rem 1rem; }

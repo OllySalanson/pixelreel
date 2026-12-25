@@ -990,7 +990,7 @@ export function notesHtml(first = false, { shown = false, again = ' hidden', voi
       ${key('file', 'file', 'Add a photo or a document', ' type="button"')}
       ${key('mic', 'mic', 'Speak', ' type="button" aria-pressed="false"')}${inRow ? `
       ${inRow}` : ''}${door ? `
-      <span class="left-tag for-in" data-reels-left></span>` : ''}
+      <a class="left-tag for-in" data-reels-left></a>` : ''}
       <button class="btn btn-gold mynotes-make" id="mynotes-make" type="submit" disabled>${!first ? 'Make it' : door ? `<span class="for-out">${BIG_WORDS.watch}</span><span class="for-in" hidden data-styled>Make it</span>` : BIG_WORDS.watch}</button>
     </div>
     <input id="mynotes-files" type="file" accept="application/pdf,image/*,${DOCX_TYPE},.docx" multiple hidden>

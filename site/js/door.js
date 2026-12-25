@@ -68,7 +68,8 @@ export function panelSays(why = '', offer = '') {
  * How many new reels an account has left (`now`, GET /account's answer), as the pages say it to somebody signed in, each in the
  * places marked with its name (data-reels-left beside Make it; data-refilled and data-used on the home page with none left; the
  * others on the account page and the plans, member.mjs); with `none`, `paid` for a month paid for, `more` where they could buy more
- * (what the cheapest plan gives and costs where they are, Till.offer), `nomore` where the plans page has nothing for them (Till.nothingMore), and `until` when it holds good no longer; null for an account
+ * (what the cheapest plan gives and costs where they are, Till.offer), `nomore` where the plans page has nothing for them (Till.nothingMore), `late` where this month's payment did
+ * not go through, which only an email had told them, and a page they had no reason to open (25 Dec 2026), and `until` when it holds good no longer; null for an account
  * with no allowance. One who has stopped paying is told when what they paid for ends, and then (`then`) what a free account gets
  * (fresh eyes 6, 23 Dec 2026: it said a hundred more came).
  */
@@ -77,20 +78,24 @@ export function leftHere(now, at = {}) {
   const { left, most, back, period, called = 'Free', more = null } = now, when = backWhen(back, { ...at, kept: now.zone }), today = period === 'day', stopped = Number.isInteger(now.then), next = stopped ? now.then : most;
   const lasts = stopped && left > 0 && when ? `, until ${untilWhen(back, { ...at, kept: now.zone })}` : '', asked = at.now ?? Date.now();
   return {
-    none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}),
+    none: left === 0, paid: period === 'paid', more: Boolean(more), ...(now.nomore ? { nomore: true } : {}), ...(now.late ? { late: true } : {}),
     until: Number.isFinite(back) ? back : asked + LEFT_KEEP_MS, ...(when.endsWith(' tomorrow') ? { turns: new Date(asked).setHours(24, 0, 0, 0) } : {}),   // when that is today: drawn from here the next morning, it was a day late (boot.js)
     says: {
       'reels-left': `${left} reel${left === 1 ? '' : 's'} left`, refilled: when ? `${next} more ${when}` : 'No new reels left', used: `You made all ${most} ${today ? 'today' : 'this month'}.`,
       // "free" only where there are others to pay for
       'left-says': `${left || 'No'} ${more ? 'free ' : ''}reel${left === 1 ? '' : 's'} left${lasts || (today ? ' today' : ' this month')}`, 'left-more': when && !lasts ? `${next} more ${when}.` : '',
       'plan-more': more ? `Get ${more.reels} for ${more.price} a month.` : '',
+      ...(now.late ? { 'reels-left': LATE_DO[now.late], used: LATE_USED[now.late], 'left-more': LATE_USED[now.late], 'late-do': LATE_DO[now.late] } : {}),
       'plan-name': called, 'plan-most': String(most), 'plan-period': today ? 'day' : 'month'
     }
   };
 }
 
+/** What somebody whose payment did not go through is told in the place of how many are left, as that lasts only days, and what to press: their card (`card`), or a yes to their bank (`bank`). */
+const LATE_DO = { card: 'Change your card', bank: 'Say yes to your bank' }, LATE_USED = { card: 'Your card did not pay.', bank: 'Your bank wants to check it is you.' };
+
 /** And with nothing to say, signed out or with no allowance: no number anywhere, and the plan as the page itself has it. */
-const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '', 'left-more': '', 'plan-more': '' };
+const LEFT_UNSAID = { 'reels-left': '', refilled: '', used: '', 'left-says': '', 'left-more': '', 'plan-more': '', 'late-do': '' };
 
 /** How long after it last asked who is signed in a page asks again, as somebody comes back to it. */
 const ASK_AGAIN_MS = 3 * 60_000;
@@ -98,9 +103,9 @@ const ASK_AGAIN_MS = 3 * 60_000;
 /** How long that is kept where there is no saying when more come (a month paid for whose card has failed). */
 const LEFT_KEEP_MS = 24 * 60 * 60_000;
 
-/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, `data-more` where they pay for nothing and could buy more, and `data-nomore` where there is nothing more to buy: on the biggest plan, or where none is sold. */
+/** The root's marks of it, for site.css, as boot.js puts them there before the page is drawn: `data-left` none, `data-plan` paid, `data-more` where they pay for nothing and could buy more, `data-nomore` where there is nothing more to buy: on the biggest plan, or where none is sold, and `data-late` where their payment did not go through. */
 export function markLeft(root, here) {
-  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
+  for (const [name, value] of [['left', here?.none && 'none'], ['paid', here?.paid && 'yes'], ['more', here?.more && 'yes'], ['nomore', here?.nomore && 'yes'], ['late', here?.late && 'yes']]) if (value) root.dataset[name] = value; else delete root.dataset[name];
 }
 
 /** Where this device keeps it (leftHere), for the next page to be drawn with it from the first (boot.js): never who the account is. */
@@ -808,6 +813,7 @@ export function startDoor() {
     markLeft(root, here);
     holds = here?.until ?? Infinity;
     for (const [name, words] of Object.entries(here?.says ?? LEFT_UNSAID)) for (const el of document.querySelectorAll(`[data-${name}]`)) el.textContent = words;
+    for (const el of document.querySelectorAll('[data-reels-left]')) { if (here?.late) el.href = '/you'; else el.removeAttribute('href'); }
   };
   const showLeft = (now) => {
     const here = now.signedIn ? leftHere(now) : null;

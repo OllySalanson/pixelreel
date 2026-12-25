@@ -29,8 +29,8 @@ describe('Leave now', () => {
     const css = readFileSync(new URL('../site/css/site.css', import.meta.url), 'utf8'), root = { dataset: {} };
     const blanks = [...css.matchAll(/^(html\S*|:root\S*) body > \* \{ visibility: hidden/gm)].map(([, by]) => by);
     assert.deepEqual(blanks, ['html[data-leaving]']);
-    markLeft(root, { none: true, paid: true, more: true, nomore: true });
-    assert.deepEqual(Object.keys(root.dataset).sort(), ['left', 'more', 'nomore', 'paid']);
+    markLeft(root, { none: true, paid: true, more: true, nomore: true, late: true });
+    assert.deepEqual(Object.keys(root.dataset).sort(), ['late', 'left', 'more', 'nomore', 'paid']);
     for (const file of readdirSync(new URL('../site/js/', import.meta.url)).filter((name) => name.endsWith('.js') && name !== 'leave.js')) {
       assert.doesNotMatch(readFileSync(new URL(`../site/js/${file}`, import.meta.url), 'utf8'), /dataset\.leaving|data-leaving/, file);
     }

@@ -1254,7 +1254,7 @@ describe('the website with the front door on', () => {
   it('has the front page of somebody signed in beside everybody else\'s, with four ways to begin, and some to watch', () => {
     const page = (more = {}) => sitePage('home', 'https://reels.example', { door: { ...door, ...more }, values: { here: 'on' } }), home = page();
     assert.match(home, /<h1 id="hero-title"><span class="for-out">Ask anything\. <span>Watch the answer\.<\/span><\/span><span class="for-in" hidden data-styled>What shall we make\?<\/span><span class="for-used" data-refilled hidden data-styled><\/span><\/h1>/);
-    assert.match(home, /<span class="left-tag for-in" data-reels-left><\/span>\s*<button class="btn btn-gold mynotes-make"/, 'how many are left, beside Make it');
+    assert.match(home, /<a class="left-tag for-in" data-reels-left><\/a>\s*<button class="btn btn-gold mynotes-make"/, 'how many are left, beside Make it');
     const starters = [...home.matchAll(/data-starter="([^"]+)"><canvas class="shot" data-reel="starters" data-scene="(\d)"[^>]*><\/canvas><span>([^<]+)</g)];
     assert.deepEqual(starters.map(([, asks, scene, words]) => [asks, Number(scene), words]), STARTERS.map(([words, asks], i) => [asks, i + 1, words]));
     assert.equal(JSON.parse(readFileSync(new URL('../reels/starters/reel.json', import.meta.url), 'utf8')).scenes.length, STARTERS.length);
@@ -1641,6 +1641,9 @@ describe('the website with the front door on', () => {
     assert.equal(leftHere({ left: 0, most: 4, period: 'day', back }, at).says.used, 'You made all 4 today.');
     const late = leftHere({ left: 0, most: 9, period: 'paid' }, at);   // a month past its end, waiting on its card
     assert.deepEqual([late.says.refilled, late.until > now], ['No new reels left', true]);
+    // whoever's card did not pay was told by one email, and by a page they had no reason to open (25 Dec 2026)
+    const refused = ['card', 'bank'].map((late) => leftHere({ left: 4, most: 9, period: 'paid', called: 'Big', late }, at));
+    assert.deepEqual(refused.map(({ late, says }) => [late, says['reels-left'], says['late-do'], says.used, says['left-more'], says['left-says']]), [[true, 'Change your card', 'Change your card', 'Your card did not pay.', 'Your card did not pay.', '4 reels left this month'], [true, 'Say yes to your bank', 'Say yes to your bank', 'Your bank wants to check it is you.', 'Your bank wants to check it is you.', '4 reels left this month']]);
     assert.equal(leftHere({ signedIn: true, email: 'jo@example.org' }), null, 'no allowance, so nothing to say');
     assert.equal(leftHere(null), null);
   });
