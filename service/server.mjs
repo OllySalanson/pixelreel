@@ -35,7 +35,7 @@ import { askedOn, dayIn, threeOf, todayHtml } from './today.mjs';
 import { PRESS_PACK, pressPack } from './press.mjs';
 import { DAFT_FIRST, daftReel } from './daft.mjs';
 import { GROUP_NAME, readShelf, shelfFile } from './shelf.mjs';
-import { sendBytes, sendReader, sendSqueezed, sendStatic, squeezed, squeezedNow, tagOf } from './static.mjs';
+import { sendBytes, sendReader, sendSqueezed, sendStatic, sendTagged, squeezed, squeezedNow, tagOf } from './static.mjs';
 import { backchatFor } from './backchat.mjs';
 import { guessFor, starsFor } from './guess.mjs';
 import { isOurOwn, isOurs, isPlayful, nextQuestions } from './next.mjs';
@@ -1290,13 +1290,13 @@ function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = n
  * reel: the player inside a chat asks for it when Claude has looked one up (get_reel), from
  * the chat's frame, so any origin may read it.
  */
-function sendExamplePlay(res, name, { baseUrl, door }) {
+function sendExamplePlay(req, res, name, { baseUrl, door }) {
   // the copy that says what it costs, where there is a till, as the reel's own page plays (tillFile): the same words everywhere
   const at = (file) => (door?.till ? tillFile(`/reels/${name}/${file}`) : `/reels/${name}/${file}`);
   const read = (file) => JSON.parse(readFileSync(new URL(`..${at(file)}`, import.meta.url), 'utf8'));
   const reel = read('reel.json'), clips = (read('audio/manifest.json').clips ?? []).map((c) => ({ text: c.text, file: `${baseUrl}${at(`audio/${c.file}`)}`, seconds: c.seconds }));
   const play = { state: 'ready', title: reel.title, watch: `${baseUrl}/watch/${name}`, reel, clips };
-  res.writeHead(200, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' }).end(JSON.stringify(play));
+  sendTagged(req, res, squeezedNow(req, JSON.stringify(play)), { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' });
 }
 
 /** One of the site's own reels in another website's frame (/watch/<name>/embed), as a made one is: the press page gives a writer its lines. */
@@ -1385,7 +1385,7 @@ async function handleLastingVoice(req, res, name, { baseUrl, saved, limits, trus
  */
 async function sendLasting(req, res, [under, name, file = ''], context) {
   const still = under === 'watch' && /^([1-9]\d?)\.png$/.exec(file), sound = under === 'reels' && /^audio\/(.+)$/.exec(file);
-  const keep = context.fresh ? 'no-cache' : 'public, max-age=3600', json = (body) => sendSqueezed(req, res, 200, body, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-cache' });
+  const keep = context.fresh ? 'no-cache' : 'public, max-age=3600', json = (body) => sendTagged(req, res, body, { ...SAFE, 'content-type': 'application/json', 'cache-control': 'no-cache' });
   if (under === 'watch' && !file) { sendSitePage(req, res, 200, `watch/${name}`, context, {}, { lasts: await lengthsSoon(context, 0) }); return; }   // whoever comes from a search waits for nothing: "A short cartoon" until it is known
   if (still) {
     const at = `${name}/${still[1]}`;
@@ -1428,13 +1428,11 @@ function sendShelf(req, res, name, context) {
   if (!answers.has(name)) {
     // only what there is is kept, so asking for a group nobody has keeps nothing for it
     const value = shelfFile(bank, name);
-    if (value) { const answer = squeezed(JSON.stringify(value)); answer.tag = tagOf(answer.bytes); answers.set(name, answer); }
+    if (value) answers.set(name, squeezed(JSON.stringify(value)));
   }
   const answer = answers.get(name);
   if (!answer) { res.writeHead(404, { ...SAFE, ...UNLISTED, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify({ error: 'the bank has no such group' })); return; }
-  const headers = { ...SAFE, ...UNLISTED, 'content-type': 'application/json; charset=utf-8', 'cache-control': fresh ? 'no-cache' : 'public, max-age=300', etag: answer.tag };
-  if (req.headers['if-none-match'] === answer.tag) { res.writeHead(304, headers).end(); return; }
-  sendSqueezed(req, res, 200, answer, headers);
+  sendTagged(req, res, answer, { ...SAFE, ...UNLISTED, 'content-type': 'application/json; charset=utf-8', 'cache-control': fresh ? 'no-cache' : 'public, max-age=300' });
 }
 
 /** How many cards of the picture bank's cartoons are drawn in a minute at most, and how many are kept: there are millions of cartoons, and each card is drawn on the service's one thread. */
@@ -1577,7 +1575,7 @@ export function createService({ reels, baseUrl, log = () => {}, limits = null, t
       if (reading && watch && WATCH.includes(watch[1])) {
         if (watch[2] === '/card.png') await sendWatchCard(req, res, watch[1], context, { things: WATCH_THINGS[watch[1]] ?? null });
         else if (watch[2] === '/embed') sendExampleEmbed(req, res, watch[1], context);
-        else if (watch[2]) sendExamplePlay(res, watch[1], context);
+        else if (watch[2]) sendExamplePlay(req, res, watch[1], context);
         else sendSitePage(req, res, 200, `watch/${watch[1]}`, context);
         return;
       }
