@@ -1197,7 +1197,7 @@ html:not([data-made], [data-asked]) .watch .reel.big-shown:not(.is-full, .play-l
 @media (hover: hover) {
   .poster:hover { transform: translateY(calc(var(--u) * -2)); box-shadow: 0 0 0 var(--u) var(--gold), 0 0 0 calc(var(--u) * 2) var(--deep), calc(var(--u) * 4) calc(var(--u) * 6) 0 0 var(--cast); }
 }
-@media print { .yours .poster { --cast: none; } }
+@media print { .yours .poster { --cast: rgba(20, 27, 45, 0.16); } }   /* on a screen it hangs in the dark, on any paper */
 .poster .shot { border-bottom: var(--u) solid var(--frame); }
 /* a small Play in the foot of every poster with a reel to play, at the right, beside what kind of reel it is and how long,
    like the big one on a player: pressing a poster plays it (none on one still being written or gone, which has Reelie in its

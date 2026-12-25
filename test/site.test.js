@@ -2136,15 +2136,17 @@ describe('a step\'s number', () => {
 });
 
 describe('a poster\'s shadow', () => {
-  it('is a night one in the night, and on Your reels\' paper the paper one every other card there casts', () => {
-    // round 65 (Priya): on Your reels a poster cast a dark grey block beside the page's beige shadows
+  it('is a night one in the night, as on Your reels, and where that is printed the paper one every other card casts', () => {
+    // round 65 (Priya): on Your reels, on paper then, a poster cast a dark grey block beside the page's beige shadows. It is dark now, and only printed is it paper (25 Dec 2026)
     const css = readFileSync(root('site/css/site.css'), 'utf8');
     assert.match(css, /\n\.poster \{ --foot: 1\.1rem; --side: 1\.1rem; --cast: rgba\(3, 6, 12, 0\.55\);/);
     assert.equal((css.match(/\n\.poster(?::focus-visible)? \{[^}]*calc\(var\(--u\) \* [46]\) 0 0 var\(--cast\)/g) ?? []).length, 2, 'standing and lifted');
     assert.match(css, /\n {2}\.poster:hover \{[^}]*calc\(var\(--u\) \* 6\) 0 0 var\(--cast\)/, 'and lifted under a mouse');
-    assert.match(css, /\n\.yours \.poster \{ --cast: rgba\(20, 27, 45, 0\.16\); \}/);
+    assert.match(css, /\n@media print \{ \.yours \.poster \{ --cast: rgba\(20, 27, 45, 0\.16\); \} \}/);
+    assert.doesNotMatch(css, /--cast: none/, 'a colour, or the whole of the frame it is the last part of goes with it');
+    assert.match(css, /\n {2}:root\[data-mine\] \.yours \{[^}]*background: #0b1220;/, 'the dark they hang in');
     assert.ok(css.includes('calc(var(--u) * 3) calc(var(--u) * 3) 0 0 rgba(20, 27, 45, 0.16)'), 'the paper cards\' own');
-    assert.match(readFileSync(root('site/pages/yours.html'), 'utf8'), /<section class="section yours"[^>]*>[\s\S]*<ul class="posters mine-list"/, 'Your reels are on paper');
+    assert.match(readFileSync(root('site/pages/yours.html'), 'utf8'), /<section class="section yours"[^>]*>[\s\S]*<ul class="posters mine-list"/);
   });
 });
 
