@@ -1996,6 +1996,48 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     } finally { page.put(); }
   });
 
+  // two readers of the code, 25 Dec 2026: "Ask more about your last reel" ticked, a sign-in asked for, and the reel made as they came back followed nothing
+  it('and as more about the reel it was asked of, though that is offered for ten minutes and a sign-in may take thirty', async () => {
+    const { keepWanted, startNotes } = await import('../site/js/notes.js'), asked = [], about = 'thereelitasksmoreabout';
+    const page = doorHome({ fetch: async (url, init) => { if (init?.method === 'POST' && url === '/try') asked.push(JSON.parse(init.body)); throw new TypeError('Failed to fetch'); } });
+    try {
+      const own = storage();
+      keepWanted(globalThis.localStorage, 'make', { notes: ['And in winter?'], more: about, own });
+      startNotes('make', { first: true }).ready();
+      page.parts['mynotes-add'].requestSubmit = () => page.press();
+      page.parts.mynotes.getAttribute = () => null;
+      claimWanted(tabWord(own), globalThis.localStorage);
+      for (const fn of page.heard['window:pixelreel-account']) fn({ detail: { signedIn: true, here: true } });
+      await until(() => asked.length);
+      assert.deepEqual(asked.map(({ next, notes }) => [next, notes]), [[about, ['And in winter?']]]);
+    } finally { page.put(); }
+  });
+
+  // the box had just said that no page is opened beside a photo, and refused the photo for the link's sake
+  it('takes a photo with a link beside it that nobody could read, and keeps what was shared with a photo that will not open', async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = answered('Is this real? https://www.facebook.com/groups/1/posts/2');
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await page.press();
+      assert.deepEqual(page.sent, [], 'by itself it is refused, for nothing');
+      await notes.file({ name: 'letter.jpg', type: 'image/jpeg', size: 15, arrayBuffer: async () => new Uint8Array([255, 216, 255, 224, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0]).buffer });
+      await page.press();
+      await until(() => page.went.length);
+      assert.equal(page.sent.length, 1);
+      await new Promise((done) => { setTimeout(done, 100); });   // for the door, which asks who is signed in as its page opens
+    } finally { page.put(); }
+    const again = answered('');
+    try {
+      const notes = startNotes('make', { first: true });
+      notes.ready();
+      await notes.file({ name: 'letter.jpg', type: 'image/jpeg', size: 15, arrayBuffer: async () => { throw new Error('gone'); } }, { andMake: true, words: 'Is this letter real? Mum got it today.' });
+      assert.deepEqual([again.sent, again.parts['mynotes-box'].value], [[], 'Is this letter real? Mum got it today.']);
+      assert.notEqual(again.parts['mynotes-says'].textContent, '');
+      await new Promise((done) => { setTimeout(done, 100); });
+    } finally { again.put(); globalThis.sessionStorage?.clear?.(); }
+  });
+
   it('keeps nothing of somebody\'s own trouble while who to ring stands over it, and is empty for whoever presses Back', async () => {
     // on the family's tablet it was all there for whoever opened Pixel Reel next (24 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();
@@ -2926,6 +2968,16 @@ describe('Make it, pressed beside a reel by somebody whose new reels are all mad
     assert.deepEqual([readNotes(own, 'make'), readNotes(own, REEL)], [['My own words'], ASKED]);
     assert.equal(broughtOn(short(), 'make', 1001 + SIGN_IN_KEEP_MS), null);
     assert.equal(broughtOn(storage(), 'make'), null, 'nor from nowhere');
+  });
+
+  // a reader of the code, 25 Dec 2026: asked from the home page's own box with "Ask more about your last reel" ticked, the words were there after paying and the tick was not
+  it('knows which reel it was more about, where it was asked in that very box', () => {
+    const own = storage();
+    writeNotes(own, 'make', ASKED);
+    keepShort(own, 'make', 1000, REEL);
+    assert.deepEqual([broughtOn(own, 'make', 2000), readNotes(own, 'make')], [{ id: REEL, notes: ASKED }, ASKED]);
+    keepShort(own, 'make', 1000);
+    assert.equal(broughtOn(own, 'make', 2000), null, 'nor of any other question');
   });
 });
 

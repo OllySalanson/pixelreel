@@ -573,7 +573,7 @@ export function fileBack(tab, id) {
 
 /**
  * Where this device keeps which box Make it was pressed in by somebody who must sign in first (its reel's `id`, as readNotes takes
- * it): { id, at, file, notes, tab, in }, `notes` what was in it, file that one was clipped on, which only the tab it is in has, and `tab` the
+ * it): { id, at, file, notes, more, tab, in }, `notes` what was in it, `more` the reel it asked more about, if it did, file that one was clipped on, which only the tab it is in has, and `tab` the
  * word of that tab (tabWord). Once they are signed in, takeWanted gives it once and their reel is made: they had asked already, and were left to
  * find Make it and press it again. Let go of as they change what is in the box, or close the panel, or in half an hour.
  *
@@ -583,14 +583,14 @@ export function fileBack(tab, id) {
  * in as well, often first: one with an empty box took this and made nothing, so they came back to their question and silence, and
  * one with the same question would make the reel where nobody was looking (24 Dec 2026).
  */
-export function keepWanted(storage, id, { file = false, notes = [], own = null, now = Date.now() } = {}) {
+export function keepWanted(storage, id, { file = false, notes = [], more = null, own = null, now = Date.now() } = {}) {
   dropWanted(storage);
   const tab = tabWord(own);
   if (!tab) return;   // a browser that keeps nothing for a tab: they press Make it again
-  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file, notes, tab })); } catch { /* and so they do here */ }
+  try { storage.setItem(WANTED, JSON.stringify({ id, at: now, file, notes, tab, ...(more ? { more } : {}) })); } catch { /* and so they do here */ }
 }
 
-/** What waited, { notes }, or null where it is not this tab's to make. */
+/** What waited, { notes, more }, or null where it is not this tab's to make. */
 export function takeWanted(storage, id, { file = false, notes = [], own = null, here = false, now = Date.now() } = {}) {
   try {
     const kept = JSON.parse(storage.getItem(WANTED));
@@ -600,7 +600,7 @@ export function takeWanted(storage, id, { file = false, notes = [], own = null, 
     const same = JSON.stringify(kept.notes ?? []) === JSON.stringify(notes) || (here && !notes.length && !file);
     if (!late && (!kept.in || (kept.file && !file) || !same || !(here || kept.tab === tabWord(own)))) return null;
     storage.removeItem(WANTED);
-    return late ? null : { notes: kept.notes ?? [] };
+    return late ? null : { notes: kept.notes ?? [], ...(kept.more ? { more: kept.more } : {}) };
   } catch { return null; }
 }
 
@@ -612,12 +612,12 @@ export function dropWanted(storage) {
  * Where the tab keeps beside which reel (`id`) somebody was told that their account's new reels are all made: { id, at }. They may
  * pay for more there and then, and come back to the home page's box, which was empty: what they had paid to ask was still beside
  * the reel they had left (walked 23 Dec 2026). broughtOn moves it to that box, once, within half an hour, and says whose it was:
- * { id, notes }; or null, as where that box has words of its own.
+ * { id, notes }; or null, as where that box has words of its own. Asked in that very box as more about a reel (`more`), the words are there, and it says which reel.
  */
 export const SHORT = 'pixelreel-short';
 
-export function keepShort(tab, id, now = Date.now()) {
-  try { tab.setItem(SHORT, JSON.stringify({ id, at: now })); } catch { /* it stays beside its reel */ }
+export function keepShort(tab, id, now = Date.now(), more = null) {
+  try { tab.setItem(SHORT, JSON.stringify({ id, at: now, ...(more ? { more } : {}) })); } catch { /* it stays beside its reel */ }
 }
 
 export function broughtOn(tab, to, now = Date.now()) {
@@ -625,6 +625,7 @@ export function broughtOn(tab, to, now = Date.now()) {
     const kept = JSON.parse(tab.getItem(SHORT));
     tab.removeItem(SHORT);
     const notes = kept && now - kept.at <= SIGN_IN_KEEP_MS ? readNotes(tab, kept.id) : [];
+    if (kept?.id === to) return kept.more && notes.length ? { id: kept.more, notes } : null;
     if (!notes.length || readNotes(tab, to).length || !writeNotes(tab, to, notes)) return null;
     writeNotes(tab, kept.id, []);
     return { id: kept.id, notes };
@@ -976,6 +977,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       grow();
       lookNow();
     }
+    // asked as more about a reel, which a page opened again has forgotten, and which is offered for ten minutes only, where a sign-in may take thirty (25 Dec 2026)
+    if (wanted.more) { more = { id: wanted.more }; if (moreTick) moreTick.checked = true; }
     joining = true;
     submit(form);
   });
@@ -1133,7 +1136,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     else looking = setTimeout(() => { if (!busy) lookNow(); }, URGENT_MS);
     // a link in the line that cannot be read (a video, a closed site, a PDF) is said to be one as it is put there, and Make it is not gold for it:
     // said only once it was pressed, and left gold over the link it had just turned away, it asked to be pressed again (round 155, Priya)
-    const refused = words && cannotRead(box.value);
+    const refused = words && !clipped && cannotRead(box.value);   // beside a photo or a document no page is opened, which is said (shut, below), so there is nothing to refuse
     if (refused) { if (saidIn(says) !== refused) sayIn(says, refused); } else if (UNREAD_SAYS.includes(saidIn(says)) || (saidIn(says) === NOTHING_SAYS && saysSomething(box.value))) says.textContent = '';
     if (outdated(saidIn(says), { words: box.value, link, first })) says.textContent = '';
     // nor is one opened beside a photo or a document, which is said as soon as both are there
@@ -1747,14 +1750,14 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       else sayIn(says, err instanceof TypeError ? unreached(navigator.onLine) : err instanceof GivenError ? err.message : FAILED_SAYS);   // never a browser's own words, which are in computer talk
       if (err.account) {
         sayPlans(says);
-        if (!first) keepShort(tab, id);
+        if (!first || follows) keepShort(tab, id, Date.now(), follows?.id);
       }
       // asked to make a free account first: its panel opens over the box, which keeps all that was in it for the next press
       // (but not over an emergency, which on a phone it would cover whole, until the same words are pressed again)
       const covered = err.signUp && (!kind || kind === 'unsure' || pressedOver === box.value);
       pressedOver = box.value;
       if (covered && door) {
-        if (!unkept() && notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), notes, own: tab });   // not a page shared from a phone, with something else in the box
+        if (!unkept() && notes.join('\n') === given().join('\n')) keepWanted(storage, id, { file: Boolean(clip), notes, more: follows?.id, own: tab });   // not a page shared from a phone, with something else in the box
         door.signUp(err.message, { from: make });
       }
       settle();
@@ -1844,7 +1847,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (lacksFile()) { tell(droppedSays(dropped)); bereft = null; settle(); filer.focus(); return; }
     const notes = given();
     // a link that cannot be read is said so at once, and stays in the line, rather than cost a reel that cannot be made
-    const refused = cannotRead(box.value);
+    const refused = clipped ? null : cannotRead(box.value);
     if (refused) { tell(refused); box.select(); return; }
     // only marks in the line ("???"), with nothing else given: said at once, for nothing, as the service would turn it away (saysSomething)
     if (!link && !clipped && box.value.trim() && !saysSomething(box.value)) { tell(NOTHING_SAYS); box.select(); return; }
@@ -1883,7 +1886,10 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       }
     } catch (err) {
       halts++;
+      const came = andMake ? notesOf({ words }, { first }) : [];   // what was shared with it, which is nowhere else by now: "Is this letter real?" went with a photo that would not open (25 Dec 2026)
+      if (came.length) holdShared(came);
       tell(err instanceof GivenError ? err.message : 'That could not be read. Try another.');
+      if (came.length) sayAside();
       return;
     }
     if (held.file) {
@@ -1932,7 +1938,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (andMake && (blurred.length || left.length)) sayAside();
       else if (andMake) makeFrom(beside, clipped, 'shared');
     } else {
-      add(held.words, { andMake, short: left.length > 0 });
+      add(andMake && words ? `${words}\n${held.words}` : held.words, { andMake, short: left.length > 0 });
       if (left.length) tell(leftOutSays(left));
     }
   }

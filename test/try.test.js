@@ -135,6 +135,12 @@ describe('what a visitor asks for', () => {
     // but a link alone, with a newsletter's tracking on its end, is one short line in the box, and there is nothing there to shorten (24 Dec 2026)
     const link = (length) => 'https://shop.example/spring?utm_content='.padEnd(length, 'a1B2');
     assert.deepEqual(tidyNotes([link(LINK_MAX), 'what is the offer']), [link(LINK_MAX), 'what is the offer']);
+    // a link nobody can read is turned away by itself, and never for its sake a photo or a document beside it, where no page is opened (25 Dec 2026)
+    const shut = ['Is this real?', 'https://www.facebook.com/groups/1/posts/2'];
+    for (const tidy of [tidyNotes, tidyFirstNotes]) {
+      assert.throws(() => tidy(shut), TryError);
+      assert.deepEqual(tidy(shut, { orNone: true }), shut);
+    }
     for (const long of [link(LINK_MAX + 1), `${link(NOTE_MAX)} and why`]) assert.throws(() => tidyNotes([long]), new RegExp(`${NOTE_MAX} letters at most`));
     for (const bad of [undefined, 'why?', [], ['  '], [7]]) assert.throws(() => tidyNotes(bad), /Say what you want explained/);
     for (const bad of [{ next: '../etc', notes: ['a'] }, { next: 7, notes: ['a'] }]) {
