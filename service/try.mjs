@@ -165,6 +165,16 @@ export const AGAIN = {
   shorter: 'much shorter: about half as long, with only the three or four scenes that matter most.'
 };
 
+/**
+ * The same of a letter somebody was sent, or of any careful paper (carefulOf, writer.mjs): whoever watches acts on the reel in place of reading it. "Only the three or four scenes that matter most"
+ * could leave out the day to pay by, or that who has paid already can ignore it, and nothing looked for what had gone (25 Dec 2026).
+ */
+const THEY_ACT = 'It is of a letter or a paper, and whoever watches acts on the reel in place of reading it.';
+export const AGAIN_PAPER = {
+  simpler: `${AGAIN.simpler} ${THEY_ACT} So every day, sum, way out, right and help in it stays, and everything they must not do, with every limit and dose, and whatever would send them to 999, 111 or a hospital, in simpler words, each as sure as it is there, with its "if", "may", "only" or "they say".`,
+  shorter: `shorter, with nothing gone that they would be hurt by not knowing. ${THEY_ACT} What it is and who it is from stay, in the fewest words that say it, and so do all of these that the reel has: whatever would send them to 999, 111 or a hospital, which stays first where it is first; everything they must not do, and every limit and dose; every day they must act by; every sum they may have to pay, and whether it is owed or only asked for; every way out of it, and who can ignore it; every right to question it or say no, and by when; every help it offers, and who to ask; what they must bring, send or turn up to; and what happens if they do nothing. Each stays as sure as it is there, with its "if", "may", "only" or "they say", and a number or an address they need stays in a caption. All the rest goes: what is said twice, what a word means where a plainer word will do, how things came about, and every scene with none of these in it. Two or three of these may share a scene. A little too long is better than one of them lost.`
+};
+
 /** What a reel made again is called for how it was made (againTitle): the word added to its name. */
 const AGAIN_WORDS = { simpler: 'Simpler', shorter: 'Shorter' };
 

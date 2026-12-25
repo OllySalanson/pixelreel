@@ -7,7 +7,7 @@
 // reads from GitHub's API at an address of its own making (service/github.mjs). A link another
 // writer writes about (eitherWriter) is read by the service, which trusts nothing of it (service/pages.mjs).
 import { SITE_MOST, SOURCES_MOST } from '../site/js/checked.js';
-import { BROKEN_PDF_SAYS, fewWords, isLink, linksAmong, LOCKED_PDF_SAYS, LONG_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
+import { ABOUT_MAX, BROKEN_PDF_SAYS, fewWords, isLink, linksAmong, LOCKED_PDF_SAYS, LONG_PDF_SAYS, LONG_PICTURE_SAYS, PAUSED_SAYS } from '../site/js/given.js';
 import { ReelError } from '../src/reel.js';
 import { AN_HOUR, FIVE_MINUTES, keptSays, keptToHand, tokensIn } from './cached.mjs';
 import { brokenOffCents, cents4, centsOf } from './costs.mjs';
@@ -21,14 +21,16 @@ import { Anthropic, claudeClient } from './libraries.mjs';
 import { foundNotes, LookupError, tidySearches } from './lookup.mjs';
 import { formatGuide } from './mcp.mjs';
 import { countryOf, NATIONS, placeName } from '../site/js/place.js';
+import { readEmergency, roundLetter } from '../site/js/trouble.js';
 import { OpenRouterError } from './openrouter.mjs';
 import { between, hasMarks, NOT_PUBLIC, PageError, pageText } from './pages.mjs';
+import { inTurns } from './moment.mjs';
 import { LOCKED, PdfError } from './pdf.mjs';
 import { american, REACH_ASK } from './reach.mjs';
 import { languageName } from './reels.mjs';
 import { rulesLine } from './rules.mjs';
 import { shareable } from './saved.mjs';
-import { AGAIN, bracedIn, called, replyJson, TryError, WONT_SAYS, writtenSoFar } from './try.mjs';
+import { AGAIN, AGAIN_PAPER, bracedIn, called, replyJson, TryError, WONT_SAYS, writtenSoFar } from './try.mjs';
 
 /**
  * Which of Claude's web searches looks up what is happening now: the plain one. The newer one
@@ -419,6 +421,45 @@ Show what it is about (the car and the camera, the home, the money, the day on a
 const givenAs = (source) => (source.file ? called(source.file) : source.kind === 'picture' ? 'picture' : source.kind === 'pdf' || source.word ? 'document'
   : source.kind === 'reel' ? 'reel' : source.kind === 'next' ? 'reels so far' : 'writing');
 
+/** The most letters of what was typed that are judged by themselves (typedBeside). */
+const TYPED_MOST = 2000;
+/** What the plain rules hear in `words`, but for what may only be somebody ill or hurt, read in turns with everybody else's: sixty thousand letters took a tenth of a second and more. */
+const cries = async (words) => { const heard = await inTurns(readEmergency(words)); return heard !== null && heard !== 'unsure'; };
+/**
+ * What somebody typed for a reel that is held to a photo, a paper, a page or the reels before it, for whoever checks its facts to judge by itself (emergencyBeside in emergency.mjs): each note of
+ * theirs but a link; of an office's letter pasted in only what stands over it and under it (roundLetter); and of any other long writing nothing, unless the plain rules hear an emergency in it.
+ * '' where nothing was.
+ */
+export async function typedBeside(source) {
+  const notes = source.kind === 'words' ? [source.about] : source.kind === 'notes' || source.kind === 'next' ? source.notes : source.kind === 'text' && !source.word ? [source.text] : [], typed = [];
+  for (const note of notes) {
+    if (typeof note !== 'string' || isLink(note)) continue;
+    const own = roundLetter(note).trim();
+    if (own.length <= ABOUT_MAX || await cries(own)) typed.push(own);
+    else if (source.kind !== 'text' && (own.match(/[.!?](?:\s|$)/g)?.length ?? 0) < own.length / ABOUT_MAX) typed.push(`${own.slice(0, ABOUT_MAX / 2)} ... ${own.slice(-ABOUT_MAX / 2)}`);   // said aloud with hardly a stop in it, so no article, and the rules read no more of one than its ends
+  }
+  return cutTyped(typed.filter(Boolean).join('\n'));
+}
+/** `typed` where it is long: how it begins, more of how it ends, as a cry is so often at the foot, and whatever the plain rules hear in the middle, where they hear nothing in those. */
+async function cutTyped(typed) {
+  if (typed.length <= TYPED_MOST) return typed;
+  const from = TYPED_MOST / 4, foot = TYPED_MOST - from, ends = `${typed.slice(0, from)} ... ${typed.slice(-foot)}`;
+  if (await cries(ends)) return ends;
+  const said = [''];
+  for (const part of typed.slice(from, -foot).match(/(?:[^.!?\s]+\s*){1,40}[.!?]*\s*/g) ?? []) if (said.at(-1).length < 60) said[said.length - 1] += part; else said.push(part);
+  const heard = await inTurns(criesIn(said));
+  return heard ? `${typed.slice(0, from)} ... ${heard} ... ${typed.slice(-(foot - heard.length))}` : ends;
+}
+/** What of `said`, the sentences of something long, the plain rules hear an emergency in, with what stands round it, or ''. A step at a time, all of them in one turn (inTurns), or each short one held the service for itself. */
+function* criesIn(said) {
+  for (const i of said.keys()) {
+    const kind = yield* readEmergency(said.slice(i, i + 2).join(''));
+    if (kind !== null && kind !== 'unsure') return said.slice(Math.max(0, i - 1), i + 3).join('').trim().slice(0, TYPED_MOST * 3 / 8);
+    yield;
+  }
+  return '';
+}
+
 /** Whether a paper is there itself, to be told as whose it is (WHOSE), and not a reel made from one, to be made again or followed on from. */
 const givenItself = (source) => Boolean(source.file) || !['reel', 'next'].includes(source.kind);
 
@@ -478,7 +519,7 @@ export function askedOnLines(note) {
  * again or follow on from (`careful`, carefulOf), which is all there is of the paper now. A question or a few words are not one,
  * unless their writer said they are somebody's own (`own`: writeChecked).
  */
-const paperIn = (source) => source.careful === true || source.own === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note) && !askedOnLines(note)));
+const paperIn = (source) => source.careful === true || source.own === true || source.sent === true || Boolean(source.file) || ['pdf', 'picture', 'text'].includes(source.kind) || (source.kind === 'notes' && source.notes.some((note) => !fewWords(note) && !askedOnLines(note)));
 
 /**
  * Whether a reel is a careful paper's (`careful` in its status, Reels.write): one made from a paper about somebody's health, money or
@@ -541,7 +582,7 @@ function ask(source, read = [], pages = []) {
     case 'document': return `Make a pixel reel that explains this document, which the visitor gave. Its words are everything between the two lines of dashes.\n${between(source.text)}${picturesOut(source.text)}`;
     case 'pdf': return [...shown(source), { type: 'text', text: 'Make a pixel reel that explains this document, which the visitor gave.' }];
     case 'picture': return [...shown(source), { type: 'text', text: `Make a pixel reel that explains what this picture shows or says. The visitor gave it: ${MAY_BE}.\n${ONLY_PART}\n${UNDER_BLACK}` }];
-    case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${AGAIN[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
+    case 'reel': return `Here is a pixel reel that was made for a visitor, as JSON, between the two lines of dashes. They have watched it and asked for it again, ${source.how}. Write it again, ${(source.sent || source.careful ? AGAIN_PAPER : AGAIN)[source.how]} Keep to what it says, and add no facts of your own. Keep its title as it is: the service names it.\n----------\n${JSON.stringify(source.reel)}\n----------`;
     case 'next': return withFile(source, nextAsk(source, read, pages));
     case 'notes': return withFile(source, firstAsk(source, read, pages));
     default: throw new Error(`nothing to say for a ${source.kind}`);
@@ -904,7 +945,7 @@ export function createWriter({ client = null, model = 'claude-sonnet-5-5', effor
     // what its facts are held to (facts.mjs): what it was made from, as it was given it, or null for a question, which is held to what is so
     if (!before) {
       const held = Boolean(read.length || given.length || looked || fetched.length || found.length || source.held || paperIn(source));
-      onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked } : null);
+      onGiven(held ? { content: messages[0].content, fetched, unread: found.length > 0 && !looked, typed: await typedBeside(source), place: source.where?.place ?? null } : null);
     }
     if (response.stop_reason === 'refusal') throw new TryError('Claude would not write a reel about that. Try something else.', { wont: true });
     if (response.stop_reason !== 'end_turn') throw new TryError('Claude did not finish that reel. Try again, or give it less.');
@@ -1275,13 +1316,14 @@ export async function writeChecked(writer, source, { check, named = (reel) => re
     if (reel.careful === true) careful = true;
     delete reel.careful;
     // a letter its writer says somebody was sent is held to it as one is (SENT_THERE in facts.mjs): no surer than it is, and nothing left out that they would be hurt by
-    if (reel.sent === true) given = { ...given, sent: true };
+    // and one made again from such a reel, simpler or shorter, is held to that reel as closely (`sent` in a source: Reels.write)
+    if (reel.sent === true || (source.kind === 'reel' && (source.sent || (source.careful && source.held)))) given = { ...given, sent: true };
     delete reel.sent;
     // words its writer says are somebody's own are a paper from here on: held to what they say (facts.mjs), never sent back to go deeper, and nobody else's
     if (reel.own === true || source.own) {
       delete reel.own;
       source = { ...source, own: true };
-      given = { content: `${ask(source)}\n\n${whenAndWhere(Date.now(), source.where)}`, own: true };
+      given = { content: `${ask(source)}\n\n${whenAndWhere(Date.now(), source.where)}`, own: true, typed: await typedBeside(source), place: source.where?.place ?? null };
     }
     const lacks = looked ? [] : write.thin?.(reel, source) ?? [], padded = write.padded?.(reel, source) ?? [];
     const shown = reel.scenes?.length ?? 0, onMore = (so) => { if (so.done.length > shown) onProgress(so); };   // never fewer scenes than its page shows already

@@ -700,6 +700,32 @@ describe('the things to try, kept ready', () => {
     assert.deepEqual(await sends([...letter(''), 'i cant cope anymore'], 'word'), ['danger', undefined], 'somebody low too, whose card has 999 at its end');
   });
 
+  // "my toddler just drank this", typed with a photo, had only the small line, and stayed on the family's list; and "he counts what i eat", typed under an ordinary reel, was read
+  // with the question that reel was asked with, so nobody asked what it may hint at (25 Dec 2026)
+  it('says which danger was typed beside a photo, to its maker alone, and asks of a line typed under a reel by itself too', async () => {
+    const asks = [], says = (words, made) => (made ? 'ordinary' : /drank this/.test(words) ? 'danger' : words === 'he counts what i eat' ? 'home' : 'everyday');
+    const { reels, server } = service('typed-beside', { general: () => false, momentOf: async (words, { made = false } = {}) => { if (!made) asks.push(words); return says(words, made); } }), local = await listening(server);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]).toString('base64');
+    const told = async (body, headers = {}) => {
+      asks.length = 0;
+      const { id, key } = await (await tryWith(local, body, headers)).json();
+      await server.written();
+      await reels.idle();
+      const [mine, sent] = await Promise.all([{ 'x-reel-key': key }, {}].map(async (its) => (await fetch(`${local}/r/${id}/play.json`, { headers: its })).json()));
+      return { id, key, mine: [mine.moment, mine.typedDanger], sent: [sent.moment, sent.typedDanger], listed: mine.listed, asks: [...asks] };
+    };
+    const photo = { file: { name: 'page.png', type: 'image/png', data: png } }, cry = await told({ notes: ['my toddler just drank this'], ...photo });
+    assert.deepEqual([cry.mine, cry.sent, cry.listed], [['danger', true], [undefined, undefined], undefined], 'and it goes on no list, by its title either');
+    assert.deepEqual((await told({ notes: ['my toddler just drank this'] })).mine, ['danger', undefined], 'alone, the page knows it was typed');
+    assert.equal((await told({ notes: ['what is this'], ...photo })).mine[1], undefined);
+    const first = await told({ notes: ['How do trams work?'] }), under = await told({ next: first.id, notes: ['he counts what i eat'] }, { 'x-reel-key': first.key });
+    assert.deepEqual([under.asks.filter((words) => words === 'he counts what i eat').length, under.mine[0]], [1, 'home']);
+    assert.ok(under.asks.some((words) => words.includes('he counts what i eat') && words.includes('How do trams work?')), 'and with what it was typed under, as before');
+    const more = await told({ next: first.id, notes: ['and how fast do they go?'] }, { 'x-reel-key': first.key });
+    assert.deepEqual([more.asks.length, more.mine[0]], [1, 'everyday'], 'a question asked under it is asked about once');
+    for (const on of ['how did the first one end', 'make it about cats']) assert.equal((await told({ next: first.id, notes: [on] }, { 'x-reel-key': first.key })).asks.filter((words) => words === on).length, 0, `${on}: only about the reel, and never asked about without it`);
+  });
+
   it('from a paper that nobody speaks in believes the rules only where Claude is not sure that nothing is wrong', async () => {
     // a clinic's leaflet, a club's policy and a tenancy agreement each had who to ring over the reel, and were kept as somebody's own trouble (24 Dec 2026)
     let kind = 'everyday';

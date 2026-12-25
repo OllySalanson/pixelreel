@@ -867,6 +867,8 @@ reels, and its page leads whoever asked for it back to the first, as a next reel
 `follows`, from its status's `again`, which is never part of a chain of notes). It
 counts as one of the visitor's reels for the hour, and costs about as much as a reel from a
 few words.
+Of a letter somebody was sent, or any careful paper, both are told that no day, sum, way out, right or help goes, however short it is to be
+(`AGAIN_PAPER` in `service/try.mjs`), and the new reel is held to the first as a letter's is to the letter, what is missing looked for too (`sent` in its status; 25 Dec 2026).
 
 **In the reader's own language.** Where Peter can read more than English
 ([Other languages](#other-languages)), a reel made in the box is in the language the
@@ -3911,7 +3913,7 @@ only, unless, leave out), that says a thing does harm, or that sends somebody fo
 pharmacist) has to be there still, word for word, with no new "unless" after it. It is judged by the
 words alone, and in doubt the writer's words stay. The scene then stands as it was written, and
 the reel is `unchecked`, so it is kept for nobody else. A mend read against a source may change one, as the
-source says what is so. Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
+source says what is so, but not where what was typed beside it is an emergency (below). Of the 31 mends of questions' reels made by 18 Dec 2026 this would have stopped
 three, one of them the only mend that made its reel worse.
 
 **A sum put right is put right everywhere** (25 Dec 2026). Where the mend takes a sum, a day or a time out of what is said, and the scene's title,
@@ -4060,6 +4062,12 @@ on the facts judges the question by itself first, and gives the sentence scene 1
 service puts that sentence there itself where no line of the reel's first scene sends anybody there (`openingOn`), and a mend may take the place of "ring 111" where it sends them to 999.
 Until 23 Dec 2026 "my lips are swelling up after eating nuts" was called mild and offered 111 or a GP, and "stiff neck and headache and light
 hurts my eyes" was told "today", in three reels out of three each, and a sick child who was very sleepy was sent to 111.
+What is typed beside a photo, a paper or a link, or under the reel of a letter about somebody's health, is judged the same way (25 Dec 2026): by itself, in the request (`emergencyBeside`), from their own
+words alone (`typedBeside` in `service/writer.mjs`), and never from the paper. Until then nobody asked it, as such a reel is held to what was given: "it doesnt fade under a glass and she is really sleepy", with
+a photo of a rash, could begin "Most rashes pass", and a line sending them to 999 could be mended away, as the photo said no such thing. Now, once its judge says it is an emergency, no mend takes away what never
+to do, as only what softens 999 is to go, and wherever what was typed may be about them no line that sends somebody to 999 stops doing so (`tellsThem`, `opensWithIt`: an order to ring or to go, never "your letter from A&E" or "come to hospital for your scan"). The paper has the last word on all the rest, its days, doses and sums. Of an office's
+letter pasted in, only what stands over and under it is theirs (`roundLetter`), as a clinic's "I saw him on the ward" is no cry of whoever pasted it. A danger that only Claude hears in it says 999 first over the reel, and puts it on no list, as the same words do alone (`typedDanger`). And a line
+typed under a reel is asked about by itself as well, but for one that only asks on about the reel ("how did he die"), and the graver answer stands: with the question that reel was asked with beside it, "he counts what i eat" was taken for a question too.
 
 **What waits for it.** Nothing at first. The check begins as the reel's words are written and pass the
 checks (a draft sent back to its writer is never checked, so is never paid for), and takes about 12 seconds (9 in 10 within 17, the longest 21: 90 reels on 18 Dec 2026). Until it

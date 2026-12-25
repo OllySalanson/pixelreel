@@ -217,6 +217,10 @@ describe("a danger that the film of a letter tells of", () => {
     assert.deepEqual([reelsMoment(DANGER), makersMoment({ made: DANGER }, photo), makersMoment({ asked: 'unsure', made: DANGER }, photo), makersMoment({ asked: 'child', made: DANGER }, photo)], [DANGER, DANGER, DANGER, 'child']);
     assert.equal(await putsAway(['can you read this for me'], { asked: 'unsure', made: DANGER }, photo), false);
     assert.equal(await putsAway([], { made: 'home' }, photo), true);
+    // a link by itself, whose own address says "heart-attack", tells nothing of whoever gave it; a photo's reel made shorter has no notes left, and is still that (25 Dec 2026)
+    const page = { from: { what: 'page' } };
+    assert.deepEqual([await putsAway(['https://www.nhs.uk/conditions/heart-attack/'], { asked: DANGER }, page), await putsAway(['https://www.nhs.uk/conditions/heart-attack/', 'my dad has this now'], { asked: DANGER }, page)], [false, true]);
+    assert.deepEqual([await putsAway([], { asked: DANGER }, { ...photo, again: 'abc' }), await putsAway([], { asked: DANGER }, photo)], [true, false]);
   });
 });
 
