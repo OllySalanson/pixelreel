@@ -13,5 +13,5 @@
 
 - **Step**: 3. Make
 - **Who and where**: Chrome on a phone and a laptop, and Safari's engine on a phone, on GitHub's machine: both pages at once, page two chosen first, and page two added a minute after page one.
-- **Before**: 
-- **After**: 
+- **Before**: 3. Added after page one, page two went in with the name and the NHS number on it, and the pen never opened. Chosen first, nothing was said of it.
+- **After**: 5. The pen goes over both on page two, in every order and every browser; the day, the number to ring and the hours are left.
