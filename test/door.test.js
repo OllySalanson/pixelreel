@@ -995,7 +995,7 @@ describe('an account\'s reel, handed to the next copy as a release stops the one
       write = async () => { await held; return writes; };
       const { id } = await (await post('/try', { about: 'tea' }, cookie)).json();
       assert.equal(await made(), count + (state === 'failed' ? 1 : 0));
-      assert.equal(await old.server.finish(20, 4000), 0);
+      assert.equal(await old.server.finish(20, 30_000), 0);   // over as soon as it is taken: on a busy computer four seconds were too few, twice in five (25 Dec 2026)
       assert.deepEqual([old.money.reels.has(id), fresh.money.reels.has(id)], [false, true], 'the copy that writes it holds what it may cost');
       go();
       await fresh.server.written();
