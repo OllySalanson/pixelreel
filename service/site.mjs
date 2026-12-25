@@ -119,7 +119,7 @@ export function addressMeant(path, isId, door = null) {
   const plain = tidy(tidy(text.toLowerCase()).replace(/\.html?$/, '').replace(/\/index$/, '')) || '/';
   const guessed = GUESSED[plain];
   if (guessed && pagesAt(door)[guessed.replace(/#.*/, '') || '/']) return guessed;
-  const known = Boolean(pagesAt(door)[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && WATCH.includes(plain.slice('/watch/'.length)));
+  const known = Boolean(pagesAt(door)[plain]) || plain === '/add' || plain === '/make' || (plain.startsWith('/watch/') && [...WATCH, ...LASTING].includes(plain.slice('/watch/'.length)));
   return known && plain !== path ? plain : null;
 }
 

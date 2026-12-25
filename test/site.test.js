@@ -290,6 +290,7 @@ describe('an address that is nearly right', () => {
   it('gives the reel that was meant, whatever was picked up after its link', () => {
     for (const tail of ['.', ',', ';', ':', '!', ')', ']', ').', '>', '"', "'", '*', '**', '_', '-', '…', ' ', '%20', '%22', '%E2%80%A6', '/', '//', './']) {
       assert.equal(addressMeant(`/r/${id}${tail}`, isId), `/r/${id}`, JSON.stringify(tail));
+      assert.equal(addressMeant(`/watch/why-does-popcorn-pop${tail}`, isId), '/watch/why-does-popcorn-pop', `a lasting page, ${JSON.stringify(tail)}`);
     }
     for (const [before, after] of [['*', '*'], ['%2A', '%2A'], ['(', ')'], ['"', '"'], ['.', '']]) assert.equal(addressMeant(`/r/${before}${id}${after}`, isId), `/r/${id}`, `${before}${after}`);   // a star each side is WhatsApp's bold
     assert.equal(addressMeant(`/R/${id}`, isId), `/r/${id}`);

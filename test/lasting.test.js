@@ -309,6 +309,10 @@ describe('the lasting pages, served', () => {
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
     const sound = await ask(`/reels/${NAME}/audio/${clips[2].file}`);
     assert.deepEqual([sound.headers.get('content-type'), (await sound.text()).endsWith(said[2])], ['audio/mpeg', true]);
+    // what the player inside a chat asks for, as Claude looks the page up (get_reel in mcp.mjs)
+    const chat = await ask(`/watch/${NAME}/play.json`), played = await chat.json();
+    assert.deepEqual([chat.headers.get('access-control-allow-origin'), played.state, played.title, played.reel, played.clips.map(({ text }) => text)], ['*', 'ready', QUESTION, reel, said]);
+    assert.ok(played.clips.every(({ file, seconds }, i) => file.endsWith(`/reels/${NAME}/audio/${clips[i].file}`) && /^https?:/.test(file) && seconds > 0));
     for (const path of [`/watch/${NAME}/1.png`, `/watch/${NAME}/card.png`]) assert.deepEqual([(await ask(path)).status, (await ask(path)).headers.get('content-type')], [200, 'image/png'], path);
     for (const path of [`/watch/${NAME}/99.png`, `/watch/${NAME}/0.png`, `/watch/${NAME}/more`, `/reels/${NAME}/audio/other.mp3`, `/reels/${NAME}/audio/..%2Freel.json`, `/reels/${NAME}`, '/watch/why-is-nothing-here']) assert.equal((await ask(path)).status, 404, path);
     assert.match(await (await ask('/sitemap.xml')).text(), /\/watch\/why-does-popcorn-pop</);

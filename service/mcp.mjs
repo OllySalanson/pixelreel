@@ -22,7 +22,8 @@ import { OWN_CASE, promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from '
 import { BusyError, byAccent, languageName, SINCE_THE_CARDS, whyNot } from './reels.mjs';
 import { STILL_SO } from './rules.mjs';
 import { TOPICS } from './daybook.mjs';
-import { WATCH } from './site.mjs';
+import { LASTING, lastingOf } from './lasting.mjs';
+import { tillFile, WATCH } from './site.mjs';
 
 /** The player shown inside the chat (an MCP App), and how hosts are told to show it. */
 export const PLAYER_URI = 'ui://pixelreel/player.html';
@@ -77,18 +78,23 @@ export function reelId(given) {
 }
 
 /**
- * One of the website's own reels (its examples, at /watch/<name>), from what Claude was given:
+ * One of the website's own reels (its examples and its lasting pages, at /watch/<name>), from what Claude was given:
  * its name, or null. They are not made reels, so they have no id, but their scenes are as good
  * a start for a new reel as any.
  */
 export function exampleOf(given) {
   const name = /\/watch\/([a-z0-9-]+)(?![A-Za-z0-9_-])/.exec(typeof given === 'string' ? given.trim() : '')?.[1];
-  return name && WATCH.includes(name) ? name : null;
+  return WATCH.includes(name) || LASTING.includes(name) ? name : null;
 }
 
-/** One of the website's own reels (a name exampleOf gave), as it is written in reels/. */
-function exampleReel(name) {
-  return JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8'));
+/**
+ * One of the website's own reels (a name exampleOf gave), as it is written in reels/, or the words of a lasting page, whose link Claude was told
+ * "may have been deleted" until 25 Dec 2026. Where there is a `till`, the one that says what Pixel Reel costs, as its page plays.
+ */
+function exampleReel(name, till = false) {
+  const page = lastingOf(name), path = `/reels/${name}/reel.json`;
+  if (page) return { format: REEL_FORMAT, title: page.question, scenes: page.scenes };
+  return JSON.parse(readFileSync(new URL(`..${till ? tillFile(path) : path}`, import.meta.url), 'utf8'));
 }
 
 /**
@@ -104,7 +110,10 @@ async function withExamples(raw, bank) {
   return Object.keys(lacked).length ? { ...raw, drawings: { ...lacked, ...raw.drawings } } : raw;
 }
 
-/** A kept reel as make_reel takes it: without the timings the service gave its pictures, or the pictures it handed it. */
+/**
+ * A kept reel as make_reel takes it: without the timings the service gave its pictures, or the pictures it handed it. Nor a scene drawn whole, cell by
+ * cell, which nobody writes: The Big Bang came to 600,000 letters, three times over, and more than make_reel takes (25 Dec 2026).
+ */
 function asWritten(given) {
   const raw = { ...given };
   delete raw.drawings;   // nor the pictures the service handed it: its stages name them, and they are handed over again (Reels.pictured, withExamples)
@@ -112,13 +121,17 @@ function asWritten(given) {
     ...raw,
     scenes: raw.scenes.map((scene) => {
       if (!scene.picture) return scene;
-      const picture = { ...scene.picture };
+      const { picture: { ...picture }, ...bare } = scene;
+      if (picture.type === 'drawn') return bare;
       for (const key of TIMING) delete picture[key];
       if (Array.isArray(picture.moves)) picture.moves = picture.moves.map((move) => Object.fromEntries(Object.entries(move).filter(([key]) => key !== 'at')));
       return { ...scene, picture };
     })
   };
 }
+
+/** What Claude is told of `reel` (asWritten) where a scene of it has no picture. */
+const unpictured = (reel) => (reel.scenes.some(({ picture }) => !picture) ? ', and with a picture you choose for each scene that has none here, as its own was drawn for it alone' : '');
 
 /** What Claude is told when it connects, and at the top of make_reel: when a reel is wanted, and how to hand it over. */
 const WHEN = 'Use it when someone asks for a pixel reel, or wants something explained so they can watch instead of read: ' +
@@ -599,7 +612,7 @@ function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
  * An MCP server for `reels` (a Reels), giving links on `baseUrl` (such as https://pixelreel.example).
  * `limits` ({ reels, videos }, each a RateLimit) count what `client` (the caller's address) asks for.
  */
-export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, money = null, version = '0.1.0', log = (line) => console.error(line) }) {
+export function createMcpServer({ reels, baseUrl, client = 'local', limits = null, money = null, till = false, version = '0.1.0', log = (line) => console.error(line) }) {
   const { Server, CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } = connector();
   const art = `${baseUrl}/site/art`;
   const server = new Server(
@@ -714,8 +727,8 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
       case 'get_reel': {
         const example = exampleOf(args.id);
         if (example) {
-          const reel = asWritten(exampleReel(example));
-          return told(`"${reel.title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves"):\n${JSON.stringify(reel)}`,
+          const reel = asWritten(exampleReel(example, till));
+          return told(`"${reel.title}" is one of Pixel Reel's own examples, at ${baseUrl}/watch/${example}. It cannot be changed, but its scenes can start a new reel: send them to make_reel with your changes (without "improves")${unpictured(reel)}:\n${JSON.stringify(reel)}`,
             { example, title: reel.title, watch: `${baseUrl}/watch/${example}`, reel });   // the player in the chat plays it by its name
         }
         const status = await reels.status(id);
@@ -727,7 +740,7 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         // again without, a French reel was read by an English voice (24 Dec 2026). Not the usual narrator, who reads unless one is named
         const asked = status.stoodFor ?? status.narrator, reader = narrators.length && !status.language ? asked ?? 'peter' : asked;
         const reel = { ...asWritten(raw), ...(status.language ? { language: status.language } : {}), ...(reader && reader !== usual && [...narrators, 'peter'].includes(reader) ? { narrator: reader } : {}) };
-        const words = `${result.content[0].text}\nTo change it, send these scenes to make_reel with your changes and "improves": "${id}":\n${JSON.stringify(reel)}`;
+        const words = `${result.content[0].text}\nTo change it, send these scenes to make_reel with your changes and "improves": "${id}"${unpictured(reel)}:\n${JSON.stringify(reel)}`;
         return told(words, { ...result.structuredContent, reel });
       }
       case 'get_reel_video': {
