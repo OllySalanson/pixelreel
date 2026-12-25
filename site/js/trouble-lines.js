@@ -265,7 +265,7 @@ export function sayAgain(holder, place = ANYWHERE) {
   if (!kind) return;
   const { hidden } = holder;
   if (kind === 'own-maybe') sayMaybe(holder, place);
-  else if (kind.startsWith('own-')) { const [trouble, how] = AS_SAID.get(holder); sayTrouble(holder, trouble, place, Date.now(), how); } else sayUrgent(holder, kind, place);
+  else if (kind.startsWith('own-')) { const [trouble, how] = AS_SAID.get(holder); sayTrouble(holder, trouble, place, Date.now(), how); } else { const [one, also = null] = kind.split('-'); sayUrgentToo(holder, one, also, place); }   // "harm-home": an emergency, and who hurts them
   holder.hidden = hidden;
 }
 

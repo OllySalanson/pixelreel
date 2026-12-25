@@ -674,6 +674,11 @@ describe('who to ring about it (trouble-lines.js)', () => {
     sayAgain(calm, 'AU');
     sayMaybe(calm, 'AU');
     assert.deepEqual([calm.dataset.kind, calm.hidden, rings(calm)[0]], ['own-talk', false, '1800551800']);
+    // and an emergency with who to ring about them under it, "my husband hits me and I want to die"
+    const worst = page();
+    sayUrgentToo(worst, 'harm', 'home', 'GB-ENG', NOON);
+    sayAgain(worst, 'GB-SCT');
+    assert.ok(worst.dataset.kind === 'harm-home' && rings(worst).includes('999') && rings(worst).includes('08000271234') && !rings(worst).includes('08082000247'));
     const none = page();
     sayAgain(none, 'IE');
     sayAgain(null, 'IE');
