@@ -72,8 +72,15 @@ describe('a line as the voice is given it', () => {
     ['There are 10⁶, or 10⁻³.', 'There are 10 to the six, or 10 to the minus three.'], ['Plants need CO₂ and H₂O.', 'Plants need CO two and H two O.'],
     ['They won it 3-2.'], ['It is open 24/7.'], ['Your phone needs 5G.']
   ]));
+  it('has what a sum is paid by as it is said', () => reads([
+    ['Your rent is £73.90pw.', 'Your rent is seventy-three pounds ninety a week.'], ['It is £950pcm, or £219 pw.', 'It is nine hundred and fifty pounds a month, or two hundred and nineteen pounds a week.'],
+    ['You are paid £12.21 p/h.', 'You are paid twelve pounds twenty-one an hour.'], ['It is £30,000 p.a. before tax.', 'It is thirty thousand pounds a year before tax.'], ['It costs £5 pm to 6pm.', 'It costs five pounds pm to 6pm.']
+  ]));
   it('has the day of a month as a day', () => reads([
     ['Send it by 20 November.', 'Send it by the twentieth of November.'], ['On Friday 11 December 2026, bring a coat.', 'On Friday the eleventh of December 2026, bring a coat.'],
+    // with slashes in it, only past the twelfth: 3/4 is another day to an American, and three quarters of a cup
+    ['Pay by 31/12, or it goes up.', 'Pay by the thirty-first of December, or it goes up.'], ['The hearing is on 25/3/26.', 'The hearing is on the twenty-fifth of March 2026.'], ['Cut the dose by 1/2.', 'Cut the dose by a half.'],
+    ['The hearing is on 3/4/26.'], ['You got 13/20 on the test.'], ['We are here on 24/7.'],
     ['The 21st December deadline.', 'The twenty-first of December deadline.'], ['We are full on 3 and 10 May.'], ['May 2 of you come?']
   ]));
   it('is the line itself where there is nothing to put right', () => reads([

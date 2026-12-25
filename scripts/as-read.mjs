@@ -51,10 +51,19 @@ const NOT_COUNTED = `(?! ?(?:%|per ?cent\\b)|-(?:year|month|week|day|hour|mile)|
   + `|(?: (?:${WHICH})){0,2} (?:${COUNTED})\\b(?!['\u2019]| (?:discount|ticket|pass|fee|fare|rate|voucher|price|menu|out|off|away)s?\\b)| (?:${MONTHS})\\b(?! (?:bank|half|sale)))`;
 const TIME_WORD = '(?:by|until|till|before|after|about|around)';
 
+/** What a sum is paid by, as a letter writes it: "£73.90pw" was read as seventy-three pounds and then point ninety p w (25 Dec 2026). "pm" only where it stands on the sum, as "£5 pm" may be a time. */
+const EVERY = { pw: 'a week', 'p/w': 'a week', pcm: 'a month', pm: 'a month', 'p/m': 'a month', ph: 'an hour', 'p/h': 'an hour', pa: 'a year', 'p.a.': 'a year', 'p/a': 'a year' };
+const MONTH_NAMES = MONTHS.split('|');
+/** A day written 31/12, or 31/12/2026: only one past the twelfth, as 3/4 is the third of April to one reader, the fourth of March to an American, and three quarters of a cup (25 Dec 2026). */
+const SLASHED_DAY = new RegExp(`(?<![\\d/.])(?:(1[3-9]|2\\d|3[01])\\/(0?[1-9]|1[0-2])\\/((?:19|20)?\\d\\d)|(?<=\\b(?:due|on|by|until|till|before|since|from) )(?!24\\/7)(1[3-9]|2\\d|3[01])\\/(0?[1-9]|1[0-2]))(?![\\d/%])`, 'giu');
+
 /** `say` with what the voice stumbles over in words. A line with no figures in it comes back as it is. */
 export function asRead(say) {
   if (!/[\p{N}]/u.test(say)) return say;
   return say
+    .replace(/([£$€]\d[\d,]*(?:\.\d+)?)(?: ?(pw|p\/w|pcm|ph|p\/h|pa|p\/a|p\.a\.)|(pm|p\/m))(?![\p{L}\d])/gu, (_, sum, how, glued) => `${sum} ${EVERY[how ?? glued]}`)
+    // a day of the month with a slash in it
+    .replace(SLASHED_DAY, (_, day, month, year, short, its) => `${day ?? short} ${MONTH_NAMES[(month ?? its) - 1]}${year ? ` ${year.length === 2 ? '20' : ''}${year}` : ''}`)
     // phone numbers, and the short ones: 999 and 111 wherever they are not so many of something
     // what comes after one is no part of it, and has a breath before it: Childline's "0800 1111 24 hours a day" was read with "two four" on its end (25 Dec 2026)
     .replace(/(?<![\d.,£$€])(0800 ?1111(?!\d)|(?:\+44 ?(?:\(0\) ?)?|0)\d(?:[ -]?\d){6,9}(?![\d%]|[.:]\d| ?[ap]\.?m\b))( (?=\d))?/g, (_, number, more) => `${number.startsWith('+44') ? `plus four four, ${rung(number.replace(/^\+44 ?(?:\(0\) ?)?/, ''))}` : rung(number)}${more ? ', ' : ''}`)
