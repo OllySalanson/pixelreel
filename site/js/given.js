@@ -112,7 +112,7 @@ const SAYS = {
   sheet: 'Pixel Reel cannot open a spreadsheet. Copy the part that matters and paste it here.',
   video: 'Pixel Reel cannot watch a video. If it has a transcript, copy that and paste it here.',
   closed: 'That site does not let Pixel Reel read it. Paste its words here instead.',
-  pdfLink: 'That is a link to a PDF. Download it, then clip it on with the paperclip.',
+  pdfLink: 'That is a link to a PDF. Download it and add it here, or paste its words.',
   bigPdf: 'That PDF is too big. Give it a shorter one, or only the pages that matter.',
   bigWord: 'That Word document is too big. Give it a shorter one, or only the pages that matter.',
   bigPicture: BIG_PICTURE_SAYS,

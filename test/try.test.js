@@ -79,7 +79,7 @@ describe('what a visitor asks for', () => {
     assert.equal(tidyAbout('what is youtube.com/watch about'), 'what is youtube.com/watch about', 'words about a video are still words');
     // a site that turns Claude's reader away, another video site and a PDF, anywhere in the words, as each address in them is read
     for (const [about, said] of [['https://www.bbc.co.uk/news/articles/c0000000', /^That site does not let Pixel Reel read it\. Paste its words here instead\.$/], ['explain www.reddit.com/r/AskUK simply', /does not let Pixel Reel read it/],
-      ['https://vimeo.com/76979871', /cannot watch a video/], ['https://example.com/report.pdf', /^That is a link to a PDF\. Download it, then clip it on with the paperclip\.$/]]) {
+      ['https://vimeo.com/76979871', /cannot watch a video/], ['https://example.com/report.pdf', /^That is a link to a PDF\. Download it and add it here, or paste its words\.$/]]) {
       assert.throws(() => tidyAbout(about), (err) => err instanceof TryError && said.test(err.message), about);
     }
     assert.equal(tidyAbout('what does the bbc say about tea'), 'what does the bbc say about tea', 'words about a site are still words');

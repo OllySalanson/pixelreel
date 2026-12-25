@@ -84,7 +84,7 @@ describe('what someone gives the page', () => {
       'https://m.facebook.com/x', 'https://www.instagram.com/p/x/', 'https://www.linkedin.com/posts/x', 'HTTPS://WWW.BBC.CO.UK/NEWS']) assert.equal(linkSays(link), closed, link);
     for (const video of ['https://vimeo.com/76979871', 'https://www.tiktok.com/@someone/video/1', 'youtu.be/x']) assert.match(linkSays(video), /cannot watch a video/, video);
     for (const pdf of ['https://example.com/report.pdf', 'https://example.com/Annual%20Report.PDF?download=1#page=2', 'www.gov.uk/x/guide.pdf']) {
-      assert.equal(linkSays(pdf), 'That is a link to a PDF. Download it, then clip it on with the paperclip.', pdf);
+      assert.equal(linkSays(pdf), 'That is a link to a PDF. Download it and add it here, or paste its words.', pdf);
     }
     for (const open of ['https://www.gov.uk/council-tax', 'https://www.bbcgoodfood.com/recipes/x', 'https://notbbc.co.uk/x', 'https://example.com/pdf-guide', 'https://example.com/a.pdf.html',
       'https://github.com/OllySalanson/pixelreel', 'bbc.co.uk/news', 'the bbc', '']) assert.equal(linkSays(open), null, open);

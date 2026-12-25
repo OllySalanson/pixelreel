@@ -1782,7 +1782,7 @@ with such a link in it, or a second link beside it, is made into a reel as befor
 - **A PDF** (an address ending `.pdf`). The reader's limit on a page's tokens does not hold
   for a PDF (Anthropic's docs; one of 14 pages took 41,114 tokens), and the token counter
   cannot count one by its address, so it is sent to the paperclip, where it is counted:
-  "That is a link to a PDF. Download it, then clip it on with the paperclip." A PDF at an address
+  "That is a link to a PDF. Download it and add it here, or paste its words." A PDF at an address
   that does not end `.pdf` is still read uncounted.
 
 The box says so at once, whether the link is typed, said, dropped or shared from a phone, and
