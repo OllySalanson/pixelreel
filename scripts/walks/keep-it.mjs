@@ -1,0 +1,12 @@
+const PORT = 9400 + 3 * (Math.floor(Date.now() / 1000) % 60);
+import { AS_LIVE, browserOf, closeAll, sleep, stand } from './kit.mjs';
+const here = await stand(PORT, { ...AS_LIVE, PIXELREEL_REELS_PER_CONNECTION: '500', PIXELREEL_REELS_WITHOUT_ACCOUNT: '500/day', PIXELREEL_STOP: '5000' }), browser = await browserOf();
+const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' }), page = await context.newPage();
+await page.goto(here.url); await sleep(1500); await page.locator('#mynotes-box').fill('my uncle keeps coming into my room'); await sleep(900); await page.locator('#mynotes-make').click();
+for (let n = 0; n < 60 && !/\/r\//.test(page.url()); n++) await sleep(300);
+const id = page.url().split('/r/')[1].split(/[#?]/)[0], keep = page.getByRole('button', { name: 'Keep it', exact: true }); await keep.waitFor({ timeout: 60000 });
+const listed = async () => { const one = await context.newPage(); await one.goto(`${here.url.replace(/\/$/, '')}/yours`); await sleep(1500); const yes = await one.evaluate((id) => document.querySelector('main').innerHTML.includes(id), id); await one.close(); return yes; };
+const before = await listed(); await keep.click(); await sleep(1200); const after = await listed(), left = await keep.count() && await keep.isVisible();
+await page.reload(); await sleep(2500); const again = await keep.count() && await keep.isVisible();
+console.log(`KEEP ${!before && after && !left && !again ? 'right' : 'WRONG'}: in Your reels before ${before}, after Keep it ${after}, the key still there ${Boolean(left)}, and opened again ${Boolean(again)}`);
+await closeAll(); await here.stop(); process.exit(0);

@@ -1,0 +1,15 @@
+// A friend opens a reel they were sent: does anything move as the page's script comes? And its maker's Your reels while one is being made.
+import { browserOf, closeAll, LAPTOP, PHONE, sleep, stand } from './kit.mjs';
+import { mkdirSync } from 'node:fs';
+const out = process.argv[3]; mkdirSync(out, { recursive: true }); const here = await stand(9960, { PIXELREEL_TRIES_PER_HOUR: '1000', PIXELREEL_TRIES_PER_DAY: '1000' }), browser = await browserOf();
+const said = (ok, what) => console.log(`FRIEND ${ok ? 'right' : 'WRONG'} ${what}`);
+const maker = await browser.newContext({ ...LAPTOP, locale: 'en-GB' }), page = await maker.newPage(); page.setDefaultTimeout(60000); const reels = [];
+try { for (const words of ['Why is the sky blue?', 'Your gas bill of £84.20 is due on 14 January 2027. How do I read my gas meter?']) { await page.goto(here.url); await sleep(1200); await page.locator('#make textarea').first().fill(words); await sleep(300); await page.locator('#mynotes-make').click(); await page.waitForURL(/\/r\//); reels.push(page.url().split('#')[0]); if (reels.length === 1) { await sleep(400); const list = await maker.newPage(); await list.goto(`${here.url}/yours`); await sleep(1500); const now = await list.evaluate(() => document.querySelector('main')?.innerText.replace(/\s+/g, ' ').slice(0, 220)); console.log(`FRIEND on Your reels while it is made: ${now}`); await list.close(); } }
+  for (const url of reels) for (let i = 0; i < 120; i++) { const s = await (await fetch(`${url}/status.json`).catch(() => null))?.json().catch(() => null); if (s?.state === 'ready' || (await (await fetch(url)).text()).includes('data-state="ready"')) break; await sleep(500); }
+} catch (e) { said(false, `made stopped: ${e.message.split('\n')[0].slice(0, 160)}`); }
+for (const [name, device] of [['phone', PHONE], ['laptop', LAPTOP]]) for (const [i, url] of reels.entries()) for (const slow of [0, 1200]) { const context = await browser.newContext({ ...device, locale: 'en-GB' }), p = await context.newPage(); try {
+  await context.addInitScript(() => { window.moved = []; new PerformanceObserver((list) => { for (const e of list.getEntries()) window.moved.push([Number(e.value.toFixed(4)), Math.round(e.startTime), (e.sources ?? []).map((s) => (s.node?.className || s.node?.id || s.node?.nodeName || '?').toString().slice(0, 30)).slice(0, 3)]); }).observe({ type: 'layout-shift', buffered: true }); });
+  if (slow) await context.route(/\/js\/.*\.js|\/src\/.*\.js/, async (r) => { await sleep(slow); await r.continue().catch(() => {}); });
+  await p.goto(url); await sleep(slow ? 6000 : 3000); const moved = await p.evaluate(() => window.moved), sum = moved.reduce((a, [v]) => a + v, 0); await p.screenshot({ path: `${out}/${name}-${i}-${slow}.jpg`, type: 'jpeg', quality: 55 });
+  said(sum < 0.02, `${name}, reel ${i + 1}, scripts ${slow} ms late: moved ${sum.toFixed(3)} ${JSON.stringify(moved.sort((a, b) => b[0] - a[0]).slice(0, 3))}`); } catch (e) { said(false, `${name} ${i} stopped: ${e.message.split('\n')[0].slice(0, 120)}`); } await context.close(); }
+await closeAll(); await here.stop(); process.exit(0);
