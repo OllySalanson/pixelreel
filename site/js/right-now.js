@@ -19,7 +19,7 @@ const SHOPS = '(?:garden|gate|shop|shops|asda|tesco|aldi|lidl|sainsburys|morriso
 /** Told, played, learnt, long over or only asked about: any of it, and nothing here is said. */
 const NOT_NOW = [
   '(?:film|films|movie|movies|book|books|story|stories|novel|novels|chapter|game|games|gaming|xbox|ps5|minecraft|roblox|fortnite|gta|netflix|episode|series|documentary|podcast|news|article|headline|homework|essay|gcse|lesson|assembly|drama|panto|song|lyrics|poem|dream|dreams|dreamt|dreamed|nightmare|nightmares|joke|prank|pretend|pretending|costume|halloween|lego|model|toy|toys|museum|macbeth|shakespeare|sherlock|cartoon|quiz|crossword|novel|script)',
-  '(?:when i was|used to|(?<!attack \\d )(?<!attack \\d\\d )(?<!attack (?:two|ten|few|six) )years? ago|months? ago|weeks? ago|last (?:year|month|week|summer|winter|christmas)|back in|in (?:19|20)\\d\\d|as a (?:kid|child)|in the (?:war|past|1\\d\\d\\ds))',
+  '(?:when i was|used to|years? ago|months? ago|weeks? ago|last (?:year|month|week|summer|winter|christmas)|back in|in (?:19|20)\\d\\d|as a (?:kid|child)|in the (?:war|past|1\\d\\d\\ds))',
   '(?:what if|in case|is it legal|against the law|the law on|insurance|policy|statistics|how common|how many people|(?:asked|asks|asking|wants to know|wondering|wonders|wondered) (?:me )?(?:why|how|what|if|whether)|should (?:you|i ever|we ever)|if (?:i|you|we|someone|somebody|my [a-z]+|a [a-z]+) (?:ever|was|were|gets?|falls?|had)|training|course|certificate|risk assessment)'
 ];
 const rule = (kind, says, not = []) => ({ kind, says: says.map((one) => new RegExp(` ${one} `)), not: not.map((one) => new RegExp(` ${one} `)) });
@@ -33,7 +33,7 @@ const BEATEN = rule('crime', [`(?:hes|shes|he is|she is|is|been|has|got|theyre)$
 const NOW = [
   // somebody who has come in, or is getting in
   rule('crime', [`(?:${WHO}|theres (?:a |an |some )?[a-z]+|is|are|has|have|theyve|just)${gap(3)} (?:climbed|climbing|climbin|kicking|kickin|kicked|smashing|smashin|smashed|breaking|forcing|forced|jemmying|crowbarring|got|getting|coming|come|broke|broken) (?:in |through |at |into |down )?(?:through |at |of )?(?:my|our|the|me|nans|mums|dads|next doors)(?: [a-z]+){0,2} (?:window|windows|door|patio|skylight|letterbox|catflap)`, '(?:help|alone|on my own|by myself|hiding|hide|scared|i am \\d+|im \\d+|at work|in the house|theyre in|hes in|just|now|cupboard|bed|bedroom|police|upstairs|please|kids|asleep)'],
-    ['(?:locked myself out|locked out|lost (?:my|the) keys?|forgot (?:my|the) keys?|fire ?(?:man|men|brigade)|locksmith|draught|draughts|rain|water|cold|cat|dog|squirrel|bird|birds|mouse|mice|wasp|wasps|bee|bees|spider|spiders|ants|slugs|light|sun|noise|smell|smoke|santa|plumber|builders?|fitters?)']),
+    ['(?:locked myself out|locked out|lost (?:my|the) keys?|forgot (?:my|the) keys?|fire ?(?:man|men|brigade)|locksmith|draught|draughts|rain|water|cold|cat|dog|squirrel|bird|birds|mouse|mice|wasp|wasps|bee|bees|spider|spiders|ants|slugs|light|sun|noise|smell|smoke|santa|plumber|builders?|fitters?|trees?|branch|branches|wind|storm|hail|football|ball|conker)']),
   rule('crime', ['(?:someones|somebodys|someone is|somebody is|there is someone|theres someone|theres somebody|theres (?:a |two |some )?(?:man|men|lads?|people|bloke|blokes|stranger|burglar|burglars)|theyre|hes) (?:moving |walking |creeping |rummaging |banging )?(?:about |around )?(?:downstairs|upstairs|in (?:my|the|our) (?:house|flat|hallway|hall|kitchen|loft|bungalow|living room|bedroom|garage)|on the (?:stairs|landing))', '(?:alone|on my own|by myself|hiding|hid|dont know (?:who|him|them)|dont know who it is|shouldnt be|should be empty|police|help|whispering|asleep|live on my own|scared|cupboard|wardrobe|under the bed)'],
     ['(?:he|she|it)s (?:my|our|only|just|the) [a-z]+', '(?:lives?(?! (?:on my own|alone|by myself))|living(?! (?:on my own|alone))|moved|flatmate|lodger|housemate|neighbours? (?:is|are)|noisy|tv|telly|music|radio|party|piano|snoring|mum is|dad is|for tea|for dinner)']),
   // a dog that has hold of somebody
@@ -115,7 +115,8 @@ const isOf = ({ says, not }, said) => says.every((one) => one.test(said)) && !no
 /** `words` as the table reads them, or null where they are no line about now. */
 function read(words) {
   if (typeof words !== 'string' || words.length > MOST) return null;
-  const said = ` ${tidied(words).trim()} `.replace(/ \. /g, ' ').replace(/ +/g, ' ');
+  // "i had a heart attack 2 years ago and this feels exactly the same" is of now
+  const said = ` ${tidied(words).trim()} `.replace(/ \. /g, ' ').replace(/ +/g, ' ').replace(/( (?:heart attacks?|stents?|bypass|angina)(?: [a-z]+){0,2}) (?:\d+|a|a few|two|three|four|five|ten) (?:years?|months?|weeks?) ago(?= )/g, '$1');
   return SAID.some((one) => one.test(said)) || (ASKED.test(said) && !HELP.test(said)) ? null : said;
 }
 
