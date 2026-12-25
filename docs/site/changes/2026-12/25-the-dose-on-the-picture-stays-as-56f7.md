@@ -1,0 +1,6 @@
+# The dose on the picture stays as it is when another number beside it is put right
+
+- **"Take 2 tablets 2 times a day", put right to 3 times, shows 2 tablets still.** Whoever changed one line of a reel by hand had the other number on its picture changed too, where the same number stood twice in the line with nothing between: "2 tablets" became "3 tablets", and "10 ml, 10 minutes before food" put right to 30 minutes became "30 ml".
+- **"5 ml" stays where the line writes "5ml".** "5ml 4 times a day for 5 days" put right to 7 days made it 7 ml.
+- **A line and its picture are read in pieces** (`src/pieces.js`): a number to ring, a sum, a time, or a number and what it counts. Only the piece that was put right is changed on the picture, and as what it is: "at seven" put right to "at eight" makes 7:00 on the picture 8:00, "0300 123 1234" and "50 pounds" are followed as a number to ring and as £50.
+- Of 28 pictures of nine such lines, 18 came out right before and 23 do now, with every dose right. Two are still wrong, both of money: "£50 on 1 May and £50 on 1 June", with June's put right to £60, changes May's as well. Three are left as they were, as nothing says which of two the picture means. The money comes next.
