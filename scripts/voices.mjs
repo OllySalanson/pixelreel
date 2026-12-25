@@ -193,6 +193,14 @@ function runFfmpeg(ffmpeg, args, failed) {
   });
 }
 
+/** Writes recording `was` to `to` as loud as the rest (loudness.mjs): one made before every narrator was. Gives how loud it was, or null where that could not be told, and it is as it was. */
+export async function evened(was, to) {
+  const ffmpeg = findFfmpeg(), loud = await loudnessOf(ffmpeg, was), level = levelled(loud);
+  if (level) await runFfmpeg(ffmpeg, ['-y', '-i', was, '-af', level, '-ac', '1', '-b:a', RELEVELLED, to], `ffmpeg could not level ${was}`);
+  else copyFileSync(was, to);
+  return loud;
+}
+
 /** How long an audio file lasts, in seconds, worked out by decoding it with ffmpeg. */
 export async function audioSeconds(ffmpeg, file) {
   const bytes = await runFfmpeg(ffmpeg, ['-i', file, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], `ffmpeg could not read ${file}`);
@@ -576,9 +584,7 @@ export async function main(args = process.argv.slice(2), { log = console.log, on
 
   // once the new lines are read, which somebody may be waiting to hear: until then, and where the reading failed, the old ones stand
   for (const { clip, from, seconds, said } of louder) {
-    const ffmpeg = findFfmpeg(), was = join(audioDir, from), level = levelled(await loudnessOf(ffmpeg, was));
-    if (level) await runFfmpeg(ffmpeg, ['-y', '-i', was, '-af', level, '-ac', '1', '-b:a', RELEVELLED, join(audioDir, clip.file)], `ffmpeg could not level ${from}`);
-    else copyFileSync(was, join(audioDir, clip.file));
+    await evened(join(audioDir, from), join(audioDir, clip.file));
     Object.assign(clip, { seconds, ...(said ? { said } : {}) });
   }
   if (louder.length) log(`Brought ${louder.length} ${louder.length === 1 ? 'recording' : 'recordings'} to the loudness of the rest.`);

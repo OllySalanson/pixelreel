@@ -2328,7 +2328,8 @@ describe('a kept reel in another voice', () => {
   const question = 'Why is the sky blue?';
 
   /** Reels that Speechify's voices read, Imogen unless another is chosen, and what they are kept in: one reel of `say`, kept, read by `by`. */
-  async function keeping(name, { by = 'imogen', say = null, ...options } = {}) {
+  /** A kept reel read by `by`, and all about it. `ours` false makes it one somebody typed, not one of the site's own things to try, which are given at once in a voice that has them (spoken.test.js). */
+  async function keeping(name, { by = 'imogen', say = null, ours = true, ...options } = {}) {
     const store = new DiskStore(join(tmp, name)), read = [], looked = [], said = [];
     const how = { away: false, stuck: null };
     const record = async (dir, log, onLine, { voice, spare } = {}) => {
@@ -2349,12 +2350,12 @@ describe('a kept reel in another voice', () => {
     };
     const critic = async (raw) => { looked.push(raw.title); return { raw, faults: [], wishes: [] }; };
     const reels = new Reels({ store, record, video: fakeVideo, picture: fakePicture, narrators: SPEECHIFY_NARRATORS, usual: 'imogen', critic });
-    const saved = new Saved({ reels, examples: [question], print: 'p', typed: true, every: 2, patience: 60_000, log: (line) => said.push(line), ...options });
+    const saved = new Saved({ reels, examples: ours ? [question] : [], print: 'p', typed: true, every: 2, patience: 60_000, log: (line) => said.push(line), ...options });
     const first = await reels.begin('Your reel'), reel = reelOf(question);
     if (say) reel.scenes[1].say = say;
     await reels.write(first.id, reel, { narrator: by });
     await reels.idle();
-    const entry = await saved.keep(question, first.id, { example: true });
+    const entry = await saved.keep(question, first.id, { example: ours });
     const ask = async (narrator, how = {}) => {
       const given = await saved.give(question, { narrator, ...how });
       await reels.idle();
@@ -2391,7 +2392,7 @@ describe('a kept reel in another voice', () => {
   });
 
   it('is read once however many ask for it in that voice while it is read, each given that reading as it comes', async () => {
-    const { reels, saved, read, said, how } = await keeping('voices-at-once');
+    const { reels, saved, read, said, how } = await keeping('voices-at-once', { ours: false });
     let free = () => {};
     how.held = new Promise((ok) => { free = ok; });
     const given = await Promise.all([1, 2, 3].map(() => saved.give(question, { narrator: 'hugh' })));
@@ -2559,7 +2560,7 @@ describe('a kept reel in another voice', () => {
   it('is never waited for by somebody who chose no voice: where the one nearer home cannot read it now, it is given as it is', async () => {
     const unasked = { chosen: false };
     // read afresh for the first, kept, and there at once for the next
-    const near = await keeping('voices-near');
+    const near = await keeping('voices-near', { ours: false });
     const first = await near.ask('harper', unasked);
     assert.deepEqual([first.state, first.narrator], ['queued', 'harper']);
     const made = await near.reels.status(first.id);
@@ -2568,26 +2569,34 @@ describe('a kept reel in another voice', () => {
     assert.deepEqual([next.state, next.narrator, near.read.length], ['ready', 'harper', 2], 'made once, then kept');
 
     // three quarters of a day's readings are the most that go so, and the rest are left for those who chose
-    const capped = await keeping('voices-near-capped', { readPerDay: 2 });
+    const capped = await keeping('voices-near-capped', { readPerDay: 2, ours: false });
     assert.equal((await capped.ask('harper', unasked)).state, 'queued');
     const past = await capped.ask('mihika', unasked);
     assert.deepEqual([past.state, past.narrator], ['ready', 'imogen']);
     assert.equal((await capped.ask('mihika')).state, 'queued', 'one left for somebody who chose her');
 
     // with every reading over Speechify busy, nobody lines up for a voice they did not ask for
-    const busy = await keeping('voices-near-busy');
+    const busy = await keeping('voices-near-busy', { ours: false });
     busy.reels.atOnce.away = 0;
     assert.equal((await busy.ask('harper', unasked)).state, 'ready');
 
     // words that name their reader are never written afresh for it
-    const named = await keeping('voices-near-named', { say: 'I am Imogen, and that is why.' });
+    const named = await keeping('voices-near-named', { ours: false, say: 'I am Imogen, and that is why.' });
     assert.deepEqual([(await named.ask('harper', unasked)).state, (await named.ask('harper', unasked)).narrator], ['ready', 'imogen']);
+  });
+
+  it('is given at once as it was kept to somebody who chose no voice, where it is one of the site\'s own: nothing is read, or paid for', async () => {
+    const { ask, read } = await keeping('voices-near-ours'), given = await ask('harper', { chosen: false });
+    assert.deepEqual([given.state, given.narrator, read], ['ready', 'imogen', ['imogen']]);
+    assert.equal((await ask('harper')).narrator, 'harper', 'and in hers where she was chosen');
+    const near = await ask('harper', { chosen: false });
+    assert.deepEqual([near.state, near.narrator, read], ['ready', 'harper', ['imogen', 'harper']], 'and then hers for whoever is near her too, at no cost');
   });
 
   it('is given as it was kept, in its own voice, when the one nearer home was begun and could not read it, or says nothing in time', async () => {
     const unasked = { chosen: false };
     for (const fault of ['away', 'stuck']) {
-      const { store, reels, read, how, ask, at } = await keeping(`voices-spare-${fault}`);
+      const { store, reels, read, how, ask, at } = await keeping(`voices-spare-${fault}`, { ours: false });
       let free = () => {};
       if (fault === 'away') how.away = true;
       else {

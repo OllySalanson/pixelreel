@@ -356,7 +356,7 @@ describe('the lasting pages, served', () => {
     const reels = new Reels({ store: new DiskStore(join(tmp, folder)), record, video: async (dir) => { films.push(dir); await writeFile(join(dir, 'video.mp4'), 'film'); }, picture: async (raw) => Buffer.from(`card of ${raw.title}`), narrators: SPEECHIFY_NARRATORS, usual: 'imogen', ...more });
     const writer = async () => ({ format: 'pixelreel/1', title: question, general: true, scenes: scenes.map(({ title, caption }, i) => ({ title, caption, say: says[i], picture: { type: 'big', text: 'POP' } })) });
     writer.made = {};
-    const log = () => {}, kept = { examples: [question], every: 2, patience: 60_000 };   // five seconds were not enough on a busy machine, and with nothing kept both of the tests below failed
+    const log = () => {}, kept = { examples: [question], every: 2, patience: 60_000, ours: { manifest: { clips: [] }, sound: async () => null } };   // five seconds were not enough on a busy machine; and with nothing Peter has read kept here (spoken.mjs), which has every line of this one
     await keptReady({ reels, writer, log, make: true, ...kept }).prebuild();
     if (mended) reels.mended = mended;
     const server = createService({ reels, writer, log, kept, listed: true, baseUrl: BASE });
