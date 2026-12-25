@@ -1994,6 +1994,83 @@ describe('the box with the front door on, on a phone\'s signal', () => {
     }
   });
 
+  /** A home page whose box has a long chat in it, with a line of somebody's own trouble at its foot, told of as typed: { page, over, box, words, turns(), until }. */
+  const longBox = async () => {
+    const { startNotes } = await import('../site/js/notes.js'), page = doorHome(), words = `${Array.from({ length: 1500 }, (_, i) => `Me: she fixed ${i} cars and I was tired`).join('\n')}\nmy dad hits me`;
+    const over = page.parts['mynotes-urgent'] = Object.assign(globalThis.document.createElement('p'), { hidden: true, ownerDocument: { ...globalThis.document, documentElement: { ...globalThis.document.documentElement, toggleAttribute() {} } } });
+    const notes = startNotes('make', { first: true }), box = page.parts['mynotes-box'], until = async (so) => { for (let i = 0; i < 1500 && !so(); i += 1) await new Promise((done) => { setTimeout(done, 10); }); return so(); };
+    notes.ready();
+    globalThis.location.assign = () => {};
+    return { page, notes, over, box, words, until, type: () => { box.value = words; for (const fn of page.heard['mynotes-box:input']) fn({}); } };
+  };
+
+  it('lets nobody type over a long page while it is read as Make it is pressed, so what is read is what is sent', async () => {
+    // cleared as it said "One moment.", the page was sent and the empty box was listened to: nobody was told who to ring (a second reader, 25 Dec 2026)
+    const { page, over, box, words, until, type } = await longBox(), { setTimeout: later } = globalThis, shut = [];
+    try {
+      type();
+      globalThis.setTimeout = (does, ms, ...rest) => { if (ms === 0) later(() => shut.push(box.readOnly), 0); return later(does, ms, ...rest); };
+      let sent = null;
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = [box.readOnly, over.dataset.kind, asked.body.includes(JSON.stringify(words).slice(1, -1).slice(-200))]; return Response.json({ id: 'dddddddddddd', key: 'k', watch: '/r/dddddddddddd' }); } return Response.json({ ready: [] }); };
+      await page.press();
+      assert.ok(await until(() => sent));
+      assert.equal(shut[0], true, 'nobody types in it as it is read');
+      assert.deepEqual(sent.slice(0, 2), [false, 'own-child'], 'nor is it shut a moment longer');
+    } finally { globalThis.setTimeout = later; page.put(); }
+  });
+
+  it('reads the rest of a long page at once where the page is put away as it is read, and asks for its reel', async () => {
+    // a page out of sight has about one turn a second: pressed, and the phone put down, the reel was asked for a minute later or never (a second reader, 25 Dec 2026)
+    const { page, over, box, until, type } = await longBox(), { setTimeout: later } = globalThis, away = [];
+    try {
+      const { addEventListener: hears } = globalThis.document;
+      globalThis.document.addEventListener = (what, does, ...how) => { if (what === 'visibilitychange') away.push(does); else hears?.(what, does, ...how); };
+      globalThis.document.removeEventListener = (what, does) => { const at = away.indexOf(does); if (at >= 0) away.splice(at, 1); };
+      type();
+      globalThis.setTimeout = (does, ms, ...rest) => (ms === 0 ? later(() => {}, 0) : later(does, ms, ...rest));   // no turn comes by itself
+      let sent = null;
+      globalThis.fetch = async (path, asked) => { if (path === '/try' && asked?.body) { sent = over.dataset.kind; return Response.json({ id: 'eeeeeeeeeeee', key: 'k', watch: '/r/eeeeeeeeeeee' }); } return Response.json({ ready: [] }); };
+      const pressed = page.press();
+      assert.ok(await until(() => away.length));
+      assert.equal(sent, null);
+      globalThis.document.hidden = true;
+      globalThis.setTimeout = later;
+      for (const does of [...away]) does();
+      await pressed;
+      assert.ok(await until(() => sent));
+      assert.deepEqual([sent, away.length, box.readOnly], ['own-child', 0, false]);
+    } finally { globalThis.setTimeout = later; page.put(); }
+  });
+
+  it('keeps nothing of a long page left before it was read to its end, where it shows who to ring', async () => {
+    const { page, over, box, words, type } = await longBox();
+    try {
+      type();
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [words], 'kept as it is typed');
+      for (const fn of page.heard['window:pagehide'] ?? []) fn({ persisted: true });
+      assert.deepEqual([readNotes(globalThis.sessionStorage, 'make'), box.value], [[], '']);
+    } finally { page.put(); }
+  });
+
+  it('makes no reel of a photo or a PDF whose X is pressed while the long page beside it is read', async () => {
+    const { page, notes, until, type } = await longBox(), had = Object.getOwnPropertyDescriptor(globalThis, 'XMLHttpRequest');
+    let asked = 0;
+    Object.defineProperty(globalThis, 'XMLHttpRequest', { configurable: true, writable: true, value: class { constructor() { this.upload = {}; asked += 1; } open() {} setRequestHeader() {} send() {} abort() { this.onabort?.(); } } });
+    try {
+      await notes.file(new File([new TextEncoder().encode('%PDF-1.4\n'), new Uint8Array(12_000)], 'letter.pdf', { type: 'application/pdf' }), {});
+      type();
+      const says = page.parts['mynotes-says'], pressed = page.press();
+      assert.ok(await until(() => says.textContent === 'One moment.'));
+      for (const press of page.heard['button:click']) press();   // its X
+      await pressed;
+      assert.ok(await until(() => !page.parts['mynotes-make'].disabled), 'and Make it is there again');
+      assert.deepEqual([asked, says.textContent], [0, 'PDF removed.']);
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'XMLHttpRequest', had); else delete globalThis.XMLHttpRequest;
+      page.put();
+    }
+  });
+
   it('looks once at a page a keyboard puts in line by line, and not at every line of it', async () => {
     // a phone's own clipboard key: one change before, of all of it, and then two for each line. A thousand lines were looked at two thousand times, and held a slow phone for 23 seconds (25 Dec 2026)
     const { startNotes } = await import('../site/js/notes.js'), page = doorHome();

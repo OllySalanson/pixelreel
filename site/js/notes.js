@@ -381,6 +381,11 @@ const READY_SAYS = { '#ready': (now) => `${FULL_SAYS} ${backSays(dayEnds(now), {
 const URGENT_MS = 900;
 /** The longest the box reads at a time for who to ring, in ms, before whoever is typing has the page again. */
 const READ_MS = 20;
+/** Resolves once the page has had a turn of its own, or as it is put away or come back to. */
+const turnOver = () => new Promise((done) => {
+  const over = () => { clearTimeout(due); document.removeEventListener('visibilitychange', over); done(); }, due = setTimeout(over, 0);
+  document.addEventListener('visibilitychange', over);
+});
 /** What the rules hear in `words`, a line at a time (readTrouble): an emergency (`kind`), or else trouble of their own (`heard`), and whether that is no more than an office's `promise`. */
 function* hearing(words) {
   const kind = yield* readEmergency(words), heard = callsNow(kind) ? null : yield* readTrouble(words);
@@ -1690,11 +1695,15 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     if (how === 'shared' && !clip) holdShared(notes);
     busy = true;
     settle();
-    // pressed as soon as something long was pasted, it is read to its end first, for who to ring, and the page says so and is alive meanwhile
-    for (const words = box.value; words.trim() && box.value === words && !readOn(READ_MS);) {
+    const stop = clip ? (sending = new AbortController()) : null;
+    // pressed as soon as something long was pasted, it is read to its end first, for who to ring, and the page says so and is alive meanwhile. Nobody types
+    // over it till then: what is read is what is sent. A page put away has hardly a turn to itself, so there the rest is read at once, and the reel is asked for
+    while (box.value.trim() && !stop?.signal.aborted && !readOn(document.hidden ? Infinity : READ_MS)) {
       if (saidIn(says) !== 'One moment.') sayIn(says, 'One moment.');
-      await new Promise((done) => { setTimeout(done, 0); });
+      box.readOnly = true;
+      await turnOver();
     }
+    box.readOnly = false;
     const kind = lookNow();
     if (told) urgent.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     if (clip) tellPage('boxsending', 0);
@@ -1704,8 +1713,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
     // it (noteFits, as the box beside a reel takes): a reel of its own then, as the service would turn it away
     const follows = more && notes.every(noteFits) ? more : null;
     step('make_pressed', { how, notes: notes.length, file: clip ? givenKind(clip) : 'none', ...(follows ? { more: true } : {}) });
-    const stop = clip ? (sending = new AbortController()) : null;
     try {
+      if (stop?.signal.aborted) throw new DOMException('It was stopped.', 'AbortError');   // its X, pressed as the words beside it were read
       const data = clip ? await base64Of(await sentFile(clip)) : null;
       const asked = follows ? noteRequest(follows.id, notes, { data, narrator: readerHere() }) : noteRequest(id, notes, { first, storage, data });
       // a file is sent saying how much of it has gone, as it can take minutes on a phone's signal; words alone go at once
@@ -2163,6 +2172,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   }, storage, tab);
   // left with who to ring over it, the box is emptied too: the browser may keep the page whole, and show it as it was to whoever presses Back
   addEventListener('pagehide', () => {
+    if (looking && !busy) lookNow();   // left before all of it was read, and what is not read is kept on this device
     if (!unkept()) return;
     stoodOver = null;   // nor is who to ring there for whoever presses Back
     ({ link, words: box.value } = keptAs([], { first }));
