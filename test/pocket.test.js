@@ -76,6 +76,11 @@ describe('the presses', () => {
     assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-way="fox"\], \[data-by-hand\], \[data-inside\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
   });
 
+  it('have the key over its words where there is no room beside it, or the address to type is in two pieces', () => {
+    assert.match(css, /\.taps \{ container-type: inline-size;/);
+    assert.match(css, /@container \(max-width: 17rem\) \{ \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
+  });
+
   it('can be tried on the drawn phone, which says each, with something there to press', () => {
     for (const [way, presses] of Object.entries(PRESSES)) {
       presses.forEach((press, n) => {
