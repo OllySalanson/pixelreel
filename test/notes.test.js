@@ -428,7 +428,7 @@ describe('the box', () => {
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
     assert.match(notes, /const second = Boolean\(clipped\) && photos < 2;\n(?: {6}\/\/[^\n]*\n)* {6}const shut = [^\n]*\n {6}const told = blurred\.length \? [^\n]* : left\.length \? leftOutSays\(left\) : second \? ONE_FILE_SAYS : '';\n {6}const given = \{ file: held\.file,/, 'whether one was already there, asked before it is replaced');
     assert.match(notes, /\n {6}draw\(\);\n(?: {6}\/\/[^\n]*\n)* {6}if \(!taken\) \{\n {8}const now = \[told \|\| addedSays\(/, 'said once the new one is in the list');
-    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '' \} = \{\}\) \{\n {4}says\.textContent = '';/, 'and gone with the next one given');
+    assert.match(notes, /async function clip\(file, \{ andMake = false, more = \[\], left = \[\], words = '', over = null \} = \{\}\) \{[^\n]*\n {4}says\.textContent = '';/, 'and gone with the next one given');
   });
 
   it('can make a reel from a link, from a photo or a PDF alone, or from words in the line', () => {
@@ -897,7 +897,7 @@ describe('a link in the line that cannot be read (a video, a site that turns the
   it('is said to be one as it is put there, with Make it not gold for it, and the words go once it is not', () => {
     // round 155, Priya: said only once the button was pressed, and left gold over the link it had just turned away
     const js = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) sayIn\(says, refused\); \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) says\.textContent = '';/);
+    assert.match(js, /const refused = words && cannotRead\(box\.value\);\n {4}if \(refused\) \{ if \(saidIn\(says\) !== refused\) \{ sayIn\(says, refused\); sayAside\(\); \} \} else if \(UNREAD_SAYS\.includes\(saidIn\(says\)\) \|\| \(saidIn\(says\) === NOTHING_SAYS && saysSomething\(box\.value\)\)\) \{ says\.textContent = ''; sayAside\(\); \}/);
     assert.match(js, /make\.setAttribute\('aria-disabled', String\(!canMake\(\{ link: Boolean\(link\), clipped: Boolean\(clipped\), words: words && !refused && saysSomething\(box\.value\) \}\) \|\| \(paused && !\(trying && picked\(\)\)\) \|\| lacksFile\(\)\)\);/);
     assert.equal(canMake({ link: true, words: false }), true, 'a link given before it still makes a reel');
     assert.match(js, /const refused = cannotRead\(box\.value\);\n {4}if \(refused\) \{ tell\(refused\); box\.select\(\); return; \}/, 'and pressed, it makes nothing');
