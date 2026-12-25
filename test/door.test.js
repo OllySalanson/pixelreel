@@ -305,6 +305,17 @@ describe('sign-in links', () => {
     await assert.rejects(signIns.byLink(code), { message: EMAIL_SAYS.used }, 'once, and used again it says so');
   });
 
+  it('sign in the address they were sent to and no other, whatever is put together out of two of them', async () => {
+    let now = DAY;
+    const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now });
+    const old = (await signIns.ask(emailOf('jo@example.org'))).code;
+    assert.equal(await signIns.byLink(old), 'jo@example.org');
+    now += 86_400_000;
+    const { code } = await signIns.ask(emailOf('eve@example.org')), [id, secret] = code.split('.');
+    assert.equal(await signIns.byLink([id, secret, old.split('.')[2]].join('.')), null, 'one link with the address of another');
+    assert.equal(await signIns.byLink(code), 'eve@example.org', 'and as it was sent it works');
+  });
+
   it('work only as sent, for half an hour, and the number five tries at most', async () => {
     let now = DAY;
     const db = new MemoryDb(), signIns = new SignIns({ db, secret: SECRET, now: () => now });
