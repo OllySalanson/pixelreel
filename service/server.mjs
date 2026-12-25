@@ -1234,6 +1234,12 @@ async function lengthsSoon({ saved }, most) {
  */
 function sendSitePage(req, res, status, name, context, extra = {}, { cartoon = null, lasts = null } = {}) {
   const { baseUrl, fresh, pages, counting, door } = context;
+  // Every browser takes a page squeezed; a script trying addresses often does not, and was sent all 75 KB of a page nobody reads: it is told in a few words
+  if (status === 404 && !/\b(?:br|gzip)\b/.test(String(req.headers['accept-encoding'] ?? ''))) {
+    const gone = name === 'reel-gone';
+    sendPage(res, 404, notice(gone ? 'No reel here' : 'There is no page here', `The address may not be quite right, or ${gone ? 'the reel' : 'the page'} may have gone. Everything starts at ${baseUrl}`), { ...extra, vary: 'accept-encoding' });
+    return;
+  }
   // a link to one of the picture bank's cartoons says it, and shows it, wherever it is sent (daft.mjs); there are millions, so none is kept
   const own = cartoon ? { title: sentenceOf(cartoon), description: 'Somebody made this in the picture bank. Press any line to change it.', image: `${baseUrl}/bank/cartoon/${addressOf(cartoon)}.png`, imagealt: sentenceOf(cartoon) } : {};
   // the wall says how long each of its reels is, so it is made again where one of them has changed
