@@ -1648,10 +1648,10 @@ html[data-short]:not([data-made]) .watch-pair.watch-pair > .mynotes { order: 1; 
 .btn.btn-two { display: inline-grid; place-items: center; }
 .btn-two > span { grid-area: 1 / 1; }
 .btn-two > span:not(.on) { visibility: hidden; }
-/* and for whoever was sent it, Send it is the gold one once they have played it: before, there were two golds, and the one under the
-   reel was the bigger on a phone, for passing on what nobody had watched yet. Nor is it theirs to put on a website: that is still in
-   Send it's panel, for the few who would (24 Dec 2026) */
-html:not([data-made]) .watch-in:has(.reel.big-shown) > .watch-foot :is([data-send-it], [data-copy-link]) { --bg: #fffcf2; --lip: #c9c4a3; }
+/* and for whoever was sent it, Send it is never the gold one: before Play there were two golds, and the one under the reel was the bigger
+   on a phone; and turned gold as the reel played, six made-up readers of eight said that it pushed them to pass on what they were still
+   watching (25 Dec 2026). Nor is it theirs to put on a website: that is still in Send it's panel, for the few who would */
+html:not([data-made]) .watch-foot :is([data-send-it], [data-copy-link]) { --bg: #fffcf2; --lip: #c9c4a3; }
 html:not([data-made]) .watch-foot > .row > button[data-website] { display: none !important; }
 /* nor does whoever made one of their own letter want it there: of 161 readers' judgements, 22 marked it down under a school's or a
    council's letter. It is in Send it's panel too, for a shop's own words (24 Dec 2026) */

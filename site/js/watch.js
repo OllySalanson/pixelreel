@@ -27,6 +27,7 @@ import { letterEnd } from './letterend.js';
 import { lastStrip } from './laststrip.js';
 import { windUpThen } from './windup.js';
 import { askFirst } from './guess.js';
+import { asPost } from './post.js';
 import { pictureFor } from './nextup.js';
 import { startCast } from './cast.js';
 import { drawersOf, Easel, paintMaking, thingsOf } from './making.js';
@@ -974,6 +975,12 @@ export function startWatching() {
     if (play.guess && moment.plays && play.taught && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !root.querySelector('.reel-end .reel-by')) {
       Object.assign(show, askFirst({ player, id, source: play.reel, clips, show, guess: play.guess }));
       turned = Boolean(show.before);
+    }
+    // and any other that its link may name (play.named) stands there as a letter that has come for them, its first picture the stamp (post.js): over
+    // nobody's own trouble, nothing told with care, and nothing that has been played already
+    if (!show.before && play.named === true && !maker && !coming && !itself && !asked && !helped && !pressed && !player.pressed && !moment.trouble && !moment.urgent && moment.told === 'plain') {
+      const before = asPost({ player, show, name: play.title ?? show.reel.title, english: !play.language || play.language === 'english' });
+      Object.assign(show, { before, hush() { if (player.show.before === before) { player.show.before = null; player.paint(performance.now()); } } });
     }
     opened = play;
     Object.assign(show, endFor(play, show));
