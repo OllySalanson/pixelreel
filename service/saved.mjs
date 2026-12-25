@@ -377,13 +377,14 @@ export class Saved {
   /**
    * Why kept `entry` may not be handed out again, in a few words for the log, or null if it may: a change marked it faulty
    * (MARKS in older.mjs; a mark that looks at the reel needs `reel`), or it is a typed question that the rules here no
-   * longer let be shared. Whichever reel maker made it makes no difference.
+   * longer let be shared, by its words or by what its `reel` says of the year it was made in (ofItsYear). Whichever reel maker made it makes no difference.
    */
   faultOf(entry, reel = null) {
     const mark = markFor(this.marks, 'faulty', entry, reel);
     if (mark) return mark.why;
     if (entry.example || !entry.question) return null;
-    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year' : null;
+    return !impersonal(entry.question) ? 'its question may be somebody\'s own' : !timeless(entry.question) ? 'its answer hangs on the day' : yearly(entry.question) ? 'its answer is set or moves each year'
+      : reel && ofItsYear(reel, Date.parse(entry.made)) ? 'it says what a thing costs, or what is so, in the year it was made' : null;
   }
 
   /**
