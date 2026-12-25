@@ -11,9 +11,9 @@ Pixel Reel is run by one person in the UK{{whoruns}}. Write to
 ## What it keeps
 
 - **Your reel:** its words, pictures, voice recordings and video, the country it was made for, the
-  website it was made from, if you gave a link, and what you typed or pasted: about the first hundred
-  words, and any link whole. In a letter, those words can be your name, your address and your account
-  number, so leave them out.
+  website it was made from, and what you typed or pasted: about the first hundred words, and any
+  link whole. In a letter, those words can be your name, your address and your account number, so
+  leave them out.
 - {{nobody}}
 - {{counted}}
 - **A short note about each reel,** to improve the pictures, and to see what is made and what it costs us: the

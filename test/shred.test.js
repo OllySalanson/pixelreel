@@ -29,9 +29,9 @@ describe('the privacy page', () => {
   });
 
   it('says beside the shredder who reads a letter first, and how long they keep it', () => {
-    assert.match(words(page()), /The AI belongs to Anthropic, not us\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
-    assert.doesNotMatch(words(page()), /Anthropic or Google/);
-    assert.match(words(page({ other: EMBER })), /The AI belongs to Anthropic or Google, not us\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
+    assert.match(words(page()), /An AI reads it, and makes your cartoon\. Anthropic runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
+    assert.doesNotMatch(words(page()), /Anthropic or Google runs/);
+    assert.match(words(page({ other: EMBER })), /Anthropic or Google runs that AI\. Its copy goes within 30 days, unless its safety checks flag it or the law says to keep it\./);
     assert.match(page(), /within 30 days<\/a>, unless it breaks Anthropic(?:'|&#39;)s rules or the law says to keep it\./, 'with where they say so, and that it is not every letter');
   });
 
