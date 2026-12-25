@@ -301,10 +301,10 @@ describe('a reel about somebody\'s health', () => {
     assert.match(helpSent(owed).says, /National Debtline/, 'and one that shows it says it to anybody');
     const paper = paperOf(owed), said = paperLines(paper, null, 'GB-ENG');
     assert.deepEqual([paper.unchecked, Boolean(paper.page)], [true, true]);
-    assert.deepEqual(said.map(({ name }) => name), ['sheet-ring', 'sheet-unchecked', 'sheet-page']);
-    assert.match(said[0].words, /National Debtline.*0808 808 4000/s, 'who to ring first, as on the page of whoever is sent it');
-    assert.doesNotMatch(said[0].words, /[{}|]|Shut now|Opens /, 'and not when it opens, which is not so by Tuesday');
-    assert.equal(said[1].words, UNCHECKED_SAYS);
+    assert.deepEqual(said.map(({ name }) => name), ['sheet-unchecked', 'sheet-ring', 'sheet-page']);
+    assert.match(said[1].words, /National Debtline.*0808 808 4000/s, 'who to ring first, as on the page of whoever is sent it');
+    assert.doesNotMatch(said[1].words, /[{}|]|Shut now|Opens /, 'and not when it opens, which is not so by Tuesday');
+    assert.equal(said[0].words, UNCHECKED_SAYS);
     assert.ok(said[2].words.endsWith(` ${paper.page.url}`), 'its address written out, as a link on paper cannot be pressed');
     assert.deepEqual([paperLines(null), paperLines(undefined), paperLines({ says: null, page: null, unchecked: false })], [[], [], []], 'nothing of an ordinary one');
   });
@@ -315,7 +315,7 @@ describe('a reel about somebody\'s health', () => {
     const reelOf = (title, say) => ({ title, scenes: [{ title, caption: say, say, picture: { type: 'big', text: 'NOW' } }] });
     const page = { name: 'Paracetamol for adults', site: 'NHS', url: 'https://www.nhs.uk/medicines/paracetamol-for-adults/' };
     assert.deepEqual(said({ says: 'Ask a pharmacist. {111|for advice} {999|in danger}', page, unchecked: true }, reelOf('Ibuprofen with paracetamol', 'Many adults can take both.')),
-      ['Ask a pharmacist. 111 for advice. 999 in danger.', UNCHECKED_SAYS, `The official page: ${officialName(page)}. ${page.url}`]);
+      [UNCHECKED_SAYS, 'Ask a pharmacist. 111 for advice. 999 in danger.', `The official page: ${officialName(page)}. ${page.url}`]);
     const danger = said({ says: 'Happening now? {999}', page: null, unchecked: true, moment: 'danger' }, reelOf('Chest pain: what to do', 'Ring 999 now.'));
     assert.deepEqual([danger.length, /999/.test(danger[0]), danger.includes(UNCHECKED_SAYS)], [1, true, false], 'said once, with nothing beside it to make anybody doubt it');
     const home = { says: null, page: null, unchecked: true, moment: 'home' }, hurt = reelOf('Leaving a violent home', 'You can ring for help.');
@@ -324,8 +324,8 @@ describe('a reel about somebody\'s health', () => {
     assert.match(said(home, hurt, 'GB')[0], /0808 2000 247\. Not in England\? .*0800 027 1234/, 'and where nobody knows which nation, each');
     // the gentlest cards leave the line about just what was asked beside them, and the word that nobody has checked it
     const low = said({ says: 'Ask a pharmacist. {111|for advice} {999|in danger}', page: null, unchecked: true, moment: 'low' }, reelOf('Feeling low', 'You can ring somebody.'));
-    assert.deepEqual([low[0], low.at(-1), low.length], ['Ask a pharmacist. 111 for advice. 999 in danger.', UNCHECKED_SAYS, 3]);
-    assert.match(low[1], /116 123/);
+    assert.deepEqual([low[1], low[0], low.length], ['Ask a pharmacist. 111 for advice. 999 in danger.', UNCHECKED_SAYS, 3]);
+    assert.match(low[2], /116 123/);
     assert.equal(paperOf({ from: { what: 'question' }, topic: 'food', facts: 'passed' }), null);
     assert.deepEqual(paperOf({ from: { what: 'question' }, topic: 'food', facts: 'passed' }, null, { made: 'home' }), { says: null, page: null, unchecked: false, moment: 'home' }, 'though its facts are known to stand');
   });

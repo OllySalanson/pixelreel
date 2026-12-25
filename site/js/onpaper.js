@@ -19,7 +19,7 @@ function cardOf(sent, place) {
 }
 
 /**
- * The lines under a printed reel's name, each { words, name } with the class it has: who to ring, that nobody has checked its facts, and the official page with its address written out, as a link on
+ * The lines under a printed reel's name, each { words, name } with the class it has: that nobody has checked its facts, who to ring, and the official page with its address written out, as a link on
  * paper cannot be pressed. `raw` is the reel as play.json gives it, and `playful` whether it is one of the site's own. Where the card for a danger is there, "Nobody has checked this reel yet" is not, as on the page: people with a pain in the chest doubted the 999 over it.
  */
 export function paperLines(paper, raw = null, place = ANYWHERE, playful = false) {
@@ -29,8 +29,8 @@ export function paperLines(paper, raw = null, place = ANYWHERE, playful = false)
   const { words, rung } = cardOf(sent, place), all = sent.ringsAll, { first, rings, then } = !all && paper.says && !rungAlready(paper, rung, emergencyNumber(place)) ? ringParts(paper.says) : { first: '', rings: [], then: '' };
   const help = [first, ...rings.map(({ ring, why }) => stopped(`${ring} ${why}`.trim())), then].filter(Boolean).join(' ');
   return [
+    ...(paper.unchecked && !all ? [{ words: UNCHECKED_SAYS, name: 'sheet-unchecked' }] : []),   // on the line that says where it came from (site.css), so that seven scenes are still one sheet
     ...[help, words].filter(Boolean).map((line) => ({ words: line, name: 'sheet-ring' })),
-    ...(paper.unchecked && !all ? [{ words: UNCHECKED_SAYS, name: 'sheet-unchecked' }] : []),
     ...(paper.page ? [{ words: `${OFFICIAL_SAYS} ${officialName(paper.page)}. ${paper.page.url}`, name: 'sheet-page' }] : [])
   ];
 }
