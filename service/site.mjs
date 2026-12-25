@@ -511,6 +511,13 @@ const PLAY_ICON = '<svg class="ico" viewBox="0 0 7 8" shape-rendering="crispEdge
  */
 export const STOP_WORDS = 'Stop and change my question';
 
+/** `name` broken where its two lines come out nearest as wide as each other, by how wide its letters are, as near as that needs: the narrowest it goes on two lines in (`.cap-two`, site.css). */
+export function inTwoLines(name) {
+  const words = name.trim().split(/\s+/), wide = (line) => [...line].reduce((sum, letter) => sum + (/[iIl1.,:;'!|\u2019]/.test(letter) ? 0.6 : /[mwMW]/.test(letter) ? 1.4 : 1), 0);
+  const lines = words.map((_, n) => [words.slice(0, n).join(' '), words.slice(n).join(' ')]);
+  return lines.sort((a, b) => Math.max(...a.map(wide)) - Math.max(...b.map(wide)))[0].filter(Boolean).join('\n');
+}
+
 export function playerHtml(name = null, { titleHtml = null, waiting = null, held = [], long = null, longest = null, off = Boolean(waiting), reel = name ? JSON.parse(readFileSync(new URL(`../reels/${name}/reel.json`, import.meta.url), 'utf8')) : null } = {}) {
   const title = titleHtml ?? escapeHtml(reel?.title ?? 'A pixel reel');
   const own = waiting ? null : reel?.intro ?? INTRO;
@@ -532,7 +539,7 @@ export function playerHtml(name = null, { titleHtml = null, waiting = null, held
     <p class="reel-time" aria-hidden="true"></p>
     <div class="reel-words" aria-hidden="true"><p class="on"${loud ? ' data-loud' : ''}>${loud ? inTwo(own) : intro}</p>${(reel?.scenes ?? []).map((scene) => `<p>${escapeHtml(scene.caption ?? '')}</p>`).join('')}${(waiting ? waitRoom(waiting.who) : []).map((html) => `<p data-wait>${html}</p>`).join('')}${held.map((words) => `<p data-held>${escapeHtml(words)}</p>`).join('')}${loud ? `<p data-hush>${inTwo(HUSHED)}</p>` : ''}</div>${waiting ? `
     <button class="reel-stop" type="button" hidden>${STOP_WORDS}</button>` : ''}${longest?.name ? `
-    <div class="cap-room" aria-hidden="true"><span class="cap-name">${escapeHtml(longest.name)}</span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(ROOM)}</span></div>` : ''}
+    <div class="cap-room" aria-hidden="true"><span class="cap-name"><span class="cap-two">${escapeHtml(inTwoLines(longest.name))}</span><span class="cap-all">${escapeHtml(longest.name)}</span></span><span class="cap-time">${escapeHtml(longest.time)}</span><span class="cap-words">${escapeHtml(ROOM)}</span></div>` : ''}
   </div>
   <p class="sr-only reel-live" aria-live="polite"></p>
   <div class="reel-keys">
