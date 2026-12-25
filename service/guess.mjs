@@ -14,20 +14,20 @@ export const LABEL_MOST = 18;
 /**
  * Each question, word for word as the site asks it (TRY_MORE, TRY_KEPT in site.mjs): `about`, the picture that says what it is about; `of`, the
  * three, each the bank's own name for its picture (aFewOf in bank.mjs finds it by no other), its label, and how the verdict says it ("Not the mice. It was the bacteria.", or a sentence of its
- * own); `did`, which of them did it, counted from 0, and `it` where "It was" does not say it well; and `proof`, a word the reel's first line must have, which is the line that says the answer.
+ * own); `did`, which of them did it, counted from 0, and `it` where "It was" does not say it well, or says for sure what the reel says is only thought to be so; and `proof`, a word the reel's first line must have, which is the line that says the answer.
  */
 export const GUESSES = {
   'Why does popcorn pop?': { about: 'popcorn', of: [['bubble', 'The air', 'the air'], ['water drop', 'The water', 'the water'], ['cooking oil', 'The hot oil', 'the oil']], did: 1, proof: /water|steam/i },
   'Why do songs get stuck in your head?': { about: 'music', of: [['radio', 'The radio', 'the radio'], ['ear', 'Your ears', 'your ears'], ['brain', 'Your brain', 'your brain']], did: 2, proof: /brain/i },
   'Why do traffic jams come from nowhere?': { about: 'traffic jam', of: [['car', 'One driver braking', 'one driver braking'], ['road-cone', 'Roadworks', 'roadworks'], ['traffic light', 'A red light', 'a red light']], did: 0, proof: /brak/i },
-  'Why does toothpaste ruin orange juice?': { about: 'juice-glass', of: [['mint leaf', 'The mint', 'the mint'], ['toothbrush', 'The brush', 'the brush'], ['foam', 'The foam', 'the foam']], did: 2, proof: /sweet/i },
+  'Why does toothpaste ruin orange juice?': { about: 'juice-glass', of: [['mint leaf', 'The mint', 'the mint'], ['toothbrush', 'The brush', 'the brush'], ['foam', 'The foam', 'the foam']], did: 2, it: 'It was the foam, which dulls the sweet.', proof: /sweet/i },
   'How does noise-cancelling work?': { about: 'headphones', of: [['vacuum cleaner', 'A tiny hoover', 'a hoover'], ['speaker', 'More sound', 'more sound'], ['cotton wool', 'Cotton wool', 'cotton wool']], did: 1, proof: /second sound/i },
   'Why do stars twinkle?': { about: 'telescope', of: [['star', 'The star', 'the star'], ['eye', 'Your eyes', 'your eyes'], ['wind', 'The air', 'the air']], did: 2, proof: /\bair\b/i },
   "Why can't you tickle yourself?": { about: 'feather', of: [['brain', 'Your brain', 'your brain'], ['hand', 'Your fingers', 'your fingers'], ['foot', 'Your feet', 'your feet']], did: 0, proof: /brain/i },
   'Why do bananas ripen everything near them?': { about: 'banana', of: [['sun', 'The sunshine', 'the sunshine'], ['gas jar', 'A gas', 'a gas'], ['fruit-fly', 'The fruit flies', 'the flies']], did: 1, proof: /gas|ethylene/i },
   'How does a QR code still work when torn?': { about: 'qr code', of: [['photocopier', 'Spare data', 'spare data'], ['crystal ball', 'A lucky guess', 'a lucky guess'], ['sticky tape', 'Sticky tape', 'sticky tape']], did: 0, proof: /spare (?:copies|clues)/i },
   'Why do cables tangle themselves?': { about: 'cable', of: [['cat', 'The cat', 'the cat'], ['bolt', 'Static', 'static'], ['plug', 'A loose end', 'a loose end']], did: 2, proof: /loose end/i },
-  'Why do flamingos stand on one leg?': { about: 'flamingo', of: [['fish', 'Hiding from fish', 'hiding from fish'], ['scarf', 'Keeping warm', 'keeping warm'], ['plaster', 'A sore foot', 'a sore foot']], did: 1, proof: /warm|heat/i },
+  'Why do flamingos stand on one leg?': { about: 'flamingo', of: [['fish', 'Hiding from fish', 'hiding from fish'], ['scarf', 'Keeping warm', 'keeping warm'], ['plaster', 'A sore foot', 'a sore foot']], did: 1, it: 'It is probably to keep warm.', proof: /warm|heat/i },
   'How does a compass know where north is?': { about: 'compass', of: [['star', 'The North Star', 'the North Star'], ['sun', 'The Sun', 'the Sun'], ['earth', 'The Earth', 'the Earth']], did: 2, proof: /earth/i },
   'Why does turning it off and on again work?': { about: 'laptop', of: [['broom', 'A fresh start', 'a fresh start'], ['battery', 'New batteries', 'new batteries'], ['plug', 'Wiggling the plug', 'the plug']], did: 0, proof: /fresh|clears?/i },
   'How do the holes get into Swiss cheese?': { about: 'block-of-cheese', of: [['mouse', 'The mice', 'the mice'], ['drill', 'A drill', 'a drill'], ['bacterium', 'The bacteria', 'the bacteria']], did: 2, proof: /bacteria/i },
@@ -78,7 +78,7 @@ export const GUESSES = {
   'Why do wheels spin backwards in films?': { about: 'wheel', of: [['film camera', 'The camera', 'the camera'], ['road', 'The road', 'the road'], ['eye', 'Tired eyes', 'tired eyes']], did: 0, proof: /camera/i },
   'How does a toilet flush with no power?': { about: 'toilet', of: [['coiled-spring', 'A big spring', 'a spring'], ['battery', 'A hidden battery', 'a battery'], ['water drop', 'Falling water', 'falling water']], did: 2, proof: /water/i },
   'Why do cut apples go brown?': { about: 'apple', of: [['sun', 'Sunburn', 'sunburn'], ['wind', 'The air', 'the air'], ['worm', 'A worm', 'a worm']], did: 1, proof: /\bair\b/i },
-  'Why do zebras have stripes?': { about: 'zebra', of: [['fly', 'Biting flies', 'the flies'], ['zebra crossing', 'Road safety', 'road safety'], ['mirror', 'Showing off', 'showing off']], did: 0, proof: /flies/i },
+  'Why do zebras have stripes?': { about: 'zebra', of: [['fly', 'Biting flies', 'the flies'], ['zebra crossing', 'Road safety', 'road safety'], ['mirror', 'Showing off', 'showing off']], did: 0, it: 'It is probably the flies.', proof: /flies/i },
   'Why is February so short?': { about: 'calendar', of: [['crown', 'A greedy emperor', 'a greedy emperor'], ['snowflake', 'The cold', 'the cold'], ['cardboard-box', 'Leftover days', 'leftover days']], did: 2, proof: /left/i },
   'Why does cling film cling?': { about: 'cling film', of: [['hook', 'Little hooks', 'hooks'], ['chain', 'Tiny chains', 'tiny chains'], ['water drop', 'Damp hands', 'damp hands']], did: 1, proof: /chains/i }
 };
