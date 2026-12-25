@@ -251,6 +251,8 @@ const FIGURES = /^[#(]?(?:(?=[A-Za-z/.-]*\d)[A-Za-z\d]+(?:[/.-][A-Za-z\d]+)*|[A-
 /** What is made of figures and is nobody's number: a date however it is written, a year or a tax year, an amount (its £ is read as a letter now and then), the hours a line is open. */
 const DAY = '(?:0?[1-9]|[12]\\d|3[01])', NTH = '(?:0?[1-9]|1[0-2])', WHOLE = '(?:19|20)\\d\\d', NAMES = '(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*';
 const DATE = new RegExp(`^(?:${DAY}([ /.-])${NTH}\\1(?:${WHOLE}|\\d\\d)$|${DAY}(?:st|nd|rd|th)?[ /.-]?${NAMES}|${WHOLE}[/.-]${NTH}[/.-]${DAY}$)`, 'i'), YEAR = /^(?:19|20)\d\d(?:[/-](?:19|20)?\d\d)?$/, AMOUNT = /^[A-Z]?\d+(?:\.\d{3})*\.\d\d?[a-z]{0,2}$/i, HOURS = /^(?:(?:(?:[01]?\d|2[0-4])[.]?[0-5]\d|\d{1,2}(?:[.]\d\d)?(?:am|pm))(?:-(?=.)|$)){1,2}$/i;
+/** A line that says how a firm is to be paid: the sort code and account beside that are the firm's, and whoever pays needs them. */
+const PAID = /transfer|cheque|how (?:to|you(?: can)?) pay|ways to pay|\bpay(?:ing)? (?:us|by|to|into|online)\b|payable|\bbank:|by phone:|online:/i;
 /** What rings here, more than one of them, or from abroad; and `text`, as it is written, in America, or a short one to text. */
 const ringsHere = (bare) => /^(?:1800[12])?(?:0[1-9]\d{8,9}|0[58]00\d{4,6})+$|^00[1-9]\d{8,}$|^44\d{9,10}$/.test(bare);
 const rings = (text, bare) => ringsHere(bare) || /^(?:1[ .-])?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}$/.test(text) || /^[678]\d{4}$/.test(bare);
@@ -357,11 +359,12 @@ export function whoseOf(lines) {
     const its = bare(line.text.slice(from, to));
     if (its.length > 5 && /\d{4}/.test(its)) known.add(its);
   };
+  const sorts = all.some(({ text }) => PAID.test(text)) ? all.filter(({ text }) => /sort code/i.test(text)) : [], firms = (line) => sorts.some((one) => { const down = line.bottom - one.bottom; return down > -line.em * 0.7 && down < line.em * 2.6; });
   const rest = all.filter((line) => !taken.has(line)), free = read.filter((line) => !taken.has(line));
   for (const line of rest) {
     for (let from = 0; from < line.text.length; from = line.text.indexOf(' ', from) + 1 || line.text.length) {
       const [said = ''] = OWN.exec(line.text.slice(from).replace(/^\(/, ' ')) ?? [], to = from + said.length, after = line.text.slice(to);
-      if (!said || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
+      if (!said || (/sort|^[ (]*(?:bank )?account/i.test(said) && firms(line)) || (from && ((!COUNTED.test(said) && !BORN.test(said)) || (/^[ (]*(?:numbers?|no|ref(?:erence)?)\b/i.test(said) && !/[.,;:(] ?$/.test(line.text.slice(0, from)))))) continue;
       const n = ownNumber(after, said);
       if (n) part(line, to, to + n);
       else if (!from && !after) {
