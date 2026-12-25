@@ -146,7 +146,9 @@ wrong:
    passed on that commit (it waits up to 20 minutes for CI still running, and up to 15 while
    GitHub turns us away for asking too often). An unmerged or red
    commit is never deployed.
-2. It waits for any other build of the service to finish, so two deploys never overlap.
+2. It waits for any other build of the service to finish. Two deploys can still be on their way at once, one building as
+   the other goes live, so it asks live once more just before step 4, and stops where live has a commit that main did not
+   have when this one began: else the older of the two could land on top of the newer.
 3. It starts building the site's image ("The image, in two", below). While that builds it backs up
    Message in a Bottle's notes, and stops if one is already lost ("Keeping the notes safe", below).
 4. It runs `gcloud run deploy pixelreel --image <what was built> --region europe-west1
@@ -218,7 +220,9 @@ When something goes wrong:
   `gcloud builds describe <id> --region europe-west1 --format="value(results.images[0].name,results.images[0].digest)"`,
   then `gcloud run deploy pixelreel --image <name>@<digest> --region europe-west1 --project pixelreel-515501 --quiet`
   and `npm run live-check -- --commit <sha>`. That keeps every setting too.
-- **The live check fails**: the earlier revision is still there, and the deploy names it. Put it
+- **The live check fails**, or a check could not be made: the earlier revision is still there, and the deploy's last line
+  names it, whatever it was that went wrong. Look at the site first: where only the connection of whoever deploys died, it
+  is live and well, and `npm run live-check` says so. Else put the earlier one
   back with `npm run rollback -- <earlier revision>` (`scripts/rollback.mjs`; `npm run rollback`
   alone lists the latest revisions, the one serving and those too old). A deploy after a rollback
   gets no traffic until `npm run rollback -- --latest` sends it there, so put main right, deploy,

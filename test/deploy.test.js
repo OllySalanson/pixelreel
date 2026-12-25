@@ -5,7 +5,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { askGitHub, changedSettings, settingsOf } from '../scripts/deploy.mjs';
+import { askGitHub, changedSettings, notOver, servedCommit, settingsOf, wayBack } from '../scripts/deploy.mjs';
 import { main as rollback, numberOf, tooOld } from '../scripts/rollback.mjs';
 import { keptNote, liveCheck, openPage, steady, wwwFault } from '../scripts/live-check.mjs';
 import { createService, properHome } from '../service/server.mjs';
@@ -175,6 +175,30 @@ describe('a request that does not get through', () => {
     const fetch = steady(async () => { asked++; return { ok: false, status: 500 }; }, { gap: 0 });
     assert.equal((await fetch('https://pixelreel.example/mcp')).status, 500);
     assert.equal(asked, 1);
+  });
+});
+
+describe('a release beside another, and one that goes wrong', () => {
+  const holds = (one, other) => [['old', 'mine'], ['older', 'mine'], ['mine', 'newer']].some(([a, b]) => a === one && b === other);
+
+  it('never goes over a version it has not got in it: the newer of two may have landed first', () => {
+    assert.match(notOver('newer', 'mine', holds), /live serves newer, which mine has not got in it.*Start again from main/);
+    for (const serves of ['old', 'older', 'mine']) assert.equal(notOver(serves, 'mine', holds), null, `over ${serves}, which it has, or one gone back to`);
+  });
+
+  it('goes out where live says nothing: it may be what puts the site right', async () => {
+    const says = (answer) => servedCommit({ service: 'https://x', fetch: async (url) => { assert.equal(url, 'https://x/version'); return answer(); } });
+    assert.equal(await says(() => Response.json({ commit: 'old' })), 'old');
+    for (const answer of [() => { throw new Error('other side closed'); }, () => new Response('Service Unavailable', { status: 503 }), () => Response.json({})]) {
+      const serves = await says(answer);
+      assert.deepEqual([serves, notOver(serves, 'mine', holds)], [null, null]);
+    }
+  });
+
+  it('says how to go back to the revision before, known or not which serves now, and nothing where that one still serves', () => {
+    assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00010-def'), 'To put back the revision that served before: npm run rollback -- pixelreel-00009-abc');
+    assert.match(wayBack('pixelreel-00009-abc', null), /rollback -- pixelreel-00009-abc$/);
+    assert.deepEqual([wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc'), wayBack(undefined, 'pixelreel-00010-def')], [null, null]);
   });
 });
 
