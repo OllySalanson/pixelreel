@@ -89,7 +89,8 @@
     } catch {
       // none kept
     }
-    if (chosen) delete root.dataset.paperFrom;
+    // or it was, on a device with nowhere to keep it: it lasts until the page is closed
+    if (chosen || (root.dataset.paper && !root.dataset.paperFrom)) delete root.dataset.paperFrom;
     else if (dark?.matches || darkened) Object.assign(root.dataset, { paper: 'night', paperFrom: 'phone' });
     else if (root.dataset.paperFrom) { delete root.dataset.paper; delete root.dataset.paperFrom; }
   };
