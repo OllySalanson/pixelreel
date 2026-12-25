@@ -41,7 +41,8 @@ async function logoFrom(file) {
     reader.onerror = () => fail(reader.error);
     reader.readAsDataURL(file);
   }));
-  const size = Math.min(1, ENDING_MOST.width / whole.naturalWidth, ENDING_MOST.height / whole.naturalHeight);
+  // drawn as big as it may be where it is a drawing in lines, whatever size it says it is: one of 24 by 24 was blurred in the video (25 Dec 2026)
+  const size = Math.min(file.type === 'image/svg+xml' ? Infinity : 1, ENDING_MOST.width / whole.naturalWidth, ENDING_MOST.height / whole.naturalHeight);
   const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
   canvas.width = Math.max(1, Math.round(whole.naturalWidth * size));
   canvas.height = Math.max(1, Math.round(whole.naturalHeight * size));

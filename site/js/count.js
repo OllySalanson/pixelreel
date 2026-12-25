@@ -26,10 +26,12 @@ const isReelId = (name) => typeof name === 'string' && /^[A-Za-z0-9_-]{22}$/.tes
 
 /**
  * Where Google may be told cookies are not to be used for counting without asking first
- * (the EU, the rest of the EEA and Switzerland): there only cookieless pings are sent. The
- * site asks nobody, so visitors there are counted without cookies, as Google's consent mode does.
+ * (the EU, the rest of the EEA and Switzerland: the privacy page names them): there only cookieless pings are sent. The
+ * site asks nobody, so visitors there are counted without cookies, as Google's consent mode does. Google goes by the internet
+ * address, and we go by the device too (askFirst, place.js): a laptop in Berlin on its office's line in London had the cookie (25 Dec 2026).
  */
-export const ASK_FIRST = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'CH'];
+export const ASK_FIRST = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'CH',
+  'AX', 'GP', 'MQ', 'GF', 'RE', 'YT', 'MF', 'SJ'];   // and what the EU has a long way off, or by itself: a country's own code to Google
 
 /**
  * The parts of Google's script that may not run here, by its own names for them. They count by themselves what nobody here asked for, as
@@ -147,8 +149,13 @@ export function count(name, params = {}) {
   });
 }
 
-/** Makes `id` (a made reel's) counted as made only once on this device, however often its page is opened. True the first time. */
+/** Whether the device is where the law wants somebody asked first (askFirst, place.js, which asks this file and so is handed in): nothing is kept on it only for counting. */
+let asksFirst = () => false;
+
+/** Makes `id` (a made reel's) counted as made only once on this device, however often its page is opened. True the first time; never, and nothing kept, on a device that is not to be counted. */
 export function firstTime(id) {
+  const { globalPrivacyControl: gpc, doNotTrack: dnt } = globalThis.navigator ?? {};
+  if (asksFirst() || countedOff() || !mayCount({ gpc, dnt })) return false;
   try {
     const seen = JSON.parse(localStorage.getItem('pixelreel-counted') ?? '[]');
     if (!Array.isArray(seen) || seen.includes(id)) return false;
@@ -159,9 +166,12 @@ export function firstTime(id) {
   }
 }
 
+/** Takes the list of what this device was counted for off it: where it is not to be counted, or no more, it is kept for nothing. */
+export function dropCounted() { try { localStorage.removeItem('pixelreel-counted'); } catch { /* nothing is kept here */ } }
+
 /** Reel `id` was deleted: nothing on this device names it any more. */
 export function forgetCounted(id) {
-  try { localStorage.setItem('pixelreel-counted', JSON.stringify(JSON.parse(localStorage.getItem('pixelreel-counted') ?? '[]').filter((one) => one !== id))); } catch { /* nothing is kept here */ }
+  try { const seen = localStorage.getItem('pixelreel-counted'); if (seen) localStorage.setItem('pixelreel-counted', JSON.stringify(JSON.parse(seen).filter((one) => one !== id))); } catch { /* nothing is kept here */ }
 }
 
 const ours = () => { try { return Boolean(localStorage.getItem(OURS)); } catch { return false; } };
@@ -187,32 +197,47 @@ function forget() {
   for (const name of googles(document.cookie)) for (const domain of domains) document.cookie = `${name}=; path=/; max-age=0${domain}`;
 }
 
-/** The switch in Easier reading: shown only where visits are counted, by Google (`id`) or the site itself (came.js), and it is the visitor's to keep. */
+/**
+ * The switch in Easier reading: shown only where visits are counted, by Google (`id`) or the site itself (came.js), and it is the visitor's to keep. Off is off in every
+ * tab they have open, and on a page Back brings back: another went on telling Google, and its switch said On (25 Dec 2026).
+ */
 function startSwitch(id) {
   const part = document.querySelector('[data-needs-count]');
   if (!part) return;
   part.hidden = false;
-  const tick = () => { const on = part.querySelector(`input[name="count"][value="${countedOff() ? 'off' : 'on'}"]`); if (on) on.checked = true; };
-  tick();
-  part.addEventListener('change', (e) => {
-    if (e.target.name !== 'count') return;
-    const off = e.target.value === 'off';
-    try { if (off) localStorage.setItem(COUNT_OFF, 'off'); else localStorage.removeItem(COUNT_OFF); } catch { /* it lasts until the page is closed */ }
+  let kept = countedOff();
+  const tick = (off) => { const on = part.querySelector(`input[name="count"][value="${off ? 'off' : 'on'}"]`); if (on) on.checked = true; };
+  tick(kept);
+  const stops = (off) => {
     if (!id) return;
     window[`ga-disable-${id}`] = off;
     if (off) { counting = null; forget(); }
     else if (!counting) begin(id);
+  };
+  part.addEventListener('change', (e) => {
+    if (e.target.name !== 'count') return;
+    const off = e.target.value === 'off';
+    try { if (off) localStorage.setItem(COUNT_OFF, 'off'); else localStorage.removeItem(COUNT_OFF); } catch { /* it lasts until the page is closed */ }
+    if (off) { dropCounted(); try { localStorage.removeItem('pixelreel-came'); } catch { /* nothing is kept here */ } }   // the site's own list (CAME, came.js)
+    kept = countedOff();
+    stops(off);
   });
+  // only what has changed since it was last read here: a browser that keeps nothing has nothing to say, and would have been counted again
+  const follow = () => { if (countedOff() === kept) return; kept = !kept; tick(kept); stops(kept); };
+  addEventListener('storage', (e) => { if (e.key === COUNT_OFF) follow(); });   // never as everything kept here is cleared, with no name: a page that was told Off stays off until it is loaded again
+  addEventListener('pageshow', (e) => { if (e.persisted) follow(); });
 }
 
 /** Starts counting this page: what Google may do first, then the page itself, then Google's script once the page has loaded. */
 function begin(id) {
   counting = { id };
+  const cookie = !asksFirst();
+  if (!cookie) forget();   // from before they were there
   window[`ga-disable-${id}`] = false;
   (window.dataLayer = window.dataLayer || []).push({ 'gtm.blocklist': GOOGLE_NOT });
   const no = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
   gtag('consent', 'default', { ...no, analytics_storage: 'denied', region: ASK_FIRST });
-  gtag('consent', 'default', { ...no, analytics_storage: 'granted' });
+  gtag('consent', 'default', { ...no, analytics_storage: cookie ? 'granted' : 'denied' });
   gtag('set', 'ads_data_redaction', true);
   // for every event on the page, not only the first: a made reel's page changes its own title once the reel has one
   gtag('set', { page_location: placeOf(location.href), page_title: titleOf(location.pathname, document.title), page_referrer: referrerOf(document.referrer, location.origin) });
@@ -224,8 +249,10 @@ function begin(id) {
   if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
 }
 
-/** Wakes counting on a page that asks for it, and the events counted on every page: reels played to the end, and presses on the ways to make one or add Pixel Reel to Claude. */
-export function startCounting() {
+/** Wakes counting on a page that asks for it, and the events counted on every page: reels played to the end, and presses on the ways to make one or add Pixel Reel to Claude. `ask` is askFirst (place.js). */
+export function startCounting(ask = () => false) {
+  asksFirst = ask;
+  if (ask() || countedOff()) dropCounted();
   const id = isMeasurement(root().dataset.count) ? root().dataset.count : null;
   if (!id && root().dataset.came === undefined) return;
   // a browser that asks every site not to track it is not counted, and has nothing to switch

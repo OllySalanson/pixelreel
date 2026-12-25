@@ -208,7 +208,7 @@ export class KeepAwake {
           // it has the processor while one of those before is open still: so none is let go of, and no more are asked for
           if (!this.gone) this.log('keep awake: a newer copy has taken over, so this one hands on what it has in hand');
           this.gone = true;
-          this.going = this.replaced().finally(() => { this.going = this.holding = null; this.#changed(); });
+          this.going = this.replaced().finally(() => { this.going = this.holding = null; for (const one of this.open) if (one.late) setTimeout(one.end, this.longest); this.#changed(); });
           this.#changed();
           return;
         }
@@ -242,14 +242,17 @@ export class KeepAwake {
     req.resume();
     const mine = req.headers['x-reel-awake'] === this.id;
     if (!mine || this.stopped) { res.writeHead(mine ? 503 : 404, { 'cache-control': 'no-store', ...(!mine && this.#replaces(req.headers['x-reel-awake-copy']) ? { 'x-reel-awake': 'newer' } : {}) }).end(); return; }
-    const end = () => { if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); };
-    const timer = setTimeout(end, this.longest);
-    const one = { end };
+    const end = () => { one.over = true; if (!res.writableEnded) res.writeHead(200, { 'cache-control': 'no-store' }).end(); };
+    // never the last one open while there is work: a processor kept busy for longer than one is held had each end in the same moment, before the next could be sent, and stopped (25 Dec 2026)
+    const timer = setTimeout(() => { if (this.gone || !this.#left().length || [...this.open].some((other) => other !== one && !other.over)) end(); else one.late = true; }, this.longest);
+    const one = { end, late: false, over: false };
+    for (const before of this.open) if (before.late) before.end();   // held past its time until this one came
     this.open.add(one);
     if (this.gone && !this.going) { this.gone = false; this.restored?.(); }
     this.taken++;
     res.once('close', () => { clearTimeout(timer); this.open.delete(one); });
     this.#changed();
+    this.#look();   // one that comes where nothing is held for is let go of with the work, as any other is
   }
 
   /**

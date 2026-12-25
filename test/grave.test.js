@@ -692,3 +692,14 @@ it('changes none of the site\'s own reels', () => {
     for (const s of raw.scenes) for (const th of [...(s.picture?.things ?? []), ...(s.picture?.items ?? [])]) if (['man', 'woman', 'person', 'boy', 'girl', 'baby', 'older-man', 'older-woman'].includes(th?.is ?? th?.icon)) assert.equal(named(th.label), false, `${name}: ${th.label}`);
   }
 });
+
+it('holds nobody up over one very long word, or a very long number', () => {
+  const spent = () => { const { user, system } = process.cpuUsage(); return (user + system) / 1000; };
+  for (const say of ['A'.repeat(19_000), '\u5b57'.repeat(19_000), 'a-'.repeat(9_500), '1,'.repeat(9_500)]) {
+    const raw = { title: 'A letter', scenes: [{ title: 'One', caption: 'x', say, picture: { type: 'icons', items: [{ icon: 'woman', label: 'Ann' }] } }] }, before = spent();
+    namesOf(raw)('Ann');
+    moods(raw);
+    const took = Math.round(spent() - before);
+    assert.ok(took < 700, `${say.slice(0, 6)}... took ${took} ms`);   // 160 at most, and 1,300 to 11,000 before (25 Dec 2026)
+  }
+});

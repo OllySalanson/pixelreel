@@ -2,7 +2,7 @@
 // are told of, and how. Its script (site/js/owner.js) puts in what they chose, and joins this phone or computer. `picture(name, scale)` is spriteSvg of an everyday
 // icon, as member.mjs is given it.
 import { EVENING, KINDS, whenOf } from './owner.mjs';
-import { MAILS_A_DAY, MAILS_NEAR } from './accounts.mjs';
+import { MAILS_A_DAY, mailsNear } from './accounts.mjs';
 import { GAP_MOST } from './numbers.mjs';
 
 const WHEN = { each: 'Each time', day: 'Once a day', off: 'Off' };
@@ -36,12 +36,13 @@ export const rangeHtml = () => `<fieldset class="pick owner-range"><legend class
 const tableHtml = (id, heads) => `<div class="owner-wide"><table class="owner-table" id="${id}"><thead><tr>${heads.map((head) => `<th scope="col">${head}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`;
 
 /** Who came, what they made, what it earned and cost, where they stopped on the way, what was behind it, whether a sent reel brings anybody, which place and which link brings people who pay, how far they get in the shop, and whether they come back: for today, 7 days or 30. */
-export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role="status"></p>
+export const numbersHtml = ({ mails = MAILS_A_DAY } = {}) => `<p class="account-says" id="numbers-lost" role="status"></p>
     <div class="owner-numbers" id="numbers" hidden>
     <ul class="owner-row owner-four">${numberHtml('came', 'People who came')}${numberHtml('reels', 'Reels made')}${numberHtml('joined', 'New accounts')}${numberHtml('paying', 'Paying now', { line: false })}
     </ul>
     <ul class="owner-row owner-money">${numberHtml('taken', 'Money in')}${numberHtml('spent', 'What reels cost')}${numberHtml('left', 'What is left', { line: false })}
     </ul>
+    <p class="you-small">Money you give back is not taken off.</p>
     <section class="you-card owner-way" aria-labelledby="owner-way-title">
       <h2 id="owner-way-title">How far they got</h2>
       <ol id="owner-way"></ol>
@@ -117,7 +118,7 @@ export const numbersHtml = () => `<p class="account-says" id="numbers-lost" role
       <h2 id="owner-mails-title">Are there enough emails?</h2>
       <p class="owner-answer" id="mails-says"></p>
       <span class="owner-line" id="line-mails" aria-hidden="true"></span>
-      <p class="you-small">The last ${GAP_MOST} days. Emails that come to you count too. Once ${MAILS_A_DAY} have gone, new people can only join with Google until the next day. You get an alert at ${MAILS_NEAR.join(' and at ')}: if those come often, it is time for the bigger email plan.</p>
+      <p class="you-small">The last ${GAP_MOST} days. Emails that come to you count too. Once ${mails.toLocaleString('en-GB')} have gone, new people can only join with Google until the next day. You get an alert at ${mailsNear(mails).map((many) => many.toLocaleString('en-GB')).join(' and at ')}: if those come often, it is time for the bigger email plan.</p>
       <h3 id="owner-letters-title">What became of them</h3>
       <p class="owner-answer" id="letters-says"></p>
       ${tableHtml('owner-letters', ['Email', 'Sent', 'Arrived', 'Came back', 'Used'])}

@@ -2,19 +2,11 @@
 // where there is a till), which emails they are sent, their newest reels, signing out, and the way to delete the account (delete.js). What it says of
 // the numbers is on it before it is first drawn (leftHere in door.js, boot.js); who is signed in is asked for as it opens, and
 // kept nowhere on the device. door.js brings this in, and gives it `door` (startDoor).
-import { COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
+import { addressBits, COMPANIES, DOOR_LOST_SAYS, ELSEWHERE_SAYS } from './door.js';
 import { MINE_TOGETHER, mineStorage, readMine, unreached } from './mine.js';
 import { reach } from './older.js';
 import { restsOn } from './onepress.js';
 import { toStop } from './stored.js';
-
-/** An email address to put on the page: too long for its line, it breaks after its @, and before a dot where that is not enough, not in the middle of a word. */
-function addressBits(email) {
-  const at = email.lastIndexOf('@') + 1, where = document.createElement('span');
-  const parts = (words) => (words.match(/\.?[^.]+|\./g) ?? []).flatMap((bit, n) => (n ? [document.createElement('wbr'), bit] : [bit]));
-  where.className = 'whole'; where.append(...parts(email.slice(at)));
-  return [...parts(email.slice(0, at)), where];
-}
 
 /** How they sign in, in words: "with Google", or by the number emailed to them. */
 export const waySays = (via) => (Object.hasOwn(COMPANIES, via) ? `with ${COMPANIES[via]}` : 'by email');

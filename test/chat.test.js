@@ -71,8 +71,8 @@ describe('the presses on Add to Claude', () => {
   it('says at the very top, on a phone, that it is added on a computer, with the key that sends the page to one', () => {
     // four strangers in four on a phone pressed Add it to Claude there, and were told of a computer three screens down (24 Dec 2026)
     const top = main.slice(0, main.indexOf('class="long"'));
-    assert.match(top, /<p data-not-phone><a class="btn btn-gold btn-big" href="https:\/\/claude\.ai\/customize\/connectors\?[^"]+" target="_blank" rel="noopener">Add it to Claude<\/a><\/p>/);
-    assert.match(top, /<div class="add-phone" data-on-phone hidden>\s*<p>You add it on a computer, once\. Then it works in the Claude app on your phone too\.<\/p>\s*<button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude"/);
+    assert.match(top, /<div class="add-now" data-not-phone>\s*<a class="btn btn-gold btn-big" href="https:\/\/claude\.ai\/customize\/connectors\?[^"]+" target="_blank" rel="noopener">Add it to Claude<\/a>/);
+    assert.match(top, /<div class="add-phone" data-on-phone hidden>\s*<p>Claude is an AI you talk to\. You add Pixel Reel to it on a computer, once\. Then it works in the Claude app on your phone too\.<\/p>\s*<button class="btn btn-gold btn-big" type="button" data-send="Add Pixel Reel to Claude"/);
   });
 
   it('keeps the presses for the computer they are pressed on, and offers a phone a reel with no computer at all', () => {
@@ -81,8 +81,10 @@ describe('the presses on Add to Claude', () => {
     assert.match(here, /id="claude-sent" role="status"><\/p>\s*<p class="add-none">No computer\? <a href="\/#make">Make a reel right here<\/a>\.<\/p>/);
   });
 
-  it('tells whoever has never used Claude that they need not, where a reel can be made on the site', () => {
-    assert.doesNotMatch(page, /Never used Claude/);
-    assert.match(here, /Never used Claude\? <a href="\/#make">Make a reel right here<\/a>\./);
+  it('says what Claude is beside the first key, and that whoever has never used it need not, where a reel can be made on the site', () => {
+    // two strangers read the whole page and were never told (25 Dec 2026)
+    const beside = (of) => of.slice(of.indexOf('class="add-now"'), of.indexOf('class="add-phone"'));
+    assert.match(beside(page), /<p>Claude is an AI you talk to\.<\/p>/);
+    assert.match(beside(here), /<p>Claude is an AI you talk to\. Never used it\? <a href="\/#make">Make a reel right here<\/a>\.<\/p>/);
   });
 });

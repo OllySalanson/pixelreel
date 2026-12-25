@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { deviceOf } from '../site/js/app.js';
-import { PESTER, PRESSES, pressOf, stepTo } from '../site/js/pocket.js';
+import { LETTERS, PESTER, PRESSES, pressOf, stepTo } from '../site/js/pocket.js';
 import { APPS, FIRST } from '../service/pocket.mjs';
 import { sitePage } from '../service/site.mjs';
 
@@ -40,9 +40,14 @@ describe('which button opens the way in, on the device in hand', () => {
     assert.deepEqual(android(') AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Mobile Safari/537.36'), { phone: 'android', way: 'more' });
     // Firefox makes no offer and has presses of its own: one of Chrome's three is not on it at all (24 Dec 2026)
     assert.deepEqual(which({ userAgent: 'Mozilla/5.0 (Android 16; Mobile; rv:149.0) Gecko/149.0 Firefox/149.0' }), { phone: 'android', way: 'fox' });
+    // nor are Chrome's the ones on a Samsung phone's own browser, which about one visitor in twenty with a phone comes with (25 Dec 2026)
+    assert.deepEqual(android(') AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'), { phone: 'android', way: 'samsung' });
     assert.match(css, /html\[data-way="fox"\] \.pocket-android \{ display: none; \}/, 'nor is there a big button there, which could do nothing');
     assert.match(css, /html\[data-way="more"\]\[data-inside\] :is\(\.pocket-android, \.in-safari, \.tap-more, /, 'the big button, which can do nothing there, is not shown');
-    assert.match(read('site/pages/app.html'), /<b class="in-safari">Safari<\/b><b class="in-chrome">Chrome<\/b> first/);
+    // "Open this page in Safari first" said neither how nor where, and none of the presses after it is there to press (25 Dec 2026)
+    assert.match(read('site/pages/app.html'), /<span>Open <b class="in-safari">Safari<\/b><b class="in-chrome">Chrome<\/b>\. Type <b>pixelreel\.pro<wbr>\/app<\/b><\/span>/);
+    assert.match(read('site/pages/app.html'), /<h2 id="how-title" data-not-app>/, 'on the home screen the list goes, and the words over it with it');
+    assert.match(read('site/pages/app.html'), /<dt>iPhone or iPad, in Chrome<\/dt>/, 'which has presses of its own over it, and was in no list');
   });
 
   it('tells the devices apart as the rest of the site does', () => {
@@ -63,11 +68,25 @@ describe('the presses', () => {
     .filter((one) => one.includes(`[data-way="${way}"]`) && !one.includes('[data-inside]')).flatMap((one) => [...one.matchAll(/\.(tap-[a-z]+)/g)].map(([, name]) => name));
 
   it('are shown on each phone as that phone has them, each with its button', () => {
-    assert.deepEqual(['lines', 'dots', 'square', 'more', 'fox'].map((way) => shown(way).sort()), [
-      ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut'], ['tap-add', 'tap-app', 'tap-fox', 'tap-further']
+    assert.deepEqual(['lines', 'dots', 'square', 'more', 'fox', 'samsung'].map((way) => shown(way).sort()), [
+      ['tap-add', 'tap-home', 'tap-lines', 'tap-share'], ['tap-add', 'tap-dots', 'tap-home', 'tap-share'], ['tap-add', 'tap-home', 'tap-share'], ['tap-install', 'tap-more', 'tap-shortcut'], ['tap-add', 'tap-app', 'tap-fox', 'tap-further'],
+      ['tap-add', 'tap-addpage', 'tap-three', 'tap-tohome']
     ]);
     for (const [, name, inside] of page.matchAll(/<li class="(tap-[a-z]+)"><span class="tap-key[^>]*>(<svg|[A-Z][a-z]+)/g)) assert.ok(inside, name);
     assert.match(css, /html:not\(\[data-phone="iphone"\], \[data-way="fox"\], \[data-by-hand\], \[data-inside\]\) :is\(\.taps, \.taps \+ \.pocket-try\) \{ display: none; \}/, 'an Android phone has one button, and these only where its browser makes no offer');
+  });
+
+  it('have the key over its words where there is no room beside it, or the address to type is in two pieces', () => {
+    assert.match(css, /\.pocket-way \{ container: pocket \/ inline-size;/);
+    assert.doesNotMatch(css, /\.taps \{[^}]*container/, 'a list as wide as what is in it has no width at all once it is asked how wide it is');
+    assert.match(css, /@container pocket \(max-width: 16rem\) \{ \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
+    assert.match(css, /@container pocket \(max-width: 19rem\) \{ html\[data-font="opendyslexic"\] \.taps > li \{ grid-template-columns: minmax\(0, 1fr\);/);
+  });
+
+  it('can be tried wherever they are what to press, and are gone once it is on the phone', () => {
+    // a Samsung phone's own presses were drawn for the phone on the page, and nothing on that phone led to them (25 Dec 2026)
+    assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-by-hand\]\) \.taps \+ \.pocket-try, html\[data-added\] :is\(\.taps-why, \.taps, \.taps \+ \.pocket-try\),/);
+    assert.match(page, /<\/ol>\s*<button class="pocket-try" type="button" data-practise>/);
   });
 
   it('can be tried on the drawn phone, which says each, with something there to press', () => {
@@ -86,25 +105,50 @@ describe('the presses', () => {
 
   it('are written down for every phone, for whoever has another, no scripts, or a sheet of paper', () => {
     const written = page.slice(page.indexOf('id="how"'));
-    for (const words of ['iPhone or iPad, in Safari', 'Add to Home Screen', 'Android phone, in Chrome', 'Install and create shortcut', 'Android phone, in Firefox', 'Add app to Home screen', 'Computer, in Chrome or Edge']) assert.ok(written.includes(words), words);
+    for (const words of ['iPhone or iPad, in Safari', 'Add to Home Screen', 'Android phone, in Chrome', 'Install and create shortcut', 'Samsung phone, in its own browser', 'Add page to', 'Android phone, in Firefox', 'Add app to Home screen', 'Computer, in Chrome or Edge']) assert.ok(written.includes(words), words);
     assert.match(css, /html:not\(\[data-phone\]\) \.pocket-way \{ display: none; \}/, 'with no scripts nothing says which phone it is, so these are all there is');
   });
 });
 
 describe('the phone that pesters', () => {
-  it('has the bank\'s picture on every app, and a gap between the weather and the bank', () => {
-    const names = APPS.map(([, name]) => name), at = names.indexOf('Pixel Reel');
-    assert.deepEqual([names[at - 1], names[at + 1]], ['Weather', 'Bank']);
-    assert.equal(at % 3, 1, 'all three in one row');
-    assert.equal((page.match(/<li(?: class="home-gap")?><button class="home-app"[^>]*><span class="home-tile"><svg /g) ?? []).length, 12);
+  const script = read('site/js/pocket.js');
+
+  it('has the bank\'s picture on every app, and the gym speaking as the page opens', () => {
+    assert.equal(APPS.length, 12);
+    assert.equal((page.match(/<li><button class="home-app"[^>]*><span class="home-tile"><svg /g) ?? []).length, 12);
     assert.match(page, /<p class="fone-says" aria-hidden="true"><b>Gym<\/b><span>You last opened this on 2 January\.<\/span><\/p>/);
     assert.equal(APPS[FIRST][1], 'Gym');
   });
 
-  it('has each pester in turn, Pixel Reel only to say that it does not', () => {
-    assert.deepEqual([...new Set(PESTER)].sort((a, b) => a - b), APPS.map((_, i) => i), 'everybody has a go');
-    PESTER.forEach((one, i) => assert.notEqual(one, PESTER[(i + 1) % PESTER.length], 'nobody twice running'));
-    assert.match(APPS.find(([, name]) => name === 'Pixel Reel')[2], /I never send these\./);
+  it('has each pester in turn, and gives each its last words, for whichever is thrown out', () => {
+    assert.deepEqual([...PESTER].sort((a, b) => a - b), APPS.map((_, i) => i), 'everybody has a go');
+    PESTER.forEach((one, i) => assert.ok(Math.abs(one - PESTER[(i + 1) % PESTER.length]) > 1, 'nobody beside the one before'));
+    for (const [, name, sends, last] of APPS) {
+      assert.ok(last && last !== sends, name);
+      assert.ok(page.includes(`data-last="${last.replace(/"/g, '&quot;')}"`), name);
+    }
+  });
+
+  it('has two letters land, each with a screen of its own that says no more than is said of it', () => {
+    assert.equal(LETTERS.length, 2);
+    LETTERS.forEach(({ says }, i) => {
+      const screen = page.match(new RegExp(`data-letter="${i}"[^>]*>[\\s\\S]*?<strong>([^]*?)</strong>`))[1].replace('<br>', ' ').replace('&nbsp;', ' ');
+      assert.ok(says.endsWith(screen), `${says} / ${screen}`);
+    });
+  });
+
+  it('says why before how on a phone that takes a few presses, with a button down to them', () => {
+    assert.ok(page.indexOf('class="fone"') < page.indexOf('id="do"'));
+    assert.match(page, /<p class="pocket-go" data-not-app><a class="btn btn-gold" href="#do">Put it on my home screen<\/a><\/p>/);
+    assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-inside\]\) \.fone-side \{ order: 3; /, 'where one button does it, the button is first');
+  });
+
+  it('asks nothing until a press is heard, waits for whoever looked away, and prints none of it', () => {
+    assert.match(css, /\.fone-over \{ visibility: hidden;/);
+    assert.match(script, /above\.classList\.add\('is-awake'\);/);
+    assert.match(script, /const here = \(\) => !waits \|\| \(seen && !document\.hidden\);/);
+    assert.match(css, /@media print \{ \.fone-side, \.pocket-go, \.pocket-way \{ display: none !important; \} \}/);
+    assert.match(css, /html:not\(\[data-app\]\):is\([^)]*\) \.pocket-go/, 'no button to a way in that the installed app hides');
   });
 
   it('is one stop for Tab, and the arrow keys go round it', () => {
@@ -114,9 +158,8 @@ describe('the phone that pesters', () => {
   });
 
   it('says nothing by itself to whoever listens, and keeps still where stillness is asked for', () => {
-    const script = read('site/js/pocket.js');
     assert.match(script, /if \(asked\) aloud\.textContent = /);
-    assert.match(script, /setInterval\(\(\) => \{ if \(seen && !trying && !document\.hidden && !calm\(\) && /);
-    assert.match(css, /html\[data-motion="off"\] \.fone \* \{ animation: none; \}\n@media \(prefers-reduced-motion: reduce\) \{ \.fone \* \{ animation: none; \} \}/);
+    assert.match(script, /if \(!seen \|\| trying \|\| document\.hidden \|\| calm\(\) \|\| phone\.classList\.contains\('has-it'\) \|\| /);
+    assert.match(css, /html\[data-motion="off"\] \.fone \*, html\[data-motion="off"\] \.fone \*::before, html\[data-motion="off"\] \.fone \*::after \{ animation: none; \}\n@media \(prefers-reduced-motion: reduce\) \{ html:not\(\[data-motion="on"\]\) \.fone \*, html:not\(\[data-motion="on"\]\) \.fone \*::before, html:not\(\[data-motion="on"\]\) \.fone \*::after \{ animation: none; \} \}/, 'unless Moving was chosen');
   });
 });

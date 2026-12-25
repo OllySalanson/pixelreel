@@ -49,6 +49,20 @@ const SEVERAL = 100;
  */
 export const mayName = ({ asked, made }, { typed = true } = {}) => isFine(made) && (asked || typed ? isFine(asked) : true);
 
+/**
+ * What the plain rules hear in `notes`, what a reel was asked for with: 'away' where that puts it on no list (goesAway), `given` or a question; 'heard' where it is anything else, the gentlest line (`talk`)
+ * or an eviction in a letter; or null. Read in turns with everybody else's (inTurns).
+ */
+export async function rulesHear(notes, given = false) {
+  let heard = null;
+  for (const words of [notes].flat()) {
+    const kind = await inTurns(readTrouble(words));
+    if (goesAway(kind, given) || callsNow(await inTurns(readEmergency(words)))) return 'away';
+    if (kind) heard = 'heard';
+  }
+  return heard;
+}
+
 /** Who a film's sentence is about: whoever is watching it. */
 const YOU = has('you|your|youre|youve|youd|yourself|(?:the|this) letter');
 /** What it says only might be, or of anybody: "if you're pregnant, tell the surgery", in a film of a blood test's letter. */
