@@ -8,7 +8,7 @@ import { LETTERS, written } from '../src/drawn.js';
 /** Each picture's scene: its title, how many seconds it goes on for before it rests, and what it shows. */
 export const SCENES = [
   { title: 'A letter', shows: letter, seconds: 5, say: 'Dear Sir or Madam, blah blah blah, blah blah, yours faithfully.' },
-  { title: 'Homework', shows: homework, seconds: 5, say: 'The cat is asleep on the homework again, and will not be moved.' },
+  { title: 'Homework', shows: homework, seconds: 5, say: 'The cat is lying on the volcano homework, and will not be moved.' },
   { title: 'Work', shows: work, seconds: 5, say: 'This is page one of four hundred and twelve, and it is due today.' },
   { title: 'Wonder', shows: wonder, seconds: 5, say: 'It is seven minutes past three at night, and you want to know why.' }
 ];
@@ -18,7 +18,7 @@ const RED = ['#94282c', '#d8433e', '#f28470'], YEL = ['#c07f1e', '#f2b632', '#ff
 const DEEP = ['#4a2a1a', '#6f4229', '#8d5a3a', '#a9744f'], WOOD = ['#5b351c', '#8a5530', '#a8703f', '#c08a54'];
 
 // letters and figures three wide and five high
-const GLYPH = { A: ['111', '101', '111', '101', '101'], B: ['110', '101', '110', '101', '110'], D: ['110', '101', '101', '101', '110'], E: ['111', '100', '110', '100', '111'], F: ['111', '100', '110', '100', '100'], G: ['111', '100', '101', '101', '111'], H: ['101', '101', '111', '101', '101'], L: ['100', '100', '100', '100', '111'], O: ['111', '101', '101', '101', '111'], P: ['111', '101', '111', '100', '100'], R: ['110', '101', '110', '101', '101'], Y: ['101', '101', '010', '010', '010'], X: ['101', '101', '010', '101', '101'], '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '111', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '111'], '=': ['000', '111', '000', '111', '000'] };
+const GLYPH = { A: ['111', '101', '111', '101', '101'], B: ['110', '101', '110', '101', '110'], D: ['110', '101', '101', '101', '110'], E: ['111', '100', '110', '100', '111'], F: ['111', '100', '110', '100', '100'], G: ['111', '100', '101', '101', '111'], H: ['101', '101', '111', '101', '101'], L: ['100', '100', '100', '100', '111'], O: ['111', '101', '101', '101', '111'], P: ['111', '101', '111', '100', '100'], R: ['110', '101', '110', '101', '101'], C: ['111', '100', '100', '100', '111'], N: ['110', '101', '101', '101', '101'], S: ['111', '100', '111', '001', '111'], V: ['101', '101', '101', '101', '010'], Y: ['101', '101', '010', '010', '010'], X: ['101', '101', '010', '101', '101'], '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'], '2': ['111', '001', '111', '100', '111'], '3': ['111', '001', '111', '001', '111'], '4': ['101', '101', '111', '001', '001'], '5': ['111', '100', '111', '001', '111'], '6': ['111', '100', '111', '101', '111'], '7': ['111', '001', '010', '010', '010'], '8': ['111', '101', '111', '101', '111'], '9': ['111', '101', '111', '001', '111'], '=': ['000', '111', '000', '111', '000'] };
 
 const ASK = ['.#####.', '##...##', '##...##', '....##.', '...##..', '...##..', '.......', '...##..', '...##..'];
 
@@ -55,32 +55,33 @@ function letter(t, px) {
   }
 }
 
-// 2. The sums, and who is lying on them
+// 2. A page all about volcanoes, and who is lying on it
 function homework(t, px) {
   const { rr, cap, write } = toolsOf(px), GR = ['#4b5061', '#737a8f', '#9aa2b5', '#c5cbd8'], breath = Math.sin(t * Math.PI * 4) > 0 ? 1 : 0;
-  px.rect(0, 0, 107, 61, WOOD[2]); for (let y = 6; y < 61; y += 13) px.rect(0, y, 107, 1, WOOD[1]); [[14, 11], [80, 3], [60, 29], [5, 46], [96, 38]].forEach(([x, y]) => px.rect(x, y, 6, 1, WOOD[3]));
-  // the exercise book, open, with what can be seen of it
-  px.outlined(() => px.poly([[3, 14], [104, 14], [107, 61], [0, 61]], '#fffaf0'), K);
-  for (let y = 20; y < 61; y += 7) px.rect(2, y, 103, 1, '#c9dcef'); px.rect(53, 14, 1, 47, '#d9cfbb'); px.rect(54, 14, 1, 47, '#efe6d3');
-  write('7X8=', 56, 16, '#3a57a8', 2);
-  // a pencil, given up
-  px.outlined(() => cap(84, 44, 1.6, 102, 25, 1.6, YEL[1]), K); px.line(85, 42, 101, 25, YEL[2], 1); px.outlined(() => px.ellipse(102.5, 24.5, 2, 2, '#f0a0a8'), K); px.outlined(() => px.poly([[82, 43], [85, 46], [80, 48]], '#f2c9a2'), K); px.rect(80, 47, 2, 2, K);
-  // the tail: it is the only thing about it that moves, and it moves over the sum
-  const wag = Math.sin(t * Math.PI * 4) * 6, tail = (r, c, dy = 0) => { cap(80, 50 + dy, r, 92, 46 + dy, r, c); cap(92, 46 + dy, r, 97 - wag * 0.35, 35 + dy, r * 0.95, c); cap(97 - wag * 0.35, 35 + dy, r * 0.95, 94 - wag, 26 + dy, r * 0.85, c); };
-  px.outlined(() => tail(3.6, GR[1]), K); tail(2.2, GR[2], -0.6);
-  // the cat, all of it
-  px.outlined(() => { px.ellipse(57, 45 - breath * 0.6, 30, 16.5 + breath * 0.6, GR[1]); px.ellipse(30, 38, 17, 14, GR[1]); px.poly([[15, 32], [15, 14], [27, 25]], GR[1]); px.poly([[45, 32], [44, 14], [32, 25]], GR[1]); }, K);
-  px.ellipse(56, 42 - breath * 0.6, 27, 12, GR[2]); px.ellipse(52, 36 - breath, 18, 5, GR[3]);
-  [[62, 30], [70, 32], [77, 36]].forEach(([x, y], i) => { px.line(x, y - breath, x + 2 + i, y + 9, GR[0], 2); });
-  px.ellipse(30, 37, 15, 12, GR[2]); px.poly([[17, 28], [17, 18], [24, 25]], '#e8a3a8'); px.poly([[43, 28], [42, 18], [36, 25]], '#e8a3a8');
-  [[27, 23], [30, 22], [33, 23]].forEach(([x, y]) => px.rect(x, y, 1, 5, GR[0]));
+  // the page, right up close, ruled, with its red margin
+  px.rect(0, 0, 107, 61, '#fffaf0'); for (let y = 15; y < 61; y += 7) px.rect(0, y, 107, 1, '#c9dcef'); px.rect(6, 0, 1, 61, '#f0a0a8');
+  write('VOLCANOES', 18, 3, '#3a57a8', 2);
+  // one of them, in felt pen, going off
+  const puff = (x, y, r) => { px.ellipse(x, y, r, r, '#b9c3d8'); }, up = (t * 12) % 4;
+  puff(79, 19 - up * 0.5, 2.6); puff(84, 18, 3); puff(89, 20 - up * 0.4, 2.4);
+  px.poly([[79, 25], [89, 25], [104, 52], [62, 52]], '#a8703f'); for (let i = 0; i < 7; i++) px.line(80 - i * 2.4, 27 + i * 3.4, 72 - i * 2, 50, '#8a5530', 1); for (let i = 0; i < 5; i++) px.line(89 + i * 2.6, 28 + i * 4.4, 94 + i * 2, 50, '#8a5530', 1);
+  px.poly([[79, 25], [89, 25], [91, 31], [95, 41], [90, 38], [87, 45], [84, 34], [80, 40], [77, 32]], RED[1]); px.line(82, 26, 82, 32, YEL[1], 1); px.line(87, 26, 89, 35, YEL[1], 1);
+  [[0, 77, 22], [1, 84, 24], [2, 91, 22]].forEach(([n, x, y]) => { const f = (t * 3 + n / 3) % 1; px.rect(R(x + (n - 1) * f * 9), R(y - Math.sin(f * Math.PI) * 9), 2, 2, n === 1 ? YEL[1] : RED[1]); });
+  // the cat, on the rest of it; its tail is all of it that moves, and it goes where it likes
+  const wag = R(Math.sin(t * Math.PI * 4) * 3), tail = (r, c, dy = 0) => { cap(70, 57 + dy, r, 86, 55 + dy, r, c); cap(86, 55 + dy, r, 97, 50 - wag + dy, r * 0.9, c); };
+  px.outlined(() => tail(3.4, GR[1]), K); tail(2, GR[2], -0.6);
+  px.outlined(() => { px.ellipse(51, 53 - breath * 0.6, 27, 14 + breath * 0.6, GR[1]); px.ellipse(30, 43, 17, 14, GR[1]); px.poly([[15, 37], [15, 19], [27, 30]], GR[1]); px.poly([[45, 37], [44, 19], [32, 30]], GR[1]); }, K);
+  px.ellipse(50, 50 - breath * 0.6, 24, 10, GR[2]); px.ellipse(52, 44 - breath, 15, 4, GR[3]);
+  [[57, 39], [64, 41], [70, 45]].forEach(([x, y], i) => { px.line(x, y - breath, x + 2 + i, y + 8, GR[0], 2); });
+  px.ellipse(30, 42, 15, 12, GR[2]); px.poly([[17, 33], [17, 23], [24, 30]], '#e8a3a8'); px.poly([[43, 33], [42, 23], [36, 30]], '#e8a3a8');
+  [[27, 28], [30, 27], [33, 28]].forEach(([x, y]) => px.rect(x, y, 1, 5, GR[0]));
   // a look that says no
-  const shut = t > 0.42 && t < 0.52, up = t > 0.6 ? 1 : 0;
-  for (const x of [23, 37]) { if (shut) px.rect(x - 4, 37, 8, 1, K); else { px.outlined(() => px.ellipse(x, 36.5, 3.6, 3, '#e6d15a'), K); px.rect(x - 1 + up, 34, 2, 6, K); px.rect(x - 5, 33, 10, 2, GR[1]); px.rect(x - 4, 34, 9, 1, K); } }
-  px.ellipse(30, 44, 7, 4.5, GR[3]); px.rect(28, 41, 4, 2, '#d77f88'); px.rect(29, 43, 2, 1, '#d77f88'); px.line(30, 44, 26, 46, K, 1); px.line(30, 44, 34, 46, K, 1);
-  [[14, 42, 4, 41], [14, 45, 4, 46], [46, 42, 55, 41], [46, 45, 55, 46]].forEach(([a, b, c, d]) => px.line(a, b, c, d, WH, 1));
-  // two paws over the edge of the page
-  [[24, 55], [44, 56]].forEach(([x, y]) => { px.outlined(() => rr(x - 7, y - 4, 14, 10, 4, GR[3]), K); px.rect(x - 2, y + 1, 1, 4, GR[1]); px.rect(x + 2, y + 1, 1, 4, GR[1]); });
+  const shut = t > 0.42 && t < 0.52, off = t > 0.6 ? 1 : 0;
+  for (const x of [23, 37]) { if (shut) px.rect(x - 4, 42, 8, 1, K); else { px.outlined(() => px.ellipse(x, 41.5, 3.6, 3, '#e6d15a'), K); px.rect(x - 1 + off, 39, 2, 6, K); px.rect(x - 5, 38, 10, 2, GR[1]); } }
+  px.ellipse(30, 49, 7, 4.5, GR[3]); px.rect(28, 46, 4, 2, '#d77f88'); px.rect(29, 48, 2, 1, '#d77f88'); px.line(30, 49, 26, 51, K, 1); px.line(30, 49, 34, 51, K, 1);
+  [[14, 47, 5, 46, GR[0]], [14, 50, 5, 51, GR[0]], [46, 47, 55, 46, WH], [46, 50, 55, 51, WH]].forEach(([a, b, c, d, of]) => px.line(a, b, c, d, of, 1));
+  // two paws, right on the page
+  [[22, 58], [42, 58]].forEach(([x, y]) => { px.outlined(() => rr(x - 7, y - 4, 14, 10, 4, GR[3]), K); px.rect(x - 2, y + 1, 1, 4, GR[1]); px.rect(x + 2, y + 1, 1, 4, GR[1]); });
 }
 
 // 3. A page of it, and how many there are
