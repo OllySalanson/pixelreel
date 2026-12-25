@@ -11,7 +11,7 @@
   cannot pay. The key goes to the box that asks more about it. Send it is under the reel, as it was.
 - **Words pasted in are not said to be "your writing".** A letter is somebody else's: "From the words you gave it."
 
-| What the picture shows: before, then now |
+| The reel of a council tax letter as it ends, before and now |
 | --- |
 | ![Four pictures of a reel's end. On a phone, before: a black picture that says That is your reel, with Make another, and Pay £84.10 by 14 January small under it. Now: the letter, its print too small to read, with a big yellow note on it that says Pay £84.10 by 14 January, and Ask about it under that. On a laptop, the same two, with Send it and Make another before](../../log/2026-12-25-a-letters-reel-ends-on-the-letter-e42f.jpg) |
 
