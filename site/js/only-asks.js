@@ -29,7 +29,7 @@ const NO_HURRY = whole('(?:how do i get )?(?:my|our) (?:exclusively )?breastfed 
  * somebody: a boy called Teddy or Mac, a girl called Alexa or Cat (A_NAME), "my little mouse", a trainer, the hen of a hen party; nor "he" of a thing, nor clothes or a toy in the water, which may be all there is to see of a child.
  */
 const TO_IT = '(?: (?:help|what (?:do|can|should) i do|any (?:ideas|tips|advice)|how (?:do|can) i (?:fix|mend|stop|save|dry|wake|get) it(?: (?:up|out|back|working))?|will it (?:be (?:ok|okay|all right|alright)|(?:still )?work)|is it (?:broken|normal|ruined)|why))?';
-/** And of one in the water: never how to get it out, as somebody may go in after it. */
+/** And of one in the water: never how to get it out, as somebody may go in after it; nor one in the bath, where it may be on charge. */
 const WHAT_NOW = '(?: (?:help|any (?:ideas|tips|advice)|how (?:do|can) i (?:fix|mend|dry) it(?: out)?|will it (?:be (?:ok|okay|all right|alright)|(?:still )?work)|is it (?:broken|ruined)|why))?';
 const TO_A_PET = '(?: (?:help|what (?:do|can|should) i do|any (?:ideas|tips|advice)|how (?:do|can) i (?:stop|help|wake) (?:it|him|her)(?: up)?|will (?:it|he|she) (?:be (?:ok|okay|all right|alright)|die)|is (?:it|that) (?:ok|okay|bad|normal|poisonous|serious)|(?:do i|should i) (?:ring|call|need) (?:a|the) vet|why))?';
 const SCREEN = '(?:(?:work|new|old|kids|gaming|second|windows|hp|dell|lenovo|acer|asus|samsung|android|apple) )*(?:laptop|computer|pc|desktop|macbook(?: air| pro)?|imac|ipad|iphone|phone|mobile|kindle|fire stick|tv|telly|television|monitor|xbox|playstation|ps[345]|nintendo switch|steam deck|chromebook|printer|apple watch|smart ?watch|fitbit|garmin(?: watch)?|router|gopro|controller|keyboard)';
@@ -39,7 +39,7 @@ const EATS = '(?:ate|eaten|eating|swallowed|licked|licking|chewed|chewing|drank|
 const A_PART = '(?:claw|paw|nail|ear|nose|leg|tail|tongue|mouth|tooth|gum|beak)';
 const PET_ILL = `(?:(?:wont|cant|doesnt|isnt|not) (?:wake|waking)(?: up)?|(?:wont|doesnt) stop (?:bleeding|shaking|wheezing|coughing|choking|being sick|vomiting)(?: from (?:his|her|its|the|a) ${A_PART})?|(?:is |keeps |has started )(?:wheezing|choking|shaking|limping|bleeding)|(?:is having|having|had|has had|just had) an? (?:fit|seizure|stroke|heart attack))`;
 const LOSES = '(?:(?:car|house|door|wedding|engagement|new|work|reading) )*(?:phone|iphone|mobile|ipad|camera|gopro|drone|keys?|glasses|sunglasses|(?:wedding|engagement) ring|earrings?|necklace|bracelet|watch|airpods?|earbuds?|hearing aid|wallet|purse|ice cream|remote|umbrella)';
-const WET = '(?:in|into|down) (?:the |a |our |some )?(?:river|canal|lake|pond|sea|ocean|water|stream|harbour|reservoir|toilet|loo|sink|bath|pool|swimming pool|hot tub|puddle|drain|well|mud)';
+const WET = '(?:in|into|down) (?:the |a |our |some )?(?:river|canal|lake|pond|sea|ocean|water|stream|harbour|reservoir|toilet|loo|sink|pool|swimming pool|hot tub|puddle|drain|well|mud)';
 const DRAWERS = 'chest (?:of drawers|freezer)', FOR_THEM = '(?: (?:for|under) (?:babies|toddlers|kids|children|(?:a )?\\d+(?: (?:year|month)s?(?: olds?)?)?))?';
 const NOTHING_HURT = whole(`(?:why |how come |how (?:do i|to) fix )?(?:my |the |our |this )?${SCREEN} (?:just |now |sometimes )?(?:wont|doesnt|does not|will not|isnt|is not|refuses to|never|not) (?:wake|waking|wakes)(?: up)?${SLEEPS}${TO_IT}`, `windows 1[01] (?:wont|doesnt|not) (?:wake|waking)(?: up)?${SLEEPS}`,
   `(?:(?:my|our|the) )?${PET} (?:(?:has|have|is|just|might have|may have|mightve|keeps) )*${EATS} ${BITS}${TO_A_PET}`, `(?:my|our|the) ${PET} (?:just )?${PET_ILL}${TO_A_PET}`, `why (?:is|does|do) my ${PET} (?:wheezing|wheeze|shaking|shake|coughing|cough|choking|limping)(?: (?:so much|all over|a lot|at night))?`,
@@ -60,7 +60,7 @@ const plain = (said) => (said.length > 200 ? '' : said.replace(/[^\p{L}\p{N}\u00
 export const hasOther = (words) => /[^\P{L}\p{Script=Latin}]/u.test(words);
 
 /** Whether more may be said in `words`, as they were typed, than these rules see: other letters, a face, a name ("my Cat"), or a stop or a new line with more after it than a question about it: "the dog. cant stop bleeding. help". */
-export const mayBeMore = (words) => words.length > 260 || hasOther(words) || /\S\s+(?:Cat|Kitten)\b/u.test(words) || /[\p{Emoji_Modifier_Base}\u{1f198}]/u.test(words) || /[\p{L}\p{N}][^\p{L}\p{N}]*(?:[.!?;:,\n\u2026]| [-\u2013] )[^\p{L}\p{N}]*(?!(?:help|what|any|how|will|is it|is that|do i|should i|why|please|thanks?)\b)[\p{L}\p{N}]/iu.test(words);
+export const mayBeMore = (words) => words.length > 260 || hasOther(words) || /\S\s+(?:Cat|Kitten)s?\b/u.test(words) || /[\p{Emoji_Modifier_Base}\u{1f198}]/u.test(words) || /[\p{L}\p{N}][^\p{L}\p{N}]*(?:[^\p{L}\p{N}\p{M}\s'\u2018\u2019`&-]|[\n\r]|\s-+\s)[^\p{L}\p{N}]*(?!(?:help|what|any|how|will (?:it|he|she)|is it|is that|do i|should i|why|please|thanks?)\b)[\p{L}\p{N}]/iu.test(words);
 
 /** What `said` (mended) is where it is one of these: 'died', or 'nobody' where it is nobody's trouble; or null, where the rules are to say. */
 export const onlyAsks = (words) => { const said = plain(words); return !said ? null : WILL.test(said) ? 'died' : [BABY, CLAIM, NO_HURRY].some((one) => one.test(said)) ? 'nobody' : null; };
