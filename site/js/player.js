@@ -310,6 +310,7 @@ export class ReelPlayer {
     this.seek = find('reel-seek');
     this.fill = find('reel-seek-fill');
     this.title = find('reel-title');
+    this.capRoom = find('cap-room');   // on a made reel's page, till its names are here (holdCaption)
     this.time = find('reel-time');
     this.words = find('reel-words');
     this.live = find('reel-live');
@@ -1240,6 +1241,7 @@ export class ReelPlayer {
     const kept = this.locked ? parseFloat(cap.style.minHeight) || 0 : 0;   // no less while a line is typed: the box's own letters come as it opens
     cap.style.minHeight = '';
     cap.classList.remove('time-under');
+    if (reel && this.capRoom) { cap.classList.remove('has-room'); this.capRoom.remove(); this.capRoom = null; }   // the page's own guess of it, till the names were here (playerHtml, service/site.mjs)
     if ((!reel && !this.names.length) || !this.title.offsetWidth) return;   // nothing to keep room for yet, or a full screen, which has no names under its picture
     const now = this.title.textContent, time = this.time.textContent, total = this.show?.line?.total;
     // the room the tallest name takes, and the tallest a name beside a time is

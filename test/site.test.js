@@ -1655,6 +1655,20 @@ describe('waiting for a reel that is being made', () => {
     assert.ok(waitingFor({ state: 'writing', written: 1 }, 600).part >= waitingFor({ state: 'writing', written: 1 }, 1).part, 'nor does it go back when the wait has been long');
   });
 
+  it('keeps the room of the longest scene\'s name on a made reel\'s page before its script is there, and gives it back', () => {
+    const page = (values) => sitePage('reel', 'https://reels.example', { values: { reelid: 'abc', reeltitle: 'Bees', reelwho: '', here: 'on', mic: 'off', ...values } });
+    const reellongest = { name: '3. How a <hive> stays warm', time: '0:47 / 0:47' };
+    assert.match(page({ reelstate: 'ready', reellongest }), /<div class="reel-cap has-room">[\s\S]*?<div class="cap-room" aria-hidden="true"><span class="cap-name">3\. How a &lt;hive&gt; stays warm<\/span><span class="cap-time">0:47 \/ 0:47<\/span>/);
+    for (const values of [{ reelstate: 'ready' }, { reelstate: 'recording', reellongest }]) assert.doesNotMatch(page(values), /cap-room|has-room/, 'none where its names are not known, or it is still being made');
+    const css = readFileSync(root('site/css/site.css'), 'utf8'), player = readFileSync(root('site/js/player.js'), 'utf8');
+    // the letters a name and a time have, at both widths, or it wraps another way
+    for (const [real, room] of [['.reel-title', '.cap-name'], ['.reel-time', '.cap-time']]) assert.equal(css.split(`\n${room} { font: `)[1].split(';')[0], css.split(`\n${real} { `)[1].split('font: ')[1].split(';')[0], room);
+    assert.match(css, /\n {2}\.reel-title, \.cap-name \{ font-size: 1\.75rem; \}\n {2}\.reel-time, \.cap-time \{ font-size: 1\.25rem; \}\n {2}\.reel-words, \.cap-words \{ font-size: 1\.1875rem; \}/);
+    assert.match(css, /\n\.reel-cap\.has-room \{ grid-template-rows: auto 1fr; \}/, 'after its words, which do not move');
+    assert.match(player, /this\.capRoom = find\('cap-room'\);/);
+    assert.match(player, /if \(reel && this\.capRoom\) \{ cap\.classList\.remove\('has-room'\); this\.capRoom\.remove\(\); this\.capRoom = null; \}/, 'until the player has measured them all');
+  });
+
   it('keeps the room a reel\'s words and name may need while it is made, so nothing under them moves as they come', () => {
     // a reel's page while it waits keeps room for all it may say, and two lines: at 1280 x 800 the frame grew 31 pixels as a
     // reel opened, and 69 with a long question, whose first 60 letters took two lines under the picture where a reel's name
@@ -2472,6 +2486,15 @@ describe('the names under a reel\'s picture', () => {
     const none = caption('Your reel', []);
     none.show = null;
     assert.equal(hold(none).cap.style.minHeight, '');
+    // and the page's own guess of it stands till the names are here (25 Dec 2026)
+    let gone = 0;
+    const sent = Object.assign(caption('Bees', ['How a hive stays warm']), { capRoom: { remove: () => { gone++; } } }), { show } = sent;
+    sent.show = null;
+    hold(sent);
+    assert.deepEqual([gone, Boolean(sent.capRoom)], [0, true]);
+    sent.show = show;
+    hold(hold(sent));
+    assert.deepEqual([gone, sent.capRoom], [1, null]);
     assert.match(readFileSync(root('site/css/site.css'), 'utf8'), /\n\.reel-cap \{ display: grid; grid-template-columns: 1fr auto; align-content: start;/, 'what is spare goes after the words');
     const code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.match(code, /this\.pairKeys\(\); this\.holdCaption\(\); this\.standPlay\(\); this\.markEndOver\(\); fitSoon\(\); \}\)\.observe\(this\.canvas\);/, 'measured again when the player changes size, before the end\'s reach is');
