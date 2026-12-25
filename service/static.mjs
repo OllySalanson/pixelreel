@@ -9,7 +9,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { brotliCompress, brotliCompressSync, constants, gzip, gzipSync } from 'node:zlib';
-import { clipFile } from '../scripts/voices.mjs';
+import { namesBefore } from '../scripts/voices.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -83,7 +83,7 @@ const SOUND = /^\/reels\/([a-z0-9-]+)\/audio\/([0-9a-f]{16}\.mp3)$/;
 function renamed(path) {
   const [, reel, file] = SOUND.exec(path) ?? [], manifest = reel && staticFile(`/reels/${reel}/audio/manifest.json`);
   if (!manifest) return null;
-  const { clips = [], ...by } = JSON.parse(manifest.bytes), now = clips.find(({ text }) => clipFile(text, by, null) === file)?.file;
+  const { clips = [], ...by } = JSON.parse(manifest.bytes), now = clips.find(({ text }) => namesBefore(text, by).includes(file))?.file;
   return now && now !== file ? staticFile(`/reels/${reel}/audio/${now}`) : null;
 }
 
@@ -268,6 +268,13 @@ export function sendSqueezed(req, res, status, entry, headers) {
   const body = coding ? entry[coding] : entry.bytes;
   res.writeHead(status, { ...headers, ...(coding ? { 'content-encoding': coding } : {}), ...(entry.bytes.length > TINY ? { vary: 'accept-encoding' } : {}), 'content-length': body.length });
   res.end(req.method === 'HEAD' ? undefined : body);
+}
+
+/** Sends `entry` as sendSqueezed does, with its tag: a browser that has it already is told so, and sent nothing again. */
+export function sendTagged(req, res, entry, headers) {
+  const tagged = { ...headers, etag: (entry.tag ??= tagOf(entry.bytes)) };
+  if (req.headers['if-none-match'] === entry.tag) { res.writeHead(304, tagged).end(); return; }
+  sendSqueezed(req, res, 200, entry, tagged);
 }
 
 /**

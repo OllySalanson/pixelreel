@@ -81,7 +81,7 @@ describe('a film on the wall whose lines were put right', () => {
     assert.deepEqual(await hear(), BY_PETER);
     await saved.settled();
     assert.deepEqual(await hear(), BY_PETER);
-    assert.deepEqual(louder, [now[0], now[2]].map((line) => `peter_yearsley, quiet: ${line}`), 'each was made louder once, and is kept so');
+    assert.deepEqual(louder.toSorted(), [now[0], now[2]].map((line) => `peter_yearsley, quiet: ${line}`).toSorted(), 'each was made louder once, and is kept so, whichever was done first');
     assert.match(String(await store.get(`${at}/audio/${clipFile(now[0], PETER, null)}`)), /quiet/, 'beside what every reel handed out so far plays');
     assert.equal(await saved.readRest(question, now), true);
     assert.deepEqual(recorded, []);
@@ -176,6 +176,15 @@ describe('a film on the wall whose lines were put right', () => {
     await store.put(list, JSON.stringify({ ...his, clips: his.clips.map((clip) => ({ ...clip, seconds: 8 })) }));
     const voice = await saved.voiceOf(question, now, ['peter']), { file } = voice.clips[1];
     assert.deepEqual([voice.clips.map(({ seconds }) => seconds), String(await saved.soundOf(voice, file))], [[8, 3, 8], BY_PETER[1]]);
+  });
+
+  it('plays what he has read since of a line, where what he read before it is in the store: he had 206 bones as 26', async () => {
+    const line = 'There are 206 bones in you.', { saved } = await onTheWall('figures', { here: [line] }), before = clipFile(line, PETER, null, false);
+    assert.notEqual(before, clipFile(line, PETER, null), 'it was given in figures then');
+    const [quiet] = evenly({ ...PETER, clips: [{ text: line, file: before, seconds: 2 }] });
+    assert.deepEqual([quiet.quiet, quiet.file === clipFile(line, PETER)], [before, false], 'known for a quiet one, and never taken for the new');
+    assert.deepEqual(saved.played({ ...PETER, clips: [{ text: line, file: before, seconds: 2 }] }), clips([line], PETER, true));
+    assert.equal(saved.played({ ...IMOGEN, clips: [{ text: line, file: 'hers.mp3', seconds: 2 }] })[0].file, 'hers.mp3', 'and hers is hers');
   });
 
   it('has only the recordings of before under another name', () => {

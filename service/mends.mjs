@@ -656,7 +656,11 @@ export const MENDS = [
   { was: 'Water, grease or crumbs block those tiny pulls. So on wet or rough surfaces, it soon slips off.',
     say: 'Water, grease or crumbs get in between. So on wet or rough surfaces, it soon slips off.' },
   { was: 'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives tiny pulls their best chance.',
-    say: 'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance.' }
+    say: 'So keep rims clean and dry, and press edges firmly down. Smooth dry contact gives the film its best chance.' },
+
+  // why do kettles go quiet before they boil: the words were right, and Peter read them as 2012 Fahrenheit; he is given the number in words now (as-read.mjs)
+  { was: 'As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, or 212 Fahrenheit.',
+    say: 'As more water warms, bubbles rise farther before collapsing. Soon almost all the water is near 100 Celsius, which is 212 Fahrenheit.' }
 ];
 
 const saidIn = (scene) => String(scene?.say ?? scene?.caption ?? '').trim();

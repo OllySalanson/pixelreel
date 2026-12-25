@@ -366,6 +366,12 @@ describe('the lasting pages, served', () => {
     assert.ok(html.includes('data-here="on"') && html.split('id="mynotes-box"').length === 2, 'with the box in its last square, as reels are made here');
     const reel = await (await ask(`/reels/${NAME}/reel.json`)).json(), { clips } = await (await ask(`/reels/${NAME}/audio/manifest.json`)).json();
     assert.deepEqual(clips.map(({ text }) => text), said);
+    // a repeat visit asks whether they have changed, and is sent nothing again where they have not
+    for (const file of ['reel.json', 'audio/manifest.json']) {
+      const tag = (await ask(`/reels/${NAME}/${file}`)).headers.get('etag'), again = await ask(`/reels/${NAME}/${file}`, { headers: { 'if-none-match': tag } });
+      assert.deepEqual([again.status, again.headers.get('etag'), await again.text()], [304, tag, ''], file);
+      assert.equal((await ask(`/reels/${NAME}/${file}`, { headers: { 'if-none-match': '"another"' } })).status, 200, file);
+    }
     assert.ok(reel.scenes.every(({ picture }) => picture.type === 'drawn' && picture.seconds > 0), 'its drawings, timed to that voice');
     const sound = await ask(`/reels/${NAME}/audio/${clips[2].file}`);
     assert.deepEqual([sound.headers.get('content-type'), (await sound.text()).endsWith(said[2])], ['audio/mpeg', true]);
