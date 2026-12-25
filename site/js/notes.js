@@ -1316,6 +1316,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       if (big) document.getElementById('mynotes-hint').textContent = hint;   // where it stands under the big words instead
       box.focus();
     });
+    wakes(start);
   }
 
   /**
@@ -2121,7 +2122,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // words and all, and taking it out puts it back.
   let readyTries = null;
   const readyNow = () => (readyTries ??= reach('/try?ready', { cache: 'no-store', headers: placeHeaders() })   // which gives up in the end, to be asked again by the next press: a line that died half way was waited on for good
-    .then(({ ok, answer }) => (ok && Array.isArray(answer?.ready) ? answer.ready : [])).catch(() => { readyTries = null; return []; }));
+    .then(({ ok, answer }) => { if (!ok || !Array.isArray(answer?.ready)) throw new Error('not told'); return answer.ready; })   // an answer that is no list was kept as none ready, until the page was loaded again
+    .catch(() => { readyTries = null; return []; }));
   for (const near of ['pointerenter', 'touchstart', 'focusin']) trying?.addEventListener(near, readyNow, { once: true, passive: true });
   // and the pictures of the next few are fetched, before the arrow round brings them up: out of sight, none is until it is asked for (site.css)
   const nextFilms = () => {
