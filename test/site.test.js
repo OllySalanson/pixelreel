@@ -18,7 +18,7 @@ import { DRAW_S, drawersOf, Easel, FLY_S, framesOf, HOLD_S, paintMaking, rowOf, 
 import { askFor } from '../site/js/maker.js';
 import { leadsHere, lineUnderHead, lineUpRows } from '../site/js/menu.js';
 import { RESTS_MS as KEY_RESTS_MS, sameAgain, startOnePress } from '../site/js/onepress.js';
-import { markNear, addTalker, fitEnd, isQuiet, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
+import { markNear, addTalker, fitEnd, isQuiet, keepKeys, KEYS_STOOD, keyAsks, nowPlaying, onItsSide, PRESSED, PULSE_MS, pulseFor, ReelPlayer, RESTS_MS, secondOfTwo, SWIPE_MS, SWIPE_PX, swipeAsks, widestTime } from '../site/js/player.js';
 import { Player } from '../src/player.js';
 import { PACES, pacedClock, rateOf } from '../site/js/pace.js';
 import { canRecord } from '../site/js/hearing.js';
@@ -2793,7 +2793,7 @@ describe('the player\'s four buttons', () => {
     const css = readFileSync(root('site/css/site.css'), 'utf8'), code = readFileSync(root('site/js/player.js'), 'utf8');
     assert.doesNotMatch(css, /specimen-keys/);
     assert.doesNotMatch(code + readFileSync(root('site/js/main.js'), 'utf8'), /startDrawnKeys/);
-    assert.match(code, /pairKeys\(\) \{ if \(this\.keys\) pairKeys\(this\.keys\); \}/, 'a real player pairs its own');
+    assert.match(code, /pairKeys\(\) \{\n {4}if \(!this\.keys\) return;\n {4}pairKeys\(this\.keys\);/, 'a real player pairs its own');
     assert.match(playerHtml('gas-meter'), /<span class="on"><svg[^>]*>.*?<\/svg>Turn <span>sound off<\/span><\/span>/, 'what a real player\'s sound key says while the sound is on');
   });
 
@@ -2831,6 +2831,28 @@ describe('the player\'s four buttons', () => {
     keys.classes.add('at-first');
     assert.equal(pair(keys), 'one row, or as they will');
     assert.ok(!keys.classes.has('at-first'));
+  });
+
+  it('stand from the first as they stood the last time, in the reader\'s own bigger letters on a window as wide', () => {
+    // at a reel's page in the biggest letters all under the keys went up or down by 24 to 64 pixels as the player measured them (25 Dec 2026)
+    const kept = new Map(), device = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+    const stood = (...as) => ({ classList: { contains: (one) => as.includes(one) } });
+    keepKeys(stood('paired', 'wordy', 'at-first'), { dataset: { size: '3', space: '3', font: 'opendyslexic' } }, 390, '/r/abc', device);
+    assert.deepEqual(JSON.parse(kept.get(KEYS_STOOD)), { at: 'r 390 3 3 opendyslexic', as: 'paired wordy' });
+    keepKeys(stood('stacked'), { dataset: {} }, 390, '/r/abc', device);
+    assert.equal(JSON.parse(kept.get(KEYS_STOOD)).as, 'paired wordy', 'in the usual letters the styles have them right already');
+    keepKeys(stood('paired'), { dataset: { size: '3' } }, 390, '/r/abc', { getItem() { throw new Error('none'); } });
+    const code = readFileSync(root('site/js/boot.js'), 'utf8'), from = code.indexOf("  try {\n    const { at = '', as = '' }"), part = code.slice(from, code.indexOf('\n\n', from));
+    const first = (dataset, width, keep = kept.get(KEYS_STOOD), pathname = '/r/another') => {
+      const keys = { className: 'reel-keys at-first' }, seen = [];
+      runInNewContext(part, { root: { dataset }, innerWidth: width, location: { pathname }, localStorage: { getItem: () => keep }, addEventListener() {}, document: { querySelector: (what) => (assert.equal(what, '.watch .reel-keys.at-first'), keys) }, MutationObserver: class { constructor(run) { seen.push(run); } observe() {} disconnect() {} } });
+      for (const run of seen) run();
+      return keys.className;
+    };
+    const biggest = { size: '3', space: '3', font: 'opendyslexic' };
+    assert.equal(first(biggest, 390), 'reel-keys paired wordy');
+    assert.equal(first(biggest, 390, undefined, '/watch/the-big-bang'), 'reel-keys at-first', 'where it may have more room, or less');
+    for (const [dataset, width, keep] of [[biggest, 844], [{ size: '3' }, 390], [{}, 390], [biggest, 390, null], [biggest, 390, 'not json'], [biggest, 390, '{"at":"r 390 3 3 opendyslexic","as":"\\"><script>"}']]) assert.equal(first(dataset, width, keep), 'reel-keys at-first', JSON.stringify([dataset, width, keep]));
   });
 
   it('take two lines in a pair where a button\'s words will not fit on one, rather than fall to three uneven rows (Sound off in the biggest OpenDyslexic, spaced widest, at 320)', () => {
