@@ -382,7 +382,7 @@ describe('the box', () => {
     assert.equal(linkCameIn('', long, { held: true }), null, 'a link already held keeps the line for words');
     assert.equal(linkCameIn('', 'https://youtu.be/abc'), null, 'a video stays in the line');
     const notes = readFileSync(new URL('../site/js/notes.js', import.meta.url), 'utf8');
-    assert.match(notes, /addEventListener\('beforeinput', \(e\) => \{ wasIn = box\.value; /, 'what the line held is taken before each change, where the browser says');
+    assert.match(notes, /addEventListener\('beforeinput', \(e\) => \{\n {4}wasIn = box\.value;/, 'what the line held is taken before each change, where the browser says');
     assert.match(notes, /const lone = linkCameIn\(wasIn, box\.value, \{ held: Boolean\(link\) \}\);\s*if \(lone\) \{[^}]*box\.value = '';[^}]*put\(all\);\s*\}\s*wasIn = box\.value;\s*\}\);\s*box\.addEventListener\('input', \(\) => \{\n {4}typedIn\(\);/, 'and every input shows such a link as the link line, before the line is measured, and takes what the line holds after it');
   });
 
@@ -2019,6 +2019,13 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       await beat();
       assert.ok(looks > 0 && looks <= one * 2, `${looks} looks, where one letter takes ${one}`);
       assert.deepEqual([box.value, readNotes(globalThis.sessionStorage, 'make')], [words, [words]], 'and all of it is there and kept');
+      // and where the browser lets it be, it is put in at once, as a paste is: over what is marked, and no more than there is room for
+      let put = null, kept = false;
+      Object.assign(box, { maxLength: 60, value: 'Is this true: that?', selectionStart: 14, selectionEnd: 18, setRangeText(said, from, to) { put = said; this.value = this.value.slice(0, from) + said + this.value.slice(to); } });
+      for (const fn of page.heard['mynotes-box:beforeinput']) fn({ inputType: 'insertText', data: 'one line\nand another'.repeat(9), cancelable: true, preventDefault() { kept = true; } });
+      assert.deepEqual([kept, put.length, box.value.length, box.value.slice(0, 23), box.value.at(-1)], [true, 45, 60, 'Is this true: one line\n', '?']);
+      assert.deepEqual(readNotes(globalThis.sessionStorage, 'make'), [box.value], 'told of at once');
+      box.value = words;
       looks = 0;
       tell('beforeinput', { inputType: 'insertText', data: '!' });
       box.value += '!';

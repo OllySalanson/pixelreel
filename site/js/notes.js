@@ -1404,14 +1404,23 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
   // what the line held just before each change, to tell a link put in whole (linkCameIn) from one typed: taken after
   // every change, and before one too where the browser says (not for a page's own insertText), in case the page changed it
   let wasIn = box.value;
-  // a page of lines that a keyboard puts in by itself, as its clipboard key does, is one change before and then two for each line: all that is done as the line changes was done
-  // two thousand times for a thousand lines, and a slow phone heard nothing for 23 seconds (25 Dec 2026). So it is told of once, when all of it is in
+  // a page of lines that a keyboard puts in by itself, as its clipboard key does, goes in a line at a time, with the page told twice for each: a thousand lines held a slow phone
+  // for 23 seconds (25 Dec 2026). The browser says beforehand all that is to come, so it is put in here at once, as a paste is, and told of once. No more than there is room for, as the browser has it
   let inLines = false, telling = null;
-  box.addEventListener('beforeinput', (e) => { wasIn = box.value; inLines = e?.inputType === 'insertText' && /\n/.test(e.data ?? ''); });
+  const tellOnce = () => { inLines = false; telling = null; box.dispatchEvent(new Event('input', { bubbles: true })); };
+  box.addEventListener('beforeinput', (e) => {
+    wasIn = box.value;
+    inLines = e?.inputType === 'insertText' && /\n/.test(e.data ?? '');
+    if (!inLines || !e.cancelable) return;   // where it will not be stopped it goes in as it did, but is told of once all the same
+    e.preventDefault();
+    const { selectionStart: from, selectionEnd: to } = box, room = box.maxLength > 0 ? box.maxLength - (box.value.length - (to - from)) : Infinity;
+    box.setRangeText(e.data.slice(0, Math.max(0, room)), from, to, 'end');
+    tellOnce();
+  });
   box.addEventListener('input', (e) => {
     if (!inLines) return;
     e.stopImmediatePropagation();
-    telling ??= setTimeout(() => { inLines = false; telling = null; box.dispatchEvent(new Event('input', { bubbles: true })); }, 0);
+    telling ??= setTimeout(tellOnce, 0);
   });
   box.addEventListener('input', () => {   // first, so the line is measured, counted and kept as it is left
     const lone = linkCameIn(wasIn, box.value, { held: Boolean(link) });
