@@ -12,7 +12,7 @@ import { Reels } from '../service/reels.mjs';
 import { createService } from '../service/server.mjs';
 import { sitePage, TRY_ONE } from '../service/site.mjs';
 import { DiskStore } from '../service/store.mjs';
-import { askedOn, dayIn, DAYS, threeOf, todayHtml } from '../service/today.mjs';
+import { askedOn, dayIn, DAYS, todayHtml } from '../service/today.mjs';
 import { isThingName } from '../src/stage.js';
 import { ASKS_AGAIN_MS, freshToday, keepsToday, londonDay, nextAt, saysWhen, startToday, TODAY } from '../site/js/today.js';
 
@@ -78,6 +78,7 @@ describe('a question a day', () => {
     const next = html.slice(html.indexOf('today-next')), about = lineUpOf(DAYS[2]).about;
     assert.doesNotMatch(html, new RegExp(`${DAYS[2].slice(0, 20)}|${about}`, 'i'), 'in no word of it');
     assert.deepEqual([...new Set(next.match(/fill="([^"]+)"/g))], ['fill="#060a13"'], 'one colour, the dark');
+    assert.match(next, /<\/svg><b aria-hidden="true">\?<\/b>/, 'with a question mark over it: all dark, it was taken for a picture that had not come');
   });
   it('says when the next one comes, on the clock of whoever is far from London', () => {
     const comes = (day, zone, now) => { const words = { data: ' Come back for this one.' }; saysWhen({ dataset: { day }, querySelector: () => ({ lastChild: words }) }, { zone, now }); return words.data; }, evening = Date.UTC(2027, 0, 12, 21);
@@ -238,44 +239,34 @@ describe('a page with another day\'s question on it', () => {
   });
 });
 
-describe('the front page, for whoever has been here before', () => {
-  const cutOn = (day) => cutHtml({ today: todayHtml({ day }), besides: threeOf(day) });
+describe('the front page', () => {
+  const aloneOn = (day) => ({ today: todayHtml({ day, alone: true }), besides: [askedOn(day)] });
 
-  it('has the day\'s question over its cut of the wall, and none of the three in the cut again, whichever day it is', () => {
+  it('has the day\'s question over its cut of the wall, by itself, and not in the cut again, whichever day it is', () => {
     for (let n = 0; n < DAYS.length; n++) {
-      const day = dayIn(Date.UTC(2026, 11, 26 + n, 12)), three = threeOf(day), cut = cutBesides(three);
+      const day = dayIn(Date.UTC(2026, 11, 26 + n, 12)), { besides } = aloneOn(day), cut = cutBesides(besides);
       assert.equal(cut.length, ON_FRONT.length);
-      assert.equal(new Set([...cut, ...three]).size, cut.length + 3, day);
-      for (const [i, words] of ON_FRONT.entries()) if (three.includes(words)) assert.ok(Math.abs(cut[i].length - words.length) <= 6, `${words}: ${cut[i]} fills its place`); else assert.equal(cut[i], words);
+      assert.equal(new Set([...cut, ...besides]).size, cut.length + 1, day);
+      for (const [i, words] of ON_FRONT.entries()) if (besides.includes(words)) assert.ok(Math.abs(cut[i].length - words.length) <= 6, `${words}: ${cut[i]} fills its place`); else assert.equal(cut[i], words);
     }
-    assert.match(cutOn('2026-12-27'), /<h2 id="examples-title">Somebody had to ask\.<\/h2><\/div>\s*<link rel="stylesheet" href="\/site\/css\/today\.css"><link rel="later" href="\/site\/js\/today\.js">\s*<ul class="asked-wall today" data-day="2026-12-27">[\s\S]*<ul class="asked-wall">/);
+    const cut = cutHtml(aloneOn('2026-12-27'));
+    assert.match(cut, /<h2 id="examples-title">Somebody had to ask\.<\/h2><\/div>\s*<link rel="stylesheet" href="\/site\/css\/today\.css"><link rel="later" href="\/site\/js\/today\.js">\s*<ul class="asked-wall today" data-day="2026-12-27">[\s\S]*<ul class="asked-wall">/);
+    // crammed, said five readers of eight, and tomorrow's black square "looks broken" (25 Dec 2026)
+    assert.match(cut, /<p class="today-when">Today's question <span>A new one every day\.<\/span><\/p>/);
+    assert.doesNotMatch(cut, /today-was|today-next|Yesterday|Tomorrow/);
     assert.deepEqual(cutBesides([]), ON_FRONT);
     assert.doesNotMatch(cutHtml(), /today/);
   });
 
-  it('is out of sight for whoever is new, and its script is not asked for', () => {
-    assert.match(readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8'), /\n:root:not\(\[data-mine\], \[data-account="in"\]\) \.asked-cut > \.today, \.asked-cut > \.today\[hidden\] \{ display: none; \}\n/);
-    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', today: todayHtml({ day: '2026-12-27' }), besides: threeOf('2026-12-27') } }), /<script[^>]*today\.js|modulepreload[^>]*today\.js/);
+  it('has it for everybody, whoever is new too, and nothing on the page waits for its script', () => {
+    // all eight readers new to the page chose it with one to guess at, and no job there was harder (25 Dec 2026)
+    const css = readFileSync(new URL('../site/css/today.css', import.meta.url), 'utf8');
+    assert.deepEqual([...css.matchAll(/^[^\n]*\{ display: none; \}/gm)].filter(([rule]) => /\.today(?![-\w])/.test(rule)).map(([rule]) => rule), ['.asked-cut > .today[hidden] { display: none; }']);
+    assert.doesNotMatch(sitePage('home', 'https://reels.example', { values: { here: 'on', ...aloneOn('2026-12-27') } }), /<script[^>]*today\.js|modulepreload[^>]*today\.js/);
   });
 
-  it('wakes as somebody stops being new while the page is open, and goes where its script is lost', async () => {
-    const { wakesToday } = await import('../site/js/examples.js');
-    const stand = (sees, get = async () => {}) => {
-      const of = { asked: 0, left: 0, today: {}, sees };
-      class Watch { constructor(run) { of.tells = run; } observe(root, options) { of.watched = options.attributeFilter; } disconnect() { of.left += 1; } }
-      of.done = wakesToday(of.today, { root: {}, shown: () => of.sees, get: () => { of.asked += 1; return get(); }, Watch });
-      return of;
-    };
-    // signed in by email, or Back from a first reel: the three came into sight with nothing awake to hear a press
-    const late = stand(false);
-    late.tells();
-    assert.deepEqual([late.asked, late.watched], [0, ['data-mine', 'data-account']], 'nobody new waits for it');
-    late.sees = true; late.tells(); late.tells();
-    assert.deepEqual([late.asked, late.left], [1, 1]);
-    assert.equal(stand(true).asked, 1, 'and at once for whoever has been before');
-    const lost = stand(true, async () => { throw new TypeError('no line'); });
-    await lost.done;
-    assert.equal(lost.today.hidden, true, 'and the page is not loaded again for it, which took a photo out of the box');
+  it('goes without it where its script is lost, and the page is not loaded again for it, which took a photo out of the box', () => {
+    assert.match(readFileSync(new URL('../site/js/examples.js', import.meta.url), 'utf8'), /import\('\.\/today\.js'\)\.catch\(\(\) => \{ today\.hidden = true; \}\);/);
   });
 
   it('is told of under the box to whoever has made a reel, and to nobody who was only sent one', () => {

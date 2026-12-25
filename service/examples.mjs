@@ -70,7 +70,7 @@ export function wallHtml({ ask = '/#make', lasts = null, free = '', besides = []
   return `<ul class="asked-wall">\n    ${films.join('\n    ')}\n  </ul>`;
 }
 
-/** The front page's cut without `besides`, the day's three over it: in the place of each, whichever question of the rest has words nearest to it in length, as a big one's are as big as a poster's. */
+/** The front page's cut without `besides`, the day's question over it: in the place of each, whichever question of the rest has words nearest to it in length, as a big one's are as big as a poster's. */
 export function cutBesides(besides) {
   const spare = NEW.filter((words) => !besides.includes(words));
   return ON_FRONT.map((words) => {
@@ -81,8 +81,8 @@ export function cutBesides(besides) {
 }
 
 /**
- * The front page's part of that wall, for {{more}}. Each has a page of its own (lasting.mjs): only words that have been read again stand here. Over it, for whoever has
- * been here before (today.css), the day's question (`today`, today.mjs): it was the same page every time they came back.
+ * The front page's part of that wall, for {{more}}. Each has a page of its own (lasting.mjs): only words that have been read again stand here. Over it is the
+ * day's question (`today`, today.mjs): it was the same page every time somebody came back, and all eight readers who were new to it chose it with one to guess at (25 Dec 2026).
  */
 export function cutHtml({ lasts = null, today = '', besides = [] } = {}) {
   const films = cutBesides(besides).map((words, i) => oneHtml(words, { big: CUT[i] === null, late: true, ask: '/#make', lasts }));

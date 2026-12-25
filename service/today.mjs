@@ -44,8 +44,11 @@ const SHADE = '#060a13';
 /** Yesterday's question, today's and tomorrow's: the three over the wall, which has the rest under them (examples.mjs). */
 export const threeOf = (day) => [-1, 0, 1].map((n) => askedOn(day, n));
 
-/** Today's question for {{today}}, with yesterday's and tomorrow's. `lasts` is how many seconds each question's reel is, where that is known, and `bank` where its pictures are found. */
-export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {}) {
+/**
+ * Today's question for {{today}}, with yesterday's and tomorrow's; or `alone`, on the front page, where the three of them were crammed and tomorrow's took for a picture that
+ * had not come (five of eight readers, 25 Dec 2026). `lasts` is how many seconds each question's reel is, where that is known, and `bank` where its pictures are found.
+ */
+export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf(), alone = false } = {}) {
   const [was, now, next] = threeOf(day), up = lineUpOf(now, bank), before = lineUpOf(was, bank);
   const picture = (guess, name) => { const { rows, colours = {} } = drawingOf(name, guess.drawings); return spriteSvg(rows, { colours, scale: 4 }); };
   const dark = (guess) => { const { rows } = drawingOf(guess.about, guess.drawings); return spriteSvg(rows, { colours: Object.fromEntries([...new Set(rows.join(''))].map((ch) => [ch, SHADE])), scale: 4 }); };
@@ -57,11 +60,11 @@ export function todayHtml({ day = dayIn(), lasts = null, bank = aFewOf() } = {})
     <li class="today-now">
       <div class="today-board">
         <span class="today-about">${picture(up, up.about)}</span>
-        <div><p class="today-when">Today's question</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" data-room="${escapeHtml(room)}"><span id="today-says" role="status">${ASKS}</span></p></div>
+        <div><p class="today-when">Today's question${alone ? ' <span>A new one every day.</span>' : ''}</p><h2 id="today-asks">${escapeHtml(now)}</h2><p class="today-says" data-room="${escapeHtml(room)}"><span id="today-says" role="status">${ASKS}</span></p></div>
       </div>
       <div class="today-three" role="group" aria-labelledby="today-asks">${three}<a class="btn btn-gold asked-why" href="${lastingAt(now)}" aria-describedby="today-says" ${film(now)} data-it="${escapeHtml(up.it)}">Watch why${long(now) ? ` <span class="today-long">${long(now)}</span>` : ''}</a></div>
-    </li>
+    </li>${alone ? '' : `
     <li class="today-was"><a class="asked-one" href="${lastingAt(was)}" ${film(was)}><img src="/site/art/film-${filmOf(was).name}.png" width="107" height="61" alt=""><span><b class="today-when">Yesterday</b> ${escapeHtml(was)} <em>${escapeHtml(before.it)}</em></span></a></li>
-    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}</div><span><b class="today-when">Tomorrow</b> Come back for this one.</span></div></li>
+    <li class="today-next"><div class="asked-one"><div class="today-dark">${dark(lineUpOf(next, bank))}<b aria-hidden="true">?</b></div><span><b class="today-when">Tomorrow</b> Come back for this one.</span></div></li>`}
   </ul>`;
 }

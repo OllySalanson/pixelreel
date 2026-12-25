@@ -1,8 +1,7 @@
 /* One question a day, over the wall on the examples page (service/today.mjs, today.js): three stand under a lamp each against a wall with lines to measure them by, as they do
    where a question is sent on (guess.js), and yesterday's and tomorrow's stand beside them */
 .today { padding-bottom: 0; }
-/* on the front page it is for whoever has been here before, who had the same page every time; whoever is new has one to watch first */
-:root:not([data-mine], [data-account="in"]) .asked-cut > .today, .asked-cut > .today[hidden] { display: none; }
+.asked-cut > .today[hidden] { display: none; }   /* its script was lost (examples.js) */
 .today-now { grid-column: 1 / -1; }
 .asked-wall > .today-now { display: grid; grid-template-rows: auto minmax(0, 1fr); color: #141b2d; background: #8ba0b4; }
 .today-board { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 0 1rem; padding: 0.75rem 1rem 0; color: #fdf6e3; background: #141b2d; border-bottom: 4px solid #ffcc4d; }
@@ -11,6 +10,7 @@
 .today-about { display: grid; place-items: end center; width: 6.5rem; height: 5.5rem; padding: 4px 4px 0; overflow: hidden; background: #a9d8f0; box-shadow: 0 0 0 4px #f0e2bf; }
 .today-about .px { width: auto; max-width: 100%; height: auto; max-height: 100%; }
 .today-when { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; color: #ffcc4d; }
+.today-when > span { color: #fdf6e3; white-space: nowrap; }
 .today-board h2 { max-width: none; font: min(3.5rem, 9.5cqi)/0.95 var(--pixel); letter-spacing: 0; text-wrap: balance; }
 .today-says { display: grid; max-width: none; margin: 0.6rem 0 0; font-size: 1.125rem; font-weight: 600; line-height: 1.3; }
 /* room for the longest it may say of who did it, in any letters, so that saying it moves nothing */
@@ -58,6 +58,8 @@
 .today-was em { display: block; margin-top: 0.15rem; font-style: normal; color: #b9c3d8; }
 .today-dark { display: grid; place-items: end center; width: 100%; aspect-ratio: 107 / 61; padding: 0.5rem 0.5rem 0; overflow: hidden; background: #1c2740; }
 .today-dark .px { width: auto; max-width: 84%; height: 78%; }
+.today-dark > * { grid-area: 1 / 1; }
+.today-dark > b { place-self: center; font: 4rem/1 var(--pixel); color: #ffcc4d; }   /* all dark, it was taken for a picture that had not come */
 .today-next .asked-one { cursor: default; }
 .today-next .asked-one:hover { outline: 0; }
 @container asked (min-width: 36rem) {
@@ -77,8 +79,12 @@
 @container asked (min-width: 64rem) {
   .today { grid-template-rows: repeat(2, minmax(0, 1fr)); }
   .asked-wall > .today-now { grid-area: 1 / 1 / span 2 / span 4; }
+  /* by itself, on the front page: the question, and the three beside it */
+  .asked-wall > .today-now:only-child { grid-area: 1 / 1 / auto / -1; grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr)); }
+  .today-now:only-child > .today-board { border: 0; border-right: 4px solid #ffcc4d; padding: 1.5rem 1.5rem 0 max(var(--gutter), (100cqi - var(--page)) / 2); }
+  .today-now:only-child h2 { font-size: min(3.5rem, 3.9cqi); }
 }
-@container asked (min-width: 100rem) { .asked-cut > .today { --across: 8; } .asked-wall > .today-now { grid-column: 1 / span 5; } .asked-wall > :is(.today-was, .today-next) { grid-column: span 3; } }
+@container asked (min-width: 100rem) { .asked-wall > .today-now:not(:only-child) { grid-column: 1 / span 5; } .asked-wall > :is(.today-was, .today-next) { grid-column: span 3; } }
 @container asked (max-width: 19rem) { .today-board { grid-template-columns: minmax(0, 1fr); } .today-about { display: none; } }
 @media (forced-colors: active) { .today-who > span { border: 1px solid; } }
 /* on paper nobody can press one, and tomorrow's says nothing: yesterday's, answered, goes with the rest */
