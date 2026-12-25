@@ -30,6 +30,9 @@ describe('a line as the voice is given it', () => {
     // and a number of something after a sum is no sum itself
     ['The council gave £500 to 14 families.', 'The council gave five hundred pounds to 14 families.'],
     ['You owe £60 - 14 days to pay it.', 'You owe sixty pounds - 14 days to pay it.'],
+    ['It fell from £200 to 10 per cent of your income.', 'It fell from two hundred pounds to 10 per cent of your income.'],
+    ['It is £500 to 700 after tax, or £50 to 75 (more in London).', 'It is five hundred pounds to seven hundred pounds after tax, or fifty pounds to seventy-five pounds (more in London).'],
+    ['We sent £60 to 1,000 people.', 'We sent sixty pounds to 1,000 people.'],
     ['It is £8 - 100 reels a month.', 'It is eight pounds - 100 reels a month.'],
     ['It is £12 - 14 January is the last day.', 'It is twelve pounds - the fourteenth of January is the last day.'],
     ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],

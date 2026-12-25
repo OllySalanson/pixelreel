@@ -38,10 +38,10 @@ function money(sign, whole, part, size, of) {
 const ENDS = '(?=\\s*(?:$|[.,;:!?)"”]|[-–] ))|(?=\\s+(?:or|and|if|from|to|for|now|at|on|in|with|when|free|before|after|as|so|but|instead|straight|until|then|because|unless|while|any|every|each|today|tonight|tomorrow|sharp|emergency|is|this|that)\\b)';
 const RUNG = new RegExp(`\\b((?:ring|rang|ringing|call|calling|called|dial|dialling|phone|phoning|contact|NHS|police (?:are )?on|text(?: \\S+){0,2} to|(?:ring|call|phone|contact|get)\\b[^.!?\\d]{0,40} on)\\s+)(\\d{3,6}|116 \\d{3})(?![\\d%]|[.,]\\d)(?:${ENDS})`, 'gi');
 /**
- * What may come after the second figure of "£12-15 at weekends", so that it is money as the first is: the end of the words about it, or a small word. Before the name of
- * anything it counts that: "£500 to 14 families" was read as five hundred pounds to fourteen pounds families (25 Dec 2026).
+ * What may not come after the second figure of "£12 to 15", or it is a number of something and no money: "£500 to 14 families" was read as five hundred pounds to fourteen
+ * pounds families, and "£60 - 14 days to pay it" as sixty pounds to 14 days (25 Dec 2026). More than one of anything ends in an s, or is one of the few that do not.
  */
-const SUM_ENDS = '(?=\\s*(?:$|[;:!?)"”]|[.,](?!\\d))|\\s+(?:an?|at|and|or|per|each|every|for|in|on|if|as|but|with|from|by|until|off|more|less|extra|cheaper|depending|back|now|today|altogether|instead|this|last|next|when|where|to|is|was|will|would|plus|(?:thousand|million|billion|trillion))\\b)';
+const NOT_COUNTED = `(?! ?(?:%|per ?cent\\b)|-(?:year|month|week|day|hour|mile)|(?: (?:more|other|new|working|local|young|old|older|different))? (?:people|children|staff|men|women|of (?:us|you|them)|(?!(?:across|afterwards|always|as|besides|has|is|its|perhaps|plus|sometimes|this|towards|us|was)\\b)[a-z]+[a-rt-z]s)\\b| (?:${MONTHS})\\b)`;
 const TIME_WORD = '(?:by|until|till|before|after|about|around)';
 
 /** `say` with what the voice stumbles over in words. A line with no figures in it comes back as it is. */
@@ -54,7 +54,7 @@ export function asRead(say) {
     .replace(new RegExp(`(?<![\\d.,£$€-])\\b(999|111|911|112)\\b(?![\\d%]|[.,-]\\d)(?:${ENDS})`, 'g'), rung)
     // money
     .replace(/([£$€]\d[\d,.]*(?:k|m|bn)?) ?[-–] ?(?=[£$€]\d)/g, '$1 to ')
-    .replace(new RegExp(`([£$€])(\\d[\\d,.]*(?:k|m|bn)?)(?:[-–](?=\\d[\\d,.]*(?:k|m|bn)?\\b(?![-–]| ?(?:%|per cent|people|days|weeks|months|years)))|(?: [-–] | to )(?=\\d[\\d,.]*(?:k|m|bn)?${SUM_ENDS}))`, 'g'), '$1$2 to $1')
+    .replace(new RegExp(`([£$€])(\\d[\\d,.]*(?:k|m|bn)?)(?: ?[-–] ?| to )(?=\\d[\\d,.]*(?:k|m|bn)?\\b(?![.,]?\\d)${NOT_COUNTED})`, 'g'), '$1$2 to $1')
     .replace(new RegExp(`([£$€])(\\d{1,3}(?:,\\d{3})+|\\d{1,12})(?:\\.(\\d+))?(?: ?(k|m|bn|tn|thousand|million|billion|trillion)\\b)?(?![\\d\\p{L}])(?=( (?:(?!(?:an?|and|as|by|each|every|for|if|in|no|of|on|or|per|the|to|with|your)\\b)[a-z]+ )?(?:${COSTS})\\b)?)`, 'gu'), (_, sign, whole, part, size, of) => money(sign, whole, part, size, of))
     // times: 10:05 always is one, and 8.45 where the words round it say so
     .replace(/(?<![\d.,:£$€])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/g, (_, hour, minutes) => time(hour, minutes))
