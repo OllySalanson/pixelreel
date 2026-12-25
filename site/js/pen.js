@@ -271,10 +271,10 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
     const i = [(one) => here(one) && theirs(one), here, theirs, () => true].reduce((at, fits) => (at < 0 ? rubs.findLastIndex(fits) : at), -1);
     const [{ page, squares, bars }] = rubs.splice(i, 1), at = bars ? bars[0][0][1] : squares.values().next().value[1] * square(page), inPart = (part) => part.page === page && at >= part.top - square(page) * TIP.h && at < part.top + part.height;
     lift();
-    if (inPart(parts[n])) draw(); else { n = Math.max(0, parts.findIndex(inPart)); show(); asks(); }   // it is seen to go, whichever page it was on
+    if (inPart(parts[n])) { draw(); if (bars) asks(); } else { n = Math.max(0, parts.findIndex(inPart)); show(); asks(); }   // it is seen to go, whichever page it was on
     if (undo.disabled) says.focus();   // never on Done: another Enter, however much later, sent it with the name on it (24 Dec 2026)
   });
-  before.addEventListener('click', () => { n -= 1; stepped = true; show(); asks(); });
+  before.addEventListener('click', () => { n -= 1; stepped = true; show(); asks(); if (before.disabled) canvas.focus(); });   // never left on a key that is off
 
   document.body.append(dialog);
   dialog.showModal();
@@ -288,7 +288,8 @@ export async function blackOut(files, { letGo, keep, spots = [], later = [] }) {
       const over = () => { if (left) return; left = true; if (rubs.length || waits.size) letGo(); settle(); };
       done.addEventListener('click', () => { if (performance.now() - turned < TURNED_MS) return; if (next() < 0) over(); else turnTo(next()); });
       dialog.addEventListener('cancel', (e) => {
-        if (rubs.length || waits.size) { e.preventDefault(); if (e.cancelable !== false && been.size < parts.length && next() >= 0) { turnTo(next()); return; } if (e.cancelable !== false && waits.has(parts[n].page)) return; }
+        if (e.cancelable === false) return;   // it closes whatever is said here, and that is heard below
+        if (rubs.length || waits.size) { e.preventDefault(); if (been.size < parts.length && next() >= 0) { turnTo(next()); return; } if (waits.has(parts[n].page)) return; }
         over();
       });
       // a phone lets its Back be put off once and no more: pressed twice it closes the pen, and it is opened again at a page nobody has seen, while there is one

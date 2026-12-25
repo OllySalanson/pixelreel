@@ -237,6 +237,23 @@ describe('the black pen', () => {
       }
     });
 
+    it('nor where a phone\'s Back is pressed again and again, till each has been', async () => {
+      const bar = (page) => ({ page, bars: [[[0.1, 0.1], [0.4, 0.1], [0.4, 0.15], [0.1, 0.15]]] });
+      await boxed((done, make) => done(make()), async (box) => {
+        const over = blackOut([1, 2, 3].map((n) => new File([new Uint8Array(20)], `${n}.jpg`, { type: 'image/jpeg' })), { spots: [bar(1), bar(2)], letGo() {}, keep: async () => {} });
+        await until(() => box.pen()?.open);
+        const at = () => (box.pen().gone ? 'shut' : box.pen().find((one) => one.tag === 'span' && /^\d of \d$/.test(one.textContent ?? '')).textContent), seen = [at()];
+        for (const may of [true, false, false, false]) {   // the first may be put off; then none may
+          box.pen().fire('cancel', { cancelable: may });
+          if (!may) box.pen().fire('close');
+          await settle(TURNED_MS + 30);
+          seen.push(at());
+        }
+        await over;
+        assert.deepEqual(seen, ['2 of 3', '3 of 3', '1 of 3', 'shut', 'shut']);
+      });
+    });
+
     it('and Undo takes back what was done to the page in front of them, theirs before the pen\'s own', async () => {
       await boxed((done, make) => done(make()), async (box) => {
         let found = null;
@@ -251,6 +268,7 @@ describe('the black pen', () => {
         assert.equal(at(), '1 of 2', 'what they rubbed, and not the lines on the page after, drawn since');
         undo.fire('click');
         assert.deepEqual([at(), undo.disabled], ['1 of 2', false], 'then the pen\'s own there');
+        assert.equal(box.pen().find((one) => one.className === 'pen-says').textContent, 'Is your name on this page too? Rub it out here as well.', 'and it is asked about, with nothing over it now');
         undo.fire('click');
         assert.deepEqual([at(), undo.disabled], ['2 of 2', true], 'and then the other page\'s, shown as it goes');
         await settle(TURNED_MS + 30);
@@ -339,9 +357,10 @@ describe('the black pen', () => {
       await boxed((done, make) => done(make()), async (box) => {
         box.choose('one.jpg', 'two.jpg');
         await until(() => box.pen()?.open);
-        box.pen().fire('close');   // a phone's second Back, which nothing may put off
+        const forced = () => { box.pen().fire('cancel', { cancelable: false }); box.pen().fire('close'); };   // a phone's second Back, which nothing may put off
+        forced();
         assert.deepEqual([box.pen().gone ?? false, box.pen().find((one) => one.className === 'pen-says').textContent], [false, 'One moment.'], 'it is open again, at the page nobody has seen');
-        box.pen().fire('close');
+        forced();
         await until(() => box.pen().gone);
         await until(() => box.item());
         box.make();
