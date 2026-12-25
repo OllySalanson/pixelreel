@@ -48,9 +48,10 @@ export class Moment {
     if (play?.fine === true) this.fine = true;   // a letter, a photo or a page that Claude has read and found ordinary (play.json, service/server.mjs)
     if (play) this.given = play.given ?? (play.quietly ? 'something' : '');   // what it was made from, where not from a question alone: null till the service has said
     // a danger now that the rules did not hear, by what was typed: 999 first, as where they do. Never in place of somebody's own trouble whose lines say 999 first too; but those for a home, food or
-    // a death have none in them, and "sleeping in the car and my wife has gone really quiet" had only the line for rent (25 Dec 2026)
+    // a death have none in them, and "sleeping in the car and my wife has gone really quiet" had only the line for rent (25 Dec 2026). Nor is what was typed beside a photo any less than what is typed
+    // alone: "my son ate this mushroom" had only "In danger now?", as that is what a photographed letter has with nothing typed (`typedDanger`)
     if (this.heard === 'danger' && !this.urgent && (this.promised || [null, 'talk', 'street', 'food', 'died'].includes(this.trouble))) {
-      if (this.given === '' ? this.said || this.own : this.given === 'writing' && this.own) Object.assign(this, { urgent: true, danger: 'danger', promised: false, trouble: null, also: null });
+      if (this.given === '' ? this.said || this.own : play?.typedDanger === true || (this.given === 'writing' && this.own)) Object.assign(this, { urgent: true, danger: 'danger', promised: false, trouble: null, also: null });
       else this.danger = play?.reel ? filmLine(play.reel) : this.danger ?? 'told';   // from a thing or a place, by its film: who to ring, and nobody to talk to
     }
     // Claude's kind and its lines come first once it has named one, and then the rules' where theirs is another: a parent whose son was scared

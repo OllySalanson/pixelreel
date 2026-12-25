@@ -1,7 +1,8 @@
 // The privacy page's shredder (site/pages/privacy.html): what somebody hands it goes in, in play, and it says what becomes of the real one.
 import { calm } from './calm.js';
 
-const SAYS = { photo: 'Your photo: never kept', file: 'Your file: never kept', voice: 'Your voice: never kept', reel: 'Not that. That\'s yours.' };
+// pasted words go in all but their top, as that much of them is kept with the reel (NOTE_MAX in given.js, about a hundred words)
+const SAYS = { photo: 'Photo or PDF: never kept', words: 'First 100 words: kept', voice: 'Your voice: never kept', reel: 'Not that. That\'s yours.' };
 const machine = document.querySelector('[data-shredder]');
 if (machine) {
   const says = machine.querySelector('[data-shred-says]'), feeds = [...document.querySelectorAll('[data-feed]')], thing = machine.querySelector('.shred-thing');
