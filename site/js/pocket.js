@@ -27,14 +27,14 @@ export const PESTER = [7, 1, 6, 2, 10, 5, 0, 8, 4, 9, 11, 3];
 const PESTER_MS = 2600, QUIET_MS = 7000;   // one after another; and how long they wait once somebody has pressed one
 const DONE = "I'm in. Now do the same on yours.";
 /** How many of them pester before the gym, which nobody presses either, sees itself out. */
-const HINTS = 6, HINT = 'All right. I can take a hint.', THANKS = 'Thank you. You will not hear from me again.';
-/** The letters that land once Pixel Reel is there, each with a screen of its own (`reel-0`, `reel-1`: app.html), and what is said of it to whoever listens. */
+const HINTS = 4, HINT = 'All right. I can take a hint.', THANKS = 'Thank you. You will not hear from me again.';
+/** The letters that land once Pixel Reel is there, each with a screen of its own (app.html, `data-reel`), and what is said of it to whoever listens. */
 export const LETTERS = [
   { lands: 'A letter. Four pages.', says: 'A letter lands. You take its photo, and a short cartoon plays: Your bin day moves to Friday. That is all it says.' },
   { lands: 'A letter. From the council.', says: 'Another lands. It wants £84 by 14 January. That is all it says.' }
 ];
 /** How long each part of that is up, in ms. */
-const BEATS = { last: 2100, falls: 700, thanks: 3000, lands: 2300, photo: 2000, reel: 5600, rests: 4200 };
+const BEATS = { last: 2100, falls: 700, thanks: 2600, lands: 2300, photo: 2000, reel: 5600, rests: 4200 };
 
 /** Where an arrow key goes from app `at`, of `all`, three to a row. */
 export function stepTo(key, at, all) {
@@ -47,7 +47,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 export function startPocket() {
   const phone = document.querySelector('.fone');
   if (!phone) return;
-  const waits = phone.querySelector('.fone-waits'), over = phone.querySelector('[data-fone-asks]');
+  const above = document.querySelector('.fone-over'), waits = above.querySelector('.fone-waits'), over = above.querySelector('[data-fone-asks]');
   const nameOf = (app) => app.querySelector('.home-name').textContent;
   const root = document.documentElement, banner = phone.querySelector('.fone-says'), aloud = phone.querySelector('[data-fone-said]'), apps = [...phone.querySelectorAll('.home-app')], gym = apps.find((app) => nameOf(app) === 'Gym');
   /** `gap`: the place Pixel Reel has, or would take. `story`: which telling is going on, so that one that was stopped goes no further. */
@@ -77,7 +77,7 @@ export function startPocket() {
   };
   const practise = (way, byKey) => {
     stop();
-    say('Press what has the gold ring.');
+    say('');   // the phone itself says what to press
     trying = PRESSES[way] ? way : 'lines';
     n = 0;
     phone.dataset.way = trying;
@@ -96,11 +96,17 @@ export function startPocket() {
     gap.dataset.sends = 'Room for a little one? I never send these.';
   };
   /** The words over the phone: what to press, or what is happening. */
-  const say = (words) => { over.textContent = words; };
+  const say = (words) => {
+    above.style.minHeight = `${above.offsetHeight}px`;   // so the phone stays where it is, whatever is said over it
+    over.textContent = words;
+  };
+  /** What letter `i` says, played over the home screen; -1: nothing is. */
+  const play = (i) => { for (const reel of phone.querySelectorAll('.fone-reel')) reel.hidden = +reel.dataset.reel !== i; };
   const stop = () => {
     story++;
     going = false;
     delete phone.dataset.story;
+    play(-1);
     for (const app of apps) app.classList.remove('is-leaving', 'is-gone');
   };
   /** Tells `scenes`, a part at a time, unless something else is asked for in the middle of it. */
@@ -118,8 +124,8 @@ export function startPocket() {
   const lands = (letter, i, asked) => [
     [() => { show('home'); phone.dataset.story = 'letter'; say(''); notify('The doormat', letter.lands); if (asked) aloud.textContent = letter.says; }, BEATS.lands],
     [() => { phone.dataset.story = 'photo'; banner.classList.add('is-empty'); say('Take its photo.'); }, BEATS.photo],
-    [() => { phone.dataset.story = 'reel'; show(`reel-${i}`); say('Watch what it says.'); }, BEATS.reel],
-    [() => { delete phone.dataset.story; show('home'); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : 'Now put it on yours.'); }, BEATS.rests]
+    [() => { phone.dataset.story = 'reel'; play(i); say('Watch what it says.'); }, BEATS.reel],
+    [() => { delete phone.dataset.story; play(-1); say(i < LETTERS.length - 1 ? 'And it is quiet again.' : 'Now put it on yours.'); }, BEATS.rests]
   ];
   const letters = (asked) => LETTERS.flatMap((letter, i) => lands(letter, i, asked));
   /** App `app` says `words` and falls off the phone; Pixel Reel, who was waiting by it, has its place; and the letters begin. */
@@ -145,7 +151,7 @@ export function startPocket() {
     phone.classList.remove('is-trying');
     phone.classList.add('has-it');
     notify(nameOf(gap), words, { ours: true, asked: true });
-    say('Now put it on yours.');
+    say('');
     if (byKey) gap.focus({ preventScroll: true });
   };
 
@@ -179,7 +185,7 @@ export function startPocket() {
   addEventListener('appinstalled', () => { root.dataset.added = 'yes'; land("I'm in. And I'll never send you one of these again."); });
 
   phone.querySelector('.fone-clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  if (root.dataset.app) { quietUntil = Infinity; moveIn(); notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
+  if (root.dataset.app) { moveIn(); phone.classList.add('has-it'); notify(nameOf(gap), 'Nice in here. Thank you.', { ours: true }); }
   // its story waits until half of it is there to be seen
   if ('IntersectionObserver' in globalThis) new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, { threshold: 0.5 }).observe(phone);
   setInterval(() => {

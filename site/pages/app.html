@@ -16,30 +16,34 @@ description: Add Pixel Reel to your phone's home screen. It opens like any other
       <p class="pocket-have" data-in-app>You have it. This is Pixel Reel, on your home screen.</p>
     </div>
 
-    <figure class="fone" aria-label="A drawing of a phone, full of apps. Press the one you never open, and Pixel Reel takes its place.">
-      <p class="fone-ask-first" data-fone-asks>Which one do you never open? <b>Press it.</b></p>
-      <p class="sr-only" role="status" data-fone-said></p>
-      <div class="fone-screen">
-        <div class="fone-top" aria-hidden="true"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
-        <p class="fone-says" aria-hidden="true"><b>{{homefirst}}</b><span>{{homesends}}</span></p>
-        <ul class="home" data-at="home">{{homescreen}}</ul>
-        <!-- two letters land on it, one after the other, and this is what each says -->
-        <div class="fone-reel" data-at="reel-0" aria-hidden="true" hidden><div class="fone-set">{{banked:wheelie-bin:4}}<span class="fone-day"><i>Thu</i><i>Fri</i></span></div><strong>Your bin day moves to Friday.<br>That is all it says.</strong></div>
-        <div class="fone-reel" data-at="reel-1" aria-hidden="true" hidden><div class="fone-set">{{icon:money:4}}<span class="fone-day"><i></i><i>14 Jan</i></span></div><strong>It wants £84 by 14 January.<br>That is all it says.</strong></div>
-        <span class="fone-letter" aria-hidden="true">{{icon:letter:4}}</span>
-        <div class="fone-page" data-at="menu more share list further app yes" hidden>
-          <div class="fone-web" aria-hidden="true">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
-          <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="fox" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button></div>
-          <div class="fone-list" data-at="share"><button class="fone-key" type="button" data-press="share">Share {{sprite:share:2}}</button><span aria-hidden="true">Bookmarks</span><span aria-hidden="true">Find on page</span></div>
-          <div class="fone-list" data-at="list"><span aria-hidden="true">Copy</span><span aria-hidden="true">Bookmark</span><button class="fone-key" type="button" data-press="list">Add to Home Screen {{sprite:addhome:2}}</button><span aria-hidden="true">Print</span></div>
-          <div class="fone-list" data-at="more"><span aria-hidden="true">New tab</span><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="install">Install and create shortcut</button><span aria-hidden="true">Settings</span></div>
-          <div class="fone-list" data-at="further"><span aria-hidden="true">Bookmark page</span><span aria-hidden="true">Find in page</span><button class="fone-key" type="button" data-press="further">More</button><span aria-hidden="true">Settings</span></div>
-          <div class="fone-list" data-at="app"><span aria-hidden="true">Translate page</span><button class="fone-key" type="button" data-press="app">Add app to Home screen {{sprite:addhome:2}}</button><span aria-hidden="true">Save as PDF</span></div>
-          <div class="fone-list fone-ask" data-at="yes"><span class="asks-what" aria-hidden="true">{{sprite:reelie:1}}<span>Pixel Reel</span></span><button class="fone-key" type="button" data-press="yes">Add</button></div>
-        </div>
+    <div class="fone-side">
+      <div class="fone-over">
+        <p class="fone-ask-first" data-fone-asks>Which one do you never open? <b>Press it.</b></p>
+        <span class="fone-waits" aria-hidden="true">{{sprite:reelie:3}}</span>
       </div>
-      <span class="fone-waits" aria-hidden="true">{{sprite:reelie:3}}</span>
-    </figure>
+      <figure class="fone" aria-label="A drawing of a phone, full of apps. Press the one you never open, and Pixel Reel takes its place.">
+        <p class="sr-only" role="status" data-fone-said></p>
+        <div class="fone-screen">
+          <div class="fone-top" aria-hidden="true"><span class="fone-clock">10:41</span><span class="fone-power"></span></div>
+          <p class="fone-says" aria-hidden="true"><b>{{homefirst}}</b><span>{{homesends}}</span></p>
+          <ul class="home" data-at="home">{{homescreen}}</ul>
+          <!-- two letters land on it, one after the other, and this is what each says -->
+          <div class="fone-reel" data-reel="0" aria-hidden="true" hidden><div class="fone-set">{{banked:wheelie-bin:4}}<span class="fone-day"><i>Thu</i><i>Fri</i></span></div><strong>Your bin day moves to Friday.<br>That is all it says.</strong></div>
+          <div class="fone-reel" data-reel="1" aria-hidden="true" hidden><div class="fone-set">{{icon:money:4}}<span class="fone-day"><i></i><i>14 Jan</i></span></div><strong>It wants £84 by 14&nbsp;January.<br>That is all it says.</strong></div>
+          <span class="fone-letter" aria-hidden="true">{{icon:letter:4}}</span>
+          <div class="fone-page" data-at="menu more share list further app yes" hidden>
+            <div class="fone-web" aria-hidden="true">{{sprite:reelie:4}}<strong>Ask anything. Watch the answer.</strong><i></i><i></i></div>
+            <div class="fone-bar"><button class="fone-key" type="button" data-press="lines" aria-label="The three lines">{{sprite:pagemenu:2}}</button><span class="fone-address" aria-hidden="true">pixelreel.pro</span><button class="fone-key" type="button" data-press="dots" aria-label="The three dots">{{sprite:dotsacross:2}}</button><button class="fone-key" type="button" data-press="more" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="fox" aria-label="The three dots">{{sprite:dots:2}}</button><button class="fone-key" type="button" data-press="square" aria-label="Share">{{sprite:share:2}}</button></div>
+            <div class="fone-list" data-at="share"><button class="fone-key" type="button" data-press="share">Share {{sprite:share:2}}</button><span aria-hidden="true">Bookmarks</span><span aria-hidden="true">Find on page</span></div>
+            <div class="fone-list" data-at="list"><span aria-hidden="true">Copy</span><span aria-hidden="true">Bookmark</span><button class="fone-key" type="button" data-press="list">Add to Home Screen {{sprite:addhome:2}}</button><span aria-hidden="true">Print</span></div>
+            <div class="fone-list" data-at="more"><span aria-hidden="true">New tab</span><span aria-hidden="true">Bookmarks</span><button class="fone-key" type="button" data-press="install">Install and create shortcut</button><span aria-hidden="true">Settings</span></div>
+            <div class="fone-list" data-at="further"><span aria-hidden="true">Bookmark page</span><span aria-hidden="true">Find in page</span><button class="fone-key" type="button" data-press="further">More</button><span aria-hidden="true">Settings</span></div>
+            <div class="fone-list" data-at="app"><span aria-hidden="true">Translate page</span><button class="fone-key" type="button" data-press="app">Add app to Home screen {{sprite:addhome:2}}</button><span aria-hidden="true">Save as PDF</span></div>
+            <div class="fone-list fone-ask" data-at="yes"><span class="asks-what" aria-hidden="true">{{sprite:reelie:1}}<span>Pixel Reel</span></span><button class="fone-key" type="button" data-press="yes">Add</button></div>
+          </div>
+        </div>
+      </figure>
+    </div>
 
     <div class="pocket-way" id="do" data-not-app>
       <!-- an Android phone: the browser does it, where it has offered to; where it has not, the presses under it (`data-by-hand`) -->

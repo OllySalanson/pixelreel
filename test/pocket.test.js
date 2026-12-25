@@ -113,7 +113,7 @@ describe('the phone that pesters', () => {
   it('has two letters land, each with a screen of its own that says no more than is said of it', () => {
     assert.equal(LETTERS.length, 2);
     LETTERS.forEach(({ says }, i) => {
-      const screen = page.match(new RegExp(`data-at="reel-${i}"[^>]*>[\\s\\S]*?<strong>([^]*?)</strong>`))[1].replace('<br>', ' ');
+      const screen = page.match(new RegExp(`data-reel="${i}"[^>]*>[\\s\\S]*?<strong>([^]*?)</strong>`))[1].replace('<br>', ' ').replace('&nbsp;', ' ');
       assert.ok(says.endsWith(screen), `${says} / ${screen}`);
     });
   });
@@ -121,7 +121,7 @@ describe('the phone that pesters', () => {
   it('says why before how on a phone that takes a few presses, with a button down to them', () => {
     assert.ok(page.indexOf('class="fone"') < page.indexOf('id="do"'));
     assert.match(page, /<p class="pocket-go" data-not-app><a class="btn btn-gold" href="#do">Put it on this phone<\/a><\/p>/);
-    assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-inside\]\) \.pocket \.fone \{ order: 3; \}/, 'where one button does it, the button is first');
+    assert.match(css, /html\[data-phone="android"\]:not\(\[data-way="fox"\], \[data-inside\]\) \.fone-side \{ order: 3; /, 'where one button does it, the button is first');
   });
 
   it('is one stop for Tab, and the arrow keys go round it', () => {
