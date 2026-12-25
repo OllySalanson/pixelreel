@@ -138,10 +138,11 @@ export const notOver = (serves, commit, holds) => (!serves || serves === commit 
 
 /**
  * The last line of a release that needs a look: how to go back to the revision that served `before` it. Where that one serves `now`, there is nothing to put back,
- * and going back to it would hold the next release off live; where nobody could say which serves (`now` null), that is said, as it may be either. `held`: live was held on it by hand before this release.
+ * and going back to it would hold the next release off live; where nobody could say which serves (`now` null), that is said, as it may be either. `held`: live was held on it by hand before this release,
+ * and what is newest is this release only where it `went`: a deploy that failed left the newest one there was, which may be the bad one live was taken off.
  */
-export const wayBack = (before, now, held = false) => (!before ? 'To put an earlier revision back: npm run rollback'
-  : before === now ? (held ? `Live is held on ${before}, as before this release. To send it what is newest: npm run rollback -- --latest` : `${before} serves still, as before this release: there is nothing to put back.`)
+export const wayBack = (before, now, held = false, went = true) => (!before ? 'To put an earlier revision back: npm run rollback'
+  : before === now ? (held ? `Live is held on ${before}, as before this release. ${went ? 'To send it this release: npm run rollback -- --latest' : 'Nothing new was put there.'}` : `${before} serves still, as before this release: there is nothing to put back.`)
     : now ? `To put back the revision that served before: npm run rollback -- ${before}` : `Which revision serves could not be asked. Before this release it was ${before}: if another serves now and is wrong, npm run rollback -- ${before}`);
 
 /** How long the new version has to answer for itself, in ms, before a release says that it does not. */
@@ -214,7 +215,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const end = (ok) => {
     if (ok) process.exit(0);
     try { revision = servesNow(); } catch { /* what was known before, or nothing: asked afresh, as a deploy gcloud lost sight of may have gone live since */ }
-    out(wayBack(serving?.revisionName, revision, Boolean(serving && !serving.latestRevision)));
+    out(wayBack(serving?.revisionName, revision, Boolean(serving && !serving.latestRevision), deployed.status === 0));
     process.exit(1);
   };
   try {

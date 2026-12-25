@@ -213,6 +213,7 @@ describe('a release beside another, and one that goes wrong', () => {
     assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00010-def'), 'To put back the revision that served before: npm run rollback -- pixelreel-00009-abc');
     assert.match(wayBack('pixelreel-00009-abc', null), /^Which revision serves could not be asked.*if another serves now and is wrong, npm run rollback -- pixelreel-00009-abc$/);
     assert.match(wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc', true), /^Live is held on pixelreel-00009-abc.*npm run rollback -- --latest$/);
+    assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc', true, false), 'Live is held on pixelreel-00009-abc, as before this release. Nothing new was put there.', 'the newest there is may be the bad one');
     // it said to go back to the one that served still, which would have held the next release off live (25 Dec 2026)
     assert.equal(wayBack('pixelreel-00009-abc', 'pixelreel-00009-abc'), 'pixelreel-00009-abc serves still, as before this release: there is nothing to put back.');
     assert.equal(wayBack(undefined, 'pixelreel-00010-def'), 'To put an earlier revision back: npm run rollback');
