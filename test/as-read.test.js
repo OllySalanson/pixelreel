@@ -43,10 +43,21 @@ describe('a line as the voice is given it', () => {
     ['It costs £10 to 20 a month, or £5-10 for a child.', 'It costs ten pounds to twenty pounds a month, or five pounds to ten pounds for a child.'],
     ['It cost £2.3m, $3 billion or €2.50.', 'It cost two point three million pounds, three billion dollars or two euros fifty.']
   ]));
+  it('has a helpline as its own number, whatever number comes after it', () => reads([
+    ['Childline is 0800 1111 24 hours a day.', 'Childline is oh eight hundred, one one one one, 24 hours a day.'], ['Ring 0800 1111 9am to 3am.', 'Ring oh eight hundred, one one one one, 9am to 3am.'],
+    ['Ring 0800 111 999 24 hours a day.', 'Ring oh eight hundred, one one one, nine nine nine, 24 hours a day.'], ['Ring 0300 123 6600 8am to 8pm.', 'Ring oh three hundred, one two three, six six oh oh, 8am to 8pm.'],
+    ['Ring +44 20 7946 0958 now.', 'Ring plus four four, two oh, seven nine four six, oh nine five eight now.']
+  ]));
   it('has a time as a time, and nothing else as one', () => reads([
     ['The coach leaves at 8.45 sharp.', 'The coach leaves at eight forty-five sharp.'],
     ['The bin lorry comes at 7.00.', "The bin lorry comes at seven o'clock."],
     ['The train goes at 10:05.', 'The train goes at ten oh five.'],
+    // the half of the day was run into it, "ten thirtyam" and "ten o'clockam", and 10:00-16:00 was no time from one to another (25 Dec 2026)
+    ['Your appointment is at 10:30am, or 7:05 PM.', 'Your appointment is at ten thirty am, or seven oh five PM.'], ['Arrive at 10:00am.', 'Arrive at ten am.'], ['Be there by 9:00 a.m. on Monday.', 'Be there by nine a.m. on Monday.'],
+    ['Open 10:00-16:00.', "Open ten o'clock to sixteen hundred."], ['Open 9:00am - 5:30pm, but come between 9:30 and 10:30am.', 'Open nine am to five thirty pm, but come between nine thirty and ten thirty am.'], ['It is 10:30. Amy is late.', 'It is ten thirty. Amy is late.'],
+    ['Open 9am-5:30pm, the club is 6-7:30pm.', 'Open 9am to five thirty pm, the club is 6 to seven thirty pm.'], ['Open 8.30am-6.30pm.', 'Open eight thirty am to six thirty pm.'], ['Your slot is 10:00 – 11:30.', "Your slot is ten o'clock to eleven thirty."],
+    // but a dash that is a breath, or a minus, stays one
+    ['It leaves at 10:05 - 10:20 is the next.', 'It leaves at ten oh five - ten twenty is the next.'], ['Doors 19:00 - 19:30 show.', 'Doors nineteen hundred - nineteen thirty show.'],
     ['Doors open at 6.30pm, 1.12 to 1.24pm is free.', 'Doors open at six thirty pm, one twelve to one twenty-four pm is free.'],
     ['Arrive by 10.25 for a 10.40 appointment.', 'Arrive by ten twenty-five for a ten forty appointment.'],
     ['It grew by 4.25 per cent, to 4.15.'], ['A fever over 101.5 is high.'], ['It is about 3.45 metres long.']
