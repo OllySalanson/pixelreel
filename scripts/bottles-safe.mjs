@@ -13,6 +13,8 @@
 //                         when something is wrong
 //   npm run bottles-safe -- restore <backup> [--of <place>]   puts back every file of that backup
 //                         the place no longer has; it never replaces or deletes anything there
+//   npm run bottles-safe -- gone <note> [--of <place>]   says somebody asked for that note to be deleted,
+//                         so it is never said to be lost
 //   npm run bottles-safe -- list [--of <place>]
 //   npm run bottles-safe -- compare <site> [<site> ...]   whether both places hold the same notes of
 //                         each site, in the same states (as after a site is copied from one to the other)
@@ -20,7 +22,7 @@
 //
 // A note is never deleted by anything in Pixel Reel or the bottle, so a note in an earlier backup
 // that the service no longer lists is lost, and is said so, by every run until it is put back: every
-// note ever backed up is in kept.txt, beside the backups, with the newest one that has it. Needs a gcloud signed in to the
+// note there has been is in kept.txt, beside the backups, with the newest whole one that has it. Needs a gcloud signed in to the
 // project, and for NameHero the SFTP key ~/.ssh/namehero_deploy and its login, kept on this machine (sftpAddress).
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -147,26 +149,38 @@ function backupsUnder(run, prefix) {
   return listing.split('\n').map((l) => l.trim().replace(/\/$/, '').split('/').pop()).filter((n) => BACKUP.test(n)).sort();
 }
 
+/** `run`, asked again where it fails, but for an answer that there is nothing there: one hiccup is no reason to stop a release. */
+const asked = (run, args) => {
+  for (let ask = 1; ; ask++) {
+    try { return run(args); } catch (err) {
+      const none = /matched no objects/.test(`${err.stderr ?? ''}${err.message}`);
+      if (none || ask === LIST_ASKS) throw Object.assign(err, { none });
+    }
+  }
+};
+
 /**
- * Every note ever backed up, in a file beside the backups of `prefix`: an id and the newest backup that has it, one a line. The last backup alone said a lost note once, and then was one without it,
- * so the next run said every note was kept (25 Dec 2026).
+ * Every note there has been, in a file beside the backups of `prefix`: an id and the newest whole backup that has it, one a line, or GONE for one that somebody asked us to delete. The last backup
+ * alone said a lost note once, and then was one without it, so the next run said every note was kept (25 Dec 2026).
  */
+const GONE = 'gone';
 const listOf = (run, prefix) => {
   const url = `${BACKUPS}/${prefix}kept.txt`;
   return {
     kept: () => {
       let text;
-      try { text = run(['storage', 'cat', url]); } catch (err) {
-        if (/matched no objects/.test(`${err.stderr ?? ''}${err.message}`)) return new Map();
-        throw err;
-      }
-      return new Map(text.split('\n').map((line) => line.trim().split(' ')).filter(([id, stamp]) => ID.test(id) && BACKUP.test(stamp ?? '')));
+      try { text = asked(run, ['storage', 'cat', url]); } catch (err) { if (err.none) return new Map(); throw err; }
+      return new Map(text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
+        const [id, stamp] = line.split(/\s+/);
+        if (!ID.test(id) || !(BACKUP.test(stamp ?? '') || stamp === GONE)) throw new Error(`${url} has a line that is no note and its backup: ${line.slice(0, 60)}`);
+        return [id, stamp];
+      }));
     },
     keep: (notes) => {
       const dir = mkdtempSync(join(tmpdir(), 'bottles-kept-'));
       try {
         writeFileSync(join(dir, 'kept.txt'), [...notes].map(([id, stamp]) => `${id} ${stamp}\n`).sort().join(''));
-        run(['storage', 'cp', join(dir, 'kept.txt'), url]);
+        asked(run, ['storage', 'cp', join(dir, 'kept.txt'), url]);
       } finally { rmSync(dir, { recursive: true, force: true }); }
     }
   };
@@ -225,7 +239,7 @@ export function namehero({ run = gcloud, sftp = sftpOn, env = process.env } = {}
       try {
         run(['storage', 'cp', '-r', `${BACKUPS}/namehero/${stamp}/bottles`, `${from}/`]);
         const have = new Set(filesIn(there));
-        const lacking = filesIn(from).filter((rel) => !have.has(rel));
+        const isNote = (rel) => rel.endsWith('/note.json'), lacking = filesIn(from).filter((rel) => !have.has(rel)).sort((a, b) => isNote(a) - isNote(b));   // a note after its picture: cut off between them, it is still said to be lost
         if (!lacking.length) return;
         const folders = [...new Set(lacking.flatMap((rel) => rel.split('/').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('/'))))].sort();
         const batch = [...folders.map((f) => `-mkdir ${NAMEHERO.data}/${f}`), ...lacking.flatMap((rel) => [`put -p ${join(from, rel)} ${NAMEHERO.data}/${rel}.part`, `rename ${NAMEHERO.data}/${rel}.part ${NAMEHERO.data}/${rel}`])].join('\n');   // whole before it has its name: one cut off would be a note nothing can read
@@ -237,23 +251,29 @@ export function namehero({ run = gcloud, sftp = sftpOn, env = process.env } = {}
 
 const prefixOf = (store, stamp) => `${BACKUPS}/${store.name === 'pixelreel' ? '' : `${store.name}/`}${stamp}`;
 
-/** Says LOST for every note ever backed up that the service no longer lists, by the newest backup that has it. Gives back what is lost, and `kept`, every note ever backed up. */
+/**
+ * Says LOST for every note there has been that the service no longer lists, by the newest whole backup that has it. Gives back what is lost; `kept`, every note there has been; and `written`, whether
+ * they are all in the list of them already.
+ */
 export async function check({ store, out, fetch }) {
   const last = store.backups().at(-1);
-  if (!last) { out(`There is no backup of ${store.name} yet to check against: run npm run bottles-safe -- backup --of ${store.name}.`); return { lost: [], last: null, kept: new Map() }; }
-  const kept = new Map([...store.kept(), ...store.backupNotes(last).map((id) => [id, last])]), live = await liveIds({ fetch, service: store.service, reader: store.reader() });
-  const lost = missing([...kept.keys()].sort(), live);
+  if (!last) { out(`There is no backup of ${store.name} yet to check against: run npm run bottles-safe -- backup --of ${store.name}.`); return { lost: [], last: null, kept: new Map(), written: true }; }
+  // what the list says of a note goes before the last backup, which may have been cut off with a note in it and not its picture
+  const list = store.kept(), kept = new Map([...store.backupNotes(last).map((id) => [id, last]), ...list]), live = await liveIds({ fetch, service: store.service, reader: store.reader() });
+  const lost = missing([...kept.keys()].filter((id) => kept.get(id) !== GONE).sort(), live);
   for (const stamp of [...new Set(lost.map((id) => kept.get(id)))].sort()) {
     const here = lost.filter((id) => kept.get(id) === stamp);
     out(`LOST: ${here.length} note${here.length === 1 ? '' : 's'} in ${store.name}'s backup of ${stamp} that ${store.service} no longer lists: ${here.join(', ')}`);
     out(`To put them back (nothing kept now is replaced): npm run bottles-safe -- restore ${stamp} --of ${store.name}`);
   }
-  return { lost, last, live, kept };
+  if (lost.length) out(`Where somebody asked for one to be deleted: npm run bottles-safe -- gone <note> --of ${store.name}`);
+  return { lost, last, live, kept, written: kept.size === list.size };
 }
 
 /** A backup now: copies bottles/ across, and checks the copy has every note the place has. */
 export async function backup({ store, out, fetch, now = Date.now() }) {
   const before = await check({ store, out, fetch });
+  if (!before.written) store.keep(before.kept);   // before the copy: cut off, it would be the last backup, and what it lacks would be known nowhere
   const stamp = stampOf(now), there = store.liveNotes();
   store.copy(stamp);
   const copied = store.backupNotes(stamp);
@@ -265,6 +285,13 @@ export async function backup({ store, out, fetch, now = Date.now() }) {
   return { stamp, notes: copied, lost: before.lost };
 }
 
+/** Says of note `id` that somebody asked for it to be deleted, so it is never said to be lost. */
+export function gone({ store, out, id }) {
+  if (!ID.test(id ?? '')) throw new Error('name the note, as 20261127-093000-0a1b2c3d');
+  store.keep(new Map([...store.kept(), [id, GONE]]));
+  out(`${id} is gone from ${store.name} because somebody asked for it, and is not said to be lost. Its copies in the backups are still there.`);
+}
+
 /** Puts back every file of backup `stamp` the place no longer has. */
 export async function restore({ store, out, fetch, stamp }) {
   if (!BACKUP.test(stamp ?? '') || !store.backups().includes(stamp)) throw new Error(`there is no backup ${stamp} of ${store.name}: npm run bottles-safe -- list --of ${store.name}`);
@@ -274,12 +301,11 @@ export async function restore({ store, out, fetch, stamp }) {
   return lost;
 }
 
-/** The daily look at one place: a backup once a day, and only what is wrong said. */
+/** The daily look at one place: a backup where the last whole one is a day old, and only what is wrong said, though the backup fails. */
 async function daily({ store, out, fetch, now }) {
-  const last = store.backups().at(-1);
-  const said = [];
-  const { lost } = !last || now - timeOf(last) >= DAY ? await backup({ store, out: (line) => said.push(line), fetch, now }) : await check({ store, out: (line) => said.push(line), fetch });
-  for (const line of said.filter((l) => /^LOST|^To put them back/.test(l))) out(`bottles-safe: ${line}`);
+  const whole = [...store.kept().values()].filter((stamp) => stamp !== GONE).sort().at(-1);
+  const say = (line) => { if (/^LOST|^To put them back|^Where somebody/.test(line)) out(`bottles-safe: ${line}`); };
+  const { lost } = !whole || now - timeOf(whole) >= DAY ? await backup({ store, out: say, fetch, now }) : await check({ store, out: say, fetch });
   return lost.length ? 1 : 0;
 }
 
@@ -303,6 +329,7 @@ export async function main(argv, { places = { pixelreel: cloud(), namehero: name
       }
       return code;
     }
+    if (command === 'gone') { gone({ store, out, id: stamp }); return 0; }
     if (command === 'restore') return (await restore({ store, out, fetch, stamp })).length ? 1 : 0;
     if (command === 'list') { for (const b of store.backups()) out(b); return 0; }
     if (command === 'compare') {
@@ -310,7 +337,7 @@ export async function main(argv, { places = { pixelreel: cloud(), namehero: name
       if (!sites.length) { out('Name the sites to compare.'); return 2; }
       return (await compare({ places, sites, out, fetch })) ? 1 : 0;
     }
-    out('Usage: npm run bottles-safe -- backup | check | daily | restore <backup> | list   [--of pixelreel|namehero]');
+    out('Usage: npm run bottles-safe -- backup | check | daily | restore <backup> | gone <note> | list   [--of pixelreel|namehero]');
     return 2;
   } catch (err) {
     out(`bottles-safe: ${String(err.message ?? err).split('\n')[0]}`);
