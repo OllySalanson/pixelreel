@@ -75,7 +75,7 @@ describe('npm run ready', () => {
       const entry = JSON.parse(bucket.objects.get(`saved/${keyOf(question)}/entry.json`));
       assert.deepEqual([entry.key, entry.print, entry.example, entry.question, entry.title, entry.scenes], [keyOf(question), print, true, question, question.replace(/\?$/, ''), 2]);
       assert.deepEqual(keys.filter((key) => key.startsWith(`saved/${entry.key}/${entry.at}/`)).map((key) => key.slice(`saved/${entry.key}/${entry.at}/`.length)),
-        ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'link.png', 'reel.json', 'video.mp4']);
+        ['audio/clip0.mp3', 'audio/clip1.mp3', 'audio/manifest.json', 'link-2.png', 'reel.json', 'video.mp4']);
     }
     assert.match(said.at(-1), new RegExp(`^${site.replace(/[.]/g, '\\.')}/version: 2 of 8 kept ready$`));
 
