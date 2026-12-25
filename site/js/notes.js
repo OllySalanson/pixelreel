@@ -109,23 +109,28 @@ const askedKey = (id) => `${TAB_WORDS_AT.asked}${id}`;
  * (`sent`) leaves the box, so the next reel made there is not about the last one too. It
  * waits to one side until the reel's page knows how it went (see settleAsked). Anything it
  * was not made from (`left`: something was shared from a phone into a box with words in it)
- * stays where it was.
+ * stays where it was. `kind` is what went with it, of a photo or a document (givenKind), which cannot be kept itself: stopped, or not made, the box was
+ * back with "What does this want from me?" and no letter, Make it gold, and not a word of it (25 Dec 2026).
  */
-export function sentFirst(tab, id, sent, left = []) {
+export function sentFirst(tab, id, sent, left = [], kind = null) {
   keepWords(tab, askedKey(id), sent);
+  keepWords(tab, askedFileKey(id), kind ? [kind] : []);
   writeNotes(tab, 'make', left);
 }
 
 /** Where a tab keeps which reel `id` was asked for beside: under its own words' key, so that it goes whenever they do. */
 const besideKey = (id) => `${askedKey(id)}:beside`;
+/** And what kind of file went with it (sentFirst). */
+const askedFileKey = (id) => `${askedKey(id)}:file`;
 
 /**
  * The same for a reel asked for in the box beside reel `beside`: what it was made from waits to one side, to go back in that box and not the home page's, as
  * it is about that reel. Thrown away as it was asked for, a question of 600 letters whose reel could not be made had to be written again from memory, and
  * there was no Stop under its wait (24 Dec 2026).
  */
-export function sentBeside(tab, id, sent, beside, left = []) {
+export function sentBeside(tab, id, sent, beside, left = [], kind = null) {
   keepWords(tab, askedKey(id), sent);
+  keepWords(tab, askedFileKey(id), kind ? [kind] : []);
   keepWords(tab, besideKey(id), [beside]);
   writeNotes(tab, beside, left);
 }
@@ -249,12 +254,13 @@ const UNMADE = TAB_WORDS_AT.unmade;
  * was not asked for in this tab. Not made because no reel could be made for anyone just
  * then (`paused`: no credit left), it goes back as it was, a link too, and the box says nothing
  * of it: the link was not at fault, and said to have not worked it left the box (flow round of
- * 16 Dec 2026, a shop's link lost). What went back: a list, empty for nothing.
+ * 16 Dec 2026, a shop's link lost). A photo or a document that went with it is in no box any more, and its box says so as it
+ * opens (droppedFile). What went back: a list, empty for nothing.
  */
 export function settleAsked(tab, id, made, { paused = false } = {}) {
-  const back = wordsAt(tab, askedKey(id)), beside = askedBeside(tab, id), box = beside ?? 'make';
-  keepWords(tab, askedKey(id), []);
-  keepWords(tab, besideKey(id), []);
+  const back = wordsAt(tab, askedKey(id)), beside = askedBeside(tab, id), box = beside ?? 'make', [kind] = wordsAt(tab, askedFileKey(id));
+  for (const key of [askedKey(id), besideKey(id), askedFileKey(id)]) keepWords(tab, key, []);
+  if (!made && kind) keepFileKind(tab, box, kind);
   if (made || !back.length) return [];
   const now = readNotes(tab, box);
   writeNotes(tab, box, [...back.filter((note) => !now.includes(note)), ...now].slice(0, NOTES_MAX));
@@ -269,8 +275,8 @@ export function forgetAsked(tab, id) {
   try { if (JSON.parse(tab.getItem(SAID))?.id === id) tab.removeItem(SAID); } catch { /* nothing is kept here */ }
 }
 
-/** Whether reel `id` was asked for in this tab, from a box that keeps what it was asked with (sentFirst, sentBeside), and has not been settled: Stop can put that back. */
-export const askedHere = (tab, id) => wordsAt(tab, askedKey(id)).length > 0;
+/** Whether reel `id` was asked for in this tab, from a box that keeps what it was asked with (sentFirst, sentBeside), and has not been settled: Stop can put that back, or say what has to be added again. */
+export const askedHere = (tab, id) => wordsAt(tab, askedKey(id)).length > 0 || wordsAt(tab, askedFileKey(id)).length > 0;
 
 /**
  * Reel `id` was stopped while it was written (Stop, on its page): what it was asked with goes back in the box it was asked in,
@@ -1693,8 +1699,8 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       const left = aside?.rang ? [] : all;   // what is kept of it, and is there if the page is come back to
       aside = null;
       writeNotes(tab, under, []);
-      if (first) sentFirst(tab, answer.id, notes, left);
-      else sentBeside(tab, answer.id, notes, id, left);
+      if (first) sentFirst(tab, answer.id, notes, left, clip && givenKind(clip));
+      else sentBeside(tab, answer.id, notes, id, left, clip && givenKind(clip));
       // in sight until its reel's page is here, for nobody to type over: an empty box that said "One moment." looked as if the
       // question had been lost, straight after signing in to ask it (fresh eyes 10, 23 Dec 2026)
       box.readOnly = true;
@@ -2159,7 +2165,7 @@ export function startNotes(id, { first = false, from = first ? 'make' : 'notes' 
       .catch(() => { /* not reached: Make it says why, if it is pressed */ });
   }
   const wasStopped = trying || !first ? stoppedSays(tab) : '';
-  if (wasStopped) says.textContent = wasStopped;
+  if (wasStopped) says.textContent = [wasStopped, dropped && droppedSays(dropped)].filter(Boolean).join(' ');
   sayAside();   // the page let go while something shared was in the box over it
   // a link that came back from a reel that could not be made (settleAsked) is said to have not worked, once, on the home
   // page, and leaves the box: left in it, with Make it gold, it asked to be paid for again. Words that came with it stay.

@@ -88,6 +88,28 @@ describe('the box', () => {
     assert.equal(s.kept.size, 0, 'made: nothing is left behind');
   });
 
+  // stopped, or not made, a reel of a letter's photo left "What does this want from me?" in the box, Make it gold and no letter, and not a word of it (25 Dec 2026)
+  it('says that a photo or a document that went with it has to be added again, where its reel was stopped or not made', async () => {
+    const { askedHere: here, droppedFile, sentBeside } = await import('../site/js/notes.js'), s = storage();
+    sentFirst(s, 'r1', ['What does this want from me?'], [], 'picture');
+    assert.equal(droppedFile(s, 'make'), null, 'not while it is being made');
+    stopAsked(s, 'r1', { back: true, left: 4 });
+    assert.deepEqual([readNotes(s, 'make'), droppedFile(s, 'make')], [['What does this want from me?'], 'picture']);
+    const after = storage();
+    sentFirst(after, 'r2', [], [], 'pdf');   // given with not a word
+    assert.equal(here(after, 'r2'), true, 'and Stop is there for that one too');
+    settleAsked(after, 'r2', false);
+    assert.deepEqual([droppedFile(after, 'make'), here(after, 'r2')], ['pdf', false]);
+    const beside = storage();
+    sentBeside(beside, 'r3', ['And this?'], 'the-first', [], 'docx');
+    settleAsked(beside, 'r3', false, { paused: true });
+    assert.deepEqual([droppedFile(beside, 'the-first'), droppedFile(beside, 'make')], ['docx', null], 'in the box it was asked in');
+    const made = storage();
+    sentFirst(made, 'r4', ['What does this want from me?'], [], 'picture');
+    settleAsked(made, 'r4', true);
+    assert.equal(made.kept.size, 0, 'made: nothing is left behind');
+  });
+
   // usability test N1, 12 Dec 2026, Maureen: Enter for a new line made a reel of half a sentence, with nothing to call it off
   it('puts what a reel stopped while it was written was asked with back in the home page\'s box, saying nothing of it there', async () => {
     const s = storage();
@@ -1152,6 +1174,21 @@ describe('the box with the front door on, on a phone\'s signal', () => {
       stopIt(sessionStorage, 'the-next', { back: true, left: 1 });
       startNotes('the-first', {}).ready();
       assert.deepEqual([page.parts['mynotes-box'].value, page.parts['mynotes-says'].textContent], ['and in winter?', 'Stopped. You still have 1\u00a0reel left.']);
+    } finally {
+      page.put();
+    }
+  });
+
+  it('says both that a reel was stopped and that the photo it was of has to be added again, and the first press after that makes nothing', async () => {
+    const { startNotes, stopAsked: stopIt, sentBeside, droppedSays } = await import('../site/js/notes.js'), asked = [];
+    const page = doorHome({ fetch: async (url, given) => { if (url === '/try' && given?.method === 'POST') asked.push(given.body); throw new TypeError('Failed to fetch'); } });
+    try {
+      sentBeside(sessionStorage, 'the-next', ['what does it want?'], 'the-first', [], 'picture');
+      stopIt(sessionStorage, 'the-next', { back: true, left: 1 });
+      startNotes('the-first', {}).ready();
+      assert.deepEqual([page.parts['mynotes-box'].value, page.parts['mynotes-says'].textContent], ['what does it want?', `Stopped. You still have 1\u00a0reel left. ${droppedSays('picture')}`]);
+      await page.press();
+      assert.deepEqual([asked, page.parts['mynotes-says'].textContent], [[], droppedSays('picture')]);
     } finally {
       page.put();
     }
