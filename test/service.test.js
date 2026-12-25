@@ -13,6 +13,7 @@ import { lastingOf } from '../service/lasting.mjs';
 import { createMcpServer, EXAMPLE_REEL, EXAMPLE_STAGE_REEL, formatGuide, playerHtml, reelId, toolList } from '../service/mcp.mjs';
 import { promptList, promptMessages } from '../service/prompts.mjs';
 import { BusyError, byAccent, CRITIC_WAIT, GOING, GOING_AGAIN_MS, isId, languageName, NARRATORS, newId, Reels, SPEECHIFY_NARRATORS } from '../service/reels.mjs';
+import { checkedLine } from '../site/js/checked.js';
 import { reelFromData } from '../src/format.js';
 import { ICON_NAMES } from '../src/pictures.js';
 import { DRAWN_MAX, PLACE_SIZE, PLACES } from '../src/stage.js';
@@ -2397,6 +2398,34 @@ describe('the service over HTTP', async () => {
     assert.deepEqual(limitProblems(reelFromData(timetable), timetable), [], 'and a reel with one is within the limits here');
   });
 
+  it('gives a reel of the website\'s to a chat without the line that says it was checked, as nothing changed there has been', async () => {
+    // "It is £15 an hour" ended "Checked on 24 December 2026. From: GOV.UK.", whose page says £12.21 (25 Dec 2026)
+    const client = await connect(), checked = { on: '2026-12-24', from: [{ site: 'GOV.UK', url: 'https://www.gov.uk/national-minimum-wage-rates' }] };
+    const [first, last] = tea.scenes, line = checkedLine(checked, 'english'), { id } = await reels.create({ ...tea, scenes: [first, { ...last, say: 'It is £12.21 an hour. That is the law.', caption: line }] });
+    await reels.idle();
+    const took = async () => (await client.callTool({ name: 'get_reel', arguments: { id } })).structuredContent.reel.scenes.at(-1);
+    assert.match(line, /^Checked on 24 December.* From: GOV\.UK\.$/);
+    assert.equal((await took()).caption, line, 'its own words are left as they are where nobody checked it');
+    await reels.update(id, { checked });
+    const scene = await took();
+    assert.deepEqual([scene.caption, scene.say], ['It is £12.21 an hour.', 'It is £12.21 an hour. That is the law.']);
+  });
+
+  it('says how soon a reel can be played: in half a minute in another language, and once its turn comes where others are before it', async (t) => {
+    // the third of three French reels was still not to be played after 105 seconds, and each had been told "within seconds" (25 Dec 2026)
+    const client = await connect(), { record } = reels, before = reels.languages;
+    let done = null;
+    t.after(async () => { done?.(); Object.assign(reels, { record, languages: before }); await reels.idle(); });
+    reels.languages = ['french'];
+    const held = new Promise((ok) => { done = ok; });
+    reels.record = async (...given) => { await held; return record(...given); };
+    const said = [];
+    for (const title of ['Un', 'Deux']) said.push(words(await client.callTool({ name: 'make_reel', arguments: { ...tea, title, language: 'french' } })));
+    assert.match(said[0], /its voice is being added now\. It can be played in about half a minute, in the chat where the player shows or at https:/);
+    assert.match(said[1], /waiting its turn: another reel is being recorded first\. It plays by itself, in the chat where the player shows or at https:\S+, once its turn comes and its first lines are read\./);
+    for (const one of said) assert.doesNotMatch(one, /within seconds/);
+  });
+
   it('makes a reel, shows it, makes its video and deletes it', async (t) => {
     const client = await connect();
     reels.momentOf = async () => 'ordinary';   // nobody's trouble, so its link is drawn with its own name and picture (mayName, moment.mjs)
@@ -2405,7 +2434,7 @@ describe('the service over HTTP', async () => {
     assert.equal(made.isError, undefined);
     const { id, watch } = made.structuredContent;
     assert.equal(watch, `https://reels.example/r/${id}`, 'links use the address people reach the service at');
-    assert.match(words(made), /^"Tea" is made \(2 scenes, about 0:10\) and (waiting its turn: another reel is being recorded first|its voice is being added now)\. It can be played within seconds, in the chat where the player shows or at https:\/\/reels\.example\/r\/[\w-]{22}, while the rest is recorded\./, 'it says truly how long the wait is: none to speak of, in the chat or at the link');
+    assert.match(words(made), /^"Tea" is made \(2 scenes, about 0:10\) and its voice is being added now\. It can be played within seconds, in the chat where the player shows or at https:\/\/reels\.example\/r\/[\w-]{22}, while the rest is recorded\./, 'it says truly how long the wait is: none to speak of, in the chat or at the link');
     assert.match(words(made), /answer in one or two short sentences, with the link on a line of its own\. Do not list the scenes\. There is no need to check on it\./);
     const one = await client.callTool({ name: 'make_reel', arguments: { ...tea, scenes: tea.scenes.slice(0, 1) } });
     assert.match(words(one), /^"Tea" is made \(1 scene, about 0:05\)/, 'one scene is not "1 scenes"');

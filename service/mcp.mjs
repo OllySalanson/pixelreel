@@ -20,7 +20,7 @@ import { dayFullSays, LIMITS } from './limits.mjs';
 import { voiceHold } from './money.mjs';
 import { EMERGENCY } from './emergency.mjs';
 import { OWN_CASE, promptList, promptMessages, QUESTION, WHAT_TO_PUT_IN } from './prompts.mjs';
-import { BusyError, byAccent, languageName, SINCE_THE_CARDS, whyNot } from './reels.mjs';
+import { BusyError, byAccent, languageName, SINCE_THE_CARDS, unchecked, whyNot } from './reels.mjs';
 import { STILL_SO } from './rules.mjs';
 import { TOPICS } from './daybook.mjs';
 import { LASTING, lastingOf } from './lasting.mjs';
@@ -623,10 +623,13 @@ function describe(status, baseUrl, { earlier = null, also = [] } = {}) {
   // they chose by name; "Peter is recording" named someone they never met, and a storyteller recording was a real person
   // reading their text to a fresh marker (16 Dec 2026)
   const voice = status.narrator ? `${languageName(status.narrator)}'s voice` : 'its voice';
-  const plays = `It can be played within seconds, in the chat where the player shows or at ${watch}, while the rest is recorded.`;
+  // no sooner than is so: in another language its first lines are half a minute's work, and with others before it nobody can say, where all were told "within seconds" (25 Dec 2026)
+  const where = `in the chat where the player shows or at ${watch}`;
+  const plays = `It can be played ${status.language ? 'in about half a minute' : 'within seconds'}, ${where}, while the rest is recorded.`;
+  const inTurn = `It plays by itself, ${where}, once its turn comes and its first lines are read.`;
   const said = {
     writing: `"${status.title}" is still being written. It plays by itself at ${watch}, as soon as it is written and its first lines are recorded.`,
-    queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${plays}\n${HAND_OVER} There is no need to check on it.`,
+    queued: `"${status.title}" is made (${about}) and waiting its turn: another reel is being recorded first. ${inTurn}\n${HAND_OVER} There is no need to check on it.`,
     recording: `"${status.title}" is made (${about}) and ${voice} is being added now${status.lines ? ` (${status.recorded} of ${status.lines} lines done)` : ''}. ${plays}\n${HAND_OVER} There is no need to check on it.`,
     ready: `"${status.title}" is ready: ${scenesOf(status.scenes)}, ${clockTime(status.seconds * 1000)}${status.language ? `, in ${languageName(status.language)}` : ''}${status.narrator ? `, read by ${languageName(status.narrator)}` : ''}. Watch it at ${watch}\n${HAND_OVER}`,
     failed: `"${status.title}" could not be made. ${whyNot(status) ?? ''}`.trim()
@@ -778,11 +781,12 @@ export function createMcpServer({ reels, baseUrl, client = 'local', limits = nul
         if (!status) return failure(`There is no reel with the id "${id}". It may have been deleted.`);
         const result = describe(status, baseUrl), raw = status.scenes ? await reels.written(id) : null;
         if (!raw) return result;
+        // but not the last line the service puts on one of the website's ("Checked on 24 December 2026. From: GOV.UK."), which nothing sent back here has been
         // its scenes too, so a reel from another chat can be changed: Claude has only its link to go on there
         // with the language they are in and who reads them, which are not part of the reel and which its scenes alone do not say: sent
         // again without, a French reel was read by an English voice (24 Dec 2026). Not the usual narrator, who reads unless one is named
         const asked = status.stoodFor ?? status.narrator, reader = narrators.length && !status.language ? asked ?? 'peter' : asked;
-        const reel = { ...asWritten(raw), ...(status.language ? { language: status.language } : {}), ...(reader && reader !== usual && [...narrators, 'peter'].includes(reader) ? { narrator: reader } : {}) };
+        const reel = { ...asWritten(unchecked(raw, status.checked, status.language ?? 'english')), ...(status.language ? { language: status.language } : {}), ...(reader && reader !== usual && [...narrators, 'peter'].includes(reader) ? { narrator: reader } : {}) };
         const words = `${result.content[0].text}\nTo change it, send these scenes to make_reel with your changes and "improves": "${id}"${unpictured(reel)}:\n${JSON.stringify(reel)}`;
         return told(words, { ...result.structuredContent, reel });
       }

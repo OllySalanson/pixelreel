@@ -586,10 +586,10 @@ function withChecked(raw, checked, language) {
 }
 
 /**
- * And that reel once whoever made it changes a line of it (Reels.change): the pages it was checked against never said its new words, so its
+ * And that reel once whoever made it changes a line of it (Reels.change), or takes it into a chat to change there (get_reel): the pages it was checked against never said its new words, so its
  * last caption no longer says it was checked, and says the first of that scene's own words instead.
  */
-function unchecked(raw, checked, language) {
+export function unchecked(raw, checked, language) {
   const last = raw.scenes.at(-1);
   if (!checked || ![true, false].some((year) => last.caption === checkedLine(checked, language, { year }))) return raw;   // with the year, or as a reel made before 25 December 2026 has it
   const first = sentencesOf(last.say ?? '')[0]?.trim();
